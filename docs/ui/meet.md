@@ -169,6 +169,8 @@ An admitted participant with screen-sharing permission can present a workspace p
 | Deck controls (presenter only) | Footer bar (`48px`, preview control surface) with previous/next (`32×32`), slide counter, and toggles for the `280px` slide list and private speaker notes drawer (`AGH-134`) | Built for people first; never rendered for followers. Verified in desktop and phone Chrome by [the browser scenario](../../tests/meet-present.spec.ts). Side-by-side measurement against Google Meet's Slides in-call drawer is still outstanding |
 | Narration indicator & host controls | In the header bar (`.mc-file-bar-actions`): "Narrating" / "Narrating {current} / {total}" pill (`28px`, `--ow-color-primary-container` / `--ow-color-on-primary-container`) visible to everyone while the hosting agent narrates, plus "Narrate this slide" / "Narrate this page" and "Stop narration" buttons (`32px`) for the appointer (disabled with the reason when held or speech synthesis is unavailable) | Wraps cleanly within `390px` phone width with zero horizontal overflow (`AGH-133`) |
 
+The desktop client shows this stage alone at `#/meet/present/<call>` and draws the bars itself.
+
 ### In-call interaction (MA7)
 
 Polls, Q&A queue, emoji reactions, breakout rooms and quick quizzes (AGH-160 to AGH-165), built for people and programs with no model and operable by the hosting agent through the same capabilities. Measured in Chrome on 2026-12-05 by [`tests/meet-interaction.spec.ts`](../../tests/meet-interaction.spec.ts) at 1440×900 (desktop) and 390×844 (phone), taking Google Meet's recorded values above for the control bar, reactions strip, side panel, Polls, Q&A, Breakout rooms and Host controls.
@@ -248,6 +250,8 @@ Google Meet's picture-in-picture, in Chrome on a computer ([Google Meet Help](ht
 | When it cannot open | Where the browser has no floating window the item is disabled with "Picture-in-picture is available in Chrome on a computer."; when the browser refused to open it by itself after sharing, the call says "Picture-in-picture didn't open by itself. Open it from More options." for 8 seconds |
 
 The floating window comparison requires an active Meet call with camera and microphone access. Testing automatic opening on tab switch also requires site permission in Chrome.
+
+The desktop client opens its small window when the person leaves the call for another app of the client or shares their screen. The setting has the same four choices and is kept per computer.
 
 ## Not measured
 

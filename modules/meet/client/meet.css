@@ -783,6 +783,9 @@ audio.mr-player { background: transparent; }
 .mc-file-workspace { position: relative; display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .mc-file-canvas-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; background: var(--ow-palette-neutral-0); }
 .mc-file-canvas { position: absolute; inset: 0; }
+/* The desktop client draws what stands around the file itself (PresentedFile.tsx). */
+.mc-file-alone .mc-file-stage { border-radius: 0; }
+.mc-file-alone :is(.mc-file-bar, .mc-file-rights-banner, .mc-file-side, .mc-deck-controls, .mc-playback-tools) { display: none; }
 /* PDF pages retain authored colors. Reduce glare without inverting images. */
 .mc-file-canvas-wrap[data-dimmed="true"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--ow-color-preview-video) 20%, transparent); z-index: 1; }
 /* Contain Univer's fixed slideshow in the meeting. Meet owns the dock, including microphone and hang-up. */

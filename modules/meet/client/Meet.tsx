@@ -41,6 +41,7 @@ import "./meet.css";
  */
 
 const Room = lazy(() => import("./Room"));
+const PresentedFile = lazy(() => import("./PresentedFile"));
 const TranscriptSource = lazy(() => import("./RecordingFile").then(module => ({ default: module.TranscriptSource })));
 const MinutesSource = lazy(() => import("./RecordingFile").then(module => ({ default: module.MinutesSource })));
 
@@ -60,6 +61,7 @@ export default function Meet(props: AppPageProps) {
   else if (transcriptTarget) {
     page = <TranscriptSource key={props.route} target={transcriptTarget}/>;
   }
+  else if (first === "present" && second) page = <PresentedFile key={second} call={second} query={props.route.split("?")[1] ?? ""}/>;
   else if (first === "call" && second) page = <KeptRoom key={second} kind="call" id={second} answer={new URLSearchParams(location.hash.split("?")[1] ?? "").get("answer") === "1"} phone={phone}/>;
   else if (code && first !== "calls") page = <KeptRoom key={code} kind="meeting" id={code} phone={phone}/>;
   else page = <Home key={session} tab={first === "calls" ? "calls" : "meetings"} phone={phone} app={props.app}/>;

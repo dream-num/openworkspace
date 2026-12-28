@@ -5,7 +5,7 @@ import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { api, call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 import { expectContrast, expectReadableHover } from "./support/contrast";
-import { fullscreenIcon } from "./support/fullscreen";
+import { fillsTheScreen, fullscreenIcon } from "./support/fullscreen";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { clickOnceWhilePending } from "./support/pending-action";
@@ -323,12 +323,15 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     await expect(adaStage.locator(surface)).toBeVisible({ timeout: 15_000 });
     if (await hedy.evaluate(() => document.fullscreenEnabled)) {
       const fullscreen = hedy.getByTestId("presentation-fullscreen");
-      const enterIcon = await fullscreenIcon(fullscreen);
-      await fullscreen.click();
-      await expect(fullscreen).toHaveAccessibleName("Exit full screen");
-      expect(await fullscreenIcon(fullscreen)).not.toBe(enterIcon);
-      await fullscreen.click();
       await expect(fullscreen).toHaveAccessibleName("Full screen");
+      const enterIcon = await fullscreenIcon(fullscreen);
+      if (await fillsTheScreen(browser)) {
+        await fullscreen.click();
+        await expect(fullscreen).toHaveAccessibleName("Exit full screen");
+        expect(await fullscreenIcon(fullscreen)).not.toBe(enterIcon);
+        await fullscreen.click();
+        await expect(fullscreen).toHaveAccessibleName("Full screen");
+      }
     }
     await hedy.getByTestId("presentation-console").click();
     await expect(hedy.getByTestId("presentation-preview").locator("canvas").first()).toBeVisible();
@@ -382,6 +385,61 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     expect((await ada.request.post(api(`files/${deckId}/unit`), { data: {} })).status()).toBe(404);
     expect((await grace.request.post(api(`files/${deckId}/unit`), { data: {} })).status()).toBe(404);
   } finally {
+    await closeAccounts(pages);
+  }
+});
+
+test("a presented file stands alone at an address that leads it, for the desktop client's own call", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const pages = await prepareAccounts(browser, "Ada Lovelace");
+  const [hedy, ada] = pages;
+  const client = await browser.newContext({ storageState: await ada.context().storageState() });
+  try {
+    const { id } = await call<{ id: string }>(hedy, "office.document.create", {
+      kind: "slide", name: "Alone on the stage", slides: [{ title: "First" }, { title: "Second" }, { title: "Third" }],
+    });
+    const { meeting } = await call<{ meeting: { code: string } }>(hedy, "meet.meeting.create", { access: "trusted" });
+    for (const page of pages) {
+      await visit(page, `#/meet/${meeting.code}`);
+      await page.getByRole("button", { name: "Join now" }).click();
+    }
+    await expect(hedy.getByTestId("tile")).toHaveCount(2);
+    await openFilePicker(hedy);
+    await hedy.locator(`[data-file-id="${id}"]`).click();
+    const started = hedy.waitForRequest(api("capabilities/meet.present.start"));
+    await startPresenting(hedy).click();
+    const room = (await started).postDataJSON().call;
+    await expect(hedy.getByTestId("presentation-slide-counter")).toHaveText("1 / 3", { timeout: 30_000 });
+
+    // Ada's client shows the file in a page of its own, with nothing of the call around it, though she has no access.
+    const alone = await client.newPage();
+    const lead = (query: string) => alone.evaluate(hash => { location.hash = hash; }, `#/meet/present/${room}?${query}`);
+    await visit(alone, `#/meet/present/${room}?dark=0`);
+    const stage = alone.getByTestId("presentation-stage");
+    await expect(stage).toHaveAttribute("data-access", "temporary", { timeout: 30_000 });
+    await expect(stage).toHaveAttribute("data-active-slide-index", "0", { timeout: 30_000 });
+    await expect(alone.getByTestId("presentation-rights-banner")).toBeHidden();
+    await expect(alone.getByTestId("presentation-theme")).toBeHidden();
+    // The client hears of the call where the presenter went, and says so in the address.
+    const moved = hedy.waitForResponse(response =>
+      response.url() === api("capabilities/meet.present.view") && !response.request().postDataJSON().initial);
+    await hedy.getByTestId("presentation-next").click();
+    await moved;
+    await lead("dark=0&at=2");
+    await expect(stage).toHaveAttribute("data-active-slide-index", "1", { timeout: 15_000 });
+
+    // What she does in the file tells the client that she goes by herself, and the address brings her back.
+    await alone.locator('[data-u-comp="slide-thumbnail-item"]').first().click();
+    await expect(stage).toHaveAttribute("data-following", "false");
+    await expect.poll(() => new URL(alone.url()).hash).toContain("own=1");
+    await lead("dark=1");
+    await expect(stage).toHaveAttribute("data-following", "true");
+    await expect(stage).toHaveAttribute("data-active-slide-index", "1", { timeout: 15_000 });
+    await expect.poll(() => alone.evaluate(() => document.documentElement.classList.contains("univer-dark"))).toBe(true);
+    await lead("dark=1&own=1");
+    await expect(stage).toHaveAttribute("data-following", "false");
+  } finally {
+    await client.close();
     await closeAccounts(pages);
   }
 });

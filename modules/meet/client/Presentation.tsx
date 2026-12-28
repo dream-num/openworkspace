@@ -249,6 +249,17 @@ export function createFileAppearance() {
   };
 }
 
+/** What the desktop client has the stage do, whose bars it draws itself (PresentedFile.tsx). */
+export interface StageLead {
+  /** Whether the person goes where the presenter goes, and what hears that they went elsewhere or came back. */
+  follows: boolean;
+  onFollows(follows: boolean): void;
+  /** Where the presenter sent the deck. Each time has another number, and nought is none. */
+  turn: number;
+  slide?: string;
+  plays: boolean;
+}
+
 interface PresentationStageProps {
   appearance: ReturnType<typeof createFileAppearance>;
   call: string;
@@ -257,6 +268,7 @@ interface PresentationStageProps {
   host: boolean;
   phone: boolean;
   hostingAgent?: HostingAgentPresentationInfo;
+  led?: StageLead;
   onChanged(): void;
   onError(message: string): void;
 }
@@ -275,7 +287,7 @@ function PlaybackTimer({ since }: { since: number }) {
 }
 
 /** Main call stage rendering the presented Univer editor with live presenter/follower sync, narration and deck controls. */
-export function PresentationStage({ appearance, call, presenting, isPresenter, host, phone, hostingAgent, onChanged, onError }: PresentationStageProps) {
+export function PresentationStage({ appearance, call, presenting, isPresenter, host, phone, hostingAgent, led, onChanged, onError }: PresentationStageProps) {
   const t = useT();
   const locale = useLocale();
   const account = useSession();
@@ -617,6 +629,26 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
       setPending(undefined);
     }
   }, [call, onError]);
+
+  const { follows, onFollows, turn, slide, plays } = led ?? {};
+  useEffect(() => { onFollows?.(following); }, [following, onFollows]);
+  useEffect(() => {
+    if (isPresenter || follows === undefined || follows === followingRef.current) return;
+    if (follows) void followPresenter();
+    else {
+      followingRef.current = false;
+      setFollowing(false);
+    }
+  }, [isPresenter, follows, followPresenter]);
+  const turned = useRef(0);
+  useEffect(() => {
+    const controls = bridgeRef.current?.deck;
+    if (!turn || turn === turned.current || !isPresenter || loading || !controls) return;
+    turned.current = turn;
+    if (plays && !controls.state().playing) controls.play();
+    else if (!plays && controls.state().playing) controls.stop();
+    if (slide) void controls.goTo(slide);
+  }, [turn, slide, plays, isPresenter, loading]);
 
   const Preview = bridgeRef.current?.deck?.Preview;
   const nextSlide = deck && deck.slides[deck.activeIndex + 1];
