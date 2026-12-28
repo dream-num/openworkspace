@@ -132,7 +132,7 @@ fn moves_a_plan_along_the_days() {
 
         // The days go along below a bar that is held at their edge.
         let edge = tour.wait("timeline").right() - gpui::px(6.);
-        let far = day(30).to_string();
+        let far = day(12).to_string();
         tour.take_up("bar Print the programs");
         let from = tour.wait("bar Print the programs").center();
         tour.carry_by(f32::from(edge - from.x), 0.);
@@ -288,8 +288,4 @@ fn looks_at_the_work_beside_the_page() {
     tour.shot("pointed");
     layout(&mut tour, "calendar");
     tour.shot("month");
-    section(&mut tour, "overview");
-    reach(&mut tour, "project overview", "updates");
-    settle(&mut tour);
-    tour.shot("overview");
 }

@@ -18,10 +18,14 @@ use ows_ui::{
     tip::Tip,
 };
 
-use super::{DAYS, EVENTS, Gantt, Unscheduled, drag::Hold, draw::colors};
+use super::{
+    DAYS, EVENTS, Gantt, Unscheduled,
+    drag::Hold,
+    draw::{colors, short},
+};
 use crate::{
     axis::{Axis, State, WIDTHS, days_of},
-    bits::wide_button,
+    bits::{short_day, short_time, wide_button},
     days, details,
     goal::{Goal, Record},
     plan::milestone,
@@ -104,6 +108,7 @@ impl Gantt {
         let days = (from..to).map(|at| {
             let day = axis.at(at);
             let begins = day.day() == 1;
+            let off = day.weekday().to_monday_zero_offset() > 4;
             let over = if begins {
                 // Three letters are the short name in English, and no month is longer in Chinese.
                 clock.month_of(day, false).chars().take(3).collect()
@@ -146,6 +151,7 @@ impl Gantt {
                 .gap(px(2.))
                 .border_l_1()
                 .border_color(line)
+                .when(off, |cell| cell.bg(paint.surface_tonal.opacity(0.65)))
                 .when(chosen.contains(&at), |cell| {
                     cell.bg(paint.primary_container)
                 })
@@ -158,7 +164,7 @@ impl Gantt {
                         .child(over),
                 )
                 .child(number);
-            let date = clock.date_of(day);
+            let date = short(day, cx);
             if !creates {
                 return cell.tip(date).into_any_element();
             }
@@ -255,7 +261,7 @@ impl Gantt {
         };
         let some = all.len() > 1;
         let words = if some {
-            let date = cx.clock().date_of(day);
+            let date = short(day, cx);
             let words = [("date", date.into()), ("count", all.len().into())];
             cx.text_with("projects.plan.scheduleDate", &words)
         } else {
@@ -451,7 +457,7 @@ impl Gantt {
             line(sign, cx.text("projects.plan.baseline"))
         });
         let deadline = goal.deadline().map(|at| {
-            let date = cx.clock().date(at);
+            let date = short_day(at, cx);
             let words = cx.text_with("projects.panel.deadline", &[("date", date.into())]);
             let words = quiet(words, cx).font_weight(MEDIUM);
             words.text_color(paint.error)
@@ -496,7 +502,7 @@ pub fn show(goal: &Entity<Goal>, item: &Item, window: &mut Window, cx: &mut App)
 /// Everything of one day, where the day itself has no room for it.
 fn list_day(goal: &Entity<Goal>, day: Date, all: Vec<Item>, window: &mut Window, cx: &mut App) {
     let (goal, all) = (goal.clone(), Arc::new(all));
-    Ask::new(cx.clock().date_of(day), cx.text("projects.panel.close"))
+    Ask::new(short(day, cx), cx.text("projects.panel.close"))
         .width(440.)
         .closes()
         .open(
@@ -510,7 +516,7 @@ fn list_day(goal: &Entity<Goal>, day: Date, all: Vec<Item>, window: &mut Window,
                         _ => "calendar_month",
                     };
                     let time = item.start.filter(|_| !item.all_day);
-                    let time = time.map(|at| cx.clock().long(at));
+                    let time = time.map(|at| short_time(at, cx));
                     row()
                         .id(SharedString::from(item.key()))
                         .relative()
