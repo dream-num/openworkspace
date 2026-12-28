@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { projectProgressFacts } from "./projects.ts";
+import { defaultProjectWork, projectProgressFacts } from "./projects.ts";
 import type { GoalBinding, ProjectTaskSchedule } from "./projects.ts";
 
 test("progress counts visible tasks once and separates total completions from completions since sharing", () => {
@@ -32,6 +32,8 @@ test("progress counts visible tasks once and separates total completions from co
     finished: 3,
     submitted: 0,
     waiting: 0,
+    highPriorityOpen: 0,
+    parentsWithOpenChildren: 0,
     firstShare: true,
   });
   assert.deepEqual(
@@ -45,6 +47,15 @@ test("progress counts visible tasks once and separates total completions from co
           { before: "before", after: "late" },
           { before: "late", after: "removed" },
         ],
+        work: {
+          ...defaultProjectWork(),
+          rows: [
+            { taskId: "late", priority: "high", values: [] },
+            { taskId: "waiting", parentTask: "late", values: [] },
+            { taskId: "unavailable", parentTask: "waiting", priority: "high", values: [] },
+            { taskId: "after", parentTask: "waiting", priority: "high", values: [] },
+          ],
+        },
       },
       progress: {
         version: 1,
@@ -52,6 +63,16 @@ test("progress counts visible tasks once and separates total completions from co
         pending: ["one", "two"].map((author) => ({ at, author, taskId: "late", message: "private-message" })),
       },
     }),
-    { completed: 3, open: 2, overdue: 1, finished: 1, submitted: 1, waiting: 1, firstShare: false },
+    {
+      completed: 3,
+      open: 2,
+      overdue: 1,
+      finished: 1,
+      submitted: 1,
+      waiting: 1,
+      highPriorityOpen: 1,
+      parentsWithOpenChildren: 1,
+      firstShare: false,
+    },
   );
 });
