@@ -114,7 +114,7 @@ Needs: MA1 (the call's voice session), V1, R6; the design is [the agent as a cal
 1. `meet.agent.say` (`server/speech.ts`) with model use and AI feature `meet.agentSpeech`, voice/language validation, AX2 audience re-checking on named sources, and streaming synthesis into RTC (`CALL_AGENTS.say`). Done; proven in [`meet-agent-speech.test.ts`](../../apps/api/src/meet-agent-speech.test.ts).
 2. Member-name refusal on `meet.agent.update` voice selection (`server/agent.ts`), integrated with MA2's `meet.listening.set` and `hear: true`. Done; proven in [`meet-agent-speech.test.ts`](../../apps/api/src/meet-agent-speech.test.ts).
 
-3. Optional native microphone replies via `meet.agentLive` and direct speech translation via `meet.liveInterpretation`. Test the two separate model bindings in `modules/models/server/calls.test.ts` and appointer-only lecture commands in `modules/copilot/server/call-turn.test.ts`. Test with the loopback Gemini and OpenRouter fixtures in `apps/api/src/meet-agent-speech.test.ts` (AGH-011, AGH-122, HAT-33 and HAT-34).
+3. Optional native microphone replies via `meet.agentLive` and direct speech translation via `meet.liveInterpretation`. Test the two separate model bindings in `modules/models/server/__tests__/calls.spec.ts` and appointer-only lecture commands in `modules/copilot/server/call-turn.test.ts`. Test with the loopback Gemini and OpenRouter fixtures in `apps/api/src/meet-agent-speech.test.ts` (AGH-011, AGH-122, HAT-33 and HAT-34).
 
 ## MA4: Sharing and explaining a file
 

@@ -732,6 +732,10 @@ export default function Chat({ app, route, files }: AppPageProps) {
     [conversations, me],
   );
 
+  const drawerScrim = drawer && (
+    <button type="button" aria-label={t("chat.close")} className="ch-scrim" onClick={() => setDrawer(false)} />
+  );
+
   // The private agent uses its own conversation service, including on an installation without a Matrix server.
   if (status && !ready) {
     return (
@@ -753,11 +757,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
             <InboxSection inbox={inbox} current={activeFeed?.id} />
           </SurfaceSidebar>
         }
-        overlays={
-          drawer && (
-            <button type="button" aria-label={t("chat.close")} className="ch-scrim" onClick={() => setDrawer(false)} />
-          )
-        }
+        overlays={drawerScrim}
       >
         <div className={`ch-content ${place.view === "agent" && privateConversation ? "ch-agent-only" : ""}`}>
           {Stream && activeFeed ? (
@@ -1400,18 +1400,17 @@ export default function Chat({ app, route, files }: AppPageProps) {
                     <Pencil size={16} />
                     <span>{t("chat.sections.rename")}</span>
                   </button>
-                  <button type="button" disabled={index === 0} onClick={() => moveSectionOrder(index, -1)}>
-                    <ArrowUp size={16} />
-                    <span>{t("chat.sections.moveUp")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={index === sections.length - 1}
-                    onClick={() => moveSectionOrder(index, 1)}
-                  >
-                    <ArrowDown size={16} />
-                    <span>{t("chat.sections.moveDown")}</span>
-                  </button>
+                  {([-1, 1] as const).map((delta) => (
+                    <button
+                      key={delta}
+                      type="button"
+                      disabled={index + delta < 0 || index + delta >= sections.length}
+                      onClick={() => moveSectionOrder(index, delta)}
+                    >
+                      {delta < 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+                      <span>{delta < 0 ? t("chat.sections.moveUp") : t("chat.sections.moveDown")}</span>
+                    </button>
+                  ))}
                   <button type="button" className="ch-danger" onClick={() => removeSection(sec)}>
                     <Trash2 size={16} />
                     <span>{t("chat.sections.delete")}</span>
@@ -1468,14 +1467,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
                   )}
                 </section>
               )}
-              {drawer && (
-                <button
-                  type="button"
-                  aria-label={t("chat.close")}
-                  className="ch-scrim"
-                  onClick={() => setDrawer(false)}
-                />
-              )}
+              {drawerScrim}
               {browse && (
                 <ThreadBrowser
                   blocked={browse.blockedSenders}

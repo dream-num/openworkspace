@@ -38,12 +38,12 @@ Needs: U1, W1.
 
 1. `ui/arrange.ts`: the catalog of an editor's commands, its own arrangement, and placing by another with the problems found. `editor/arrangement.ts` asks the pack when an editor opens. Done
 2. `frames/`: the places of the bar, the editor and the home, and Google's layout as the platform's frames, filled by `home/ProductBar.tsx`, `editor/Editor.tsx` and `home/ProductHome.tsx`. Done; Drive's bar is drawn by Drive
-3. `skin.ts`: the components' class names and data attributes, with `skin.test.ts`. Done
+3. `skin.ts`: the components' class names and data attributes, with `__tests__/skin.spec.ts`. Done
 4. `interface.ts`: `InterfacePack`, `INTERFACE_CONTRACT`, `installPack`, `currentPack`, `loadSkinPart` (`skin.parts`). Done
 5. Google's frames, shell/home stylesheets and all seven chunk-loaded component skins (`editor`, `sharing`, `people`, `panels`, `embed`, `voice`, `knowledge`) move into the pack `google`; the client core keeps the places, frames of its own without a layout (`frames/own.tsx`), `base.css` (with the print-restriction rule) and the non-Google `setup/setup.css`. Done
 6. `navigation.ts`: the entries the launcher, the product homes' drawer and Drive's side navigation and New menu offer, placed by the pack's `arrange.navigation`. Done, with `navigation.test.ts` and `apps/web/src/navigation.test.ts`
 
-Done. `ui/arrange.test.ts`, `interface.test.ts`, `navigation.test.ts`, `skin.test.ts` and `direction.test.ts` pass in Node; `pnpm build` keeps the entry script at 4.3 KB gzip; unchanged Chrome Playwright specs (`drive`, `home`, `editors`, `design-tokens`, `languages`, `brand`, `sharing`, `embed`, `people`, `extensions`, `mobile`, `voice-device`, `chat-recipients`) pass.
+Done. `ui/arrange.test.ts`, `interface.test.ts`, `navigation.test.ts`, `__tests__/skin.spec.ts` and `direction.test.ts` pass in Node; `pnpm build` keeps the entry script at 4.3 KB gzip; unchanged Chrome Playwright specs (`drive`, `home`, `editors`, `design-tokens`, `languages`, `brand`, `sharing`, `embed`, `people`, `extensions`, `mobile`, `voice-device`, `chat-recipients`) pass.
 
 ## V1 shared voice input
 

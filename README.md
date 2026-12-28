@@ -529,6 +529,8 @@ pnpm test:e2e    # End-to-end Playwright suite against the production build
 pnpm verify      # Run all four checks in order
 ```
 
+On a pull request targeting main, open **CI / Verify** in the Verify run summary. It links the jobs that failed, groups failed tests separately from tests that passed on retry and gives local commands when the runner reported a test location. Use the linked Playwright artifact to inspect traces. The five required checks still determine whether the pull request can merge.
+
 <details>
 <summary><strong>Repository layout and extra workspace scripts</strong></summary>
 
