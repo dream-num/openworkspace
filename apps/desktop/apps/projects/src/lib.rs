@@ -3,6 +3,7 @@
 
 mod actions;
 mod approvals;
+mod around;
 mod axis;
 mod bits;
 mod brief;
@@ -484,6 +485,7 @@ mod tests {
             &[
                 include_str!("actions.rs"),
                 include_str!("approvals.rs"),
+                include_str!("around.rs"),
                 include_str!("axis.rs"),
                 include_str!("bits.rs"),
                 include_str!("brief.rs"),
@@ -508,6 +510,7 @@ mod tests {
                 include_str!("follow.rs"),
                 include_str!("form.rs"),
                 include_str!("gantt.rs"),
+                include_str!("gantt/drag.rs"),
                 include_str!("gantt/draw.rs"),
                 include_str!("gantt/head.rs"),
                 include_str!("goal.rs"),
