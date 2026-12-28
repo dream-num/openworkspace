@@ -73,10 +73,12 @@ test("project approvals keep inspection local and require confirmation to link o
     await expect(linked).toBeVisible();
     await ada.locator(".prj-tabs").getByRole("button", { name: "Overview" }).click();
     const url = ada.url();
-    for (const area of [".po-focus", ".po-approvals"]) {
+    // The next step names its active reviewer. The request list identifies the requester.
+    for (const [area, name] of [[".po-focus", "Ada Lovelace"], [".po-approvals", "Grace Hopper"]]) {
       const card = ada.locator(area);
+      await expect(card.locator(".pc-chip-name")).toHaveText(name);
       await card.locator(".pc-chip-name").tap();
-      await expect(card.getByRole("dialog", { name: "Grace Hopper" })).toBeInViewport();
+      await expect(card.getByRole("dialog", { name })).toBeInViewport();
       await ada.keyboard.press("Escape");
       await expect(ada).toHaveURL(url);
       await expect(card.getByRole("link")).toContainText(title);
@@ -126,6 +128,7 @@ test("the project header stays in place and inspecting a person leaves the curre
     const tabs = page.getByRole("navigation", { name: "Launch planning" });
     const content = page.locator(".prj-body");
     const tab = (name: string) => tabs.getByRole("button", { name, exact: true });
+    const scrollToEnd = () => content.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
     const records = content.getByText("Members and related records", { exact: true });
     const author = content.locator(".po-change .pc-chip").first();
     await expect(author).toBeHidden();
@@ -137,8 +140,8 @@ test("the project header stays in place and inspecting a person leaves the curre
       await page.setViewportSize({ width, height: 760 });
       await expect(title).toBeInViewport();
       const top = await tabs.boundingBox();
-      if (width === 390) expect(top!.height).toBeLessThanOrEqual(94);
-      await content.press("Control+End");
+      if (width === 390) expect(top!.height).toBeLessThanOrEqual(46);
+      await scrollToEnd();
       await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
       await expect(title).toBeInViewport();
       expect((await tabs.boundingBox())!.y).toBe(top!.y);
@@ -149,7 +152,8 @@ test("the project header stays in place and inspecting a person leaves the curre
       await page.keyboard.press("Escape");
       await expect(author.getByRole("dialog")).toBeHidden();
       await expect(page).toHaveURL(url);
-      await tab("Stakeholders").click();
+      await tabs.locator(".prj-overflow").click();
+      await page.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
       await expect(content.locator(".prj-team")).toBeVisible();
       expect(await content.evaluate(el => el.scrollTop)).toBe(0);
       await tab("Overview").click();
@@ -176,7 +180,8 @@ test("the project header stays in place and inspecting a person leaves the curre
     await content.locator(".pt-caption bdi").click();
     await expect(page.locator(".pt-task-name")).toBeVisible();
     await page.keyboard.press("Escape");
-    await tab("Relationship graph").click();
+    await tabs.locator(".prj-overflow").click();
+    await page.getByRole("button", { name: "Relationship graph", exact: true }).click();
     const node = content.locator(".pg-node[data-kind=person]").filter({ hasText: "Grace Hopper" });
     await expect(node).toBeVisible();
     const selected = await node.getAttribute("aria-pressed");
@@ -186,12 +191,15 @@ test("the project header stays in place and inspecting a person leaves the curre
     await page.keyboard.press("Escape");
 
     await page.setViewportSize({ width: 640, height: 400 });
-    await tab("Stakeholders").click();
+    await tabs.locator(".prj-overflow").click();
+    await expect(page.locator(".prj-menu")).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: info.outputPath("landscape-menu.png"), animations: "disabled" });
+    await page.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
     await expect(content.locator(".prj-team")).toBeVisible();
     expect((await tabs.boundingBox())!.height).toBeLessThanOrEqual(46);
-    await content.press("Control+End");
+    await scrollToEnd();
     await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-    await expect(tab("Stakeholders")).toBeInViewport();
+    await expect(tab("Members & access")).toBeInViewport();
     await expect(title).toBeInViewport();
   } finally {
     await finishProjects(accounts, page, active);

@@ -632,7 +632,7 @@ See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery r
 
 ### Watching a program work for the secretary
 
-When the question names an agent program on the asker's own computer, as in "@Nova let Codex file this as an issue", that program does the work ([decision 0149](../decisions/0149-agents-on-own-computers.md)). A window under the question shows it to the asker alone. Everyone else sees the question and, once it is sent, the reply.
+When the question names an agent program on the asker's own computer, as in "@Nova let Codex file this as an issue", that program does the work ([decision 0152](../decisions/0152-agents-on-own-computers.md)). A window under the question shows it to the asker alone. Everyone else sees the question and, once it is sent, the reply.
 
 | Part | Here |
 | --- | --- |

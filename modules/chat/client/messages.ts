@@ -1,5 +1,6 @@
 // Chat's messages in English, their source (ICU MessageFormat).
 export default {
+  "chat.tasks.addProject": "Add to project",
   "chat.secretary.pick": "My secretary · Everyone here sees the request",
   "chat.secretary.access": "{members, plural, one {1 member needs access} other {# members need access}} · {files, plural, one {1 file} other {# files}}",
   "chat.secretary.accessUnknown": "{files, plural, one {Some members can’t open this file} other {Access is limited for # files}}",

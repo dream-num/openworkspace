@@ -8,7 +8,7 @@ import { turnOff, turnOnWithDefaults } from "./support/features";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
 /*
- * Work that a mention of the own assistant gives to a program on the person's own computer (decision 0149, AGP-031),
+ * Work that a mention of the own assistant gives to a program on the person's own computer (decision 0152, AGP-031),
  * with a stand-in for that computer. Its window stands under the message that asked, for its writer alone: what the
  * program does, what it asks permission for, its stop and why it failed. What it answers is the private draft of
  * tests/chat-secretary.spec.ts.

@@ -435,7 +435,7 @@ interface Live {
   sharedRevision?: string;
   /** Whether the run is its person's conversation with their agent, there and then: `talksWithItsPerson` when it started. */
   conversation?: true;
-  /** The programs on its person's computers it may hand work to (decision 0149). */
+  /** The programs on its person's computers it may hand work to (decision 0152). */
   handsOver?: { id: string; agent: DeviceAgent; name: string; deviceName: string }[];
   /** Whether it may save to the agent's memory: its person's own conversation, with memory on and nothing else chosen as its source. */
   remembers?: true;
@@ -529,7 +529,7 @@ export interface RunsOptions {
   servedElsewhere?(workspace: string, device: string, run: string): Promise<boolean>;
   /** The language of a person who is not calling. */
   localization?(workspace: string, person: string): Promise<ExecutionContext["localization"]>;
-  /** The programs on a person's computers that their agent may hand work to now (decision 0149). */
+  /** The programs on a person's computers that their agent may hand work to now (decision 0152). */
   handovers?(workspace: string, person: string): Promise<{ id: string; agent: DeviceAgent; name: string; deviceName: string }[]>;
   /** The person's skills, chosen for each run of a conversation (WA6). */
   skills?: Pick<Skills, "forRun">;
@@ -665,7 +665,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
   measures(): Record<string, number>;
   sendAdminReview(run: string, ref: string, context: ExecutionContext): Promise<{ id: string }>;
   start(input: StartRun, context: ExecutionContext, mention?: AgentRunRequest, signal?: AbortSignal, source?: SentRecording | MeetingTurn, device?: DeviceTurn): Promise<RunView & { resumeAfter?: number }>;
-  /** The run a context's call belongs to, for what a program it handed work to does and asks (decision 0149). */
+  /** The run a context's call belongs to, for what a program it handed work to does and asks (decision 0152). */
   place(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks"> | undefined;
   sessions(context: ExecutionContext, limit: number): Promise<SessionSummary[]>;
   session(id: string, context: ExecutionContext, deferSourceAnswers?: boolean): Promise<SessionView>;
@@ -2009,7 +2009,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     }
   }
 
-  /** Asks its person about what a program on their computer wants to do there, as a step of the run (decision 0149). */
+  /** Asks its person about what a program on their computer wants to do there, as a step of the run (decision 0152). */
   function actTool(live: Live): AgentTool {
     const tool = { name: "copilot_device_act", capability: DEVICE_ACT, description: "", input: {}, effect: "external" as const };
     return {

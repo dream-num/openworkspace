@@ -6,7 +6,7 @@ import {
 import { SERVER } from "./workspace";
 
 /*
- * A stand-in for the desktop client on "Mac mini" with a program that works for its person (decision 0149), as far as
+ * A stand-in for the desktop client on "Mac mini" with a program that works for its person (decision 0152), as far as
  * the server and the page see it. It connects the program over HTTP as that client does, says that its computer is
  * there, takes the turns and answers them. No program is started and nothing leaves this machine.
  */

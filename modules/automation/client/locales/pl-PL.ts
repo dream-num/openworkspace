@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "Połączono aplikację na komputer",
   "flows.event.identity.desktop.ended": "Wysłano raport aplikacji na komputer",
+  "flows.event.projects.preferences.saved": "Zapisano osobiste preferencje projektowe",
   "flows.event.workbench.desk.changed": "Moje biurko w obszarze roboczym się zmieniło",
   "flows.event.organization.starterpack.sharing": "Zmieniono ustawienia udostępniania demo",
   "flows.event.rtc.phone.configured": "Zmieniono ustawienia telefonii firmowej",

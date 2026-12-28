@@ -14,6 +14,7 @@ Every document of the project, what it answers, and the rules for keeping them. 
 | How does one part work in detail | [design/](design/) | The detail of one architecture section, target like the architecture. So far: [permissions on files and documents](design/permissions.md), [automation and the standards for agents](design/automation.md), [Copilot](design/copilot.md), [Sites](design/sites.md), [a replaceable interface](design/interface.md), [interface packs execution plan](design/interface-packs.md), [globalization](design/globalization.md), [clients: phones and native apps](design/clients.md), [several machines](design/cluster.md), [models](design/models.md), [voice input](design/voice-input.md), [the agent as a call participant, and the space agent](design/agent-host.md) |
 | What is one part, and what is its plan | The `README.md` in the part's directory, all listed in [AGENTS.md](../AGENTS.md#map) | The plan of that part: what it owns, offers and depends on, and its steps |
 | Which Business Plus features have implementation and browser evidence | [Business Plus matrix](parity/business-plus.md) and [its acceptance requirements](requirements-business-plus.md) | The release baseline, verified in `pnpm check` |
+| Which project management practices would help teams using Projects | [Projects comparison and proposed trials](parity/projects.md) | Research against a named snapshot. The [module guide](../modules/projects/README.md) describes current behavior. |
 | What is built next, and what counts as done | [roadmap.md](roadmap.md) | Work packages and their status, and the one list of what is left to the second phase |
 | What has to be in place before and during the work, who provides it, and where every part stands | [preparation.md](preparation.md) | The owner's steps, accounts and services, machines, open decisions |
 | What license covers Open Workspace source code and notices | [LICENSE](../LICENSE) and [NOTICE](../NOTICE) | Apache-2.0 source license ([decision 0085](decisions/0085-apache-2-license.md)); Univer SDK packages are licensed separately ([decision 0007](decisions/0007-development-license.md)) |
@@ -210,9 +211,10 @@ A record number identifies a decision. Its context describes the system at that 
 | [0146](decisions/0146-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
 | [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
-| [0149](decisions/0149-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
+| [0149](decisions/0149-project-work.md) | Keep task identity across Chat, Calendar, Tasks and project views |
 | [0150](decisions/0150-the-desktop-client-without-a-network.md) | What the desktop client keeps on the computer, and how it works without a network |
 | [0151](decisions/0151-files-from-nearby-computers.md) | The sync folder takes files from colleagues' computers in the same network, with a ticket of the server for each version |
+| [0152](decisions/0152-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
 
 ## Rules
 

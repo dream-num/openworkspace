@@ -3,7 +3,7 @@ import type { TimeAsk } from "./time.ts";
 
 /*
  * An agent program on a person's own computer, as Codex or Claude Code, that answers for their assistant (decision
- * 0149). The program runs there, with its own sign-in and its own bill. The workspace keeps who may use one, which
+ * 0152). The program runs there, with its own sign-in and its own bill. The workspace keeps who may use one, which
  * programs a person connected, what they allowed, and the turns that go to it. It never keeps a path, a credential or
  * the arguments of a process.
  *

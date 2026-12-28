@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "Personal project preferences saved",
   "flows.event.admin.alert.raised": "Admin alert raised",
   "flows.event.admin.alert.updated": "Admin alert updated",
   "flows.event.admin.appearance.changed": "Appearance settings changed",

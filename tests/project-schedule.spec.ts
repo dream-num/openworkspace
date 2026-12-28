@@ -223,6 +223,7 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   await expect(page.locator(".pt-task-name")).toHaveCount(0);
   await expect(page).toHaveURL(route);
   await view.getByRole("button", { name: "Rehearse rollback", exact: true }).first().press("Enter");
+  await page.locator(".pt-task-menu > summary").press("Enter");
   await expect(page.locator(".pt-task-actions").getByRole("link", { name: "View connections" })).toHaveAttribute("href", /section=graph&focus=/);
   await expect(page.locator(".pt-task-actions").getByRole("link", { name: "Open in Tasks" })).toHaveAttribute("href", "#/tasks/item/" + bindings[6].resource.id);
   await page.keyboard.press("Escape");

@@ -14,7 +14,7 @@ registerMessages("copilot", { "en-US": () => import("./messages"), "zh-CN": () =
 const model = modelFeature("copilot.run.start");
 /**
  * Where the organization has no model, a person's assistant is still there when a program on their own computer answers
- * for it (decision 0149).
+ * for it (decision 0152).
  */
 const ownProgram = async (refresh: boolean) => {
   if ((await capabilityAvailability("copilot.device.start"))?.state !== "ready") return false;

@@ -324,7 +324,7 @@ One button shares a thing in every app, as on the page since #1816: `ui/src/shar
 
 ## Agents on the person's computer
 
-Codex, Claude Code or Antigravity answers as the person's assistant, or does work the assistant hands it. [Decision 0149](../../docs/decisions/0149-agents-on-own-computers.md) says why the run stays on the server; [the contract](../../modules/copilot/contracts/devices.ts) says what passes between the two. Here the program is found, started, held to what the person allowed, and heard.
+Codex, Claude Code or Antigravity answers as the person's assistant, or does work the assistant hands it. [Decision 0152](../../docs/decisions/0152-agents-on-own-computers.md) says why the run stays on the server; [the contract](../../modules/copilot/contracts/devices.ts) says what passes between the two. Here the program is found, started, held to what the person allowed, and heard.
 
 - **Nothing is looked for before the person asks.** Settings › Model service has one button for it, and looking asks a program only for its version. Connecting one asks more: whether it is signed in and which models it has. The person chooses a folder and what it may do, and it answers one short question. Only then does the workspace hear of it. The client never signs in for the person: it shows the program's own command for that.
 - **`ows-harness` starts a program from a fixed list with fixed arguments**, never through a shell and never with a text among them. The program gets a small environment without keys, and none of the person's own rules that allow something, hooks or MCP servers. It speaks its own protocol: `codex app-server`, Claude Code's stream of JSON, and the Agent Client Protocol of `agy acp`.

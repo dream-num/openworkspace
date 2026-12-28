@@ -187,6 +187,32 @@ const migration862 = (big: string) => `
     ON decision_goal_bindings (workspace_id, goal_id, resource_type, resource_id, (COALESCE(pinned_native_revision, 0)), (COALESCE(pinned_revision, '')));
 `;
 
+const personalViews = `CREATE TABLE project_preferences (
+  workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  scope TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  payload TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, user_id, scope)
+);`;
+
+const collaboration = `CREATE TABLE project_progress (
+  workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+  project_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  payload TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, project_id),
+  FOREIGN KEY (workspace_id, project_id) REFERENCES decision_goals (workspace_id, id) ON DELETE CASCADE
+);
+CREATE TABLE project_task_threads (
+  workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+  task_id TEXT NOT NULL,
+  conversation TEXT NOT NULL,
+  root TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, task_id),
+  UNIQUE (workspace_id, conversation, root)
+);`;
+
 export const projectsMigrations: Migration[] = [
   {
     id: 854,
@@ -217,10 +243,36 @@ export const projectsMigrations: Migration[] = [
     sqlite: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
     postgres: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
   },
+  { id: 887, name: "projects: personal views, portfolios and follows", sqlite: personalViews, postgres: personalViews },
+  {
+    id: 888, name: "projects: separate progress, task history and Chat thread references",
+    sqlite: collaboration + `
+      INSERT INTO project_progress SELECT workspace_id, id, 1, json_object(
+        'pending', json('[]'),
+        'updates', (SELECT json_group_array(json(value)) FROM json_each(plan_json, '$.posts') WHERE json_extract(value,'$.taskId') IS NULL),
+        'history', (SELECT json_group_array(json(value)) FROM json_each(plan_json, '$.posts') WHERE json_extract(value,'$.taskId') IS NOT NULL)
+      ) FROM decision_goals WHERE json_type(plan_json, '$.posts')='array';
+      UPDATE decision_goals SET plan_json=json_remove(plan_json, '$.posts') WHERE json_type(plan_json, '$.posts')='array';
+      UPDATE project_preferences SET payload=json_set(payload, '$.pinnedTabs',
+        (SELECT json_group_array(value) FROM json_each(payload,'$.pinnedTabs') WHERE value <> 'delivery'))
+        WHERE EXISTS (SELECT 1 FROM json_each(payload,'$.pinnedTabs') WHERE value='delivery');`,
+    postgres: collaboration + `
+      INSERT INTO project_progress SELECT workspace_id, id, 1, jsonb_build_object(
+        'pending', '[]'::jsonb,
+        'updates', jsonb_path_query_array(plan_json::jsonb, '$.posts[*] ? (!exists(@.taskId))'),
+        'history', jsonb_path_query_array(plan_json::jsonb, '$.posts[*] ? (exists(@.taskId))')
+      )::text FROM decision_goals WHERE plan_json::jsonb ? 'posts';
+      UPDATE decision_goals SET plan_json=(plan_json::jsonb - 'posts')::text WHERE plan_json::jsonb ? 'posts';
+      UPDATE project_preferences SET payload=jsonb_set(payload::jsonb, '{pinnedTabs}', (payload::jsonb->'pinnedTabs') - 'delivery')::text
+        WHERE (payload::jsonb->'pinnedTabs') ? 'delivery';`,
+  },
 ];
 
 export const projectsTables = [
+  "project_preferences",
   "decision_goals",
+  "project_progress",
+  "project_task_threads",
   "decision_goal_participants",
   "decision_goal_bindings",
   "decision_goal_advisor_findings",
@@ -247,7 +299,7 @@ interface GoalRow {
   version: number | string;
 }
 
-type SuggestionRow = Pick<GoalRow, "id" | "title" | "owner_id" | "state" | "updated_at"> & { role: ProjectRole | null };
+type SuggestionRow = Pick<GoalRow, "summary" | "id" | "title" | "owner_id" | "state" | "updated_at"> & { role: ProjectRole | null };
 
 /** Keep the picker off archive snapshots and participant rosters. A cursor is
  * only an ordering boundary. The service still authorizes every returned id. */
@@ -266,7 +318,7 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
   const rank = page.recentIds.length
     ? "CASE g.id " + page.recentIds.map((id, i) => `WHEN ${bind(id)} THEN ${i}`).join(" ") + " ELSE 6 END"
     : "6";
-  let sql = `SELECT g.id, g.title, g.state, g.owner_id, g.updated_at, p.role, ${rank} AS priority
+  let sql = `SELECT g.id, g.title, ${page.cards ? "g.summary" : "NULL AS summary"}, g.state, g.owner_id, g.updated_at, p.role, ${rank} AS priority
     FROM decision_goals g LEFT JOIN decision_goal_participants p
       ON p.workspace_id = g.workspace_id AND p.goal_id = g.id AND p.user_id = ${bind(page.userId ?? null)}
     WHERE g.workspace_id = ${bind(workspace)}`;
@@ -286,7 +338,8 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
     const match = (column: string) => pg
       ? `strpos(lower(${column}), ${bind(query)}) > 0`
       : `instr(lower(${column}), ${bind(query)}) > 0`;
-    sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
+    if (page.cards) sql += ` AND (${match("g.title")} OR ${match("g.summary")})`;
+    else sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
       JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ${bind(workspace)} AND ${match("u.name")}))`;
   }
   sql = "SELECT * FROM (" + sql + ") candidates";
@@ -302,6 +355,7 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
 }
 
 const toSuggestion = (row: SuggestionRow) => ({
+  summary: row.summary,
   id: row.id, title: row.title, state: row.state as ProjectState, ownerId: row.owner_id,
   updatedAt: Number(row.updated_at), role: row.role ?? undefined,
 });
@@ -574,6 +628,32 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
   );
 
   return sqliteRepositoryOf<ProjectsRepository>(database, {
+    progress: (workspace, id) => {
+      const row = sql("SELECT version, payload FROM project_progress WHERE workspace_id=? AND project_id=?")
+        .get(workspace, id) as { version: number; payload: string } | undefined;
+      return row && { version: row.version, payload: row.payload };
+    },
+    saveProgress: (workspace, id, expected, payload) => {
+      const result = expected === 0
+        ? sql("INSERT INTO project_progress VALUES (?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, id, payload)
+        : sql("UPDATE project_progress SET payload=?,version=version+1 WHERE workspace_id=? AND project_id=? AND version=?").run(payload, workspace, id, expected);
+      return Number(result.changes) === 1;
+    },
+    threads: (workspace, tasks) => {
+      const rows = sql("SELECT task_id AS taskId, conversation, root FROM project_task_threads WHERE workspace_id=? AND task_id IN (SELECT value FROM json_each(?))")
+        .all(workspace, JSON.stringify(tasks)) as unknown as { taskId: string; conversation: string; root: string }[];
+      return rows.map(({ taskId, conversation, root }) => ({ taskId, conversation, root }));
+    },
+    attachThread: (workspace, ref) => Number(sql("INSERT INTO project_task_threads VALUES (?,?,?,?) ON CONFLICT DO NOTHING")
+      .run(workspace, ref.taskId, ref.conversation, ref.root).changes) === 1,
+    personal: (workspace, user, scope) => sql("SELECT version, payload FROM project_preferences WHERE workspace_id=? AND user_id=? AND scope=?")
+      .get(workspace, user, scope) as { version: number; payload: string } | undefined,
+    savePersonal: (workspace, user, scope, expected, payload) => {
+      const result = expected === 0
+        ? sql("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES (?,?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, user, scope, payload)
+        : sql("UPDATE project_preferences SET payload=?,version=version+1 WHERE workspace_id=? AND user_id=? AND scope=? AND version=?").run(payload, workspace, user, scope, expected);
+      return Number(result.changes) === 1;
+    },
     insertGoal: (goal, participants, bindings = []) => {
       insertGoalStmt.run(
         goal.id, goal.workspaceId, goal.title, goal.summary, goal.state, goal.ownerId, goal.deadlineAt,
@@ -737,6 +817,29 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
 
 export function postgresProjects(database: PostgresDatabase): ProjectsRepository {
   return pgRepositoryOf<ProjectsRepository>(database, {
+    progress: async (on, workspace, id) => (await on.query<{ version: number; payload: string }>(
+      "SELECT version, payload FROM project_progress WHERE workspace_id=$1 AND project_id=$2", [workspace, id],
+    )).rows[0],
+    saveProgress: async (on, workspace, id, expected, payload) => {
+      const result = expected === 0
+        ? await on.query("INSERT INTO project_progress VALUES ($1,$2,1,$3) ON CONFLICT DO NOTHING", [workspace, id, payload])
+        : await on.query("UPDATE project_progress SET payload=$1,version=version+1 WHERE workspace_id=$2 AND project_id=$3 AND version=$4", [payload, workspace, id, expected]);
+      return result.rowCount === 1;
+    },
+    threads: async (on, workspace, tasks) => (await on.query<{ taskId: string; conversation: string; root: string }>(
+      'SELECT task_id AS "taskId", conversation, root FROM project_task_threads WHERE workspace_id=$1 AND task_id=ANY($2::text[])', [workspace, tasks],
+    )).rows,
+    attachThread: async (on, workspace, ref) => (await on.query("INSERT INTO project_task_threads VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+      [workspace, ref.taskId, ref.conversation, ref.root])).rowCount === 1,
+    personal: async (on, workspace, user, scope) => (await on.query<{ version: number; payload: string }>(
+      "SELECT version, payload FROM project_preferences WHERE workspace_id=$1 AND user_id=$2 AND scope=$3", [workspace, user, scope],
+    )).rows[0],
+    savePersonal: async (on, workspace, user, scope, expected, payload) => {
+      const result = expected === 0
+        ? await on.query("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES ($1,$2,$3,1,$4) ON CONFLICT DO NOTHING", [workspace, user, scope, payload])
+        : await on.query("UPDATE project_preferences SET payload=$4,version=version+1 WHERE workspace_id=$1 AND user_id=$2 AND scope=$3 AND version=$5", [workspace, user, scope, payload, expected]);
+      return result.rowCount === 1;
+    },
     insertGoal: async (on, goal, participants, bindings = []) => {
       await on.query(
         `INSERT INTO decision_goals

@@ -1,4 +1,4 @@
-//! The person's own agent programs on this computer (decision 0149): found, tried and connected in the settings, asked
+//! The person's own agent programs on this computer (decision 0152): found, tried and connected in the settings, asked
 //! and answered in a conversation, chosen between in the composer, and what is said when a computer is not there.
 //!
 //! No program of the person is started. `OWS_TOUR_AGENT` is the pretended one, which

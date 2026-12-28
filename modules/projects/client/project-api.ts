@@ -33,9 +33,9 @@ export const projectApi = {
     return callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, { bindingTargets });
   },
 
-  listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number }) {
+  listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number; query?: string; suggestionCursor?: { updatedAt: number; id: string } }) {
     type Card = Pick<ProjectRecord, "id" | "title" | "summary" | "updatedAt">;
-    return callCapability<{ cards: Card[] }>(PROJECT_CAPABILITIES.goalList, { ...filter, cards: true });
+    return callCapability<{ cards: Card[]; nextCursor?: { updatedAt: number; id: string } }>(PROJECT_CAPABILITIES.goalList, { ...filter, cards: true });
   },
 
   listGoals(filter?: {
@@ -49,6 +49,10 @@ export const projectApi = {
       PROJECT_CAPABILITIES.goalList,
       filter ?? {},
     );
+  },
+
+  progress(input: import("@open-workspace/core/projects").ProgressChange) {
+    return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.progressChange, input);
   },
 
   getGoal(projectId: string, scheduleZone?: string): Promise<ProjectRecord> {
@@ -67,6 +71,7 @@ export const projectApi = {
   },
 
   updateGoal(input: {
+    work?: NonNullable<ProjectRecord["plan"]>["work"];
     projectId: string;
     title?: string;
     summary?: string | null;
@@ -175,6 +180,7 @@ export const projectApi = {
     title?: string;
     audience?: string;
     prompt?: string;
+    weekly?: boolean;
     purpose?: "progress" | "retrospective";
     useModel?: boolean;
     reviewNotes?: string;
@@ -194,17 +200,17 @@ export const projectApi = {
     );
   },
 
-  grantShare(projectId: string, subject: Subject, role: Role): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+  grantShare(projectId: string, subject: Subject, role: Role, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
       PROJECT_CAPABILITIES.goalShareGrant,
-      { projectId, subject, role },
+      { projectId, subject, role, progressOnly },
     );
   },
 
-  revokeShare(projectId: string, subject: Subject): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+  revokeShare(projectId: string, subject: Subject, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
       PROJECT_CAPABILITIES.goalShareRevoke,
-      { projectId, subject },
+      { projectId, subject, progressOnly },
     );
   },
 

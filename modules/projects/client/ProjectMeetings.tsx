@@ -85,7 +85,7 @@ function InstantRoom({ goal, task, people, close }: {
 }
 
 export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], visible: boolean, date: string,
-  reload: () => void, openTask: (item: ProjectItem) => void, initial?: Request) {
+  reload: () => void, openTask: (item: ProjectItem) => void, initial?: Request, matches?: ProjectItem[]) {
   const t = useT();
   const session = useSession();
   const locale = useLocale();
@@ -166,6 +166,8 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
       <div className="pt-native">
         <Calendar scope={goal.scheduleId} date={request?.date ?? activeDate} writable={writable}
           deadline={goal.deadlineAt ? local(Date.parse(goal.deadlineAt)) : undefined}
+          matchingTasks={matches && new Set(matches.filter(item => item.kind === "task").map(item => item.id))}
+          matchingEvents={matches && new Set(matches.filter(item => item.kind === "event").map(item => item.id))}
           people={people} request={request} {...sources} onDateChange={request ? undefined : remember}
           toggleFeatured={writable ? toggleFeatured : undefined}
           openItem={id => {

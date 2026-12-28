@@ -1,9 +1,11 @@
+import { projectPeople } from "./project-groups";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
 import { SourceLink } from "./ProjectLinks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -12,7 +14,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { AppWindow, Archive, ArrowLeft, Check, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
+import { AppWindow, Archive, ArrowLeft, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, type ProjectRecord, type GoalAdvisorFinding, type GoalReportArtifact, type GoalShareGrantView, type GoalWatch } from "@open-workspace/core/projects";
@@ -25,14 +27,14 @@ import { Materials } from "./Materials";
 import { ProjectForm } from "./ProjectForm";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { ProjectGraph } from "./ProjectGraph";
+import { PublishedProgress } from "./ProjectProgress";
 import { ProjectOverview } from "./ProjectOverview";
 import { ProjectApprovals } from "./ProjectApprovals";
 import { ProjectSections } from "./ProjectSections";
 import { Stakeholders } from "./Stakeholders";
+import { ProjectTabs, projectTabs } from "./ProjectTabs";
+import { CurrentProjectPreferences, useProjectPreferences } from "./use-project-preferences";
 
-const mainTabs = ["overview", "communication", "people", "progress", "approvals", "graph"] as const;
-const moreTabs = ["related", "reference", "review", "automation"] as const;
-const tabs = [...mainTabs, ...moreTabs] as const;
 function formatWhen(value: string | number | undefined, locale: string): string {
   if (value === undefined || value === "") return "";
   const ms = typeof value === "number" ? value : Date.parse(value);
@@ -134,7 +136,7 @@ export function ProjectDashboard({
   const identity = useProjectIdentity();
   // Keep unfinished review notes while moving between tabs of this project.
   const [reviewNotes, setReviewNotes] = useState("");
-  const [moreOpen, setMoreOpen] = useState(false);
+  const preferences = useProjectPreferences(projectId);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
   useEffect(() => {
@@ -143,10 +145,8 @@ export function ProjectDashboard({
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);
-  const extraTab = moreTabs.find(tab => tab === view);
-  const section = tabs.find(tab => tab === view) ?? "overview";
-  function setSection(tab: typeof tabs[number]) {
-    setMoreOpen(false);
+  const section = projectTabs.find(tab => tab === view) ?? "overview";
+  function setSection(tab: typeof projectTabs[number]) {
     const path = "#/projects/p/" + encodeURIComponent(projectId);
     location.hash = tab === "overview" ? path : path + "?section=" + tab;
   }
@@ -231,7 +231,7 @@ export function ProjectDashboard({
       setGoal(undefined);
     }).finally(() => { if (generation === request.current) setLoading(false); });
   }, [projectId]);
-  useLiveEvents(["authorization.access.changed", ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
+  useLiveEvents(["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
     clearTimeout(initial.current);
     initial.current = undefined;
     void loadAll();
@@ -304,15 +304,15 @@ export function ProjectDashboard({
   }
 
   if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
-  if (!goal) return <p className="dc-error" role="alert">{error || t("projects.workspace.notFound")}</p>;
+  if (!goal) return <PublishedProgress key={projectId} projectId={projectId}/>;
 
   const watchFiles = new Map(goal.bindings.filter(item => item.resource.type === FILE_RESOURCE)
     .map(item => [item.resource.id, item.title ?? files.find(file => file.id === item.resource.id)?.name ?? t("projects.file")]));
   const selectedFile = watchFiles.has(watchFile) ? watchFile : "";
   const { focus: focusFindings, other: otherFindings } = buildDisplayFindings(findings);
-  const sharedGroupsAndDepts = shares.filter((s) => s.subject.kind !== "user");
-  const visibleAvatars = goal.participants.slice(0, 3);
-  const extraCollaborators = Math.max(0, goal.participants.length - visibleAvatars.length) + sharedGroupsAndDepts.length;
+  const collaborators = projectPeople(goal);
+  const visibleAvatars = collaborators.slice(0, 3);
+  const extraCollaborators = collaborators.length - visibleAvatars.length;
 
   const actions = <>
     {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost prj-edit"
@@ -324,7 +324,7 @@ export function ProjectDashboard({
     {canCollect && (
       <button
         type="button"
-        className="dc-primary dg-btn prj-briefing"
+        className="dg-btn dg-btn-ghost prj-briefing"
         disabled={busy !== ""}
         data-testid="goal-open-report-modal-btn"
         aria-label={t("projects.workspace.generateReportCta")}
@@ -493,20 +493,14 @@ export function ProjectDashboard({
         <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}><X size={16}/></button>
       </p>}
       {error && <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>{error}</p>}
-      <nav className="prj-tabs" aria-label={goal.title}>
-        {mainTabs.map(tab => <button key={tab} type="button" className="prj-tab" aria-current={section === tab ? "page" : undefined}
-          onClick={() => setSection(tab)}>{t(`projects.nav.${tab}`)}</button>)}
-        <Popover open={moreOpen} onOpenChange={setMoreOpen} triggerClassName={extraTab ? "prj-overflow selected" : "prj-overflow"}
-          trigger={<>{extraTab ? t(`projects.nav.${extraTab}`) : t("projects.nav.more")}<ChevronDown size={16} aria-hidden/></>}>
-          <div className="prj-menu">
-            {moreTabs.map(tab => <button key={tab} type="button" aria-current={section === tab ? "page" : undefined}
-              onClick={() => setSection(tab)}>{t(`projects.nav.${tab}`)}{tab === section && <Check size={16} aria-hidden/>}</button>)}
-          </div>
-        </Popover>
-      </nav>
+      <CurrentProjectPreferences.Provider value={preferences}>
+      <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection}/>
       <div className="prj-body" key={section} role="region" aria-label={goal.title + " · " + t(`projects.nav.${section}`)} tabIndex={0}>
+      {section === "related" && <div className="prj-actions">
+        <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>{t("projects.pulse.link")}<ChevronRight size={16}/></a>
+      </div>}
       {section === "overview" ? (
-        <ProjectOverview goal={goal} files={files} watches={watches} select={setSection}
+        <ProjectOverview reload={loadAll} goal={goal} files={files} watches={watches} select={setSection}
           materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll}/>}
           checks={<section className="dg-card" data-testid="goal-advisor-section">
             <div className="dg-card-head">
@@ -698,12 +692,13 @@ export function ProjectDashboard({
       ) : section === "graph" ? (
         <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess}/>
       ) : section === "people" ? (
-        <Stakeholders goal={goal} currentUserId={currentUserId} reload={loadAll}/>
+        <Stakeholders share={() => setShareOpen(true)} goal={goal} currentUserId={currentUserId} reload={loadAll}/>
       ) : section === "approvals" ? (
         <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll}/>
       ) : <ProjectSections editProject={() => setEditing(true)} section={section} goal={goal} canEdit={canCollect}
         reviewNotes={reviewNotes} setReviewNotes={setReviewNotes} reload={loadAll}/>}
       </div>
+      </CurrentProjectPreferences.Provider>
       {editing && <ProjectForm workspaceId={goal.workspaceId} project={goal} close={() => setEditing(false)}
         saved={() => { setEditing(false); void loadAll(); }}/>}
       {removing && <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>

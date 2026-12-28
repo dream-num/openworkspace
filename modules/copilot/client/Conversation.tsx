@@ -674,7 +674,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   const enterprise = useAvailability();
   const organizationOff = store.personal ? undefined : enterprise;
   const setupNeeded = organizationOff?.state === "not_enabled" || organizationOff?.state === "not_configured";
-  // A program on the person's own computer can answer, also where the organization has no model (decision 0149).
+  // A program on the person's own computer can answer, also where the organization has no model (decision 0152).
   const ownPrograms = !setupStore && !store.personal;
   const devices = useDevices({ watched: true, off: !ownPrograms });
   const answering = devices.main;

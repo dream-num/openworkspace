@@ -1,4 +1,13 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Cell, TaskContext, TaskProperties } from "./WorkCells";
+import { DependencyPreview, TaskLink, TaskHandoff } from "./TaskHandoff";
+import { TaskDiscussion } from "./TaskDiscussion";
+import { PlanningTools } from "./ProjectProgress";
+import { WorkTools } from "./WorkViews";
+import { Complete, groups, Rename, SelectItem, WorkBoard } from "./WorkBoard";
+import { columnsOf, columnWidth } from "./WorkFields";
+import { useWork, type Work } from "./use-work";
+import "./project-work.css";
 import { PlanControls } from "./ProjectPlan";
 import { TaskTimes, useProjectMeetings, useTaskTimes } from "./ProjectComposer";
 import { hasRoom, useScheduleSurface } from "./ProjectMeetings";
@@ -16,7 +25,7 @@ import { displayNumber, displayTimeZone } from "@open-workspace/client-core/loca
 import { displayDate, displayDateFormatter } from "@open-workspace/client-core/model";
 import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Video, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Maximize, Minimize, Search, ZoomIn, ZoomOut, CenterFocus, ArrowLeft } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Video, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, X, ListChecks, Maximize, Minimize, Search, ZoomIn, ZoomOut, CenterFocus, ArrowLeft } from "@open-workspace/client-core/ui/icons";
 import { addDays, calendarDays, createTimeService, instant, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
 import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
@@ -461,12 +470,20 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
   </>;
 }
 
-function ScheduleList({ items, edit, open, filtered }: {
+function ScheduleList({ items, edit, open, filtered, w }: {
+  w: Work;
   open(item: ProjectItem): void;
   items: ProjectItem[]; edit?: (item: ProjectItem) => void; filtered: boolean;
 }) {
   const t = useT(), locale = useLocale();
   const [page, setPage] = useState(0);
+  const [renaming, rename] = useState("");
+  const subject = useRef<HTMLDivElement>(null);
+  function closeRename() {
+    rename("");
+    const row = subject.current;
+    requestAnimationFrame(() => row?.querySelector("a")?.focus());
+  }
   const size = 50;
   const pages = Math.ceil(items.length / size);
   const current = Math.min(page, Math.max(0, pages - 1));
@@ -480,35 +497,105 @@ function ScheduleList({ items, edit, open, filtered }: {
     if (start !== end) return start + " – " + end;
     return item.allDay ? start : start + " · " + hour(item.start) + " – " + hour(item.end);
   }
-  return <div className="pt-list">
-    <div className="pt-columns">
-      <span>{t("projects.plan.item")}</span><span>{t("projects.team.owner")}</span>
-      <span>{t("projects.plan.dates")}</span><span>{t("projects.filter.state")}</span>
+  const columns = columnsOf(w.view, w.work.fields).slice().sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  const drag = useRef<{ x: number; width: number; scale: number } | undefined>(undefined);
+  function resize(field: string, width?: number) {
+    const value = width === undefined ? undefined : Math.round(Math.min(480, Math.max(96, width)));
+    w.update({ columns: columns.map(c => c.field === field ? { ...c, width: value } : c) });
+  }
+  let offset = 296;
+  const cells = columns.map(column => {
+    const width = columnWidth(column);
+    const style = column.pinned ? { insetInlineStart: offset } : undefined;
+    offset += width;
+    return { ...column, style, width };
+  });
+  const layout = { gridTemplateColumns: "296px " + cells.map(c => c.width + "px").join(" ") };
+  const visible = items.slice(current * size, (current + 1) * size);
+  const sections = w.group ? groups(w, visible) : [{ id: "", name: "", items: visible, color: "slate" }];
+  return <div className="pt-list pw-table">
+    <div className="pw-scroll">
+      <div className="pt-columns" style={layout}>
+        <span>{t("projects.plan.item")}</span>
+        {cells.map(({ field, style, width }) => <div key={field} className="pw-column-head" style={style} data-fixed={!!style}>
+          <button type="button"
+          onClick={() => {
+            const sort = w.view.sorts.find(s => s.field === field);
+            w.update({ sorts: sort?.desc ? [] : [{ field, desc: !!sort }] });
+          }}>{field === "due" ? t("projects.plan.dates") : w.model.names.get(field)}{w.view.sorts.map(sort => sort.field === field && (sort.desc ? " ↓" : " ↑"))}</button>
+          <span className="pw-resize" role="separator" aria-orientation="vertical" tabIndex={0}
+            aria-label={w.label("width") + " · " + w.model.names.get(field)} aria-valuemin={96} aria-valuemax={480} aria-valuenow={width}
+            onDoubleClick={() => resize(field)} onPointerDown={e => {
+              if (e.button !== 0) return;
+              drag.current = { x: e.clientX, width, scale: getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1 };
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }} onPointerMove={e => {
+              const start = drag.current;
+              if (start && e.currentTarget.hasPointerCapture(e.pointerId)) resize(field, start.width + (e.clientX - start.x) * start.scale);
+            }} onLostPointerCapture={() => { drag.current = undefined; }}
+            onKeyDown={e => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+              resize(field, width + ((e.key === "ArrowRight") !== rtl ? 8 : -8));
+            }}/>
+        </div>)}
+      </div>
+      {!items.length && <p className="pt-empty">{t(filtered ? "projects.plan.noResults" : "projects.panel.empty.progress")}</p>}
+      {sections.map(section => <Fragment key={section.id}>
+        {w.group && <button type="button" className="pw-heading" aria-expanded={!w.collapsed.includes(section.id)}
+          onClick={() => w.collapse(w.collapsed.includes(section.id) ? w.collapsed.filter(key => key !== section.id) : [...w.collapsed, section.id])}>
+          <ChevronDown size={16}/><span className="pw-dot" data-tone={section.color}/>{section.name} · {displayNumber(section.items.length)}
+        </button>}
+        {!w.collapsed.includes(section.id) && section.items.map((item, index) => {
+          const state = stateOf(item);
+          const label = dates(item);
+          const writable = w.canEdit && item.kind === "task" && item.editable && item.status === "open";
+          const editing = writable && renaming === item.id;
+          return <div className="pt-entry" key={[item.kind, item.id, item.start].join("/")} data-state={state} style={layout}>
+            <div ref={editing ? subject : undefined} className="pw-inline pw-subject">
+              <SelectItem item={item} w={w}/>
+              {item.kind === "task" ? <Complete w={w} item={item}/> : hasRoom(item) ? <Video size={18}/> : <CalendarDays size={18}/>}
+              {editing ? <Rename w={w} initial={item.title} label={w.label("title")} close={closeRename}
+                save={title => w.edit(item, { title })}/> : <>
+                <a href={item.href} title={item.title} aria-keyshortcuts={writable ? "F2" : undefined} onKeyDown={event => {
+                  if (event.key === " ") { event.preventDefault(); open(item); }
+                  if (writable && event.key === "F2") { event.preventDefault(); rename(item.id); }
+                }} onClick={event => {
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); open(item); }
+                }}><bdi>{item.title}</bdi></a>
+                {writable && <button type="button" className="pw-edit" aria-label={w.label("edit") + " · " + item.title}
+                  disabled={w.busy} onClick={() => rename(item.id)}><Pencil size={16}/></button>}
+              </>}
+            </div>
+            {cells.map(({ field, style }) => <div key={field} style={style} data-fixed={!!style} className="pw-data"
+              onCopy={event => {
+                if (!(event.target instanceof Element) || !event.target.closest(".pw-cell")) return;
+                const raw = w.model.values(item, field);
+                const options = w.model.options.get(field);
+                const text = raw.map(id => options?.find(option => option.id === id)?.name ?? id)
+                  .join(w.model.fields.get(field)?.kind === "range" ? " – " : ", ");
+                event.clipboardData.setData("text/plain", text);
+                event.preventDefault();
+              }}
+              onPaste={event => {
+                if (!w.canEdit || !(event.target instanceof Element) || !event.target.closest(".pw-cell")) return;
+                event.preventDefault();
+                w.paste(section.items.slice(index), cells.slice(cells.findIndex(cell => cell.field === field)).map(cell => cell.field), event.clipboardData.getData("text/plain"));
+              }}>
+              {field === "due" ? edit && item.kind === "task" && item.editable && item.status === "open" ?
+                <button type="button" className="pt-edit-date" data-empty={item.start === undefined}
+                  title={t("projects.plan.adjust")} onClick={() => edit(item)}>{label}</button> : <span>{label}</span>
+                : item.kind !== "task" && field !== "state" && field !== "id" ? null : <Cell w={w} item={item} id={field}/>}
+            </div>)}
+          </div>;
+        })}
+      </Fragment>)}
     </div>
-    {!items.length && <p className="pt-empty">{t(filtered ? "projects.plan.noResults" : "projects.panel.empty.progress")}</p>}
-    {items.slice(current * size, (current + 1) * size).map(item => {
-      const state = stateOf(item);
-      const label = dates(item);
-      const status = state === "done" ? "projects.panel.status.done" : state === "late" ? "projects.summary.overdue"
-        : state === "event" ? "projects.panel.kind.event" : "projects.panel.status.open";
-      return <div className="pt-entry" key={[item.kind, item.id, item.start].join("/")} data-state={state}>
-        <a href={item.href} title={item.title} onClick={event => {
-          if (!event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); open(item); }
-        }}>
-          {state === "event" ? hasRoom(item) ? <Video size={18}/> : <CalendarDays size={18}/> : state === "done" ? <Check size={18}/> : <ListChecks size={18}/>}
-          <bdi>{item.title}</bdi>
-        </a>
-        {item.assigneeId || item.assignee ? <PersonChip id={item.assigneeId} name={item.assignee}/> : <bdi>—</bdi>}
-        {edit && item.kind === "task" && item.editable && item.status === "open" ?
-          <button type="button" className="pt-edit-date" data-empty={item.start === undefined}
-            title={t("projects.plan.adjust")} onClick={() => edit(item)}>{label}</button> : <span>{label}</span>}
-        <span className="pt-state">{t(status)}</span>
-      </div>;
-    })}
     {pages > 1 && <div className="pt-pages">
-      <button type="button" aria-label={t("projects.panel.previous")} disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={18}/></button>
+      <button type="button" aria-label={t("projects.graph.previous")} disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={18}/></button>
       <span>{displayNumber(current + 1)} / {displayNumber(pages)}</span>
-      <button type="button" aria-label={t("projects.panel.next")} disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}><ChevronRight size={18}/></button>
+      <button type="button" aria-label={t("projects.graph.next")} disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}><ChevronRight size={18}/></button>
     </div>}
   </div>;
 }
@@ -530,26 +617,20 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
     const linked = event && goal.bindings.some(b => b.resource.type === DISCUSSION_EVENT && b.resource.id === event);
     return { date, request: linked ? { kind: "open" as const, date, event, occurrence } : undefined };
   });
-  const [view, setView] = useState<"list" | "gantt" | "calendar">(() => {
-    if (arrival) return "calendar";
-    // Returning from Calendar restores the last selected progress view.
+  const [initialView] = useState(() => {
+    if (arrival) return "calendar" as const;
     const previous = history.state?.projectProgress;
-    return previous?.id === goal.id && (previous.tab === "calendar" || previous.tab === "gantt") ? previous.tab : "list";
+    if (previous?.id !== goal.id) return;
+    if (previous.tab === "calendar" || previous.tab === "gantt" || previous.tab === "board") return previous.tab as "calendar" | "gantt" | "board";
   });
-  useEffect(() => {
-    history.replaceState({ ...history.state, projectProgress: { id: goal.id, tab: view } }, "");
-  }, [goal.id, view]);
   const meeting = useProjectMeetings();
   const [mark, setMark] = useState<ProjectMilestone>();
   const [planning, setPlanning] = useState(false);
-  const calendar = view === "calendar";
   const [adjusting, setAdjusting] = useState<ProjectItem>();
   const [focusRequest, setFocusRequest] = useState(0);
   const [track, setTrack] = useState(true);
   const [compare, setCompare] = useState(true);
   const [zoom, setZoom] = useState(0);
-  const [filter, setFilter] = useState("");
-  const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   const host = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -564,6 +645,13 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       tasks: tasks.length, completed: tasks.filter(item => item.status === "done").length,
     };
   }, [rows]);
+  const w = useWork(goal, allTasks, initialView, reload, saved);
+  const { layout: view, scope: filter, query } = w.view;
+  const calendar = view === "calendar";
+  const setView = (layout: typeof view) => w.update({ layout, hidden: [] });
+  useEffect(() => {
+    history.replaceState({ ...history.state, projectProgress: { id: goal.id, tab: view } }, "");
+  }, [goal.id, view]);
   const timeline = useTimelineData(goal, rows, month.today, view === "gantt");
   const { dated } = timeline;
   function fitProject() {
@@ -576,28 +664,48 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
     setFocusRequest(value => -Math.abs(value) - 1);
   }
   const items = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
+    if (view === "board") return w.model.sorted(allTasks, w.view);
     const all = view === "list" || view === "gantt" && compare ? [...unscheduled, ...dated] : dated;
-    const matches = all.filter(item => item.status !== "dismissed" && (!term || item.title.toLocaleLowerCase().includes(term))
-      && (!filter || (filter === "open" ? item.kind === "task" && item.status !== "done" : filter === item.kind)));
-    // Keep the order within each group and leave the timeline in date order.
-    if (view === "list") matches.sort((a, b) => Number(a.status === "done") - Number(b.status === "done"));
-    return matches;
-  }, [dated, unscheduled, query, filter, view, compare]);
+    const active = all.filter(item => item.status !== "dismissed");
+    return view === "list" ? w.model.sorted(active, w.view) : active.filter(item => w.model.matches(item, w.view));
+  }, [dated, unscheduled, allTasks, w.model, w.view, view, compare]);
   const heading = displayDate(calendarDays(displayTimeZone()).start(timeline.center || month.today), locale, { year: "numeric", month: "long" });
   const hasBaseline = !!goal.plan?.baselines?.length;
   const progress = t("projects.plan.completedCount", { done: completed, count: tasks });
   const canEdit = goal.canEdit && goal.state === "active";
-  const surface = useScheduleSurface(goal, allTasks, calendar, arrival?.date ?? month.today, reload, setAdjusting, arrival?.request);
+  const surface = useScheduleSurface(goal, allTasks, calendar, arrival?.date ?? month.today, reload, setAdjusting, arrival?.request,
+    calendar && (query || filter || w.view.filters.length) ? items : undefined);
+  const requested = new URLSearchParams(location.hash.split("?")[1]).get("task");
+  const followed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!requested || followed.current === requested) return;
+    const item = allTasks.find(task => task.id === requested);
+    if (item) {
+      followed.current = requested;
+      setAdjusting(item);
+    }
+  }, [requested, allTasks]);
+  const activeItem = adjusting && allTasks.find(task => task.id === adjusting.id);
+  const sequence = activeItem ? items.filter(item => item.kind === "task") : [];
+  function closeTask() {
+    setAdjusting(undefined);
+    if (requested) {
+      const params = new URLSearchParams(location.hash.split("?")[1]);
+      params.delete("task");
+      history.replaceState(history.state, "", location.hash.split("?")[0] + "?" + params);
+      followed.current = null;
+    }
+  }
+  const position = sequence.findIndex(item => activeItem?.id === item.id);
   const openMark = (existing?: ProjectMilestone) => setMark(existing ?? {
     id: crypto.randomUUID(), date: view === "gantt" && timeline.center ? timeline.center : month.today, title: "", done: false, taskIds: [],
   });
   return <section ref={host} className="pt-schedule" aria-label={t("projects.panel.title.progress")}>
     <div className="pt-tools pt-primary">
       <div className="pt-switch" role="group" aria-label={t("projects.panel.title.progress")}>
-        {(["list", "gantt", "calendar"] as const).map(mode => <button type="button" key={mode}
+        {(["list", "board", "gantt", "calendar"] as const).map(mode => <button type="button" key={mode}
           aria-pressed={view === mode} onClick={() => setView(mode)}>
-          {t(mode === "list" ? "projects.plan.list" : mode === "calendar" ? "projects.panel.kind.calendar" : "projects.panel.gantt")}
+          {t(mode === "list" ? "projects.plan.list" : mode === "board" ? "projects.work.board" : mode === "calendar" ? "projects.panel.kind.calendar" : "projects.panel.gantt")}
         </button>)}
       </div>
       <button type="button" className="pp-overview" aria-expanded={planning} onClick={() => setPlanning(!planning)}>
@@ -609,16 +717,20 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
         <ChevronDown size={16} aria-hidden/>
       </button>
       <div className="pt-controls">
-        {!calendar && <><label className="pt-search"><Search size={16}/><input type="search" value={query} onChange={e => setQuery(e.target.value)}
+        <label className="pt-search"><Search size={16}/><input type="search" value={query} onChange={e => w.update({ query: e.target.value })}
           aria-label={t("projects.plan.search")} placeholder={t("projects.plan.search")}/></label>
-        <SelectControl className="ow-ui-select" value={filter} aria-label={t("projects.plan.filter")} onChange={e => setFilter(e.target.value)}>
+        <SelectControl className="ow-ui-select" value={filter} aria-label={t("projects.plan.filter")} onChange={e => w.update({ scope: e.target.value })}>
           <option value="">{t("projects.plan.all")}</option><option value="open">{t("projects.plan.focus")}</option>
           <option value="task">{t("projects.panel.kind.task")}</option><option value="event">{t("projects.panel.kind.event")}</option>
-        </SelectControl></>}
+        </SelectControl>
         {actions({ newEvent: surface.create ? () => surface.create?.() : undefined, instant: meeting ? () => surface.start() : undefined, milestone: openMark })}
       </div>
     </div>
-    {planning && <PlanControls goal={goal} edit={editGoal} reload={reload}/>}
+    <WorkTools w={w} items={items}/>
+    {planning && <>
+      <PlanControls goal={goal} edit={editGoal} reload={reload}/>
+      <PlanningTools goal={goal} reload={reload}/>
+    </>}
     {mark && <PlanControls goal={goal} initial={mark} dismiss={() => setMark(undefined)} reload={reload}/>}
     {view === "gantt" && <div className="pt-tools pt-timeline">
       <div className="pt-controls">
@@ -631,7 +743,7 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       <div className="pt-controls">
         <button type="button" className="pt-compare" aria-pressed={track} onClick={() => setTrack(!track)}>
           <CalendarDays size={16}/>{t("projects.plan.track")}</button>
-        {!!unscheduled.length && <button type="button" className="pt-undated" onClick={() => { setQuery(""); setFilter(""); setView("list"); }}>
+        {!!unscheduled.length && <button type="button" className="pt-undated" onClick={() => { w.update({ query: "", scope: "", layout: "list" }); }}>
           {t("projects.plan.unscheduled")} · {displayNumber(unscheduled.length)}</button>}
         {hasBaseline && <button type="button" className="pt-compare" aria-pressed={compare} onClick={() => setCompare(!compare)}>
           {compare && <Check size={16}/>}{t("projects.plan.compare")}</button>}
@@ -643,15 +755,18 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       </div>
     </div>}
     {timeline.failed && <p className="pp-alert" role="status">{t("projects.summary.unavailable")}</p>}
-    {view === "list" ? <ScheduleList key={JSON.stringify([query, filter])} items={items}
-      open={surface.open} edit={canEdit ? setAdjusting : undefined} filtered={!!query || !!filter}/>
+    {view === "board" ? <WorkBoard reload={reload} w={w} items={items} open={surface.open}/>
+      : view === "list" ? <ScheduleList w={w} key={JSON.stringify([query, filter, w.view.filters, w.view.sorts])} items={items}
+      open={surface.open} edit={canEdit ? setAdjusting : undefined} filtered={!!query || !!filter || !!w.view.filters.length}/>
       : calendar ? (!surface.create && <ProjectMonth key={month.month} month={month} items={items} deadline={deadline} inspect={surface.open}/>)
       : <Gantt track={track} mark={canEdit ? openMark : undefined} compare={compare && hasBaseline} goal={goal} reload={reload} saved={saved} adjust={surface.open} create={create} focusRequest={focusRequest} searching={!!query.trim()} timeline={timeline} items={items} zoom={zoom} deadline={deadline}/>}
-    {adjusting && <TaskTiming goal={goal} reload={reload} task={adjusting} close={() => setAdjusting(undefined)}
-      editable={!!(canEdit && adjusting.editable && adjusting.status === "open")}
+    {activeItem && <TaskTiming key={activeItem.id} w={w} goal={w.current}
+      previous={position > 0 ? () => setAdjusting(sequence[position - 1]) : undefined}
+      next={position >= 0 && position + 1 < sequence.length ? () => setAdjusting(sequence[position + 1]) : undefined} reload={reload} task={activeItem} close={closeTask}
+      editable={!!(canEdit && activeItem.editable && activeItem.status === "open")}
       start={meeting && canEdit ? () => { surface.start(adjusting); setAdjusting(undefined); } : undefined}
       schedule={meeting && canEdit && surface.create ? () => { surface.create?.(adjusting); setAdjusting(undefined); } : undefined}
-      related={surface.related(adjusting, dated)}
+      related={surface.related(activeItem, dated)}
       open={item => { setAdjusting(undefined); surface.open(item); }}/>}
     {surface.surface}
     {composer}
@@ -679,7 +794,8 @@ function TaskDiscussions({ items, open }: { items: ProjectItem[]; open(item: Pro
   </div>;
 }
 
-function TaskTiming({ goal, reload, task, close, editable, start: call, schedule, related, open }: {
+function TaskTiming({ w, goal, reload, task, close, editable, start: call, schedule, related, open, previous, next }: {
+  w: Work; previous?(): void; next?(): void;
   editable: boolean; start?(): void; schedule?(): void; related: ProjectItem[]; open(item: ProjectItem): void;
   goal: ProjectRecord; reload(): void; task: ProjectItem; close(): void }) {
   const t = useT();
@@ -701,7 +817,10 @@ function TaskTiming({ goal, reload, task, close, editable, start: call, schedule
     setBusy(true);
     try {
       if (extras !== initial && !planSaved) {
-        await saveExtras(snapshot, task.id, extras);
+        if (JSON.stringify(taskExtras(goal.plan, task.id)) !== JSON.stringify(initial)) {
+          throw new Error(t("projects.head.changed"));
+        }
+        await saveExtras(goal, task.id, extras);
         setPlanSaved(true);
       }
       if (start !== originalStart || end !== originalEnd) {
@@ -714,18 +833,34 @@ function TaskTiming({ goal, reload, task, close, editable, start: call, schedule
     } catch (reason) { setError(errorText(reason)); }
     finally { setBusy(false); }
   }
-  return <Dialog className="psect-dialog pt-composer" title={t("projects.plan.timing")} onClose={() => { if (!busy) close(); }}>
+  return <Dialog className="psect-dialog pt-composer pw-drawer" title={t("projects.plan.timing")} onClose={() => { if (!busy) close(); }}>
+    <div className="pw-nav pw-inline">
+      <button type="button" disabled={!previous || busy || extras !== initial || start !== originalStart || end !== originalEnd}
+        aria-label={t("projects.plan.previousTask")} onClick={previous}><ChevronLeft size={18}/></button>
+      <button type="button" disabled={!next || busy || extras !== initial || start !== originalStart || end !== originalEnd}
+        aria-label={t("projects.plan.nextTask")} onClick={next}><ChevronRight size={18}/></button>
+      <button type="button" disabled={busy} aria-label={t("workspace.close")} onClick={close}><X size={18}/></button>
+    </div>
     <form className="psect-stack" onSubmit={e => { e.preventDefault(); void save(); }}>
       <strong className="pt-task-name" dir="auto">{task.title}</strong>
-      <div className="pt-choices pt-task-actions">
-        {call && <button type="button" disabled={busy} onClick={call}><Video size={16}/>{t("projects.plan.instant")}</button>}
-        {schedule && <button type="button" disabled={busy} onClick={schedule}><CalendarDays size={16}/>{t("projects.plan.scheduleMeeting")}</button>}
-        <a href={graphLink(goal.id, "todos.item", task.id)}>{t("projects.plan.relations")}</a>
-        <a href={task.href}>{t("projects.plan.taskOpen")}</a>
-      </div>
+      <TaskProperties w={w} item={task}/>
+      <TaskHandoff w={w} item={task}/>
+      <details className="pw-related pt-task-menu">
+        <summary>{t("projects.plan.taskActions")}</summary>
+        <div className="pt-choices pt-task-actions">
+          {call && <button type="button" disabled={busy} onClick={call}><Video size={16}/>{t("projects.plan.instant")}</button>}
+          {schedule && <button type="button" disabled={busy} onClick={schedule}><CalendarDays size={16}/>{t("projects.plan.scheduleMeeting")}</button>}
+          <a href={graphLink(goal.id, "todos.item", task.id)}>{t("projects.plan.relations")}</a>
+          <a href={task.href}>{t("projects.plan.taskOpen")}</a>
+          <TaskLink goalId={goal.id} taskId={task.id}/>
+        </div>
+      </details>
+      <TaskContext w={w} item={task}/>
+      <TaskDiscussion key={task.id} goal={goal} taskId={task.id} reload={reload}/>
       {!!related.length && <TaskDiscussions items={related} open={open}/>}
       {editable && <><TaskTimes times={times} zone={zone} disabled={busy}/>
-      {invalid && <p className="pp-alert">{t("projects.plan.rangeError")}</p>}
+      {invalid ? <p className="pp-alert">{t("projects.plan.rangeError")}</p> :
+        <DependencyPreview goal={goal} taskId={task.id} end={end} zone={zone}/>}
       <fieldset className="pt-fields" disabled={busy || planSaved}>
         <TaskExtras id={task.id} goal={snapshot} value={extras} change={setExtras} first={start.slice(0, 10)} last={end.slice(0, 10)}/>
       </fieldset></>}

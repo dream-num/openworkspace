@@ -16,8 +16,9 @@ import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
-import { available, createProjectGroup, groupDefaults } from "./project-groups";
+import { available, createProjectGroup, groupCreationAllowed, groupDefaults } from "./project-groups";
 import { projectBindings } from "./project-sources";
+import { ProjectTemplate, templateFor } from "./ProjectTemplate";
 import { ProjectReferencePlan } from "./ProjectSections";
 
 interface Props {
@@ -46,10 +47,23 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
   const [people, setPeople] = useState<PickerEntry[]>([]);
   const [history, setHistory] = useState<ProjectRecord[]>([]);
   const [query, setQuery] = useState("");
+  const [template, select] = useState<ProjectRecord>();
+  const [templateEnd, shift] = useState("");
+  const [waiting, pending] = useState(false);
   const [referenceId, setReferenceId] = useState("");
-  const [group, setGroup] = useState(false);
+  const [customGroup, setGroup] = useState<boolean>();
+  const [canCreateGroup, setCanCreateGroup] = useState(false);
+  const group = canCreateGroup && (customGroup ?? people.length > 0);
+  useEffect(() => {
+    if (project || !available("groups")) return;
+    const controller = new AbortController();
+    void groupCreationAllowed(controller.signal).then(result => {
+      if (!controller.signal.aborted) setCanCreateGroup(result.allowed);
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [project]);
   const [chat, setChat] = useState(available("chat"));
-  const [mail, setMail] = useState(true);
+  const [mail, setMail] = useState(false);
   const [notify, setNotify] = useState(false);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<ProjectRecord>();
@@ -75,13 +89,14 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !changed || stale || !title.trim() || created) return;
+    if (busy || waiting || !changed || stale || !title.trim() || created) return;
     setBusy(true);
     setError("");
     try {
+      const layout = !project && template?.plan ? templateFor(template.plan, templateEnd) : project?.plan;
       const details = {
         title: title.trim(), summary: summary.trim(),
-        ...((objective || criteria || project?.plan) && { plan: { milestones: [], dependencies: [], ...project?.plan, objective, criteria } }),
+        ...((objective || criteria || layout) && { plan: { milestones: [], dependencies: [], ...layout, objective, criteria } }),
         ...(deadline && deadline !== original && { deadlineAt: reminderInstant(deadline) }),
       };
       if (project) {
@@ -92,12 +107,12 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       }
       const participants = people.map(person => ({ userId: person.id, role: "contributor" as const }));
       const result = await projectApi.createGoal({
-        ...details, participants, bindings: projectBindings(workspaceId, { referenceId }),
+        ...details, participants: group ? [] : participants, bindings: projectBindings(workspaceId, { referenceId }),
       });
       // Each optional app owns its side effects. Never retry creation when only setup failed.
       const failures: string[] = [];
       if (group) {
-        try { await createProjectGroup(result, { ...groupDefaults(result), mail, chat, notify }); }
+        try { await createProjectGroup(result, { ...groupDefaults(result), mail, chat, notify }, participants); }
         catch (reason) { failures.push(errorText(reason)); }
       }
       void identity.refresh();
@@ -127,6 +142,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       <label>{t("projects.name")}
         <input disabled={busy} autoFocus required dir="auto" value={title} onChange={event => setTitle(limitedInput(event, 240))}/>
       </label>
+      {!project && <ProjectTemplate selected={template} select={select} end={templateEnd} shift={shift} pending={pending}/>}
       <label>{t("projects.summary")}
         <textarea disabled={busy} rows={3} dir="auto" value={summary} onChange={event => setSummary(limitedInput(event, 4000))}/>
       </label>
@@ -155,7 +171,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
           <span>{t("projects.team.owner")}</span>
           <PersonChip id={ownerId} name={owner?.name ?? t("projects.plan.me")} picture={owner?.picture}/>
         </div>}
-        <PeoplePicker floating inputId="project-member-search" kinds={["person"]} label={t("projects.nav.people")} placeholder={t("projects.team.add")}
+        <PeoplePicker floating inputId="project-member-search" kinds={["person"]} label={t("projects.team.title")} placeholder={t("projects.team.add")}
           disabled={busy} exclude={[...(ownerId ? [ownerId] : []), ...people.map(item => item.id)]}
           onPick={person => {
             if (person.guest) return setError(t("projects.team.guest"));
@@ -169,10 +185,11 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
             <button type="button" className="text-button" aria-label={t("projects.form.remove", { name: person.name })}
               onClick={() => setPeople(items => items.filter(item => item.id !== person.id))}>×</button></span>)}</div>}
         {calendar && session && !turnedOff(calendar, session.servicesOff) && <p className="prj-muted">{t("projects.form.calendar")}</p>}
-        {available("groups") && <label className="prj-check">
+        {canCreateGroup && <label className="prj-check">
           <Checkbox checked={group} disabled={busy} onChange={event => setGroup(event.target.checked)}/>{t("projects.form.group")}
         </label>}
         {group && <div className="prj-group-options">
+          <p className="prj-muted">{t("projects.collab.teamHint")}</p>
           {available("chat") && <label className="prj-check">
             <Checkbox checked={chat} disabled={busy} onChange={event => setChat(event.target.checked)}/>{t("projects.team.chat")}
           </label>}
@@ -188,7 +205,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       {error && <p className="error" role="alert">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="text-button" disabled={busy} onClick={cancel}>{t("workspace.cancel")}</button>
-        <button type="submit" className="primary" {...pendingButton(busy, !title.trim() || stale || !changed)}>{t(project ? "projects.save" : "projects.submit")}</button>
+        <button type="submit" className="primary" {...pendingButton(busy, waiting || !title.trim() || stale || !changed)}>{t(project ? "projects.save" : "projects.submit")}</button>
       </div>
     </form>}
   </Dialog>;

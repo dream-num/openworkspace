@@ -1476,7 +1476,7 @@ a.cp-turn-att-card:focus-visible { outline: 2px solid var(--ow-color-focus-ring)
 .cp-prompt a.cp-inline-project { text-decoration: none; }
 .cp-prompt a.cp-inline-project:hover { text-decoration: underline; }
 
-/* The model of the program that answers (decision 0149). Answerer.tsx measures which of its words have room. */
+/* The model of the program that answers (decision 0152). Answerer.tsx measures which of its words have room. */
 .cp-answerer { position: relative; flex: 1 1 0; min-width: 32px; display: flex; justify-content: flex-end; }
 .cp-answerer-rule { position: absolute; inset: 0 0 auto; height: 0; overflow: hidden; visibility: hidden; font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .cp-answerer-rule > span { position: absolute; white-space: nowrap; }

@@ -14,7 +14,7 @@ import type { Devices } from "./devices.ts";
 import type { Runs } from "./runs.ts";
 
 /*
- * The agent programs on people's own computers as capabilities (decision 0149), and the two routes the client on such
+ * The agent programs on people's own computers as capabilities (decision 0152), and the two routes the client on such
  * a computer speaks over.
  */
 

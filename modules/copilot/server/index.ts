@@ -192,7 +192,7 @@ const settings: ServerConfigDefinition[] = [
   ...callHostingSettings,
   // Unified Pending Changes (BP60 Part N): initiation defaults and high-impact deletion thresholds.
   ...pendingChangeSettings,
-  // Agent programs on people's own computers (decision 0149).
+  // Agent programs on people's own computers (decision 0152).
   ...deviceSettings,
 ];
 
@@ -539,7 +539,7 @@ export const copilot: ServerModule = {
     // Finding meeting times and drafting agendas for a Chat space (CA6).
     services.provide(SPACE_MEETING_PLANNER, spaceMeetingPlanner({ models, use: CHAT_USE, log: (error) => app.log.error(error) }));
     services.provide(INSIDE_AGENT_FEED, agentFeed({ repository, policy, work, configuration, ...(requests ? { requests } : {}) }));
-    // The agent programs people connect on their own computers (decision 0149): a turn that one answers is a run here.
+    // The agent programs people connect on their own computers (decision 0152): a turn that one answers is a run here.
     const devices = createDevices({
       repository, configuration, registry, memberships, events, requests, notifications, isOn, now: contextNow, agent: context => agents.ensure(context),
       stopped: workspace => services.find(EMERGENCY_STOP_PORT)?.isActive(workspace), place: context => runsRef?.place(context),

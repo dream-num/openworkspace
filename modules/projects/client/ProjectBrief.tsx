@@ -13,13 +13,12 @@ import { ProjectQuestions } from "./ProjectGraph";
 import "./project-brief.css";
 
 const sections = [
-  { kind: "progress", Icon: CircleCheck, empty: "projects.brief.noneProgress" },
-  { kind: "difference", Icon: MessagesSquare, empty: "projects.brief.noneDifference" },
-  { kind: "risk", Icon: TriangleAlert, empty: "projects.brief.noneRisk" },
+  { kind: "risk", Icon: TriangleAlert },
+  { kind: "difference", Icon: MessagesSquare },
+  { kind: "progress", Icon: CircleCheck },
 ] as const;
 
-export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; facts?: (ProjectSignal & { since?: boolean })[]; pending?: boolean }) {
-  const t = useT();
+export function useProjectDigest(goal: ProjectRecord) {
   const locale = useLocale();
   const configured = useModelsConfigured();
   const rooms = useMemo(() => new Set(goal.bindings.filter(b => b.resource.type === "chat.conversation").map(b => b.resource.id)), [goal]);
@@ -29,8 +28,6 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
   })), [goal]);
   const linked = rooms.size > 0 || goal.bindings.some(b => b.communication);
   const [data, setData] = useState<{ goal: ProjectRecord; digest: ProjectDigest }>();
-  const [expanded, setExpanded] = useState(false);
-  const [showDiscussion, setShowDiscussion] = useState(false);
   const [revision, refresh] = useState(0);
   const [active, setActive] = useState(!document.hidden);
   const lastModel = useRef(0);
@@ -93,11 +90,35 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
     return () => { controller.abort(); window.clearTimeout(timer); window.clearTimeout(retry); };
   }, [goal, revision, linked, active, configured, rooms, locale]);
 
-  const signals: (ProjectSignal & { since?: boolean })[] = [...(digest?.signals ?? []), ...(facts ?? [])];
-  if (!facts && !linked) return null;
-  const loading = pending || (linked && !digest);
+  return { digest, linked, configured };
+}
+
+export function ProjectBrief({ goal }: { goal: ProjectRecord }) {
+  const status = useProjectDigest(goal);
+  return status.linked ? <BriefSignals goal={goal} status={status}/> : null;
+}
+
+export function BriefSignals({ goal, status, facts, pending }: {
+  goal: ProjectRecord;
+  status: ReturnType<typeof useProjectDigest>;
+  facts?: (ProjectSignal & { since?: boolean })[];
+  pending?: boolean;
+}) {
+  const t = useT(), locale = useLocale();
+  const [expanded, setExpanded] = useState(false);
+  const [showDiscussion, setShowDiscussion] = useState(false);
+  const { digest, linked, configured } = status;
+  const signals: (ProjectSignal & { since?: boolean })[] = [...facts ?? [], ...digest?.signals ?? []];
   const partial = digest?.partial;
-  return <section className="pb" aria-label={t(facts ? "projects.brief.title" : "projects.brief.discussion")}>
+  if (!signals.length && !partial) {
+    if (pending) return null;
+    if (linked && !digest) return <LoadingBar label={t("projects.summary.loading")}/>;
+    return facts ? <ProjectQuestions goal={goal}/> : null;
+  }
+  const groups = sections.map(section => ({ ...section, list: signals.filter(s => s.kind === section.kind) }))
+    .filter(section => section.list.length);
+  const remaining = signals.length - groups.length;
+  return <section className="pb" data-open={!!facts || showDiscussion} aria-label={t(facts ? "projects.brief.title" : "projects.brief.discussion")}>
     <header>
       <h2>{configured && <AgentEntryMark size={22}/>}{t(facts ? "projects.brief.title" : "projects.brief.discussion")}</h2>
       {!facts && <button type="button" className="pb-toggle" aria-label={t("projects.brief.discussion")}
@@ -105,13 +126,11 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
       <span>{t("projects.brief.private")} · {partial ? t("projects.brief.partial") : t("projects.brief.access")}</span>
       <ProjectQuestions goal={goal}/>
     </header>
-    <div className="pb-grid">
-      {sections.map(({ kind, Icon, empty }) => {
-        const list = signals.filter(item => item.kind === kind);
+    {!!groups.length && <div className="pb-grid" data-expanded={expanded}>
+      {groups.map(({ kind, Icon, list }) => {
         return <div key={kind} className="pb-section" data-kind={kind}>
           <h3><Icon size={18}/>{t(`projects.brief.${kind}`)} {!!list.length && <span>{list.length}</span>}</h3>
-          {!list.length && (loading ? <LoadingBar label={t("projects.summary.loading")}/> : <p>{t(partial ? "projects.brief.partial" : !linked && kind !== "progress" ? "projects.brief.noDiscussion" : empty)}</p>)}
-          {list.slice(0, expanded ? list.length : 2).map((item, index) => <div key={item.href + index}>
+          {list.slice(0, expanded ? list.length : 1).map((item, index) => <div key={item.href + index}>
             <a href={item.href} title={item.text}><div dir="auto">{item.summary || item.text}</div></a>
             <small>{item.summary && <>{t("projects.brief.ai")} · </>}
               {item.since && <>{t("projects.context.since")} · </>}
@@ -125,10 +144,13 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
           </div>)}
         </div>;
       })}
-    </div>
-    {sections.some(s => signals.filter(item => item.kind === s.kind).length > 2) &&
-      <button type="button" className="pb-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? t("projects.brief.less") : t("projects.brief.more", { count: sections.reduce((n, s) =>
-          n + Math.max(0, signals.filter(item => item.kind === s.kind).length - 2), 0) })}</button>}
+    </div>}
+    {signals.length > 1 && <button type="button" className="pb-more" data-narrow={!remaining}
+      aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? t("projects.brief.less") : <>
+        <span>{t("projects.brief.more", { count: remaining })}</span>
+        <span>{t("projects.brief.more", { count: signals.length - 1 })}</span>
+      </>}
+    </button>}
   </section>;
 }

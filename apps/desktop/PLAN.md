@@ -42,7 +42,7 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 1. **Copilot and the Workspace Agent.** DAT-20.
 2. **Approvals, Projects, Flows and Workbench.** DAT-21.
 3. **Groups, and the person's own sign-in and security.** Admin opens in the browser. DAT-22.
-4. **Agents on the person's computer.** `ows-harness` finds, starts and holds Codex, Claude Code and Antigravity; Settings, the composer's button and the window in Chat ([decision 0149](../../docs/decisions/0149-agents-on-own-computers.md)). DAT-29 to DAT-33. Left: a walk on Windows and Linux, and Claude Code with an account.
+4. **Agents on the person's computer.** `ows-harness` finds, starts and holds Codex, Claude Code and Antigravity; Settings, the composer's button and the window in Chat ([decision 0152](../../docs/decisions/0152-agents-on-own-computers.md)). DAT-29 to DAT-33. Left: a walk on Windows and Linux, and Claude Code with an account.
 
 ## DT8, calls and Meet
 

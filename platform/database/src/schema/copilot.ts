@@ -265,7 +265,7 @@ const reconcileAgentNames = `
 export const copilotDeviceTables = ["copilot_devices", "copilot_device_tasks", "copilot_device_messages"] as const;
 
 /*
- * The agent programs people connected on their own computers (decision 0149), the turns that go to one, and what the
+ * The agent programs people connected on their own computers (decision 0152), the turns that go to one, and what the
  * server and the computer tell each other over a turn, so that either may be in another process. When a computer was
  * last seen and when a turn last heard of it are columns: they change all the time and the rest does not.
  */

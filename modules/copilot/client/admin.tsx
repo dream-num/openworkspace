@@ -19,7 +19,7 @@ export const copilotPages: AdminPage[] = [
     setup: [{ step: platformSteps.agent, Step: lazy(() => import("./SetupAgent")) }],
   },
   // Drawn among the assistant's settings, which an organization without a model reaches too: it is the one that needs a
-  // person's own program most (decision 0149).
+  // person's own program most (decision 0152).
   { id: "copilot.devices", section: "apps", name: "Agents on people’s computers", messages: "copilot", order: 48, unlisted: true, managedSettings: [DEVICE_RULE], privileges: { organization: [ids.copilotAgentsManage, ids.adminSettingsManage] },
     Page: lazy(() => import("./DeviceRulePanel").then(module => ({ default: module.DeviceRulePanel }))) },
   { id: "copilot.setup", section: "apps", name: "Setup help", messages: "copilot", order: 47, unlisted: true, requiresModel: true, requiresSuite: FEATURE_SUITES.aiAssistant, setupHelp: true, Page: lazy(() => import("./SetupHelp")) },

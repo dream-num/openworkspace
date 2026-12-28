@@ -8,7 +8,7 @@ import { holdPlace } from "./timeline-place";
 
 /*
  * What an agent program on the person's own computer does because they mentioned their own assistant here (decision
- * 0149). Only they are given it, so it is kept apart from the timeline. Copilot draws it.
+ * 0152). Only they are given it, so it is kept apart from the timeline. Copilot draws it.
  */
 
 /** Reads the work of one conversation. The place of whoever reads in one of `scrollers` stays while it changes. */

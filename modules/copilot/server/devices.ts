@@ -28,7 +28,7 @@ import { askWords, waitingRequest, type DeviceActInput } from "./runs.ts";
 import { FIND_TOOLS, matchingTools } from "./tool-discovery.ts";
 
 /*
- * The agent programs on people's own computers (decision 0149): who may connect one, the connections, and a turn's way
+ * The agent programs on people's own computers (decision 0152): who may connect one, the connections, and a turn's way
  * to the computer and back. The run stays here with its checks, tools, questions and events. The computer only runs
  * the program and reports what it does.
  *

@@ -1,5 +1,7 @@
 // Calendar's messages in English, their source (ICU MessageFormat).
 export default {
+  "calendar.tasks.addProject": "Add to project",
+  "calendar.tasks.openProject": "Open project",
   "calendar.mail.category.invite": "Invitation",
   "calendar.mail.category.flight": "Flight",
   "calendar.mail.category.hotel": "Hotel",

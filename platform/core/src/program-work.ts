@@ -1,6 +1,6 @@
 /*
  * Work that a person's agent program, as Codex on their own computer, does because they asked their assistant for it
- * in another app (decision 0149). In Chat, `@` their own assistant with "let Codex …" begins one. It is a run of their
+ * in another app (decision 0152). In Chat, `@` their own assistant with "let Codex …" begins one. It is a run of their
  * assistant, private to them. The app shows a small window of it where it was asked, and to nobody else.
  */
 

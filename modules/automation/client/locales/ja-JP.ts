@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "デスクトップ アプリが接続された",
   "flows.event.identity.desktop.ended": "デスクトップ アプリのレポートが送信された",
+  "flows.event.projects.preferences.saved": "個人のプロジェクト設定が保存されました",
   "flows.event.workbench.desk.changed": "ワークベンチの自分のデスクが変更されました",
   "flows.event.organization.starterpack.sharing": "デモの共有設定を変更しました",
   "flows.event.rtc.phone.configured": "ビジネス電話の設定が変更されました",

@@ -1,7 +1,9 @@
 .psect[data-section=communication] { padding-top: 0; container-type: inline-size; }
 .psect[data-section=communication] .psect-tools a { display: inline-flex; align-items: center; gap: 6px; }
 .psect[data-section=communication] .pb-section h3 { font-size: 14px; margin: 0 0 8px; }
-.psect[data-section=communication] .pb-toggle { display: none; }
+.psect[data-section=communication] .pb-toggle { display: flex; padding: 6px; }
+.pb-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.pb[data-open=false] > :not(header) { display: none; }
 .pcom { display: flex; align-items: start; gap: 28px; margin-top: 22px; }
 .pcom > section { min-width: 0; flex: 1; }
 .pcom > .pcom-rooms {
@@ -47,8 +49,6 @@
 @container (max-width: 600px) {
   .psect[data-section=communication] .pb { padding: 12px 14px; }
   .psect[data-section=communication] .pb-toggle { display: flex; margin-inline-start: auto; padding: 8px; }
-  .pb-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
-  .pb:has(.pb-toggle[aria-expanded=false]) > :not(header) { display: none; }
   .pb:has(.pb-toggle) header > span { width: 100%; }
   .psect[data-section=communication] > .psect-header { align-items: center; margin-bottom: 8px; }
   .psect[data-section=communication] .psect-tools { gap: 2px; }

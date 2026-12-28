@@ -1,4 +1,4 @@
-//! Work that a mention of the own assistant in Chat gives to a program on the person's own computer (decision 0149),
+//! Work that a mention of the own assistant in Chat gives to a program on the person's own computer (decision 0152),
 //! with a stand-in for that computer: it is connected over HTTP as the client connects one, and no program is started.
 //! The assistant draws the window of it and Chat gives it its place, so both apps are here.
 //!

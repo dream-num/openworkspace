@@ -210,7 +210,7 @@ AGP-073 meters the inside agent's model costs apart, in the models module's usag
 
 ## Agent programs on people's computers (COP-08, COP-10)
 
-[Decision 0149](../../docs/decisions/0149-agents-on-own-computers.md) says who may use one and why it works this way. `contracts/devices.ts` holds what the page, the server and the desktop client agree on.
+[Decision 0152](../../docs/decisions/0152-agents-on-own-computers.md) says who may use one and why it works this way. `contracts/devices.ts` holds what the page, the server and the desktop client agree on.
 
 - `server/devices.ts` keeps the connections and carries a turn. `turn()` answers a `DeviceTurn`, which `runs.start` takes in the place of the provider: it brings the tools, the approvals and the steps of the run, and the program's words come back as the run's own. The provider of such a run is `device:<connection id>`.
 - What is said and told over a turn is kept in `copilot_device_messages`, one numbered list for each side, so that the computer may reach another process than the one the run is in. Both sides wake each other inside a process and look once a second across processes.

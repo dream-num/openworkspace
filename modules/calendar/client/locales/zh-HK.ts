@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "加入項目",
+  "calendar.tasks.openProject": "開啟項目",
   "calendar.desk.free": "有空",
   "calendar.desk.left": "{date}，{count, plural, =0 {今天沒有其他活動} other {今天還有 # 個活動}}",
   "calendar.desk.more": "還有 {count} 個",

@@ -7,7 +7,7 @@ const laptop = { agent: "codex", deviceName: "Laptop" } as const;
 const anti = { agent: "antigravity", deviceName: "Studio Mac" } as const;
 const all = [studio, laptop, anti];
 
-test("a program is found by the name people give it, in Chinese and English, and by its computer (decision 0149)", () => {
+test("a program is found by the name people give it, in Chinese and English, and by its computer (decision 0152)", () => {
   for (const [words, found] of [
     ["\u8ba9codex\u628a\u5b83\u5efa\u6210 issue", studio], ["Codex, please push it", studio], ["\u7528 Anti \u5efa\u4e00\u4e2a issue", anti], ["ask Antigravity to look", anti],
     ["let Codex on the laptop do it", laptop], ["run it on Laptop", laptop], ["\u5728\u6211\u7684\u7535\u8111\u4e0a\u8dd1\u4e00\u4e0b", studio], ["do it on my computer", studio],

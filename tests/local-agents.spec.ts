@@ -9,7 +9,7 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { clearAttention, SERVER } from "./support/workspace";
 
 /*
- * Agent programs on people's own computers (decision 0149), in Chrome with a stand-in for the desktop client: this file
+ * Agent programs on people's own computers (decision 0152), in Chrome with a stand-in for the desktop client: this file
  * connects a program over HTTP as that client does, says that its computer is there, takes the turns and answers them.
  * No program is started and nothing leaves this machine.
  * - Off by default, and nowhere to be seen. An administrator opens it among the assistant's settings, which an

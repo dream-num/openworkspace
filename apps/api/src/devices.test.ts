@@ -11,7 +11,7 @@ import type { ProgramWork } from "@open-workspace/core/program-work";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /*
- * The agent programs on people's own computers (decision 0149), through HTTP and MCP: the test is the client on the
+ * The agent programs on people's own computers (decision 0152), through HTTP and MCP: the test is the client on the
  * computer and the program behind it.
  */
 
@@ -97,7 +97,7 @@ async function workspace(t: TestContext, model = true, more = "") {
   return { app, owner, grace, lee, guest, ok, refused, rule, read, until, computer };
 }
 
-test("a program on a person's computer is connected by its person alone and within the administrator's rule (decision 0149)", async (t) => {
+test("a program on a person's computer is connected by its person alone and within the administrator's rule (decision 0152)", async (t) => {
   const { app, owner, grace, lee, guest, ok, refused, rule } = await workspace(t);
   // Off until the administrator allows it, and only as far as they do.
   assert.deepEqual(await ok<DeviceList>("copilot.device.list", {}), { devices: [] });
@@ -330,7 +330,7 @@ test("the person's assistant hands work to a program that takes it, and nobody e
   assert.match(other.steps[0].reason ?? "", /Codex on Grace's Mac/);
 });
 
-test("a shared agent of the organization gives no work to a person's computer (decision 0149)", async (t) => {
+test("a shared agent of the organization gives no work to a person's computer (decision 0152)", async (t) => {
   const { app, owner, grace, ok, rule, computer } = await workspace(t, true, ",chat,knowledge");
   await turnOnWithDefaults((cap, input) => app.capability(cap, input, owner), ["knowledge.answers"]);
   await rule(everything);

@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "桌面應用程式已連接",
   "flows.event.identity.desktop.ended": "已傳送桌面應用程式報告",
+  "flows.event.projects.preferences.saved": "已儲存個人項目偏好設定",
   "flows.event.workbench.desk.changed": "我的工作台佈局已調整",
   "flows.event.organization.starterpack.sharing": "示範分享設定已變更",
   "flows.event.rtc.phone.configured": "商務電話設定已變更",

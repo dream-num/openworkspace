@@ -13,7 +13,7 @@ import { DEVICE_PROVIDER, type createRuns } from "./runs.ts";
 
 /*
  * Work for the agent programs on people's own computers that they ask their assistant for in another app, as with a
- * mention of it in a Chat conversation (decision 0149). Each piece is a run of their assistant that the program
+ * mention of it in a Chat conversation (decision 0152). Each piece is a run of their assistant that the program
  * answers, so the steps, the questions, the stop and the answer are those of any other. The other app says where it
  * was asked, shows a small window of it there to its person alone, and hears when it ended.
  */

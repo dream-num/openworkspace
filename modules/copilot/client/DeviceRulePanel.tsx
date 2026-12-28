@@ -17,7 +17,7 @@ import "./copilot.css";
 
 /*
  * Whether the organization's people may let an agent program on their own computer answer as their assistant (decision
- * 0149): one setting, off by default. Switching it on takes what is safe for most, and the rest is adjusted below.
+ * 0152): one setting, off by default. Switching it on takes what is safe for most, and the rest is adjusted below.
  */
 
 /** Everyone, the programs the client knows, and what the person may read. No change of a file, no command outside the sandbox and no start from elsewhere. */

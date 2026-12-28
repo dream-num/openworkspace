@@ -17,7 +17,7 @@ import type { GoalParticipant, ProjectRecord, ProjectRole } from "@open-workspac
 import { projectApi } from "./project-api";
 import {
   available, browseGroups, conversationType, createProjectGroup, duplicateGroup,
-  GroupCreatedError, groupDefaults, groupType, linkGroup,
+  GroupCreatedError, groupCreationAllowed, groupDefaults, groupType, linkGroup,
 } from "./project-groups";
 import "./stakeholders.css";
 
@@ -26,6 +26,7 @@ export { createProjectGroup };
 interface Props {
   goal: ProjectRecord;
   reload(): void;
+  share(): void;
   currentUserId?: string;
 }
 
@@ -46,7 +47,7 @@ async function updateParticipant(goal: ProjectRecord, person: Person, remove = f
   await projectApi.setParticipants(goal.id, remove ? others : [...others, person]);
 }
 
-export function Stakeholders({ goal, reload, currentUserId }: Props) {
+export function Stakeholders({ goal, reload, share, currentUserId }: Props) {
   const t = useT();
   const session = useSession();
   const actor = currentUserId ?? session?.principal?.user.id;
@@ -91,7 +92,7 @@ export function Stakeholders({ goal, reload, currentUserId }: Props) {
     if (groupsEnabled) {
       void browseGroups(signal).then(rows => { if (!signal.aborted) setGroups(rows); })
         .catch(() => { if (!signal.aborted) setGroups([]); });
-      if (manage) void callCapability<{ allowed: boolean }>("organization.group.creation", {}, { signal })
+      if (manage) void groupCreationAllowed(signal)
         .then(result => { if (!signal.aborted) setCanCreate(result.allowed); }).catch(() => undefined);
     }
     const ids = goal.bindings.filter(row => row.resource.type === conversationType).map(row => row.resource.id);
@@ -130,12 +131,17 @@ export function Stakeholders({ goal, reload, currentUserId }: Props) {
   return <section className="prj-team">
     <div className="prj-bar">
       <h2>{t("projects.team.title")}</h2>
+      {manage && <button type="button" disabled={busy} onClick={share}>{t("projects.workspace.participantsHeading")}</button>}
       {manage && <button type="button" className="primary" disabled={busy} onClick={() => open({ type: "person" })}>
         <UserPlus size={18} aria-hidden/>{t("projects.team.add")}
       </button>}
     </div>
     {!dialog && error && <p className="error" role="alert">{error}</p>}
     <ul className="prj-list">
+      {goal.teamMembers?.map(person => <li key={person.userId} className="prj-row">
+        <PersonChip id={person.userId} name={person.name} defer/>
+        <span className="prj-muted">{t("projects.collab.team")}</span>
+      </li>)}
       {goal.participants.map(person => {
         const card = cards.get(person.userId);
         const name = card?.name ?? person.name ?? person.email ?? t("projects.team.person");

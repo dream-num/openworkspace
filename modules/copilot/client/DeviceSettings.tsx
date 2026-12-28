@@ -16,7 +16,7 @@ import { obstacle, trouble } from "./device-choice";
 import { changeDevice, removeDevice, useDevices } from "./device-store";
 
 /*
- * The agent programs on the person's computers (decision 0149). They are connected in the desktop app, which is where
+ * The agent programs on the person's computers (decision 0152). They are connected in the desktop app, which is where
  * they run. Here the person says what each may be used for, takes a permission back, or removes one.
  */
 

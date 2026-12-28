@@ -11,7 +11,7 @@ import { ArrowUp, ChevronRight, MessagesSquare } from "@open-workspace/client-co
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ProjectItem } from "./project-sources";
 
-interface Message {
+export interface Message {
   id: string;
   text: string;
   sentAt: number;
@@ -29,7 +29,7 @@ export function ProjectChat({ room, workspace, active, restricted, manage }: {
   const t = useT();
   const locale = useLocale();
   const me = useSession()?.principal?.user.id;
-  const conversation = room?.id;
+  const conversation = room?.space ? room.id : undefined;
   const [messages, setMessages] = useState<Message[] | null>();
   const [revision, setRevision] = useState(0);
   const [draft, setDraft] = useState("");

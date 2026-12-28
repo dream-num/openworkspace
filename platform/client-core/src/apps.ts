@@ -85,6 +85,8 @@ export interface ScheduleSurfaceProps {
   writable: boolean;
   people: { id: string; name: string }[];
   itemIds: ReadonlySet<string>;
+  matchingTasks?: ReadonlySet<string>;
+  matchingEvents?: ReadonlySet<string>;
   eventIds: ReadonlySet<string>;
   calendarIds: ReadonlySet<string>;
   featured: ReadonlySet<string>;
@@ -457,7 +459,7 @@ export interface AppManifest {
   AgentFace?: ComponentType<{ face: AgentFace; seed: string; label: string; size: number; state?: FaceState; still?: boolean }>;
   /**
    * Draws what a program on the person's own computer does for them, where they asked for it, to them alone (decision
-   * 0149). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
+   * 0152). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
    */
   ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */

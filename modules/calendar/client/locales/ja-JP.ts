@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "プロジェクトに追加",
+  "calendar.tasks.openProject": "プロジェクトを開く",
   "calendar.desk.free": "空き",
   "calendar.desk.left": "{date}。{count, plural, =0 {今日の残りの予定はありません} other {今日の残りの予定は # 件です}}",
   "calendar.desk.more": "他 {count} 件",

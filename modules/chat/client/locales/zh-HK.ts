@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "加入項目",
   "chat.paste.options": "貼上選項",
   "chat.paste.keep": "保留格式",
   "chat.paste.all": "保留文字和附件",

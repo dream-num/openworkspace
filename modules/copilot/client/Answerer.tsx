@@ -9,7 +9,7 @@ import { choose, chosen, knownEfforts, obstacle, trouble } from "./device-choice
 import { changeDevice } from "./device-store";
 
 /*
- * The model, effort and speed of the program that answers as the person's assistant, in the composer (decision 0149).
+ * The model, effort and speed of the program that answers as the person's assistant, in the composer (decision 0152).
  * Which program that is, is set up in Settings and not chosen in a conversation. The composer never changes to the
  * organization's model by itself.
  */

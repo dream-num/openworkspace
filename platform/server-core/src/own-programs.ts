@@ -2,7 +2,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ProgramWorkPlace } from "@open-workspace/core/program-work";
 import { token } from "./module.ts";
 
-/** An agent program that a person connected on their own computer and lets their assistant hand work to (decision 0149). */
+/** An agent program that a person connected on their own computer and lets their assistant hand work to (decision 0152). */
 export interface OwnProgram { id: string; name: string; deviceName: string }
 
 export interface OwnProgramWork extends ProgramWorkPlace {

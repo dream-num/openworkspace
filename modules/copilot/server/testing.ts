@@ -40,7 +40,7 @@ export {
   type DeviceBind, type DeviceBound, type DeviceList, type DeviceSaid, type DeviceSeenAnswer, type DeviceTold, type DeviceView, type DeviceWork, type DeviceWorkAnswer,
 } from "@open-workspace/copilot-contracts";
 export function copilotRepositoryContract(name: string, make: () => CopilotRepository | Promise<CopilotRepository>) {
-  test(`${name}: a program on a person's computer is theirs alone, and goes with its turns and what was said over them (decision 0149)`, async () => {
+  test(`${name}: a program on a person's computer is theirs alone, and goes with its turns and what was said over them (decision 0152)`, async () => {
     const store = await make();
     const device = (id: string, change: Partial<StoredDevice> = {}): StoredDevice => ({
       workspace: "default", person: "ada", id, device: "mac", deviceName: "Ada's Mac", agent: "codex", name: "Codex", version: "1.0", folder: "site",

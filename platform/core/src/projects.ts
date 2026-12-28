@@ -1,3 +1,5 @@
+import { progressSchema, taskThreadSchema, projectWorkSchema, type ProjectProgress, type TaskThread, type ProjectActionSource, type ProjectWork } from "./project-work.ts";
+export * from "./project-work.ts";
 import type { JsonSchema } from "./capability.ts";
 import { passageAnchorHref, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
 import { resourceRefSchema, type ResourceRef } from "./resource.ts";
@@ -11,6 +13,40 @@ import { resourceRefSchema, type ResourceRef } from "./resource.ts";
  */
 
 export const PROJECT_RESOURCE_TYPE = "projects.project";
+export const PROGRESS_RESOURCE_TYPE = "projects.progress";
+
+/** Only counts from the reader's projection can enter the suggested text or its model prompt. */
+export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "progress" | "plan">) {
+  const since = goal.progress?.updates.at(-1)?.at;
+  let open = 0, completed = 0, finished = 0, overdue = 0;
+  const unfinished = new Set<string>();
+  const seen = new Set<string>();
+  for (const { resource, taskSchedule: item } of goal.bindings) {
+    if (!item || item.state === "dismissed" || seen.has(resource.id)) continue;
+    seen.add(resource.id);
+    if (item.state === "done") {
+      completed++;
+      if (!since || (item.completedAt && Date.parse(item.completedAt) > Date.parse(since))) finished++;
+    } else {
+      open++;
+      unfinished.add(resource.id);
+      if (item.overdue) overdue++;
+    }
+  }
+  const submitted = new Set(goal.progress?.pending.map(item => item.taskId)).size;
+  const waiting = new Set<string>();
+  for (const edge of goal.plan?.dependencies ?? []) {
+    if (unfinished.has(edge.before) && unfinished.has(edge.after)) waiting.add(edge.after);
+  }
+  return { open, completed, overdue, finished, submitted, waiting: waiting.size, firstShare: !since };
+}
+
+/** Edits to project views, rules and updates leave membership and personal schedules untouched. */
+export function isProjectContentChange(event: { type: string; data: unknown }) {
+  const fields = (event.data as { fields?: unknown } | undefined)?.fields;
+  return event.type === PROJECT_EVENTS.goalUpdated && Array.isArray(fields) && fields.length > 0 &&
+    fields.every(field => field === "work" || field === "progress" || field === "thread");
+}
 
 /** Calendar and Tasks resolve this shared scope through the project's live membership. */
 export const projectScheduleId = (project: string) => "project:" + project;
@@ -131,6 +167,7 @@ export interface GoalParticipant {
 }
 
 export interface GoalShareGrantView {
+  progressOnly?: boolean;
   subject:
     | { kind: "user"; id: string }
     | { kind: "group"; id: string }
@@ -175,6 +212,7 @@ export interface TaskDiscussion {
 }
 
 export interface ProjectPlan {
+  work?: ProjectWork;
   discussions?: TaskDiscussion[];
   featuredEvents?: string[];
   baselines?: TaskBaseline[];
@@ -188,6 +226,7 @@ const planId = { type: "string", minLength: 1, maxLength: 256 };
 export const projectPlanSchema: JsonSchema = {
   type: "object", additionalProperties: false, required: ["milestones", "dependencies"],
   properties: {
+    work: projectWorkSchema,
     objective: { type: "string", maxLength: 1000 },
     discussions: { type: "array", maxItems: 20000, items: {
       type: "object", additionalProperties: false, required: ["taskId", "type", "id"],
@@ -216,12 +255,15 @@ export const projectPlanSchema: JsonSchema = {
 
 export interface ProjectTaskSchedule {
   projectList?: string;
+  space?: string;
+  createdAt?: string;
   createdBy?: { kind: "person" | "agent" | "app"; id: string; name?: string };
   version?: number;
   editable?: boolean;
   assignee?: { id: string; name?: string };
-  source?: { type: string; id: string };
+  source?: ProjectActionSource;
 
+  completedAt?: string;
   state: "pending" | "open" | "done" | "dismissed";
   updatedAt?: string;
   overdue: boolean;
@@ -317,6 +359,10 @@ export interface GoalReportArtifact {
 }
 
 export interface ProjectRecord {
+  teamMembers?: { userId: string; name?: string; email?: string }[];
+  progress?: ProjectProgress;
+  threads?: TaskThread[];
+  unavailableDiscussions?: string[];
   scheduleId?: string;
   plan?: ProjectPlan;
   canEdit?: boolean;
@@ -402,6 +448,16 @@ export const PROJECT_CAPABILITIES = {
   materialRead: "projects.material.read",
   goalCreate: "projects.project.create",
   goalGet: "projects.project.get",
+  progressGet: "projects.progress.get",
+  progressDraft: "projects.progress.draft",
+  progressChange: "projects.progress.change",
+  attachThread: "projects.thread.attach",
+  workQuery: "projects.work.query",
+  workChange: "projects.work.change",
+  workCheck: "projects.work.check",
+  preferences: "projects.preferences.get",
+  savePreferences: "projects.preferences.save",
+  actions: "projects.project.actions",
   digest: "projects.project.digest",
   goalList: "projects.project.list",
   goalUpdate: "projects.project.update",
@@ -426,10 +482,13 @@ export const PROJECT_CAPABILITIES = {
   reportForResource: "projects.project.report.resource",
 } as const;
 
+export const PROJECT_INTAKE_EVENT = "forms.response.submitted";
+
 export const PROJECT_EVENTS = {
   policyUpdated: "authorization.project.policy.updated",
   goalRemoved: "projects.project.removed",
   goalCreated: "projects.project.created",
+  preferencesSaved: "projects.preferences.saved",
   goalUpdated: "projects.project.updated",
   goalArchived: "projects.project.archived",
   goalReopened: "projects.project.reopened",
@@ -507,15 +566,20 @@ export const goalBindingSchema: JsonSchema = {
       type: "object", additionalProperties: false, required: ["state", "overdue"],
       properties: {
         state: { type: "string", enum: ["pending", "open", "done", "dismissed"] },
-        projectList: { type: "string" },
+        projectList: { type: "string" }, space: { type: "string" }, createdAt: { type: "string" },
         createdBy: {
           type: "object", additionalProperties: false, required: ["kind", "id"],
           properties: { kind: { type: "string", enum: ["person", "agent", "app"] }, id: { type: "string" }, name: { type: "string" } },
         },
         version: { type: "integer" }, editable: { type: "boolean" },
         assignee: { type: "object", required: ["id"], properties: { id: { type: "string" }, name: { type: "string" } } },
-        source: { type: "object", required: ["type", "id"], properties: { type: { type: "string" }, id: { type: "string" } } },
-        updatedAt: { type: "string" }, overdue: { type: "boolean" },
+        source: { type: "object", required: ["type", "id"], properties: {
+          type: { type: "string" }, id: { type: "string" },
+          anchor: { type: "object", required: ["kind", "id"], properties: {
+            kind: { type: "string" }, id: { type: "string" }, thread: { type: "string" }, at: { type: "integer" },
+          } },
+        } },
+        completedAt: { type: "string" }, updatedAt: { type: "string" }, overdue: { type: "boolean" },
         due: { type: "object", required: ["date"], properties: { date: { type: "string" }, timeZone: { type: "string" }, at: { type: "string" } } },
         planned: { type: "object", required: ["startAt", "endAt"], properties: { startAt: { type: "string" }, timeZone: { type: "string" }, endAt: { type: "string" } } },
       },
@@ -622,6 +686,12 @@ export const projectRecordSchema: JsonSchema = {
     state: { type: "string", enum: [...PROJECT_STATES] },
     ownerId: { type: "string" },
     scheduleId: { type: "string" },
+    teamMembers: { type: "array", items: { type: "object", required: ["userId"], properties: {
+      userId: { type: "string" }, name: { type: "string" }, email: { type: "string" },
+    } } },
+    progress: progressSchema,
+    threads: { type: "array", items: taskThreadSchema },
+    unavailableDiscussions: { type: "array", items: { type: "string" } },
     plan: projectPlanSchema,
     deadlineAt: { type: "string" },
     canManage: { type: "boolean" },

@@ -240,7 +240,7 @@ export type StoredActivity = ActivityView & {
 /** A failure, under the key that makes the same failure one entry: `model`, `routine:<id>`, `budget`. */
 export type StoredFailure = FailureView & { workspace: string; person: string; key: string; resolvedAt?: number };
 
-/** An agent program on a person's computer (decision 0149). `seenAt` is kept apart from the rest, which changes rarely. */
+/** An agent program on a person's computer (decision 0152). `seenAt` is kept apart from the rest, which changes rarely. */
 export interface StoredDevice {
   workspace: string; person: string; id: string;
   device: string; deviceName: string; agent: DeviceAgent; name: string; version?: string; folder?: string;

@@ -1,7 +1,7 @@
 import type { DeviceAllowance, DeviceChoice, DeviceModel, DeviceProblem, DeviceView } from "@open-workspace/copilot-contracts";
 
 /*
- * What the page reads out of a connected program (decision 0149): whether it can answer a message from here, and
+ * What the page reads out of a connected program (decision 0152): whether it can answer a message from here, and
  * which model, effort and speed it answers with.
  */
 

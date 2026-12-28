@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Ajouter au projet",
   "chat.paste.options": "Options de collage",
   "chat.paste.keep": "Conserver la mise en forme",
   "chat.paste.all": "Conserver le texte et les pièces jointes",

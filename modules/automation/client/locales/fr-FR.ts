@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "Application de bureau connectée",
   "flows.event.identity.desktop.ended": "Rapport de l’application de bureau envoyé",
+  "flows.event.projects.preferences.saved": "Préférences de projet personnelles enregistrées",
   "flows.event.workbench.desk.changed": "Mon bureau du tableau de bord a changé",
   "flows.event.organization.starterpack.sharing": "Paramètres de partage de la démo modifiés",
   "flows.event.rtc.phone.configured": "Paramètres de téléphonie professionnelle modifiés",

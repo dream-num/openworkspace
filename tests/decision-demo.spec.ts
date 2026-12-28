@@ -22,7 +22,8 @@ test("Project dialogs contain focus and restore it after Escape", async ({ page,
     await page.setViewportSize({ width: 320, height: 700 });
     for (const id of ["goal-share-btn", "goal-open-report-modal-btn", "goal-start-approval-btn"]) {
       if (id === "goal-start-approval-btn") {
-        await page.getByRole("navigation", { name: "Plan the workshop" }).getByRole("button", { name: "Approvals" }).click();
+        await page.getByRole("navigation", { name: "Plan the workshop" }).getByRole("button", { name: "More" }).click();
+        await page.getByRole("button", { name: "Approvals", exact: true }).click();
       }
       const trigger = page.getByTestId(id);
       const returnTo = id === "goal-open-report-modal-btn" ? page.getByRole("button", { name: "Project actions" }) : trigger;

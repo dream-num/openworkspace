@@ -42,7 +42,7 @@ In Chat you hand it work where you talk about it. Write `@` with your assistant'
 
 `git push`, `gh issue create` and the like need the network and your sign-in on that computer. They stay closed until your administrator allows commands outside the sandbox, and you turn on "May run commands that use the network and my sign-ins" for the program. Each one is then shown to you in full and runs after your yes.
 
-How it works and what goes where: [decision 0149](../decisions/0149-agents-on-own-computers.md).
+How it works and what goes where: [decision 0152](../decisions/0152-agents-on-own-computers.md).
 
 ## Updates
 

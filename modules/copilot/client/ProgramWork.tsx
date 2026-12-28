@@ -16,7 +16,7 @@ import "./program-work.css";
 
 /*
  * Work that a program on the person's own computer does for them, where they asked for it, as under their message in
- * Chat (decision 0149). It is their assistant's run seen from outside: what it does now, its question and its stop.
+ * Chat (decision 0152). It is their assistant's run seen from outside: what it does now, its question and its stop.
  * The rest is in the assistant. The other app says where it stands and reads it again.
  */
 

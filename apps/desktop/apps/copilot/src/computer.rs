@@ -1,4 +1,4 @@
-//! The agent programs on the person's computers (decision 0149): which are connected, what each may do, and the turns
+//! The agent programs on the person's computers (decision 0152): which are connected, what each may do, and the turns
 //! that this computer does for them. It lives as long as the workspace is open, whatever is on the screen.
 //!
 //! The key of a connection is in the system's keychain and in memory. It goes into the calls that take it, and is

@@ -295,4 +295,4 @@ The Docs panel's Sources control includes other readable Docs and Smart Docs fil
 
 ## DT7: Agent programs on people's own computers
 
-- [x] The administrator's rule `copilot.devices.rule`, connections (`copilot.device.*`), turns with the workspace's tools held to the rule, steps and questions in the conversation, handovers from the person's assistant (`server/devices.ts`, [`server/devices.test.ts`](server/devices.test.ts), [`devices.test.ts`](../../apps/api/src/devices.test.ts), [decision 0149](../../docs/decisions/0149-agents-on-own-computers.md)). The repository contract holds on SQLite and PostgreSQL.
+- [x] The administrator's rule `copilot.devices.rule`, connections (`copilot.device.*`), turns with the workspace's tools held to the rule, steps and questions in the conversation, handovers from the person's assistant (`server/devices.ts`, [`server/devices.test.ts`](server/devices.test.ts), [`devices.test.ts`](../../apps/api/src/devices.test.ts), [decision 0152](../../docs/decisions/0152-agents-on-own-computers.md)). The repository contract holds on SQLite and PostgreSQL.

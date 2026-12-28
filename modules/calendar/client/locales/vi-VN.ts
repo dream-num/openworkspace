@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "Thêm vào dự án",
+  "calendar.tasks.openProject": "Mở dự án",
   "calendar.desk.free": "Rảnh",
   "calendar.desk.left": "{date}. {count, plural, =0 {Hôm nay không còn sự kiện nào} other {Hôm nay còn # sự kiện}}",
   "calendar.desk.more": "Thêm {count}",

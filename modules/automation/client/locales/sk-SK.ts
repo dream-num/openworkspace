@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "Aplikácia pre počítač sa pripojila",
   "flows.event.identity.desktop.ended": "Hlásenie aplikácie pre počítač bolo odoslané",
+  "flows.event.projects.preferences.saved": "Osobné predvoľby projektov uložené",
   "flows.event.workbench.desk.changed": "Môj stôl v pracovnom priestore sa zmenil",
   "flows.event.organization.starterpack.sharing": "Zdieľanie ukážky sa zmenilo",
   "flows.event.rtc.phone.configured": "Nastavenia firemnej telefónie sa zmenili",

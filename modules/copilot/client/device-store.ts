@@ -6,7 +6,7 @@ import { trouble } from "./device-choice";
 import { DEVICE_SEEN_SECONDS, deviceChanged, type DeviceList, type DeviceUpdate, type DeviceView } from "@open-workspace/copilot-contracts";
 
 /*
- * The programs a person connected on their computers (decision 0149), as the settings, the composer and the
+ * The programs a person connected on their computers (decision 0152), as the settings, the composer and the
  * conversation show them at once: read once, and again when one of them changed.
  */
 

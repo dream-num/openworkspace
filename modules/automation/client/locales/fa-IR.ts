@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "برنامهٔ دسکتاپ متصل شد",
   "flows.event.identity.desktop.ended": "گزارش برنامهٔ دسکتاپ ارسال شد",
+  "flows.event.projects.preferences.saved": "ترجیحات شخصی پروژه ذخیره شد",
   "flows.event.workbench.desk.changed": "میز من در فضای کاری تغییر کرد",
   "flows.event.organization.starterpack.sharing": "تنظیمات اشتراک نسخه نمایشی تغییر کرد",
   "flows.event.rtc.phone.configured": "تنظیمات تلفن سازمانی تغییر کرد",

@@ -32,6 +32,13 @@ test("project evidence keeps the pinned source and never substitutes a parent fo
 });
 
 const before = workspaceMigrations.filter(step => step.id < 862);
+const beforeCollaboration = workspaceMigrations.filter(step => step.id < 888);
+const publication = { id: "status", text: "In review", health: "onTrack", author: "ada", at: "2026-10-01T00:00:00Z" };
+const note = { id: "note", text: "A private detail", taskId: "task", author: "bob", at: publication.at };
+const saved = [
+  `UPDATE decision_goals SET plan_json='${JSON.stringify({ milestones: [], posts: [publication, note] })}' WHERE id='renewal'`,
+  `INSERT INTO project_preferences VALUES ('ws','ada','renewal',1,'{"pinnedTabs":["people","delivery","graph"]}')`,
+];
 const seed = [
   "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('ws', 'Example', 'invitation', 1, 'ada')",
   `INSERT INTO decision_goals (id, workspace_id, title, owner_id, created_by, created_at, updated_at)
@@ -52,7 +59,13 @@ const seed = [
 
 async function verify(query: (sql: string) => Promise<unknown[]>) {
   const [original] = await query("SELECT title, plan_json FROM decision_goals WHERE id = 'renewal'");
-  assert.deepEqual({ ...original as object }, { title: "Renewal", plan_json: null });
+  const { title, plan_json } = original as { title: string; plan_json: string };
+  assert.equal(title, "Renewal");
+  assert.deepEqual(JSON.parse(plan_json), { milestones: [] });
+  const [progress] = await query("SELECT payload FROM project_progress WHERE project_id='renewal'");
+  assert.deepEqual(JSON.parse((progress as { payload: string }).payload), { updates: [publication], history: [note], pending: [] });
+  const [prefs] = await query("SELECT payload FROM project_preferences WHERE scope='renewal'");
+  assert.deepEqual(JSON.parse((prefs as { payload: string }).payload), { pinnedTabs: ["people", "graph"] });
   const [pin] = await query(`SELECT b.id, b.pinned_revision, m.binding_id FROM decision_goal_bindings b
     LEFT JOIN project_material_versions m ON b.workspace_id = m.workspace_id AND b.id = m.binding_id WHERE b.id = 'pin'`);
   assert.deepEqual({ ...pin as object }, { id: "pin", pinned_revision: "collab:4", binding_id: null });
@@ -83,6 +96,12 @@ test("SQLite upgrades existing project visibility, module preferences and custom
   } finally {
     previous.close();
   }
+  const interim = openDatabase(directory, beforeCollaboration);
+  try {
+    for (const sql of saved) interim.prepare(sql).run();
+  } finally {
+    interim.close();
+  }
   const database = openDatabase(directory, workspaceMigrations);
   try {
     await verify(async sql => database.prepare(sql).all());
@@ -100,6 +119,12 @@ test("PostgreSQL upgrades existing project visibility, module preferences and cu
     for (const sql of seed) await previous.pool.query(sql);
   } finally {
     await previous.close();
+  }
+  const interim = await openPostgres(url, beforeCollaboration);
+  try {
+    for (const sql of saved) await interim.pool.query(sql);
+  } finally {
+    await interim.close();
   }
   const database = await openPostgres(url, workspaceMigrations);
   try {

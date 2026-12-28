@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "S’ha connectat l’aplicació d’escriptori",
   "flows.event.identity.desktop.ended": "S’ha enviat un informe de l’aplicació d’escriptori",
+  "flows.event.projects.preferences.saved": "S'han desat les preferències personals del projecte",
   "flows.event.workbench.desk.changed": "El meu escriptori de l'espai de treball ha canviat",
   "flows.event.organization.starterpack.sharing": "S’ha modificat la compartició de la demo",
   "flows.event.rtc.phone.configured": "S’ha canviat la configuració de telefonia empresarial",

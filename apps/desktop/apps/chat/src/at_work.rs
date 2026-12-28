@@ -1,5 +1,5 @@
 //! What an agent program on the person's own computer does because they asked their secretary for it here (decision
-//! 0149). Only they are given it, so it is kept apart from the messages. The assistant's app draws the window of each.
+//! 0152). Only they are given it, so it is kept apart from the messages. The assistant's app draws the window of each.
 
 use crate::{secretary, timeline::Timeline, wire::Post};
 use gpui::{
