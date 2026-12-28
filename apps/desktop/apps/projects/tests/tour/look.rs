@@ -17,9 +17,10 @@ fn lists_projects() {
         tour.write("atlas");
         tour.wait("project Atlas launch");
         tour.shot("found");
-        tour.click("scope archived");
+        tour.click("state archived");
         settle(&mut tour);
         tour.shot("archived");
+        tour.click("state active");
         for scope in ["mine", "team", "shared"] {
             tour.click(&format!("scope {scope}"));
             settle(&mut tour);

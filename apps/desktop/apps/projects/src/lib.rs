@@ -15,6 +15,7 @@ mod excerpt;
 mod extras;
 mod facts;
 mod files;
+mod focus;
 mod form;
 mod gantt;
 mod goal;
@@ -32,6 +33,7 @@ mod overview;
 mod pick_task;
 mod plan;
 mod policies;
+mod portfolio;
 mod prefs;
 mod progress;
 mod reference;
@@ -48,9 +50,10 @@ mod task;
 mod team;
 mod work;
 
+use focus::Focus;
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, IntoElement, Pixels, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    Stateful, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
 use list::List;
@@ -63,12 +66,13 @@ use ows_ui::{
     edge::Limits,
     lists::{self, Lists},
     open, page,
-    parts::{column, icon_button, side, side_button, side_head, side_row, symbol},
+    parts::{column, icon_button, row, side, side_button, side_head, side_row, symbol},
     pieces::soft_tile,
     tile,
     workspace::Neighbor,
 };
 use policies::Policies;
+use portfolio::Portfolio;
 
 pub fn entry() -> Entry {
     ows_ui::texts::add(
@@ -100,13 +104,12 @@ pub fn entry() -> Entry {
     }
 }
 
-/// Whose projects the list shows, and those that are over.
-const SCOPES: [(&str, &str); 5] = [
+/// Whose projects the list shows.
+const SCOPES: [(&str, &str); 4] = [
     ("all", "folder_special"),
     ("mine", "person"),
-    ("team", "group"),
     ("shared", "share"),
-    ("archived", "archive"),
+    ("team", "group"),
 ];
 
 /// What a project is looked at in before the groups have room beside it as well.
@@ -119,27 +122,62 @@ pub struct Projects {
     open: Option<String>,
     /// It was not brought into sight in the list yet.
     unseen: bool,
-    /// The organization's policies, in the place of the projects.
-    shown: Option<Entity<Policies>>,
+    /// What stands in the place of the projects.
+    shown: Option<Shown>,
+    /// A project is to be begun once it is known that the person may.
+    begins: bool,
     /// Whether the organization keeps its policies here, once the workspace said so.
     policies: Option<bool>,
     _heard: [Subscription; 3],
 }
 
+/// What the list leads to beside projects.
+#[derive(Clone)]
+enum Shown {
+    /// The tasks of all projects, or of one team's.
+    Focus(Option<String>, Entity<Focus>),
+    Portfolio(Entity<Portfolio>),
+    /// The organization's policies.
+    Policies(Entity<Policies>),
+}
+impl Shown {
+    fn draw(&self) -> AnyElement {
+        match self {
+            Self::Focus(_, page) => page.clone().into_any_element(),
+            Self::Portfolio(page) => page.clone().into_any_element(),
+            Self::Policies(page) => page.clone().into_any_element(),
+        }
+    }
+}
+
 impl Page for Projects {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        if route.part(1) == Some("policies") {
-            let wanted = route.get("policy").map(str::to_owned);
-            match (&self.shown, wanted) {
-                (Some(page), Some(wanted)) => {
-                    page.update(cx, |page, cx| page.want(&wanted, cx));
+        let team = route.part(2).map(str::to_owned);
+        match (route.part(1), team) {
+            (Some("policies"), _) if self.policies != Some(false) => {
+                let wanted = route.get("policy").map(str::to_owned);
+                match (&self.shown, wanted) {
+                    (Some(Shown::Policies(page)), Some(wanted)) => {
+                        page.update(cx, |page, cx| page.want(&wanted, cx));
+                    }
+                    (Some(Shown::Policies(_)), None) => {}
+                    (_, wanted) => {
+                        let page = cx.new(|cx| Policies::new(wanted, window, cx));
+                        self.shown = Some(Shown::Policies(page));
+                    }
                 }
-                (Some(_), None) => {}
-                (None, wanted) => {
-                    self.shown = Some(cx.new(|cx| Policies::new(wanted, window, cx)));
-                }
+                return cx.notify();
             }
-            return cx.notify();
+            (Some("focus"), _) => return self.focus(None, window, cx),
+            (Some("team"), Some(team)) => return self.focus(Some(team), window, cx),
+            (Some("portfolio"), _) => {
+                if !matches!(self.shown, Some(Shown::Portfolio(_))) {
+                    let page = cx.new(|cx| Portfolio::new(window, cx));
+                    self.shown = Some(Shown::Portfolio(page));
+                }
+                return cx.notify();
+            }
+            _ => {}
         }
         self.shown = None;
         if let Some(scope) = route.get("scope")
@@ -148,7 +186,8 @@ impl Page for Projects {
             self.list.update(cx, |list, cx| list.show(scope, cx));
         }
         if route.get("create") == Some("project") {
-            self.begin(window, cx);
+            self.begins = true;
+            self.begin_wanted(window, cx);
         }
         cx.notify();
     }
@@ -183,7 +222,8 @@ impl Projects {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let list = cx.new(|cx| List::new(window, cx));
         let heard = [
-            cx.observe(&list, |this, _, cx| {
+            cx.observe_in(&list, window, |this, _, window, cx| {
+                this.begin_wanted(window, cx);
                 this.see(cx);
                 cx.notify();
             }),
@@ -205,6 +245,7 @@ impl Projects {
             open: None,
             unseen: false,
             shown: None,
+            begins: false,
             policies: None,
             _heard: heard,
         };
@@ -217,11 +258,31 @@ impl Projects {
             |this: &mut Self, answer, cx| {
                 if let Ok(session) = answer {
                     let on = session["enabledSuites"].as_array().into_iter().flatten();
-                    this.policies = Some(on.into_iter().any(|suite| suite == "policies"));
+                    let on = on.into_iter().any(|suite| suite == "policies");
+                    this.policies = Some(on);
+                    // Whoever came for them before this was known sees the projects.
+                    if !on && matches!(this.shown, Some(Shown::Policies(_))) {
+                        this.shown = None;
+                    }
                     cx.notify();
                 }
             },
         );
+    }
+    fn focus(&mut self, team: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        if !matches!(&self.shown, Some(Shown::Focus(known, _)) if *known == team) {
+            let page = cx.new(|cx| Focus::new(team.clone(), window, cx));
+            self.shown = Some(Shown::Focus(team, page));
+        }
+        cx.notify();
+    }
+    /// A link asked for a new project. Whoever may not begin one sees the projects.
+    fn begin_wanted(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.begins && self.list.read(cx).begins {
+            self.begins = false;
+            // It may be heard while the list is at work itself.
+            cx.defer_in(window, |this, window, cx| this.begin(window, cx));
+        }
     }
     fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let list = self.list.clone();
@@ -235,14 +296,14 @@ impl Projects {
 
     /// Brings the project that is open into sight in the list, once that is read.
     fn see(&mut self, cx: &mut Context<Self>) {
-        let Some(cards) = self.list.read(cx).found(cx).filter(|_| self.unseen) else {
+        if !self.unseen {
             return;
-        };
+        }
+        let list = self.list.read(cx);
+        let Some(cards) = list.found() else { return };
         self.unseen = false;
-        if let Some(line) = cards
-            .iter()
-            .position(|card| Some(&card.id) == self.open.as_ref())
-        {
+        let open = self.open.as_ref();
+        if let Some(line) = cards.iter().position(|card| Some(&card.id) == open) {
             self.lists.sees(line);
         }
     }
@@ -251,8 +312,7 @@ impl Projects {
     fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
         let list = self.list.read(cx);
         let (title, find) = (list.title(cx), list.find.clone());
-        let begins = list.begins && list.scope != "archived";
-        let begin = begins.then(|| {
+        let begin = list.begins.then(|| {
             icon_button("new-project", "add", cx.text("projects.create"))
                 .on_click(cx.listener(|this, _, window, cx| this.begin(window, cx)))
                 .named("new-project")
@@ -261,13 +321,18 @@ impl Projects {
             .lists
             .head(|this| &mut this.lists, title, div().children(begin), cx);
         let instead = self.list.update(cx, |list, cx| list.instead(cx));
+        let states = self.list.update(cx, |list, cx| list.draw_states(cx));
         let list = if let Some(instead) = instead {
             div().flex_1().min_h_0().child(instead)
         } else {
-            let cards = self.list.read(cx).found(cx).unwrap_or_default();
-            let count = cards.len();
+            let list = self.list.read(cx);
+            let cards = list.found().unwrap_or_default().to_vec();
+            let count = cards.len() + usize::from(list.goes_on());
             let line = move |this: &mut Self, at: usize, _: &mut Window, cx: &mut Context<Self>| {
-                this.draw_short(&cards[at], cx)
+                match cards.get(at) {
+                    Some(card) => this.draw_short(card, cx),
+                    None => this.list.update(cx, |list, cx| list.draw_more(cx)),
+                }
             };
             self.lists.lines(count, line, cx)
         };
@@ -276,6 +341,15 @@ impl Projects {
             .bg(cx.paint().surface)
             .child(head)
             .child(lists::search(&find, cx))
+            .child(
+                row()
+                    .flex_none()
+                    .gap(px(6.))
+                    .px(px(10.))
+                    .pt(px(4.))
+                    .pb(px(6.))
+                    .children(states),
+            )
             .child(list)
             .into_any_element()
     }
@@ -291,22 +365,30 @@ impl Projects {
             .into_any_element()
     }
 
+    /// An entry of the list at the left, which leads somewhere.
+    fn draw_entry(
+        &self,
+        (id, icon): (&'static str, &str),
+        label: SharedString,
+        here: bool,
+        to: Route,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        side_row(id, label.clone(), here, cx)
+            .child(symbol(icon).size(px(18.)))
+            .child(div().flex_1().truncate().child(ows_ui::cut::cut(label)))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.lists.chose();
+                open(to.clone(), window, cx);
+            }))
+    }
     fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         let (scope, begins) = (self.list.read(cx).scope, self.list.read(cx).begins);
         let scopes = SCOPES.map(|(id, icon)| {
             let here = self.shown.is_none() && scope == id;
-            let label = if id == "archived" {
-                cx.text("projects.archived")
-            } else {
-                cx.text(&format!("projects.filter.{id}"))
-            };
-            side_row(id, label.clone(), here, cx)
-                .child(symbol(icon).size(px(18.)))
-                .child(div().flex_1().truncate().child(ows_ui::cut::cut(label)))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.lists.chose();
-                    open(Route::of(["projects"]).with("scope", id), window, cx);
-                }))
+            let label = cx.text(&format!("projects.filter.{id}"));
+            let to = Route::of(["projects"]).with("scope", id);
+            self.draw_entry((id, icon), label, here, to, cx)
                 .named(format!("scope {id}"))
         });
         // Beside an open project the list has it.
@@ -315,23 +397,31 @@ impl Projects {
                 .on_click(cx.listener(|this, _, window, cx| this.begin(window, cx)))
                 .named("new-project")
         });
-        let policies = self.policies.unwrap_or(false).then(|| {
-            side_row(
+        let shown = self.shown.as_ref();
+        // A team's page is one of its project's, and none of these.
+        let own = matches!(shown, Some(Shown::Focus(None, _)));
+        let several = matches!(shown, Some(Shown::Portfolio(_)));
+        let more = [
+            Some(("focus", "checklist", "projects.pulse.focus", own)),
+            Some((
+                "portfolio",
+                "folder_copy",
+                "projects.updates.portfolio",
+                several,
+            )),
+            self.policies.unwrap_or(false).then_some((
                 "policies",
-                cx.text("projects.nav.myPolicies"),
-                self.shown.is_some(),
-                cx,
-            )
-            .child(symbol("admin_panel_settings").size(px(18.)))
-            .child(
-                div()
-                    .flex_1()
-                    .truncate()
-                    .child(ows_ui::cut::cut(cx.text("projects.nav.myPolicies"))),
-            )
-            .on_click(|_, window, cx| open(Route::of(["projects", "policies"]), window, cx))
-            .named("my-policies")
+                "admin_panel_settings",
+                "projects.nav.myPolicies",
+                matches!(shown, Some(Shown::Policies(_))),
+            )),
+        ];
+        let more = more.into_iter().flatten().map(|(id, icon, label, here)| {
+            let to = Route::of(["projects", id]);
+            self.draw_entry((id, icon), cx.text(label), here, to, cx)
+                .named(format!("my-{id}"))
         });
+        let more = more.collect::<Vec<_>>();
         side(cx)
             .child(side_head(
                 cx.text("projects.nav.goals"),
@@ -344,7 +434,7 @@ impl Projects {
                         .overflow_y_scrollbar()
                         .pb(px(12.))
                         .children(scopes)
-                        .children(policies.map(|line| div().pt(px(12.)).child(line))),
+                        .child(column().pt(px(12.)).children(more)),
                 ),
             )
     }
@@ -355,7 +445,7 @@ impl Render for Projects {
         let content = match &self.shown {
             _ if self.lists.is_beside() => self.draw_list(cx),
             None => self.list.clone().into_any_element(),
-            Some(page) => page.clone().into_any_element(),
+            Some(page) => page.draw(),
         };
         let side = |cx: &mut Context<Self>| self.draw_side(cx);
         self.lists
@@ -392,6 +482,7 @@ mod tests {
                 include_str!("extras.rs"),
                 include_str!("facts.rs"),
                 include_str!("files.rs"),
+                include_str!("focus.rs"),
                 include_str!("form.rs"),
                 include_str!("gantt.rs"),
                 include_str!("gantt/draw.rs"),
@@ -413,6 +504,7 @@ mod tests {
                 include_str!("pick_task.rs"),
                 include_str!("plan.rs"),
                 include_str!("policies.rs"),
+                include_str!("portfolio.rs"),
                 include_str!("prefs.rs"),
                 include_str!("progress.rs"),
                 include_str!("reference.rs"),
