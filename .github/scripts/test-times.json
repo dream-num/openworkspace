@@ -832,7 +832,7 @@
     "tests/voice-device.spec.ts": 27,
     "tests/work.spec.ts": 2,
     "tests/workbench-widgets-people.spec.ts": 62,
-    "tests/workbench-widgets.spec.ts": 25,
+    "tests/__tests__/workbench-widgets.spec.ts": 25,
     "tests/workbench.spec.ts": 14,
     "tests/workspace-address.spec.ts": 11,
     "tests/workspace-agent.spec.ts": 10,

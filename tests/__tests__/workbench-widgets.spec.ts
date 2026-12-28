@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import type { Desk } from "../platform/core/src/desk";
-import { preferences, resetPreferences } from "./support/localization";
-import { SERVER, startEmpty, tool } from "./support/workspace";
+import type { Desk } from "../../platform/core/src/desk";
+import { preferences, resetPreferences } from "../support/localization";
+import { SERVER, startEmpty, tool } from "../support/workspace";
 
 // What a person does inside the widgets of the Workbench desk, and that the app behind each of them has it.
 test.beforeEach(startEmpty);
@@ -149,11 +149,13 @@ test("a meeting is moved in the timetable by hand and by menu, and an hour is ke
     const agenda = tile(page, "calendar.agenda");
     const block = agenda.getByRole("link", { name: title });
     const box = (await block.boundingBox())!;
-    const row = (await agenda.locator(".ag-event").first().boundingBox())!.height;
+    // Adjacent hour lines set the drag distance even when the first meeting is shorter or the card has a gap.
+    const hourHeight = await agenda
+      .locator(".ag-board > hr")
+      .evaluateAll(([first, second]) => second.getBoundingClientRect().top - first.getBoundingClientRect().top);
     await page.mouse.move(box.x + 30, box.y + 6);
     await page.mouse.down();
-    // One hour is as high as the event itself.
-    await page.mouse.move(box.x + 30, box.y + 6 + row, { steps: 8 });
+    await page.mouse.move(box.x + 30, box.y + 6 + hourHeight, { steps: 8 });
     await page.mouse.up();
     await expect.poll(hour).toEqual([start.getDate(), 11, 0]);
     expect(page.url(), "letting go of it does not open it").toContain("view=desk");
