@@ -229,7 +229,7 @@ Host commands such as `ows service install` require `openworkspace.io`. Use `ows
 
 ### Build on Open Workspace
 
-[Add a module](docs/guides/extending.md) to expose an action through HTTP, MCP, and the CLI with the same permission checks and audit log. Use the [extension SDK](apps/sdk/README.md) to add navigation and file actions, or call the API from your own app with the [TypeScript client](packages/client/README.md) (`@open-workspace/client`).
+[Add a module](docs/guides/extending.md) to expose an action through HTTP, MCP, and the CLI with the same permission checks and audit log. Use the [extension SDK](apps/sdk/README.md) to add navigation and file actions, or call the API from your own app with the [TypeScript client](packages/client/README.md) (`@openworkspace.io/client`).
 
 ---
 

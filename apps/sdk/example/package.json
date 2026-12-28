@@ -7,6 +7,6 @@
     "build": "node extension.mjs"
   },
   "dependencies": {
-    "@open-workspace/extension-sdk": "0.1.0"
+    "@openworkspace.io/extension-sdk": "0.1.0"
   }
 }
