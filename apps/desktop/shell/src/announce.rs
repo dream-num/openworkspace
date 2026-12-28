@@ -691,6 +691,7 @@ impl Announcer {
                         body: format!("{}\n{text}", cx.problem(&error)),
                         of: Workspace::of(cx).account(),
                         link,
+                        open: cx.text("shell.notices.open").into(),
                         ..Note::default()
                     });
                     this.unsent.push(id);
@@ -735,6 +736,7 @@ fn note(new: New, told: Option<Told>, worded: bool, cx: &App) -> Note {
         title,
         body,
         link: new.link,
+        open: cx.text("shell.notices.open").into(),
         of: Workspace::of(cx).account(),
         // A call sounds by itself.
         sounds: new.urgent && !new.rings,

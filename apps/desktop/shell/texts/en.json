@@ -253,6 +253,7 @@
   "shell.notices.number": "Show the unread count on the app icon",
   "shell.notices.number.lead": "The same number as on the bell.",
   "shell.notices.offer": "Get new messages and requests as notifications on this computer, also while you work in other apps.",
+  "shell.notices.open": "Open",
   "shell.notices.read": "Mark as read",
   "shell.notices.reply": "Reply",
   "shell.notices.reply.hint": "Write a reply",
