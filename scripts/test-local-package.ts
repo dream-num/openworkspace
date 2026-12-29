@@ -119,7 +119,7 @@ function running() {
   const said = windows
     ? execFileSync(
         "powershell",
-        ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { $_.ExecutablePath }"],
+        ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { $_.CommandLine }"],
         { encoding: "utf8" },
       )
     : execFileSync("ps", ["-Ao", "command"], { encoding: "utf8" });
@@ -305,7 +305,9 @@ try {
   assert.ok(last && "failed" in last && last.failed === "data", JSON.stringify(last));
   assert.equal((await ask(port, "/readyz")).status, 200, "the first one goes on");
   assert.equal(await second.ended, 1);
-  assert.equal(running().length, 1, "it is one process");
+  // The one that made the documents waits half a minute for the next, and then goes by itself.
+  const alone = running().filter((line) => !line.includes("computation-child.js"));
+  assert.equal(alone.length, 1, `it is one process: ${alone.join("\n")}`);
   await first.end();
   assert.deepEqual(running(), [], "nothing stays behind");
   console.log("The folder is one start's, and closing the input ends everything.");

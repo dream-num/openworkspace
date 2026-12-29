@@ -44,7 +44,7 @@ Univer counts the files a computer converts, for its license, in the system's fo
 
 ### The archive
 
-`scripts/local-package.ts` bundles the server package's code into a few files. Workers and the files that code reads keep their places beside it. The packages whose native code or WebAssembly is found by name stay in `node_modules`, for this system alone. The page is the one of `pnpm build`. Files are sorted, without dates and owners, so that the same input gives the same archive. A link, or a file outside the archive's folder, stops the script.
+`scripts/local-package.ts` bundles the server package's code into a few files. Workers, the program that prepares Office documents in a process of its own, and the files that code reads keep their places beside it. The packages whose native code or WebAssembly is found by name stay in `node_modules`, for this system alone. The page is the one of `pnpm build`. Files are sorted, without dates and owners, so that the same input gives the same archive. A link, or a file outside the archive's folder, stops the script.
 
 On macOS ARM64 it has 162 MB, and 478 MB in 4,462 files unpacked. The page takes 58 MB of the archive, native code 39, Node.js 39 and the server's own code 25. On an Apple computer that was busy with other work, the first start with the sample company took 9 to 12 seconds and later ones 2 to 4 (December 29, 2026).
 

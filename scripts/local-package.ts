@@ -63,6 +63,10 @@ const unix = (path: string) => path.split(sep).join("/");
 /** Path in the archive, and what is there. */
 type Files = Map<string, Buffer>;
 
+/** How a file of the server says that it starts itself once more, and what that second program is. */
+const STARTS_ITSELF = "fork(new URL(import.meta.url)";
+const SECOND_PROGRAM = /if \(import\.meta\.main && process\.send\)\s*await import\("(\.\/[^"]+\.js)"\);/;
+
 /** What is used of esbuild, which comes with Vite. */
 interface Bundler {
   onResolve(
@@ -147,6 +151,18 @@ async function bundle(files: Files) {
       .filter((name) => name.endsWith(".js"))
       .map((name) => [join(runtime, name), readFileSync(join(runtime, name), "utf8")]),
   );
+  // In a bundle a file has no place of its own to be started from: what it starts is the second program itself.
+  const programs: string[] = [];
+  for (const [path, text] of code) {
+    if (!text.includes(STARTS_ITSELF)) continue;
+    const program = SECOND_PROGRAM.exec(text)?.[1];
+    if (!program) throw new Error(`${relative(runtime, path)} starts itself, and does not say what it is then.`);
+    programs.push(join(dirname(path), program));
+    code.set(
+      path,
+      text.replace(SECOND_PROGRAM, "").replaceAll(STARTS_ITSELF, `fork(new URL("${program}", import.meta.url)`),
+    );
+  }
   // What the server's own code reads beside itself keeps its place below `app`.
   for (const name of filesOf(runtime))
     if (!/\.js$|\.gitattributes$/.test(name)) files.set(`app/${unix(name)}`, readFileSync(join(runtime, name)));
@@ -154,6 +170,7 @@ async function bundle(files: Files) {
   const workers = [...code].flatMap(([path, text]) =>
     [...text.matchAll(/new Worker\(new URL\("(\.\/[^"]+\.js)"/g)].map(([, name]) => join(dirname(path), name)),
   );
+  workers.push(...programs);
   const esbuild = createRequire(import.meta.resolve("vite"))("esbuild");
   const { outputFiles } = await esbuild.build({
     absWorkingDir: server,
