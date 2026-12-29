@@ -230,7 +230,15 @@ export const covers: ServerModule = {
           resolved = { ...resolved, snapshot: live.snapshot, revision: Math.max(resolved.revision, live.revision) };
         }
       }
-      return queue.getOrRender(caller.workspace, id, resolved);
+      const image = await queue.getOrRender(caller.workspace, id, resolved);
+      // A shared draw may have followed a later save. Each waiter needs their
+      // own current grant, even when the image was served from the cache.
+      const current = await documents.find(caller, id);
+      if (!current || current.trashedAt) throw new WorkspaceError("not_found", "The file is unavailable.");
+      await documents.protect?.(caller, id, "preview");
+      if (current.protected || !(await documents.allowed(caller, id, "read")))
+        throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
+      return image;
     }
 
     const statusForError = (error: unknown) => {

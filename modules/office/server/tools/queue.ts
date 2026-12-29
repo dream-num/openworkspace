@@ -209,9 +209,13 @@ export function queuedTools(
       ...tool,
       async authorizeResult(input: Record<string, unknown>, context: ExecutionContext, output: unknown) {
         const id = jobId(definition.id, input, context);
-        const quickCreate = blankCreation(definition.id, input);
-        if (id && !quickCreate && !(await tasks.ownedTask(id, context, "write")))
-          throw new WorkspaceError("forbidden", "This task belongs to another caller or app grant.");
+        if (id && !blankCreation(definition.id, input) && !(await tasks.ownedTask(id, context, "write"))) {
+          // The registry has verified the caller, app grant and input fingerprint.
+          // Earlier versions kept a receipt but no task for slides and smart tables.
+          const formerlyInline = definition.id === "office.document.create" && input.rows === undefined && !input.text;
+          if (!formerlyInline || (await tasks.get(id)))
+            throw new WorkspaceError("forbidden", "This task belongs to another caller or app grant.");
+        }
         await canRead(
           definition.id === "office.document.create" ? (output as { id: string }).id : String(input.id),
           context,

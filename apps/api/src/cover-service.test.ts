@@ -266,6 +266,55 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
   assert.equal((await site.call("GET", routes.fileCover(labeledId), undefined, admin)).status, 403);
 });
 
+test("a shared draw rechecks each caller after a viewer loses access", async (context) => {
+  const started = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const provider = fastify();
+  let draws = 0;
+  provider.post("/cover/doc", async (_request, reply) => {
+    draws++;
+    started.resolve();
+    await release.promise;
+    return reply
+      .type("image/png")
+      .send(
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      );
+  });
+  const address = await provider.listen({ host: "127.0.0.1", port: 0 });
+  context.after(() => provider.close());
+  const site = await accountsServer(context, { WORKSPACE_COVERS_URL: address });
+  const owner = await site.person("owner", "member");
+  const viewer = await site.person("viewer", "member");
+  const created = await site.call("POST", routes.files, { kind: "doc", name: "Private", parentId: null }, owner);
+  const id = created.body.id;
+  const subject = { kind: "user", id: "viewer" };
+  assert.equal((await site.capability("drive.access.grant", { id, subject, role: "viewer" }, owner)).status, 200);
+  const save = (base: number, title: string) =>
+    site.call("PUT", routes.fileContent(id), { content: { id, title }, preview: title, base }, owner);
+  const first = await save(created.body.createdAt, "Shared");
+  assert.equal(first.status, 200);
+  const waiting = site.call("GET", routes.fileCover(id), undefined, viewer);
+  try {
+    await Promise.race([started.promise, waiting.then(() => assert.fail("The viewer did not reach the renderer."))]);
+    const authorized = site.call("GET", routes.fileCover(id), undefined, owner);
+    assert.equal((await site.capability("drive.access.revoke", { id, subject }, owner)).status, 200);
+    const change = await save(first.body.savedAt, "Owner only");
+    assert.equal(change.status, 200);
+    release.resolve();
+    const result = await authorized;
+    assert.equal(result.status, 200);
+    assert.ok(Number(result.headers[COVER_REVISION.toLowerCase()]) >= change.body.savedAt);
+    assert.ok([403, 404].includes((await waiting).status));
+    assert.equal(draws, 2);
+  } finally {
+    release.resolve();
+  }
+});
+
 test("DRV-06: an Office upload gets one background cover per byte revision without opening or editing the original", async (context) => {
   const bytes = await readFile("tests/fixtures/prices.xlsx");
   const png = Buffer.from(

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
+import { routes } from "@open-workspace/core/api";
 import type { TaskView } from "@open-workspace/core/task";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
@@ -294,7 +295,7 @@ for (const database of ["sqlite", "postgres"] as const) {
 }
 
 test("initial smart table records and slide pages use the headless queue while empty files stay inline", async (context) => {
-  const { capability, person } = await accountsServer(context, {
+  const { capability, person, database, call } = await accountsServer(context, {
     WORKSPACE_DATABASE: "sqlite",
     WORKSPACE_WORKER: "embedded",
     WORKSPACE_WORKER_INTERVAL: "50",
@@ -314,7 +315,15 @@ test("initial smart table records and slide pages use the headless queue while e
       records: [{ values: { SKU: "0007", Stock: 0 } }],
     },
   });
-  const slide = await create({ name: "Brief", kind: "slide", slides: [{ title: "Inventory", body: "Reorder now" }] });
+  const createSlide = () =>
+    capability(
+      "office.document.create",
+      { name: "Brief", kind: "slide", slides: [{ title: "Inventory", body: "Reorder now" }] },
+      { ...owner, "idempotency-key": "inventory-brief" },
+    );
+  const made = await createSlide();
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const slide = made.body.id;
   const completed = (await capability("workspace.task.list", { states: ["done"] }, owner)).body as TaskView[];
   const creations = completed.filter((task) => task.kind === "office.document.create");
   assert.equal(creations.length, 2);
@@ -323,4 +332,12 @@ test("initial smart table records and slide pages use the headless queue while e
   assert.deepEqual(table.body.records[0].values, { SKU: "0007", Stock: 0 });
   const slides = await capability("office.slide.read", { id: slide }, owner);
   assert.match(JSON.stringify(slides.body.slides), /Inventory/);
+  // Recreate the state of an earlier inline creation: a receipt without a task.
+  await database.work.tasks.purge(Date.now() + 1000);
+  const replay = await createSlide();
+  assert.equal(replay.status, 200, JSON.stringify(replay.body));
+  assert.equal(replay.body.id, slide);
+  assert.equal((await capability("drive.file.trash", { id: slide }, owner)).status, 200);
+  assert.equal((await call("DELETE", routes.file(slide), undefined, owner)).status, 200);
+  assert.equal((await createSlide()).status, 403);
 });
