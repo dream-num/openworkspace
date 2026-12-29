@@ -283,6 +283,47 @@ test("approval reminders follow a moved deadline, completion retries and reassig
   assert.equal(keys.size, 3);
 });
 
+test("an approval completed while a due sweep is preparing or sending cannot leave a new reminder", async () => {
+  for (const stage of ["localize", "send"]) {
+    const clock = fixedClock(instant(Date.UTC(2026, 10, 23, 10)));
+    const sent: string[] = [];
+    const withdrawn: string[] = [];
+    let finish: (() => Promise<void>) | undefined;
+    const service = todoService({
+      repository: memoryTodos(),
+      events: { publish: async () => undefined } as unknown as Events,
+      time: createTimeService({ clock }),
+      localization: {
+        async resolve() {
+          if (stage === "localize") await finish?.();
+          return deriveContext({ uiLocale: "en-US", formatLocale: "en-US", timeZone: "UTC" }).context;
+        },
+      } as unknown as LocalizationService,
+      notifications: {
+        async notify(_context: ExecutionContext, request: { key: string; recipients: string[] }) {
+          if (stage === "send") await finish?.();
+          sent.push(request.key);
+          return { told: request.recipients };
+        },
+        async withdraw(_context: ExecutionContext, key: string) {
+          withdrawn.push(key);
+        },
+      } as unknown as Notifications,
+    });
+    await service.approvalTodos.upsertApprovalTodo(person("bob"), {
+      assigneeId: "ada",
+      approvalId: "review",
+      title: "Review",
+      dueAt: Date.UTC(2026, 10, 24, 10),
+    });
+    clock.advance(2 * 86_400_000);
+    finish = () => service.approvalTodos.completeApprovalTodo("default", "ada", "review");
+    assert.equal((await service.sweepDueAttention("default")).notified, 0);
+    assert.equal(sent.length, stage === "send" ? 1 : 0);
+    assert.deepEqual(withdrawn, sent);
+  }
+});
+
 test("a deadline's reminder and a missing to-do are told in the reader's language, and only the hint names a capability", async () => {
   const reading = (uiLocale: string) => deriveContext({ uiLocale, formatLocale: uiLocale, timeZone: "UTC" }).context;
   const repository = memoryTodos();

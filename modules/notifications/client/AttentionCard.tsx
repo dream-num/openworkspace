@@ -109,8 +109,8 @@ export default function AttentionCard() {
         ([page, prefs]) => {
           if (!active.current || !prefs || prefs.pausedUntil || prefs.focusUntil) return;
           const told = page.notifications.find((entry) => entry.id === id);
-          if (!told) return;
-          const isUrgentP0 = told.level === "P0" && !told.popupSuppressed;
+          if (!told || told.popupSuppressed) return;
+          const isUrgentP0 = told.level === "P0";
           const isChosenKind = Boolean(told.kind && prefs?.desktopKinds?.includes(told.kind));
           if (isUrgentP0 || isChosenKind) void showOnDesktop(told);
         },

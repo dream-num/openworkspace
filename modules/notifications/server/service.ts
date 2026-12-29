@@ -539,7 +539,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
               state: attn.state,
               decision: attn.decision,
               requiresDetailReview: attn.requiresDetailReview,
-              ...(attn.popupSuppressed ? { popupSuppressed: true } : {}),
+              ...(attn.popupSuppressed || attentionHook?.hasStaleTaskAction?.(attn) ? { popupSuppressed: true } : {}),
             }
           : {}),
       };
@@ -968,7 +968,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
 
   // A deadline changing from due today to overdue updates the same card. Older releases
   // sent a new one each day. Retire those copies without replaying an action or a push.
-  async function refreshOverdue(
+  async function refreshDeadline(
     store: NotificationsRepository,
     context: ExecutionContext,
     notice: StoredNotification,
@@ -983,6 +983,8 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
     );
     const keep = same.find((item) => !attentionHook?.hasStaleTaskAction?.(item)) ?? same[0];
     if (!keep) return false;
+    // A time zone change can put the owner back on the due date after the card advanced.
+    if (notice.title.id === "todos.notify.dueToday") return true;
     await store.refresh(workspace, keep.id, key, notice.title);
     await store.putAttentionItem({
       ...keep,
@@ -1149,10 +1151,10 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           const attention = attentions?.get(user);
           if (
             stored.app === "todos" &&
-            stored.title.id === "todos.notify.overdue" &&
+            (stored.title.id === "todos.notify.overdue" || stored.title.id === "todos.notify.dueToday") &&
             attention?.kind === "todos.task.due" &&
             !attention.onBehalfOfUserId &&
-            (await refreshOverdue(store, context, stored, attention))
+            (await refreshDeadline(store, context, stored, attention))
           )
             continue;
           // Told under this key before: once is enough (PEO-006).

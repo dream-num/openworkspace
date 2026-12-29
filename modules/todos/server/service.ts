@@ -6,6 +6,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { MentionCreated, MentionRemoved } from "@open-workspace/core/mention";
+import type { NotificationRequest } from "@open-workspace/core/notification";
 import { administers } from "@open-workspace/core/organization";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import type { ResolvedCard, ResolvedCardReader } from "@open-workspace/core/resource-links";
@@ -883,6 +884,28 @@ export function todoService(options: {
     context.localization ??
     productLocalization;
 
+  async function currentDeadline(record: TodoRecord) {
+    const current = await repository.todo(record.workspace, record.id);
+    return (
+      current?.state === "open" &&
+      current.owner === record.owner &&
+      current.dueVersion === record.dueVersion &&
+      sameDeadline(record, current)
+    );
+  }
+
+  // A sweep can span a completion or a reschedule. Recheck after localization and
+  // withdraw only this delivery if the deadline changed while it was being sent.
+  async function sendReminder(context: ExecutionContext, record: TodoRecord, request: NotificationRequest) {
+    if (!notifications || !(await currentDeadline(record))) return { told: [] };
+    const delivery = await notifications.notify(context, request);
+    if (delivery.told.length && !(await currentDeadline(record))) {
+      await notifications.withdraw(context, request.key);
+      return { told: [] };
+    }
+    return delivery;
+  }
+
   /** Surfaces tasks due today or overdue into the Part K Attention inbox (P1 by default; P0 for process deadlines). */
   async function notifyDueAttention(
     context: ExecutionContext,
@@ -909,48 +932,46 @@ export function todoService(options: {
       .slice(0, 16);
     const t = await messages({ localization: owner });
     const about = { title: after.title, date: after.due.date };
-    const delivered = await notifications
-      .notify(context, {
-        recipients: [after.owner],
-        includeActor: true,
-        app: "todos",
-        category: "reminder",
-        key: `todos:${after.id}:${phase}:${after.due.date}` + (after.dueVersion ? `:${after.dueVersion}` : ""),
-        link: `/#/calendar/tasks/item/${after.id}`,
-        resource: { type: TODO, id: after.id },
-        title: isOverdue
-          ? { id: "todos.notify.overdue", params: about }
-          : { id: "todos.notify.dueToday", params: { title: after.title } },
-        urgency: isProcessDeadline ? "high" : "normal",
-        attention: {
-          kind: "todos.task.due",
-          level: isProcessDeadline ? "P0" : "P1",
-          levelReason: isProcessDeadline
-            ? t("todos.attention.process")
-            : isOverdue
-              ? t("todos.attention.overdueSince", about)
-              : t("todos.attention.dueToday"),
-          decision: true,
-          deadlineAt,
-          actions: [
-            {
-              id: "complete",
-              label: "Mark completed",
-              capability: "todos.item.complete",
-              input: { item: after.id },
-              fingerprint,
-              primary: true,
-            },
-          ],
-          account:
-            after.notes ?? t(isOverdue ? "todos.attention.overdueAccount" : "todos.attention.dueTodayAccount", about),
-          secondLevelLinks: [
-            { kind: "task", label: t("todos.attention.open"), href: `/#/calendar/tasks/item/${after.id}` },
-          ],
-          canUndo: true,
-        },
-      })
-      .catch(() => ({ told: [] as string[] }));
+    const delivered = await sendReminder(context, after, {
+      recipients: [after.owner],
+      includeActor: true,
+      app: "todos",
+      category: "reminder",
+      key: `todos:${after.id}:${phase}:${after.due.date}` + (after.dueVersion ? `:${after.dueVersion}` : ""),
+      link: `/#/calendar/tasks/item/${after.id}`,
+      resource: { type: TODO, id: after.id },
+      title: isOverdue
+        ? { id: "todos.notify.overdue", params: about }
+        : { id: "todos.notify.dueToday", params: { title: after.title } },
+      urgency: isProcessDeadline ? "high" : "normal",
+      attention: {
+        kind: "todos.task.due",
+        level: isProcessDeadline ? "P0" : "P1",
+        levelReason: isProcessDeadline
+          ? t("todos.attention.process")
+          : isOverdue
+            ? t("todos.attention.overdueSince", about)
+            : t("todos.attention.dueToday"),
+        decision: true,
+        deadlineAt,
+        actions: [
+          {
+            id: "complete",
+            label: "Mark completed",
+            capability: "todos.item.complete",
+            input: { item: after.id },
+            fingerprint,
+            primary: true,
+          },
+        ],
+        account:
+          after.notes ?? t(isOverdue ? "todos.attention.overdueAccount" : "todos.attention.dueTodayAccount", about),
+        secondLevelLinks: [
+          { kind: "task", label: t("todos.attention.open"), href: `/#/calendar/tasks/item/${after.id}` },
+        ],
+        canUndo: true,
+      },
+    }).catch(() => ({ told: [] as string[] }));
     return delivered.told.length > 0;
   }
   function checkVersion(record: TodoRecord, expected: number | undefined) {
@@ -2509,7 +2530,7 @@ export function todoService(options: {
         .digest("hex")
         .slice(0, 16);
       const t = await messages({ localization: await ownerLocalization(context, record) });
-      return notifications.notify(context, {
+      return sendReminder(context, record, {
         recipients: [record.owner],
         app: "todos",
         category: "reminder",

@@ -375,18 +375,28 @@ test("an overdue sweep refreshes one card in place and retires legacy copies wit
         ],
       },
     });
-  await send("legacy");
-  const [old] = (await engine.list(ada, { status: "todo", kind })).items;
-  clock.now += 1000;
   await send("today");
+  const [latest] = (await engine.list(ada, { status: "todo", kind })).items;
+  // A previous release kept a separate row per day, including rows whose actions are no longer valid.
+  const old = {
+    ...(await repository.get("default", latest.id))!,
+    id: "old",
+    key: "legacy",
+    at: clock.now - 86_400_000,
+  };
+  await repository.add(old);
+  await repository.putAttentionItem({
+    ...(await repository.getAttentionItem("default", latest.id))!,
+    id: old.id,
+    createdAt: old.at,
+  });
   await send("other", false, "other");
-  const latest = (await engine.list(ada, { status: "todo", kind })).items.find(
-    (item) => item.id !== old.id && item.resource?.id === "review",
-  )!;
   const until = clock.now + 120_000;
   await engine.snooze(ada, { id: latest.id, until });
   clock.now += 65_000;
   assert.deepEqual((await send("overdue", true)).told, []);
+  // Crossing midnight in the opposite direction must not recreate the previous day's card.
+  assert.deepEqual((await send("today")).told, []);
   assert.deepEqual((await send("overdue", true)).told, []);
   const { item } = await engine.get(ada, latest.id);
   assert.equal(item.title, "Overdue");
@@ -407,7 +417,7 @@ test("an overdue sweep refreshes one card in place and retires legacy copies wit
 
 test("a task signed before a key change keeps its app link without offering a broken action or escalating", async () => {
   let key = randomBytes(32);
-  const { engine, clock } = await setup(undefined, () => key);
+  const { engine, clock, service } = await setup(undefined, () => key);
   const ada = as("ada");
   const link = "/#/calendar/tasks/item/review";
   const [original] = (
@@ -437,6 +447,8 @@ test("a task signed before a key change keeps its app link without offering a br
   assert.equal(item.canUndo, false);
   assert.equal(item.secondLevelLinks[0].href, link);
   assert.equal(item.popupSuppressed, true);
+  const [desktop] = (await service.list(ada, { unread: true, limit: 5 })).notifications;
+  assert.equal(desktop.popupSuppressed, true);
   assert.equal((await engine.nextCard(ada)).waitingCount, 0);
   clock.now += 31 * 60_000;
   assert.equal((await engine.sweepEscalations("default")).repushed, 0);
@@ -445,6 +457,44 @@ test("a task signed before a key change keeps its app link without offering a br
     /integrity verification failed/,
   );
   assert.equal((await engine.list(ada, { status: "todo" })).items[0].id, item.id);
+});
+
+test("a full page of stale reminders cannot starve a new escalation", async () => {
+  let key = randomBytes(32);
+  const { engine, clock, service } = await setup(undefined, () => key);
+  const notify = (recipients: string[], id: string) =>
+    service.notify(as("bob"), {
+      app: "todos",
+      category: "reminder",
+      recipients,
+      key: id,
+      title: { id: "notifications.attention.custom", params: { text: id } },
+      attention: {
+        kind: "todos.task.due",
+        level: "P0",
+        decision: true,
+        actions: [
+          {
+            id: "complete",
+            label: "Complete",
+            capability: "todos.item.complete",
+            input: { item: id },
+            fingerprint: id,
+          },
+        ],
+      },
+    });
+  await notify(
+    Array.from({ length: 500 }, (_, index) => "reader-" + index),
+    "old",
+  );
+  key = randomBytes(32);
+  clock.now += 1000;
+  await notify(["ada"], "current");
+  clock.now += 31 * 60_000;
+  assert.equal((await engine.sweepEscalations("default")).repushed, 1);
+  const [card] = (await engine.list(as("ada"), { status: "todo" })).items;
+  assert.equal(card.escalatedCount, 1);
 });
 
 test("Revoking a task hides its decision data on every attention surface and prevents action by id", async () => {

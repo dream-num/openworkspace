@@ -283,10 +283,46 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
     await expect(detail).toHaveCount(0);
     await expect(hedy.getByTestId("attention-snackbar")).toBeVisible();
     await expect(hedy.locator(`[data-testid="attention-card"][data-level="P0"]`)).toHaveCount(0);
+
+    // Replay a suppressed desktop summary, then a deliverable one of the same opted-in kind.
+    const suppressed = `Suppressed task ${stamp}`;
+    const current = `Current task ${stamp}`;
+    const endpoint = "**/capabilities/notifications.notification.list";
+    let replayed = false;
+    await hedy.route(endpoint, async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const row of json.notifications) {
+        if (row.title === suppressed) {
+          row.popupSuppressed = true;
+          replayed = true;
+        }
+      }
+      await route.fulfill({ response, json });
+    });
+    await call(hedy, "notifications.attention.preferences.update", { desktopKinds: ["todos.task.due"] });
+    for (const title of [suppressed, current]) {
+      await call(hedy, "notifications.attention.create", {
+        kind: "todos.task.due",
+        title,
+        level: "P2",
+        decision: false,
+      });
+      if (title === suppressed) await expect.poll(() => replayed).toBe(true);
+    }
+    await expect
+      .poll(() =>
+        hedy.evaluate(() =>
+          (window as unknown as { bp62DesktopShown: { title: string }[] }).bp62DesktopShown.map((entry) => entry.title),
+        ),
+      )
+      .toEqual([p0Title, current]);
+    await hedy.unroute(endpoint);
   } finally {
-    await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(
-      () => undefined,
-    );
+    await call(hedy, "notifications.attention.preferences.update", {
+      allowP0OutsideHours: false,
+      desktopKinds: [],
+    }).catch(() => undefined);
     await clearNotifications(hedy).catch(() => undefined);
     await closeAccounts([hedy]);
   }

@@ -464,6 +464,24 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     );
   }
 
+  // Stale actions still belong in the inbox but must not fill the worker's entire batch.
+  async function* escalationCandidates(workspace: string | undefined, at: number) {
+    let after: StoredAttentionItem | undefined;
+    let remaining = 500;
+    while (remaining > 0) {
+      const items = await repository.listEscalationCandidates(workspace, at, 500, after);
+      for (const item of items) {
+        const notice = await repository.get(item.workspaceId, item.id);
+        const expired = notice?.expiresAt !== undefined && notice.expiresAt <= at;
+        if (!expired && item.state !== "snoozed" && hasStaleTaskAction(item)) continue;
+        yield { item, notice, expired };
+        if (--remaining === 0) return;
+      }
+      if (items.length < 500) return;
+      after = items.at(-1);
+    }
+  }
+
   /** What stands beside an item, for a colleague who takes it over and may read another language. */
   const wordsOf = (item: StoredAttentionItem, actions: AttentionAction[]) =>
     wordsForAnother(
@@ -2346,7 +2364,6 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
     async sweepEscalations(workspace) {
       const at = now();
-      const candidates = await repository.listEscalationCandidates(workspace, at, 500);
       let repushed = 0;
       let escalatedToDelegate = 0;
       let wokenFromSnooze = 0;
@@ -2364,13 +2381,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         return active;
       };
 
-      for (const item of candidates) {
+      for await (const { item, notice: notif, expired: expiredNotice } of escalationCandidates(workspace, at)) {
         const ctx = systemContext(item.workspaceId);
         const itemDeptId = await departmentOfUser(item.workspaceId, item.userId);
 
         // 1. Check expiry on underlying notification first so expired snoozed items don't briefly wake up.
-        const notif = await repository.get(item.workspaceId, item.id);
-        if (notif?.expiresAt !== undefined && notif.expiresAt <= at) {
+        if (expiredNotice) {
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
             if (!current || !isAttentionTodo(current.state)) return false;
@@ -2431,7 +2447,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         // Never re-escalate already-delegated ("on behalf of") items to prevent infinite ping-pong loops!
         // Part O.6: pause automated background escalations while organization-wide Emergency Stop is active.
         if (item.level !== "P0" || !isAttentionTodo(item.state) || item.onBehalfOfUserId) continue;
-        if (hasStaleTaskAction(item) || (await isEmergencyStopped(item.workspaceId))) continue;
+        if (await isEmergencyStopped(item.workspaceId)) continue;
         const kindOverrides = parseAttentionKindOverrides(
           await configuration
             .value<string[]>(KIND_OVERRIDES_SETTING, placesOf(item.workspaceId))
