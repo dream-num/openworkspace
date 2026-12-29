@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const capacity = fileURLToPath(new URL("./hosted-pr-capacity.sh", import.meta.url));
+const capacity = fileURLToPath(new URL("../hosted-capacity.sh", import.meta.url));
 
-test("only widen a hosted PR when current jobs and complete queue data leave room", (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), "hosted-pr-capacity-"));
+test("only widen a hosted run when current jobs and complete queue data leave room", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "hosted-capacity-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   writeFileSync(
     join(cwd, "gh"),

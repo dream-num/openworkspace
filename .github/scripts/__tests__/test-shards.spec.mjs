@@ -15,18 +15,18 @@ test("the unit shards and dedicated drills cover exactly the pnpm test:unit file
   const drills = ["backup-restore-drill", "upgrade-drill", "univer-compat"].map(
     (name) => `apps/api/src/${name}.test.ts`,
   );
-  for (const count of [2, 8, 16]) {
+  for (const count of [2, 6, 12]) {
     const files = shards("unit", count).flatMap((shard) => shard.files);
-    assert.deepEqual([...files, ...drills].sort(), expected.toSorted());
+    assert.deepEqual([...files, ...drills].toSorted(), expected.toSorted());
   }
 });
 
 test("every browser test file is in exactly one shard, for each number of shards the workflow uses", () => {
   const specs = globSync("tests/**/*.spec.ts").map((file) => file.replaceAll(sep, "/"));
   assert.ok(specs.length > 0);
-  for (const count of [6, 8, 16]) {
+  for (const count of [10, 20]) {
     const files = shards("browser", count).flatMap((shard) => shard.files);
-    assert.deepEqual(files.toSorted(), discover("browser").sort());
+    assert.deepEqual(files.toSorted(), discover("browser").toSorted());
     assert.equal(new Set(files).size, files.length);
     assert.deepEqual(
       specs.filter((file) => !files.includes(file)),
@@ -36,22 +36,25 @@ test("every browser test file is in exactly one shard, for each number of shards
 });
 
 test("a shard that also runs drills, covers or calls gets fewer files", () => {
-  for (const suite of ["unit", "browser"]) {
-    const loads = shards(suite, 8).map((shard) => shard.load);
-    const files = shards(suite, 8, []).map((shard) => shard.load);
-    assert.ok(files[0] > 0 && files[1] > 0 && files.slice(2).every((load) => load === 0));
-    // Longest first leaves the shards within a few percent of each other.
-    assert.ok(Math.max(...loads) < Math.min(...loads) * 1.1, `${suite}: ${loads}`);
+  for (const [suite, counts] of Object.entries({ unit: [6, 12], browser: [10, 20] })) {
+    for (const count of counts) {
+      const loads = shards(suite, count).map((shard) => shard.load);
+      const files = shards(suite, count, []).map((shard) => shard.load);
+      assert.ok(files[0] > 0 && files[1] > 0 && files.slice(2).every((load) => load === 0));
+      // Longest first leaves the shards within a few percent of each other.
+      assert.ok(Math.max(...loads) < Math.min(...loads) * 1.1, `${suite}: ${loads}`);
+    }
   }
 });
 
+const estimate = (file) => ({ long: 240, medium: 180 })[file] ?? 9;
+
 test("the longest files start first, with room for serial work and newly added tests", () => {
   const files = ["new", "long", "medium"];
-  const estimate = (file) => ({ long: 240, medium: 180 })[file] ?? 9;
-  const shards = split(files, 2, [100], estimate);
-  assert.deepEqual(shards, split(files.toReversed(), 2, [100], estimate));
-  assert.deepEqual(shards[0].files, ["medium"]);
-  assert.deepEqual(shards[1].files, ["long", "new"]);
+  const plan = split(files, 2, [100], estimate);
+  assert.deepEqual(plan, split(files.toReversed(), 2, [100], estimate));
+  assert.deepEqual(plan[0].files, ["medium"]);
+  assert.deepEqual(plan[1].files, ["long", "new"]);
 });
 
 test("the workflow entry point propagates test failures and writes exact Playwright paths", (t) => {
@@ -90,11 +93,11 @@ test("the workflow entry point propagates test failures and writes exact Playwri
   }
   const local = run(unit);
   assert.equal(local.status, 0, local.stderr || local.stdout);
-  assert.deepEqual(readFileSync(join(cwd, "seen"), "utf8").trim().split("\n").sort(), names.toSorted());
+  assert.deepEqual(readFileSync(join(cwd, "seen"), "utf8").trim().split("\n").toSorted(), names.toSorted());
   rmSync(join(cwd, "seen"));
   assert.equal(invoke("unit", "1", "2", "1").status, 0);
   assert.equal(invoke("unit", "2", "2", "3").status, 0);
-  assert.deepEqual(readFileSync(join(cwd, "seen"), "utf8").trim().split("\n").sort(), names.toSorted());
+  assert.deepEqual(readFileSync(join(cwd, "seen"), "utf8").trim().split("\n").toSorted(), names.toSorted());
 
   mkdirSync(join(cwd, "tests", "nested"), { recursive: true });
   writeFileSync(join(cwd, "tests", "nested", "new.spec.ts"), "");
