@@ -236,7 +236,11 @@ export const covers: ServerModule = {
       const current = await documents.find(caller, id);
       if (!current || current.trashedAt) throw new WorkspaceError("not_found", "The file is unavailable.");
       await documents.protect?.(caller, id, "preview");
-      if (current.protected || !(await documents.allowed(caller, id, "read")))
+      if (
+        current.protected ||
+        !(await documents.allowed(caller, id, "read")) ||
+        (await documents.permitsCover?.(caller.workspace, id)) === false
+      )
         throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
       return image;
     }

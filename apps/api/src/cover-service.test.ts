@@ -11,6 +11,8 @@ import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServerModule } from "@open-workspace/server-core/module";
+import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
+import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import fastify from "fastify";
@@ -117,14 +119,31 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
     return reply.type("image/png").header(COVER_CROP, "0,0,16,16").send(unitImage);
   });
   const address = await provider.listen({ host: "127.0.0.1", port: 0 });
-  const site = await accountsServer(context, {
-    WORKSPACE_COVERS_URL: address,
-    WORKSPACE_COVERS_DEBOUNCE_SECONDS: "60",
+  context.after(() => provider.close());
+  let cache!: BlobStorage;
+  const available = installed.map((module): ServerModule => {
+    if (module.manifest.id !== "covers") return module;
+    return {
+      ...module,
+      start(host, services) {
+        const stores = services.find(BLOB_STORAGE);
+        assert.ok(stores);
+        const area = stores.area.bind(stores);
+        cache = area("covers");
+        context.mock.method(stores, "area", (name: string) => (name === "covers" ? cache : area(name)));
+        return module.start(host, services);
+      },
+    };
   });
-  context.after(async () => {
-    await provider.close();
-  });
-
+  const site = await accountsServer(
+    context,
+    {
+      WORKSPACE_DATA: directory("cover-label-"),
+      WORKSPACE_COVERS_URL: address,
+      WORKSPACE_COVERS_DEBOUNCE_SECONDS: "60",
+    },
+    available,
+  );
   const owner = await site.person("owner", "member");
   const stranger = await site.person("stranger", "member");
 
@@ -261,8 +280,30 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
   );
   assert.equal(labelDef.status, 200, JSON.stringify(labelDef.body));
   const labelId = (labelDef.body.output ?? labelDef.body).id as string;
-  const assign = await site.capability("drive.file.label.set", { id: labeledId, labelId }, admin);
-  assert.equal(assign.status, 200, JSON.stringify(assign.body));
+  // The image may already be in transit from shared storage when a new
+  // no-download rule takes effect, before local invalidation is delivered.
+  const other = await accountsServer(context, { WORKSPACE_DATA: site.data });
+  const reading = latch();
+  const resume = latch();
+  const read = cache.read.bind(cache);
+  context.mock.method(cache, "read", async (...args: Parameters<typeof read>) => {
+    const stream = await read(...args);
+    reading.resolve();
+    await resume.promise;
+    return stream;
+  });
+  const before = unitHits;
+  const cached = site.call("GET", routes.fileCover(labeledId), undefined, admin);
+  try {
+    await Promise.race([reading.promise, cached.then(() => assert.fail("Expected a cache hit."))]);
+    const assign = await other.capability("drive.file.label.set", { id: labeledId, labelId }, admin);
+    assert.equal(assign.status, 200, JSON.stringify(assign.body));
+  } finally {
+    resume.resolve();
+  }
+  const denied = await cached;
+  assert.equal(denied.status, 403, JSON.stringify(denied.body));
+  assert.equal(unitHits, before);
   assert.equal((await site.call("GET", routes.fileCover(labeledId), undefined, admin)).status, 403);
 });
 
