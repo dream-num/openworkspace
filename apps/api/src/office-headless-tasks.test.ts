@@ -16,7 +16,7 @@ import { accountsServer, kindGrant } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
 test(
-  "the first Smart Doc loads the Linux formula binding without network diagnostics",
+  "the first Smart Doc edit loads the host's Linux formula binding without network diagnostics",
   {
     skip: process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined,
   },
@@ -49,12 +49,16 @@ test(
       writer,
     );
     assert.equal(created.status, 200, JSON.stringify(created.body));
-    // New content is computed in a child. The first read opens the host's own editor.
+    // Creation runs in the child. Plain text reads use the saved snapshot.
     assert.deepEqual(probes, []);
     assert.equal(report.excludeNetwork, false);
     const read = await capability("office.doc.read", { id: created.body.id }, writer);
     assert.equal(read.status, 200);
     assert.match(read.body, /Ready for review\./);
+    assert.deepEqual(probes, []);
+    const edited = await capability("office.doc.write", { id: created.body.id, text: "Reviewed." }, writer);
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
+    assert.match(edited.body, /Reviewed\./);
     assert.deepEqual(probes, [true]);
     assert.deepEqual(afterLoad, [false]);
   },

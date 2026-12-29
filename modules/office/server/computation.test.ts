@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
+import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import { readConfig } from "@open-workspace/server-core/config";
 import { checkOfficeCapacity } from "./capacity.ts";
@@ -33,6 +34,34 @@ const csv = {
   format: "csv" as const,
   bytes: Buffer.from("Item,Qty\nA,3\n"),
 };
+
+test(
+  "Smart Doc creation excludes network diagnostics in the Linux computation child",
+  { skip: process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined },
+  async (context) => {
+    let diagnostics!: Promise<string>;
+    const executor = createOfficeExecutor({
+      available,
+      start() {
+        const child = fork(new URL("./computation.ts", import.meta.url), [], {
+          serialization: "advanced",
+          execArgv: ["--import", new URL("./__tests__/formula-probe.mjs", import.meta.url).href],
+          stdio: ["ignore", "pipe", "ignore", "ipc"],
+        });
+        diagnostics = text(child.stdout!);
+        return child;
+      },
+    });
+    context.after(() => executor.close());
+    const created = await executor.prepare(license)(
+      { ...file, kind: "smartdoc" },
+      { text: "# Friday\n\nReady for review." },
+    );
+    assert.match(created.preview, /Ready for review\./);
+    await executor.close();
+    assert.deepEqual((await diagnostics).match(/network-exclusion=[^\n]+/g), ["network-exclusion=true,false"]);
+  },
+);
 
 test("a killed computation fails once and its queued successor starts in a clean process", async (context) => {
   let crash = true;
