@@ -1,6 +1,6 @@
 /*
- * The language a Chat message is written in, told on the server before anything is sent (A5; CHAT-016): a message in
- * the reader's language needs no translation, and costs no call. The translators the models module calls answer with
+ * The language a text is in, told on the server before anything is sent. A Chat message in the reader's language
+ * needs no translation, and costs no call (A5; CHAT-016). A caption whose recognizer names no language gets it here. The translators the models module calls answer with
  * the translation only, so this is told here, from the text: its script first, which settles most languages, then,
  * for text in Latin or Cyrillic letters, the short words and letters each language uses most. Where nothing is
  * certain it answers nothing, and the message is translated; a translation that comes back unchanged is then taken

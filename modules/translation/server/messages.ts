@@ -8,9 +8,9 @@ import type {
   TranslatedMessage,
   TranslatedMessages,
 } from "@open-workspace/core/translation";
+import { baseOf, detectLanguage } from "@open-workspace/intl/detect";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { baseOf, detectLanguage } from "./detect.ts";
 import { hasWords, placeMentions, protectedPieces } from "./protect.ts";
 import type { KeptTranslation, TranslationRepository } from "./repository.ts";
 

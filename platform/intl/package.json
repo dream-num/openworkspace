@@ -9,6 +9,7 @@
     "./business": "./src/business.ts",
     "./context": "./src/context.ts",
     "./currency": "./src/currency.ts",
+    "./detect": "./src/detect.ts",
     "./fonts": "./src/fonts.ts",
     "./format": "./src/format.ts",
     "./icalendar": "./src/icalendar.ts",
