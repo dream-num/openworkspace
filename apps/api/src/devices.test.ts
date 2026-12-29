@@ -720,11 +720,25 @@ test("a shared agent of the organization gives no work to a person's computer (d
   );
   await ok("chat.announcement.publisher", { conversation: room, account: agent.id, enabled: true }, owner);
   await ok("chat.agent.appoint", { conversation: room, agent: agent.id, duties: ["answering"] }, owner);
+  // An answer is made by a model only from what somebody said there. What the agent was asked before is no source.
+  const known = "Codex on Grace's computer can list its files.";
+  await ok("chat.message.send", { conversation: room, text: known }, owner);
+  const question = "let Codex on my computer list its files";
+  await t.waitFor(
+    async () => {
+      const { passages } = await ok<{ passages: { text: string }[] }>("knowledge.search", { query: question });
+      assert.ok(
+        passages.some(({ text }) => text === known),
+        "what was said can be found",
+      );
+    },
+    { timeout: 15_000, interval: 50 },
+  );
   const ask = async () =>
     (
       await ok<{ id: string }>("chat.message.send", {
         conversation: room,
-        text: "@Team agent let Codex on my computer list its files",
+        text: "@Team agent " + question,
         mentions: [
           {
             start: 0,
@@ -738,6 +752,21 @@ test("a shared agent of the organization gives no work to a person's computer (d
         ],
       })
     ).id;
+  const asked = async () =>
+    (
+      (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+        tools?: string[];
+        messages?: { content: unknown }[];
+      }[]
+    ).filter(({ messages }) => JSON.stringify(messages ?? []).includes(question));
+  // Even a model that tries it finds no way there.
+  await script({
+    toolCalls: [{ name: "copilot_device_ask", arguments: { device: mac.id, prompt: "List the files." } }],
+    promptIncludes: question,
+  });
+  await ask();
+  await t.waitFor(async () => assert.ok((await asked()).length), { timeout: 15_000, interval: 50 });
+  // The next answer stands in its thread once the one before has come to its end.
   const message = await ask();
   await t.waitFor(
     async () => {
@@ -752,16 +781,12 @@ test("a shared agent of the organization gives no work to a person's computer (d
     },
     { timeout: 15_000, interval: 50 },
   );
-  // Even a model that tries it finds no way there.
-  const asked = async () =>
-    (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as { tools?: string[] }[];
-  const before = (await asked()).length;
-  await script({
-    toolCalls: [{ name: "copilot_device_ask", arguments: { device: mac.id, prompt: "List the files." } }],
-  });
-  await ask();
-  await t.waitFor(async () => assert.ok((await asked()).length > before), { timeout: 15_000, interval: 50 });
-  assert.ok((await asked()).slice(before).every(({ tools }) => !tools?.includes("copilot_device_ask")));
+  const requests = await asked();
+  assert.ok(requests.length > 1, "the model was asked each time");
+  assert.deepEqual(
+    requests.flatMap(({ tools }) => tools ?? []),
+    [],
+  );
   assert.deepEqual((await mac.seen()).tasks, []);
   assert.deepEqual(await ok("copilot.device.work.list", { app: "chat", place: room }), { work: [] });
   assert.deepEqual(
