@@ -4,7 +4,7 @@ import { deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { LocalizationPreferencesView } from "../../platform/core/src/localization-settings";
-import { STARTER_PACKS, starterTeamScenario } from "../../platform/core/src/starter-packs";
+import { loadStarterPackLanguage, STARTER_PACKS, starterTeamScenario } from "../../platform/core/src/starter-packs";
 import type { AppliedStarterPack } from "../../platform/core/src/starter-packs";
 import {
   chooseInitialLayout,
@@ -1341,6 +1341,10 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     await page.goto(server.link);
     await makeAdministrator(page);
     await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
+    await page.getByLabel("Pack language").selectOption("fr-FR");
+    const pack = STARTER_PACKS.find((item) => item.id === "small-team")!;
+    const story = starterTeamScenario(pack, await loadStarterPackLanguage("fr-FR"));
+    await expect(page.locator(".og-team-message")).toContainText([story.question]);
     const call = capabilityCaller(page, server.origin);
     await call("admin.featureSuites.set", { suiteId: "projects.core", enabled: false });
     await page.getByRole("button", { name: "Open sample workspace" }).click();
@@ -1348,16 +1352,17 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>(
       "organization.starterpack.list",
     );
-    const { resources } = packs.find((pack) => pack.id === "small-team")!.applied!;
+    const { resources } = packs.find((item) => item.id === pack.id)!.applied!;
     expect(resources.team!.projectId).toBeUndefined();
     expect(resources.team!.caseSpaceIds).toHaveLength(2);
+    expect(resources.team!.locale).toBe("fr-FR");
+    expect(resources.team!.inbox?.name).toBe(story.inbox.name);
+    await expect(page.locator(".ch-poll-card")).toContainText(story.poll.question);
     await page.getByRole("button", { name: "Explore sample" }).click();
     await expect(page.getByRole("menuitem", { name: "All projects" })).toHaveCount(0);
     await expect(page.getByRole("menuitem", { name: resources.team!.inbox!.name })).toBeVisible();
     await page.keyboard.press("Escape");
     expect(resources.team!.inbox?.topics).toHaveLength(4);
-    const pack = STARTER_PACKS.find((pack) => pack.id === "small-team")!;
-    const story = starterTeamScenario(pack, "en-US");
     const activity = async () =>
       (
         await call<{ notifications: { id: string; link: string }[] }>("notifications.notification.list", {
