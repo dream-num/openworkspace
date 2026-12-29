@@ -155,8 +155,16 @@ function licenses(folder: string, calls: string) {
   for (const file of ["LICENSE", "NOTICE"]) copyFileSync(join(root, file), join(folder, file));
   writeFileSync(
     join(folder, "THIRD-PARTY-LICENSES.txt"),
-    [thirdParty(), ofCalls(calls)].join(`\n${"-".repeat(80)}\n\n`),
+    [thirdParty(), ofFaces(), ofCalls(calls)].join(`\n${"-".repeat(80)}\n\n`),
   );
+}
+
+/** The agents' faces have the shapes of a package for browsers, and its motion in Rust (`scripts/desktop-faces.ts`). */
+function ofFaces() {
+  const folder = join(root, "node_modules/open-bot-avatar");
+  const { name, version, license } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+  const text = readFileSync(join(folder, "LICENSE"), "utf8").replace(/\r\n/g, "\n").trim();
+  return `${name} ${version} (${license}), the agents' faces\n\n${text}\n`;
 }
 
 /** What the library for calls is made of, as it says itself. The linker leaves FFmpeg out of the program, so its text would be untrue here. */

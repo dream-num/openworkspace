@@ -134,6 +134,15 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 - **Help, a person's first steps and feedback** are pages of the client. The words of the first two come from the page's own catalogs when it is built (`shell/page.json`), so nothing is written twice. A picture goes with feedback only where the person chose, pasted or took one, and it can be drawn on first.
 - **What the organization stopped** is said over the client and over each window of its own, from `GET /workspace-api/emergency-stop`, which every member may ask.
 
+## The agents' faces
+
+An agent's face lives as on the page ([decision 0061](../../docs/decisions/0061-the-agents-face-is-an-open-bot-avatar.md)): the 23 shapes, the six states, the blinking, the eyes that follow the pointer, and the ribbons. The page has them of Open Bot Avatar, which draws on a browser's canvas. The client draws them itself, in `ui/src/face`:
+
+- **The shapes are data.** The package works a volume out of each outline once, in some hundred cross sections. `scripts/desktop-faces.ts` has it do so and writes what it finds to `faces.bin`, 453 KB and about 0.3 MB in the installer. A shape is read when its first face is drawn.
+- **The motion is the package's in Rust.** `tests.rs` holds more than 200 frames, of every shape, state and change of a state, to what the package draws (`films.json`), within a ten-thousandth of the face's size. `pnpm check` compares both files with the package.
+- **Where it moves is the page's rule, but for one place.** `people::agent` gives a face that lives. `.still()` holds it: a suspended agent, one whose owner left, most lists. `.rests()` has it move only while the agent is at something and under the pointer. The messages of a conversation have that, where the page has every face move: a history shows many of them, and each keeps its window drawing. With less motion asked of the system, and for a shape that a newer workspace has, the server's picture stands there. The page has a face celebrate for the keyboard's focus as well, the client for the pointer alone.
+- **What it costs.** GPUI draws a window as a whole, so a face costs what its window does. On an Apple M3 Pro the optimized build takes 0.8 ms to draw Chat's home and 2.3 ms for an open conversation, and a face adds 0.03 to 0.2 ms by its shape. For the open conversation that is about 3 % of one core at rest and 7 % while the agent is at work, and showing the frames adds about 1 %. All faces step together, 30 times a second at most and 12 at rest where they are small, and a face out of sight does not step.
+
 ## Notifications of the system
 
 What happened elsewhere, as a new message or a request, is told by the system: at the top right of a Mac, at the bottom right of Windows, and where the desktop of a Linux puts it. What the person did themself, as "Saved" with its Undo, is said at the foot of the window (`ows_ui::said`). Neither takes the other's place.

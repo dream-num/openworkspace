@@ -28,6 +28,7 @@
     "apps/desktop/api/schema/**",
     "apps/desktop/apps/chat/moving-emoji.json",
     "apps/desktop/apps/forms/tests/engine.json",
+    "apps/desktop/ui/src/face/films.json",
     "tests/interface-baseline.styles.json",
     "**/crates.json",
     "**/fixtures/**",

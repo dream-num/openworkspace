@@ -3,6 +3,7 @@
 
 use crate::{
     brand,
+    face::{Living, Moves},
     loading::{Bar, Shapes},
     look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
@@ -810,6 +811,7 @@ pub struct Avatar {
     known: bool,
     owner: Option<Box<Owner>>,
     gone: bool,
+    living: Option<Box<Living>>,
 }
 pub fn avatar(
     name: impl Into<SharedString>,
@@ -826,6 +828,7 @@ pub fn avatar(
         known: false,
         owner: None,
         gone: false,
+        living: None,
     }
 }
 /// From this size on there is room for an agent's owner and its own face.
@@ -834,6 +837,33 @@ impl Avatar {
     /// Whose agent it is, whose picture then stands behind its face.
     pub fn owned(mut self, owner: impl Into<Option<Owner>>) -> Self {
         self.owner = owner.into().map(Box::new);
+        self
+    }
+    /// An agent's face lives: it moves, and its picture stands in while it rests.
+    pub(crate) fn living(mut self, living: Living) -> Self {
+        self.living = Some(Box::new(living));
+        self
+    }
+    fn moves(mut self, moves: Moves) -> Self {
+        if let Some(living) = &mut self.living {
+            living.moves = moves;
+        }
+        self
+    }
+    /// An agent's face that holds still: of one that is suspended, and in most lists.
+    pub fn still(self) -> Self {
+        self.moves(Moves::Never)
+    }
+    /// An agent's face that moves only while the agent is at something, and under the pointer: where many of them
+    /// stand among what somebody reads.
+    pub fn rests(self) -> Self {
+        self.moves(Moves::Rests)
+    }
+    /// An agent's face in a good mood, as its own page shows it.
+    pub fn happy(mut self) -> Self {
+        if let Some(living) = &mut self.living {
+            living.happy = true;
+        }
         self
     }
     /// They are no longer here: without color, and paler.
@@ -856,6 +886,8 @@ impl Avatar {
                 .overflow_hidden()
                 .rounded_full()
         };
+        let left = matches!(&owner, Owner::Person { state: Some(state), .. }
+            if matches!(state.as_str(), "departed" | "erased"));
         let owner = match owner {
             Owner::Organization => {
                 let mark = brand::round(window, cx);
@@ -895,7 +927,7 @@ impl Avatar {
         };
         let ringed = px(face + RING * 2.);
         let corner = px(-RING * 2.);
-        let mut agent = self;
+        let mut agent = if left { self.still() } else { self };
         (agent.size, agent.known) = (face, false);
         div()
             .relative()
@@ -913,6 +945,7 @@ impl Avatar {
                     .items_center()
                     .justify_center()
                     .rounded_full()
+                    .overflow_hidden()
                     .bg(paint.surface)
                     .child(agent)
                     .named("agent-of-owner"),
@@ -953,6 +986,17 @@ impl RenderOnce for Avatar {
         let owner = self.owner.take().filter(|_| self.size >= WITH_OWNER);
         if let Some(owner) = owner {
             return self.with_owner(*owner, window, cx);
+        }
+        if let Some(living) = self.living.take() {
+            let (wide, known) = (self.size, self.who.take().filter(|_| self.known));
+            // Its ribbons fly beyond its box.
+            return div()
+                .relative()
+                .size(px(wide))
+                .flex_none()
+                .children(known.map(|who| crate::who::rests(*who)))
+                .child(living.draw(wide, self.into_any_element(), cx))
+                .into_any_element();
         }
         let size = px(self.size);
         let round = if let Some(scale) = self.card {

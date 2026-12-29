@@ -3,6 +3,7 @@
 
 use crate::{
     News, Workspace,
+    face::{Living, Moves, State},
     look::Paints,
     parts::{Avatar, avatar, column, row},
     who::Card,
@@ -325,7 +326,7 @@ fn heard(hub: Entity<Hub>, news: &News, cx: &mut App) {
     }
 }
 
-const SHAPES: [&str; 23] = [
+pub(crate) const SHAPES: [&str; 23] = [
     "controller",
     "barbell",
     "mug",
@@ -374,14 +375,28 @@ pub fn agent(
     let face = face.unwrap_or_else(|| first_face(id));
     let name = name.into();
     let who = Card::agent(id, name.clone(), Some(face.clone()));
+    let state = State::of(state);
+    // As a picture what is done rests, and what is blocked would be an exclamation mark that is nobody's.
+    let drawn = match state {
+        State::Done | State::Blocked => State::Idle,
+        state => state,
+    };
     let plain = |color: &str| color.trim_start_matches('#').to_ascii_lowercase();
     let path = format!(
-        "/workspace-api/agent-faces/v1/{}/{}/{}/{state}.png",
+        "/workspace-api/agent-faces/v1/{}/{}/{}/{}.png",
         face.shape,
         plain(&face.color),
-        plain(&face.eyes)
+        plain(&face.eyes),
+        drawn.name()
     );
-    avatar(name, Some(path), size).of(who)
+    let living = Living {
+        who: id.to_owned().into(),
+        face,
+        state,
+        happy: false,
+        moves: Moves::default(),
+    };
+    avatar(name, Some(path), size).of(who).living(living)
 }
 
 /// Whose agent it is. With it, a picture of an agent is the one of its owner, with the agent's face at the corner, so

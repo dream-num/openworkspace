@@ -44,6 +44,10 @@ name = "dictation"
 required-features = ["testing"]
 
 [[test]]
+name = "faces"
+required-features = ["testing"]
+
+[[test]]
 name = "leaving"
 required-features = ["testing"]
 

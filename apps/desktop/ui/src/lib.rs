@@ -23,6 +23,7 @@ pub mod drafts;
 pub mod drive;
 pub mod edge;
 pub mod enter;
+pub mod face;
 pub mod fields;
 pub mod files;
 pub mod flow;
