@@ -20,6 +20,7 @@ import {
   availabilityHint,
   eventDetails,
   eventName,
+  inputLabel,
   inputOption,
   inputText,
   runDuration,
@@ -74,6 +75,8 @@ test("Flow choices distinguish schema meanings and preserve external values (GLB
       ["meet.meeting.create.languages.caption", "字幕语言", "Untertitelsprache"],
       ["meet.translation.interpret.caption", "字幕标识", "Untertitel-ID"],
       ["projects.project.bind.communication.column", "列号", "Spaltennummer"],
+      ["projects.project.update.work.views.item.subgroups", "子分组", "Untergruppen"],
+      ["projects.preferences.save.value.views.item.columnNames", "列名称", "Spaltennamen"],
       ["automation.datanode.read.aggregate.column", "数值列名", "Name der numerischen Spalte"],
       ["models.learning.export.create.bucket", "S3 存储桶", "S3-Bucket"],
       ["copilot.feedback.submit.channel", "反馈渠道", "Feedbackkanal"],
@@ -182,6 +185,12 @@ test("Flow descriptions and input hints preserve technical names, read semantics
     });
   for (const locale of locales) {
     await applyLocale(locale);
+    for (const field of ["subgroups", "columnNames"]) {
+      const path = "projects.project.create.plan.work.views.item." + field;
+      const label = inputLabel(path, field);
+      if (locale === "en-US") assert.equal(label, field === "subgroups" ? "Subgroups" : "Column Names");
+      else assert.notEqual(inputText(path, "label", field), field, locale + " " + field);
+    }
     assert.match(description("organization.seats.get", "Read Business Plus seat usage."), /Business Plus/);
     assert.match(description("transcription.transcript.export", "Download WebVTT subtitles."), /WebVTT/);
     const sources = inputText(

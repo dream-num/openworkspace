@@ -81,6 +81,8 @@ export default {
   "flows.actionInput.label.sorts": "Règles de tri",
   "flows.actionInput.label.desc": "Décroissant",
   "flows.actionInput.label.columns": "Colonnes",
+  "flows.actionInput.label.subgroups": "Sous-groupes",
+  "flows.actionInput.label.columnNames": "Noms des colonnes",
   "flows.actionInput.label.defaultView": "Vue par défaut",
   "flows.actionInput.label.portfolios": "Portefeuilles",
   "flows.actionInput.label.projects": "Projets",

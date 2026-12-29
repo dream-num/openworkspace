@@ -77,6 +77,8 @@ export default {
   "flows.actionInput.label.sorts": "排序規則",
   "flows.actionInput.label.desc": "降序",
   "flows.actionInput.label.columns": "欄位",
+  "flows.actionInput.label.subgroups": "子分組",
+  "flows.actionInput.label.columnNames": "欄名稱",
   "flows.actionInput.label.defaultView": "預設檢視",
   "flows.actionInput.label.portfolios": "項目組合",
   "flows.actionInput.label.projects": "項目",

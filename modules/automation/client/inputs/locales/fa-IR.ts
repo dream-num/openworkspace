@@ -81,6 +81,8 @@ export default {
   "flows.actionInput.label.sorts": "قوانین مرتب‌سازی",
   "flows.actionInput.label.desc": "نزولی",
   "flows.actionInput.label.columns": "ستون‌ها",
+  "flows.actionInput.label.subgroups": "زیرگروه‌ها",
+  "flows.actionInput.label.columnNames": "نام ستون‌ها",
   "flows.actionInput.label.defaultView": "نمای پیش‌فرض",
   "flows.actionInput.label.portfolios": "سبدهای پروژه",
   "flows.actionInput.label.projects": "پروژه‌ها",

@@ -81,6 +81,8 @@ export default {
   "flows.actionInput.label.sorts": "Sortierregeln",
   "flows.actionInput.label.desc": "Absteigend",
   "flows.actionInput.label.columns": "Spalten",
+  "flows.actionInput.label.subgroups": "Untergruppen",
+  "flows.actionInput.label.columnNames": "Spaltennamen",
   "flows.actionInput.label.defaultView": "Standardansicht",
   "flows.actionInput.label.portfolios": "Portfolios",
   "flows.actionInput.label.projects": "Projekte",

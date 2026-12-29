@@ -79,6 +79,8 @@ export default {
   "flows.actionInput.label.sorts": "정렬 규칙",
   "flows.actionInput.label.desc": "내림차순",
   "flows.actionInput.label.columns": "열",
+  "flows.actionInput.label.subgroups": "하위 그룹",
+  "flows.actionInput.label.columnNames": "열 이름",
   "flows.actionInput.label.defaultView": "기본 보기",
   "flows.actionInput.label.portfolios": "포트폴리오",
   "flows.actionInput.label.projects": "프로젝트",

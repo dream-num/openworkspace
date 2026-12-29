@@ -81,6 +81,8 @@ export default {
   "flows.actionInput.label.sorts": "Aturan pengurutan",
   "flows.actionInput.label.desc": "Menurun",
   "flows.actionInput.label.columns": "Kolom",
+  "flows.actionInput.label.subgroups": "Subgrup",
+  "flows.actionInput.label.columnNames": "Nama kolom",
   "flows.actionInput.label.defaultView": "Tampilan default",
   "flows.actionInput.label.portfolios": "Portofolio",
   "flows.actionInput.label.projects": "Proyek",

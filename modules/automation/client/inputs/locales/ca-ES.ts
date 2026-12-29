@@ -82,6 +82,8 @@ export default {
   "flows.actionInput.label.sorts": "Regles d'ordenació",
   "flows.actionInput.label.desc": "Descendent",
   "flows.actionInput.label.columns": "Columnes",
+  "flows.actionInput.label.subgroups": "Subgrups",
+  "flows.actionInput.label.columnNames": "Noms de les columnes",
   "flows.actionInput.label.defaultView": "Vista predeterminada",
   "flows.actionInput.label.portfolios": "Carteres",
   "flows.actionInput.label.projects": "Projectes",
