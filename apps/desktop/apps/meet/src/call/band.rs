@@ -14,8 +14,12 @@ use ows_ui::{
     Named, Sides, Words,
     palette::Paint,
     parts::{column, row, symbol},
+    people,
     who::{self, Card},
 };
+
+/// How many letters of the Latin alphabet a line of the band holds; one of Chinese takes the room of two.
+const LINE: usize = 56;
 
 impl Stage {
     pub(super) fn captions(&self, paint: &Paint, cx: &mut Context<Self>) -> Option<Div> {
@@ -42,30 +46,31 @@ impl Stage {
                 .children(language.map(|chip| chip.named("caption-language-now")))
                 .children(hears)
         });
-        let from = lines.len().saturating_sub(3);
+        // As many of the last ones as stand there whole, a line of words each: a half of one says nothing.
+        let short = |line: &&Caption| {
+            let said = line.translation.as_ref().map_or(&line.text, |it| &it.text);
+            let wide = |letter: char| if letter > '\u{2e80}' { 2 } else { 1 };
+            line.translation.is_none() && said.chars().map(wide).sum::<usize>() <= LINE
+        };
+        let whole = lines.iter().rev().take(2).filter(short).count();
+        let from = lines.len().saturating_sub(whole.max(1));
         let lines = lines[from..].iter();
         let lines: Vec<_> = lines.map(|line| self.line(line, paint, cx)).collect();
         Some(
-            row()
-                .absolute()
-                .at_start()
-                .at_end()
-                .bottom(px(12.))
-                .justify_center()
-                .child(
-                    column()
-                        .w_full()
-                        .max_w(px(616.))
-                        .mx(px(16.))
-                        .p(px(12.))
-                        .gap(px(8.))
-                        .rounded(px(8.))
-                        .bg(gpui::black().opacity(0.72))
-                        .text_color(gpui::white())
-                        .children(head)
-                        .children(lines)
-                        .named("captions"),
-                ),
+            row().w_full().pb(px(12.)).justify_center().child(
+                column()
+                    .w_full()
+                    .max_w(px(616.))
+                    .mx(px(16.))
+                    .p(px(12.))
+                    .gap(px(8.))
+                    .rounded(px(8.))
+                    .bg(gpui::black().opacity(0.72))
+                    .text_color(gpui::white())
+                    .children(head)
+                    .children(lines)
+                    .named("captions"),
+            ),
         )
     }
 
@@ -92,8 +97,24 @@ impl Stage {
         let face = person.map(|person| {
             let user = &person.user;
             let card = Card::person(&user.id, &user.name).picture(user.picture.clone());
-            let face = card.face(32., cx);
-            who::known(SharedString::from(format!("who {}", line.id)), card, face)
+            let face = match &person.agent {
+                Some(agent) => {
+                    let own = agent.face.as_ref().map(|face| people::Face {
+                        shape: face.shape.clone(),
+                        color: face.color.clone(),
+                        eyes: face.eyes.clone(),
+                    });
+                    people::agent(&agent.of, name.clone(), own, "idle", 40.)
+                        .still()
+                        .into_any_element()
+                }
+                None => {
+                    let face = card.face(40., cx);
+                    let id = SharedString::from(format!("who {}", line.id));
+                    who::known(id, card, face).into_any_element()
+                }
+            };
+            div().flex_none().child(face)
         });
         let said = line.translation.as_ref().map_or(&line.text, |it| &it.text);
         let shows = self.originals.contains(&line.id);

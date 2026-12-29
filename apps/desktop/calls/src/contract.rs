@@ -271,6 +271,8 @@ pub struct Caption {
     pub translation: Option<Translation>,
     pub start_at: i64,
     pub end_at: Option<i64>,
+    /// Its place among the call's captions, once it is whole.
+    pub position: Option<i64>,
 }
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default)]

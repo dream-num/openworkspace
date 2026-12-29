@@ -33,7 +33,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, Language, Named, Paints, Sides, When, Words, Workspace,
-    announce::{Comes, Teller},
+    announce::{Comes, Teller, is_in_place},
     clear, open_link,
     parts::{
         Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, symbol,
@@ -85,6 +85,16 @@ pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cards.push((here, card.downgrade()));
     card.into()
 }
+/// Whether the person is asked the same where they are, as in a call or under their message: a card over it would only
+/// say it twice. What is urgent comes up all the same.
+fn is_asked(item: &Item) -> bool {
+    let request = item
+        .link
+        .as_deref()
+        .and_then(|link| link.strip_prefix("/#/requests/"));
+    item.level != "P0" && request.is_some_and(is_in_place)
+}
+
 /// Shows everything about an item over whatever is open, as a card of it does.
 pub fn open(item: &Item, window: &mut Window, cx: &mut App) {
     show(item.id.clone(), suggestion::is_private(item), window, cx);
@@ -793,7 +803,7 @@ impl Render for Card {
         let item = self.next.item.clone();
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
         let by_system = self.teller.read(cx).by_system;
-        let card = item.filter(|_| detail.is_none() && !by_system);
+        let card = item.filter(|item| detail.is_none() && !by_system && !is_asked(item));
         let card = card.map(|item| self.draw(&item, window, cx));
         // Its places are counted from the edges of the window.
         div()

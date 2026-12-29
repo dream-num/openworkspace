@@ -89,7 +89,9 @@ fn hosted(look: &str, language: Language) {
     tour.shot("held");
     tour.click("resume-agent");
     tour.wait("hold-agent");
-    tour.click("agent-hears");
+    // It hears nothing before its person says so, and that is offered beside the notice that it hosts.
+    tour.click("let-hear");
+    tour.wait_gone("let-hear");
     tour.wait("close-panel");
     let hears = |agent: &Value| {
         let ears = agent["listening"].as_array();

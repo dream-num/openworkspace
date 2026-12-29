@@ -5,14 +5,19 @@ use super::{super::Room, Does, Doing, beat};
 use crate::page::names::said;
 use gpui::{App, Context, Entity, SharedString, Subscription, Task, Window};
 use ows_api::{
+    Capability,
     meet::{
         AgentFloor, AgentFloorInput, AgentGet, AgentGetInput, AgentGetOutput, AgentUpdate,
-        AgentUpdateInput,
+        AgentUpdateInput, ListeningSet, ListeningSetInput,
         agent_get::{ActivityItem, Agent3, Delegation, PendingItem},
     },
     workspace::{RequestDecide, RequestDecideInput},
 };
-use ows_ui::{Calls, Words, Workspace};
+use ows_ui::{Calls, Words, Workspace, announce::InPlace};
+use std::time::Duration;
+
+/// How long the news of an act stays in sight.
+const TOLD: Duration = Duration::from_secs(12);
 
 /// Its state is told live, and all the rest by events. This is for what both missed.
 const PAUSE: u64 = 15;
@@ -22,6 +27,10 @@ pub struct Hosting {
     pub agent: Option<AgentGetOutput>,
     /// The last of its acts the person has read.
     read: Option<String>,
+    /// Whether an agent can hear a room here at this moment. Asked once the person has one that hosts.
+    hears: Option<bool>,
+    /// What it asks is asked in the call, and in no notice as well while it is in sight there.
+    asked: Vec<(String, InPlace)>,
     doing: Doing,
     _beat: (Subscription, Task<()>),
 }
@@ -33,6 +42,8 @@ impl Hosting {
             room,
             agent: None,
             read: None,
+            hears: None,
+            asked: vec![],
             doing: Doing::default(),
             _beat: beat(kinds, PAUSE, cx, Self::read),
         }
@@ -140,10 +151,52 @@ impl Hosting {
         self.act::<AgentFloor>(input, window, cx, |_, _, _| {});
     }
 
+    /// Whether the person can let it hear the room: nobody can talk to an agent that hears nothing.
+    pub fn may_hear(&self, cx: &App) -> bool {
+        self.hears == Some(true) && self.is_mine(cx) && !self.listens()
+    }
+
+    /// Lets it hear the room.
+    pub fn hear(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let Some(call) = self.call(cx) else {
+            return;
+        };
+        let input = ListeningSetInput { call, on: true };
+        self.act::<ListeningSet>(input, window, cx, |_, _, _| {});
+    }
+
     /// What it asks its person before it does it.
     pub fn pending(&self) -> &[PendingItem] {
         let agent = self.agent.as_ref();
         agent.and_then(|it| it.pending.as_deref()).unwrap_or(&[])
+    }
+
+    /// Where a request is asked in the call.
+    pub fn place(&self, request: &str) -> Option<&InPlace> {
+        let mut asked = self.asked.iter();
+        asked.find(|(id, _)| id == request).map(|(_, place)| place)
+    }
+
+    fn ask(&mut self, cx: &mut Context<Self>) {
+        let ids: Vec<_> = self.pending().iter().map(|it| it.id.clone()).collect();
+        self.asked.retain(|(id, _)| ids.contains(id));
+        let known: Vec<_> = self.asked.iter().map(|(id, _)| id.clone()).collect();
+        let new = ids.into_iter().filter(|id| !known.contains(id));
+        let before = self.asked.len();
+        self.asked.extend(new.map(|id| {
+            let place = InPlace::new(&id);
+            (id, place)
+        }));
+        if self.asked.len() > before {
+            // A notice of it that is up already goes once the question is seen here.
+            cx.spawn(async move |_, cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(100))
+                    .await;
+                cx.update(App::refresh_windows)
+            })
+            .detach();
+        }
     }
 
     pub fn decide(&mut self, id: String, yes: bool, window: &Window, cx: &mut Context<Self>) {
@@ -159,6 +212,20 @@ impl Hosting {
     pub fn news(&self) -> Option<&ActivityItem> {
         let last = self.agent.as_ref()?.activity.as_ref()?.last()?;
         (self.read.as_ref() != Some(&last.id)).then_some(last)
+    }
+
+    /// News of an act goes by itself: the panel keeps the list.
+    fn pass(id: String, cx: &mut Context<Self>) {
+        cx.spawn(async move |view, cx| {
+            cx.background_executor().timer(TOLD).await;
+            view.update(cx, |this, cx| {
+                if this.news().is_some_and(|it| it.id == id) {
+                    this.put_away(cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     pub fn put_away(&mut self, cx: &mut Context<Self>) {
@@ -189,7 +256,23 @@ impl Does for Hosting {
             call: Some(call),
             meeting: None,
         };
-        cx.call::<AgentGet>(input, |this, answer, _| this.agent = answer.ok());
+        cx.call::<AgentGet>(input, |this, answer, cx| {
+            let before = this.agent.is_some();
+            let shown = this.news().map(|it| it.id.clone());
+            this.agent = answer.ok();
+            let now = this.news().map(|it| it.id.clone());
+            match now {
+                // What it did before the person came is told in the panel, and is no news here.
+                Some(id) if !before => this.read = Some(id),
+                Some(id) if shown.as_ref() != Some(&id) => Self::pass(id, cx),
+                _ => {}
+            }
+            this.ask(cx);
+            if this.hears.is_none() && this.is_there() && this.is_mine(cx) {
+                this.hears = Some(false);
+                cx.usable(ListeningSet::ID, |this, can, _| this.hears = Some(can));
+            }
+        });
     }
 }
 

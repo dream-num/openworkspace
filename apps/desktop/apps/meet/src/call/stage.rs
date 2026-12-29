@@ -33,6 +33,8 @@ const NARROW: f32 = 560.;
 const FLOATING: (f32, f32) = (234., 132.);
 /// How much the captions take under the tiles, and from which height of the window on they do.
 const UNDER: f32 = 112.;
+/// What they need more while they are translated or spoken in another language.
+const MARKS: f32 = 32.;
 const TALL: f32 = 560.;
 
 /// How round a tile is, with the picture in it.
@@ -629,6 +631,12 @@ impl Render for Stage {
         let apart = room.captions_on
             && ows_ui::frame::inner(window).size.height > px(TALL)
             && room.people().count() > 2;
+        // The language they are in and whether they are spoken as well stand over them, and the way to what was said
+        // under them.
+        let marked = room
+            .translation
+            .as_ref()
+            .is_some_and(|it| it.interpretation || it.language.is_some());
         let (over, under) = if self.file.is_some() {
             (None, captions)
         } else if apart {
@@ -655,19 +663,22 @@ impl Render for Stage {
             ))
             .child(self.arranged(&paint, cx))
             .children(self.reactions(cx))
-            .children(over);
+            .children(over.map(|captions| {
+                let place = div().absolute().at_start().at_end().bottom_0();
+                place.child(captions)
+            }));
         column()
             .size_full()
             .gap(px(8.))
             .child(field)
             .children(under.map(|captions| {
-                // Of one height, so that the file does not move each time somebody speaks.
-                div()
-                    .relative()
+                // Of one height for what fits in a line, so that the file does not move each time somebody speaks. A
+                // longer sentence is still read whole.
+                column()
                     .flex_none()
                     .w_full()
-                    .h(px(UNDER))
-                    .overflow_hidden()
+                    .min_h(px(if marked { UNDER + MARKS } else { UNDER }))
+                    .justify_end()
                     .text_color(paint.on_surface)
                     .child(captions)
             }))

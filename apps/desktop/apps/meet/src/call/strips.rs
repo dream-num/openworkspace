@@ -57,13 +57,25 @@ impl CallView {
         cx: &mut Context<Self>,
         then: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) -> AnyElement {
+        self.choice(id, text, true, cx, then)
+    }
+
+    /// One of two answers: the one that lets it happen is filled, the other is quiet.
+    pub(super) fn choice(
+        &self,
+        id: &'static str,
+        text: &str,
+        leads: bool,
+        cx: &mut Context<Self>,
+        then: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) -> AnyElement {
         let paint = dark(cx);
-        let button = filled(
-            button(id),
-            paint.primary_container,
-            paint.on_primary_container,
-            cx,
-        );
+        let (ground, ink) = if leads {
+            (paint.primary_container, paint.on_primary_container)
+        } else {
+            (paint.outline_variant, paint.on_surface)
+        };
+        let button = filled(button(id), ground, ink, cx);
         div()
             .relative()
             .flex_none()

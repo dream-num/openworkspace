@@ -1,10 +1,10 @@
 //! Polls and quizzes. A quiz is a poll with right answers, which are told when it is closed.
 
-use super::{super::Room, Does, Doing, nothing};
+use super::{super::Room, Does, Doing, beat, nothing};
 use crate::page::parts::trouble;
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, prelude::*, px, relative,
+    SharedString, Styled, Subscription, Task, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
     Disableable,
@@ -33,6 +33,9 @@ const CHOICE: usize = 150;
 const EXPLAINED: usize = 500;
 const CHOICES: usize = 10;
 
+/// Each is told live. This is for what was missed.
+const PAUSE: u64 = 60;
+
 pub struct Polls {
     room: Entity<Room>,
     quiz: bool,
@@ -42,6 +45,49 @@ pub struct Polls {
     writes: Option<New>,
     doing: Doing,
     _subscriptions: Vec<Subscription>,
+}
+
+/// The polls and quizzes that are open and wait for the person's answer. Whoever opened one said so in the call at most:
+/// the button of the panel counts them, and the panel opens on them.
+pub struct Unanswered {
+    room: Entity<Room>,
+    open: Vec<Poll>,
+    _beat: (Subscription, Task<()>),
+}
+
+impl Unanswered {
+    pub fn new(room: Entity<Room>, cx: &mut Context<Self>) -> Self {
+        Self {
+            room,
+            open: vec![],
+            _beat: beat(&["meet.poll."], PAUSE, cx, Self::read),
+        }
+    }
+
+    pub fn count(&self) -> usize {
+        self.open.len()
+    }
+
+    /// Whether the last of them is a quiz.
+    pub fn is_quiz(&self) -> bool {
+        self.open.last().is_some_and(|poll| poll.kind == "quiz")
+    }
+
+    fn read(&mut self, cx: &mut Context<Self>) {
+        let room = self.room.read(cx);
+        let Some(call) = room.id().filter(|_| room.is_meeting()) else {
+            return;
+        };
+        let input = PollGetInput {
+            call: call.to_owned(),
+            ..Default::default()
+        };
+        cx.call::<PollGet>(input, |this, answer, _| {
+            let polls = answer.map(|answer| answer.polls).unwrap_or_default();
+            let waits = |poll: &Poll| poll.state == "open" && !poll.has_voted;
+            this.open = polls.into_iter().filter(waits).collect();
+        });
+    }
 }
 
 /// A poll that is being written.

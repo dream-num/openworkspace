@@ -56,6 +56,7 @@ pub(super) fn told(said: Said) -> Caption {
         }),
         start_at: said.start_at,
         end_at: said.end_at,
+        position: said.position,
     }
 }
 
@@ -121,6 +122,15 @@ impl Room {
             return;
         };
         let shown: Vec<_> = self.captions.lines().map(|line| line.id.clone()).collect();
+        // Only what is on the screen is asked for: a long meeting's past would keep the models from what is said now.
+        let Some(after) = self
+            .captions
+            .lines()
+            .find_map(|line| line.position)
+            .map(|it| it - 1)
+        else {
+            return;
+        };
         let take = move |room: &mut Self, captions: Vec<Said>| {
             for said in captions.into_iter().filter(|it| shown.contains(&it.id)) {
                 room.captions.add(told(said), room.began.elapsed());
@@ -130,6 +140,7 @@ impl Room {
             let input = TranslationCaptionsInput {
                 call,
                 language,
+                after: Some(after),
                 ..Default::default()
             };
             cx.call::<TranslationCaptions>(input, move |room, answer, _| {
@@ -138,7 +149,7 @@ impl Room {
         } else {
             let input = CaptionsListInput {
                 call,
-                after: None,
+                after: Some(after),
                 limit: None,
             };
             cx.call::<CaptionsList>(input, move |room, answer, _| {

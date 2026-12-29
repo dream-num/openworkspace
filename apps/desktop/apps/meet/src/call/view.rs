@@ -113,6 +113,8 @@ impl CallView {
             cx.observe(&panels.chat, |_, _, cx| cx.notify()).detach();
             cx.observe(&panels.recording, |_, _, cx| cx.notify())
                 .detach();
+            cx.observe(&panels.unanswered, |_, _, cx| cx.notify())
+                .detach();
             cx.observe(&panels.hosting, |_, _, cx| cx.notify()).detach();
             cx.observe(&panels.agenda, |_, _, cx| cx.notify()).detach();
             let hosting = panels.hosting.clone();

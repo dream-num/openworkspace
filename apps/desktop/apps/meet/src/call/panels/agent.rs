@@ -52,6 +52,15 @@ pub struct Agent {
     _subscriptions: Vec<Subscription>,
 }
 
+/// What a way of hosting is called: the shipped one in the reader's language, an organization's by its own name.
+fn way_name(name: &str, source: &str, cx: &App) -> SharedString {
+    if source == "workspace" {
+        cx.text("meet.hosting.skillName")
+    } else {
+        name.to_owned().into()
+    }
+}
+
 impl Agent {
     pub fn new(hosting: Entity<Hosting>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("meet.hosting.instructionsPlaceholder");
@@ -193,7 +202,7 @@ impl Agent {
     fn skills(&self, agent: &AgentGetOutput, cx: &mut Context<Self>) -> Option<Div> {
         let skills = agent.available_skills.as_ref()?;
         let skills = skills.iter().map(|skill| {
-            let mut name = skill.name.clone();
+            let mut name = way_name(&skill.name, &skill.source, cx).to_string();
             if skill.is_default {
                 name = format!("{name} ({})", cx.text("meet.hosting.skillDefaultTag"));
             }
@@ -367,7 +376,11 @@ impl Agent {
                     .flex_1()
                     .min_w_0()
                     .child(quiet(cx.text("meet.hosting.skillLabel"), cx))
-                    .child(div().truncate().child(ows_ui::cut::cut(skill.name.clone())))
+                    .child(div().truncate().child(ows_ui::cut::cut(way_name(
+                        &skill.name,
+                        &skill.source,
+                        cx,
+                    ))))
                     .child(quiet(cx.text(from), cx)),
             )
             .when(mine, |head| {

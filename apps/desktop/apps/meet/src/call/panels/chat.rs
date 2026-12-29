@@ -17,7 +17,7 @@ use ows_api::{
 use ows_ui::{
     Calls as _, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{column, failed, icon_button, quiet, row, toast_problem, waiting_rows},
-    people::person,
+    people::{self, person},
     picture,
 };
 
@@ -168,12 +168,11 @@ impl Chat {
     }
 
     /// One message, with what is known of its files and of the one who wrote it.
-    fn at(&self, at: usize, cx: &App) -> Option<(Message, Option<String>, Vec<Shown>)> {
+    fn at(&self, at: usize, cx: &App) -> Option<(Message, Option<Participant>, Vec<Shown>)> {
         let message = self.messages.ready()?.get(at)?.clone();
         let room = self.room.read(cx);
         let known = |it: &&Participant| Some(&it.user.id) == message.author.id.as_ref();
-        let author = room.people().find(known);
-        let picture = author.and_then(|it| it.user.picture.clone());
+        let author = room.people().find(known).cloned();
         let files = self.files.read(cx);
         let files = message
             .files
@@ -181,7 +180,7 @@ impl Chat {
             .flatten()
             .map(|id| files.get(id).cloned());
         let files = files.collect();
-        Some((message, picture, files))
+        Some((message, author, files))
     }
 }
 
@@ -189,7 +188,7 @@ impl Chat {
 type Shown = Option<Option<ows_api::drive::file_list::File>>;
 
 fn draw(chat: &Entity<Chat>, at: usize, window: &mut Window, cx: &mut App) -> AnyElement {
-    let Some((message, picture, files)) = chat.read(cx).at(at, cx) else {
+    let Some((message, author, files)) = chat.read(cx).at(at, cx) else {
         return div().into_any_element();
     };
     let id = message.author.id.clone().unwrap_or_default();
@@ -218,12 +217,26 @@ fn draw(chat: &Entity<Chat>, at: usize, window: &mut Window, cx: &mut App) -> An
         )
         .children(agent)
         .child(quiet(cx.short(message.at), cx));
+    let picture = author.as_ref().and_then(|it| it.user.picture.clone());
+    let face = match author.and_then(|it| it.agent) {
+        Some(agent) => {
+            let own = agent.face.map(|face| people::Face {
+                shape: face.shape,
+                color: face.color,
+                eyes: face.eyes,
+            });
+            people::agent(&agent.of, said(&name, cx), own, "idle", 32.).still()
+        }
+        None => person(&id, name, picture, 32., cx),
+    };
+    // As wide as the panel, or a long line would run out of it.
     row()
+        .w_full()
         .items_start()
         .px(px(16.))
         .py(px(8.))
         .gap(px(12.))
-        .child(person(&id, name, picture, 32., cx))
+        .child(face)
         .child(
             column()
                 .flex_1()

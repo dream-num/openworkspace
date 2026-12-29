@@ -479,6 +479,8 @@ impl CallView {
         };
         let unread = panels.chat.read(cx).unread();
         let unread = (unread > 0).then(|| unread.min(99).to_string());
+        let unanswered = panels.unanswered.read(cx).count();
+        let unanswered = (unanswered > 0).then(|| unanswered.to_string());
         let shown = self.offered(helping, cx).into_iter().take(room_for(width));
         let buttons = shown.map(|panel| {
             let (id, icon, text) = panel.named(meeting);
@@ -493,6 +495,7 @@ impl CallView {
             let mark = match panel {
                 Panel::People => Some(people.clone()),
                 Panel::Chat => unread.clone(),
+                Panel::Activities => unanswered.clone(),
                 _ => None,
             };
             let mark = mark.map(|mark| {

@@ -80,6 +80,15 @@ impl Sources {
                 .named("note-for-minutes"),
             )
         });
+        // What was answered is not marked. What was not known, or kept from the room, is.
+        let status = (answer.status != "answered").then(|| {
+            let (ground, ink) = match answer.status.as_str() {
+                "withheld" => (paint.error_container, paint.on_error_container),
+                _ => (paint.surface_container, paint.on_surface_variant),
+            };
+            let text = cx.text(&format!("meet.sources.status.{}", answer.status));
+            chip(text, ground, ink)
+        });
         let kept = answer.open_question_id.is_some();
         let kept = kept.then(|| quiet(cx.text("meet.sources.notedBadge"), cx));
         card(cx)
@@ -90,11 +99,7 @@ impl Sources {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .child(chip(
-                        cx.text(&format!("meet.sources.status.{}", answer.status)),
-                        paint.secondary_container,
-                        paint.on_secondary_container,
-                    ))
+                    .children(status)
                     .child(quiet(
                         cx.text(&format!("meet.sources.channel.{}", answer.channel)),
                         cx,
@@ -139,7 +144,9 @@ impl Render for Sources {
             ("meet.sources.privateHeading", private),
         ] {
             if !answers.is_empty() {
-                let answers: Vec<_> = answers.iter().map(|it| self.draw_answer(it, cx)).collect();
+                // The answer to what was just asked is the first one read.
+                let answers = answers.iter().rev();
+                let answers: Vec<_> = answers.map(|it| self.draw_answer(it, cx)).collect();
                 parts = parts.child(section(cx.text(title))).children(answers);
             }
         }

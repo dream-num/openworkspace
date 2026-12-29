@@ -423,6 +423,8 @@ impl Presented {
         let input = PresentNarrateInput {
             call: self.call(cx),
             action: action.map(str::to_owned),
+            // A question somebody asks is answered in between: nobody has to start the lecture again after it.
+            resume_after_questions: (action == Some("lecture")).then_some(true),
             ..Default::default()
         };
         self.ask::<PresentNarrate>(input, cx, |_, _, _| {});

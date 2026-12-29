@@ -11,6 +11,10 @@ use gpui::{
     AnyElement, App, Context, Div, InteractiveElement, IntoElement, ParentElement, SharedString,
     StatefulInteractiveElement, Styled, div, prelude::*, px,
 };
+use ows_api::{
+    Capability,
+    meet::{PollCreate, PresentStart, agent_get::PendingItem},
+};
 use ows_ui::{
     Named, Sides, Words,
     parts::{column, row, symbol},
@@ -29,6 +33,37 @@ pub(super) fn who_hears(name: Option<&str>, notes: bool, cx: &App) -> SharedStri
         (Some(_), false) => cx.text_with("meet.hosting.listening", &given),
         (None, true) => cx.text("meet.hosting.listeningNotesDefault"),
         (None, false) => cx.text("meet.hosting.listeningDefault"),
+    }
+}
+
+/// What the agent asks for, in the words of a call.
+fn asked(item: &PendingItem, cx: &App) -> SharedString {
+    let kind = item.input.as_ref().and_then(|input| input.get("kind"));
+    let quiz = kind.is_some_and(|kind| kind == "quiz");
+    let act = match item.capability.as_str() {
+        "rtc.call.end" => Some("end"),
+        "rtc.call.update" => Some("settings"),
+        "rtc.participant.remove" => Some("remove"),
+        "rtc.participant.admit" => Some("admit"),
+        "recording.recording.start" => Some("record"),
+        "recording.recording.stop" => Some("recordStop"),
+        PresentStart::ID => Some("present"),
+        PollCreate::ID if quiz => Some("quiz"),
+        PollCreate::ID => Some("poll"),
+        _ => None,
+    };
+    let about = matches!(act, Some("remove" | "admit" | "present" | "poll" | "quiz"));
+    match act.filter(|_| !about || item.target.is_some()) {
+        Some(act) => {
+            let target = item.target.clone().unwrap_or_default();
+            let given = [("target", target.into())];
+            cx.text_with(&format!("meet.hosting.ask.{act}"), &given)
+        }
+        None => {
+            let named = format!("copilot.capability.{}", item.capability);
+            let named = cx.language().text_if(&named);
+            named.unwrap_or_else(|| item.message.clone().into())
+        }
     }
 }
 
@@ -156,8 +191,20 @@ impl CallView {
                 .name_of(&ear.participant)
                 .or(ear.name.as_deref())
                 .map(|name| said(name, cx));
+            let hosts = own.is_some() && !hosting.is_held();
             let name = own.or(name);
-            let text = who_hears(name.as_deref(), ear.notes, cx);
+            let text = match &name {
+                // One pill says both of the same agent: that it hosts and that it listens.
+                Some(name) if hosts => {
+                    let text = if ear.notes {
+                        "meet.hosting.listeningHostsNotes"
+                    } else {
+                        "meet.hosting.listeningHosts"
+                    };
+                    cx.text_with(text, &[("name", name.as_ref().into())])
+                }
+                _ => who_hears(name.as_deref(), ear.notes, cx),
+            };
             let face = ear.face.as_ref().map(|face| people::Face {
                 shape: face.shape.clone(),
                 color: face.color.clone(),
@@ -186,16 +233,32 @@ impl CallView {
 
     fn hosted(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let hosting = self.panels.as_ref()?.hosting.read(cx);
-        if !hosting.is_there() || hosting.is_held() {
+        if !hosting.is_there() || hosting.is_held() || hosting.listens() {
             return None;
         }
         let name = hosting.name(cx)?;
         let text = cx.text_with("meet.hosting.pill", &[("name", name.as_ref().into())]);
+        let text = hosting.problem().unwrap_or(text);
+        let hears = hosting.may_hear(cx).then(|| {
+            self.action(
+                "let-hear",
+                "meet.hosting.letHear",
+                cx,
+                |view, window, cx| {
+                    if let Some(panels) = &view.panels {
+                        panels
+                            .hosting
+                            .update(cx, |hosting, cx| hosting.hear(window, cx));
+                    }
+                },
+            )
+        });
         Some(
             self.pill(cx)
                 .relative()
                 .child(self.mark(cx))
                 .child(div().min_w_0().says(text))
+                .children(hears)
                 .named("agent-hosts")
                 .into_any_element(),
         )
@@ -218,13 +281,15 @@ impl CallView {
         let pending: Vec<_> = hosting
             .pending()
             .iter()
-            .map(|it| (it.id.clone(), it.message.clone()))
+            .map(|it| (it.id.clone(), asked(it, cx)))
             .collect();
         let paint = dark(cx);
+        let panels = panels.hosting.clone();
         let asked = pending.into_iter().map(|(id, message)| {
+            let whole = id.clone();
             let mut decide = |name: &'static str, text: &str, yes: bool| {
                 let id = id.clone();
-                self.action(name, text, cx, move |view, window, cx| {
+                self.choice(name, text, yes, cx, move |view, window, cx| {
                     let Some(panels) = &view.panels else { return };
                     let id = id.clone();
                     panels
@@ -234,7 +299,7 @@ impl CallView {
             };
             let yes = decide("agent-may", "meet.hosting.confirmApprove", true);
             let no = decide("agent-may-not", "meet.hosting.confirmDecline", false);
-            column()
+            let question = column()
                 .relative()
                 .max_w(px(520.))
                 .p(px(16.))
@@ -260,8 +325,14 @@ impl CallView {
                         .when(busy, |row| row.opacity(0.5))
                         .child(yes)
                         .child(no),
-                )
-                .named("agent-asks")
+                );
+            let question = match panels.read(cx).place(&whole) {
+                Some(place) => place.watch(question),
+                None => question,
+            };
+            // Several may be asked at once, and each has two answers of its own.
+            let question = question.named("agent-asks");
+            div().child(div().id(SharedString::from(whole)).child(question))
         });
         asked.collect()
     }

@@ -24,11 +24,21 @@ pub struct Activities {
 }
 
 impl Activities {
-    pub fn new(room: Entity<Room>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// Opens on the quizzes where one of them waits for the person's answer.
+    pub fn new(
+        room: Entity<Room>,
+        quiz: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let polls = cx.new(|cx| Polls::new(room.clone(), false, window, cx));
         let quizzes = cx.new(|cx| Polls::new(room.clone(), true, window, cx));
         // Where the meeting is split into rooms, they are what one comes for.
-        let open = if room.read(cx).rooms.are_open() { 2 } else { 0 };
+        let open = match room.read(cx).rooms.are_open() {
+            true => 2,
+            false if quiz => 3,
+            false => 0,
+        };
         let rooms = cx.new(|cx| Rooms::new(room.clone(), window, cx));
         let questions = cx.new(|cx| Questions::new(room, window, cx));
         Self {

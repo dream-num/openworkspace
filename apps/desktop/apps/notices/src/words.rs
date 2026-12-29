@@ -112,7 +112,11 @@ pub fn capability(
         true => format!("notices.capability.{id}.sharedDrive"),
         false => format!("notices.capability.{id}.folder"),
     });
-    let own = [id, base].map(|id| format!("notices.capability.{id}"));
+    // The notices have words of their own for some, and the assistant names them all.
+    let own = ["notices", "copilot"]
+        .into_iter()
+        .flat_map(|of| [id, base].map(|id| format!("{of}.capability.{id}")))
+        .collect::<Vec<_>>();
     if let Some(text) = variant
         .iter()
         .chain(&own)
@@ -129,8 +133,11 @@ pub fn capability(
 /// A text that may be the name of an action.
 fn plain(language: Language, text: &str) -> SharedString {
     let text = text.strip_prefix("workspace.capability.").unwrap_or(text);
-    let named = is_name(text).then(|| language.text_if(&format!("notices.capability.{text}")));
-    named.flatten().unwrap_or_else(|| text.to_owned().into())
+    let mut named = ["notices", "copilot"]
+        .into_iter()
+        .filter(|_| is_name(text))
+        .filter_map(|of| language.text_if(&format!("{of}.capability.{text}")));
+    named.next().unwrap_or_else(|| text.to_owned().into())
 }
 
 /// One of the sentences that are always the same, or the text as it is.

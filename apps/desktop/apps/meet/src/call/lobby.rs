@@ -18,7 +18,7 @@ use crate::{
         Agents,
         kept::{Kept, Place, Saved, told},
     },
-    page::parts::note,
+    page::{names::said, parts::note},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight, Render,
@@ -161,7 +161,9 @@ impl Lobby {
     fn heard(&self, cx: &App) -> Vec<Div> {
         let paint = cx.paint();
         let ears = self.room.read(cx).ears().into_iter().map(|ear| {
-            let name = SharedString::from(ear.name.clone().unwrap_or_default());
+            let name = ear.name.as_deref().map(|name| said(name, cx));
+            let text = who_hears(name.as_deref(), ear.notes, cx);
+            let name = name.unwrap_or_default();
             row()
                 .relative()
                 .gap(px(8.))
@@ -171,11 +173,7 @@ impl Lobby {
                 .bg(paint.surface_container)
                 .child(agent(&ear.participant, name, ear.face, "working", 24.))
                 .child(mark(cx))
-                .child(
-                    div()
-                        .min_w_0()
-                        .child(who_hears(ear.name.as_deref(), ear.notes, cx)),
-                )
+                .child(div().min_w_0().child(text))
                 .named("lobby-hears")
         });
         ears.collect()

@@ -2,7 +2,10 @@
 //! the presenter of a deck the way through its slides.
 
 use super::{Aside, Presented, Slide, place};
-use crate::call::look::{dark, filled, pale};
+use crate::{
+    call::look::{dark, filled, pale},
+    page::names::said,
+};
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
@@ -64,7 +67,8 @@ impl Presented {
     /// Who presents, and where the person is beside them.
     fn who(&self, cx: &App) -> Option<SharedString> {
         let now = self.now()?;
-        let name = &now.presenter.name;
+        let name = said(&now.presenter.name, cx);
+        let name = name.as_ref();
         if self.is_mine(cx) {
             return Some(cx.text("meet.present.youArePresenting"));
         }

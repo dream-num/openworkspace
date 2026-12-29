@@ -1,7 +1,10 @@
 //! Agents at a meeting: the host's own that hosts it for them, and an invited person's own that goes in their place.
 
 use super::kept::Place;
-use crate::page::parts::{note, section, trouble};
+use crate::page::{
+    names::said,
+    parts::{note, section, trouble},
+};
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, SharedString,
     Styled, Subscription, Window, div, px,
@@ -166,7 +169,8 @@ impl Agents {
         if hosting.delegation.is_some() || waits {
             let text = match &hosting.participant {
                 Some(agent) => {
-                    let name = [("name", (&agent.user.name).into())];
+                    let name = said(&agent.user.name, cx);
+                    let name = [("name", name.as_ref().into())];
                     cx.text_with("meet.hosting.lobbyHosting", &name)
                 }
                 None => {
@@ -181,7 +185,11 @@ impl Agents {
                     .named("stop-agent")
                     .into_any_element()
             });
-            return Some(self.draw_line(text, None, stops, cx));
+            // Nobody asks for something from whom they cannot call.
+            let own = hosting.delegation.as_ref().map(|it| &it.agent.name);
+            let call =
+                own.map(|name| cx.text_with("meet.hosting.lobbyCall", &[("name", name.into())]));
+            return Some(self.draw_line(text, call, stops, cx));
         }
         if !mine {
             return None;

@@ -97,6 +97,7 @@ pub struct Panels {
     pub recording: Entity<Recording>,
     pub hosting: Entity<Hosting>,
     pub agenda: Entity<Agenda>,
+    pub unanswered: Entity<polls::Unanswered>,
     assistant: Entity<Assistant>,
 }
 
@@ -109,6 +110,7 @@ impl Panels {
             assistant: cx.new(|cx| Assistant::new(hosting.clone(), window, cx)),
             hosting,
             chat: cx.new(|cx| Chat::new(room.clone(), window, cx)),
+            unanswered: cx.new(|cx| polls::Unanswered::new(room.clone(), cx)),
             recording: cx.new(|cx| Recording::new(room.clone(), cx)),
             room: room.clone(),
         }
@@ -147,7 +149,10 @@ impl Panels {
                 Panel::Assistant => self.assistant.clone().into(),
                 Panel::Agenda => self.agenda.clone().into(),
                 Panel::Sources => cx.new(|cx| Used::new(hosting, window, cx)).into(),
-                Panel::Activities => cx.new(|cx| Activities::new(room, window, cx)).into(),
+                Panel::Activities => {
+                    let quiz = self.unanswered.read(cx).is_quiz();
+                    cx.new(|cx| Activities::new(room, quiz, window, cx)).into()
+                }
                 Panel::Info => cx.new(|cx| Info::new(room, cx)).into(),
                 Panel::People => cx.new(|cx| People::new(room, hosting, window, cx)).into(),
                 Panel::Chat => self.chat.clone().into(),
