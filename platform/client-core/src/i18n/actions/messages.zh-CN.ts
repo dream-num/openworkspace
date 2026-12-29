@@ -870,6 +870,8 @@ export default {
   "workspace.capability.identity.connection.get": "查看连接",
   "workspace.capability.identity.delegation.list": "列出委托",
   "workspace.capability.identity.delegation.revoke": "撤销委托",
+  "workspace.capability.identity.desktop.offer.answer": "记录桌面应用安装提示的答复",
+  "workspace.capability.identity.desktop.offer.get": "查看是否提示安装桌面应用",
   "workspace.capability.identity.desktop.report": "发送桌面应用报告",
   "workspace.capability.identity.embed.session.create": "创建嵌入会话",
   "workspace.capability.identity.grant.item.list": "列出授权项",
