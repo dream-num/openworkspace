@@ -76,6 +76,7 @@ mod thread;
 mod timeline;
 mod told;
 mod translate;
+mod tray;
 mod vanish;
 mod viewer;
 mod wire;
@@ -108,6 +109,7 @@ use place::{Group, Place, RoomPlace};
 use run::Run;
 use std::{cell::Cell, rc::Rc};
 use timeline::Timeline;
+pub use tray::UnreadPanel;
 use wire::{GetRoom, Room};
 
 pub fn entry() -> Entry {

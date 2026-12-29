@@ -1,5 +1,5 @@
 //! The client's sign among the system's own: in the menu bar of macOS, beside the clock of Windows, and in the panel of
-//! a Linux desktop that has a place for such signs. It says how the sync folder stands while no window is open, and has
+//! a Linux desktop that has a place for such signs. It reaches chat and the sync folder while no window is open, and has
 //! the few things one wants of it then.
 //!
 //! - **macOS** (`mac.rs`): a press opens the menu, as with every sign of the menu bar.
@@ -29,6 +29,7 @@ pub const OPENED: &str = "opened";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sign {
+    Chat,
     Even,
     Works,
     Paused,
@@ -47,6 +48,8 @@ pub enum Line {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shown {
     pub sign: Sign,
+    /// The client can show a richer view in place of the tooltip.
+    pub preview: bool,
     /// What a resting pointer says.
     pub words: String,
     pub lines: Vec<Line>,
@@ -69,6 +72,11 @@ impl Tray {
     pub fn new(name: &str, shown: Shown, heard: Heard) -> Option<Self> {
         let system = system::Tray::new(name, &shown, heard)?;
         Some(Self { system, shown })
+    }
+    /// The notification icon on its monitor, in fractions of the display's width and height.
+    #[cfg(windows)]
+    pub fn anchor(&self) -> Option<(u64, f32, f32)> {
+        self.system.anchor()
     }
     /// Shows something else, on the main thread. What is shown already is not drawn again.
     pub fn show(&mut self, shown: Shown) {

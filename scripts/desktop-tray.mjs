@@ -1,4 +1,4 @@
-// Draws the desktop client's sign among the system's own, from Google Material Symbols: a cloud, and what the sync
+// Draws the desktop client's sign among the system's own, from Google Material Symbols: chat or a cloud, and what the sync
 // folder does. In the menu bar of macOS it is a template, which the system colors by what lies behind it, so only its
 // shape counts. Beside the clock of Windows and in the panel of a Linux desktop it stands on light and on dark, in
 // colors that are seen on both; Linux takes it as bare points (`.argb`: opacity, red, green and blue of each, row
@@ -17,6 +17,7 @@ const symbols = join(
 );
 mkdirSync(to, { recursive: true });
 const signs = [
+  ["chat", "chat", "#2f7ff0"],
   ["even", "cloud_done", "#2f7ff0"],
   ["works", "cloud_sync", "#2f7ff0"],
   ["paused", "cloud_off", "#8a9099"],

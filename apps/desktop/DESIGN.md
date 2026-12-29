@@ -172,6 +172,12 @@ A walk pretends the system: `ows_shell::testing::system::with_system`.
 - **What the assistant suggests** opens as a card of its own from the bell and the list, with what is true of it now. `apps/agents` reads and draws it through `ows_ui::inside`, and `apps/notices` has the head and the choices, which show only while something can be decided. One that is urgent or for somebody else keeps the full details.
 - **What became of an answer** that was put into an empty draft is remembered in `ows_ui::origin` by the draft's name. Both texts are compared on this computer, and the workspace learns the kind of change alone.
 
+### Chat and sync in the system tray
+
+Chat and the sync folder share one icon for the active workspace. Each can be used on its own. The menu keeps the sync status, folder and pause or resume actions when a folder is connected. On macOS the menu bar item opens the menu. On Windows and on Linux desktops that send an activation, pressing the icon opens Chat when available. Linux desktops supply the menu through StatusNotifierItem and D-Bus Menu. Where the desktop sends a secondary activation, usually a middle click, it opens the unread panel. A desktop without a tray keeps the ordinary in-app entry.
+
+On Windows the notification area's hover event opens a preview without taking focus, subject to the person's notification and preview choices. Both Windows and Linux have an explicit unread menu item. Only while this panel is requested, Chat reads a bounded list of unread conversations and follows changes. It shows up to six recent conversations with their faces and counts. Closing it leaves read positions alone. Choosing a conversation opens its usual route. Switching workspaces closes the panel and discards pending actions from the old workspace.
+
 ## The desk of the Workbench
 
 `apps/workbench` lays out the page's desk ([decision 0141](../../docs/decisions/0141-workbench-desk.md), [its design](../../modules/workbench/DESIGN.md#widget-desk)): the same grid, sizes, templates, backgrounds and sample content, the same saved arrangement and the same capabilities. A desk that is changed in one of them stands so in the other.

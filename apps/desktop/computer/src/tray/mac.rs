@@ -95,6 +95,7 @@ impl Drop for Tray {
 
 fn picture(sign: Sign) -> &'static [u8] {
     match sign {
+        Sign::Chat => include_bytes!("../../tray/chat-template.png"),
         Sign::Even => include_bytes!("../../tray/even-template.png"),
         Sign::Works => include_bytes!("../../tray/works-template.png"),
         Sign::Paused => include_bytes!("../../tray/paused-template.png"),

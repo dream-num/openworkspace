@@ -12,13 +12,15 @@ use std::{
 };
 use windows::{
     Win32::{
-        Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+        Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM},
+        Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint},
         System::LibraryLoader::GetModuleHandleW,
         UI::{
             Shell::{
                 NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
-                NIM_SETVERSION, NIN_SELECT, NOTIFY_ICON_MESSAGE, NOTIFYICON_VERSION_4,
-                NOTIFYICONDATAW, Shell_NotifyIconW,
+                NIM_SETVERSION, NIN_POPUPCLOSE, NIN_POPUPOPEN, NIN_SELECT, NOTIFY_ICON_MESSAGE,
+                NOTIFYICON_VERSION_4, NOTIFYICONDATAW, NOTIFYICONIDENTIFIER,
+                Shell_NotifyIconGetRect, Shell_NotifyIconW,
             },
             WindowsAndMessaging::{
                 AppendMenuW, CreateIconFromResourceEx, CreatePopupMenu, CreateWindowExW,
@@ -68,6 +70,35 @@ impl Tray {
     pub fn show(&self, shown: &Shown) {
         *self.shown.lock().unwrap_or_else(PoisonError::into_inner) = shown.clone();
         self.post(CHANGED);
+    }
+
+    pub fn anchor(&self) -> Option<(u64, f32, f32)> {
+        let icon = NOTIFYICONIDENTIFIER {
+            cbSize: size_of::<NOTIFYICONIDENTIFIER>() as u32,
+            hWnd: HWND(self.window as _),
+            uID: 1,
+            ..Default::default()
+        };
+        // SAFETY: The taskbar copies the bounds of our icon and the display writes into a sized buffer.
+        unsafe {
+            let rect = Shell_NotifyIconGetRect(&icon).ok()?;
+            let center = POINT {
+                x: (rect.left + rect.right) / 2,
+                y: (rect.top + rect.bottom) / 2,
+            };
+            let monitor = MonitorFromPoint(center, MONITOR_DEFAULTTONEAREST);
+            let mut info = MONITORINFO {
+                cbSize: size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
+            GetMonitorInfoW(monitor, &mut info).ok().ok()?;
+            let area = info.rcMonitor;
+            Some((
+                monitor.0 as u64,
+                (center.x - area.left) as f32 / (area.right - area.left).max(1) as f32,
+                (center.y - area.top) as f32 / (area.bottom - area.top).max(1) as f32,
+            ))
+        }
     }
 
     fn post(&self, message: u32) {
@@ -163,10 +194,13 @@ fn put(window: HWND, how: NOTIFY_ICON_MESSAGE) {
             cbSize: size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: window,
             uID: 1,
-            uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP,
+            uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
             uCallbackMessage: PRESSED,
             ..Default::default()
         };
+        if !shown.preview {
+            told.uFlags |= NIF_SHOWTIP;
+        }
         // The last place stays a zero, which ends the words.
         let place = told.szTip.len() - 1;
         for (place, unit) in told.szTip[..place]
@@ -243,12 +277,19 @@ unsafe extern "system" fn hear(
                 i32::from(first.0 as u16 as i16),
                 i32::from((first.0 >> 16) as u16 as i16),
             );
+            let heard = OWN.with_borrow(|own| own.as_ref().map(|own| own.heard.clone()));
             let pressed = match event {
+                NIN_POPUPOPEN => Some("hover"),
+                NIN_POPUPCLOSE => Some("leave"),
                 NIN_SELECT | KEYED => Some(OPENED),
-                WM_CONTEXTMENU => menu(window, x, y),
+                WM_CONTEXTMENU => {
+                    if let Some(heard) = &heard {
+                        heard("menu");
+                    }
+                    menu(window, x, y)
+                }
                 _ => None,
             };
-            let heard = OWN.with_borrow(|own| own.as_ref().map(|own| own.heard.clone()));
             if let (Some(name), Some(heard)) = (pressed, heard) {
                 heard(name);
             }
@@ -271,6 +312,7 @@ unsafe extern "system" fn hear(
 
 fn picture(sign: Sign) -> &'static [u8] {
     match sign {
+        Sign::Chat => include_bytes!("../../tray/chat-color.png"),
         Sign::Even => include_bytes!("../../tray/even-color.png"),
         Sign::Works => include_bytes!("../../tray/works-color.png"),
         Sign::Paused => include_bytes!("../../tray/paused-color.png"),
@@ -285,7 +327,13 @@ mod tests {
     /// The pictures are ones Windows takes. Whether the taskbar draws them needs a person's own session.
     #[test]
     fn the_signs_are_icons() {
-        for sign in [Sign::Even, Sign::Works, Sign::Paused, Sign::Troubled] {
+        for sign in [
+            Sign::Chat,
+            Sign::Even,
+            Sign::Works,
+            Sign::Paused,
+            Sign::Troubled,
+        ] {
             // SAFETY: The icon is given back at once.
             unsafe {
                 let icon = CreateIconFromResourceEx(
@@ -305,11 +353,36 @@ mod tests {
     fn it_comes_changes_and_goes() {
         let shown = |sign| Shown {
             sign,
+            preview: false,
             words: "Everything is up to date. ".repeat(12),
             lines: vec![Line::Does("state", "Up to date".into()), Line::Apart],
         };
-        let tray = Tray::new("Open Workspace", &shown(Sign::Even), Arc::new(|_| {})).unwrap();
+        let (tell, told) = channel();
+        let heard: Heard = Arc::new(move |name| {
+            let _ = tell.send(name);
+        });
+        let tray = Tray::new("Open Workspace", &shown(Sign::Even), heard).unwrap();
         tray.show(&shown(Sign::Paused));
+        tray.show(&Shown {
+            preview: true,
+            ..shown(Sign::Chat)
+        });
+        let window = HWND(tray.window as _);
+        for (event, action) in [
+            (NIN_POPUPOPEN, "hover"),
+            (NIN_POPUPCLOSE, "leave"),
+            (NIN_SELECT, OPENED),
+            (KEYED, OPENED),
+        ] {
+            let message = LPARAM(((1 << 16) | event) as isize);
+            // SAFETY: The callback carries only the icon number and the event, with no pointer.
+            unsafe { PostMessageW(Some(window), PRESSED, WPARAM(0), message) }.unwrap();
+            assert_eq!(
+                told.recv_timeout(std::time::Duration::from_secs(5))
+                    .unwrap(),
+                action
+            );
+        }
         drop(tray);
     }
 }

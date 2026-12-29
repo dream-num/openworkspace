@@ -178,7 +178,17 @@ impl Item {
     fn activate(&self, _x: i32, _y: i32) {
         (self.0.heard)(OPENED);
     }
-    fn secondary_activate(&self, _x: i32, _y: i32) {}
+    fn secondary_activate(&self, _x: i32, _y: i32) {
+        if self
+            .0
+            .shown()
+            .lines
+            .iter()
+            .any(|line| matches!(line, Line::Does("unread", _)))
+        {
+            (self.0.heard)("unread");
+        }
+    }
     fn context_menu(&self, _x: i32, _y: i32) {}
     fn scroll(&self, _delta: i32, _orientation: String) {}
 }
@@ -272,6 +282,7 @@ impl Menu {
 
 fn picture(sign: Sign) -> Picture {
     let points: &[u8] = match sign {
+        Sign::Chat => include_bytes!("../../tray/chat.argb"),
         Sign::Even => include_bytes!("../../tray/even.argb"),
         Sign::Works => include_bytes!("../../tray/works.argb"),
         Sign::Paused => include_bytes!("../../tray/paused.argb"),
@@ -305,6 +316,7 @@ mod tests {
     fn shown(sign: Sign, second: &str) -> Shown {
         Shown {
             sign,
+            preview: false,
             words: "Everything is up to date".into(),
             lines: vec![
                 Line::Does("state", "Up to date".into()),
@@ -354,5 +366,18 @@ mod tests {
         // A line between the others is not pressed.
         assert_eq!(told.recv().unwrap(), "quit");
         assert_eq!(told.recv().unwrap(), "pause");
+
+        let secondary =
+            || block_on(item.call::<_, _, ()>("SecondaryActivate", &(0i32, 0i32))).unwrap();
+        secondary();
+        assert!(told.try_recv().is_err());
+        let mut chat = shown(Sign::Chat, "Pause");
+        chat.lines = vec![Line::Does("unread", "Unread".into())];
+        tray.show(&chat);
+        let pictures: Vec<Picture> = block_on(item.get_property("IconPixmap")).unwrap();
+        assert_eq!(pictures, [picture(Sign::Chat)]);
+        assert_eq!(pictures[0].2.len(), 32 * 32 * 4);
+        secondary();
+        assert_eq!(told.recv().unwrap(), "unread");
     }
 }
