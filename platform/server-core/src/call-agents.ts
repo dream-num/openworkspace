@@ -623,6 +623,20 @@ export const CALL_MEETING_INFO = token<CallMeetingInfo>(
   "on-use",
 );
 
+/** A hosting loop can prepare its fixed greeting. Only meet.agent.say may play it (AGH-121, AGH-300). */
+export interface CallWakeSpeech {
+  prepare(
+    context: ExecutionContext,
+    input: { call: string; text: string; language: string },
+    lifetime: AbortSignal,
+  ): Promise<void>;
+}
+export const CALL_WAKE_SPEECH = token<CallWakeSpeech>(
+  "meet.call-wake-speech",
+  "prepare a localized hosting agent greeting for a listening session",
+  "on-use",
+);
+
 /**
  * Private notes and prepared update coordination for an attending agent (MA10; AGH-190 to AGH-193).
  * Meet provides it; Copilot's attending call loop reads the prepared update and appends private note items
