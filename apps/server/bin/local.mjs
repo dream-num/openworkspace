@@ -27,9 +27,8 @@ import {
 } from "node:fs";
 import { enableCompileCache, flushCompileCache } from "node:module";
 import { createServer } from "node:net";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
 import { format, parseArgs } from "node:util";
 
 const HOST = "127.0.0.1";
@@ -71,13 +70,13 @@ export function boundedLog(path, most = LOG_BYTES) {
   };
 }
 
+function partsOf(version) {
+  const [numbers, ...beta] = version.replace(/\+.*$/u, "").split("-");
+  return { numbers: numbers.split(".").map(Number), beta: beta.join("-") };
+}
 /** Whether version `a` came after `b`, with a beta before its release. */
 export function isNewer(a, b) {
-  const parts = (version) => {
-    const [numbers, ...beta] = version.replace(/\+.*$/u, "").split("-");
-    return { numbers: numbers.split(".").map(Number), beta: beta.join("-") };
-  };
-  const [left, right] = [parts(a), parts(b)];
+  const [left, right] = [partsOf(a), partsOf(b)];
   for (let i = 0; i < 3; i++) {
     const difference = (left.numbers[i] ?? 0) - (right.numbers[i] ?? 0);
     if (difference) return difference > 0;
@@ -102,8 +101,8 @@ export function holdFolder(data, waitMs = 2_000) {
 /** What an earlier start noted. Nothing where there was none, or where the file cannot be read. */
 function noted(path) {
   try {
-    const note = JSON.parse(readFileSync(path, "utf8"));
-    return typeof note?.version === "string" ? note : undefined;
+    const known = JSON.parse(readFileSync(path, "utf8"));
+    return typeof known?.version === "string" ? known : undefined;
   } catch {
     return undefined;
   }
@@ -158,16 +157,16 @@ function options(args) {
   return { ...values, data: resolve(values.data), port };
 }
 
-/** `root` is the server package. Ends the process in every case. */
-export async function startLocal(root, args = process.argv.slice(2)) {
-  const say = (sign) => {
-    try {
-      writeSync(1, JSON.stringify(sign) + "\n");
-    } catch {
-      // Nobody reads any more. The closed input ends the process.
-    }
-  };
+function say(sign) {
+  try {
+    writeSync(1, JSON.stringify(sign) + "\n");
+  } catch {
+    // Nobody reads any more. The closed input ends the process.
+  }
+}
 
+/** `root` holds the page as `web` and the version in `package.json`. The process ends with the workspace. */
+export async function startLocal(root, args = process.argv.slice(2)) {
   let server;
   let leaving = false;
   /** Nothing the person did is here before the workspace was ready for the first time, so there is nothing to close. */
@@ -233,10 +232,9 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     // Settings somebody has for another workspace of theirs are not this one's.
     for (const name of Object.keys(process.env))
       if (/^(?:WORKSPACE_|OPEN_WORKSPACE_|UNIVER_|VITE_|PG)/u.test(name)) delete process.env[name];
-    const runtime = (path) => import(new URL("../runtime/" + path + ".js", import.meta.url).href);
-    const { availableLanguages } = await runtime("modules/localization/server/settings");
-    const { canonicalize, negotiate } = await runtime("platform/intl/src/negotiate");
-    const { isTimeZone } = await runtime("platform/intl/src/context");
+    const { availableLanguages } = await import("../runtime/modules/localization/server/settings.js");
+    const { canonicalize, negotiate } = await import("../runtime/platform/intl/src/negotiate.js");
+    const { isTimeZone } = await import("../runtime/platform/intl/src/context.js");
     const ui = negotiate([language], availableLanguages, "en-US").locale;
     const region = canonicalize(language);
     const address = `http://${HOST}:${port}`;
@@ -261,11 +259,11 @@ export async function startLocal(root, args = process.argv.slice(2)) {
       WORKSPACE_TIME_DEFAULT_ZONE: isTimeZone(zone) ? zone : "UTC",
     });
 
-    const { workspaceMigrations } = await runtime("platform/database/src/schema/index");
+    const { workspaceMigrations } = await import("../runtime/platform/database/src/schema/index.js");
     checkSchema(workspace, workspaceMigrations);
-    const { readConfig } = await runtime("platform/server-core/src/config");
-    const { createLogger } = await runtime("apps/api/src/logs");
-    const { compose } = await runtime("apps/api/src/server");
+    const { readConfig } = await import("../runtime/platform/server-core/src/config.js");
+    const { createLogger } = await import("../runtime/apps/api/src/logs.js");
+    const { compose } = await import("../runtime/apps/api/src/server.js");
     const config = readConfig();
     const made = await compose(config, undefined, undefined, { log: createLogger(config.log) });
     server = made;
@@ -299,5 +297,3 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     refuse(error);
   }
 }
-
-if (import.meta.main) await startLocal(dirname(dirname(fileURLToPath(import.meta.url))));
