@@ -128,7 +128,11 @@ fn calendar(how: (&str, Language)) {
     tour.wait_gone(&format!("calendar {renamed}"));
     tour.shot("deleted");
     assert!(!calendars(&mut tour).iter().any(|one| one.id == made.id));
-    ask::<GroupDelete>(&mut tour, &GroupDeleteInput { id: team.id });
+    let team = GroupDeleteInput {
+        id: team.id,
+        only_if_starter_inbox: None,
+    };
+    ask::<GroupDelete>(&mut tour, &team);
 }
 const ICS: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Tour//EN\r\nBEGIN:VEVENT\r\nUID:NAME@tour.test\r\n\
 DTSTAMP:20261224T000000Z\r\nDTSTART:20261225T010000Z\r\nDTEND:20261225T020000Z\r\nSUMMARY:NAME\r\nEND:VEVENT\r\n\
