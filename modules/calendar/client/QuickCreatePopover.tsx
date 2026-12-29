@@ -124,9 +124,8 @@ export function QuickCreatePopover({
   const [rule, setRule] = useState<string | null>(draft.recurrence ?? null);
   const [location, setLocation] = useState(draft.location ?? "");
   const [description, setDescription] = useState(draft.description ?? "");
-  const [calendar, setCalendar] = useState(
-    draft.calendar ?? writable.find((entry) => entry.primary)?.id ?? writable[0]?.id ?? "",
-  );
+  const [calendarChoice, setCalendar] = useState(draft.calendar);
+  const calendar = calendarChoice || writable.find((entry) => entry.primary)?.id || writable[0]?.id || "";
   const [taskList, setTaskList] = useState(
     todoLists.find((entry) => entry.id === draft.calendar && entry.access !== "read")?.id ??
       todoLists.find((entry) => entry.primary)?.id ??
@@ -180,7 +179,7 @@ export function QuickCreatePopover({
     rule,
     location,
     description,
-    calendar,
+    calendarChoice,
     taskList,
     guests,
     meetingChoice,

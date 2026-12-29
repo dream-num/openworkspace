@@ -459,13 +459,27 @@ test("drag-to-select multi-time and multi-day spans, move/resize timed events, a
 test("an event is made from the grid, opened, changed and deleted, and the dialog follows Google Calendar's", async ({
   page,
 }) => {
-  await page.goto("/#/calendar/week/2026-11-20");
-  await side(page).getByRole("button", { name: "Create", exact: true }).click();
-  await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
+  const calendars = "**/workspace-api/capabilities/calendar.calendar.list";
+  const resume = Promise.withResolvers<void>();
+  await page.route(calendars, async (route) => {
+    await resume.promise;
+    await route.continue();
+  });
   const made = dialog(page, "New event");
+  try {
+    await Promise.all([page.waitForRequest(calendars), page.goto("/#/calendar/week/2026-11-20")]);
+    await side(page).getByRole("button", { name: "Create", exact: true }).click();
+    await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
+    await made.getByLabel("Add title").fill("Design review");
+    await page.mouse.click(8, 8);
+    await expect(made.getByLabel("Add title")).toHaveValue("Design review");
+    await expect(made.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  } finally {
+    resume.resolve();
+  }
+  await expect(made.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await expect(made.locator(".cal-editor-columns")).toHaveCSS("display", "grid");
   await expect(made).toHaveCSS("border-radius", "28px");
-  await made.getByLabel("Add title").fill("Design review");
   await made.getByLabel("Repeat", { exact: true }).press("Space");
   await page.keyboard.press("Escape");
   await expect(made.getByLabel("Add title")).toHaveValue("Design review");
