@@ -3,16 +3,17 @@
 use super::kept::Place;
 use crate::page::{
     names::said,
-    parts::{note, section, trouble},
+    parts::{note, section, switch_line_while, trouble},
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render,
+    SharedString, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{Disableable, input::TextareaState};
+use ows_api::Capability;
 use ows_api::meet::{
     AgentAppoint, AgentAppointInput, AgentGet, AgentGetInput, AgentGetOutput, AgentStop,
-    AgentStopInput, AttendeeAgentSet, AttendeeAgentSetInput, meeting_get::Meeting,
+    AgentStopInput, AttendeeAgentSet, AttendeeAgentSetInput, ListeningSet, meeting_get::Meeting,
 };
 use ows_ui::{
     Calls, Named, Paints, Sides, Words, Workspace,
@@ -23,10 +24,78 @@ use ows_ui::{
 /// The longest update an agent reads out for its person.
 const LONGEST: usize = 1000;
 
+/// The host chooses room hearing before appointing. The choice itself never starts it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Hearing {
+    Checking,
+    Available(bool),
+    Unavailable(&'static str),
+}
+
+impl Hearing {
+    pub fn check<V: 'static>(cx: &mut Context<V>, set: impl FnOnce(&mut V, Self) + 'static) {
+        cx.work(
+            |api| {
+                let path = format!(
+                    "/workspace-api/capabilities?availability={}",
+                    ListeningSet::ID
+                );
+                let entries = api
+                    .fresh()
+                    .get::<Vec<serde_json::Value>>(&path)
+                    .unwrap_or_default();
+                let entry = entries.iter().find(|item| item["id"] == ListeningSet::ID);
+                match entry.and_then(|item| item["availability"]["state"].as_str()) {
+                    Some("ready") => Self::Available(true),
+                    Some("not_configured") => Self::Unavailable("meet.captions.setup"),
+                    Some("not_enabled") => Self::Unavailable("meet.hosting.hearDisabled"),
+                    _ => Self::Unavailable("meet.hosting.hearUnavailable"),
+                }
+            },
+            move |view, hearing, cx| {
+                set(view, hearing);
+                cx.notify();
+            },
+        );
+    }
+
+    pub fn reason(self, cx: &App) -> Option<SharedString> {
+        match self {
+            Self::Unavailable(id) => Some(cx.text(id)),
+            _ => None,
+        }
+    }
+
+    /// Each new offer starts checked, without changing the current appointment.
+    pub fn reset_choice(&mut self) {
+        if let Self::Available(selected) = self {
+            *selected = true;
+        }
+    }
+
+    pub fn choice(
+        self,
+        busy: bool,
+        changed: impl Fn(&bool, &mut Window, &mut App) + 'static,
+        cx: &App,
+    ) -> Div {
+        switch_line_while(
+            busy || !matches!(self, Self::Available(_)),
+            "appoint-hears",
+            cx.text("meet.hosting.hearLabel"),
+            self.reason(cx),
+            self == Self::Available(true),
+            changed,
+            cx,
+        )
+    }
+}
+
 pub struct Agents {
     meeting: Meeting,
     place: Place,
     hosting: Option<AgentGetOutput>,
+    hearing: Hearing,
     update: Entity<TextareaState>,
     busy: bool,
     _followed: Subscription,
@@ -48,10 +117,14 @@ impl Agents {
                 .placeholder(hint)
                 .default_value(said.unwrap_or_default())
         });
+        if meeting.you == "host" {
+            Hearing::check(cx, |this, hearing| this.hearing = hearing);
+        }
         let mut this = Self {
             meeting: meeting.clone(),
             place,
             hosting: None,
+            hearing: Hearing::Checking,
             update,
             busy: false,
             _followed: cx.follow(&["meet.agent.", "meet.listening."], Self::read),
@@ -72,7 +145,14 @@ impl Agents {
         };
         // Whoever may not know who hosts gets no answer, and then nothing is said about it.
         cx.read::<AgentGet>(&self.meeting.id.clone(), input, |this, answer, _| {
-            this.hosting = answer.ok()
+            this.hosting = answer.ok();
+            if this
+                .hosting
+                .as_ref()
+                .is_some_and(|agent| agent.waiting == Some(true) || agent.delegation.is_some())
+            {
+                this.hearing.reset_choice();
+            }
         });
     }
 
@@ -80,6 +160,7 @@ impl Agents {
         self.busy = true;
         let input = AgentAppointInput {
             meeting: Some(self.meeting.id.clone()),
+            hear: Some(self.hearing == Hearing::Available(true)),
             ..Default::default()
         };
         cx.call_in::<AgentAppoint>(window, input, |this, answer, window, cx| {
@@ -186,7 +267,18 @@ impl Agents {
                     .into_any_element()
             });
             // Nobody asks for something from whom they cannot call.
-            let own = hosting.delegation.as_ref().map(|it| &it.agent.name);
+            let listening = hosting.participant.as_ref().is_some_and(|host| {
+                hosting
+                    .listening
+                    .iter()
+                    .flatten()
+                    .any(|ear| ear.participant == host.id)
+            });
+            let own = hosting
+                .delegation
+                .as_ref()
+                .filter(|_| listening && hosting.state.as_deref() != Some("held"))
+                .map(|it| &it.agent.name);
             let call =
                 own.map(|name| cx.text_with("meet.hosting.lobbyCall", &[("name", name.into())]));
             return Some(self.draw_line(text, call, stops, cx));
@@ -207,12 +299,38 @@ impl Agents {
         let appoints = button("appoint")
             .label(cx.text("meet.hosting.lobbyAppoint"))
             .loading(self.busy)
-            .disabled(refused.is_some())
+            .disabled(refused.is_some() || self.hearing == Hearing::Checking)
             .on_click(cx.listener(|this, _, window, cx| this.appoint(window, cx)))
             .named("appoint")
             .into_any_element();
         let title = cx.text("meet.hosting.lobbyTitle");
-        Some(self.draw_line(title, refused.or(Some(lead)), Some(appoints), cx))
+        if refused.is_some() {
+            return Some(self.draw_line(title, refused, Some(appoints), cx));
+        }
+        let choice = self.hearing.choice(
+            self.busy,
+            cx.listener(|this, on: &bool, _, cx| {
+                this.hearing = Hearing::Available(*on);
+                cx.notify();
+            }),
+            cx,
+        );
+        let offer = self.draw_line(title, Some(lead), None, cx);
+        let actions = row()
+            .gap(px(12.))
+            .child(choice.flex_1().min_w_0())
+            .child(appoints);
+        // Keep the switch beside Appoint even when the preview narrows to one column.
+        if self.place == Place::Lobby {
+            return Some(
+                row()
+                    .flex_wrap()
+                    .gap(px(12.))
+                    .child(offer.flex_1().min_w(px(216.)))
+                    .child(actions.flex_1().min_w(px(216.))),
+            );
+        }
+        Some(column().gap(px(8.)).child(offer).child(actions))
     }
 
     /// Sending one's own agent, for whoever is asked to the meeting and does not host it.

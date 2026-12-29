@@ -21,7 +21,7 @@ use crate::page::{
 };
 use after::After;
 pub use agenda::AgendaPane;
-pub use agents::Agents;
+pub use agents::{Agents, Hearing};
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, EventEmitter, IntoElement, ParentElement, Render,
     Stateful, Styled, Subscription, Window, div, prelude::*, px,

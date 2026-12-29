@@ -66,6 +66,8 @@ fn hosted(look: &str, language: Language) {
     tour.wait("stop-agent");
     tour.shot("lobby-appointed");
     tour.click("stop-agent");
+    // The second appointment opts out, so the host can start listening later from the call.
+    tour.click("appoint-hears");
     tour.click("appoint");
     tour.wait("stop-agent");
     tour.click("join");
@@ -246,12 +248,54 @@ fn hosted(look: &str, language: Language) {
     tour.shot("offer");
     tour.click("appoint-agent");
     tour.wait("hold-agent");
-    let there = |agent: &Value| agent["participant"].is_object();
-    until(&mut tour, "it is there again", &ada, call, there);
+    until(&mut tour, "it listens from appointment", &ada, call, hears);
     end_for_all(&mut tour);
     tour.wait("over meet.ended.ended");
     tour.wait(&format!("answer {when}"));
     tour.shot("ended");
+}
+
+#[test]
+#[ignore = "needs a workspace with room hearing enabled and an agent for Ada"]
+fn hearing_at_appointment() {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let ada = place.api("ada");
+    let (code, link) = meeting(&ada, "Hearing at appointment", "open");
+    let mut tour = place.tour("hearing", "google:light", Language::Chinese, SIZE);
+    enter(&mut tour, &link);
+    tour.wait("appoint-hears");
+    tour.shot("offer");
+    tour.click("appoint");
+    tour.wait("stop-agent");
+    tour.click("join");
+    tour.wait("agent-hears");
+    tour.shot("listening");
+    let view = ada
+        .call_value("meet.meeting.get", &json!({ "code": code }))
+        .unwrap();
+    let call = json!({ "call": view["meeting"]["call"]["id"] });
+    until(
+        &mut tour,
+        "hearing without notes",
+        &ada,
+        call.clone(),
+        |agent| agent["listening"][0]["notes"] == false,
+    );
+
+    panel(&mut tour, "host");
+    bring(&mut tour, "stop-agent");
+    tour.click("stop-agent");
+    bring(&mut tour, "appoint-hears");
+    tour.click("appoint-hears");
+    tour.shot("opt-out");
+    tour.click("appoint-agent");
+    tour.wait("let-hear");
+    until(&mut tour, "hosting without hearing", &ada, call, |agent| {
+        agent["participant"].is_object() && agent["listening"] == json!([])
+    });
+    end_for_all(&mut tour);
 }
 
 #[test]

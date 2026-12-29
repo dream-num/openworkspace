@@ -18,6 +18,7 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentDelegation, DelegationLists, ListedRuling } from "@open-workspace/core/agent-delegation";
 import { firstFace } from "@open-workspace/core/agent-face";
 import type { AgentFace, AgentOwnerBadge, FaceState } from "@open-workspace/core/agent-face";
@@ -38,7 +39,7 @@ import type { PlaceMemoryCategory, PlaceMemoryEntry } from "@open-workspace/core
 import { requestPage } from "@open-workspace/core/request";
 import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
 import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
-import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Avatar, MEET_EVENTS } from "./common";
 import type { MeetingView } from "./common";
@@ -60,13 +61,108 @@ import { saidName } from "./said-name";
 const capability = (id: string) => id;
 const LISTEN_SET = capability("meet.listening.set");
 
-async function listeningAvailability(): Promise<string | undefined> {
-  const availability = await capabilityAvailability(LISTEN_SET);
-  return availability?.state === "ready"
-    ? undefined
-    : availability?.state === "not_configured"
-      ? ""
-      : (availability?.reason ?? "");
+function useHearing(place?: string) {
+  const t = useT();
+  const [result, setResult] = useState<{ place: string; state?: string }>();
+  useEffect(() => {
+    if (!place) return;
+    let active = true;
+    const check = async () => {
+      const availability = await capabilityAvailability(LISTEN_SET, { refresh: true }).catch(() => undefined);
+      if (active) setResult({ place, state: availability?.state });
+    };
+    void check();
+    return () => {
+      active = false;
+    };
+  }, [place]);
+  if (!place || result?.place !== place) return { checking: true, ready: false };
+  switch (result.state) {
+    case "ready":
+      return { checking: false, ready: true };
+    case "not_configured":
+      return { checking: false, ready: false, reason: t("meet.captions.setup") };
+    case "not_enabled":
+      return { checking: false, ready: false, reason: t("meet.hosting.hearDisabled") };
+    default:
+      return { checking: false, ready: false, reason: t("meet.hosting.hearUnavailable") };
+  }
+}
+
+function HearingSwitch({
+  checked,
+  disabled,
+  reason,
+  onChange,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  reason?: string;
+  onChange(on: boolean): void;
+}) {
+  const t = useT();
+  const description = useId();
+  return (
+    <div className="mh-hear-choice">
+      <label className="mh-toggle" title={reason}>
+        <span>{t("meet.hosting.hearLabel")}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          aria-checked={checked}
+          disabled={disabled || !!reason}
+          aria-describedby={reason ? description : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+      </label>
+      {reason && (
+        <p className="mh-why" id={description}>
+          {reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Hearing starts only as part of the appointment. A failed availability check still allows hosting. */
+function AppointAgent({
+  target,
+  why,
+  actions,
+  act,
+}: {
+  target: { meeting: string } | { call: string; skill?: string };
+  why?: string;
+  actions: PendingAction;
+  act(key: string, work: () => Promise<unknown>): void;
+}) {
+  const t = useT();
+  const lobby = "meeting" in target;
+  const hearing = useHearing(why ? undefined : lobby ? target.meeting : target.call);
+  const [selected, setSelected] = useState(true);
+  const hear = hearing.ready && selected;
+  return (
+    <>
+      {!why && (
+        <HearingSwitch
+          checked={hear}
+          disabled={!!actions.pending || hearing.checking}
+          reason={hearing.reason}
+          onChange={setSelected}
+        />
+      )}
+      <button
+        type="button"
+        className={lobby ? "mg-agent-start" : "mh-appoint"}
+        {...actions.button("appoint", !!why || hearing.checking)}
+        title={why}
+        onClick={() => act("appoint", () => callCapability("meet.agent.appoint", { ...target, hear }))}
+      >
+        {t(lobby ? "meet.hosting.lobbyAppoint" : "meet.hosting.appoint")}
+      </button>
+    </>
+  );
 }
 
 export interface HostingAgent {
@@ -408,11 +504,8 @@ export function AgentPill({
   const own = hostingParticipant(agent);
   // Nobody can talk to an agent that hears nothing. Whoever appointed it is offered that where they notice it.
   const mine = !!own && agent?.delegation?.appointedBy === me;
-  const [canHear, setCanHear] = useState(false);
+  const hearing = useHearing(mine ? call : undefined);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (mine) void listeningAvailability().then((reason) => setCanHear(reason === undefined));
-  }, [mine]);
   const hear = async () => {
     setBusy(true);
     try {
@@ -431,7 +524,7 @@ export function AgentPill({
         <AgentMark />
         {t("meet.hosting.pill", { name: agent.participant.user.name })}
       </output>
-      {mine && canHear && (
+      {mine && hearing.ready && (
         <button type="button" className="mc-agent-hear" disabled={busy} onClick={() => void hear()}>
           {t("meet.hosting.letHear")}
         </button>
@@ -897,16 +990,12 @@ export function HostingAgentControls({
   refresh(): void;
 }) {
   const t = useT();
-  const tRef = useRef(t);
-  useLayoutEffect(() => {
-    tRef.current = t;
-  });
   const said = useAgentStateText();
   const refusal = useRefusal();
   const [problem, setProblem] = useState<string>();
   const actions = usePendingAction();
   const busy = !!actions.pending;
-  const [hearWhy, setHearWhy] = useState<string>();
+  const hearing = useHearing(agent?.delegation?.appointedBy === me && agent?.participant ? call : undefined);
   const [chosenSkill, setChosenSkill] = useState(agent?.settings?.skill ?? "");
   const [extraInstructions, setExtraInstructions] = useState(agent?.settings?.instructions ?? "");
   const [skillSaved, setSkillSaved] = useState(false);
@@ -920,19 +1009,6 @@ export function HostingAgentControls({
     setChosenSkill(agent?.settings?.skill ?? "");
     setExtraInstructions(agent?.settings?.instructions ?? "");
   }
-  useEffect(() => {
-    let active = true;
-    void listeningAvailability().then(
-      (reason) => {
-        if (active)
-          setHearWhy(reason === undefined ? undefined : reason || tRef.current("meet.hosting.hearUnavailable"));
-      },
-      () => undefined,
-    );
-    return () => {
-      active = false;
-    };
-  }, [call]);
   const act = (key: string, work: () => Promise<unknown>) =>
     actions.run(key, async () => {
       setProblem(undefined);
@@ -958,7 +1034,7 @@ export function HostingAgentControls({
     agent?.delegation && agent.delegation.appointedBy !== me
       ? t("meet.hosting.onlyHostListen")
       : !isListening
-        ? hearWhy
+        ? hearing.reason
         : undefined;
   const updateAdmitRule = (patch: Partial<CallAgentAdmitRule>) =>
     void act("admit", () =>
@@ -997,23 +1073,12 @@ export function HostingAgentControls({
               </span>
             </div>
             <div className="mh-hearing">
-              <label className="mh-toggle" title={listenDisabledReason}>
-                <span>{t("meet.hosting.hearLabel")}</span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={isListening}
-                  aria-checked={isListening}
-                  disabled={busy || !!listenDisabledReason}
-                  aria-label={t("meet.hosting.hearLabel")}
-                  onChange={(event) =>
-                    void act("listening", () =>
-                      callCapability("meet.listening.set", { call, on: event.target.checked }),
-                    )
-                  }
-                />
-              </label>
-              {listenDisabledReason && <p className="mh-why">{listenDisabledReason}</p>}
+              <HearingSwitch
+                checked={isListening}
+                disabled={busy || (!isListening && hearing.checking)}
+                reason={listenDisabledReason}
+                onChange={(on) => void act("listening", () => callCapability("meet.listening.set", { call, on }))}
+              />
               <label className="mh-toggle" title={notAppointer}>
                 <span>{t("meet.hosting.notesLabel")}</span>
                 <input
@@ -1262,19 +1327,15 @@ export function HostingAgentControls({
               </SelectControl>
             </label>
           )}
-          <button
-            type="button"
-            className="mh-appoint"
-            {...actions.button("appoint", !!why)}
-            title={why}
-            onClick={() =>
-              void act("appoint", () =>
-                callCapability("meet.agent.appoint", { call, ...(chosenSkill ? { skill: chosenSkill } : {}) }),
-              )
-            }
-          >
-            {t("meet.hosting.appoint")}
-          </button>
+          {agent && (
+            <AppointAgent
+              key={call}
+              target={{ call, skill: chosenSkill || undefined }}
+              why={why}
+              actions={actions}
+              act={act}
+            />
+          )}
           {why && <p className="mh-why">{why}</p>}
         </>
       )}
@@ -1495,6 +1556,8 @@ export function LobbyAgent({
     agent.appoint?.reason !== "agent";
   if (agent.delegation || agent.waiting) {
     const name = agent.participant?.user.name;
+    const hostId = hostingParticipant(agent);
+    const listening = hostId && agent.listening?.some((entry) => entry.participant === hostId);
     return (
       <>
         <output className="mg-agent">
@@ -1503,7 +1566,9 @@ export function LobbyAgent({
             <span>
               {name ? t("meet.hosting.lobbyHosting", { name }) : t("meet.hosting.lobbyWaiting", { host: host.name })}
             </span>
-            {agent.delegation && <small>{t("meet.hosting.lobbyCall", { name: agent.delegation.agent.name })}</small>}
+            {listening && agent.delegation && (
+              <small>{t("meet.hosting.lobbyCall", { name: agent.delegation.agent.name })}</small>
+            )}
           </span>
           {agent.waiting && mine && (
             <button
@@ -1538,15 +1603,7 @@ export function LobbyAgent({
           <strong>{t("meet.hosting.lobbyTitle")}</strong>
           <small>{why ?? t("meet.hosting.lobbyLine")}</small>
         </span>
-        <button
-          type="button"
-          className="mg-agent-start"
-          {...actions.button("appoint", !!why)}
-          title={why}
-          onClick={() => void act("appoint", () => callCapability("meet.agent.appoint", { meeting }))}
-        >
-          {t("meet.hosting.lobbyAppoint")}
-        </button>
+        <AppointAgent key={meeting} target={{ meeting }} why={why} actions={actions} act={act} />
         {problem && (
           <span className="mp-problem" role="alert">
             {problem}

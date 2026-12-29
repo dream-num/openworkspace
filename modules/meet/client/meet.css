@@ -4648,6 +4648,13 @@ audio.mr-player {
 .mg-agent-card .mp-problem {
   flex-basis: 100%;
 }
+.mg-agent-card .mh-hear-choice {
+  max-width: 50%;
+}
+.mg-agent-card .mh-why {
+  margin: 0 !important;
+  color: var(--ow-color-on-surface-variant);
+}
 .mg-agent > span:not(.mh-mark, [role="alert"]) {
   flex: 1;
 }
@@ -6099,8 +6106,9 @@ audio.mr-player {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
   }
-  .mg-options :is(.mg-agent-start, .mg-agent-undo, .mp-problem) {
+  .mg-options :is(.mg-agent-start, .mg-agent-undo, .mp-problem, .mh-hear-choice) {
     grid-column: 1 / -1;
+    max-width: 100%;
   }
 }
 .mg-attend-form:not([hidden]) {

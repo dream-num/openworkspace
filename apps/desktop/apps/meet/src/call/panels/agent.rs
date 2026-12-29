@@ -8,7 +8,8 @@ use super::{
 };
 use crate::{
     call::stage::drawn_state,
-    page::parts::{section, switch_line, trouble},
+    meeting::Hearing,
+    page::parts::{section, switch_line, switch_line_while, trouble},
 };
 use gpui::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, SharedString,
@@ -40,6 +41,7 @@ const ACTS: [(&str, &str, &str); 4] = [
 
 pub struct Agent {
     hosting: Entity<Hosting>,
+    hearing: Hearing,
     memory: Option<Entity<Memory>>,
     /// The way of hosting that is chosen, and what the person adds to it.
     skill: String,
@@ -84,9 +86,11 @@ impl Agent {
         ];
         // What the organization allows changes without the call changing.
         hosting.update(cx, |hosting, cx| hosting.read(cx));
+        Hearing::check(cx, |this, hearing| this.hearing = hearing);
         let mut this = Self {
             memory: series.map(|series| cx.new(|cx| Memory::new(series, window, cx))),
             hosting,
+            hearing: Hearing::Checking,
             skill: String::new(),
             instructions,
             known: Default::default(),
@@ -102,6 +106,9 @@ impl Agent {
     /// Takes what the workspace has now. What the person is changing stays.
     fn follow(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let hosting = self.hosting.read(cx);
+        if hosting.delegation().is_some() {
+            self.hearing.reset_choice();
+        }
         let settings = hosting.agent.as_ref().and_then(|it| it.settings.as_ref());
         let now = (
             settings.and_then(|it| it.skill.clone()).unwrap_or_default(),
@@ -127,6 +134,7 @@ impl Agent {
     fn appoint(&mut self, window: &Window, cx: &mut Context<Self>) {
         let input = AgentAppointInput {
             call: Some(self.call(cx)),
+            hear: Some(self.hearing == Hearing::Available(true)),
             skill: Some(self.skill.clone()).filter(|skill| !skill.is_empty()),
             ..Default::default()
         };
@@ -231,15 +239,26 @@ impl Agent {
         let off = why.is_some() || agent.is_none();
         let skills = agent.filter(|_| !off);
         let skills = skills.and_then(|agent| self.skills(agent, cx));
+        let choice = (!off).then(|| {
+            self.hearing.choice(
+                self.doing.busy,
+                cx.listener(|this, on: &bool, _, cx| {
+                    this.hearing = Hearing::Available(*on);
+                    cx.notify();
+                }),
+                cx,
+            )
+        });
         column()
             .gap(px(12.))
             .child(div().says(cx.text("meet.hosting.explain")))
             .children(skills)
+            .children(choice)
             .child(row().child(self.button(
                 "appoint-agent",
                 "app-agent",
                 "meet.hosting.appoint",
-                off,
+                off || self.hearing == Hearing::Checking,
                 cx,
                 Self::appoint,
             )))
@@ -277,8 +296,15 @@ impl Agent {
         let face = face.owned(owner).still();
         let hears = hosting.listens();
         let notes = agent.settings.as_ref().and_then(|it| it.notes) == Some(true);
-        let why = (!mine).then(|| cx.text("meet.hosting.onlyHostListen"));
-        let hears = switch_line(
+        let why = if !mine {
+            Some(cx.text("meet.hosting.onlyHostListen"))
+        } else if !hears {
+            self.hearing.reason(cx)
+        } else {
+            None
+        };
+        let hears = switch_line_while(
+            self.doing.busy || why.is_some() || (!hears && self.hearing == Hearing::Checking),
             "agent-hears",
             cx.text("meet.hosting.hearLabel"),
             why,

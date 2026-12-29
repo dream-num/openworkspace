@@ -82,6 +82,12 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     const card = page.locator(".mg-agent-card");
     await expect(card).toContainText("Let your agent host");
     await expect(card.locator(".mh-mark")).toHaveText("AI");
+    const hearing = card.getByRole("switch", { name: "Let the agent hear the room" });
+    await expect(hearing).toBeDisabled();
+    await expect(hearing).not.toBeChecked();
+    await expect(hearing).toHaveAccessibleDescription(
+      "Ask your administrator to configure call audio and transcription services.",
+    );
     const cardBox = await box(page, ".mg-agent-card"),
       startBox = await box(page, ".mg-agent-start");
     await info.attach("hosting-agent-lobby", { body: await page.screenshot(), contentType: "image/png" });
@@ -92,6 +98,16 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     await page.locator(".mg-agent").getByRole("button", { name: "Cancel" }).click();
     await expect(card).toBeVisible();
     await info.attach("lobby-cancelled", { body: await page.screenshot(), contentType: "image/png" });
+    // Room hearing can be forbidden independently of hosting.
+    await call(page, server.origin, "admin.setting.change", {
+      key: "meet.agentHearing",
+      value: false,
+      expectedVersion: 0,
+    });
+    await page.reload();
+    await expect(hearing).toHaveAccessibleDescription("Your organization doesn't let agents listen to meetings.");
+    await expect(hearing).toBeDisabled();
+    await expect(hearing).not.toBeChecked();
     await card.getByRole("button", { name: "Appoint" }).click();
     await expect(page.locator(".mg-agent")).toContainText("will host this meeting");
 
@@ -345,26 +361,52 @@ test("every participant sees when the agent listens and takes notes, before join
     );
     const link = new URL(meeting.link, server.origin).href;
 
-    // Host joins, appoints Mochi, enables Take notes in Host controls and lets the agent hear the room beside its pill.
+    // The host can speak to Mochi from the start without opening Host controls or opting into notes.
     await host.goto(link);
+    const offer = host.locator(".mg-agent-card");
+    const lobbySwitch = offer.getByRole("switch", { name: "Let the agent hear the room" });
+    await expect(lobbySwitch).toBeChecked();
+    await lobbySwitch.hover();
+    await info.attach("hearing-offer", { body: await host.screenshot(), contentType: "image/png" });
+    await offer.getByRole("button", { name: "Appoint" }).click();
+    await expect(host.locator(".mg-agent")).toContainText("will host this meeting");
     await host.getByRole("button", { name: "Join now" }).click();
+    const hostNotice = host.getByTestId("listening-notice");
+    await expect(hostNotice).toHaveAttribute("data-notes", "false", { timeout: 15_000 });
+    await expect(host.getByRole("button", { name: "Let it hear the meeting" })).toHaveCount(0);
     await host.getByRole("button", { name: "Host controls" }).click();
     const controls = host.locator(".mh-controls");
+    const hearSwitch = controls.getByRole("switch", { name: "Let the agent hear the room" });
+    await expect(hearSwitch).toBeChecked();
+    await controls.getByRole("button", { name: "Stop" }).click();
+    await expect(hostNotice).toHaveCount(0);
+
+    // An explicit opt-out still appoints the host. The existing one-click action can start hearing later.
+    await expect(controls.getByRole("button", { name: "Let my agent host" })).toBeEnabled();
+    await expect(hearSwitch).toBeChecked();
+    await hearSwitch.uncheck();
     await controls.getByRole("button", { name: "Let my agent host" }).click();
     await expect(host.locator('[data-kind="agent"][data-testid="tile"]')).toHaveCount(1, { timeout: 30_000 });
 
     const notesSwitch = controls.getByRole("switch", { name: "Take notes" });
-    const hearSwitch = controls.getByRole("switch", { name: "Let the agent hear the room" });
     await expect(hearSwitch).toBeEnabled({ timeout: 15_000 });
+    await expect(hearSwitch).not.toBeChecked();
+    await expect(hostNotice).toHaveCount(0);
+    // Only people named on the meeting can read the appointment in the lobby.
+    const lobby = await hostContext.newPage();
+    await lobby.goto(link);
+    await expect(lobby.locator(".mg-agent")).toContainText("is hosting this meeting");
+    await expect(lobby.locator(".mg-agent")).not.toContainText('Say "Hey Mochi"');
     await notesSwitch.click();
     await expect(notesSwitch).toBeChecked();
     const letHear = host.getByRole("button", { name: "Let it hear the meeting" });
     await letHear.click();
     await expect(letHear).toHaveCount(0);
     await expect(hearSwitch).toBeChecked();
+    await expect(lobby.locator(".mg-agent")).toContainText('Say "Hey Mochi"');
+    await lobby.close();
 
     // Host sees the listening + notes notice and the agent tile says "Listening".
-    const hostNotice = host.getByTestId("listening-notice");
     await expect(hostNotice).toBeVisible({ timeout: 15_000 });
     await expect(hostNotice).toContainText(`${agent.label} is hosting and listening · Notes are taken`);
     await expect(hostNotice).toHaveAttribute("data-notes", "true");
