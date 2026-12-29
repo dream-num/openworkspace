@@ -2,6 +2,40 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addressedHost, addressedTask } from "./wake-name.ts";
 
+test("a greeting can wake the host on its own or introduce a request in the same breath", () => {
+  for (const words of ["Hey 小宇", "Hey小宇", "嘿，小宇。", "嘿小宇", "嗨 小宇！"]) {
+    assert.equal(addressedHost("小宇", words), "");
+  }
+  assert.equal(addressedHost("Mochi", "Hey, Mochi."), "");
+  assert.equal(addressedHost("Mochi", "嘿Mochi，帮我总结一下。"), "帮我总结一下。");
+  assert.equal(addressedHost("Mochi", "HeyMochis"), undefined);
+  assert.equal(addressedHost("小宇", "昨天小宇说过这件事。"), undefined);
+});
+
+test("meeting requests survive missing separators and a longer word in an earlier clause", () => {
+  for (const request of ["发起投票", "下一个议程", "下一项", "延长五分钟", "公告由谁来写", "整理纪要", "發起投票"]) {
+    assert.equal(addressedHost("Mochi", "秘书" + request), request);
+    assert.equal(addressedTask("小宇", "小宇" + request), request);
+  }
+  assert.equal(addressedHost("Mochi", "秘书长来了，秘书，帮我记一下"), "帮我记一下");
+  assert.equal(addressedHost("Mochi", "秘书 说一下结论"), "说一下结论");
+  assert.equal(addressedHost("Mochi", "秘书在吗"), "在吗");
+  assert.equal(addressedHost("Mochi", "秘书分两组讨论"), "分两组讨论");
+  assert.equal(addressedTask("Mochi", "Mochis are sweet. Mochi, summarize."), "summarize.");
+  for (const words of [
+    "秘书长由谁担任",
+    "秘书处发起投票",
+    "秘书的公告由谁来写",
+    "秘书 说过了",
+    "Mochi is taking notes",
+    "Mochi said yes",
+  ]) {
+    assert.equal(addressedHost("Mochi", words), undefined);
+  }
+  assert.equal(addressedTask("Mochi", "秘书发起投票"), undefined);
+  assert.equal(addressedTask("Mochi", "Mochi, is taking notes allowed?"), "is taking notes allowed?");
+});
+
 test("addressedTask matches a direct address at the start of a clause in English and Chinese", () => {
   assert.equal(addressedTask("Mochi", "Mochi, what is on the agenda?"), "what is on the agenda?");
   assert.equal(addressedTask("Mochi", "Hey Mochi, summarize the Q3 plan."), "summarize the Q3 plan.");
