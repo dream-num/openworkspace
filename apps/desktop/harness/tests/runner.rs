@@ -40,6 +40,10 @@ struct State {
     lost: usize,
     refused: Option<Unheard>,
     versions: Vec<Ruling>,
+    /// Whether the person's programs run as in their own terminal.
+    terminal: bool,
+    /// Whether the administrator does not let them be used.
+    closed: bool,
 }
 #[derive(Default, Clone)]
 struct Turn {
@@ -123,6 +127,8 @@ impl Desk for Way {
         Ok(SeenAnswer {
             tasks,
             versions: state.versions.clone(),
+            terminal: state.terminal && !state.closed,
+            refused: state.closed,
         })
     }
     fn work(&self, ask: &WorkAsk) -> Result<WorkAnswer, Unheard> {
@@ -193,6 +199,7 @@ fn pretended(kind: Kind, manner: &str) -> Program {
         Kind::Codex => "0.172.0",
         Kind::Claude => "2.1.337",
         Kind::Antigravity => "1.6.4",
+        _ => "9000.1.0",
     };
     let path = Path::new(env!("CARGO_BIN_EXE_ows-pretended-agent"));
     program(kind, path, version, &[kind.id(), manner])
@@ -291,7 +298,7 @@ fn kinds(turn: &Turn) -> Vec<&str> {
 
 #[test]
 fn a_turn_is_claimed_and_its_answer_told_in_pieces() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let computer = Computer::new(vec![pretended(kind, "well")]);
         computer.binds(&[kind]);
         computer.is_known(kind);
@@ -421,7 +428,7 @@ fn a_thread_that_the_program_lost_begins_with_what_was_said() {
 
 #[test]
 fn a_question_is_answered_by_the_person_wherever_they_are() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         for (manner, act, title, made, allow) in [
             (
                 "outside",
@@ -486,7 +493,7 @@ fn a_question_is_answered_by_the_person_wherever_they_are() {
 /// whatever comes after it.
 #[test]
 fn what_is_no_longer_allowed_is_not_done() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         for (manner, made) in [
             ("asks", "new.txt"),
             ("commands", "made.txt"),
@@ -521,7 +528,7 @@ fn what_is_no_longer_allowed_is_not_done() {
 /// Nobody says yes to a part and believes that it is all.
 #[test]
 fn a_question_says_how_much_of_it_is_missing() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let computer = Computer::new(vec![pretended(kind, "asks-much")]);
         computer.binds(&[kind]);
         computer.is_known(kind);
@@ -572,7 +579,7 @@ fn what_others_wrote_reaches_the_program_beside_the_prompt() {
 
 #[test]
 fn a_turn_that_was_stopped_ends_the_program() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let computer = Computer::new(vec![pretended(kind, "deaf")]);
         computer.binds(&[kind]);
         computer.is_known(kind);
@@ -699,6 +706,120 @@ fn a_program_that_cannot_answer_says_why_and_is_looked_at_again() {
     while computer.looks.load(Ordering::SeqCst) == looks {
         assert!(Instant::now() < until);
         std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn how_a_program_runs_is_the_workspaces_to_say_at_any_time() {
+    let pace = Pace {
+        seen: Duration::from_millis(50),
+        ..Pace::default()
+    };
+    // The sandbox of this Codex leaks, and nothing is known of what holds the other one.
+    let programs = vec![
+        pretended(Kind::Codex, "leaks"),
+        pretended(Kind::Gemini, "well"),
+    ];
+    let computer = Computer::at(pace, programs);
+    computer.workspace.state.lock().unwrap().terminal = true;
+    computer.binds(&[Kind::Codex, Kind::Gemini]);
+    let runs = |kind: Kind, terminal: bool, trouble: Option<Trouble>| {
+        computer.is_known(kind);
+        computer.workspace.until(|_| {
+            let checked = computer.kept(kind).checked.unwrap();
+            (checked.terminal == terminal && checked.trouble == trouble).then_some(())
+        });
+    };
+    for kind in [Kind::Codex, Kind::Gemini] {
+        runs(kind, true, None);
+        let mut work = conversation("r1", None);
+        work["terminal"] = json!(true);
+        computer.workspace.wait(kind.id(), kind.id(), work);
+        computer.runner.asked(kind.id(), kind.id());
+        let turn = computer.workspace.ended(kind.id());
+        assert_eq!(turn.said.last().unwrap()["state"], "done");
+        assert!(words(&turn).starts_with("I read a.txt."));
+    }
+    // Each was looked at once, since the workspace said it before the first look.
+    let looks = computer.looks.load(Ordering::SeqCst);
+    assert!(looks <= 2, "{looks}");
+    // To hold them to less is tried once somebody wants it.
+    computer.workspace.state.lock().unwrap().terminal = false;
+    for kind in [Kind::Codex, Kind::Gemini] {
+        runs(kind, false, Some(Trouble::Failed));
+    }
+    let looks = computer.looks.load(Ordering::SeqCst);
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(computer.looks.load(Ordering::SeqCst), looks);
+    computer.workspace.state.lock().unwrap().terminal = true;
+    for kind in [Kind::Codex, Kind::Gemini] {
+        runs(kind, true, None);
+    }
+    // While nobody may use them nothing is said of how they run, and nothing is found wrong with them.
+    let looks = computer.looks.load(Ordering::SeqCst);
+    computer.workspace.state.lock().unwrap().closed = true;
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(computer.looks.load(Ordering::SeqCst), looks);
+    runs(Kind::Gemini, true, None);
+}
+
+#[test]
+fn whether_a_program_can_be_held_is_known_before_it_is() {
+    // The permission was taken back a moment ago, and this computer has not heard of it yet.
+    for (manner, state) in [("leaks", "failed"), ("well", "done")] {
+        let computer = Computer::new(vec![pretended(Kind::Codex, manner)]);
+        computer.workspace.state.lock().unwrap().terminal = true;
+        computer.binds(&[Kind::Codex]);
+        computer.is_known(Kind::Codex);
+        assert!(computer.kept(Kind::Codex).checked.unwrap().terminal);
+        let work = conversation("r1", None);
+        computer.workspace.wait("codex", "t1", work);
+        computer.runner.asked("codex", "t1");
+        let turn = computer.workspace.ended("t1");
+        let last = turn.said.last().unwrap();
+        assert_eq!(last["state"], state, "{last}");
+        if state == "failed" {
+            assert_eq!(last["error"], "Codex: Problem(Loose)");
+        }
+        // It was looked at in between, and is again once the workspace says the other thing.
+        assert!(computer.news.lock().unwrap().iter().any(|news| {
+            matches!(news, News::Kept(kept) if kept.checked.as_ref().is_some_and(|checked| !checked.terminal))
+        }));
+    }
+}
+
+#[test]
+fn a_second_question_about_one_step_is_one_of_its_own() {
+    for kind in [Kind::Codex, Kind::Claude, Kind::OpenCode] {
+        let computer = Computer::new(vec![pretended(kind, "own-again")]);
+        computer.workspace.state.lock().unwrap().terminal = true;
+        computer.binds(&[kind]);
+        computer.is_known(kind);
+        let mut work = conversation("r1", None);
+        work["terminal"] = json!(true);
+        computer.workspace.wait(kind.id(), "t1", work);
+        computer.runner.asked(kind.id(), "t1");
+        let question = |title: &str| {
+            computer.workspace.until(|state| {
+                let said = &state.claimed.get("t1")?.said;
+                let asked = said
+                    .iter()
+                    .find(|said| said["type"] == "ask" && said["title"] == title);
+                Some(asked?["id"].as_str().unwrap().to_owned())
+            })
+        };
+        let first = question("git status");
+        let answer = |id: &str, allow: bool| json!({ "type": "answer", "id": id, "allow": allow });
+        computer.workspace.tell("t1", answer(&first, true));
+        let second = question("git push");
+        assert_ne!(first, second);
+        // A yes to the first is none to the second.
+        computer.workspace.tell("t1", answer(&first, true));
+        computer.workspace.tell("t1", answer(&second, false));
+        let turn = computer.workspace.ended("t1");
+        assert_eq!(turn.said.last().unwrap()["state"], "done");
+        let said = json!(turn.said).to_string();
+        assert!(said.contains("[true, false]"), "{said}");
     }
 }
 

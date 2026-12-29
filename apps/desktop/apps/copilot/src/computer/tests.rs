@@ -128,6 +128,7 @@ fn what_gives_a_program_more_takes_the_key_and_the_leave_of_the_organization() {
             untested: false,
             models: vec![],
             choice: Choice::default(),
+            terminal: false,
             can: ows_harness::Can::default(),
             name: "Study".into(),
             folder: None,

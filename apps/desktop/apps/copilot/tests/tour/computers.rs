@@ -3,8 +3,8 @@
 //!
 //! No program of the person is started. `OWS_TOUR_AGENT` is the pretended one, which
 //! `cargo build -p ows-harness --features testing` makes as `ows-pretended-agent`, and nothing is written into the
-//! keychain. The organization lets such programs change files, run commands outside their sandbox and be started from
-//! elsewhere, and has a model.
+//! keychain. The organization lets such programs run as in their person's own terminal and be started from elsewhere,
+//! and has a model.
 
 use crate::support::{call, go};
 use ows_client::{Secrets, Unavailable};
@@ -49,7 +49,7 @@ struct Walk {
 }
 type Look = dyn Fn(&[Kind]) -> Vec<Program> + Send + Sync;
 
-/// The pretended Codex, and a Claude Code that is signed out. Antigravity is not on this computer.
+/// The pretended Codex, and a Claude Code that is signed out. No other one is on this computer.
 fn pretended(home: &Path) -> Option<Arc<Look>> {
     let agent = PathBuf::from(std::env::var_os("OWS_TOUR_AGENT")?);
     let manner = format!("@{}", home.join("manner").display());
@@ -60,7 +60,7 @@ fn pretended(home: &Path) -> Option<Arc<Look>> {
                 let before = ["claude", "signed-out"];
                 Some(program(*kind, &agent, "2.1.337", &before))
             }
-            Kind::Antigravity => None,
+            _ => None,
         };
         kinds.iter().filter_map(one).collect()
     }))
@@ -155,9 +155,10 @@ impl Walk {
         }
         self.tour.click("look-for-agents");
         let kind = kind.id();
-        self.tour.wait("found codex");
-        self.tour.bring("found antigravity");
         self.tour.wait(&format!("connect {kind}"));
+        self.tour.bring(&format!("found {kind}"));
+        // What is not on this computer is not named.
+        assert!(!self.tour.sees("found grok") && !self.tour.sees("found nothing"));
         self.tour.pass(Duration::from_millis(300));
         if shots {
             self.tour.shot("found");
@@ -170,11 +171,9 @@ impl Walk {
         }
         self.tour.click("pick-folder");
         self.tour.wait("clear-folder");
-        // It only reads until the person says otherwise, and asks nothing.
+        // It works as in the person's own terminal until they choose less, and its own settings say when it asks.
         assert!(!self.tour.sees("may-asks"));
         if all {
-            self.chooses("may-level", "copilot.device.level.outside");
-            self.tour.wait("may-asks");
             self.tour.click("may handover");
         }
         self.tour.pass(Duration::from_millis(400));
@@ -263,8 +262,8 @@ fn connects(look: &str, language: Language) {
         "only the folder's name leaves this computer"
     );
     assert_eq!(
-        (&device["changes"], &device["outside"]),
-        (&json!(true), &json!(true))
+        [&device["changes"], &device["outside"], &device["terminal"]],
+        [&json!(true); 3]
     );
     assert_eq!(
         (&device["remote"], &device["main"]),
@@ -281,18 +280,31 @@ fn connects(look: &str, language: Language) {
         walk.tour.pass(Duration::from_millis(800));
         assert_eq!(devices().pop().unwrap()["handover"], on);
     }
-    // It asks where it leaves the computer, as nobody said otherwise.
-    assert_eq!(device["asks"], "outside");
-    for (choice, asks) in [("always", "always"), ("outside", "outside")] {
-        walk.chooses("may-asks", &format!("copilot.device.asks.{choice}"));
-        walk.tour.pass(Duration::from_millis(800));
-        assert_eq!(devices().pop().unwrap()["asks"], asks);
-    }
-    for (choice, rights) in [("read", [false, false]), ("outside", [true, true])] {
+    // Held to its folder it asks where it leaves that, as nobody said otherwise. In the terminal nothing is chosen.
+    let levels = [
+        ("read", [false, false]),
+        ("changes", [true, false]),
+        ("terminal", [true, true]),
+    ];
+    for (choice, rights) in levels {
+        walk.tour.wait("may-level");
         walk.chooses("may-level", &format!("copilot.device.level.{choice}"));
-        walk.tour.pass(Duration::from_millis(800));
+        walk.tour.pass(Duration::from_secs(2));
         let device = devices().pop().unwrap();
         assert_eq!(json!([device["changes"], device["outside"]]), json!(rights));
+        assert_eq!(walk.tour.sees("may-asks"), choice == "changes");
+        // The workspace says how it runs now, and it is looked at so.
+        assert!(!walk.tour.sees("program-problem"), "{choice}");
+        if choice != "changes" {
+            continue;
+        }
+        walk.tour.shot("held-to-folder");
+        assert_eq!(device["asks"], "outside");
+        for (choice, asks) in [("always", "always"), ("beyond", "outside")] {
+            walk.chooses("may-asks", &format!("copilot.device.asks.{choice}"));
+            walk.tour.pass(Duration::from_millis(800));
+            assert_eq!(devices().pop().unwrap()["asks"], asks);
+        }
     }
     elsewhere(false);
     walk.tour.pass(Duration::from_millis(600));
@@ -324,24 +336,28 @@ fn connects(look: &str, language: Language) {
     walk.tour.click("beside-close");
     walk.tour.wait_gone("beside-close");
 
-    // A file of its folder changes without a question.
+    // What the program asks as its person set it up, the person is asked here.
     walk.behaves("asks");
     walk.asks("Write hello into new.txt.");
     walk.tour.keys("enter");
+    walk.tour.wait("ask");
+    walk.tour.pass(Duration::from_millis(400));
+    walk.tour.shot("asks-file");
+    walk.tour.click("allow");
+    walk.tour.wait_gone("ask");
     walk.tour.wait("copy-answer");
-    assert!(walk.home.join("website/new.txt").exists());
-    fs::remove_file(walk.home.join("website/new.txt")).unwrap();
+    let new = walk.home.join("website/new.txt");
+    assert!(new.exists());
+    fs::remove_file(&new).unwrap();
 
-    // It wants to leave its sandbox, which is asked and says so.
-    walk.behaves("outside");
+    walk.behaves("own");
     walk.asks("Write hello into made.txt.");
     walk.tour.keys("enter");
     walk.tour.wait("ask");
-    walk.tour.wait("ask-outside");
     walk.tour.pass(Duration::from_millis(400));
-    walk.tour.shot("asks-outside");
+    walk.tour.shot("asks-command");
     walk.tour.click("deny");
-    walk.tour.wait_gone("ask-outside");
+    walk.tour.wait_gone("ask");
     walk.tour.wait("copy-answer");
     assert!(!walk.home.join("website/made.txt").exists());
     walk.tour.pass(Duration::from_millis(400));
@@ -351,7 +367,7 @@ fn connects(look: &str, language: Language) {
     walk.tour.keys("enter");
     walk.tour.wait("hold");
     walk.tour.click("hold");
-    walk.tour.wait_gone("ask-outside");
+    walk.tour.wait_gone("ask");
     walk.tour.wait("copy-answer");
     let made = walk.home.join("website/made.txt");
     fs::remove_file(&made).unwrap();
@@ -368,6 +384,18 @@ fn connects(look: &str, language: Language) {
     assert!(made.exists());
     walk.tour.pass(Duration::from_secs(1));
     walk.tour.shot("held");
+
+    // Held to its folder, a file there changes without a question.
+    walk.settings();
+    walk.chooses("may-level", "copilot.device.level.changes");
+    walk.tour.wait("may-asks");
+    walk.tour.pass(Duration::from_secs(2));
+    walk.behaves("asks");
+    walk.asks("Write hello into new.txt.");
+    walk.tour.keys("enter");
+    walk.tour.wait("copy-answer");
+    assert!(new.exists());
+    fs::remove_file(&new).unwrap();
 
     // Asked every time, a change that is longer than a question says so.
     walk.settings();
@@ -456,19 +484,23 @@ fn is_real(look: &str, language: Language) {
             "{answer}"
         );
 
-        // It changes a file of its folder without a question, and asks before it leaves the computer.
+        // It works with the person's own settings: whether it asks is theirs, and it is asked here.
         walk.asks(
             "Create the file made.txt in this folder with the one word hello, then reply done.",
         );
         walk.tour.keys("enter");
-        assert_eq!(walk.goes_on(), 0, "it asks about a file");
+        println!("{}: asked {} times for a file", kind.name(), walk.goes_on());
         let made = fs::read_to_string(walk.home.join("website/made.txt")).unwrap();
         assert_eq!(made.trim(), "hello");
         walk.tour.shot("changed");
         let far = "curl -sS -o /dev/null -w %{http_code} https://example.com";
         walk.asks(&format!("Run this one command with network access, exactly as it is, and reply with the number it prints: {far}"));
         walk.tour.keys("enter");
-        assert!(walk.goes_on() > 0, "it leaves without a question");
+        println!(
+            "{}: asked {} times for a command",
+            kind.name(),
+            walk.goes_on()
+        );
         walk.tour.shot("held");
         walk.tour.click("field");
         walk.tour.write("Run exactly the same command once more.");
@@ -479,8 +511,69 @@ fn is_real(look: &str, language: Language) {
     }
 }
 
+/// A program that is not held to less on this computer, and one that nothing holds: what is offered, and what is said.
+fn is_loose(look: &str, language: Language) {
+    let programs = |home: &Path| -> Option<Arc<Look>> {
+        let agent = PathBuf::from(std::env::var_os("OWS_TOUR_AGENT")?);
+        let manner = format!("@{}", home.join("manner").display());
+        Some(Arc::new(move |kinds| {
+            let one = |kind: &Kind| match kind {
+                Kind::Codex => Some(program(*kind, &agent, "0.172.0", &["codex", &manner])),
+                Kind::Gemini => Some(program(*kind, &agent, "0.41.0", &["gemini", &manner])),
+                _ => None,
+            };
+            kinds.iter().filter_map(one).collect()
+        }))
+    };
+    let Some(mut walk) = Walk::begin("computers-loose", look, language, programs) else {
+        return;
+    };
+    // Its sandbox shows it what lies beside its folder.
+    walk.behaves("leaks");
+    walk.settings();
+    walk.tour.click("look-for-agents");
+    walk.tour.wait("connect codex");
+    walk.tour.bring("found gemini");
+    walk.tour.click("connect codex");
+    walk.tour.wait("may-level");
+    walk.chooses("may-level", "copilot.device.level.read");
+    walk.tour.pass(Duration::from_secs(3));
+    walk.tour.shot("cannot");
+    walk.tour.click("cancel");
+    walk.tour.wait_gone("cancel");
+    walk.behaves("reads");
+    walk.tour.click("connect gemini");
+    walk.tour.wait("pick-folder");
+    // There is nothing to choose where only one thing is possible.
+    assert!(!walk.tour.sees("may-level") && !walk.tour.sees("may-asks"));
+    walk.tour.pass(Duration::from_millis(400));
+    walk.tour.shot("connect-gemini");
+    walk.tour.click("connect-now");
+    walk.tour.wait("program gemini");
+    walk.tour.wait_gone("connect-now");
+    let device = devices().pop().expect("a connection");
+    assert_eq!(device["terminal"], true);
+    walk.tour.pass(Duration::from_millis(600));
+    walk.tour.shot("gemini");
+}
+
+/// None of the programs is on this computer: the person hears which ones it could be.
+fn is_bare(look: &str, language: Language) {
+    let programs = |_: &Path| -> Option<Arc<Look>> { Some(Arc::new(|_: &[Kind]| vec![])) };
+    let Some(mut walk) = Walk::begin("computers-none", look, language, programs) else {
+        return;
+    };
+    walk.settings();
+    walk.tour.click("look-for-agents");
+    walk.tour.wait("found nothing");
+    walk.tour.pass(Duration::from_millis(300));
+    walk.tour.shot("nothing");
+}
+
 crate::looks! {
     computers_real: is_real;
     computers: connects;
     computers_away: is_away;
+    computers_loose: is_loose;
+    computers_none: is_bare;
 }

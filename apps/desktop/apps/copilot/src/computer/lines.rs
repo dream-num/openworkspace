@@ -2,7 +2,7 @@
 //! do, when it asks and who can give it work. The form that connects a program has the same lines.
 
 use super::{
-    ALWAYS, OUTSIDE,
+    OUTSIDE,
     choice::{Change, Level, choose, chosen, effort_name, speed_name},
 };
 use gpui::{
@@ -52,9 +52,13 @@ impl Given {
 pub struct Room {
     /// The most that the organization allows.
     pub most: Level,
-    /// The most that can be turned on here: less than that where the program cannot be held to it, or where it runs on
+    /// The last level is the person's own terminal.
+    pub terminal: bool,
+    /// The program can be held to less than that.
+    pub holds: bool,
+    /// Which of the levels can be turned on here: fewer where the program cannot be held to one, or where it runs on
     /// another computer.
-    pub open: Level,
+    pub open: Open,
     /// Whether it may be given work from elsewhere.
     pub remote: bool,
     /// The organization has it ask every time.
@@ -64,10 +68,44 @@ pub struct Room {
     /// Nothing can be changed now.
     pub busy: bool,
 }
+/// The levels over the first one that can be turned on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Open {
+    pub changes: bool,
+    pub outside: bool,
+}
+impl Open {
+    /// What is given already, and nothing more.
+    pub fn at(level: Level) -> Self {
+        let (changes, outside) = level.rights();
+        Self { changes, outside }
+    }
+    fn has(self, level: Level) -> bool {
+        match level {
+            Level::Read => true,
+            Level::Changes => self.changes,
+            Level::Outside => self.outside,
+        }
+    }
+}
 impl Room {
+    /// Whether the program runs as in its person's own terminal, where its own settings say when it asks.
+    fn in_terminal(&self, now: Given) -> bool {
+        self.terminal && now.level == Level::Outside
+    }
+    /// The levels to choose from. A program that cannot be held to less has one alone. What the organization allows may
+    /// have become less than the person chose: it is shown as it is now.
+    fn levels(&self, now: Level) -> impl Iterator<Item = Level> + use<> {
+        let (most, holds) = (self.most, self.holds);
+        let offers = move |level: Level| level <= most && (holds || level == Level::Outside);
+        Level::ALL
+            .into_iter()
+            .filter(move |level| offers(*level) || *level == now)
+    }
     /// Whether something of what is shown is given at the program's own computer alone.
     pub fn is_closed(&self, now: Given) -> bool {
-        let asks = now.level > Level::Read && now.always && !self.always;
+        let asks = now.level > Level::Read && !self.in_terminal(now);
+        let asks = asks && now.always && !self.always;
         !self.here
             && (now.level < self.most || asks || self.remote && !(now.handover && now.remote))
     }
@@ -147,9 +185,11 @@ pub fn line(
         )
 }
 
-/// The folder of a program on this computer. The path is for the person's eyes: the workspace hears the name.
+/// The folder of a program on this computer: what it is held to, or where it begins as in a `terminal`. The path is for
+/// the person's eyes: the workspace hears the name.
 pub fn folder(
     folder: Option<&Path>,
+    terminal: bool,
     busy: bool,
     pick: impl Fn(&mut Window, &mut App) + 'static,
     clear: impl Fn(&mut Window, &mut App) + 'static,
@@ -168,7 +208,7 @@ pub fn folder(
         }
         None => column()
             .text_color(paint.on_surface_variant)
-            .says(cx.text("copilot.device.folder.none")),
+            .says(cx.text(no_folder(terminal))),
     };
     let clear = folder.is_some().then(|| {
         icon_button(
@@ -200,8 +240,18 @@ pub fn folder(
         .child(words.flex_1().min_w_0())
         .children(clear)
         .child(choose);
-    let hint = folder.map(|_| cx.text("copilot.computer.folder.reads"));
+    let hint = folder.map(|_| match terminal {
+        true => cx.text("copilot.computer.folder.starts"),
+        false => cx.text("copilot.computer.folder.reads"),
+    });
     line(cx.text("copilot.device.folder"), body, hint, cx)
+}
+/// What it is without a folder.
+pub fn no_folder(terminal: bool) -> &'static str {
+    match terminal {
+        true => "copilot.device.folder.own",
+        false => "copilot.device.folder.none",
+    }
 }
 
 /// The model, the effort and the speed. The first of each is the program's own, which it may change itself.
@@ -303,16 +353,20 @@ pub fn rights(
     cx: &App,
 ) -> Vec<AnyElement> {
     let mut lines = vec![];
-    // What the organization allows may have become less than the person chose. It is shown as it is now.
-    let levels = Level::ALL
-        .into_iter()
-        .filter(|level| *level <= room.most || *level == now.level);
-    let levels: Vec<_> = levels
+    let terminal = room.in_terminal(now);
+    let levels: Vec<_> = room
+        .levels(now.level)
         .map(|level| {
-            let off = level > room.open && level != now.level;
-            (level, cx.text(level.text()), off)
+            let off = !room.open.has(level) && level != now.level;
+            (level, cx.text(level.text(room.terminal)), off)
         })
         .collect();
+    if let [(_, only, _)] = &levels[..]
+        && terminal
+    {
+        let name = cx.text("copilot.device.level");
+        lines.push(line(name, only.clone(), why.clone(), cx).into_any_element());
+    }
     if levels.len() > 1 {
         let (name, set) = (cx.text("copilot.device.level"), set.clone());
         let field = choice_line(
@@ -325,11 +379,11 @@ pub fn rights(
         );
         lines.push(line(name, field, why, cx).into_any_element());
     }
-    if now.level > Level::Read {
+    if now.level > Level::Read && !terminal {
         let (name, set) = (cx.text("copilot.device.asks"), set.clone());
         let always = now.always || room.always;
         let choice = |to: bool, off: bool| {
-            let id = if to { ALWAYS } else { OUTSIDE };
+            let id = if to { "always" } else { "beyond" };
             (to, cx.text(&format!("copilot.device.asks.{id}")), off)
         };
         let field = choice_line(
@@ -343,7 +397,7 @@ pub fn rights(
         let hint = cx.text(match (room.always, always) {
             (true, _) => "copilot.device.asks.organization",
             (_, true) => "copilot.device.asks.alwaysHint",
-            (_, false) => "copilot.device.asks.outsideHint",
+            (_, false) => "copilot.device.asks.beyondHint",
         });
         lines.push(line(name, field, Some(hint), cx).into_any_element());
     }

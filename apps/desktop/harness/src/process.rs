@@ -53,7 +53,7 @@ const KEPT: &[&str] = if cfg!(windows) {
 
 pub const NO_FILE: &str = if cfg!(windows) { "NUL" } else { "/dev/null" };
 
-/// The program with the person's PATH and nothing else that this client happens to have.
+/// For a program that is held to less: with the person's PATH and nothing else that this client happens to have.
 pub fn command(program: &Path, around: &Around) -> Command {
     let mut command = Command::new(program);
     command.env_clear();
@@ -73,16 +73,56 @@ pub fn command(program: &Path, around: &Around) -> Command {
     command.env("GIT_CONFIG_GLOBAL", NO_FILE);
     // Nobody is there who could type a name or a password: Git says that they are missing instead of waiting.
     command.env("GIT_TERMINAL_PROMPT", "0");
-    // The workspace's tools are on this computer: no proxy is asked for them.
     let said = around.said.iter().find(|(name, _)| *name == "NO_PROXY");
+    command.env("NO_PROXY", here_too(said.map(|(_, said)| said)));
+    quiet(&mut command);
+    command
+}
+
+/// The program as the person's own terminal would start it, with all that is around them there.
+pub fn terminal(program: &Path, around: &Around) -> Command {
+    let mut command = Command::new(program);
+    if !around.whole.is_empty() {
+        command.env_clear();
+        command.envs(around.whole.iter().map(|(name, value)| (name, value)));
+        // What the system gives to a program with a window and not to a shell, as the way to the person's keyring.
+        for name in KEPT {
+            if let Some(value) = std::env::var_os(name)
+                && !around.whole.iter().any(|(known, _)| known == *name)
+            {
+                command.env(name, value);
+            }
+        }
+    }
+    // One that lies where the terminal does not look finds what it runs on beside it.
+    let beside = program.parent().map(Path::to_owned);
+    let beside = beside.filter(|beside| !around.path.contains(beside));
+    if let Ok(path) = std::env::join_paths(beside.into_iter().chain(around.path.iter().cloned())) {
+        command.env("PATH", path);
+    }
+    // It would take itself for one that another Claude Code started.
+    command.env_remove("CLAUDECODE");
+    command.env("GIT_TERMINAL_PROMPT", "0");
+    for name in ["NO_PROXY", "no_proxy"] {
+        let said = around.whole.iter().find(|(known, _)| known == name);
+        let said = said.map(|(_, value)| value.clone());
+        let said = said.or_else(|| std::env::var_os(name).filter(|_| around.whole.is_empty()));
+        if said.is_some() || name == "NO_PROXY" {
+            command.env(name, here_too(said.as_ref()));
+        }
+    }
+    quiet(&mut command);
+    command
+}
+
+/// The workspace's tools are on this computer: no proxy is asked for them.
+fn here_too(said: Option<&OsString>) -> OsString {
     let mut here = OsString::from("127.0.0.1,localhost");
-    if let Some((_, said)) = said {
+    if let Some(said) = said.filter(|said| !said.is_empty()) {
         here.push(",");
         here.push(said);
     }
-    command.env("NO_PROXY", here);
-    quiet(&mut command);
-    command
+    here
 }
 
 /// For a program that may ask for commands outside of its sandbox: those are to know who the person is, as in their own
@@ -103,6 +143,20 @@ pub fn starts(path: &Path) -> bool {
 #[cfg(windows)]
 pub fn starts(path: &Path) -> bool {
     path.is_file()
+}
+
+/// The same as `quiet`, and away from the terminal that this client may have been started in: a shell that is asked as in
+/// a terminal would take that for its own, and be stopped.
+fn alone(command: &mut Command) {
+    #[cfg(unix)]
+    unsafe {
+        std::os::unix::process::CommandExt::pre_exec(command, || {
+            libc::setsid();
+            Ok(())
+        });
+    }
+    #[cfg(windows)]
+    quiet(command);
 }
 
 /// Its own group, which is ended as one, and no window.
@@ -190,7 +244,7 @@ impl Drop for Tree {
 
 /// What a short command prints, if it ends well in time. What it prints is little: more than that is not read.
 pub fn answer(mut command: Command, limit: Duration) -> Option<String> {
-    quiet(&mut command);
+    alone(&mut command);
     let mut tree = Tree::start(command).ok()?;
     drop(tree.child.stdin.take());
     let mut from = tree.child.stdout.take()?.take(200_000);

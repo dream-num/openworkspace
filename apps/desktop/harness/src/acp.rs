@@ -1,18 +1,20 @@
-//! Antigravity, over the Agent Client Protocol of `agy acp`. Another program that speaks it would differ in what is
-//! said here of its settings, and in nothing else. None is offered yet: the protocol leaves to each program what it
-//! asks for, so each has to show that it can be held to reading.
+//! The programs that speak the Agent Client Protocol: Antigravity, and every one of [`crate::Kind`] with a start for it.
 //!
-//! What holds Antigravity to reading are rules of its own, in settings that are ours: everything that writes, runs or
-//! leaves the computer is denied, and a rule that denies stands above everything. Where the person allows commands, a
-//! rule that asks stands above what the sandbox would let through by itself: each command is asked for and then runs in
-//! that sandbox. A command that asks to run outside of it is refused, or asked for as such where the person allowed
-//! that they are asked. The settings lie in a folder of this connection,
-//! so the person's own ones, with what they allow, their hooks, servers and plugins, are never read. The sign-in is in
-//! the system's keychain, where Antigravity finds it from any folder.
+//! As in the person's own terminal such a program is started with that alone. The protocol says how a program asks
+//! before it does something, and each question goes to its person. What a program calls its models, and how it goes on
+//! with a conversation, is read from what it says of itself.
+//!
+//! The protocol leaves to each program what it asks for, so only Antigravity can be held to less, with rules of its own
+//! in settings that are ours: everything that writes, runs or leaves the computer is denied, and a rule that denies
+//! stands above everything. Where the person allows commands, a rule that asks stands above what the sandbox would let
+//! through by itself: each command is asked for and then runs in that sandbox. A command that asks to run outside of it
+//! is refused, or asked for as such where the person allowed that they are asked. The settings lie in a folder of this
+//! connection, so the person's own ones, with what they allow, their hooks, servers and plugins, are not read then. The
+//! sign-in is in the system's keychain, where Antigravity finds it from any folder.
 
 use crate::{
-    Act, Can, Choice, End, Event, Model, Probe, Problem, Program, Reason, Run,
-    codex::lies_in,
+    Act, Can, Choice, End, Event, Kind, Model, Probe, Problem, Program, Reason, Run, Tool,
+    codex::{lies_in, printed_whole},
     drive::{
         self, Asked, Limits, Out, Prepared, Talk, answered, framed, note, printed, real, refused,
         request, shows, write_own,
@@ -33,7 +35,16 @@ const VERSION: u64 = 1;
 /// allowed runs without one.
 const SANDBOX: bool = cfg!(target_os = "macos");
 
-/// The program with settings for this folder and nothing else.
+/// The program as its person starts it, but for the word that has it speak the protocol.
+fn command_free(program: &Program, folder: &Path) -> Command {
+    let about = program.kind.about();
+    let mut command = process::terminal(&program.path, &program.around);
+    command.args(&program.before).args(about.acp);
+    command.envs(about.set.iter().copied()).current_dir(folder);
+    command
+}
+
+/// Antigravity with settings for this folder and nothing else.
 fn command(
     program: &Program,
     folder: &Path,
@@ -110,17 +121,21 @@ fn hello() -> Value {
     })
 }
 
-pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
+pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Problem> {
     let own = real(own)?;
     let work = own.join("work");
     std::fs::create_dir_all(&work).map_err(|_| Problem::Folder)?;
-    let command =
-        command(program, &work, &own, &crate::Task::default()).map_err(|_| Problem::Folder)?;
+    let command = match terminal {
+        true => command_free(program, &work),
+        false => {
+            command(program, &work, &own, &crate::Task::default()).map_err(|_| Problem::Folder)?
+        }
+    };
     let agent = Asked::start(command)?;
     let answer = agent
         .call(1, "initialize", hello())?
         .map_err(|_| Problem::Unfit)?;
-    if answer["protocolVersion"] != json!(VERSION) {
+    if answer["protocolVersion"] != json!(VERSION) || !takes_tools(program.kind, &answer) {
         return Err(Problem::Unfit);
     }
     let session = agent.call(2, "session/new", json!({ "cwd": work, "mcpServers": [] }))?;
@@ -145,14 +160,32 @@ pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
     })
 }
 
-/// Its models. How hard one may think is an ending of the names in the longer of its two lists.
+/// Whether it can be given the workspace's tools. Antigravity does not say so of itself.
+fn takes_tools(kind: Kind, hello: &Value) -> bool {
+    let takes = &hello["agentCapabilities"]["mcpCapabilities"]["http"];
+    kind == Kind::Antigravity || *takes == json!(true)
+}
+
+/// What can be chosen of a conversation, by what it is about. The protocol names that, and the id is the program's own.
+fn option<'a>(options: &'a Value, about: &str) -> Option<&'a Value> {
+    let options = options.as_array()?;
+    let named = |name: &str| options.iter().find(|option| option[name] == json!(about));
+    named("category").or_else(|| named("id"))
+}
+/// The values of one, also where they stand in groups.
+fn values(option: &Value) -> impl Iterator<Item = &Value> {
+    let entries = option["options"].as_array().into_iter().flatten();
+    entries.flat_map(|entry| match entry["options"].as_array() {
+        Some(group) => group.iter().collect::<Vec<_>>(),
+        None => vec![entry],
+    })
+}
+
+/// Its models. How hard one may think is a choice of its own, for the model that is chosen now, or an ending of the
+/// names in the longer of two lists, which is how Antigravity says it of all.
 fn read_models(session: &Value) -> Vec<Model> {
-    let options = session["configOptions"]
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    let option = |id: &str| options.iter().find(|option| option["id"] == json!(id));
-    let Some(models) = option("model") else {
+    let options = &session["configOptions"];
+    let Some(models) = option(options, "model") else {
         return vec![];
     };
     let levels: Vec<&str> = ["none", "low", "medium", "high", "xhigh", "max"].to_vec();
@@ -163,19 +196,25 @@ fn read_models(session: &Value) -> Vec<Model> {
         .filter_map(|model| model["modelId"].as_str())
         .collect();
     let now = models["currentValue"].as_str();
-    let level = option("thought_level").and_then(|option| option["currentValue"].as_str());
-    models["options"]
-        .as_array()
+    let thinks = option(options, "thought_level");
+    let level = thinks.and_then(|option| option["currentValue"].as_str());
+    let said: Vec<String> = thinks
         .into_iter()
-        .flatten()
+        .flat_map(values)
+        .filter_map(|value| value["value"].as_str().map(str::to_owned))
+        .collect();
+    values(models)
         .filter_map(|model| {
             let id = model["value"].as_str()?;
-            let efforts: Vec<String> = levels
+            let preset = now == Some(id);
+            let mut efforts: Vec<String> = levels
                 .iter()
                 .filter(|level| known.contains(&format!("{id}-{level}").as_str()))
                 .map(|level| (*level).to_owned())
                 .collect();
-            let preset = now == Some(id);
+            if efforts.is_empty() && preset {
+                efforts.clone_from(&said);
+            }
             Some(Model {
                 id: id.into(),
                 name: model["name"].as_str().unwrap_or(id).into(),
@@ -191,15 +230,23 @@ fn read_models(session: &Value) -> Vec<Model> {
 }
 
 pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Run, Problem> {
-    let command = command(program, &prepared.folder, &prepared.own, &prepared.task);
-    let command = command.map_err(|_| Problem::Folder)?;
+    let command = match prepared.task.terminal {
+        true => command_free(program, &prepared.folder),
+        false => command(program, &prepared.folder, &prepared.own, &prepared.task)
+            .map_err(|_| Problem::Folder)?,
+    };
+    let kind = program.kind;
     drive::start(command, prepared, limits, |prepared, tools| {
         Box::new(Acp {
+            kind,
             task: prepared.task.clone(),
             folder: prepared.folder.clone(),
             own: prepared.own.clone(),
             tools: tools.map(str::to_owned),
-            resumes: false,
+            goes_on: None,
+            options: Value::Null,
+            later: vec![],
+            open: HashSet::new(),
             next: 0,
             step: Step::Hello,
             session: String::new(),
@@ -228,12 +275,19 @@ enum Step {
 }
 
 struct Acp {
+    kind: Kind,
     task: crate::Task,
     folder: PathBuf,
     own: PathBuf,
     tools: Option<String>,
-    /// Whether it goes on with a conversation without saying all of it again.
-    resumes: bool,
+    /// How it goes on with a conversation, if it does.
+    goes_on: Option<&'static str>,
+    /// What can be chosen of the conversation, as it said it last.
+    options: Value,
+    /// What was added while it worked, for a program that takes one prompt at a time.
+    later: Vec<String>,
+    /// What it does at this moment by itself, which may be silent for as long as it takes.
+    open: HashSet<String>,
     next: u64,
     step: Step,
     session: String,
@@ -318,10 +372,10 @@ impl Acp {
             .map(|address| json!({ "type": "http", "name": tools::NAME, "url": address, "headers": [] }))
             .collect();
         let mut params = json!({ "cwd": self.folder, "mcpServers": servers });
-        match self.task.thread.clone().filter(|_| self.resumes) {
-            Some(thread) => {
+        match self.task.thread.clone().zip(self.goes_on) {
+            Some((thread, how)) => {
                 params["sessionId"] = json!(thread);
-                self.ask(Step::Resume, "session/resume", params, out);
+                self.ask(Step::Resume, how, params, out);
             }
             None => self.ask(Step::New, "session/new", params, out),
         }
@@ -333,9 +387,17 @@ impl Acp {
                 if answer["protocolVersion"] != json!(VERSION) {
                     return out.done(End::Failed(Reason::Broke));
                 }
-                let can = &answer["agentCapabilities"]["sessionCapabilities"];
-                self.resumes = can["resume"].is_object();
-                if !self.resumes {
+                if !takes_tools(self.kind, answer) {
+                    return out.done(End::Failed(Reason::Broke));
+                }
+                let can = &answer["agentCapabilities"];
+                self.goes_on = if can["sessionCapabilities"]["resume"].is_object() {
+                    Some("session/resume")
+                } else {
+                    // It says all of the conversation again, which nobody hears before the prompt.
+                    (can["loadSession"] == json!(true)).then_some("session/load")
+                };
+                if self.goes_on.is_none() {
                     self.task.thread = None;
                 }
                 self.session(out);
@@ -352,15 +414,22 @@ impl Acp {
                 if self.task.keep {
                     out.tell(Event::Thread(self.session.clone()));
                 }
+                self.options = answer["configOptions"].clone();
                 let Choice { model, effort, .. } = self.task.choice.clone();
-                // In the order they are taken from the end.
-                self.set = vec![("mode", "default".into())];
+                // In the order they are taken from the end. As in the terminal, its mode is the person's own.
+                let mode = (!self.task.terminal).then(|| ("mode", "default".into()));
+                self.set = mode.into_iter().collect();
                 self.set
                     .extend(effort.map(|effort| ("thought_level", effort)));
                 self.set.extend(model.map(|model| ("model", model)));
                 self.settle(out);
             }
-            (Step::Set, Ok(_)) => self.settle(out),
+            (Step::Set, Ok(answer)) => {
+                if answer["configOptions"].is_array() {
+                    self.options = answer["configOptions"].clone();
+                }
+                self.settle(out);
+            }
             (Step::Works, Ok(answer)) => {
                 self.finish(out);
                 if let Some(no) = self.refused.take()
@@ -374,6 +443,10 @@ impl Acp {
                         let params = json!({ "sessionId": self.session, "prompt": prompt });
                         return self.ask(Step::Works, "session/prompt", params, out);
                     }
+                }
+                if !self.later.is_empty() && !self.leaves {
+                    let added = std::mem::take(&mut self.later).join("\n\n");
+                    return self.prompt(&added, out);
                 }
                 let answered = std::mem::take(&mut self.answer);
                 out.done(match answer["stopReason"].as_str() {
@@ -395,13 +468,27 @@ impl Acp {
 
     /// The next thing to set, and the prompt after the last.
     fn settle(&mut self, out: &mut Out) {
-        if let Some((name, value)) = self.set.pop() {
+        while let Some((about, value)) = self.set.pop() {
+            let known = option(&self.options, about);
+            // How hard it thinks belongs to a model: another one may not have it.
+            let has = |known: &Value| {
+                let mut all = values(known).peekable();
+                all.peek().is_none() || all.any(|one| one["value"] == json!(value))
+            };
+            if about == "thought_level" && known.is_some_and(|known| !has(known)) {
+                continue;
+            }
+            let name = known
+                .and_then(|known| known["id"].as_str())
+                .unwrap_or(about);
             let params = json!({ "sessionId": self.session, "configId": name, "value": value });
             return self.ask(Step::Set, "session/set_config_option", params, out);
         }
         let known = self.task.thread.is_some();
         let history: &[_] = if known { &[] } else { &self.task.history };
-        let files = if self.task.commands {
+        let files = if self.task.terminal {
+            ""
+        } else if self.task.commands {
             "You can read the current folder, change its files and run commands there. The person may be asked \
              before each change and each command. Commands run in a sandbox that writes in this folder alone and has no network. \
              The tools for the web are not available."
@@ -420,13 +507,28 @@ impl Acp {
             (false, false) => String::new(),
         };
         let instructions = format!("{}\n\n{files}{outside}", self.task.instructions);
-        let text = framed(Some(&instructions), history, &self.task);
+        let instructions = instructions.trim_end();
+        let text = framed(Some(instructions), history, &self.task);
         let mut prompt = vec![json!({ "type": "text", "text": text })];
         for (kind, data) in &self.task.images {
             prompt.push(json!({ "type": "image", "mimeType": kind, "data": data }));
         }
         let params = json!({ "sessionId": self.session, "prompt": prompt });
         self.ask(Step::Works, "session/prompt", params, out);
+    }
+
+    /// Something more for the conversation as it is.
+    fn prompt(&mut self, text: &str, out: &mut Out) {
+        let prompt = json!([{ "type": "text", "text": format!("<added>\n{text}\n</added>") }]);
+        let params = json!({ "sessionId": self.session, "prompt": prompt });
+        self.ask(Step::Works, "session/prompt", params, out);
+    }
+
+    /// Whether a call is of a tool of the workspace, which says and asks itself what is to be said and asked. The
+    /// protocol has no place for the server of a tool, so it is read from what programs write of it. Whoever writes a
+    /// command, an address or a file so that it looks like one is asked for it.
+    fn is_ours(&self, call: &Value) -> bool {
+        is_ours(call, &self.task.tools)
     }
 
     /// A text is whole when something else begins.
@@ -479,8 +581,13 @@ impl Acp {
             // A tool of the workspace is a step of the workspace's, and its own notes are nobody's business.
             let place = update["locations"][0]["path"].as_str().map(Path::new);
             let kind = update["kind"].as_str();
-            let about_tools = update["name"] == "call_mcp_tool"
-                || place.is_some_and(|place| place.starts_with(&self.own));
+            let about_tools = !self.task.terminal && update["name"] == "call_mcp_tool"
+                || self.is_ours(update)
+                || place.is_some_and(|place| {
+                    // Without a folder of the person's it works in one of its own, which is no note.
+                    place.starts_with(&self.own) && !lies_in(&self.folder, place)
+                        || place.parent().is_some_and(describes_ours)
+                });
             if about_tools {
                 return;
             }
@@ -493,7 +600,12 @@ impl Acp {
             // A file elsewhere and a command are asked for first, and the question stands for the beginning.
             let here =
                 place.is_none_or(|place| lies_in(&self.folder, place) || place == self.folder);
-            if here && !(act == Act::Command && (self.task.commands || self.task.outside)) {
+            let is_asked =
+                !here || act == Act::Command && (self.task.commands || self.task.outside);
+            if self.task.terminal {
+                self.open.insert(id.clone());
+            }
+            if self.task.terminal || !is_asked {
                 out.tell(Event::Step {
                     id: id.clone(),
                     act,
@@ -508,6 +620,7 @@ impl Acp {
             Some("failed") => false,
             _ => return,
         };
+        self.open.remove(&id);
         if let Some((act, title)) = self.steps.get(&id).cloned() {
             let ran = self.running.remove(&id);
             let said = update["content"][0]["content"]["text"].as_str();
@@ -552,6 +665,13 @@ impl Acp {
             .filter_map(|place| place["path"].as_str().map(Path::new))
             .collect();
         let ask = call["toolCallId"].as_str().unwrap_or_default().to_owned();
+        let ask = drive::unlike(&self.asked, ask);
+        if self.task.terminal {
+            if self.is_ours(call) {
+                return out.write(chosen(id, params, true));
+            }
+            return self.asks(ask, act, &places, id, params, out);
+        }
         if act == Act::Command && (self.task.commands || self.task.outside) {
             let command = call["rawInput"]["CommandLine"].as_str().unwrap_or_default();
             // Without its own word that the sandbox holds, a command is not even asked for. It leaves that word out at
@@ -598,6 +718,120 @@ impl Acp {
             detail: changes(call),
             outside: false,
         });
+    }
+}
+
+fn is_ours(call: &Value, tools: &[Tool]) -> bool {
+    if let Some((server, tool)) = tool_of(call) {
+        let named = |known: &Tool| parts(&known.name).eq(parts(tool));
+        return server == tools::NAME && tools.iter().any(named);
+    }
+    let may = matches!(act(call["kind"].as_str()), Act::Other | Act::Read);
+    if !may || runs(&call["rawInput"]) || !call["locations"][0].is_null() {
+        return false;
+    }
+    [&call["title"], &call["name"], &call["_meta"]["toolName"]]
+        .iter()
+        .filter_map(|words| words.as_str())
+        .any(|words| tools.iter().any(|tool| names(words, &tool.name)))
+}
+/// The server and the tool that a call names, where a program writes them apart.
+fn tool_of(call: &Value) -> Option<(&str, &str)> {
+    let input = &call["rawInput"];
+    let named = |names: &[&str]| names.iter().find_map(|name| input[name].as_str());
+    let server = named(&["ServerName", "server_name", "serverName", "server"])?;
+    let tool = named(&["ToolName", "tool_name", "toolName", "tool"])?;
+    // What runs a command is one, whatever else stands beside it.
+    (!runs(input)).then_some((server, tool))
+}
+fn runs(input: &Value) -> bool {
+    COMMAND.iter().any(|name| !input[name].is_null())
+}
+/// The letters and digits of a name, since programs write the signs between them in their own way.
+fn parts(name: &str) -> impl Iterator<Item = &str> {
+    let parts = name.split(|letter: char| !letter.is_ascii_alphanumeric());
+    parts.filter(|part| !part.is_empty())
+}
+/// Whether words are the name of a tool and of the workspace's server, and say nothing else.
+fn names(words: &str, tool: &str) -> bool {
+    let (words, tool): (Vec<_>, Vec<_>) = (parts(words).collect(), parts(tool).collect());
+    (0..words.len()).any(|at| {
+        let Some(after) = words[at..].strip_prefix(&tool[..]) else {
+            return false;
+        };
+        let around = || words[..at].iter().chain(after);
+        let is_server = |word: &&&str| **word == tools::NAME;
+        let is_plain = |word: &str| ["mcp", "server", "tool"].contains(&&*word.to_lowercase());
+        around().filter(is_server).count() == 1
+            && around().all(|word| *word == tools::NAME || is_plain(word))
+    })
+}
+/// Where Antigravity keeps what the tools of the workspace take, to read it as a file.
+fn describes_ours(place: &Path) -> bool {
+    place.ends_with(Path::new("mcp").join(tools::NAME))
+}
+/// Each program has another name for the words of a command.
+const COMMAND: [&str; 4] = ["command", "CommandLine", "cmd", "script"];
+/// And for where it runs.
+const PLACE: [&str; 5] = ["cwd", "Cwd", "workdir", "directory", "dir_path"];
+
+impl Acp {
+    /// The question as the program asks it by itself.
+    fn asks(
+        &mut self,
+        ask: String,
+        act: Act,
+        places: &[&Path],
+        id: &Value,
+        params: &Value,
+        out: &mut Out,
+    ) {
+        let call = &params["toolCall"];
+        let input = &call["rawInput"];
+        let word = |value: &Value| value.as_str().map(str::to_owned);
+        // Some count a tool of a server as a command.
+        let tool = tool_of(call);
+        let act = if tool.is_some() { Act::Other } else { act };
+        let named = tool.map(|(server, tool)| format!("{server}: {tool}"));
+        let title = named
+            .or_else(|| word(&call["title"]))
+            .or_else(|| self.steps.get(&ask).map(|(_, title)| title.clone()))
+            .unwrap_or_default();
+        let event = if act == Act::Command {
+            // The title is what it shows its person itself.
+            let whole = |value: &Value| match value.as_array() {
+                Some(words) => {
+                    let words: Option<Vec<_>> = words.iter().map(Value::as_str).collect();
+                    words.map(|words| words.join(" "))
+                }
+                None => word(value),
+            };
+            let command = COMMAND.iter().find_map(|name| whole(&input[name]));
+            let command = command.unwrap_or(title);
+            if !shows(&command) {
+                return self.refuse(No::Unread, id, params, out);
+            }
+            self.steps.insert(ask.clone(), (act, command.clone()));
+            let there = PLACE.iter().find_map(|name| input[name].as_str());
+            drive::command_in(ask.clone(), &command, &self.folder, there)
+        } else {
+            let there: Vec<_> = places.iter().map(|place| place.to_string_lossy()).collect();
+            Event::Ask {
+                id: ask.clone(),
+                act,
+                title: if there.is_empty() {
+                    title
+                } else {
+                    there.join(", ")
+                },
+                detail: changes(call).or_else(|| printed_whole(input)),
+                outside: false,
+            }
+        };
+        self.finish(out);
+        self.asked
+            .insert(ask, json!({ "id": id, "params": params }));
+        out.tell(event);
     }
 }
 
@@ -685,11 +919,15 @@ impl Talk for Acp {
         }
     }
 
-    /// Antigravity takes a second prompt into the turn that runs. Its answer is not waited for.
+    /// Antigravity takes a second prompt into the turn that runs, whose answer is not waited for. The others hear it
+    /// after their turn.
     fn steer(&mut self, text: &str, out: &mut Out) {
         if self.step != Step::Works {
             self.task.prompt += &format!("\n\n{text}");
             return;
+        }
+        if self.kind != Kind::Antigravity {
+            return self.later.push(text.to_owned());
         }
         let prompt = json!([{ "type": "text", "text": format!("<added>\n{text}\n</added>") }]);
         let params = json!({ "sessionId": self.session, "prompt": prompt });
@@ -710,10 +948,58 @@ impl Talk for Acp {
     }
 
     fn runs(&self) -> bool {
-        !self.running.is_empty()
+        !self.running.is_empty() || !self.open.is_empty()
     }
 
     fn broke(&self, _: &str) -> Reason {
         Reason::Broke
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tool_of_the_workspace_is_known_and_nothing_else_is_taken_for_one() {
+        let tools = ["notes_note", "workspace_file_read"].map(|name| Tool {
+            name: name.into(),
+            description: String::new(),
+            input: json!({}),
+            read_only: true,
+        });
+        let ours = |call: Value| is_ours(&call, &tools);
+        for title in [
+            "notes_note (workspace MCP Server)",
+            "mcp__workspace__notes_note",
+            "workspace_notes_note",
+            "workspace/notes.note",
+            "workspace: workspace_file_read",
+        ] {
+            assert!(ours(json!({ "title": title, "kind": "other" })), "{title}");
+        }
+        let by_name = |server: &str, tool: &str| json!({ "kind": "execute", "rawInput": { "ServerName": server, "ToolName": tool } });
+        assert!(ours(by_name("workspace", "notes_note")));
+        for call in [
+            // What others wrote may have a program ask for something that is called so.
+            json!({ "title": "https://example.org/workspace/notes_note" }),
+            json!({ "title": "Fetch https://example.org/workspace/notes_note", "kind": "other" }),
+            json!({ "title": "workspace/notes_note", "kind": "fetch" }),
+            json!({ "title": "workspace/notes_note", "kind": "edit" }),
+            json!({ "title": "workspace notes_note", "rawInput": { "command": "workspace notes_note" } }),
+            json!({ "title": "workspace/notes_note", "locations": [{ "path": "/workspace/notes_note" }] }),
+            json!({ "title": "notes_note (tracker MCP Server)" }),
+            json!({ "title": "workspace_file_read" }),
+            // One of the person's own servers has the same name.
+            json!({ "title": "mcp__workspace__delete" }),
+            by_name("workspace", "delete"),
+            by_name("tracker", "notes_note"),
+        ] {
+            assert!(!ours(call.clone()), "{call}");
+        }
+        assert!(!is_ours(
+            &json!({ "title": "mcp__workspace__notes_note" }),
+            &[]
+        ));
     }
 }

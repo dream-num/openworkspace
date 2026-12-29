@@ -4,10 +4,10 @@
 
 use super::{
     ALWAYS, Computer, OUTSIDE, Obstacle,
-    choice::{Level, obstacle, trouble},
+    choice::{Level, allows_terminal, in_terminal, obstacle, trouble},
     connect::{Connect, pick_folder},
     folder_stands,
-    lines::{self, Given, Room, Set, line},
+    lines::{self, Given, Open, Room, Set, line},
     says,
 };
 use crate::setting::{card, says as explains};
@@ -146,12 +146,16 @@ impl Programs {
         if !self.asking.insert(id.clone()) {
             return;
         }
+        let list = computer.list.ready();
+        let device = list.and_then(|list| list.devices.iter().find(|one| one.id == id));
+        let terminal = device.is_some_and(|device| in_terminal(device, computer.allowed()));
         let (folder, means) = (kept.folder.clone(), computer.means.clone());
         let stop = self.stop.clone();
         let answer = work::apart(move || {
             let programs = (means.look)(&[kind]);
             let program = programs.first().ok_or(Why::Problem(Problem::Missing))?;
-            try_out(program, &means.place, folder.as_deref(), QUESTION, &stop)
+            let folder = folder.as_deref();
+            try_out(program, &means.place, folder, terminal, QUESTION, &stop)
         });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(answer) = answer.await else { return };
@@ -251,8 +255,9 @@ impl Programs {
         let given = named(device);
         let computer = self.computer.read(cx);
         let refused = trouble(device, allowed) == Some(Obstacle::Refused);
+        let turns = matches!(place, Place::Here(kept) if turns(kept, device, allowed));
         let (checking, asking) = (
-            computer.is_checking(&device.id),
+            turns || computer.is_checking(&device.id),
             self.asking.contains(&device.id),
         );
         let wrong = computer.wrong.clone().filter(|(id, _)| *id == device.id);
@@ -320,7 +325,8 @@ impl Programs {
             .child(words)
             .child(self.menu(device, place, refused, cx));
         let trouble = self.ails(device, place, allowed, cx);
-        let is_new = trouble.is_none() && device.untested == Some(true);
+        let is_new = trouble.is_none() && !in_terminal(device, allowed);
+        let is_new = is_new && device.untested == Some(true);
         let new = is_new.then(|| {
             let words = cx.text_with("copilot.device.untested", &given);
             quiet_line("info", words, cx)
@@ -392,8 +398,14 @@ impl Programs {
             let words = wrong_line(cx.text_with(said.text(), &given), cx);
             return Some(part.child(words).child(again).into_any_element());
         }
+        if turns(kept, device, allowed) {
+            // What was found of it as it ran before says nothing any more.
+            return None;
+        }
         // This computer knows it before the workspace does.
-        let found = kept.checked.as_ref().and_then(|checked| checked.trouble)?;
+        let checked = kept.checked.as_ref()?;
+        let found = checked.trouble?;
+        let given_less = !checked.terminal && allows_terminal(allowed);
         let part = match (found, kind) {
             (Trouble::SignedOut, Some(kind)) => part.child(sign_in(kind, cx)).child(again),
             (Trouble::Missing, _) => part
@@ -406,6 +418,13 @@ impl Programs {
             _ if !folder_stands(kept) => {
                 part.child(wrong_line(cx.text("copilot.computer.folder.gone"), cx))
             }
+            // The levels under this say where it works.
+            _ if given_less => part
+                .child(wrong_line(
+                    cx.text_with("copilot.computer.level.fails", &given[..1]),
+                    cx,
+                ))
+                .child(again),
             _ => part
                 .child(wrong_line(
                     cx.text_with("copilot.computer.fails", &given[..1]),
@@ -538,11 +557,13 @@ impl Programs {
             };
             lines::main(device.main, false, barred, set, cx)
         };
+        let terminal = in_terminal(device, allowed);
         let folder = match kept {
             Some(kept) => {
                 let (pick, clear) = ((view.clone(), id.clone()), (view.clone(), id.clone()));
                 lines::folder(
                     kept.folder.as_deref(),
+                    terminal,
                     false,
                     move |window, cx| {
                         let (view, id) = pick.clone();
@@ -563,7 +584,7 @@ impl Programs {
                         let folder = div().font_weight(MEDIUM).child(cut(folder.clone()));
                         folder.into_any_element()
                     }
-                    None => cx.text("copilot.device.folder.none").into_any_element(),
+                    None => cx.text(lines::no_folder(terminal)).into_any_element(),
                 };
                 line(cx.text("copilot.device.folder"), words, None, cx)
             }
@@ -585,6 +606,8 @@ impl Programs {
             Level::of(allowed.changes, allowed.outside)
         });
         let checked = kept.and_then(|kept| kept.checked.as_ref());
+        // As it runs in the terminal nothing was tried of what holds it.
+        let checked = checked.filter(|checked| !checked.terminal);
         let can = checked.map(|checked| Can {
             read: true,
             change: checked.change,
@@ -593,22 +616,23 @@ impl Programs {
         });
         let (open, why) = match kept {
             Some(kept) => {
-                let can = can.unwrap_or_default();
-                let untested = device.untested == Some(true);
-                within(
+                let known = Known {
+                    name: &device.name,
                     can,
-                    kept.folder.is_some(),
-                    untested,
-                    most,
-                    now.level,
-                    &device.name,
-                    cx,
-                )
+                    has_folder: kept.folder.is_some(),
+                    untested: device.untested == Some(true),
+                };
+                known.within(allowed, now.level, cx)
             }
-            None => (now.level, None),
+            None => (
+                Open::at(now.level),
+                means(now.level, allowed).map(|id| cx.text(id)),
+            ),
         };
         let room = Room {
             most,
+            terminal: allows_terminal(allowed),
+            holds: Kind::of(&device.agent).is_some_and(Kind::holds),
             open,
             remote: allowed.is_some_and(|allowed| allowed.remote),
             always: allowed.is_some_and(|allowed| allowed.asks == ALWAYS),
@@ -658,8 +682,6 @@ impl Programs {
         }
         let paint = cx.paint();
         let going = matches!(self.search, Search::Going);
-        let names: Vec<_> = kinds.iter().map(|kind| kind.name()).collect();
-        let names = [("names", names.join(cx.language().comma()).into())];
         let label = match &self.search {
             Search::Not => "copilot.computer.look",
             Search::Going => "copilot.computer.looking",
@@ -678,7 +700,7 @@ impl Programs {
             .flex_none()
             .child(look)
             .named("look-for-agents");
-        let lead = explains(cx.text_with("copilot.computer.lookLead", &names), cx)
+        let lead = explains(cx.text("copilot.computer.lookLead"), cx)
             .text_size(px(13.))
             .flex_1()
             .min_w(px(240.));
@@ -692,26 +714,31 @@ impl Programs {
             Search::Done(found) => Some(found),
             _ => None,
         };
+        // Only what is on this computer. Where that is nothing, the person hears which ones it could be.
         let found = found.map(|found| {
-            let lines = kinds.into_iter().map(|kind| {
-                let program = found.iter().find(|program| program.kind == kind);
-                let about = match program {
-                    Some(program) => {
-                        let version = [("version", (&program.version).into())];
-                        cx.text_with("copilot.computer.version", &version)
-                    }
-                    None => cx.text("copilot.computer.notFound"),
-                };
-                let connect = program.is_some().then(|| {
-                    let name = format!("connect {}", kind.id());
-                    small_button(SharedString::from(name.clone()))
-                        .worded(cx.text("copilot.computer.connect"))
-                        .primary()
-                        .on_click(
-                            cx.listener(move |this, _, window, cx| this.connect(kind, window, cx)),
-                        )
-                        .named(name)
-                });
+            let is_there = |kind: &Kind| found.iter().any(|program| program.kind == *kind);
+            if !kinds.iter().any(is_there) {
+                let names: Vec<_> = kinds.iter().map(|kind| kind.name()).collect();
+                let names = [("names", names.join(cx.language().comma()).into())];
+                let words = cx.text_with("copilot.computer.nothingFound", &names);
+                let words = explains(words, cx).text_size(px(13.));
+                return words.relative().named("found nothing").into_any_element();
+            }
+            let programs = kinds
+                .iter()
+                .filter_map(|kind| found.iter().find(|program| program.kind == *kind));
+            let lines = programs.map(|program| {
+                let kind = program.kind;
+                let version = [("version", (&program.version).into())];
+                let about = cx.text_with("copilot.computer.version", &version);
+                let name = format!("connect {}", kind.id());
+                let connect = small_button(SharedString::from(name.clone()))
+                    .worded(cx.text("copilot.computer.connect"))
+                    .primary()
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| this.connect(kind, window, cx)),
+                    )
+                    .named(name);
                 row()
                     .relative()
                     .min_h(px(48.))
@@ -724,7 +751,7 @@ impl Programs {
                             .child(div().font_weight(MEDIUM).child(kind.name()))
                             .child(explains(about, cx).text_size(px(13.)).line_height(px(18.))),
                     )
-                    .children(connect)
+                    .child(connect)
                     .named(format!("found {}", kind.id()))
                     .into_any_element()
             });
@@ -732,6 +759,7 @@ impl Programs {
                 .border_t_1()
                 .border_color(paint.divider_soft)
                 .child(ows_ui::cards::lines(lines.collect(), cx))
+                .into_any_element()
         });
         let part = card(cx)
             .relative()
@@ -755,42 +783,66 @@ pub fn named(device: &Device) -> [(&'static str, ows_ui::texts::Given); 3] {
     ]
 }
 
-/// The most that a program may be given on this computer, and why that is not more or what it means.
-pub fn within(
-    can: Can,
-    has_folder: bool,
-    untested: bool,
-    most: Level,
-    now: Level,
-    name: &str,
-    cx: &App,
-) -> (Level, Option<SharedString>) {
-    let open = match (has_folder && can.change, can.outside) {
-        (false, _) => Level::Read,
-        (true, false) => Level::Changes,
-        (true, true) => Level::Outside,
-    };
-    let says = |id: &str| {
-        let given = [("name", name.to_owned().into())];
-        Some(cx.text_with(&format!("copilot.computer.{id}"), &given))
-    };
-    let why = if most == Level::Read {
-        None
-    } else if !has_folder {
-        says("changes.folder")
-    } else if !can.change {
-        // That nobody tried this version is said over the lines.
-        (!untested).then(|| says("changes.cannot")).flatten()
-    } else if !can.command {
-        says("changes.files")
-    } else if most == Level::Outside && !can.outside {
-        says("outside.cannot")
-    } else if now == Level::Outside {
-        says("outside.hint")
-    } else {
-        None
-    };
-    (open.min(most), why)
+/// Whether a program was looked at as it ran before, and not as it runs now.
+fn turns(kept: &Kept, device: &Device, allowed: Option<&Allowed>) -> bool {
+    let checked = kept.checked.as_ref();
+    checked.is_some_and(|checked| checked.terminal != in_terminal(device, allowed))
+}
+
+/// What a level means, where that takes a sentence.
+fn means(level: Level, allowed: Option<&Allowed>) -> Option<&'static str> {
+    (level == Level::Outside).then(|| match allows_terminal(allowed) {
+        true => "copilot.device.level.terminalHint",
+        false => "copilot.device.level.outsideHint",
+    })
+}
+
+/// What is known of a program on this computer, for what may be turned on here.
+pub struct Known<'a> {
+    pub name: &'a str,
+    /// What it can be held to, where it was looked at for that.
+    pub can: Option<Can>,
+    pub has_folder: bool,
+    /// Nobody tried this version, which is said over the lines.
+    pub untested: bool,
+}
+impl Known<'_> {
+    /// Which levels may be turned on here, and why there is no higher one or what the one it has means.
+    pub fn within(
+        &self,
+        allowed: Option<&Allowed>,
+        now: Level,
+        cx: &App,
+    ) -> (Open, Option<SharedString>) {
+        let most = allowed.map_or(Level::Read, |allowed| {
+            Level::of(allowed.changes, allowed.outside)
+        });
+        let terminal = allows_terminal(allowed);
+        // What was not tried yet is, as soon as it is chosen.
+        let changes = self.has_folder && self.can.is_none_or(|can| can.change);
+        let outside = self.can.is_some_and(|can| can.outside);
+        let open = Open {
+            changes: most >= Level::Changes && changes,
+            outside: most == Level::Outside && (terminal || changes && outside),
+        };
+        let says = |id: &str| {
+            let given = [("name", self.name.to_owned().into())];
+            Some(cx.text_with(&format!("copilot.computer.{id}"), &given))
+        };
+        let meant = || means(now, allowed).map(|id| cx.text(id));
+        let why = match self.can {
+            _ if most == Level::Read => None,
+            _ if terminal && now == Level::Outside => meant(),
+            _ if !self.has_folder => says("changes.folder"),
+            Some(can) if !can.change => (!self.untested).then(|| says("changes.cannot")).flatten(),
+            Some(can) if !can.command => says("changes.files"),
+            Some(can) if most == Level::Outside && !terminal && !can.outside => {
+                says("outside.cannot")
+            }
+            _ => meant(),
+        };
+        (open, why)
+    }
 }
 
 /// Something that is wrong, in a line of its own.

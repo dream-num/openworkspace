@@ -1,6 +1,9 @@
 //! Claude Code, over the lines of JSON it speaks with a host: `--input-format stream-json` and back.
 //!
-//! What holds it to reading is that it has nothing else: it is given the tools that read files, and the ones that write
+//! As in the person's own terminal it is started with what these lines need and nothing else, and its questions go to
+//! its person.
+//!
+//! The rest is for one that is held to less. What holds it to reading is that it has nothing else: it is given the tools that read files, and the ones that write
 //! them where the person allows changes. `--restricted` keeps those in the folder, and leaves out the settings in
 //! which the person allows more elsewhere, with their hooks. Their servers are left out as well. The list of what it
 //! has at hand comes with its first words, before any model is asked, and is compared with what it was given.
@@ -10,7 +13,7 @@
 
 use crate::{
     Act, Can, End, Event, Model, Probe, Problem, Program, Reason, Run,
-    codex::lies_in,
+    codex::{lies_in, printed_whole},
     drive::{self, Asked, Limits, Out, Prepared, Talk, framed, printed, real, shows, write_own},
     find, process, tools,
 };
@@ -38,16 +41,36 @@ fn command(program: &Program, folder: &Path) -> Command {
     command
 }
 
+/// What these lines need, whichever way it runs.
+const LINES: &[&str] = &[
+    "--print",
+    "--input-format=stream-json",
+    "--output-format=stream-json",
+    "--verbose",
+    "--include-partial-messages",
+    "--permission-prompt-tool=stdio",
+];
+
+/// As the person starts it.
+fn free(program: &Program, folder: &Path) -> Command {
+    let mut command = process::terminal(&program.path, &program.around);
+    command.args(&program.before).current_dir(folder);
+    command
+}
+fn talks_free(program: &Program, folder: &Path) -> Command {
+    let mut command = free(program, folder);
+    command.args(LINES);
+    // A question with choices has no place in these lines: it asks in words.
+    command.arg("--disallowed-tools=AskUserQuestion");
+    command.env("MCP_TOOL_TIMEOUT", "3600000");
+    command
+}
+
 fn talks(program: &Program, folder: &Path, changes: bool, shell: bool) -> Command {
     let mut command = command(program, folder);
     let given: Vec<_> = at_hand(changes, shell).collect();
+    command.args(LINES);
     command.args([
-        "--print",
-        "--input-format=stream-json",
-        "--output-format=stream-json",
-        "--verbose",
-        "--include-partial-messages",
-        "--permission-prompt-tool=stdio",
         "--restricted",
         "--setting-sources=",
         "--strict-mcp-config",
@@ -102,15 +125,18 @@ fn answers(line: &Value, id: &str) -> bool {
     line["type"] == "control_response" && line["response"]["request_id"] == json!(id)
 }
 
-pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
+pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Problem> {
     let own = real(own)?;
-    let mut status = command(program, &own);
+    let (mut status, talks) = match terminal {
+        true => (free(program, &own), talks_free(program, &own)),
+        false => (command(program, &own), talks(program, &own, false, false)),
+    };
     status.args(["auth", "status"]);
     // It ends with an error when nobody is signed in, so only a sign-in is an answer.
     let signed_in = process::answer(status, Duration::from_secs(30))
         .and_then(|said| serde_json::from_str::<Value>(&said).ok())
         .is_some_and(|said| said["loggedIn"] == json!(true));
-    let claude = Asked::start(talks(program, &own, false, false))?;
+    let claude = Asked::start(talks)?;
     claude.write(&control("hello", json!({ "subtype": "initialize" })));
     let answer = claude.wait(|line| answers(line, "hello"), Duration::from_secs(45))?;
     let answer = &answer["response"];
@@ -157,7 +183,10 @@ fn read_models(models: &Value) -> Vec<Model> {
 pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Run, Problem> {
     let task = &prepared.task;
     let shell = task.commands || task.outside;
-    let mut command = talks(program, &prepared.folder, task.changes, shell);
+    let mut command = match task.terminal {
+        true => talks_free(program, &prepared.folder),
+        false => talks(program, &prepared.folder, task.changes, shell),
+    };
     if task.outside {
         process::signs(&mut command, &program.around);
     }
@@ -204,6 +233,9 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
 }
 
 fn instructions_for(task: &crate::Task) -> String {
+    if task.terminal {
+        return task.instructions.clone();
+    }
     let files = if task.commands {
         "You can read the current folder, change its files and run commands there. The person may be asked before \
          each change and each command. Commands run in a sandbox that writes in this folder alone and has no network."
@@ -267,20 +299,7 @@ impl Claude {
     /// The first words of the program: what it has at hand. Anything it was not given ends the task before a model
     /// is asked.
     fn begins(&mut self, line: &Value, out: &mut Out) {
-        let mine: HashSet<_> =
-            at_hand(self.task.changes, self.task.commands || self.task.outside).collect();
-        let ours = format!("mcp__{}__", tools::NAME);
-        let has = line["tools"]
-            .as_array()
-            .map(Vec::as_slice)
-            .unwrap_or_default();
-        let fits = line["tools"].is_array()
-            && has.iter().all(|tool| {
-                tool.as_str()
-                    .is_some_and(|tool| mine.contains(tool) || tool.starts_with(&ours))
-            })
-            && matches!(line["permissionMode"].as_str(), Some("default" | "manual"));
-        if !fits {
+        if !self.task.terminal && !self.fits(line) {
             return out.done(End::Failed(Reason::Unfit));
         }
         if let Some(thread) = line["session_id"].as_str()
@@ -289,6 +308,26 @@ impl Claude {
         {
             out.tell(Event::Thread(thread.into()));
         }
+    }
+
+    /// Whether a tool is of the workspace. Without its tools a server of that name is one of the person's own.
+    fn is_ours(&self, tool: &str) -> bool {
+        self.tools.is_some() && tool.starts_with(&format!("mcp__{}__", tools::NAME))
+    }
+
+    fn fits(&self, line: &Value) -> bool {
+        let mine: HashSet<_> =
+            at_hand(self.task.changes, self.task.commands || self.task.outside).collect();
+        let has = line["tools"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        line["tools"].is_array()
+            && has.iter().all(|tool| {
+                tool.as_str()
+                    .is_some_and(|tool| mine.contains(tool) || self.is_ours(tool))
+            })
+            && matches!(line["permissionMode"].as_str(), Some("default" | "manual"))
     }
 
     fn piece(&mut self, event: &Value, out: &mut Out) {
@@ -339,13 +378,14 @@ impl Claude {
                     else {
                         continue;
                     };
-                    if tool.starts_with("mcp__") {
+                    // What a tool of the workspace does is said by the workspace.
+                    if self.is_ours(tool) || !self.task.terminal && tool.starts_with("mcp__") {
                         continue;
                     }
                     let (act, title) = described(tool, &block["input"]);
                     self.steps.insert(id.into(), (act, title.clone()));
-                    // Each command is asked for, and the question stands for its beginning.
-                    if act == Act::Command {
+                    // Held to less, each command is asked for, and the question stands for its beginning.
+                    if act == Act::Command && !self.task.terminal {
                         continue;
                     }
                     out.tell(Event::Step {
@@ -394,11 +434,44 @@ impl Claude {
             &request["input"],
         );
         // The workspace asks for its own tools where its rules say so.
-        if tool.starts_with(&format!("mcp__{}__", tools::NAME)) {
+        if self.is_ours(tool) {
             return out.write(decided(id, Ok(input)));
         }
+        // The use of the tool that waits for this, whose end comes later.
+        let ask = request["tool_use_id"]
+            .as_str()
+            .or(id.as_str())
+            .unwrap_or_default()
+            .to_owned();
+        let ask = drive::unlike(&self.asked, ask);
         let path = input["file_path"].as_str().unwrap_or_default();
         let command = input["command"].as_str().unwrap_or_default();
+        if self.task.terminal {
+            let (act, title) = described(tool, input);
+            if act == Act::Command && !shows(command) {
+                return out.write(decided(id, Err(drive::UNREAD)));
+            }
+            self.asked.insert(ask.clone(), line.clone());
+            if act == Act::Command {
+                return out.tell(drive::command(ask, command, true));
+            }
+            let detail = match act {
+                Act::Edit => Some(changed(input))
+                    .filter(|text| !text.is_empty())
+                    .or_else(|| printed_whole(input)),
+                // A search says where it looks beside what it looks for.
+                Act::Read if tool == "Read" => None,
+                Act::Read | Act::Other => printed_whole(input),
+                _ => None,
+            };
+            return out.tell(Event::Ask {
+                id: ask,
+                act,
+                title,
+                detail,
+                outside: false,
+            });
+        }
         // Any other value than a clear no is a wish to leave the sandbox.
         let outside = !matches!(
             input["dangerouslyDisableSandbox"],
@@ -425,12 +498,6 @@ impl Claude {
         if let Some(no) = no {
             return out.write(decided(id, Err(no)));
         }
-        // The use of the tool that waits for this, whose end comes later.
-        let ask = request["tool_use_id"]
-            .as_str()
-            .or(id.as_str())
-            .unwrap_or_default()
-            .to_owned();
         self.asked.insert(ask.clone(), line.clone());
         if tool == SHELL {
             return out.tell(drive::command(ask, command, outside));
@@ -464,8 +531,21 @@ fn described(tool: &str, input: &Value) -> (Act, String) {
         "Read" => (Act::Read, word("file_path")),
         "Glob" | "Grep" => (Act::Read, word("pattern")),
         "Edit" | "Write" => (Act::Edit, word("file_path")),
-        SHELL => (Act::Command, word("command")),
-        other => (Act::Other, other.into()),
+        "NotebookEdit" => (Act::Edit, word("notebook_path")),
+        SHELL | "PowerShell" => (Act::Command, word("command")),
+        "WebFetch" => (Act::Fetch, word("url")),
+        "WebSearch" => (Act::Fetch, word("query")),
+        // The person's own servers and helpers.
+        other => match other
+            .strip_prefix("mcp__")
+            .and_then(|name| name.split_once("__"))
+        {
+            Some((server, tool)) => (Act::Other, format!("{server}: {tool}")),
+            None => match word("description") {
+                about if about.is_empty() => (Act::Other, other.into()),
+                about => (Act::Other, format!("{other}: {about}")),
+            },
+        },
     }
 }
 
@@ -549,7 +629,12 @@ impl Talk for Claude {
     fn answer(&mut self, id: &str, allow: bool, out: &mut Out) {
         if let Some(line) = self.asked.remove(id) {
             let input = &line["request"]["input"];
-            if allow && line["request"]["tool_name"] == SHELL {
+            // What a helper of its own runs ends without a word of it here.
+            let is_known = self
+                .steps
+                .get(id)
+                .is_some_and(|(act, _)| *act == Act::Command);
+            if allow && is_known {
                 self.running.insert(id.into());
             }
             out.write(decided(
@@ -581,7 +666,7 @@ impl Talk for Claude {
     }
 
     fn runs(&self) -> bool {
-        !self.running.is_empty()
+        !self.running.is_empty() || self.task.terminal && !self.steps.is_empty()
     }
 
     fn broke(&self, last: &str) -> Reason {

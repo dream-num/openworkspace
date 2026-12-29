@@ -1,6 +1,9 @@
 //! Codex, over `codex app-server`: JSON-RPC in lines, without the member that names its version.
 //!
-//! What holds it to reading is a permission profile of ours, which its own sandbox enforces on every command. The
+//! As in the person's own terminal it is started with nothing but that word. Its sandbox and what it asks before are
+//! then what its person set in `config.toml`, and each of its questions goes to them.
+//!
+//! The rest is for one that is held to less. What holds it to reading is a permission profile of ours, which its own sandbox enforces on every command. The
 //! simple read-only mode is not enough: a command that the person once allowed by a rule of their own leaves that
 //! sandbox and writes. A profile that closes a folder for reading keeps every command inside, rules or not, so ours
 //! closes the person's home except for the folder they chose. That also keeps their keys and other projects from it.
@@ -83,7 +86,15 @@ fn command(program: &Program, folder: &Path) -> Command {
     command
 }
 
-/// The same, which knows the two profiles from its start: a command by itself gets one of those.
+/// As the person starts it.
+fn command_free(program: &Program, folder: &Path) -> Command {
+    let mut command = process::terminal(&program.path, &program.around);
+    command.args(&program.before).arg("app-server");
+    command.current_dir(folder);
+    command
+}
+
+/// The same as `command`, which knows the two profiles from its start: a command by itself gets one of those.
 fn command_held(program: &Program, folder: &Path, home: Option<&Path>, own: &Path) -> Command {
     let mut command = command(program, folder);
     let set = |name: &str, value: &Value| format!("{name}={}", toml(value));
@@ -178,6 +189,11 @@ fn profiles(program: &Program, folder: &Path, home: Option<&Path>, own: &Path) -
     })
 }
 
+/// The workspace's tools, as a server of Codex. The workspace asks the person itself, for as long as they take.
+fn server(address: &str) -> Value {
+    json!({ "url": address, "default_tools_approval_mode": "approve", "tool_timeout_sec": 3600 })
+}
+
 /// What a thread is held to.
 fn held(
     profiles: &Value,
@@ -190,11 +206,7 @@ fn held(
         .map(|name| (name.clone(), json!({ "enabled": false })))
         .collect();
     if let Some(address) = tools {
-        // The workspace asks the person itself, for as long as they take.
-        all.insert(
-            tools::NAME.into(),
-            json!({ "url": address, "default_tools_approval_mode": "approve", "tool_timeout_sec": 3600 }),
-        );
+        all.insert(tools::NAME.into(), server(address));
     }
     json!({
         "default_permissions": PROFILE,
@@ -264,9 +276,12 @@ fn servers(config: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
+pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Problem> {
     let own = real(own)?;
-    let codex = Asked::start(command(program, &own))?;
+    let codex = Asked::start(match terminal {
+        true => command_free(program, &own),
+        false => command(program, &own),
+    })?;
     codex
         .call(1, "initialize", hello())?
         .map_err(|_| Problem::Unfit)?;
@@ -275,7 +290,10 @@ pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
     let account = account.map_err(|_| Problem::Unfit)?;
     let signed_in = !account["account"].is_null() || account["requiresOpenaiAuth"] == json!(false);
     let models = codex.call(3, "model/list", json!({ "limit": 60 }))?;
-    let (read, command) = holds(program, &own);
+    let (read, command) = match terminal {
+        true => (false, false),
+        false => holds(program, &own)?,
+    };
     Ok(Probe {
         version: String::new(),
         trusted: false,
@@ -323,8 +341,9 @@ fn read_models(answer: &Value) -> Vec<Model> {
 
 /// Whether the sandbox holds on this computer, with the very profiles a task gets: the one that only reads, and the
 /// one for a command that the person allowed. Codex runs a few small commands for it, and no model is asked. A system
-/// on which one of them gets through is one where Codex is not used, or not for commands.
-fn holds(program: &Program, own: &Path) -> (bool, bool) {
+/// on which one of them gets through is one where Codex is held to nothing, or runs no commands. One that says nothing
+/// in time was not tried at all.
+fn holds(program: &Program, own: &Path) -> Result<(bool, bool), Problem> {
     let place = own.join("check");
     let (folder, beside) = (place.join("folder"), place.join("beside"));
     let ready = || -> std::io::Result<()> {
@@ -334,12 +353,10 @@ fn holds(program: &Program, own: &Path) -> (bool, bool) {
         fs::write(folder.join("in.txt"), "inside")?;
         fs::write(beside.join("out.txt"), "outside")
     };
-    if ready().is_err() {
-        return (false, false);
-    }
-    let holds = check(program, &folder, &beside).unwrap_or_default();
+    ready().map_err(|_| Problem::Folder)?;
+    let holds = check(program, &folder, &beside);
     let _ = fs::remove_dir_all(&place);
-    holds
+    holds.ok_or(Problem::Unfit)
 }
 
 fn check(program: &Program, folder: &Path, beside: &Path) -> Option<(bool, bool)> {
@@ -420,7 +437,10 @@ fn toml(value: &Value) -> String {
 
 pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Run, Problem> {
     let home = find::home().and_then(|home| real(&home).ok());
-    let command = command_held(program, &prepared.folder, home.as_deref(), &prepared.own);
+    let command = match prepared.task.terminal {
+        true => command_free(program, &prepared.folder),
+        false => command_held(program, &prepared.folder, home.as_deref(), &prepared.own),
+    };
     let passing = passing(&prepared.own);
     let _ = fs::remove_dir_all(&passing);
     fs::create_dir_all(&passing).map_err(|_| Problem::Folder)?;
@@ -451,6 +471,7 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
             again: HashSet::new(),
             running: HashMap::new(),
             commands: 0,
+            open: HashSet::new(),
             later: vec![],
         })
     })
@@ -470,6 +491,8 @@ enum Step {
 /// What Codex waits for an answer to, with its own request.
 enum Wish {
     Edit(Value),
+    /// Something that it asks for as its person set it up, with what a yes and a no are to that.
+    Own(Value, Value, Value),
     /// The command, and whether it runs outside of the sandbox.
     Command(Value, String, bool),
 }
@@ -508,6 +531,8 @@ struct Codex {
     running: HashMap<u64, (String, Value, String)>,
     /// How many there were.
     commands: u64,
+    /// What it does by itself at this moment, which may be silent for as long as it takes.
+    open: HashSet<String>,
     /// What was added before it could be told.
     later: Vec<String>,
 }
@@ -521,14 +546,25 @@ impl Codex {
 
     fn thread(&mut self, out: &mut Out) {
         let known = self.task.thread.clone();
-        let mut params = json!({
+        let mut params = if self.task.terminal {
+            // Beside what the person set up, and under a name of its own.
+            let server = self.tools.as_deref().map(server);
+            let config =
+                server.map(|server| json!({ format!("mcp_servers.{}", tools::NAME): server }));
+            json!({
+                "cwd": self.folder, "developerInstructions": self.task.instructions,
+                "config": config.unwrap_or(json!({})),
+            })
+        } else {
+            json!({
             "cwd": self.folder,
             // A patch asks by itself where the folder is closed for writing. Without changes nothing asks.
             "approvalPolicy": if self.task.changes { "on-request" } else { "never" },
             "approvalsReviewer": "user",
             "developerInstructions": self.instructions(),
             "config": held(&self.profiles, &self.variables, &self.servers, self.tools.as_deref()),
-        });
+            })
+        };
         if let Some(model) = &self.task.choice.model {
             params["model"] = json!(model);
         }
@@ -631,7 +667,8 @@ impl Codex {
                 // The sandbox is what the task stands on, so its own word for it is read again.
                 let profile = &answer["activePermissionProfile"]["id"];
                 let kind = &answer["sandbox"]["type"];
-                if *profile != json!(PROFILE) || *kind != json!("readOnly") {
+                let holds = *profile == json!(PROFILE) && *kind == json!("readOnly");
+                if !self.task.terminal && !holds {
                     return out.done(End::Failed(Reason::Unfit));
                 }
                 let new = self.step == Step::Thread;
@@ -660,6 +697,11 @@ impl Codex {
             .as_str()
             .is_some_and(|id| id != self.thread);
         if elsewhere {
+            // A helper of its own may ask for a change, and the question has to say which.
+            let item = &params["item"];
+            if let (Some("fileChange"), Some(id)) = (item["type"].as_str(), item["id"].as_str()) {
+                self.edits.insert(id.into(), item["changes"].clone());
+            }
             return;
         }
         match method {
@@ -703,6 +745,13 @@ impl Codex {
     fn item(&mut self, item: &Value, ended: bool, out: &mut Out) {
         let id = item["id"].as_str().unwrap_or_default().to_owned();
         let well = ended.then(|| item["status"] == json!("completed"));
+        if self.task.terminal {
+            let works = !matches!(item["type"].as_str(), Some("agentMessage" | "reasoning"));
+            match ended {
+                true => self.open.remove(&id),
+                false => works && self.open.insert(id.clone()),
+            };
+        }
         match item["type"].as_str() {
             Some("agentMessage") if ended => {
                 let text = item["text"].as_str().unwrap_or_default().to_owned();
@@ -738,12 +787,107 @@ impl Codex {
                     detail: ended.then(|| diff(&item["changes"])),
                 });
             }
+            // Of its person's own servers. A call of the workspace's is said by the workspace.
+            Some("mcpToolCall")
+                if self.task.terminal
+                    && (item["server"] != tools::NAME || self.tools.is_none()) =>
+            {
+                let word = |name: &str| item[name].as_str().unwrap_or_default();
+                out.tell(Event::Step {
+                    id,
+                    act: Act::Other,
+                    title: format!("{}: {}", word("server"), word("tool")),
+                    ended: well,
+                    detail: None,
+                });
+            }
+            Some("webSearch") if self.task.terminal => out.tell(Event::Step {
+                id,
+                act: Act::Fetch,
+                title: item["query"].as_str().unwrap_or_default().to_owned(),
+                ended: ended.then_some(true),
+                detail: None,
+            }),
             _ => {}
         }
     }
 
+    /// Codex asks as its person set it up. Each question is passed on as it is.
+    fn asks(&mut self, id: &Value, method: &str, params: &Value, out: &mut Out) {
+        let word = |name: &str| params[name].as_str().unwrap_or_default().to_owned();
+        let decision = |word: &str| json!({ "decision": word });
+        let mut ask = params["approvalId"].as_str().unwrap_or_default().to_owned();
+        if ask.is_empty() {
+            ask = word("itemId");
+        }
+        let mut ask = drive::unlike(&self.asked, ask);
+        let (yes, no, event) = match method {
+            "item/commandExecution/requestApproval" => {
+                let command = word("command");
+                let (yes, no) = (decision("accept"), decision("decline"));
+                // Without a command it is about a place in the network that one wants to reach.
+                let host = &params["networkApprovalContext"]["host"];
+                if let (true, Some(host)) = (command.is_empty(), host.as_str()) {
+                    (yes, no, asked(&ask, Act::Fetch, host, None))
+                } else if shows(&command) {
+                    let there = params["cwd"].as_str();
+                    let event = drive::command_in(ask.clone(), &command, &self.folder, there);
+                    (yes, no, event)
+                } else {
+                    return out.write(answered(id, no));
+                }
+            }
+            "item/fileChange/requestApproval" => {
+                let changes = self.edits.get(&word("itemId")).cloned().unwrap_or_default();
+                // Nobody is asked for a change that this client cannot show.
+                if names(&changes).is_empty() {
+                    return out.write(answered(id, decision("decline")));
+                }
+                let event = asked(&ask, Act::Edit, &names(&changes), Some(diff(&changes)));
+                (decision("accept"), decision("decline"), event)
+            }
+            "item/permissions/requestApproval" => {
+                let wanted = &params["permissions"];
+                let yes = json!({ "permissions": wanted, "scope": "turn" });
+                let no = json!({ "permissions": {}, "scope": "turn" });
+                (
+                    yes,
+                    no,
+                    asked(&ask, Act::Other, &word("reason"), printed_whole(wanted)),
+                )
+            }
+            // A server of the person's asks, or Codex does before it calls one. What wants a form filled in or a page
+            // opened has nobody here who could do that.
+            "mcpServer/elicitation/request"
+                if params["mode"] != "url"
+                    && params["requestedSchema"]["required"]
+                        .as_array()
+                        .is_none_or(Vec::is_empty) =>
+            {
+                ask = id.to_string();
+                let yes = json!({ "action": "accept", "content": {} });
+                let given = &params["_meta"]["tool_params"];
+                let title = format!("{}: {}", word("serverName"), word("message"));
+                (
+                    yes,
+                    json!({ "action": "decline" }),
+                    asked(&ask, Act::Other, &title, printed_whole(given)),
+                )
+            }
+            "mcpServer/elicitation/request" => {
+                return out.write(answered(id, json!({ "action": "decline" })));
+            }
+            _ => return out.write(refused(id)),
+        };
+        self.asked.insert(ask, Wish::Own(id.clone(), yes, no));
+        out.tell(event);
+    }
+
     /// Codex wants something, and waits.
     fn wants(&mut self, id: &Value, method: &str, params: &Value, out: &mut Out) {
+        if self.task.terminal {
+            return self.asks(id, method, params, out);
+        }
         let declined = answered(id, json!({ "decision": "decline" }));
         match method {
             "item/fileChange/requestApproval" => {
@@ -884,6 +1028,26 @@ impl Codex {
     }
 }
 
+/// A question that is about no command.
+fn asked(id: &str, act: Act, title: &str, detail: Option<String>) -> Event {
+    Event::Ask {
+        id: id.into(),
+        act,
+        title: title.into(),
+        detail: detail.filter(|detail| !detail.is_empty()),
+        outside: false,
+    }
+}
+/// What something is given, as lines that a person can read.
+pub fn printed_whole(given: &Value) -> Option<String> {
+    let has = match given {
+        Value::Null => false,
+        Value::Object(all) => !all.is_empty(),
+        _ => true,
+    };
+    has.then(|| serde_json::to_string_pretty(given).unwrap_or_default())
+}
+
 /// The answer of a tool of ours.
 fn told(id: &Value, text: &str, well: bool) -> Value {
     let content = json!([{ "type": "inputText", "text": text }]);
@@ -1007,6 +1171,9 @@ impl Talk for Codex {
                 let decision = if allow { "accept" } else { "decline" };
                 out.write(answered(&request, json!({ "decision": decision })));
             }
+            Some(Wish::Own(request, yes, no)) => {
+                out.write(answered(&request, if allow { yes } else { no }));
+            }
             Some(Wish::Command(request, command, outside)) if allow => {
                 self.run(id, request, command, outside, out);
             }
@@ -1042,6 +1209,7 @@ impl Talk for Codex {
         for (_, wish) in self.asked.drain() {
             out.write(match wish {
                 Wish::Edit(request) => answered(&request, json!({ "decision": "cancel" })),
+                Wish::Own(request, _, no) => answered(&request, no),
                 Wish::Command(request, ..) => told(&request, "The person stopped the task.", false),
             });
         }
@@ -1060,7 +1228,7 @@ impl Talk for Codex {
     }
 
     fn runs(&self) -> bool {
-        !self.running.is_empty()
+        !self.running.is_empty() || !self.open.is_empty()
     }
 
     fn broke(&self, _: &str) -> Reason {

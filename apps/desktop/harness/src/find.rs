@@ -72,12 +72,15 @@ impl Program {
     }
 }
 
-/// What a program is given of the person's surroundings: where programs are, and where they told these programs to
-/// keep their sign-in. A key in a variable is left out: it would be used, and paid, without anybody choosing it.
-#[derive(Debug, Default)]
+/// What a program is given of the person's surroundings. One that is held to less gets where programs are, and where
+/// the person told these programs to keep their sign-in. A key in a variable is left out for it.
+#[derive(Default)]
 pub(crate) struct Around {
     pub path: Vec<PathBuf>,
     pub said: Vec<(&'static str, OsString)>,
+    /// Everything that a terminal of theirs has around it, keys as well, for a program that runs as it does there. It is
+    /// given to nothing else and never written out. Empty where the shell did not say it.
+    pub whole: Vec<(OsString, OsString)>,
 }
 impl Around {
     pub fn agent(&self) -> Option<&OsString> {
@@ -107,10 +110,14 @@ const MARK: &str = "<<open-workspace>>";
 pub fn look(kinds: &[Kind]) -> Vec<Program> {
     let around = Arc::new(around());
     let places = places(&around.path);
-    let kinds = kinds.iter();
-    kinds
-        .filter_map(|kind| newest(*kind, &places, &around))
-        .collect()
+    std::thread::scope(|scope| {
+        let looks: Vec<_> = kinds
+            .iter()
+            .map(|kind| scope.spawn(|| newest(*kind, &places, &around)))
+            .collect();
+        let found = looks.into_iter().filter_map(|look| look.join().ok());
+        found.flatten().collect()
+    })
 }
 
 pub(crate) fn newest(kind: Kind, places: &[PathBuf], around: &Arc<Around>) -> Option<Program> {
@@ -179,16 +186,19 @@ fn around() -> Around {
             .iter()
             .filter_map(|name| Some((*name, std::env::var_os(name)?)))
             .collect(),
+        whole: vec![],
     };
     if !cfg!(windows)
         && let Some(shell) = std::env::var_os("SHELL")
     {
-        let words = std::iter::once("PATH").chain(ASKED.iter().copied());
-        let words: String = words.map(|name| format!(" \"${name}\"")).collect();
-        let mut command = Command::new(shell);
-        // What the person's own files print before goes to the same place, so the answer begins with a mark.
-        command.args(["-lc", &format!("printf '%s\\n' '{MARK}'{words}")]);
-        if let Some(said) = process::answer(command, Duration::from_secs(10)) {
+        // As a terminal starts it. Some people's files wait for a terminal then: they are asked the quieter way.
+        let said = ["-ilc", "-lc"].iter().find_map(|how| {
+            let mut command = Command::new(&shell);
+            command.arg(how).arg(says_all());
+            let said = process::answer(command, Duration::from_secs(10))?;
+            said.contains(MARK).then_some(said)
+        });
+        if let Some(said) = said {
             read_shell(&said, &mut around);
         }
     }
@@ -196,19 +206,36 @@ fn around() -> Around {
     around
 }
 
+/// Has a shell of any kind say its variables. A value may have several lines, and what the person's own files print
+/// comes before, so a mark stands before the first and after each.
+fn says_all() -> String {
+    format!(
+        "awk 'BEGIN {{ mark = \"\\n{MARK}\\n\"; printf \"%s\", mark; for (name in ENVIRON) printf \"%s=%s%s\", name, ENVIRON[name], mark }}'"
+    )
+}
+
+/// What a shell has only for itself.
+const SHELLS: &[&str] = &["_", "PWD", "OLDPWD", "SHLVL"];
+
 fn read_shell(said: &str, around: &mut Around) {
-    let Some((_, answer)) = said.rsplit_once(&format!("{MARK}\n")) else {
-        return;
-    };
-    let mut lines = answer.lines();
-    if let Some(path) = lines.next().filter(|path| !path.is_empty()) {
-        around.path = std::env::split_paths(path).collect();
-    }
-    for (name, value) in ASKED.iter().zip(lines) {
-        if !value.is_empty() {
+    let mark = format!("\n{MARK}\n");
+    let mut all = said.split(&mark);
+    all.next();
+    for one in all {
+        let Some((name, value)) = one.split_once('=') else {
+            continue;
+        };
+        if name.is_empty() || value.is_empty() || SHELLS.contains(&name) {
+            continue;
+        }
+        if name == "PATH" {
+            around.path = std::env::split_paths(value).collect();
+        }
+        if let Some(name) = ASKED.iter().find(|asked| **asked == name) {
             around.said.retain(|(known, _)| known != name);
             around.said.push((name, value.into()));
         }
+        around.whole.push((name.into(), value.into()));
     }
 }
 
@@ -355,15 +382,38 @@ mod tests {
         let mut around = Around::default();
         let path = std::env::join_paths(["/one", "/two"]).unwrap();
         let path = path.to_str().unwrap();
-        read_shell(
-            &format!("Welcome!\n{MARK}\n{path}\n/elsewhere\n\n\n"),
-            &mut around,
-        );
+        let said = [
+            "Welcome!\nHOME=/nowhere".to_owned(),
+            format!("PATH={path}"),
+            "CODEX_HOME=/elsewhere".into(),
+            "THEIRS=one\ntwo=2".into(),
+            "PWD=/one".into(),
+            "NOTHING=".into(),
+            String::new(),
+        ];
+        read_shell(&said.join(&format!("\n{MARK}\n")), &mut around);
         assert_eq!(around.path, [PathBuf::from("/one"), PathBuf::from("/two")]);
         assert_eq!(around.said, [("CODEX_HOME", "/elsewhere".into())]);
+        let names: Vec<_> = around.whole.iter().map(|(name, _)| name).collect();
+        assert_eq!(names, ["PATH", "CODEX_HOME", "THEIRS"]);
+        assert_eq!(around.whole[2].1, "one\ntwo=2");
 
         read_shell("nothing of ours", &mut around);
         assert_eq!(around.path.len(), 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_shell_says_all_it_has_around_it() {
+        let mut command = Command::new("/bin/sh");
+        command
+            .args(["-c", &says_all()])
+            .env("THEIRS", "one\n\"two\"");
+        let said = process::answer(command, Duration::from_secs(10)).unwrap();
+        let mut around = Around::default();
+        read_shell(&said, &mut around);
+        let theirs = ("THEIRS".into(), "one\n\"two\"".into());
+        assert!(around.whole.contains(&theirs) && !around.path.is_empty());
     }
 
     #[test]

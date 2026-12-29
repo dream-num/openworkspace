@@ -3,9 +3,9 @@
 
 use super::{
     ALWAYS, Computer, OUTSIDE, Wanted,
-    choice::Level,
+    choice::{Level, allows_terminal},
     lines::{self, Given, Room, Set, line},
-    programs::{QUESTION, quiet_line, sign_in, within, wrong_line},
+    programs::{Known, QUESTION, quiet_line, sign_in, wrong_line},
     says,
 };
 use crate::setting::says as explains;
@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_api::copilot::{device_list::Device, device_update::Choice};
 use ows_harness::{
-    Kind, Probe, Problem, Program, Reason, folder_fits, probe,
+    Can, Kind, Probe, Problem, Program, Reason, folder_fits, probe,
     runner::{Why, try_out},
 };
 use ows_ui::{
@@ -78,6 +78,15 @@ enum Found {
     Ready(Box<(Program, Probe)>),
 }
 
+/// Whether it can be held to less than the person's own terminal. That is looked at once the person asks for less.
+#[derive(Clone, Copy, PartialEq)]
+enum Held {
+    Unasked,
+    Looking,
+    To(Can),
+    Not,
+}
+
 /// What is done with it now.
 #[derive(Clone, Copy, PartialEq)]
 enum Doing {
@@ -90,6 +99,7 @@ pub struct Connect {
     computer: Entity<Computer>,
     kind: Kind,
     found: Found,
+    held: Held,
     /// What the computer is called at the workspace.
     name: Entity<InputState>,
     folder: Option<PathBuf>,
@@ -118,6 +128,8 @@ impl Connect {
             || computer.read(cx).means.name.clone(),
             |device| device.device_name.clone(),
         );
+        // As in the person's own terminal, where the organization allows that. Otherwise it only reads at first.
+        let terminal = allows_terminal(computer.read(cx).allowed());
         let connect = cx.new(|cx| {
             let name = cx.new(|cx| {
                 let mut state = InputState::new(window, cx);
@@ -134,11 +146,14 @@ impl Connect {
                 computer,
                 kind,
                 found: Found::Looking,
+                held: Held::Unasked,
                 name,
                 folder: None,
                 draft: Device {
                     name: kind.name().into(),
                     main: true,
+                    changes: terminal,
+                    outside: terminal,
                     asks: OUTSIDE.into(),
                     ..Default::default()
                 },
@@ -158,10 +173,17 @@ impl Connect {
         panel(title, 600., connect, window, cx);
     }
 
-    /// Looks at the program: whether it is there and signed in, and what it can be held to. No model is asked.
+    /// Whether it will run as in the person's own terminal.
+    fn in_terminal(&self, cx: &App) -> bool {
+        self.draft.outside && allows_terminal(self.computer.read(cx).allowed())
+    }
+
+    /// Looks at the program: whether it is there and signed in and, where it does not run as in the terminal, what it
+    /// can be held to. No model is asked.
     fn look(&mut self, cx: &mut Context<Self>) {
         self.found = Found::Looking;
         self.wrong = None;
+        let terminal = self.in_terminal(cx);
         let computer = self.computer.read(cx);
         let (kind, means, rulings) = (self.kind, computer.means.clone(), computer.rulings());
         let found = work::apart(move || {
@@ -173,8 +195,10 @@ impl Connect {
                 return Found::Barred("copilot.device.blocked.stopped", program.version);
             }
             let is_new = !program.trusted();
-            match probe(&program, &means.place.join("probe").join(kind.id())) {
+            let own = means.place.join("probe").join(kind.id());
+            match probe(&program, &own, terminal) {
                 Ok(found) if !found.signed_in => Found::SignedOut,
+                Ok(found) if terminal => Found::Ready(Box::new((program, found))),
                 Ok(found) if !found.can.read && is_new => {
                     Found::Barred("copilot.device.blocked.untested", program.version)
                 }
@@ -193,6 +217,10 @@ impl Connect {
                 if let Found::Ready(ready) = &found {
                     let models = ows_harness::work::told(&ready.1.models);
                     this.draft.models = serde_json::from_value(models).unwrap_or_default();
+                    this.held = match terminal {
+                        true => Held::Unasked,
+                        false => Held::To(ready.1.can),
+                    };
                 }
                 this.found = found;
                 cx.notify();
@@ -202,9 +230,46 @@ impl Connect {
         cx.notify();
     }
 
+    /// Looks whether it can be held to what the person chose, and goes back to the terminal where it cannot.
+    fn tries_to_hold(&mut self, cx: &mut Context<Self>) {
+        let Found::Ready(ready) = &self.found else {
+            return;
+        };
+        self.held = Held::Looking;
+        let program = ready.0.clone();
+        let own = self.computer.read(cx).means.place.join("probe");
+        let own = own.join(self.kind.id());
+        let found = work::apart(move || probe(&program, &own, false));
+        cx.spawn(async move |this, cx| {
+            let can = found.await.ok().and_then(Result::ok).map(|found| found.can);
+            let _ = this.update(cx, |this, cx| {
+                this.held = can.filter(|can| can.read).map_or(Held::Not, Held::To);
+                let draft = &mut this.draft;
+                match this.held {
+                    Held::To(can) => draft.changes &= can.change || draft.outside,
+                    _ => (draft.changes, draft.outside) = (true, true),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+    /// What it may do, as the person chose it.
+    fn takes_level(&mut self, level: Level, cx: &mut Context<Self>) {
+        (self.draft.changes, self.draft.outside) = level.rights();
+        let is_known = matches!(self.held, Held::Looking | Held::To(_));
+        if !self.in_terminal(cx) && !is_known {
+            self.tries_to_hold(cx);
+        }
+    }
+
     fn called(&self, cx: &App) -> String {
         let name = self.name.read(cx).value();
         name.trim().chars().take(80).collect()
+    }
+    /// Whether something is missing before it can be connected.
+    fn waits(&self, cx: &App) -> bool {
+        self.called(cx).is_empty() || self.held == Held::Looking
     }
 
     /// Asks the program the question, and connects it where it answers.
@@ -213,9 +278,10 @@ impl Connect {
             return;
         };
         let (program, _) = &**ready;
-        if self.doing != Doing::Nothing || self.called(cx).is_empty() {
+        if self.doing != Doing::Nothing || self.waits(cx) {
             return;
         }
+        let terminal = self.in_terminal(cx);
         self.doing = Doing::Asks;
         self.wrong = None;
         let (program, folder) = (program.clone(), self.folder.clone());
@@ -223,8 +289,10 @@ impl Connect {
             self.computer.read(cx).means.place.clone(),
             self.stop.clone(),
         );
-        let answer =
-            work::apart(move || try_out(&program, &place, folder.as_deref(), QUESTION, &stop));
+        let answer = work::apart(move || {
+            let folder = folder.as_deref();
+            try_out(&program, &place, folder, terminal, QUESTION, &stop)
+        });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(answer) = answer.await else { return };
             let _ = this.update_in(cx, |this, window, cx| {
@@ -252,7 +320,13 @@ impl Connect {
         };
         let (program, found) = &**ready;
         self.doing = Doing::Binds;
-        let (draft, has_folder) = (&self.draft, self.folder.is_some());
+        let (draft, terminal) = (&self.draft, self.in_terminal(cx));
+        let can = match self.held {
+            Held::To(can) => can,
+            _ => Can::default(),
+        };
+        // Held to a folder it has none to change anything in. As in the terminal it does not need one.
+        let holds = |can: bool| terminal || self.folder.is_some() && can;
         let choice = Choice {
             model: draft.choice.model.clone(),
             effort: draft.choice.effort.clone(),
@@ -264,12 +338,12 @@ impl Connect {
             untested: !program.tried(),
             models: found.models.clone(),
             choice,
-            can: found.can,
+            terminal,
+            can,
             name: self.called(cx),
             folder: self.folder.clone(),
-            // Without a folder there is nothing it may change.
-            changes: draft.changes && has_folder && found.can.change,
-            outside: draft.outside && has_folder && found.can.outside,
+            changes: draft.changes && holds(can.change),
+            outside: draft.outside && holds(can.outside),
             always: draft.asks == ALWAYS,
             remote: draft.remote,
             handover: draft.handover,
@@ -312,10 +386,11 @@ impl Connect {
         });
     }
 
-    /// Its folder, what it answers with and what it may be used for. Everything that gives it more is off until the
-    /// person turns it on.
-    fn options(&self, program: &Program, found: &Probe, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// Its folder, what it answers with and what it may be used for. That others start it is off until the person turns
+    /// it on, and so is what it may do where it does not run as in their terminal.
+    fn options(&self, program: &Program, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let busy = self.doing != Doing::Nothing;
+        let terminal = self.in_terminal(cx);
         let view = cx.entity();
         let main = {
             let view = view.clone();
@@ -331,12 +406,15 @@ impl Connect {
             let (pick, clear) = (view.clone(), view.clone());
             lines::folder(
                 self.folder.as_deref(),
+                terminal,
                 busy,
                 move |window, cx| pick.update(cx, |this, cx| this.pick(window, cx)),
                 move |_, cx| {
                     clear.update(cx, |this, cx| {
                         this.folder = None;
-                        (this.draft.changes, this.draft.outside) = (false, false);
+                        if !this.in_terminal(cx) {
+                            (this.draft.changes, this.draft.outside) = (false, false);
+                        }
                         cx.notify();
                     });
                 },
@@ -363,18 +441,26 @@ impl Connect {
             (allowed.remote, allowed.asks == ALWAYS)
         });
         let now = Given::of(&self.draft);
-        let (has_folder, new) = (self.folder.is_some(), !program.trusted());
-        let (open, why) = within(
-            found.can,
-            has_folder,
-            new,
-            most,
-            now.level,
-            self.kind.name(),
-            cx,
-        );
+        let known = Known {
+            name: self.kind.name(),
+            can: match self.held {
+                Held::To(can) => Some(can),
+                _ => None,
+            },
+            has_folder: self.folder.is_some(),
+            untested: !program.trusted(),
+        };
+        let (open, why) = known.within(allowed, now.level, cx);
+        let given = [("name", self.kind.name().into())];
+        let why = match self.held {
+            Held::Looking => Some(cx.text_with("copilot.computer.level.checking", &given)),
+            Held::Not => Some(cx.text_with("copilot.computer.level.cannot", &given)),
+            _ => why,
+        };
         let room = Room {
             most,
+            terminal: allows_terminal(allowed),
+            holds: self.kind.holds(),
             open,
             remote,
             always,
@@ -383,9 +469,12 @@ impl Connect {
         };
         let set = move |to: Set, _: &mut Window, cx: &mut App| {
             view.update(cx, |this, cx| {
+                if let Set::Level(level) = to {
+                    this.takes_level(level, cx);
+                }
                 let draft = &mut this.draft;
                 match to {
-                    Set::Level(level) => (draft.changes, draft.outside) = level.rights(),
+                    Set::Level(_) => {}
                     Set::Always(always) => {
                         draft.asks = if always { ALWAYS } else { OUTSIDE }.into();
                     }
@@ -400,7 +489,7 @@ impl Connect {
         parts
     }
 
-    fn form(&self, program: &Program, found: &Probe, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn form(&self, program: &Program, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let paint = cx.paint();
         let busy = self.doing != Doing::Nothing;
         let given = [("name", self.kind.name().into())];
@@ -420,7 +509,8 @@ impl Connect {
                     .text_color(paint.success),
             )
             .says(cx.text_with("copilot.computer.signedIn", &version));
-        let new = (!found.trusted).then(|| {
+        let is_new = !program.trusted() && !self.in_terminal(cx);
+        let new = is_new.then(|| {
             let given = [
                 ("name", self.kind.name().into()),
                 ("version", (&program.version).into()),
@@ -437,7 +527,7 @@ impl Connect {
         ];
         parts.extend(new);
         let mut lines = vec![line(label, name, None, cx).into_any_element()];
-        lines.extend(self.options(program, found, cx));
+        lines.extend(self.options(program, cx));
         parts.push(column().gap(px(12.)).children(lines).into_any_element());
         parts
     }
@@ -474,7 +564,7 @@ impl Render for Connect {
                 ];
                 vec![wrong_line(cx.text_with(why, &given), cx)]
             }
-            Found::Ready(ready) => self.form(&ready.0, &ready.1, cx),
+            Found::Ready(ready) => self.form(&ready.0, cx),
         };
         let asks = ready.then(|| {
             let words = match self.doing {
@@ -491,7 +581,7 @@ impl Render for Connect {
             .on_click(|_, window, cx| window.close_dialog(cx))
             .named("cancel");
         let go = if ready {
-            let waits = self.called(cx).is_empty();
+            let waits = self.waits(cx);
             button("connect-now")
                 .primary()
                 .label(cx.text("copilot.computer.testAndConnect"))

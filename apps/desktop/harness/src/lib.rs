@@ -1,17 +1,24 @@
-//! The agent programs that a person has on this computer, as Codex, Claude Code or Antigravity, without a window.
+//! The agent programs that a person has on this computer, as Codex, Claude Code or Gemini CLI, without a window.
 //!
 //! Each program runs with its own sign-in and its own bill. This crate finds it, asks what it offers, and has it do one
-//! task: text goes in, and what it says, does and asks for comes out as [`Event`]s. Four things hold for all of them:
+//! task: text goes in, and what it says, does and asks for comes out as [`Event`]s. Which programs there are is
+//! [`Kind`], one list. A program runs in one of two ways, [`Task::terminal`]:
+//!
+//! - **As in the person's own terminal**, which is the usual one. It is started as the person would start it: with their
+//!   settings, their servers and skills, the instructions in their projects, and the surroundings of their shell. It
+//!   decides by itself what it asks before, as they set it up. What it asks comes out as [`Event::Ask`] and waits for the
+//!   answer. This crate adds the workspace's tools and nothing else.
+//! - **Held to less**, for who chose that or whose administrator says so. It reads the folder that the person chose, or
+//!   also asks before each change of a file there and each command, which runs in the program's own sandbox. Its person's
+//!   settings are left out, since they may allow more. Only where that was allowed as well may it ask for a command
+//!   outside of the sandbox. What a program cannot be held to on this computer is not offered: [`Can`]. This works for
+//!   those that [`Kind::holds`] names.
+//!
+//! What holds for both:
 //!
 //! - A program is one of a fixed list, started with fixed arguments. No line for a shell is ever made of a text.
-//! - It sees the folder that the person chose, or an empty one, and gets a small environment without keys.
-//! - It only reads, or asks before each change of a file in that folder and each command, which then runs in the
-//!   program's own sandbox: it writes in that folder alone and has no network. The program's sandbox or permissions
-//!   hold it to that, whatever the person allows it elsewhere. What it cannot be held to is not offered: [`Can`].
-//! - Only where the person allowed that as well may it ask for a command outside of that sandbox, as `git push`. Each
-//!   one is asked for, says that of itself, and is allowed for one time alone.
-//! - Whether the person is troubled with a question is the workspace's to say, which knows what they and their
-//!   administrator chose. This crate asks each one, and does nothing without the answer.
+//! - Whether the person is troubled with a question is the workspace's to say. This crate passes each one on, and does
+//!   nothing without the answer.
 //! - No absolute path and nothing of its sign-in is in what comes out: `tidy`.
 
 mod acp;
@@ -19,6 +26,7 @@ mod claude;
 mod codex;
 mod drive;
 mod find;
+mod kinds;
 mod process;
 pub mod runner;
 #[cfg(any(test, feature = "testing"))]
@@ -29,67 +37,11 @@ pub mod work;
 
 pub use drive::{Limits, Run};
 pub use find::{Program, computer, folder_fits, look};
+pub use kinds::Kind;
 
 use serde::Serialize;
 use serde_json::Value;
 use std::path::PathBuf;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Kind {
-    Codex,
-    Claude,
-    Antigravity,
-}
-
-impl Kind {
-    pub const ALL: [Self; 3] = [Self::Codex, Self::Claude, Self::Antigravity];
-
-    /// The workspace's name for it, in `modules/copilot/contracts/devices.ts`.
-    pub fn id(self) -> &'static str {
-        match self {
-            Self::Codex => "codex",
-            Self::Claude => "claude",
-            Self::Antigravity => "antigravity",
-        }
-    }
-    pub fn of(id: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|kind| kind.id() == id)
-    }
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Codex => "Codex",
-            Self::Claude => "Claude Code",
-            Self::Antigravity => "Antigravity",
-        }
-    }
-    /// What the person types in a terminal to sign in, with the program's own way.
-    pub fn sign_in(self) -> &'static str {
-        match self {
-            Self::Codex => "codex login",
-            Self::Claude => "claude auth login",
-            Self::Antigravity => "agy login",
-        }
-    }
-    /// What it is called as a file.
-    fn command(self) -> &'static str {
-        match self {
-            Self::Codex => "codex",
-            Self::Claude => "claude",
-            Self::Antigravity => "agy",
-        }
-    }
-    /// Whether this client was tried with that version. Another one only reads, until an administrator allows it.
-    ///
-    /// Every newer Codex counts as tried: whether its sandbox holds is tried on this very computer each time it is
-    /// looked at. The rules of the other two are only known from the versions somebody looked at.
-    fn knows(self, version: &str) -> bool {
-        match self {
-            Self::Codex => find::order(version).as_slice() >= [0, 172].as_slice(),
-            Self::Claude => version.starts_with("2.1."),
-            Self::Antigravity => version.starts_with("1.6."),
-        }
-    }
-}
 
 /// Why a program cannot be used now.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -104,7 +56,8 @@ pub enum Problem {
     Folder,
     /// It answered otherwise than its protocol says.
     Unfit,
-    /// Its sandbox cannot close other folders to it on this computer, as that of Codex on Windows.
+    /// It cannot be held to less than it may in the person's own terminal: its sandbox does not close other folders to
+    /// it on this computer, or this client does not know how.
     Loose,
 }
 
@@ -119,10 +72,11 @@ pub struct Probe {
     pub can: Can,
 }
 
-/// What a program can be held to, as it is on this computer.
+/// What a program can be held to, as it is on this computer. Nothing of it matters to one that runs as in the terminal,
+/// and nothing of it is looked at for that.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Can {
-    /// To read the folder and change nothing. Without it the program is not used at all.
+    /// To read the folder and change nothing. Without it the program is held to nothing at all.
     pub read: bool,
     /// To ask before each change of a file in the folder, and to change nothing else.
     pub change: bool,
@@ -168,6 +122,8 @@ pub struct Task {
     /// Pictures, as their type and their bytes in base64.
     pub images: Vec<(String, String)>,
     pub choice: Choice,
+    /// Whether it runs as in the person's own terminal. The three below are for one that is held to less.
+    pub terminal: bool,
     /// Whether it may ask to change a file of the folder. Otherwise it only reads.
     pub changes: bool,
     /// Whether it may also ask to run a command that changes something there. It needs [`Can::command`].
@@ -274,16 +230,21 @@ pub enum Reason {
     Said(String),
 }
 
-/// What it says about itself, and whether it can be held to reading here. It asks no model and costs nothing.
-pub fn probe(program: &Program, own: &std::path::Path) -> Result<Probe, Problem> {
+/// What it says about itself, as it is started in the `terminal`, or else whether it can be held to less here. It asks
+/// no model and costs nothing.
+pub fn probe(program: &Program, own: &std::path::Path, terminal: bool) -> Result<Probe, Problem> {
+    if !terminal && !program.kind.holds() {
+        return Err(Problem::Loose);
+    }
     std::fs::create_dir_all(own).map_err(|_| Problem::Folder)?;
     let mut probe = match program.kind {
-        Kind::Codex => codex::probe(program, own),
-        Kind::Claude => claude::probe(program, own),
-        Kind::Antigravity => acp::probe(program, own),
+        Kind::Codex => codex::probe(program, own, terminal),
+        Kind::Claude => claude::probe(program, own, terminal),
+        _ => acp::probe(program, own, terminal),
     }?;
     probe.version = program.version.clone();
     probe.trusted = program.trusted();
+    probe.can.read &= !terminal;
     probe.can.change &= probe.can.read && probe.trusted;
     probe.can.command &= probe.can.change;
     probe.can.outside &= probe.can.read && probe.trusted;
@@ -292,12 +253,18 @@ pub fn probe(program: &Program, own: &std::path::Path) -> Result<Probe, Problem>
 
 /// Has the program do one task. It runs until [`Event::Done`], or until the [`Run`] is dropped.
 pub fn start(program: &Program, task: Task, limits: Limits) -> Result<Run, Problem> {
+    if !task.terminal && !program.kind.holds() {
+        return Err(Problem::Loose);
+    }
     let mut task = drive::prepare(task)?;
+    let held = !task.task.terminal;
+    task.task.changes &= held;
     task.task.commands &= task.task.changes;
+    task.task.outside &= held;
     match program.kind {
         Kind::Codex => codex::start(program, task, limits),
         Kind::Claude => claude::start(program, task, limits),
-        Kind::Antigravity => acp::start(program, task, limits),
+        _ => acp::start(program, task, limits),
     }
 }
 

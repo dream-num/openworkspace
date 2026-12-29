@@ -1,6 +1,7 @@
 //! What is read out of a connected program: whether it can take a question from here, and which model, effort and speed
 //! it answers with. The page's `device-choice.ts`, which this follows.
 
+use super::ALWAYS;
 use ows_api::copilot::{
     device_list::{Allowed, Device, Model},
     device_update::Choice,
@@ -79,14 +80,25 @@ impl Level {
     pub fn rights(self) -> (bool, bool) {
         (self >= Self::Changes, self == Self::Outside)
     }
-    /// What it is called.
-    pub fn text(self) -> &'static str {
+    /// What it is called. The last one is the person's own terminal, where the organization allows that.
+    pub fn text(self, terminal: bool) -> &'static str {
         match self {
             Self::Read => "copilot.device.level.read",
             Self::Changes => "copilot.device.level.changes",
+            Self::Outside if terminal => "copilot.device.level.terminal",
             Self::Outside => "copilot.device.level.outside",
         }
     }
+}
+
+/// Whether the organization lets a program run as in its person's own terminal: allowed, and not asked for each step.
+/// The contract's `allowsTerminal`.
+pub fn allows_terminal(allowed: Option<&Allowed>) -> bool {
+    allowed.is_some_and(|allowed| allowed.outside && allowed.asks != ALWAYS)
+}
+/// Whether a connected program runs so now.
+pub fn in_terminal(device: &Device, allowed: Option<&Allowed>) -> bool {
+    device.outside && allows_terminal(allowed)
 }
 
 /// Why it cannot answer a question that is asked on this computer. One that is connected `here` is on this computer, and
@@ -329,6 +341,24 @@ mod tests {
             assert!(changes || !outside);
         }
         assert!(Level::Read < Level::Changes && Level::Changes < Level::Outside);
+    }
+
+    #[test]
+    fn the_last_level_is_the_terminal_unless_every_step_is_asked_for() {
+        let mut open = allowed(false);
+        let mut device = device();
+        device.outside = true;
+        assert!(!in_terminal(&device, Some(&open)) && !in_terminal(&device, None));
+        open.outside = true;
+        assert!(in_terminal(&device, Some(&open)));
+        open.asks = ALWAYS.into();
+        assert!(!in_terminal(&device, Some(&open)));
+        open.asks.clear();
+        device.outside = false;
+        assert!(!in_terminal(&device, Some(&open)));
+        let last = |terminal| Level::Outside.text(terminal);
+        assert_ne!(last(true), last(false));
+        assert_eq!(Level::Read.text(true), Level::Read.text(false));
     }
 
     #[test]

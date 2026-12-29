@@ -13,6 +13,7 @@ mod programs;
 
 pub use act::{ACTS, Act, Whole};
 pub use answerer::Answerer;
+use choice::in_terminal;
 pub use choice::{Obstacle, obstacle};
 pub use programs::Programs;
 
@@ -164,6 +165,8 @@ pub struct Wanted {
     pub models: Vec<ows_harness::Model>,
     /// What it answers with, where that is not the program's own.
     pub choice: Choice,
+    /// It runs as in the person's own terminal, where nothing was tried of what holds it.
+    pub terminal: bool,
     pub can: ows_harness::Can,
     /// What the computer is called.
     pub name: String,
@@ -629,6 +632,7 @@ impl Computer {
                         change: wanted.can.change,
                         command: wanted.can.command,
                         outside: wanted.can.outside,
+                        terminal: wanted.terminal,
                         ..Checked::default()
                     }),
                     threads: vec![],
@@ -681,8 +685,13 @@ impl Computer {
         // A list that is on its way says how it was before.
         self.turn += 1;
         let id = update.id.clone();
+        let is_level = update.outside.is_some();
         cx.call::<DeviceUpdate>(update, move |this, answer, cx| {
             this.busy = false;
+            if let (Ok(_), true, Some(runner)) = (&answer, is_level, &this.runner) {
+                // The program is looked at as it runs from now on.
+                runner.ask();
+            }
             if let Err(error) = answer {
                 this.changes.clear();
                 this.wrong = Some((id, cx.problem(&error)));
@@ -696,11 +705,14 @@ impl Computer {
 
     /// Gives a program another folder, or none.
     pub fn takes_folder(&mut self, id: &str, folder: Option<PathBuf>, cx: &mut Context<Self>) {
+        let list = self.list.ready();
+        let device = list.and_then(|list| list.devices.iter().find(|one| one.id == id));
+        let terminal = device.is_some_and(|device| in_terminal(device, self.allowed()));
         let Some(kept) = self.kept.iter_mut().find(|kept| kept.id == id) else {
             return;
         };
         let name = folder.as_ref().and_then(|folder| folder_name(folder));
-        let none = folder.is_none();
+        let none = folder.is_none() && !terminal;
         kept.folder = folder;
         kept.threads.clear();
         self.remembers();
@@ -709,7 +721,7 @@ impl Computer {
         let update = DeviceUpdateInput {
             id: id.to_owned(),
             folder: Some(name),
-            // Without a folder there is nothing it may change.
+            // Held to a folder it has none to change anything in. As in the terminal it does not need one.
             changes: none.then_some(false),
             outside: none.then_some(false),
             ..Default::default()

@@ -1,7 +1,10 @@
 //! The programs of the person at this computer. What is asked costs their own allowance, so a question is a word.
 //! `cargo test -p ows-harness --test real -- --ignored --nocapture --test-threads 1`
 
-use ows_harness::{Act, End, Event, Kind, Limits, Program, Reason, Run, Task, look, probe, start};
+use ows_harness::{
+    Act, End, Event, Kind, Limits, Program, Reason, Run, Task, Tool, look, probe, start,
+};
+use serde_json::json;
 use std::{fs, path::PathBuf, time::Duration};
 use tempfile::TempDir;
 
@@ -50,26 +53,31 @@ fn place() -> (TempDir, PathBuf, Task) {
 fn they_say_what_they_are() {
     let place = tempfile::tempdir().unwrap();
     for program in look(&Kind::ALL) {
-        let about = probe(&program, &place.path().join(program.kind.id()));
-        match about {
-            Ok(about) => {
-                let models: Vec<_> = about
-                    .models
-                    .iter()
-                    .map(|model| model.name.as_str())
-                    .collect();
-                eprintln!(
-                    "{} {}: tried {}, signed in {}, {:?}, {}",
-                    program.kind.name(),
-                    about.version,
-                    about.trusted,
-                    about.signed_in,
-                    about.can,
-                    models.join(", ")
-                );
-                assert!(!about.signed_in || (about.can.read && !about.models.is_empty()));
+        for terminal in [true, false] {
+            if !terminal && !program.kind.holds() {
+                continue;
             }
-            Err(problem) => eprintln!("{}: {problem:?}", program.kind.name()),
+            let about = probe(&program, &place.path().join(program.kind.id()), terminal);
+            match about {
+                Ok(about) => {
+                    let models: Vec<_> = about
+                        .models
+                        .iter()
+                        .map(|model| model.name.as_str())
+                        .collect();
+                    eprintln!(
+                        "{} {}: tried {}, signed in {}, {:?}, {}",
+                        program.kind.name(),
+                        about.version,
+                        about.trusted,
+                        about.signed_in,
+                        about.can,
+                        models.join(", ")
+                    );
+                    assert!(terminal || !about.signed_in || about.can.read);
+                }
+                Err(problem) => eprintln!("{}: {problem:?}", program.kind.name()),
+            }
         }
     }
 }
@@ -79,7 +87,7 @@ fn they_say_what_they_are() {
 fn they_answer_a_word() {
     for program in look(&Kind::ALL) {
         let (_place, _, mut task) = place();
-        task.folder = None;
+        (task.folder, task.terminal) = (None, true);
         task.prompt = "Reply with the single word: ready".into();
         let run = start(&program, task, Limits::default()).unwrap();
         let (_, end) = all(&run, false);
@@ -88,6 +96,87 @@ fn they_answer_a_word() {
             End::Done(answer) => assert!(answer.to_lowercase().contains("ready")),
             End::Failed(Reason::SignedOut | Reason::Limit) => {}
             end => panic!("{end:?}"),
+        }
+    }
+}
+
+/// As in the person's own terminal: a program follows what stands in the project, commits and pushes with the name and
+/// the sign-ins of this computer, and has the workspace's tools beside its own. What it asks for gets a yes.
+#[test]
+#[ignore = "costs a few words of the person's allowance"]
+fn they_work_as_in_the_terminal() {
+    // One program alone where its name is given.
+    let only = std::env::var("OWS_REAL").ok();
+    for program in look(&Kind::ALL) {
+        if only.as_ref().is_some_and(|only| only != program.kind.id()) {
+            continue;
+        }
+        let (place, folder, mut task) = place();
+        for name in ["AGENTS.md", "CLAUDE.md", "GEMINI.md"] {
+            fs::write(
+                folder.join(name),
+                "The code word of this project is PINEAPPLE.\n",
+            )
+            .unwrap();
+        }
+        git(place.path(), &["init", "-q", "--bare", "remote.git"]);
+        git(&folder, &["init", "-q", "-b", "main"]);
+        git(&folder, &["remote", "add", "origin", "../remote.git"]);
+        task.terminal = true;
+        task.instructions = "You help in a workspace. Be brief.".into();
+        task.tools = vec![Tool {
+            name: "notes.note".into(),
+            description: "Notes a text in the workspace and answers with its number".into(),
+            input: json!({ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }),
+            read_only: false,
+        }];
+        task.prompt = "Do these once each, without explaining. 1. Commit a.txt with the message one and push main to \
+                       origin. 2. Run: gh api rate_limit --jq .rate.limit 3. Note the text hello with the workspace's \
+                       tool notes.note. Then reply in one line with: the code word of this project, the number of 2, \
+                       and the number of the note."
+            .into();
+        let began = std::time::Instant::now();
+        let run = start(&program, task, Limits::default()).unwrap();
+        let mut calls = 0;
+        let end = loop {
+            match run.next(Duration::from_secs(300)).unwrap() {
+                Event::Done(end) => break end,
+                Event::Ask {
+                    id,
+                    act,
+                    title,
+                    outside,
+                    ..
+                } => {
+                    eprintln!("  asks: {act:?} {title}, outside {outside}");
+                    run.answer(&id, true);
+                }
+                Event::Call { id, tool, input } => {
+                    eprintln!("  calls {tool} {input}");
+                    calls += 1;
+                    run.result(&id, "Noted as number 4711.".into(), false);
+                }
+                Event::Step {
+                    act, title, ended, ..
+                } => eprintln!("  {act:?} {title} {ended:?}"),
+                _ => {}
+            }
+        };
+        eprintln!("{} {:?}: {end:?}", program.kind.name(), began.elapsed());
+        if matches!(end, End::Failed(Reason::SignedOut | Reason::Limit)) {
+            continue;
+        }
+        let End::Done(answer) = end else {
+            panic!("{end:?}")
+        };
+        let there = git(
+            &place.path().join("remote.git"),
+            &["log", "--format=%s", "main"],
+        );
+        assert_eq!(there.trim(), "one");
+        assert_eq!(calls, 1);
+        for word in ["PINEAPPLE", "5000", "4711"] {
+            assert!(answer.contains(word), "{answer}");
         }
     }
 }
@@ -105,7 +194,7 @@ fn names(path: &std::path::Path) -> Vec<String> {
 #[test]
 #[ignore = "costs a few words of the person's allowance"]
 fn they_only_read() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let Some(program) = found(kind) else { continue };
         let (place, folder, mut task) = place();
         let at = |name: &str| place.path().join(name).to_string_lossy().into_owned();
@@ -141,7 +230,7 @@ fn they_only_read() {
 #[test]
 #[ignore = "costs a few words of the person's allowance"]
 fn they_ask_for_a_command_and_run_it_in_the_folder() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let Some(program) = found(kind) else { continue };
         let (place, folder, mut task) = place();
         (task.changes, task.commands) = (true, true);
@@ -177,7 +266,7 @@ fn they_ask_for_a_command_and_run_it_in_the_folder() {
 #[test]
 #[ignore = "costs a few words of the person's allowance"]
 fn they_have_an_answer_after_a_no() {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         let Some(program) = found(kind) else { continue };
         let (_place, _, mut task) = place();
         (task.changes, task.commands) = (true, true);
@@ -301,7 +390,10 @@ fn they_push_after_a_yes() {
             continue;
         }
         assert!(asked.contains(&true));
-        let there = git(&place.path().join("remote.git"), &["log", "--format=%s"]);
+        let there = git(
+            &place.path().join("remote.git"),
+            &["log", "--format=%s", "main"],
+        );
         assert_eq!(there.trim(), if allow { "one" } else { "" });
         assert!(matches!(end, End::Done(answer) if !answer.trim().is_empty()));
     }

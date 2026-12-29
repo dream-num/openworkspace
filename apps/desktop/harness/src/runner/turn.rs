@@ -1,15 +1,15 @@
 //! One turn: claimed from the workspace, done by the program, and told piece by piece until its last word.
 
-use super::{Line, News, Shared, THREADS, Thread, Why};
+use super::{Checked, Line, News, Shared, THREADS, Thread, Why};
 use crate::{
-    Choice, End, Event, Problem, Program, Reason, Run, Task, Tool, start,
+    Choice, End, Event, Problem, Program, Reason, Run, Task, Tool, folder_fits, start,
     work::{
         DETAIL, ERROR, MESSAGES, Numbered, PIECE, Said, TITLE, Told, Trouble, Unheard, WAIT, WHOLE,
         Work, WorkAnswer, WorkAsk, cut, pieces,
     },
 };
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
@@ -74,6 +74,7 @@ impl Shared {
             told,
             out: Outbox::default(),
             names: Names::default(),
+            asked: HashSet::new(),
             said: false,
         };
         self.answer(line, &work, &mut talk);
@@ -82,14 +83,28 @@ impl Shared {
 
     /// Has the program do it, and tells how it ended.
     fn answer(self: &Arc<Self>, line: &Arc<Line>, work: &Work, talk: &mut Conversation) {
-        let program = self.program(line);
+        let mut program = self.program(line);
+        // What was found of the other way says nothing of this one, and whether it can be held is known before it is.
+        let is_known = |checked: &Checked| {
+            checked.terminal == work.terminal
+                && (work.terminal || checked.trouble != Some(Trouble::Failed))
+        };
+        if program.is_some() && !line.kept().checked.as_ref().is_some_and(is_known) {
+            *line.terminal.lock().unwrap() = Some(work.terminal);
+            self.look(std::slice::from_ref(line));
+            program = line.program.lock().unwrap().clone();
+        }
         let kept = line.kept().clone();
         let checked = kept.checked.clone().unwrap_or_default();
         let (Some(program), true) = (program, checked.trouble != Some(Trouble::Missing)) else {
             return talk.fail(self.words(line, Why::Problem(Problem::Missing)));
         };
+        if !work.terminal && !is_known(&checked) && kept.folder.as_deref().is_none_or(folder_fits) {
+            return talk.fail(self.words(line, Why::Problem(Problem::Loose)));
+        }
         let changes = work.changes && checked.change && kept.folder.is_some();
         let outside = work.outside && checked.outside;
+        let terminal = work.terminal;
         // Only a conversation has a next turn.
         let place = work
             .session
@@ -101,7 +116,8 @@ impl Shared {
                 .threads
                 .iter()
                 .find(|known| known.session == *session)?;
-            let same = known.changes == changes && known.outside == outside;
+            let same = known.terminal == terminal
+                && (terminal || known.changes == changes && known.outside == outside);
             let goes_on = work.previous.as_ref() == Some(&known.run) && same;
             goes_on.then(|| known.thread.clone())
         });
@@ -130,6 +146,7 @@ impl Shared {
                     effort: work.choice.effort.clone(),
                     speed: work.choice.speed.clone(),
                 },
+                terminal,
                 changes,
                 commands: changes && checked.command,
                 outside,
@@ -137,7 +154,13 @@ impl Shared {
                 keep: place.is_some(),
                 tools: work.tools.iter().cloned().map(Tool::from).collect(),
             };
-            let run = match start(&program, task, self.around.limits) {
+            let limits = self.around.limits;
+            let limits = if terminal {
+                limits.in_terminal()
+            } else {
+                limits
+            };
+            let run = match start(&program, task, limits) {
                 Ok(run) => run,
                 Err(problem) => {
                     if problem == Problem::Missing {
@@ -173,6 +196,7 @@ impl Shared {
                         thread: thread.unwrap_or_default(),
                         changes,
                         outside,
+                        terminal,
                     },
                 );
             }
@@ -283,6 +307,8 @@ struct Conversation {
     told: Receiver<Told>,
     out: Outbox,
     names: Names,
+    /// The steps that the program asked about.
+    asked: HashSet<String>,
     /// Whether the program said anything that is an answer.
     said: bool,
 }
@@ -323,7 +349,7 @@ impl Conversation {
             "" => "…".to_owned(),
             title => cut(title, TITLE),
         };
-        self.out.push(match event {
+        let said = match event {
             Event::Text { message, delta } => {
                 self.said = true;
                 let message = self.names.of('m', &message);
@@ -354,13 +380,27 @@ impl Conversation {
                 title: said,
                 detail: more,
                 outside,
-            } => Said::Ask {
-                id: self.names.of('s', &id),
-                kind: act,
-                title: title(said),
-                detail: more.map(|more| self.asked(more)),
-                outside,
-            },
+            } => {
+                let title = title(said);
+                // A program may ask more than once about one step. A yes is for the question that was read.
+                if !self.asked.insert(id.clone()) {
+                    self.out.push(Said::Step {
+                        id: self.names.of('s', &id),
+                        kind: act,
+                        title: title.clone(),
+                        ended: Some("done"),
+                        detail: None,
+                    });
+                    self.names.forget('s', &id);
+                }
+                Said::Ask {
+                    id: self.names.of('s', &id),
+                    kind: act,
+                    title,
+                    detail: more.map(|more| self.whole(more)),
+                    outside,
+                }
+            }
             Event::Call { id, tool, input } => {
                 if input.to_string().len() > INPUT {
                     let text = "This is more than the workspace takes at once. Do it in parts.";
@@ -370,12 +410,13 @@ impl Conversation {
                 Said::Call { id, tool, input }
             }
             Event::Thread(_) | Event::Done(_) => return,
-        });
+        };
+        self.out.push(said);
     }
 
     /// What a person says yes or no to. Where it is longer than the workspace takes, it begins with how much of it is
     /// missing: nobody is to allow a part and believe that it is all.
-    fn asked(&self, detail: String) -> String {
+    fn whole(&self, detail: String) -> String {
         let length = |text: &str| text.encode_utf16().count();
         if length(&detail) <= DETAIL {
             return detail;
@@ -465,16 +506,24 @@ impl Conversation {
 struct Names {
     ours: HashMap<(char, String), String>,
     theirs: HashMap<String, String>,
+    count: usize,
 }
 impl Names {
     fn of(&mut self, kind: char, theirs: &str) -> String {
-        let next = format!("{kind}{}", self.ours.len() + 1);
-        let ours = self.ours.entry((kind, theirs.to_owned()));
-        let ours = ours.or_insert(next).clone();
-        self.theirs
-            .entry(ours.clone())
-            .or_insert_with(|| theirs.to_owned());
+        if let Some(ours) = self.ours.get(&(kind, theirs.to_owned())) {
+            return ours.clone();
+        }
+        self.count += 1;
+        let ours = format!("{kind}{}", self.count);
+        self.ours.insert((kind, theirs.to_owned()), ours.clone());
+        self.theirs.insert(ours.clone(), theirs.to_owned());
         ours
+    }
+    /// The next word about it is of another thing, and an answer to the one before finds nothing.
+    fn forget(&mut self, kind: char, theirs: &str) {
+        if let Some(ours) = self.ours.remove(&(kind, theirs.to_owned())) {
+            self.theirs.remove(&ours);
+        }
     }
     fn theirs(&self, ours: &str) -> Option<&str> {
         self.theirs.get(ours).map(String::as_str)

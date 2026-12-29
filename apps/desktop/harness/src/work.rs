@@ -101,6 +101,12 @@ pub struct SeenAnswer {
     /// What an administrator says of versions now, or nothing at all.
     #[serde(default)]
     pub versions: Vec<Ruling>,
+    /// Whether the program runs as in the person's own terminal, so that nothing is to be tried of what holds it.
+    #[serde(default)]
+    pub terminal: bool,
+    /// The administrator does not let the program be used now. Nothing else is said of it then.
+    #[serde(default)]
+    pub refused: bool,
 }
 
 /// An administrator's word on versions of a program: `DeviceVersionRule`. It names one version, or the beginning of
@@ -172,6 +178,8 @@ pub struct Work {
     pub choice: Chosen,
     pub changes: bool,
     pub outside: bool,
+    /// It runs as in the person's own terminal, and the two above say nothing.
+    pub terminal: bool,
 }
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct Before {

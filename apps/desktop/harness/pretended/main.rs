@@ -1,4 +1,4 @@
-//! A program that is pretended: it speaks each of the three protocols, in a manner that a test asks for with its first
+//! A program that is pretended: it speaks each of the three protocols, one of them as every program that has it does, in a manner that a test asks for with its first
 //! two arguments. What follows them are the arguments that the real program would get.
 
 use serde_json::{Value, json};
@@ -119,7 +119,7 @@ impl Agent {
             match self.kind.as_str() {
                 "claude" => self.greet_claude(&line),
                 "codex" => self.greet_codex(&line),
-                _ => self.greet_antigravity(&line),
+                _ => self.greet_acp(&line),
             }
         }
     }
@@ -159,7 +159,9 @@ impl Agent {
             "thread/start" | "thread/resume" => {
                 self.held = params.clone();
                 self.thread = text_of(&params["threadId"]).unwrap_or(self.thread.clone());
-                self.tools = text_of(&params["config"]["mcp_servers"]["workspace"]["url"]);
+                let config = &params["config"];
+                self.tools = text_of(&config["mcp_servers"]["workspace"]["url"])
+                    .or(text_of(&config["mcp_servers.workspace"]["url"]));
                 let profile = if self.is("loose") {
                     "theirs"
                 } else {
@@ -181,32 +183,57 @@ impl Agent {
         }
     }
 
-    fn greet_antigravity(&mut self, line: &Value) {
+    /// Antigravity names what can be chosen in its own way, and the others by what it is about.
+    fn options(&self) -> Value {
+        let models =
+            json!([{ "value": "deep", "name": "Deep" }, { "value": "plain", "name": "Plain" }]);
+        if self.kind == "antigravity" {
+            return json!([
+                { "id": "model", "currentValue": "deep", "options": models },
+                { "id": "thought_level", "currentValue": "high" },
+            ]);
+        }
+        let thinks =
+            json!([{ "value": "low", "name": "Low" }, { "value": "high", "name": "High" }]);
+        json!([
+            { "id": "llm", "category": "model", "currentValue": "deep", "options": [{ "group": "all", "options": models }] },
+            { "id": "thinking", "category": "thought_level", "currentValue": "high", "options": thinks },
+        ])
+    }
+
+    fn greet_acp(&mut self, line: &Value) {
         let (id, params) = (&line["id"], &line["params"]);
         match line["method"].as_str().unwrap_or_default() {
             "initialize" => {
-                let can = json!({ "sessionCapabilities": { "resume": {} } });
+                let can = match self.kind.as_str() {
+                    "antigravity" => json!({ "sessionCapabilities": { "resume": {} } }),
+                    _ => {
+                        json!({ "loadSession": true, "mcpCapabilities": { "http": !self.is("without-tools") } })
+                    }
+                };
                 answer(
                     id,
                     json!({ "protocolVersion": 1, "agentCapabilities": can }),
                 );
             }
-            "session/resume" if self.is("forgot") => refuse(id, -32002, "Session not found"),
+            "session/resume" | "session/load" if self.is("forgot") => {
+                refuse(id, -32002, "Session not found")
+            }
             "session/new" if self.is("signed-out") => refuse(id, -32000, "Authentication required"),
-            "session/new" | "session/resume" => {
+            "session/new" | "session/resume" | "session/load" => {
+                if line["method"] == "session/load" {
+                    // What was said before comes once more, and is no answer.
+                    self.text("Long ago. ");
+                }
                 self.held = params.clone();
                 self.thread = text_of(&params["sessionId"]).unwrap_or(self.thread.clone());
                 self.tools = text_of(&params["mcpServers"][0]["url"]);
                 let known = json!([{ "modelId": "deep-low" }, { "modelId": "deep-high" }, { "modelId": "plain" }]);
-                let models = json!([{ "value": "deep", "name": "Deep" }, { "value": "plain", "name": "Plain" }]);
                 answer(
                     id,
                     json!({
                         "sessionId": self.thread, "models": { "availableModels": known },
-                        "configOptions": [
-                            { "id": "model", "currentValue": "deep", "options": models },
-                            { "id": "thought_level", "currentValue": "high" },
-                        ],
+                        "configOptions": self.options(),
                     }),
                 );
             }
@@ -348,6 +375,12 @@ impl Agent {
                 }
                 self.commands("echo hello > made.txt", true);
             }
+            "own" => self.own("echo hello > made.txt"),
+            "own-again" => self.own_again(),
+            // Codex, for a helper of its own, and a command that nobody is asked for.
+            "own-helper" => self.own_helper(),
+            // A server of the person's own asks before it does something.
+            "own-server" => self.own_server(),
             "commands-unsaid" => self.commands_unsaid("echo hello > made.txt"),
             // It ends well and has said nothing, also when it is asked to go on.
             "silent" => {
@@ -758,6 +791,151 @@ impl Agent {
         self.done_after(well, &well.to_string());
     }
 
+    /// Asks before a command as it does in the person's own terminal, and runs it itself.
+    fn own(&self, command: &str) {
+        if self.kind != "codex" {
+            return self.commands(command, true);
+        }
+        let item = |status: &str| {
+            json!({ "item": {
+                "type": "commandExecution", "id": "command-0", "command": command, "status": status,
+                "exitCode": if status == "completed" { json!(0) } else { Value::Null },
+            } })
+        };
+        self.note("item/started", item("inProgress"));
+        let params = json!({ "threadId": self.thread, "itemId": "command-0", "command": command });
+        say(
+            &json!({ "id": 100, "method": "item/commandExecution/requestApproval", "params": params }),
+        );
+        let well = self.hear()["result"]["decision"] == "accept";
+        if well {
+            std::thread::sleep(SILENT);
+            std::fs::write(format!("{}/made.txt", self.folder), "hello").unwrap();
+        }
+        self.note(
+            "item/completed",
+            item(if well { "completed" } else { "declined" }),
+        );
+        self.done(&well.to_string());
+    }
+
+    /// Two questions about one step, one after the other.
+    fn own_again(&self) {
+        let step = "step-0";
+        let mut said = vec![];
+        for (number, command) in ["git status", "git push"].into_iter().enumerate() {
+            let id = json!(100 + number);
+            match self.kind.as_str() {
+                "codex" => {
+                    let params =
+                        json!({ "threadId": self.thread, "itemId": step, "command": command });
+                    let method = "item/commandExecution/requestApproval";
+                    say(&json!({ "id": id, "method": method, "params": params }));
+                }
+                "claude" => {
+                    let request = json!({
+                        "subtype": "can_use_tool", "tool_name": "Bash", "tool_use_id": step,
+                        "input": { "command": command },
+                    });
+                    say(
+                        &json!({ "type": "control_request", "request_id": id.to_string(), "request": request }),
+                    );
+                }
+                _ => {
+                    let options = json!([{ "optionId": "yes", "kind": "allow_once" }, { "optionId": "no", "kind": "reject_once" }]);
+                    let call = json!({ "toolCallId": step, "kind": "execute", "title": command, "rawInput": { "command": command } });
+                    let params =
+                        json!({ "sessionId": self.thread, "toolCall": call, "options": options });
+                    let method = "session/request_permission";
+                    say(&json!({ "id": id, "method": method, "params": params }));
+                }
+            }
+            let line = self.hear();
+            said.push(
+                line["result"]["decision"] == "accept"
+                    || line["response"]["response"]["behavior"] == "allow"
+                    || line["result"]["outcome"]["optionId"] == "yes",
+            );
+        }
+        self.done_after(said[1], &format!("{said:?}"));
+    }
+
+    fn own_helper(&self) {
+        let command = "GH_TOKEN=ghp_0123456789abcdefghij gh api user";
+        let item = json!({ "type": "commandExecution", "id": "command-1", "command": command, "status": "completed", "exitCode": 0 });
+        self.note("item/started", json!({ "item": item }));
+        self.note("item/completed", json!({ "item": item }));
+        let change = json!({ "path": format!("{}/b.txt", self.folder), "kind": { "type": "add" }, "diff": "beta\n" });
+        let item = json!({ "type": "fileChange", "id": "edit-9", "status": "inProgress", "changes": [change] });
+        say(
+            &json!({ "method": "item/started", "params": { "threadId": "a-helper", "item": item } }),
+        );
+        let mut said = vec![];
+        for item in ["edit-9", "edit-nobody-heard-of"] {
+            let params =
+                json!({ "threadId": "a-helper", "itemId": item, "reason": "It is needed" });
+            let method = "item/fileChange/requestApproval";
+            say(&json!({ "id": 100, "method": method, "params": params }));
+            said.push(self.hear()["result"]["decision"] == "accept");
+        }
+        self.done(&format!("{said:?}"));
+    }
+
+    fn own_server(&self) {
+        let given = json!({ "id": 7 });
+        let line = match self.kind.as_str() {
+            "codex" => {
+                let params = json!({
+                    "threadId": self.thread, "serverName": "tracker", "mode": "form", "message": "Close it?",
+                    "requestedSchema": { "type": "object", "properties": {} }, "_meta": { "tool_params": given },
+                });
+                say(
+                    &json!({ "id": 100, "method": "mcpServer/elicitation/request", "params": params }),
+                );
+                self.hear()
+            }
+            "claude" => {
+                let request = json!({
+                    "subtype": "can_use_tool", "tool_name": "mcp__tracker__close", "tool_use_id": "use-1", "input": given,
+                });
+                say(&json!({ "type": "control_request", "request_id": "100", "request": request }));
+                self.hear()
+            }
+            _ => {
+                // A tool of the workspace is not asked for by this client: the workspace does so itself. Antigravity
+                // calls each tool a command.
+                let theirs = self.kind == "antigravity";
+                let options = json!([{ "optionId": "yes", "kind": "allow_once" }, { "optionId": "no", "kind": "reject_once" }]);
+                let call = |server: &str, tool: &str, title: &str| {
+                    let input =
+                        json!({ "ServerName": server, "ToolName": tool, "Arguments": given });
+                    json!({
+                        "sessionId": self.thread, "options": options,
+                        "toolCall": {
+                            "toolCallId": title, "kind": if theirs { "execute" } else { "other" },
+                            "title": if theirs { "MCP Tool" } else { title },
+                            "rawInput": if theirs { input } else { given.clone() },
+                        },
+                    })
+                };
+                let method = "session/request_permission";
+                say(
+                    &json!({ "id": 99, "method": method, "params": call("workspace", "notes_note", "notes.note (workspace MCP Server)") }),
+                );
+                assert_eq!(self.hear()["result"]["outcome"]["optionId"], "yes");
+                say(
+                    &json!({ "id": 100, "method": method, "params": call("tracker", "close", "tracker: close") }),
+                );
+                self.hear()
+            }
+        };
+        let said = line["result"]["action"]
+            .as_str()
+            .or(line["response"]["response"]["behavior"].as_str())
+            .or(line["result"]["outcome"]["optionId"].as_str());
+        self.done(said.unwrap());
+    }
+
     fn changed(&self, number: usize, path: &str, well: bool) {
         let edit = format!("edit-{number}");
         match self.kind.as_str() {
@@ -807,7 +985,7 @@ impl Agent {
     }
 
     fn done(&self, text: &str) {
-        if self.kind == "antigravity" {
+        if !matches!(self.kind.as_str(), "codex" | "claude") {
             self.text(text);
         }
         self.ends(text);

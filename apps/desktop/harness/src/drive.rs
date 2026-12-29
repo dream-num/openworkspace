@@ -13,7 +13,7 @@ use std::{
     collections::{HashMap, HashSet},
     fs,
     io::{self, BufRead, BufReader, Read, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::Command,
     sync::{
         Mutex,
@@ -36,6 +36,18 @@ pub struct Limits {
     /// Bytes of one line and of all.
     pub line: usize,
     pub all: usize,
+}
+
+impl Limits {
+    /// For one that runs as in the terminal. Nobody asks before a build that takes an hour, as nobody does there.
+    pub fn in_terminal(self) -> Self {
+        let whole = self.whole * 8;
+        Self {
+            whole,
+            command: whole,
+            ..self
+        }
+    }
 }
 
 impl Default for Limits {
@@ -128,6 +140,31 @@ pub fn command(id: String, command: &str, outside: bool) -> Event {
     }
 }
 
+/// The same with where it runs, if that is another folder than the task's: a yes to `git push` is one for that place.
+pub fn command_in(id: String, words: &str, folder: &Path, there: Option<&str>) -> Event {
+    let mut asked = command(id, words, true);
+    let real = |place: &Path| place.canonicalize().unwrap_or_else(|_| place.to_owned());
+    let there = there.filter(|there| !there.is_empty());
+    let there = there.map(|there| folder.join(there));
+    if let Some(there) = there.filter(|there| real(there) != real(folder))
+        && let Event::Ask { detail, .. } = &mut asked
+    {
+        *detail = Some(format!("cd {}\n{words}", there.display()));
+    }
+    asked
+}
+
+/// A name for a question that no other has which waits: a program may ask twice about one step at the same time.
+pub fn unlike<T>(asked: &HashMap<String, T>, id: String) -> String {
+    let mut name = id.clone();
+    let mut count = 1;
+    while asked.contains_key(&name) {
+        count += 1;
+        name = format!("{id} {count}");
+    }
+    name
+}
+
 /// How the keys begin that the tools of a developer print most often.
 const KEYS: &[&str] = &[
     "ghp_",
@@ -144,8 +181,9 @@ const KEYS: &[&str] = &[
     "npm_",
 ];
 
-/// A line without the keys in it, and without who signs in in the address of a server. What a command says goes to
-/// the workspace, and a command outside of the sandbox knows the person's sign-ins.
+/// Words without the keys in them, and without who signs in in the address of a server. What a program did and what a
+/// command said goes to the workspace, and a command outside of the sandbox knows the person's sign-ins. A question
+/// has them: whoever says yes reads all of it.
 fn unkeyed(line: &str) -> String {
     let ends = |letter: char| !(letter.is_ascii_alphanumeric() || matches!(letter, '_' | '-'));
     let mut said = String::with_capacity(line.len());
@@ -282,14 +320,18 @@ pub fn prepare(task: Task) -> Result<Prepared, Problem> {
     let folder = match &task.folder {
         Some(folder) if find::folder_fits(folder) => folder.clone(),
         Some(_) => return Err(Problem::Folder),
+        // What it makes there as in a terminal is its person's, and stays.
+        None if task.terminal => task.own.join("files"),
         None => task.own.join("work"),
     };
     fs::create_dir_all(&task.own).map_err(|_| Problem::Folder)?;
     let own = real(&task.own)?;
     let busy = Busy::take(&own).ok_or(Problem::Busy)?;
     if task.folder.is_none() {
-        // An empty folder is empty: a program that may not write leaves nothing, and what lies there is not a person's.
-        let _ = fs::remove_dir_all(&folder);
+        if !task.terminal {
+            // An empty folder is empty: a program that may not write leaves nothing, and what lies there is not a person's.
+            let _ = fs::remove_dir_all(&folder);
+        }
         fs::create_dir_all(&folder).map_err(|_| Problem::Folder)?;
     }
     let folder = real(&folder)?;
@@ -345,6 +387,7 @@ pub fn start(
             message: String::new(),
             asks: HashSet::new(),
             asked: HashMap::new(),
+            begun: vec![],
             waits,
             limits,
             _busy: prepared.busy,
@@ -437,10 +480,16 @@ struct Driver {
     asks: HashSet<String>,
     /// What was asked for, as it was said then.
     asked: HashMap<String, String>,
+    /// Steps that began a moment ago. Where a program asks before one, it often says first that it begins it, and the
+    /// question stands for that.
+    begun: Vec<(Instant, Event)>,
     waits: Option<Box<dyn Fn() -> bool + Send>>,
     limits: Limits,
     _busy: Busy,
 }
+
+/// How long the beginning of a step waits for a question about it.
+const MOMENT: Duration = Duration::from_millis(400);
 
 /// Lines that are no JSON are passed over, up to this many: some programs greet.
 const NOISE: usize = 20;
@@ -452,6 +501,7 @@ impl Driver {
         self.write = None;
         self.tree.end();
         if let Some(end) = end {
+            self.show(Duration::ZERO);
             self.flush();
             let end = self.tidied(end);
             let Self { tell, _busy, .. } = self;
@@ -492,6 +542,7 @@ impl Driver {
                 }
             }
             before = now;
+            self.show(MOMENT);
             if leaving.is_some_and(|until| now >= until) {
                 return Some(End::Cancelled);
             }
@@ -549,6 +600,16 @@ impl Driver {
             }
         }
         for event in out.events {
+            match &event {
+                Event::Ask { id, .. } => {
+                    self.begun.retain(
+                        |(_, step)| !matches!(step, Event::Step { id: known, .. } if known == id),
+                    );
+                }
+                Event::Step { ended: None, .. } => {}
+                // What comes after a step comes after its beginning.
+                _ => self.show(Duration::ZERO),
+            }
             let event = match event {
                 Event::Done(end) => return Some(end),
                 Event::Text { message, delta } => {
@@ -574,6 +635,24 @@ impl Driver {
                     ended: None,
                     ..
                 } => continue,
+                Event::Step {
+                    id,
+                    act,
+                    title,
+                    ended: None,
+                    detail,
+                } => {
+                    let title = self.title(&title);
+                    let step = Event::Step {
+                        id,
+                        act,
+                        title,
+                        ended: None,
+                        detail,
+                    };
+                    self.begun.push((Instant::now(), step));
+                    continue;
+                }
                 Event::Step {
                     id,
                     act,
@@ -631,6 +710,15 @@ impl Driver {
         None
     }
 
+    /// Tells the beginnings that waited that long.
+    fn show(&mut self, waited: Duration) {
+        let due = |(at, _): &(Instant, Event)| at.elapsed() >= waited;
+        let count = self.begun.iter().take_while(|begun| due(begun)).count();
+        for (_, step) in self.begun.drain(..count) {
+            let _ = self.tell.send(step);
+        }
+    }
+
     /// The end of a message that was held back.
     fn flush(&mut self) {
         let delta = self.stream.end(&self.tidy);
@@ -646,17 +734,17 @@ impl Driver {
             End::Done(answer) if answer.trim().is_empty() => End::Failed(Reason::Silent),
             End::Done(answer) => End::Done(self.tidy.words(&answer)),
             End::Failed(Reason::Said(words)) => {
-                End::Failed(Reason::Said(self.tidy.cut(&words, 600)))
+                End::Failed(Reason::Said(self.tidy.cut(&unkeyed(&words), 600)))
             }
             other => other,
         }
     }
     fn title(&self, title: &str) -> String {
         let line: Vec<&str> = title.split_whitespace().collect();
-        self.tidy.title(&line.join(" "), TITLE)
+        self.tidy.title(&unkeyed(&line.join(" ")), TITLE)
     }
     fn detail(&self, detail: &str) -> String {
-        self.tidy.cut(detail, 4_000)
+        self.tidy.cut(&unkeyed(detail), 4_000)
     }
 }
 
@@ -739,7 +827,8 @@ pub struct Asked {
 
 impl Asked {
     pub fn start(command: Command) -> Result<Self, Problem> {
-        let mut tree = Tree::start(command).map_err(|_| Problem::Missing)?;
+        // As in the terminal it starts its person's own servers, which are to end with it.
+        let mut tree = Tree::watched(command).map_err(|_| Problem::Missing)?;
         let (orders, heard) = mpsc::channel();
         let write = writer(&mut tree);
         listen(&mut tree, orders, Limits::default());
@@ -809,6 +898,33 @@ pub fn write_own(path: &std::path::Path, text: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_command_in_another_folder_says_which() {
+        let (here, there) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let detail =
+            |place: Option<&str>| match command_in("1".into(), "git push", here.path(), place) {
+                Event::Ask { title, detail, .. } => {
+                    assert_eq!(title, "git push");
+                    detail
+                }
+                _ => panic!("a question"),
+            };
+        for same in [None, Some(""), Some("."), here.path().to_str()] {
+            assert_eq!(detail(same), None);
+        }
+        let there = there.path().to_str();
+        let says = format!("cd {}\ngit push", there.unwrap());
+        assert_eq!(detail(there), Some(says));
+    }
+
+    #[test]
+    fn a_question_that_waits_shares_its_name_with_no_other() {
+        let mut asked = HashMap::from([("a".to_owned(), ()), ("a 2".to_owned(), ())]);
+        assert_eq!(unlike(&asked, "a".into()), "a 3");
+        asked.clear();
+        assert_eq!(unlike(&asked, "a".into()), "a");
+    }
 
     #[test]
     fn a_question_has_the_whole_command() {

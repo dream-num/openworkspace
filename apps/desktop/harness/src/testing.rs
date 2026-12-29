@@ -15,8 +15,26 @@ pub fn program(kind: Kind, path: &Path, version: &str, before: &[&str]) -> Progr
                 .map(|path| std::env::split_paths(&path).collect())
                 .unwrap_or_default(),
             said: vec![],
+            whole: vec![],
         }),
         before: before.iter().map(Into::into).collect(),
         ruled: None,
     }
+}
+
+/// The same with these around it, as the person's own terminal has them.
+pub fn among(mut program: Program, around: &[(&str, &str)]) -> Program {
+    let path = program.around.path.clone();
+    let mut whole = vec![("PATH".into(), std::env::join_paths(&path).unwrap())];
+    whole.extend(
+        around
+            .iter()
+            .map(|(name, value)| (name.into(), value.into())),
+    );
+    program.around = Arc::new(Around {
+        path,
+        said: vec![],
+        whole,
+    });
+    program
 }

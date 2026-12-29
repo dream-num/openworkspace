@@ -5,7 +5,8 @@
 
 use ows_harness::{
     Act, Choice, End, Event, Kind, Limits, Problem, Program, Reason, Run, Task, Tool, probe, start,
-    testing::program, work::Ruling,
+    testing::{among, program},
+    work::Ruling,
 };
 use serde_json::{Value, json};
 use std::{
@@ -20,6 +21,7 @@ fn pretended(kind: Kind, manner: &str) -> Program {
         Kind::Codex => "0.172.0",
         Kind::Claude => "2.1.337",
         Kind::Antigravity => "1.6.4",
+        _ => "9000.1.0",
     };
     of_version(kind, manner, version)
 }
@@ -98,10 +100,19 @@ fn end(kind: Kind, manner: &str) -> End {
     let run = start(&pretended(kind, manner), place.task(), quick()).unwrap();
     all(&run, |_, _| {}).1
 }
+/// Every one that can be held to less.
 fn each(mut check: impl FnMut(Kind)) {
-    for kind in Kind::ALL {
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.holds()) {
         eprintln!("{}", kind.name());
         check(kind);
+    }
+}
+/// Every one, as it runs in the terminal of its person and as it is held to less, if it can be.
+fn each_way(mut check: impl FnMut(Kind, bool)) {
+    each(|kind| check(kind, false));
+    for kind in Kind::ALL {
+        eprintln!("{} in the terminal", kind.name());
+        check(kind, true);
     }
 }
 fn text(events: &[Event]) -> String {
@@ -133,10 +144,11 @@ fn asks(events: &[Event]) -> usize {
 
 #[test]
 fn a_task_streams_calls_a_tool_and_names_no_path() {
-    each(|kind| {
+    each_way(|kind, terminal| {
         for manner in ["well", "greets"] {
             let place = Place::new();
             let mut task = place.task();
+            task.terminal = terminal;
             task.tools = vec![Tool {
                 name: "notes.note".into(),
                 description: "Notes something".into(),
@@ -233,9 +245,15 @@ fn a_program_gets_little_of_this_computer_and_is_held_to_reading() {
                 assert_eq!(held["config"]["mcp_servers"]["theirs"]["enabled"], false);
                 assert!(held["dynamicTools"].is_null());
                 let files = &held["config"]["permissions"]["open-workspace"]["filesystem"];
+                // On macOS the home is closed. On Linux, and on Windows for a folder in the home, what may be read is
+                // named instead, and the home is not among it.
+                let (all, home, some) = match cfg!(target_os = "macos") {
+                    true => (json!("read"), json!("deny"), Value::Null),
+                    false => (Value::Null, Value::Null, json!("read")),
+                };
                 assert_eq!(
-                    (&files[":root"], &files["~"]),
-                    (&json!("read"), &json!("deny"))
+                    (&files[":root"], &files["~"], &files[":minimal"]),
+                    (&all, &home, &some)
                 );
                 assert_eq!(files["plan"], "read");
                 assert!(arguments.contains("features.hooks=false"));
@@ -254,7 +272,7 @@ fn a_program_gets_little_of_this_computer_and_is_held_to_reading() {
                 let told = fs::read_to_string(place.at("own/instructions.md")).unwrap();
                 assert!(told.starts_with("Be brief."));
             }
-            Kind::Antigravity => {
+            _ => {
                 let settings = place.at("own/antigravity/antigravity-cli/settings.json");
                 let settings = fs::read_to_string(settings).unwrap();
                 let settings: Value = serde_json::from_str(&settings).unwrap();
@@ -563,7 +581,7 @@ fn a_link_to_a_file_comes_as_its_name() {
     });
 }
 
-/// The sandbox of macOS lets nothing look at the folders above a project in the person's home, as Node.js does.
+/// The sandboxes of macOS and Windows let nothing look at the folders above a project in the home, as Node.js does.
 #[test]
 fn node_is_told_not_to_look_above_a_folder_that_is_closed_there() {
     let above = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).unwrap();
@@ -587,12 +605,15 @@ fn node_is_told_not_to_look_above_a_folder_that_is_closed_there() {
         says
     };
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap();
-    let at_home = above.path().starts_with(home);
-    assert_eq!(
-        options(above.path().into()),
-        at_home && cfg!(target_os = "macos")
-    );
-    assert!(!options(place.folder()));
+    let home = fs::canonicalize(home).unwrap();
+    // On Windows the folder for passing files lies in the home as well.
+    for folder in [above.path().into(), place.folder()] {
+        let at_home = fs::canonicalize(&folder).unwrap().starts_with(&home);
+        assert_eq!(
+            options(folder),
+            at_home && cfg!(any(target_os = "macos", windows))
+        );
+    }
 }
 
 #[test]
@@ -833,7 +854,7 @@ fn a_program_that_has_more_than_it_was_given_is_stopped() {
     // Codex shows with its own sandbox that it can be held, or is not used.
     let place = Place::new();
     let can = |manner| {
-        probe(&pretended(Kind::Codex, manner), &place.at("own"))
+        probe(&pretended(Kind::Codex, manner), &place.at("own"), false)
             .unwrap()
             .can
     };
@@ -877,7 +898,7 @@ fn a_program_says_what_it_offers() {
     each(|kind| {
         let place = Place::new();
         let own = place.at("own");
-        let about = probe(&pretended(kind, "well"), &own).unwrap();
+        let about = probe(&pretended(kind, "well"), &own, false).unwrap();
         assert!(about.signed_in && about.trusted && about.can.read && about.can.change);
         let first = &about.models[0];
         assert!(first.preset);
@@ -890,18 +911,18 @@ fn a_program_says_what_it_offers() {
                 assert_eq!(first.speeds, [("priority".into(), "Fast".into())]);
             }
             Kind::Claude => assert_eq!(first.efforts, ["low", "max"]),
-            Kind::Antigravity => {
+            _ => {
                 assert_eq!(first.efforts, ["low", "high"]);
                 assert_eq!(first.effort.as_deref(), Some("high"));
                 assert!(about.models[1].efforts.is_empty());
             }
         }
         assert!(
-            !probe(&pretended(kind, "signed-out"), &own)
+            !probe(&pretended(kind, "signed-out"), &own, false)
                 .unwrap()
                 .signed_in
         );
-        assert!(probe(&pretended(kind, "garbage"), &own).is_err());
+        assert!(probe(&pretended(kind, "garbage"), &own, false).is_err());
 
         // Another version than those that were tried changes nothing, and Antigravity's rules are trusted in none.
         let new = of_version(
@@ -913,7 +934,7 @@ fn a_program_says_what_it_offers() {
                 "99.0.0"
             },
         );
-        let held = probe(&new, &own).unwrap();
+        let held = probe(&new, &own, false).unwrap();
         let can = held.can;
         assert!(!new.tried() && !held.trusted && !can.change && !can.command && !can.outside);
         assert_eq!(can.read, kind != Kind::Antigravity);
@@ -923,7 +944,7 @@ fn a_program_says_what_it_offers() {
             version: new.version.clone(),
             allow,
         };
-        let allowed = probe(&new.clone().under(&[says(true)]), &own).unwrap();
+        let allowed = probe(&new.clone().under(&[says(true)]), &own, false).unwrap();
         assert!(allowed.trusted);
         assert_eq!(allowed.can, about.can);
         // One that an administrator stopped is held to reading, though it was tried.
@@ -931,12 +952,251 @@ fn a_program_says_what_it_offers() {
             version: pretended(kind, "well").version,
             ..says(false)
         }]);
-        assert!(stopped.stopped() && !probe(&stopped, &own).unwrap().can.change);
+        assert!(stopped.stopped() && !probe(&stopped, &own, false).unwrap().can.change);
     });
     // The sandbox of a newer Codex is tried by itself, so nobody has to allow it.
     let place = Place::new();
     let newer = of_version(Kind::Codex, "well", "0.190.0-alpha.2");
-    assert!(newer.tried() && probe(&newer, &place.at("own")).unwrap().can.change);
+    assert!(newer.tried() && probe(&newer, &place.at("own"), false).unwrap().can.change);
+}
+
+#[test]
+fn in_the_terminal_a_program_is_started_as_its_person_starts_it() {
+    for kind in Kind::ALL {
+        let place = Place::new();
+        let task = Task {
+            terminal: true,
+            choice: Choice {
+                model: Some("plain".into()),
+                ..Choice::default()
+            },
+            // Nothing of this is left where it runs as in the terminal.
+            changes: true,
+            outside: true,
+            ..place.task()
+        };
+        let home = place.at("home").to_string_lossy().into_owned();
+        let around = [
+            ("HOME", home.as_str()),
+            ("THEIR_KEY", "quince"),
+            ("no_proxy", "example.com"),
+        ];
+        let program = among(pretended(kind, "tells"), &around);
+        let run = start(&program, task, quick()).unwrap();
+        let End::Done(answer) = all(&run, |_, _| {}).1 else {
+            panic!("an answer")
+        };
+        let about: Value = serde_json::from_str(&answer).unwrap();
+        let variables = about["variables"].to_string();
+        for name in ["HOME", "THEIR_KEY", "NO_PROXY", "no_proxy", "PATH"] {
+            // Windows has one variable for both ways to write it.
+            let has = match cfg!(windows) {
+                true => variables.to_lowercase().contains(&name.to_lowercase()),
+                false => variables.contains(&format!("\"{name}\"")),
+            };
+            assert!(has, "{name}");
+        }
+        assert!(!variables.contains("GIT_CONFIG_GLOBAL") && !variables.contains("CLAUDECODE"));
+        let arguments: Vec<&str> = about["arguments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        let all = arguments.join(" ");
+        for word in [
+            "--restricted",
+            "--setting-sources",
+            "--strict-mcp-config",
+            "--tools",
+            "--settings",
+            "features.",
+            "permissions",
+            "sandbox",
+            "--gemini-dir",
+        ] {
+            assert!(!all.contains(word), "{all}");
+        }
+        let told = match kind {
+            Kind::Codex => {
+                let held = &about["held"];
+                assert_eq!(arguments, ["app-server"]);
+                assert!(held["approvalPolicy"].is_null() && held["sandbox"].is_null());
+                assert_eq!(
+                    (&held["config"], &held["model"]),
+                    (&json!({}), &json!("plain"))
+                );
+                held["developerInstructions"].as_str().unwrap().to_owned()
+            }
+            Kind::Claude => {
+                assert!(all.contains("--model=plain"));
+                about["instructions"].as_str().unwrap().to_owned()
+            }
+            _ => {
+                let id = if kind == Kind::Antigravity {
+                    "model"
+                } else {
+                    "llm"
+                };
+                let last = arguments.last().unwrap();
+                assert_eq!(*last, format!("\"{id}\"=\"plain\""));
+                assert!(!all.contains("\"mode\"="));
+                about["prompt"].as_str().unwrap().to_owned()
+            }
+        };
+        assert!(
+            told.contains("Be brief.") && !told.contains("sandbox"),
+            "{told}"
+        );
+        assert!(!place.at("own/antigravity").exists() && !place.at("own/claude.json").exists());
+    }
+}
+
+#[test]
+fn in_the_terminal_each_question_of_a_program_goes_to_its_person() {
+    for kind in Kind::ALL {
+        for allow in [true, false] {
+            let place = Place::new();
+            let task = Task {
+                terminal: true,
+                ..place.task()
+            };
+            let run = start(&pretended(kind, "own"), task, quick()).unwrap();
+            let (events, end) = all(&run, |run, event| {
+                if let Event::Ask {
+                    id,
+                    act,
+                    title,
+                    outside,
+                    ..
+                } = event
+                {
+                    let asked = (*act, title.as_str(), *outside);
+                    assert_eq!(asked, (Act::Command, "echo hello > made.txt", true));
+                    assert!(!place.folder().join("made.txt").exists());
+                    run.answer(id, allow);
+                }
+            });
+            assert_eq!(end, End::Done(allow.to_string()), "{}", kind.name());
+            assert_eq!(asks(&events), 1);
+            // The question stands for the beginning, and the end says how it went.
+            let ends: Vec<_> = steps(&events)
+                .into_iter()
+                .map(|(.., ended)| ended)
+                .collect();
+            assert_eq!(ends, [Some(allow)], "{}", kind.name());
+        }
+        // One of a server that its person set up, which this client knows nothing of.
+        let place = Place::new();
+        let task = Task {
+            terminal: true,
+            tools: vec![Tool {
+                name: "notes.note".into(),
+                description: String::new(),
+                input: json!({}),
+                read_only: false,
+            }],
+            ..place.task()
+        };
+        let run = start(&pretended(kind, "own-server"), task, quick()).unwrap();
+        let (events, end) = all(&run, |run, event| {
+            if let Event::Ask {
+                id,
+                act,
+                title,
+                detail,
+                ..
+            } = event
+            {
+                assert_eq!(*act, Act::Other);
+                assert!(title.starts_with("tracker: "), "{title}");
+                assert!(detail.as_ref().unwrap().contains("\"id\": 7"));
+                run.answer(id, true);
+            }
+        });
+        assert_eq!(asks(&events), 1);
+        let End::Done(said) = end else {
+            panic!("{end:?}")
+        };
+        assert!(["accept", "allow", "yes"].contains(&said.as_str()));
+    }
+}
+
+#[test]
+fn a_change_of_a_helper_is_shown_and_no_key_is_told() {
+    let place = Place::new();
+    let task = Task {
+        terminal: true,
+        ..place.task()
+    };
+    let run = start(&pretended(Kind::Codex, "own-helper"), task, quick()).unwrap();
+    let (events, end) = all(&run, |run, event| {
+        if let Event::Ask {
+            id, title, detail, ..
+        } = event
+        {
+            assert!(title.ends_with("b.txt"), "{title}");
+            assert!(detail.as_ref().unwrap().contains("beta"));
+            run.answer(id, true);
+        }
+    });
+    // Nobody is asked for a change that cannot be shown.
+    assert_eq!(asks(&events), 1);
+    assert_eq!(end, End::Done("[true, false]".into()));
+    let said = steps(&events);
+    assert_eq!(said[0].2, "GH_TOKEN=ghp_\u{2026} gh api user");
+}
+
+#[test]
+fn in_the_terminal_nothing_is_tried_of_what_holds_a_program() {
+    for kind in Kind::ALL {
+        let place = Place::new();
+        // One whose sandbox leaks, and in a version that nobody tried.
+        for (manner, version) in [("leaks", "0.0.1"), ("well", "9000.1.0")] {
+            let about = probe(&of_version(kind, manner, version), &place.at("own"), true).unwrap();
+            assert!(about.signed_in && about.models[0].preset);
+            assert_eq!(about.can, ows_harness::Can::default());
+        }
+        let gone = probe(&pretended(kind, "signed-out"), &place.at("own"), true).unwrap();
+        assert!(!gone.signed_in);
+        if kind.holds() {
+            // One for each way to speak: it takes a while until enough was said that means nothing.
+            assert!(probe(&pretended(kind, "garbage"), &place.at("own"), true).is_err());
+        } else {
+            let program = pretended(kind, "well");
+            assert_eq!(
+                probe(&program, &place.at("own"), false).err(),
+                Some(Problem::Loose)
+            );
+            let run = start(&program, place.task(), quick());
+            assert_eq!(run.err(), Some(Problem::Loose));
+            // The workspace's tools are what it is there for.
+            let without = probe(&pretended(kind, "without-tools"), &place.at("own"), true);
+            assert_eq!(without.err(), Some(Problem::Unfit));
+        }
+    }
+}
+
+#[test]
+fn what_a_program_made_without_a_folder_stays_in_the_terminal() {
+    for terminal in [true, false] {
+        let place = Place::new();
+        let task = || Task {
+            folder: None,
+            terminal,
+            ..place.task()
+        };
+        let run = start(&pretended(Kind::Codex, "well"), task(), quick()).unwrap();
+        all(&run, |_, _| {});
+        drop(run);
+        let made = place
+            .at(if terminal { "own/files" } else { "own/work" })
+            .join("made.txt");
+        fs::write(&made, "hello").unwrap();
+        let run = start(&pretended(Kind::Codex, "well"), task(), quick()).unwrap();
+        all(&run, |_, _| {});
+        assert_eq!(made.exists(), terminal);
+    }
 }
 
 #[test]

@@ -49,6 +49,8 @@ pub struct Checked {
     pub change: bool,
     pub command: bool,
     pub outside: bool,
+    /// It was looked at as it runs in the person's own terminal, where nothing of the three above was tried.
+    pub terminal: bool,
     pub trouble: Option<Trouble>,
     /// In seconds since 1970.
     pub at: u64,
@@ -65,6 +67,8 @@ pub struct Thread {
     /// what a thread has at hand is settled at its beginning.
     pub changes: bool,
     pub outside: bool,
+    /// Or as in the person's own terminal, whose threads know other settings.
+    pub terminal: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -160,6 +164,8 @@ struct Line {
     said: Mutex<Reported>,
     /// It is to be looked at now, whatever was found before.
     anew: AtomicBool,
+    /// Whether the workspace has it run as in the person's own terminal, once it said so.
+    terminal: Mutex<Option<bool>>,
     over: AtomicBool,
 }
 
@@ -273,6 +279,7 @@ impl Runner {
                     queue: Mutex::default(),
                     said: Mutex::default(),
                     anew: AtomicBool::new(false),
+                    terminal: Mutex::default(),
                     over: AtomicBool::new(false),
                 }),
             });
@@ -421,7 +428,10 @@ impl Shared {
                 if let Some(now) = now {
                     line.said.lock().unwrap().told = Some(now);
                 }
-                self.rule(answer.versions);
+                if !answer.refused {
+                    self.rule(answer.versions);
+                    self.runs_as(line, answer.terminal);
+                }
                 for task in answer.tasks {
                     self.queue(line, &task);
                 }
@@ -437,6 +447,16 @@ impl Shared {
                 true
             }
             Err(Unheard::Offline | Unheard::SignedOut) => false,
+        }
+    }
+
+    /// Takes how the program is to run now. What was found of the other way says nothing of this one.
+    fn runs_as(&self, line: &Line, terminal: bool) {
+        let before = line.terminal.lock().unwrap().replace(terminal);
+        let found = line.kept().checked.as_ref().map(|checked| checked.terminal);
+        if before.or(found).is_some_and(|before| before != terminal) {
+            line.anew.store(true, Ordering::Release);
+            self.watch.ring();
         }
     }
 
@@ -512,9 +532,12 @@ impl Shared {
     /// Finds the programs of these connections, and asks each what it offers. No model is asked.
     fn look(self: &Arc<Self>, lines: &[Arc<Line>]) {
         // What a version may do is heard first, or a program would be shown as held to reading for a moment.
-        let unheard = self.rulings.lock().unwrap().is_none();
-        if let (true, Some(line)) = (unheard, lines.first()) {
-            self.seen(line);
+        // The same goes for how it runs. Without the network it is looked at as it ran before.
+        for line in lines {
+            let unheard = line.terminal.lock().unwrap().is_none();
+            if unheard || self.rulings.lock().unwrap().is_none() {
+                self.seen(line);
+            }
         }
         let rulings = self.rulings.lock().unwrap().clone().unwrap_or_default();
         let mut kinds: Vec<Kind> = lines.iter().map(|line| line.kind).collect();
@@ -522,24 +545,27 @@ impl Shared {
         kinds.dedup();
         let found = (self.around.look)(&kinds).into_iter();
         let found: Vec<_> = found.map(|program| program.under(&rulings)).collect();
-        let mut asked: HashMap<Kind, Result<crate::Probe, Problem>> = HashMap::new();
+        let mut asked: HashMap<(Kind, bool), Result<crate::Probe, Problem>> = HashMap::new();
         for line in lines {
             line.anew.store(false, Ordering::Release);
             if self.leaves() {
                 return;
             }
             let program = found.iter().find(|program| program.kind == line.kind);
+            let ran = |checked: &Checked| checked.terminal;
+            let terminal = *line.terminal.lock().unwrap();
+            let terminal = terminal.unwrap_or_else(|| line.kept().checked.as_ref().is_none_or(ran));
             let probed = match program {
                 None => Err(Problem::Missing),
                 Some(program) => asked
-                    .entry(line.kind)
+                    .entry((line.kind, terminal))
                     .or_insert_with(|| {
                         let own = self.around.place.join("probe").join(line.kind.id());
-                        probe(program, &own)
+                        probe(program, &own, terminal)
                     })
                     .clone(),
             };
-            self.found(line, program, &probed);
+            self.found(line, program, terminal, &probed);
         }
     }
 
@@ -547,6 +573,7 @@ impl Shared {
         &self,
         line: &Line,
         program: Option<&Program>,
+        terminal: bool,
         probed: &Result<crate::Probe, Problem>,
     ) {
         let Can {
@@ -564,7 +591,7 @@ impl Shared {
             Err(Problem::Missing) => Some(Trouble::Missing),
             Err(_) => Some(Trouble::Failed),
             Ok(probe) if !probe.signed_in => Some(Trouble::SignedOut),
-            Ok(_) if !read || !folder => Some(Trouble::Failed),
+            Ok(_) if !(read || terminal) || !folder => Some(Trouble::Failed),
             Ok(_) => None,
         };
         kept.checked = Some(Checked {
@@ -574,6 +601,7 @@ impl Shared {
             change,
             command,
             outside,
+            terminal,
             trouble,
             at: now(),
         });
@@ -650,12 +678,13 @@ impl Shared {
     }
 }
 
-/// A question without the workspace, to see whether a program answers at all. It has nothing at hand, only reads, and
-/// keeps nothing of it. Once `stop` says so the program is ended, and nobody waits for what it says.
+/// A question without the workspace, to see whether a program answers at all, as it will run: as in the `terminal`, or
+/// held to reading. It gets a no to whatever it asks, and keeps nothing of it. Once `stop` says so the program is ended, and nobody waits for what it says.
 pub fn try_out(
     program: &Program,
     place: &Path,
     folder: Option<&Path>,
+    terminal: bool,
     prompt: &str,
     stop: &AtomicBool,
 ) -> Result<String, Why> {
@@ -663,6 +692,7 @@ pub fn try_out(
         own: place.join("probe").join(program.kind.id()),
         folder: folder.map(Path::to_owned),
         prompt: prompt.to_owned(),
+        terminal,
         ..Task::default()
     };
     let limits = Limits {
