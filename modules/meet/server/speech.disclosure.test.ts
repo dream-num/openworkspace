@@ -207,3 +207,101 @@ test("BP65 Scenario 2: Meet voice agent self-announces as AI on first speech onl
   }
   assert.equal(fourth.spokenText, "Hello, I am Ada's Assistant, an AI assistant in this meeting. Ready to begin.");
 });
+
+test("a prepared greeting never speaks by itself and is checked again for each playback", async (t) => {
+  const delegation = {
+    id: "del-1",
+    role: "host",
+    appointedBy: "ada",
+    agent: { id: "agent-ada", name: "Mochi" },
+  };
+  const host = withAppointment(
+    {
+      workspace: "default",
+      actor: { id: "ada", name: "Ada", kind: "person", agent: { ...delegation.agent, onItsOwn: true } },
+      scopes: ["read", "write"],
+      channel: "page",
+      requestId: "request",
+    },
+    delegation,
+  );
+  const rendered: string[] = [];
+  const played: number[] = [];
+  let held = false;
+  let voice = "one";
+  let profile = "current";
+  let complete = true;
+  const speech = speechCapabilities({
+    models: () =>
+      ({
+        speechProfile: async () => profile,
+        async speakStream(input) {
+          await input.authorize?.();
+          const id = rendered.push(input.text);
+          return {
+            format: "pcm",
+            sampleRate: 24000,
+            audio: (async function* () {
+              yield Buffer.of(id, 0);
+              if (id === 1) {
+                // The first sound must reach RTC before the provider has finished the introduction.
+                await t.waitFor(() => assert.equal(played[0], 1));
+                yield Buffer.of(9, 0);
+              }
+            })(),
+            done: Promise.resolve({ characters: input.text.length, complete }),
+          };
+        },
+      }) satisfies Pick<ModelService, "speakStream" | "speechProfile"> as unknown as ModelService,
+    agents: () =>
+      ({
+        async get() {
+          return { held, state: "listening", participant: { user: delegation.agent } as never };
+        },
+        async say(_workspace, _call, _delegation, utterance) {
+          for await (const chunk of utterance.audio) {
+            played.push(chunk[0]);
+            chunk[0] = 0;
+          }
+          return { utterance: utterance.id, playedMs: 100 };
+        },
+      }) satisfies Pick<CallAgents, "get" | "say"> as unknown as CallAgents,
+    audiences: () => undefined,
+    async inForce() {
+      return { delegation: delegation as never, row: { settings: { voice } } as never, meeting: undefined };
+    },
+  });
+  const input = { call: "call", language: "en", text: "How can I help?" };
+  const say = () => speech.capabilities[0].run(input, host);
+  const preparation = speech.prepare(host, input, t.signal);
+  await t.waitFor(() => assert.equal(rendered.length, 1));
+  assert.deepEqual(played, []);
+  assert.match(rendered[0], /AI assistant/);
+  await say();
+  await preparation;
+  assert.deepEqual(played, [1, 9]);
+  await speech.prepare(host, input, t.signal);
+  assert.equal(rendered[1], input.text);
+  await say();
+  await say();
+  held = true;
+  await assert.rejects(async () => say(), /held/);
+  held = false;
+  assert.deepEqual(played, [1, 9, 2, 2]);
+  voice = "two";
+  await say();
+  voice = "one";
+  profile = "changed";
+  await say();
+  assert.deepEqual(played, [1, 9, 2, 2, 3, 4]);
+  complete = false;
+  await speech.prepare(host, input, t.signal);
+  complete = true;
+  await say();
+  assert.equal(played.at(-1), 6);
+  await speech.prepare(host, input, t.signal);
+  speech.forgetCall(host.workspace, input.call);
+  await say();
+  assert.equal(played.at(-1), 8);
+  assert.match(rendered.at(-1)!, /AI assistant/);
+});

@@ -4,6 +4,10 @@ Meetings with audio, video and screen sharing. Built here, on the calls `modules
 
 [AI meeting notes](../../docs/decisions/0130-meeting-notes-video.md) provide a summary, transcript and one audio replay. New meetings hold minutes for organizer review before posting to a linked conversation. Hosts can opt into automatic posting. **Include video** adds cameras and shared screens to that replay. The player keeps source selection for older and incomplete captures.
 
+On the web and desktop, **Let the agent hear the room** starts checked when the host can use it. The host can clear it before appointing their agent or turn it off later in Host controls. Everyone can see when the agent listens. Taking notes and addressing a private agent through a personal microphone are separate choices (AGH-110, AGH-111).
+
+When a hosting agent listens, say “Hey” and its name. Everyone hears its greeting. With a single Bailian speech model, the first human voice can trigger a metered synthesis of the fixed greeting even if nobody addresses the agent. The first greeting includes an AI introduction. After that introduction, another human turn can prepare the shorter greeting.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

@@ -34,6 +34,7 @@ import {
   CALL_MEETING_INFO,
   CALL_OPEN_QUESTIONS,
   CALL_VOICE_SESSIONS,
+  CALL_WAKE_SPEECH,
 } from "@open-workspace/server-core/call-agents";
 import type { CallVoiceSessions } from "@open-workspace/server-core/call-agents";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
@@ -315,6 +316,7 @@ export const meet: ServerModule = {
     provides: [
       APPOINTMENT_MEETINGS,
       CALL_PRESENTATIONS,
+      CALL_WAKE_SPEECH,
       CALL_AGENDA_NOTES,
       CALL_OPEN_QUESTIONS,
       MEETING_SERIES_MEMORY_POLICY,
@@ -1219,6 +1221,7 @@ export const meet: ServerModule = {
         agent.attendeeNotesPort.markSpokeUpdate(workspace, call, person, spokenText),
       recordAnswer: (caller, record) => answersService!.recordPublicAnswer(caller, record),
     });
+    services.provide(CALL_WAKE_SPEECH, speech);
     answersService = createMeetAnswers({
       repository,
       calls,
