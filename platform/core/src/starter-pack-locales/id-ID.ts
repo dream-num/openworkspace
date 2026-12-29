@@ -1186,9 +1186,9 @@ export default {
   "sales-support.decision.terms":
     "Lab akan mengawasi ekspor 120.000 baris dan mengonfirmasi penghitungannya. Pelanggan tetap harus menandatangani laporan penerimaan.",
   "sales-support.portfolio.inbox": "Meningkatnya masalah pelanggan",
-  "sales-support.portfolio.blocked.title": "Pelabuhan · Pembaruan berisiko",
+  "sales-support.portfolio.blocked.title": "Harbor · Perpanjangan kontrak terancam",
   "sales-support.portfolio.blocked.update":
-    "Harbour ingin membatalkan 40 lisensi. Laporan penggunaan tidak termasuk kedua kantor regional.",
+    "Harbor ingin membatalkan 40 lisensi. Laporan penggunaan tidak mencakup kedua kantor wilayah.",
   "sales-support.portfolio.blocked.reply":
     "Saya menemukan 31 pengguna aktif di sana. Bisakah kami menyertakannya sebelum menelepon pembeli?",
   "sales-support.portfolio.blocked.steps.0": "Catat permintaan pengurangan",
@@ -1311,8 +1311,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Perubahan ruang lingkup proyek",
   "consulting-agency.decision.question":
     "Bahkan setelah menggunakan kembali pekerjaan yang ada, Helios membutuhkan 18 jam tambahan. Apa yang harus kami tawarkan kepada klien?",
-  "consulting-agency.decision.options.0": "Pertahankan kedua bengkel dan kenakan biaya untuk 18 jam tambahan",
-  "consulting-agency.decision.options.1": "Gantikan satu lokakarya dengan ulasan tertulis",
+  "consulting-agency.decision.options.0": "Pertahankan kedua lokakarya dan masukkan 18 jam tambahan dalam penawaran",
+  "consulting-agency.decision.options.1": "Ganti satu lokakarya dengan tinjauan tertulis",
   "consulting-agency.decision.finding":
     "Kami sekarang memperkirakan 338 jam, bukan 320 jam yang disepakati. Semua waktu tambahan digunakan untuk memimpin lokakarya dan menindaklanjutinya.",
   "consulting-agency.decision.arguments.0":
@@ -1378,9 +1378,10 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Tingkat berhenti berlangganan tetap di 0,2% di kedua kelompok. Saya juga memeriksa pratinjau seluler.",
   "marketing-brand.portfolio.trial.steps.0": "Pisahkan daftar pelanggan",
-  "marketing-brand.portfolio.trial.steps.1": "Bandingkan tarif pembukaan dan berhenti berlangganan",
+  "marketing-brand.portfolio.trial.steps.1":
+    "Bandingkan persentase email yang dibuka dan pelanggan yang berhenti berlangganan",
   "marketing-brand.portfolio.trial.steps.2": "Perbarui email selamat datang",
-  "logistics-supply.decision.title": "Memuat dok 3 · Kapasitas cadangan",
+  "logistics-supply.decision.title": "Area muat 3 · Truk cadangan",
   "logistics-supply.decision.question":
     "Hanya 16 dari 32 ruang palet yang dikonfirmasi untuk perjalanan pulang. Berapa banyak truk tambahan yang harus kita pesan untuk pukul 17:30?",
   "logistics-supply.decision.options.0": "Pesan enam truk dan batalkan satu saat pengemudi tiba",
@@ -1454,23 +1455,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Keluarkan daftar bahan finishing",
   "healthcare-clinic.decision.title": "Sarung tangan · Pengiriman sebagian",
   "healthcare-clinic.decision.question":
-    "Kami hanya menerima 12 dari 18 kotak. Bagaimana kita mendapatkan 12 kotak yang masih kita perlukan untuk mencapai 120?",
-  "healthcare-clinic.decision.options.0": "Pesan dua karton berisi sepuluh kotak sekarang",
-  "healthcare-clinic.decision.options.1": "Pesan satu karton dan centang enam kotak terakhir",
+    "Hanya 12 dari 18 kotak yang diterima. Bagaimana kita memenuhi kekurangan 12 kotak agar stok mencapai 120?",
+  "healthcare-clinic.decision.options.0": "Pesan dua karton sekarang, total 20 kotak",
+  "healthcare-clinic.decision.options.1": "Pesan satu karton dan periksa label enam kotak tersisa",
   "healthcare-clinic.decision.finding":
-    "Kami memiliki 96 kotak dan menerima 12 kotak lagi. Label pada enam kotak berbeda dengan daftar kemasan. Kami menyisihkan kotak-kotak itu.",
+    "Stok awal 96 kotak, lalu kami menerima 12 kotak lagi. Enam kotak lainnya kami pisahkan karena label tidak sesuai dengan surat jalan.",
   "healthcare-clinic.decision.arguments.0":
-    "Setiap karton berisi sepuluh kotak. Dua karton akan menjadikan totalnya menjadi 128 tanpa menghitung kotak yang disengketakan.",
+    "Satu karton berisi sepuluh kotak. Dengan dua karton, stok menjadi 128 kotak tanpa menghitung enam kotak yang belum diperiksa.",
   "healthcare-clinic.decision.arguments.1":
-    "Pemasok dapat memperbaiki daftar pengepakan sebelum batas waktu berikutnya. Jika kita menerima keenam kotak tersebut, satu karton lagi akan menambah jumlah kita menjadi 124.",
+    "Pemasok bisa memperbaiki surat jalan sebelum batas pesanan berikutnya. Jika keenam kotak diterima, tambahan satu karton membuat stok menjadi 124.",
   "healthcare-clinic.decision.check":
-    "Saya hanya akan mencatat jumlah yang ditandatangani dan menyimpan enam kotak dari stok yang tersedia sampai diverifikasi.",
-  "healthcare-clinic.decision.steps.0": "Pisahkan enam kotak yang tidak cocok",
-  "healthcare-clinic.decision.steps.1": "Konfirmasikan berapa banyak karton yang akan dipesan",
-  "healthcare-clinic.decision.steps.2": "Rekonsiliasi slip pengepakan yang telah diperbaiki",
-  "healthcare-clinic.decision.service": "Sarung Tangan · Pengiriman karton kedua",
+    "Saya hanya akan mencatat jumlah yang sudah diterima. Enam kotak itu belum termasuk stok tersedia sampai selesai diperiksa.",
+  "healthcare-clinic.decision.steps.0": "Pisahkan enam kotak yang labelnya tidak sesuai",
+  "healthcare-clinic.decision.steps.1": "Pastikan jumlah karton yang akan dipesan",
+  "healthcare-clinic.decision.steps.2": "Cocokkan surat jalan yang sudah diperbaiki",
+  "healthcare-clinic.decision.service": "Sarung tangan · Pengiriman karton kedua",
   "healthcare-clinic.decision.terms":
-    "Harga sudah termasuk pengiriman terpisah dari karton kedua jika kami tidak dapat menerima enam kotak sebelum batas waktu.",
+    "Penawaran ini mencakup pengiriman terpisah untuk karton kedua jika enam kotak belum bisa diterima sebelum batas waktu.",
   "healthcare-clinic.portfolio.inbox": "Tim penerima tamu",
   "healthcare-clinic.portfolio.blocked.title": "Sayap Barat · Pemesanan kamar bentrok",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1492,7 +1493,7 @@ export default {
   "education-training.decision.question":
     "Dua dari empat siswa yang berganti kelompok kini memiliki kelas wajib pada waktu yang bersamaan. Bagaimana semua siswa yang berjumlah 54 orang dapat hadir?",
   "education-training.decision.options.0": "Perpanjang sesi praktik untuk dua siswa",
-  "education-training.decision.options.1": "Aturlah dua pertukaran sukarela antar kelompok",
+  "education-training.decision.options.1": "Atur dua pasang peserta yang bersedia bertukar jadwal antarkelompok",
   "education-training.decision.finding":
     "Kami memiliki 50 tempat dan dua transfer yang dikonfirmasi. Dua siswa lainnya tidak boleh melewatkan seminar wajib mereka.",
   "education-training.decision.arguments.0":
@@ -1526,7 +1527,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Bagikan enam contoh pengajaran",
   "simulated-company.decision.title": "Globex · Reservasi lisensi",
   "simulated-company.decision.question":
-    "Globex mengonfirmasi 250 lisensi dan menginginkan 50 lisensi cadangan. Bagaimana kami bisa meluncurkannya tepat waktu di bulan November?",
+    "Globex telah mengonfirmasi 250 lisensi dan meminta 50 lisensi tambahan sebagai cadangan. Bagaimana kita memastikan peluncuran tepat waktu pada bulan November?",
   "simulated-company.decision.options.0": "Pesan 250 lisensi dan tambahkan lebih banyak sesuai kebutuhan",
   "simulated-company.decision.options.1": "Cadangan 300 lisensi dan biarkan 50 tidak aktif",
   "simulated-company.decision.finding":

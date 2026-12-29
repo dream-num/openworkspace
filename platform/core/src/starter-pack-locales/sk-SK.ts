@@ -1181,9 +1181,9 @@ export default {
   "sales-support.decision.terms":
     "Laboratórium bude dohliadať na export 120 000 riadkov a potvrdí počet. Zákazník musí ešte podpísať protokol o prijatí.",
   "sales-support.portfolio.inbox": "Eskalované problémy zákazníkov",
-  "sales-support.portfolio.blocked.title": "Prístav · Obnova je ohrozená",
+  "sales-support.portfolio.blocked.title": "Harbor · Obnovenie zmluvy v ohrození",
   "sales-support.portfolio.blocked.update":
-    "Prístav chce zrušiť 40 licencií. Správa o používaní nezahŕňa obe regionálne kancelárie.",
+    "Harbor chce zrušiť 40 licencií. V prehľade využitia chýbajú obe regionálne kancelárie.",
   "sales-support.portfolio.blocked.reply":
     "Našiel som tam 31 aktívnych užívateľov. Môžeme ich zahrnúť pred hovorom s kupujúcim?",
   "sales-support.portfolio.blocked.steps.0": "Zapíšte žiadosť o zníženie",
@@ -1250,7 +1250,7 @@ export default {
   "legal-procurement.decision.terms":
     "Cenová ponuka zahŕňa štyri licencie na jeden mesiac bez automatického obnovovania. Použite ho iba v prípade odmietnutia výnimky.",
   "legal-procurement.portfolio.inbox": "Tím pre hodnotenie dodávateľov",
-  "legal-procurement.portfolio.blocked.title": "Orchard · Chýbajúca príloha zmluvy",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Chýba príloha zmluvy",
   "legal-procurement.portfolio.blocked.update":
     "Dopravca prisľúbil odpoveď do dvoch hodín. V podpísanej zmluve sú ešte špecifikované štyri hodiny.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1302,8 +1302,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Zmena rozsahu projektu",
   "consulting-agency.decision.question":
     "Aj po opätovnom použití existujúcej práce potrebuje Helios 18 hodín navyše. Čo by sme mali klientovi ponúknuť?",
-  "consulting-agency.decision.options.0": "Ponechajte si obe dielne a nabíjajte ďalších 18 hodín",
-  "consulting-agency.decision.options.1": "Nahraďte jeden workshop písomnou recenziou",
+  "consulting-agency.decision.options.0": "Ponechať oba workshopy a do ponuky zahrnúť ďalších 18 hodín",
+  "consulting-agency.decision.options.1": "Nahradiť jeden workshop písomným hodnotením",
   "consulting-agency.decision.finding":
     "Teraz odhadujeme 338 hodín namiesto dohodnutých 320 hodín. Všetok čas navyše je určený na vedenie workshopov a sledovanie.",
   "consulting-agency.decision.arguments.0":
@@ -1367,9 +1367,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Miera odhlásenia zostala v oboch skupinách na úrovni 0,2 %. Pozrel som si aj náhľad na mobil.",
   "marketing-brand.portfolio.trial.steps.0": "Rozdeľte zoznam predplatiteľov",
-  "marketing-brand.portfolio.trial.steps.1": "Porovnajte ceny za otvorenie a odhlásenie",
+  "marketing-brand.portfolio.trial.steps.1": "Porovnať mieru otvorenia správ a mieru odhlásenia z odberu",
   "marketing-brand.portfolio.trial.steps.2": "Aktualizujte uvítacie e-maily",
-  "logistics-supply.decision.title": "Nakladacia stanica 3 · Záložná kapacita",
+  "logistics-supply.decision.title": "Nakladacia rampa 3 · Záložné nákladné vozidlá",
   "logistics-supply.decision.question":
     "Pre spiatočnú cestu je potvrdených iba 16 z 32 paletových miest. Koľko kamiónov navyše máme rezervovať na 17:30?",
   "logistics-supply.decision.options.0": "Zarezervujte si šesť kamiónov a jeden zrušte, keď príde vodič",
@@ -1438,23 +1438,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Vydajte zoznam dokončovacích materiálov",
   "healthcare-clinic.decision.title": "Rukavice · Čiastočná dodávka",
   "healthcare-clinic.decision.question":
-    "Prijali sme len 12 z 18 boxov. Ako získame 12 boxov, ktoré ešte potrebujeme, aby sme dosiahli 120?",
-  "healthcare-clinic.decision.options.0": "Objednajte si hneď dva kartóny po desiatich škatuliach",
-  "healthcare-clinic.decision.options.1": "Objednajte si jeden kartón a začiarknite posledných šesť políčok",
+    "Z 18 balení sme prijali iba 12. Ako doplníme chýbajúcich 12 balení do celkového počtu 120?",
+  "healthcare-clinic.decision.options.0": "Objednať hneď dva kartóny, spolu 20 balení",
+  "healthcare-clinic.decision.options.1": "Objednať jeden kartón a overiť štítky zvyšných šiestich balení",
   "healthcare-clinic.decision.finding":
-    "Mali sme 96 boxov a prijali sme ďalších 12. Štítky na šiestich škatuliach sa líšia od baliaceho zoznamu. Tie krabice sme odložili bokom.",
+    "K 96 baleniam na sklade pribudlo 12 prijatých. Ďalších šesť sme odložili, pretože štítky nesúhlasia s dodacím listom.",
   "healthcare-clinic.decision.arguments.0":
-    "Každý kartón obsahuje desať škatúľ. Dva kartóny by zvýšili celkový počet na 128 bez započítania sporných škatúľ.",
+    "Jeden kartón obsahuje desať balení. S dvoma kartónmi budeme mať 128 balení aj bez sporných šiestich.",
   "healthcare-clinic.decision.arguments.1":
-    "Dodávateľ môže opraviť baliaci list pred ďalším termínom. Ak prijmeme všetkých šesť škatúľ, ďalší kartón nás privedie na 124.",
+    "Dodávateľ môže opraviť dodací list pred ďalšou uzávierkou. Ak prijmeme všetkých šesť balení, s jedným kartónom navyše ich budeme mať 124.",
   "healthcare-clinic.decision.check":
-    "Zaznamenám iba podpísané množstvá a ponechám šesť krabíc mimo dostupného skladu až do overenia.",
-  "healthcare-clinic.decision.steps.0": "Oddeľte šesť nezhodných políčok",
-  "healthcare-clinic.decision.steps.1": "Potvrďte, koľko kartónov chcete objednať",
-  "healthcare-clinic.decision.steps.2": "Zosúladiť opravený baliaci list",
+    "Zaúčtujem len potvrdené množstvá. Šesť balení do overenia nezapočítam do dostupných zásob.",
+  "healthcare-clinic.decision.steps.0": "Odložiť šesť balení s nesúladom štítkov",
+  "healthcare-clinic.decision.steps.1": "Potvrdiť počet objednávaných kartónov",
+  "healthcare-clinic.decision.steps.2": "Skontrolovať opravený dodací list",
   "healthcare-clinic.decision.service": "Rukavice · Dodanie druhého kartónu",
   "healthcare-clinic.decision.terms":
-    "Cena zahŕňa samostatnú dodávku druhého kartónu, ak nemôžeme prijať šesť krabíc pred termínom.",
+    "Ponuka zahŕňa samostatné doručenie druhého kartónu, ak do uzávierky nebudeme môcť prijať šesť balení.",
   "healthcare-clinic.portfolio.inbox": "Recepčný tím",
   "healthcare-clinic.portfolio.blocked.title": "Západné krídlo · Konfliktné rezervácie izieb",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1476,7 +1476,7 @@ export default {
   "education-training.decision.question":
     "Dvaja zo štyroch študentov, ktorí si menia skupiny, majú teraz povinnú hodinu súčasne. Ako sa môže zúčastniť všetkých 54 študentov?",
   "education-training.decision.options.0": "Rozšírte praktickú časť pre dvoch študentov",
-  "education-training.decision.options.1": "Usporiadajte dve dobrovoľné výmeny medzi skupinami",
+  "education-training.decision.options.1": "Dohodnúť dve dobrovoľné výmeny miest medzi skupinami",
   "education-training.decision.finding":
     "Máme 50 miest a dva potvrdené prestupy. Ďalší dvaja študenti nemôžu chýbať na svojom povinnom seminári.",
   "education-training.decision.arguments.0":
@@ -1510,7 +1510,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Zdieľajte šesť príkladov výučby",
   "simulated-company.decision.title": "Globex · Rezervácia licencie",
   "simulated-company.decision.question":
-    "Globex potvrdil 250 licencií a 50 chce do zálohy. Ako môžeme spustiť načas v novembri?",
+    "Globex potvrdil 250 licencií a chce ďalších 50 do rezervy. Ako zabezpečíme spustenie v novembri?",
   "simulated-company.decision.options.0": "Rezervujte si 250 licencií a podľa potreby pridajte ďalšie",
   "simulated-company.decision.options.1": "Zarezervujte si 300 licencií a 50 ponechajte neaktívnych",
   "simulated-company.decision.finding":

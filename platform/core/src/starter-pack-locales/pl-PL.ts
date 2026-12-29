@@ -1188,9 +1188,9 @@ export default {
   "sales-support.decision.terms":
     "Laboratorium będzie nadzorować eksport 120 000 wierszy i potwierdza zliczenie. Klient musi jeszcze podpisać protokół odbioru.",
   "sales-support.portfolio.inbox": "Eskalacja problemów klientów",
-  "sales-support.portfolio.blocked.title": "Port · Odnowienie zagrożone",
+  "sales-support.portfolio.blocked.title": "Harbor · Zagrożone przedłużenie umowy",
   "sales-support.portfolio.blocked.update":
-    "Harbour chce anulować 40 licencji. Raport użytkowania nie obejmuje obu biur regionalnych.",
+    "Harbor chce zrezygnować z 40 licencji. Raport wykorzystania nie uwzględnia obu biur regionalnych.",
   "sales-support.portfolio.blocked.reply":
     "Znalazłem tam 31 aktywnych użytkowników. Czy możemy je uwzględnić przed rozmową z kupującym?",
   "sales-support.portfolio.blocked.steps.0": "Zarejestruj żądanie redukcji",
@@ -1259,7 +1259,7 @@ export default {
   "legal-procurement.decision.terms":
     "Oferta obejmuje cztery licencje na jeden miesiąc bez automatycznego odnawiania. Użyj go tylko w przypadku odmowy zwolnienia.",
   "legal-procurement.portfolio.inbox": "Zespół ds. przeglądu dostawców",
-  "legal-procurement.portfolio.blocked.title": "Sad · Brakujący załącznik do umowy",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Brakujący załącznik do umowy",
   "legal-procurement.portfolio.blocked.update":
     "Przewoźnik obiecał odpowiedzieć w ciągu dwóch godzin. Podpisana umowa nadal określa cztery godziny.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1302,7 +1302,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "Hrabia zwrócił zapasy",
   "retail-ops.portfolio.blocked.steps.1": "Śledź trzy znaczniki wymiany",
   "retail-ops.portfolio.blocked.steps.2": "Zamknij księgę zwrotów",
-  "retail-ops.portfolio.trial.title": "Nad rzeką · Tymczasowe otwarcie sklepu",
+  "retail-ops.portfolio.trial.title": "Riverside · Tymczasowe otwarcie sklepu",
   "retail-ops.portfolio.trial.update":
     "Otwarcie próbne przyciągnęło 260 gości. Przeniesienie kasy skróciło czas oczekiwania do czterech minut.",
   "retail-ops.portfolio.trial.reply": "Nowe znaki już są. Zarezerwowałem drugą kasę na weekend.",
@@ -1312,8 +1312,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Zmiana zakresu projektu",
   "consulting-agency.decision.question":
     "Nawet po ponownym wykorzystaniu dotychczasowej pracy Helios potrzebuje 18 dodatkowych godzin. Co powinniśmy zaoferować klientowi?",
-  "consulting-agency.decision.options.0": "Zachowaj oba warsztaty i ładuj je przez 18 dodatkowych godzin",
-  "consulting-agency.decision.options.1": "Zastąp jeden warsztat pisemną recenzją",
+  "consulting-agency.decision.options.0": "Zachować oba warsztaty i uwzględnić w wycenie dodatkowe 18 godzin",
+  "consulting-agency.decision.options.1": "Zastąpić jeden warsztat pisemną oceną",
   "consulting-agency.decision.finding":
     "Obecnie szacujemy, że będzie to 338 godzin zamiast uzgodnionych 320. Cały dodatkowy czas przeznaczony jest na prowadzenie warsztatów i śledzenie ich.",
   "consulting-agency.decision.arguments.0":
@@ -1336,7 +1336,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "Indeks 16 transkrypcji",
   "consulting-agency.portfolio.blocked.steps.1": "Zaplanuj rozmowy kwalifikacyjne z czterema menedżerami sklepów",
   "consulting-agency.portfolio.blocked.steps.2": "Sprawdź wyniki badań terenowych",
-  "consulting-agency.portfolio.trial.title": "Szczyt · Warsztaty cenowe",
+  "consulting-agency.portfolio.trial.title": "Summit · Warsztaty cenowe",
   "consulting-agency.portfolio.trial.update":
     "Sześć zespołów przetestowało trzy oferty. Cztery wybrały opcję środkową ze względu na godziny wsparcia.",
   "consulting-agency.portfolio.trial.reply":
@@ -1378,9 +1378,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Wskaźnik rezygnacji w obu grupach utrzymał się na poziomie 0,2%. Sprawdziłem też podgląd mobilny.",
   "marketing-brand.portfolio.trial.steps.0": "Podziel listę subskrybentów",
-  "marketing-brand.portfolio.trial.steps.1": "Porównaj stawki za otwarcie i rezygnację z subskrypcji",
+  "marketing-brand.portfolio.trial.steps.1": "Porównać wskaźniki otwarć i rezygnacji z subskrypcji",
   "marketing-brand.portfolio.trial.steps.2": "Zaktualizuj e-maile powitalne",
-  "logistics-supply.decision.title": "Dok załadunkowy 3 · Pojemność rezerwowa",
+  "logistics-supply.decision.title": "Rampa 3 · Zapasowe ciężarówki",
   "logistics-supply.decision.question":
     "Tylko 16 z 32 miejsc paletowych zostało potwierdzonych na podróż powrotną. Ile dodatkowych ciężarówek powinniśmy zarezerwować na 17:30?",
   "logistics-supply.decision.options.0": "Zarezerwuj sześć ciężarówek i anuluj jedną po przybyciu kierowcy",
@@ -1453,23 +1453,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Wydaj listę materiałów wykończeniowych",
   "healthcare-clinic.decision.title": "Rękawiczki · Dostawa częściowa",
   "healthcare-clinic.decision.question":
-    "Przyjęliśmy tylko 12 z 18 pudełek. Jak zdobyć 12 pudełek, których potrzebujemy, aby osiągnąć 120?",
-  "healthcare-clinic.decision.options.0": "Zamów teraz dwa kartony po dziesięć pudełek",
-  "healthcare-clinic.decision.options.1": "Zamów jeden karton i zaznacz sześć ostatnich pól",
+    "Przyjęliśmy tylko 12 z 18 opakowań. Jak uzupełnić brakujące 12, aby mieć 120?",
+  "healthcare-clinic.decision.options.0": "Zamówić teraz dwa kartony, łącznie 20 opakowań",
+  "healthcare-clinic.decision.options.1": "Zamówić jeden karton i sprawdzić etykiety pozostałych sześciu opakowań",
   "healthcare-clinic.decision.finding":
-    "Mieliśmy 96 pudełek i przyjęliśmy 12 kolejnych. Etykiety na sześciu pudełkach różnią się od listu przewozowego. Odłożyliśmy te pudełka na bok.",
+    "Do 96 opakowań w magazynie doszło 12 przyjętych. Odłożyliśmy pozostałe sześć, bo etykiety nie zgadzają się z dokumentem dostawy.",
   "healthcare-clinic.decision.arguments.0":
-    "W każdym kartonie znajduje się dziesięć pudełek. Dwa kartony dałyby w sumie 128, nie licząc spornych pudełek.",
+    "Jeden karton zawiera dziesięć opakowań. Dwa kartony dadzą nam 128 opakowań, nawet bez tych sześciu.",
   "healthcare-clinic.decision.arguments.1":
-    "Dostawca może poprawić listę przewozową przed upływem kolejnego terminu. Jeśli przyjmiemy wszystkie sześć pudełek, jeden karton więcej doprowadzi nas do 124.",
+    "Dostawca może poprawić dokument przed kolejnym terminem zamówienia. Jeśli przyjmiemy wszystkie sześć opakowań, z jednym dodatkowym kartonem będziemy mieć 124.",
   "healthcare-clinic.decision.check":
-    "Będę rejestrował tylko podpisane ilości i nie będzie dostępnych sześciu pudełek do czasu weryfikacji.",
-  "healthcare-clinic.decision.steps.0": "Oddziel sześć niedopasowanych pudełek",
-  "healthcare-clinic.decision.steps.1": "Potwierdź, ile kartonów zamówić",
-  "healthcare-clinic.decision.steps.2": "Uzgodnij poprawiony list przewozowy",
+    "Zapiszę tylko potwierdzone ilości. Sześciu opakowań nie wliczę do dostępnych zapasów przed sprawdzeniem.",
+  "healthcare-clinic.decision.steps.0": "Odłożyć sześć opakowań z niezgodnymi etykietami",
+  "healthcare-clinic.decision.steps.1": "Potwierdzić liczbę zamawianych kartonów",
+  "healthcare-clinic.decision.steps.2": "Sprawdzić poprawiony dokument dostawy",
   "healthcare-clinic.decision.service": "Rękawiczki · Dostawa drugiego kartonu",
   "healthcare-clinic.decision.terms":
-    "Cena obejmuje oddzielną dostawę drugiego kartonu w przypadku braku możliwości przyjęcia sześciu pudełek w wyznaczonym terminie.",
+    "Wycena obejmuje oddzielną dostawę drugiego kartonu, jeśli nie zdołamy na czas przyjąć sześciu opakowań.",
   "healthcare-clinic.portfolio.inbox": "Zespół recepcyjny",
   "healthcare-clinic.portfolio.blocked.title": "Skrzydło zachodnie · Sprzeczne rezerwacje pokoi",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1491,7 +1491,7 @@ export default {
   "education-training.decision.question":
     "Dwóch z czterech uczniów zmieniających grupy ma obecnie obowiązkowe zajęcia w tym samym czasie. Jak wszyscy 54 uczniowie mogą wziąć udział w zajęciach?",
   "education-training.decision.options.0": "Przedłużenie sesji praktycznej dla dwóch uczniów",
-  "education-training.decision.options.1": "Zorganizuj dwie dobrowolne wymiany pomiędzy grupami",
+  "education-training.decision.options.1": "Zorganizować dwie dobrowolne zamiany miejsc między grupami",
   "education-training.decision.finding":
     "Mamy 50 miejsc i dwa potwierdzone transfery. Pozostała dwójka studentów nie może opuścić wymaganego seminarium.",
   "education-training.decision.arguments.0":
@@ -1525,7 +1525,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Podziel się sześcioma przykładami nauczania",
   "simulated-company.decision.title": "Globex · Zastrzeżenie licencji",
   "simulated-company.decision.question":
-    "Globex potwierdził 250 licencji i chce 50 w rezerwie. Jak wystartować na czas w listopadzie?",
+    "Firma Globex potwierdziła zamówienie 250 licencji i chce zachować jeszcze 50 w rezerwie. Jak zapewnić start w listopadzie?",
   "simulated-company.decision.options.0": "Zarezerwuj 250 licencji i dodaj więcej, jeśli zajdzie taka potrzeba",
   "simulated-company.decision.options.1": "Zarezerwuj 300 licencji i pozostaw 50 nieaktywnych",
   "simulated-company.decision.finding":

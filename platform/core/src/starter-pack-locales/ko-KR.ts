@@ -1038,7 +1038,7 @@ export default {
   "finance.decision.terms":
     "은행은 마감 전에 서명된 급여 확인서를 반환하는 경우에만 비용을 청구합니다. 표준 사본은 내일 도착합니다.",
   "finance.portfolio.inbox": "거래 내역 대사팀",
-  "finance.portfolio.blocked.title": "리버사이드 · 할당되지 않은 결제",
+  "finance.portfolio.blocked.title": "Riverside · 할당되지 않은 결제",
   "finance.portfolio.blocked.update":
     "은행은 Riverside로부터 42,000달러를 받았습니다. 지불 통지에는 36000 USD만 기재되어 있습니다.",
   "finance.portfolio.blocked.reply":
@@ -1122,9 +1122,9 @@ export default {
   "engineering.portfolio.trial.steps.0": "테스트 그룹 균형 유지",
   "engineering.portfolio.trial.steps.1": "40개 빌드의 성능 측정",
   "engineering.portfolio.trial.steps.2": "새 빌드 대기열 배포",
-  "sales-support.decision.title": "Bluepeak · 수출 검증",
+  "sales-support.decision.title": "Bluepeak · 데이터 내보내기 검증",
   "sales-support.decision.question":
-    "Bluepeak는 200개의 라이선스를 검토하기 전에 한 번의 테스트 시간을 가집니다. 어떤 내보내기로 수정 사항이 확인되나요?",
+    "Bluepeak의 라이선스 200개 검토 전에 테스트 기회가 한 번 남았습니다. 어떤 보고서를 내보내 수정 결과를 확인할까요?",
   "sales-support.decision.options.0": "실패한 원본 보고서 · 80000행",
   "sales-support.decision.options.1": "가장 바쁜 달 · 120000행",
   "sales-support.decision.finding": "이제 80000개 행 내보내기가 작동합니다. 고객이 월말에 더 큰 샘플을 보냈습니다.",
@@ -1132,17 +1132,17 @@ export default {
     "구매팀에서는 원본 사고 보고서와 서명된 비교를 원합니다. 각 행을 개별적으로 확인할 수 있습니다.",
   "sales-support.decision.arguments.1":
     "다음 월간 보고서는 더 커질 것입니다. 고객이 사용하기 전에 감독 테스트에서 한계를 찾는 것을 선호합니다.",
-  "sales-support.decision.check": "고객이 수출을 승인할 때까지 갱신 확률을 40%로 유지하겠습니다.",
-  "sales-support.decision.steps.0": "두 개의 내보내기 샘플 수집",
+  "sales-support.decision.check": "고객이 데이터 내보내기 결과를 승인할 때까지 갱신 확률을 40%로 유지하겠습니다.",
+  "sales-support.decision.steps.0": "테스트용 보고서 두 건 수집",
   "sales-support.decision.steps.1": "승인 테스트를 위한 데이터에 동의합니다.",
   "sales-support.decision.steps.2": "서명된 결과를 갱신 문서에 첨부하세요.",
   "sales-support.decision.service": "Bluepeak · 감독 부하 테스트",
   "sales-support.decision.terms":
     "랩에서는 120,000개 행의 내보내기를 감독하고 개수를 확인합니다. 고객은 수락 보고서에 서명해야 합니다.",
   "sales-support.portfolio.inbox": "고객 문제가 에스컬레이션됨",
-  "sales-support.portfolio.blocked.title": "항구 · 갱신이 위험에 처해 있음",
+  "sales-support.portfolio.blocked.title": "Harbor · 계약 갱신 위험",
   "sales-support.portfolio.blocked.update":
-    "Harbor에서는 라이선스 40개를 취소하려고 합니다. 사용량 보고서에는 두 지역 사무소가 모두 제외됩니다.",
+    "Harbor에서 라이선스 40개를 줄이려 합니다. 두 지역 사무소의 사용량이 모두 보고서에서 빠졌습니다.",
   "sales-support.portfolio.blocked.reply":
     "그곳에서 31명의 활성 사용자를 찾았습니다. 구매자와 통화하기 전에 이를 포함시킬 수 있나요?",
   "sales-support.portfolio.blocked.steps.0": "축소 요청 기록",
@@ -1208,7 +1208,7 @@ export default {
   "legal-procurement.decision.terms":
     "이 견적에는 자동 갱신 없이 한 달 동안 4개의 라이선스가 포함됩니다. 면제가 거부된 경우에만 사용하세요.",
   "legal-procurement.portfolio.inbox": "공급업체 검토팀",
-  "legal-procurement.portfolio.blocked.title": "과수원 · 누락된 계약 별관",
+  "legal-procurement.portfolio.blocked.title": "Orchard · 누락된 계약 별관",
   "legal-procurement.portfolio.blocked.update":
     "운송업체는 2시간 이내에 응답하겠다고 약속했습니다. 서명된 계약에는 여전히 4시간이 명시되어 있습니다.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1250,7 +1250,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "반품된 재고 계산",
   "retail-ops.portfolio.blocked.steps.1": "세 개의 교환 태그 추적",
   "retail-ops.portfolio.blocked.steps.2": "반품 원장을 닫습니다.",
-  "retail-ops.portfolio.trial.title": "리버사이드 · 임시점포 오픈",
+  "retail-ops.portfolio.trial.title": "Riverside · 임시점포 오픈",
   "retail-ops.portfolio.trial.update":
     "시범 오픈에는 260명의 방문객이 모였다. 금전 등록기를 옮기면 대기 시간이 4분으로 단축되었습니다.",
   "retail-ops.portfolio.trial.reply":
@@ -1261,8 +1261,8 @@ export default {
   "consulting-agency.decision.title": "Helios · 프로젝트 범위 변경",
   "consulting-agency.decision.question":
     "기존 작업을 재사용한 후에도 Helios에는 18시간이 추가로 필요합니다. 우리는 고객에게 무엇을 제공해야 합니까?",
-  "consulting-agency.decision.options.0": "워크샵을 모두 유지하고 추가 18시간 동안 요금을 청구하세요.",
-  "consulting-agency.decision.options.1": "하나의 워크샵을 서면 리뷰로 대체",
+  "consulting-agency.decision.options.0": "두 워크숍 모두 진행하고 견적에 18시간 추가",
+  "consulting-agency.decision.options.1": "워크숍 하나를 서면 검토로 대체",
   "consulting-agency.decision.finding":
     "이제 우리는 합의된 320시간 대신 338시간을 추정합니다. 모든 추가 시간은 워크숍을 이끌고 후속 조치를 취하는 데 사용됩니다.",
   "consulting-agency.decision.arguments.0":
@@ -1285,7 +1285,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "색인 16 성적표",
   "consulting-agency.portfolio.blocked.steps.1": "매장 매니저 4명과의 인터뷰 일정 잡기",
   "consulting-agency.portfolio.blocked.steps.2": "현장조사 결과 확인",
-  "consulting-agency.portfolio.trial.title": "서밋 · 가격 워크숍",
+  "consulting-agency.portfolio.trial.title": "Summit · 가격 워크숍",
   "consulting-agency.portfolio.trial.update":
     "6개 팀이 3가지 제안을 테스트했습니다. Four는 지원 시간을 고려하여 중간 옵션을 선택했습니다.",
   "consulting-agency.portfolio.trial.reply":
@@ -1325,9 +1325,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "구독 취소율은 두 그룹 모두 0.2%에 머물렀다. 모바일 미리보기도 확인해 봤습니다.",
   "marketing-brand.portfolio.trial.steps.0": "구독자 목록 분할",
-  "marketing-brand.portfolio.trial.steps.1": "개시율과 구독 취소율 비교",
+  "marketing-brand.portfolio.trial.steps.1": "메일 열람률과 구독 취소율 비교",
   "marketing-brand.portfolio.trial.steps.2": "환영 이메일 업데이트",
-  "logistics-supply.decision.title": "로딩도크 3 · 백업 용량",
+  "logistics-supply.decision.title": "3번 하역장 · 예비 트럭",
   "logistics-supply.decision.question":
     "왕복 여행에는 팔레트 공간 32개 중 16개만 확정되었습니다. 17시 30분에 몇 대의 트럭을 추가로 예약해야 합니까?",
   "logistics-supply.decision.options.0": "트럭 6대를 예약하고 운전자가 도착하면 트럭 1대를 취소합니다.",
@@ -1397,24 +1397,24 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "샘플 3개 설치",
   "construction-engineering.portfolio.trial.steps.1": "소유자의 선택을 녹음하세요.",
   "construction-engineering.portfolio.trial.steps.2": "마감재 목록 발행",
-  "healthcare-clinic.decision.title": "장갑 · 부분 배송",
+  "healthcare-clinic.decision.title": "장갑 분할 납품",
   "healthcare-clinic.decision.question":
-    "18상자 중 12상자만 검수를 마쳤습니다. 목표인 120상자까지 부족한 12상자를 어떻게 확보할까요?",
-  "healthcare-clinic.decision.options.0": "지금 10박스 2박스 주문하세요",
-  "healthcare-clinic.decision.options.1": "한 상자를 주문하고 마지막 6개 상자를 확인하세요.",
+    "입고된 18팩 중 12팩만 검수를 마쳤습니다. 목표인 120팩까지 부족한 12팩을 어떻게 채울까요?",
+  "healthcare-clinic.decision.options.0": "지금 두 상자 주문 · 총 20팩",
+  "healthcare-clinic.decision.options.1": "한 상자 주문 후 나머지 6팩의 라벨 확인",
   "healthcare-clinic.decision.finding":
-    "우리는 96개의 상자를 가지고 있었고 12개를 더 받았습니다. 6개 상자의 라벨은 포장 목록과 다릅니다. 우리는 그 상자들을 한쪽으로 치워두었습니다.",
+    "기존 재고 96팩에 검수를 마친 12팩이 추가됐습니다. 나머지 6팩은 라벨이 납품서와 달라 따로 보관했습니다.",
   "healthcare-clinic.decision.arguments.0":
-    "각 상자에는 10개의 상자가 들어 있습니다. 논쟁의 여지가 있는 상자를 세지 않고 상자 2개를 합치면 총 128개가 됩니다.",
+    "한 상자에 10팩이 들어 있습니다. 두 상자를 주문하면 확인 중인 6팩을 제외해도 128팩이 됩니다.",
   "healthcare-clinic.decision.arguments.1":
-    "공급업체는 다음 마감일 이전에 포장 목록을 수정할 수 있습니다. 6개 상자를 모두 수용하면 상자 하나를 더 추가하면 124개가 됩니다.",
-  "healthcare-clinic.decision.check": "서명된 수량만 기록하고 확인될 때까지 6개 상자의 재고를 보관하겠습니다.",
-  "healthcare-clinic.decision.steps.0": "일치하지 않는 상자 6개를 분리하세요.",
-  "healthcare-clinic.decision.steps.1": "주문할 상자 수를 확인하세요.",
-  "healthcare-clinic.decision.steps.2": "수정된 포장 명세서를 조정합니다.",
-  "healthcare-clinic.decision.service": "장갑 · 두 번째 상자 배송",
-  "healthcare-clinic.decision.terms":
-    "마감일 이전에 6개의 상자를 받을 수 없는 경우 가격에는 두 번째 상자의 별도 배송이 포함됩니다.",
+    "공급업체가 다음 마감 전에 납품서를 수정할 수 있습니다. 6팩 모두 검수를 통과하면 한 상자만 더 주문해도 124팩입니다.",
+  "healthcare-clinic.decision.check":
+    "검수가 끝난 수량만 기록하고 나머지 6팩은 확인 전까지 가용 재고에서 제외하겠습니다.",
+  "healthcare-clinic.decision.steps.0": "라벨이 납품서와 다른 6팩 분리 보관",
+  "healthcare-clinic.decision.steps.1": "주문할 상자 수 확정",
+  "healthcare-clinic.decision.steps.2": "수정된 납품서와 대조",
+  "healthcare-clinic.decision.service": "장갑 · 두 번째 상자 별도 배송",
+  "healthcare-clinic.decision.terms": "마감까지 6팩을 검수하지 못할 경우 두 번째 상자를 별도로 배송하는 비용입니다.",
   "healthcare-clinic.portfolio.inbox": "리셉션 팀",
   "healthcare-clinic.portfolio.blocked.title": "서관 · 객실 예약 충돌",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1435,7 +1435,7 @@ export default {
   "education-training.decision.question":
     "반을 옮기는 학생 4명 중 2명은 필수 수업과 시간이 겹칩니다. 54명 모두 실습에 참여하려면 어떻게 해야 할까요?",
   "education-training.decision.options.0": "두 학생을 위한 실습 세션 연장",
-  "education-training.decision.options.1": "그룹 간 자발적인 교류 2건을 마련합니다.",
+  "education-training.decision.options.1": "희망자 두 쌍이 서로 실습 시간을 바꾸도록 조정",
   "education-training.decision.finding":
     "50개의 장소가 있고 2개의 확정된 이동이 있습니다. 나머지 두 학생은 필수 세미나를 놓칠 수 없습니다.",
   "education-training.decision.arguments.0":
@@ -1469,7 +1469,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "여섯 가지 교육 사례 공유",
   "simulated-company.decision.title": "Globex · 라이센스 예약",
   "simulated-company.decision.question":
-    "Globex는 250개의 라이센스를 확인했으며 50개를 예비로 원합니다. 어떻게 11월에 제 시간에 출시할 수 있나요?",
+    "Globex가 라이선스 250개를 확정하고 50개를 예비로 더 요청했습니다. 11월에 예정대로 사용하려면 어떻게 할까요?",
   "simulated-company.decision.options.0": "250개의 라이선스를 예약하고 필요에 따라 라이선스를 추가하세요.",
   "simulated-company.decision.options.1": "300개의 라이선스를 예약하고 50개를 비활성 상태로 유지",
   "simulated-company.decision.finding":
@@ -1495,7 +1495,7 @@ export default {
   "simulated-company.portfolio.blocked.steps.0": "400개 계정 파일럿 실행",
   "simulated-company.portfolio.blocked.steps.1": "20개 주소 조정",
   "simulated-company.portfolio.blocked.steps.2": "모든 사무실에 대한 액세스 확인",
-  "simulated-company.portfolio.trial.title": "비콘 · 분기별 검토",
+  "simulated-company.portfolio.trial.title": "Beacon · 분기별 검토",
   "simulated-company.portfolio.trial.update":
     "워크숍 이후 주간 사용량은 54%에서 81%로 증가했습니다. 이제 세 사무소 모두 자체 세션을 운영하고 있습니다.",
   "simulated-company.portfolio.trial.reply":

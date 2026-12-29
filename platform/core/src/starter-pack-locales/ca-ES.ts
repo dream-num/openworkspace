@@ -1196,9 +1196,9 @@ export default {
   "sales-support.decision.terms":
     "El laboratori supervisarà l'exportació de 120.000 files i confirmarà el recompte. El client encara ha de signar l'acta d'acceptació.",
   "sales-support.portfolio.inbox": "Problemes dels clients escalats",
-  "sales-support.portfolio.blocked.title": "Port · Renovació en risc",
+  "sales-support.portfolio.blocked.title": "Harbor · Renovació en risc",
   "sales-support.portfolio.blocked.update":
-    "Harbour vol cancel·lar 40 llicències. L'informe d'ús exclou les dues oficines regionals.",
+    "Harbor vol cancel·lar 40 llicències. A l’informe d’ús hi falten les dues oficines regionals.",
   "sales-support.portfolio.blocked.reply":
     "Hi he trobat 31 usuaris actius. Els podem incloure abans de la trucada amb el comprador?",
   "sales-support.portfolio.blocked.steps.0": "Registreu la sol·licitud de reducció",
@@ -1267,7 +1267,7 @@ export default {
   "legal-procurement.decision.terms":
     "El pressupost cobreix quatre llicències durant un mes sense renovació automàtica. Utilitzeu-lo només si es denega l'exempció.",
   "legal-procurement.portfolio.inbox": "Equip de revisió de proveïdors",
-  "legal-procurement.portfolio.blocked.title": "Hort · Falta annex del contracte",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Falta annex del contracte",
   "legal-procurement.portfolio.blocked.update":
     "El transportista es va comprometre a respondre en dues hores. El contracte signat encara especifica quatre hores.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1322,8 +1322,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Canvi en l'abast del projecte",
   "consulting-agency.decision.question":
     "Fins i tot després de reutilitzar la feina existent, Helios necessita 18 hores addicionals. Què hem d'oferir al client?",
-  "consulting-agency.decision.options.0": "Mantenir els dos tallers i cobrar 18 hores addicionals",
-  "consulting-agency.decision.options.1": "Substituïu un taller per una revisió escrita",
+  "consulting-agency.decision.options.0": "Mantenir tots dos tallers i afegir 18 hores al pressupost",
+  "consulting-agency.decision.options.1": "Substituir un taller per una revisió per escrit",
   "consulting-agency.decision.finding":
     "Ara calculem 338 hores en comptes de les 320 acordades. Tot el temps extra és per dirigir els tallers i fer el seguiment.",
   "consulting-agency.decision.arguments.0":
@@ -1389,9 +1389,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "La taxa de baixa es va mantenir en el 0,2% en ambdós grups. També vaig comprovar la vista prèvia del mòbil.",
   "marketing-brand.portfolio.trial.steps.0": "Dividiu la llista de subscriptors",
-  "marketing-brand.portfolio.trial.steps.1": "Compareu les tarifes d'obertura i de baixa",
+  "marketing-brand.portfolio.trial.steps.1": "Comparar les taxes d’obertura i de baixa de la subscripció",
   "marketing-brand.portfolio.trial.steps.2": "Actualitzeu els correus electrònics de benvinguda",
-  "logistics-supply.decision.title": "Moll de càrrega 3 · Capacitat de còpia de seguretat",
+  "logistics-supply.decision.title": "Moll 3 · Camions de reserva",
   "logistics-supply.decision.question":
     "Només 16 de les 32 places de palet estan confirmades per al viatge de tornada. Quants camions addicionals hem de reservar per a les 17:30?",
   "logistics-supply.decision.options.0": "Reserveu sis camions i cancel·leu un quan arribi el conductor",
@@ -1463,25 +1463,25 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "Instal·leu tres mostres",
   "construction-engineering.portfolio.trial.steps.1": "Registra la selecció del propietari",
   "construction-engineering.portfolio.trial.steps.2": "Emetre la llista de materials d'acabat",
-  "healthcare-clinic.decision.title": "Guants · Entrega parcial",
+  "healthcare-clinic.decision.title": "Guants · Lliurament parcial",
   "healthcare-clinic.decision.question":
-    "Només vam acceptar 12 de 18 caixes. Com aconseguim les 12 caixes que encara necessitem per arribar a les 120?",
-  "healthcare-clinic.decision.options.0": "Demaneu ara dues caixes de deu caixes",
-  "healthcare-clinic.decision.options.1": "Demaneu una caixa i comproveu les últimes sis caixes",
+    "Només hem acceptat 12 dels 18 paquets. Com aconseguim els 12 que falten per arribar a 120?",
+  "healthcare-clinic.decision.options.0": "Demanar ara dues caixes amb 20 paquets en total",
+  "healthcare-clinic.decision.options.1": "Demanar una caixa i verificar les etiquetes dels sis paquets restants",
   "healthcare-clinic.decision.finding":
-    "Vam tenir 96 caixes i vam acceptar 12 més. Les etiquetes de sis caixes difereixen de la llista d'embalatge. Deixem aquestes caixes a un costat.",
+    "Als 96 paquets en estoc s’hi afegeixen 12 d’acceptats. Hem separat els altres sis perquè les etiquetes no coincideixen amb l’albarà.",
   "healthcare-clinic.decision.arguments.0":
-    "Cada cartró conté deu caixes. Dues caixes portarien el total a 128 sense comptar les caixes en disputa.",
+    "Cada caixa conté deu paquets. Amb dues caixes arribaríem a 128 sense comptar els sis pendents.",
   "healthcare-clinic.decision.arguments.1":
-    "El proveïdor pot corregir la llista d'embalatge abans del següent termini. Si acceptem les sis caixes, un cartró més ens porta a 124.",
+    "El proveïdor pot corregir l’albarà abans del pròxim termini. Si acceptem els sis paquets, amb una caixa més arribarem a 124.",
   "healthcare-clinic.decision.check":
-    "Registraré només les quantitats signades i mantindré les sis caixes fora d'estoc disponible fins que no es verifiquen.",
-  "healthcare-clinic.decision.steps.0": "Separa les sis caixes incomparables",
-  "healthcare-clinic.decision.steps.1": "Confirmeu quants cartrons voleu demanar",
-  "healthcare-clinic.decision.steps.2": "Reconciliar el albarà corregit",
-  "healthcare-clinic.decision.service": "Guants · Lliurament d'un segon cartró",
+    "Només registraré les quantitats acceptades. Els sis paquets quedaran fora de l’estoc disponible fins que els verifiquem.",
+  "healthcare-clinic.decision.steps.0": "Separar els sis paquets amb etiquetes que no coincideixen",
+  "healthcare-clinic.decision.steps.1": "Confirmar quantes caixes cal demanar",
+  "healthcare-clinic.decision.steps.2": "Comprovar l’albarà corregit",
+  "healthcare-clinic.decision.service": "Guants · Enviament d’una segona caixa",
   "healthcare-clinic.decision.terms":
-    "El preu inclou un lliurament per separat del segon cartró si no podem acceptar les sis caixes abans de la data límit.",
+    "El pressupost inclou l’enviament per separat de la segona caixa si no podem acceptar els sis paquets a temps.",
   "healthcare-clinic.portfolio.inbox": "Equip de recepció",
   "healthcare-clinic.portfolio.blocked.title": "Ala oest · Reserves d'habitacions conflictives",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1503,7 +1503,7 @@ export default {
   "education-training.decision.question":
     "Dos dels quatre alumnes que canvien de grup tenen ara una classe obligatòria al mateix temps. Com poden assistir els 54 estudiants?",
   "education-training.decision.options.0": "Ampliar la sessió pràctica per a dos alumnes",
-  "education-training.decision.options.1": "Organitzar dos intercanvis voluntaris entre grups",
+  "education-training.decision.options.1": "Organitzar dos intercanvis voluntaris de plaça entre grups",
   "education-training.decision.finding":
     "Tenim 50 places i dos trasllats confirmats. Els altres dos estudiants no poden faltar al seminari obligatori.",
   "education-training.decision.arguments.0":
@@ -1537,7 +1537,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Comparteix sis exemples didàctics",
   "simulated-company.decision.title": "Globex · Reserva de llicència",
   "simulated-company.decision.question":
-    "Globex va confirmar 250 llicències i en vol 50 en reserva. Com podem llançar-nos a temps al novembre?",
+    "Globex ha confirmat 250 llicències i en vol 50 més de reserva. Com garantim l’inici al novembre?",
   "simulated-company.decision.options.0": "Reserveu 250 llicències i afegiu-ne més segons sigui necessari",
   "simulated-company.decision.options.1": "Reserva 300 llicències i mantén 50 inactives",
   "simulated-company.decision.finding":

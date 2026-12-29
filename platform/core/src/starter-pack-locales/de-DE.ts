@@ -1192,9 +1192,9 @@ export default {
   "sales-support.decision.terms":
     "Das Labor überwacht den Export von 120.000 Zeilen und bestätigt die Zählung. Der Kunde muss das Abnahmeprotokoll noch unterzeichnen.",
   "sales-support.portfolio.inbox": "Eskalierte Kundenprobleme",
-  "sales-support.portfolio.blocked.title": "Hafen · Erneuerung gefährdet",
+  "sales-support.portfolio.blocked.title": "Harbor · Vertragsverlängerung gefährdet",
   "sales-support.portfolio.blocked.update":
-    "Harbour will 40 Lizenzen stornieren. Der Nutzungsbericht schließt beide Regionalbüros aus.",
+    "Harbor möchte 40 Lizenzen kündigen. Im Nutzungsbericht fehlen beide Regionalbüros.",
   "sales-support.portfolio.blocked.reply":
     "Ich habe dort 31 aktive Benutzer gefunden. Können wir diese vor dem Gespräch mit dem Käufer angeben?",
   "sales-support.portfolio.blocked.steps.0": "Protokollieren Sie den Reduzierungsantrag",
@@ -1264,7 +1264,7 @@ export default {
   "legal-procurement.decision.terms":
     "Das Angebot umfasst vier Lizenzen für einen Monat ohne automatische Verlängerung. Verwenden Sie es nur, wenn die Ausnahme abgelehnt wird.",
   "legal-procurement.portfolio.inbox": "Lieferantenbewertungsteam",
-  "legal-procurement.portfolio.blocked.title": "Obstgarten · Fehlender Vertragsanhang",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Fehlender Vertragsanhang",
   "legal-procurement.portfolio.blocked.update":
     "Der Spediteur versprach, innerhalb von zwei Stunden zu antworten. Der unterzeichnete Vertrag sieht noch vier Stunden vor.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1318,8 +1318,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Änderung des Projektumfangs",
   "consulting-agency.decision.question":
     "Selbst nach der Wiederverwendung vorhandener Arbeiten benötigt Helios 18 zusätzliche Stunden. Was sollen wir dem Kunden bieten?",
-  "consulting-agency.decision.options.0": "Behalten Sie beide Werkstätten und berechnen Sie 18 zusätzliche Stunden",
-  "consulting-agency.decision.options.1": "Ersetzen Sie einen Workshop durch eine schriftliche Rezension",
+  "consulting-agency.decision.options.0": "Beide Workshops beibehalten und 18 zusätzliche Stunden anbieten",
+  "consulting-agency.decision.options.1": "Einen Workshop durch eine schriftliche Bewertung ersetzen",
   "consulting-agency.decision.finding":
     "Wir veranschlagen jetzt 338 Stunden statt der vereinbarten 320. Die gesamte zusätzliche Zeit dient der Leitung der Workshops und der Nachbereitung.",
   "consulting-agency.decision.arguments.0":
@@ -1385,9 +1385,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Die Abmeldequote blieb in beiden Gruppen bei 0,2 %. Ich habe mir auch die mobile Vorschau angeschaut.",
   "marketing-brand.portfolio.trial.steps.0": "Teilen Sie die Abonnentenliste auf",
-  "marketing-brand.portfolio.trial.steps.1": "Vergleichen Sie die Öffnungs- und Abmelderaten",
+  "marketing-brand.portfolio.trial.steps.1": "Öffnungsrate und Abmelderate vergleichen",
   "marketing-brand.portfolio.trial.steps.2": "Aktualisieren Sie die Willkommens-E-Mails",
-  "logistics-supply.decision.title": "Laderampe 3 · Backup-Kapazität",
+  "logistics-supply.decision.title": "Laderampe 3 · Reservefahrzeuge",
   "logistics-supply.decision.question":
     "Für die Rückfahrt sind nur 16 von 32 Palettenplätzen bestätigt. Wie viele zusätzliche LKWs sollten wir für 17:30 Uhr reservieren?",
   "logistics-supply.decision.options.0":
@@ -1462,23 +1462,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Geben Sie eine Liste der Veredelungsmaterialien aus",
   "healthcare-clinic.decision.title": "Handschuhe · Teillieferung",
   "healthcare-clinic.decision.question":
-    "Von 18 Schachteln haben wir 12 angenommen. Wie beschaffen wir die 12, die noch bis zum Sollbestand von 120 fehlen?",
-  "healthcare-clinic.decision.options.0": "Zwei Kartons mit je zehn Schachteln bestellen",
-  "healthcare-clinic.decision.options.1": "Einen Karton bestellen und die restlichen sechs Schachteln prüfen",
+    "Von 18 Packungen konnten wir erst 12 annehmen. Wie beschaffen wir die 12 Packungen, die noch bis zum Sollbestand von 120 fehlen?",
+  "healthcare-clinic.decision.options.0": "Jetzt zwei Kartons mit insgesamt 20 Packungen bestellen",
+  "healthcare-clinic.decision.options.1": "Einen Karton bestellen und die Etiketten der übrigen sechs Packungen prüfen",
   "healthcare-clinic.decision.finding":
-    "Wir hatten 96 Kartons und nahmen 12 weitere an. Die Etiketten auf sechs Kartons weichen von der Packliste ab. Wir legen diese Kisten beiseite.",
+    "Zu den 96 Packungen im Lager kommen 12 bestätigte hinzu. Bei sechs weiteren stimmen die Etiketten nicht mit dem Lieferschein überein. Sie lagern separat.",
   "healthcare-clinic.decision.arguments.0":
-    "Jeder Karton enthält zehn Kartons. Zwei Kartons würden die Gesamtzahl auf 128 erhöhen, ohne die umstrittenen Kartons mitzuzählen.",
+    "Ein Karton enthält zehn Packungen. Mit zwei Kartons kommen wir auch ohne die sechs ungeklärten Packungen auf 128.",
   "healthcare-clinic.decision.arguments.1":
-    "Der Lieferant kann die Packliste bis zum nächsten Termin korrigieren. Wenn wir alle sechs Kartons annehmen, kommen wir mit einem weiteren Karton auf 124.",
+    "Der Lieferant kann den Lieferschein vor dem nächsten Bestellschluss berichtigen. Wenn wir alle sechs Packungen annehmen können, kommen wir mit einem Karton auf 124.",
   "healthcare-clinic.decision.check":
-    "Ich werde nur unterschriebene Mengen erfassen und die sechs Kartons bis zur Überprüfung aus dem verfügbaren Bestand heraushalten.",
-  "healthcare-clinic.decision.steps.0": "Trennen Sie die sechs nicht übereinstimmenden Kästchen",
-  "healthcare-clinic.decision.steps.1": "Bestätigen Sie, wie viele Kartons Sie bestellen möchten",
-  "healthcare-clinic.decision.steps.2": "Gleichen Sie den korrigierten Lieferschein ab",
-  "healthcare-clinic.decision.service": "Handschuhe · Lieferung eines zweiten Kartons",
+    "Ich buche nur bestätigte Mengen. Die sechs Packungen zählen erst nach der Prüfung zum verfügbaren Bestand.",
+  "healthcare-clinic.decision.steps.0": "Die sechs Packungen mit abweichenden Etiketten aussortieren",
+  "healthcare-clinic.decision.steps.1": "Anzahl der zu bestellenden Kartons bestätigen",
+  "healthcare-clinic.decision.steps.2": "Den korrigierten Lieferschein abgleichen",
+  "healthcare-clinic.decision.service": "Handschuhe · Nachlieferung eines zweiten Kartons",
   "healthcare-clinic.decision.terms":
-    "Der Preis beinhaltet die separate Lieferung des zweiten Kartons, wenn wir die sechs Kartons nicht fristgerecht annehmen können.",
+    "Das Angebot umfasst den separaten Versand des zweiten Kartons, falls wir die sechs Packungen nicht rechtzeitig annehmen können.",
   "healthcare-clinic.portfolio.inbox": "Empfangsteam",
   "healthcare-clinic.portfolio.blocked.title": "Westflügel · Widersprüchliche Zimmerbuchungen",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1500,7 +1500,7 @@ export default {
   "education-training.decision.question":
     "Zwei der vier Kurswechsel überschneiden sich mit einem Pflichtkurs. Wie können alle 54 Studierenden teilnehmen?",
   "education-training.decision.options.0": "Verlängern Sie die praktische Sitzung für zwei Studenten",
-  "education-training.decision.options.1": "Organisieren Sie zwei freiwillige Austausche zwischen Gruppen",
+  "education-training.decision.options.1": "Zwei freiwillige Platzwechsel zwischen den Gruppen organisieren",
   "education-training.decision.finding":
     "Wir haben 50 Plätze und zwei bestätigte Transfers. Die anderen beiden Studierenden können ihr Pflichtseminar nicht verpassen.",
   "education-training.decision.arguments.0":
@@ -1534,7 +1534,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Teilen Sie sechs Unterrichtsbeispiele",
   "simulated-company.decision.title": "Globex · Lizenzreservierung",
   "simulated-company.decision.question":
-    "Globex hat 250 Lizenzen bestätigt und möchte 50 in Reserve haben. Wie können wir pünktlich im November starten?",
+    "Globex hat 250 Lizenzen bestätigt und möchte 50 weitere in Reserve halten. Wie sichern wir den Start im November?",
   "simulated-company.decision.options.0": "Reservieren Sie 250 Lizenzen und fügen Sie bei Bedarf weitere hinzu",
   "simulated-company.decision.options.1": "Reservieren Sie 300 Lizenzen und lassen Sie 50 inaktiv",
   "simulated-company.decision.finding":

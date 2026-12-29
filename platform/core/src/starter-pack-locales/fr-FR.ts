@@ -1204,9 +1204,9 @@ export default {
   "sales-support.decision.terms":
     "Le laboratoire supervisera l'export de 120 000 lignes et confirmera le décompte. Le client doit encore signer le procès-verbal de réception.",
   "sales-support.portfolio.inbox": "Problèmes clients remontés",
-  "sales-support.portfolio.blocked.title": "Port · Renouveau menacé",
+  "sales-support.portfolio.blocked.title": "Harbor · Renouvellement en péril",
   "sales-support.portfolio.blocked.update":
-    "Harbour veut annuler 40 licences. Le rapport d'utilisation exclut les deux bureaux régionaux.",
+    "Harbor souhaite supprimer 40 licences. Les deux bureaux régionaux ne figurent pas dans le rapport d’utilisation.",
   "sales-support.portfolio.blocked.reply":
     "J'y ai trouvé 31 utilisateurs actifs. Pouvons-nous les inclure avant l’appel avec l’acheteur ?",
   "sales-support.portfolio.blocked.steps.0": "Enregistrez la demande de réduction",
@@ -1276,7 +1276,7 @@ export default {
   "legal-procurement.decision.terms":
     "Le devis couvre quatre licences pour un mois sans renouvellement automatique. Utilisez-le uniquement si l'exemption est refusée.",
   "legal-procurement.portfolio.inbox": "Équipe d'examen des fournisseurs",
-  "legal-procurement.portfolio.blocked.title": "Verger · Annexe au contrat manquante",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Annexe au contrat manquante",
   "legal-procurement.portfolio.blocked.update":
     "Le transporteur a promis de répondre dans les deux heures. Le contrat signé précise toujours quatre heures.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1331,7 +1331,7 @@ export default {
   "consulting-agency.decision.title": "Helios · Modification du périmètre",
   "consulting-agency.decision.question":
     "Même après avoir réutilisé le travail existant, Helios a besoin de 18 heures supplémentaires. Que devons-nous proposer au client ?",
-  "consulting-agency.decision.options.0": "Conservez les deux ateliers et facturez 18 heures supplémentaires",
+  "consulting-agency.decision.options.0": "Maintenir les deux ateliers et ajouter 18 heures au devis",
   "consulting-agency.decision.options.1": "Remplacer un atelier par une évaluation écrite",
   "consulting-agency.decision.finding":
     "Nous estimons désormais 338 heures au lieu des 320 convenues. Tout le temps supplémentaire est consacré à l'animation des ateliers et au suivi.",
@@ -1356,7 +1356,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "Index 16 transcriptions",
   "consulting-agency.portfolio.blocked.steps.1": "Planifier des entretiens avec quatre gérants de magasin",
   "consulting-agency.portfolio.blocked.steps.2": "Vérifier les résultats de la recherche sur le terrain",
-  "consulting-agency.portfolio.trial.title": "Sommet · Atelier de tarification",
+  "consulting-agency.portfolio.trial.title": "Summit · Atelier de tarification",
   "consulting-agency.portfolio.trial.update":
     "Six équipes ont testé trois offres. Four a choisi l’option intermédiaire pour ses heures d’assistance.",
   "consulting-agency.portfolio.trial.reply":
@@ -1398,9 +1398,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Le taux de désabonnement est resté à 0,2% dans les deux groupes. J'ai également vérifié l'aperçu mobile.",
   "marketing-brand.portfolio.trial.steps.0": "Diviser la liste des abonnés",
-  "marketing-brand.portfolio.trial.steps.1": "Comparez les tarifs d'ouverture et de désabonnement",
+  "marketing-brand.portfolio.trial.steps.1": "Comparer les taux d’ouverture et de désabonnement",
   "marketing-brand.portfolio.trial.steps.2": "Mettre à jour les e-mails de bienvenue",
-  "logistics-supply.decision.title": "Quai de chargement 3 · Capacité de sauvegarde",
+  "logistics-supply.decision.title": "Quai 3 · Camions de réserve",
   "logistics-supply.decision.question":
     "Seuls 16 des 32 emplacements palettes sont confirmés pour le voyage retour. Combien de camions supplémentaires devons-nous réserver pour 17h30 ?",
   "logistics-supply.decision.options.0": "Réservez six camions et annulez-en un à l'arrivée du chauffeur",
@@ -1475,23 +1475,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Émettre la liste des matériaux de finition",
   "healthcare-clinic.decision.title": "Gants · Livraison partielle",
   "healthcare-clinic.decision.question":
-    "Nous n'avons accepté que 12 des 18 cartons. Comment obtenir les 12 cartons dont nous avons encore besoin pour atteindre les 120 ?",
-  "healthcare-clinic.decision.options.0": "Commandez dès maintenant deux cartons de dix boîtes",
-  "healthcare-clinic.decision.options.1": "Commandez un carton et cochez les six dernières cases",
+    "Nous avons accepté 12 boîtes sur 18. Comment obtenir les 12 boîtes qui manquent pour atteindre 120 ?",
+  "healthcare-clinic.decision.options.0": "Commander deux cartons dès maintenant, soit 20 boîtes",
+  "healthcare-clinic.decision.options.1": "Commander un carton et vérifier les étiquettes des six boîtes restantes",
   "healthcare-clinic.decision.finding":
-    "Nous avions 96 cartons et en avons accepté 12 de plus. Les étiquettes de six cartons diffèrent de la liste de colisage. Nous avons mis ces cases de côté.",
+    "Aux 96 boîtes en stock s’ajoutent 12 boîtes acceptées. Nous avons isolé les six autres car les étiquettes ne correspondent pas au bon de livraison.",
   "healthcare-clinic.decision.arguments.0":
-    "Chaque carton contient dix boîtes. Deux cartons porteraient le total à 128 sans compter les cartons litigieux.",
+    "Un carton contient dix boîtes. Avec deux cartons, nous aurions 128 boîtes sans compter les six en attente.",
   "healthcare-clinic.decision.arguments.1":
-    "Le fournisseur peut corriger la liste de colisage avant la prochaine date limite. Si nous acceptons les six cartons, un carton supplémentaire nous amène à 124.",
+    "Le fournisseur peut corriger le bon avant la prochaine échéance. Si les six boîtes sont acceptées, un carton de plus nous amènera à 124.",
   "healthcare-clinic.decision.check":
-    "J'enregistrerai uniquement les quantités signées et garderai les six boîtes hors stock disponible jusqu'à vérification.",
-  "healthcare-clinic.decision.steps.0": "Séparez les six cases sans correspondance",
-  "healthcare-clinic.decision.steps.1": "Confirmez le nombre de cartons à commander",
-  "healthcare-clinic.decision.steps.2": "Rapprocher le bon de livraison corrigé",
-  "healthcare-clinic.decision.service": "Gants · Livraison d'un deuxième carton",
+    "Je ne comptabiliserai que les quantités validées. Les six boîtes resteront hors du stock disponible jusqu’à vérification.",
+  "healthcare-clinic.decision.steps.0": "Isoler les six boîtes dont les étiquettes diffèrent du bon",
+  "healthcare-clinic.decision.steps.1": "Confirmer le nombre de cartons à commander",
+  "healthcare-clinic.decision.steps.2": "Contrôler le bon de livraison rectifié",
+  "healthcare-clinic.decision.service": "Gants · Livraison d’un deuxième carton",
   "healthcare-clinic.decision.terms":
-    "Le prix comprend une livraison séparée du deuxième carton si nous ne pouvons pas accepter les six cartons avant la date limite.",
+    "Le devis couvre l’envoi séparé du deuxième carton si les six boîtes ne sont pas acceptées à temps.",
   "healthcare-clinic.portfolio.inbox": "Équipe de réception",
   "healthcare-clinic.portfolio.blocked.title": "Aile ouest · Réservations de chambres conflictuelles",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1513,7 +1513,7 @@ export default {
   "education-training.decision.question":
     "Deux des quatre étudiants qui changent de groupe ont désormais un cours obligatoire en même temps. Comment les 54 étudiants peuvent-ils y assister ?",
   "education-training.decision.options.0": "Prolonger la séance de travaux pratiques pour deux étudiants",
-  "education-training.decision.options.1": "Organiser deux échanges volontaires entre groupes",
+  "education-training.decision.options.1": "Organiser deux échanges de places entre groupes sur la base du volontariat",
   "education-training.decision.finding":
     "Nous avons 50 places et deux transferts confirmés. Les deux autres étudiants ne peuvent pas manquer leur séminaire obligatoire.",
   "education-training.decision.arguments.0":
@@ -1547,7 +1547,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Partagez six exemples pédagogiques",
   "simulated-company.decision.title": "Globex · Réservation de licence",
   "simulated-company.decision.question":
-    "Globex a confirmé 250 licences et en veut 50 en réserve. Comment lancer à temps en novembre ?",
+    "Globex confirme 250 licences et souhaite en réserver 50 de plus. Comment assurer le démarrage en novembre ?",
   "simulated-company.decision.options.0": "Réservez 250 licences et ajoutez-en d'autres si nécessaire",
   "simulated-company.decision.options.1": "Réservez 300 licences et gardez-en 50 inactives",
   "simulated-company.decision.finding":

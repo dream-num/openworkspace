@@ -1035,9 +1035,9 @@ export default {
   "finance.decision.terms":
     "銀行は、締め切り前に署名済みの給与確認書を返送した場合にのみ料金を請求します。標準版は明日到着します。",
   "finance.portfolio.inbox": "入出金照合チーム",
-  "finance.portfolio.blocked.title": "リバーサイド・未割り当ての支払い",
+  "finance.portfolio.blocked.title": "Riverside · 未割り当ての支払い",
   "finance.portfolio.blocked.update":
-    "銀行はリバーサイドから 42000 米ドルを受け取りました。彼らの支払い通知には 36,000 ドルしか記載されていません。",
+    "銀行はRiversideから 42000 米ドルを受け取りました。彼らの支払い通知には 36,000 ドルしか記載されていません。",
   "finance.portfolio.blocked.reply":
     "差額の 6000 USD がデポジットに相当します。アカウントを閉鎖する前に、営業チームが署名入りの注文書を受け取ることはできますか?",
   "finance.portfolio.blocked.steps.0": "銀行取引を確認する",
@@ -1140,9 +1140,9 @@ export default {
   "sales-support.decision.terms":
     "ラボは 120,000 行のエクスポートを監視し、カウントを確認します。顧客は引き続き受入報告書に署名する必要があります。",
   "sales-support.portfolio.inbox": "顧客対応の引き継ぎ窓口",
-  "sales-support.portfolio.blocked.title": "港湾・更新の危機",
+  "sales-support.portfolio.blocked.title": "Harbor · 契約更新のリスク",
   "sales-support.portfolio.blocked.update":
-    "ハーバー社は40件のライセンスの取り消しを希望している。使用状況レポートには、両方の地方事務所は含まれません。",
+    "Harbor は40ライセンスの解約を希望しています。利用状況レポートには地方の2拠点が含まれていません。",
   "sales-support.portfolio.blocked.reply":
     "そこで 31 人のアクティブ ユーザーが見つかりました。購入者との電話の前にそれらを含めることはできますか?",
   "sales-support.portfolio.blocked.steps.0": "削減リクエストを記録する",
@@ -1208,7 +1208,7 @@ export default {
   "legal-procurement.decision.terms":
     "この見積もりには、自動更新なしの 1 か月間 4 つのライセンスが含まれています。免除が拒否された場合にのみ使用してください。",
   "legal-procurement.portfolio.inbox": "サプライヤーレビューチーム",
-  "legal-procurement.portfolio.blocked.title": "オーチャード · 契約書の付属書が欠落しています",
+  "legal-procurement.portfolio.blocked.title": "Orchard · 契約書の付属書が欠落しています",
   "legal-procurement.portfolio.blocked.update":
     "運送業者は 2 時間以内に応答すると約束しました。署名された契約書には依然として 4 時間が指定されています。",
   "legal-procurement.portfolio.blocked.reply":
@@ -1248,7 +1248,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "返品された在庫を数える",
   "retail-ops.portfolio.blocked.steps.1": "3 つの交換タグを追跡します",
   "retail-ops.portfolio.blocked.steps.2": "返品元帳を閉じる",
-  "retail-ops.portfolio.trial.title": "リバーサイド・臨時出店",
+  "retail-ops.portfolio.trial.title": "Riverside · 臨時出店",
   "retail-ops.portfolio.trial.update":
     "試験オープンには260名の来場者があった。レジの移転により待ち時間は4分に短縮されました。",
   "retail-ops.portfolio.trial.reply": "新しい標識が設置されています。週末に2台目のレジを予約しました。",
@@ -1258,8 +1258,8 @@ export default {
   "consulting-agency.decision.title": "Helios · プロジェクト範囲の変更",
   "consulting-agency.decision.question":
     "既存の成果を活用しても、Helios の案件にはあと18時間必要です。何を提案しますか？",
-  "consulting-agency.decision.options.0": "両方のワークショップを維持し、18 時間追加料金を請求する",
-  "consulting-agency.decision.options.1": "1 つのワークショップを書面によるレビューに置き換えます",
+  "consulting-agency.decision.options.0": "ワークショップを両方実施し、追加の18時間を見積もりに含める",
+  "consulting-agency.decision.options.1": "一方のワークショップを書面での評価に変更",
   "consulting-agency.decision.finding":
     "現在、合意された 320 時間ではなく 338 時間と見積もっています。余分な時間はすべて、ワークショップの進行とフォローアップに当てられます。",
   "consulting-agency.decision.arguments.0":
@@ -1281,7 +1281,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "インデックス 16 トランスクリプト",
   "consulting-agency.portfolio.blocked.steps.1": "4人の店長との面接をスケジュールする",
   "consulting-agency.portfolio.blocked.steps.2": "現地調査結果を検証する",
-  "consulting-agency.portfolio.trial.title": "サミット・価格設定ワークショップ",
+  "consulting-agency.portfolio.trial.title": "Summit · 価格設定ワークショップ",
   "consulting-agency.portfolio.trial.update":
     "6チームが3つのオファーをテストした。 4 社は、サポート時間の点で中間のオプションを選択しました。",
   "consulting-agency.portfolio.trial.reply": "他の 2 つの回答を分離しました。両チームはより短い契約を望んでいた。",
@@ -1320,9 +1320,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "購読解除率は両グループともに0.2％にとどまった。モバイルプレビューも確認してみました。",
   "marketing-brand.portfolio.trial.steps.0": "購読者リストを分割する",
-  "marketing-brand.portfolio.trial.steps.1": "開封率と購読解除率を比較する",
+  "marketing-brand.portfolio.trial.steps.1": "開封率と配信停止率を比較する",
   "marketing-brand.portfolio.trial.steps.2": "ウェルカムメールを更新する",
-  "logistics-supply.decision.title": "積載ドック3・バックアップ容量",
+  "logistics-supply.decision.title": "第3バース · 予備のトラック",
   "logistics-supply.decision.question":
     "帰り便のパレット32枚分のうち、確保できたのは16枚分です。17:30の便に予備のトラックを何台手配しますか？",
   "logistics-supply.decision.options.0": "6台のトラックを予約し、ドライバーが到着したら1台をキャンセルする",
@@ -1392,24 +1392,25 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "3 つのサンプルをインストールする",
   "construction-engineering.portfolio.trial.steps.1": "所有者の選択を記録する",
   "construction-engineering.portfolio.trial.steps.2": "仕上げ材リストの発行",
-  "healthcare-clinic.decision.title": "手袋・分納",
+  "healthcare-clinic.decision.title": "手袋の分納",
   "healthcare-clinic.decision.question":
-    "18箱のうち検収が済んだのは12箱です。目標の120箱まであと12箱をどう補いますか？",
-  "healthcare-clinic.decision.options.0": "今すぐ2ケース（各10箱）を発注",
-  "healthcare-clinic.decision.options.1": "1ケースを発注し、残り6箱を確認",
+    "届いた18箱のうち検収済みは12箱です。目標の120箱まであと12箱をどう補いますか？",
+  "healthcare-clinic.decision.options.0": "今すぐ2ケース（計20箱）を発注",
+  "healthcare-clinic.decision.options.1": "1ケースを発注し、残り6箱の表示を確認",
   "healthcare-clinic.decision.finding":
-    "96箱ありましたが、さらに12箱を受け入れました。 6 つの箱のラベルは梱包リストと異なります。私たちはそれらの箱を脇に置いておきます。",
+    "在庫96箱に検収済みの12箱が加わりました。残り6箱はラベルが納品書と異なるため、別に保管しています。",
   "healthcare-clinic.decision.arguments.0":
-    "各カートンには 10 個の箱が入っています。 2 カートンの場合、係争中の箱をカウントしないと、合計は 128 になります。",
+    "1ケースは10箱入りです。今すぐ2ケース発注すれば、確認中の6箱を除いても128箱になります。",
   "healthcare-clinic.decision.arguments.1":
-    "サプライヤーは次の期限までにパッキングリストを修正できます。 6 箱すべてを受け入れると、あと 1 カートンで 124 個になります。",
-  "healthcare-clinic.decision.check": "署名された数量のみを記録し、確認されるまで 6 箱は在庫から外しておきます。",
-  "healthcare-clinic.decision.steps.0": "6 つの一致しないボックスを分離します",
-  "healthcare-clinic.decision.steps.1": "注文するカートン数を確認する",
-  "healthcare-clinic.decision.steps.2": "修正された納品書を調整する",
-  "healthcare-clinic.decision.service": "手袋・2個目のカートンの配送",
+    "次の締め切りまでに納品書を訂正してもらえます。6箱すべてを検収できれば、1ケースの追加で124箱です。",
+  "healthcare-clinic.decision.check":
+    "検収済みの数量だけを記録します。6箱は確認が終わるまで使用可能な在庫に含めません。",
+  "healthcare-clinic.decision.steps.0": "表示が異なる6箱を別に保管する",
+  "healthcare-clinic.decision.steps.1": "発注するケース数を決める",
+  "healthcare-clinic.decision.steps.2": "訂正後の納品書と照合する",
+  "healthcare-clinic.decision.service": "手袋 · 2ケース目の追加配送",
   "healthcare-clinic.decision.terms":
-    "この価格には、期限までに 6 箱を受け取れない場合の 2 番目のカートンの別配送が含まれます。",
+    "締め切りまでに6箱を検収できなかった場合に、2ケース目を別送するための見積もりです。",
   "healthcare-clinic.portfolio.inbox": "受付チーム",
   "healthcare-clinic.portfolio.blocked.title": "西棟・予約が重複している部屋",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1431,7 +1432,7 @@ export default {
   "education-training.decision.question":
     "クラスを移る4人のうち2人は必修科目と時間が重なります。54人全員が実習に参加するにはどうしますか？",
   "education-training.decision.options.0": "2 人の学生のための実践セッションを延長する",
-  "education-training.decision.options.1": "グループ間で 2 つの自主的な交流を手配する",
+  "education-training.decision.options.1": "希望者を募り、クラス間で2組の受講枠を交換",
   "education-training.decision.finding":
     "出場枠は50名、移籍が確認されているのは2名です。他の 2 人の学生は必修のセミナーを欠席することはできません。",
   "education-training.decision.arguments.0":
@@ -1464,7 +1465,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "6つの指導例を共有する",
   "simulated-company.decision.title": "Globex・ライセンス予約",
   "simulated-company.decision.question":
-    "Globex は250ライセンスを確定し、予備を50件希望しています。11月の利用開始に向けてどう手配しますか？",
+    "Globex は250ライセンスを確定し、さらに50件を予備として希望しています。11月の利用開始に向けてどう手配しますか？",
   "simulated-company.decision.options.0": "250 ライセンスを予約し、必要に応じてライセンスを追加",
   "simulated-company.decision.options.1": "300 ライセンスを予約し、50 ライセンスを非アクティブのままにしておく",
   "simulated-company.decision.finding":
@@ -1490,7 +1491,7 @@ export default {
   "simulated-company.portfolio.blocked.steps.0": "400 アカウントのパイロットを実行する",
   "simulated-company.portfolio.blocked.steps.1": "20 個のアドレスを照合する",
   "simulated-company.portfolio.blocked.steps.2": "オフィスごとのアクセスを確認する",
-  "simulated-company.portfolio.trial.title": "ビーコン・四半期レビュー",
+  "simulated-company.portfolio.trial.title": "Beacon · 四半期レビュー",
   "simulated-company.portfolio.trial.update":
     "ワークショップ後、毎週の使用率は 54% から 81% に増加しました。現在、3 つのオフィスはすべて独自のセッションを実行しています。",
   "simulated-company.portfolio.trial.reply":

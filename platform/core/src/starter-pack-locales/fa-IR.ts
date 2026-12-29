@@ -1057,9 +1057,9 @@ export default {
   "finance.decision.terms":
     "بانک فقط در صورتی کسر می کند که تاییدیه حقوق و دستمزد امضا شده را قبل از قطع شدن بازگرداند. نسخه استاندارد فردا می رسد.",
   "finance.portfolio.inbox": "تیم تطبیق حساب ها",
-  "finance.portfolio.blocked.title": "ریورساید · پرداخت تخصیص نیافته",
+  "finance.portfolio.blocked.title": "Riverside · پرداخت تخصیص نیافته",
   "finance.portfolio.blocked.update":
-    "این بانک 42000 دلار از ریورساید دریافت کرده است. در اطلاعیه پرداخت آنها فقط 36000 دلار ذکر شده است.",
+    "این بانک 42000 دلار از Riverside دریافت کرده است. در اطلاعیه پرداخت آنها فقط 36000 دلار ذکر شده است.",
   "finance.portfolio.blocked.reply":
     "تفاوت 6000 دلار با یک سپرده مطابقت دارد. آیا تیم فروش می تواند سفارش امضا شده را قبل از بستن حساب ها دریافت کند؟",
   "finance.portfolio.blocked.steps.0": "تراکنش بانکی را تأیید کنید",
@@ -1142,28 +1142,28 @@ export default {
   "engineering.portfolio.trial.steps.0": "بین گروه های آزمایشی تعادل برقرار کنید",
   "engineering.portfolio.trial.steps.1": "عملکرد 40 ساخت را اندازه گیری کنید",
   "engineering.portfolio.trial.steps.2": "صف ساخت جدید را مستقر کنید",
-  "sales-support.decision.title": "Bluepeak · اعتبار سنجی صادرات",
+  "sales-support.decision.title": "Bluepeak · بررسی خروجی داده‌ها",
   "sales-support.decision.question":
-    "Bluepeak قبل از بررسی 200 مجوز برای یک تست زمان دارد. کدام صادرات اصلاح را تأیید می کند؟",
+    "پیش از بررسی ۲۰۰ مجوز Bluepeak فقط یک بار فرصت آزمایش داریم. خروجی کدام گزارش رفع مشکل را تأیید می‌کند؟",
   "sales-support.decision.options.0": "گزارش اصلی ناموفق · 80000 ردیف",
   "sales-support.decision.options.1": "شلوغ ترین ماه · 120000 ردیف",
   "sales-support.decision.finding":
-    "صادرات 80000 ردیف در حال حاضر کار می کند. مشتری نمونه بزرگتری را برای پایان ماه ارسال کرده است.",
+    "اکنون می‌توانیم از ۸۰٬۰۰۰ ردیف خروجی بگیریم. مشتری نمونه بزرگ‌تری برای پایان ماه فرستاده است.",
   "sales-support.decision.arguments.0":
     "خرید یک مقایسه امضا شده با گزارش حادثه اصلی می خواهد. ما می توانیم هر ردیف را جداگانه بررسی کنیم.",
   "sales-support.decision.arguments.1":
     "گزارش ماهانه بعدی بزرگتر خواهد بود. ترجیح می‌دهم قبل از اینکه مشتری از آن استفاده کند، حد را در یک آزمایش نظارت شده پیدا کنم.",
-  "sales-support.decision.check": "تا زمانی که مشتری صادرات را تایید کند، احتمال تمدید را روی 40٪ نگه می دارم.",
-  "sales-support.decision.steps.0": "دو نمونه صادراتی را جمع آوری کنید",
+  "sales-support.decision.check": "تا وقتی مشتری خروجی داده‌ها را تأیید نکند، احتمال تمدید را روی ۴۰٪ نگه می‌دارم.",
+  "sales-support.decision.steps.0": "گردآوری دو نمونه برای آزمایش خروجی داده‌ها",
   "sales-support.decision.steps.1": "در مورد داده های آزمون پذیرش توافق کنید",
   "sales-support.decision.steps.2": "نتایج امضا شده را به اسناد تمدید پیوست کنید",
   "sales-support.decision.service": "Bluepeak · تست بار تحت نظارت",
   "sales-support.decision.terms":
-    "آزمایشگاه بر صادرات 120000 ردیف نظارت و شمارش را تأیید می کند. مشتری همچنان باید گزارش پذیرش را امضا کند.",
+    "آزمایشگاه بر تهیه خروجی ۱۲۰٬۰۰۰ ردیف نظارت و تعداد ردیف‌ها را تأیید می‌کند. مشتری نیز باید گزارش پذیرش را امضا کند.",
   "sales-support.portfolio.inbox": "تشدید مشکلات مشتری",
-  "sales-support.portfolio.blocked.title": "بندر · تجدید در معرض خطر",
+  "sales-support.portfolio.blocked.title": "Harbor · خطر تمدید نشدن قرارداد",
   "sales-support.portfolio.blocked.update":
-    "بندر می خواهد 40 مجوز را لغو کند. گزارش استفاده شامل هر دو دفتر منطقه ای نمی شود.",
+    "شرکت Harbor می‌خواهد ۴۰ مجوز را لغو کند. گزارش استفاده شامل هیچ‌یک از دو دفتر منطقه‌ای نیست.",
   "sales-support.portfolio.blocked.reply":
     "من 31 کاربر فعال در آنجا پیدا کردم. آیا می توانیم آنها را قبل از تماس با خریدار درج کنیم؟",
   "sales-support.portfolio.blocked.steps.0": "درخواست کاهش را ثبت کنید",
@@ -1229,7 +1229,7 @@ export default {
   "legal-procurement.decision.terms":
     "این قیمت چهار مجوز را به مدت یک ماه بدون تمدید خودکار پوشش می دهد. فقط در صورت رد شدن معافیت از آن استفاده کنید.",
   "legal-procurement.portfolio.inbox": "تیم بررسی تامین کننده",
-  "legal-procurement.portfolio.blocked.title": "باغ میوه · ضمیمه قرارداد مفقود شده",
+  "legal-procurement.portfolio.blocked.title": "Orchard · ضمیمه قرارداد مفقود شده",
   "legal-procurement.portfolio.blocked.update":
     "حامل قول داد ظرف دو ساعت پاسخ دهد. در قرارداد امضا شده همچنان چهار ساعت مشخص شده است.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1272,7 +1272,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "تعداد سهام برگشتی",
   "retail-ops.portfolio.blocked.steps.1": "ردیابی سه تگ تبادل",
   "retail-ops.portfolio.blocked.steps.2": "دفتر برگشت را ببندید",
-  "retail-ops.portfolio.trial.title": "ریورساید · افتتاح فروشگاه موقت",
+  "retail-ops.portfolio.trial.title": "Riverside · افتتاح فروشگاه موقت",
   "retail-ops.portfolio.trial.update":
     "افتتاحیه آزمایشی 260 بازدید کننده را جذب کرد. با جابجایی صندوق، زمان انتظار به چهار دقیقه کاهش یافت.",
   "retail-ops.portfolio.trial.reply": "نشانه های جدید در جای خود هستند. من یک صندوق دوم را برای آخر هفته رزرو کردم.",
@@ -1282,8 +1282,8 @@ export default {
   "consulting-agency.decision.title": "Helios · تغییر دامنه پروژه",
   "consulting-agency.decision.question":
     "حتی پس از استفاده مجدد از کار موجود، Helios به 18 ساعت اضافی نیاز دارد. چه چیزی را به مشتری ارائه دهیم؟",
-  "consulting-agency.decision.options.0": "هر دو کارگاه را نگه دارید و 18 ساعت اضافی شارژ کنید",
-  "consulting-agency.decision.options.1": "یک کارگاه را با یک بررسی کتبی جایگزین کنید",
+  "consulting-agency.decision.options.0": "هر دو کارگاه را برگزار کنیم و ۱۸ ساعت به پیشنهاد قیمت اضافه کنیم",
+  "consulting-agency.decision.options.1": "یکی از کارگاه‌ها را با بررسی کتبی جایگزین کنیم",
   "consulting-agency.decision.finding":
     "ما اکنون 338 ساعت به جای 320 ساعت توافق شده تخمین می زنیم. تمام وقت اضافی برای هدایت کارگاه ها و پیگیری است.",
   "consulting-agency.decision.arguments.0":
@@ -1307,7 +1307,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "رونوشت فهرست 16",
   "consulting-agency.portfolio.blocked.steps.1": "مصاحبه با چهار مدیر فروشگاه را برنامه ریزی کنید",
   "consulting-agency.portfolio.blocked.steps.2": "بررسی نتایج تحقیقات میدانی",
-  "consulting-agency.portfolio.trial.title": "اجلاس · کارگاه قیمت گذاری",
+  "consulting-agency.portfolio.trial.title": "Summit · کارگاه قیمت گذاری",
   "consulting-agency.portfolio.trial.update":
     "شش تیم سه پیشنهاد را آزمایش کردند. چهار گزینه میانی را برای ساعات پشتیبانی خود انتخاب کردند.",
   "consulting-agency.portfolio.trial.reply":
@@ -1348,9 +1348,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "نرخ لغو اشتراک در هر دو گروه 0.2 درصد باقی ماند. پیش نمایش موبایل را هم چک کردم.",
   "marketing-brand.portfolio.trial.steps.0": "لیست مشترکین را تقسیم کنید",
-  "marketing-brand.portfolio.trial.steps.1": "نرخ افتتاح و لغو اشتراک را مقایسه کنید",
+  "marketing-brand.portfolio.trial.steps.1": "مقایسه نرخ باز شدن ایمیل‌ها با نرخ لغو اشتراک",
   "marketing-brand.portfolio.trial.steps.2": "ایمیل های خوش آمدگویی را به روز کنید",
-  "logistics-supply.decision.title": "اسکله بارگیری 3 · ظرفیت پشتیبان",
+  "logistics-supply.decision.title": "سکوی بارگیری ۳ · کامیون‌های ذخیره",
   "logistics-supply.decision.question":
     "تنها 16 فضای از 32 فضای پالت برای سفر برگشت تایید شده است. برای ساعت 17:30 چند کامیون اضافی رزرو کنیم؟",
   "logistics-supply.decision.options.0": "شش کامیون رزرو کنید و با رسیدن راننده یکی را لغو کنید",
@@ -1418,25 +1418,25 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "سه نمونه نصب کنید",
   "construction-engineering.portfolio.trial.steps.1": "انتخاب مالک را ثبت کنید",
   "construction-engineering.portfolio.trial.steps.2": "لیست مواد تکمیلی را صادر کنید",
-  "healthcare-clinic.decision.title": "دستکش · تحویل جزئی",
+  "healthcare-clinic.decision.title": "دستکش · تحویل بخشی از سفارش",
   "healthcare-clinic.decision.question":
-    "ما فقط 12 باکس از 18 جعبه را پذیرفتیم. چگونه 12 جعبه ای را که هنوز برای رسیدن به 120 نیاز داریم بدست آوریم؟",
-  "healthcare-clinic.decision.options.0": "همین الان دو کارتن ده تایی سفارش دهید",
-  "healthcare-clinic.decision.options.1": "یک کارتن سفارش دهید و شش جعبه آخر را علامت بزنید",
+    "از ۱۸ بسته فقط ۱۲ بسته را پذیرفتیم. برای رسیدن به ۱۲۰ بسته، ۱۲ بسته کم داریم. چطور آن‌ها را تأمین کنیم؟",
+  "healthcare-clinic.decision.options.0": "همین حالا دو کارتن، در مجموع ۲۰ بسته سفارش دهیم",
+  "healthcare-clinic.decision.options.1": "یک کارتن سفارش دهیم و برچسب شش بسته باقی‌مانده را بررسی کنیم",
   "healthcare-clinic.decision.finding":
-    "96 باکس داشتیم و 12 باکس دیگر پذیرفتیم. برچسب روی شش جعبه با لیست بسته بندی متفاوت است. آن جعبه ها را کنار گذاشتیم.",
+    "۹۶ بسته در انبار داشتیم و ۱۲ بسته دیگر پذیرفتیم. شش بسته را به دلیل مغایرت برچسب با برگه تحویل جدا کردیم.",
   "healthcare-clinic.decision.arguments.0":
-    "هر کارتن حاوی ده جعبه است. دو کارتن بدون احتساب جعبه های مورد بحث، مجموع را به 128 می رساند.",
+    "هر کارتن ده بسته دارد. با دو کارتن، حتی بدون شش بسته در دست بررسی، موجودی به ۱۲۸ بسته می‌رسد.",
   "healthcare-clinic.decision.arguments.1":
-    "تامین کننده می تواند لیست بسته بندی را قبل از مهلت بعدی اصلاح کند. اگر هر شش جعبه را بپذیریم، یک کارتن بیشتر ما را به 124 می رساند.",
+    "تأمین‌کننده می‌تواند پیش از مهلت بعدی سفارش برگه تحویل را اصلاح کند. اگر هر شش بسته را بپذیریم، با یک کارتن دیگر به ۱۲۴ بسته می‌رسیم.",
   "healthcare-clinic.decision.check":
-    "من فقط مقادیر امضا شده را ثبت می‌کنم و شش جعبه را تا زمان تأیید، خارج از موجودی در دسترس نگه می‌دارم.",
-  "healthcare-clinic.decision.steps.0": "شش جعبه بی همتا را از هم جدا کنید",
-  "healthcare-clinic.decision.steps.1": "تأیید کنید که چه تعداد کارتن باید سفارش دهید",
-  "healthcare-clinic.decision.steps.2": "برگه بسته بندی اصلاح شده را تطبیق دهید",
-  "healthcare-clinic.decision.service": "دستکش · تحویل کارتن دوم",
+    "فقط مقدار تأییدشده را ثبت می‌کنم. شش بسته تا پایان بررسی در موجودی قابل استفاده منظور نمی‌شوند.",
+  "healthcare-clinic.decision.steps.0": "جدا کردن شش بسته با برچسب مغایر",
+  "healthcare-clinic.decision.steps.1": "تأیید تعداد کارتن‌های سفارش",
+  "healthcare-clinic.decision.steps.2": "تطبیق محموله با برگه تحویل اصلاح‌شده",
+  "healthcare-clinic.decision.service": "دستکش · ارسال جداگانه کارتن دوم",
   "healthcare-clinic.decision.terms":
-    "اگر نتوانیم شش جعبه را قبل از موعد مقرر بپذیریم، قیمت شامل تحویل جداگانه کارتن دوم می شود.",
+    "اگر نتوانیم شش بسته را تا مهلت تعیین‌شده بپذیریم، هزینه ارسال جداگانه کارتن دوم در پیشنهاد لحاظ شده است.",
   "healthcare-clinic.portfolio.inbox": "تیم پذیرش",
   "healthcare-clinic.portfolio.blocked.title": "بال غربی · رزرو اتاق های متناقض",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1458,7 +1458,7 @@ export default {
   "education-training.decision.question":
     "دو نفر از چهار دانش آموز در حال تغییر گروه در حال حاضر یک کلاس اجباری در همان زمان. چگونه همه 54 دانش آموز می توانند شرکت کنند؟",
   "education-training.decision.options.0": "تمدید جلسه عملی برای دو دانش آموز",
-  "education-training.decision.options.1": "دو مبادله داوطلبانه بین گروه ها ترتیب دهید",
+  "education-training.decision.options.1": "هماهنگی برای جابه‌جایی داوطلبانه دو جفت دانشجو بین گروه‌ها",
   "education-training.decision.finding":
     "ما 50 مکان و دو انتقال قطعی داریم. دو دانشجوی دیگر نمی توانند سمینار مورد نیاز خود را از دست بدهند.",
   "education-training.decision.arguments.0":
@@ -1491,7 +1491,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "شش مثال آموزشی را به اشتراک بگذارید",
   "simulated-company.decision.title": "Globex · رزرو مجوزها",
   "simulated-company.decision.question":
-    "Globex تعداد ۲۵۰ مجوز را تأیید کرده و ۵۰ مجوز ذخیره می‌خواهد. چطور در ماه نوامبر به‌موقع راه‌اندازی کنیم؟",
+    "شرکت Globex تعداد ۲۵۰ مجوز را تأیید کرده است و ۵۰ مجوز دیگر هم به‌عنوان ذخیره می‌خواهد. چطور در ماه نوامبر به‌موقع راه‌اندازی کنیم؟",
   "simulated-company.decision.options.0": "250 مجوز رزرو کنید و در صورت نیاز بیشتر اضافه کنید",
   "simulated-company.decision.options.1": "300 مجوز رزرو کنید و 50 مجوز را غیرفعال نگه دارید",
   "simulated-company.decision.finding":
@@ -1516,7 +1516,7 @@ export default {
   "simulated-company.portfolio.blocked.steps.0": "پایلوت 400 اکانت را اجرا کنید",
   "simulated-company.portfolio.blocked.steps.1": "20 آدرس را تطبیق دهید",
   "simulated-company.portfolio.blocked.steps.2": "تأیید دسترسی برای هر دفتر",
-  "simulated-company.portfolio.trial.title": "بیکن · بررسی فصلی",
+  "simulated-company.portfolio.trial.title": "Beacon · بررسی فصلی",
   "simulated-company.portfolio.trial.update":
     "پس از برگزاری کارگاه ها، استفاده هفتگی از 54 درصد به 81 درصد افزایش یافت. اکنون هر سه دفتر جلسات خود را برگزار می کنند.",
   "simulated-company.portfolio.trial.reply":

@@ -1084,9 +1084,9 @@ export default {
   "finance.decision.terms":
     "Банк взимает плату только в том случае, если он вернет подписанное подтверждение заработной платы до окончания срока. Стандартный экземпляр прибудет завтра.",
   "finance.portfolio.inbox": "Группа сверки счетов",
-  "finance.portfolio.blocked.title": "Риверсайд · Нераспределенный платеж",
+  "finance.portfolio.blocked.title": "Riverside · Нераспределенный платеж",
   "finance.portfolio.blocked.update":
-    "Банк получил от Риверсайда 42 000 долларов США. В их уведомлении о платеже указана всего 36 000 долларов США.",
+    "Банк получил от Riverside 42 000 долларов США. В их уведомлении о платеже указана всего 36 000 долларов США.",
   "finance.portfolio.blocked.reply":
     "Разница в 6000 долларов США соответствует депозиту. Может ли отдел продаж получить подписанный заказ до того, как мы закроем счета?",
   "finance.portfolio.blocked.steps.0": "Подтвердить банковскую транзакцию",
@@ -1192,9 +1192,9 @@ export default {
   "sales-support.decision.terms":
     "Лаборатория будет контролировать экспорт 120 000 строк и подтверждать подсчет. Заказчик все равно должен подписать акт приемки.",
   "sales-support.portfolio.inbox": "Обостренные проблемы клиентов",
-  "sales-support.portfolio.blocked.title": "Гавань · Возобновление под угрозой",
+  "sales-support.portfolio.blocked.title": "Harbor · Риск отказа от продления",
   "sales-support.portfolio.blocked.update":
-    "Харбор хочет аннулировать 40 лицензий. В отчет об использовании не включены оба региональных офиса.",
+    "Harbor хочет отказаться от 40 лицензий. В отчёт об использовании не вошли оба региональных офиса.",
   "sales-support.portfolio.blocked.reply":
     "Я нашел там 31 активного пользователя. Можем ли мы включить их до звонка покупателю?",
   "sales-support.portfolio.blocked.steps.0": "Зарегистрируйте запрос на сокращение",
@@ -1262,7 +1262,7 @@ export default {
   "legal-procurement.decision.terms":
     "Цена распространяется на четыре лицензии на один месяц без автоматического продления. Используйте его только в том случае, если освобождение от налога отклонено.",
   "legal-procurement.portfolio.inbox": "Группа проверки поставщиков",
-  "legal-procurement.portfolio.blocked.title": "Фруктовый сад · Отсутствует приложение к контракту",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Отсутствует приложение к контракту",
   "legal-procurement.portfolio.blocked.update":
     "Перевозчик пообещал ответить в течение двух часов. В подписанном контракте по-прежнему указано четыре часа.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1306,7 +1306,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "Подсчитайте возвращенный товар",
   "retail-ops.portfolio.blocked.steps.1": "Отследить три тега обмена",
   "retail-ops.portfolio.blocked.steps.2": "Закройте книгу возвратов",
-  "retail-ops.portfolio.trial.title": "Риверсайд · Временное открытие магазина",
+  "retail-ops.portfolio.trial.title": "Riverside · Временное открытие магазина",
   "retail-ops.portfolio.trial.update":
     "Открытие суда привлекло 260 посетителей. Перенос кассы сократил время ожидания до четырех минут.",
   "retail-ops.portfolio.trial.reply": "Новые знаки установлены. Я зарезервировал вторую кассу на выходные.",
@@ -1316,8 +1316,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Изменение объёма работ",
   "consulting-agency.decision.question":
     "Даже после повторного использования существующей работы Helios потребуется 18 дополнительных часов. Что мы должны предложить клиенту?",
-  "consulting-agency.decision.options.0": "Сохраните оба семинара и взимайте плату за 18 дополнительных часов.",
-  "consulting-agency.decision.options.1": "Заменить один семинар письменным обзором",
+  "consulting-agency.decision.options.0": "Сохранить оба семинара и добавить в смету 18 часов",
+  "consulting-agency.decision.options.1": "Заменить один семинар письменным разбором",
   "consulting-agency.decision.finding":
     "Теперь мы оцениваем 338 часов вместо согласованных 320. Все дополнительное время предназначено для проведения семинаров и последующей деятельности.",
   "consulting-agency.decision.arguments.0":
@@ -1341,7 +1341,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "Указатель 16 транскриптов",
   "consulting-agency.portfolio.blocked.steps.1": "Запланируйте собеседования с четырьмя менеджерами магазинов",
   "consulting-agency.portfolio.blocked.steps.2": "Проверка результатов полевых исследований",
-  "consulting-agency.portfolio.trial.title": "Саммит · Семинар по ценообразованию",
+  "consulting-agency.portfolio.trial.title": "Summit · Семинар по ценообразованию",
   "consulting-agency.portfolio.trial.update":
     "Шесть команд протестировали три предложения. Четверо выбрали средний вариант из-за часов поддержки.",
   "consulting-agency.portfolio.trial.reply":
@@ -1383,9 +1383,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Уровень отказа от подписки остался на уровне 0,2% в обеих группах. Я также проверил предварительный просмотр для мобильных устройств.",
   "marketing-brand.portfolio.trial.steps.0": "Разделить список подписчиков",
-  "marketing-brand.portfolio.trial.steps.1": "Сравните ставки открытия и отказа от подписки",
+  "marketing-brand.portfolio.trial.steps.1": "Сравнить доли открытых писем и отписок",
   "marketing-brand.portfolio.trial.steps.2": "Обновите приветственные письма",
-  "logistics-supply.decision.title": "Погрузочная площадка 3 · Резервная емкость",
+  "logistics-supply.decision.title": "Погрузочная площадка 3 · Резервные грузовики",
   "logistics-supply.decision.question":
     "Только 16 из 32 паллетных мест подтверждены для обратного рейса. Сколько дополнительных грузовиков нам следует зарезервировать на 17:30?",
   "logistics-supply.decision.options.0": "Зарезервируйте шесть грузовиков и отмените один, когда приедет водитель",
@@ -1456,25 +1456,25 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "Установите три образца",
   "construction-engineering.portfolio.trial.steps.1": "Запишите выбор владельца",
   "construction-engineering.portfolio.trial.steps.2": "Выдать перечень отделочных материалов",
-  "healthcare-clinic.decision.title": "Перчатки · Частичная доставка",
+  "healthcare-clinic.decision.title": "Перчатки · Частичная поставка",
   "healthcare-clinic.decision.question":
-    "Мы приняли только 12 коробок из 18. Как нам получить 12 ящиков, которые нам еще нужны, чтобы достичь 120?",
-  "healthcare-clinic.decision.options.0": "Закажите две коробки по десять коробок прямо сейчас",
-  "healthcare-clinic.decision.options.1": "Закажите одну коробку и отметьте последние шесть коробок.",
+    "Из 18 упаковок приняли только 12. Как получить ещё 12 упаковок, чтобы довести запас до 120?",
+  "healthcare-clinic.decision.options.0": "Сразу заказать два короба, всего 20 упаковок",
+  "healthcare-clinic.decision.options.1": "Заказать один короб и проверить маркировку оставшихся шести упаковок",
   "healthcare-clinic.decision.finding":
-    "У нас было 96 коробок и мы приняли еще 12. Этикетки на шести коробках отличаются от упаковочного листа. Мы отложили эти коробки.",
+    "К 96 упаковкам на складе добавились 12 принятых. Ещё шесть отложили из-за расхождений между маркировкой и накладной.",
   "healthcare-clinic.decision.arguments.0":
-    "В каждой коробке содержится десять коробок. Две коробки доведут общее количество до 128, не считая спорных коробок.",
+    "В коробе десять упаковок. С двумя коробами у нас будет 128 упаковок даже без шести спорных.",
   "healthcare-clinic.decision.arguments.1":
-    "Поставщик может исправить упаковочный лист до наступления следующего срока. Если мы примем все шесть коробок, еще одна коробка даст нам 124.",
+    "Поставщик может исправить накладную до следующего срока заказа. Если примем все шесть упаковок, с одним новым коробом получится 124.",
   "healthcare-clinic.decision.check":
-    "Я буду записывать только подписанные количества и держать шесть коробок на складе до тех пор, пока они не будут проверены.",
-  "healthcare-clinic.decision.steps.0": "Разделите шесть несовпадающих коробок.",
-  "healthcare-clinic.decision.steps.1": "Подтвердите, сколько коробок заказать",
-  "healthcare-clinic.decision.steps.2": "Согласование исправленной отборочной накладной",
-  "healthcare-clinic.decision.service": "Перчатки · Доставка второй коробки",
+    "Я учту только принятые упаковки. До проверки эти шесть упаковок не войдут в доступный запас.",
+  "healthcare-clinic.decision.steps.0": "Отложить шесть упаковок с расхождениями в маркировке",
+  "healthcare-clinic.decision.steps.1": "Подтвердить число коробов для заказа",
+  "healthcare-clinic.decision.steps.2": "Сверить исправленную накладную",
+  "healthcare-clinic.decision.service": "Перчатки · Доставка второго короба",
   "healthcare-clinic.decision.terms":
-    "В цену включена отдельная доставка второй коробки, если мы не сможем принять шесть коробок до истечения установленного срока.",
+    "Цена включает отдельную доставку второго короба, если до конца срока мы не сможем принять шесть упаковок.",
   "healthcare-clinic.portfolio.inbox": "Приемная команда",
   "healthcare-clinic.portfolio.blocked.title": "Западное крыло · Противоречивые бронирования номеров",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1496,7 +1496,7 @@ export default {
   "education-training.decision.question":
     "Двое из четырех студентов, меняющих группы, теперь посещают обязательные занятия одновременно. Как могут присутствовать все 54 студента?",
   "education-training.decision.options.0": "Расширить практическое занятие для двух студентов",
-  "education-training.decision.options.1": "Организовать два добровольных обмена между группами.",
+  "education-training.decision.options.1": "Найти две пары желающих обменяться местами в группах",
   "education-training.decision.finding":
     "У нас 50 мест и два подтвержденных перевода. Двое других студентов не могут пропустить обязательный семинар.",
   "education-training.decision.arguments.0":
@@ -1530,7 +1530,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Поделитесь шестью обучающими примерами",
   "simulated-company.decision.title": "Globex · Резерв лицензий",
   "simulated-company.decision.question":
-    "Globex подтвердила 250 лицензий и просит ещё 50 в резерв. Как запустить проект в ноябре без задержек?",
+    "Компания Globex подтвердила 250 лицензий и просит ещё 50 в резерв. Как обеспечить запуск в ноябре?",
   "simulated-company.decision.options.0": "Зарезервируйте 250 лицензий и добавляйте новые по мере необходимости.",
   "simulated-company.decision.options.1": "Зарезервируйте 300 лицензий и оставьте 50 неактивными.",
   "simulated-company.decision.finding":
@@ -1556,7 +1556,7 @@ export default {
   "simulated-company.portfolio.blocked.steps.0": "Запустите пилотный проект с 400 аккаунтами",
   "simulated-company.portfolio.blocked.steps.1": "Согласовать 20 адресов",
   "simulated-company.portfolio.blocked.steps.2": "Подтвердить доступ для каждого офиса",
-  "simulated-company.portfolio.trial.title": "Маяк · Ежеквартальный обзор",
+  "simulated-company.portfolio.trial.title": "Beacon · Ежеквартальный обзор",
   "simulated-company.portfolio.trial.update":
     "После семинаров еженедельное использование выросло с 54% до 81%. Все три офиса теперь проводят свои собственные заседания.",
   "simulated-company.portfolio.trial.reply":

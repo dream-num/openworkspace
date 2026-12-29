@@ -1182,9 +1182,9 @@ export default {
   "sales-support.decision.terms":
     "Phòng thí nghiệm sẽ giám sát việc xuất 120000 hàng và xác nhận số lượng. Khách hàng vẫn phải ký biên bản nghiệm thu.",
   "sales-support.portfolio.inbox": "Các vấn đề gia tăng của khách hàng",
-  "sales-support.portfolio.blocked.title": "Cảng · Gia hạn có nguy cơ",
+  "sales-support.portfolio.blocked.title": "Harbor · Nguy cơ mất hợp đồng gia hạn",
   "sales-support.portfolio.blocked.update":
-    "Harbor muốn hủy bỏ 40 giấy phép. Báo cáo sử dụng không bao gồm cả hai văn phòng khu vực.",
+    "Harbor muốn hủy 40 giấy phép. Báo cáo sử dụng chưa tính cả hai văn phòng khu vực.",
   "sales-support.portfolio.blocked.reply":
     "Tôi tìm thấy 31 người dùng đang hoạt động ở đó. Chúng ta có thể đưa chúng vào trước cuộc gọi với người mua không?",
   "sales-support.portfolio.blocked.steps.0": "Ghi lại yêu cầu giảm",
@@ -1306,8 +1306,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Thay đổi phạm vi dự án",
   "consulting-agency.decision.question":
     "Ngay cả sau khi sử dụng lại công việc hiện có, Helios vẫn cần thêm 18 giờ. Chúng ta nên cung cấp cho khách hàng những gì?",
-  "consulting-agency.decision.options.0": "Giữ cả hai xưởng và tính phí thêm 18 giờ",
-  "consulting-agency.decision.options.1": "Thay thế một buổi hội thảo bằng một bài đánh giá bằng văn bản",
+  "consulting-agency.decision.options.0": "Giữ cả hai buổi hội thảo và báo giá thêm 18 giờ",
+  "consulting-agency.decision.options.1": "Thay một buổi hội thảo bằng bản đánh giá viết",
   "consulting-agency.decision.finding":
     "Bây giờ chúng tôi ước tính 338 giờ thay vì 320 như đã thỏa thuận. Tất cả thời gian dư thừa đều dành cho việc dẫn dắt hội thảo và theo dõi.",
   "consulting-agency.decision.arguments.0":
@@ -1331,7 +1331,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "Chỉ số 16 bảng điểm",
   "consulting-agency.portfolio.blocked.steps.1": "Lên lịch phỏng vấn với bốn người quản lý cửa hàng",
   "consulting-agency.portfolio.blocked.steps.2": "Xác minh kết quả nghiên cứu thực địa",
-  "consulting-agency.portfolio.trial.title": "Hội nghị thượng đỉnh · Hội thảo về giá",
+  "consulting-agency.portfolio.trial.title": "Summit · Hội thảo về giá",
   "consulting-agency.portfolio.trial.update":
     "Sáu đội đã thử nghiệm ba lời đề nghị. Four đã chọn phương án ở giữa vì số giờ hỗ trợ của mình.",
   "consulting-agency.portfolio.trial.reply": "Tôi tách hai câu trả lời còn lại. Cả hai đội đều muốn hợp đồng ngắn hơn.",
@@ -1372,9 +1372,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Tỷ lệ hủy đăng ký ở mức 0,2% ở cả hai nhóm. Tôi cũng đã kiểm tra bản xem trước trên thiết bị di động.",
   "marketing-brand.portfolio.trial.steps.0": "Chia danh sách thuê bao",
-  "marketing-brand.portfolio.trial.steps.1": "So sánh tỷ lệ mở và hủy đăng ký",
+  "marketing-brand.portfolio.trial.steps.1": "So sánh tỷ lệ mở thư và tỷ lệ hủy đăng ký",
   "marketing-brand.portfolio.trial.steps.2": "Cập nhật email chào mừng",
-  "logistics-supply.decision.title": "Dock tải 3 · Dung lượng dự phòng",
+  "logistics-supply.decision.title": "Cửa bốc hàng số 3 · Xe tải dự phòng",
   "logistics-supply.decision.question":
     "Chỉ có 16 trong số 32 chỗ pallet được xác nhận cho chuyến trở về. Chúng ta nên dự trữ thêm bao nhiêu xe tải vào lúc 17:30?",
   "logistics-supply.decision.options.0": "Đặt sáu xe tải và hủy một xe khi tài xế đến",
@@ -1447,23 +1447,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Ban hành danh mục vật liệu hoàn thiện",
   "healthcare-clinic.decision.title": "Găng tay · Giao hàng từng phần",
   "healthcare-clinic.decision.question":
-    "Chúng tôi chỉ chấp nhận 12 trong số 18 hộp. Làm thế nào để có được 12 ô mà chúng ta vẫn cần đạt tới 120?",
-  "healthcare-clinic.decision.options.0": "Đặt hàng hai thùng mười hộp ngay bây giờ",
-  "healthcare-clinic.decision.options.1": "Đặt một thùng carton và kiểm tra sáu hộp cuối cùng",
+    "Chúng ta chỉ nghiệm thu được 12 trong số 18 hộp. Làm sao bổ sung 12 hộp còn thiếu để đủ 120 hộp?",
+  "healthcare-clinic.decision.options.0": "Đặt ngay hai thùng, tổng cộng 20 hộp",
+  "healthcare-clinic.decision.options.1": "Đặt một thùng và kiểm tra nhãn của sáu hộp còn lại",
   "healthcare-clinic.decision.finding":
-    "Chúng tôi có 96 hộp và nhận thêm 12 hộp nữa. Nhãn trên sáu hộp khác với danh sách đóng gói. Chúng tôi đặt những chiếc hộp đó sang một bên.",
+    "Kho có sẵn 96 hộp và vừa nhận thêm 12 hộp. Sáu hộp còn lại đã được để riêng vì nhãn không khớp với phiếu giao hàng.",
   "healthcare-clinic.decision.arguments.0":
-    "Mỗi thùng chứa mười hộp. Hai thùng sẽ nâng tổng số lên 128 nếu không tính các hộp đang tranh chấp.",
+    "Mỗi thùng có mười hộp. Thêm hai thùng sẽ có 128 hộp, chưa tính sáu hộp chờ kiểm tra.",
   "healthcare-clinic.decision.arguments.1":
-    "Nhà cung cấp có thể sửa lại phiếu đóng gói trước thời hạn tiếp theo. Nếu chúng ta chấp nhận tất cả sáu hộp thì thêm một thùng nữa sẽ đưa chúng ta tới 124.",
+    "Nhà cung cấp có thể sửa phiếu trước hạn đặt hàng tiếp theo. Nếu nhận đủ sáu hộp, chỉ cần thêm một thùng là có 124 hộp.",
   "healthcare-clinic.decision.check":
-    "Tôi sẽ chỉ ghi lại số lượng đã ký và giữ sáu hộp trong kho cho đến khi được xác minh.",
-  "healthcare-clinic.decision.steps.0": "Tách sáu hộp chưa từng có",
-  "healthcare-clinic.decision.steps.1": "Xác nhận số lượng thùng carton cần đặt hàng",
-  "healthcare-clinic.decision.steps.2": "Đối chiếu phiếu đóng gói đã sửa",
-  "healthcare-clinic.decision.service": "Găng tay · Giao thùng carton thứ hai",
+    "Tôi chỉ ghi nhận số lượng đã nghiệm thu. Sáu hộp này chưa được tính vào tồn kho khả dụng cho đến khi kiểm tra xong.",
+  "healthcare-clinic.decision.steps.0": "Để riêng sáu hộp có nhãn không khớp",
+  "healthcare-clinic.decision.steps.1": "Xác nhận số thùng cần đặt",
+  "healthcare-clinic.decision.steps.2": "Đối chiếu phiếu giao hàng đã sửa",
+  "healthcare-clinic.decision.service": "Găng tay · Giao riêng thùng thứ hai",
   "healthcare-clinic.decision.terms":
-    "Giá bao gồm việc vận chuyển riêng thùng carton thứ hai nếu chúng tôi không thể chấp nhận sáu hộp trước thời hạn.",
+    "Báo giá gồm chi phí giao riêng thùng thứ hai nếu không thể nghiệm thu sáu hộp trước hạn.",
   "healthcare-clinic.portfolio.inbox": "Đội ngũ lễ tân",
   "healthcare-clinic.portfolio.blocked.title": "Cánh Tây · Xung đột đặt phòng",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1519,7 +1519,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Chia sẻ sáu ví dụ giảng dạy",
   "simulated-company.decision.title": "Globex · Bảo lưu giấy phép",
   "simulated-company.decision.question":
-    "Globex đã xác nhận 250 giấy phép và muốn dự trữ 50 giấy phép. Làm thế nào chúng ta có thể ra mắt đúng thời hạn vào tháng 11?",
+    "Globex đã xác nhận 250 giấy phép và muốn dự phòng thêm 50 giấy phép. Làm sao để triển khai đúng lịch trong tháng 11?",
   "simulated-company.decision.options.0": "Dự trữ 250 giấy phép và bổ sung thêm nếu cần",
   "simulated-company.decision.options.1": "Dự trữ 300 giấy phép và giữ 50 giấy phép không hoạt động",
   "simulated-company.decision.finding":

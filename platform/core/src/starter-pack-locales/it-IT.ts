@@ -1200,9 +1200,9 @@ export default {
   "sales-support.decision.terms":
     "Il laboratorio supervisionerà l'esportazione di 120.000 righe e confermerà il conteggio. Il cliente dovrà comunque firmare il verbale di accettazione.",
   "sales-support.portfolio.inbox": "Problemi dei clienti intensificati",
-  "sales-support.portfolio.blocked.title": "Porto · Rinnovo a rischio",
+  "sales-support.portfolio.blocked.title": "Harbor · Rinnovo a rischio",
   "sales-support.portfolio.blocked.update":
-    "Harbour vuole annullare 40 licenze. Il rapporto sull'utilizzo esclude entrambi gli uffici regionali.",
+    "Harbor vuole disdire 40 licenze. Nel rapporto sull’utilizzo mancano entrambe le sedi regionali.",
   "sales-support.portfolio.blocked.reply":
     "Lì ho trovato 31 utenti attivi. Possiamo includerli prima della chiamata con l'acquirente?",
   "sales-support.portfolio.blocked.steps.0": "Registra la richiesta di riduzione",
@@ -1271,7 +1271,7 @@ export default {
   "legal-procurement.decision.terms":
     "Il preventivo copre quattro licenze per un mese senza rinnovo automatico. Usalo solo se l'esenzione viene rifiutata.",
   "legal-procurement.portfolio.inbox": "Gruppo di revisione dei fornitori",
-  "legal-procurement.portfolio.blocked.title": "Frutteto · Allegato contrattuale mancante",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Allegato contrattuale mancante",
   "legal-procurement.portfolio.blocked.update":
     "Il corriere ha promesso di rispondere entro due ore. Il contratto firmato specifica ancora quattro ore.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1326,8 +1326,8 @@ export default {
   "consulting-agency.decision.title": "Helios · Modifica dell'ambito del progetto",
   "consulting-agency.decision.question":
     "Anche dopo aver riutilizzato il lavoro esistente, Helios necessita di 18 ore extra. Cosa dobbiamo offrire al cliente?",
-  "consulting-agency.decision.options.0": "Mantieni entrambi i workshop e addebita 18 ore extra",
-  "consulting-agency.decision.options.1": "Sostituisci un workshop con una recensione scritta",
+  "consulting-agency.decision.options.0": "Mantenere entrambi i workshop e aggiungere 18 ore al preventivo",
+  "consulting-agency.decision.options.1": "Sostituire un workshop con una valutazione scritta",
   "consulting-agency.decision.finding":
     "Adesso stimiamo 338 ore invece delle 320 concordate. Tutto il tempo extra è dedicato alla conduzione dei workshop e al follow-up.",
   "consulting-agency.decision.arguments.0":
@@ -1393,9 +1393,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "Il tasso di cancellazione è rimasto allo 0,2% in entrambi i gruppi. Ho controllato anche l'anteprima mobile.",
   "marketing-brand.portfolio.trial.steps.0": "Dividere l'elenco degli iscritti",
-  "marketing-brand.portfolio.trial.steps.1": "Confronta le tariffe di apertura e cancellazione",
+  "marketing-brand.portfolio.trial.steps.1": "Confrontare i tassi di apertura e di annullamento dell’iscrizione",
   "marketing-brand.portfolio.trial.steps.2": "Aggiorna le email di benvenuto",
-  "logistics-supply.decision.title": "Zona di carico 3 · Capacità di riserva",
+  "logistics-supply.decision.title": "Baia di carico 3 · Camion di riserva",
   "logistics-supply.decision.question":
     "Per il viaggio di ritorno sono confermati solo 16 dei 32 posti pallet. Quanti camion extra dovremmo prenotare per le 17:30?",
   "logistics-supply.decision.options.0": "Prenota sei camion e cancellane uno quando arriva l'autista",
@@ -1470,23 +1470,23 @@ export default {
   "construction-engineering.portfolio.trial.steps.2": "Emettere l'elenco dei materiali di finitura",
   "healthcare-clinic.decision.title": "Guanti · Consegna parziale",
   "healthcare-clinic.decision.question":
-    "Abbiamo accettato solo 12 scatole su 18. Come otteniamo le 12 caselle che ci mancano ancora per arrivare a 120?",
-  "healthcare-clinic.decision.options.0": "Ordina subito due cartoni da dieci scatole",
-  "healthcare-clinic.decision.options.1": "Ordina un cartone e controlla le ultime sei caselle",
+    "Abbiamo accettato solo 12 delle 18 confezioni. Come procuriamo le 12 che mancano per arrivare a 120?",
+  "healthcare-clinic.decision.options.0": "Ordinare subito due cartoni, per un totale di 20 confezioni",
+  "healthcare-clinic.decision.options.1": "Ordinare un cartone e verificare le etichette delle sei confezioni rimaste",
   "healthcare-clinic.decision.finding":
-    "Avevamo 96 scatole e ne abbiamo accettate altre 12. Le etichette su sei scatole differiscono dalla bolla di accompagnamento. Mettiamo da parte quelle scatole.",
+    "Alle 96 confezioni in magazzino si aggiungono le 12 accettate. Abbiamo separato le altre sei perché le etichette non corrispondono alla bolla.",
   "healthcare-clinic.decision.arguments.0":
-    "Ogni cartone contiene dieci scatole. Due cartoni porterebbero il totale a 128 senza contare le scatole contestate.",
+    "Ogni cartone contiene dieci confezioni. Con due cartoni arriveremmo a 128 senza contare le sei in attesa di verifica.",
   "healthcare-clinic.decision.arguments.1":
-    "Il fornitore può correggere la bolla di accompagnamento prima della scadenza successiva. Se accettiamo tutte e sei le scatole, un cartone in più ci porta a 124.",
+    "Il fornitore può correggere la bolla prima della prossima scadenza. Se accettiamo le sei confezioni, con un altro cartone arriveremo a 124.",
   "healthcare-clinic.decision.check":
-    "Registrerò solo le quantità firmate e terrò le sei scatole fuori dallo stock disponibile fino alla verifica.",
-  "healthcare-clinic.decision.steps.0": "Separa le sei scatole non abbinate",
-  "healthcare-clinic.decision.steps.1": "Conferma quanti cartoni ordinare",
-  "healthcare-clinic.decision.steps.2": "Riconciliare il documento di trasporto corretto",
+    "Registrerò solo le quantità accettate. Le sei confezioni resteranno escluse dalle scorte disponibili fino alla verifica.",
+  "healthcare-clinic.decision.steps.0": "Isolare le sei confezioni con etichette non conformi alla bolla",
+  "healthcare-clinic.decision.steps.1": "Confermare il numero di cartoni da ordinare",
+  "healthcare-clinic.decision.steps.2": "Verificare la bolla di consegna corretta",
   "healthcare-clinic.decision.service": "Guanti · Consegna di un secondo cartone",
   "healthcare-clinic.decision.terms":
-    "Il prezzo copre la consegna separata del secondo cartone se non possiamo accettare i sei cartoni prima della scadenza.",
+    "Il preventivo copre la spedizione separata del secondo cartone se non possiamo accettare le sei confezioni entro la scadenza.",
   "healthcare-clinic.portfolio.inbox": "Squadra di accoglienza",
   "healthcare-clinic.portfolio.blocked.title": "Ala ovest · Prenotazioni di camere in conflitto",
   "healthcare-clinic.portfolio.blocked.update":
@@ -1508,7 +1508,7 @@ export default {
   "education-training.decision.question":
     "Due dei quattro studenti che cambiano gruppo ora hanno una lezione obbligatoria contemporaneamente. Come possono partecipare tutti i 54 studenti?",
   "education-training.decision.options.0": "Estendere la sessione pratica a due studenti",
-  "education-training.decision.options.1": "Organizzare due scambi volontari tra gruppi",
+  "education-training.decision.options.1": "Organizzare due scambi volontari di posto tra i gruppi",
   "education-training.decision.finding":
     "Abbiamo 50 posti e due trasferimenti confermati. Gli altri due studenti non possono mancare al seminario richiesto.",
   "education-training.decision.arguments.0":
@@ -1542,7 +1542,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "Condividi sei esempi di insegnamento",
   "simulated-company.decision.title": "Globex · Prenotazione della licenza",
   "simulated-company.decision.question":
-    "Globex ha confermato 250 licenze e ne vuole 50 di riserva. Come possiamo lanciare in tempo a novembre?",
+    "Globex ha confermato 250 licenze e ne vuole altre 50 di riserva. Come garantiamo l’avvio a novembre?",
   "simulated-company.decision.options.0": "Prenota 250 licenze e aggiungine altre secondo necessità",
   "simulated-company.decision.options.1": "Prenota 300 licenze e mantieni 50 inattive",
   "simulated-company.decision.finding":

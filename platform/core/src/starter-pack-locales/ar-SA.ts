@@ -1047,9 +1047,9 @@ export default {
   "finance.decision.terms":
     "لا يتقاضى البنك رسومًا إلا إذا أعاد تأكيد كشوف المرتبات الموقع قبل الموعد النهائي. النسخة القياسية تصل غدا.",
   "finance.portfolio.inbox": "فريق تسوية الحسابات",
-  "finance.portfolio.blocked.title": "ريفرسايد · دفعة غير مخصصة",
+  "finance.portfolio.blocked.title": "Riverside · دفعة غير مخصصة",
   "finance.portfolio.blocked.update":
-    "حصل البنك على 42000 دولار أمريكي من ريفرسايد. يسرد إشعار الدفع الخاص بهم 36000 دولارًا أمريكيًا فقط.",
+    "حصل البنك على 42000 دولار أمريكي من Riverside. يسرد إشعار الدفع الخاص بهم 36000 دولارًا أمريكيًا فقط.",
   "finance.portfolio.blocked.reply":
     "الفرق 6000 دولار أمريكي يطابق الوديعة. هل يمكن لفريق المبيعات الحصول على الطلب الموقع قبل إغلاق الحسابات؟",
   "finance.portfolio.blocked.steps.0": "التحقق من المعاملة المصرفية",
@@ -1128,9 +1128,9 @@ export default {
   "engineering.portfolio.trial.steps.0": "تحقيق التوازن بين مجموعات الاختبار",
   "engineering.portfolio.trial.steps.1": "قياس أداء 40 تصميمًا",
   "engineering.portfolio.trial.steps.2": "نشر قائمة انتظار البناء الجديدة",
-  "sales-support.decision.title": "Bluepeak · التحقق من صحة الصادرات",
+  "sales-support.decision.title": "Bluepeak · التحقق من تصدير البيانات",
   "sales-support.decision.question":
-    "لدى Bluepeak الوقت لإجراء اختبار واحد قبل مراجعة 200 ترخيص. ما التصدير الذي سيؤكد الإصلاح؟",
+    "لدى Bluepeak فرصة لاختبار واحد قبل مراجعة طلب 200 ترخيص. أي تقرير نصدّره للتأكد من نجاح الإصلاح؟",
   "sales-support.decision.options.0": "التقرير الأصلي الذي فشل · 80000 صف",
   "sales-support.decision.options.1": "الشهر الأكثر ازدحاما · 120000 صف",
   "sales-support.decision.finding": "تصدير 80000 صف يعمل الآن. أرسل العميل عينة أكبر لنهاية الشهر.",
@@ -1138,16 +1138,17 @@ export default {
     "يريد المشتري إجراء مقارنة موقعة مع تقرير الحادث الأصلي. يمكننا التحقق من كل صف على حدة.",
   "sales-support.decision.arguments.1":
     "التقرير الشهري القادم سيكون أكبر. أفضل العثور على الحد الأقصى في اختبار خاضع للإشراف قبل أن يستخدمه العميل.",
-  "sales-support.decision.check": "سأبقي احتمال التجديد عند 40% حتى يوافق العميل على التصدير.",
-  "sales-support.decision.steps.0": "جمع عينتي التصدير",
+  "sales-support.decision.check": "سأبقي احتمال التجديد عند 40% إلى أن يؤكد العميل نجاح تصدير البيانات.",
+  "sales-support.decision.steps.0": "جمع عيّنتَي البيانات المراد تصديرهما",
   "sales-support.decision.steps.1": "الاتفاق على البيانات الخاصة باختبار القبول",
   "sales-support.decision.steps.2": "إرفاق النتائج الموقعة بمستندات التجديد",
   "sales-support.decision.service": "Bluepeak · اختبار الحمل الخاضع للإشراف",
   "sales-support.decision.terms":
     "وسيقوم المعمل بالإشراف على تصدير 120000 صف والتأكد من إحصائها. لا يزال يتعين على العميل التوقيع على تقرير القبول.",
   "sales-support.portfolio.inbox": "تصاعد مشاكل العملاء",
-  "sales-support.portfolio.blocked.title": "الميناء · التجديد في خطر",
-  "sales-support.portfolio.blocked.update": "يريد هاربور إلغاء 40 ترخيصًا. لا يشمل تقرير الاستخدام كلا المكاتب الإقليمية.",
+  "sales-support.portfolio.blocked.title": "Harbor · تجديد العقد في خطر",
+  "sales-support.portfolio.blocked.update":
+    "ترغب شركة Harbor في إلغاء 40 ترخيصًا. لا يشمل تقرير الاستخدام أيًا من المكتبين الإقليميين.",
   "sales-support.portfolio.blocked.reply": "لقد وجدت 31 مستخدمًا نشطًا هناك. هل يمكننا تضمينها قبل المكالمة مع المشتري؟",
   "sales-support.portfolio.blocked.steps.0": "تسجيل طلب التخفيض",
   "sales-support.portfolio.blocked.steps.1": "التوفيق بين الاستخدام الإقليمي",
@@ -1211,7 +1212,7 @@ export default {
   "legal-procurement.decision.terms":
     "يغطي عرض الأسعار أربعة تراخيص لمدة شهر واحد دون تجديد تلقائي. استخدمه فقط في حالة رفض الإعفاء.",
   "legal-procurement.portfolio.inbox": "فريق مراجعة الموردين",
-  "legal-procurement.portfolio.blocked.title": "بستان · ملحق العقد مفقود",
+  "legal-procurement.portfolio.blocked.title": "Orchard · ملحق العقد مفقود",
   "legal-procurement.portfolio.blocked.update": "ووعد الناقل بالرد خلال ساعتين. لا يزال العقد الموقع يحدد أربع ساعات.",
   "legal-procurement.portfolio.blocked.reply":
     "ووجد المشتري المرفق المنقح بدون توقيع. من يمكنه الحصول على نسخة موقعة من الطرفين؟",
@@ -1250,7 +1251,7 @@ export default {
   "retail-ops.portfolio.blocked.steps.0": "عد المخزون المرتجع",
   "retail-ops.portfolio.blocked.steps.1": "تتبع ثلاث علامات التبادل",
   "retail-ops.portfolio.blocked.steps.2": "إغلاق دفتر الأستاذ العودة",
-  "retail-ops.portfolio.trial.title": "ريفرسايد · افتتاح المتجر مؤقتًا",
+  "retail-ops.portfolio.trial.title": "Riverside · افتتاح المتجر مؤقتًا",
   "retail-ops.portfolio.trial.update":
     "اجتذب الافتتاح التجريبي 260 زائرًا. أدى نقل ماكينة تسجيل النقد إلى تقليل وقت الانتظار إلى أربع دقائق.",
   "retail-ops.portfolio.trial.reply": "العلامات الجديدة موجودة. لقد حجزت سجل نقدي ثاني لعطلة نهاية الأسبوع.",
@@ -1260,8 +1261,8 @@ export default {
   "consulting-agency.decision.title": "Helios · تغيير نطاق العمل",
   "consulting-agency.decision.question":
     "وحتى بعد إعادة استخدام العمل الحالي، تحتاج شركة Helios إلى 18 ساعة إضافية. ماذا يجب أن نقدم للعميل؟",
-  "consulting-agency.decision.options.0": "احتفظ بكلتا ورشتي العمل واشحن 18 ساعة إضافية",
-  "consulting-agency.decision.options.1": "استبدل ورشة عمل واحدة بمراجعة مكتوبة",
+  "consulting-agency.decision.options.0": "الإبقاء على ورشتي العمل وإضافة 18 ساعة إلى عرض السعر",
+  "consulting-agency.decision.options.1": "استبدال إحدى ورشتي العمل بمراجعة مكتوبة",
   "consulting-agency.decision.finding":
     "نحن نقدر الآن 338 ساعة بدلاً من 320 ساعة المتفق عليها. كل الوقت الإضافي مخصص لقيادة ورش العمل والمتابعة.",
   "consulting-agency.decision.arguments.0":
@@ -1283,7 +1284,7 @@ export default {
   "consulting-agency.portfolio.blocked.steps.0": "فهرس 16 نسخة",
   "consulting-agency.portfolio.blocked.steps.1": "جدولة المقابلات مع أربعة مديري المتاجر",
   "consulting-agency.portfolio.blocked.steps.2": "التحقق من نتائج البحث الميداني",
-  "consulting-agency.portfolio.trial.title": "القمة · ورشة عمل التسعير",
+  "consulting-agency.portfolio.trial.title": "Summit · ورشة عمل التسعير",
   "consulting-agency.portfolio.trial.update": "قامت ستة فرق باختبار ثلاثة عروض. اختار أربعة الخيار الأوسط لساعات الدعم.",
   "consulting-agency.portfolio.trial.reply": "لقد فصلت بين الردين الآخرين. أراد كلا الفريقين عقودًا أقصر.",
   "consulting-agency.portfolio.trial.steps.0": "قم بإعداد ثلاثة ملخصات للعرض",
@@ -1322,9 +1323,9 @@ export default {
   "marketing-brand.portfolio.trial.reply":
     "بقي معدل إلغاء الاشتراك عند 0.2% في كلا المجموعتين. لقد راجعت معاينة الهاتف المحمول أيضًا.",
   "marketing-brand.portfolio.trial.steps.0": "تقسيم قائمة المشتركين",
-  "marketing-brand.portfolio.trial.steps.1": "قارن معدلات الفتح وإلغاء الاشتراك",
+  "marketing-brand.portfolio.trial.steps.1": "مقارنة معدل فتح الرسائل بمعدل إلغاء الاشتراك",
   "marketing-brand.portfolio.trial.steps.2": "قم بتحديث رسائل البريد الإلكتروني الترحيبية",
-  "logistics-supply.decision.title": "رصيف التحميل 3 · سعة النسخ الاحتياطي",
+  "logistics-supply.decision.title": "رصيف التحميل 3 · شاحنات احتياطية",
   "logistics-supply.decision.question":
     "تم تأكيد 16 فقط من أصل 32 مساحة منصة نقالة لرحلة العودة. كم عدد الشاحنات الإضافية التي يجب أن نحجزها الساعة 17:30؟",
   "logistics-supply.decision.options.0": "حجز ست شاحنات وإلغاء واحدة عند وصول السائق",
@@ -1391,25 +1392,25 @@ export default {
   "construction-engineering.portfolio.trial.steps.0": "تثبيت ثلاث عينات",
   "construction-engineering.portfolio.trial.steps.1": "سجل اختيار المالك",
   "construction-engineering.portfolio.trial.steps.2": "إصدار قائمة مواد التشطيب",
-  "healthcare-clinic.decision.title": "القفازات · التسليم الجزئي",
+  "healthcare-clinic.decision.title": "القفازات · تسليم جزئي",
   "healthcare-clinic.decision.question":
-    "لقد قبلنا 12 صندوقًا فقط من أصل 18 صندوقًا. كيف نحصل على الـ 12 صندوقًا التي ما زلنا بحاجة إليها للوصول إلى 120؟",
-  "healthcare-clinic.decision.options.0": "اطلب كرتونتين من عشرة صناديق الآن",
-  "healthcare-clinic.decision.options.1": "اطلب كرتونة واحدة وحدد المربعات الستة الأخيرة",
+    "استلمنا 12 عبوة فقط من أصل 18. كيف نوفر العبوات الـ12 الناقصة ليصل المخزون إلى 120؟",
+  "healthcare-clinic.decision.options.0": "طلب صندوقين الآن بإجمالي 20 عبوة",
+  "healthcare-clinic.decision.options.1": "طلب صندوق واحد والتحقق من ملصقات العبوات الست المتبقية",
   "healthcare-clinic.decision.finding":
-    "كان لدينا 96 صندوقًا وقبلنا 12 صندوقًا آخر. تختلف الملصقات الموجودة على ستة صناديق عن قائمة التعبئة. نضع تلك الصناديق جانبا.",
+    "كان لدينا 96 عبوة وقبلنا 12 أخرى. عزلنا ست عبوات لأن ملصقاتها لا تتطابق مع كشف التسليم.",
   "healthcare-clinic.decision.arguments.0":
-    "تحتوي كل كرتونة على عشرة صناديق. سيصل مجموع كرتونتين إلى 128 دون حساب الصناديق المتنازع عليها.",
+    "يحتوي كل صندوق على عشر عبوات. مع صندوقين سيصبح المخزون 128 عبوة دون احتساب العبوات الست قيد التحقق.",
   "healthcare-clinic.decision.arguments.1":
-    "يمكن للمورد تصحيح قائمة التعبئة قبل الموعد النهائي التالي. إذا قبلنا جميع الصناديق الستة، فسيصلنا صندوق كرتوني آخر إلى 124.",
+    "يمكن للمورد تصحيح كشف التسليم قبل الموعد التالي للطلب. إذا قبلنا العبوات الست، فسيكفي صندوق إضافي لبلوغ 124 عبوة.",
   "healthcare-clinic.decision.check":
-    "سأسجل الكميات الموقعة فقط وأحتفظ بالصناديق الستة خارج المخزون المتوفر حتى التحقق منها.",
-  "healthcare-clinic.decision.steps.0": "افصل بين الصناديق الستة غير المتطابقة",
-  "healthcare-clinic.decision.steps.1": "تأكيد عدد الكراتين للطلب",
-  "healthcare-clinic.decision.steps.2": "التوفيق بين قسيمة التعبئة المصححة",
-  "healthcare-clinic.decision.service": "القفازات · تسليم كرتونة ثانية",
+    "سأسجل الكميات المقبولة فقط. لن أضيف العبوات الست إلى المخزون المتاح قبل التحقق منها.",
+  "healthcare-clinic.decision.steps.0": "عزل العبوات الست ذات الملصقات غير المطابقة",
+  "healthcare-clinic.decision.steps.1": "تأكيد عدد الصناديق المطلوب طلبها",
+  "healthcare-clinic.decision.steps.2": "مطابقة كشف التسليم المصحح مع الشحنة",
+  "healthcare-clinic.decision.service": "القفازات · تسليم صندوق ثانٍ",
   "healthcare-clinic.decision.terms":
-    "يغطي السعر تسليمًا منفصلاً للكرتون الثاني إذا لم نتمكن من قبول الصناديق الستة قبل الموعد النهائي.",
+    "يشمل العرض إرسال الصندوق الثاني على حدة إذا تعذّر قبول العبوات الست قبل الموعد المحدد.",
   "healthcare-clinic.portfolio.inbox": "فريق الاستقبال",
   "healthcare-clinic.portfolio.blocked.title": "الجناح الغربي · حجوزات الغرف متضاربة",
   "healthcare-clinic.portfolio.blocked.update": "حجز فريقان الغرفة 5 في نفس الصباح. الغرفة رقم 8 مغلقة للإصلاحات.",
@@ -1430,7 +1431,7 @@ export default {
   "education-training.decision.question":
     "اثنان من الطلاب الأربعة الذين يغيرون المجموعات لديهم الآن فصل إلزامي في نفس الوقت. كيف يمكن لجميع الطلاب الـ 54 الحضور؟",
   "education-training.decision.options.0": "تمديد الحصة العملية لطالبين",
-  "education-training.decision.options.1": "ترتيب اثنين من التبادلات الطوعية بين المجموعات",
+  "education-training.decision.options.1": "تنظيم عمليتَي تبادل طوعي للمقاعد بين المجموعات",
   "education-training.decision.finding":
     "لدينا 50 مكانًا وعمليات نقل مؤكدة. لا يمكن للطالبين الآخرين تفويت الندوة المطلوبة.",
   "education-training.decision.arguments.0":
@@ -1463,7 +1464,7 @@ export default {
   "education-training.portfolio.trial.steps.2": "شارك ستة أمثلة تعليمية",
   "simulated-company.decision.title": "Globex · حجز الترخيص",
   "simulated-company.decision.question":
-    "أكدت شركة Globex حصولها على 250 ترخيصًا وتريد 50 منها احتياطيًا. كيف يمكننا أن نبدأ في الوقت المحدد في نوفمبر؟",
+    "أكدت شركة Globex طلب 250 ترخيصًا وتريد الاحتفاظ بـ50 ترخيصًا إضافيًا احتياطيًا. كيف نضمن بدء الاستخدام في نوفمبر؟",
   "simulated-company.decision.options.0": "احجز 250 ترخيصًا وأضف المزيد حسب الحاجة",
   "simulated-company.decision.options.1": "احجز 300 ترخيصًا واحتفظ بـ 50 منها غير نشطة",
   "simulated-company.decision.finding":
@@ -1488,7 +1489,7 @@ export default {
   "simulated-company.portfolio.blocked.steps.0": "قم بتشغيل الإصدار التجريبي من 400 حساب",
   "simulated-company.portfolio.blocked.steps.1": "التوفيق بين 20 عناوين",
   "simulated-company.portfolio.blocked.steps.2": "تأكيد الوصول لكل مكتب",
-  "simulated-company.portfolio.trial.title": "منارة · مراجعة ربع سنوية",
+  "simulated-company.portfolio.trial.title": "Beacon · مراجعة ربع سنوية",
   "simulated-company.portfolio.trial.update":
     "وبعد ورش العمل ارتفع معدل الاستخدام الأسبوعي من 54% إلى 81%. وتدير المكاتب الثلاثة الآن جلساتها الخاصة.",
   "simulated-company.portfolio.trial.reply":
