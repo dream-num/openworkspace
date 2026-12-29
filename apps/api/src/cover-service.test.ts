@@ -266,9 +266,17 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
   assert.equal((await site.call("GET", routes.fileCover(labeledId), undefined, admin)).status, 403);
 });
 
+function latch() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 test("a shared draw rechecks each caller after a viewer loses access", async (context) => {
-  const started = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
+  const started = latch();
+  const release = latch();
   const provider = fastify();
   let draws = 0;
   provider.post("/cover/doc", async (_request, reply) => {
