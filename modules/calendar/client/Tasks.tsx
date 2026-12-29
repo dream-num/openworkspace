@@ -1051,8 +1051,7 @@ function ListCard({
         onDrop={reorderable ? drop(index) : undefined}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("button, input, textarea, a, .cal-task-menu-wrap")) return;
-          if (!step && todo.access !== "read" && todo.state !== "pending")
-            setExpandedId(expanded ? undefined : todo.id);
+          if (!expandedId && !step && todo.access !== "read" && todo.state !== "pending") setExpandedId(todo.id);
         }}
       >
         {reorderable && (
@@ -1267,7 +1266,9 @@ function ListCard({
             value={renaming}
             ref={focusOnMount}
             onChange={(event) => setRenaming(event.target.value)}
-            onBlur={submitRename}
+            onBlur={() => {
+              if (renaming === name) setRenaming(undefined);
+            }}
             onKeyDown={(event) => {
               if (composing(event)) return;
               if (event.key === "Escape") setRenaming(undefined);
@@ -1528,7 +1529,9 @@ function ListCard({
                 ref={focusOnMount}
                 value={stepDraft}
                 onChange={(event) => setStepDraft(event.target.value)}
-                onBlur={() => submitSubtask(todo)}
+                onBlur={() => {
+                  if (!stepDraft.trim()) setAddingStepFor(undefined);
+                }}
                 onKeyDown={(event) => {
                   if (composing(event)) return;
                   if (event.key === "Escape") {
@@ -1611,14 +1614,11 @@ function InlineTaskEditor({
   };
 
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape commits edits from any of the nested task fields.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape cancels editing from any of the nested task fields.
     <div
       className="cal-inline-composer-body"
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !composing(event)) {
-          commitText();
-          onClose();
-        }
+        if (event.key === "Escape" && !composing(event)) onClose();
       }}
     >
       <input
@@ -1627,7 +1627,6 @@ function InlineTaskEditor({
         value={title}
         ref={focusOnMount}
         onChange={(event) => setTitle(event.target.value)}
-        onBlur={commitText}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !composing(event)) {
             event.preventDefault();
@@ -1645,7 +1644,6 @@ function InlineTaskEditor({
           placeholder={t("calendar.tasks.addDetails")}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          onBlur={commitText}
         />
       </div>
       <div className="cal-inline-chips">

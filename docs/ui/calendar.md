@@ -110,6 +110,8 @@ Updated on 2026-12-09 from the live measurements above:
 | Tasks page (L2) | Page `#f8fafd`; 256px sidebar with Create 116×56, primary filters ("All tasks", "Starred") + smart filters, collapsible Lists with checkboxes/counts and "+ Create new list"; single 680px card or 340px columns when two or more lists are checked, starting at the first list even when the board overflows; `⋮` List options menu (Sort by, Rename, Delete list, Delete completed); 96px `#f0f4f9` inline composer & inline task editor with Today/Tomorrow/date-time chips; hover drag handle, `⋮` Task options, and Star; Undo snackbar; dedicated Tasks app tile in the launcher (`#/tasks`) with no right-side Tasks panel | Matches Google Tasks' layout, inline composer/editor, list options and multi-column board while keeping the full Task details dialog (steps, scheduling, sharing, agent work) one click away |
 | To-do panel (L2) | The task popover's frame, 496px on `#f0f4f9`, radius 28px; fields as the event dialog's rows; "Mark completed" tonal, 40px, `#c2e7ff`, radius 20px, 500 14px `#004a77` | Holds full scheduling, steps, people, assigning, source link and agent delivery |
 
+On the Tasks page, clicking an empty area leaves an edited list name, step or task text in place. Enter confirms a list name, step or task title. Save confirms task text, including multiline details. Escape cancels pending text edits.
+
 ## Day event details
 
 On December 15, 2026, in Google Calendar's desktop day view at 2560 × 1197, a timed event occupied x=334–2458 and y=364–398. Clicking at (700, 380) and (2100, 380) produced the same 496 × 367 details card at (1124, 364). Its horizontal center was x=1372 and its top aligned with the event.

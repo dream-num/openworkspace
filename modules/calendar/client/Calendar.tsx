@@ -1279,6 +1279,8 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   });
 
   const activeGhost = dialog?.kind === "quickNew" ? { ...dialog.ghost, title: dialog.draft.title?.trim() } : undefined;
+  // A grid press can dismiss event details. Its release must not replace a pending response.
+  const canSelectSlot = canCreate && dialog?.kind !== "details";
 
   const createMenuItems = (
     <>
@@ -1483,6 +1485,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       )}
       {dialog?.kind === "details" && (
         <EventDetails
+          key={dialog.occurrence.id}
           occurrence={dialog.occurrence}
           anchor={dialog.anchor}
           highlighted={dialog.highlighted}
@@ -1644,7 +1647,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           onDay={(day) => go({ view: "day", date: day })}
           onOpen={(occurrence, anchor) => setDialog({ kind: "details", occurrence, anchor })}
           onSelectRange={
-            !canCreate
+            !canSelectSlot
               ? undefined
               : (start, end, anchor) =>
                   setDialog({
@@ -1675,7 +1678,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           onOpen={(occurrence, anchor) => setDialog({ kind: "details", occurrence, anchor })}
           onMoveEvent={(occ, dDays, dMin, dResize) => void moveEvent(occ, dDays, dMin, dResize)}
           onSelectTime={
-            !canCreate
+            !canSelectSlot
               ? undefined
               : (day, startMin, endMin, anchor) =>
                   setDialog({
@@ -1686,7 +1689,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
                   })
           }
           onSelectDays={
-            !canCreate
+            !canSelectSlot
               ? undefined
               : (start, end, anchor) =>
                   setDialog({
