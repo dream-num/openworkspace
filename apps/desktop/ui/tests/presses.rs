@@ -161,6 +161,33 @@ fn a_press_beside_keeps_what_was_written() {
     tour.wait_gone("confirm");
 }
 
+/// What is typed on stands after the text that a field begins with.
+#[test]
+fn a_field_goes_on_after_its_text() {
+    let said = Rc::new(RefCell::new(None));
+    let given = said.clone();
+    let mut tour = Tour::open(
+        "goes-on",
+        "clear:light",
+        Language::English,
+        (700., 400.),
+        |window, cx| {
+            let field = cx.new(|cx| InputState::new(window, cx).default_value("Ada"));
+            cx.new(|_| Form {
+                field,
+                seeks: false,
+                said: given,
+            })
+        },
+    );
+    tour.click("ask");
+    tour.wait("confirm");
+    tour.write(" Lovelace");
+    tour.keys("enter");
+    tour.wait_gone("confirm");
+    assert_eq!(said.borrow().as_deref(), Some("Ada Lovelace"));
+}
+
 /// What somebody looks for in a dialog is no change of it.
 #[test]
 fn a_search_lets_the_dialog_go() {

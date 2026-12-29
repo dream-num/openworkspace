@@ -38,12 +38,22 @@ impl Open {
     }
 }
 
-/// Hears from now on what is written in every field.
+/// Hears from now on what is written in every field. One that begins with a text has the cursor after it, as in a
+/// browser: the components leave it before the text, and what somebody types on would stand in front.
 pub fn begin(cx: &mut App) {
     cx.set_global(Open::default());
     let is_change = |event: &InputEvent| matches!(event, InputEvent::Change);
-    cx.observe_new::<InputState>(move |_, window, cx| hear(window, cx, is_change))
-        .detach();
+    cx.observe_new::<InputState>(move |field, mut window, cx| {
+        let text = field.value();
+        if let Some(window) = window.as_deref_mut()
+            && field.selected_range() == (0..0)
+            && !text.is_empty()
+        {
+            field.set_value(text, window, cx);
+        }
+        hear(window, cx, is_change);
+    })
+    .detach();
     cx.observe_new::<TextareaState>(move |_, window, cx| hear(window, cx, is_change))
         .detach();
     cx.observe_new::<DatePickerState>(|_, window, cx| hear(window, cx, |_: &DatePickerEvent| true))

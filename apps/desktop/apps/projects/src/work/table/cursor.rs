@@ -462,9 +462,11 @@ impl WorkTable {
             };
         let (field, heard) = if is_long {
             let lines = cx.new(|cx| {
-                TextareaState::new(window, cx)
+                let mut lines = TextareaState::new(window, cx)
                     .rows(1)
-                    .default_value(text.clone())
+                    .default_value(text.clone());
+                lines.set_selected_range(text.len()..text.len(), cx);
+                lines
             });
             let heard = cx.subscribe_in(&lines, window, move |this, _, event, window, cx| {
                 hear(this, event, window, cx);
@@ -594,11 +596,18 @@ impl WorkTable {
         let (right, left) = (step(true, false), step(true, true));
         let is_long = matches!(writing.field, Field::Lines(_));
         let field = match &writing.field {
-            Field::Line(line) => Input::new(line)
-                .appearance(false)
-                .aria_label(name)
-                .readonly(is_busy)
-                .h_full()
+            // The page's field: nine from the cell's line, in the middle of its height.
+            Field::Line(line) => div()
+                .flex()
+                .items_center()
+                .size_full()
+                .child(
+                    Styled::px(Input::new(line), px(9.))
+                        .text_size(px(13.))
+                        .appearance(false)
+                        .aria_label(name)
+                        .readonly(is_busy),
+                )
                 .into_any_element(),
             Field::Lines(lines) => Textarea::new(lines)
                 .appearance(false)
