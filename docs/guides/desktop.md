@@ -18,6 +18,36 @@ Your sign-in is kept in your system's keychain. A Mac may ask once whether Open 
 
 Windows may ask at your first call whether networks can reach Open Workspace. Calls work whichever you choose, and while the question is still open, because the client itself opens the connection.
 
+## Several workspaces
+
+The menu under your picture lists the workspaces this computer knows and adds another. You stay signed in to each, and go from one to the other without signing in again. Only the workspace that is open notifies you, rings and keeps its sync folder up to date. Signing out ends the open one and leaves the others.
+
+## A workspace on your own computer
+
+You can try Open Workspace without a server and without an account. Choose **Try it on this computer first** on the client's first page, or **Add a workspace** later. The client shows how much it downloads and how much room it takes, and does the rest: when it is ready, it opens with a sample company.
+
+- It is for you alone. It answers this computer only, and whoever uses this computer under your login can open it, as with your files.
+- It runs while it is open in the client.
+- **Settings › This computer** says how much it holds, updates it, takes the sample company away so that you can go on with content of your own, and deletes it. Deleting keeps your content on the computer unless you choose otherwise.
+- To work with others, [install a workspace](installation.md) that they can reach.
+
+## On an organization's computers
+
+Install the ordinary package and say which workspace it is for. The client then begins with that address and one button to sign in. People can still enter another address, and nobody is signed in by it.
+
+| System | Where the address stands |
+| --- | --- |
+| Windows, by policy | The text value `WorkspaceAddress` in `HKLM\Software\Policies\Open Workspace` or the same place under `HKCU` |
+| Windows, with the installer | `Open-Workspace-setup.exe /S /WORKSPACE=https://work.example.com` |
+| macOS | `WorkspaceAddress` in a configuration profile for `io.openworkspace.desktop` |
+| Linux | A line `WorkspaceAddress=https://work.example.com` in `/etc/open-workspace/desktop.conf` |
+
+Whoever downloads the client for Windows from the workspace's own server needs none of this: the server puts its address into the file's name, and the client reads it there.
+
+## Removing it
+
+On Windows, use the system's list of apps. It removes what the client keeps and asks about the content of a workspace on your own computer. On macOS and Linux, first choose **Settings › This computer › Remove everything**, then delete the app. The files of your sync folder stay on the computer.
+
 ## The command line
 
 The client brings the `ows` command with it. In the client, Settings › This computer puts it where the terminal finds it. Sign it in with `ows login`: a program keeps a sign-in of its own, with the access you choose for it ([MCP and programs](mcp.md)).

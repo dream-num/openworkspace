@@ -10,6 +10,8 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 4. **The client.** `ows-client` with the address, the hand-over and the session, tested against a stand-in server; `ows-desktop` with the first window, colors and texts. The client's half of DAT-04, and DAT-05.
 5. **The workflow.** Formatting, lints, tests, licenses and a build on macOS, Windows and Linux, run when `apps/desktop` or a pack's tokens change.
 
+6. **From installing to the first workspace** ([decision 0154](../../docs/decisions/0154-from-installing-to-the-first-workspace.md)). The two forms of the first window, the address in what was pasted, the address that comes with the client, several workspaces, and one on the person's own computer. DAT-34 to DAT-38. Left: a walk on Windows and Linux with a published archive.
+
 ## DT3, the shell
 
 1. **Calls.** `ows-api` from the server's description, with `pnpm desktop:api`; `ows-client` with calls, refusals, the live channel, the store, uploads and downloads, tested against a stand-in server. The client's half of DAT-09 and DAT-10.

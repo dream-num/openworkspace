@@ -27,10 +27,16 @@ The sync folder and the calls know no window, so that their tests run without a 
 
 ## Finding a workspace
 
-A person types a domain or an IP address, with or without a scheme and a port. The client asks `GET /workspace-api/desktop` there and gets a `DesktopInfo` ([contract](../../platform/core/src/desktop.ts)):
+The first window is the first step ([decision 0154](../../docs/decisions/0154-from-installing-to-the-first-workspace.md)). It has two forms, and a choice of the language at its top right until somebody has signed in.
+
+- **An address is known**: it is shown, with one button that signs in there, in the browser. Nothing is sent before the person presses. The address is the workspace that was open last, or what came with the client (`computer/src/preset.rs`): `WorkspaceAddress` in a macOS configuration profile, in the Windows policy `Software\Policies\Open Workspace`, given to the installer as `/WORKSPACE=`, or in `/etc/open-workspace/desktop.conf`; and on Windows the installer's own name, as the server gives it out.
+- **None is known**: what the product is, in the two lines that the page's sign-in has too (`workspace.brand.headline`, `workspace.brand.positioning`), the field, and what whoever has no address can do: copy a message for an administrator, or get [a workspace on this computer](#a-workspace-on-this-computer).
+
+A person types a domain or an IP address, with or without a scheme and a port. What they paste may have words, quotes and marks around the address, or full-width characters: the client takes the address out of it and says under the field how it read it (`Address::in_text`). It never corrects a spelling. The client asks `GET /workspace-api/desktop` there and gets a `DesktopInfo` ([contract](../../platform/core/src/desktop.ts)):
 
 - Without a scheme it asks over HTTPS. It asks over HTTP by itself only for this computer (`localhost`, `127.0.0.1`, `[::1]`). For any other address it says that the connection would not be encrypted, and asks over HTTP when the person chooses so.
-- It follows no redirect to another host, and it takes an answer only when `product` is `open-workspace`.
+- An IP address of a private network that does not answer without a port is asked at 3010 too, where a workspace listens unless it was told otherwise.
+- It follows no redirect to another host. It says where the address leads and offers to go there, unless that would be without encryption. It takes an answer only when `product` is `open-workspace`.
 - A certificate the system does not trust is refused. The message names the address and sends the person to whoever runs the workspace, who enrolls computers with `ows https enroll`. There is no "continue anyway".
 - `desktop` is the version of what the client relies on. A client that does not speak it says which side is older.
 
@@ -40,7 +46,7 @@ Both ways end in the same call, and in a session of the desktop's own.
 
 **The desktop asks.** It makes a secret and a state, listens on a free port of `127.0.0.1`, and opens `<origin>/#/desktop?challenge=…&state=…&port=…&device=…` in the browser. The page has the person sign in where they are not, then shows the account, the organization, the computer's name and what connecting means. Connect answers with a code and sends the browser to `http://127.0.0.1:<port>/connected?code=…&state=…`. Cancel sends it there with `error=declined`. The desktop checks the state, sends the browser back to `<origin>/#/desktop?ended=connected` or `ended=declined`, where the page says that it can be closed, and exchanges the code with its secret.
 
-**The page asks.** "Open in the desktop app" makes a code that is bound to no secret, and opens `open-workspace://connect?server=…&account=…&code=…&open=…`. The desktop shows the address and the account, says so where the address is not encrypted, and sends nothing before the person clicks. Anyone can write such a link: one whose code leads to another account than it names connects nothing. A desktop that is connected to that address already drops the code and opens the place; one that moves to another workspace is signed out of the first. The account menu offers it in a browser that has connected a desktop before, and "Get the desktop app" to everyone on a computer the client runs on.
+**The page asks.** "Open in the desktop app" makes a code that is bound to no secret, and opens `open-workspace://connect?server=…&account=…&code=…&open=…`. The desktop shows the address and the account, says so where the address is not encrypted, and sends nothing before the person clicks. Anyone can write such a link: one whose code leads to another account than it names connects nothing. A desktop that is connected to that address already drops the code and opens the place; for one that is signed in somewhere else it is one more workspace, and the first keeps its session. The account menu offers it in a browser that has connected a desktop before, and "Get the desktop app" to everyone on a computer the client runs on.
 
 | Call | Who | Does |
 | --- | --- | --- |
@@ -62,9 +68,30 @@ These calls are no capabilities, as signing in is none: a program signs in as it
 
 A deployment without accounts has one person and no session. `signIn` is false there and the client connects at once.
 
+## Several workspaces
+
+The client keeps a list of the workspaces it knows (`client/src/workspaces.rs`): the address, the organization's name, the account, and whether it is the one on this computer. No secret is in it. Each has its own entry in the keychain and its own rows in the store, which are kept by address and account.
+
+- One is open. The account menu lists the others and adds one. Going to another asks what is open to save, as quitting does, closes the workspace's windows, its live channel and its sync folder, and opens the other with the session it has. One whose session ended asks to sign in again, with its address filled in.
+- Adding one leaves the open one signed in, and Cancel leads back to it. A link to a document of another workspace on the list offers to go there.
+- Signing out ends the session of the open one, takes what was kept of it from this computer and opens the one before it.
+- Notices, calls and the sync folder are those of the open one alone, and the menu says so.
+- `This computer › Remove everything` signs out of all of them, takes away what the client keeps, with the workspace on this computer, and ends the client. On Windows the uninstaller does it.
+
+## A workspace on this computer
+
+For whoever has no workspace yet, or wants one for themselves. The project publishes it beside each release as one archive for each system, with a description, `local.json`, signed as the client's own ([contract](../../platform/core/src/desktop.ts), [how it is made and started](../server/DESIGN.md)). `computer/src/local.rs` does the work, `shell/src/local.rs` holds its state for the first window and the settings, and nothing of it is on the page or in Admin.
+
+1. **Offering.** The client asks for the description of its own version, and says what is fetched and what it takes on the disk. A build without a key offers nothing, and the line is not there.
+2. **Fetching.** The archive goes on where it broke off. Its size and hash have to be those of the description, and there has to be room for it. One bar covers fetching, unpacking, starting and the sample company, with the time that is left once it can be told. The person can go on with something else: the system tells them when it is ready.
+3. **Starting.** The client starts it with a folder, a port from 3480 on, the language and the time zone, and holds its standard input: when that closes, for whatever reason, the workspace ends. It is started when it is opened, and ended when another workspace is opened or the client ends. Once it is closed nothing answers at its address, so the first window offers to open it again and never to sign in there. Setting up the computer (`computerOffered`) waits for the first workspace the person signs in to.
+4. **Its place** is `Open Workspace Local` beside the client's own folder: `program`, which a newer one replaces, and `data`, which is the person's. Deleting it asks whether `data` goes too, and keeps it unless the person says so. The Windows uninstaller asks the same.
+
+It has no accounts, answers this computer alone and only by this computer's own names.
+
 ## Session
 
-The token is kept in the system's keychain under the workspace's address and sent as the cookie the server named. It goes to that origin alone and follows no redirect. When the server says that nobody is signed in, the client forgets it and shows the page's sign-in again. Signing out calls `POST /workspace-api/sign-out` first. When the keychain has not given the token after two seconds, the start says that the system may be asking the person.
+The token is kept in the system's keychain under the workspace's address, one entry for each, and sent as the cookie the server named. It goes to that origin alone and follows no redirect. When the server says that nobody is signed in, the client forgets it and shows the page's sign-in again. Signing out calls `POST /workspace-api/sign-out` first. When the keychain has not given the token after two seconds, the start says that the system may be asking the person.
 
 ## Calls
 
@@ -531,6 +558,11 @@ The window opens where it stood last on this computer, as large as it was and ma
 | DAT-31 | A command leaves the sandbox only where the administrator and the person allow it, each one after a question that shows all of it and says that it uses the network and the person's sign-ins |
 | DAT-32 | In Chat a person hands a program work with a mention. They see its steps, answer its questions and stop it under their message, and nobody else sees any of it. The answer waits as their draft, drawn as the message it will be. While their assistant prepares a reply itself, dots beside its face open the same window |
 | DAT-33 | Removing a connection, here or elsewhere, and signing out end its work and leave no key on the computer |
+| DAT-34 | A person who installed the client from their workspace's page, or whose organization set the address, sees that address and presses one button. Nothing is sent before. They can enter another |
+| DAT-35 | A person finds their workspace from an address pasted with words and marks around it, sees how it was read, and goes on with one press where it leads to another address |
+| DAT-36 | A person is signed in to two workspaces, goes from one to the other and back without signing in, and signing out of one leaves the other as it was |
+| DAT-37 | A person without an address has a workspace with a sample company on their own computer after one press. A broken transfer goes on, an altered archive is refused, and nobody else reaches it |
+| DAT-38 | Deleting that workspace takes its program and, when they say so, its content, and nothing of another workspace or of the sync folder |
 
 The scenarios of the other packages are written here when their package starts.
 
@@ -538,6 +570,7 @@ The scenarios of the other packages are written here when their package starts.
 
 - The project's own signing: a Developer ID and a notary key for macOS, a certificate or a signing service for Windows, and the release key. Until the owner sets them, releases carry no desktop packages ([README](README.md#releases)).
 - A notice to the person when a computer was connected, and a list of their own computers on the account page. Until then an administrator lists and ends sessions in Admin › Security › Session control.
+- Where the archives of [the workspace on this computer](#a-workspace-on-this-computer) are fetched from in places that reach GitHub slowly. `OWS_DOWNLOADS` takes several addresses, and the project has named one.
 - What Windows and Linux need to draw video without converting each picture on the processor. DT2 measures it.
 - Claude Code and Antigravity have not run on Windows or Linux, Codex cannot be held to its folder on Windows, and Claude Code has not answered with an account of its own.
 - Holding a key to talk on Windows and Linux: the code for both is there and has not run. A window without room for the assistant's panel, as one of a conversation or a letter, has neither the star nor the capsule.
