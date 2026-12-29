@@ -2,6 +2,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   computedField,
   cycleOf,
+  maxWorkGroupLevels,
   numericField,
   workAggregates,
   workArithmetic,
@@ -69,7 +70,9 @@ export function resolveViewFields(views: WorkView[], work: StoredWork) {
   return views.map((view) => ({
     ...view,
     group: key(view.group),
+    ...(view.subgroups && { subgroups: view.subgroups.map(key) }),
     columns: view.columns.map(rename),
+    ...(view.columnNames && { columnNames: view.columnNames.map(rename) }),
     sorts: view.sorts.map(rename),
     filters: view.filters.map(rename),
   }));
@@ -200,6 +203,10 @@ export function prepareWork(
     ["person", "single", "cycle", "checkbox"].includes(fields.get(key)?.kind ?? "");
   for (const view of work.views) {
     check(!view.group || groupable(view.group));
+    if (view.subgroups?.length) {
+      check(view.group && view.subgroups.length < maxWorkGroupLevels && view.subgroups.every(groupable));
+      distinct([view.group, ...view.subgroups]);
+    }
     check(
       !view.swimlane ||
         (groupable(view.swimlane) && view.swimlane !== "parentTask" && view.swimlane !== (view.group || "stage")),
@@ -220,6 +227,11 @@ export function prepareWork(
       ),
     );
     distinct(view.columns.map((column) => column.field));
+    if (view.columnNames) {
+      check(view.columnNames.every(({ field }) => columns.has(field) && field !== "title"));
+      distinct(view.columnNames.map(({ field }) => field));
+      distinct(view.columnNames.map(({ name }) => name.trim().toLowerCase()));
+    }
     distinct(view.sorts.map((sort) => sort.field));
   }
   check(!work.defaultView || work.views.some((view) => view.id === work.defaultView));

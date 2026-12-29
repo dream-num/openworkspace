@@ -4,7 +4,6 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import {
   ArrowUpDown,
-  Layers,
   ListFilter,
   Plus,
   SlidersHorizontal,
@@ -21,8 +20,10 @@ import type { WorkView } from "@open-workspace/core/projects";
 import { useState } from "react";
 import type { ProjectItem } from "./project-sources";
 import type { Work } from "./use-work";
+import { validInput } from "./work-grid";
 import { ValueInput } from "./WorkCells";
 import { FieldsDialog } from "./WorkFields";
+import { WorkGrouping } from "./WorkGrouping";
 import { ViewOptions } from "./WorkOptions";
 import { WorkViewTabs } from "./WorkViewTabs";
 
@@ -44,7 +45,7 @@ function filterOptions(w: Work, field: string) {
 
 // A plain query always searches titles and IDs. Only an explicit selection turns
 // the text into a structured condition, including for localized field names.
-export function WorkSearch({ w }: { w: Work }) {
+export function WorkSearch({ w, moveMatch }: { w: Work; moveMatch?: (reverse: boolean) => void }) {
   const t = useT(),
     locale = useLocale();
   const { query, filters } = w.view;
@@ -113,6 +114,19 @@ export function WorkSearch({ w }: { w: Work }) {
         <Autocomplete.Input
           type="search"
           ref={focusOnMount}
+          onKeyDown={(event) => {
+            if (
+              event.key !== "Enter" ||
+              event.nativeEvent.isComposing ||
+              !query.trim() ||
+              !moveMatch ||
+              event.currentTarget.getAttribute("aria-activedescendant")
+            )
+              return;
+            event.preventDefault();
+            set(false);
+            moveMatch(event.shiftKey);
+          }}
           aria-label={t("projects.plan.search")}
           placeholder={t("projects.plan.search")}
         />
@@ -429,8 +443,17 @@ function Filters({
 
 function Batch({ w, items, close }: Props & { items: ProjectItem[] }) {
   const { label, model } = w;
+  const t = useT();
   const [id, set] = useState(w.group && !["owner", "state"].includes(w.group) ? w.group : "stage");
   const [values, change] = useState<string[]>([]);
+  const [clearing, clear] = useState(false);
+  const field = model.fields.get(id);
+  const [snapshot] = useState(() => ({ version: w.current.version, ids: items.map((item) => item.id) }));
+  const stale =
+    snapshot.version !== w.current.version ||
+    items.length !== snapshot.ids.length ||
+    items.some((item, i) => item.id !== snapshot.ids[i]);
+  const ready = clearing ? !field?.required : values.length > 0 && (!field || validInput(field, values));
   return (
     <Dialog
       className="psect-dialog pw-dialog"
@@ -445,6 +468,7 @@ function Batch({ w, items, close }: Props & { items: ProjectItem[] }) {
           onChange={(e) => {
             set(e.target.value);
             change([]);
+            clear(false);
           }}
         >
           {[
@@ -458,33 +482,53 @@ function Batch({ w, items, close }: Props & { items: ProjectItem[] }) {
             </option>
           ))}
         </SelectControl>
-        <ValueInput
-          field={model.fields.get(id)}
-          value={values}
-          name={label("value")}
-          options={model.options.get(id)}
-          change={change}
-        />
+        <div className="pw-batch-actions">
+          <button type="button" aria-pressed={!clearing} onClick={() => clear(false)}>
+            {label("value")}
+          </button>
+          {!field?.required && (
+            <button type="button" aria-pressed={clearing} onClick={() => clear(true)}>
+              {label("clear")}
+            </button>
+          )}
+        </div>
+        {clearing ? (
+          <output>{t("projects.work.clearNotice", { field: model.names.get(id) ?? "", count: items.length })}</output>
+        ) : (
+          <ValueInput
+            field={field}
+            value={values}
+            name={label("value")}
+            options={model.options.get(id)}
+            change={change}
+          />
+        )}
+        {stale && <small role="alert">{label("unsaved")}</small>}
         {w.error && <small role="alert">{w.error}</small>}
-        <button
-          type="button"
-          className="psect-primary"
-          disabled={w.busy || !items.length}
-          onClick={async () => {
-            if (
-              await w.change(
-                items.map((i) => i.id),
-                id,
-                values,
-              )
-            ) {
-              w.select([]);
-              close();
-            }
-          }}
-        >
-          {label("apply")}
-        </button>
+        <div className="dialog-actions pw-foot">
+          <button type="button" className="text-button" disabled={w.busy} onClick={close}>
+            {label("cancel")}
+          </button>
+          <button
+            type="button"
+            className="psect-primary"
+            disabled={w.busy || !items.length || !ready || stale}
+            onClick={async () => {
+              if (
+                await w.change(
+                  items.map((i) => i.id),
+                  id,
+                  clearing ? [] : values,
+                )
+              ) {
+                w.select([]);
+                close();
+              }
+            }}
+          >
+            {label("apply")}
+          </button>
+        </div>
       </div>
     </Dialog>
   );
@@ -494,14 +538,20 @@ export function WorkTools({
   w,
   items,
   count,
+  total,
+  records,
+  moveMatch,
   openTask,
 }: {
   w: Work;
   items: ProjectItem[];
   count: Count;
+  total: number;
+  records: ProjectItem[];
+  moveMatch?(reverse: boolean): void;
   openTask(item: ProjectItem): void;
 }) {
-  const { view, label, model, group, feedback } = w;
+  const { view, label, model, feedback } = w;
   const t = useT();
   const [search, showSearch] = useState(false);
   const [sorting, showSort] = useState(false);
@@ -513,7 +563,7 @@ export function WorkTools({
   const close = () => set("");
   const grid = view.layout === "list" || view.layout === "board";
   const { grouped } = model;
-  const selected = items.filter((i) => i.kind === "task" && w.selected.includes(i.id));
+  const selected = records.filter((i) => i.kind === "task" && w.selected.includes(i.id));
   const filters = view.filters.length + Number(!!view.scope);
   const sorts = grid ? view.sorts.length : 0;
   const latestTask = feedback?.taskId ? w.tasks.find((item) => item.id === feedback.taskId) : undefined;
@@ -548,26 +598,7 @@ export function WorkTools({
           {grid && (
             <>
               <CriteriaPopover w={w} count={count} sorting active={sorts} open={sorting} setOpen={showSort} />
-              <div
-                className={"pw-tool pw-group-button" + (group ? " pw-filter-active" : "")}
-                title={model.names.get(group) ?? label("group")}
-              >
-                <Layers size={16} />
-                <span>{label("groupTool")}</span>
-                <SelectControl
-                  className="ow-ui-select pw-group"
-                  value={group}
-                  aria-label={label("group")}
-                  onChange={(e) => w.update({ group: e.target.value, hidden: [] })}
-                >
-                  {view.layout === "list" && <option value="">{label("group")}</option>}
-                  {grouped.map((key) => (
-                    <option value={key} key={key}>
-                      {model.names.get(key)}
-                    </option>
-                  ))}
-                </SelectControl>
-              </div>
+              <WorkGrouping w={w} items={items} />
               <button
                 type="button"
                 className="pw-tool"
@@ -586,11 +617,19 @@ export function WorkTools({
           <div className="pw-rules pw-inline">
             {searching && (
               <div className="pw-inline pw-search-box">
-                <WorkSearch w={w} />
+                <WorkSearch w={w} moveMatch={moveMatch} />
                 <button type="button" aria-label={t("workspace.close")} onClick={closeSearch}>
                   <X size={16} />
                 </button>
               </div>
+            )}
+            {(searching || filters > 0) && (
+              <output
+                className="pw-search-count"
+                aria-label={t("projects.work.showing", { shown: items.length, total })}
+              >
+                {displayNumber(items.length)} / {displayNumber(total)}
+              </output>
             )}
             {view.scope && (
               <span className="pw-rule">
@@ -651,7 +690,7 @@ export function WorkTools({
               ))}
           </div>
         )}
-        {(w.undo || w.redo || feedback || (grid && (selected.length > 0 || view.hidden.length > 0))) && (
+        {(w.undo || w.redo || feedback || (grid && selected.length > 0)) && (
           <div className="pw-inline pw-response">
             {grid && !!selected.length && (
               <>
@@ -662,11 +701,6 @@ export function WorkTools({
                   <X size={16} />
                 </button>
               </>
-            )}
-            {grid && !!view.hidden.length && (
-              <button type="button" onClick={() => w.update({ hidden: [] })}>
-                {label("showAll")}
-              </button>
             )}
             {feedback && (
               <output>

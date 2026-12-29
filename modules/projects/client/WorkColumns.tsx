@@ -1,43 +1,54 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
+import { columnWindow, gridColumns, useGridResize } from "@open-workspace/client-core/ui/DataGrid";
 import { ArrowDown, ArrowUp, ChevronDown, GripVertical } from "@open-workspace/client-core/ui/icons";
 import { numericField } from "@open-workspace/core/projects";
 import type { WorkView } from "@open-workspace/core/projects";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
+import { createPortal } from "react-dom";
 import type { Work } from "./use-work";
 import { fieldIcon } from "./WorkCells";
-import { columnWidth, freezeThrough, moveColumn } from "./WorkFields";
+import { useColumnDrag } from "./WorkColumnDrag";
+import { defaultColumnWidth, freezeThrough } from "./WorkFields";
 import type { useRange } from "./WorkRange";
 import type { useTableMenu } from "./WorkTable";
 
 type Columns = WorkView["columns"];
 
-export function useColumnLayout(w: Work, columns: Columns, table: RefObject<HTMLDivElement | null>) {
-  const [viewport, measure] = useState(0);
-  useLayoutEffect(() => {
-    const element = table.current!;
-    const resize = () => measure(element.clientWidth);
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [table]);
+export function useColumnLayout(
+  w: Work,
+  columns: Columns,
+  table: RefObject<HTMLDivElement | null>,
+  port: { width: number; left: number },
+) {
+  const viewport = port.width;
+  // Size the title against the original tracks. A manual resize must move the divider,
+  // even when the title has room to shrink and absorb the entire drag.
+  const addField = w.canEdit ? 40 : 0;
+  const defaults = columns.map(({ field }) => defaultColumnWidth(field, w.model.fields.get(field)));
+  const widths = columns.map((column, index) => column.width ?? defaults[index]);
+  const natural = defaults.reduce((sum, width) => sum + width, addField);
 
-  const subject = w.model.progress.size ? 340 : 296;
-  const widths = columns.map((c) => columnWidth(c, w.model.fields.get(c.field)));
-  const fields = widths.reduce((sum, width) => sum + width, w.canEdit ? 40 : 0);
-  const title = Math.max(subject, viewport - fields);
-  const edges = [title];
-  for (const width of widths) edges.push(edges[edges.length - 1] + width);
-
-  // A narrower window can temporarily release fields without rewriting a shared view.
-  const scrolls = subject + fields > viewport;
+  const minScrollable = 200;
+  const subject = Math.max(w.model.progress.size ? 340 : 296, viewport - Math.max(natural, minScrollable));
   const desktop = viewport > 720;
-  let limit = columns.length;
-  while (scrolls && limit > 0 && edges[limit] > viewport - 200) limit--;
-  if (!desktop) limit = 0;
-  const count = Math.min(limit, columns.filter((c) => c.pinned).length);
+  const { edges, count, limit, fields, scrolls, boundary } = gridColumns(
+    widths,
+    subject,
+    addField,
+    viewport,
+    columns.filter((c) => c.pinned).length,
+    minScrollable,
+    desktop,
+  );
+  const window = columnWindow(edges, count, port.left, viewport);
+  function revealColumn(index: number) {
+    const element = table.current;
+    if (!element || index < count || (index >= window.first && index < window.end)) return;
+    const rtl = getComputedStyle(element).direction === "rtl";
+    element.scrollLeft = (rtl ? -1 : 1) * Math.max(0, edges[index] - boundary);
+  }
   const cells = columns.map(({ field: id }, index) => {
     const field = w.model.fields.get(id);
     const numeric =
@@ -55,19 +66,18 @@ export function useColumnLayout(w: Work, columns: Columns, table: RefObject<HTML
       Icon: fieldIcon(field?.kind ?? id),
     };
   });
-  const tracks = [
-    "minmax(var(--pw-title-width), 1fr)",
-    ...widths.map((width) => width + "px"),
-    ...(w.canEdit ? ["40px"] : []),
-  ];
+  const tracks = ["var(--pw-title-width)", ...widths.map((width) => width + "px")];
+  if (addField) tracks.push(addField + "px");
   return {
     subject,
+    window,
+    revealColumn,
     fields,
     edges,
     count,
     cells,
     limit,
-    boundary: desktop ? edges[count] : 0,
+    boundary,
     desktop,
     divided: desktop && (scrolls || count > 0),
     layout: { gridTemplateColumns: tracks.join(" ") },
@@ -184,19 +194,18 @@ export function ColumnHeaders({
   menu: ReturnType<typeof useTableMenu>;
 }) {
   const t = useT();
-  const drag = useRef<{ x: number; width: number; scale: number } | undefined>(undefined);
-  const [drop, indicate] = useState<number>();
+  const { begin, step, preview } = useGridResize(range.table, 96, 480, resize);
+  const reorder = useColumnDrag(w, columns, grid, range.table);
   function resize(field: string, width: number) {
     const value = Math.round(Math.min(480, Math.max(96, width)));
     w.update({ columns: columns.map((c) => (c.field === field ? { ...c, width: value } : c)) });
   }
-  return grid.cells.map(({ field, style, width, edge, Icon }, index) => {
-    const name = field === "due" ? t("projects.plan.dates") : w.model.names.get(field);
+  const headers = grid.cells.map(({ field, style, width, edge, Icon }, index) => {
+    const name = w.model.names.get(field);
     const order = w.view.sorts.findIndex((s) => s.field === field);
     const sort = w.view.sorts[order];
     const SortIcon = sort?.desc ? ArrowDown : ArrowUp;
     const selected = range.selectedColumn(index);
-    const insert = drop === index || (drop === index + 1 && index === columns.length - 1);
     return (
       <div
         key={field}
@@ -206,42 +215,28 @@ export function ColumnHeaders({
         data-fixed={!!style}
         data-edge={edge}
         data-selected={selected}
-        data-insert={insert ? (drop === index ? "before" : "after") : undefined}
-        draggable
-        onDragStart={(e) => {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("application/x-ows-column", field);
-        }}
-        onDragOver={(e) => {
-          if (!e.dataTransfer.types.includes("application/x-ows-column")) return;
-          e.preventDefault();
-          const rect = e.currentTarget.getBoundingClientRect();
-          const after =
-            e.clientX > rect.left + rect.width / 2 !== (getComputedStyle(e.currentTarget).direction === "rtl");
-          indicate(index + Number(after));
-        }}
-        onDragLeave={(e) => {
-          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) indicate(undefined);
-        }}
-        onDragEnd={() => indicate(undefined)}
-        onDrop={(e) => {
-          const source = e.dataTransfer.getData("application/x-ows-column");
-          const from = columns.findIndex((c) => c.field === source);
-          if (from < 0) return;
-          e.preventDefault();
-          indicate(undefined);
-          const to = drop === undefined ? index : drop - Number(drop > from);
-          if (from !== to) w.update({ columns: moveColumn(columns, from, to) });
-        }}
+        onPointerDown={(event) => reorder.begin(event, index)}
       >
         <button
           type="button"
           title={name}
           aria-pressed={selected}
-          aria-keyshortcuts="Control+Space"
-          onClick={(event) => range.selectColumn?.(field, event.shiftKey)}
+          aria-keyshortcuts="Control+Space Alt+ArrowLeft Alt+ArrowRight"
+          onKeyDown={(event) => {
+            if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+            const forward = (event.key === "ArrowRight") !== rtl;
+            reorder.move(event.currentTarget.parentElement!, index, index + (forward ? 1 : -1));
+          }}
+          onClick={(event) => {
+            if (!event.detail || !reorder.dragged.current) range.selectColumn?.(field, event.shiftKey);
+          }}
         >
-          <Icon size={16} aria-hidden />
+          <span className="pw-column-grip" aria-hidden>
+            <Icon size={16} />
+            <GripVertical size={16} />
+          </span>
           <bdi>{name}</bdi>
           {sort && (
             <span className="pw-sort" aria-label={w.label(sort.desc ? "desc" : "asc")}>
@@ -254,7 +249,7 @@ export function ColumnHeaders({
           type="button"
           className="pw-column-menu"
           aria-haspopup="menu"
-          aria-label={w.label("columnMenu") + " · " + w.model.names.get(field)}
+          aria-label={w.label("columnMenu") + " · " + name}
           onClick={(e) => menu.launch(e, { field })}
         >
           <ChevronDown size={16} />
@@ -271,34 +266,32 @@ export function ColumnHeaders({
           aria-valuemin={96}
           aria-valuemax={480}
           aria-valuenow={width}
+          aria-valuetext={t("projects.work.columnPixels", { width })}
           onDoubleClick={() => resize(field, fitWidth(range.table.current!, index))}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            e.stopPropagation();
-            drag.current = {
-              x: e.clientX,
-              width,
-              scale: getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1,
-            };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const start = drag.current;
-            if (start && e.currentTarget.hasPointerCapture(e.pointerId))
-              resize(field, start.width + (e.clientX - start.x) * start.scale);
-          }}
-          onLostPointerCapture={() => {
-            drag.current = undefined;
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-            e.preventDefault();
-            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-            resize(field, width + ((e.key === "ArrowRight") !== rtl ? 8 : -8));
-          }}
+          onPointerDown={(e) => begin(e, field, width)}
+          onKeyDown={(e) => step(e, field, width)}
         />
       </div>
     );
   });
+  return (
+    <>
+      {headers}
+      {reorder.overlay}
+      {preview &&
+        range.table.current &&
+        createPortal(
+          <div className="pw-column-drag" aria-hidden>
+            <div className="pw-column-line" style={{ insetInlineStart: preview.line }} />
+            <span
+              className="pw-size-preview"
+              style={{ insetInlineStart: "clamp(4px, " + (preview.line + 8) + "px, 100% - 76px)" }}
+            >
+              {t("projects.work.columnPixels", { width: preview.width })}
+            </span>
+          </div>,
+          range.table.current.parentElement!,
+        )}
+    </>
+  );
 }

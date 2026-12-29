@@ -362,6 +362,11 @@ a.prj-row:hover {
 .prj-body:has(.pt-schedule) {
   padding-block: 10px 16px;
 }
+/* Only the progress list owns a viewport. Other sections and layouts still scroll here. */
+.prj-body:has(.pt-schedule > .pw-table) {
+  overflow: clip;
+  padding-block-end: 8px;
+}
 .prj-description {
   display: flex;
   align-items: center;

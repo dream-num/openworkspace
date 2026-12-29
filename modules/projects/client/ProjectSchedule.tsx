@@ -6,6 +6,7 @@ import { displayDate, displayDateFormatter } from "@open-workspace/client-core/m
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
+import { DataGrid, addRowHeight, groupGap, groupHeaderHeight } from "@open-workspace/client-core/ui/DataGrid";
 import {
   Ellipsis,
   ExternalLink,
@@ -31,11 +32,11 @@ import {
 import { DISCUSSION_EVENT } from "@open-workspace/core/projects";
 import type { ProjectMilestone, ProjectRecord, ScheduleChange } from "@open-workspace/core/projects";
 import { addDays, calendarDays, createTimeService, instant, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { projectApi } from "./project-api";
 import "./project-work.css";
+import { projectApi } from "./project-api";
 import { timelineEdge } from "./project-month";
 import type { ProjectMonthGrid } from "./project-month";
 import { graphLink } from "./project-relations";
@@ -51,11 +52,13 @@ import type { DragPart } from "./task-schedule";
 import { TaskDiscussion } from "./TaskDiscussion";
 import { invalidExtras, saveExtras, TaskExtras, taskExtras } from "./TaskExtras";
 import { DependencyPreview, TaskLink, TaskHandoff } from "./TaskHandoff";
+import { TaskPanel } from "./TaskPanel";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
 import { useWork } from "./use-work";
 import type { Work } from "./use-work";
-import { useWorkRows } from "./use-work-rows";
-import { Complete, groups, QuickTask, Rename, SelectItem, WorkBoard } from "./WorkBoard";
+import { rowKey, useListProjection, useWorkRows } from "./use-work-rows";
+import { groups } from "./work-groups";
+import { Complete, QuickTask, Rename, SelectItem, WorkBoard } from "./WorkBoard";
 import { Cell, TaskContext, TaskProperties } from "./WorkCells";
 import { ColumnHeaders, FreezeHandle, useColumnLayout } from "./WorkColumns";
 import { columnsOf, FieldsDialog } from "./WorkFields";
@@ -837,8 +840,17 @@ function Gantt({
   );
 }
 
+function MatchTitle({ title, query }: { title: string; query: string }) {
+  const search = query.trim();
+  if (!search) return title;
+  const parts = title.split(new RegExp("(" + search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "iu"));
+  return parts.map((part, index) => (index % 2 ? <mark key={index}>{part}</mark> : part));
+}
+
 function ScheduleList({
   items,
+  activeId,
+  projection,
   edit,
   open,
   filtered,
@@ -848,26 +860,61 @@ function ScheduleList({
   w: Work;
   open(item: ProjectItem): void;
   items: ProjectItem[];
+  activeId?: string;
+  projection: ReturnType<typeof useListProjection>;
   edit?: (item: ProjectItem) => void;
   filtered: boolean;
   linkTask?(): void;
 }) {
   const t = useT(),
     locale = useLocale();
-  const [renaming, rename] = useState("");
+  const [renaming, rename] = useState<ProjectItem>();
   const subject = useRef<HTMLDivElement>(null);
+  const [titleDraft, saveTitleDraft] = useState<string>();
+  const [newTaskDraft, saveNewTaskDraft] = useState("");
+  function startRename(item: ProjectItem) {
+    saveTitleDraft(undefined);
+    rename(item);
+  }
   function closeRename() {
-    rename("");
+    saveTitleDraft(undefined);
+    rename(undefined);
     const row = subject.current;
     requestAnimationFrame(() => row?.querySelector("a")?.focus());
   }
-  const [folded, fold] = useState(new Set<string>());
+  const { folded, fold } = projection;
   const [adding, add] = useState<string>();
   const [fieldForm, newField] = useState(false);
   const [over, hover] = useState<string>();
-  const windowed = useWorkRows(w, items, folded);
+  const windowed = useWorkRows(w, projection);
   const { sections, hierarchical, rows } = windowed;
   const count = rows.length;
+  const anchor = useRef<string>(undefined);
+  function toggleRow(row: number, checked: boolean, shift: boolean) {
+    const index = shift && anchor.current ? rows.findIndex((item) => item.id === anchor.current) : -1;
+    const start = index === -1 ? row : index;
+    const selected = new Set(w.selected);
+    for (const item of rows.slice(Math.min(start, row), Math.max(start, row) + 1)) {
+      if (item.kind !== "task") continue;
+      if (checked) selected.add(item.id);
+      else selected.delete(item.id);
+    }
+    anchor.current = rows[row].id;
+    w.select([...selected]);
+  }
+  const targetId = projection.match ?? activeId;
+  const targetIndex = targetId ? rows.findIndex((item) => rowKey(item) === targetId) : -1;
+  const revealTarget = useEffectEvent((index: number) => windowed.reveal(index));
+  const scrollPort = windowed.table;
+  useEffect(() => {
+    if (targetIndex < 0) return;
+    revealTarget(targetIndex);
+    const frame = requestAnimationFrame(() => {
+      const row = scrollPort.current?.querySelector<HTMLElement>('.pt-entry[data-current="true"]');
+      row?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [targetId, targetIndex, scrollPort]);
   const date = displayDateFormatter(locale, { month: "short", day: "numeric" });
   const hour = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
   function dates(item: ProjectItem) {
@@ -880,38 +927,80 @@ function ScheduleList({
   }
   const columns = columnsOf(w.view, w.work.fields);
   const menu = useTableMenu();
+  const grid = useColumnLayout(w, columns, windowed.table, windowed.viewport);
   const range = useRange(
     w,
     rows,
     columns.map((column) => column.field),
     windowed,
+    grid.revealColumn,
   );
-  const grid = useColumnLayout(w, columns, range.table);
   const { cells, layout } = grid;
-  function target(destination: string, before: string | null) {
-    const key = before ?? "group." + destination;
+  const mounted = cells
+    .map((cell, col) => ({ ...cell, col }))
+    .filter(
+      ({ col }) =>
+        col < grid.count || (col >= grid.window.first && col < grid.window.end) || col === range.editing?.col,
+    );
+  const pendingExpand = useRef<ReturnType<typeof setTimeout>>(undefined);
+  function cancelExpand() {
+    clearTimeout(pendingExpand.current);
+    pendingExpand.current = undefined;
+  }
+  useEffect(() => cancelExpand, []);
+  function expand(key: string) {
+    w.collapse(w.collapsed.filter((k) => k !== key));
+  }
+  function keys(event: React.KeyboardEvent) {
+    if (
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      (event.target as Element).closest("input, textarea, [contenteditable], [role=dialog]")
+    )
+      return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    const action = key === "y" || event.shiftKey ? w.redo : w.undo;
+    if (action && !w.busy) {
+      event.preventDefault();
+      void action();
+    }
+  }
+  function target(section: (typeof sections)[number], before: string | null) {
+    const key = before ?? "group." + section.key;
     return {
       "data-drop": over === key,
       onDragOver(event: React.DragEvent) {
         if (!event.dataTransfer.types.includes("application/x-ows-row")) return;
         event.preventDefault();
         hover(key);
+        if (section.closed && !pendingExpand.current)
+          pendingExpand.current = setTimeout(() => {
+            expand(section.key);
+            cancelExpand();
+          }, 650);
       },
-      onDragLeave() {
+      onDragLeave(event: React.DragEvent) {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+        cancelExpand();
         hover(undefined);
       },
       onDrop(event: React.DragEvent) {
+        cancelExpand();
         hover(undefined);
         const id = event.dataTransfer.getData("application/x-ows-row");
-        if (!id || !w.canEdit || !w.model.options.get("parentTask")?.some((entry) => entry.id === id)) return;
+        if (!id || !w.canEdit || w.busy || w.levels.includes("state")) return;
         event.preventDefault();
-        const ids = w.selected.includes(id) && w.group !== "owner" ? w.selected : [id];
-        if (
-          (before && ids.includes(before)) ||
-          (w.group === "parentTask" && ids.some((child) => !w.model.canParent(child, destination)))
-        )
-          return;
-        void w.change(ids, w.group, destination ? [destination] : [], w.view.sorts.length ? undefined : before);
+        // A refresh can hide the source or another selected task between drag start and drop.
+        const visible = new Set(rows.filter((item) => item.kind === "task").map((item) => item.id));
+        if (!visible.has(id)) return;
+        const ids =
+          w.selected.includes(id) && !w.levels.includes("owner")
+            ? w.selected.filter((taskId) => visible.has(taskId))
+            : [id];
+        if (before && ids.includes(before)) return;
+        void w.move(ids, section.path, w.view.sorts.length ? undefined : before);
       },
     };
   }
@@ -926,6 +1015,8 @@ function ScheduleList({
           "--pw-title-width": grid.subject + "px",
           "--pw-fields-width": grid.fields + "px",
           "--pw-boundary": grid.boundary + "px",
+          "--pw-group-height": groupHeaderHeight + "px",
+          "--pw-add-height": addRowHeight + "px",
         } as CSSProperties
       }
     >
@@ -937,29 +1028,28 @@ function ScheduleList({
         limit={grid.limit}
         range={range}
         open={open}
-        rename={rename}
+        rename={startRename}
         add={(id) => {
+          saveNewTaskDraft("");
           add("child." + id);
           fold(new Set([...folded].filter((key) => key !== id)));
         }}
       />
       {fieldForm && <FieldsDialog w={w} stages={false} initial="" close={() => newField(false)} />}
-      <div className="pw-scroll" ref={range.table} data-virtual={windowed.virtual}>
+      <DataGrid
+        className="pw-scroll"
+        ref={range.table}
+        view={w.viewportKey}
+        memory={w.positions}
+        virtual={windowed.virtual}
+        onKeyDown={keys}
+        data-trail={windowed.trail.length > 0}
+      >
         <div className="pt-columns" style={layout}>
           <span data-edge={!grid.count}>
             <ListChecks size={16} aria-hidden />
             {t("projects.plan.item")}
             {items.length > 0 && <span className="pw-count">{displayNumber(items.length)}</span>}
-            {w.group && items.length > 0 && (
-              <button
-                type="button"
-                className="pw-fold-all"
-                title={w.label(w.collapsed.length ? "expandAll" : "collapseAll")}
-                onClick={() => w.collapse(w.collapsed.length ? [] : windowed.ids)}
-              >
-                {w.label(w.collapsed.length ? "expandAll" : "collapseAll")}
-              </button>
-            )}
           </span>
           <ColumnHeaders w={w} grid={grid} columns={columns} range={range} menu={menu} />
           {w.canEdit && (
@@ -968,6 +1058,23 @@ function ScheduleList({
             </button>
           )}
         </div>
+        {!!windowed.trail.length && (
+          <div className="pw-trail">
+            <div>
+              {windowed.trail.map(({ key, name }, i) => (
+                <Fragment key={key}>
+                  {i > 0 && <ChevronRight aria-hidden size={14} />}
+                  <button type="button" onClick={() => windowed.locate(key)} title={name}>
+                    <bdi>{name}</bdi>
+                  </button>
+                </Fragment>
+              ))}
+              {windowed.trail.length > 0 && (
+                <span className="pw-count">{displayNumber(windowed.trail.at(-1)!.count)}</span>
+              )}
+            </div>
+          </div>
+        )}
         {!items.length && (
           <div className="pw-empty">
             <span className="pw-empty-mark">
@@ -1003,30 +1110,34 @@ function ScheduleList({
             </div>
           </div>
         )}
-        {!!windowed.first && (
-          <div aria-hidden style={{ height: "calc(" + windowed.first + " * var(--pw-row-size))" }} />
-        )}
+        {!!windowed.first && <div aria-hidden style={{ height: windowed.first }} />}
         {sections.map((section) => (
-          <Fragment key={section.id}>
+          <Fragment key={section.key}>
+            {section.gap && <div aria-hidden className="pw-group-gap" style={{ height: groupGap }} />}
             {section.heading && (
               <button
                 type="button"
                 className="pw-heading"
-                {...target(section.id, null)}
+                data-level={section.depth}
+                style={{ "--pw-level": section.depth - 1 } as CSSProperties}
+                {...target(section, null)}
                 aria-expanded={!section.closed}
                 onClick={() =>
                   w.collapse(
-                    w.collapsed.includes(section.id)
-                      ? w.collapsed.filter((key) => key !== section.id)
-                      : [...w.collapsed, section.id],
+                    section.closed ? w.collapsed.filter((key) => key !== section.key) : [...w.collapsed, section.key],
                   )
                 }
               >
                 <ChevronDown size={16} />
                 <span className="pw-dot" data-tone={section.color} />
-                <bdi>{section.name}</bdi>
+                {section.depth > 1 && (
+                  <bdi className="pw-group-field">{w.model.names.get(w.levels[section.depth - 1])}</bdi>
+                )}
+                <bdi className="pw-group-name" title={section.name}>
+                  {section.name}
+                </bdi>
                 <span className="pw-count">{displayNumber(section.items.length)}</span>
-                {(w.view.aggregate || (w.group === "parentTask" && section.id)) && (
+                {(w.view.aggregate || (w.levels[section.depth - 1] === "parentTask" && section.id)) && (
                   <Summary w={w} items={section.items} />
                 )}
               </button>
@@ -1037,15 +1148,17 @@ function ScheduleList({
               const state = stateOf(item);
               const label = dates(item);
               const writable = w.canEdit && item.kind === "task" && item.editable && item.status === "open";
-              const editing = writable && renaming === item.id;
+              const editing = writable && renaming?.id === item.id;
               return (
-                <Fragment key={[item.kind, item.id, item.start].join("/")}>
+                <Fragment key={rowKey(item)}>
                   <div
                     className="pt-entry"
                     data-state={state}
+                    data-current={targetIndex === row}
+                    data-record={item.id}
                     style={layout}
                     {...(item.kind === "task" && !editing && menu.handlers({ item, row }))}
-                    {...target(section.id, item.kind === "task" ? item.id : null)}
+                    {...target(section, item.kind === "task" ? item.id : null)}
                   >
                     <div
                       ref={editing ? subject : undefined}
@@ -1055,7 +1168,7 @@ function ScheduleList({
                     >
                       <span className="pw-index">
                         <span aria-hidden>{displayNumber(row + 1)}</span>
-                        <SelectItem item={item} w={w} />
+                        <SelectItem item={item} w={w} toggle={(checked, shift) => toggleRow(row, checked, shift)} />
                       </span>
                       {hierarchical && (
                         <span
@@ -1073,6 +1186,7 @@ function ScheduleList({
                                 const next = new Set(folded);
                                 if (folded.has(item.id)) next.delete(item.id);
                                 else next.add(item.id);
+                                w.select([]);
                                 fold(next);
                               }}
                             >
@@ -1091,10 +1205,12 @@ function ScheduleList({
                       {editing ? (
                         <Rename
                           w={w}
-                          initial={item.title}
+                          initial={renaming.title}
+                          draft={titleDraft}
+                          onDraft={saveTitleDraft}
                           label={w.label("title")}
                           close={closeRename}
-                          save={(title) => w.edit(item, { title })}
+                          save={(title) => w.edit(renaming, { title })}
                         />
                       ) : (
                         <>
@@ -1109,7 +1225,7 @@ function ScheduleList({
                               }
                               if (writable && event.key === "F2") {
                                 event.preventDefault();
-                                rename(item.id);
+                                startRename(item);
                               }
                             }}
                             onClick={(event) => {
@@ -1119,7 +1235,9 @@ function ScheduleList({
                               }
                             }}
                           >
-                            <bdi>{item.title}</bdi>
+                            <bdi>
+                              <MatchTitle title={item.title} query={w.view.query} />
+                            </bdi>
                           </a>
                           {progress && (
                             <span className="pw-count" title={w.label("children")}>
@@ -1128,11 +1246,15 @@ function ScheduleList({
                           )}
                           {item.kind === "task" && (
                             <>
-                              {w.canEdit && w.group !== "state" && !(w.view.sorts.length && !w.group) && (
+                              {w.canEdit && !w.levels.includes("state") && !(w.view.sorts.length && !w.group) && (
                                 <span
                                   className="pw-handle"
                                   title={w.label("moveRow")}
                                   draggable={!w.busy}
+                                  onDragEnd={() => {
+                                    cancelExpand();
+                                    hover(undefined);
+                                  }}
                                   onDragStart={(e) => {
                                     e.dataTransfer.effectAllowed = "move";
                                     e.dataTransfer.setData("application/x-ows-row", item.id);
@@ -1158,7 +1280,7 @@ function ScheduleList({
                               className="pw-edit"
                               aria-label={w.label("edit") + " · " + item.title}
                               disabled={w.busy}
-                              onClick={() => rename(item.id)}
+                              onClick={() => startRename(item)}
                             >
                               <Pencil size={16} />
                             </button>
@@ -1166,10 +1288,10 @@ function ScheduleList({
                         </>
                       )}
                     </div>
-                    {cells.map(({ field, style, numeric, edge }, col) => (
+                    {mounted.map(({ field, style, numeric, edge, col }) => (
                       <div
                         key={field}
-                        style={style}
+                        style={{ ...style, gridColumn: col + 2 }}
                         data-edge={edge}
                         data-fixed={!!style}
                         data-numeric={numeric}
@@ -1197,13 +1319,15 @@ function ScheduleList({
                           ))}
                       </div>
                     ))}
-                    {w.canEdit && <span />}
+                    {w.canEdit && <span style={{ gridColumn: cells.length + 2 }} />}
                   </div>
                   {adding === "child." + item.id && (
                     <QuickTask
                       w={w}
-                      destination={w.group === "state" ? "" : section.id}
+                      destination={section.path}
                       parent={item.id}
+                      draft={newTaskDraft}
+                      onDraft={saveNewTaskDraft}
                       adding
                       set={() => add(undefined)}
                     />
@@ -1212,21 +1336,24 @@ function ScheduleList({
               );
             })}
             {section.quick && (items.length > 0 || !!w.group) && (
-              <div className="pw-group-add" {...(w.group ? target(section.id, null) : {})}>
+              <div className="pw-group-add" {...(w.group ? target(section, null) : {})}>
                 <QuickTask
                   w={w}
-                  destination={section.id}
-                  adding={adding === "group." + section.id}
-                  set={(on) => add(on ? "group." + section.id : undefined)}
+                  destination={section.path}
+                  draft={adding === "group." + section.key ? newTaskDraft : undefined}
+                  onDraft={saveNewTaskDraft}
+                  adding={adding === "group." + section.key}
+                  set={(on) => {
+                    saveNewTaskDraft("");
+                    add(on ? "group." + section.key : undefined);
+                  }}
                 />
               </div>
             )}
           </Fragment>
         ))}
-        {!!windowed.after && (
-          <div aria-hidden style={{ height: "calc(" + windowed.after + " * var(--pw-row-size))" }} />
-        )}
-      </div>
+        {!!windowed.after && <div aria-hidden style={{ height: windowed.after }} />}
+      </DataGrid>
     </div>
   );
 }
@@ -1365,7 +1492,10 @@ export function ProjectSchedule({
     }
   }
   const activeItem = adjusting && allTasks.find((task) => task.id === adjusting.id);
-  const sequence = activeItem ? items.filter((item) => item.kind === "task") : [];
+  const [panelWidth, setPanelWidth] = useState(480);
+  const projection = useListProjection(w, items, activeItem?.id);
+  const records = view === "list" ? projection.rows : items;
+  const sequence = activeItem ? records.filter((item) => item.kind === "task") : [];
   function closeTask() {
     setAdjusting(undefined);
     if (requested) {
@@ -1387,7 +1517,12 @@ export function ProjectSchedule({
       },
     );
   return (
-    <section ref={host} className="pt-schedule" aria-label={t("projects.panel.title.progress")}>
+    <section
+      ref={host}
+      className="pt-schedule"
+      style={{ "--pw-panel-width": panelWidth + "px" } as CSSProperties}
+      aria-label={t("projects.panel.title.progress")}
+    >
       {progressHost &&
         !expanded &&
         createPortal(
@@ -1427,6 +1562,9 @@ export function ProjectSchedule({
         )}
       <WorkTools
         w={w}
+        total={candidates.length}
+        records={records}
+        moveMatch={view === "list" ? projection.moveMatch : undefined}
         items={items}
         count={(draft) =>
           visibleGroups(candidates.filter((item) => inSlice(item) && w.model.matches(item, draft))).length
@@ -1436,10 +1574,10 @@ export function ProjectSchedule({
       {sliced && <Slices w={w} items={visible} />}
       {w.view.aggregate && view === "list" && !w.group && <Summary w={w} items={items} />}
       {planning && (
-        <>
+        <div className="pt-planning">
           <PlanControls goal={goal} edit={editGoal} reload={reload} />
           <PlanningTools goal={goal} reload={reload} />
-        </>
+        </div>
       )}
       {mark && <PlanControls goal={goal} initial={mark} dismiss={() => setMark(undefined)} reload={reload} />}
       {view === "gantt" && (
@@ -1527,7 +1665,9 @@ export function ProjectSchedule({
       ) : view === "list" ? (
         <ScheduleList
           w={w}
-          key={JSON.stringify([query, filter, w.group, w.view.id, w.slice, w.view.filters, w.view.sorts])}
+          key={w.viewportKey}
+          activeId={activeItem?.id}
+          projection={projection}
           items={items}
           open={surface.open}
           edit={canEdit ? setAdjusting : undefined}
@@ -1559,6 +1699,7 @@ export function ProjectSchedule({
       {activeItem && (
         <TaskTiming
           key={activeItem.id}
+          panel={view === "list" ? { width: panelWidth, set: setPanelWidth } : undefined}
           w={w}
           goal={w.current}
           previous={position > 0 ? () => setAdjusting(sequence[position - 1]) : undefined}
@@ -1639,6 +1780,7 @@ function TaskDiscussions({ items, open }: { items: ProjectItem[]; open(item: Pro
 
 function TaskTiming({
   w,
+  panel,
   goal,
   reload,
   task,
@@ -1652,6 +1794,7 @@ function TaskTiming({
   next,
 }: {
   w: Work;
+  panel?: { width: number; set(width: number): void };
   previous?(): void;
   next?(): void;
   editable: boolean;
@@ -1709,32 +1852,39 @@ function TaskTiming({
   const rescheduled = extras !== initial || start !== originalStart || end !== originalEnd;
   const pending = editing || busy || w.busy || rescheduled;
   return (
-    <Dialog
-      className="psect-dialog pt-composer pw-drawer"
+    <TaskPanel
+      panel={panel}
+      pending={pending}
+      previous={previous}
+      next={next}
       title={w.label("taskDetails")}
       onClose={() => {
         if (busy || w.busy) return;
         if (editing) setEditing(false);
         else close();
       }}
-    >
-      <div className="pw-nav pw-inline">
-        <bdi title={goal.title}>{goal.title}</bdi>
-        <button
-          type="button"
-          disabled={!previous || pending}
-          aria-label={t("projects.plan.previousTask")}
-          onClick={previous}
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <button type="button" disabled={!next || pending} aria-label={t("projects.plan.nextTask")} onClick={next}>
-          <ChevronRight size={18} />
-        </button>
+      navigation={
+        <>
+          <bdi title={goal.title}>{goal.title}</bdi>
+          <button
+            type="button"
+            disabled={!previous || pending}
+            aria-label={t("projects.plan.previousTask")}
+            onClick={previous}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button type="button" disabled={!next || pending} aria-label={t("projects.plan.nextTask")} onClick={next}>
+            <ChevronRight size={18} />
+          </button>
+        </>
+      }
+      dismiss={
         <button type="button" disabled={busy || w.busy} aria-label={t("workspace.close")} onClick={close}>
           <X size={18} />
         </button>
-      </div>
+      }
+    >
       <div className="psect-stack pw-task-body">
         <TaskProperties w={w} item={task} editing={editing} setEditing={setEditing} />
         <TaskHandoff w={w} item={task} />
@@ -1870,6 +2020,6 @@ function TaskTiming({
           </button>
         </div>
       )}
-    </Dialog>
+    </TaskPanel>
   );
 }

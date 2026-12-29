@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
@@ -205,18 +206,12 @@ test("a model proposal needs explicit confirmation and a weekly document uses th
   await expect(panel.getByRole("link", { name: "Open report" })).toBeVisible({ timeout: 30000 });
 });
 
-test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({
-  page,
-  request,
-  projects,
-}, info) => {
-  const goal = await projects.create("Launch checklist");
-  await tool(request, "todos_item_create", { title: "Packaging", list: goal.scheduleId });
+async function repeatProjectedTask(page: Page, count: number) {
   await page.route("**/capabilities/projects.project.get", async (route) => {
     const response = await route.fetch();
     const source = await response.json();
     const task = source.bindings[0];
-    source.bindings = Array.from({ length: 1000 }, (_, index) => ({
+    source.bindings = Array.from({ length: count }, (_, index) => ({
       ...task,
       id: "binding-" + index,
       title: "Packaging " + index,
@@ -224,6 +219,90 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
     }));
     await route.fulfill({ response, json: source });
   });
+}
+
+test("the progress list fills the remaining space and scrolls independently of the project", async ({
+  page,
+  request,
+  projects,
+}, info) => {
+  const goal = await projects.create("Release plan");
+  await tool(request, "todos_item_create", { title: "Packaging", list: goal.scheduleId });
+  await repeatProjectedTask(page, 64);
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/#/projects/p/" + goal.id + "?section=progress");
+  const grid = page.locator(".pw-scroll[data-virtual=true]");
+  const toolbar = page.locator(".pw-tools");
+  const header = grid.locator(".pt-columns");
+  const sources = page.locator(".pt-sources button[aria-expanded]");
+  await expect(sources).toBeVisible();
+  await page.locator(".pw-group-button").click();
+  await page.locator(".pw-grouping").getByRole("button", { name: "Stage", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await toolbar.getByRole("button", { name: "Find a task or event", exact: true }).click();
+  await expect(toolbar.getByRole("combobox")).toBeVisible();
+
+  async function expectFit() {
+    await expect(grid).toBeInViewport({ ratio: 0.99 });
+    await expect(sources).toBeInViewport({ ratio: 0.99 });
+    for (const selector of ["html", ".prj-body", ".pt-schedule", ".pw-tools", ".pt-support"]) {
+      const element = page.locator(selector);
+      expect(await element.evaluate((el) => el.scrollHeight - el.clientHeight), selector).toBe(0);
+    }
+    const box = (await grid.boundingBox())!;
+    const support = (await page.locator(".pt-support").boundingBox())!;
+    expect(support.y - box.y - box.height).toBeLessThanOrEqual(14);
+    expect(page.viewportSize()!.height - support.y - support.height).toBeLessThanOrEqual(10);
+    return box;
+  }
+
+  const box = await expectFit();
+  await expect(grid).toHaveCSS("overscroll-behavior-y", "contain");
+  const controls = await toolbar.boundingBox();
+  const columns = await header.boundingBox();
+  await page.mouse.move(box.x + box.width - 5, box.y + 60);
+  const thumb = page.locator(".ow-scroll-thumb[data-axis=y][data-state=visible]");
+  await expect(thumb).toHaveCount(1);
+  const bar = (await thumb.boundingBox())!;
+  expect(bar.x + bar.width).toBeCloseTo(box.x + box.width, 0);
+  const x = bar.x + bar.width / 2;
+  await page.mouse.move(x, bar.y + bar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + box.height - 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(grid.locator(".pt-entry").last().locator(".pw-index")).toContainText("64");
+  await expect(grid.locator(".pt-entry").last()).toBeInViewport({ ratio: 0.99 });
+  await expect(grid.locator('[data-position="0-0"]')).toHaveCount(0);
+  await page.mouse.wheel(0, 500);
+  expect(await header.boundingBox()).toEqual(columns);
+  expect(await toolbar.boundingBox()).toEqual(controls);
+  await page.screenshot({ path: info.outputPath("scrolled-list.png") });
+  await sources.click();
+  expect((await expectFit()).height).toBeLessThan(box.height);
+  const plan = page.getByRole("button", { name: "Project plan", exact: true });
+  await plan.click();
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expectFit();
+  const planning = page.locator(".pt-planning");
+  await expect(planning).toBeInViewport({ ratio: 0.99 });
+  expect((await planning.boundingBox())!.height).toBeGreaterThan(80);
+  await expect(page.locator(".pt-sources .psect-tools")).toBeInViewport({ ratio: 0.99 });
+  await plan.click();
+  await sources.click();
+  await expectFit();
+  await page.setViewportSize({ width: 1440, height: 360 });
+  await expectFit();
+  await page.unrouteAll({ behavior: "wait" });
+});
+
+test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({
+  page,
+  request,
+  projects,
+}, info) => {
+  const goal = await projects.create("Launch checklist");
+  await tool(request, "todos_item_create", { title: "Packaging", list: goal.scheduleId });
+  await repeatProjectedTask(page, 1000);
   await page.goto("/#/projects/p/" + goal.id + "?section=progress");
   const grid = page.locator(".pw-scroll[data-virtual=true]");
   const entries = grid.locator(".pt-entry");
@@ -257,7 +336,11 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
   await grid.evaluate((node) => {
     node.scrollTop = 0;
   });
-  await page.locator(".pw-group").selectOption("stage");
+  const groupButton = page.locator(".pw-group-button");
+  const grouping = page.locator(".pw-grouping");
+  await groupButton.click();
+  await grouping.getByRole("button", { name: "Stage", exact: true }).click();
+  await page.keyboard.press("Escape");
   const group = page.locator(".pw-heading");
   await expect(group.locator(".pw-count")).toHaveText("1,000");
   await group.click();
@@ -266,6 +349,15 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
   await group.click();
   await expect(entries.first()).toBeVisible();
   expect(await entries.count()).toBeLessThan(50);
+  await groupButton.click();
+  await grouping.getByRole("button", { name: "Priority", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(group).toHaveCount(2);
+  await cells.first().press("Control+End");
+  await expect(grid.locator('[data-position="999-4"]')).toBeFocused();
+  await page.keyboard.press("Control+Home");
+  await expect(grid.locator('[data-position="0-0"]')).toBeFocused();
+  await expect(group.first()).toBeInViewport();
   await chooseLayout(page, "Board");
   const lane = page.locator(".pw-lane").first();
   await expect(lane.locator(".pw-card")).toHaveCount(50);

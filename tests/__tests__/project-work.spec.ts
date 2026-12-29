@@ -264,7 +264,11 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await expect(value).toHaveValue("13");
   await page.locator(".pw-popup").getByRole("button", { name: "Save" }).click();
   await expect(effort).toHaveText("13");
-  for (const index of [0, 1]) await tasks.nth(index).getByRole("checkbox").check();
+  for (const index of [0, 1])
+    await tasks
+      .nth(index)
+      .getByRole("checkbox", { name: /^Select ·/ })
+      .check();
   await page.getByRole("button", { name: /Edit selected/ }).click();
   const dialog = page.locator(".pw-dialog");
   await dialog.getByLabel("Field", { exact: true }).selectOption("priority");
@@ -282,10 +286,25 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await chooseLayout(page, "Board");
   await expect(page.locator(".pw-card")).toHaveCount(6);
   await page.screenshot({ path: info.outputPath("design-board.png") });
-  await page.locator(".pw-group").selectOption("team");
+  await page.locator(".pw-group-button").click();
+  const grouping = page.locator(".pw-grouping");
+  await grouping.getByRole("combobox", { name: "Group by" }).selectOption("team");
+  const swimlane = grouping.getByRole("combobox", { name: "Swimlanes" });
+  await expect(swimlane.locator('option[value="team"]')).toHaveCount(0);
+  await swimlane.selectOption("priority");
+  await expect(page.locator(".pw-swimlanes")).toBeVisible();
+  await swimlane.selectOption("");
+  await page.keyboard.press("Escape");
   await expect(page.locator(".pw-lane")).toHaveCount(2);
   await page.screenshot({ path: info.outputPath("group.png") });
   await expect(page.locator(".pw-lane").filter({ hasText: "Brand" }).locator(".pw-card")).toHaveCount(2);
+  await page.getByRole("button", { name: "Group by · Brand" }).click();
+  await page.getByRole("button", { name: "Hide group", exact: true }).click();
+  await expect(page.locator(".pw-lane")).toHaveCount(1);
+  await page.locator(".pw-group-button").click();
+  await grouping.getByRole("button", { name: "Show hidden groups" }).click();
+  await expect(page.locator(".pw-lane")).toHaveCount(2);
+  await page.keyboard.press("Escape");
   expect((await tool(request, "todos_item_get", { item: ids[0] })).state).toBe("open");
 });
 

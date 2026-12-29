@@ -27,16 +27,36 @@ export function emptyView(layout: WorkLayout): WorkView {
   };
 }
 
+export function groupFields(view: WorkView) {
+  return view.group ? [view.group, ...(view.subgroups ?? [])] : [];
+}
+
+export function grouping(view: WorkView, fields: string[]) {
+  const [group = "", ...rest] = fields;
+  return {
+    group,
+    subgroups: rest.length ? rest : undefined,
+    hidden: group === view.group ? view.hidden : [],
+    swimlane: view.swimlane === (group || "stage") ? undefined : view.swimlane,
+  };
+}
+
 export function withoutField(view: WorkView, id: string): WorkView {
   const keep = (entry: { field: string }) => entry.field !== id;
+  const levels = groupFields(view);
   return {
     ...view,
-    ...(view.group === id && { group: "", hidden: [] }),
+    ...(levels.includes(id) &&
+      grouping(
+        view,
+        levels.filter((field) => field !== id),
+      )),
     ...(view.colorBy === id && { colorBy: undefined }),
     ...(view.sliceBy === id && { sliceBy: undefined }),
     ...(view.swimlane === id && { swimlane: undefined }),
     ...(view.measure === id && { measure: undefined, aggregate: undefined }),
     columns: view.columns.filter(keep),
+    ...(view.columnNames && { columnNames: view.columnNames.filter(keep) }),
     sorts: view.sorts.filter(keep),
     filters: view.filters.filter(keep),
   };
@@ -50,6 +70,7 @@ export function workModel(
   locale: string,
   me?: string,
   today?: string,
+  columnNames?: WorkView["columnNames"],
 ) {
   const relations = workRelations(work);
   const { rows, fields, children } = relations;
@@ -62,8 +83,12 @@ export function workModel(
   const progress = new Map(
     [...children].map(([id, ids]) => [id, { total: ids.length, done: ids.filter((child) => done.has(child)).length }]),
   );
-  const names = new Map<string, string>(workColumns.map((id) => [id, label(id)]));
-  for (const field of work.fields) names.set(field.id, field.name);
+  const fieldNames = new Map<string, string>(workColumns.map((id) => [id, label(id)]));
+  for (const field of work.fields) fieldNames.set(field.id, field.name);
+  const names = new Map(fieldNames);
+  for (const { field, name } of columnNames ?? []) {
+    if (fieldNames.has(field)) names.set(field, name);
+  }
   const people = new Map(projectPeople(goal).map((p) => [p.userId, p.name || p.email || p.userId]));
   if (!people.has(goal.ownerId)) people.set(goal.ownerId, goal.ownerId);
   const owners = new Map(people);
@@ -293,6 +318,7 @@ export function workModel(
     rows,
     fields,
     names,
+    fieldNames,
     grouped,
     filterable,
     options,

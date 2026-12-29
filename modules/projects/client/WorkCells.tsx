@@ -42,7 +42,8 @@ import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import { computedField } from "@open-workspace/core/projects";
 import type { WorkField, WorkOption } from "@open-workspace/core/projects";
-import { createElement, memo, useState } from "react";
+import { createElement, memo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { available } from "./project-groups";
 import type { ProjectItem } from "./project-sources";
 import { useApprovalRows } from "./ProjectApprovals";
@@ -65,11 +66,17 @@ export function ValueInput({
   const t = useT();
   const [first = "", last = ""] = value;
   const single = (raw: string) => change(raw ? [raw] : []);
-  const kind = field?.kind;
-  if (kind === "checkbox")
+  if (field?.kind === "checkbox")
     return (
-      <Checkbox aria-label={name} checked={first === "1"} onChange={(e) => single(e.target.checked ? "1" : "0")} />
+      <SelectControl className="ow-ui-select" value={first} aria-label={name} onChange={(e) => single(e.target.value)}>
+        <option value="" disabled={field.required}>
+          {t("projects.work.notSet")}
+        </option>
+        <option value="1">{t("projects.work.checked")}</option>
+        <option value="0">{t("projects.work.unchecked")}</option>
+      </SelectControl>
     );
+  const kind = field?.kind;
   if (options) {
     if (kind === "people" || kind === "multiple" || kind === "file" || kind === "relation") {
       return (
@@ -146,6 +153,101 @@ export function ValueInput({
   );
 }
 
+function percentage(value: number) {
+  return displayNumber(value / 100, { style: "percent", maximumFractionDigits: 2 });
+}
+
+// Keep the preview local. A drag writes one project revision, just like a typed value.
+function ProgressInput({
+  name,
+  raw,
+  disabled,
+  begin,
+  save,
+  editor,
+}: {
+  name: string;
+  raw?: string;
+  disabled: boolean;
+  begin(): void;
+  save(values: string[]): Promise<void>;
+  editor(content: ReactNode): ReactNode;
+}) {
+  const t = useT();
+  const [preview, setPreview] = useState<number>();
+  const active = useRef<number | "keyboard" | "cancelled" | null>(null);
+  const value = preview ?? (raw === undefined ? undefined : Number(raw));
+  function cancel() {
+    active.current = null;
+    setPreview(undefined);
+  }
+  async function commit(next = preview) {
+    active.current = null;
+    if (!disabled && next !== undefined && next !== Number(raw)) {
+      setPreview(next);
+      await save([String(next)]);
+    }
+    setPreview(undefined);
+  }
+  return (
+    <div className="pw-inline pw-direct">
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={value ?? 0}
+        style={{ "--pw-fill": (value ?? 0) + "%" } as CSSProperties}
+        aria-label={name}
+        aria-valuetext={value === undefined ? t("projects.work.notSet") : percentage(value)}
+        aria-disabled={disabled}
+        data-empty={value === undefined}
+        onPointerDown={(event) => {
+          if (disabled || !event.isPrimary || event.button !== 0) return;
+          begin();
+          active.current = event.pointerId;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onChange={(event) => {
+          if (disabled || active.current === "cancelled") return;
+          const next = event.currentTarget.valueAsNumber;
+          if (active.current === null) {
+            begin();
+            void commit(next);
+          } else setPreview(next);
+        }}
+        onPointerUp={(event) => {
+          if (active.current === event.pointerId) {
+            // Clicking the initial thumb of an unset field selects zero without an input event.
+            void commit(preview ?? (raw === undefined ? 0 : undefined));
+          } else if (active.current === "cancelled") cancel();
+        }}
+        onPointerCancel={cancel}
+        onLostPointerCapture={() => {
+          if (active.current !== null) cancel();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && active.current !== null) {
+            event.stopPropagation();
+            // Ignore further native input from the same gesture until release.
+            active.current = "cancelled";
+            setPreview(undefined);
+          } else if (!disabled && active.current === null && /^(Arrow|Home|End|Page)/.test(event.key)) {
+            begin();
+            active.current = "keyboard";
+          }
+        }}
+        onKeyUp={(event) => {
+          if (active.current === "keyboard") void commit();
+          else if (active.current === "cancelled" && event.key !== "Escape") cancel();
+        }}
+        onBlur={cancel}
+      />
+      {editor(value === undefined ? <span className="pw-blank">—</span> : percentage(value))}
+    </div>
+  );
+}
+
 export function Value({ w, item, id }: { w: Work; item: ProjectItem; id: string }) {
   const { values, fields, options } = w.model;
   const raw = values(item, id);
@@ -174,12 +276,77 @@ export function Value({ w, item, id }: { w: Work; item: ProjectItem; id: string 
     return (
       <span className="pw-inline pw-progress-value">
         <progress value={Number(raw[0])} max={100} />
-        {displayNumber(Number(raw[0]) / 100, { style: "percent", maximumFractionDigits: 2 })}
+        {percentage(Number(raw[0]))}
       </span>
     );
   if (field?.kind === "number" || field?.kind === "formula" || field?.kind === "rollup")
     return <bdi>{displayNumber(Number(raw[0]), { maximumFractionDigits: 10 })}</bdi>;
   return <bdi>{raw.join(" – ")}</bdi>;
+}
+
+function ToggleCell({
+  w,
+  item,
+  id,
+  name,
+  raw,
+}: {
+  w: Work;
+  item: ProjectItem;
+  id: string;
+  name: string;
+  raw?: string;
+}) {
+  const status = id === "state";
+  const [preview, show] = useState<boolean>();
+  const checked = preview ?? (status ? item.status === "done" : raw === "1");
+  const empty = !status && raw === undefined && preview === undefined;
+  async function change(next: boolean) {
+    // Provide immediate feedback, but always return to the authoritative value after the write.
+    show(next);
+    try {
+      if (status) await w.complete(item);
+      else await w.change([item.id], id, [next ? "1" : "0"]);
+    } finally {
+      show(undefined);
+    }
+  }
+  return (
+    <label className="pw-inline pw-toggle" title={status ? w.label(checked ? "reopen" : "complete") : undefined}>
+      <Checkbox
+        aria-label={name}
+        checked={checked}
+        indeterminate={empty}
+        disabled={w.busy}
+        onChange={(event) => void change(event.target.checked)}
+      />
+      {status ? (
+        <Value w={w} item={preview === undefined ? item : { ...item, status: checked ? "done" : "open" }} id={id} />
+      ) : empty ? (
+        <span className="pw-blank">—</span>
+      ) : (
+        w.label(checked ? "yes" : "no")
+      )}
+    </label>
+  );
+}
+
+function canRespond(w: Work, item: ProjectItem) {
+  return w.canEdit && item.status === "pending" && item.assigneeId === w.me;
+}
+
+function TaskResponse({ w, item }: { w: Work; item: ProjectItem }) {
+  const t = useT();
+  return (
+    <>
+      <button type="button" disabled={w.busy} onClick={() => void w.respond(item, true)}>
+        {t("workspace.attention.defaultText.confirm")}
+      </button>
+      <button type="button" disabled={w.busy} onClick={() => void w.respond(item, false)}>
+        {t("workspace.decline")}
+      </button>
+    </>
+  );
 }
 
 export const Cell = memo(function Cell({
@@ -195,11 +362,13 @@ export const Cell = memo(function Cell({
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
+  const original = useRef<string[]>([]);
   const t = useT();
   const [search, find] = useState("");
   const { model, label, goal } = w;
   const field = model.fields.get(id);
   const name = model.names.get(id)!;
+  const title = name + " · " + item.title;
   const raw = model.values(item, id);
   const canAssign =
     id === "owner" &&
@@ -221,6 +390,29 @@ export const Cell = memo(function Cell({
     ) : (
       <Value w={w} item={item} id={id} />
     );
+  // Status belongs to Tasks. Overdue is derived from an open task, not a separate writable state.
+  if (id === "state" && item.kind === "task" && w.canEdit) {
+    if (canRespond(w, item))
+      return (
+        <Popover
+          className="pw-value-surface"
+          triggerClassName="pw-cell"
+          triggerLabel={title}
+          trigger={
+            <>
+              {trigger}
+              <ChevronDown size={14} />
+            </>
+          }
+        >
+          <div className="pw-popup pw-values psect-dialog">
+            <TaskResponse w={w} item={item} />
+          </div>
+        </Popover>
+      );
+    if (item.editable && (item.status === "open" || item.status === "done"))
+      return <ToggleCell w={w} item={item} id={id} name={title} />;
+  }
   if (canAssign && w.canEdit)
     return (
       <div className="pw-inline pw-owner">
@@ -229,11 +421,11 @@ export const Cell = memo(function Cell({
           className="pw-value-surface"
           open={open}
           onOpenChange={setOpen}
-          triggerLabel={name + " · " + item.title}
+          triggerLabel={title}
           trigger={<ChevronDown size={16} />}
         >
           <div className="pw-popup pw-values psect-dialog">
-            {[...model.people].map(([person, title]) => (
+            {[...model.people].map(([person, personName]) => (
               <button
                 type="button"
                 key={person}
@@ -242,7 +434,7 @@ export const Cell = memo(function Cell({
                   if (await w.edit(item, { projectAssignee: person })) setOpen(false);
                 }}
               >
-                {title}
+                {personName}
                 {item.assigneeId === person && <Check size={16} />}
               </button>
             ))}
@@ -262,26 +454,35 @@ export const Cell = memo(function Cell({
   const invalid = !!field && !quick && !validInput(field, draft);
   const Icon = fieldIcon(field?.kind ?? id);
   const edited = open && !quick && (draft.length !== raw.length || draft.some((value, i) => value !== raw[i]));
+  function begin() {
+    original.current = raw;
+  }
   async function save(values: string[]) {
+    // A live refresh during a gesture must not silently replace its precondition.
+    if (raw.length !== original.current.length || raw.some((value, i) => value !== original.current[i])) {
+      w.setError(label("unsaved"));
+      return;
+    }
     if (await w.change([item.id], id, values)) setOpen(false);
   }
-  return (
+  const editor = (content: ReactNode) => (
     <Popover
       className="pw-value-surface"
       open={open}
       hasUnsavedChanges={edited}
       onOpenChange={(show) => {
+        if (show) begin();
         setOpen(show);
         setDraft(raw);
         find("");
       }}
       align="start"
       triggerClassName="pw-cell"
-      triggerLabel={name + " · " + item.title}
+      triggerLabel={title}
       trigger={
         <>
           {card && !model.options.has(id) && <span className="pw-caption">{name}</span>}
-          {trigger}
+          {content}
           {!card && <ChevronDown size={14} />}
         </>
       }
@@ -369,6 +570,16 @@ export const Cell = memo(function Cell({
       </div>
     </Popover>
   );
+  if (!card && field?.kind === "percent")
+    return <ProgressInput name={title} raw={raw[0]} disabled={w.busy} begin={begin} save={save} editor={editor} />;
+  if (!card && field?.kind === "checkbox")
+    return (
+      <div className="pw-inline pw-direct pw-boolean">
+        <ToggleCell w={w} item={item} id={id} name={title} raw={raw[0]} />
+        {editor(null)}
+      </div>
+    );
+  return editor(trigger);
 });
 
 export function fieldIcon(kind: string) {
@@ -513,16 +724,7 @@ export function TaskProperties({
               {item.title}
             </strong>
             <div className="pw-inline pw-wrap">
-              {item.status === "pending" && item.assigneeId === w.me && w.canEdit && (
-                <>
-                  <button type="button" disabled={w.busy} onClick={() => void w.respond(item, true)}>
-                    {t("workspace.attention.defaultText.confirm")}
-                  </button>
-                  <button type="button" disabled={w.busy} onClick={() => void w.respond(item, false)}>
-                    {t("workspace.decline")}
-                  </button>
-                </>
-              )}
+              {canRespond(w, item) && <TaskResponse w={w} item={item} />}
               {item.editable && w.canEdit && ["open", "done"].includes(item.status ?? "") && (
                 <button type="button" disabled={w.busy} onClick={() => void w.complete(item)}>
                   <CircleCheck size={16} />

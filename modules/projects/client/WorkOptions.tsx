@@ -7,6 +7,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { aggregateValues, numericField, workAggregates } from "@open-workspace/core/projects";
 import type { WorkView } from "@open-workspace/core/projects";
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import type { ProjectItem } from "./project-sources";
 import type { Work } from "./use-work";
 
@@ -41,8 +42,14 @@ export function Summary({ w, items }: { w: Work; items: ProjectItem[] }) {
   const done = tasks.filter((task) => task.status === "done").length;
   return (
     <span className="pw-summary" title={t("projects.work.groupCount", { done, total: tasks.length })}>
-      <progress max={tasks.length} value={done} />
-      {displayNumber(done)}/{displayNumber(tasks.length)}
+      <span>
+        {displayNumber(done)}/{displayNumber(tasks.length)}
+      </span>
+      <progress
+        max={tasks.length}
+        value={done}
+        style={{ "--pw-segments": tasks.length < 16 ? tasks.length : 1 } as CSSProperties}
+      />
       <span>{displayNumber(done / tasks.length, { style: "percent" })}</span>
     </span>
   );
@@ -72,7 +79,7 @@ export function ViewOptions({
       (item) =>
         item.status === "open" && item.kind === "task" && model.values(item, cycle)[0] === target.get("@current"),
     );
-  function selector(key: "swimlane" | "sliceBy" | "colorBy") {
+  function selector(key: "sliceBy" | "colorBy") {
     return (
       <label>
         {label(key)}
@@ -83,10 +90,9 @@ export function ViewOptions({
         >
           <option value="">{label("none")}</option>
           {grouped
-            .filter((id) =>
-              key === "colorBy"
-                ? !["owner", "parentTask", "person"].includes(model.fields.get(id)?.kind ?? id)
-                : key === "sliceBy" || ![w.group, "parentTask"].includes(id),
+            .filter(
+              (id) =>
+                key === "sliceBy" || !["owner", "parentTask", "person"].includes(model.fields.get(id)?.kind ?? id),
             )
             .map((id) => (
               <option value={id} key={id}>
@@ -135,7 +141,6 @@ export function ViewOptions({
                 {label("stages")}
               </button>
             )}
-            {selector("swimlane")}
             <label>
               {label("columnLimit")}
               <input

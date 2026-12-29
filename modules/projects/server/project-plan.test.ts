@@ -175,6 +175,38 @@ test("project types validate defaults, typed values, membership and a multi-colu
   };
   const check = (input: ProjectPlan) => preparePlan(input, [task("launch")], undefined, new Set(["ada", "bob"]));
   assert.deepEqual(check(plan).work, plan.work);
+  const grouped = structuredClone(plan);
+  const view = grouped.work!.views[0];
+  view.layout = "list";
+  view.columnNames = [{ field: "due", name: "Delivery" }];
+  assert.deepEqual(check(grouped).work, grouped.work);
+  for (const names of [
+    [{ field: "missing", name: "Obsolete" }],
+    [{ field: "state", name: "   " }],
+    [
+      { field: "due", name: "Review" },
+      { field: "due", name: "Delivery" },
+    ],
+    [
+      { field: "state", name: "Review" },
+      { field: "due", name: "review" },
+    ],
+  ]) {
+    view.columnNames = names;
+    assert.throws(() => check(grouped), { code: "invalid_input" });
+  }
+  view.columnNames = [{ field: "checked", name: "Signed off" }];
+  view.subgroups = ["stage", "checked"];
+  assert.deepEqual(check(grouped).work, grouped.work);
+  view.subgroups = ["stage", "checked", "state", "owner"];
+  assert.deepEqual(check(grouped).work, grouped.work);
+  for (const fields of [[...view.subgroups, "parentTask"], ["stage", "stage"], ["priority"], ["score"], ["missing"]]) {
+    view.subgroups = fields;
+    assert.throws(() => check(grouped), { code: "invalid_input" });
+  }
+  view.group = "";
+  view.subgroups = ["stage"];
+  assert.throws(() => check(grouped), { code: "invalid_input" });
   for (const [index, values] of [
     [0, ["101"]],
     [0, []],

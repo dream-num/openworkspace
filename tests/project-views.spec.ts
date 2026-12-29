@@ -226,6 +226,216 @@ test("subtask progress keeps the parent open until it is completed separately", 
   await expect(count).toHaveText("2/3");
 });
 
+test("resizing a fitting list moves the divider and lets the fields scroll both ways", async ({
+  projects,
+  request,
+  page,
+}) => {
+  const { path } = await launchView(projects, request);
+  await page.goto(path + "now");
+  const scroll = page.locator(".pw-scroll");
+  const title = scroll.locator(".pw-subject").first();
+  const header = scroll.locator(".pw-column-head").first();
+  const cell = scroll.locator('[data-position="0-0"]');
+  const divider = header.locator(".pw-resize");
+  await expect(cell).toBeVisible();
+  const before = (await header.boundingBox())!;
+  const fixed = (await title.boundingBox())!;
+  const offset = () => scroll.evaluate((el) => el.scrollLeft);
+  expect(await scroll.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  const x = before.x + before.width;
+  const y = before.y + before.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 96, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(divider).toHaveAttribute("aria-valuenow", String(before.width + 96));
+  expect(await header.boundingBox()).toMatchObject({ x: before.x, width: before.width + 96 });
+  expect(await cell.boundingBox()).toMatchObject({ x: before.x, width: before.width + 96 });
+  await cell.hover();
+  await page.mouse.wheel(120, 0);
+  await expect.poll(offset).toBe(96);
+  expect((await header.boundingBox())!.x).toBe(before.x - 96);
+  expect((await cell.boundingBox())!.x).toBe(before.x - 96);
+  expect(await title.boundingBox()).toEqual(fixed);
+  await expect(scroll.locator(".pw-plus")).toBeInViewport({ ratio: 0.99 });
+  await page.mouse.wheel(-120, 0);
+  await expect.poll(offset).toBe(0);
+  await divider.press("ArrowLeft");
+  expect(await header.boundingBox()).toMatchObject({ x: before.x, width: before.width + 88 });
+});
+
+test("a column drag previews the insertion through the rows, cancels and saves the final order", async ({
+  projects,
+  request,
+  page,
+}, info) => {
+  const { path } = await launchView(projects, request);
+  await page.goto(path + "now");
+  const headers = page.locator(".pw-column-head");
+  const points = headers.filter({ hasText: /^Points$/ });
+  const heading = points.getByRole("button", { name: "Points", exact: true });
+  const line = page.locator(".pw-column-line");
+  const label = page.locator(".pw-column-float");
+  const selected = page.locator(".pw-data[data-selected=true]");
+  await expect(headers).toHaveCount(7);
+  const original = await headers.allTextContents();
+  const source = (await points.boundingBox())!;
+  const target = (await headers.nth(3).boundingBox())!;
+  const x = source.x + 34;
+  const y = source.y + source.height / 2;
+  async function drag() {
+    await page.mouse.move(x, y);
+    await expect(heading).toHaveCSS("cursor", "grab");
+    await expectContrast(heading.locator(".pw-column-grip svg").last(), 3);
+    await page.mouse.down();
+    await page.mouse.move(x + 2, y);
+    await expect(label).toHaveCount(0);
+    await page.mouse.move(target.x + target.width - 20, y + 52, { steps: 6 });
+    await expect(label.locator("bdi")).toHaveText("Points");
+    await expect(label.locator("span")).toHaveText("4 / 7");
+    await expect(headers).toHaveText(original);
+    await expect(line).toBeVisible();
+  }
+  await drag();
+  const marker = (await line.boundingBox())!;
+  expect(Math.abs(marker.x - (target.x + target.width))).toBeLessThanOrEqual(2);
+  expect(marker.height).toBeGreaterThan(200);
+  expect(await page.locator(".pw-column-source").boundingBox()).toMatchObject({ x: source.x, width: source.width });
+  await page.screenshot({ path: info.outputPath("column-drag.png") });
+  await page.keyboard.press("Escape");
+  await expect(label).toHaveCount(0);
+  await page.mouse.up();
+  await expect(headers).toHaveText(original);
+  await expect(selected).toHaveCount(0);
+  await drag();
+  await page.mouse.move(x, source.y - 64);
+  await page.mouse.up();
+  await expect(headers).toHaveText(original);
+  await drag();
+  await page.mouse.up();
+  await expect(label).toHaveCount(0);
+  await expect(headers.nth(3)).toHaveText("Points");
+  await expect(page.locator('[data-position="0-3"]')).toHaveText("10");
+  await expect(selected).toHaveCount(0);
+  await expect(heading).toBeFocused();
+  await heading.press("Alt+ArrowLeft");
+  await expect(headers.nth(2)).toHaveText("Points");
+  await heading.press("Alt+ArrowRight");
+  await expect(headers.nth(3)).toHaveText("Points");
+  await page.locator(".pw-tools").getByRole("button", { name: "Save view" }).click();
+  await page.locator(".pw-dialog").getByRole("button", { name: "Save", exact: true }).click();
+  await page.locator(".pw-dialog").getByRole("button", { name: "Save for team" }).click();
+  await expect(page.locator(".pw-dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(headers.nth(3)).toHaveText("Points");
+  await expect(page.locator('[data-position="0-3"]')).toHaveText("10");
+});
+
+test("dragging a field across the frozen boundary scrolls both ways and keeps its width", async ({
+  projects,
+  request,
+  page,
+}) => {
+  const { path } = await launchView(projects, request);
+  await page.setViewportSize({ width: 990, height: 740 });
+  await page.goto(path + "now");
+  const headers = page.locator(".pw-column-head");
+  const frozen = page.locator(".pw-column-head[data-fixed=true]");
+  const scroll = page.locator(".pw-scroll");
+  const offset = () => scroll.evaluate((el) => el.scrollLeft);
+  await headers.first().locator(".pw-resize").press("ArrowRight");
+  await headers.first().locator(".pw-column-menu").click();
+  await page.locator(".pw-menu").getByRole("menuitem", { name: "Freeze through this column" }).click();
+  await expect(frozen).toHaveCount(1);
+  const first = (await frozen.boundingBox())!;
+  const box = (await scroll.boundingBox())!;
+  const y = first.y + first.height / 2;
+  const end = await scroll.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(end).toBeGreaterThan(200);
+  await page.mouse.move(first.x + 26, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 6, y, { steps: 5 });
+  await expect.poll(offset).toBe(end);
+  await expect(page.locator(".pw-column-float span")).toHaveText("7 / 7");
+  await expect(frozen).toHaveText("Stage");
+  await page.mouse.up();
+  await expect(headers.last()).toHaveText("Stage");
+  await expect(frozen).toHaveText("Points");
+  const last = (await headers.last().boundingBox())!;
+  expect(last.width).toBe(first.width);
+  const boundary = (await frozen.boundingBox())!;
+  await page.mouse.move(last.x + 32, y);
+  await page.mouse.down();
+  await page.mouse.move(boundary.x + boundary.width + 4, y, { steps: 6 });
+  await expect.poll(offset).toBe(0);
+  await page.mouse.move(boundary.x + 24, y);
+  await expect(page.locator(".pw-column-float span")).toHaveText("1 / 7");
+  await page.mouse.up();
+  await expect(frozen).toHaveText("Stage");
+  await expect(headers.nth(1)).toHaveText("Points");
+  await expect(page.locator(".pw-freeze")).toHaveAttribute("aria-valuenow", "1");
+});
+
+test.describe("touch column order", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("a swipe scrolls the header while dragging its icon moves only the field in either direction", async ({
+    projects,
+    request,
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "The touch sequence uses the Chrome DevTools protocol.");
+    const { path } = await launchView(projects, request);
+    const touch = await page.context().newCDPSession(page);
+    const scroll = page.locator(".pw-scroll");
+    const headers = scroll.locator(".pw-column-head");
+    for (const locale of ["en-US", "ar-SA"]) {
+      await setLanguage(request, locale);
+      await page.goto(path + "now");
+      if (locale === "ar-SA") await page.reload();
+      const rtl = locale === "ar-SA";
+      await expect(scroll).toHaveCSS("direction", rtl ? "rtl" : "ltr");
+      await expect(headers).toHaveCount(7);
+      const original = await headers.allTextContents();
+      await scroll.evaluate(
+        (el, sign) => {
+          el.scrollLeft = sign * 210;
+        },
+        rtl ? -1 : 1,
+      );
+      const pos = () => scroll.evaluate((el) => Math.abs(el.scrollLeft));
+      const start = await pos();
+      const icon = headers.first().locator(".pw-column-grip");
+      const box = (await icon.boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const sign = rtl ? -1 : 1;
+      const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0) =>
+        touch.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x: x + sign * dx, y }],
+        });
+      await send("touchStart", 48);
+      await send("touchMove", -12);
+      await expect.poll(pos).toBeGreaterThan(start);
+      await send("touchEnd");
+      await expect(headers).toHaveText(original);
+      await expect(page.locator(".pw-column-drag")).toHaveCount(0);
+      await scroll.evaluate((el, value) => {
+        el.scrollLeft = value;
+      }, sign * start);
+      await send("touchStart");
+      await send("touchMove", 208);
+      await expect(page.locator(".pw-column-line")).toBeVisible();
+      await send("touchEnd");
+      await expect(headers.nth(1)).toHaveText(original[0]);
+      await expect(headers.first()).toHaveText(original[1]);
+    }
+  });
+});
+
 test("a frozen prefix survives saving, horizontal scroll, resizing and a narrow viewport", async ({
   projects,
   request,
@@ -437,6 +647,21 @@ test("frozen fields and selection stay readable across both packs, themes and sc
           path: info.outputPath(["grid", pack, theme, width].join("-") + ".png"),
           animations: "disabled",
         });
+        const start = (await column.locator(".pw-column-grip").boundingBox())!;
+        await page.mouse.move(start.x + 8, start.y + 8);
+        await expectContrast(column.locator("bdi"));
+        await expect(column).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        await page.mouse.down();
+        await page.mouse.move(start.x + 195, start.y + 16, { steps: 4 });
+        const floating = page.locator(".pw-column-float");
+        await expect(floating).toBeInViewport({ ratio: 1 });
+        await expect(page.locator(".pw-column-line")).toBeVisible();
+        await expectContrast(floating.locator("bdi"));
+        await expectContrast(floating.locator("span"));
+        await page.screenshot({ path: info.outputPath(["drag", pack, theme, width].join("-") + ".png") });
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+        await expect(column).toHaveAttribute("aria-pressed", "true");
         await arc.scrollIntoViewIfNeeded();
         await expect(arc).toBeInViewport({ ratio: 0.99 });
         await expectContrast(arc, 3);
@@ -790,6 +1015,128 @@ test("team views keep hierarchy, calculations and the current cycle across table
   expect(next.total).toBe(2);
 });
 
+test("list groups save multiple levels and distinguish equal values under different parents", async ({
+  projects,
+  page,
+  request,
+}, info) => {
+  const { path, projectId, ids } = await launchView(projects, request);
+  await page.goto(path + "now");
+  const trigger = page.locator(".pw-commands").getByRole("button", { name: "Group", exact: true });
+  const menu = page.locator(".pw-grouping");
+  const levels = menu.locator(".pw-level bdi");
+  const action = (name: string) => menu.getByRole("button", { name, exact: true });
+  await trigger.click();
+  await action("Priority").click();
+  await expect(menu).toContainText("Add subgroup");
+  await action("Stage").click();
+  await expect(levels).toHaveText(["Priority", "Stage"]);
+  await expect(trigger.locator("b")).toHaveText("2");
+  await expect(page.locator(".pw-tools")).not.toContainText("Add subgroup");
+  await page.screenshot({ path: info.outputPath("grouping-menu.png") });
+  await action("Collapse all").click();
+  await expect(page.locator(".pt-entry")).toHaveCount(0);
+  await action("Expand all").click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const top = page.locator('.pw-heading[data-level="1"]');
+  const stage = page.locator('.pw-heading[data-level="2"]');
+  const planned = stage.filter({ hasText: "Planned" });
+  const rows = page.locator(".pt-entry");
+  await expect(top.locator(".pw-count")).toHaveText(["3", "2"]);
+  await expect(top.first().locator(".pw-summary")).toContainText("0/3");
+  await expect(planned).toHaveCount(2);
+  await expect(rows).toHaveCount(5);
+  await page.screenshot({ path: info.outputPath("nested-groups.png") });
+  await planned.first().click();
+  await expect(rows).toHaveCount(4);
+  await expect(planned.last()).toHaveAttribute("aria-expanded", "true");
+  await top.first().click();
+  await expect(rows).toHaveCount(2);
+  await top.first().click();
+  await expect(rows).toHaveCount(4);
+  await planned.first().click();
+  await trigger.press("Enter");
+  await action("Status").press("Enter");
+  await expect(levels).toHaveText(["Priority", "Stage", "Status"]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.pw-heading[data-level="3"]')).toHaveCount(5);
+  await page.locator(".pw-tools").getByRole("button", { name: "Save view" }).click();
+  await page.locator(".pw-dialog").getByRole("button", { name: "Save", exact: true }).click();
+  await page.locator(".pw-dialog").getByRole("button", { name: "Save for team" }).click();
+  await expect(page.locator(".pw-dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(trigger.locator("b")).toHaveText("3");
+  await trigger.click();
+  await expect(levels).toHaveText(["Priority", "Stage", "Status"]);
+  await action("Remove rule · Status").click();
+  await expect(action("Move up · Priority")).toBeDisabled();
+  await action("Move down · Priority").click();
+  await expect(levels).toHaveText(["Stage", "Priority"]);
+  await levels.last().dragTo(levels.first());
+  await expect(levels).toHaveText(["Priority", "Stage"]);
+  await page.mouse.click(8, 8);
+  await expect(menu).toHaveCount(0);
+  await page.locator(".pw-group-add").first().getByRole("button", { name: "Add task" }).click();
+  const input = page.locator(".pw-new input");
+  await input.fill("Confirm launch date");
+  await input.press("Enter");
+  await expect(planned.first().locator(".pw-count")).toHaveText("2");
+  await input.press("Escape");
+  const target = planned.last();
+  await rows.filter({ hasText: "Review screenshots" }).locator(".pw-handle").dragTo(target);
+  await expect(target.locator(".pw-count")).toHaveText("2");
+  const saved = await tool(request, "projects_project_get", { projectId });
+  expect(saved.plan.work.rows.find((r: { taskId: string }) => r.taskId === ids[2])).toMatchObject({
+    stage: "planned",
+    priority: "medium",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(top.first()).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: info.outputPath("nested-phone.png") });
+});
+
+test("the grouping menu searches long field lists without losing the selected levels", async ({
+  projects,
+  page,
+  request,
+}) => {
+  const { path, projectId } = await launchView(projects, request);
+  const project = await tool(request, "projects_project_get", { projectId });
+  const work = project.plan.work;
+  const fields = Array.from({ length: 12 }, (_, i) => ({
+    id: "review" + i,
+    name: "Release readiness check " + (i + 1),
+    kind: "checkbox",
+    options: [],
+  }));
+  await tool(request, "projects_project_update", {
+    projectId,
+    expectedVersion: project.version,
+    work: { ...work, fields: [...work.fields, ...fields] },
+  });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto(path + "now");
+  await page.locator(".pw-group-button").click();
+  const menu = page.locator(".pw-grouping");
+  const search = menu.getByRole("searchbox");
+  await search.fill("CHECK 12");
+  await expect(menu.locator(".pw-group-choice")).toHaveText([fields[11].name]);
+  await menu.locator(".pw-group-choice").press("Enter");
+  await expect(search).toHaveValue("");
+  await search.fill("check 12");
+  await expect(menu.locator(".pw-group-choice")).toHaveCount(0);
+  await expect(menu.locator(".pw-level bdi")).toHaveText(fields[11].name);
+  const clear = menu.getByRole("button", { name: "Clear grouping" });
+  await expect(clear).toBeInViewport();
+  await clear.click();
+  await expect(search).toHaveValue("");
+  await expect(menu.getByRole("button", { name: fields[11].name })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pw-group-button")).toBeFocused();
+});
+
 test("a group entry inherits its parent and cycle, then moves to the next cycle only on request", async ({
   projects,
   page,
@@ -832,7 +1179,9 @@ test("a group entry inherits its parent and cycle, then moves to the next cycle 
   await expect(page.locator(".pt-entry")).toHaveCount(2);
   await input.press("Escape");
   await expect(row.locator(".pw-count")).toHaveText("0/1");
-  await page.locator(".pw-group").selectOption("parentTask");
+  await page.locator(".pw-group-button").click();
+  await page.locator(".pw-grouping").getByRole("button", { name: "Parent task", exact: true }).click();
+  await page.keyboard.press("Escape");
   await page.locator(".pw-group-add").last().getByRole("button", { name: "Add task" }).click();
   await input.fill("Sign the build");
   await input.press("Enter");
@@ -866,7 +1215,11 @@ test("a group entry inherits its parent and cycle, then moves to the next cycle 
     await page.goto("/?pack=" + pack + path);
     await expect(page.locator(".pt-entry")).toHaveCount(3);
     await expect(page.locator(".pw-tools")).toContainText("\u6392\u5e8f");
-    await page.locator(".pw-group").selectOption("parentTask");
+    const trigger = page.locator(".pw-group-button");
+    const grouping = page.locator(".pw-grouping");
+    await trigger.click();
+    await grouping.getByRole("button", { name: "\u7236\u4efb\u52a1", exact: true }).click();
+    await page.keyboard.press("Escape");
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (const theme of ["light", "dark"]) {
@@ -874,6 +1227,19 @@ test("a group entry inherits its parent and cycle, then moves to the next cycle 
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
         }, theme);
+        await trigger.hover();
+        await expectContrast(trigger);
+        await expectContrast(trigger.locator("b"));
+        await trigger.click();
+        await expect(grouping).toBeInViewport({ ratio: 0.99 });
+        const choice = grouping.getByRole("button", { name: "\u9636\u6bb5", exact: true });
+        await choice.hover();
+        await expectContrast(choice);
+        await expectContrast(choice.locator("svg").last(), 3);
+        await expectContrast(grouping.locator(".pw-level bdi"));
+        await expectContrast(grouping.locator(".pw-criteria-foot button").last());
+        await grouping.screenshot({ path: info.outputPath(["group-menu", pack, theme, width].join("-") + ".png") });
+        await page.keyboard.press("Escape");
         const header = page.locator(".pw-heading").last();
         await header.hover();
         await expectContrast(header);
@@ -942,7 +1308,7 @@ test("table ranges copy visible cells, a drag fills values and a row move change
   await expect(page.locator(".pw-slices")).toContainText("High");
   await headers.filter({ hasText: "Stage" }).locator(".pw-column-menu").click();
   await menu.getByRole("menuitem", { name: "Group by" }).click();
-  await expect(page.locator(".pw-group")).toHaveValue("stage");
+  await expect(page.locator(".pw-group-button b")).toHaveText("1");
   await rows
     .last()
     .getByRole("button", { name: /Stage ·/ })
@@ -954,7 +1320,14 @@ test("table ranges copy visible cells, a drag fills values and a row move change
   await expect(heading.locator(".pw-count")).toHaveText("2");
   await expect(page.locator(".pw-data[data-selected=true]")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("row-move.png") });
-  await page.locator(".pw-group").selectOption("");
+  await page.locator(".pw-group-button").click();
+  const grouping = page.locator(".pw-grouping");
+  await expect(grouping.locator(".pw-level bdi")).toHaveText("Stage");
+  await grouping.getByRole("button", { name: "Clear grouping" }).click();
+  await expect(grouping.locator(".pw-level")).toHaveCount(0);
+  await expect(grouping.locator(".pw-group-choice").first()).toBeFocused();
+  await expect(page.locator(".pw-group-button b")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.locator(".pw-group-add").getByRole("button", { name: "Add task" }).click();
   const input = page.locator(".pw-new input");
   await input.fill("Ship the kit");
@@ -1025,6 +1398,9 @@ test("calculated fields resolve inside the project and cannot be overwritten fro
   await page.screenshot({ path: info.outputPath("budget-recalculated.png") });
   await start("References", "relation");
   await save();
+  // Undo now fits on the toolbar. Keep the window short enough to exercise
+  // the actual overlap between the picker and the horizontal thumb.
+  await page.setViewportSize({ width: 1440, height: 462 });
   await entry.getByRole("button", { name: "References · Review" }).click();
   await page.locator(".pw-popup").getByRole("checkbox", { name: "Design" }).check();
   // Keep the horizontal thumb visible where the picker overlaps the table edge.
@@ -1043,6 +1419,7 @@ test("calculated fields resolve inside the project and cannot be overwritten fro
   await page.screenshot({ path: info.outputPath("relation.png") });
   await page.locator(".pw-popup").getByRole("button", { name: "Save" }).click();
   await expect(last).toHaveText("Design");
+  await page.setViewportSize({ width: 1440, height: 900 });
   for (const kind of ["lookup", "rollup"]) {
     await start(kind === "lookup" ? "Original hours" : "Related hours", kind);
     await form.getByRole("combobox", { name: "Source field" }).selectOption("hours");

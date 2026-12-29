@@ -12,6 +12,7 @@ import {
   Search,
   Pencil,
   Plus,
+  SlidersHorizontal,
   SquareSplitHorizontal,
   Trash2,
   X,
@@ -40,13 +41,15 @@ export function shifted<T>(items: T[], i: number, delta: number) {
   next.splice(i + delta, 0, ...next.splice(i, 1));
   return next;
 }
-function ArrowButtons({
+export function ArrowButtons({
   w,
+  name,
   index,
   count,
   shift,
 }: {
   w: Work;
+  name?: string;
   index: number;
   count: number;
   shift(delta: number): void;
@@ -56,7 +59,7 @@ function ArrowButtons({
       <button
         type="button"
         title={w.label("up")}
-        aria-label={w.label("up")}
+        aria-label={name ? w.label("up") + " · " + name : w.label("up")}
         disabled={!index}
         onClick={() => shift(-1)}
       >
@@ -65,7 +68,7 @@ function ArrowButtons({
       <button
         type="button"
         title={w.label("down")}
-        aria-label={w.label("down")}
+        aria-label={name ? w.label("down") + " · " + name : w.label("down")}
         disabled={index + 1 === count}
         onClick={() => shift(1)}
       >
@@ -80,17 +83,15 @@ function newOption(name = "", index = 1): WorkOption {
 function newField(): WorkField {
   return { id: crypto.randomUUID(), name: "", kind: "single", options: [newOption()] };
 }
-export function columnWidth(column: WorkView["columns"][number], field?: WorkField) {
-  if (column.width !== undefined) return column.width;
+export function defaultColumnWidth(id: string, field?: WorkField) {
   if (field?.kind === "range") return 206;
   if (field?.kind === "percent") return 144;
   if (numericField(field?.kind) || field?.kind === "formula") return 112;
   if (field?.kind === "rollup" || field?.kind === "lookup") return 132;
-  if (column.field === "due") return 200;
-  if (column.field === "owner") return 184;
-  if (column.field === "state") return 128;
-  if (column.field === "priority") return 128;
-  if (column.field === "stage") return 144;
+  if (id === "due") return 200;
+  if (id === "owner") return 184;
+  if (id === "state" || id === "priority") return 128;
+  if (id === "stage") return 144;
   return 152;
 }
 export function columnsOf(view: WorkView, fields: WorkField[]) {
@@ -151,6 +152,21 @@ function FieldType({
         {w.label(kind)}
         {!existing && <ChevronDown size={18} />}
       </button>
+      {existing && (
+        <div className="pw-copy-kind pw-inline">
+          <small>{w.label("copyAs")}</small>
+          <button
+            type="button"
+            className="text-button"
+            aria-expanded={expanded}
+            disabled={w.busy}
+            onClick={() => (expanded ? close() : search(""))}
+          >
+            <Copy size={16} />
+            {w.label("copy")}
+          </button>
+        </div>
+      )}
       {expanded && (
         <div
           className="pw-kind-picker"
@@ -278,6 +294,8 @@ function FieldForm({
 }) {
   const { work, label, model, view } = w;
   const [confirm, setConfirm] = useState(false);
+  const [version] = useState(w.current.version);
+  const stale = version !== w.current.version;
   const stages = field.id === "stage";
   const existing = stages || model.fields.has(field.id);
   const choice = field.kind === "multiple" || field.kind === "single";
@@ -294,6 +312,7 @@ function FieldForm({
   const usedBy = work.fields.find((f) => f.sourceField === field.id || f.operand === field.id);
   const change = (patch: Partial<WorkField>) => set({ ...field, ...patch });
   const invalid =
+    stale ||
     !field.name.trim() ||
     (!stages &&
       work.fields.some(
@@ -369,9 +388,13 @@ function FieldForm({
             existing={existing}
             change={(kind) => {
               const monday = addDays(w.today, -((weekDayOf(w.today) + 6) % 7));
+              // Existing field IDs can be referenced by formulas, gates and saved views.
+              // A different type always starts with its own ID and empty values.
+              const suffix = " " + label("copy");
+              setConfirm(false);
               set({
-                id: field.id,
-                name: field.name,
+                id: existing ? crypto.randomUUID() : field.id,
+                name: existing ? field.name.slice(0, 100 - suffix.length) + suffix : field.name,
                 kind,
                 ...(kind === "cycle" && { cycleDays: 7, cycleStart: monday }),
                 ...(kind === "formula" && { operation: "add" }),
@@ -548,6 +571,7 @@ function FieldForm({
         <>
           <div>{label("defaultValue")}</div>
           <ValueInput
+            key={field.kind}
             name={label("defaultValue")}
             field={field}
             value={field.defaults ?? []}
@@ -579,6 +603,7 @@ function FieldForm({
           {label("stage")} · {work.stages.find((stage) => stage.id === requiredAt.stage)?.name}
         </small>
       )}
+      {stale && <small role="alert">{label("unsaved")}</small>}
       {confirm && (
         <p role="alert">
           {label("impact")} · {displayNumber(count)}
@@ -589,7 +614,7 @@ function FieldForm({
           <button
             type="button"
             className="pw-danger"
-            disabled={w.busy || !!requiredAt || !!usedBy}
+            disabled={stale || w.busy || !!requiredAt || !!usedBy}
             onClick={() => void remove()}
           >
             <Trash2 size={16} />
@@ -607,6 +632,92 @@ function FieldForm({
   );
 }
 
+export function ColumnSettings({ w, field, close }: { w: Work; field: string; close(): void }) {
+  const { label, view, model } = w;
+  const columns = columnsOf(view, w.work.fields);
+  const column = columns.find((entry) => entry.field === field);
+  const original = model.fieldNames.get(field);
+  const current = model.names.get(field);
+  const initial = column?.width ?? defaultColumnWidth(field, model.fields.get(field));
+  const [name, setName] = useState(current ?? "");
+  const [width, setWidth] = useState(String(initial));
+  if (!column || !original) return null;
+  const next = name.trim() || original;
+  const duplicate =
+    next !== original &&
+    [...model.names].some(([id, value]) => id !== field && value.toLowerCase() === next.toLowerCase());
+  const changed = next !== current || Number(width) !== initial;
+  const invalid = duplicate || !Number.isInteger(Number(width)) || Number(width) < 96 || Number(width) > 480;
+  function apply() {
+    if (changed) {
+      const patch: Partial<WorkView> = {};
+      if (next !== current) {
+        const names = (view.columnNames ?? []).filter((entry) => entry.field !== field);
+        if (next !== original) names.push({ field, name: next });
+        patch.columnNames = names.length ? names : undefined;
+      }
+      if (Number(width) !== initial)
+        patch.columns = columns.map((entry) => (entry.field === field ? { ...entry, width: Number(width) } : entry));
+      w.update(patch);
+    }
+    close();
+  }
+  return (
+    <Dialog
+      className="psect-dialog pw-dialog"
+      title={label("columnSettings")}
+      onClose={close}
+      hasUnsavedChanges={changed}
+    >
+      <form
+        className="pw-stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!invalid) apply();
+        }}
+      >
+        <strong className="pw-inline">
+          {createElement(fieldIcon(model.fields.get(field)?.kind ?? field), { size: 16, "aria-hidden": true })}
+          <bdi>{original}</bdi>
+        </strong>
+        <label>
+          {label("columnName")}
+          <input
+            ref={focusOnMount}
+            maxLength={100}
+            value={name}
+            placeholder={original}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={duplicate}
+          />
+        </label>
+        {duplicate && <small role="alert">{label("duplicate")}</small>}
+        <label>
+          {label("width")}
+          <input
+            className="pw-column-width"
+            type="number"
+            min={96}
+            max={480}
+            step={1}
+            required
+            value={width}
+            onChange={(event) => setWidth(event.target.value)}
+          />
+        </label>
+        <div className="pw-inline pw-foot">
+          <button type="button" onClick={close}>
+            {label("cancel")}
+          </button>
+          <button type="submit" className="psect-primary" disabled={invalid}>
+            {label("apply")}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
 export function FieldsDialog({
   w,
   stages,
@@ -619,16 +730,13 @@ export function FieldsDialog({
   initial?: string;
 }) {
   const { model, work, view, label } = w;
+  const stage: WorkField = { id: "stage", name: label("stage"), options: work.stages, kind: "single" };
   const [entry, edit] = useState<WorkField | undefined>(() =>
-    stages
-      ? { id: "stage", name: label("stage"), options: work.stages, kind: "single" }
-      : initial === ""
-        ? newField()
-        : initial
-          ? model.fields.get(initial)
-          : undefined,
+    stages ? stage : initial === "" ? newField() : initial ? model.fields.get(initial) : undefined,
   );
   const [draft, setDraft] = useState<WorkField>();
+  const [settings, configure] = useState<string>();
+  if (settings) return <ColumnSettings w={w} field={settings} close={() => configure(undefined)} />;
   const visible = columnsOf(view, work.fields);
   const all = [
     ...visible,
@@ -640,7 +748,7 @@ export function FieldsDialog({
   return (
     <Dialog
       className="psect-dialog pw-dialog"
-      title={label(stages ? "stages" : entry ? "field" : "fields")}
+      title={label(entry?.id === "stage" ? "stages" : entry ? "field" : "fields")}
       onClose={close}
       hasUnsavedChanges={!!draft}
     >
@@ -676,16 +784,16 @@ export function FieldsDialog({
                         min={96}
                         max={480}
                         step={1}
-                        defaultValue={columnWidth(column, field)}
-                        onBlur={(e) =>
-                          update(
-                            visible.map((c) =>
-                              c === column
-                                ? { ...c, width: Math.max(96, Math.min(480, Math.round(Number(e.target.value)))) }
-                                : c,
-                            ),
-                          )
-                        }
+                        defaultValue={column.width ?? defaultColumnWidth(id, field)}
+                        onBlur={(e) => {
+                          const previous = column.width ?? defaultColumnWidth(id, field);
+                          const input = e.currentTarget;
+                          const width = input.value
+                            ? Math.max(96, Math.min(480, Math.round(input.valueAsNumber)))
+                            : previous;
+                          input.value = String(width);
+                          if (width !== previous) update(visible.map((c) => (c === column ? { ...c, width } : c)));
+                        }}
                       />
                       <button
                         type="button"
@@ -705,6 +813,26 @@ export function FieldsDialog({
                       index={index}
                       shift={(delta) => update(moveColumn(visible, index, index + delta))}
                     />
+                  )}
+                  {column && !field && view.layout === "list" && (
+                    <button
+                      type="button"
+                      title={label("columnSettings")}
+                      aria-label={label("columnSettings") + " · " + model.names.get(id)}
+                      onClick={() => configure(id)}
+                    >
+                      <SlidersHorizontal size={16} />
+                    </button>
+                  )}
+                  {w.canEdit && id === "stage" && (
+                    <button
+                      type="button"
+                      title={label("stages")}
+                      aria-label={label("stages")}
+                      onClick={() => edit(stage)}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   )}
                   {w.canEdit && field && (
                     <>

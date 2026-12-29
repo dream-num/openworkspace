@@ -20,7 +20,6 @@ import { useInputsChanged, focusOnMount } from "@open-workspace/client-core/ui/l
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { workColors } from "@open-workspace/core/projects";
-import type { WorkOption } from "@open-workspace/core/projects";
 import { addDays, calendarDays } from "@open-workspace/intl/time";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent } from "react";
@@ -28,41 +27,30 @@ import type { ProjectItem } from "./project-sources";
 import { stateOf } from "./ProjectMonth";
 import { RulesDialog } from "./ProjectProgress";
 import type { Work } from "./use-work";
+import { groups } from "./work-groups";
+import type { GroupPath } from "./work-groups";
 import { Cell } from "./WorkCells";
 import { columnsOf } from "./WorkFields";
 import { Summary } from "./WorkOptions";
 
-export function groups(w: Work, items: ProjectItem[], board = false, group = w.group) {
-  const { model, label } = w;
-  const entries = model.options.get(group) ?? [];
-  const other: WorkOption = { id: "", name: label("ungrouped"), color: "slate" };
-  const columns = new Map([other, ...entries].map((entry) => [entry.id, { ...entry, items: [] as ProjectItem[] }]));
-  for (const item of items) {
-    const [id] = model.values(item, group);
-    (columns.get(id) ?? columns.get(""))!.items.push(item);
-  }
-  return [...columns.values()].filter(
-    (c) =>
-      (group !== w.group || !w.view.hidden.includes(c.id)) &&
-      (c.items.length ||
-        (board &&
-          !!c.id &&
-          group !== "parentTask" &&
-          (!model.relative.has(group) || [...model.relative.get(group)!.values()].includes(c.id)) &&
-          group !== "owner" &&
-          (group !== "state" || ["open", "done"].includes(c.id))) ||
-        (board && group === "owner" && model.people.has(c.id))),
-  );
-}
-
-export function SelectItem({ w, item }: { w: Work; item: ProjectItem }) {
+export function SelectItem({
+  w,
+  item,
+  toggle,
+}: {
+  w: Work;
+  item: ProjectItem;
+  toggle?(checked: boolean, shift: boolean): void;
+}) {
   if (item.kind !== "task" || !w.canEdit) return null;
   return (
     <Checkbox
       checked={w.selected.includes(item.id)}
       aria-label={w.label("select") + " · " + item.title}
       onChange={(event) =>
-        w.select(event.target.checked ? [...w.selected, item.id] : w.selected.filter((id) => id !== item.id))
+        toggle
+          ? toggle(event.target.checked, event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)
+          : w.select(event.target.checked ? [...w.selected, item.id] : w.selected.filter((id) => id !== item.id))
       }
     />
   );
@@ -120,17 +108,25 @@ export function QuickTask({
   set,
   parent,
   lane,
+  draft,
+  onDraft,
 }: {
+  onDraft?(value: string): void;
+  draft?: string;
   w: Work;
   parent?: string;
   lane?: string;
-  destination: string;
+  destination: string | GroupPath;
   before?: string;
   adding: boolean;
   set(value: boolean): void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [title, change] = useState("");
+  const [title, setTitle] = useState(draft ?? "");
+  function change(value: string) {
+    onDraft?.(value);
+    setTitle(value);
+  }
   const close = () => {
     set(false);
     change("");
@@ -146,7 +142,7 @@ export function QuickTask({
     });
   }
   useLayoutEffect(() => {
-    if (adding) input.current?.focus();
+    if (adding) input.current?.focus({ preventScroll: !!draft });
   }, [adding]);
   return adding ? (
     <form
@@ -253,17 +249,21 @@ function CardDate({ w, item, date }: { w: Work; item: ProjectItem; date(value: n
 export function Rename({
   w,
   initial,
+  draft,
+  onDraft,
   label,
   close,
   save,
 }: {
   w: Work;
   initial: string;
+  draft?: string;
+  onDraft?(value: string): void;
   label: string;
   close(): void;
   save(value: string): Promise<boolean>;
 }) {
-  const [value, set] = useState(initial);
+  const [value, set] = useState(draft ?? initial);
   return (
     <form
       className="pw-rename pw-inline"
@@ -274,11 +274,14 @@ export function Rename({
       }}
     >
       <input
-        ref={focusOnMount}
+        ref={draft !== undefined ? undefined : focusOnMount}
         aria-label={label}
         value={value}
         readOnly={w.busy}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => {
+          onDraft?.(e.target.value);
+          set(e.target.value);
+        }}
         onFocus={(e) => e.currentTarget.select()}
         onKeyDown={(e) => {
           if (e.key === "Escape" && !composing(e) && !w.busy) {
@@ -364,14 +367,14 @@ function BoardRow({
   const host = useRef<HTMLDivElement>(null);
   const [target, aim] = useState<{ column: string; before: string | null }>();
   const [menu, show] = useState("");
-  const [renaming, rename] = useState("");
+  const [renaming, rename] = useState<ProjectItem>();
   const [rules, setRules] = useState<string>();
   const [stage, setStage] = useState<string>();
   const [creating, create] = useState<string>();
   const [adding, add] = useState<string>();
   if (useInputsChanged(group, view.id)) {
     setStage(undefined);
-    rename("");
+    rename(undefined);
     show("");
     add(undefined);
     create(undefined);
@@ -455,7 +458,7 @@ function BoardRow({
   function navigate(e: KeyboardEvent, item: ProjectItem, lane: (typeof columns)[number], index: number) {
     if (e.key === "F2" && canEdit && item.editable && item.status === "open") {
       e.preventDefault();
-      rename(item.id);
+      rename(item);
       return;
     }
     if (e.key === "Home" || e.key === "End") {
@@ -697,10 +700,10 @@ function BoardRow({
                 {lane.slice(0, limit).map((item, index) => {
                   const editable = canEdit && item.editable && item.status === "open";
                   const close = () => {
-                    rename("");
+                    rename(undefined);
                     focus(item.id);
                   };
-                  const editing = renaming === item.id && editable;
+                  const editing = renaming?.id === item.id && editable;
                   const toggle = () =>
                     w.select(
                       selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id],
@@ -744,10 +747,10 @@ function BoardRow({
                         {editing ? (
                           <Rename
                             w={w}
-                            initial={item.title}
+                            initial={renaming.title}
                             label={label("title")}
                             close={close}
-                            save={(title) => w.edit(item, { title })}
+                            save={(title) => w.edit(renaming, { title })}
                           />
                         ) : (
                           <>
@@ -774,7 +777,7 @@ function BoardRow({
                                 type="button"
                                 className="pw-edit"
                                 aria-label={label("edit") + " · " + item.title}
-                                onClick={() => rename(item.id)}
+                                onClick={() => rename(item)}
                               >
                                 <Pencil size={14} />
                               </button>
@@ -794,7 +797,7 @@ function BoardRow({
                                   type="button"
                                   onClick={() => {
                                     show("");
-                                    rename(item.id);
+                                    rename(item);
                                   }}
                                 >
                                   <Pencil size={16} />
