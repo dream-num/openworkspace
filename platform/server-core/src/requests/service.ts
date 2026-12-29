@@ -33,7 +33,7 @@ import type {
   WorkspaceRequest,
 } from "@open-workspace/core/request";
 import type { ResourceUse } from "@open-workspace/core/resource";
-import { ownConversation } from "../agent-grants.ts";
+import { approvedRequest, ownConversation } from "../agent-grants.ts";
 import type { GrantContext } from "../agent-grants.ts";
 import type { AgentDecision } from "../agents.ts";
 import type { Events } from "../events/bus.ts";
@@ -895,13 +895,20 @@ export function createRequests(options: RequestsOptions): Requests {
       } else if (kind === "exception" && reviewInputs.has(definition.id)) {
         principal = `policy-exception:${JSON.stringify([ruling.rule.level, ruling.rule.key, ruling.exception?.administrator ?? null])}`;
       }
-      const key = `${principal}:${context.actor.id}:${context.delegation?.grant ?? ""}:${called}:${context.idempotencyKey ?? ""}`;
+      const asked = `${principal}:${context.actor.id}:${context.delegation?.grant ?? ""}:${called}:`;
+      const key = `${asked}${context.idempotencyKey ?? ""}`;
       const review = run
         ? await options.taskReviewers?.()?.forRun(context.workspace, run, context.actor.id)
         : undefined;
       if (run && !review?.approvers.length)
         throw new WorkspaceError("forbidden", "The organization workflow no longer has a current reviewer.");
-      let latest = await repository.latest(context.workspace, key);
+      // Whoever carries out an approved act names its request: the call that asked had a key of its own.
+      const carried = (context as GrantContext)[approvedRequest];
+      const named = carried ? await repository.get(carried) : undefined;
+      let latest =
+        named?.workspace === context.workspace && named.state === "approved" && named.key.startsWith(asked)
+          ? named
+          : await repository.latest(context.workspace, key);
       const current =
         !unresolved &&
         latest?.fingerprint === fingerprint &&
@@ -930,6 +937,17 @@ export function createRequests(options: RequestsOptions): Requests {
         } else if (context.taskId && latest.task === context.taskId) return latest;
       }
       if (!make || unresolved) return undefined;
+      if (appointed) {
+        // An agent asked twice for the same in a meeting, once in each of two turns, asks its person once.
+        const waiting = await repository.list({
+          workspace: context.workspace,
+          asker: context.actor.id,
+          states: ["waiting"],
+          limit: 50,
+        });
+        const same = waiting.find((each) => each.key.startsWith(asked) && each.fingerprint === fingerprint);
+        if (same && same.expiresAt > now()) return same;
+      }
       // A person is asked themselves. A service account has no person: those who answer for it are asked (decision
       // 0056), then the administrators. An exception goes to the administrator the rule names (AGP-033).
       const route: RequestRoute =

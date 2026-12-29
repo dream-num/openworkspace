@@ -376,6 +376,8 @@ export interface CallPendingConfirmation {
   capability: string;
   title: string;
   message: string;
+  /** The person the act is about, by name. */
+  target?: string;
   input?: Record<string, unknown>;
   createdAt: number;
   expiresAt?: number;
@@ -423,6 +425,7 @@ export const callPendingConfirmationSchema = {
     capability: { type: "string", minLength: 1, maxLength: 120 },
     title: { type: "string" },
     message: { type: "string" },
+    target: { type: "string", description: "The person the act is about, by name." },
     input: { type: "object" },
     createdAt: { type: "integer", minimum: 0 },
     expiresAt: { type: "integer", minimum: 0 },
