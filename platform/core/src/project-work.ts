@@ -22,6 +22,7 @@ export const fieldKinds = [
   "formula",
 ] as const;
 export const workColors = ["slate", "blue", "teal", "green", "yellow", "orange", "red", "pink", "purple"] as const;
+export const maxWorkGroupLevels = 5;
 export const workColumns = [
   "title",
   "stage",
@@ -91,12 +92,16 @@ export interface WorkView {
   name: string;
   layout: WorkLayout;
   group: string;
+  /** Additional list grouping fields, ordered from outermost to innermost. */
+  subgroups?: string[];
   query: string;
   scope: string;
   any: boolean;
   filters: { field: string; op: (typeof workOperators)[number]; value: string }[];
   sorts: { field: string; desc: boolean }[];
   columns: { field: string; width?: number; pinned?: boolean }[];
+  /** View-local headings survive hiding a column and never change its field identity. */
+  columnNames?: { field: string; name: string }[];
   hidden: string[];
   colorBy?: string;
   swimlane?: string;
@@ -209,6 +214,7 @@ const views = list(
     name,
     layout: { type: "string", enum: ["list", "board", "calendar", "gantt"] },
     group: string,
+    subgroups: list(id, maxWorkGroupLevels - 1),
     query: string,
     scope: { type: "string", enum: ["", "task", "event", "open"] },
     any: flag,
@@ -220,6 +226,7 @@ const views = list(
       record(["field"], { field: id, width: { type: "integer", minimum: 96, maximum: 480 }, pinned: flag }),
       120,
     ),
+    columnNames: list(record(["field", "name"], { field: id, name }), 120),
     hidden: list(string),
     colorBy: id,
     swimlane: id,
