@@ -44,6 +44,21 @@ impl Link {
     }
 }
 
+/// `open-workspace://workspace?server=…`: the link that only names a workspace (`desktopWorkspaceLink` of the
+/// contract). It hands nothing over, and the person sees the address before anything is asked of it.
+pub fn workspace_of(link: &str) -> Option<Address> {
+    let url = Url::parse(link).ok()?;
+    if url.scheme() != "open-workspace" || url.host_str() != Some("workspace") {
+        return None;
+    }
+    let mut named = url.query_pairs().filter(|(key, _)| key == "server");
+    let (server, None) = (named.next()?.1, named.next()) else {
+        return None;
+    };
+    let address = Address::parse(&server).ok()?;
+    (address.to_string() == server).then_some(address)
+}
+
 impl fmt::Debug for Link {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         out.debug_struct("Link")

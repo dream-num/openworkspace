@@ -1,10 +1,13 @@
 //! What the person decides about this computer: whether the client starts with it and goes on without a window, the
 //! command line, and updates. `setup` offers the same once, when the client is new here.
 
-use crate::updates::{State, Updates};
+use crate::{
+    shell::Ended,
+    updates::{State, Updates},
+};
 use gpui::{
-    AnyElement, App, ClipboardItem, Context, Div, Entity, Global, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, ClipboardItem, Context, Div, Entity, EventEmitter, Global, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -15,7 +18,9 @@ use ows_computer::{command_line, start_up};
 use ows_ui::{
     Named, Paints, Route, Words, Workspace,
     offer::leave,
-    parts::{Worded, column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast},
+    parts::{
+        Ask, Worded, column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast,
+    },
     pieces,
     said::{Kind, Said},
     texts::Given,
@@ -64,6 +69,8 @@ fn keep_text(cx: &gpui::App) -> SharedString {
         "shell.computer.keep.lead.other"
     })
 }
+
+impl EventEmitter<Ended> for Computer {}
 
 /// This computer's part of the settings.
 pub struct Computer {
@@ -249,6 +256,38 @@ impl Computer {
         )
     }
 
+    /// Everything of the client off this computer, for somebody who is about to delete the program: neither macOS nor a
+    /// package manager of Linux tells it, so that all it kept would stay. The installer for Windows asks by itself.
+    fn all_part(&self, cx: &mut Context<Self>) -> Div {
+        let this = cx.entity();
+        let remove = small_button("remove-all")
+            .worded(cx.text("shell.computer.all.action"))
+            .on_click(move |_, window, cx| {
+                let this = this.clone();
+                let mut ask = Ask::new(
+                    cx.text("shell.computer.all.title"),
+                    cx.text("shell.computer.all.confirm"),
+                );
+                ask.danger = true;
+                let lead = cx.text("shell.computer.all.ask");
+                let then = move |window: &mut Window, cx: &mut App| {
+                    let this = this.clone();
+                    leave(window, cx, move |_, cx| {
+                        this.update(cx, |_, cx| cx.emit(Ended::AllRemoved));
+                    });
+                };
+                ask.width(440.).sure(lead, then, window, cx);
+            });
+        let lead = Some(cx.text("shell.computer.all.lead"));
+        line(
+            cx.text("shell.computer.all"),
+            lead,
+            remove,
+            "remove all",
+            cx,
+        )
+    }
+
     fn update_part(&self, cx: &mut Context<Self>) -> Div {
         let state = self.updates.read(cx).state.clone();
         let with = |id: &str, version: &str, cx: &Context<Self>| {
@@ -368,6 +407,9 @@ impl Render for Computer {
             lines.push(self.documents_part(cx).into_any_element());
         }
         lines.push(self.held_part(cx).into_any_element());
+        if !cfg!(windows) {
+            lines.push(self.all_part(cx).into_any_element());
+        }
         let version = self.update_part(cx).into_any_element();
         column()
             .gap(px(20.))

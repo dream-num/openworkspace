@@ -5,8 +5,10 @@
 pub mod again;
 pub mod command_line;
 pub mod installed;
+pub mod local;
 pub mod notify;
 pub mod once;
+pub mod preset;
 pub mod reports;
 pub mod start_up;
 pub mod tray;
@@ -26,6 +28,16 @@ use std::{
 pub(crate) fn home() -> Option<PathBuf> {
     let name = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
     ows_client::named_folder(name)
+}
+
+/// Takes the client's own folder off the computer, and on macOS those the system keeps for a program of this name.
+pub fn forget_all(folder: &Path, id: &str) {
+    let _ = fs::remove_dir_all(folder);
+    if let Some(library) = home().filter(|_| cfg!(target_os = "macos")) {
+        for kept in ["WebKit", "Caches", "HTTPStorages"] {
+            let _ = fs::remove_dir_all(library.join("Library").join(kept).join(id));
+        }
+    }
 }
 
 /// How much memory the computer has, in bytes.

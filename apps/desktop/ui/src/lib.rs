@@ -85,5 +85,6 @@ pub use route::Route;
 pub use texts::Language;
 pub use when::When;
 pub use workspace::{
-    Calls, Entry, Loaded, News, Page, SettingsPart, Words, Workspace, open, open_link, speak,
+    Calls, Entry, Loaded, News, Page, SettingsPart, Words, Workspace, begin_in, open, open_link,
+    speak,
 };

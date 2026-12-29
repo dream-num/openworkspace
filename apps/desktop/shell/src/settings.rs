@@ -12,7 +12,12 @@ pub use elsewhere::arrived;
 pub(crate) use elsewhere::{Elsewhere, Invitation};
 pub(crate) use list::{ATTENTION, Models, Place, To, Whom, among, groups};
 
-use crate::{computer::Computer, shell::Ended};
+use crate::{
+    account::here_is_local,
+    computer::Computer,
+    local::part::LocalPart,
+    shell::{Elsewhere as Another, Ended},
+};
 use gpui::{
     AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, FontWeight, Render, SharedString,
     Window, div, prelude::*, px,
@@ -24,6 +29,7 @@ use ows_api::{
     localization::PreferencesGetOutput,
     organization::{PeopleGet, PeopleGetInput, people_get::PeopleItem},
 };
+use ows_client::workspaces;
 use ows_ui::{
     Calls, Entry, Named, News, Paints, Route, SettingsPart, Words, Workspace, beside, marks,
     offer::leave,
@@ -67,6 +73,7 @@ pub struct Settings {
     region: Entity<Region>,
     told: Entity<Told>,
     computer: Entity<Computer>,
+    local: Entity<LocalPart>,
     pub standing: Standing,
     pub elsewhere: Elsewhere,
     /// The keys of the menu under the person's picture.
@@ -98,6 +105,12 @@ impl Settings {
                     .update(cx, |profile, cx| profile.read(window, cx));
             }
         });
+        let computer = cx.new(Computer::new);
+        let local = cx.new(LocalPart::new);
+        let goes = [
+            cx.subscribe(&computer, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
+            cx.subscribe(&local, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
+        ];
         let region = cx.new(|cx| Region::new(preferences, &entries, window, cx));
         region.update(cx, |region, cx| region.read(window, cx));
         Self {
@@ -113,8 +126,9 @@ impl Settings {
             look: cx.new(|_| look::Look),
             region,
             told: cx.new(Told::new),
-            computer: cx.new(Computer::new),
-            _subscriptions: vec![heard],
+            computer,
+            local,
+            _subscriptions: [heard].into_iter().chain(goes).collect(),
         }
     }
 
@@ -193,18 +207,51 @@ impl Settings {
         }
     }
 
+    /// Goes to another workspace, once everything that is open here may go.
+    pub fn go_elsewhere(&mut self, to: Another, window: &mut Window, cx: &mut Context<Self>) {
+        let this = cx.entity();
+        leave(window, cx, move |_, cx| {
+            this.update(cx, |_, cx| cx.emit(Ended::Elsewhere(to)));
+        });
+    }
+
     /// Asks, and signs out of this computer.
     pub fn sign_out(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.entity();
-        let lead = if Workspace::of(cx).is_waiting() {
-            "shell.account.signOut.waiting"
+        let (title, lead, action) = if here_is_local(cx) {
+            (
+                "shell.local.leave.title",
+                "shell.local.leave.lead",
+                "shell.local.leave",
+            )
+        } else if Workspace::of(cx).is_waiting() {
+            (
+                "shell.account.signOut.title",
+                "shell.account.signOut.waiting",
+                "shell.account.signOut",
+            )
         } else {
-            "shell.account.signOut.lead"
+            (
+                "shell.account.signOut.title",
+                "shell.account.signOut.lead",
+                "shell.account.signOut",
+            )
+        };
+        // With several of them the question says which one.
+        let store = &Workspace::of(cx).store;
+        let here = Workspace::of(cx).api.address();
+        let several = workspaces::all(store).len() > 1 && !here_is_local(cx);
+        let title = match workspaces::of(store, here) {
+            Some(known) if several => {
+                let name = known.name();
+                cx.text_with("shell.account.signOut.of", &[("name", name.into())])
+            }
+            _ => cx.text(title),
         };
         confirm(
-            cx.text("shell.account.signOut.title"),
+            title,
             cx.text(lead),
-            cx.text("shell.account.signOut"),
+            cx.text(action),
             false,
             move |window, cx| {
                 let this = this.clone();
@@ -229,9 +276,14 @@ impl Settings {
             .icon(glyph("open_in_new"))
             .worded(cx.text("shell.account.page"))
             .on_click(move |_, _, cx| cx.open_url(&page));
+        let label = if here_is_local(cx) {
+            "shell.local.leave"
+        } else {
+            "shell.account.signOut"
+        };
         let out = small_button("sign-out")
             .icon(glyph("logout"))
-            .worded(cx.text("shell.account.signOut"))
+            .worded(cx.text(label))
             .named("sign-out")
             .on_click(cx.listener(|this, _, window, cx| this.sign_out(window, cx)));
         let line = pieces::choice(
@@ -253,7 +305,10 @@ impl Settings {
             Part::Personal => body.child(self.profile.clone()).child(self.look.clone()),
             Part::Region => body.child(self.region.clone()),
             Part::Notices => body.child(self.told.clone()),
-            Part::Computer => body.child(self.signed_in(cx)).child(self.computer.clone()),
+            Part::Computer => body
+                .child(self.signed_in(cx))
+                .child(self.local.clone())
+                .child(self.computer.clone()),
         };
         div()
             .id(self.open.id)

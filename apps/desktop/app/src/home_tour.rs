@@ -3,7 +3,7 @@
 
 use super::*;
 use gpui::{App, AppContext};
-use ows_client::{Client, Session, Unavailable, Vault, testing::Relay};
+use ows_client::{Client, Known, Session, Unavailable, Vault, testing::Relay};
 use ows_computer::Installed;
 use ows_shell::testing::system::{Allowed, System, with_system};
 use ows_ui::{Language, tour::Tour};
@@ -13,19 +13,28 @@ use std::{
 };
 
 #[derive(Default)]
-struct Memory(Mutex<Option<Session>>);
+struct Memory(Mutex<Vec<Session>>);
 impl Vault for Memory {
     fn keep(&self, session: &Session) -> Result<(), Unavailable> {
-        *self.0.lock().unwrap() = Some(session.clone());
+        self.forget(session.address())?;
+        self.0.lock().unwrap().push(session.clone());
         Ok(())
     }
-    fn kept(&self) -> Result<Option<Session>, Unavailable> {
-        Ok(self.0.lock().unwrap().clone())
+    fn kept(&self, address: &Address) -> Result<Option<Session>, Unavailable> {
+        let kept = self.0.lock().unwrap();
+        Ok(kept.iter().find(|one| one.address() == address).cloned())
     }
-    fn forget(&self) -> Result<(), Unavailable> {
-        *self.0.lock().unwrap() = None;
+    fn forget(&self, address: &Address) -> Result<(), Unavailable> {
+        let mut kept = self.0.lock().unwrap();
+        kept.retain(|one| one.address() != address);
         Ok(())
     }
+}
+/// A computer on which the person is signed in.
+fn signed_in(session: Session, store: &Store) -> Arc<Memory> {
+    let known = Known::new(session.address(), Some(&session));
+    workspaces::opened(store, known);
+    Arc::new(Memory(Mutex::new(vec![session])))
 }
 
 fn open(
@@ -50,7 +59,9 @@ fn open_where(
     let services = Services {
         client: Client::default(),
         vault: vault.clone(),
+        store: store.clone(),
         language,
+        preset: None,
         device: "Mac".into(),
     };
     let (store, mut home) = (store.clone(), None);
@@ -90,7 +101,7 @@ fn from_the_address_to_the_workspace_and_out() {
     tour.click("setup skip");
     tour.wait("online");
     tour.shot("4-workspace");
-    assert!(vault.0.lock().unwrap().is_some(), "the session is kept");
+    assert!(!vault.0.lock().unwrap().is_empty(), "the session is kept");
 
     // The next start opens the workspace at once, and nobody is asked.
     drop((tour, home));
@@ -102,10 +113,10 @@ fn from_the_address_to_the_workspace_and_out() {
     tour.wait("confirm");
     tour.shot("6-sign-out");
     tour.keys("enter");
-    tour.wait("address");
+    tour.wait("sign-in");
     tour.shot("7-signed-out");
     assert!(
-        vault.0.lock().unwrap().is_none(),
+        vault.0.lock().unwrap().is_empty(),
         "the computer forgot the session"
     );
     drop(home);
@@ -120,10 +131,8 @@ fn on_a_new_computer() {
     for (language, name) in [(Language::Chinese, "new-zh"), (Language::English, "new-en")] {
         let address = ows_client::Address::parse(&address).unwrap().unencrypted();
         let session = ows_client::testing::session(address, &cookie);
-        let (vault, store) = (
-            Arc::new(Memory(Mutex::new(Some(session)))),
-            Store::in_memory(),
-        );
+        let store = Store::in_memory();
+        let vault = signed_in(session, &store);
         let (mut tour, home, system) = open_where(Allowed::Unasked, name, language, &vault, &store);
         tour.wait("setup skip");
         tour.wait("setup sync");
@@ -187,10 +196,8 @@ fn without_a_network() {
     };
     let relay = Relay::to(address.strip_prefix("http://").expect("without encryption"));
     let session = ows_client::testing::session(relay.address.clone(), &cookie);
-    let (vault, store) = (
-        Arc::new(Memory(Mutex::new(Some(session)))),
-        Store::in_memory(),
-    );
+    let store = Store::in_memory();
+    let vault = signed_in(session, &store);
     store.choose("computerOffered", &true);
     let (mut tour, home) = open("offline", Language::English, &vault, &store);
     tour.wait("online");
@@ -230,8 +237,8 @@ fn to_another_organization_and_back() {
     };
     let address = ows_client::Address::parse(&address).unwrap().unencrypted();
     let session = ows_client::testing::session(address, &cookie);
-    let vault = Arc::new(Memory(Mutex::new(Some(session))));
     let store = Store::in_memory();
+    let vault = signed_in(session, &store);
     store.choose("computerOffered", &true);
     let (mut tour, home) = open("organizations", Language::Chinese, &vault, &store);
     let here = |tour: &mut Tour| {
@@ -297,8 +304,10 @@ fn it_comes_back() {
         store.choose("computerOffered", &true);
         let services = Services {
             client: Client::default(),
-            vault: Arc::new(Memory(Mutex::new(Some(session.clone())))),
+            vault: signed_in(session.clone(), &store),
+            store: store.clone(),
             language,
+            preset: None,
             device: "Mac".into(),
         };
         let build = |window: &mut Window, cx: &mut App| {
@@ -355,8 +364,8 @@ fn after_an_unexpected_end() {
     };
     let address = ows_client::Address::parse(&address).unwrap().unencrypted();
     let session = ows_client::testing::session(address, &cookie);
-    let vault = Arc::new(Memory(Mutex::new(Some(session))));
     let store = Store::in_memory();
+    let vault = signed_in(session, &store);
     store.choose("computerOffered", &true);
     let ask = |tour: &mut Tour, home: &Entity<Home>, report| {
         let home = home.clone();
@@ -398,6 +407,197 @@ fn after_an_unexpected_end() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// The same workspace at two addresses is two workspaces to the client. The person goes from one to the other without
+/// signing out, and what is on this computer stands in the settings. `OWS_TOUR_SECOND` holds the cookie of a second
+/// session of theirs, which this one ends.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn between_workspaces() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let Ok(second) = std::env::var("OWS_TOUR_SECOND") else {
+        return;
+    };
+    let second = std::fs::read_to_string(second).expect("a file");
+    use ows_shell::local::{Here, State};
+    let one = Address::parse(&address).unwrap().unencrypted();
+    let relay = Relay::to(address.strip_prefix("http://").expect("without encryption"));
+    let two = relay.address.clone();
+    let session = |address: &Address, cookie: &str| {
+        ows_client::testing::session(address.clone(), cookie.trim())
+    };
+    for (language, name) in [
+        (Language::Chinese, "workspaces-zh"),
+        (Language::English, "workspaces-en"),
+    ] {
+        let store = Store::in_memory();
+        store.choose("computerOffered", &true);
+        let vault = signed_in(session(&two, &second), &store);
+        let first = session(&one, &cookie);
+        vault.keep(&first).ok().unwrap();
+        workspaces::opened(&store, Known::new(&one, Some(&first)));
+        let (mut tour, home) = open(name, language, &vault, &store);
+        tour.wait("online");
+        tour.pass(Duration::from_secs(1));
+        tour.click("me");
+        let other = format!("account workspace {}", two.name());
+        tour.wait(&other);
+        tour.shot("1-menu");
+        tour.click(&other);
+        tour.until("the other workspace", |cx| {
+            let here = Workspace::try_of(cx)?;
+            (*here.api.address() == two).then_some(())
+        });
+        tour.wait("online");
+        tour.shot("2-the-other");
+        assert_eq!(workspaces::all(&store).len(), 2, "both are kept");
+
+        // Another one, and back.
+        tour.click("me");
+        tour.click("account add workspace");
+        tour.wait("continue");
+        tour.shot("3-another");
+        tour.click("cancel");
+        tour.wait("online");
+
+        tour.update(|_, cx| Here::pretend(State::Still, Some("0.1.0"), cx));
+        tour.update(|window, cx| {
+            ows_ui::open(Route::of(["settings", "computer"]), window, cx);
+        });
+        tour.wait("local");
+        tour.shot("4-settings");
+        tour.click("local remove");
+        tour.wait("confirm");
+        tour.shot("5-remove");
+        tour.click("cancel");
+        tour.click("remove all");
+        tour.wait("confirm");
+        tour.shot("6-remove-all");
+        tour.click("cancel");
+        if language == Language::Chinese {
+            continue;
+        }
+
+        // Whoever signs out goes on in the other one.
+        tour.click("me");
+        tour.click("account-leave");
+        tour.wait("confirm");
+        tour.shot("7-leave");
+        tour.keys("enter");
+        tour.until("the first workspace", |cx| {
+            let here = Workspace::try_of(cx)?;
+            (*here.api.address() == one).then_some(())
+        });
+        tour.wait("online");
+        tour.shot("8-goes-on");
+        assert_eq!(workspaces::all(&store).len(), 1);
+        drop(home);
+    }
+}
+
+/// From a computer without any workspace to one of its own and back. For a build that was given a place with the archive
+/// and the key it was signed with (`OWS_DOWNLOADS`, `OWS_RELEASE_KEY`).
+#[test]
+#[ignore = "needs an archive of a workspace"]
+fn a_workspace_on_this_computer() {
+    use ows_computer::local::offered;
+    use ows_shell::local::{Here, State};
+    if !offered() {
+        return;
+    }
+    let (vault, store) = (Arc::<Memory>::default(), Store::in_memory());
+    let (mut tour, home) = open("local", Language::Chinese, &vault, &store);
+    let running = |cx: &mut App| match &Here::of(cx).read(cx).state {
+        State::Runs(address) => Some(address.clone()),
+        _ => None,
+    };
+    let far = |cx: &mut App| match &Here::of(cx).read(cx).state {
+        State::Under { part, .. } => *part,
+        _ => 0,
+    };
+    tour.click("try-local");
+    tour.wait("get-local");
+    tour.shot("1-offered");
+    tour.click("get-local");
+    // It is broken off, and goes on where it was.
+    tour.until("a part of it", |cx| (far(cx) > 20).then_some(()));
+    tour.shot("2-fetching");
+    tour.click("cancel");
+    tour.click("try-local");
+    tour.wait("get-local");
+    tour.click("get-local");
+    tour.pass(Duration::from_millis(200));
+    assert!(tour.update(|_, cx| far(cx)) > 10, "it did not begin again");
+    let start = std::time::Instant::now();
+    let address = loop {
+        tour.pass(Duration::from_millis(500));
+        if let Some(address) = tour.update(|_, cx| running(cx)) {
+            break address;
+        }
+        let state = tour.update(|_, cx| format!("{:?}", Here::of(cx).read(cx).state));
+        assert!(!state.starts_with("Failed"), "{state}");
+        assert!(start.elapsed() < Duration::from_secs(180), "{state}");
+    };
+    println!("it is there after {:?}", start.elapsed());
+    tour.wait("online");
+    tour.pass(Duration::from_secs(2));
+    tour.shot("3-open");
+    let known = workspaces::local(&store).expect("it is on the list");
+    assert_eq!(known.address, address);
+    tour.click("me");
+    tour.wait("account add workspace");
+    tour.shot("4-menu");
+    tour.keys("escape");
+
+    // The sample goes, and what is on the computer is managed here alone.
+    tour.update(|window, cx| {
+        ows_ui::open(Route::of(["settings", "computer"]), window, cx);
+    });
+    tour.wait("local sample");
+    tour.pass(Duration::from_secs(1));
+    tour.shot("5-settings");
+    tour.click("local sample");
+    tour.wait("confirm");
+    tour.click("confirm");
+    tour.wait_gone("local sample");
+    tour.shot("6-cleared");
+
+    // The next start has it at once.
+    drop((tour, home));
+    let (mut tour, home) = open("local-again", Language::English, &vault, &store);
+    tour.wait("online");
+    tour.pass(Duration::from_secs(1));
+    tour.shot("1-again");
+    // Closed, it ends, and is opened again without being fetched.
+    tour.click("me");
+    tour.wait("account-leave");
+    tour.click("account-leave");
+    tour.wait("confirm");
+    tour.shot("2-close");
+    tour.click("confirm");
+    tour.wait("try-local");
+    tour.shot("3-closed");
+    assert!(tour.update(|_, cx| running(cx)).is_none(), "it still runs");
+    tour.click("try-local");
+    tour.wait("online");
+    tour.update(|window, cx| {
+        ows_ui::open(Route::of(["settings", "computer"]), window, cx);
+    });
+    tour.wait("local remove");
+    tour.click("local remove");
+    tour.wait("confirm");
+    tour.click("with-data");
+    tour.shot("4-remove");
+    tour.click("confirm");
+    tour.wait("try-local");
+    tour.shot("5-gone");
+    let is_here = tour.update(|_, cx| Here::of(cx).read(cx).is_here());
+    assert!(!is_here, "it is offered as if it were still there");
+    assert!(workspaces::local(&store).is_none());
+    drop(home);
+}
+
 /// Run as the program of an installed client, in its bundle or folder, with a workspace that gives out a newer one.
 #[test]
 #[ignore = "needs an installed client, and a workspace with a newer one"]
@@ -407,8 +607,8 @@ fn an_installed_client_updates_itself() {
     };
     let address = ows_client::Address::parse(&address).unwrap().unencrypted();
     let session = ows_client::testing::session(address, &cookie);
-    let vault = Arc::new(Memory(Mutex::new(Some(session))));
     let store = Store::in_memory();
+    let vault = signed_in(session, &store);
     store.choose("computerOffered", &true);
     let (mut tour, _home) = open("update", Language::Chinese, &vault, &store);
     tour.wait("app settings");

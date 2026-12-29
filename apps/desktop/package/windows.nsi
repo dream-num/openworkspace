@@ -1,6 +1,8 @@
 ; The installer for Windows: for the signed-in person alone, so that nobody is asked for an administrator. It has nothing
 ; to ask: it shows how far it is, and opens the client in place of a last page. An update runs it with /S /UPDATE: it
 ; waits for the client to end, takes its place and starts it again.
+; A workspace gives it out under a name with its own address, and whoever installs it for others says /WORKSPACE=<address>:
+; the client offers that address at its first start (computer/src/preset.rs).
 ; scripts/desktop-package.ts gives FOLDER, OUT and VERSION.
 Unicode true
 ; Drawn in the display's own points. Windows would enlarge a picture of it otherwise.
@@ -12,6 +14,10 @@ ManifestSupportedOS all
 
 !define NAME "Open Workspace"
 !define EXE "Open Workspace.exe"
+; What the installer leaves for the client.
+!define GIVEN "Software\Open Workspace"
+; The workspace on this computer, where the person has one (computer/src/local.rs).
+!define LOCAL "$LOCALAPPDATA\Open Workspace Local"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\Open Workspace"
 
 Name "${NAME}"
@@ -49,6 +55,9 @@ LangString RUNNING ${LANG_SIMPCHINESE} "Open Workspace 正在运行。请按 Ctr
 
 LangString UNINSTALLS ${LANG_ENGLISH} "The files in your sync folder that are on this computer stay here. What is only in Drive leaves the folder and stays in Drive."
 LangString UNINSTALLS ${LANG_SIMPCHINESE} "同步文件夹中已在这台电脑上的文件会保留。仅在云端硬盘的文件会从文件夹中移除，但仍在云端硬盘里。"
+
+LangString CONTENT ${LANG_ENGLISH} "The workspace on this computer is removed too. Delete what is in it as well?$\n$\nIf you keep it, it is there again when you install Open Workspace and open it."
+LangString CONTENT ${LANG_SIMPCHINESE} "这台电脑上的工作区也会移除。是否同时删除里面的内容？$\n$\n如果保留，以后重新安装 Open Workspace 并打开它时，内容还在。"
 
 ; Back, Next and Cancel have nothing to do here.
 Function WithoutButtons
@@ -121,10 +130,23 @@ Section
 
   ${GetParameters} $0
   ClearErrors
+  ${GetOptions} $0 "/WORKSPACE=" $1
+  ${IfNot} ${Errors}
+    WriteRegStr HKCU "${GIVEN}" "WorkspaceAddress" "$1"
+  ${EndIf}
+  ClearErrors
   ${GetOptions} $0 "/UPDATE" $1
   ${IfNot} ${Errors}
-  ${OrIfNot} ${Silent}
     Exec '"$INSTDIR\${EXE}"'
+  ${Else}
+    ; The client reads the address out of the name. An update has a name of its own.
+    StrCpy $1 $EXEFILE 15
+    ${If} $1 == "Open-Workspace-"
+      WriteRegStr HKCU "${GIVEN}" "Installer" "$EXEFILE"
+    ${EndIf}
+    ${IfNot} ${Silent}
+      Exec '"$INSTDIR\${EXE}"'
+    ${EndIf}
   ${EndIf}
 SectionEnd
 
@@ -142,7 +164,19 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\Classes\OpenWorkspace.Document"
   DeleteRegKey HKCU "Software\Classes\.owlink"
   DeleteRegKey HKCU "Software\Classes\.indrive"
+  DeleteRegKey HKCU "${GIVEN}"
   DeleteRegKey HKCU "${UNINSTALL}"
   RMDir /r "$INSTDIR"
   RMDir /r "$LOCALAPPDATA\Open Workspace"
+  ; It ended with the client. What the person made in it goes only when they say so.
+  ${If} ${FileExists} "${LOCAL}\data\*.*"
+    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(CONTENT)" /SD IDNO IDNO keeps
+    RMDir /r "${LOCAL}\data"
+    keeps:
+  ${EndIf}
+  RMDir /r "${LOCAL}\program"
+  RMDir /r "${LOCAL}\program.new"
+  Delete "${LOCAL}\download.part"
+  Delete "${LOCAL}\local.json"
+  RMDir "${LOCAL}"
 SectionEnd

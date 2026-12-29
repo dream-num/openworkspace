@@ -13,6 +13,7 @@ pub mod http;
 pub mod kept;
 pub mod link;
 pub mod live;
+pub mod preset;
 pub mod release;
 pub mod session;
 pub mod socket;
@@ -23,6 +24,7 @@ pub mod testing;
 pub mod token;
 pub mod transfer;
 pub mod vault;
+pub mod workspaces;
 
 pub use address::{Address, AddressError};
 pub use api::{Api, CallError};
@@ -34,6 +36,7 @@ pub use release::Release;
 pub use session::Session;
 pub use store::{Store, named_folder};
 pub use vault::{Keychain, Secrets, Unavailable, Vault};
+pub use workspaces::Known;
 
 /// How the client names itself. The server reads the part before the slash.
 pub const AGENT: &str = concat!("OpenWorkspaceDesktop/", env!("OWS_VERSION"));

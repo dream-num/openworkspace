@@ -16,7 +16,7 @@ use std::{
 };
 
 /// The public half of the key the project signs its releases with, in base64.
-const KEY: Option<&str> = option_env!("OWS_RELEASE_KEY");
+pub(crate) const KEY: Option<&str> = option_env!("OWS_RELEASE_KEY");
 
 /// `DesktopManifest` of the contract.
 #[derive(Deserialize)]
@@ -101,20 +101,30 @@ pub fn find(
     newer(&release, key, ows_client::VERSION, installed.kind)
 }
 
+/// Whether a text was signed with the key whose public half is `key`.
+pub(crate) fn is_signed(text: &str, signature: &str, key: &str) -> bool {
+    let of = |text: &str| STANDARD.decode(text.trim());
+    let (Ok(key), Ok(signature)) = (of(key), of(signature)) else {
+        return false;
+    };
+    signature::UnparsedPublicKey::new(&signature::ED25519, key)
+        .verify(text.as_bytes(), &signature)
+        .is_ok()
+}
+
 fn newer(
     release: &Release,
     key: &str,
     running: &str,
     kind: Kind,
 ) -> Result<Option<Update>, Failed> {
-    let of = |text: &str| STANDARD.decode(text).map_err(|_| Failed::Altered);
     // A workspace whose client nobody signed offers one to people, and none to a client.
     let Some(signature) = &release.signature else {
         return Ok(None);
     };
-    signature::UnparsedPublicKey::new(&signature::ED25519, of(key)?)
-        .verify(release.manifest.as_bytes(), &of(signature)?)
-        .map_err(|_| Failed::Altered)?;
+    if !is_signed(&release.manifest, signature, key) {
+        return Err(Failed::Altered);
+    }
     let manifest: Manifest =
         serde_json::from_str(&release.manifest).map_err(|_| Failed::Altered)?;
     let running = Version::parse(running).map_err(|_| Failed::Altered)?;
@@ -152,7 +162,7 @@ pub fn fetch(
         return Err(Failed::Altered);
     }
     let path = folder.join(&package.name);
-    if !same(&path, package) {
+    if !is_whole(&path, package.size, &package.sha256) {
         // Only the one that is wanted is kept.
         for old in fs::read_dir(&folder)?.flatten() {
             let _ = fs::remove_file(old.path());
@@ -161,7 +171,7 @@ pub fn fetch(
         if !client.package(address, &package.name, &path, more)? {
             return Err(Failed::Stopped);
         }
-        if !same(&path, package) {
+        if !is_whole(&path, package.size, &package.sha256) {
             let _ = fs::remove_file(&path);
             return Err(Failed::Altered);
         }
@@ -174,10 +184,11 @@ pub fn tidy(folder: &Path) {
     let _ = fs::remove_dir_all(folder.join("updates"));
 }
 
-fn same(path: &Path, package: &Package) -> bool {
+/// Whether a file is the one that was described, to the byte.
+pub(crate) fn is_whole(path: &Path, size: u64, sha256: &str) -> bool {
     let hash = || {
         let mut file = File::open(path)?;
-        if file.metadata()?.len() != package.size {
+        if file.metadata()?.len() != size {
             return Err(io::ErrorKind::InvalidData.into());
         }
         let mut hash = digest::Context::new(&digest::SHA256);
@@ -196,7 +207,7 @@ fn same(path: &Path, package: &Package) -> bool {
             .map(|byte| format!("{byte:02x}"))
             .collect()
     };
-    hash().is_ok_and(|hash| hex(hash) == package.sha256)
+    hash().is_ok_and(|hash| hex(hash) == sha256)
 }
 
 /// Puts a package that was fetched in the place of what runs. What runs goes on until the application ends.

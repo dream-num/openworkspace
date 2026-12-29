@@ -1,18 +1,20 @@
 //! The menu under the person's picture: who they are here, do not disturb, the settings, light or dark, their other
-//! organizations, help and signing out. The page's is `AccountPanel` of `platform/client-core`.
+//! organizations and workspaces, help and signing out. The page's is `AccountPanel` of `platform/client-core`.
 
 use crate::{
     feedback,
     settings::{Invitation, Settings, Standing},
-    shell::Appearance,
+    shell::{Appearance, Elsewhere},
 };
 use gpui::{
-    App, Context, Entity, FontWeight, Pixels, Role, SharedString, Window, div, prelude::*, px,
+    App, ClickEvent, Context, Entity, FontWeight, Pixels, Role, SharedString, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
     popover::{Popover, PopoverState},
 };
+use ows_client::{Known, workspaces};
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace,
     brand::{self, Which},
@@ -241,13 +243,21 @@ fn menu(
             feedback::ask(window, cx);
         }));
     let leaving = own.clone();
-    let leave = line("leave", "logout", "shell.account.signOut", cx)
+    // Nobody signs in to the one on this computer.
+    let is_local = here_is_local(cx);
+    let label = if is_local {
+        "shell.local.leave"
+    } else {
+        "shell.account.signOut"
+    };
+    let leave = line("leave", "logout", label, cx)
         .named("account-leave")
         .on_click(cx.listener(move |menu, _, window, cx| {
             menu.dismiss(window, cx);
             leaving.update(cx, |own, cx| own.sign_out(window, cx));
         }));
     let organizations = organizations(&own, window, cx);
+    let workspaces = workspaces(&own, cx);
     let invitations = own.read(cx).elsewhere.invitations.clone();
     let invitations = invitations.into_iter();
     let invitations: Vec<_> = invitations.map(|one| invitation(one, &own, cx)).collect();
@@ -275,6 +285,7 @@ fn menu(
         .child(modes(cx))
         .children(organizations)
         .children(invitations)
+        .child(workspaces)
         .child(apart())
         .children(admin)
         .child(help)
@@ -282,6 +293,129 @@ fn menu(
         .child(feedback)
         .child(apart())
         .child(leave)
+}
+
+/// Whether the workspace that is open runs on this computer.
+pub(crate) fn here_is_local(cx: &App) -> bool {
+    let here = Workspace::of(cx);
+    workspaces::of(&here.store, here.api.address()).is_some_and(|here| here.local)
+}
+
+/// One of a list of places the person can work in.
+fn place(icon: &str, ink: gpui::Hsla, name: String) -> gpui::Div {
+    row()
+        .min_h(px(36.))
+        .px(px(14.))
+        .gap(px(12.))
+        .rounded(px(8.))
+        .child(symbol(icon).size(px(20.)).text_color(ink))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .child(ows_ui::cut::cut(name)),
+        )
+}
+fn places(title: SharedString, cx: &App) -> gpui::Div {
+    let paint = cx.paint();
+    column()
+        .mt(px(6.))
+        .pt(px(6.))
+        .border_t_1()
+        .border_color(paint.divider_soft)
+        .child(
+            div()
+                .px(px(14.))
+                .py(px(6.))
+                .text_size(px(13.))
+                .line_height(px(20.))
+                .font_weight(ows_ui::MEDIUM)
+                .text_color(paint.on_surface_variant)
+                .child(title),
+        )
+}
+
+fn goes(
+    own: &Entity<Settings>,
+    to: Elsewhere,
+    cx: &mut Context<PopoverState>,
+) -> impl Fn(&ClickEvent, &mut Window, &mut App) + use<> {
+    let (own, menu) = (own.clone(), cx.entity());
+    move |_, window, cx| {
+        menu.update(cx, |menu, cx| menu.dismiss(window, cx));
+        own.update(cx, |own, cx| own.go_elsewhere(to.clone(), window, cx));
+    }
+}
+
+/// The workspaces the person is signed in to on this computer, and the way to another one. Each is a server of its own,
+/// while the organizations over them are all in the one that is open.
+fn workspaces(own: &Entity<Settings>, cx: &mut Context<PopoverState>) -> gpui::Div {
+    let paint = cx.paint();
+    let here = Workspace::of(cx);
+    let (address, name) = (here.api.address().clone(), here.me.workspace.clone());
+    let all = workspaces::all(&here.store);
+    let named = |one: &Known, cx: &App| match one.local {
+        true => cx.text("shell.local.title").to_string(),
+        false => one.name(),
+    };
+    let pressed = |line: gpui::Div, id: String, label: String| {
+        line.id(SharedString::from(id.clone()))
+            .role(Role::MenuItem)
+            .aria_label(label)
+            .relative()
+            .pressed(paint.focus_ring)
+            .hover(|line| line.bg(paint.state_hover))
+            .named(format!("account {id}"))
+    };
+    let add = cx.text("shell.account.addWorkspace");
+    let add = pressed(
+        place("add", paint.on_surface_variant, add.to_string()),
+        "add workspace".into(),
+        add.to_string(),
+    )
+    .on_click(goes(own, Elsewhere::New, cx));
+    let others: Vec<_> = all.iter().filter(|one| one.address != address).collect();
+    if others.is_empty() {
+        return column()
+            .mt(px(6.))
+            .pt(px(6.))
+            .border_t_1()
+            .border_color(paint.divider_soft)
+            .child(add.min_h(px(40.)));
+    }
+    let same = |name: &str| all.iter().filter(|one| one.name() == name).count() > 1;
+    let others: Vec<_> = others
+        .into_iter()
+        .map(|one| {
+            let name = named(one, cx);
+            let icon = if one.local { "computer" } else { "language" };
+            // Two organizations of one name are told apart by where they are.
+            let address = (!one.local && same(&one.name()))
+                .then(|| small(one.address.name(), cx).max_w(px(150.)).truncate());
+            let line = place(icon, paint.on_surface_variant, name.clone()).children(address);
+            pressed(line, format!("workspace {}", one.address.name()), name).on_click(goes(
+                own,
+                Elsewhere::Known(one.clone()),
+                cx,
+            ))
+        })
+        .collect();
+    let open = all.iter().find(|one| one.address == address);
+    let open = match open {
+        Some(one) => named(one, cx),
+        None => name.map_or_else(|| address.name(), |here| here.name),
+    };
+    places(cx.text("shell.account.workspaces"), cx)
+        .child(place("check", paint.primary, open).font_weight(ows_ui::MEDIUM))
+        .children(others)
+        .child(add)
+        .child(
+            small(cx.text("shell.account.workspaces.lead"), cx)
+                .px(px(14.))
+                .pt(px(2.))
+                .pb(px(6.)),
+        )
 }
 
 /// The organizations of the person, where there is more than the one that is open.
@@ -295,24 +429,9 @@ fn organizations(
     let here = here.filter(|_| !others.is_empty())?;
     let paint = cx.paint();
     let mark = brand::mark(Which::Mark, 20., window, cx);
-    let line = |icon: &str, ink, name: String| {
-        row()
-            .min_h(px(36.))
-            .px(px(14.))
-            .gap(px(12.))
-            .rounded(px(8.))
-            .child(symbol(icon).size(px(20.)).text_color(ink))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(name)),
-            )
-    };
     let others = others.into_iter().map(|one| {
         let own = own.clone();
-        line("corporate_fare", paint.on_surface_variant, one.name.clone())
+        place("corporate_fare", paint.on_surface_variant, one.name.clone())
             .id(SharedString::from(format!("organization {}", one.id)))
             .role(Role::MenuItem)
             .aria_label(one.name)
@@ -326,24 +445,10 @@ fn organizations(
             }))
     });
     let others: Vec<_> = others.collect();
-    let title = div()
-        .px(px(14.))
-        .py(px(6.))
-        .text_size(px(13.))
-        .line_height(px(20.))
-        .font_weight(ows_ui::MEDIUM)
-        .text_color(paint.on_surface_variant)
-        .child(cx.text("shell.account.organizations"));
-    let group = column()
-        .mt(px(6.))
-        .pt(px(6.))
-        .border_t_1()
-        .border_color(paint.divider_soft);
     Some(
-        group
-            .child(title)
+        places(cx.text("shell.account.organizations"), cx)
             .child(
-                line("check", paint.primary, here.name)
+                place("check", paint.primary, here.name)
                     .font_weight(ows_ui::MEDIUM)
                     .children(mark),
             )

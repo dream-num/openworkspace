@@ -81,6 +81,11 @@ impl Store {
             .join("Open Workspace")
     }
 
+    /// The folder this one is in. None in memory.
+    pub fn place(&self) -> Option<PathBuf> {
+        self.0.folder.clone()
+    }
+
     /// Opens the store in a folder. A file that is damaged is set aside and begun anew.
     pub fn open(folder: &Path) -> rusqlite::Result<Self> {
         let _ = std::fs::create_dir_all(folder);
@@ -350,6 +355,16 @@ impl Store {
     pub fn sign_out(&self, account: &str) {
         self.with(|file| file.execute("DELETE FROM own WHERE account = ?1", [account]));
         self.forget(account);
+    }
+
+    /// The same for every account there was at an address, as when the workspace itself is taken off this computer.
+    pub fn sign_out_of(&self, address: &str) {
+        const OF: &str = "WHERE substr(account, 1, length(?1)) = ?1";
+        self.with(|file| file.execute(&format!("DELETE FROM own {OF}"), [address]));
+        self.with_answers(|file| {
+            file.execute(&format!("DELETE FROM answers {OF}"), [address])?;
+            give_back(file)
+        });
     }
 
     /// What the person chose on this computer, such as the palette. It holds for every account.

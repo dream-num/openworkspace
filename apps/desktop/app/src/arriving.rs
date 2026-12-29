@@ -1,13 +1,15 @@
-//! What leads into the client from outside: a link of the page, and what the person opened in the sync folder, which
-//! names a document or a file that is only in Drive. All may come from anyone, so all are read strictly.
+//! What leads into the client from outside: a link of the page, one that only names a workspace, and what the person
+//! opened in the sync folder, which names a document or a file that is only in Drive. All may come from anyone, so all are read strictly.
 
-use ows_client::Link;
+use ows_client::{Address, Link, link::workspace_of};
 use ows_sync::link::{DocumentLink, may_be};
 use std::path::PathBuf;
 use url::Url;
 
 pub enum Arriving {
     Link(Link),
+    /// A workspace for the person to sign in to, as the page hands it to somebody who has just installed the client.
+    Workspace(Address),
     Document(DocumentLink),
 }
 
@@ -16,6 +18,9 @@ impl Arriving {
     pub fn read(words: &str) -> Option<Self> {
         if let Some(link) = Link::parse(words) {
             return Some(Self::Link(link));
+        }
+        if let Some(address) = workspace_of(words) {
+            return Some(Self::Workspace(address));
         }
         let path = path(words)?;
         let about = path.metadata().ok()?;
@@ -29,7 +34,7 @@ impl Arriving {
     /// The same words for a client that runs already, and in another folder.
     pub fn words(argument: String) -> Option<String> {
         match Self::read(&argument)? {
-            Self::Link(_) => Some(argument),
+            Self::Link(_) | Self::Workspace(_) => Some(argument),
             Self::Document(_) => Some(
                 std::path::absolute(path(&argument)?)
                     .ok()?
@@ -51,6 +56,24 @@ fn path(words: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_link_that_names_a_workspace_hands_nothing_over() {
+        let link = "open-workspace://workspace?server=https%3A%2F%2Fwork.example";
+        let Some(Arriving::Workspace(address)) = Arriving::read(link) else {
+            panic!("the link was not read");
+        };
+        assert_eq!(address.name(), "work.example");
+        assert_eq!(Arriving::words(link.into()).as_deref(), Some(link));
+        for other in [
+            "",
+            "?server=",
+            "?server=work.example",
+            "?server=https%3A%2F%2Fa&server=b",
+        ] {
+            assert!(Arriving::read(&format!("open-workspace://workspace{other}")).is_none());
+        }
+    }
 
     #[test]
     fn a_document_of_the_sync_folder_is_read_by_path_and_by_address() {

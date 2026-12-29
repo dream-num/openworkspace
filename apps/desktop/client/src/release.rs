@@ -7,7 +7,11 @@ use crate::{
     transfer,
 };
 use serde::Deserialize;
-use std::path::Path;
+use std::{
+    fs::File,
+    io::{self, Read, Write},
+    path::Path,
+};
 use ureq::{Body, http::Response};
 
 const RELEASE: &str = "/workspace-api/desktop/release";
@@ -25,7 +29,7 @@ pub struct Release {
 impl Client {
     /// What the workspace gives out, or nothing where it gives none.
     pub fn release(&self, address: &Address) -> Answer<Option<Release>> {
-        let mut response = self.get(&address.at(RELEASE))?;
+        let mut response = self.get(&address.at(RELEASE), 0)?;
         match response.status().as_u16() {
             200 => {}
             404 => return Ok(None),
@@ -46,26 +50,105 @@ impl Client {
         to: &Path,
         progress: impl FnMut(u64, Option<u64>) -> bool,
     ) -> Answer<bool> {
-        let mut at = address.at(&format!("{PACKAGES}/{name}"));
-        for _ in 0..=REDIRECTS {
-            let response = self.get(&at)?;
-            let status = response.status();
-            if status.is_success() {
-                let length = header(&response, "content-length").and_then(|text| text.parse().ok());
-                return transfer::save(response.into_body().into_reader(), length, to, progress);
+        let at = address.at(&format!("{PACKAGES}/{name}"));
+        let response = self.follow_from(&at, 0)?;
+        if !response.status().is_success() {
+            return Err(refused(&at, &response));
+        }
+        let length = header(&response, "content-length").and_then(|text| text.parse().ok());
+        transfer::save(response.into_body().into_reader(), length, to, progress)
+    }
+
+    /// Reads a small file from where the project publishes its releases, or nothing where there is none.
+    pub fn published(&self, at: &str) -> Answer<Option<String>> {
+        let mut response = self.follow_from(at, 0)?;
+        match response.status().as_u16() {
+            200 => {}
+            404 => return Ok(None),
+            _ => return Err(refused(at, &response)),
+        }
+        let text = response.body_mut().with_config().limit(256 * 1024);
+        let text = text.read_to_string().map_err(|_| CallError::Offline)?;
+        Ok(Some(text))
+    }
+
+    /// Fetches a large file of a release, and goes on where an earlier try ended. What `to` holds is a part until this
+    /// answers `true`, and it is not yet checked. `progress` hears how much is there and answers whether to go on.
+    pub fn fetch_on(
+        &self,
+        at: &str,
+        to: &Path,
+        size: u64,
+        mut progress: impl FnMut(u64) -> bool,
+    ) -> Answer<bool> {
+        let disk = |error: io::Error| CallError::Unreadable(error.to_string());
+        let mut file = File::options()
+            .create(true)
+            .append(true)
+            .open(to)
+            .map_err(disk)?;
+        let mut had = file.metadata().map_err(disk)?.len();
+        if had > size {
+            file.set_len(0).map_err(disk)?;
+            had = 0;
+        }
+        while had < size {
+            let response = self.follow_from(at, had)?;
+            match response.status().as_u16() {
+                206 => {}
+                // It gives the whole file only.
+                200 => {
+                    file.set_len(0).map_err(disk)?;
+                    had = 0;
+                }
+                _ => return Err(refused(at, &response)),
             }
-            // Away from the workspace only over TLS.
+            let (mut body, mut part) = (response.into_body().into_reader(), vec![0; 256 * 1024]);
+            let begun = had;
+            loop {
+                if !progress(had) {
+                    return Ok(false);
+                }
+                let read = match body.read(&mut part) {
+                    Ok(0) => break,
+                    Ok(read) => read,
+                    // The way broke. What came is kept, and the next try goes on from there.
+                    Err(_) => return Err(CallError::Offline),
+                };
+                file.write_all(&part[..read]).map_err(disk)?;
+                had += read as u64;
+                if had > size {
+                    return Err(CallError::Unreadable(format!("{at}: larger than it says")));
+                }
+            }
+            if had == begun {
+                return Err(CallError::Offline);
+            }
+        }
+        file.sync_all().map_err(disk)?;
+        Ok(progress(had))
+    }
+
+    /// Asks for a file from its byte `from` on, and follows it to where it is kept.
+    fn follow_from(&self, at: &str, from: u64) -> Answer<Response<Body>> {
+        let mut at = at.to_owned();
+        for _ in 0..=REDIRECTS {
+            let response = self.get(&at, from)?;
+            // Away from where it began only over TLS.
             let next = header(&response, "location").filter(|next| next.starts_with("https://"));
             match next {
-                Some(next) if status.is_redirection() => at = next,
-                _ => return Err(CallError::Unreadable(format!("{at}: {status}"))),
+                Some(next) if response.status().is_redirection() => at = next,
+                _ => return Ok(response),
             }
         }
         Err(CallError::Unreadable(format!("{at}: led elsewhere")))
     }
 
-    fn get(&self, at: &str) -> Answer<Response<Body>> {
-        let request = self.agent().get(at).header("Accept-Encoding", "identity");
+    fn get(&self, at: &str, from: u64) -> Answer<Response<Body>> {
+        let mut request = self.agent().get(at).header("Accept-Encoding", "identity");
+        if from > 0 {
+            request = request.header("Range", format!("bytes={from}-"));
+        }
         let request = request
             .config()
             .timeout_global(None)
@@ -74,6 +157,10 @@ impl Client {
             .build();
         request.call().map_err(|_| CallError::Offline)
     }
+}
+
+fn refused(at: &str, response: &Response<Body>) -> CallError {
+    CallError::Unreadable(format!("{at}: {}", response.status()))
 }
 
 #[cfg(test)]
@@ -132,6 +219,45 @@ mod tests {
             );
         }
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_large_file_goes_on_where_it_was_interrupted() {
+        let folder = std::env::temp_dir().join(format!("ows-fetch-{}", crate::random::<6>()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let to = folder.join("workspace.part");
+        let cut = "HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: close\r\n\r\n0123";
+        let (address, asked) = workspace(vec![
+            cut.into(),
+            answer("206 Partial Content", "", "456789"),
+            answer("404 Not Found", "", ""),
+            answer("200 OK", "", "abcdefghij"),
+        ]);
+        let (client, at) = (Client::default(), address.at("/workspace.tar.gz"));
+        assert!(client.fetch_on(&at, &to, 10, |_| true).is_err());
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "0123");
+        let mut heard = vec![];
+        let fetched = client.fetch_on(&at, &to, 10, |had| {
+            heard.push(had);
+            true
+        });
+        assert_eq!(
+            (fetched, heard.first(), heard.last()),
+            (Ok(true), Some(&4), Some(&10))
+        );
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "0123456789");
+        let ranges = asked.recv().unwrap().contains("Range") as u8;
+        assert_eq!(ranges, 0);
+        let second = asked.recv().unwrap().to_ascii_lowercase();
+        assert!(second.contains("range: bytes=4-"), "{second}");
+        // What is whole is not asked for again.
+        assert_eq!(client.fetch_on(&at, &to, 10, |_| true), Ok(true));
+        assert_eq!(client.published(&at), Ok(None));
+        // A server that knows no parts gives the whole, and it takes the place of the part.
+        std::fs::write(&to, "0123").unwrap();
+        assert_eq!(client.fetch_on(&at, &to, 10, |_| true), Ok(true));
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "abcdefghij");
         std::fs::remove_dir_all(&folder).unwrap();
     }
 }

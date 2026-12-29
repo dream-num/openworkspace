@@ -21,7 +21,7 @@ use gpui::{
 };
 use gpui_component::{Root, TitleBar};
 use home::Front;
-use ows_client::{Address, Client, Keychain, Store};
+use ows_client::{Address, Client, Keychain, Store, Vault, workspaces};
 use ows_computer::{Installed, again, once, reports, start_up, update};
 use ows_shell::{Appearance, keeps_running};
 use ows_ui::{
@@ -29,7 +29,7 @@ use ows_ui::{
     assets::Assets,
     frame::{on_close, window_options},
 };
-use std::sync::Arc;
+use std::{path::PathBuf, sync::Arc};
 
 actions!(open_workspace, [Quit]);
 /// The client's name for the system: its bundle, its windows and its notifications go by it.
@@ -53,7 +53,7 @@ struct Start {
     look: Option<Look>,
     /// Takes the update of the workspace at this address and ends, without a window: for scripts, and the workflow.
     update: Option<String>,
-    /// Lets the system forget the synced folders and ends: for the program that removes the client.
+    /// Lets the system forget the synced folders and the sessions, and ends: for the program that removes the client.
     forget: bool,
     /// Says which version this is and ends.
     version: bool,
@@ -114,11 +114,17 @@ fn main() {
     if start.version {
         return println!("{}", ows_client::VERSION);
     }
+    let folder = Store::folder();
     if start.forget {
-        // Whoever removes the client removes it also where this fails.
+        // Whoever removes the client removes it also where this fails. The sessions lie in the system's own store, which
+        // is not of the client's folder.
+        if let Ok(store) = Store::open(&folder) {
+            for known in workspaces::all(&store) {
+                let _ = Keychain.forget(&known.address);
+            }
+        }
         return drop(ows_sync::disk::forget_others(&[]));
     }
-    let folder = Store::folder();
     if let Some(address) = &start.update {
         std::process::exit(take_update(address, &folder));
     }
@@ -204,16 +210,15 @@ fn main() {
             Some(look) => look.apply(cx),
             None => Appearance::kept(&store).apply(cx),
         }
-        let language = start.language.unwrap_or_else(Language::of_system);
-        home::speak(language, cx);
+        let language = start.language;
+        let language = language.unwrap_or_else(|| first_run::language(&store));
+        ows_ui::begin_in(language, cx);
         let title = language.text("window.title");
         cx.on_action(|_: &Quit, cx| quit(cx));
         ows_ui::offer::before_leaving(ows_web::leave_all, cx);
         begin(cx);
         cx.bind_keys([KeyBinding::new(QUIT, Quit, None)]);
-        cx.set_menus([
-            Menu::new(title.clone()).items([MenuItem::action(language.text("window.quit"), Quit)])
-        ]);
+        menus(language, cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -241,7 +246,9 @@ fn main() {
         let services = Services {
             client: Client::default(),
             vault: Arc::new(Keychain),
+            store: store.clone(),
             language,
+            preset: ows_computer::preset::address(),
             device: device(),
         };
         let opened = cx.open_window(options, move |window, cx| {
@@ -312,6 +319,9 @@ fn main() {
         cx.on_app_quit(move |cx| {
             ows_shell::announce::end(cx);
             reports::ended_well(&quits);
+            if let Some(Gone(Some(folder))) = cx.try_global() {
+                ows_computer::forget_all(folder, ID);
+            }
             async {}
         })
         .detach();
@@ -343,6 +353,27 @@ fn take_update(address: &str, folder: &std::path::Path) -> i32 {
         }
     }
     0
+}
+
+/// The client's menus, in the language of whoever reads them.
+fn menus(language: Language, cx: &mut App) {
+    let title = language.text("window.title");
+    let quit = MenuItem::action(language.text("window.quit"), Quit);
+    cx.set_menus([Menu::new(title).items([quit])]);
+}
+
+/// The client's folder, once nothing of the client is to stay on this computer: it goes last.
+struct Gone(Option<PathBuf>);
+impl gpui::Global for Gone {}
+
+/// Ends the client and takes what it kept off this computer.
+fn end_for_good(folder: Option<PathBuf>, cx: &mut App) {
+    let _ = start_up::set(false);
+    start_up::unregister();
+    let _ = ows_computer::command_line::remove();
+    let _ = ows_sync::disk::forget_others(&[]);
+    cx.set_global(Gone(folder));
+    cx.quit();
 }
 
 /// Ends the client, once every page that is open has saved.
@@ -768,15 +799,21 @@ mod tests {
                 include_str!("tray.rs"),
             ],
             &[
+                "add.",
                 "address.",
                 "browser.",
                 "cancel",
                 "connected.",
                 "error.",
+                "known.",
                 "link.",
+                "local.",
+                "none.",
                 "plain.",
+                "removing",
                 "searching",
                 "tray.",
+                "welcome.",
                 "window.",
                 "working",
             ],

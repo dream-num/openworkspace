@@ -11,6 +11,7 @@ mod feedback;
 pub mod fell;
 mod first;
 mod help;
+pub mod local;
 mod notices;
 pub mod report;
 mod search;
@@ -24,7 +25,7 @@ pub mod updates;
 pub use computer::{GoesOn, keeps_running};
 pub use settings::arrived;
 pub use setup::{Offered, Setup};
-pub use shell::{Appearance, Begin, Ended, Shell};
+pub use shell::{Appearance, Begin, Elsewhere, Ended, Shell};
 
 /// The keys of the shell and its search.
 pub fn keys(cx: &mut gpui::App) {
@@ -64,6 +65,8 @@ mod tests {
                 include_str!("first.rs"),
                 include_str!("help.rs"),
                 include_str!("help/quick.rs"),
+                include_str!("local.rs"),
+                include_str!("local/part.rs"),
                 include_str!("notices.rs"),
                 include_str!("report.rs"),
                 include_str!("search.rs"),

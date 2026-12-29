@@ -23,7 +23,7 @@ use ows_api::{
     organization::{AdminscopeList, AdminscopeListInput},
     workspace::ModuleList,
 };
-use ows_client::{Api, CallError, Store};
+use ows_client::{Api, CallError, Known, Store};
 use ows_ui::{
     Entry, Look, Named, News, Paints, Route, When, Words, Workspace,
     apart::{self, alone_at, has_window},
@@ -244,6 +244,25 @@ pub enum Ended {
     SignOut,
     /// They work in another of their organizations, where this is what they see first.
     Moved(Option<Route>),
+    /// They go to another workspace and stay signed in to this one, which is open until the other one is.
+    Elsewhere(Elsewhere),
+    /// They take the workspace on this computer off it, and with `data` what they made in it.
+    LocalRemoved {
+        data: bool,
+    },
+    /// They take everything the client keeps off this computer, and the client ends.
+    AllRemoved,
+}
+
+/// Where the person goes from the workspace that is open.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Elsewhere {
+    /// They are signed in there already.
+    Known(Known),
+    /// To one that is not known here yet.
+    New,
+    /// To the one on this computer, which may have to be fetched first.
+    Local,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

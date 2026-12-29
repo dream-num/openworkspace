@@ -18,7 +18,7 @@ use gpui::{
     AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, Element, ElementId, Entity,
     FocusHandle, Focusable, Font, FontWeight, Hsla, Image, ImageFormat, ImageSource,
     InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size,
-    Stateful, StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px,
+    Stateful, StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px, relative,
 };
 use gpui_base::{ScrollBounce, ScrollbarHandle};
 use gpui_component::{
@@ -694,6 +694,30 @@ pub fn heading(text: impl Into<SharedString>) -> Div {
         .truncate()
         .child(crate::cut::cut(text.into()))
 }
+/// How far something is that has an end, in hundredths: a file on its way, or a program being set up. The caller names it
+/// for a screen reader. What has no known end has the page's bar under its head (`loading`).
+pub fn progress(id: impl Into<ElementId>, part: u64, cx: &App) -> Stateful<Div> {
+    let paint = cx.paint();
+    let part = part.min(100) as f32;
+    div()
+        .id(id)
+        .role(Role::ProgressIndicator)
+        .aria_numeric_value(f64::from(part))
+        .aria_min_numeric_value(0.)
+        .aria_max_numeric_value(100.)
+        .w_full()
+        .h(px(6.))
+        .rounded_full()
+        .bg(paint.primary_container)
+        .child(
+            div()
+                .h_full()
+                .w(relative(part / 100.))
+                .rounded_full()
+                .bg(paint.primary),
+        )
+}
+
 /// Words that stand behind others.
 pub fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
     div()

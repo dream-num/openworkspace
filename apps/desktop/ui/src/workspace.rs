@@ -975,6 +975,12 @@ pub fn speak(language: Language, cx: &mut App) {
     });
 }
 
+/// Begins in a language, before anyone is signed in: the client speaks it to whoever has chosen none for themselves.
+pub fn begin_in(language: Language, cx: &mut App) {
+    speak(language, cx);
+    cx.global_mut::<Spoken>().first = language;
+}
+
 /// The language of the computer, which the client speaks where nobody has chosen one.
 pub fn computers_language(cx: &App) -> Language {
     let spoken = cx.try_global::<Spoken>();

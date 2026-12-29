@@ -132,6 +132,23 @@ pub fn register(installed: &Installed) -> io::Result<()> {
     Ok(())
 }
 
+/// Takes what [`register`] put there away again. A package's own entries are in the system's folders and go with it.
+pub fn unregister() {
+    if cfg!(target_os = "linux") {
+        let chosen = ows_client::named_folder("XDG_DATA_HOME");
+        let share = chosen.or_else(|| crate::home().map(|home| home.join(".local/share")));
+        for name in [
+            "applications/open-workspace.desktop",
+            "icons/hicolor/256x256/apps/open-workspace.png",
+            "mime/packages/open-workspace.xml",
+        ] {
+            let _ = share
+                .as_ref()
+                .map(|share| std::fs::remove_file(share.join(name)));
+        }
+    }
+}
+
 /// Whether the client starts when the person signs in to the computer.
 pub fn starts() -> bool {
     system::starts()

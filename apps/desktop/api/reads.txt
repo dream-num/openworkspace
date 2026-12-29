@@ -355,6 +355,7 @@ organization.member.list
 organization.organization.get
 organization.people.get
 organization.role.list
+organization.starterpack.list
 organization.trusteddomain.list
 organization.welcome.get
 projects.identity.me

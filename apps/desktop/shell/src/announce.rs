@@ -18,7 +18,7 @@ use ows_api::{
 use ows_client::{Api, Store};
 use ows_computer::notify::{self, Allowed, Answer, Center, Done, Note, Reply};
 use ows_ui::{
-    Calls, News, Route, When, Words, Workspace,
+    Calls, Language, News, Route, When, Words, Workspace,
     announce::{Comes, Teller, Tells, Told, is_in_place, telling},
     beside, open_link,
     said::{self, Kind, Said},
@@ -157,6 +157,25 @@ impl System {
     /// Whether the person is told by the system: it lets the client, and they want it on this computer.
     fn tells(&self, store: &Store) -> bool {
         self.allowed() == Some(Allowed::Yes) && store.choice(CHOICE).unwrap_or(true)
+    }
+    /// Tells that the workspace on this computer is ready, to somebody who went on with something else meanwhile. It is
+    /// of no workspace yet: a click only brings the client to the front.
+    pub fn local_is_ready(&self, store: &Store, language: Language) {
+        let Some(center) = self.center.as_ref().filter(|_| self.tells(store)) else {
+            return;
+        };
+        center.show(Note {
+            id: "local".into(),
+            group: "local".into(),
+            title: language.text("shell.local.ready").into(),
+            body: language.text("shell.local.ready.lead").into(),
+            link: String::new(),
+            open: language.text("shell.notices.open").into(),
+            of: String::new(),
+            sounds: false,
+            read: None,
+            reply: None,
+        });
     }
     /// Whether there is a place of the system to change it in.
     pub fn has_settings(&self) -> bool {

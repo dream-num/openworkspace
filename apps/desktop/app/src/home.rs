@@ -5,20 +5,23 @@ use crate::{
     arriving::Arriving,
     first_run::{Connected, FirstRun, Services},
 };
-use gpui::{AnyView, Context, Entity, Render, Subscription, Window, div, prelude::*};
+use gpui::{AnyView, App, Context, Entity, Render, Subscription, Window, div, prelude::*};
 use gpui_component::WindowExt;
-use ows_client::{Address, Api, Link, Store};
+use ows_client::{Address, Api, Link, Store, workspaces};
 use ows_computer::{again, reports::Report};
 use ows_shell::{
-    Begin, Ended, Setup, Shell, arrived,
+    Begin, Elsewhere, Ended, Setup, Shell, arrived,
     fell::{Fell, Onward},
+    local::Here,
     report,
 };
 use ows_sync::link::DocumentLink;
 use ows_ui::{
     Paints, Route, Words, Workspace,
     frame::window_bar,
+    offer::leave,
     parts::{column, toast_note},
+    said::{Kind, Said},
     work,
 };
 use std::time::Duration;
@@ -173,7 +176,8 @@ impl Home {
 
     /// Opens the workspace the person is connected to.
     fn enter(&mut self, connected: &Connected, window: &mut Window, cx: &mut Context<Self>) {
-        self.close(&Ended::SignedOut, window, cx);
+        // The person stays signed in to the one that was open.
+        self.close(None, window, cx);
         let api = Api::new(
             &self.services.client,
             connected.address.clone(),
@@ -181,6 +185,7 @@ impl Home {
             cx.language().tag(),
         );
         let (notice, lost) = (connected.notice, connected.lost);
+        let is_local = connected.local;
         let store = self.store.clone();
         let (asked, kept) = (api.clone(), store.clone());
         // The apps come first: some have the workspace asked whether they are for the person.
@@ -198,7 +203,10 @@ impl Home {
                     this.shell = Some((shell, ended));
                     ows_web::get_editors(window, cx);
                     ows_files::make_ready(window, cx);
-                    this.setup = Setup::due(&this.store, cx).map(|setup| {
+                    // Who only looks around on this computer sets nothing up on it. It is offered with the first workspace
+                    // they sign in to.
+                    let due = (!is_local).then(|| Setup::due(&this.store, cx)).flatten();
+                    this.setup = due.map(|setup| {
                         let done = cx.subscribe_in(&setup, window, |this, _, done, window, cx| {
                             this.setup = None;
                             if let (Some(route), Some((shell, _))) = (done.0.clone(), &this.shell) {
@@ -239,35 +247,52 @@ impl Home {
 
     /// Ends what is open, and with it what this computer kept: all of it where the person signs out, and the answers of
     /// the workspace where their session ended, while what they wrote and could not send waits for them. Where they only
-    /// move to another organization of theirs, everything stays. Says whether anything was open.
-    fn close(&mut self, ended: &Ended, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    /// go to another organization, that is all still theirs, and where another workspace opens (`None`) nothing of this
+    /// one ended. Says whether anything was open.
+    fn close(
+        &mut self,
+        ended: Option<&Ended>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         if self.shell.take().is_none() {
             return false;
         }
         match ended {
-            Ended::SignOut => Workspace::sign_out(cx),
-            Ended::SignedOut => Workspace::forget(cx),
-            Ended::Moved(_) => {}
+            Some(Ended::SignOut | Ended::LocalRemoved { .. } | Ended::AllRemoved) => {
+                Workspace::sign_out(cx)
+            }
+            Some(Ended::SignedOut) => Workspace::forget(cx),
+            Some(Ended::Moved(_) | Ended::Elsewhere(_)) | None => {}
         }
-        let workspace = Workspace::of(cx);
-        self.store.forget(&workspace.api.address().to_string());
+        if ended.is_some() {
+            let workspace = Workspace::of(cx);
+            self.store.forget(&workspace.api.address().to_string());
+        }
         window.close_all_dialogs(cx);
         // The shell's views may still be on their way out: the workspace ends after them.
-        let language = self.services.language;
+        let language = self.first_run.read(cx).language();
         window.defer(cx, move |_, cx| {
             Workspace::end(cx);
             // What is asked before a workspace is open is asked in the language of the computer, and the window's own
             // buttons and the menus follow it.
-            speak(language, cx);
+            ows_ui::speak(language, cx);
         });
         true
     }
 
     fn leave(&mut self, ended: Ended, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.close(&ended, window, cx) {
+        match ended {
+            Ended::Elsewhere(to) => return self.go_elsewhere(to, cx),
+            Ended::LocalRemoved { data } => return self.remove_local(data, window, cx),
+            _ => {}
+        }
+        if !self.close(Some(&ended), window, cx) {
             return;
         }
         match ended {
+            Ended::Elsewhere(_) | Ended::LocalRemoved { .. } => {}
+            Ended::AllRemoved => self.first_run.update(cx, FirstRun::remove_all),
             Ended::Moved(first) => {
                 self.first = first;
                 if let Some(connected) = self.first_run.read(cx).connected_to() {
@@ -277,6 +302,31 @@ impl Home {
             Ended::SignOut => self.first_run.update(cx, FirstRun::sign_out),
             Ended::SignedOut => self.first_run.update(cx, FirstRun::expired),
         }
+        cx.notify();
+    }
+
+    /// The one that is open stays until the other one is: whoever changes their mind is back at once.
+    fn go_elsewhere(&mut self, to: Elsewhere, cx: &mut Context<Self>) {
+        self.first_run.update(cx, |first_run, cx| match to {
+            Elsewhere::New => first_run.add(cx),
+            Elsewhere::Known(known) => first_run.switch(known, cx),
+            Elsewhere::Local => first_run.local(cx),
+        });
+        cx.notify();
+    }
+
+    /// Takes the workspace on this computer off it. The person goes on in another one of theirs.
+    fn remove_local(&mut self, data: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let known = workspaces::local(&self.store);
+        let open = self.first_run.read(cx).connected_to();
+        if open.is_some_and(|open| open.local) {
+            self.close(Some(&Ended::LocalRemoved { data }), window, cx);
+            self.first_run.update(cx, FirstRun::sign_out);
+        } else if let Some(known) = known {
+            workspaces::left(&self.store, &known.address);
+            self.store.sign_out_of(&known.address.to_string());
+        }
+        Here::of(cx).update(cx, |here, cx| here.remove(data, cx));
         cx.notify();
     }
 
@@ -291,12 +341,36 @@ impl Home {
         crate::show(cx);
         match what {
             Arriving::Link(link) => self.open_link(link, window, cx),
+            Arriving::Workspace(address) => {
+                let first_run = self.first_run.clone();
+                self.once_free(window, cx, move |cx| {
+                    first_run.update(cx, |first_run, cx| first_run.offer(address, cx));
+                });
+            }
             Arriving::Document(document) => self.open_document(document, window, cx),
         }
     }
 
+    /// Does what may lead to another workspace, once everything that is open here may go.
+    fn once_free(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut App) + 'static,
+    ) {
+        if self.shell.is_none() {
+            return then(cx);
+        }
+        let this = cx.weak_entity();
+        leave(window, cx, move |_, cx| {
+            then(cx);
+            let _ = this.update(cx, |_, cx| cx.notify());
+        });
+    }
+
     /// A document of the sync folder, or a file that is only in Drive so far and comes now. What stands for either may
-    /// have come from anyone, so it opens in the workspace the person is connected to and leads to no other.
+    /// have come from anyone, so it opens in the workspace that is open. Where it is of another one the person is signed
+    /// in to, they are asked, and it leads to no address that this computer does not know.
     fn open_document(
         &mut self,
         document: DocumentLink,
@@ -316,9 +390,23 @@ impl Home {
             }
             return self.go(&format!("#/file/{}", document.file), window, cx);
         }
-        let address = address.name().as_str().into();
-        let text = cx.text_with("link.elsewhere", &[("address", address)]);
-        toast_note(text, window, cx);
+        let known = workspaces::of(&self.store, &address);
+        let address = [("address", address.name().as_str().into())];
+        let Some(known) = known else {
+            return toast_note(cx.text_with("link.elsewhere", &address), window, cx);
+        };
+        let this = cx.weak_entity();
+        Said::new(Kind::Note, cx.text_with("link.other", &address))
+            .action(cx.text("link.switch"), move |window, cx| {
+                let (this, known, document) = (this.clone(), known.clone(), document.clone());
+                leave(window, cx, move |_, cx| {
+                    let _ = this.update(cx, |this, cx| {
+                        this.document = Some(document);
+                        this.go_elsewhere(Elsewhere::Known(known), cx);
+                    });
+                });
+            })
+            .say(window, cx);
     }
 
     /// A link of the page: to a place of the workspace that is open, or from one the person is not connected to yet.
@@ -331,10 +419,12 @@ impl Home {
             return;
         }
         self.open = Some(link.clone());
-        self.first_run
-            .update(cx, |first_run, cx| first_run.open_link(link, cx));
         // Another workspace asks: the question is shown over the one that is open, which stays connected until it is
         // answered.
+        let first_run = self.first_run.clone();
+        self.once_free(window, cx, move |cx| {
+            first_run.update(cx, |first_run, cx| first_run.open_link(link, cx));
+        });
         cx.notify();
     }
 }
@@ -354,11 +444,6 @@ impl Render for Home {
             .child(window_bar(34., paint.page, paint.on_surface))
             .child(div().flex_1().min_h_0().child(page))
     }
-}
-
-/// Speaks a language from the client's first window on.
-pub fn speak(language: ows_ui::Language, cx: &mut gpui::App) {
-    ows_ui::speak(language, cx);
 }
 
 #[cfg(test)]
