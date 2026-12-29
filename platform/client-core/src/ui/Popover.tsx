@@ -11,6 +11,8 @@ export interface PopoverProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Only editors that stage a value until Save need to resist outside dismissal. */
+  hasUnsavedChanges?: boolean;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   sideOffset?: number;
@@ -28,6 +30,7 @@ export function Popover({
   open,
   defaultOpen,
   onOpenChange,
+  hasUnsavedChanges,
   side = "bottom",
   align = "end",
   sideOffset = 6,
@@ -38,7 +41,13 @@ export function Popover({
     <BasePopover.Root
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+      onOpenChange={(next, details) => {
+        if (!next && hasUnsavedChanges && (details.reason === "outside-press" || details.reason === "focus-out")) {
+          details.cancel();
+          return;
+        }
+        onOpenChange?.(next);
+      }}
     >
       <BasePopover.Trigger
         {...triggerProps}
