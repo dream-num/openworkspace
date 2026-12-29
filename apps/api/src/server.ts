@@ -1931,7 +1931,7 @@ export async function compose(
         protocols: [LIVE_PROTOCOL, ...signalingProtocols.map((entry) => entry.protocol)],
       } satisfies DesktopInfo),
   );
-  desktopRelease(config.desktopPackages).serve(app);
+  desktopRelease(config.desktopPackages, workspaceOrigin(config)).serve(app);
   // Who the caller is, and how people sign in when they have to.
   app.get(
     routes.session,
