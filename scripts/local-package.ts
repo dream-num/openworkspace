@@ -257,19 +257,23 @@ async function build() {
   const out = resolve(values.out ?? join(root, ".data/local"));
   const files: Files = new Map();
   const work = mkdtempSync(join(tmpdir(), "ows-local-"));
+  let notices: Buffer;
   try {
     const node = await nodeRelease(work);
     const program = process.platform === "win32" ? "node.exe" : "node";
     files.set(`runtime/${program}`, readFileSync(join(node, process.platform === "win32" ? "" : "bin", program)));
     files.set("NODE-LICENSE", readFileSync(join(node, "LICENSE")));
+    // The page has these of the system it was built on. The native code here is this one's.
+    execFileSync(process.execPath, [join(root, "scripts/licenses.mjs"), "--notices", join(work, "notices")]);
+    notices = readFileSync(join(work, "notices"));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
   await bundle(files);
   named(files);
-  // The page brings the licenses of everything in it and in the server, as `third-party-licenses.txt`.
   for (const name of filesOf(join(server, "web")))
     files.set(`web/${unix(name)}`, readFileSync(join(server, "web", name)));
+  files.set("web/third-party-licenses.txt", notices);
   for (const name of ["LICENSE", "NOTICE"]) files.set(name, readFileSync(join(server, name)));
   const about = { name: "open-workspace-local", version, type: "module", license: "Apache-2.0", private: true };
   files.set("package.json", Buffer.from(`${JSON.stringify(about)}\n`));

@@ -14,6 +14,7 @@
  *   <folder>/lock, tmp, cache
  */
 import {
+  chmodSync,
   closeSync,
   existsSync,
   fstatSync,
@@ -32,11 +33,12 @@ import { DatabaseSync } from "node:sqlite";
 import { format, parseArgs } from "node:util";
 
 const HOST = "127.0.0.1";
-/** The case that shows most of the workspace: files, a team that talks, meetings, projects, approvals and a flow. */
+/** The case that shows most of the workspace: files, a team that talks, its calendar, tasks, projects and approvals. */
 const SAMPLE = "simulated-company";
 /** The client waits 10 seconds for the end before it ends the process itself. */
 const DRAIN_SECONDS = 3;
 const LAST_MS = 8_000;
+const SQLITE_BUSY = 5;
 /** The log and the one before it, at most. */
 const LOG_BYTES = 4 * 1024 * 1024;
 
@@ -91,9 +93,9 @@ export function holdFolder(data, waitMs = 2_000) {
   try {
     lock.exec("PRAGMA busy_timeout = " + waitMs);
     lock.exec("BEGIN EXCLUSIVE");
-  } catch {
+  } catch (error) {
     lock.close();
-    throw new Failed("data", "Another start has this folder open.");
+    throw error.errcode === SQLITE_BUSY ? new Failed("data", "Another start has this folder open.") : error;
   }
   return lock;
 }
@@ -168,6 +170,7 @@ function say(sign) {
 /** `root` holds the page as `web` and the version in `package.json`. The process ends with the workspace. */
 export async function startLocal(root, args = process.argv.slice(2)) {
   let server;
+  let ready = false;
   let leaving = false;
   /** Nothing the person did is here before the workspace was ready for the first time, so there is nothing to close. */
   let nothingYet = false;
@@ -182,7 +185,7 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const why = error instanceof Failed ? error.why : "other";
     const detail = String(error instanceof Error ? error.message : error).split("\n")[0];
     if (!(error instanceof Failed)) console.error(error);
-    if (!leaving) say({ failed: why, detail: detail.slice(0, 500) });
+    if (!leaving && !ready) say({ failed: why, detail: detail.slice(0, 500) });
     void leave(1);
   };
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(signal, () => void leave());
@@ -193,6 +196,8 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     say({ step: "starting" });
     const { data, port, language, "time-zone": zone, sample } = options(args);
     mkdirSync(data, { recursive: true });
+    // Without accounts, whoever reads the folder reads everything.
+    chmodSync(data, 0o700);
     const lock = holdFolder(data);
     // Held by name, so that it is not collected and given back.
     process.once("exit", () => lock.close());
@@ -265,11 +270,8 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const { createLogger } = await import("../runtime/apps/api/src/logs.js");
     const { compose } = await import("../runtime/apps/api/src/server.js");
     const config = readConfig();
-    const made = await compose(config, undefined, undefined, { log: createLogger(config.log) });
-    server = made;
-    // Asked to end while it was made.
-    if (leaving) return void (await made.close());
-    await made.app.listen({ port, host: HOST }).catch((error) => {
+    server = await compose(config, undefined, undefined, { log: createLogger(config.log) });
+    await server.app.listen({ port, host: HOST }).catch((error) => {
       throw error.code === "EADDRINUSE" ? new Failed("port", error.message) : error;
     });
     for (const path of ["/readyz", "/", "/workspace-api/desktop"]) {
@@ -280,7 +282,7 @@ export async function startLocal(root, args = process.argv.slice(2)) {
 
     if (known?.state === "new" && sample) {
       say({ step: "sample" });
-      const applied = await made.app.inject({
+      const applied = await server.app.inject({
         method: "POST",
         url: "/workspace-api/capabilities/organization.starterpack.apply",
         headers: { host: `${HOST}:${port}` },
@@ -291,6 +293,7 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     if (leaving) return;
     note(about, { version, state: "ready" });
     nothingYet = false;
+    ready = true;
     say({ ready: { address, version } });
     flushCompileCache();
   } catch (error) {
