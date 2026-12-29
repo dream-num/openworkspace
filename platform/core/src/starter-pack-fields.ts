@@ -3,6 +3,8 @@ import { SIMULATED_COMPANY } from "./simulated-company.ts";
 import { caseFields } from "./starter-pack-cases.ts";
 import type { StarterPackDefinition, StarterPackLocalizedText } from "./starter-packs.ts";
 import { starterTeams, teamMessages } from "./starter-team-catalog.ts";
+import { briefing, decisions } from "./starter-team-decisions.ts";
+import { portfolios } from "./starter-team-projects.ts";
 
 // Only shipped fields have a catalog key. Technical values, formulas, sample identities and text
 // supplied by an administrator are never inspected for words that happen to match a translation.
@@ -27,6 +29,28 @@ export function starterPackFields(packs: readonly StarterPackDefinition[]) {
   }
   Object.assign(fields, caseFields());
   for (const [key, text] of Object.entries(teamMessages)) fields["team." + key] = text;
+  for (const [key, text] of Object.entries(briefing)) fields["team.briefing." + key] = text;
+  for (const [id, decision] of Object.entries(decisions)) {
+    const prefix = id + ".decision.";
+    for (const key of ["title", "question", "finding", "check", "service", "terms"] as const)
+      fields[prefix + key] = decision[key];
+    for (const key of ["options", "arguments", "steps"] as const) {
+      decision[key].forEach((field, i) => {
+        fields[prefix + key + "." + i] = field;
+      });
+    }
+  }
+  for (const [id, portfolio] of Object.entries(portfolios)) {
+    fields[id + ".portfolio.inbox"] = portfolio.inbox;
+    for (const kind of ["blocked", "trial"] as const) {
+      const prefix = id + ".portfolio." + kind + ".";
+      const project = portfolio[kind];
+      for (const key of ["title", "update", "reply"] as const) fields[prefix + key] = project[key];
+      project.steps.forEach((field, i) => {
+        fields[prefix + "steps." + i] = field;
+      });
+    }
+  }
   for (const [id, team] of Object.entries(starterTeams)) {
     const prefix = id + ".team.";
     for (const key of ["brief", "share", "workflow"] as const) fields[prefix + key] = team[key];

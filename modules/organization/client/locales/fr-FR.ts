@@ -846,14 +846,15 @@ export default {
   "organization.demo.start": "Essayer un cas",
   "organization.demo.suggest": "Action recommandée · {action}",
   "organization.demo.teamCleanup":
-    "Les membres fictifs et leurs notifications de chat seront aussi supprimés. Vos messages privés seront masqués, vous quitterez les discussions et le projet sera archivé. Les réunions et le workflow seront supprimés avec leurs modifications. L’historique des discussions pourra être conservé.",
+    "Les membres fictifs et leurs notifications de chat seront aussi supprimés. Vos messages directs seront masqués et vous quitterez les discussions. Les projets seront archivés. Les réunions et les processus seront supprimés, modifications comprises. L’historique du chat peut être conservé. La boîte de réception d’exemple sera supprimée si elle est intacte et conservée si elle contient de nouvelles réponses.",
   "organization.demo.teamDirect": "Écrire à {name}",
   "organization.demo.teamFlow": "Brouillon de workflow",
   "organization.demo.teamGroup": "Discussion de groupe",
   "organization.demo.teamHeading": "Rejoindre l’équipe Northstar",
   "organization.demo.teamIntro":
     "Participez à la discussion de Northstar sur le renouvellement ou choisissez un autre secteur. Essayez un cas pour explorer les décisions sans rien enregistrer.",
-  "organization.demo.teamLead": "Les {count} employés rejoignent l’organisation comme membres.",
+  "organization.demo.teamLead":
+    "Les {count} employés rejoignent l’organisation comme membres. Selon les applications activées, des réunions privées, des projets, des discussions d’équipe et un brouillon de processus sont également ajoutés.",
   "organization.demo.teamMeetings": "Réunions",
   "organization.demo.teamMembers": "Personnes",
   "organization.demo.teamProject": "Projet",

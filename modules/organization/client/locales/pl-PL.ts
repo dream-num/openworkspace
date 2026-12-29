@@ -840,14 +840,15 @@ export default {
   "organization.demo.start": "Wypróbuj scenariusz",
   "organization.demo.suggest": "Zalecane działanie · {action}",
   "organization.demo.teamCleanup":
-    "Usunięci zostaną też przykładowi członkowie i ich powiadomienia z czatu. Twoje prywatne wiadomości zostaną ukryte, opuścisz czaty, a projekt trafi do archiwum. Spotkania i przepływ pracy zostaną usunięte wraz ze zmianami. Historia czatów może zostać zachowana.",
+    "Przykładowi członkowie oraz ich powiadomienia z czatu zostaną usunięci. Opuścisz czaty, a Twoje wiadomości bezpośrednie zostaną ukryte. Projekty zostaną zarchiwizowane, a spotkania i przepływy pracy usunięte wraz ze zmianami. Historia czatów może pozostać. Niezmieniona przykładowa skrzynka zostanie usunięta. Jeśli pojawią się nowe odpowiedzi, skrzynka zostanie zachowana.",
   "organization.demo.teamDirect": "Wyślij wiadomość do: {name}",
   "organization.demo.teamFlow": "Szkic przepływu pracy",
   "organization.demo.teamGroup": "Czat grupowy",
   "organization.demo.teamHeading": "Dołącz do zespołu Northstar",
   "organization.demo.teamIntro":
     "Dołącz do dyskusji zespołu Northstar o przedłużeniu umowy lub wybierz inną branżę. Wypróbuj scenariusz i sprawdź możliwe decyzje bez zapisywania zmian.",
-  "organization.demo.teamLead": "Pracownicy ({count}) dołączą jako członkowie.",
+  "organization.demo.teamLead":
+    "Pracownicy ({count}) dołączą jako członkowie. W zależności od włączonych aplikacji zostaną też dodane prywatne spotkania, projekty, dyskusje zespołowe i wersja robocza przepływu pracy.",
   "organization.demo.teamMeetings": "Spotkania",
   "organization.demo.teamMembers": "Osoby",
   "organization.demo.teamProject": "Projekt",

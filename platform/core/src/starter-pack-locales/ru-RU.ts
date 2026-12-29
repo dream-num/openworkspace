@@ -1019,6 +1019,551 @@ export default {
   "education-training.case.row.5": "Дизайн",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Маркетинг",
+  "team.briefing.budget": "Бюджет услуг · {vendor}",
+  "team.briefing.budgetNote":
+    "Стоимость услуги «{service}» по предложению составляет {amount} долл. США. Какие расходы повторятся в следующем году?",
+  "team.briefing.compare": "Уточнить регулярные расходы у {vendor}",
+  "team.briefing.training": "Знакомство с работой · {role}",
+  "team.briefing.exercise":
+    "{name} познакомит новую команду с проектом «{title}». Попросите каждого своими словами описать порядок передачи дел.",
+  "team.briefing.rehearsal": "Отрепетировать передачу дел с коллегой {name}",
+  "team.briefing.quoted": "Получено предложение от {vendor}",
+  "team.briefing.title": "Перевести слайды «{title}»",
+  "team.briefing.terms":
+    "Предложение охватывает все шесть слайдов и заметки докладчика. Перед отправкой перевода сверьте цифры с рабочей книгой.",
+  "small-team.decision.title": "Шесть ожидающих приглашений",
+  "small-team.decision.question":
+    "Шести командам нужна помощь с приглашениями. На первом занятии есть место для трёх команд. Кого пригласить сначала?",
+  "small-team.decision.options.0": "Три команды, у которых сегодня вечером заканчивается пробный период",
+  "small-team.decision.options.1": "Три команды, сотрудники которых онлайн",
+  "small-team.decision.finding":
+    "Три приглашения не дошли. Остальные три получены, но коллеги открыли личное рабочее пространство вместо общего.",
+  "small-team.decision.arguments.0":
+    "У меня есть новые адреса электронной почты. Завтра эти три команды потеряют доступ к своим пробным рабочим местам.",
+  "small-team.decision.arguments.1":
+    "Я могу сейчас позвонить трем другим соавторам и узнать, когда они потеряют доступ к общему файлу.",
+  "small-team.decision.check":
+    "Получение приглашения – это только первый шаг. Правки второго человека проверю в истории версий.",
+  "small-team.decision.steps.0": "Отследите шесть ссылок на приглашения",
+  "small-team.decision.steps.1": "Установите порядок для обоих сеансов",
+  "small-team.decision.steps.2": "Проверка правок шести соавторов",
+  "small-team.decision.service": "Живая поддержка для второй тренировки",
+  "small-team.decision.terms":
+    "Тренер может прикрыть вторую группу сегодня вечером. Платите только за команды, которые участвуют.",
+  "small-team.portfolio.inbox": "Команда по работе с клиентами",
+  "small-team.portfolio.blocked.title": "Atlas · Импорт контактов",
+  "small-team.portfolio.blocked.update":
+    "Мы импортировали 980 из 1000 контактов. Последние 20 имеют общий адрес электронной почты.",
+  "small-team.portfolio.blocked.reply":
+    "Это филиалы одной компании. Можем ли мы использовать номера магазинов, чтобы сохранить оба имени контакта?",
+  "small-team.portfolio.blocked.steps.0": "Запустите тестовый импорт",
+  "small-team.portfolio.blocked.steps.1": "Сопоставить 20 записей ветвей",
+  "small-team.portfolio.blocked.steps.2": "Подтвердите все 1000 контактов",
+  "small-team.portfolio.trial.title": "Руководство по самостоятельной настройке",
+  "small-team.portfolio.trial.update":
+    "Восемь из десяти тестировщиков завершили настройку, не позвонив нам. На прошлой неделе это сделали только трое.",
+  "small-team.portfolio.trial.reply": "Двое звонивших были по мобильному. Я записал пропущенный шаг на телефон.",
+  "small-team.portfolio.trial.steps.0": "Задокументируйте первые пять минут установки",
+  "small-team.portfolio.trial.steps.1": "Посмотрите десять тестовых запусков",
+  "small-team.portfolio.trial.steps.2": "Опубликовать руководство по настройке для телефонов",
+  "finance.decision.title": "S-418 · Расхождение в суммах",
+  "finance.decision.question":
+    "После сверки S-418 у нас осталась разница в 700 USD. Какой документ нам следует запросить в первую очередь?",
+  "finance.decision.options.0": "Подтверждение банка о расчете заработной платы · 500 долларов США",
+  "finance.decision.options.1": "Детали пакета возврата · 200 долларов США",
+  "finance.decision.finding":
+    "Я проверил вторую выписку по счету. Заработной платы не хватает на 500 долларов США, а возвраты превышают общую сумму на 200 долларов США. Оба различия мы должны исследовать отдельно.",
+  "finance.decision.arguments.0": "Банк примет последний запрос до полудня. Разница в заработной плате больше.",
+  "finance.decision.arguments.1":
+    "Поставщик возврата начинает новую партию в полдень. Мы все еще можем получить исходные номера транзакций.",
+  "finance.decision.check": "Прежде чем закрыть счета, я буду ждать отдельных документов по обеим записям.",
+  "finance.decision.steps.0": "Изолируйте два несовпадающих аккаунта",
+  "finance.decision.steps.1": "Решите, какой документ запросить первым",
+  "finance.decision.steps.2": "Согласуйте оба счета, пока разница не станет нулевой.",
+  "finance.decision.service": "Срочное банковское подтверждение начисления зарплаты",
+  "finance.decision.terms":
+    "Банк взимает плату только в том случае, если он вернет подписанное подтверждение заработной платы до окончания срока. Стандартный экземпляр прибудет завтра.",
+  "finance.portfolio.inbox": "Группа сверки счетов",
+  "finance.portfolio.blocked.title": "Riverside · Нераспределенный платеж",
+  "finance.portfolio.blocked.update":
+    "Банк получил от Riverside 42 000 долларов США. В их уведомлении о платеже указана всего 36 000 долларов США.",
+  "finance.portfolio.blocked.reply":
+    "Разница в 6000 долларов США соответствует депозиту. Может ли отдел продаж получить подписанный заказ до того, как мы закроем счета?",
+  "finance.portfolio.blocked.steps.0": "Подтвердить банковскую транзакцию",
+  "finance.portfolio.blocked.steps.1": "Получить подтверждение депозита",
+  "finance.portfolio.blocked.steps.2": "Очистить подозрительный аккаунт",
+  "finance.portfolio.trial.title": "Ежемесячное закрытие · Дублирующиеся счета",
+  "finance.portfolio.trial.update":
+    "Мы проверили 320 счетов-фактур и отметили семь пар. Пять являются перевыпущенными квитанциями.",
+  "finance.portfolio.trial.reply":
+    "Я сопоставил две оставшиеся пары с первоначальными утверждениями. Оба дубликата заблокированы.",
+  "finance.portfolio.trial.steps.0": "Загрузить регистр расходов",
+  "finance.portfolio.trial.steps.1": "Отслеживание семи пар счетов",
+  "finance.portfolio.trial.steps.2": "Утвердить перечень расхождений",
+  "manufacturing.decision.title": "Пакет 412 · Отслеживание серийного номера",
+  "manufacturing.decision.question":
+    "На партию 412 у нас осталось 18 минут. Шесть этикеток не читаются. Как нам их проверить?",
+  "manufacturing.decision.options.0": "Два человека проверяют заказы на выполнение работ · 15 мин.",
+  "manufacturing.decision.options.1": "Еще раз отсканируйте весь лоток · 25 мин.",
+  "manufacturing.decision.finding":
+    "При двух рабочих станциях ремонт занимает 162 минуты из 180 имеющихся. Шесть этикеток на лотке B3 выцвели.",
+  "manufacturing.decision.arguments.0":
+    "Мы можем прочитать выгравированные серийные номера. Два человека могут сверить их с нарядами на работу, и у них еще останется три минуты.",
+  "manufacturing.decision.arguments.1":
+    "Новое сканирование даст нам запись по каждой детали. Следующая смена должна будет закончить последние семь минут.",
+  "manufacturing.decision.check":
+    "Не выпускайте партию 412 до тех пор, пока группа качества не утвердит каждый серийный номер.",
+  "manufacturing.decision.steps.0": "Изолируйте шесть нечитаемых этикеток",
+  "manufacturing.decision.steps.1": "Выберите метод трассировки для лотка B3.",
+  "manufacturing.decision.steps.2": "Архивировать подписанный список серийных номеров",
+  "manufacturing.decision.service": "Партия 412 · Аренда мобильного сканера",
+  "manufacturing.decision.terms":
+    "Мобильный сканер может прочитать весь лоток за 25 минут. В стоимость входит выдача порядкового номера и передача смены.",
+  "manufacturing.portfolio.inbox": "Команда качества и оборудования",
+  "manufacturing.portfolio.blocked.title": "Производственная линия 2 · Вибрация шпинделя",
+  "manufacturing.portfolio.blocked.update":
+    "После смены инструмента вибрация выросла с 2,1 до 4,8 мм/с. Мы остановили производственную линию.",
+  "manufacturing.portfolio.blocked.reply":
+    "Запасной шпиндель здесь. Может ли ТО принести виброжурнал с предыдущей смены?",
+  "manufacturing.portfolio.blocked.steps.0": "Зафиксируйте внезапное увеличение вибрации",
+  "manufacturing.portfolio.blocked.steps.1": "Сравните обе смены с командой технического обслуживания",
+  "manufacturing.portfolio.blocked.steps.2": "Получить разрешение на возобновление производства",
+  "manufacturing.portfolio.trial.title": "Второй поставщик · Проверка прокладок",
+  "manufacturing.portfolio.trial.update":
+    "Все 200 прокладок прошли испытание на герметичность. Мы использовали то же испытательное оборудование, что и первоначальный поставщик.",
+  "manufacturing.portfolio.trial.reply":
+    "Я пометил каждый образец номером полости формы. Покупателю необходим подписанный отчет перед размещением тестового заказа.",
+  "manufacturing.portfolio.trial.steps.0": "Проверка испытательного оборудования",
+  "manufacturing.portfolio.trial.steps.1": "Проверьте 200 образцов на предмет утечек",
+  "manufacturing.portfolio.trial.steps.2": "Подпишите отчет об тестовой партии",
+  "engineering.decision.title": "Оплата · Тестирование с пустым кешем",
+  "engineering.decision.question":
+    "Обновление уменьшает количество дополнительных ошибок с 320 до 40. Какой тест нам следует запустить в ближайшие 15 минут?",
+  "engineering.decision.options.0": "Повторите холодный старт с 5% трафика",
+  "engineering.decision.options.1": "Изолируйте повторяющиеся запросы на отдельной реплике",
+  "engineering.decision.finding":
+    "Тест пройден с полным кэшем. После перезапуска первый платеж по-прежнему иногда не выполняется.",
+  "engineering.decision.arguments.0":
+    "Я могу очистить тестовый кеш и воспроизвести те же запросы. Затем мы сможем сравнить два периода тестирования.",
+  "engineering.decision.arguments.1":
+    "Повторные запросы имеют один и тот же идентификатор. Отдельная реплика сообщила бы нам, если бы мы дважды пересчитали одну и ту же тележку.",
+  "engineering.decision.check":
+    "Мы будем поддерживать трафик на уровне 5 % до тех пор, пока каждая конечная точка не пройдет два последовательных теста.",
+  "engineering.decision.steps.0": "Зафиксируйте первую неудачную оплату",
+  "engineering.decision.steps.1": "Выберите тестовую среду",
+  "engineering.decision.steps.2": "Сравните два успешных теста для каждой конечной точки",
+  "engineering.decision.service": "Изолированная тестовая среда для платежей",
+  "engineering.decision.terms":
+    "В цену включена выделенная реплика для двух тестов с анонимизированными логами. Реплику удаляем после тестирования.",
+  "engineering.portfolio.inbox": "Команда выпуска программного обеспечения",
+  "engineering.portfolio.blocked.title": "Мобильная версия · Автономная синхронизация",
+  "engineering.portfolio.blocked.update":
+    "Две из 50 офлайн-правок появились дважды после того, как поезд покинул туннель.",
+  "engineering.portfolio.blocked.reply":
+    "Оба изменения были отправлены еще раз до того, как пришло первое подтверждение. Можем ли мы воспроизвести задержку на Android?",
+  "engineering.portfolio.blocked.steps.0": "Запись журнала при повторном подключении",
+  "engineering.portfolio.blocked.steps.1": "Воспроизвести отложенное подтверждение",
+  "engineering.portfolio.blocked.steps.2": "Проверьте одну запись на каждое редактирование",
+  "engineering.portfolio.trial.title": "Сборка программного обеспечения · Параллельное тестирование",
+  "engineering.portfolio.trial.update":
+    "После разделения тестов среднее время сборки снизилось с 18 минут до 11 минут за 40 запусков.",
+  "engineering.portfolio.trial.reply":
+    "Все четыре процесса оставались ниже предела памяти. Я сохранил лог самого медленного теста.",
+  "engineering.portfolio.trial.steps.0": "Сбалансируйте тестовые группы",
+  "engineering.portfolio.trial.steps.1": "Измерьте производительность 40 сборок",
+  "engineering.portfolio.trial.steps.2": "Развертывание новой очереди сборки",
+  "sales-support.decision.title": "Bluepeak · Проверка экспорта",
+  "sales-support.decision.question":
+    "У Bluepeak есть время на один тест перед проверкой 200 лицензий. Какой экспорт подтвердит исправление?",
+  "sales-support.decision.options.0": "Неудавшийся исходный отчет · 80 000 строк",
+  "sales-support.decision.options.1": "Самый загруженный месяц · 120000 строк",
+  "sales-support.decision.finding":
+    "Экспорт 80 000 строк теперь работает. Клиент отправил более крупный образец к концу месяца.",
+  "sales-support.decision.arguments.0":
+    "Отдел закупок хочет получить подписанное сравнение с исходным отчетом об инциденте. Мы можем проверить каждую строку индивидуально.",
+  "sales-support.decision.arguments.1":
+    "Следующий ежемесячный отчет будет больше. Я бы предпочел найти предел в контролируемом тесте до того, как клиент его воспользуется.",
+  "sales-support.decision.check":
+    "Я буду поддерживать вероятность продления на уровне 40 % до тех пор, пока клиент не одобрит экспорт.",
+  "sales-support.decision.steps.0": "Соберите два экспортных образца.",
+  "sales-support.decision.steps.1": "Согласовать данные для приемочного испытания",
+  "sales-support.decision.steps.2": "Прикрепите подписанные результаты к документам о продлении",
+  "sales-support.decision.service": "Bluepeak · Контролируемое нагрузочное тестирование",
+  "sales-support.decision.terms":
+    "Лаборатория будет контролировать экспорт 120 000 строк и подтверждать подсчет. Заказчик все равно должен подписать акт приемки.",
+  "sales-support.portfolio.inbox": "Обостренные проблемы клиентов",
+  "sales-support.portfolio.blocked.title": "Harbor · Риск отказа от продления",
+  "sales-support.portfolio.blocked.update":
+    "Harbor хочет отказаться от 40 лицензий. В отчёт об использовании не вошли оба региональных офиса.",
+  "sales-support.portfolio.blocked.reply":
+    "Я нашел там 31 активного пользователя. Можем ли мы включить их до звонка покупателю?",
+  "sales-support.portfolio.blocked.steps.0": "Зарегистрируйте запрос на сокращение",
+  "sales-support.portfolio.blocked.steps.1": "Согласуйте региональное использование",
+  "sales-support.portfolio.blocked.steps.2": "Подтвердите, сколько лицензий нужно продлить",
+  "sales-support.portfolio.trial.title": "Проверка приоритетной поддержки",
+  "sales-support.portfolio.trial.update":
+    "На 18 из 20 срочных запросов мы ответили в течение 15 минут. На прошлой неделе мы ответили на 12.",
+  "sales-support.portfolio.trial.reply":
+    "Оба просроченных запроса поступили на смену. Вечерняя команда согласилась начать на десять минут раньше.",
+  "sales-support.portfolio.trial.steps.0": "Направляйте срочные запросы в службу поддержки",
+  "sales-support.portfolio.trial.steps.1": "Просмотрите первые ответы на 20 запросов",
+  "sales-support.portfolio.trial.steps.2": "Опубликовать обновленный график смен",
+  "hr-admin.decision.title": "Оборудование для первого дня",
+  "hr-admin.decision.question":
+    "После переезда оборудования нам еще нужен один ноутбук. Что нам делать в первую смену?",
+  "hr-admin.decision.options.0": "Аренда настроенного ноутбука на один день",
+  "hr-admin.decision.options.1": "Поменяйте утреннее практическое занятие и введение",
+  "hr-admin.decision.finding":
+    "Четыре полученных нами ноутбука имеют инвентарные бирки. Одному новому сотруднику все еще нужно устройство для утреннего сеанса.",
+  "hr-admin.decision.arguments.0": "Все наставники забронированы на утро. Аренда сохраняет группу вместе.",
+  "hr-admin.decision.arguments.1":
+    "Взятый напрокат ноутбук вернется в полдень. Я могу поменять сеансы, если ИТ-команда проверит это вовремя.",
+  "hr-admin.decision.check": "Перед обучением я сверяю каждую квитанцию с именем сотрудника и номером оборудования.",
+  "hr-admin.decision.steps.0": "Проверьте четыре этикетки оборудования.",
+  "hr-admin.decision.steps.1": "Оборудовать последнее рабочее место",
+  "hr-admin.decision.steps.2": "Проверьте подписанный реестр оборудования",
+  "hr-admin.decision.service": "Аренда и настройка ноутбука на один день",
+  "hr-admin.decision.terms":
+    "В аренду входит установка и сборка. Отмените заказ перед отправкой, если взятый напрокат ноутбук прошел проверку.",
+  "hr-admin.portfolio.inbox": "Услуги для сотрудников",
+  "hr-admin.portfolio.blocked.title": "Северное крыло · Переезд офиса",
+  "hr-admin.portfolio.blocked.update":
+    "Мы переводим 36 сотрудников, но подключено только 32 стола. Четыре сетевых порта все еще отключены.",
+  "hr-admin.portfolio.blocked.reply":
+    "Офисы могут открыться завтра. Может ли ИТ-команда проверить четыре порта, прежде чем мы переедем?",
+  "hr-admin.portfolio.blocked.steps.0": "Подготовьте план рассадки",
+  "hr-admin.portfolio.blocked.steps.1": "Повторно протестируйте четыре сетевых порта.",
+  "hr-admin.portfolio.blocked.steps.2": "Отправьте график переезда",
+  "hr-admin.portfolio.trial.title": "Программа наставничества для менеджеров",
+  "hr-admin.portfolio.trial.update":
+    "Все 12 пар встретились в этом месяце. Девять попросили провести второй раунд для предоставления отзывов.",
+  "hr-admin.portfolio.trial.reply":
+    "Трое наставников вызвались провести ролевую игру. Я забронировал тренировочную комнату.",
+  "hr-admin.portfolio.trial.steps.0": "Сформируйте 12 пар наставников.",
+  "hr-admin.portfolio.trial.steps.1": "Соберите записи первой сессии",
+  "hr-admin.portfolio.trial.steps.2": "Запланируйте упражнение с обратной связью",
+  "legal-procurement.decision.title": "Продление · Сервисные аккаунты",
+  "legal-procurement.decision.question":
+    "Предложение на 300 лицензий оставляет 20 неиспользованными. Мы нашли 24 сервисных аккаунта. О чем нам следует договориться?",
+  "legal-procurement.decision.options.0": "Оставьте 300 и определите исключения",
+  "legal-procurement.decision.options.1": "Добавьте четыре ежемесячные лицензии",
+  "legal-procurement.decision.finding":
+    "Отчет охватывает 280 пользователей. 24 автоматизированных задачи находятся в отдельном файле.",
+  "legal-procurement.decision.arguments.0":
+    "Четыре задачи выполняются только в тестовой среде. Поставщик может указать их в поправке к контракту.",
+  "legal-procurement.decision.arguments.1":
+    "Эти задачи также выполняются во время упражнений по восстановлению. Ежемесячная лицензия покрывает этот период без ежегодных обязательств.",
+  "legal-procurement.decision.check":
+    "Я сравню подписанный список исключений с идентификаторами учетных записей до того, как выйдет уведомление о продлении.",
+  "legal-procurement.decision.steps.0": "Определить автоматические учетные записи",
+  "legal-procurement.decision.steps.1": "Подготовьте альтернативу для четырех аккаунтов",
+  "legal-procurement.decision.steps.2": "Проверьте подписанный список лицензий",
+  "legal-procurement.decision.service": "Четыре временные лицензии на восстановительные тренировки",
+  "legal-procurement.decision.terms":
+    "Цена распространяется на четыре лицензии на один месяц без автоматического продления. Используйте его только в том случае, если освобождение от налога отклонено.",
+  "legal-procurement.portfolio.inbox": "Группа проверки поставщиков",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Отсутствует приложение к контракту",
+  "legal-procurement.portfolio.blocked.update":
+    "Перевозчик пообещал ответить в течение двух часов. В подписанном контракте по-прежнему указано четыре часа.",
+  "legal-procurement.portfolio.blocked.reply":
+    "Покупатель нашел исправленное приложение без подписи. Кто может получить копию, подписанную обеими сторонами?",
+  "legal-procurement.portfolio.blocked.steps.0": "Сравните соглашения об обслуживании",
+  "legal-procurement.portfolio.blocked.steps.1": "Запросить приложение, подписанное обеими сторонами",
+  "legal-procurement.portfolio.blocked.steps.2": "Запишите согласованное время ответа",
+  "legal-procurement.portfolio.trial.title": "Упаковка · Совместный тендер",
+  "legal-procurement.portfolio.trial.update":
+    "Теперь три заявки охватывают одни и те же пять спецификаций. Спред упал с 19% до 6%.",
+  "legal-procurement.portfolio.trial.reply":
+    "Все три участника торгов подтвердили, что цена включает транспорт. Я сохранил их ответы со сравнением.",
+  "legal-procurement.portfolio.trial.steps.0": "Согласуйте пять спецификаций",
+  "legal-procurement.portfolio.trial.steps.1": "Цены уточняйте, включая доставку.",
+  "legal-procurement.portfolio.trial.steps.2": "Отправьте список выбранных поставщиков",
+  "retail-ops.decision.title": "Восточный магазин · Последние 30 заказов",
+  "retail-ops.decision.question":
+    "После перемещения запасов восточному магазину все еще нужно 30 единиц товара. Как клиенты могут забрать свои заказы вовремя?",
+  "retail-ops.decision.options.0": "Один дополнительный фургон до 18:00.",
+  "retail-ops.decision.options.1": "Предложение самовывоза в магазине на станции",
+  "retail-ops.decision.finding":
+    "В восточном магазине 480 подтвержденных заказов и 450 единиц после переноса. В магазине на вокзале имеется ровно 30 единиц товара.",
+  "retail-ops.decision.arguments.0":
+    "Фургон может уехать в 16:20. Одна доставка позволяет всем 30 клиентам сохранить место получения.",
+  "retail-ops.decision.arguments.1":
+    "Многие клиенты проезжают мимо станции по пути домой. Мы могли бы предложить им выбор и переместить только оставшиеся отряды.",
+  "retail-ops.decision.check":
+    "Я буду ограничивать новые заказы до тех пор, пока в каждом самовывозе не будет ровно одна резервация на складе.",
+  "retail-ops.decision.steps.0": "Найдите 30 незарезервированных единиц.",
+  "retail-ops.decision.steps.1": "Запланируйте последние 30 пикапов",
+  "retail-ops.decision.steps.2": "Проверка бронирования по квитанциям",
+  "retail-ops.decision.service": "Восточный магазин · Дополнительный фургон на 30 единиц",
+  "retail-ops.decision.terms":
+    "Все 30 товаров поместятся в один фургон. Чтобы приехать в магазин «Восток» до 18:00, диспетчеру нужен ответ к 16:20.",
+  "retail-ops.portfolio.inbox": "Операционная команда магазина",
+  "retail-ops.portfolio.blocked.title": "Южный магазин · Недостающий возврат",
+  "retail-ops.portfolio.blocked.update":
+    "Кассовый аппарат показывает 18 возвратов. На склад поступило всего 15 позиций.",
+  "retail-ops.portfolio.blocked.reply":
+    "Три обмененных предмета были отправлены на витрину. Может ли вечерняя команда отсканировать свои этикетки?",
+  "retail-ops.portfolio.blocked.steps.0": "Подсчитайте возвращенный товар",
+  "retail-ops.portfolio.blocked.steps.1": "Отследить три тега обмена",
+  "retail-ops.portfolio.blocked.steps.2": "Закройте книгу возвратов",
+  "retail-ops.portfolio.trial.title": "Riverside · Временное открытие магазина",
+  "retail-ops.portfolio.trial.update":
+    "Открытие суда привлекло 260 посетителей. Перенос кассы сократил время ожидания до четырех минут.",
+  "retail-ops.portfolio.trial.reply": "Новые знаки установлены. Я зарезервировал вторую кассу на выходные.",
+  "retail-ops.portfolio.trial.steps.0": "Подготовьте временное хранилище",
+  "retail-ops.portfolio.trial.steps.1": "Измерьте время ожидания при оформлении заказа",
+  "retail-ops.portfolio.trial.steps.2": "Подтвердить штат выходного дня",
+  "consulting-agency.decision.title": "Helios · Изменение объёма работ",
+  "consulting-agency.decision.question":
+    "Даже после повторного использования существующей работы Helios потребуется 18 дополнительных часов. Что мы должны предложить клиенту?",
+  "consulting-agency.decision.options.0": "Сохранить оба семинара и добавить в смету 18 часов",
+  "consulting-agency.decision.options.1": "Заменить один семинар письменным разбором",
+  "consulting-agency.decision.finding":
+    "Теперь мы оцениваем 338 часов вместо согласованных 320. Все дополнительное время предназначено для проведения семинаров и последующей деятельности.",
+  "consulting-agency.decision.arguments.0":
+    "Оба региона хотят обсудить приоритеты лично. Я могу подать отдельный запрос на дополнительные часы.",
+  "consulting-agency.decision.arguments.1":
+    "Оба региона используют один и тот же оценочный лист. Письменный обзор удалит все 18 часов.",
+  "consulting-agency.decision.check":
+    "Я подтвержу результаты в письменной форме, прежде чем резервировать любого посредника.",
+  "consulting-agency.decision.steps.0": "Укажите 18 дополнительных часов отдельно.",
+  "consulting-agency.decision.steps.1": "Выбирайте, что предложить клиенту",
+  "consulting-agency.decision.steps.2": "Получите подписанное соглашение об изменении",
+  "consulting-agency.decision.service": "Helios · Договор со вторым ведущим",
+  "consulting-agency.decision.terms":
+    "Резервируйте координатора только при наличии подписанного приказа об изменении. Письменный обзор не нуждается в сторонней поддержке.",
+  "consulting-agency.portfolio.inbox": "Команда реализации клиентского проекта",
+  "consulting-agency.portfolio.blocked.title": "Люмен · Пропущенные интервью",
+  "consulting-agency.portfolio.blocked.update":
+    "Мы завершили 16 из 20 собеседований. Все четыре оставшихся участника — менеджеры магазинов.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Два магазина предложили встречу перед открытием. Можем ли мы отправить по одному интервьюеру в каждый магазин?",
+  "consulting-agency.portfolio.blocked.steps.0": "Указатель 16 транскриптов",
+  "consulting-agency.portfolio.blocked.steps.1": "Запланируйте собеседования с четырьмя менеджерами магазинов",
+  "consulting-agency.portfolio.blocked.steps.2": "Проверка результатов полевых исследований",
+  "consulting-agency.portfolio.trial.title": "Summit · Семинар по ценообразованию",
+  "consulting-agency.portfolio.trial.update":
+    "Шесть команд протестировали три предложения. Четверо выбрали средний вариант из-за часов поддержки.",
+  "consulting-agency.portfolio.trial.reply":
+    "Я разделил два других ответа. Обе команды хотели более короткие контракты.",
+  "consulting-agency.portfolio.trial.steps.0": "Подготовьте три резюме предложений.",
+  "consulting-agency.portfolio.trial.steps.1": "Провести шесть сессий с клиентами",
+  "consulting-agency.portfolio.trial.steps.2": "Представить варианты цен",
+  "marketing-brand.decision.title": "Поисковая реклама · Аудит возвратов",
+  "marketing-brand.decision.question":
+    "В ходе теста было получено 340 заказов, но 28 возвратов находятся на рассмотрении. Когда мы должны объявить победивший вариант?",
+  "marketing-brand.decision.options.0": "Сообщите о 312 выполненных заказах прямо сейчас",
+  "marketing-brand.decision.options.1": "Подождите 48 часов для подтверждения возврата.",
+  "marketing-brand.decision.finding":
+    "Отмены были исключены перед тестом. После оплаты поступило 28 новых запросов на возврат средств.",
+  "marketing-brand.decision.arguments.0":
+    "Срок размещения рекламы сегодня вечером. Мы можем сообщить консервативную цифру, не увеличивая бюджет.",
+  "marketing-brand.decision.arguments.1":
+    "У контрольной группы был полный период возврата средств. Если мы сейчас остановимся, то будем сравнивать периоды разной длины.",
+  "marketing-brand.decision.check":
+    "Я сопоставлю каждый возврат с идентификатором заказа, прежде чем мы сравним чистый вклад.",
+  "marketing-brand.decision.steps.0": "Отметьте 28 открытых возвратов",
+  "marketing-brand.decision.steps.1": "Установите конец эксперимента",
+  "marketing-brand.decision.steps.2": "Пересчитать взнос после возврата средств",
+  "marketing-brand.decision.service": "Независимый аудит атрибуции продаж",
+  "marketing-brand.decision.terms":
+    "Рецензент согласует обе тестовые группы в течение тех же 48 часов. Никакие дополнительные расходы на рекламу не включены.",
+  "marketing-brand.portfolio.inbox": "Команда кампании",
+  "marketing-brand.portfolio.blocked.title": "Видео летней кампании · Права на использование",
+  "marketing-brand.portfolio.blocked.update":
+    "Из 12 сцен три лицензированы только для социальных сетей. Они также появляются в версии для магазинов.",
+  "marketing-brand.portfolio.blocked.reply":
+    "У меня есть альтернативные записи двух сцен. Сможет ли студия снова снять крупный план?",
+  "marketing-brand.portfolio.blocked.steps.0": "Проверьте 12 видеолицензий",
+  "marketing-brand.portfolio.blocked.steps.1": "Заменить три ограниченные сцены",
+  "marketing-brand.portfolio.blocked.steps.2": "Утвердить версию для магазинов",
+  "marketing-brand.portfolio.trial.title": "Эксперимент с приветственным письмом",
+  "marketing-brand.portfolio.trial.update":
+    "Мы отправили 8000 писем. Более короткая тема увеличила открываемость с 24% до 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "Уровень отказа от подписки остался на уровне 0,2% в обеих группах. Я также проверил предварительный просмотр для мобильных устройств.",
+  "marketing-brand.portfolio.trial.steps.0": "Разделить список подписчиков",
+  "marketing-brand.portfolio.trial.steps.1": "Сравнить доли открытых писем и отписок",
+  "marketing-brand.portfolio.trial.steps.2": "Обновите приветственные письма",
+  "logistics-supply.decision.title": "Погрузочная площадка 3 · Резервные грузовики",
+  "logistics-supply.decision.question":
+    "Только 16 из 32 паллетных мест подтверждены для обратного рейса. Сколько дополнительных грузовиков нам следует зарезервировать на 17:30?",
+  "logistics-supply.decision.options.0": "Зарезервируйте шесть грузовиков и отмените один, когда приедет водитель",
+  "logistics-supply.decision.options.1": "Зарезервируйте пять грузовиков и перевезите 16 поддонов за ночь",
+  "logistics-supply.decision.finding":
+    "Первые 16 мест находятся у вторых ворот. Второй водитель все еще ждет возможности войти.",
+  "logistics-supply.decision.arguments.0":
+    "Мы можем отменить шестой грузовик до 17:00. После этого мы оплачиваем полную стоимость поездки.",
+  "logistics-supply.decision.arguments.1":
+    "В ночном грузовике имеется 16 свободных мест. Поддоны прибудут через час, все еще в течение часа приема.",
+  "logistics-supply.decision.check": "Я сравню сканы ворот со списком груза, прежде чем отменить резервный грузовик.",
+  "logistics-supply.decision.steps.0": "Проверьте первые 16 мест поддонов.",
+  "logistics-supply.decision.steps.1": "Зарезервируйте последние 16 позиций поддонов",
+  "logistics-supply.decision.steps.2": "Сравните журнал ворот со списком грузов.",
+  "logistics-supply.decision.service": "Док 3 · Бронирование шестого грузовика",
+  "logistics-supply.decision.terms":
+    "В наличии одна машина на 16 поддонов. Отмена бесплатно до 17:00, далее оплачивается полная стоимость поездки.",
+  "logistics-supply.portfolio.inbox": "Транспортная координация",
+  "logistics-supply.portfolio.blocked.title": "Маршрут 7 · Отсутствуют квитанции о доставке",
+  "logistics-supply.portfolio.blocked.update":
+    "Из 64 поставок в пяти до сих пор нет подписанной квитанции. Все пять поставок был осуществлен одним и тем же грузовиком.",
+  "logistics-supply.portfolio.blocked.reply":
+    "Сканер водителя был отключен. Может ли депо проверять очередь загрузки перед выставлением счета?",
+  "logistics-supply.portfolio.blocked.steps.0": "Проверить места доставки",
+  "logistics-supply.portfolio.blocked.steps.1": "Восстановить пять подписей",
+  "logistics-supply.portfolio.blocked.steps.2": "Освободите файл биллинга",
+  "logistics-supply.portfolio.trial.title": "Зона B · Маршрут комплектования заказов",
+  "logistics-supply.portfolio.trial.update":
+    "Новый маршрут сократил расстояние ходьбы с 820 до 610 метров на партию заказов.",
+  "logistics-supply.portfolio.trial.reply":
+    "Мы проверили 30 партий, и количество ошибок при комплектации не увеличилось. Ночная смена хочет ту же карту полки.",
+  "logistics-supply.portfolio.trial.steps.0": "Карта пересечений проходов",
+  "logistics-supply.portfolio.trial.steps.1": "Проверка 30 партий заказов",
+  "logistics-supply.portfolio.trial.steps.2": "Поделитесь маршрутом с ночной сменой",
+  "construction-engineering.decision.title": "BOQ-07 · Западный угол",
+  "construction-engineering.decision.question":
+    "После совместной проверки у нас до сих пор нет подписей на 40 м². Как нам проверить претензию на 3400 USD?",
+  "construction-engineering.decision.options.0": "Арендуйте еще одну подъемную платформу для измерений сегодня",
+  "construction-engineering.decision.options.1": "Измерение после снятия строительных лесов",
+  "construction-engineering.decision.finding":
+    "Обе стороны подписали контракт на 1240 из 1280 м². Последние 40 м² находятся за строительными лесами с западной стороны.",
+  "construction-engineering.decision.arguments.0":
+    "Геодезисты все еще находятся на месте. Другая подъемная платформа может добраться до угла до того, как они уйдут.",
+  "construction-engineering.decision.arguments.1":
+    "Леса будут демонтированы через два дня. Мы можем сертифицировать согласованную площадь прямо сейчас и избежать повторной аренды.",
+  "construction-engineering.decision.check":
+    "Я исключим западный угол из сертификата, пока обе стороны не подпишут протокол измерений.",
+  "construction-engineering.decision.steps.0": "Отметьте 40 м² на чертеже фасада.",
+  "construction-engineering.decision.steps.1": "Запланируйте измерения в западном углу",
+  "construction-engineering.decision.steps.2": "Прикрепите подписанные размеры к BOQ-07.",
+  "construction-engineering.decision.service": "Западный угол · Аренда дополнительной площадки",
+  "construction-engineering.decision.terms":
+    "В стоимость входит один день с оператором. Не продлевайте аренду, если мы переносим замеры.",
+  "construction-engineering.portfolio.inbox": "Координация строительной площадки",
+  "construction-engineering.portfolio.blocked.title": "Башня B · Конфликт при установке потолка",
+  "construction-engineering.portfolio.blocked.update":
+    "Обследование выявило перекрытие воздуховода и кабельного лотка на шестом уровне на 60 мм.",
+  "construction-engineering.portfolio.blocked.reply":
+    "Потолочная команда ждет. Могут ли обе команды отметить одно и то же сечение?",
+  "construction-engineering.portfolio.blocked.steps.0": "Измерьте перекрытие",
+  "construction-engineering.portfolio.blocked.steps.1": "Согласовать чертеж поперечного сечения",
+  "construction-engineering.portfolio.blocked.steps.2": "Получить одобрение дизайна",
+  "construction-engineering.portfolio.trial.title": "Вестибюль · Образцы камня",
+  "construction-engineering.portfolio.trial.update":
+    "Владелец выбрал панель B после того, как увидел все три образца при вечернем освещении.",
+  "construction-engineering.portfolio.trial.reply":
+    "Мы с поставщиком запечатали эталонный образец. Номер партии указан на обратной стороне.",
+  "construction-engineering.portfolio.trial.steps.0": "Установите три образца",
+  "construction-engineering.portfolio.trial.steps.1": "Запишите выбор владельца",
+  "construction-engineering.portfolio.trial.steps.2": "Выдать перечень отделочных материалов",
+  "healthcare-clinic.decision.title": "Перчатки · Частичная поставка",
+  "healthcare-clinic.decision.question":
+    "Из 18 упаковок приняли только 12. Как получить ещё 12 упаковок, чтобы довести запас до 120?",
+  "healthcare-clinic.decision.options.0": "Сразу заказать два короба, всего 20 упаковок",
+  "healthcare-clinic.decision.options.1": "Заказать один короб и проверить маркировку оставшихся шести упаковок",
+  "healthcare-clinic.decision.finding":
+    "К 96 упаковкам на складе добавились 12 принятых. Ещё шесть отложили из-за расхождений между маркировкой и накладной.",
+  "healthcare-clinic.decision.arguments.0":
+    "В коробе десять упаковок. С двумя коробами у нас будет 128 упаковок даже без шести спорных.",
+  "healthcare-clinic.decision.arguments.1":
+    "Поставщик может исправить накладную до следующего срока заказа. Если примем все шесть упаковок, с одним новым коробом получится 124.",
+  "healthcare-clinic.decision.check":
+    "Я учту только принятые упаковки. До проверки эти шесть упаковок не войдут в доступный запас.",
+  "healthcare-clinic.decision.steps.0": "Отложить шесть упаковок с расхождениями в маркировке",
+  "healthcare-clinic.decision.steps.1": "Подтвердить число коробов для заказа",
+  "healthcare-clinic.decision.steps.2": "Сверить исправленную накладную",
+  "healthcare-clinic.decision.service": "Перчатки · Доставка второго короба",
+  "healthcare-clinic.decision.terms":
+    "Цена включает отдельную доставку второго короба, если до конца срока мы не сможем принять шесть упаковок.",
+  "healthcare-clinic.portfolio.inbox": "Регистратура поликлиники",
+  "healthcare-clinic.portfolio.blocked.title": "Западное крыло · Двойное бронирование кабинета",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Две бригады забронировали кабинет 5 на одно и то же утро. Кабинет 8 закрыт на ремонт.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "Кабинет 3 свободен после 10 часов. Сможет ли регистратура подтвердить новое расписание до отправки напоминаний?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Пометить двойное бронирование",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Подтвердить замену кабинета",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Опубликуйте обновленное расписание",
+  "healthcare-clinic.portfolio.trial.title": "Рецепция · Тестирование новых вывесок",
+  "healthcare-clinic.portfolio.trial.update":
+    "С тех пор как мы перенесли указатели, количество ежедневных запросов о маршруте сократилось с 36 до 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Волонтёры проверили и выход из лифта. Новая карта написана большими буквами и видна из обеих дверей.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Определите, где посетители теряются",
+  "healthcare-clinic.portfolio.trial.steps.1": "Тестируйте новые знаки",
+  "healthcare-clinic.portfolio.trial.steps.2": "Сдать карту на ресепшн",
+  "education-training.decision.title": "Анализ данных · Расписание практических занятий",
+  "education-training.decision.question":
+    "Двое из четырех студентов, меняющих группы, теперь посещают обязательные занятия одновременно. Как могут присутствовать все 54 студента?",
+  "education-training.decision.options.0": "Расширить практическое занятие для двух студентов",
+  "education-training.decision.options.1": "Найти две пары желающих обменяться местами в группах",
+  "education-training.decision.finding":
+    "У нас 50 мест и два подтвержденных перевода. Двое других студентов не могут пропустить обязательный семинар.",
+  "education-training.decision.arguments.0":
+    "Два компьютера доступны в 18:00. Репетитор мог бы руководить тем же упражнением в тот вечер.",
+  "education-training.decision.arguments.1":
+    "Двое студентов из основной группы спросили о переключении. Я могу проверить оба расписания, прежде чем мы добавим класс.",
+  "education-training.decision.check":
+    "Я проверю, чтобы каждый студент один раз появился в окончательном списке и имел назначенное рабочее место.",
+  "education-training.decision.steps.0": "Найдите конфликты в расписании",
+  "education-training.decision.steps.1": "Забронируйте два альтернативных места",
+  "education-training.decision.steps.2": "Проверьте 54 отдельных назначения рабочих станций.",
+  "education-training.decision.service": "Анализ данных · Вечернее занятие",
+  "education-training.decision.terms":
+    "Вечерний преподаватель будет контролировать два рабочих места и оценивать одно и то же упражнение. Отмените, если оба ученика могут менять группы.",
+  "education-training.portfolio.inbox": "Координация преподавания",
+  "education-training.portfolio.blocked.title": "Весенняя группа · Защита проектов",
+  "education-training.portfolio.blocked.update":
+    "На 24 команды выделено только 20 интервалов для защиты. У последних четырёх команд один руководитель.",
+  "education-training.portfolio.blocked.reply":
+    "Вторая комиссия может начать работу в 14:00. Можно ли взять аудиторию с проектором?",
+  "education-training.portfolio.blocked.steps.0": "Подсчитать доступные интервалы для защиты",
+  "education-training.portfolio.blocked.steps.1": "Забронировать вторую аудиторию для защиты",
+  "education-training.portfolio.blocked.steps.2": "Уведомить все 24 команды",
+  "education-training.portfolio.trial.title": "Курс письма · Обратная связь",
+  "education-training.portfolio.trial.update":
+    "Все 32 проекта получили две рецензии. Студенты привели примеры в 56 из 64 комментариев.",
+  "education-training.portfolio.trial.reply":
+    "Я анонимизировал шесть примеров. Преподаватели могут использовать их на следующем занятии.",
+  "education-training.portfolio.trial.steps.0": "Назначьте рецензентов парами",
+  "education-training.portfolio.trial.steps.1": "Прочитать 64 комментария",
+  "education-training.portfolio.trial.steps.2": "Поделитесь шестью обучающими примерами",
+  "simulated-company.decision.title": "Globex · Резерв лицензий",
+  "simulated-company.decision.question":
+    "Компания Globex подтвердила 250 лицензий и просит ещё 50 в резерв. Как обеспечить запуск в ноябре?",
+  "simulated-company.decision.options.0": "Зарезервируйте 250 лицензий и добавляйте новые по мере необходимости.",
+  "simulated-company.decision.options.1": "Зарезервируйте 300 лицензий и оставьте 50 неактивными.",
+  "simulated-company.decision.finding":
+    "В списке 250 имен. Второй офис может присоединиться в день запуска, но заказ на 50 дополнительных лицензий все еще не подписан.",
+  "simulated-company.decision.arguments.0":
+    "Клиент может подождать один день, чтобы получить дополнительные лицензии. Я бы не стал платить за мощности, которые мы никогда не сможем использовать.",
+  "simulated-company.decision.arguments.1":
+    "Оба офиса проходят обучение одновременно. Резервирование позволяет нам активировать дополнительные лицензии сразу после получения заказа.",
+  "simulated-company.decision.check":
+    "Я исключим из счета 50 дополнительных лицензий. Бронирование не является подписанным заказом.",
+  "simulated-company.decision.steps.0": "Проверьте список из 250 пользователей",
+  "simulated-company.decision.steps.1": "Выберите количество лицензий для резервирования",
+  "simulated-company.decision.steps.2": "Проверка активированных лицензий по подписанному заказу",
+  "simulated-company.decision.service": "Globex · Резерв ещё 50 лицензий",
+  "simulated-company.decision.terms":
+    "Поставщик может зарезервировать 50 неактивных лицензий на 48 часов. Плату за резерв придётся внести, даже если Globex откажется.",
+  "simulated-company.portfolio.inbox": "Обслуживание корпоративных клиентов",
+  "simulated-company.portfolio.blocked.title": "Меридиан · Внедрение системы единого входа",
+  "simulated-company.portfolio.blocked.update":
+    "Из 400 аккаунтов готовы 380. Остальные 20 по-прежнему используют старый домен дочерней компании.",
+  "simulated-company.portfolio.blocked.reply":
+    "Я разделил затронутые аккаунты. Может ли команда каталога подтвердить новые адреса перед запуском?",
+  "simulated-company.portfolio.blocked.steps.0": "Запустите пилотный проект с 400 аккаунтами",
+  "simulated-company.portfolio.blocked.steps.1": "Согласовать 20 адресов",
+  "simulated-company.portfolio.blocked.steps.2": "Подтвердить доступ для каждого офиса",
+  "simulated-company.portfolio.trial.title": "Beacon · Ежеквартальный обзор",
+  "simulated-company.portfolio.trial.update":
+    "После семинаров еженедельное использование выросло с 54% до 81%. Все три офиса теперь проводят свои собственные заседания.",
+  "simulated-company.portfolio.trial.reply":
+    "Заказчик согласился поделиться планом обучения внутри компании. Я добавил заметки региональных руководителей.",
+  "simulated-company.portfolio.trial.steps.0": "Измерьте начальное использование",
+  "simulated-company.portfolio.trial.steps.1": "Обзор всех трех офисов",
+  "simulated-company.portfolio.trial.steps.2": "Представьте план на следующий квартал",
   "team.marker": "Демо",
   "team.greeting": "Добро пожаловать! {brief}",
   "team.spreadsheet": "Вот таблица. «{focus}» в строке 3. Измените F3 и сравните итоги.",
@@ -1032,9 +1577,6 @@ export default {
   "team.decision": "Не выставлять счёт, пока юристы письменно не подтвердят дату начала.",
   "team.check": "Перед выставлением счёта подтвердите с клиентом 250 мест.",
   "team.owner": "Отдел продаж уточнит у Globex число мест. Финансисты сверят дату начала с юристами.",
-  "team.request": "Два экрана для переговорной",
-  "team.requestKind": "Оборудование",
-  "team.requestReason": "Старый погас во время вчерашнего обсуждения. Эти два подходят к нашим креплениям.",
   "team.trip": "Билеты на поезд для визита к клиенту",
   "team.tripKind": "Командировки",
   "team.tripReason":
@@ -1044,52 +1586,28 @@ export default {
   "team.lunchReason":
     "Четырнадцать человек с десяти до четырёх, двое не едят мяса. Кухне нужно точное число до завтрашнего полудня.",
   "team.bookRoom": "Забронировать зал для семинара",
-  "team.sendNotes": "Разослать заметки за прошлую неделю",
   "team.standUp": "Ежедневная планёрка",
   "team.oneOnOne": "Личная встреча: {name}",
   "team.planning": "План на следующую неделю",
-  "team.website": "Новый сайт",
-  "team.websiteOutline": "Структура согласована",
-  "team.websitePages": "Страницы написаны",
-  "team.websiteTrial": "Проба с пятью клиентами",
-  "team.websiteLive": "Запуск",
-  "team.websiteRead": "Ещё раз прочитать новую главную страницу",
-  "team.websiteNote": "Написать сообщение ко дню запуска",
-  "team.newcomers": "Адаптация",
   "team.newcomersList": "Список согласован",
   "team.newcomersAccounts": "Рабочие места и учётные записи готовы",
   "team.newcomersStart": "Выходит первая группа",
   "team.newcomersReview": "Итоги через месяц",
-  "team.newcomersGuide": "Узнать, кто поможет новичкам освоиться",
   "team.newcomersLunch": "Запланировать первый общий обед",
   "team.leave": "Два дня отпуска",
   "team.leaveReason": "Текущие дела переданы, на эти дни ничего не назначено. Я буду на связи по телефону.",
-  "team.translation": "Перевод нового сайта",
-  "team.translationReason":
-    "Девятнадцать страниц на трёх языках, готово за неделю до запуска. Прошлую версию переводил тот же переводчик.",
-  "team.budget": "Бюджет на следующий год",
   "team.budgetTeams": "Цифры от всех команд",
   "team.budgetDraft": "Черновик готов",
   "team.budgetTalk": "Черновик обсуждён",
   "team.budgetFinal": "Бюджет утверждён",
-  "team.budgetRead": "Прочитать черновик бюджета",
   "team.budgetSend": "Отправить всем итоговый бюджет",
-  "team.customerCall": "Звонок с клиентом",
   "team.customerVisit": "Поездка к клиенту",
   "team.designReview": "Обсуждение дизайна",
   "team.interview": "Собеседование",
   "team.teamLunch": "Обед с новыми коллегами",
   "team.workshop": "Семинар",
-  "team.openDemo": "Демонстрация для всех",
   "team.lookBack": "Итоги недели",
-  "team.homeReady": "Новая главная страница на тестовом адресе. Посмотрите её с телефона.",
-  "team.homeFast": "Намного быстрее. Верхняя картинка появляется сразу.",
-  "team.homeFound": "Трое из пяти клиентов нашли цены без подсказок.",
-  "team.homeMissed": "Двое других искали в разделе «Поддержка». Дадим ссылку на цены и там?",
-  "team.homeLinked": "Хорошая мысль. Ссылка уже на месте.",
-  "team.homeGo": "Тогда всё готово. Скажите слово, и я напишу объявление о запуске.",
   "team.lunchNote": "Нас будет четырнадцать. Закажу, как только вы одобрите.",
-  "team.requestNote": "Пока экраны не привезли, я беру на время проектор.",
   "team.tripNote": "Клиент в этот день свободен после двух. Возьму с собой новую презентацию.",
   "team.handoff": "Перед выставлением счёта приложите к заказу подписанное подтверждение.",
   "team.comparison": "Сдвиг на месяц даёт разницу в 13 750 долларов при 250 местах и 16 500 долларов при 300.",

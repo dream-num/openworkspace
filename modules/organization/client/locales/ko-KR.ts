@@ -821,14 +821,15 @@ export default {
   "organization.demo.start": "사례 체험",
   "organization.demo.suggest": "권장 조치 · {action}",
   "organization.demo.teamCleanup":
-    "예시 구성원과 해당 채팅 알림도 삭제되고 내 다이렉트 메시지가 숨겨집니다. 채팅에서 나가고 프로젝트가 보관처리되며 회의와 워크플로는 변경 내용과 함께 삭제됩니다. 채팅 기록은 남을 수 있습니다.",
+    "예시 구성원과 해당 채팅 알림이 삭제되고 내 다이렉트 메시지는 숨겨집니다. 채팅에서 나가고 프로젝트는 보관처리되며 회의와 워크플로는 변경 사항을 포함해 삭제됩니다. 채팅 기록은 남을 수 있습니다. 변경하지 않은 예시 공동작업 받은편지함은 삭제되지만 새 답장이 있으면 유지됩니다.",
   "organization.demo.teamDirect": "{name}님에게 메시지 보내기",
   "organization.demo.teamFlow": "워크플로 초안",
   "organization.demo.teamGroup": "그룹 채팅",
   "organization.demo.teamHeading": "Northstar 팀에 참여",
   "organization.demo.teamIntro":
     "Northstar의 계약 갱신 논의에 참여하거나 다른 업종을 선택하세요. 아무것도 저장하지 않고 사례를 통해 의사결정을 체험할 수 있습니다.",
-  "organization.demo.teamLead": "직원 {count}명이 구성원으로 참여합니다.",
+  "organization.demo.teamLead":
+    "직원 {count}명이 구성원으로 참여합니다. 사용 설정한 앱에 따라 비공개 회의, 프로젝트, 팀 토론 및 워크플로 초안도 추가됩니다.",
   "organization.demo.teamMeetings": "회의",
   "organization.demo.teamMembers": "사용자",
   "organization.demo.teamProject": "프로젝트",
