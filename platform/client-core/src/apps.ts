@@ -7,6 +7,7 @@ import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import type { NotificationSource, NotificationView } from "@open-workspace/core/notification";
+import type { ProgramWork } from "@open-workspace/core/program-work";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { personalOnboardingSteps as orderedSteps } from "@open-workspace/core/setup";
@@ -116,7 +117,8 @@ export interface AccountPage {
   path: string;
   label: string;
   icon?: IconComponent;
-  group: "agents" | "connections";
+  /** The part of personal settings it stands in. Under `account`, the workspace's own pages have the orders 0 to 3. */
+  group: "account" | "agents" | "connections";
   order: number;
   requiresAccounts?: boolean;
   requiresModel?: boolean;
@@ -529,6 +531,11 @@ export interface AppManifest {
     state?: FaceState;
     still?: boolean;
   }>;
+  /**
+   * Draws what a program on the person's own computer does for them, where they asked for it, to them alone (decision
+   * 0152). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
+   */
+  ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */
   AgentIdentityFields?: ComponentType<{
     seed: string;
@@ -553,6 +560,8 @@ export interface AppManifest {
    * manifest stays small.
    */
   count?: () => Promise<number>;
+  /** The address of the first of what waits for the person in the app. Two clicks on the app in a rail go there. */
+  nextWaiting?: () => Promise<string | undefined>;
   /** A panel or file editor can be usable without having its own launcher tile. */
   launcher?: false;
   /** Preferred group for an offered app. Each interface pack controls placement. */

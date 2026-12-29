@@ -1,0 +1,15 @@
+{
+  "texts": {
+    "catalogs": ["modules/copilot/client", "platform/client-core/src/i18n", "platform/client-core/src/i18n/actions"],
+    "families": [
+      ["copilot.", "copilot."],
+      ["workspace.capability.", "copilot.capability."],
+      ["workspace.feedback.", "copilot.rating."],
+      ["workspace.attention.", "copilot.attention."],
+      ["workspace.search.", "copilot.find."],
+      ["workspace.voice.", "copilot.hear."],
+      ["workspace.agentAvatar.", "copilot.whose."]
+    ],
+    "without": ["copilot.admin.", "copilot.app.", "copilot.kind."]
+  }
+}

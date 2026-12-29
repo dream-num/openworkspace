@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Sprawdź źródła wiedzy",
   "models.assets.remember": "Zapisz w pamięci",
   "models.assets.outdated": "Preferencja się zmieniła. Sprawdź najnowsze sugestie.",
+  "models.assets.replaced": "Ta sugestia jest nieaktualna. Sprawdź najnowsze sugestie.",
+  "models.assets.remembered": "Zapisano w pamięci.",
   "models.assets.expired": "Wygasło",
   "models.assets.transferred": "Twój dział się zmienił. Naucz się metody ponownie w nowej roli.",
   "models.assets.project": "Pierwotny projekt jest w archiwum lub niedostępny. Sprawdź przydział.",
@@ -828,7 +830,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Zapisano jako wyłączoną wersję roboczą w aplikacji Przepływy. Sprawdź ją i włącz, gdy będzie gotowa.",
   "models.mine.lead":
-    "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale, zarządzaj sprzeciwami i przejrzyj propozycje osobistych umiejętności lub przepływów.",
+    "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale i zarządzaj sprzeciwami.",
   "models.mine.noContentApps": "We wszystkich aplikacjach wyłączono zbieranie treści.",
   "models.mine.noModelBody":
     "W tym obszarze roboczym nie skonfigurowano modelu AI, więc zbieranie danych treningowych, propozycje i zarządzanie opiniami są nieaktywne.",

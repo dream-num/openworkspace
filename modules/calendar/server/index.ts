@@ -75,7 +75,7 @@ import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
-import { calendarAccess, EVENT } from "./access.ts";
+import { calendarAccess, EVENT, isMeeting, ownTime } from "./access.ts";
 import { originEvents } from "./attachments.ts";
 import { appointmentCapabilities, scheduleChanged } from "./booking-schedules.ts";
 import { memoryCalendarCoexistence } from "./coexistence-memory.ts";
@@ -1172,7 +1172,7 @@ export const calendar: ServerModule = {
     });
     services.provide(CALENDAR_OOO_PORT, {
       async isOutOfOffice(workspace, userId, at) {
-        const cals = await repository.calendars(workspace, userId);
+        const cals = (await repository.calendars(workspace, userId)).filter(ownTime);
         if (cals.length) {
           const calIds = cals.map((c) => c.id);
           const windowEvents = await repository.events(workspace, calIds, at - 86_400_000, at + 86_400_000);
@@ -1205,7 +1205,8 @@ export const calendar: ServerModule = {
         return { outOfOffice: false };
       },
       async availability(workspace, userId, at) {
-        const cals = await repository.calendars(workspace, userId);
+        const owned = await repository.calendars(workspace, userId);
+        const cals = owned.filter(ownTime);
         const primary = cals.find((c) => c.primary) ?? cals[0];
         const hoursRec = await repository.businessCalendar(workspace, `person:${userId}`);
         const hoursVer = hoursRec
@@ -1249,13 +1250,18 @@ export const calendar: ServerModule = {
         let focusUntil: number | undefined;
         let inMeeting = false;
 
-        const calIds = cals.map((c) => c.id);
-        const [ownedEvents, invitedEvents] = await Promise.all([
-          calIds.length ? repository.events(workspace, calIds, at - 86_400_000, at + 86_400_000) : Promise.resolve([]),
+        const eventsOf = (ids: string[]) =>
+          ids.length ? repository.events(workspace, ids, at - 86_400_000, at + 86_400_000) : Promise.resolve([]);
+        const [ownedEvents, sharedEvents, projectEvents, invitedEvents] = await Promise.all([
+          eventsOf(cals.map((c) => c.id)),
+          eventsOf(owned.filter((c) => !ownTime(c)).map((c) => c.id)),
+          repository.projectEventsBy(workspace, userId, at - 86_400_000, at + 86_400_000),
           repository.invitations(workspace, userId, at - 86_400_000, at + 86_400_000).catch(() => []),
         ]);
+        // Free and busy counts the same: of what stands in a shared calendar, only the meetings this person called.
+        const called = [...sharedEvents, ...projectEvents].filter((ev) => ev.createdBy === userId && isMeeting(ev));
         const seenEventIds = new Set<string>();
-        const allEvents = [...ownedEvents, ...invitedEvents].filter((ev) => {
+        const allEvents = [...ownedEvents, ...called, ...invitedEvents].filter((ev) => {
           if (seenEventIds.has(ev.id)) return false;
           seenEventIds.add(ev.id);
           return true;

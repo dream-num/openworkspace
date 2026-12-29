@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Revisar fuentes de conocimiento",
   "models.assets.remember": "Guardar en la memoria",
   "models.assets.outdated": "La preferencia cambió. Revisa las últimas sugerencias.",
+  "models.assets.replaced": "Esta sugerencia ya no está al día. Revisa las últimas sugerencias.",
+  "models.assets.remembered": "Guardado en la memoria.",
   "models.assets.expired": "Caducado",
   "models.assets.transferred": "Cambiaste de departamento. Vuelve a aprender el método en tu nuevo puesto.",
   "models.assets.project": "El proyecto original está archivado o no disponible. Comprueba tu asignación.",
@@ -826,7 +828,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Se guardó como borrador desactivado en Flujos. Revísalo y actívalo cuando esté listo.",
   "models.mine.lead":
-    "Tu trabajo nunca se usa para evaluarte individualmente. Consulta los ajustes de captura de tu departamento, gestiona tus exclusiones y revisa propuestas de habilidades o flujos personales.",
+    "Tu trabajo nunca se usa para evaluarte individualmente. Consulta los ajustes de captura de tu departamento y gestiona tus exclusiones.",
   "models.mine.noContentApps": "La captura de contenido está desactivada en todas las aplicaciones.",
   "models.mine.noModelBody":
     "Este espacio no tiene un modelo de IA configurado, por lo que la captura de datos de aprendizaje, las propuestas y los controles de opinión están inactivos.",

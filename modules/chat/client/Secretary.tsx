@@ -1,13 +1,13 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { MESSAGE, SECRETARY_TASK } from "@open-workspace/chat-contracts";
-import type { ChatMessage, ChatPost, ConversationView, Mention } from "@open-workspace/chat-contracts";
+import type { ChatMessage, ChatPerson, ChatPost, ConversationView, Mention } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { ListChecks } from "@open-workspace/client-core/ui/icons";
+import { Check, CircleAlert, ListChecks } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { requestOperations } from "@open-workspace/core/request";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
@@ -16,8 +16,12 @@ import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useR
 import type { ReactNode } from "react";
 import { chatApi } from "./api";
 import { conversationHref, useHomePane } from "./home-pane";
+import { useWorkFor } from "./SecretaryWork";
+import { MessageText } from "./Text";
 
 const SecretaryResources = lazy(() => import("./SecretaryResources"));
+/** A draft names no one: its mentions are made when it is sent. */
+const nobody = new Map<string, ChatPerson>();
 
 export function GroupSecretarySetting({
   conversation,
@@ -246,17 +250,37 @@ export function SecretaryShortcut() {
   );
 }
 
-export function SecretaryResponses({ message, mention }: { message: ChatMessage; mention: Mention }) {
+/**
+ * How the assistant answers a mention for everybody there: its face and a sign once it has taken it up, and dots while
+ * it is at it. For the person who asked, the dots open what it does.
+ */
+export function SecretaryResponses({
+  message,
+  mention,
+  own,
+}: {
+  message: ChatMessage;
+  mention: Mention;
+  /** The reader asked, and it is their assistant. */
+  own?: boolean;
+}) {
   const t = useT();
   const [hover, setHover] = useState(false);
   const name = message.text.slice(mention.start + 1, mention.start + mention.length);
   const label = t("chat.secretary.identity", { name, owner: message.sender.name });
   const received = t("chat.secretary.received", { name });
   const avatar = { agentId: mention.ref.id, agentName: name, face: mention.secretaryFace };
+  const { sender } = message;
+  const picture = sender.kind === "person" ? sender.picture : undefined;
   const profile = (
     <>
       <BasePopover.Arrow className="ch-readers-arrow" />
-      <AgentAvatar {...avatar} size={36} still />
+      <AgentAvatar
+        {...avatar}
+        size={36}
+        still
+        owner={{ kind: "person", id: sender.id, name: sender.name, ...(picture && { picture }) }}
+      />
       <div>
         <strong dir="auto">{name}</strong>
         <span>{t("chat.secretary.profile", { owner: message.sender.name })}</span>
@@ -295,7 +319,49 @@ export function SecretaryResponses({ message, mention }: { message: ChatMessage;
       >
         {profile}
       </Popover>
+      {own ? (
+        <SecretaryProgress message={message} name={name} />
+      ) : (
+        message.secretary === "working" && <Dots label={t("chat.secretary.working", { name })} />
+      )}
     </>
+  );
+}
+
+const Dots = ({ label }: { label?: string }) => (
+  <span
+    className="ch-secretary-dots"
+    {...(label ? { role: "img", "aria-label": label, title: label } : { "aria-hidden": true })}
+  >
+    <i />
+    <i />
+    <i />
+  </span>
+);
+
+function SecretaryProgress({ message, name }: { message: ChatMessage; name: string }) {
+  const t = useT();
+  const found = useWorkFor(message.id);
+  if (!found) return message.secretary === "working" && <Dots label={t("chat.secretary.working", { name })} />;
+  const { work, going, open, fold } = found;
+  // What a program did stays under the message as a line of its own.
+  if (!going && work.deviceName) return null;
+  const failed = work.state === "failed";
+  const label = t(going ? "chat.secretary.working" : failed ? "chat.secretary.unfinished" : "chat.secretary.finished", {
+    name,
+  });
+  return (
+    <button
+      type="button"
+      className="ch-secretary-progress"
+      data-state={work.state}
+      aria-expanded={open}
+      aria-label={label}
+      title={label}
+      onClick={fold}
+    >
+      {going ? <Dots /> : failed ? <CircleAlert size={16} aria-hidden /> : <Check size={16} aria-hidden />}
+    </button>
   );
 }
 
@@ -327,9 +393,14 @@ export function SecretaryReview({ message }: { message: string }) {
       setPending(false);
     }
   }
+  // A reply is shown as it will stand in the conversation, with its marks drawn.
   const body = (
     <div dir="auto" className="ch-secretary-content">
-      {review.text}
+      {review.poll || review.survey ? (
+        review.text
+      ) : (
+        <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me="" />
+      )}
     </div>
   );
   const destination = t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", {

@@ -6,7 +6,7 @@ import { displayMoney, displayNumber } from "@open-workspace/client-core/localiz
 import { displayDate } from "@open-workspace/client-core/model";
 import { ensurePanelOpen, useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -1399,7 +1399,7 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
                         onClick={() => void test(connection)}
                         aria-label={t("models.connections.testName", { name: connection.name })}
                       >
-                        <RotateCw size={16} />
+                        <RefreshCw size={16} />
                         {testing === connection.id ? t("models.connections.testing") : t("models.connections.test")}
                       </button>
                       <button

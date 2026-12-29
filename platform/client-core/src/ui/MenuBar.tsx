@@ -256,7 +256,7 @@ export function MenuBar<C>({
 }
 
 /** Flattens menu groups into a single dropdown list while keeping Help tucked as a submenu at the end. */
-function flattenMenuGroups<C>(groups: MenuGroup<C>[], leading: MenuEntry<C>[] = []): MenuEntry<C>[] {
+export function flattenMenuGroups<C>(groups: MenuGroup<C>[], leading: MenuEntry<C>[] = []): MenuEntry<C>[] {
   const result: MenuEntry<C>[] = [];
   const append = (entries: MenuEntry<C>[]) => {
     const visible = entries.filter((entry) => entry === "separator" || entry.inMenu !== false);

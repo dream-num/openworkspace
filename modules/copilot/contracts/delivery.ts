@@ -1,4 +1,5 @@
 import type { ErrorCode } from "@open-workspace/core/errors";
+import { DEVICE_ACT } from "./devices.ts";
 import type { RunStep } from "./runs.ts";
 
 /** A caller's independent checklist. A receipt proves a save, not the contents of a file. */
@@ -120,8 +121,10 @@ function recovery(step: Step): Delivery["recovery"] {
   };
 }
 
-export function delivery(state: string, steps: Step[], expected?: ExpectedFile[], actual?: DeliveryFile[]): Delivery {
+export function delivery(state: string, all: Step[], expected?: ExpectedFile[], actual?: DeliveryFile[]): Delivery {
   if (state === "running" || state === "waiting" || state === "cancelled") return { taskOutcome: state };
+  // A program on the person's computer tries another way by itself. A command that failed there is no fault of the task.
+  const steps = all.filter((step) => step.capability !== DEVICE_ACT);
   const resolved = resolvedInputCorrections(steps);
   const faults = steps.filter((step) => step.outcome !== "done" && !resolved.has(step.call));
   const issue = faults.find((step) => recovery(step)?.writeState === "unknown") ?? faults.at(-1);

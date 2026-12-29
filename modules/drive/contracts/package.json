@@ -8,6 +8,8 @@
   "exports": {
     ".": "./index.ts",
     "./testing": "./testing.ts",
+    "./transfer": "./transfer.ts",
+    "./transfer.example.json": "./transfer.example.json",
     "./uploads": "./uploads.ts"
   },
   "dependencies": {

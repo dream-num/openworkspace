@@ -980,6 +980,10 @@
   padding: 16px 0;
   border-top: 1px solid var(--ow-color-outline-variant);
 }
+.fl-terminal-list output {
+  display: block;
+  margin-block-start: 12px;
+}
 .fl-terminal-list p {
   margin: 6px 0 12px;
   color: var(--ow-color-on-surface-variant);
@@ -4128,6 +4132,13 @@ label.fl-field,
 .fl-editor .fl-grip {
   inset-inline-end: 44px;
   top: calc(50% - 12px);
+}
+/* What is wrong stands under the step, and these stay in the step's own line beside its sign. */
+.fl-editor .fl-card:has(> .fl-card-finding) > .fl-step-menu {
+  top: 16px;
+}
+.fl-editor .fl-card:has(> .fl-card-finding) > .fl-grip {
+  top: 20px;
 }
 @container (max-width: 400px) {
   .fl-edit-tools {

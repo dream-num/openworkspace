@@ -172,6 +172,16 @@ test("mixed categories unfold by type and the legend isolates a branch", async (
     () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   );
   await page.screenshot({ path: info.outputPath("categories.png"), animations: "disabled" });
+  // Where the legend needs more lines, they take their room from the map and hide nothing of it.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 400, height: 900 });
+  await expect
+    .poll(async () => {
+      const [map, names] = [await page.locator(".sigma-container").boundingBox(), await legend.boundingBox()];
+      return map && names && names.height > 50 ? Math.round(map.y + map.height - names.y) : undefined;
+    })
+    .toBe(36);
+  await page.setViewportSize(size);
   await legend.getByRole("button", { name: /Task/ }).click();
   await expect(page.locator(".pg-filters > span")).toContainText("24");
   await expect(page.locator(".pg-proof a")).toHaveAttribute("href", /^#\/tasks\/item\//);

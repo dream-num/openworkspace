@@ -1,4 +1,5 @@
 import { CONVERSATION, CONVERSATION_SUBJECT, INBOX, MESSAGE } from "@open-workspace/chat-contracts";
+import { MESSAGE_STYLE_RESOURCE } from "@open-workspace/chat-contracts/message-style";
 import { rank, roles } from "@open-workspace/core/access";
 import type { Role } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -18,6 +19,7 @@ import { spaceReaderDelegation } from "./space-reader.ts";
  *
  * - a conversation is read by its active members, and by a guest only where guests may be while the organization
  *   lets guests use Chat; nobody else learns it exists;
+ * - that the organization's message style changed is told to its members, guests among them, who read Chat in it too;
  * - a person's inbox, their read positions, notifications and preferences, is theirs alone (CHAT-081);
  * - a conversation is a subject of grants (decision 0026): a file granted to it reaches its members, a guest no
  *   further than the organization's guest policy, and stops reaching whoever leaves (CHAT-041, CHAT-065).
@@ -185,6 +187,19 @@ export function registerChatAccess(
         });
       }
       return placements;
+    },
+  });
+
+  authorization.register({
+    type: MESSAGE_STYLE_RESOURCE,
+    async resolve(workspace, ids, context) {
+      const member =
+        context.workspace === workspace &&
+        ids.includes(workspace) &&
+        (await rolesOf(workspace, [context.actor.id])).has(context.actor.id);
+      return new Map(
+        member ? [[workspace, { owner: "system", parents: [], boundary: { id: workspace, role: "viewer" } }]] : [],
+      );
     },
   });
 

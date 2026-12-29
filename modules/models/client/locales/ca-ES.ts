@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Revisa les fonts de coneixement",
   "models.assets.remember": "Desa a la memòria",
   "models.assets.outdated": "La preferència ha canviat. Consulta els suggeriments nous.",
+  "models.assets.replaced": "Aquest suggeriment ja no està al dia. Consulta els suggeriments nous.",
+  "models.assets.remembered": "S’ha desat a la memòria.",
   "models.assets.expired": "Caducat",
   "models.assets.transferred": "Has canviat de departament. Torna a aprendre el mètode al lloc nou.",
   "models.assets.project": "El projecte original està arxivat o no està disponible. Comprova l’assignació.",
@@ -826,7 +828,7 @@ export default {
   "models.mine.flowDisabledNote":
     "S’ha desat com a esborrany desactivat a Fluxos. Revisa’l i activa’l quan estigui a punt.",
   "models.mine.lead":
-    "La teva feina no s’utilitza mai per avaluar-te individualment. Consulta les opcions de captura del departament, gestiona les exclusions i revisa propostes d’habilitats o fluxos personals.",
+    "La teva feina no s’utilitza mai per avaluar-te individualment. Consulta les opcions de captura del departament i gestiona les exclusions.",
   "models.mine.noContentApps": "La captura de contingut està desactivada a totes les aplicacions.",
   "models.mine.noModelBody":
     "Aquest espai no té cap model d’IA configurat, de manera que la captura de dades d’aprenentatge, les propostes i els controls d’opinió estan inactius.",

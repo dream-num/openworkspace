@@ -119,7 +119,7 @@ The optional file covers service (DS2, `services/covers`) added `pdfjs-dist` 6.5
 
 The image editor's export on the server (P1.3, [decision 0103](decisions/0103-pictures-drawn-by-the-covers-service.md)) added `utif2` 4.1.0 (MIT) with `pako` 1.0.11 (MIT and Zlib) on 2026-12-11 in the same service's own `package.json` and lockfile, to read TIFF pictures; both are plain JavaScript. It decodes and draws every other picture with the service's `@napi-rs/canvas`, whose published list of contents was read for macOS arm64 and Linux x64: permissive licenses, MPL-2.0 for four crates used as published, and no HEVC decoder. The service reads HEIC only through a program its operator installs and names; the project ships, downloads and tests with none (point 4 of [decision 0019](decisions/0019-licenses.md)). Checked by `node scripts/licenses.mjs --service services/covers`.
 
-The Workspace Agent's face (WA1) brought `open-bot-avatar` 0.4.0 on 2026-11-25 (MIT, by Dominik Scholz, no dependencies; [decision 0061](decisions/0061-the-agents-face-is-an-open-bot-avatar.md)), pinned to that version. It validates a face's definition and draws it, still as SVG on the server and alive on a canvas in the page, which loads it with `import()` apart from the first script.
+The Workspace Agent's face (WA1) brought `open-bot-avatar` 0.4.0 on 2026-11-25 (MIT, by Dominik Scholz, no dependencies; [decision 0061](decisions/0061-the-agents-face-is-an-open-bot-avatar.md)), pinned to that version. It validates a face's definition and draws it, still as SVG on the server and alive on a canvas in the page, which loads it with `import()` apart from the first script. The desktop client holds the shapes as data worked out by the package, and its motion written in Rust ([design](../apps/desktop/DESIGN.md#the-agents-faces)); the client's package carries the license's text.
 
 The cluster's bus (N3) brought `redis` 6.4.0 on 2026-11-25 (MIT, node-redis; [decision 0017](decisions/0017-several-machines.md)), pinned to that version, for the bus on the Redis protocol to Valkey, standalone or in cluster mode, whose cluster client speaks sharded pub/sub. It brings `@redis/client`, `@redis/json`, `@redis/bloom`, `@redis/search` and `@redis/time-series` 6.4.0 (MIT), with no further dependencies; only `platform/server-core` loads it, with `import()`, and only on a machine whose `WORKSPACE_BUS` names a server.
 
@@ -142,6 +142,44 @@ Native mail interoperability tests use `imapflow` 2.15.2 (MIT) and `nodemailer` 
 Accessibility end-to-end verification (BP47) uses `@axe-core/playwright` 4.14.1 (MPL-2.0, devDependency only), which brings `axe-core` 4.14.1 (MPL-2.0) with no other dependencies. Both are used unmodified as published ([decision 0019](decisions/0019-licenses.md)) and never enter the production client or server build.
 
 The [Live transport experiment](../engines/network/examples/live_gateway.rs) uses `tokio-tungstenite` 0.28.0 (MIT) and its WebSocket implementation `tungstenite` 0.28.0 (MIT or Apache-2.0) as Cargo development dependencies. They handle framing, masking, fragmentation and close handshakes on an upgraded Hyper stream. The example stays outside the installation. Mail and the example share existing Tokio, Axum, Hyper and hyper-util components under MIT. The [engine inventory](../engines/crates.json) records the transitive licenses.
+
+The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/0139-native-desktop-client.md)) is a Cargo workspace of its own. Its crates enter no other part. [Its policy](../apps/desktop/deny.toml) refuses GPL, AGPL, LGPL and source-available licenses, and [its workflow](../.github/workflows/desktop.yml) runs cargo-deny.
+
+| Crate | Used for | License |
+| --- | --- | --- |
+| `gpui`, `gpui_platform`, `gpui_platform_apple` 0.3.0 | Windows, drawing, text and input on the three systems | Apache-2.0 |
+| `gpui-component`, `gpui-base` 1.1.0 | Text fields with input methods, buttons and the later lists and dialogs. GPUI has none of its own | Apache-2.0 |
+| `ureq` 3.6, `rustls` 0.23 | HTTPS with the system's own certificates | MIT or Apache-2.0; Apache-2.0, ISC or MIT |
+| `rustls-platform-verifier` 0.7, `tungstenite` 0.30 | The live channel over WebSocket, with the same trust store as the calls | MIT or Apache-2.0 |
+| `rusqlite` 0.44 with SQLite | The cache on the computer | MIT, and SQLite is in the public domain |
+| `gpui-kit-assets` 1.1.0 | The icons `gpui-component`'s own controls draw | Apache-2.0, and the icons ISC |
+| `jiff` 1 | Times in the person's time zone, as `gpui-component` has them | MIT or Unlicense, used under MIT |
+| `image` 0.25, `anyhow` 1, `futures-channel`, `futures-util` 0.3 | The tour's pictures; errors of the icon source; answers on their way to the window | MIT or Apache-2.0 |
+| `keyring-core` 1 with `apple-native-keyring-store` 1, `windows-native-keyring-store` 1 and `zbus-secret-service-keyring-store` 2 | The system's keychain | MIT or Apache-2.0 |
+| `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0146](decisions/0146-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
+| `gpui-webview` 1.1.0, `wry` 0.57, `webview2-com` 0.39, `webkit2gtk` 2.0, `gtk` 0.18, `gdkx11` 0.18, `x11` 2.21 | The system's web view on Windows and Linux, and the windows it stands in | Apache-2.0; Apache-2.0 or MIT; MIT for the rest |
+| `html5ever` 0.27, `markup5ever_rcdom` 0.3, `tempfile` 3 | Reads the HTML of a mail so that the client can draw it itself, and of a page the assistant wrote so that nothing in it runs; attachments on their way to another program | MIT or Apache-2.0 |
+| `hayro` 0.10 | Draws the pages of a PDF in a file's preview | Apache-2.0 or MIT |
+| `notify` 9, `file-id` 0.2, `rustix` 1, `windows` 0.62 and `windows-sys` 0.61, `icu_normalizer` 2, `mime_guess` 2, `fastrand` 2 | The sync folder: what changes in it, which file is which after a move, files that Windows fetches when they are opened, file names as every system writes them, media types | CC0-1.0; MIT or Apache-2.0; MIT or Apache-2.0; MIT or Apache-2.0; Unicode-3.0; MIT; Apache-2.0 or MIT |
+| `objc2` 0.6 with `block2`, `dispatch2` and the frameworks' crates, `raw-window-handle` 0.6, `tokio` 1, `zune-jpeg` 0.5 | The Mac's own web view, camera and pictures; the engine's threads; pictures of a camera that sends JPEG | MIT, Zlib or Apache-2.0; MIT, Apache-2.0 or Zlib; MIT; MIT, Apache-2.0 or Zlib |
+| `sha2`, `base64`, `getrandom`, `url`, `serde`, `serde_json`, `sys-locale`, `futures-channel`, `futures-util` | The hand-over's secret, addresses, JSON, the system's language | MIT or Apache-2.0 |
+| `libwebrtc` 0.5.2 and `webrtc-sys` 0.4.2, with Google's WebRTC as LiveKit builds it | Calls: connections, formats, echo cancellation, the sound devices and the capture of screens. On Linux its libvpx and Opus write and read recordings as well | Apache-2.0; WebRTC BSD-3-Clause, with parts under BSD, MIT, ISC, Apache-2.0 and zlib licenses |
+| `objc2-av-foundation` 0.3, `nokhwa` 0.10 with `v4l` 0.14 | The camera, on a Mac and on Windows and Linux | MIT, Apache-2.0 or Zlib; Apache-2.0; MIT |
+| `cpal` 0.18 with `coreaudio-rs` 0.14 and `alsa` 0.11 | The microphone and the speaker for a voice message, by the system's own library. On Linux it is linked to the system's `libasound` | Apache-2.0; MIT or Apache-2.0 |
+| `objc2-screen-capture-kit` 0.3 with `objc2-avf-audio`, `objc2-core-audio-types` and the frameworks' crates, `windows` 0.62, `x11rb` 0.13, `ashpd` 0.14 | Pictures of the screen, and recordings with the system's own encoders and decoders, on macOS, Windows, X11 and Wayland | Zlib, Apache-2.0 or MIT; MIT or Apache-2.0; MIT or Apache-2.0; MIT |
+| `objc2-user-notifications`, `objc2-app-kit`, `objc2-foundation` 0.3, `block2` 0.6, `windows` 0.62, `zbus` 6 | The system's notifications with their buttons, and the number on the client's icon, on macOS, Windows and Linux. GPUI brings all of them | Zlib, Apache-2.0 or MIT; MIT; MIT or Apache-2.0; MIT |
+| `usvg` 0.49 | Tells where a part of an emoji's drawing lies, to move it. GPUI draws with the same version | Apache-2.0 or MIT |
+| `nanomp3` 0.2 | Reads the MP3 a model's voice answers. minimp3 in Rust, without a library in another language | MIT or Apache-2.0 |
+| `regex` 1 | The expression that an answer to a form has to fit, checked before it is sent as on the page. GPUI brings the same version | MIT or Apache-2.0 |
+| `flate2` 1.1 | A language's texts, which the workspace sends compressed ([decision 0155](decisions/0155-the-desktop-clients-languages.md)). The `image` crate brought it already | MIT or Apache-2.0 |
+
+The client's `ring`, `semver` and `windows-registry`, which others bring too, check updates and register the client on Windows (Apache-2.0 and ISC; MIT or Apache-2.0). `backtrace` 0.3 finds the places of a crash and `libc` 0.2 the system's own calls (both MIT or Apache-2.0). `winresource` 0.1 (MIT) puts the icon into the program for Windows when it is built. Each package holds the texts of the licenses its programs are made of, in `THIRD-PARTY-LICENSES.txt`. NSIS (zlib) makes the Windows installer in the workflow, and its small runtime is in the installer.
+
+WebView2 on Windows and WebKitGTK (LGPL) on Linux are parts of the system. The client calls them and no package holds them.
+
+Three crates they bring are MPL-2.0 and are used unmodified as published: `cbindgen` (build tool on macOS), `dwrote` (fonts on Windows) and `option-ext` (directories).
+
+The build of `webrtc-sys` fetches WebRTC, 110 to 270 MB for each system, from the release of `livekit/rust-sdks` that this version names. The archive holds FFmpeg's `libavcodec` for one decoder of H.264, under the LGPL. The client defines the few functions that decoder calls, so the linker takes none of it, and [a test](../apps/desktop/engine/src/library/without_ffmpeg.rs) looks for it in the linked program. A Mac decodes H.264 with its own decoder. The archive's `LICENSE.md` has the notices of the other parts. The client's packages do not hold it yet. The other crates calls bring are MIT, Apache-2.0, BSD-3-Clause, Zlib or CC0-1.0.
 
 ## Planned
 
@@ -166,7 +204,7 @@ What the designs name, with the license it comes under. "Ours" is code or binari
 | `open-workspace-mail` (`services/mail`) | Native self-hosted multi-tenant mail engine (E1, [decision 0105](decisions/0105-native-rust-mail-engine.md)) | Apache-2.0 (permissive Rust crates enforced by `cargo-deny` in `services/mail/deny.toml`) | Ours | Built in-repo under `services/mail/` |
 | `@ag-ui/core` | Copilot's events as AG-UI 1.0 (C1) | MIT | Ours | Installed with C1, above |
 | `@earendil-works/pi-agent-core`, `pi-ai`, `pi-schema` | The Workspace Agent's runtime, every model call going through the models module (C1, [decision 0041](decisions/0041-agent-runtime-pi.md)); `pi-ai` installs `openai` and `@google/genai` (Apache-2.0), `@anthropic-ai/sdk` (MIT) and `@aws-sdk/client-bedrock-runtime` (Apache-2.0), which are never loaded | MIT | Ours | Installed with C1, above |
-| `open-bot-avatar`, and the sixteen definitions of its repository's gallery copied as data | The agents' faces, living and still (WA1, [decision 0061](decisions/0061-the-agents-face-is-an-open-bot-avatar.md)) | MIT, for the package and the gallery; no dependencies | Ours | Installed on 2026-11-25, 0.4.0, pinned; the page loads it with `import()`, never in the first script |
+| `open-bot-avatar`, and the sixteen definitions of its repository's gallery copied as data | The agents' faces, living and still (WA1, [decision 0061](decisions/0061-the-agents-face-is-an-open-bot-avatar.md)) | MIT, for the package and the gallery; no dependencies | Ours | Installed on 2026-11-25, 0.4.0, pinned; the page loads it with `import()`, never in the first script. The desktop client has its shapes as data and its motion in Rust |
 | `@napi-rs/canvas` 1.2.1 | Draw Form thumbnails as WebP, and decode and draw image files' pictures, in the optional covers service without Chromium | MIT | Ours | Already installed by PDF.js in the service. The platform-specific binary is approximately 28 MB on macOS arm64. The main install is unchanged. |
 | `@resvg/resvg-wasm` 2.6.2 | Render the existing agent SVG as a 96px PNG for notification providers and chat cards | MPL-2.0, distributed unmodified; no runtime dependencies | Ours | 967,004 bytes packaged, 2,526,600 bytes unpacked. The Node server loads the portable WebAssembly renderer on the first PNG request. |
 | `@kenjiuno/msgreader` | Reading an attached Outlook `.msg` in place (E4, MAIL-040); brings `iconv-lite` (MIT) and `@kenjiuno/decompressrtf` (BSD-2-Clause) | Apache-2.0 | Ours | Installed on 2026-11-25, 1.29.0, pinned; loaded on the server with `import()` only when a `.msg` is previewed |
@@ -187,7 +225,7 @@ What the designs name, with the license it comes under. "Ours" is code or binari
 
 ## Models
 
-Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset.
+Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset, and the desktop client has it built in.
 
 Weights are licensed apart from the code that runs them. The optional services' catalogs offer only models whose license allows commercial use, and record each one's source, version and license.
 

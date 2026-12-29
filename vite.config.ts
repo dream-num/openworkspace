@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { Plugin, ViteDevServer, PreviewServer } from "vite";
+import { desktopLanguages, desktopParts, desktopTexts } from "./scripts/desktop-texts.ts";
 
 // The workspace server (pnpm serve) converts Office and PDF files. Development and preview reach it under the
 // page's own origin, so the exchange clients need no cross-origin setup.
@@ -79,6 +80,76 @@ function interfacePackManifestPlugin(): Plugin {
 }
 
 /**
+ * Lists where the build put the pictures of the templates, whose names carry their content's hash: `sheet/target`,
+ * `site/folio`. A client that is no page asks for `/starter-covers.json` and has them from here, instead of bringing
+ * its own copies along.
+ */
+function starterCoversPlugin(): Plugin {
+  const folders = { "modules/office/client/covers": "", "modules/sites/client/covers": "site/" };
+  const known = (path: string) => {
+    const file = path.replaceAll("\\", "/");
+    const [folder, kind] = Object.entries(folders).find(([folder]) => file.includes(`${folder}/`)) ?? [];
+    return folder && file.endsWith(".webp")
+      ? kind + file.slice(file.indexOf(`${folder}/`) + folder.length + 1, -".webp".length)
+      : undefined;
+  };
+  return {
+    name: "workspace-starter-covers",
+    configureServer(server) {
+      server.middlewares.use("/starter-covers.json", (_request, response) => {
+        const files = Object.keys(folders).flatMap((folder) =>
+          readdirSync(folder, { recursive: true, encoding: "utf8" }).map(
+            (file) => `${folder}/${file.replaceAll("\\", "/")}`,
+          ),
+        );
+        response.setHeader("Content-Type", "application/json");
+        response.end(
+          JSON.stringify(Object.fromEntries(files.flatMap((file) => (known(file) ? [[known(file), `/${file}`]] : [])))),
+        );
+      });
+    },
+    generateBundle(_options, bundle) {
+      const list: Record<string, string> = {};
+      for (const output of Object.values(bundle)) {
+        const name = output.type === "asset" ? output.originalFileNames.map(known).find(Boolean) : undefined;
+        if (name) list[name] = `/${output.fileName}`;
+      }
+      this.emitFile({ type: "asset", fileName: "starter-covers.json", source: JSON.stringify(list) });
+    },
+  };
+}
+
+/**
+ * Writes the desktop client's texts for each language that it does not bring along, `/desktop-texts/ja-JP.json`, and the
+ * names in flows apart, `/desktop-texts/ja-JP.names.json`. They are the page's own translations and those of
+ * `apps/desktop/texts` (`scripts/desktop-texts.ts`).
+ */
+function desktopTextsPlugin(): Plugin {
+  return {
+    name: "workspace-desktop-texts",
+    configureServer(server) {
+      server.middlewares.use("/desktop-texts", (request, response, next) => {
+        const [, tag, part = ""] = /^\/([a-zA-Z-]+)(?:\.([a-z]+))?\.json$/.exec(request.url ?? "") ?? [];
+        const file = desktopParts.find((one) => one === part);
+        if (!tag || !desktopLanguages.includes(tag) || file === undefined) return next();
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify(desktopTexts().pack(tag, file)));
+      });
+    },
+    generateBundle() {
+      const texts = desktopTexts();
+      for (const tag of desktopLanguages)
+        for (const part of desktopParts)
+          this.emitFile({
+            type: "asset",
+            fileName: `desktop-texts/${[tag, part].filter(Boolean).join(".")}.json`,
+            source: JSON.stringify(texts.pack(tag, part)),
+          });
+    },
+  };
+}
+
+/**
  * A failed import can stay in the browser's module map for the life of the page. Keep Rollup's
  * original chunk URL on first load. Only a subsequent request for a failed catalog needs a new
  * URL. The caller still controls when to retry, so a settings form can keep its unsaved fields.
@@ -126,6 +197,8 @@ export default defineConfig({
       configurePreviewServer: serveEmbeddedEntries,
     },
     interfacePackManifestPlugin(),
+    starterCoversPlugin(),
+    desktopTextsPlugin(),
     retryCatalogImports(),
   ],
   server: { proxy },

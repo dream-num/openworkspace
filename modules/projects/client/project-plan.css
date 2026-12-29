@@ -192,6 +192,14 @@
   font-size: 12px;
   white-space: nowrap;
 }
+/* Above the lines around it and below the names, which stay in place while the days are scrolled. */
+.pt-line:has(> .pt-bubble) {
+  z-index: 1;
+}
+.pt-bubble[data-below="true"] {
+  bottom: auto;
+  top: 28px;
+}
 .pt-saved {
   font-size: 12px;
 }

@@ -632,11 +632,11 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         throw new WorkspaceError("invalid_input", "This source does not support project references.");
     }
     if (!result || (result as { id?: string }).id !== id) throw denied();
-    if (type === "todos.item") return taskProjection(result, scheduleZone);
+    if (type === "todos.item") return taskProjection(result);
     return scheduleZone ? scheduleFields(type, result, scheduleZone) : {};
   }
 
-  function taskProjection(result: unknown, scheduleZone?: string) {
+  function taskProjection(result: unknown) {
     const {
       title,
       state,
@@ -662,26 +662,26 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       source?: { type: string; id: string; available: boolean };
     };
     const person = assignedTo ?? owner;
-    const taskSchedule =
-      scheduleZone && state
-        ? {
-            state,
-            createdAt,
-            completedAt,
-            updatedAt,
-            overdue,
-            version,
-            ...(list && { space: spaceIdOfTodoList(list) }),
-            ...(list && scheduleProjectId(list) && { projectList: list }),
-            editable: access === "manage" || access === "edit",
-            ...(person && { assignee: { id: person.id, name: person.name } }),
-            ...(createdBy && { createdBy: { kind: createdBy.kind, id: createdBy.id, name: createdBy.name } }),
-            ...(source?.available &&
-              source.id && { source: { type: source.type, id: source.id, anchor: source.anchor } }),
-            ...(due && { due: { date: due.date, at: due.at, timeZone: due.timeZone } }),
-            ...(planned && { planned: { startAt: planned.startAt, endAt: planned.endAt, timeZone: planned.timeZone } }),
-          }
-        : undefined;
+    // Times come in the zone the task was read in: the one asked for, or the caller's own.
+    const taskSchedule = state
+      ? {
+          state,
+          createdAt,
+          completedAt,
+          updatedAt,
+          overdue,
+          version,
+          ...(list && { space: spaceIdOfTodoList(list) }),
+          ...(list && scheduleProjectId(list) && { projectList: list }),
+          editable: access === "manage" || access === "edit",
+          ...(person && { assignee: { id: person.id, name: person.name } }),
+          ...(createdBy && { createdBy: { kind: createdBy.kind, id: createdBy.id, name: createdBy.name } }),
+          ...(source?.available &&
+            source.id && { source: { type: source.type, id: source.id, anchor: source.anchor } }),
+          ...(due && { due: { date: due.date, at: due.at, timeZone: due.timeZone } }),
+          ...(planned && { planned: { startAt: planned.startAt, endAt: planned.endAt, timeZone: planned.timeZone } }),
+        }
+      : undefined;
     return { name: title, taskSchedule };
   }
 
@@ -755,7 +755,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         },
         context,
       )) as { items: { id: string }[] };
-      for (const row of result.items) if (allowed.has(row.id)) found.set(row.id, taskProjection(row, scheduleZone));
+      for (const row of result.items) if (allowed.has(row.id)) found.set(row.id, taskProjection(row));
     }
     return found;
   }
@@ -1529,7 +1529,16 @@ export function createProjectsService(options: ProjectsServiceOptions) {
             updatedAt: new Date(stored.updatedAt).toISOString(),
             ...(stored.summary && { summary: stored.summary }),
           });
-        } else out.push(await hydrateGoal(context, stored, participants));
+        } else {
+          // A list names the tasks. How each one stands comes with the project itself.
+          const { bindings, ...project } = await hydrateGoal(context, stored, participants);
+          const named = bindings.map((binding) => {
+            const row = { ...binding };
+            delete row.taskSchedule;
+            return row;
+          });
+          out.push({ ...project, bindings: named });
+        }
       } catch (error) {
         if (!(error instanceof WorkspaceError) || (error.code !== "forbidden" && error.code !== "not_found"))
           throw error;

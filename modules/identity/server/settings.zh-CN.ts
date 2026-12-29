@@ -26,6 +26,16 @@ export default {
     description:
       "服务账号获得新凭据后，之前的凭据最多还能继续使用多少小时。一次轮换可以要求更短的时间，但不能更长。0 表示立即失效。",
   },
+  "identity.desktopAccess": {
+    label: "成员可使用桌面客户端",
+    description:
+      "开启后，已在网页上登录的成员可以连接自己电脑上的桌面客户端，客户端会获得其本人的会话。关闭后无法再连接电脑，已连接的客户端会在下一次请求时停止使用。",
+  },
+  "identity.desktopOffer": {
+    label: "桌面应用的提示",
+    description: "页面是否还会向此人推荐桌面应用。只询问一次，连接过桌面应用的人不会再看到。",
+    options: { open: "未答复", answered: "已答复", connected: "已连接过桌面应用" },
+  },
   "identity.memberCanEditAvatar": {
     label: "成员可自行更换个人头像",
     description: "允许成员选择内置头像、上传照片（PNG、JPEG、GIF 或 WebP），或恢复组织默认头像。",

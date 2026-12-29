@@ -10,6 +10,48 @@ The official headless factory has a type-only dependency on the optional cover r
 
 `openworkspace start` asks the installer's choices on a data directory it has not set up, or takes them from `--features`, `--yes` and `--answers FILE`, then starts the server with accounts of the workspace's own on the loopback address and the modules of the chosen features, and prints the set-up link ([apps/cli/DESIGN.md](../cli/DESIGN.md), "The installer's choices"). The installation console of N0, a link that signed in a local administrator without an account, is what `WORKSPACE_AUTH=local` with `--login-link` still starts.
 
+## On one's own computer (DT9)
+
+**Status.** Built, and tried from the archive on macOS ARM64. The [plan](PLAN.md) says what is still to be tried.
+
+The desktop client starts `runtime/node start.mjs` from an archive and reads one JSON sign in each line of its output. The contract is `LocalManifest` and `LocalSign` in [desktop.ts](../../platform/core/src/desktop.ts). The launcher, `bin/local.mjs`, gives the server's ordinary configuration its settings and starts it as `apps/api` does: SQLite, documents in the same process, every built feature, no accounts, 127.0.0.1 alone. It removes the settings of another workspace from its environment first.
+
+In the folder the client names, which only its person can read:
+
+| Path | Holds |
+| --- | --- |
+| `workspace/` | The data directory of any installation |
+| `local.json` | The version that last started it, and whether it was ever ready |
+| `server.log`, `server.log.1` | The server's log, 4 MB each at most |
+| `lock` | Held while a start uses the folder |
+| `tmp/`, `cache/` | Temporary files, and compiled code that makes the next start faster |
+
+A start goes in this order, and each step decides what a failure is called:
+
+1. It takes the lock. A second start on the folder ends with `data`.
+2. It tries the port. One that something listens on ends the start with `port`.
+3. It compares the version in `local.json` and the migrations in the database with its own. What a newer version wrote ends with `data`, before anything is changed.
+4. A workspace that was never ready is removed and made anew. An interrupted first start, or half of a sample company, leaves nothing behind.
+5. It starts the server and asks it for the page and the API.
+6. With `--sample`, a new workspace gets the sample company `simulated-company` in the person's language.
+7. It notes that the workspace is ready, and says so.
+
+It ends when its input closes or it is asked to, and gives running work 3 seconds. After 8 it ends in any case. The client waits 10.
+
+Without accounts, the address is what tells the person's requests from others'. Such a server on the loopback address answers only under its own addresses (`apps/api/src/door.ts`), and takes changes and live connections only from its own pages, as every installation does.
+
+Univer counts the files a computer converts, for its license, in the system's folder for application data. This is the only thing written outside the client's folder.
+
+### The archive
+
+`scripts/local-package.ts` bundles the server package's code into a few files. Workers, the program that prepares Office documents in a process of its own, and the files that code reads keep their places beside it. The packages whose native code or WebAssembly is found by name stay in `node_modules`, for this system alone. The page is the one of `pnpm build`. Files are sorted, without dates and owners, so that the same input gives the same archive. A link, or a file outside the archive's folder, stops the script.
+
+On macOS ARM64 it has 162 MB, and 478 MB in 4,462 files unpacked. The page takes 58 MB of the archive, native code 39, Node.js 39 and the server's own code 25. On an Apple computer that was busy with other work, the first start with the sample company took 9 to 12 seconds and later ones 2 to 4 (December 29, 2026).
+
+Neither Univer nor SQLite's driver has native code for Windows on ARM. The archive for it is the one for x64, which that system runs.
+
+Covers and PDF export need the [cover service](../../docs/guides/installation.md#running-it-in-a-container), as in any installation.
+
 ## Acceptance
 
 - Build a tarball from a source archive, then install it into a fresh prefix using Node 24 and npm. Run from an unrelated directory. Request the page, its referenced scripts and the readiness endpoint. Restart with the same data directory and verify stored application data and its secret key.

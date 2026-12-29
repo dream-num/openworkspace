@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "./atmosphere";
 import type { HairlineVariant } from "./atmosphere";
 import { useBrand } from "./brand";
+import { BrandHeadline } from "./BrandHeadline";
 import { useT } from "./i18n";
 import { InterfaceLanguage } from "./InterfaceLanguage";
 import { WorkspaceMark } from "./shell";
@@ -24,6 +25,7 @@ export function SignInCard({
   className,
   stage = "portal",
   onSubmit,
+  foot,
   children,
 }: {
   title: string;
@@ -33,6 +35,8 @@ export function SignInCard({
   className?: string;
   stage?: HairlineVariant;
   onSubmit?: () => void;
+  /** Beside the language, below the card. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const t = useT();
@@ -59,6 +63,7 @@ export function SignInCard({
               {product}
             </span>
           </div>
+          <BrandHeadline className="sign-in-headline" />
           <p className="sign-in-tagline">{t("workspace.brand.positioning")}</p>
           <div className="sign-in-stage">
             <LazyHairlineStage variant={stage} />
@@ -94,6 +99,7 @@ export function SignInCard({
       </div>
       <footer className="sign-in-foot">
         <InterfaceLanguage />
+        {foot}
       </footer>
     </main>
   );

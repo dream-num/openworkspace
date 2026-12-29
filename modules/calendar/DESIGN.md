@@ -129,6 +129,7 @@ In the workspace database, in both of its forms, every row with its workspace.
 ## How it works
 
 - Read-only, free and busy only, and details visible are three different answers.
+- Free and busy, the presence in Chat and the out of office notice count a person's own calendars. A team's or a project's calendar holds everybody's dates, so of it they count only the meetings that person called.
 - A date worked out in working days, and a schedule that keeps to working days, name the calendar's version. A new version rewrites nothing: `compare` lists what it would move, and whoever owns the result moves it (GLB-033).
 - A zone is never taken from the server: left out, it is the caller's resolved time zone, and a caller without one is asked to name it.
 - The top of Open Calendar switches between Calendar and Tasks; both pages share the header, and the choice is remembered (CAL-001).

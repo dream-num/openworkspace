@@ -972,12 +972,20 @@ export function memoryChat(): ChatRepository {
         await repository.readNotifications(workspace, user, conversation, thread, position, at);
         return position;
       },
+      async setSecretary(workspace, id, state) {
+        const found = t().messages.get(key(workspace, id));
+        if (!found?.secretary || found.secretary === state) return false;
+        t().messages.set(key(workspace, id), { ...found, secretary: state });
+        return true;
+      },
       async putMessage(entry) {
         const clash = messagesOf(entry.workspace).find(
           (other) => other.eventId === entry.eventId && other.id !== entry.id,
         );
         if (clash) throw new Error("UNIQUE constraint failed: chat_messages.event_id");
         const next = copy(entry);
+        const kept = t().messages.get(key(entry.workspace, entry.id));
+        if (kept?.secretary) next.secretary = kept.secretary;
         if (!next.hasImage) delete next.hasImage;
         if (!next.hasVideo) delete next.hasVideo;
         if (!next.hasLink) delete next.hasLink;

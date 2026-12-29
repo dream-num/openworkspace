@@ -115,7 +115,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const navigation = useRef<HTMLButtonElement>(null);
   const queue = useRef<HTMLElement>(null);
   const [items, setItems] = useState<ApprovalHubItem[]>([]);
-  const [awaitingCount, setAwaitingCount] = useState(0);
+  const [awaiting, setAwaiting] = useState({ count: 0, more: false });
   const [templates, setTemplates] = useState<ApprovalTemplateView[]>([]);
   const [starters, setStarters] = useState<ApprovalStarterTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -243,7 +243,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     if (embedded || countFromList) return;
     let live = true;
     void approvalsApi.listHub({ view: "awaiting_me", state: "pending", limit: perPage }).then(
-      (result) => live && setAwaitingCount(result.items.length),
+      (result) => live && setAwaiting({ count: result.items.length, more: Boolean(result.hasMore) }),
       () => {},
     );
     return () => {
@@ -301,7 +301,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             if (live) {
               setItems(res.items);
               setMore(!!res.hasMore);
-              if (countFromList) setAwaitingCount(res.items.length);
+              if (countFromList) setAwaiting({ count: res.items.length, more: Boolean(res.hasMore) });
               setLoading(false);
             }
           })
@@ -477,7 +477,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             >
               <Clock3 size={18} filled={!managing && !isTemplatesRoute && !detailId && view === "awaiting_me"} />
               <span>{t("approvals.view.awaiting_me")}</span>
-              {awaitingCount > 0 && <span className="ap-badge-count">{awaitingCount}</span>}
+              {awaiting.count > 0 && (
+                <span className="ap-badge-count">
+                  {awaiting.count}
+                  {awaiting.more && "+"}
+                </span>
+              )}
             </button>
 
             <button

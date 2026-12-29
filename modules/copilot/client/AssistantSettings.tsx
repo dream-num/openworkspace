@@ -15,6 +15,7 @@ import { DEFAULT_VOICE_SHORTCUT, VOICE_SHORTCUT_OFF } from "@open-workspace/core
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { useId, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AgentPolicy, AgentProfile } from "./Agent";
+import { DeviceSettings } from "./DeviceSettings";
 import { ModelSettings } from "./ModelSettings";
 import { Profile } from "./Profile";
 import { Skills } from "./Skills";
@@ -428,7 +429,12 @@ export default function AssistantSettings({ app, route }: AppPageProps) {
       {section === "instructions" && <Profile />}
       {(section === "background" || section === "memory") && <AgentPolicy section={section} />}
       {section === "skills" && <Skills create={sub === "new"} />}
-      {section === "models" && <ModelSettings />}
+      {section === "models" && (
+        <>
+          <ModelSettings />
+          <DeviceSettings />
+        </>
+      )}
       {section === "voice" && <VoiceSpeechSettings />}
       {section === "apps" && <ConnectedAccessSettings />}
     </main>

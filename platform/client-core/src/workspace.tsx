@@ -73,7 +73,10 @@ const SignIn = lazy(() => import("./SignIn"));
 const SignInOwed = lazy(() => import("./SignInOwed"));
 const NoOrganization = lazy(() => import("./NoOrganization"));
 const Consent = lazy(() => import("./Consent"));
+const ConnectDesktop = lazy(() => import("./ConnectDesktop"));
+const GetDesktop = lazy(() => import("./GetDesktop"));
 const EndSession = lazy(() => import("./EndSession"));
+const Prepare = lazy(() => import("./editor/Prepare"));
 // The pages a link opens (K7): making an account from an invitation, getting back in with a recovery link.
 const FirstDayLink = lazy(() => import("./FirstDayLink"));
 const Join = lazy(() => import("./Join"));
@@ -520,15 +523,19 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const entryTitle = product ?? t("workspace.brand.name");
   const name = appName(app ?? homeApp());
   const appTitle = product ? `${name} - ${product}` : name;
-  const tabTitle = mustSignIn
-    ? `${t("workspace.signIn")} - ${entryTitle}`
-    : outside
-      ? `${t("workspace.noOrganization")} - ${entryTitle}`
-      : subject
-        ? `${subject} - ${appTitle}`
-        : appTitle;
+  const getDesktop = route === "/desktop" && who !== undefined;
+  const entry = getDesktop
+    ? "workspace.desktop.get"
+    : mustSignIn
+      ? "workspace.signIn"
+      : outside
+        ? "workspace.noOrganization"
+        : undefined;
+  const tabTitle = entry ? `${t(entry)} - ${entryTitle}` : subject ? `${subject} - ${appTitle}` : appTitle;
   const PageIdentity =
-    !opening && files && known && !landing && app && !turnedOff(app, servicesOff) ? app.Identity : undefined;
+    !opening && !getDesktop && files && known && !landing && app && !turnedOff(app, servicesOff)
+      ? app.Identity
+      : undefined;
   useEffect(() => {
     if (!PageIdentity) document.title = tabTitle;
   }, [PageIdentity, tabTitle]);
@@ -561,6 +568,20 @@ function WorkspacePage({ route: requested }: { route: string }) {
         ) : (
           <Recover token={link.token} />
         )}
+      </Suspense>
+    );
+  }
+  // Where the desktop client is had (DT9), also before anyone has signed in.
+  if (getDesktop) {
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <GetDesktop who={who} />
       </Suspense>
     );
   }
@@ -648,6 +669,28 @@ function WorkspacePage({ route: requested }: { route: string }) {
         }
       >
         <Consent route={route} user={who.principal.user} />
+      </Suspense>
+    );
+  }
+  // The desktop client asking to be connected on this computer (DT1).
+  if (/^\/desktop(\?|$)/.test(route) && who?.principal) {
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <ConnectDesktop key={route} route={route} who={who} />
+      </Suspense>
+    );
+  }
+  // The desktop client's way to have the editors loaded before a file is opened (DT5).
+  if (/^\/prepare(\?|$)/.test(route) && who?.principal) {
+    return (
+      <Suspense fallback={null}>
+        <Prepare route={route} />
       </Suspense>
     );
   }

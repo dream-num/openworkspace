@@ -13,6 +13,12 @@ import {
   pinnedContext,
   copilotRunStarted,
   copilotSessionRemoved,
+  DEVICE_ACT,
+  DEVICE_ANSWER,
+  DEVICE_ASK,
+  DEVICE_HAND,
+  DEVICE_LOST_SECONDS,
+  DEVICE_STOP,
 } from "@open-workspace/copilot-contracts";
 import type {
   DeliveryFile,
@@ -34,6 +40,9 @@ import type {
   SessionView,
   StartRun,
   SkillFlow,
+  DeviceActKind,
+  DeviceAgent,
+  DeviceAsk,
 } from "@open-workspace/copilot-contracts";
 import { toolName } from "@open-workspace/core/capability";
 import type { Availability, CatalogEntry, Channel, JsonSchema } from "@open-workspace/core/capability";
@@ -171,6 +180,7 @@ import { savedSlideChange, slideOverview, wholeResult } from "./context-pages.ts
 import type { Contexts } from "./context.ts";
 import { personalAgentSession, privateChatPrefix, requirePrivateChat } from "./conversation.ts";
 import { DATA_NODE_CALLS, dataNodeTools, nodeReadback, requestedRow, requestsSum } from "./data-nodes.ts";
+import type { DevicePlace, DeviceTurn } from "./devices.ts";
 import {
   ordinaryDocumentContext,
   referencedDocuments,
@@ -216,6 +226,7 @@ import { correctionTarget, createOfficeReceipts, reserveOfficeOutput } from "./o
 import { pageStarter } from "./page-starters.ts";
 import { personalReads, personalResult } from "./personal-context.ts";
 import type { Profiles } from "./profile.ts";
+import { programIn, programMeant } from "./program-names.ts";
 import { projectEvidence } from "./project-evidence.ts";
 import { projectJudgment } from "./project-judgment.ts";
 import { answerFormat, attachmentsBlock, instructions, serverSkillsBlock, situation, skillsBlock } from "./prompt.ts";
@@ -333,6 +344,15 @@ export const CHAT_USE = "copilot.chat";
 export class NoTaskModel extends Error {}
 /** OpenAI's published limit of tools in one request; a catalog larger than it is cut, the open app's first. */
 const MAX_TOOLS = 128;
+/** For a program on a person's computer, which has tools of its own beside these and finds the others. */
+const DEVICE_TOOLS = 20;
+const deviceFirst = [
+  "drive.file.search",
+  "drive.file.lookup",
+  "office.doc.read",
+  "office.sheet.read",
+  "office.document.create",
+];
 function requestsOfficeCopy(prompt: string): boolean {
   // An input filename is not an export request. A declined format only rules out its own clause.
   const declined =
@@ -771,6 +791,8 @@ interface Live {
   sharedRevision?: string;
   /** Whether the run is its person's conversation with their agent, there and then: `talksWithItsPerson` when it started. */
   conversation?: true;
+  /** The programs on its person's computers it may hand work to (decision 0152). */
+  handsOver?: { id: string; agent: DeviceAgent; name: string; deviceName: string }[];
   /** Whether it may save to the agent's memory: its person's own conversation, with memory on and nothing else chosen as its source. */
   remembers?: true;
   /** What its person asked to have kept, which the answer may not claim before a save succeeded. */
@@ -875,6 +897,17 @@ export interface RunsOptions {
     Partial<Pick<Work, "conversation" | "observePreference" | "flagConflictingResult">>;
   /** The provider of runs of the agent on its own, whose model calls are held to the agent's budget. */
   backgroundProvider?: AgentProvider;
+  /** Stops a turn on a person's computer whose run is in another process, as one that Chat's worker began. */
+  stopElsewhere?(workspace: string, device: string, run: string): Promise<void>;
+  /** Whether a process, this or another, still serves the turn of a run that a program on a person's computer answers. */
+  servedElsewhere?(workspace: string, device: string, run: string): Promise<boolean>;
+  /** The language of a person who is not calling. */
+  localization?(workspace: string, person: string): Promise<ExecutionContext["localization"]>;
+  /** The programs on a person's computers that their agent may hand work to now (decision 0152). */
+  handovers?(
+    workspace: string,
+    person: string,
+  ): Promise<{ id: string; agent: DeviceAgent; name: string; deviceName: string }[]>;
   /** The person's skills, chosen for each run of a conversation (WA6). */
   skills?: Pick<Skills, "forRun">;
   /** The server's skills (X9), offered by what the caller may do: the runbooks for administrators to those who administer. */
@@ -1033,7 +1066,7 @@ const DECISION_POLL_MS = 2_000;
  * The waiting request a refusal carries (AGP-034), when it is one its person decides themselves: a confirmation. A
  * request for access goes to whoever may grant it, and a run does not wait for someone else's decision.
  */
-function waitingRequest(error: unknown): RequestRef | undefined {
+export function waitingRequest(error: unknown): RequestRef | undefined {
   if (!isWorkspaceError(error) || error.code !== "forbidden") return undefined;
   const detail = error.toBody().detail as { resolution?: string; request?: Partial<RequestRef> } | undefined;
   if (detail?.resolution !== "approve_yourself") return undefined;
@@ -1042,6 +1075,43 @@ function waitingRequest(error: unknown): RequestRef | undefined {
     ? (request as RequestRef)
     : undefined;
 }
+
+/** What its person is asked about for a program on their computer: what it wants to do, and which one it is. */
+export interface DeviceActInput {
+  device: string;
+  name: string;
+  deviceName: string;
+  kind: DeviceActKind | typeof DEVICE_HAND;
+  title: string;
+  detail?: string;
+  outside?: true;
+  /** Their yes may hold for the conversation: `copilot.device.hold`. */ holds?: true;
+}
+export async function askWords(
+  context: ExecutionContext,
+  { name, deviceName, kind, title, outside }: DeviceActInput,
+): Promise<string> {
+  return (await copilotMessages(context))(outside ? "copilot.device.ask.outside" : `copilot.device.ask.${kind}`, {
+    name,
+    device: deviceName,
+    title,
+  });
+}
+/** The question before work is handed over names the program and shows the work. */
+function handedTo({ handsOver }: Pick<Live, "handsOver">, { device, prompt }: DeviceAsk): DeviceActInput | undefined {
+  const to = programMeant(device, handsOver ?? []);
+  return to && { device: to.id, name: to.name, deviceName: to.deviceName, kind: DEVICE_HAND, title: prompt };
+}
+const readyPrograms = ({ handsOver }: Pick<Live, "handsOver">) =>
+  (handsOver ?? []).map((device) => `${device.name} on ${device.deviceName} (device ${device.id})`).join(", ");
+/** A turn that a program on the person's computer answered, by the provider its run names. */
+export const DEVICE_PROVIDER = "device:";
+/** A turn that another app of the workspace worked on where it was asked, by the app and the place (`turns.ts`). */
+export const APP_PROVIDER = "app:";
+/** How often such a turn keeps what it wrote and looks whether its person stopped it, since another process may serve them. */
+const KEEP_UP_MS = 1_000;
+/** Nobody works on such a turn any more after this long: it is more than a call of a model may take. */
+const APP_LOST_MS = 10 * 60_000;
 
 /** Once an input cannot be identified, a partial source list can never make the answer shareable. */
 function forgetTaskReads(record: StoredRun) {
@@ -1057,7 +1127,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     mention?: AgentRunRequest,
     signal?: AbortSignal,
     source?: SentRecording | MeetingTurn,
+    device?: DeviceTurn,
   ): Promise<RunView & { resumeAfter?: number }>;
+  /** The run a context's call belongs to, for what a program it handed work to does and asks (decision 0152). */
+  place(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks" | "session"> | undefined;
   sessions(context: ExecutionContext, limit: number): Promise<SessionSummary[]>;
   session(id: string, context: ExecutionContext, deferSourceAnswers?: boolean): Promise<SessionView>;
   removeSession(id: string, context: ExecutionContext): Promise<boolean>;
@@ -1458,7 +1531,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     const own = (id: string) =>
       id === MEMORY_SAVE
         ? live.remembers === true && !declinesMemory(live.record.prompt)
-        : (id === "copilot.skill.create" || id === "copilot.gem.create") && drafts?.has(id);
+        : id === DEVICE_ASK || id === DEVICE_ANSWER || id === DEVICE_STOP
+          ? Boolean(live.handsOver)
+          : (id === "copilot.skill.create" || id === "copilot.gem.create") && drafts?.has(id);
     return live.mention?.connector !== undefined
       ? []
       : catalog.filter(
@@ -1884,6 +1959,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         return 0;
       if (entry.administrative) return named(entry) ? 4 : 5;
       if (linkedTool(entry)) return -1;
+      if (entry.id === DEVICE_ASK) return 1;
       if (entry.id === "workspace.skills.get" || entry.module === module) return 0;
       if (
         crowded &&
@@ -2075,6 +2151,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           }
         : {}),
       ...(live.flowProposal && entry.id === live.flowProposal.save ? live.flowProposal.saveTool : {}),
+      ...(entry.id === DEVICE_ASK &&
+        live.handsOver && { description: `${entry.description} Ready now: ${readyPrograms(live)}.` }),
       // The model reads its notes without their ids. Correcting one stays with its person.
       ...(entry.id === MEMORY_SAVE && {
         description:
@@ -2347,6 +2425,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (entry.id === "mail.external.set" && live.mailReview) input = live.mailReview.check(input);
           if (created && entry.id === "office.document.create")
             finishCreation = reserveOfficeOutput(created, input, await copilotMessages(live.base));
+          const hands = entry.id === DEVICE_ASK ? handedTo(live, input as DeviceAsk) : undefined;
+          if (hands) input = { ...(input as DeviceAsk), device: hands.device };
+          // Nobody is asked about work that no program could take.
+          else if (entry.id === DEVICE_ASK)
+            throw new WorkspaceError(
+              "invalid_input",
+              `Choose one of the programs that are ready: ${readyPrograms(live)}.`,
+            );
           const response = await confirmed(
             live,
             call,
@@ -2355,7 +2441,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               effect: entry.effect,
               description: cited ? entry.id : (as?.description ?? entry.description),
               ...(!cited && as?.title ? { title: as.title } : {}),
-              ...(cited ? {} : { shown: input }),
+              ...(cited ? {} : { shown: hands ?? input }),
+              ...(hands && { question: await askWords(live.base, hands) }),
             },
             input,
             context,
@@ -3430,6 +3517,56 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     }
   }
 
+  /** Asks its person about what a program on their computer wants to do there, as a step of the run (decision 0152). */
+  function actTool(live: Live): AgentTool {
+    const tool = {
+      name: "copilot_device_act",
+      capability: DEVICE_ACT,
+      description: "",
+      input: {},
+      effect: "external" as const,
+    };
+    return {
+      ...tool,
+      async execute(call, input, signal) {
+        const question = await askWords(live.base, input as DeviceActInput);
+        const context = askFirst(
+          { ...acting(live), idempotencyKey: `copilot.run:${live.record.id}:${call}` },
+          question,
+        );
+        try {
+          if (live.self) await options.agents?.prepare(context);
+          await confirmed(
+            live,
+            call,
+            { ...tool, description: question, question, shown: input },
+            input,
+            context,
+            signal,
+            async () => {
+              const refusal = await checkAction(live, tool as AgentTool, input);
+              const ruled = await registry.agentDecision(context, { id: DEVICE_ACT, effect: tool.effect });
+              const denied: GateAnswer | undefined =
+                refusal && !refusal.allow
+                  ? refusal
+                  : ruled.decision === "forbidden"
+                    ? { allow: false, outcome: "refused", reason: ruled.because, rule: ruled.rule }
+                    : undefined;
+              if (denied && !denied.allow) {
+                live.gates.set(call, denied);
+                throw new Proposed(denied.reason);
+              }
+              return { ...context, role: live.role, scopes: live.scopes };
+            },
+          );
+          return { text: "", isError: false };
+        } catch (error) {
+          return { text: error instanceof Error ? error.message : String(error), isError: true };
+        }
+      },
+    };
+  }
+
   /**
    * Why a call may not run yet because a time the person said is not settled (GLB-051): a call that changes something
    * with a day or a time in it waits until they say which they meant. Asked of every call, a plan's acts too.
@@ -3451,6 +3588,47 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     for (const wake of live.listeners) wake();
     const key = runKey(live.record.workspace, live.record.id);
     if (lives.get(key) === live) lives.delete(key);
+  }
+
+  /** Ends a run whose process is gone, which nobody else will end. */
+  async function abandoned(run: StoredRun, state: "failed" | "cancelled"): Promise<StoredRun | undefined> {
+    const name = run.provider.startsWith(APP_PROVIDER)
+      ? (await repository.agent(run.workspace, run.user))?.name
+      : (await repository.device(run.workspace, run.provider.slice(DEVICE_PROVIDER.length)))?.name;
+    const localization = await options.localization?.(run.workspace, run.user);
+    const reason =
+      state === "failed"
+        ? (await copilotMessages({ ...(localization && { localization }) }))("copilot.device.unserved", {
+            name: name ?? "",
+          })
+        : undefined;
+    return repository.atomically(async (store) => {
+      const current = await store.run(run.workspace, run.id);
+      if (
+        !current ||
+        current.session !== run.session ||
+        current.user !== run.user ||
+        endedStates.includes(current.state)
+      )
+        return;
+      for (const step of current.steps) delete step.pendingRequest;
+      const over: StoredRun = { ...current, state, endedAt: now(), ...(reason && { error: reason }) };
+      await store.putRun(over);
+      // Whoever asked for it elsewhere waits for this, as for the end of any other run.
+      await events?.publish(
+        {
+          workspace: run.workspace,
+          actor: { id: run.user, kind: "person", name: "" },
+          scopes: [],
+          channel: "automation",
+          requestId: run.id,
+        },
+        "copilot.run.ended",
+        { run: run.id, session: run.session, state },
+        { subject: run.session },
+      );
+      return over;
+    });
   }
 
   /** A best-effort removal event wakes streams. Tool admission also reads the particular turn from shared storage. */
@@ -3764,6 +3942,21 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     live.agent?.abort();
   }
 
+  /** Keeps what a turn wrote as it goes, and stops it once its person ended it at another process. */
+  function keepUp(live: Live) {
+    let kept = "";
+    const timer = setInterval(async () => {
+      if (live.ended) return clearInterval(timer);
+      const { workspace, id, answer } = live.record;
+      const stored = await repository.run(workspace, id).catch(() => live.record);
+      if (!stored || endedStates.includes(stored.state)) return stop(live);
+      if (answer === kept) return;
+      kept = answer;
+      await save(live);
+    }, KEEP_UP_MS);
+    timer.unref?.();
+  }
+
   async function stopAndWait(live: Live) {
     stop(live);
     if (live.ended) return;
@@ -3974,7 +4167,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       live.usedReviewReferences ||
       record.steps.some((step) => step.outputWorktree) ||
       Array.from(live.officeSaves?.values() ?? []).some((save) => save.worktree);
-    if (!closed && options.aiFeedback && record.state === "done") {
+    // An answer of a program on the person's computer says nothing about the organization's models, and is not learned from.
+    // What another app prepared is judged where its person reviews it.
+    const outside = record.provider.startsWith(DEVICE_PROVIDER) || record.provider.startsWith(APP_PROVIDER);
+    if (!closed && options.aiFeedback && record.state === "done" && !outside) {
       const knowledgeSources: string[] = [];
       if (record.context && typeof record.context === "object") {
         if ("mentionRead" in record.context && Array.isArray(record.context.mentionRead)) {
@@ -4015,6 +4211,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     if (
       !closed &&
       !skipCapture &&
+      !outside &&
       !record.session.startsWith("member-") &&
       options.learningCapture &&
       (record.state === "done" || record.state === "failed") &&
@@ -4375,12 +4572,22 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       return { frame, mentions: readTimes(text, frame, options.time, calendar?.rules) };
     },
 
+    place(context: ExecutionContext) {
+      const live = context.correlationId?.startsWith("copilot.run:")
+        ? lives.get(runKey(context.workspace, context.correlationId.slice("copilot.run:".length)))
+        : undefined;
+      return live && !live.ended && !live.stopping && live.record.user === context.actor.id
+        ? { act: actTool(live), hooks: hooks(live), session: live.record.session }
+        : undefined;
+    },
+
     async start(
       input: StartRun,
       context: ExecutionContext,
       mention?: AgentRunRequest,
       signal?: AbortSignal,
       source?: SentRecording | MeetingTurn,
+      device?: DeviceTurn,
     ): Promise<RunView & { resumeAfter?: number }> {
       const member =
         input.memberTicket && !source && !mention ? await options.memberChat?.(context, input.memberTicket) : undefined;
@@ -4606,7 +4813,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const [profile, timing, chosen] = await Promise.all([
         profiles.inEffect(context),
         timeOf(input, prompt, context, target),
-        member?.mode === "custom" || bounded || connectorMention || identity || (sources && !projectTurn)
+        device?.reach === "text" ||
+        member?.mode === "custom" ||
+        bounded ||
+        connectorMention ||
+        identity ||
+        (sources && !projectTurn)
           ? undefined
           : options.skills
               ?.forRun(
@@ -4658,8 +4870,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         ...(traced ? { context: { mentionRead: [] } } : {}),
         ...(sources && { context: sources }),
         ...(baseContext ? { context: baseContext } : {}),
+        ...(device?.app && { context: { asked: device.app } }),
         profileVersion: profile.version,
-        provider: member ? "personal" : provider.id,
+        provider: device
+          ? (device.app ? APP_PROVIDER : DEVICE_PROVIDER) + device.id
+          : member
+            ? "personal"
+            : provider.id,
         use: CHAT_USE,
         startedAt: at,
         steps: [],
@@ -4815,7 +5032,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           .catch(() => undefined);
       }
       const live: Live = {
-        ...(!projectTurn && linkedFlows(chosen)),
+        ...(!projectTurn && !device && linkedFlows(chosen)),
         record,
         base: context,
         role: context.role,
@@ -4849,6 +5066,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       if (
         self &&
         !member &&
+        !(device && device.reach !== "full") &&
         !sources &&
         !bounded &&
         !setup &&
@@ -4858,6 +5076,22 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       ) {
         live.memoryAsked = memoryRequest(prompt);
         if (live.conversation && !meeting && (await options.agents?.remembers?.(context))) live.remembers = true;
+      }
+      if (
+        self &&
+        live.conversation &&
+        !device &&
+        !member &&
+        !sources &&
+        !bounded &&
+        !setup &&
+        !identity &&
+        !meeting &&
+        !live.flowProposal
+      ) {
+        const ready = await options.handovers?.(context.workspace, context.actor.id).catch(() => []);
+        if (ready?.length)
+          live.handsOver = ready.map(({ id, agent, name, deviceName }) => ({ id, agent, name, deviceName }));
       }
       const recent = earlier.slice(-HISTORY);
       // A former answer is not an access grant. Filter before building either inline history or its paged source.
@@ -4912,6 +5146,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         live.checkMember = async () => {
           await options.memberChat!(context, input.memberTicket!);
         };
+      if (device) live.checkMember = () => device.check();
       lives.set(runKey(record.workspace, record.id), live);
       emit(live, {
         type: "run.started",
@@ -4941,6 +5176,107 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             tools.filter((tool) => reads.has(tool.capability)),
             hooks(live),
           );
+          watch(live, signal);
+          return view(record, live);
+        }
+        if (device) {
+          // The program thinks on its own, so it is given what it may have and nothing about how this server's model is led.
+          const sees = device.reach !== "text";
+          const agent =
+            sees && live.self && options.agents
+              ? { stored: await options.agents.ensure(context), notes: await options.agents.remembered(context) }
+              : undefined;
+          const tools = !sees
+            ? []
+            : await toolsFor(
+                live,
+                resolved?.moduleId,
+                device.reach === "full" ? undefined : (entry) => entry.effect === "none",
+                last?.prompt,
+                0,
+                true,
+              );
+          const first =
+            tools.length > DEVICE_TOOLS
+              ? [
+                  ...new Set([
+                    ...deviceFirst.map(toolName),
+                    ...initialConversationTools(tools, prompt, resolved, storedAttachments),
+                  ]),
+                ].slice(0, DEVICE_TOOLS)
+              : undefined;
+          const images = storedAttachments?.length
+            ? await loadAttachmentImages(
+                { documents: options.documents, blobs: options.blobs },
+                context,
+                storedAttachments,
+                true,
+              )
+            : undefined;
+          // Where it may have only what is typed, it gets only the turns that carried nothing else.
+          const typed = (turn: StoredRun) =>
+            turn.provider.startsWith(DEVICE_PROVIDER) &&
+            !turn.context &&
+            !turn.target &&
+            !recordAttachments(turn)?.length &&
+            !turn.skills?.length &&
+            turn.steps.every((step) => step.capability === DEVICE_ACT);
+          const turns = sees ? authorizedHistory : authorizedHistory.filter(typed);
+          const language = timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined;
+          const system = (
+            sees
+              ? [
+                  instructions(
+                    profile,
+                    context,
+                    agent && { name: agent.stored.name, persona: agent.stored.persona, notes: agent.notes },
+                    language,
+                    true,
+                    false,
+                    device.reach === "full" ? "general" : "recap",
+                  ),
+                  `You run on ${context.actor.name}'s own computer ${device.deviceName} as ${device.name}. What is in the workspace you reach through the workspace's tools alone.${device.reach === "read" ? " They only read: say what to change instead of changing it." : ""} Each step you take on the computer is shown to ${context.actor.name}, who knows who you are: do not introduce yourself and do not sign.`,
+                  situation(resolved, target, new Date(at), context.localization?.timeZone, timing.time),
+                  storedAttachments?.length
+                    ? attachmentsBlock(storedAttachments, images?.inlineIds, images?.omittedReasons)
+                    : "",
+                  skillsBlock(chosen?.applied ?? [], context.actor.name),
+                  live.memoryAsked || live.remembers
+                    ? memoryGuide(
+                        context.actor.name,
+                        tools.some((tool) => tool.capability === MEMORY_SAVE),
+                      )
+                    : "",
+                  answerFormat(storedAttachments, images?.inlineIds),
+                ]
+              : [
+                  `You are ${context.actor.name}'s assistant in Open Workspace and run on their own computer ${device.deviceName} as ${device.name}. Their organization lets you have only what they write here: you see no file, message or page of the workspace. When a question needs one, say so.`,
+                  `Answer in ${(language ?? profile.items.language.value) ? `the language ${language ?? profile.items.language.value}` : "the language of the person's message"}.`,
+                ]
+          )
+            .concat(device.asked ?? "")
+            .filter(Boolean)
+            .join("\n\n");
+          if (!(await repository.run(record.workspace, record.id)) || live.stopping || signal?.aborted) {
+            await finish(live, { answer: "", state: "cancelled" });
+            return view(record, live);
+          }
+          live.agent = device.start(
+            {
+              run: record.id,
+              session: sessionId,
+              ...(last && last.provider === record.provider && turns.at(-1)?.id === last.id && { previous: last.id }),
+              system,
+              history: turns.map((turn) => ({ prompt: turn.prompt, answer: turn.answer })),
+              prompt,
+              use: CHAT_USE,
+              maxTurns,
+              context,
+              ...(images?.images.length && { images: images.images }),
+            },
+            { tools, ...(first && { first }), act: actTool(live), hooks: hooks(live) },
+          );
+          if (device.app) keepUp(live);
           watch(live, signal);
           return view(record, live);
         }
@@ -5187,6 +5523,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           live.page.pairReads(tools.map((tool) => tool.name));
         }
         if (includePlan && !lookup && !page) tools.push(planTool(live));
+        // Work for a program on the person's computer is asked for in words that read like a lookup.
+        const handed = Boolean(live.handsOver && programIn(prompt, live.handsOver));
         // A matching read skill can reuse the ordinary reader. Its references
         // can only reorder tools already admitted to this private conversation.
         const fit =
@@ -5202,6 +5540,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const ordinary =
           searchable &&
           live.conversation &&
+          !handed &&
           !live.shared &&
           !live.background &&
           !meeting &&
@@ -5419,6 +5758,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             .filter((tool) => tool.capability === "automation.flow.get" || tool.capability === "automation.flow.run")
             .map((tool) => tool.name);
         const saver = live.memoryAsked && tools.find((tool) => tool.capability === MEMORY_SAVE);
+        if (handed && initialTools)
+          initialTools = [
+            ...new Set([...[DEVICE_ASK, DEVICE_ANSWER, DEVICE_STOP].map(toolName), ...initialTools]),
+          ].slice(0, CONVERSATION_TOOLS - 2);
         // A standalone preference can sound like an instruction to write a report now.
         // Keep the usual confirmation gate and discovery for requests that also ask for work.
         const rememberOnly =
@@ -5773,6 +6116,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             : "",
           entry?.unit === "slide" && tools.some((tool) => tool.capability === "office.slide.compile")
             ? "After any required research, for a new presentation call office_document_create with kind slide and name only, then immediately use its returned id in office_slide_compile for one complete 960 × 540 SVG at a time, page numbers from 1. Check review.errors after each compile. Fix any text-overlap, text-covered or text-outside-page by reapplying that page before proceeding. Keep chart rectangles clear of the title and subtitle. Put a number and its unit in the same text element. Avoid consecutive spaces, letter-spacing, word-spacing and external assets. Use separate positioned text for alignment. Supply only id, page, svg and notes for new pages. Start svg with <svg. Do not add a data source line unless the person explicitly gave the name of a source. Keep supplied facts exact in the notes too. Keep the deck plan internal. Use office_slide_change for localized edits. Only claim visual verification if images were inspected."
+            : "",
+          live.handsOver && purpose === "general"
+            ? `Work on ${context.actor.name}'s own computer, such as code or files there, goes to an agent program on it with copilot_device_ask, when ${context.actor.name} asks for such work. Give it all it needs to know: it sees nothing of this conversation or the workspace. When it still works, say so, and read its answer later with copilot_device_answer.`
             : "",
           interactive &&
           purpose === "general" &&
@@ -6487,6 +6833,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       if (live && !live.ended) {
         await stopAndWait(live);
         if (live.mention?.connector !== undefined) await requireMentionAccess(run, context);
+      } else if (!live && !endedStates.includes(record.state) && record.provider.startsWith(DEVICE_PROVIDER)) {
+        const device = record.provider.slice(DEVICE_PROVIDER.length);
+        const served = await options.servedElsewhere?.(record.workspace, device, record.id);
+        await options.stopElsewhere?.(record.workspace, device, record.id);
+        if (!served) return readView((await abandoned(record, "cancelled")) ?? record, live, context);
+      } else if (!live && !endedStates.includes(record.state) && record.provider.startsWith(APP_PROVIDER)) {
+        // Where another process works on it, that one reads the end here and stops.
+        return readView((await abandoned(record, "cancelled")) ?? record, live, context);
       }
       return readView(record, live, context);
     },
@@ -6997,10 +7351,22 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     },
 
     async recover() {
-      if (!options.tasks) return 0;
       let ended = 0;
       for (const run of await repository.unfinished()) {
-        if (!run.session.startsWith("mention-") || lives.has(runKey(run.workspace, run.id))) continue;
+        if (run.provider.startsWith(APP_PROVIDER)) {
+          if (lives.has(runKey(run.workspace, run.id)) || now() - run.startedAt < APP_LOST_MS) continue;
+          if (await abandoned(run, "failed")) ended++;
+          continue;
+        }
+        if (run.provider.startsWith(DEVICE_PROVIDER)) {
+          // One that just began may not have its turn yet.
+          if (lives.has(runKey(run.workspace, run.id)) || now() - run.startedAt < DEVICE_LOST_SECONDS * 1000) continue;
+          if (await options.servedElsewhere?.(run.workspace, run.provider.slice(DEVICE_PROVIDER.length), run.id))
+            continue;
+          if (await abandoned(run, "failed")) ended++;
+          continue;
+        }
+        if (!options.tasks || !run.session.startsWith("mention-") || lives.has(runKey(run.workspace, run.id))) continue;
         const task = await options.tasks.get(run.id);
         if (
           !task ||

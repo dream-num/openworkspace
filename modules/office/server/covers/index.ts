@@ -1,4 +1,11 @@
-import { COVER_CROP, COVER_REVISION, coverTargetFor, coverUnits, routes } from "@open-workspace/core/api";
+import {
+  CONTENT_MAY_KEEP,
+  COVER_CROP,
+  COVER_REVISION,
+  coverTargetFor,
+  coverUnits,
+  routes,
+} from "@open-workspace/core/api";
 import type { CoverUnit, ModuleStatus } from "@open-workspace/core/api";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -308,7 +315,8 @@ export const covers: ServerModule = {
               ? await fileCoverFor(caller, request.params.id)
               : await draftCoverFor(caller, request.params.id, request.query.worktree);
           if (image.crop) reply.header(COVER_CROP, image.crop);
-          reply.header(COVER_REVISION, String(image.revision));
+          // There is no cover of what a protected place holds.
+          reply.header(COVER_REVISION, String(image.revision)).header(CONTENT_MAY_KEEP, "1");
           // Never allow shared HTTP caches to retain a cover after access is revoked (ENT-012).
           return reply.type(image.contentType).header("Cache-Control", "private, no-store").send(image.bytes);
         } catch (error) {

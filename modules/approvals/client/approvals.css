@@ -88,6 +88,7 @@
   margin: 8px 12px;
 }
 .ap-badge-count {
+  flex: none;
   margin-inline-start: auto;
   padding: 0 8px;
   height: 20px;
@@ -96,6 +97,7 @@
   color: var(--ow-color-on-primary);
   font-size: var(--ow-font-size-12);
   line-height: 20px;
+  white-space: nowrap;
 }
 
 .ap-panel {

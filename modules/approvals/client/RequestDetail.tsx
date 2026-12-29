@@ -11,10 +11,11 @@ import {
   ChevronDown,
   ChevronLeft,
   MessageSquare,
-  RotateCcw,
   Send,
   UserPlus,
   X,
+  Pencil,
+  Undo2,
 } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -827,7 +828,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                 disabled={busy}
                 onClick={() => setResubmitOpen((v) => !v)}
               >
-                <RotateCcw size={16} />
+                <Pencil size={16} />
                 {t("approvals.action.editResubmit")}
               </button>
             )}
@@ -865,7 +866,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                   setMoreActions(false);
                 }}
               >
-                <RotateCcw size={16} />
+                <Undo2 size={16} />
                 {t("approvals.action.return")}
               </button>
             )}

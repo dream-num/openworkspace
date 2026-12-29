@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Vérifier les sources de connaissances",
   "models.assets.remember": "Enregistrer en mémoire",
   "models.assets.outdated": "Cette préférence a changé. Consultez les dernières suggestions.",
+  "models.assets.replaced": "Cette suggestion n’est plus à jour. Consultez les dernières suggestions.",
+  "models.assets.remembered": "Enregistré dans la mémoire.",
   "models.assets.expired": "Expiré",
   "models.assets.transferred": "Votre service a changé. Réapprenez cette méthode dans votre nouveau poste.",
   "models.assets.project": "Le projet initial est archivé ou indisponible. Vérifiez votre affectation.",
@@ -831,7 +833,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Brouillon désactivé enregistré dans Flux. Vérifiez-le puis activez-le quand vous le souhaitez.",
   "models.mine.lead":
-    "Votre travail ne sert jamais à vous évaluer individuellement. Vérifiez les règles de collecte de votre service, gérez vos refus et examinez les propositions de compétences ou de flux personnels.",
+    "Votre travail ne sert jamais à vous évaluer individuellement. Vérifiez les règles de collecte de votre service et gérez vos refus.",
   "models.mine.noContentApps": "La collecte du contenu est désactivée pour toutes les applications.",
   "models.mine.noModelBody":
     "Aucun modèle d’IA n’est configuré pour cet espace. La collecte de données d’apprentissage, les propositions et les commandes de retour sont donc inactives.",

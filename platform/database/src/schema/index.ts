@@ -55,7 +55,13 @@ import {
   contactsMigration,
   contactTimeMigration,
 } from "./contacts.ts";
-import { copilotBp29Tables, copilotMigrations, copilotSkillTables, copilotWorkTables } from "./copilot.ts";
+import {
+  copilotBp29Tables,
+  copilotDeviceTables,
+  copilotMigrations,
+  copilotSkillTables,
+  copilotWorkTables,
+} from "./copilot.ts";
 import { dataExportMigration, dataExportTables } from "./data-export.ts";
 import { dataProviderMigration, dataSyncMigration, dataSyncTables } from "./data-sync.ts";
 import {
@@ -435,6 +441,7 @@ export const workspaceTables = [
   ...copilotWorkTables,
   ...copilotSkillTables,
   ...copilotBp29Tables,
+  ...copilotDeviceTables,
   ...aiFeedbackTables,
   "notifications",
   "notification_preferences",

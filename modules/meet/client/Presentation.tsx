@@ -379,6 +379,17 @@ export function createFileAppearance() {
   };
 }
 
+/** What the desktop client has the stage do, whose bars it draws itself (PresentedFile.tsx). */
+export interface StageLead {
+  /** Whether the person goes where the presenter goes, and what hears that they went elsewhere or came back. */
+  follows: boolean;
+  onFollows(follows: boolean): void;
+  /** Where the presenter sent the deck. Each time has another number, and nought is none. */
+  turn: number;
+  slide?: string;
+  plays: boolean;
+}
+
 interface PresentationStageProps {
   appearance: ReturnType<typeof createFileAppearance>;
   call: string;
@@ -387,6 +398,7 @@ interface PresentationStageProps {
   host: boolean;
   phone: boolean;
   hostingAgent?: HostingAgentPresentationInfo;
+  led?: StageLead;
   onChanged(): void;
   onError(message: string): void;
 }
@@ -416,6 +428,7 @@ export function PresentationStage({
   host,
   phone,
   hostingAgent,
+  led,
   onChanged,
   onError,
 }: PresentationStageProps) {
@@ -808,6 +821,30 @@ export function PresentationStage({
       setPending(undefined);
     }
   }, [call, onError]);
+
+  const { follows, onFollows, turn, slide, plays } = led ?? {};
+  useEffect(() => {
+    onFollows?.(following);
+  }, [following, onFollows]);
+  useEffect(() => {
+    if (isPresenter || follows === undefined || follows === followingRef.current) return;
+    return scheduleLoad(() => {
+      if (follows) void followPresenter();
+      else {
+        followingRef.current = false;
+        setFollowing(false);
+      }
+    });
+  }, [isPresenter, follows, followPresenter]);
+  const turned = useRef(0);
+  useEffect(() => {
+    const controls = bridgeRef.current?.deck;
+    if (!turn || turn === turned.current || !isPresenter || loading || !controls) return;
+    turned.current = turn;
+    if (plays && !controls.state().playing) controls.play();
+    else if (!plays && controls.state().playing) controls.stop();
+    if (slide) void controls.goTo(slide);
+  }, [turn, slide, plays, isPresenter, loading]);
 
   const nextSlide = deck && deck.slides[deck.activeIndex + 1];
   const activeSlide = deck && deck.activeIndex >= 0 ? deck.slides[deck.activeIndex] : undefined;

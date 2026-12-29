@@ -8,6 +8,17 @@ Use this checklist for every client change, including Admin contributions, edito
 2. Use the shared [controls](../../platform/client-core/src/ui/) through their exported subpaths. Keep commands, permissions, accessible names and keyboard behavior consistent across packs. Packs own appearance and arrangement. Modules own domain behavior. Leave SDK controls inside the editor to its supported APIs.
 3. Plan for long translations, narrow screens and partial data before fixing widths. Keep the primary action reachable with a keyboard or touch. Choose a test that proves the behavior through the actual page.
 
+## The page and the desktop client
+
+A person moves between the page and the [desktop client](../../apps/desktop/README.md) and finds the same workspace in both. A change to what one of them shows is made in the other as well, in the same pull request.
+
+- It covers what a person sees and does: the arrangement, the icon and the words of each control, the order of menus, the states, the cards, empty places, keyboard shortcuts and default colors. The page is the reference where the two differ, unless the difference is recorded with its reason in the relevant UI page or in the client's [DESIGN.md](../../apps/desktop/DESIGN.md).
+- Exempt is what only one of them has. The client opens Admin in the browser and has no phone layout, interface packs or right-to-left arrangement. The page has no window, tray, sync folder or updates of its own.
+- Chat stands in three columns in the client and in two on the page ([DESIGN.md](../../apps/desktop/DESIGN.md#the-columns-and-the-messages-of-chat)). Its groups, their order of conversations and what a conversation shows are the same.
+- An icon is chosen by its use. Look at the symbol that the name in `scripts/icons.mjs` stands for before using it, and give a new use a name of its own. The client takes the symbol that the page has in the same place.
+- Compare both with the same workspace, person and state, in a light and a dark palette and in English and Chinese, and put the two pictures in the pull request.
+- Where the other side cannot follow in the same pull request, open an issue labeled `area:desktop` that names the places, and link it under Not done. A difference without one is a defect.
+
 ## Text and regional settings
 
 Follow the [catalog rules](../../AGENTS.md#required-i18n-structure) and [message design](../design/globalization.md#5-messages). Ship English and Simplified Chinese together, including placeholders, examples, tooltips, accessible names, progress labels, errors and recovery actions. Use stable semantic ids and complete ICU messages with matching arguments. Give generated ids a test that enumerates the real registry in both languages. Preserve user input, protocol values and identifiers inside localized examples.
@@ -24,6 +35,7 @@ Use the workspace formatters with the user's region and time zone. Preserve date
 - Follow [control geometry and icon sizes](README.md#control-geometry-across-interface-packs). Size the hit target separately from the glyph. Center the original icon, pass one supported `size`, and prevent flex compression. Preserve its view box, optical size and stroke. Test with a long neighbor and a narrow viewport. Preserve the proportions of non-square artwork.
 - Give each field one focus indicator. A composite search paints the indicator on the wrapper around the glyph and text. Suppress inner borders, shadows and outlines only inside that field. Retain focus feedback on standalone inputs and independently focusable actions. Test Tab, clearing, Escape and the empty result state.
 - Use native semantics and the shared select, tab, dialog and menu behaviors. Check labels against visible text, state announcements, keyboard selection and disabled actions. A modal contains focus. Escape dismisses the front layer first and restores focus. Verify anchors, scroll boundaries and sticky controls at desktop and phone widths.
+- Give a panel beside other content the [shared edge](README.md#panels-that-can-be-drawn-wider) when people may want it wider or narrower, with a limit on both sides. Check both limits, the keyboard, a narrower window, right to left, and that the text beside it keeps its place.
 - Use [overlay scrollbars](README.md#overlay-scrollbars) for workspace DOM on every platform. Give the scrolling element a bounded size and native `overflow: auto` on the axes it needs. Keep the primary action outside the scrolling list with `SurfaceSidebar`. Avoid local scrollbar skins and wheel handlers that simulate scrolling. Check edge hover, drag, keyboard, touch, focus and forced colors. In a modal or popover, verify that the thumb is visible above the surface. Keep the overlay out of input fields and editable content, including during selection and IME composition.
 
 ## Waiting for content

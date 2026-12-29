@@ -799,7 +799,14 @@ test("dynamic 'members' audience cascades downward to all docs, while excluding 
       },
       as("mgrA"),
     ),
-    isError("invalid_input"),
+    (error: WorkspaceError) => {
+      assert.equal(error.code, "invalid_input");
+      assert.equal(
+        error.message,
+        "The department that owns this drive is no longer active. Choose another department.",
+      );
+      return true;
+    },
   );
   await assert.rejects(
     execute(

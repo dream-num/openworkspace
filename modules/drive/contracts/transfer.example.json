@@ -1,0 +1,12 @@
+{
+  "about": "A ticket for a computer nearby, made with this secret and nonce: apps/desktop/sync and modules/drive/server both make and open it in their tests.",
+  "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "nonce": "ZGVmZ2hpamtsbW5v",
+  "file": "file-1",
+  "revision": 1767225600000,
+  "size": 12345678,
+  "sha256": "50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c",
+  "expiresAt": 1767225660000,
+  "ticket": "ZGVmZ2hpamtsbW5vlnIta-s7W6Hf1aq75E7Xt5IqwZ_X3FKmtMWo16Tt4NETb5M2MmswrrWdElQMINEZ5BTPWyxWnVasJUYOlPbBDZbHBBHz9HVa91tTPF6ZGQ",
+  "key": "1KL7kCmmukAh9h1TXU7YAJwL8X18fMw8bmLVo43dBdY"
+}

@@ -25,6 +25,7 @@ import { accountProfileSettings } from "@open-workspace/core/accounts";
 import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { API, routes } from "@open-workspace/core/api";
 import type { Principal, ServerStatus, Session } from "@open-workspace/core/api";
+import { signalingProtocols } from "@open-workspace/core/call-signaling";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { clusterEvents, holdsStores } from "@open-workspace/core/cluster";
@@ -33,8 +34,11 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { DATA_EXPORT_RESOURCE, dataExportEvents } from "@open-workspace/core/data-export";
 import type { DataExportScope } from "@open-workspace/core/data-export";
 import { ancestorIdsOf } from "@open-workspace/core/departments";
+import { DESKTOP_PROTOCOL, desktopRoutes } from "@open-workspace/core/desktop";
+import type { DesktopInfo } from "@open-workspace/core/desktop";
 import { developerCapabilities } from "@open-workspace/core/developer";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import { LIVE_PROTOCOL } from "@open-workspace/core/live";
 import { operationsEvents } from "@open-workspace/core/operations";
 import { administers, consumesSeat } from "@open-workspace/core/organization";
 import type { Member } from "@open-workspace/core/organization";
@@ -144,6 +148,7 @@ import {
   dataExporters,
   purgeExpiredExports,
 } from "@open-workspace/server-core/data-export";
+import { desktopRelease } from "@open-workspace/server-core/desktop-release";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { createEvents, EVENTS } from "@open-workspace/server-core/events";
 import type { Events } from "@open-workspace/server-core/events";
@@ -240,6 +245,7 @@ import type { FastifyBaseLogger } from "fastify";
 import { admitCapabilities } from "./admission.ts";
 import { platformTaskPages } from "./chat-platform-task-page.ts";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
+import { keepToAddress } from "./door.ts";
 import { serveEmbedding } from "./embedding.ts";
 import { enableCapability } from "./enable.ts";
 import { installationSignIn, servesInstallation } from "./installation.ts";
@@ -1342,6 +1348,7 @@ export async function compose(
   });
   // A process that runs api or collab apart answers only what its role is sent (N5), whoever handles it.
   keepToRoles(app, config.roles, config.liveDedicated);
+  keepToAddress(app, config);
   // Never leak stack traces, SQL fragments, or internal driver errors to HTTP clients (ASVS V7.4.1).
   app.setErrorHandler((error: Error & { statusCode?: number; validation?: unknown; code?: string }, request, reply) => {
     reply.header("Cache-Control", "no-store");
@@ -1913,6 +1920,20 @@ export async function compose(
     { schema: { summary: "What the server can do right now", tags: ["server"] } },
     async (_request, reply) => reply.header("Cache-Control", "no-store").send(await status()),
   );
+  // What is at this address, for a desktop client before it signs in (DT1): nothing here is about an organization.
+  app.get(
+    desktopRoutes.info,
+    { schema: { summary: "What a desktop client finds at this address", tags: ["server"] } },
+    async (_request, reply) =>
+      reply.header("Cache-Control", "no-store").send({
+        product: "open-workspace",
+        version,
+        desktop: DESKTOP_PROTOCOL,
+        signIn: hasAccounts,
+        protocols: [LIVE_PROTOCOL, ...signalingProtocols.map((entry) => entry.protocol)],
+      } satisfies DesktopInfo),
+  );
+  desktopRelease(config.desktopPackages, workspaceOrigin(config)).serve(app);
   // Who the caller is, and how people sign in when they have to.
   app.get(
     routes.session,

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { displayDate } from "../model";
+import { workspaceLink } from "../server";
 import { TextField } from "../ui/TextField";
 
 interface Policy {
@@ -59,7 +60,7 @@ export function PublicLink({ id }: { id: string }) {
           ...(password ? { password } : {}),
         });
         setPolicy(result);
-        setUrl(location.origin + location.pathname + "#/public-files/" + token);
+        setUrl(workspaceLink(location.pathname + "#/public-files/" + token));
       } else {
         setPolicy(await callCapability<Policy>("drive.publiclink.revoke", { id }));
         setUrl("");

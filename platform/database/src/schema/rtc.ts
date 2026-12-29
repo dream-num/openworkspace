@@ -1,4 +1,6 @@
 import type { CallPolicy } from "@open-workspace/core/call";
+import { CALL_CODECS } from "@open-workspace/core/call-signaling";
+import type { CallCodecs } from "@open-workspace/core/call-signaling";
 import type {
   CallAgentRecord,
   CallRecord,
@@ -743,6 +745,23 @@ export interface MediaObjectRow {
   created_at: number | string;
   closed_at: number | string | null;
 }
+const callCodecs = [...CALL_CODECS.audio, ...CALL_CODECS.video];
+/**
+ * Which codecs of a call each device names, each different answer once: at most as many rows as there are sets of these
+ * few names, whatever else the clients put into their capabilities. The column holds what `JSON.stringify` wrote.
+ */
+export const receiversSql = (mark: (index: number) => string) => `SELECT DISTINCT
+    ${callCodecs.map((mime, index) => `CASE WHEN lower(capabilities) LIKE '%"mimetype":"${mime.toLowerCase()}"%' THEN 1 ELSE 0 END AS codec_${index}`).join(",\n    ")}
+  FROM rtc_media_objects WHERE workspace_id = ${mark(1)} AND call_id = ${mark(2)} AND media_epoch = ${mark(3)} AND state <> 'closed'
+    AND kind = 'transport' AND direction = 'recv' AND state IN ('active', 'paused') AND capabilities IS NOT NULL`;
+export type ReceiverRow = Record<`codec_${number}`, number>;
+export const receiverRow = (row: ReceiverRow): CallCodecs => {
+  const named = new Set(callCodecs.filter((_, index) => Number(row[`codec_${index}`]) === 1));
+  return {
+    audio: CALL_CODECS.audio.filter((mime) => named.has(mime)),
+    video: CALL_CODECS.video.filter((mime) => named.has(mime)),
+  };
+};
 export const mediaObjectColumns =
   "workspace_id, id, call_id, endpoint_id, participant_id, media_epoch, connection_epoch, kind, direction, source, transport_id, producer_id, handle, state, connected, operation_id, capabilities, close_reason, version, created_at, closed_at";
 export const mediaObjectUpdate =

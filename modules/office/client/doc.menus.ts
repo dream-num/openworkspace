@@ -110,7 +110,7 @@ import {
 } from "./shared";
 import type { CommandRef } from "./shared";
 import { smartArtEntry } from "./SmartArtGallery";
-import { TableGridPicker } from "./TableGridPicker";
+import { tableSize } from "./TableGridPicker";
 import { translateEntry } from "./translation-entry";
 import { createWordCountDialog } from "./WordCountDialog";
 
@@ -451,14 +451,11 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
           id: "insert.table",
           label: "Table",
           reason: "plugin",
-          panel: session.commands.has(CreateDocTableCommand.id)
-            ? ({ session: current }, close) =>
-                createElement(TableGridPicker, {
-                  onClose: close,
-                  onSelect: (rowCount, colCount) =>
-                    void current.commands.execute(CreateDocTableCommand.id, { rowCount, colCount }),
-                })
-            : undefined,
+          ...(session.commands.has(CreateDocTableCommand.id)
+            ? tableSize<Context>(({ session: current }, rowCount, colCount) =>
+                current.commands.execute(CreateDocTableCommand.id, { rowCount, colCount }),
+              )
+            : {}),
         },
         // Univer's block types stand in for Google's building blocks.
         {

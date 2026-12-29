@@ -9,6 +9,10 @@ import {
   appAccesses,
   autonomyLevels,
   delegationRulings,
+  deviceActs,
+  deviceAsks,
+  deviceProblems,
+  deviceReaches,
   failureKinds,
   noticeSteps,
   projectAlertKinds,
@@ -25,6 +29,7 @@ import { readSkillMarkdown, SKILL_LIMITS, skillProblem, skillTemplateCategories 
 import type { SkillProblemMessage } from "@open-workspace/core/skills";
 import { taskStates } from "@open-workspace/core/task";
 import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
+import { deviceLevels, knownEfforts, obstacles } from "./device-choice.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { reviewReason } from "./review-reasons.ts";
@@ -81,6 +86,46 @@ test("every language names Copilot reminders, next steps, outcomes, agent appear
     const catalog = await catalogFor(tag);
     for (const id of ids) assert.ok(catalog[id], tag + " " + id);
   }
+});
+
+test("a program on a person's computer has words for every state, question and choice in both languages (GLB-021)", async () => {
+  await loadMessageRuntime();
+  const values = { name: "Codex", computer: "Mac mini", version: "0.190.2" };
+  const ids = [
+    ...[...obstacles, ...deviceProblems].map((why) => "copilot.device.blocked." + why),
+    ...deviceActs.map((kind) => "copilot.device.act." + kind),
+    ...deviceReaches.flatMap((reach) => ["copilot.device.reach." + reach, "copilot.device.rule.reach." + reach]),
+    ...knownEfforts.map((effort) => "copilot.device.effort." + effort),
+    ...deviceLevels.flatMap((level) => ["copilot.device.level." + level, "copilot.device.rule.level." + level]),
+    ...deviceAsks.flatMap((asks) => [
+      "copilot.device.asks." + asks,
+      `copilot.device.asks.${asks}Hint`,
+      "copilot.device.rule.asks." + asks,
+    ]),
+    "copilot.device.handover",
+    "copilot.device.remote",
+    ...["tested", "new", "allowed", "stopped"].map((state) => "copilot.device.versions." + state),
+  ];
+  for (const id of ids) {
+    const texts = (
+      [
+        ["en-US", english],
+        ["zh-CN", chinese],
+      ] as const
+    ).map(([locale, catalog]) => formatMessage(locale, catalog[id as keyof typeof catalog], values));
+    for (const text of texts) assert.ok(text && !text.includes("{"), id);
+    assert.notEqual(texts[0], texts[1], id);
+  }
+  // A person who is refused has to know what it is about: an offline computer, and otherwise which program on it.
+  for (const [locale, catalog] of [
+    ["en-US", english],
+    ["zh-CN", chinese],
+  ] as const)
+    for (const why of obstacles) {
+      const text = formatMessage(locale, catalog[`copilot.device.blocked.${why}`], values);
+      assert.match(text, /Mac mini/, why);
+      if (why !== "offline") assert.match(text, /Codex/, why);
+    }
 });
 
 test("the detail gate keeps signed reasons and label names intact across languages (BP60, GLB-021)", async () => {

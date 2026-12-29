@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Overiť zdroje znalostí",
   "models.assets.remember": "Uložiť do pamäte",
   "models.assets.outdated": "Predvoľba sa zmenila. Skontrolujte nové návrhy.",
+  "models.assets.replaced": "Tento návrh je zastaraný. Skontrolujte nové návrhy.",
+  "models.assets.remembered": "Uložené do pamäte.",
   "models.assets.expired": "Platnosť vypršala",
   "models.assets.transferred": "Vaše oddelenie sa zmenilo. Naučte sa postup znova v novej úlohe.",
   "models.assets.project": "Pôvodný projekt je archivovaný alebo nedostupný. Skontrolujte svoje poverenie.",
@@ -824,7 +826,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Uložené ako vypnutý koncept v aplikácii Postupy. Skontrolujte ho a zapnite, keď bude pripravený.",
   "models.mine.lead":
-    "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení, spravujte odmietnutia a prezrite si návrhy osobných zručností alebo tokov.",
+    "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení a spravujte odmietnutia.",
   "models.mine.noContentApps": "Zber obsahu je vypnutý pre všetky aplikácie.",
   "models.mine.noModelBody":
     "V tomto pracovnom priestore nie je nastavený model AI, preto sú zber tréningových údajov, návrhy a ovládanie spätnej väzby neaktívne.",

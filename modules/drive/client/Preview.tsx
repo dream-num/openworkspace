@@ -9,7 +9,7 @@ import { can, formatBytes } from "@open-workspace/client-core/model";
 import type { Kind } from "@open-workspace/client-core/model";
 import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { download, errorText, FileDialog, Popover, ProductIcon } from "@open-workspace/client-core/shell";
-import { readUpload, updateFile } from "@open-workspace/client-core/storage";
+import { noteOpened, readUpload, updateFile } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { UserText } from "@open-workspace/client-core/text";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@open-workspace/client-core/uploads";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
+import { versionInRoute } from "@open-workspace/core/navigation";
 import "./drive.css";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -110,7 +111,9 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const page = citation?.passage?.anchor.kind === "page" ? citation.passage.anchor.page : undefined;
   const [renaming, setRenaming] = useState(false);
   const [undecoded, setUndecoded] = useState<string>();
-  const revision = `${file.id}:${file.savedAt}`;
+  // An address can ask for the version that was submitted for approval. It is read as it was, and never edited.
+  const version = versionInRoute(hash);
+  const revision = `${file.id}:${version ? `v${version}` : file.savedAt}`;
   const broken = undecoded === revision;
   const failed = () => setUndecoded(revision);
   const viewer = viewerFor(file);
@@ -125,7 +128,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   // A browser that cannot display TIFF or HEIC can still ask the image editor to convert it.
   const invalidPdf = viewer === "pdf" && broken && !url;
   const canDuplicate = can(file, "canDuplicate") && !restricted && !invalidPdf;
-  const canRename = can(file, "canEdit");
+  const canRename = !version && can(file, "canEdit");
   const canTrash = can(file, "canTrash");
   const notAllowed = t("drive.askForAccess");
   const editUnavailable = invalidPdf ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
@@ -144,7 +147,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         setError("");
         setWaiting(false);
         if (restricted) return;
-        void readUpload(file.id)
+        void readUpload(file.id, version)
           .then(async (stored) => {
             if (!live) return;
             if (stored === undefined) {
@@ -167,7 +170,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             }
           })
           .catch((error: unknown) => {
-            if (live) setError(errorText(error));
+            if (live) setError(version ? t("drive.review.versionMissing") : errorText(error));
           });
         return () => {
           live = false;
@@ -181,7 +184,8 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   if (!canRename && renaming) setRenaming(false);
 
   useEffect(() => {
-    if (viewer !== "pdf" || file.trashedAt || restricted || broken) return;
+    // What is offered to the assistant is the file as it is now.
+    if (viewer !== "pdf" || version || file.trashedAt || restricted || broken) return;
     const resource = { workspace, type: FILE_RESOURCE, id: file.id };
     return provideSurface(
       () => ({
@@ -194,17 +198,9 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
       }),
       "editor",
     );
-  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken]);
+  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken, version]);
 
-  useEffect(() => {
-    let live = true;
-    void updateFile(file.id, { openedAt: Date.now() }).catch((error: unknown) => {
-      if (live) setError(errorText(error));
-    });
-    return () => {
-      live = false;
-    };
-  }, [file.id]);
+  useEffect(() => noteOpened(file.id), [file.id]);
 
   const act = (operation: () => Promise<unknown>) => {
     setError("");
@@ -250,6 +246,9 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               <span>{t("drive.preview.originalBadge", { format })}</span>
             </span>
           )}
+          {version && (
+            <span className="dv-original-badge">{t("drive.approvals.versionTag", { version: String(version) })}</span>
+          )}
           <span className="dv-space" />
           {viewer === "pdf" && !restricted && !broken && (
             <>
@@ -257,7 +256,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               {fileFrameOwnsWorkspacePlaces && <PanelButtons />}
             </>
           )}
-          {editors.length > 0 && (
+          {editors.length > 0 && !version && (
             <fieldset
               className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}
               disabled={!canDuplicate || !blob}
@@ -348,7 +347,10 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             </output>
           </div>
         ) : (
-          <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}>
+          <div
+            className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}
+            data-version={version}
+          >
             {!error && (waiting || (!officePreview && viewer !== "none" && !blob)) && (
               <LoadingBar placement="overlay" label={t("drive.waitingForFileContent")} />
             )}
@@ -406,7 +408,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
                 <strong>{t("drive.noPreviewAvailable")}</strong>
                 <span>{formatBytes(file.size ?? 0)}</span>
                 <div>
-                  {editors[0] && !invalidPdf && (
+                  {editors[0] && !version && !invalidPdf && (
                     <button
                       type="button"
                       className="primary"

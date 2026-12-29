@@ -3,7 +3,7 @@ import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto"
 import type { JsonWebKey, KeyObject } from "node:crypto";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
-import { routes } from "@open-workspace/core/api";
+import { CONTENT_MAY_KEEP, routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import type { PersonAccessExplanation } from "@open-workspace/core/operations";
 import { browserRoutes, PROOF_HEADER, PROTECTED_REASON } from "@open-workspace/core/protection";
@@ -86,7 +86,7 @@ async function on(context: TestContext, engine: Engine) {
   };
   const nonce = async (who: Headers) => (await call("GET", browserRoutes.nonce, undefined, who)).body.nonce as string;
   /** A request from a browser profile: the person's cookie and a fresh proof of its key. */
-  const proved = async (method: "GET" | "POST", path: string, who: Headers, profile: Browser, body?: object) =>
+  const proved = async (method: "GET" | "POST" | "PUT", path: string, who: Headers, profile: Browser, body?: object) =>
     call(method, path, body, { ...who, [PROOF_HEADER]: profile.proof(method, path, await nonce(who)) });
   /** Asks for a browser to be approved for places, tying the person to its key with their authenticator. */
   async function ask(
@@ -228,6 +228,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const opened = await content(budget.id, ada, laptop);
     assert.equal(opened.status, 200, JSON.stringify(opened.body));
     assert.equal(opened.headers["cache-control"], "private, no-store");
+    // An app on a computer keeps an ordinary file for the time without a network, and never this one.
+    assert.equal(opened.headers[CONTENT_MAY_KEEP.toLowerCase()], undefined);
+    const own = (await call("POST", routes.files, { kind: "sheet", name: "Own", parentId: null }, ada))
+      .body as FileView;
+    await call("PUT", routes.fileContent(own.id), { content: { id: own.id, sheets: {} }, preview: "Own" }, ada);
+    assert.equal((await content(own.id, ada)).headers[CONTENT_MAY_KEEP.toLowerCase()], "1");
     assert.match(String(opened.body.sheets ? JSON.stringify(opened.body) : opened.body), /42/);
     const audit = (await capability("admin.audit.list", { kind: "authorization.protected", resource: budget.id }, hedy))
       .body as { capability: string; outcome: string; operation: { browser?: { key?: string } } }[];
@@ -396,6 +402,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // The laptop has a sheet of the Drive open in its editor: the collaboration service answers what it may do there.
     const plan = (await call("POST", routes.files, { kind: "sheet", name: "Plan", parentId: financeDrive.id }, ada))
       .body as FileView;
+    const cells = (id: string) => ({
+      content: {
+        id,
+        sheetOrder: ["s1"],
+        sheets: { s1: { id: "s1", name: "One", rowCount: 10, columnCount: 5, cellData: { 0: { 0: { v: 7 } } } } },
+      },
+      preview: "7",
+    });
+    assert.equal((await proved("PUT", routes.fileContent(plan.id), ada, laptop, cells(plan.id))).status, 200);
     const opened = await proved("POST", routes.fileUnit(plan.id), ada, laptop, {});
     assert.equal(opened.status, 200, JSON.stringify(opened.body));
     assert.equal(opened.headers["cache-control"], "private, no-store");
@@ -408,6 +423,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
         ).body.objectActions as { actions: { allowed: boolean }[] }[]
       )[0].actions[0].allowed;
     assert.equal(await may(), true);
+    // What the editor reads of it is for no computer to keep, and what it reads of an ordinary sheet is.
+    const own = (await call("POST", routes.files, { kind: "sheet", name: "Own", parentId: null }, ada))
+      .body as FileView;
+    assert.equal((await call("PUT", routes.fileContent(own.id), cells(own.id), ada)).status, 200);
+    assert.equal((await call("POST", routes.fileUnit(own.id), {}, ada)).status, 200);
+    const address = await world.server.app.listen({ port: 0, host: "127.0.0.1" });
+    for (const [file, kept] of [
+      [plan, null],
+      [own, "1"],
+    ] as const) {
+      const read = async (path: string) => {
+        const answer = await fetch(address + path, {
+          headers: { ...ada, [PROOF_HEADER]: laptop.proof("GET", path, await world.nonce(ada)) },
+        });
+        const text = await answer.text();
+        assert.equal(answer.status, 200, text);
+        assert.equal(answer.headers.get(CONTENT_MAY_KEEP), kept, `${file.name}: ${path}`);
+        return text;
+      };
+      // The sheet, and its cells, which it only names.
+      const { snapshot } = JSON.parse(await read(`/universer-api/snapshot/2/unit/${file.id}/rev/0`)) as {
+        snapshot: { workbook: { blockMeta: Record<string, { blocks: string[] }> } };
+      };
+      const [block] = Object.values(snapshot.workbook.blockMeta).flatMap((sheet) => sheet.blocks);
+      await read(`/universer-api/snapshot/block/2/unit/${file.id}/block/${block}`);
+    }
 
     // Her phone's browser needs no approval to revoke the laptop, only a recent sign-in and WebAuthn.
     const phone = await world.person("ada", "member", "default", 600_000);

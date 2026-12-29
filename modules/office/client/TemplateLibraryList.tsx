@@ -14,7 +14,7 @@ import {
   EllipsisVertical,
   Eye,
   Pencil,
-  RotateCcw,
+  Undo2,
   Search,
   Trash2,
   X,
@@ -357,7 +357,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
                         </button>
                         {shared && (
                           <button type="button" disabled={busy} onClick={() => void update(item)}>
-                            {item.removed ? <RotateCcw size={18} /> : <Archive size={18} />}
+                            {item.removed ? <Undo2 size={18} /> : <Archive size={18} />}
                             {t(
                               item.removed
                                 ? "office.admin.docMgmt.restoreTemplate"

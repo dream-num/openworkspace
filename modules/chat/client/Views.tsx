@@ -202,7 +202,14 @@ export function ConversationRow({
                         ? last.card.state === "ok"
                           ? t("chat.preview.card", { kind: t(`chat.kind.${last.card.kind}`), title: last.card.name })
                           : t("chat.preview.sharedFile")
-                        : last.snippet || (last.voice ? t("chat.voice.message") : t("chat.attachment"))}
+                        : last.snippet ||
+                          t(
+                            last.removed
+                              ? "chat.messageRemoved"
+                              : last.voice
+                                ? "chat.voice.message"
+                                : "chat.attachment",
+                          )}
                     </>
                   )}
             </span>

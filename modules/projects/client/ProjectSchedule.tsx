@@ -53,6 +53,7 @@ import { TaskDiscussion } from "./TaskDiscussion";
 import { invalidExtras, saveExtras, TaskExtras, taskExtras } from "./TaskExtras";
 import { DependencyPreview, TaskLink, TaskHandoff } from "./TaskHandoff";
 import { TaskPanel } from "./TaskPanel";
+import { useDay } from "./use-day";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
 import { useWork } from "./use-work";
 import type { Work } from "./use-work";
@@ -93,6 +94,7 @@ type Drag = {
   scale: number;
   days: number;
   part: DragPart;
+  below: boolean;
 };
 
 function Gantt({
@@ -126,6 +128,7 @@ function Gantt({
   const locale = useLocale();
   const { axis } = timeline;
   const weekday = displayDateFormatter(locale, { weekday: "narrow" });
+  const dayText = useDay();
   const date = displayDateFormatter(locale, { month: "short", day: "numeric" });
   const detailed = displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const { length, today } = axis;
@@ -567,15 +570,15 @@ function Gantt({
               const state = stateOf(item);
               const format = item.allDay ? date : detailed;
               const title = item.title || t(`projects.panel.kind.${item.kind}`);
+              // What begins and ends on one day names it once.
+              const between = (start: string, end: string) =>
+                start === end ? start : t("projects.plan.inRange", { start, end });
               const when =
                 item.start === undefined
                   ? t("projects.plan.unscheduled")
                   : item.end
-                    ? t("projects.plan.inRange", {
-                        start: format(item.start!),
-                        end: format(item.end - Number(!!item.allDay)),
-                      })
-                    : t("projects.plan.due", { date: format(item.start!) });
+                    ? between(format(item.start), format(item.end - Number(!!item.allDay)))
+                    : t("projects.plan.due", { date: format(item.start) });
               const hint =
                 state === "late"
                   ? t(item.overdue ? "projects.summary.overdue" : "projects.plan.afterDue") + " · " + when
@@ -613,7 +616,10 @@ function Gantt({
                         title={[
                           title,
                           plan
-                            ? t("projects.plan.compareTip", { current: hint, plan: plan.start + " – " + plan.end })
+                            ? t("projects.plan.compareTip", {
+                                current: hint,
+                                plan: dayText(plan.start) + " – " + dayText(plan.end),
+                              })
                             : detail,
                           warning,
                         ]
@@ -628,7 +634,7 @@ function Gantt({
                           {warning
                             ? t(schedule.conflicts.has(item.id) ? "projects.plan.overlap" : "projects.plan.blocked")
                             : item.end
-                              ? t("projects.plan.inRange", { start: date(item.start!), end: date(item.end - 1) })
+                              ? between(date(item.start!), date(item.end - 1))
                               : item.start === undefined
                                 ? when
                                 : date(item.start)}
@@ -685,7 +691,7 @@ function Gantt({
                             data-drag={!!active}
                             title={
                               planned && plan
-                                ? t("projects.plan.baseline") + " · " + plan.start + " – " + plan.end
+                                ? t("projects.plan.baseline") + " · " + dayText(plan.start) + " – " + dayText(plan.end)
                                 : editable
                                   ? t("projects.plan.move")
                                   : title
@@ -701,6 +707,7 @@ function Gantt({
                               const el = event.currentTarget;
                               el.setPointerCapture(event.pointerId);
                               const part = (event.target as HTMLElement).dataset.part as DragPart | undefined;
+                              const head = view.current!.querySelector(".pt-sticky")!.getBoundingClientRect();
                               skipBarClick.current = !!part;
                               setDrag({
                                 baseline: planned,
@@ -711,6 +718,8 @@ function Gantt({
                                 x: event.clientX + view.current!.scrollLeft,
                                 y: event.clientY,
                                 scale: el.parentElement!.getBoundingClientRect().width / length,
+                                // Right under the days there is no room above the bar for its bubble.
+                                below: el.getBoundingClientRect().top - head.bottom < 30,
                               });
                             }}
                             onPointerMove={(event) => {
@@ -747,7 +756,11 @@ function Gantt({
                             )}
                           </button>
                           {active && !!active.days && (
-                            <b className="pt-bubble" style={{ left: (100 * first) / length + "%" }}>
+                            <b
+                              className="pt-bubble"
+                              data-below={active.below}
+                              style={{ left: (100 * first) / length + "%" }}
+                            >
                               {active.days > 0 && "+"}
                               {active.days} · {date(axis.startAt(first))}
                               {!milestone && " – " + date(axis.startAt(last))}

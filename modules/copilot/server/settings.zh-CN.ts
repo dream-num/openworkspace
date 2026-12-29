@@ -139,6 +139,11 @@ export default {
     label: "主持智能体每小时主动发言次数上限",
     description: "主持智能体在单场通话中每小时最多主动发言的次数（AGH-032）。直接点名提问仍会回答。",
   },
+  "copilot.devices.rule": {
+    label: "个人电脑上的智能体",
+    description:
+      "谁可以把自己电脑上的智能体程序（例如 Codex 或 Claude Code）连接到自己的秘书、可以连接哪些程序，以及可以交给它哪些工作区内容。程序使用本人在其厂商处的账号运行。留空表示关闭。",
+  },
   "copilot.maxTurns": {
     label: "每次回答的模型调用次数",
     description:
@@ -190,7 +195,7 @@ export default {
   "copilot.pendingChanges.autonomous": {
     label: "智能体自主运行的文档修改方式",
     description:
-      "个人秘书或个人工作流对个人文档的自主修改，默认写入工作树等待确认（pending），或在规则允许时直接修改（direct）。外部 MCP/OAuth/浏览器智能体以及共享云端硬盘修改始终进入工作树（pending）。组织以下级别只能更严格。",
+      "个人秘书或个人工作流对个人文档的自主修改，默认写入工作树等待确认（pending），或在规则允许时直接修改（direct）。外部 MCP/OAuth/浏览器智能体以及组织云盘修改始终进入工作树（pending）。组织以下级别只能更严格。",
     options: { pending: "待确认更改（工作树）", direct: "规则允许时直接修改" },
   },
   "copilot.pendingChanges.detailDeleteCells": {

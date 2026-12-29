@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { behindClient } from "../server.ts";
 
 /*
  * Per-browser offline availability preference for individual workspace files.
@@ -6,6 +7,8 @@ import { useSyncExternalStore } from "react";
  * On a workspace server, files default to online-only (matching Google Docs and Sheets) until the person
  * explicitly turns "Available offline" on for a file. Protected files are never recorded in browser storage
  * or enabled for offline caching (EAT-09).
+ *
+ * In the desktop client every file that was opened is available offline, protected ones aside (decision 0150).
  */
 
 const STORAGE_KEY = "open-workspace:offline-files";
@@ -59,7 +62,7 @@ function writeIds(next: ReadonlySet<string>): void {
 
 export function isFileOffline(id: string, isProtected?: boolean): boolean {
   if (!id || isProtected) return false;
-  return offlineFileIds().has(id);
+  return behindClient !== undefined || offlineFileIds().has(id);
 }
 
 /**

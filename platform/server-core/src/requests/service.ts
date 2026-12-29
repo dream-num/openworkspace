@@ -279,9 +279,21 @@ export interface Requests {
   /** Which of these requests came from this person's own agent, for notifications kept before the sender was recorded. */
   fromPersonalAgent(workspace: string, person: string, agent: string, ids: string[]): Promise<string[]>;
   get(context: ExecutionContext, id: string): Promise<WorkspaceRequest>;
+  /**
+   * `except` leaves out requests for these capabilities, for a caller that lists them in its own form, and `matching`
+   * all others that the caller does not look for. Both apply before the limit, so that no number of other requests
+   * hides one of these.
+   */
   list(
     context: ExecutionContext,
-    input: { role?: "asker" | "decider" | "decided"; inPlace?: boolean; states?: RequestState[]; limit?: number },
+    input: {
+      role?: "asker" | "decider" | "decided";
+      inPlace?: boolean;
+      states?: RequestState[];
+      except?: string[];
+      matching?: (request: Readonly<RequestRecord>) => boolean;
+      limit?: number;
+    },
   ): Promise<WorkspaceRequest[]>;
   decide(
     context: ExecutionContext,
@@ -383,7 +395,7 @@ export function refusalWith(request: RequestRecord, resolution: Resolution, beca
 /** How a person's own Workspace Agent is named as the way a request came: like an app, by a client id of its own. */
 export const agentClient = (agent: string) => `agent:${agent}`;
 
-/** The most requests one list reads from the store while it looks for the caller's own. */
+/** The most requests one list reads from the store while it looks for the caller's own, and the most it answers. */
 const MOST_READ = 10_000;
 
 export function createRequests(options: RequestsOptions): Requests {
@@ -1112,7 +1124,7 @@ export function createRequests(options: RequestsOptions): Requests {
       if (input.role === "decided" && !inPerson(context)) return [];
       if (input.inPlace && (input.role !== "decider" || !inPerson(context))) return [];
       const keys = await keysOf(context);
-      const limit = input.limit ?? 50;
+      const limit = Math.min(Math.max(Math.trunc(input.limit ?? 50), 1), MOST_READ);
       // The caller's own are filtered before the limit is applied: an app's list is not cut short by requests its
       // person made elsewhere, nor a decider's by those they asked themselves. The store is read in growing pages
       // until enough are kept or it has no more.
@@ -1124,11 +1136,15 @@ export function createRequests(options: RequestsOptions): Requests {
       };
       let kept: RequestRecord[] = [];
       let alone = false;
-      for (let count = limit; ; count *= 4) {
+      for (let count = limit; ; count = Math.min(count * 4, MOST_READ)) {
         const found = await read(count);
         // Separate source-only reviews before applying the limit so they cannot crowd out permissions.
         const seen = found.filter(
-          (request) => Boolean(inPlaceReview(request)) === !!input.inPlace && sees(request, keys, context),
+          (request) =>
+            Boolean(inPlaceReview(request)) === !!input.inPlace &&
+            sees(request, keys, context) &&
+            !(request.capability && input.except?.includes(request.capability)) &&
+            (input.matching?.(request) ?? true),
         );
         alone = seen.some((request) => ownAsking(request, context)) && (await aloneIn(context.workspace));
         // What waits for someone else's decision is not listed as the caller's to decide, though they are of its stage.

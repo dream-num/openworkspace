@@ -32,6 +32,7 @@ import { AGENT_ACCOUNTS, FLOW_AGENTS } from "@open-workspace/server-core/agents"
 import { AI_FEEDBACK_PORT } from "@open-workspace/server-core/ai-feedback";
 import { EMERGENCY_STOP_PORT } from "@open-workspace/server-core/aiops";
 import { CALENDAR_OOO_PORT } from "@open-workspace/server-core/approvals";
+import { ASSISTANT_TURNS } from "@open-workspace/server-core/assistant-turns";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -66,6 +67,7 @@ import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
+import { OWN_PROGRAMS } from "@open-workspace/server-core/own-programs";
 import {
   PENDING_CHANGES_PORT,
   PENDING_CHANGES_REPOSITORY,
@@ -101,6 +103,8 @@ import { createContexts } from "./context.ts";
 import { personalAgentSession } from "./conversation.ts";
 import { dailyReportCapabilities } from "./daily-report.ts";
 import { createCopilotDecks } from "./decks.ts";
+import { deviceCapabilities, registerDeviceRoutes } from "./device-capabilities.ts";
+import { createDevices, deviceEvents, deviceSettings } from "./devices.ts";
 import { createFaceImages, registerFaceImages } from "./face-image.ts";
 import featuresTranslations from "./features.translations.ts";
 import { agentFeed } from "./feed.ts";
@@ -127,6 +131,7 @@ import { createPlaceMemory } from "./place-memory.ts";
 import { createPolicy, policySettings } from "./policy.ts";
 import { processContextCapabilities } from "./process-context.ts";
 import { POLICY, createProfiles, profileSettings } from "./profile.ts";
+import { createOwnPrograms, programCapabilities } from "./programs.ts";
 import { piProvider } from "./providers/pi.ts";
 import { COPILOT_REPOSITORY } from "./repository.ts";
 import { createResearch, researchEvents } from "./research.ts";
@@ -141,6 +146,7 @@ import { personalSkillsSetting, createSkills } from "./skills.ts";
 import { spaceAgentRuns } from "./space-agent-runs.ts";
 import { spaceMeetingPlanner } from "./space-meetings.ts";
 import { createReadAloud, readAloudSetting } from "./speech.ts";
+import { createAssistantTurns } from "./turns.ts";
 import { voiceFiles } from "./voice-messages.ts";
 import { AGENT_RESOURCE, workCapabilities, workEvents } from "./work-capabilities.ts";
 import { createWork, validateWakeChange, workSettings } from "./work.ts";
@@ -281,6 +287,8 @@ const settings: ServerConfigDefinition[] = [
   ...callHostingSettings,
   // Unified Pending Changes (BP60 Part N): initiation defaults and high-impact deletion thresholds.
   ...pendingChangeSettings,
+  // Agent programs on people's own computers (decision 0152).
+  ...deviceSettings,
 ];
 
 export const copilot: ServerModule = {
@@ -353,6 +361,8 @@ export const copilot: ServerModule = {
     provides: [
       COPILOT_RUNS,
       AGENT_RUNS,
+      OWN_PROGRAMS,
+      ASSISTANT_TURNS,
       PERSONAL_TODO_AGENT,
       FLOW_AGENTS,
       SKILLS,
@@ -381,6 +391,7 @@ export const copilot: ServerModule = {
       ...scheduledActionEvents,
       ...pendingChangeEvents,
       ...aiFeedbackEvents,
+      ...deviceEvents,
     ],
     privileges: [
       {
@@ -1052,6 +1063,22 @@ export const copilot: ServerModule = {
       INSIDE_AGENT_FEED,
       agentFeed({ repository, policy, work, configuration, ...(requests ? { requests } : {}) }),
     );
+    // The agent programs people connect on their own computers (decision 0152): a turn that one answers is a run here.
+    const devices = createDevices({
+      repository,
+      configuration,
+      registry,
+      memberships,
+      events,
+      requests,
+      notifications,
+      isOn,
+      now: contextNow,
+      agent: (context) => agents.ensure(context),
+      stopped: (workspace) => services.find(EMERGENCY_STOP_PORT)?.isActive(workspace),
+      place: (context) => runsRef?.place(context),
+    });
+    registerDeviceRoutes({ app, allow }, devices);
     const recordings = storage && voiceFiles(repository, storage.area("agent-voice"));
     const runs = createRuns({
       now: contextNow,
@@ -1080,6 +1107,10 @@ export const copilot: ServerModule = {
       reviewReferences: pendingChanges.reviewReferences,
       aiFeedback: aiFeedback.port,
       taskModel: (context) => models.available(CHAT_USE, context),
+      handovers: devices.handovers,
+      stopElsewhere: devices.stop,
+      servedElsewhere: devices.served,
+      localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
       work,
       backgroundProvider: piProvider(work.budgeted),
       skills,
@@ -1144,6 +1175,21 @@ export const copilot: ServerModule = {
     });
     runsRef = runs;
     services.provide(COPILOT_RUNS, runs);
+    const programs = createOwnPrograms({
+      repository,
+      devices,
+      runs,
+      now: contextNow,
+      changed: devices.changed,
+      localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
+    });
+    services.provide(OWN_PROGRAMS, programs);
+    const turns = createAssistantTurns({
+      repository,
+      runs,
+      localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
+    });
+    services.provide(ASSISTANT_TURNS, turns);
     services.provide(AGENT_RUNS, createMentionRuns(runs, pendingChanges.port));
     // Register the hosting & attending agent live call loop with RTC's voice sessions (MA3, MA10, AX3) and grounded Q&A port (MA6).
     services.find(CALL_VOICE_SESSIONS)?.loop(
@@ -1410,6 +1456,7 @@ export const copilot: ServerModule = {
       if (event.type === "organization.member.departed") {
         const data = event.data as { userId?: string };
         if (data.userId) {
+          void devices.release(event.workspace, data.userId).catch(() => undefined);
           runs.lapse(event.workspace, data.userId);
           void work
             .lapseAll(event.workspace, data.userId, "Its person is no longer an active member of the organization.")
@@ -1419,6 +1466,7 @@ export const copilot: ServerModule = {
       }
       if (event.type !== "organization.member.changed") return;
       const data = event.data as { userId?: string; removed?: boolean; state?: string };
+      if (data.userId && data.removed) void devices.release(event.workspace, data.userId).catch(() => undefined);
       if (data.userId && (data.removed || data.state === "suspended" || data.state === "departed")) {
         runs.lapse(event.workspace, data.userId);
         void work
@@ -1438,7 +1486,13 @@ export const copilot: ServerModule = {
       sweeping.unref?.();
     }
     // Reconcile terminal queue tasks without interrupting another worker's live runs.
-    if (config.worker !== "only") await runs.recover();
+    let recovering: NodeJS.Timeout | undefined;
+    if (config.worker !== "only") {
+      await runs.recover();
+      // A process that died leaves the turns of programs on people's computers behind. Whichever is there ends them.
+      recovering = setInterval(() => void runs.recover().catch(() => undefined), 2 * 60_000);
+      recovering.unref?.();
+    }
 
     // The panel follows a run as server-sent events, from the last one it had: a page that went away and comes back
     // picks it up again (COP-12). The run is the caller's or it is not found.
@@ -1497,6 +1551,8 @@ export const copilot: ServerModule = {
       capabilities: [
         ...(recordings ? recordedMessageCapabilities(recordings, models, registry, runs) : []),
         mailHistory({ registry, models, authorization, use: CHAT_USE }),
+        ...programCapabilities([programs, turns]),
+        ...deviceCapabilities(devices, runs),
         ...copilotCapabilities({
           calls: services.find(CALLS),
           media: services.find(CALL_EXITS),
@@ -1530,7 +1586,9 @@ export const copilot: ServerModule = {
       measures: runs.measures,
       status: () => ({ provider: "pi", supports: runs.supports() }),
       close: async () => {
-        if (sweeping) clearInterval(sweeping);
+        clearInterval(sweeping);
+        clearInterval(recovering);
+        devices.close();
         await runs.close();
       },
     };

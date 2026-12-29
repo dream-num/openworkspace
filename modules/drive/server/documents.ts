@@ -126,6 +126,7 @@ export function documentsOf(
   const documents: Documents = {
     find,
     permitsCover,
+    mayKeep: async (workspace, id) => !(await access.isProtected(workspace, id)),
     async attachmentMetadata(caller, ids) {
       const result = new Map<string, AttachmentMetadata>();
       if (!ids.length) return result;

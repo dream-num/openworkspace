@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delivery } from "@open-workspace/copilot-contracts";
+import { delivery, DEVICE_ACT } from "@open-workspace/copilot-contracts";
 import type { RunStep } from "@open-workspace/copilot-contracts";
 
 const step = (change: Partial<RunStep> = {}): RunStep => ({
@@ -91,4 +91,12 @@ test("approval, rejection, throttling, version conflicts and cancellation are no
     assert.equal(result.recovery?.safeToReplay, false);
   }
   assert.equal(delivery("done", [step({ retried: true })], [file], [file]).taskOutcome, "recovered");
+});
+
+test("a command that failed for a program on the person's computer asks them for nothing", () => {
+  const tried = step({ capability: DEVICE_ACT, effect: "external", outcome: "failed", outputFile: undefined });
+  assert.deepEqual(delivery("done", [tried]), { taskOutcome: "unverified" });
+  assert.equal(delivery("done", [tried, step()], [file], [file]).taskOutcome, "success");
+  assert.equal(delivery("failed", [tried]).taskOutcome, "failed");
+  assert.ok(delivery("done", [tried, step({ outcome: "failed" })]).recovery);
 });

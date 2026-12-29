@@ -102,6 +102,11 @@ export default {
       "边角的绘制方式：default 保留界面自身的样式，soft 让每个边角略带圆角且都不是全圆角，square 不使用圆角。人物头像保持圆形。",
     options: { default: "界面默认", soft: "略带圆角", square: "直角" },
   },
+  "workspace.desktopPackages": {
+    label: "桌面客户端",
+    description:
+      "由工作区自行分发桌面客户端时，存放 desktop.json、其签名和各安装包的文件夹。不设置时，与此版本对应的客户端从项目发布处获取。",
+  },
   "workspace.interface.pack": {
     label: "界面包",
     description:

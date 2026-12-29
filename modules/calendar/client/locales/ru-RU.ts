@@ -749,7 +749,7 @@ export default {
   "calendar.tasks.dueMoved": "Срок выполнения изменён",
   "calendar.tasks.dueOn": "Срок выполнения: {when}",
   "calendar.tasks.dueTime": "Время окончания срока",
-  "calendar.tasks.dueWord": "Срок выполнения",
+  "calendar.tasks.dueWord": "Срок",
   "calendar.tasks.editInline": "Изменить",
   "calendar.tasks.editTask": "Задача",
   "calendar.tasks.empty": "Пока нет задач",

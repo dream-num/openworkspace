@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Review knowledge sources",
   "models.assets.remember": "Save to memory",
   "models.assets.outdated": "This preference has changed. Review the latest suggestions.",
+  "models.assets.replaced": "This suggestion is out of date. Review the latest suggestions.",
+  "models.assets.remembered": "Saved to memory.",
   "models.assets.expired": "Expired",
   "models.assets.transferred": "Your department has changed. Learn this method again in your new role.",
   "models.assets.project": "The original project is archived or unavailable. Check your assignment.",
@@ -775,7 +777,7 @@ export default {
   "models.processes.aiTaskSummary": "{calls, plural, one {# call} other {# calls}} · {cost} total · {quality}% quality",
   "models.mine.title": "What of my work was used for learning",
   "models.mine.lead":
-    "Your work is never used to evaluate you individually. Review which capture switches apply to your department, manage your opt-out choices, and review personal skill or flow proposals.",
+    "Your work is never used to evaluate you individually. Review which capture switches apply to your department and manage your opt-out choices.",
   "models.mine.switchesTitle": "Capture switches that apply to you",
   "models.mine.department": "Your department: {name}",
   "models.mine.structureState": "Structure-only capture: {state}",
