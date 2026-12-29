@@ -1012,6 +1012,538 @@ export default {
   "education-training.case.row.5": "Dizajn",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Marketing",
+  "team.briefing.budget": "Rozpočet na služby od {vendor}",
+  "team.briefing.budgetNote":
+    "Ponuka na službu „{service}“ je vo výške {amount} USD. Ktoré náklady sa budú opakovať aj na budúci rok?",
+  "team.briefing.compare": "Overiť pravidelné náklady u dodávateľa {vendor}",
+  "team.briefing.training": "Pozorovanie pri práci · {role}",
+  "team.briefing.exercise":
+    "{name} prevedie nový tím projektom „{title}“. Požiadajte každého, aby vlastnými slovami opísal odovzdanie práce.",
+  "team.briefing.rehearsal": "Precvičiť odovzdanie práce s kolegom {name}",
+  "team.briefing.quoted": "Prijatá ponuka od dodávateľa {vendor}",
+  "team.briefing.title": "Preložiť snímky prezentácie „{title}“",
+  "team.briefing.terms":
+    "Ponuka zahŕňa všetkých šesť snímok aj poznámky prezentujúceho. Pred odoslaním prekladu porovnajte čísla s údajmi v zošite.",
+  "small-team.decision.title": "Šesť čakajúcich pozvánok",
+  "small-team.decision.question":
+    "Šesť tímov potrebuje pomoc s pozvánkami. Na prvú ukážku sa zmestia tri tímy. Ktoré majú prednosť?",
+  "small-team.decision.options.0": "Tri tímy, ktorým dnes večer uplynie skúšobná doba",
+  "small-team.decision.options.1": "Tri tímy, ktorých spolupracovníci sú online",
+  "small-team.decision.finding":
+    "Tri pozvánky sa nepodarilo doručiť. Ďalšie tri prišli, ale spolupracovníci otvorili osobný pracovný priestor.",
+  "small-team.decision.arguments.0":
+    "Mám nové e-mailové adresy. Zajtra tieto tri tímy stratia prístup k svojim skúšobným pracovným priestorom.",
+  "small-team.decision.arguments.1":
+    "Teraz môžem zavolať ostatným trom spolupracovníkom a zistiť, kedy stratia prístup k zdieľanému súboru.",
+  "small-team.decision.check":
+    "Prijatie pozvánky je len prvým krokom. Skontrolujem úpravy druhej osoby v histórii verzií.",
+  "small-team.decision.steps.0": "Sledujte šesť odkazov na pozvánky",
+  "small-team.decision.steps.1": "Nastavte poradie pre obe relácie",
+  "small-team.decision.steps.2": "Overte úpravy od šiestich spolupracovníkov",
+  "small-team.decision.service": "Živá asistencia pri druhom tréningu",
+  "small-team.decision.terms": "Tréner môže dnes večer pokryť druhú skupinu. Plaťte len za zúčastnené tímy.",
+  "small-team.portfolio.inbox": "Tím prijímania zákazníkov",
+  "small-team.portfolio.blocked.title": "Atlas · Import kontaktov",
+  "small-team.portfolio.blocked.update":
+    "Importovali sme 980 z 1 000 kontaktov. Posledných 20 zdieľa e-mailovú adresu.",
+  "small-team.portfolio.blocked.reply":
+    "Ide o pobočky tej istej spoločnosti. Môžeme použiť čísla obchodov na uchovanie oboch kontaktných mien?",
+  "small-team.portfolio.blocked.steps.0": "Spustite testovací import",
+  "small-team.portfolio.blocked.steps.1": "Porovnajte 20 záznamov pobočky",
+  "small-team.portfolio.blocked.steps.2": "Overte všetkých 1 000 kontaktov",
+  "small-team.portfolio.trial.title": "Samoobslužný sprievodca nastavením",
+  "small-team.portfolio.trial.update":
+    "Osem z desiatich testerov dokončilo nastavenie bez toho, aby nám zavolali. Minulý týždeň to urobili len traja.",
+  "small-team.portfolio.trial.reply": "Tí dvaja, čo volali, boli na mobile. Chýbajúci krok som zaznamenal na telefón.",
+  "small-team.portfolio.trial.steps.0": "Zdokumentujte prvých päť minút nastavenia",
+  "small-team.portfolio.trial.steps.1": "Pozrite si desať testovacích jázd",
+  "small-team.portfolio.trial.steps.2": "Zverejnite sprievodcu nastavením pre telefóny",
+  "finance.decision.title": "S-418 · Neobjasnený rozdiel",
+  "finance.decision.question":
+    "Po vyrovnaní S-418 máme stále rozdiel 700 USD. O ktorý dokument by sme mali požiadať ako prvý?",
+  "finance.decision.options.0": "Bankové potvrdenie o mzdovej agende · 500 USD",
+  "finance.decision.options.1": "Podrobnosti o vrátenej dávke · 200 USD",
+  "finance.decision.finding":
+    "Skontroloval som druhý bankový výpis. Mzdy sú krátke o 500 USD a vrátené platby prevyšujú celkovú sumu o 200 USD. Musíme preskúmať oba rozdiely oddelene.",
+  "finance.decision.arguments.0": "Banka prijme poslednú žiadosť pred poludním. Rozdiel v mzdách je väčší.",
+  "finance.decision.arguments.1":
+    "Poskytovateľ vrátenia peňazí spustí novú dávku napoludnie. Stále môžeme získať pôvodné čísla transakcií.",
+  "finance.decision.check": "Pred účtovnou uzávierkou počkám na samostatné doklady k obom zápisom.",
+  "finance.decision.steps.0": "Izolujte dva nezhodné účty",
+  "finance.decision.steps.1": "Rozhodnite sa, ktorý dokument si vyžiadate ako prvý",
+  "finance.decision.steps.2": "Zosúlaďujte oba účty, kým rozdiel nebude nula",
+  "finance.decision.service": "Naliehavé potvrdenie banky pre výplatnú pásku",
+  "finance.decision.terms":
+    "Banka účtuje len vtedy, ak vráti podpísané potvrdenie o mzde pred cutout. Štandardná kópia príde zajtra.",
+  "finance.portfolio.inbox": "Tím pre odsúhlasenie účtov",
+  "finance.portfolio.blocked.title": "Riverside · Nepridelená platba",
+  "finance.portfolio.blocked.update":
+    "Banka dostala od Riverside 42 000 USD. Ich platobné oznámenie uvádza iba 36 000 USD.",
+  "finance.portfolio.blocked.reply":
+    "Rozdiel 6000 USD zodpovedá vkladu. Môže predajný tím získať podpísanú objednávku predtým, ako uzavrieme účty?",
+  "finance.portfolio.blocked.steps.0": "Overte bankovú transakciu",
+  "finance.portfolio.blocked.steps.1": "Získajte dôkaz o vklade",
+  "finance.portfolio.blocked.steps.2": "Vyčistite prechodný účet",
+  "finance.portfolio.trial.title": "Mesačná uzávierka · Duplicitné faktúry",
+  "finance.portfolio.trial.update":
+    "Skontrolovali sme 320 faktúr a označili sme sedem párov. Päť sú znovu vydané potvrdenky.",
+  "finance.portfolio.trial.reply":
+    "Dva zostávajúce páry som priradil k pôvodným nárokom. Oba duplikáty sú pozastavené.",
+  "finance.portfolio.trial.steps.0": "Načítajte register výdavkov",
+  "finance.portfolio.trial.steps.1": "Sledujte sedem párov faktúr",
+  "finance.portfolio.trial.steps.2": "Schváľte zoznam nezrovnalostí",
+  "manufacturing.decision.title": "Dávka 412 · Sledovanie sériového čísla",
+  "manufacturing.decision.question":
+    "Na dokončenie série 412 zostáva 18 minút. Šesť štítkov sa nedá načítať. Ako ich overíme?",
+  "manufacturing.decision.options.0": "Kontrola podľa pracovných príkazov vo dvojici · 15 min",
+  "manufacturing.decision.options.1": "Opätovné skenovanie celého podnosu · 25 min",
+  "manufacturing.decision.finding":
+    "Pri dvoch pracovných staniciach zaberú opravy 162 zo 180 dostupných minút. Šesť štítkov na zásobníku B3 je vyblednutých.",
+  "manufacturing.decision.arguments.0":
+    "Vieme prečítať vyryté sériové čísla. Dvaja ľudia ich môžu porovnať s pracovnými príkazmi a stále im zostávajú tri minúty.",
+  "manufacturing.decision.arguments.1":
+    "Nový sken by nám poskytol záznam pre každú časť. Ďalšia zmena bude musieť dokončiť posledných sedem minút.",
+  "manufacturing.decision.check": "Neuvoľňujte dávku 412, kým tím kvality neschváli každé sériové číslo.",
+  "manufacturing.decision.steps.0": "Izolujte šesť nečitateľných štítkov",
+  "manufacturing.decision.steps.1": "Vyberte metódu sledovania pre zásobník B3",
+  "manufacturing.decision.steps.2": "Archivujte podpísaný zoznam sériových čísel",
+  "manufacturing.decision.service": "Dávka 412 · Prenájom mobilného skenera",
+  "manufacturing.decision.terms":
+    "Mobilný skener dokáže prečítať celý zásobník za 25 minút. Cena zahŕňa protokol o sériovom čísle a odovzdanie zmeny.",
+  "manufacturing.portfolio.inbox": "Tím kvality a vybavenia",
+  "manufacturing.portfolio.blocked.title": "Výrobná linka 2 · Vibrácie vretena",
+  "manufacturing.portfolio.blocked.update":
+    "Po výmene nástroja sa vibrácie zvýšili z 2,1 na 4,8 mm/s. Zastavili sme výrobnú linku.",
+  "manufacturing.portfolio.blocked.reply":
+    "Náhradné vreteno je tu. Môže údržba priniesť záznam o vibráciách z predchádzajúcej zmeny?",
+  "manufacturing.portfolio.blocked.steps.0": "Zaznamenajte náhle zvýšenie vibrácií",
+  "manufacturing.portfolio.blocked.steps.1": "Porovnajte obe zmeny s tímom údržby",
+  "manufacturing.portfolio.blocked.steps.2": "Získajte povolenie na obnovenie výroby",
+  "manufacturing.portfolio.trial.title": "Druhý dodávateľ · Test tesnenia",
+  "manufacturing.portfolio.trial.update":
+    "Všetkých 200 tesnení prešlo testom tesnosti. Použili sme rovnaké testovacie zariadenie ako pôvodný dodávateľ.",
+  "manufacturing.portfolio.trial.reply":
+    "Každú vzorku som označil číslom dutiny formy. Kupujúci potrebuje podpísanú správu pred zadaním testovacej objednávky.",
+  "manufacturing.portfolio.trial.steps.0": "Overte testovacie zariadenie",
+  "manufacturing.portfolio.trial.steps.1": "Skontrolujte tesnosť 200 vzoriek",
+  "manufacturing.portfolio.trial.steps.2": "Podpíšte správu o testovacej dávke",
+  "engineering.decision.title": "Platba · Testovanie s prázdnou vyrovnávacou pamäťou",
+  "engineering.decision.question":
+    "Aktualizácia znižuje ďalšie chyby z 320 na 40. Ktorý test by sme mali spustiť v nasledujúcich 15 minútach?",
+  "engineering.decision.options.0": "Zopakujte studený štart s 5 % premávky",
+  "engineering.decision.options.1": "Izolujte opakované požiadavky na samostatnú repliku",
+  "engineering.decision.finding":
+    "Test prešiel s plnou vyrovnávacou pamäťou. Po reštarte prvá platba stále občas zlyhá.",
+  "engineering.decision.arguments.0":
+    "Môžem vymazať testovaciu vyrovnávaciu pamäť a prehrať rovnaké požiadavky. Potom môžeme porovnať dve testovacie obdobia.",
+  "engineering.decision.arguments.1":
+    "Opakované žiadosti majú rovnaké ID. Samostatná replika by nám povedala, keby sme ten istý nákupný košík počítali dvakrát.",
+  "engineering.decision.check":
+    "Návštevnosť budeme udržiavať na úrovni 5 %, kým každý koncový bod neprejde dvoma po sebe nasledujúcimi testami.",
+  "engineering.decision.steps.0": "Zaznamenajte prvé zlyhanie platby",
+  "engineering.decision.steps.1": "Vyberte testovacie prostredie",
+  "engineering.decision.steps.2": "Porovnajte dva úspešné testy pre každý koncový bod",
+  "engineering.decision.service": "Izolované testovacie prostredie pre platby",
+  "engineering.decision.terms":
+    "V cene je zahrnutá replika na dva testy s anonymizovanými protokolmi. Po testovaní repliku odstránime.",
+  "engineering.portfolio.inbox": "Tím pre vydanie softvéru",
+  "engineering.portfolio.blocked.title": "Mobil · Offline synchronizácia",
+  "engineering.portfolio.blocked.update": "Dve z 50 offline úprav sa objavili dvakrát po tom, čo vlak opustil tunel.",
+  "engineering.portfolio.blocked.reply":
+    "Obe úpravy boli odoslané znova pred príchodom prvého potvrdenia. Môžeme reprodukovať oneskorenie v systéme Android?",
+  "engineering.portfolio.blocked.steps.0": "Pri opätovnom pripojení zaznamenajte denník",
+  "engineering.portfolio.blocked.steps.1": "Zopakujte oneskorené potvrdenie",
+  "engineering.portfolio.blocked.steps.2": "Overte jeden zápis na úpravu",
+  "engineering.portfolio.trial.title": "Vytváranie softvéru · Paralelné testovanie",
+  "engineering.portfolio.trial.update":
+    "Po rozdelení testov sa stredný čas zostavenia znížil z 18 minút na 11 minút počas 40 cyklov.",
+  "engineering.portfolio.trial.reply":
+    "Všetky štyri procesy zostali pod limitom pamäte. Uložil som denník najpomalšieho testu.",
+  "engineering.portfolio.trial.steps.0": "Vyrovnajte testovacie skupiny",
+  "engineering.portfolio.trial.steps.1": "Zmerajte výkon 40 zostáv",
+  "engineering.portfolio.trial.steps.2": "Nasaďte nový front zostavenia",
+  "sales-support.decision.title": "Bluepeak · Overenie exportu",
+  "sales-support.decision.question":
+    "Bluepeak má čas na jeden test pred preskúmaním 200 licencií. Ktorý export potvrdí opravu?",
+  "sales-support.decision.options.0": "Pôvodná správa, ktorá zlyhala · 80 000 riadkov",
+  "sales-support.decision.options.1": "Najrušnejší mesiac · 120 000 riadkov",
+  "sales-support.decision.finding":
+    "Teraz funguje export 80 000 riadkov. Zákazník poslal väčšiu vzorku na koniec mesiaca.",
+  "sales-support.decision.arguments.0":
+    "Nákup vyžaduje podpísané porovnanie s pôvodnou správou o incidente. Každý riadok môžeme kontrolovať samostatne.",
+  "sales-support.decision.arguments.1":
+    "Ďalší mesačný prehľad bude väčší. Najradšej by som limit našiel v kontrolovanom teste skôr, ako ho zákazník použije.",
+  "sales-support.decision.check": "Pravdepodobnosť obnovenia ponechám na 40%, kým zákazník neschváli export.",
+  "sales-support.decision.steps.0": "Odoberte dve exportné vzorky",
+  "sales-support.decision.steps.1": "Dohodnite si údaje na akceptačnú skúšku",
+  "sales-support.decision.steps.2": "Podpísané výsledky priložte k dokumentom o obnovení",
+  "sales-support.decision.service": "Bluepeak · Záťažový test pod dohľadom",
+  "sales-support.decision.terms":
+    "Laboratórium bude dohliadať na export 120 000 riadkov a potvrdí počet. Zákazník musí ešte podpísať protokol o prijatí.",
+  "sales-support.portfolio.inbox": "Eskalované problémy zákazníkov",
+  "sales-support.portfolio.blocked.title": "Prístav · Obnova je ohrozená",
+  "sales-support.portfolio.blocked.update":
+    "Prístav chce zrušiť 40 licencií. Správa o používaní nezahŕňa obe regionálne kancelárie.",
+  "sales-support.portfolio.blocked.reply":
+    "Našiel som tam 31 aktívnych užívateľov. Môžeme ich zahrnúť pred hovorom s kupujúcim?",
+  "sales-support.portfolio.blocked.steps.0": "Zapíšte žiadosť o zníženie",
+  "sales-support.portfolio.blocked.steps.1": "Zosúladiť regionálne použitie",
+  "sales-support.portfolio.blocked.steps.2": "Potvrďte, koľko licencií sa má obnoviť",
+  "sales-support.portfolio.trial.title": "Skúšobná prevádzka prednostnej podpory",
+  "sales-support.portfolio.trial.update":
+    "Na 18 z 20 naliehavých žiadostí sme odpovedali do 15 minút. Minulý týždeň sme odpovedali 12.",
+  "sales-support.portfolio.trial.reply":
+    "Obe neskoré žiadosti prišli pri zmene zmeny. Večerný tím sa dohodol na štarte o desať minút skôr.",
+  "sales-support.portfolio.trial.steps.0": "Naliehavé požiadavky smerujte tímu podpory",
+  "sales-support.portfolio.trial.steps.1": "Skontrolujte prvé odpovede na 20 žiadostí",
+  "sales-support.portfolio.trial.steps.2": "Zverejnite upravený rozvrh zmien",
+  "hr-admin.decision.title": "Výbava na prvý deň",
+  "hr-admin.decision.question":
+    "Po presťahovaní techniky nám ešte chýba jeden notebook. Čo by sme mali urobiť pri prvej zmene?",
+  "hr-admin.decision.options.0": "Prenajmite si nakonfigurovaný notebook na jeden deň",
+  "hr-admin.decision.options.1": "Vymeňte rannú praktickú časť a úvod",
+  "hr-admin.decision.finding":
+    "Štyri notebooky, ktoré sme dostali, majú inventárne štítky. Jeden nový zamestnanec ešte potrebuje zariadenie na ranné sedenie.",
+  "hr-admin.decision.arguments.0": "Všetci mentori sú objednaní na dopoludnie. Prenájom drží skupinu pohromade.",
+  "hr-admin.decision.arguments.1":
+    "Požičaný notebook sa vráti na poludnie. Môžem zameniť relácie, ak to IT tím včas skontroluje.",
+  "hr-admin.decision.check": "Pred školením skontrolujem každú účtenku podľa mena zamestnanca a čísla zariadenia.",
+  "hr-admin.decision.steps.0": "Skontrolujte štyri štítky zariadenia",
+  "hr-admin.decision.steps.1": "Vybavte poslednú pracovnú stanicu",
+  "hr-admin.decision.steps.2": "Skontrolujte podpísaný register zariadení",
+  "hr-admin.decision.service": "Jednodňový prenájom a nastavenie notebooku",
+  "hr-admin.decision.terms":
+    "Prenájom zahŕňa nastavenie a vyzdvihnutie. Zrušte pred odoslaním, ak požičaný notebook prejde kontrolou.",
+  "hr-admin.portfolio.inbox": "Zamestnanecké služby",
+  "hr-admin.portfolio.blocked.title": "Severné krídlo · Sťahovanie kancelárie",
+  "hr-admin.portfolio.blocked.update":
+    "Sťahujeme 36 zamestnancov, ale pripojených je len 32 pracovných stolov. Štyri sieťové porty sú stále offline.",
+  "hr-admin.portfolio.blocked.reply":
+    "Kancelárie môžu byť otvorené zajtra. Môže tím IT otestovať štyri porty predtým, ako sa presťahujeme?",
+  "hr-admin.portfolio.blocked.steps.0": "Pripravte si plán sedenia",
+  "hr-admin.portfolio.blocked.steps.1": "Znova otestujte štyri sieťové porty",
+  "hr-admin.portfolio.blocked.steps.2": "Pošlite plán sťahovania",
+  "hr-admin.portfolio.trial.title": "Mentorský program pre manažérov",
+  "hr-admin.portfolio.trial.update":
+    "Tento mesiac sa stretlo všetkých 12 dvojíc. Deväť požiadalo o druhé kolo na poskytovanie spätnej väzby.",
+  "hr-admin.portfolio.trial.reply":
+    "Traja mentori sa dobrovoľne prihlásili, že budú hrať rolové hry. Rezervoval som si školiacu miestnosť.",
+  "hr-admin.portfolio.trial.steps.0": "Vytvorte 12 mentorských párov",
+  "hr-admin.portfolio.trial.steps.1": "Zbierajte poznámky z prvej relácie",
+  "hr-admin.portfolio.trial.steps.2": "Naplánujte si spätnú väzbu",
+  "legal-procurement.decision.title": "Obnovenie · Servisné účty",
+  "legal-procurement.decision.question":
+    "Ponuka na 300 licencií necháva 20 nevyužitých. Našli sme 24 servisných účtov. O čom by sme mali rokovať?",
+  "legal-procurement.decision.options.0": "Ponechajte 300 a definujte výnimky",
+  "legal-procurement.decision.options.1": "Pridajte štyri mesačné licencie",
+  "legal-procurement.decision.finding":
+    "Správa zahŕňa 280 používateľov. 24 automatizovaných úloh sa zobrazí v samostatnom súbore.",
+  "legal-procurement.decision.arguments.0":
+    "Štyri úlohy bežia iba v testovacom prostredí. Dodávateľ ich môže vymenovať v dodatku zmluvy.",
+  "legal-procurement.decision.arguments.1":
+    "Tieto úlohy prebiehajú aj počas zotavovacích cvičení. Mesačná licencia pokrýva toto obdobie bez ročnej viazanosti.",
+  "legal-procurement.decision.check": "Pred oznámením o obnovení porovnám zoznam podpísaných výnimiek s ID účtov.",
+  "legal-procurement.decision.steps.0": "Identifikujte účty bez obsluhy",
+  "legal-procurement.decision.steps.1": "Pripravte si alternatívu pre štyri účty",
+  "legal-procurement.decision.steps.2": "Skontrolujte podpísaný zoznam licencií",
+  "legal-procurement.decision.service": "Štyri dočasné licencie na cvičenie obnovy",
+  "legal-procurement.decision.terms":
+    "Cenová ponuka zahŕňa štyri licencie na jeden mesiac bez automatického obnovovania. Použite ho iba v prípade odmietnutia výnimky.",
+  "legal-procurement.portfolio.inbox": "Tím pre hodnotenie dodávateľov",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Chýbajúca príloha zmluvy",
+  "legal-procurement.portfolio.blocked.update":
+    "Dopravca prisľúbil odpoveď do dvoch hodín. V podpísanej zmluve sú ešte špecifikované štyri hodiny.",
+  "legal-procurement.portfolio.blocked.reply":
+    "Kupujúci našiel upravenú prílohu bez podpisu. Kto môže dostať kópiu podpísanú oboma stranami?",
+  "legal-procurement.portfolio.blocked.steps.0": "Porovnajte servisné zmluvy",
+  "legal-procurement.portfolio.blocked.steps.1": "Vyžiadajte si prílohu podpísanú oboma stranami",
+  "legal-procurement.portfolio.blocked.steps.2": "Uveďte dohodnutý čas odozvy",
+  "legal-procurement.portfolio.trial.title": "Balenie · Spoločná ponuka",
+  "legal-procurement.portfolio.trial.update":
+    "Všetky tri ponuky už spĺňajú rovnakých päť požiadaviek. Cenový rozdiel klesol z 19 % na 6 %.",
+  "legal-procurement.portfolio.trial.reply":
+    "Všetci traja uchádzači potvrdili, že cena je vrátane dopravy. Ich odpovede som si uložil s porovnaním.",
+  "legal-procurement.portfolio.trial.steps.0": "Zjednotiť päť požiadaviek",
+  "legal-procurement.portfolio.trial.steps.1": "Skontrolujte ceny vrátane doručenia",
+  "legal-procurement.portfolio.trial.steps.2": "Odoslať zoznam vybraných dodávateľov",
+  "retail-ops.decision.title": "Východná predajňa · Posledných 30 objednávok",
+  "retail-ops.decision.question":
+    "Po prevode zásob potrebuje východná predajňa ešte 30 kusov. Ako si môžu zákazníci vyzdvihnúť svoje objednávky včas?",
+  "retail-ops.decision.options.0": "Jedna dodávka navyše pred 18:00",
+  "retail-ops.decision.options.1": "Ponúknite vyzdvihnutie v staničnej predajni",
+  "retail-ops.decision.finding":
+    "Po presune zásob má východná predajňa 480 potvrdených objednávok a 450 kusov tovaru. V predajni pri stanici je voľných presne 30 kusov.",
+  "retail-ops.decision.arguments.0":
+    "Dodávka môže odísť o 16:20. Jedna dodávka umožňuje všetkým 30 zákazníkom zachovať si miesto vyzdvihnutia.",
+  "retail-ops.decision.arguments.1":
+    "Mnoho zákazníkov míňa stanicu na ceste domov. Mohli sme im ponúknuť na výber a presunúť len zvyšné jednotky.",
+  "retail-ops.decision.check": "Nové objednávky obmedzím, kým nebude mať každý odber práve jednu rezerváciu zásob.",
+  "retail-ops.decision.steps.0": "Nájdite 30 nerezervovaných jednotiek",
+  "retail-ops.decision.steps.1": "Naplánovať vyzdvihnutie posledných 30 objednávok",
+  "retail-ops.decision.steps.2": "Skontrolujte rezervácie podľa potvrdení",
+  "retail-ops.decision.service": "Východná predajňa · Extra dodávka pre 30 jednotiek",
+  "retail-ops.decision.terms":
+    "Všetkých 30 položiek sa zmestí do jednej dodávky. Aby dorazila do východnej predajne pred 18:00, dispečing potrebuje rozhodnutie do 16:20.",
+  "retail-ops.portfolio.inbox": "Tím prevádzky predajní",
+  "retail-ops.portfolio.blocked.title": "Južná predajňa · Chýbajúce vrátenia tovaru",
+  "retail-ops.portfolio.blocked.update": "Pokladňa ukazuje 18 vratiek. Do skladu prišlo iba 15 položiek.",
+  "retail-ops.portfolio.blocked.reply":
+    "Tri vymenené predmety putovali do výstavného stánku. Dokáže večerný tím naskenovať svoje štítky?",
+  "retail-ops.portfolio.blocked.steps.0": "Spočítať vrátený tovar",
+  "retail-ops.portfolio.blocked.steps.1": "Sledujte tri výmenné štítky",
+  "retail-ops.portfolio.blocked.steps.2": "Uzavrieť evidenciu vráteného tovaru",
+  "retail-ops.portfolio.trial.title": "Riverside · Dočasné otvorenie predajne",
+  "retail-ops.portfolio.trial.update":
+    "Skúšobné otvorenie prilákalo 260 návštevníkov. Presun pokladne skrátil čakaciu dobu na štyri minúty.",
+  "retail-ops.portfolio.trial.reply": "Nové značky sú na mieste. Na víkend som si rezervoval druhú pokladňu.",
+  "retail-ops.portfolio.trial.steps.0": "Pripraviť dočasnú predajňu",
+  "retail-ops.portfolio.trial.steps.1": "Zmerajte čakacie doby pri pokladni",
+  "retail-ops.portfolio.trial.steps.2": "Potvrdiť obsadenie víkendových zmien",
+  "consulting-agency.decision.title": "Helios · Zmena rozsahu projektu",
+  "consulting-agency.decision.question":
+    "Aj po opätovnom použití existujúcej práce potrebuje Helios 18 hodín navyše. Čo by sme mali klientovi ponúknuť?",
+  "consulting-agency.decision.options.0": "Ponechajte si obe dielne a nabíjajte ďalších 18 hodín",
+  "consulting-agency.decision.options.1": "Nahraďte jeden workshop písomnou recenziou",
+  "consulting-agency.decision.finding":
+    "Teraz odhadujeme 338 hodín namiesto dohodnutých 320 hodín. Všetok čas navyše je určený na vedenie workshopov a sledovanie.",
+  "consulting-agency.decision.arguments.0":
+    "Oba kraje chcú o prioritách diskutovať osobne. Môžem podať samostatnú žiadosť o ďalšie hodiny.",
+  "consulting-agency.decision.arguments.1":
+    "Oba regióny používajú rovnaký bodovací list. Písomná recenzia by odstránila všetkých 18 hodín.",
+  "consulting-agency.decision.check": "Pred rezerváciou ktoréhokoľvek facilitátora písomne potvrdím doručenie.",
+  "consulting-agency.decision.steps.0": "Samostatne uveďte ďalších 18 hodín",
+  "consulting-agency.decision.steps.1": "Vyberte si, čo klientovi ponúknete",
+  "consulting-agency.decision.steps.2": "Získajte podpísanú zmluvu o zmene",
+  "consulting-agency.decision.service": "Helios · Zmluva s druhým moderátorom",
+  "consulting-agency.decision.terms":
+    "Sprostredkovateľa si rezervujte iba na základe podpísaného príkazu na zmenu. Písomná recenzia nepotrebuje žiadnu vonkajšiu podporu.",
+  "consulting-agency.portfolio.inbox": "Doručovací tím projektu klienta",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Chýbajúce rozhovory",
+  "consulting-agency.portfolio.blocked.update":
+    "Absolvovali sme 16 z 20 rozhovorov. Všetci štyria zostávajúci účastníci sú vedúcimi predajní.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Dva obchody ponúkali termíny pred otvorením. Môžeme poslať jedného anketára do každého obchodu?",
+  "consulting-agency.portfolio.blocked.steps.0": "Index 16 prepisov",
+  "consulting-agency.portfolio.blocked.steps.1": "Naplánujte si rozhovory so štyrmi vedúcimi predajní",
+  "consulting-agency.portfolio.blocked.steps.2": "Overte výsledky terénneho výskumu",
+  "consulting-agency.portfolio.trial.title": "Summit · Cenový workshop",
+  "consulting-agency.portfolio.trial.update":
+    "Šesť tímov testovalo tri ponuky. Štyri si vybrali strednú možnosť pre hodiny podpory.",
+  "consulting-agency.portfolio.trial.reply": "Ďalšie dve odpovede som oddelil. Oba tímy chceli kratšie zmluvy.",
+  "consulting-agency.portfolio.trial.steps.0": "Pripravte si tri súhrny ponúk",
+  "consulting-agency.portfolio.trial.steps.1": "Usporiadajte šesť sedení s klientmi",
+  "consulting-agency.portfolio.trial.steps.2": "Prezentujte cenové možnosti",
+  "marketing-brand.decision.title": "Reklama vo vyhľadávaní · Audit vrátenia peňazí",
+  "marketing-brand.decision.question":
+    "Test vygeneroval 340 objednávok, ale čaká sa na vrátenie 28 platieb. Kedy by sme mali oznámiť víťazný variant?",
+  "marketing-brand.decision.options.0": "Teraz nahláste 312 dokončených objednávok",
+  "marketing-brand.decision.options.1": "Počkajte 48 hodín na potvrdenie vrátenia platby",
+  "marketing-brand.decision.finding":
+    "Stornovania boli pred testom vylúčené. Po zaplatení prišlo 28 nových žiadostí o vrátenie peňazí.",
+  "marketing-brand.decision.arguments.0":
+    "Uzávierka inzercie je dnes večer. Môžeme vykázať konzervatívny údaj bez navýšenia rozpočtu.",
+  "marketing-brand.decision.arguments.1":
+    "Kontrolná skupina mala plnú lehotu na vrátenie peňazí. Ak sa teraz zastavíme, porovnáme obdobia rôznej dĺžky.",
+  "marketing-brand.decision.check":
+    "Skôr než porovnáme čistý príspevok, priradím každú refundáciu k jej ID objednávky.",
+  "marketing-brand.decision.steps.0": "Označte 28 otvorených refundácií",
+  "marketing-brand.decision.steps.1": "Nastavte koniec experimentu",
+  "marketing-brand.decision.steps.2": "Prepočítajte príspevok po vrátení peňazí",
+  "marketing-brand.decision.service": "Nezávislý audit pripisovania predaja",
+  "marketing-brand.decision.terms":
+    "Recenzent zosúladí obe testovacie skupiny počas rovnakých 48 hodín. Nie sú zahrnuté žiadne ďalšie výdavky na reklamu.",
+  "marketing-brand.portfolio.inbox": "Kampaňový tím",
+  "marketing-brand.portfolio.blocked.title": "Video z letnej kampane · Práva na používanie",
+  "marketing-brand.portfolio.blocked.update":
+    "Z 12 scén sú tri licencované len pre sociálne médiá. Objavujú sa aj vo verzii pre obchody.",
+  "marketing-brand.portfolio.blocked.reply":
+    "Mám alternatívne nahrávky pre dve scény. Môže štúdio opäť nakrútiť detail?",
+  "marketing-brand.portfolio.blocked.steps.0": "Skontrolujte 12 licencií na video",
+  "marketing-brand.portfolio.blocked.steps.1": "Nahraďte tri obmedzené scény",
+  "marketing-brand.portfolio.blocked.steps.2": "Schváľte verziu pre obchody",
+  "marketing-brand.portfolio.trial.title": "Uvítací e-mailový experiment",
+  "marketing-brand.portfolio.trial.update":
+    "Poslali sme 8000 e-mailov. Kratší predmet zvýšil mieru otvorenia z 24 % na 31 %.",
+  "marketing-brand.portfolio.trial.reply":
+    "Miera odhlásenia zostala v oboch skupinách na úrovni 0,2 %. Pozrel som si aj náhľad na mobil.",
+  "marketing-brand.portfolio.trial.steps.0": "Rozdeľte zoznam predplatiteľov",
+  "marketing-brand.portfolio.trial.steps.1": "Porovnajte ceny za otvorenie a odhlásenie",
+  "marketing-brand.portfolio.trial.steps.2": "Aktualizujte uvítacie e-maily",
+  "logistics-supply.decision.title": "Nakladacia stanica 3 · Záložná kapacita",
+  "logistics-supply.decision.question":
+    "Pre spiatočnú cestu je potvrdených iba 16 z 32 paletových miest. Koľko kamiónov navyše máme rezervovať na 17:30?",
+  "logistics-supply.decision.options.0": "Zarezervujte si šesť kamiónov a jeden zrušte, keď príde vodič",
+  "logistics-supply.decision.options.1": "Zarezervujte si päť kamiónov a presuňte 16 paliet cez noc",
+  "logistics-supply.decision.finding": "Prvých 16 miest je pri bráne dva. Druhý vodič stále čaká na vstup.",
+  "logistics-supply.decision.arguments.0": "Šiesty kamión môžeme zrušiť do 17:00. Potom zaplatíme celú cestu.",
+  "logistics-supply.decision.arguments.1":
+    "Nočný kamión má 16 voľných miest. Palety by dorazili o hodinu neskôr, stále v rámci prijímacích hodín.",
+  "logistics-supply.decision.check": "Pred zrušením záložného kamiónu porovnám skeny brán so zoznamom nákladu.",
+  "logistics-supply.decision.steps.0": "Skontrolujte prvých 16 paliet",
+  "logistics-supply.decision.steps.1": "Rezervujte si posledných 16 paletových pozícií",
+  "logistics-supply.decision.steps.2": "Porovnajte denník brány so zoznamom nákladu",
+  "logistics-supply.decision.service": "Prístavisko 3 · Rezervácia šiesteho nákladného auta",
+  "logistics-supply.decision.terms":
+    "K dispozícii je jedno 16 paletové vozidlo. Storno do 17:00 je bezplatné, potom sa platí celý zájazd.",
+  "logistics-supply.portfolio.inbox": "Koordinácia dopravy",
+  "logistics-supply.portfolio.blocked.title": "Cesta 7 · Chýbajúce potvrdenia o doručení",
+  "logistics-supply.portfolio.blocked.update":
+    "Zo 64 dodávok ešte piatim chýba podpísaná potvrdenka. Všetkých päť dodávok vykonal ten istý kamión.",
+  "logistics-supply.portfolio.blocked.reply":
+    "Skener vodiča bol offline. Môže depo skontrolovať front nahrávania pred účtovaním?",
+  "logistics-supply.portfolio.blocked.steps.0": "Skontrolujte miesta doručenia",
+  "logistics-supply.portfolio.blocked.steps.1": "Obnovte päť podpisov",
+  "logistics-supply.portfolio.blocked.steps.2": "Uvoľnite fakturačný súbor",
+  "logistics-supply.portfolio.trial.title": "Zóna B · Trasa vychystávania objednávky",
+  "logistics-supply.portfolio.trial.update":
+    "Nová trasa znížila dochádzkovú vzdialenosť z 820 na 610 metrov na dávku objednávok.",
+  "logistics-supply.portfolio.trial.reply":
+    "Skontrolovali sme 30 šarží bez zvýšenia chýb pri odbere. Nočná zmena chce rovnakú mapu políc.",
+  "logistics-supply.portfolio.trial.steps.0": "Mapa prechodov cez uličky",
+  "logistics-supply.portfolio.trial.steps.1": "Overte 30 dávok objednávok",
+  "logistics-supply.portfolio.trial.steps.2": "Zdieľajte trasu s nočnou smenou",
+  "construction-engineering.decision.title": "BOQ-07 · Západný roh",
+  "construction-engineering.decision.question":
+    "Po spoločnej obhliadke nám ešte chýbajú podpisy na 40 m². Ako overíme nárok na 3400 USD?",
+  "construction-engineering.decision.options.0": "Prenajmite si ďalšiu zdvíhaciu plošinu na meranie ešte dnes",
+  "construction-engineering.decision.options.1": "Zmerajte po odstránení lešenia",
+  "construction-engineering.decision.finding":
+    "Obe strany podpísali 1240 z 1280 m². Posledných 40 m² je za lešením na západnej strane.",
+  "construction-engineering.decision.arguments.0":
+    "Geodeti sú stále na mieste. Ďalšia zdvíhacia plošina sa môže dostať do rohu skôr, ako odídu.",
+  "construction-engineering.decision.arguments.1":
+    "Lešenie bude odstránené do dvoch dní. Dohodnutú plochu vieme certifikovať hneď a vyhnúť sa ďalšiemu prenájmu.",
+  "construction-engineering.decision.check": "Z certifikátu vylúčim západný roh, kým obe strany nepodpíšu merací list.",
+  "construction-engineering.decision.steps.0": "Označte 40 m² na výkrese fasády",
+  "construction-engineering.decision.steps.1": "Naplánujte merania v západnom rohu",
+  "construction-engineering.decision.steps.2": "Pripojte podpísané miery k BOQ-07",
+  "construction-engineering.decision.service": "Západný roh · Prenájom ďalšej plošiny",
+  "construction-engineering.decision.terms":
+    "Cena zahŕňa jedno popoludnie s operátorom. Nepredlžujte prenájom, ak odložíme merania.",
+  "construction-engineering.portfolio.inbox": "Koordinácia staveniska",
+  "construction-engineering.portfolio.blocked.title": "Veža B · Konflikt pri inštalácii stropu",
+  "construction-engineering.portfolio.blocked.update":
+    "Prieskum zistil 60 mm prekrytie medzi potrubím a káblovým žľabom na úrovni 6.",
+  "construction-engineering.portfolio.blocked.reply": "Stropný tím čaká. Môžu oba tímy označiť rovnaký prierez?",
+  "construction-engineering.portfolio.blocked.steps.0": "Zmerajte presah",
+  "construction-engineering.portfolio.blocked.steps.1": "Koordinujte výkres prierezu",
+  "construction-engineering.portfolio.blocked.steps.2": "Získajte schválenie návrhu",
+  "construction-engineering.portfolio.trial.title": "Lobby · Vzorky kameňov",
+  "construction-engineering.portfolio.trial.update":
+    "Majiteľ si vybral panel B po tom, čo videl všetky tri vzorky pod večerným osvetlením.",
+  "construction-engineering.portfolio.trial.reply":
+    "S dodávateľom sme zapečatili referenčnú vzorku. Číslo šarže je na zadnej strane.",
+  "construction-engineering.portfolio.trial.steps.0": "Nainštalujte tri vzorky",
+  "construction-engineering.portfolio.trial.steps.1": "Zaznamenajte výber vlastníka",
+  "construction-engineering.portfolio.trial.steps.2": "Vydajte zoznam dokončovacích materiálov",
+  "healthcare-clinic.decision.title": "Rukavice · Čiastočná dodávka",
+  "healthcare-clinic.decision.question":
+    "Prijali sme len 12 z 18 boxov. Ako získame 12 boxov, ktoré ešte potrebujeme, aby sme dosiahli 120?",
+  "healthcare-clinic.decision.options.0": "Objednajte si hneď dva kartóny po desiatich škatuliach",
+  "healthcare-clinic.decision.options.1": "Objednajte si jeden kartón a začiarknite posledných šesť políčok",
+  "healthcare-clinic.decision.finding":
+    "Mali sme 96 boxov a prijali sme ďalších 12. Štítky na šiestich škatuliach sa líšia od baliaceho zoznamu. Tie krabice sme odložili bokom.",
+  "healthcare-clinic.decision.arguments.0":
+    "Každý kartón obsahuje desať škatúľ. Dva kartóny by zvýšili celkový počet na 128 bez započítania sporných škatúľ.",
+  "healthcare-clinic.decision.arguments.1":
+    "Dodávateľ môže opraviť baliaci list pred ďalším termínom. Ak prijmeme všetkých šesť škatúľ, ďalší kartón nás privedie na 124.",
+  "healthcare-clinic.decision.check":
+    "Zaznamenám iba podpísané množstvá a ponechám šesť krabíc mimo dostupného skladu až do overenia.",
+  "healthcare-clinic.decision.steps.0": "Oddeľte šesť nezhodných políčok",
+  "healthcare-clinic.decision.steps.1": "Potvrďte, koľko kartónov chcete objednať",
+  "healthcare-clinic.decision.steps.2": "Zosúladiť opravený baliaci list",
+  "healthcare-clinic.decision.service": "Rukavice · Dodanie druhého kartónu",
+  "healthcare-clinic.decision.terms":
+    "Cena zahŕňa samostatnú dodávku druhého kartónu, ak nemôžeme prijať šesť krabíc pred termínom.",
+  "healthcare-clinic.portfolio.inbox": "Recepčný tím",
+  "healthcare-clinic.portfolio.blocked.title": "Západné krídlo · Konfliktné rezervácie izieb",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Dva tímy si rezervovali izbu 5 na to isté ráno. Miestnosť 8 je z dôvodu opravy zatvorená.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "Ambulancia č. 3 je po 10. hodine voľná. Môže recepcia potvrdiť nové termíny pred odoslaním pripomienok?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Označte dvojitú rezerváciu",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Potvrďte náhradnú miestnosť",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Zverejnite upravený harmonogram",
+  "healthcare-clinic.portfolio.trial.title": "Recepcia · Testovanie nových znakov",
+  "healthcare-clinic.portfolio.trial.update":
+    "Odkedy sme presunuli značky, denné požiadavky na trasu klesli z 36 na 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Dobrovoľníci skontrolovali aj východ z výťahu. Nová mapa má veľké písmená a je viditeľná z oboch dverí.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Identifikujte, kde sa návštevníci strácajú",
+  "healthcare-clinic.portfolio.trial.steps.1": "Vyskúšajte nové znamenia",
+  "healthcare-clinic.portfolio.trial.steps.2": "Odovzdajte mapu na recepcii",
+  "education-training.decision.title": "Analýza údajov · Praktický rozvrh hodín",
+  "education-training.decision.question":
+    "Dvaja zo štyroch študentov, ktorí si menia skupiny, majú teraz povinnú hodinu súčasne. Ako sa môže zúčastniť všetkých 54 študentov?",
+  "education-training.decision.options.0": "Rozšírte praktickú časť pre dvoch študentov",
+  "education-training.decision.options.1": "Usporiadajte dve dobrovoľné výmeny medzi skupinami",
+  "education-training.decision.finding":
+    "Máme 50 miest a dva potvrdené prestupy. Ďalší dvaja študenti nemôžu chýbať na svojom povinnom seminári.",
+  "education-training.decision.arguments.0":
+    "Dva počítače sú k dispozícii o 18:00. Lektor by mohol dohliadať na rovnaké cvičenie v ten večer.",
+  "education-training.decision.arguments.1":
+    "Dvaja študenti v hlavnej skupine sa pýtali na prepínanie. Pred pridaním triedy môžem skontrolovať oba rozvrhy.",
+  "education-training.decision.check":
+    "Skontrolujem, či sa každý študent nachádza raz na konečnom zozname a má pridelené pracovné miesto.",
+  "education-training.decision.steps.0": "Nájdite konflikty v rozvrhu",
+  "education-training.decision.steps.1": "Rezervujte si dve alternatívne miesta",
+  "education-training.decision.steps.2": "Overte 54 priradení jednotlivých pracovných staníc",
+  "education-training.decision.service": "Analýza údajov · Večerné doučovanie",
+  "education-training.decision.terms":
+    "Večerný lektor bude dohliadať na dve pracoviská a hodnotiť rovnaké cvičenie. Zrušte, ak obaja študenti môžu zmeniť skupiny.",
+  "education-training.portfolio.inbox": "Koordinácia výučby",
+  "education-training.portfolio.blocked.title": "Jarný semester · Hodnotenie projektov",
+  "education-training.portfolio.blocked.update":
+    "Máme 24 tímov a 20 kontrolných stretnutí. Posledné štyri tímy majú spoločného mentora.",
+  "education-training.portfolio.blocked.reply":
+    "Druhá porota môže začať o druhej. Môžeme si požičať izbu s projektorom?",
+  "education-training.portfolio.blocked.steps.0": "Spočítajte dostupné termíny kontroly",
+  "education-training.portfolio.blocked.steps.1": "Zarezervujte si druhú izbu",
+  "education-training.portfolio.blocked.steps.2": "Informujte všetkých 24 tímov",
+  "education-training.portfolio.trial.title": "Kurz písania · Spätná väzba od kolegov",
+  "education-training.portfolio.trial.update":
+    "Všetkých 32 návrhov bolo posúdených dvakrát. Študenti uviedli príklady v 56 zo 64 komentárov.",
+  "education-training.portfolio.trial.reply":
+    "Anonymizoval som šesť príkladov. Lektori ich môžu použiť na ďalšej hodine.",
+  "education-training.portfolio.trial.steps.0": "Priraďte recenzentov do párov",
+  "education-training.portfolio.trial.steps.1": "Prečítajte si 64 komentárov",
+  "education-training.portfolio.trial.steps.2": "Zdieľajte šesť príkladov výučby",
+  "simulated-company.decision.title": "Globex · Rezervácia licencie",
+  "simulated-company.decision.question":
+    "Globex potvrdil 250 licencií a 50 chce do zálohy. Ako môžeme spustiť načas v novembri?",
+  "simulated-company.decision.options.0": "Rezervujte si 250 licencií a podľa potreby pridajte ďalšie",
+  "simulated-company.decision.options.1": "Zarezervujte si 300 licencií a 50 ponechajte neaktívnych",
+  "simulated-company.decision.finding":
+    "Zoznam má 250 mien. Druhá kancelária sa môže pripojiť v deň spustenia, ale objednávka na 50 ďalších licencií stále nie je podpísaná.",
+  "simulated-company.decision.arguments.0":
+    "Na ďalšie licencie môže zákazník čakať jeden deň. Vyhol by som sa plateniu za kapacitu, ktorú možno nikdy nevyužijeme.",
+  "simulated-company.decision.arguments.1":
+    "Obe kancelárie majú školenia súčasne. Rezervácia nám umožňuje aktivovať dodatočné licencie hneď po prijatí objednávky.",
+  "simulated-company.decision.check":
+    "Z faktúry vylúčim 50 voliteľných licencií. Rezervácia nie je podpísaná objednávka.",
+  "simulated-company.decision.steps.0": "Skontrolujte zoznam 250 používateľov",
+  "simulated-company.decision.steps.1": "Vyberte počet licencií, ktoré chcete rezervovať",
+  "simulated-company.decision.steps.2": "Skontrolujte aktivované licencie podľa podpísanej objednávky",
+  "simulated-company.decision.service": "Globex · Rezervácia 50 dodatočných licencií",
+  "simulated-company.decision.terms":
+    "Dodávateľ môže rezervovať 50 neaktívnych licencií na 48 hodín. Rezervačný poplatok platíme, aj keď Globex odmietne.",
+  "simulated-company.portfolio.inbox": "Podnikový zákaznícky servis",
+  "simulated-company.portfolio.blocked.title": "Meridian · Zavedenie jednotného prihlásenia",
+  "simulated-company.portfolio.blocked.update":
+    "Zo 400 účtov je pripravených 380. Zvyšných 20 stále používa starú doménu dcérskej spoločnosti.",
+  "simulated-company.portfolio.blocked.reply":
+    "Rozdelil som dotknuté účty. Môže tím adresárov potvrdiť nové adresy pred spustením?",
+  "simulated-company.portfolio.blocked.steps.0": "Spustite pilotný projekt so 400 účtami",
+  "simulated-company.portfolio.blocked.steps.1": "Zosúladiť 20 adries",
+  "simulated-company.portfolio.blocked.steps.2": "Potvrďte prístup pre každú kanceláriu",
+  "simulated-company.portfolio.trial.title": "Beacon · Štvrťročný prehľad",
+  "simulated-company.portfolio.trial.update":
+    "Po workshopoch sa týždenné využitie zvýšilo z 54 % na 81 %. Všetky tri kancelárie teraz vedú svoje vlastné zasadnutia.",
+  "simulated-company.portfolio.trial.reply":
+    "Zákazník súhlasil so zdieľaním školiaceho plánu interne. Pridal som poznámky regionálnych vedúcich.",
+  "simulated-company.portfolio.trial.steps.0": "Zmerajte počiatočné použitie",
+  "simulated-company.portfolio.trial.steps.1": "Preskúmajte všetky tri kancelárie",
+  "simulated-company.portfolio.trial.steps.2": "Predložte plán na ďalší štvrťrok",
   "team.marker": "Ukážka",
   "team.greeting": "Vitajte! {brief}",
   "team.spreadsheet": "Tu je tabuľka. Položka „{focus}“ je v riadku 3. Upravte F3 a porovnajte súčty.",
@@ -1025,9 +1557,6 @@ export default {
   "team.decision": "Pozastavte fakturáciu, kým právne oddelenie písomne nepotvrdí dátum začiatku.",
   "team.check": "Pred fakturáciou si so zákazníkom overte 250 miest.",
   "team.owner": "Predaj požiada Globex o potvrdenie počtu miest. Financie overia dátum začiatku s právnym oddelením.",
-  "team.request": "Dve obrazovky do zasadačky",
-  "team.requestKind": "Vybavenie",
-  "team.requestReason": "Stará zhasla počas včerajšej porady. Tieto dve pasujú na držiaky, ktoré máme.",
   "team.trip": "Lístky na vlak na návštevu zákazníka",
   "team.tripKind": "Cestovné",
   "team.tripReason":
@@ -1037,52 +1566,28 @@ export default {
   "team.lunchReason":
     "Štrnásť ľudí od desiatej do štvrtej, dvaja sú vegetariáni. Kuchyňa potrebuje počet do zajtra do obeda.",
   "team.bookRoom": "Rezervovať miestnosť na workshop",
-  "team.sendNotes": "Rozoslať poznámky z minulého týždňa",
   "team.standUp": "Denná krátka porada",
   "team.oneOnOne": "Osobný rozhovor: {name}",
   "team.planning": "Naplánovať budúci týždeň",
-  "team.website": "Nový web",
-  "team.websiteOutline": "Štruktúra schválená",
-  "team.websitePages": "Stránky napísané",
-  "team.websiteTrial": "Skúška s piatimi zákazníkmi",
-  "team.websiteLive": "Spustenie",
-  "team.websiteRead": "Ešte raz si prečítať novú úvodnú stránku",
-  "team.websiteNote": "Napísať oznam na deň spustenia",
-  "team.newcomers": "Adaptácia",
   "team.newcomersList": "Zoznam schválený",
   "team.newcomersAccounts": "Miesta a účty pripravené",
   "team.newcomersStart": "Nastupuje prvá skupina",
   "team.newcomersReview": "Zhodnotenie po mesiaci",
-  "team.newcomersGuide": "Zistiť, kto prevedie nových kolegov",
   "team.newcomersLunch": "Naplánovať prvý spoločný obed",
   "team.leave": "Dva dni voľna",
   "team.leaveReason": "Rozpracované veci sú odovzdané a v tie dni nič nekončí. Som na telefóne.",
-  "team.translation": "Preklad novej webovej stránky",
-  "team.translationReason":
-    "Devätnásť strán v troch jazykoch, hotové týždeň pred spustením. Predošlú verziu prekladal ten istý prekladateľ.",
-  "team.budget": "Rozpočet na budúci rok",
   "team.budgetTeams": "Čísla od všetkých tímov",
   "team.budgetDraft": "Prvý návrh napísaný",
   "team.budgetTalk": "Návrh prebratý",
   "team.budgetFinal": "Rozpočet schválený",
-  "team.budgetRead": "Prečítať prvý návrh rozpočtu",
   "team.budgetSend": "Poslať všetkým konečný rozpočet",
-  "team.customerCall": "Hovor so zákazníkom",
   "team.customerVisit": "Návšteva u zákazníka",
   "team.designReview": "Posúdenie dizajnu",
   "team.interview": "Pohovor",
   "team.teamLunch": "Obed s novými kolegami",
   "team.workshop": "Workshop",
-  "team.openDemo": "Ukážka pre všetkých",
   "team.lookBack": "Ohliadnutie za týždňom",
-  "team.homeReady": "Nová úvodná stránka je na testovacej adrese. Vyskúšajte ju na telefóne.",
-  "team.homeFast": "Oveľa rýchlejšie. Obrázok hore sa ukáže hneď.",
-  "team.homeFound": "Traja z piatich zákazníkov našli ceny bez pomoci.",
-  "team.homeMissed": "Ďalší dvaja hľadali v Podpore. Dáme odkaz na ceny aj tam?",
-  "team.homeLinked": "Dobrý nápad. Odkaz je tam.",
-  "team.homeGo": "Tak je všetko hotové. Stačí povedať a napíšem oznam o spustení.",
   "team.lunchNote": "Bude nás štrnásť. Objednám hneď, ako to schválite.",
-  "team.requestNote": "Kým prídu obrazovky, máme požičaný projektor.",
   "team.tripNote": "Zákazník má v ten deň čas od druhej. Prinesiem nové snímky.",
   "team.handoff": "Pred vystavením faktúry priložte k objednávke podpísané potvrdenie.",
   "team.comparison": "Posun o mesiac znamená rozdiel 13 750 USD pri 250 miestach a 16 500 USD pri 300.",

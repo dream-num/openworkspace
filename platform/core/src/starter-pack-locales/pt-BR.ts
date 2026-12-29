@@ -1027,6 +1027,549 @@ export default {
   "education-training.case.row.5": "Design",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Marketing",
+  "team.briefing.budget": "Orçamento dos serviços de {vendor}",
+  "team.briefing.budgetNote": "A cotação de “{service}” é de {amount} USD. Quais custos se repetirão no próximo ano?",
+  "team.briefing.compare": "Confirmar os custos recorrentes com {vendor}",
+  "team.briefing.training": "Acompanhamento · {role}",
+  "team.briefing.exercise":
+    "{name} vai apresentar “{title}” à nova equipe. Peça a cada pessoa que explique a passagem de responsabilidades com as próprias palavras.",
+  "team.briefing.rehearsal": "Praticar a passagem de responsabilidades com {name}",
+  "team.briefing.quoted": "Cotação de {vendor} recebida",
+  "team.briefing.title": "Traduzir os slides de “{title}”",
+  "team.briefing.terms":
+    "A cotação inclui os seis slides e as anotações do apresentador. Confira os números na pasta de trabalho antes de enviar a tradução.",
+  "small-team.decision.title": "Seis convites pendentes",
+  "small-team.decision.question":
+    "Seis equipes precisam de ajuda com os convites. Há lugar para três na primeira demonstração. Quem deve participar primeiro?",
+  "small-team.decision.options.0": "As três equipes cujo período de teste acaba hoje à noite",
+  "small-team.decision.options.1": "As três equipes cujos colaboradores estão online",
+  "small-team.decision.finding":
+    "Três convites foram devolvidos. Os outros três chegaram, mas os colaboradores abriram um espaço de trabalho pessoal.",
+  "small-team.decision.arguments.0":
+    "Eu tenho os novos endereços de e-mail. Amanhã essas três equipes perderão o acesso aos seus espaços de trabalho de teste.",
+  "small-team.decision.arguments.1":
+    "Posso ligar para os outros três colaboradores agora e saber quando eles perderão o acesso ao arquivo compartilhado.",
+  "small-team.decision.check":
+    "Receber um convite é apenas o primeiro passo. Verificarei as edições da segunda pessoa no histórico de versões.",
+  "small-team.decision.steps.0": "Rastreie seis links de convite",
+  "small-team.decision.steps.1": "Defina a ordem para ambas as sessões",
+  "small-team.decision.steps.2": "Verifique as edições de seis colaboradores",
+  "small-team.decision.service": "Assistência ao vivo para uma segunda sessão de treinamento",
+  "small-team.decision.terms":
+    "O treinador pode cobrir o segundo grupo esta noite. Pague apenas pelas equipes que comparecerem.",
+  "small-team.portfolio.inbox": "Equipe de integração do cliente",
+  "small-team.portfolio.blocked.title": "Atlas · Importando contatos",
+  "small-team.portfolio.blocked.update":
+    "Importamos 980 de 1.000 contatos. Os últimos 20 compartilham um endereço de e-mail.",
+  "small-team.portfolio.blocked.reply":
+    "São filiais da mesma empresa. Podemos usar números de lojas para manter os dois nomes de contato?",
+  "small-team.portfolio.blocked.steps.0": "Execute uma importação de teste",
+  "small-team.portfolio.blocked.steps.1": "Combine 20 registros de filiais",
+  "small-team.portfolio.blocked.steps.2": "Verifique todos os 1.000 contatos",
+  "small-team.portfolio.trial.title": "Guia de configuração de autoatendimento",
+  "small-team.portfolio.trial.update":
+    "Oito em cada dez testadores terminaram a configuração sem nos ligar. Na semana passada, apenas três o fizeram.",
+  "small-team.portfolio.trial.reply":
+    "Os dois que ligaram estavam no celular. Gravei a etapa que faltava em um telefone.",
+  "small-team.portfolio.trial.steps.0": "Documente os primeiros cinco minutos de configuração",
+  "small-team.portfolio.trial.steps.1": "Assista a dez testes",
+  "small-team.portfolio.trial.steps.2": "Publique o guia de configuração para telefones",
+  "finance.decision.title": "S-418 · Diferença a esclarecer",
+  "finance.decision.question":
+    "Após conciliar o S-418, ainda temos uma diferença de 700 USD. Qual documento devemos solicitar primeiro?",
+  "finance.decision.options.0": "Confirmação bancária para folha de pagamento · 500 USD",
+  "finance.decision.options.1": "Detalhes do lote de reembolso · 200 USD",
+  "finance.decision.finding":
+    "Verifiquei o segundo extrato bancário. A folha de pagamento é inferior em 500 USD e os reembolsos excedem o total em 200 USD. Devemos investigar ambas as diferenças separadamente.",
+  "finance.decision.arguments.0":
+    "O banco aceitará uma última solicitação antes do meio-dia. A discrepância na folha de pagamento é maior.",
+  "finance.decision.arguments.1":
+    "O provedor de reembolso inicia um novo lote ao meio-dia. Ainda podemos recuperar os números da transação original.",
+  "finance.decision.check": "Aguardarei documentos separados para ambos os lançamentos antes de encerrar as contas.",
+  "finance.decision.steps.0": "Isole as duas contas sem correspondência",
+  "finance.decision.steps.1": "Decida qual documento solicitar primeiro",
+  "finance.decision.steps.2": "Reconcilie as duas contas até que a diferença seja zero",
+  "finance.decision.service": "Confirmação bancária urgente para folha de pagamento",
+  "finance.decision.terms":
+    "O banco cobra apenas se devolver a confirmação da folha de pagamento assinada antes do encerramento. A cópia padrão chega amanhã.",
+  "finance.portfolio.inbox": "Equipe de reconciliação de contas",
+  "finance.portfolio.blocked.title": "Riverside · Pagamento não alocado",
+  "finance.portfolio.blocked.update":
+    "O banco recebeu 42.000 USD da Riverside. O aviso de pagamento lista apenas 36.000 USD.",
+  "finance.portfolio.blocked.reply":
+    "A diferença de 6.000 USD corresponde a um depósito. A equipe de vendas pode obter o pedido assinado antes de fecharmos as contas?",
+  "finance.portfolio.blocked.steps.0": "Verifique a transação bancária",
+  "finance.portfolio.blocked.steps.1": "Obtenha evidências de depósito",
+  "finance.portfolio.blocked.steps.2": "Limpe a conta suspensa",
+  "finance.portfolio.trial.title": "Fechamento mensal · Faturas duplicadas",
+  "finance.portfolio.trial.update": "Verificamos 320 faturas e sinalizamos sete pares. Cinco são recibos reemitidos.",
+  "finance.portfolio.trial.reply":
+    "Combinei os dois pares restantes com as reivindicações originais. Ambas as duplicatas estão em espera.",
+  "finance.portfolio.trial.steps.0": "Carregue o registro de despesas",
+  "finance.portfolio.trial.steps.1": "Rastreie sete pares de faturas",
+  "finance.portfolio.trial.steps.2": "Aprovar a lista de discrepâncias",
+  "manufacturing.decision.title": "Lote 412 · Rastreamento de número de série",
+  "manufacturing.decision.question":
+    "Temos 18 minutos restantes para o lote 412. Seis rótulos estão ilegíveis. Como devemos verificá-los?",
+  "manufacturing.decision.options.0": "Duas pessoas verificam as ordens de serviço · 15 min",
+  "manufacturing.decision.options.1": "Digitalize toda a bandeja novamente · 25 min",
+  "manufacturing.decision.finding":
+    "Com duas estações de trabalho, os reparos levam 162 dos 180 minutos disponíveis. Seis etiquetas na bandeja B3 desapareceram.",
+  "manufacturing.decision.arguments.0":
+    "Podemos ler os números de série gravados. Duas pessoas podem compará-los com as ordens de serviço e ainda restam três minutos.",
+  "manufacturing.decision.arguments.1":
+    "Uma nova varredura nos daria um registro de cada parte. O próximo turno precisaria terminar os últimos sete minutos.",
+  "manufacturing.decision.check": "Não libere o lote 412 até que a equipe de qualidade aprove cada número de série.",
+  "manufacturing.decision.steps.0": "Isole os seis rótulos ilegíveis",
+  "manufacturing.decision.steps.1": "Escolha o método de rastreamento para a bandeja B3",
+  "manufacturing.decision.steps.2": "Arquivar a lista assinada de números de série",
+  "manufacturing.decision.service": "Lote 412 · Aluguel de scanner móvel",
+  "manufacturing.decision.terms":
+    "O scanner móvel pode ler toda a bandeja em 25 minutos. O preço inclui o relatório do número de série e a transferência de turno.",
+  "manufacturing.portfolio.inbox": "Equipe de qualidade e equipamentos",
+  "manufacturing.portfolio.blocked.title": "Linha de produção 2 · Vibração do fuso",
+  "manufacturing.portfolio.blocked.update":
+    "Após a troca de ferramenta, a vibração aumentou de 2,1 para 4,8 mm/s. Paramos a linha de produção.",
+  "manufacturing.portfolio.blocked.reply":
+    "O fuso sobressalente está aqui. A manutenção pode trazer o registro de vibração do turno anterior?",
+  "manufacturing.portfolio.blocked.steps.0": "Registre o aumento repentino na vibração",
+  "manufacturing.portfolio.blocked.steps.1": "Compare os dois turnos com a equipe de manutenção",
+  "manufacturing.portfolio.blocked.steps.2": "Obtenha permissão para retomar a produção",
+  "manufacturing.portfolio.trial.title": "Segundo fornecedor · Teste de junta",
+  "manufacturing.portfolio.trial.update":
+    "Todas as 200 juntas passaram no teste de vazamento. Usamos o mesmo equipamento de teste do fornecedor original.",
+  "manufacturing.portfolio.trial.reply":
+    "Marquei cada amostra com o número da cavidade do molde. O comprador precisa do relatório assinado antes de fazer o pedido de teste.",
+  "manufacturing.portfolio.trial.steps.0": "Valide o equipamento de teste",
+  "manufacturing.portfolio.trial.steps.1": "Verifique 200 amostras quanto a vazamentos",
+  "manufacturing.portfolio.trial.steps.2": "Assine o relatório do lote de teste",
+  "engineering.decision.title": "Pagamento · Teste com cache vazio",
+  "engineering.decision.question":
+    "A atualização reduz erros adicionais de 320 para 40. Qual teste devemos executar nos próximos 15 minutos?",
+  "engineering.decision.options.0": "Repita a partida a frio com 5% do tráfego",
+  "engineering.decision.options.1": "Isole solicitações repetidas em uma réplica separada",
+  "engineering.decision.finding":
+    "O teste passou com cache cheio. Após a reinicialização, o primeiro pagamento ainda falha ocasionalmente.",
+  "engineering.decision.arguments.0":
+    "Posso limpar o cache de teste e reproduzir as mesmas solicitações. Então podemos comparar os dois períodos de teste.",
+  "engineering.decision.arguments.1":
+    "Solicitações repetidas têm o mesmo ID. Uma réplica separada nos diria se contássemos o mesmo carrinho de compras duas vezes.",
+  "engineering.decision.check": "Manteremos o tráfego em 5% até que cada endpoint passe em dois testes consecutivos.",
+  "engineering.decision.steps.0": "Registre a primeira falha no pagamento",
+  "engineering.decision.steps.1": "Selecione o ambiente de teste",
+  "engineering.decision.steps.2": "Compare dois testes bem-sucedidos para cada endpoint",
+  "engineering.decision.service": "Ambiente de teste isolado para pagamentos",
+  "engineering.decision.terms":
+    "O preço inclui uma réplica dedicada para dois testes com registros anônimos. Excluímos a réplica após o teste.",
+  "engineering.portfolio.inbox": "Equipe de lançamento de software",
+  "engineering.portfolio.blocked.title": "Celular · Sincronização off-line",
+  "engineering.portfolio.blocked.update":
+    "Duas das 50 edições offline apareceram duas vezes depois que o trem saiu do túnel.",
+  "engineering.portfolio.blocked.reply":
+    "Ambas as edições foram enviadas novamente antes da chegada da primeira confirmação. Podemos reproduzir o atraso no Android?",
+  "engineering.portfolio.blocked.steps.0": "Grave o log ao reconectar",
+  "engineering.portfolio.blocked.steps.1": "Reproduzir a confirmação atrasada",
+  "engineering.portfolio.blocked.steps.2": "Verifique uma gravação por edição",
+  "engineering.portfolio.trial.title": "Construções de software · Testes paralelos",
+  "engineering.portfolio.trial.update":
+    "Depois de dividir os testes, o tempo médio de construção caiu de 18 minutos para 11 minutos em 40 execuções.",
+  "engineering.portfolio.trial.reply":
+    "Todos os quatro processos permaneceram abaixo do limite de memória. Salvei o log do teste mais lento.",
+  "engineering.portfolio.trial.steps.0": "Equilibre os grupos de teste",
+  "engineering.portfolio.trial.steps.1": "Meça o desempenho de 40 compilações",
+  "engineering.portfolio.trial.steps.2": "Implantar a nova fila de build",
+  "sales-support.decision.title": "Bluepeak · Validação de exportação",
+  "sales-support.decision.question":
+    "A Bluepeak tem tempo para um teste antes de revisar as 200 licenças. Qual exportação confirmará a correção?",
+  "sales-support.decision.options.0": "O relatório original que falhou · 80.000 linhas",
+  "sales-support.decision.options.1": "O mês mais movimentado · 120.000 linhas",
+  "sales-support.decision.finding":
+    "A exportação de 80.000 linhas agora funciona. O cliente enviou uma amostra maior para o final do mês.",
+  "sales-support.decision.arguments.0":
+    "O Departamento de Compras deseja uma comparação assinada com o relatório de incidente original. Podemos verificar cada linha individualmente.",
+  "sales-support.decision.arguments.1":
+    "O próximo relatório mensal será maior. Eu preferiria encontrar o limite em um teste supervisionado antes que o cliente o utilizasse.",
+  "sales-support.decision.check": "Manterei a probabilidade de renovação em 40% até que o cliente aprove a exportação.",
+  "sales-support.decision.steps.0": "Colete as duas amostras de exportação",
+  "sales-support.decision.steps.1": "Combine os dados para o teste de aceitação",
+  "sales-support.decision.steps.2": "Anexe os resultados assinados aos documentos de renovação",
+  "sales-support.decision.service": "Bluepeak · Teste de carga supervisionado",
+  "sales-support.decision.terms":
+    "O laboratório supervisionará a exportação de 120.000 linhas e confirmará a contagem. O cliente ainda deverá assinar o relatório de aceitação.",
+  "sales-support.portfolio.inbox": "Problemas escalados de clientes",
+  "sales-support.portfolio.blocked.title": "Porto · Renovação em risco",
+  "sales-support.portfolio.blocked.update":
+    "Harbour quer cancelar 40 licenças. O relatório de utilização exclui ambos os escritórios regionais.",
+  "sales-support.portfolio.blocked.reply":
+    "Encontrei 31 usuários ativos lá. Podemos incluí-los antes da ligação com o comprador?",
+  "sales-support.portfolio.blocked.steps.0": "Registrar a solicitação de redução",
+  "sales-support.portfolio.blocked.steps.1": "Reconciliar o uso regional",
+  "sales-support.portfolio.blocked.steps.2": "Confirme quantas licenças serão renovadas",
+  "sales-support.portfolio.trial.title": "Projeto-piloto de suporte prioritário",
+  "sales-support.portfolio.trial.update":
+    "Respondemos 18 dos 20 pedidos urgentes em 15 minutos. Na semana passada respondemos 12.",
+  "sales-support.portfolio.trial.reply":
+    "Ambas as solicitações atrasadas chegaram na passagem de plantão. A equipe noturna concordou em começar dez minutos antes.",
+  "sales-support.portfolio.trial.steps.0": "Encaminhe solicitações urgentes para a equipe de suporte",
+  "sales-support.portfolio.trial.steps.1": "Revise as primeiras respostas a 20 solicitações",
+  "sales-support.portfolio.trial.steps.2": "Publicar o cronograma de turnos revisado",
+  "hr-admin.decision.title": "Equipamento para o primeiro dia",
+  "hr-admin.decision.question":
+    "Depois de movimentar o equipamento, ainda precisamos de um laptop. O que devemos fazer no primeiro turno?",
+  "hr-admin.decision.options.0": "Alugue um laptop configurado por um dia",
+  "hr-admin.decision.options.1": "Troque a sessão prática matinal e a introdução",
+  "hr-admin.decision.finding":
+    "Os quatro laptops que recebemos possuem etiquetas de estoque. Um novo funcionário ainda precisa de um dispositivo para a sessão matinal.",
+  "hr-admin.decision.arguments.0": "Todos os mentores estão reservados para a manhã. Um aluguel mantém o grupo unido.",
+  "hr-admin.decision.arguments.1":
+    "Um laptop emprestado estará de volta ao meio-dia. Posso trocar as sessões se a equipe de TI verificar a tempo.",
+  "hr-admin.decision.check":
+    "Antes do treinamento verificarei cada recibo com o nome do funcionário e o número do equipamento.",
+  "hr-admin.decision.steps.0": "Verifique as quatro etiquetas dos equipamentos",
+  "hr-admin.decision.steps.1": "Equipe a última estação de trabalho",
+  "hr-admin.decision.steps.2": "Verifique o registro do equipamento assinado",
+  "hr-admin.decision.service": "Aluguel e configuração de laptop por um dia",
+  "hr-admin.decision.terms":
+    "O aluguer inclui montagem e recolha. Cancele antes do envio se o laptop emprestado passar na inspeção.",
+  "hr-admin.portfolio.inbox": "Serviços para funcionários",
+  "hr-admin.portfolio.blocked.title": "Asa Norte · Mudança de escritório",
+  "hr-admin.portfolio.blocked.update":
+    "Estamos transferindo 36 funcionários, mas apenas 32 mesas estão conectadas. Quatro portas de rede ainda estão offline.",
+  "hr-admin.portfolio.blocked.reply":
+    "Os escritórios podem abrir amanhã. A equipe de TI pode testar as quatro portas antes de mudarmos?",
+  "hr-admin.portfolio.blocked.steps.0": "Prepare um plano de assentos",
+  "hr-admin.portfolio.blocked.steps.1": "Teste novamente quatro portas de rede",
+  "hr-admin.portfolio.blocked.steps.2": "Envie o cronograma de mudança",
+  "hr-admin.portfolio.trial.title": "Programa de mentoria para gestores",
+  "hr-admin.portfolio.trial.update":
+    "Todos os 12 pares se conheceram este mês. Nove pediram uma segunda rodada para fornecer feedback.",
+  "hr-admin.portfolio.trial.reply":
+    "Três mentores se ofereceram para apresentar uma encenação. Reservei a sala de treinamento.",
+  "hr-admin.portfolio.trial.steps.0": "Forme 12 pares de mentores",
+  "hr-admin.portfolio.trial.steps.1": "Colete notas da primeira sessão",
+  "hr-admin.portfolio.trial.steps.2": "Agende um exercício de feedback",
+  "legal-procurement.decision.title": "Renovação · Contas de serviço",
+  "legal-procurement.decision.question":
+    "A oferta de 300 licenças deixa 20 não utilizadas. Encontramos 24 contas de serviço. O que devemos negociar?",
+  "legal-procurement.decision.options.0": "Mantenha 300 e defina isenções",
+  "legal-procurement.decision.options.1": "Adicione quatro licenças mensais",
+  "legal-procurement.decision.finding":
+    "O relatório abrange 280 usuários. As 24 tarefas automatizadas aparecem em um arquivo separado.",
+  "legal-procurement.decision.arguments.0":
+    "Quatro tarefas são executadas apenas no ambiente de teste. O fornecedor pode nomeá-los no aditivo ao contrato.",
+  "legal-procurement.decision.arguments.1":
+    "Essas tarefas também são executadas durante exercícios de recuperação. Uma licença mensal cobre esse período sem compromisso anual.",
+  "legal-procurement.decision.check":
+    "Compararei a lista de exceções assinada com os IDs das contas antes que o aviso de renovação seja publicado.",
+  "legal-procurement.decision.steps.0": "Identifique contas não atendidas",
+  "legal-procurement.decision.steps.1": "Prepare uma alternativa para quatro contas",
+  "legal-procurement.decision.steps.2": "Verifique a lista assinada de licenças",
+  "legal-procurement.decision.service": "Quatro licenças temporárias para o exercício de recuperação",
+  "legal-procurement.decision.terms":
+    "A cotação cobre quatro licenças por um mês sem renovação automática. Use-o somente se a isenção for recusada.",
+  "legal-procurement.portfolio.inbox": "Equipe de revisão de fornecedores",
+  "legal-procurement.portfolio.blocked.title": "Pomar · Anexo de contrato ausente",
+  "legal-procurement.portfolio.blocked.update":
+    "A transportadora prometeu responder dentro de duas horas. O contrato assinado ainda especifica quatro horas.",
+  "legal-procurement.portfolio.blocked.reply":
+    "O comprador encontrou o anexo revisado sem assinatura. Quem pode obter uma cópia assinada por ambas as partes?",
+  "legal-procurement.portfolio.blocked.steps.0": "Compare os contratos de serviço",
+  "legal-procurement.portfolio.blocked.steps.1": "Solicite um anexo assinado por ambas as partes",
+  "legal-procurement.portfolio.blocked.steps.2": "Registre o tempo de resposta acordado",
+  "legal-procurement.portfolio.trial.title": "Embalagem · Concurso conjunto",
+  "legal-procurement.portfolio.trial.update":
+    "Três propostas cobrem agora as mesmas cinco especificações. O spread caiu de 19% para 6%.",
+  "legal-procurement.portfolio.trial.reply":
+    "Todos os três licitantes confirmaram que o preço inclui transporte. Salvei suas respostas com a comparação.",
+  "legal-procurement.portfolio.trial.steps.0": "Alinhe cinco especificações",
+  "legal-procurement.portfolio.trial.steps.1": "Consulte preços incluindo entrega",
+  "legal-procurement.portfolio.trial.steps.2": "Envie a lista de fornecedores selecionados",
+  "retail-ops.decision.title": "Loja Leste · Últimos 30 pedidos",
+  "retail-ops.decision.question":
+    "Após a transferência de estoque, a loja leste ainda precisa de 30 unidades. Como os clientes podem coletar seus pedidos a tempo?",
+  "retail-ops.decision.options.0": "Uma van extra antes das 18h",
+  "retail-ops.decision.options.1": "Ofereça retirada na loja da estação",
+  "retail-ops.decision.finding":
+    "A loja leste conta com 480 pedidos confirmados e 450 unidades após o repasse. A loja da estação tem exatamente 30 unidades disponíveis.",
+  "retail-ops.decision.arguments.0":
+    "A van pode sair às 16h20. Uma entrega permite que todos os 30 clientes mantenham o local de coleta.",
+  "retail-ops.decision.arguments.1":
+    "Muitos clientes passam pela estação a caminho de casa. Poderíamos oferecer-lhes a escolha e mover apenas as unidades restantes.",
+  "retail-ops.decision.check": "Limitarei novos pedidos até que cada retirada tenha exatamente uma reserva de estoque.",
+  "retail-ops.decision.steps.0": "Localize 30 unidades não reservadas",
+  "retail-ops.decision.steps.1": "Planeje as últimas 30 coletas",
+  "retail-ops.decision.steps.2": "Verifique as reservas contra os recibos",
+  "retail-ops.decision.service": "Loja leste · Van extra para 30 unidades",
+  "retail-ops.decision.terms":
+    "Os 30 itens cabem em uma van. A equipe de transporte precisa de uma decisão até as 16h20 para chegar à loja Leste antes das 18h.",
+  "retail-ops.portfolio.inbox": "Equipe de operações da loja",
+  "retail-ops.portfolio.blocked.title": "Loja Sul · Devoluções faltantes",
+  "retail-ops.portfolio.blocked.update":
+    "A caixa registradora mostra 18 devoluções. Apenas 15 itens chegaram ao armazém.",
+  "retail-ops.portfolio.blocked.reply":
+    "Três itens trocados foram para o expositor. A equipe noturna pode digitalizar suas etiquetas?",
+  "retail-ops.portfolio.blocked.steps.0": "Contar estoque devolvido",
+  "retail-ops.portfolio.blocked.steps.1": "Rastreie três tags de troca",
+  "retail-ops.portfolio.blocked.steps.2": "Fechar o livro de devoluções",
+  "retail-ops.portfolio.trial.title": "Riverside · Abertura temporária de loja",
+  "retail-ops.portfolio.trial.update":
+    "A abertura experimental atraiu 260 visitantes. A movimentação da caixa registradora reduziu o tempo de espera para quatro minutos.",
+  "retail-ops.portfolio.trial.reply":
+    "Os novos sinais estão em vigor. Reservei uma segunda caixa registradora para o fim de semana.",
+  "retail-ops.portfolio.trial.steps.0": "Prepare o armazenamento temporário",
+  "retail-ops.portfolio.trial.steps.1": "Meça o tempo de espera na finalização da compra",
+  "retail-ops.portfolio.trial.steps.2": "Confirme a equipe do fim de semana",
+  "consulting-agency.decision.title": "Helios · Mudança no escopo do projeto",
+  "consulting-agency.decision.question":
+    "Mesmo depois de reutilizar o trabalho existente, a Helios precisa de 18 horas extras. O que devemos oferecer ao cliente?",
+  "consulting-agency.decision.options.0": "Mantenha os dois workshops e carregue por 18 horas extras",
+  "consulting-agency.decision.options.1": "Substitua um workshop por uma revisão escrita",
+  "consulting-agency.decision.finding":
+    "Estimamos agora 338 horas em vez das 320 acordadas. Todo o tempo extra é para conduzir os workshops e fazer o acompanhamento.",
+  "consulting-agency.decision.arguments.0":
+    "Ambas as regiões querem discutir as prioridades pessoalmente. Posso enviar uma solicitação separada para horas extras.",
+  "consulting-agency.decision.arguments.1":
+    "Ambas as regiões usam a mesma planilha de pontuação. Uma revisão por escrito removeria todas as 18 horas.",
+  "consulting-agency.decision.check": "Confirmarei os resultados por escrito antes de reservar qualquer facilitador.",
+  "consulting-agency.decision.steps.0": "Liste as 18 horas adicionais separadamente",
+  "consulting-agency.decision.steps.1": "Escolha o que oferecer ao cliente",
+  "consulting-agency.decision.steps.2": "Obtenha o acordo de mudança assinado",
+  "consulting-agency.decision.service": "Helios · Contrato com um segundo facilitador",
+  "consulting-agency.decision.terms":
+    "Reserve o facilitador apenas mediante um pedido de alteração assinado. A revisão escrita não precisa de apoio externo.",
+  "consulting-agency.portfolio.inbox": "Equipe de entrega do projeto do cliente",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Entrevistas ausentes",
+  "consulting-agency.portfolio.blocked.update":
+    "Concluímos 16 de 20 entrevistas. Todos os quatro participantes restantes são gerentes de loja.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Duas lojas ofereceram agendamento antes da abertura. Podemos enviar um entrevistador para cada loja?",
+  "consulting-agency.portfolio.blocked.steps.0": "Transcrições do índice 16",
+  "consulting-agency.portfolio.blocked.steps.1": "Agende entrevistas com quatro gerentes de loja",
+  "consulting-agency.portfolio.blocked.steps.2": "Verifique os resultados da pesquisa de campo",
+  "consulting-agency.portfolio.trial.title": "Summit · Workshop de precificação",
+  "consulting-agency.portfolio.trial.update":
+    "Seis equipes testaram três ofertas. Quatro escolheram a opção intermediária pelas horas de suporte.",
+  "consulting-agency.portfolio.trial.reply":
+    "Separei as outras duas respostas. Ambas as equipes queriam contratos mais curtos.",
+  "consulting-agency.portfolio.trial.steps.0": "Prepare três resumos de ofertas",
+  "consulting-agency.portfolio.trial.steps.1": "Realize seis sessões com clientes",
+  "consulting-agency.portfolio.trial.steps.2": "Apresente as opções de preços",
+  "marketing-brand.decision.title": "Publicidade de pesquisa · Auditoria de reembolso",
+  "marketing-brand.decision.question":
+    "O teste gerou 340 pedidos, mas 28 reembolsos estão pendentes. Quando devemos anunciar a variante vencedora?",
+  "marketing-brand.decision.options.0": "Relate agora os 312 pedidos concluídos",
+  "marketing-brand.decision.options.1": "Aguarde 48 horas pela confirmação do reembolso",
+  "marketing-brand.decision.finding":
+    "Os cancelamentos foram excluídos antes do teste. Os 28 novos pedidos de reembolso chegaram após o pagamento.",
+  "marketing-brand.decision.arguments.0":
+    "O prazo de publicidade é hoje à noite. Podemos reportar um valor conservador sem aumentar o orçamento.",
+  "marketing-brand.decision.arguments.1":
+    "O grupo controle teve o período de reembolso integral. Se pararmos agora, compararemos períodos de diferentes durações.",
+  "marketing-brand.decision.check":
+    "Associarei cada reembolso ao seu ID de pedido antes de compararmos a contribuição líquida.",
+  "marketing-brand.decision.steps.0": "Marque os 28 reembolsos abertos",
+  "marketing-brand.decision.steps.1": "Defina o final do experimento",
+  "marketing-brand.decision.steps.2": "Recalcular a contribuição após reembolsos",
+  "marketing-brand.decision.service": "Auditoria independente de atribuição de vendas",
+  "marketing-brand.decision.terms":
+    "O revisor reconciliará ambos os grupos de teste nas mesmas 48 horas. Nenhum gasto extra com publicidade está incluído.",
+  "marketing-brand.portfolio.inbox": "Equipe de campanha",
+  "marketing-brand.portfolio.blocked.title": "Vídeo da campanha de verão · Direitos de uso",
+  "marketing-brand.portfolio.blocked.update":
+    "Das 12 cenas, três estão licenciadas apenas para redes sociais. Eles também aparecem na versão para lojas.",
+  "marketing-brand.portfolio.blocked.reply":
+    "Tenho gravações alternativas para duas cenas. O estúdio pode filmar o close novamente?",
+  "marketing-brand.portfolio.blocked.steps.0": "Verifique 12 licenças de vídeo",
+  "marketing-brand.portfolio.blocked.steps.1": "Substitua três cenas restritas",
+  "marketing-brand.portfolio.blocked.steps.2": "Aprovar a versão para lojas",
+  "marketing-brand.portfolio.trial.title": "Experiência de e-mail de boas-vindas",
+  "marketing-brand.portfolio.trial.update":
+    "Enviamos 8.000 e-mails. A linha de assunto mais curta aumentou a taxa de abertura de 24% para 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "A taxa de cancelamento ficou em 0,2% em ambos os grupos. Eu verifiquei a visualização do celular também.",
+  "marketing-brand.portfolio.trial.steps.0": "Divida a lista de assinantes",
+  "marketing-brand.portfolio.trial.steps.1": "Compare as taxas de abertura e cancelamento de assinatura",
+  "marketing-brand.portfolio.trial.steps.2": "Atualize os e-mails de boas-vindas",
+  "logistics-supply.decision.title": "Doca de carga 3 · Capacidade de backup",
+  "logistics-supply.decision.question":
+    "Apenas 16 dos 32 espaços para paletes estão confirmados para a viagem de volta. Quantos caminhões extras devemos reservar para as 17h30?",
+  "logistics-supply.decision.options.0": "Reserve seis caminhões e cancele um quando o motorista chegar",
+  "logistics-supply.decision.options.1": "Reserve cinco caminhões e mova 16 paletes durante a noite",
+  "logistics-supply.decision.finding":
+    "As primeiras 16 vagas ficam no portão dois. O segundo motorista ainda está esperando para entrar.",
+  "logistics-supply.decision.arguments.0":
+    "Podemos cancelar o sexto caminhão até às 17h. Depois disso pagamos a viagem completa.",
+  "logistics-supply.decision.arguments.1":
+    "O caminhão noturno tem 16 vagas livres. Os paletes chegariam uma hora depois, ainda dentro do horário de recebimento.",
+  "logistics-supply.decision.check":
+    "Compararei as varreduras do portão com a lista de carga antes de cancelar um caminhão reserva.",
+  "logistics-supply.decision.steps.0": "Verifique os primeiros 16 espaços de paletes",
+  "logistics-supply.decision.steps.1": "Reserve as últimas 16 posições de paletes",
+  "logistics-supply.decision.steps.2": "Compare o registro do portão com a lista de carga",
+  "logistics-supply.decision.service": "Doca 3 · Reserva do sexto caminhão",
+  "logistics-supply.decision.terms":
+    "Um veículo de 16 paletes está disponível. O cancelamento é gratuito até às 17h00, depois a viagem completa é paga.",
+  "logistics-supply.portfolio.inbox": "Coordenação de transporte",
+  "logistics-supply.portfolio.blocked.title": "Rota 7 · Recibos de entrega ausentes",
+  "logistics-supply.portfolio.blocked.update":
+    "Das 64 entregas, cinco ainda não possuem recibo assinado. O mesmo caminhão fez todas as cinco entregas.",
+  "logistics-supply.portfolio.blocked.reply":
+    "O scanner do motorista estava offline. O depósito pode verificar a fila de upload antes de faturar?",
+  "logistics-supply.portfolio.blocked.steps.0": "Confira locais de entrega",
+  "logistics-supply.portfolio.blocked.steps.1": "Recuperar cinco assinaturas",
+  "logistics-supply.portfolio.blocked.steps.2": "Liberar o arquivo de faturamento",
+  "logistics-supply.portfolio.trial.title": "Zona B · Rota de separação de pedidos",
+  "logistics-supply.portfolio.trial.update":
+    "A nova rota reduziu a distância percorrida de 820 para 610 metros por lote de pedidos.",
+  "logistics-supply.portfolio.trial.reply":
+    "Verificamos 30 lotes sem aumento de erros de coleta. O turno da noite quer o mesmo mapa de prateleira.",
+  "logistics-supply.portfolio.trial.steps.0": "Mapear cruzamentos de corredores",
+  "logistics-supply.portfolio.trial.steps.1": "Valide 30 lotes de pedidos",
+  "logistics-supply.portfolio.trial.steps.2": "Compartilhe a rota com o turno da noite",
+  "construction-engineering.decision.title": "BOQ-07 · Canto oeste",
+  "construction-engineering.decision.question":
+    "Ainda faltam assinaturas para 40 m² após a vistoria conjunta. Como verificamos a reivindicação de 3.400 USD?",
+  "construction-engineering.decision.options.0": "Alugue hoje mesmo outra plataforma elevatória para medições",
+  "construction-engineering.decision.options.1": "Meça depois de remover o andaime",
+  "construction-engineering.decision.finding":
+    "Ambas as partes assinaram 1.240 de 1.280 m². Os últimos 40 m² ficam atrás do andaime do lado oeste.",
+  "construction-engineering.decision.arguments.0":
+    "Os topógrafos ainda estão no local. Outra plataforma elevatória pode chegar ao canto antes de partirem.",
+  "construction-engineering.decision.arguments.1":
+    "Os andaimes serão removidos em dois dias. Podemos certificar a área acordada agora e evitar outro aluguer.",
+  "construction-engineering.decision.check":
+    "Excluirei o canto oeste do certificado até que ambas as partes assinem a folha de medidas.",
+  "construction-engineering.decision.steps.0": "Marque os 40 m² no desenho da fachada",
+  "construction-engineering.decision.steps.1": "Agende medições no canto oeste",
+  "construction-engineering.decision.steps.2": "Anexe as medidas assinadas ao BOQ-07",
+  "construction-engineering.decision.service": "Canto oeste · Aluguel de plataforma adicional",
+  "construction-engineering.decision.terms":
+    "O preço cobre uma tarde com uma operadora. Não prolongue o aluguer se adiarmos as medições.",
+  "construction-engineering.portfolio.inbox": "Coordenação de canteiro de obras",
+  "construction-engineering.portfolio.blocked.title": "Torre B · Conflito de instalação no teto",
+  "construction-engineering.portfolio.blocked.update":
+    "A pesquisa constatou uma sobreposição de 60 mm entre o duto e a eletrocalha no nível seis.",
+  "construction-engineering.portfolio.blocked.reply":
+    "A equipe do teto está esperando. Ambas as equipes podem marcar a mesma seção transversal?",
+  "construction-engineering.portfolio.blocked.steps.0": "Meça a sobreposição",
+  "construction-engineering.portfolio.blocked.steps.1": "Coordenar o desenho da seção transversal",
+  "construction-engineering.portfolio.blocked.steps.2": "Obtenha aprovação do projeto",
+  "construction-engineering.portfolio.trial.title": "Lobby · Amostras de pedra",
+  "construction-engineering.portfolio.trial.update":
+    "O proprietário selecionou o painel B depois de ver todas as três amostras sob iluminação noturna.",
+  "construction-engineering.portfolio.trial.reply":
+    "O fornecedor e eu selamos uma amostra de referência. O número do lote está no verso.",
+  "construction-engineering.portfolio.trial.steps.0": "Instale três amostras",
+  "construction-engineering.portfolio.trial.steps.1": "Registre a seleção do proprietário",
+  "construction-engineering.portfolio.trial.steps.2": "Emitir a lista de materiais de acabamento",
+  "healthcare-clinic.decision.title": "Luvas · Entrega parcial",
+  "healthcare-clinic.decision.question":
+    "Aceitamos apenas 12 das 18 caixas. Como obtemos as 12 caixas que ainda precisamos para chegar a 120?",
+  "healthcare-clinic.decision.options.0": "Encomende duas caixas de dez caixas agora",
+  "healthcare-clinic.decision.options.1": "Encomende uma caixa e verifique as últimas seis caixas",
+  "healthcare-clinic.decision.finding":
+    "Tínhamos 96 caixas e aceitamos mais 12. As etiquetas em seis caixas diferem da lista de embalagem. Deixamos essas caixas de lado.",
+  "healthcare-clinic.decision.arguments.0":
+    "Cada caixa contém dez caixas. Duas caixas elevariam o total para 128 sem contar as caixas disputadas.",
+  "healthcare-clinic.decision.arguments.1":
+    "O fornecedor pode corrigir a lista de embalagem antes do próximo prazo. Se aceitarmos todas as seis caixas, mais uma caixa nos leva a 124.",
+  "healthcare-clinic.decision.check":
+    "Registrarei apenas quantidades assinadas e manterei as seis caixas fora do estoque disponível até verificação.",
+  "healthcare-clinic.decision.steps.0": "Separe as seis caixas incomparáveis",
+  "healthcare-clinic.decision.steps.1": "Confirme quantas caixas solicitar",
+  "healthcare-clinic.decision.steps.2": "Reconciliar a guia de remessa corrigida",
+  "healthcare-clinic.decision.service": "Luvas · Entrega de uma segunda caixa",
+  "healthcare-clinic.decision.terms":
+    "O preço cobre uma entrega separada da segunda caixa se não pudermos aceitar as seis caixas antes do prazo.",
+  "healthcare-clinic.portfolio.inbox": "Equipe de recepção",
+  "healthcare-clinic.portfolio.blocked.title": "Ala oeste · Reservas de quartos conflitantes",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Duas equipes reservaram a Sala 5 para a mesma manhã. A sala 8 está fechada para reparos.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "O consultório 3 está disponível depois das 10h. A recepção pode confirmar os novos horários antes de enviar os lembretes?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Sinalizar a reserva dupla",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirme a sala de substituição",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Publicar o cronograma revisado",
+  "healthcare-clinic.portfolio.trial.title": "Recepção · Testando novas sinalizações",
+  "healthcare-clinic.portfolio.trial.update":
+    "Desde que mudamos as placas, as solicitações diárias de orientações caíram de 36 para 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Os voluntários também verificaram a saída do elevador. O novo mapa tem letras grandes e é visível de ambas as portas.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Identifique onde os visitantes se perdem",
+  "healthcare-clinic.portfolio.trial.steps.1": "Teste os novos sinais",
+  "healthcare-clinic.portfolio.trial.steps.2": "Entregue o mapa na recepção",
+  "education-training.decision.title": "Análise de dados · Horário de aulas práticas",
+  "education-training.decision.question":
+    "Dois dos quatro alunos que mudam de turma passam a ter aula obrigatória em simultâneo. Como todos os 54 alunos podem comparecer?",
+  "education-training.decision.options.0": "Prolongar a sessão prática para dois alunos",
+  "education-training.decision.options.1": "Organizar dois intercâmbios voluntários entre grupos",
+  "education-training.decision.finding":
+    "Temos 50 vagas e duas transferências confirmadas. Os outros dois alunos não podem perder o seminário obrigatório.",
+  "education-training.decision.arguments.0":
+    "Dois computadores estão disponíveis às 18h. Um tutor poderia supervisionar o mesmo exercício naquela noite.",
+  "education-training.decision.arguments.1":
+    "Dois alunos do grupo principal perguntaram sobre a mudança. Posso verificar os dois horários antes de adicionarmos uma aula.",
+  "education-training.decision.check":
+    "Verificarei se cada aluno aparece uma vez na lista final e tem uma estação de trabalho atribuída.",
+  "education-training.decision.steps.0": "Encontre conflitos de horário",
+  "education-training.decision.steps.1": "Reserve dois lugares alternativos",
+  "education-training.decision.steps.2": "Verifique 54 atribuições de estações de trabalho individuais",
+  "education-training.decision.service": "Análise de dados · Aula noturna",
+  "education-training.decision.terms":
+    "O tutor noturno supervisionará duas estações de trabalho e avaliará o mesmo exercício. Cancele se ambos os alunos puderem mudar de grupo.",
+  "education-training.portfolio.inbox": "Coordenação de ensino",
+  "education-training.portfolio.blocked.title": "Período de primavera · Avaliações de projetos",
+  "education-training.portfolio.blocked.update":
+    "Temos 24 equipes e 20 agendamentos de revisão. As últimas quatro equipes compartilham um mentor.",
+  "education-training.portfolio.blocked.reply":
+    "Um segundo júri pode começar às duas. Podemos emprestar uma sala com projetor?",
+  "education-training.portfolio.blocked.steps.0": "Contar compromissos de revisão disponíveis",
+  "education-training.portfolio.blocked.steps.1": "Reserve um segundo quarto",
+  "education-training.portfolio.blocked.steps.2": "Notifique todas as 24 equipes",
+  "education-training.portfolio.trial.title": "Curso de redação · Feedback de colegas",
+  "education-training.portfolio.trial.update":
+    "Todos os 32 rascunhos receberam duas revisões. Os alunos citaram exemplos em 56 dos 64 comentários.",
+  "education-training.portfolio.trial.reply":
+    "Anonimizei seis exemplos. Os tutores poderão utilizá-los na próxima aula.",
+  "education-training.portfolio.trial.steps.0": "Atribua revisores em pares",
+  "education-training.portfolio.trial.steps.1": "Leia 64 comentários",
+  "education-training.portfolio.trial.steps.2": "Compartilhe seis exemplos de ensino",
+  "simulated-company.decision.title": "Globex · Reserva de licença",
+  "simulated-company.decision.question":
+    "Globex confirmou 250 licenças e quer 50 de reserva. Como podemos lançar a tempo em novembro?",
+  "simulated-company.decision.options.0": "Reserve 250 licenças e adicione mais conforme necessário",
+  "simulated-company.decision.options.1": "Reserve 300 licenças e mantenha 50 inativas",
+  "simulated-company.decision.finding":
+    "A lista tem 250 nomes. Um segundo escritório poderá ingressar no dia do lançamento, mas o pedido de 50 licenças extras ainda não foi assinado.",
+  "simulated-company.decision.arguments.0":
+    "O cliente pode esperar um dia por mais licenças. Eu evitaria pagar pela capacidade que talvez nunca utilizaremos.",
+  "simulated-company.decision.arguments.1":
+    "Ambos os escritórios recebem treinamento ao mesmo tempo. Uma reserva permite-nos ativar as licenças extras assim que recebemos o pedido.",
+  "simulated-company.decision.check":
+    "Excluirei as 50 licenças opcionais da fatura. Uma reserva não é um pedido assinado.",
+  "simulated-company.decision.steps.0": "Verifique a lista de 250 usuários",
+  "simulated-company.decision.steps.1": "Escolha o número de licenças a serem reservadas",
+  "simulated-company.decision.steps.2": "Verifique as licenças ativadas em relação ao pedido assinado",
+  "simulated-company.decision.service": "Globex · Reserva de 50 licenças adicionais",
+  "simulated-company.decision.terms":
+    "O fornecedor pode reservar 50 licenças inativas por 48 horas. Pagamos a taxa de reserva mesmo que a Globex recuse.",
+  "simulated-company.portfolio.inbox": "Atendimento ao cliente empresarial",
+  "simulated-company.portfolio.blocked.title": "Meridian · Implementação de logon único",
+  "simulated-company.portfolio.blocked.update":
+    "Das 400 contas, 380 estão prontas. Os 20 restantes ainda utilizam o antigo domínio da subsidiária.",
+  "simulated-company.portfolio.blocked.reply":
+    "Eu dividi as contas afetadas. A equipe do diretório pode confirmar os novos endereços antes do lançamento?",
+  "simulated-company.portfolio.blocked.steps.0": "Execute o piloto de 400 contas",
+  "simulated-company.portfolio.blocked.steps.1": "Reconciliar 20 endereços",
+  "simulated-company.portfolio.blocked.steps.2": "Confirme o acesso para cada escritório",
+  "simulated-company.portfolio.trial.title": "Beacon · Revisão trimestral",
+  "simulated-company.portfolio.trial.update":
+    "Após as oficinas, o uso semanal passou de 54% para 81%. Todos os três escritórios agora realizam suas próprias sessões.",
+  "simulated-company.portfolio.trial.reply":
+    "O cliente concordou em compartilhar o plano de treinamento internamente. Adicionei as notas dos líderes regionais.",
+  "simulated-company.portfolio.trial.steps.0": "Medir o uso inicial",
+  "simulated-company.portfolio.trial.steps.1": "Revise todos os três escritórios",
+  "simulated-company.portfolio.trial.steps.2": "Apresente o plano para o próximo trimestre",
   "team.marker": "Demonstração",
   "team.greeting": "Boas-vindas! {brief}",
   "team.spreadsheet": "Aqui está a planilha. “{focus}” fica na linha 3. Altere F3 e compare os totais.",
@@ -1041,9 +1584,6 @@ export default {
   "team.check": "Confirme as 250 licenças com o cliente antes do faturamento.",
   "team.owner":
     "Vendas pedirá à Globex que confirme o número de licenças. O Financeiro verificará a data de início com o Jurídico.",
-  "team.request": "Duas telas para a sala de reuniões",
-  "team.requestKind": "Equipamento",
-  "team.requestReason": "A antiga apagou durante a revisão de ontem. Estas duas encaixam nos suportes que já temos.",
   "team.trip": "Passagens de trem para a visita ao cliente",
   "team.tripKind": "Viagens",
   "team.tripReason":
@@ -1053,52 +1593,28 @@ export default {
   "team.lunchReason":
     "Catorze pessoas das dez às dezesseis, duas delas vegetarianas. A cozinha precisa do número até amanhã ao meio-dia.",
   "team.bookRoom": "Reservar a sala para a oficina",
-  "team.sendNotes": "Enviar as anotações da semana passada",
   "team.standUp": "Reunião diária",
   "team.oneOnOne": "Conversa individual com {name}",
   "team.planning": "Planejar a próxima semana",
-  "team.website": "Novo site",
-  "team.websiteOutline": "Estrutura definida",
-  "team.websitePages": "Páginas escritas",
-  "team.websiteTrial": "Teste com cinco clientes",
-  "team.websiteLive": "Publicação",
-  "team.websiteRead": "Reler a nova página inicial",
-  "team.websiteNote": "Escrever o aviso do dia do lançamento",
-  "team.newcomers": "Integração",
   "team.newcomersList": "Lista definida",
   "team.newcomersAccounts": "Mesas e contas prontas",
   "team.newcomersStart": "Início do primeiro grupo",
   "team.newcomersReview": "Balanço após um mês",
-  "team.newcomersGuide": "Perguntar quem pode acompanhar os novatos",
   "team.newcomersLunch": "Organizar o primeiro almoço juntos",
   "team.leave": "Dois dias de folga",
   "team.leaveReason": "Já repassei o que estava em aberto e nada vence nesses dias. Posso ser encontrado por telefone.",
-  "team.translation": "Tradução do novo site",
-  "team.translationReason":
-    "Dezenove páginas em três idiomas, prontas uma semana antes do lançamento. Quem traduz é a mesma pessoa da versão anterior.",
-  "team.budget": "Orçamento do próximo ano",
   "team.budgetTeams": "Números de todas as equipes",
   "team.budgetDraft": "Primeira versão escrita",
   "team.budgetTalk": "Versão discutida",
   "team.budgetFinal": "Orçamento aprovado",
-  "team.budgetRead": "Ler a primeira versão do orçamento",
   "team.budgetSend": "Enviar o orçamento final para todos",
-  "team.customerCall": "Ligação com o cliente",
   "team.customerVisit": "Visita ao cliente",
   "team.designReview": "Revisão de design",
   "team.interview": "Entrevista",
   "team.teamLunch": "Almoço com os novos colegas",
   "team.workshop": "Oficina",
-  "team.openDemo": "Demonstração para todos",
   "team.lookBack": "Retrospectiva da semana",
-  "team.homeReady": "A nova página inicial está no endereço de teste. Experimentem no celular.",
-  "team.homeFast": "Muito mais rápida. A imagem do topo aparece na hora.",
-  "team.homeFound": "Três dos cinco clientes encontraram os preços sem ajuda.",
-  "team.homeMissed": "Os outros dois procuraram em Suporte. Vamos colocar o link dos preços lá também?",
-  "team.homeLinked": "Boa ideia. O link já está lá.",
-  "team.homeGo": "Então está tudo pronto. É só dar o sinal verde que eu escrevo o aviso do lançamento.",
   "team.lunchNote": "Seremos catorze. Faço o pedido assim que você aprovar.",
-  "team.requestNote": "Peguei um projetor emprestado até as telas chegarem.",
   "team.tripNote": "O cliente está livre nesse dia a partir das 14h. Vou levar os novos slides.",
   "team.handoff": "Anexe a confirmação assinada ao pedido antes de liberar a fatura.",
   "team.comparison": "Um mês de diferença representa US$ 13.750 para 250 licenças e US$ 16.500 para 300.",

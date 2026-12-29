@@ -1023,6 +1023,554 @@ export default {
   "education-training.case.row.5": "Disseny",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Màrqueting",
+  "team.briefing.budget": "Pressupost dels serveis de {vendor}",
+  "team.briefing.budgetNote":
+    "El pressupost de «{service}» és de {amount} USD. Quines despeses es repetiran l’any vinent?",
+  "team.briefing.compare": "Confirmar els costos recurrents amb {vendor}",
+  "team.briefing.training": "Observació del lloc de treball · {role}",
+  "team.briefing.exercise":
+    "{name} presentarà «{title}» al nou equip. Demana a cada persona que expliqui el traspàs amb paraules pròpies.",
+  "team.briefing.rehearsal": "Assajar el traspàs amb {name}",
+  "team.briefing.quoted": "Pressupost rebut de {vendor}",
+  "team.briefing.title": "Traduir les diapositives de «{title}»",
+  "team.briefing.terms":
+    "El pressupost inclou les sis diapositives i les notes de l’orador. Abans d’enviar la traducció, contrasta les xifres amb el llibre de càlcul.",
+  "small-team.decision.title": "Sis invitacions pendents",
+  "small-team.decision.question":
+    "Sis equips necessiten ajuda amb les invitacions. A la primera sessió només hi caben tres equips. Qui té prioritat?",
+  "small-team.decision.options.0": "Els tres equips que acaben el període de prova aquesta nit",
+  "small-team.decision.options.1": "Els tres equips els col·laboradors dels quals estan en línia",
+  "small-team.decision.finding":
+    "Tres invitacions no s’han pogut lliurar. Les altres tres han arribat, però els col·laboradors han obert un espai de treball personal.",
+  "small-team.decision.arguments.0":
+    "Tinc les noves adreces de correu electrònic. Demà aquests tres equips perdran l'accés als seus espais de treball de prova.",
+  "small-team.decision.arguments.1":
+    "Ara puc trucar als altres tres col·laboradors i saber quan perden l'accés al fitxer compartit.",
+  "small-team.decision.check":
+    "Rebre una invitació és només el primer pas. Comprovaré les modificacions de la segona persona a l'historial de versions.",
+  "small-team.decision.steps.0": "Traça sis enllaços d'invitació",
+  "small-team.decision.steps.1": "Estableix l'ordre de les dues sessions",
+  "small-team.decision.steps.2": "Verifica les modificacions de sis col·laboradors",
+  "small-team.decision.service": "Assistència en directe per a una segona sessió d'entrenament",
+  "small-team.decision.terms":
+    "L'entrenador pot cobrir el segon grup aquesta nit. Pagueu només pels equips que hi assisteixen.",
+  "small-team.portfolio.inbox": "Equip d'incorporació de clients",
+  "small-team.portfolio.blocked.title": "Atlas · Importació de contactes",
+  "small-team.portfolio.blocked.update":
+    "Hem importat 980 de 1.000 contactes. Els 20 últims comparteixen una adreça de correu electrònic.",
+  "small-team.portfolio.blocked.reply":
+    "Són sucursals de la mateixa empresa. Podem utilitzar els números de botiga per mantenir els dos noms de contacte?",
+  "small-team.portfolio.blocked.steps.0": "Executeu una importació de prova",
+  "small-team.portfolio.blocked.steps.1": "Coincideix amb 20 registres de sucursals",
+  "small-team.portfolio.blocked.steps.2": "Verifica els 1000 contactes",
+  "small-team.portfolio.trial.title": "Guia de configuració d'autoservei",
+  "small-team.portfolio.trial.update":
+    "Vuit de cada deu provadors van acabar la configuració sense trucar-nos. La setmana passada només en van fer tres.",
+  "small-team.portfolio.trial.reply":
+    "Els dos que van trucar eren al mòbil. Vaig gravar el pas que faltava en un telèfon.",
+  "small-team.portfolio.trial.steps.0": "Documenteu els primers cinc minuts de la configuració",
+  "small-team.portfolio.trial.steps.1": "Mireu deu proves",
+  "small-team.portfolio.trial.steps.2": "Publiceu la guia de configuració per a telèfons",
+  "finance.decision.title": "S-418 · Diferència pendent de justificar",
+  "finance.decision.question":
+    "Després de conciliar S-418, encara tenim una diferència de 700 USD. Quin document hem de demanar primer?",
+  "finance.decision.options.0": "Confirmació bancària de la nòmina · 500 USD",
+  "finance.decision.options.1": "Detalls del lot de reemborsament · 200 USD",
+  "finance.decision.finding":
+    "Vaig comprovar el segon extracte bancari. La nòmina és curta en 500 USD i els reembossaments superen el total en 200 USD. Hem d'investigar ambdues diferències per separat.",
+  "finance.decision.arguments.0":
+    "El banc acceptarà una darrera sol·licitud abans del migdia. La discrepància de la nòmina és més gran.",
+  "finance.decision.arguments.1":
+    "El proveïdor de reemborsament comença un nou lot al migdia. Encara podem recuperar els números de transacció originals.",
+  "finance.decision.check": "Esperaré documents separats per a ambdues entrades abans de tancar els comptes.",
+  "finance.decision.steps.0": "Aïlla els dos comptes incomparables",
+  "finance.decision.steps.1": "Decidiu quin document sol·licitar primer",
+  "finance.decision.steps.2": "Reconcilieu els dos comptes fins que la diferència sigui zero",
+  "finance.decision.service": "Confirmació bancària urgent de nòmina",
+  "finance.decision.terms":
+    "El banc només cobra si retorna la confirmació de nòmina signada abans del tall. La còpia estàndard arriba demà.",
+  "finance.portfolio.inbox": "Equip de conciliació de comptes",
+  "finance.portfolio.blocked.title": "Riverside · Pagament no assignat",
+  "finance.portfolio.blocked.update":
+    "El banc va rebre 42.000 USD de Riverside. El seu avís de pagament només inclou 36.000 USD.",
+  "finance.portfolio.blocked.reply":
+    "La diferència de 6000 USD coincideix amb un dipòsit. L'equip de vendes pot obtenir la comanda signada abans de tancar els comptes?",
+  "finance.portfolio.blocked.steps.0": "Verifica la transacció bancària",
+  "finance.portfolio.blocked.steps.1": "Obtenir proves de dipòsit",
+  "finance.portfolio.blocked.steps.2": "Esborra el compte de suspens",
+  "finance.portfolio.trial.title": "Tancament mensual · Factures duplicades",
+  "finance.portfolio.trial.update": "Hem comprovat 320 factures i hem marcat set parells. Cinc són rebuts reemesos.",
+  "finance.portfolio.trial.reply":
+    "Vaig fer coincidir les dues parelles restants amb les afirmacions originals. Tots dos duplicats estan en espera.",
+  "finance.portfolio.trial.steps.0": "Carregueu el registre de despeses",
+  "finance.portfolio.trial.steps.1": "Traça set parells de factures",
+  "finance.portfolio.trial.steps.2": "Aprovar la llista de discrepàncies",
+  "manufacturing.decision.title": "Lot 412 · Seguiment del número de sèrie",
+  "manufacturing.decision.question":
+    "Queden 18 minuts per al lot 412. Hi ha sis etiquetes il·legibles. Com les verifiquem?",
+  "manufacturing.decision.options.0": "Dues persones comproven les ordres de treball · 15 min",
+  "manufacturing.decision.options.1": "Torna a escanejar tota la safata · 25 min",
+  "manufacturing.decision.finding":
+    "Amb dues estacions de treball, les reparacions triguen 162 dels 180 minuts disponibles. Sis etiquetes de la safata B3 s'han esvaït.",
+  "manufacturing.decision.arguments.0":
+    "Podem llegir els números de sèrie gravats. Dues persones poden comprovar-les amb les ordres de treball i encara els queden tres minuts.",
+  "manufacturing.decision.arguments.1":
+    "Una nova exploració ens donaria un registre de cada part. El següent torn hauria d'acabar els últims set minuts.",
+  "manufacturing.decision.check":
+    "No allibereu el lot 412 fins que l'equip de qualitat aprovi tots els números de sèrie.",
+  "manufacturing.decision.steps.0": "Aïlleu les sis etiquetes il·legibles",
+  "manufacturing.decision.steps.1": "Trieu el mètode de traça per a la safata B3",
+  "manufacturing.decision.steps.2": "Arxiu la llista signada de números de sèrie",
+  "manufacturing.decision.service": "Lot 412 · Lloguer d'escàners mòbils",
+  "manufacturing.decision.terms":
+    "L'escàner mòbil pot llegir tota la safata en 25 minuts. El preu inclou l'informe del número de sèrie i el trasllat del torn.",
+  "manufacturing.portfolio.inbox": "Equip de qualitat i equipament",
+  "manufacturing.portfolio.blocked.title": "Línia de producció 2 · Vibració del cargol",
+  "manufacturing.portfolio.blocked.update":
+    "Després del canvi d'eina, la vibració va augmentar de 2,1 a 4,8 mm/s. Hem aturat la línia de producció.",
+  "manufacturing.portfolio.blocked.reply":
+    "El cargol de recanvi és aquí. El manteniment pot portar el registre de vibracions del torn anterior?",
+  "manufacturing.portfolio.blocked.steps.0": "Registra l'augment sobtat de la vibració",
+  "manufacturing.portfolio.blocked.steps.1": "Compareu els dos torns amb l'equip de manteniment",
+  "manufacturing.portfolio.blocked.steps.2": "Obteniu permís per reprendre la producció",
+  "manufacturing.portfolio.trial.title": "Segon proveïdor · Prova de juntes",
+  "manufacturing.portfolio.trial.update":
+    "Les 200 juntes van passar la prova de fuites. Hem utilitzat el mateix equip de prova que el proveïdor original.",
+  "manufacturing.portfolio.trial.reply":
+    "Vaig marcar cada mostra amb el seu número de cavitat del motlle. El comprador necessita l'informe signat abans de fer la comanda de prova.",
+  "manufacturing.portfolio.trial.steps.0": "Validació de l'equip de prova",
+  "manufacturing.portfolio.trial.steps.1": "Comproveu 200 mostres per detectar fuites",
+  "manufacturing.portfolio.trial.steps.2": "Signa l'informe del lot de prova",
+  "engineering.decision.title": "Pagament · Prova amb una memòria cau buida",
+  "engineering.decision.question":
+    "L'actualització redueix els errors addicionals de 320 a 40. Quina prova hem d'executar en els propers 15 minuts?",
+  "engineering.decision.options.0": "Repetiu l'arrencada en fred amb un 5% del trànsit",
+  "engineering.decision.options.1": "Aïlleu les sol·licituds repetides en una rèplica independent",
+  "engineering.decision.finding":
+    "La prova va passar amb una memòria cau plena. Després d'un reinici, el primer pagament encara falla de tant en tant.",
+  "engineering.decision.arguments.0":
+    "Puc esborrar la memòria cau de prova i reproduir les mateixes peticions. Aleshores podem comparar els dos períodes de prova.",
+  "engineering.decision.arguments.1":
+    "Les sol·licituds repetides tenen el mateix identificador. Una rèplica separada ens diria si comptàrem el mateix carretó de la compra dues vegades.",
+  "engineering.decision.check": "Mantendrem el trànsit al 5% fins que cada punt final superi dues proves consecutives.",
+  "engineering.decision.steps.0": "Registra la primera fallada de pagament",
+  "engineering.decision.steps.1": "Seleccioneu l'entorn de prova",
+  "engineering.decision.steps.2": "Compareu dues proves reeixides per a cada punt final",
+  "engineering.decision.service": "Entorn de prova aïllat per als pagaments",
+  "engineering.decision.terms":
+    "El preu inclou una rèplica dedicada per a dues proves amb registres anònims. Suprimim la rèplica després de la prova.",
+  "engineering.portfolio.inbox": "Equip de llançament de programari",
+  "engineering.portfolio.blocked.title": "Mòbil · Sincronització fora de línia",
+  "engineering.portfolio.blocked.update":
+    "Dues de les 50 edicions fora de línia van aparèixer dues vegades després que el tren abandonés el túnel.",
+  "engineering.portfolio.blocked.reply":
+    "Les dues edicions es van tornar a enviar abans que arribés la primera confirmació. Podem reproduir el retard a Android?",
+  "engineering.portfolio.blocked.steps.0": "Enregistreu el registre quan us torneu a connectar",
+  "engineering.portfolio.blocked.steps.1": "Reprodueix la confirmació retardada",
+  "engineering.portfolio.blocked.steps.2": "Verifiqueu una escriptura per edició",
+  "engineering.portfolio.trial.title": "Construccions de programari · Proves paral·leles",
+  "engineering.portfolio.trial.update":
+    "Després de dividir les proves, el temps mitjà de construcció va baixar de 18 minuts a 11 minuts en 40 execucions.",
+  "engineering.portfolio.trial.reply":
+    "Els quatre processos es van mantenir per sota del límit de memòria. Vaig desar el registre de la prova més lenta.",
+  "engineering.portfolio.trial.steps.0": "Equilibra els grups de prova",
+  "engineering.portfolio.trial.steps.1": "Mesureu el rendiment de 40 construccions",
+  "engineering.portfolio.trial.steps.2": "Desplegueu la nova cua de compilació",
+  "sales-support.decision.title": "Bluepeak · Validació d'exportació",
+  "sales-support.decision.question":
+    "Bluepeak té temps per a una prova abans de revisar les 200 llicències. Quina exportació confirmarà la correcció?",
+  "sales-support.decision.options.0": "L'informe original que ha fallat · 80.000 files",
+  "sales-support.decision.options.1": "El mes més concorregut · 120.000 files",
+  "sales-support.decision.finding":
+    "L'exportació de 80.000 files ara funciona. El client ha enviat una mostra més gran per a finals de mes.",
+  "sales-support.decision.arguments.0":
+    "Purchasing vol una comparació signada amb l'informe d'incidència original. Podem comprovar cada fila individualment.",
+  "sales-support.decision.arguments.1":
+    "El proper informe mensual serà més gran. Preferiria trobar el límit en una prova supervisada abans que el client l'utilitzi.",
+  "sales-support.decision.check":
+    "Mantindré la probabilitat de renovació al 40% fins que el client aprovi l'exportació.",
+  "sales-support.decision.steps.0": "Recolliu les dues mostres d'exportació",
+  "sales-support.decision.steps.1": "Acordar les dades de la prova d'acceptació",
+  "sales-support.decision.steps.2": "Adjunteu els resultats signats als documents de renovació",
+  "sales-support.decision.service": "Bluepeak · Prova de càrrega supervisada",
+  "sales-support.decision.terms":
+    "El laboratori supervisarà l'exportació de 120.000 files i confirmarà el recompte. El client encara ha de signar l'acta d'acceptació.",
+  "sales-support.portfolio.inbox": "Problemes dels clients escalats",
+  "sales-support.portfolio.blocked.title": "Port · Renovació en risc",
+  "sales-support.portfolio.blocked.update":
+    "Harbour vol cancel·lar 40 llicències. L'informe d'ús exclou les dues oficines regionals.",
+  "sales-support.portfolio.blocked.reply":
+    "Hi he trobat 31 usuaris actius. Els podem incloure abans de la trucada amb el comprador?",
+  "sales-support.portfolio.blocked.steps.0": "Registreu la sol·licitud de reducció",
+  "sales-support.portfolio.blocked.steps.1": "Conciliar l'ús regional",
+  "sales-support.portfolio.blocked.steps.2": "Confirmeu quantes llicències voleu renovar",
+  "sales-support.portfolio.trial.title": "Prova pilot d’assistència prioritària",
+  "sales-support.portfolio.trial.update":
+    "Vam respondre 18 de les 20 sol·licituds urgents en 15 minuts. La setmana passada vam respondre 12.",
+  "sales-support.portfolio.trial.reply":
+    "Ambdues peticions tardanes van arribar al canvi de torn. L'equip del vespre va acordar començar deu minuts abans.",
+  "sales-support.portfolio.trial.steps.0": "Envia les sol·licituds urgents a l'equip de suport",
+  "sales-support.portfolio.trial.steps.1": "Revisa les primeres respostes a 20 sol·licituds",
+  "sales-support.portfolio.trial.steps.2": "Publicar l'horari de torns revisat",
+  "hr-admin.decision.title": "Equipament per al primer dia",
+  "hr-admin.decision.question":
+    "Després de traslladar l'equip, encara necessitem un ordinador portàtil. Què hem de fer per al primer torn?",
+  "hr-admin.decision.options.0": "Llogueu un ordinador portàtil configurat per un dia",
+  "hr-admin.decision.options.1": "Canvia la sessió pràctica del matí i la introducció",
+  "hr-admin.decision.finding":
+    "Els quatre ordinadors portàtils que hem rebut tenen etiquetes d'inventari. Un nou empleat encara necessita un dispositiu per a la sessió del matí.",
+  "hr-admin.decision.arguments.0": "Tots els mentors estan reservats per al matí. Un lloguer manté el grup unit.",
+  "hr-admin.decision.arguments.1":
+    "Un ordinador portàtil prestat tornarà al migdia. Puc intercanviar les sessions si l'equip informàtic ho comprova a temps.",
+  "hr-admin.decision.check":
+    "Abans de l'entrenament, comprovaré cada rebut amb el nom de l'empleat i el número de l'equip.",
+  "hr-admin.decision.steps.0": "Comproveu les quatre etiquetes dels equips",
+  "hr-admin.decision.steps.1": "Equipar l'última estació de treball",
+  "hr-admin.decision.steps.2": "Comproveu el registre d'equips signat",
+  "hr-admin.decision.service": "Lloguer i configuració de portàtils per un dia",
+  "hr-admin.decision.terms":
+    "El lloguer inclou muntatge i recollida. Cancel·la abans de l'enviament si l'ordinador portàtil prestat passa la inspecció.",
+  "hr-admin.portfolio.inbox": "Serveis als empleats",
+  "hr-admin.portfolio.blocked.title": "Ala nord · Trasllat d'oficines",
+  "hr-admin.portfolio.blocked.update":
+    "Estem traslladant 36 empleats, però només hi ha 32 escriptoris connectats. Quatre ports de xarxa encara estan fora de línia.",
+  "hr-admin.portfolio.blocked.reply":
+    "Les oficines poden obrir demà. L'equip informàtic pot provar els quatre ports abans de moure'ns?",
+  "hr-admin.portfolio.blocked.steps.0": "Prepareu un pla de seients",
+  "hr-admin.portfolio.blocked.steps.1": "Torneu a provar quatre ports de xarxa",
+  "hr-admin.portfolio.blocked.steps.2": "Envia el calendari de mudances",
+  "hr-admin.portfolio.trial.title": "Programa de mentoring per a directius",
+  "hr-admin.portfolio.trial.update":
+    "Les 12 parelles es van reunir aquest mes. Nou va demanar una segona ronda per donar comentaris.",
+  "hr-admin.portfolio.trial.reply":
+    "Tres mentors es van oferir voluntaris per organitzar un joc de rol. Vaig reservar la sala d'entrenament.",
+  "hr-admin.portfolio.trial.steps.0": "Formeu 12 parelles de mentors",
+  "hr-admin.portfolio.trial.steps.1": "Recull les notes de la primera sessió",
+  "hr-admin.portfolio.trial.steps.2": "Programa un exercici de retroalimentació",
+  "legal-procurement.decision.title": "Renovació · Comptes de servei",
+  "legal-procurement.decision.question":
+    "L'oferta de 300 llicències en deixa 20 sense utilitzar. Hem trobat 24 comptes de servei. Què hem de negociar?",
+  "legal-procurement.decision.options.0": "Mantingueu 300 i definiu exempcions",
+  "legal-procurement.decision.options.1": "Afegiu quatre llicències mensuals",
+  "legal-procurement.decision.finding":
+    "L'informe cobreix 280 usuaris. Les 24 tasques automatitzades apareixen en un fitxer separat.",
+  "legal-procurement.decision.arguments.0":
+    "Quatre tasques només s'executen a l'entorn de prova. El proveïdor pot nomenar-los a la modificació del contracte.",
+  "legal-procurement.decision.arguments.1":
+    "Aquestes tasques també s'executen durant els exercicis de recuperació. Una llicència mensual cobreix aquest període sense compromís anual.",
+  "legal-procurement.decision.check":
+    "Compararé la llista d'excepcions signada amb els identificadors del compte abans que surti l'avís de renovació.",
+  "legal-procurement.decision.steps.0": "Identificar els comptes desatesos",
+  "legal-procurement.decision.steps.1": "Prepareu una alternativa per a quatre comptes",
+  "legal-procurement.decision.steps.2": "Consulteu la llista signada de llicències",
+  "legal-procurement.decision.service": "Quatre llicències temporals per al simulacre de recuperació",
+  "legal-procurement.decision.terms":
+    "El pressupost cobreix quatre llicències durant un mes sense renovació automàtica. Utilitzeu-lo només si es denega l'exempció.",
+  "legal-procurement.portfolio.inbox": "Equip de revisió de proveïdors",
+  "legal-procurement.portfolio.blocked.title": "Hort · Falta annex del contracte",
+  "legal-procurement.portfolio.blocked.update":
+    "El transportista es va comprometre a respondre en dues hores. El contracte signat encara especifica quatre hores.",
+  "legal-procurement.portfolio.blocked.reply":
+    "El comprador va trobar l'annex revisat sense signatura. Qui pot obtenir una còpia signada per ambdues parts?",
+  "legal-procurement.portfolio.blocked.steps.0": "Compareu els acords de servei",
+  "legal-procurement.portfolio.blocked.steps.1": "Sol·licitar un annex signat per ambdues parts",
+  "legal-procurement.portfolio.blocked.steps.2": "Arxiu el temps de resposta acordat",
+  "legal-procurement.portfolio.trial.title": "Embalatge · Licitació conjunta",
+  "legal-procurement.portfolio.trial.update":
+    "Ara tres ofertes cobreixen les mateixes cinc especificacions. El spread va baixar del 19% al 6%.",
+  "legal-procurement.portfolio.trial.reply":
+    "Els tres licitadors van confirmar que el preu inclou el transport. Vaig guardar les seves respostes amb la comparació.",
+  "legal-procurement.portfolio.trial.steps.0": "Alineeu cinc especificacions",
+  "legal-procurement.portfolio.trial.steps.1": "Consulta els preus amb el lliurament inclòs",
+  "legal-procurement.portfolio.trial.steps.2": "Envieu la llista de proveïdors seleccionats",
+  "retail-ops.decision.title": "Botiga de l'Est · Últimes 30 comandes",
+  "retail-ops.decision.question":
+    "Després de la transferència d'estoc, la botiga de l'est encara necessita 30 unitats. Com poden els clients recollir les seves comandes a temps?",
+  "retail-ops.decision.options.0": "Una furgoneta addicional abans de les 18:00",
+  "retail-ops.decision.options.1": "Ofereix recollida a la botiga de l'estació",
+  "retail-ops.decision.finding":
+    "La botiga de l'est té 480 comandes confirmades i 450 unitats després de la transferència. La botiga de l'estació té exactament 30 unitats disponibles.",
+  "retail-ops.decision.arguments.0":
+    "La furgoneta pot sortir a les 16:20. Un lliurament permet als 30 clients mantenir el lloc de recollida.",
+  "retail-ops.decision.arguments.1":
+    "Molts clients passen per l'estació de camí a casa. Podríem oferir-los l'opció i moure només les unitats restants.",
+  "retail-ops.decision.check":
+    "Limitaré les comandes noves fins que cada recollida tingui exactament una reserva d'estoc.",
+  "retail-ops.decision.steps.0": "Localitza 30 unitats sense reserves",
+  "retail-ops.decision.steps.1": "Planifica les últimes 30 recollides",
+  "retail-ops.decision.steps.2": "Comproveu les reserves amb els rebuts",
+  "retail-ops.decision.service": "Botiga Est · Furgoneta extra per a 30 unitats",
+  "retail-ops.decision.terms":
+    "Els 30 articles caben en una furgoneta. Cal avisar l’equip de transport abans de les 16:20 per arribar a la botiga Est abans de les 18:00.",
+  "retail-ops.portfolio.inbox": "Equip d'operacions de la botiga",
+  "retail-ops.portfolio.blocked.title": "Botiga sud · Falten devolucions",
+  "retail-ops.portfolio.blocked.update":
+    "La caixa registradora mostra 18 devolucions. Només van arribar 15 articles al magatzem.",
+  "retail-ops.portfolio.blocked.reply":
+    "Tres articles intercanviats van anar a l'expositor. L'equip del vespre pot escanejar les seves etiquetes?",
+  "retail-ops.portfolio.blocked.steps.0": "Recompte d'estocs retornats",
+  "retail-ops.portfolio.blocked.steps.1": "Traça tres etiquetes d'intercanvi",
+  "retail-ops.portfolio.blocked.steps.2": "Tanqueu el llibre de devolució",
+  "retail-ops.portfolio.trial.title": "Riverside · Obertura temporal de la botiga",
+  "retail-ops.portfolio.trial.update":
+    "L'obertura de la prova va atreure 260 visitants. Moure la caixa registradora va reduir el temps d'espera a quatre minuts.",
+  "retail-ops.portfolio.trial.reply":
+    "Els nous senyals estan al seu lloc. Vaig reservar una segona caixa registradora per al cap de setmana.",
+  "retail-ops.portfolio.trial.steps.0": "Prepara la botiga temporal",
+  "retail-ops.portfolio.trial.steps.1": "Mesureu els temps d'espera a la caixa",
+  "retail-ops.portfolio.trial.steps.2": "Confirmeu la plantilla del cap de setmana",
+  "consulting-agency.decision.title": "Helios · Canvi en l'abast del projecte",
+  "consulting-agency.decision.question":
+    "Fins i tot després de reutilitzar la feina existent, Helios necessita 18 hores addicionals. Què hem d'oferir al client?",
+  "consulting-agency.decision.options.0": "Mantenir els dos tallers i cobrar 18 hores addicionals",
+  "consulting-agency.decision.options.1": "Substituïu un taller per una revisió escrita",
+  "consulting-agency.decision.finding":
+    "Ara calculem 338 hores en comptes de les 320 acordades. Tot el temps extra és per dirigir els tallers i fer el seguiment.",
+  "consulting-agency.decision.arguments.0":
+    "Les dues regions volen discutir les prioritats en persona. Puc enviar una sol·licitud per separat per a les hores extres.",
+  "consulting-agency.decision.arguments.1":
+    "Les dues regions utilitzen el mateix full de puntuació. Una revisió per escrit eliminaria les 18 hores.",
+  "consulting-agency.decision.check":
+    "Confirmaré els lliuraments per escrit abans de reservar qualsevol dels facilitadors.",
+  "consulting-agency.decision.steps.0": "Enumereu les 18 hores addicionals per separat",
+  "consulting-agency.decision.steps.1": "Trieu què oferir al client",
+  "consulting-agency.decision.steps.2": "Obteniu l'acord de canvi signat",
+  "consulting-agency.decision.service": "Helios · Contracte per a un segon moderador",
+  "consulting-agency.decision.terms":
+    "Reserveu el facilitador només contra una ordre de canvi signada. La revisió escrita no necessita suport extern.",
+  "consulting-agency.portfolio.inbox": "Equip de lliurament del projecte del client",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Falten entrevistes",
+  "consulting-agency.portfolio.blocked.update":
+    "Hem completat 16 de 20 entrevistes. Els quatre participants restants són gestors de botiga.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Dues botigues van oferir cites abans de l'obertura. Podem enviar un entrevistador a cada botiga?",
+  "consulting-agency.portfolio.blocked.steps.0": "Índex 16 transcripcions",
+  "consulting-agency.portfolio.blocked.steps.1": "Programeu entrevistes amb quatre responsables de botiga",
+  "consulting-agency.portfolio.blocked.steps.2": "Verificar els resultats de la investigació de camp",
+  "consulting-agency.portfolio.trial.title": "Summit · Taller de preus",
+  "consulting-agency.portfolio.trial.update":
+    "Sis equips van provar tres ofertes. Quatre van triar l'opció mitjana per les seves hores de suport.",
+  "consulting-agency.portfolio.trial.reply":
+    "Vaig separar les altres dues respostes. Els dos equips volien contractes més curts.",
+  "consulting-agency.portfolio.trial.steps.0": "Prepara tres resums d'ofertes",
+  "consulting-agency.portfolio.trial.steps.1": "Realitzeu sis sessions amb els clients",
+  "consulting-agency.portfolio.trial.steps.2": "Presentar les opcions de preus",
+  "marketing-brand.decision.title": "Publicitat de cerca · Auditoria de devolució",
+  "marketing-brand.decision.question":
+    "La prova va generar 340 comandes, però hi ha 28 reemborsaments pendents. Quan hem d'anunciar la variant guanyadora?",
+  "marketing-brand.decision.options.0": "Informeu ara de les 312 comandes completades",
+  "marketing-brand.decision.options.1": "Espereu 48 hores per a la confirmació del reemborsament",
+  "marketing-brand.decision.finding":
+    "Es van excloure les cancel·lacions abans de la prova. Les 28 noves sol·licituds de reemborsament van arribar després del pagament.",
+  "marketing-brand.decision.arguments.0":
+    "El termini de publicitat és aquesta nit. Podem informar d'una xifra conservadora sense augmentar el pressupost.",
+  "marketing-brand.decision.arguments.1":
+    "El grup de control va tenir el període de reemborsament complet. Si ens aturem ara, compararem períodes de diferent durada.",
+  "marketing-brand.decision.check":
+    "Compararé cada reembossament amb el seu identificador de comanda abans de comparar la contribució neta.",
+  "marketing-brand.decision.steps.0": "Etiqueta els 28 reemborsaments oberts",
+  "marketing-brand.decision.steps.1": "Estableix el final de l'experiment",
+  "marketing-brand.decision.steps.2": "Tornar a calcular la contribució després dels reemborsaments",
+  "marketing-brand.decision.service": "Auditoria independent d'atribució de vendes",
+  "marketing-brand.decision.terms":
+    "El revisor conciliarà els dos grups de prova durant les mateixes 48 hores. No s'inclou cap despesa publicitària addicional.",
+  "marketing-brand.portfolio.inbox": "Equip de campanya",
+  "marketing-brand.portfolio.blocked.title": "Vídeo de la campanya d'estiu · Drets d'ús",
+  "marketing-brand.portfolio.blocked.update":
+    "De les 12 escenes, tres tenen llicència només per a xarxes socials. També apareixen a la versió per a botigues.",
+  "marketing-brand.portfolio.blocked.reply":
+    "Tinc enregistraments alternatius per a dues escenes. L'estudi pot tornar a filmar el primer pla?",
+  "marketing-brand.portfolio.blocked.steps.0": "Comproveu 12 llicències de vídeo",
+  "marketing-brand.portfolio.blocked.steps.1": "Substitueix tres escenes restringides",
+  "marketing-brand.portfolio.blocked.steps.2": "Aprova la versió per a botigues",
+  "marketing-brand.portfolio.trial.title": "Experiment de correu electrònic de benvinguda",
+  "marketing-brand.portfolio.trial.update":
+    "Hem enviat 8000 correus electrònics. La línia d'assumpte més curta va augmentar la taxa d'obertura del 24% al 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "La taxa de baixa es va mantenir en el 0,2% en ambdós grups. També vaig comprovar la vista prèvia del mòbil.",
+  "marketing-brand.portfolio.trial.steps.0": "Dividiu la llista de subscriptors",
+  "marketing-brand.portfolio.trial.steps.1": "Compareu les tarifes d'obertura i de baixa",
+  "marketing-brand.portfolio.trial.steps.2": "Actualitzeu els correus electrònics de benvinguda",
+  "logistics-supply.decision.title": "Moll de càrrega 3 · Capacitat de còpia de seguretat",
+  "logistics-supply.decision.question":
+    "Només 16 de les 32 places de palet estan confirmades per al viatge de tornada. Quants camions addicionals hem de reservar per a les 17:30?",
+  "logistics-supply.decision.options.0": "Reserveu sis camions i cancel·leu un quan arribi el conductor",
+  "logistics-supply.decision.options.1": "Reserveu cinc camions i traslladeu 16 palets durant la nit",
+  "logistics-supply.decision.finding":
+    "Els primers 16 espais es troben a la porta dos. El segon conductor encara està esperant per entrar.",
+  "logistics-supply.decision.arguments.0":
+    "Podem cancel·lar el sisè camió fins a les 17:00. Després paguem el viatge complet.",
+  "logistics-supply.decision.arguments.1":
+    "El camió nocturn disposa de 16 places lliures. Els palets arribarien una hora més tard, encara en hores de recepció.",
+  "logistics-supply.decision.check":
+    "Compararé les exploracions de la porta amb la llista de càrrega abans de cancel·lar un camió de seguretat.",
+  "logistics-supply.decision.steps.0": "Comproveu els primers 16 espais de palets",
+  "logistics-supply.decision.steps.1": "Reserva les últimes 16 posicions de palet",
+  "logistics-supply.decision.steps.2": "Compareu el registre de la porta amb la llista de càrrega",
+  "logistics-supply.decision.service": "Moll 3 · Sisena reserva de camions",
+  "logistics-supply.decision.terms":
+    "Hi ha disponible un vehicle de 16 palets. La cancel·lació és gratuïta fins a les 17:00, aleshores s'abonarà el viatge complet.",
+  "logistics-supply.portfolio.inbox": "Coordinació del transport",
+  "logistics-supply.portfolio.blocked.title": "Ruta 7 · Falten rebuts de lliurament",
+  "logistics-supply.portfolio.blocked.update":
+    "De 64 lliuraments, cinc encara no tenen el rebut signat. El mateix camió va fer les cinc lliuraments.",
+  "logistics-supply.portfolio.blocked.reply":
+    "L'escàner del conductor estava fora de línia. El dipòsit pot comprovar la cua de càrrega abans de facturar?",
+  "logistics-supply.portfolio.blocked.steps.0": "Comproveu els llocs de lliurament",
+  "logistics-supply.portfolio.blocked.steps.1": "Recuperar cinc signatures",
+  "logistics-supply.portfolio.blocked.steps.2": "Allibera el fitxer de facturació",
+  "logistics-supply.portfolio.trial.title": "Zona B · Ruta de recollida de comandes",
+  "logistics-supply.portfolio.trial.update":
+    "La nova ruta va reduir la distància a peu de 820 a 610 metres per lot de comandes.",
+  "logistics-supply.portfolio.trial.reply":
+    "Hem comprovat 30 lots sense augment dels errors de selecció. El torn de nit vol el mateix mapa de prestatgeries.",
+  "logistics-supply.portfolio.trial.steps.0": "Mapa dels encreuaments de passadís",
+  "logistics-supply.portfolio.trial.steps.1": "Valida 30 lots de comandes",
+  "logistics-supply.portfolio.trial.steps.2": "Comparteix la ruta amb el torn de nit",
+  "construction-engineering.decision.title": "BOQ-07 · Cantó oest",
+  "construction-engineering.decision.question":
+    "Encara ens falten signatures per a 40 m² després de la inspecció conjunta. Com verifiquem la reclamació de 3400 USD?",
+  "construction-engineering.decision.options.0": "Llogueu una altra plataforma elevadora per fer mesures avui mateix",
+  "construction-engineering.decision.options.1": "Mesureu després de retirar la bastida",
+  "construction-engineering.decision.finding":
+    "Ambdues parts van signar per 1240 de 1280 m². Els últims 40 m² es troben darrere de la bastida del costat oest.",
+  "construction-engineering.decision.arguments.0":
+    "Els aparelladors encara són al lloc. Una altra plataforma elevadora pot arribar a la cantonada abans de marxar.",
+  "construction-engineering.decision.arguments.1":
+    "La bastida es retirarà en dos dies. Ja podem certificar la zona pactada i evitar un altre lloguer.",
+  "construction-engineering.decision.check":
+    "Exclou la cantonada oest del certificat fins que ambdues parts signin el full de mesura.",
+  "construction-engineering.decision.steps.0": "Marqueu els 40 m² al dibuix de la façana",
+  "construction-engineering.decision.steps.1": "Programeu les mesures a la cantonada oest",
+  "construction-engineering.decision.steps.2": "Adjunteu les mesures signades al BOQ-07",
+  "construction-engineering.decision.service": "Cantó oest · Lloguer d'andana addicional",
+  "construction-engineering.decision.terms":
+    "El preu cobreix una tarda amb un operador. No amplieu el lloguer si posposem les mesures.",
+  "construction-engineering.portfolio.inbox": "Coordinació d'obra",
+  "construction-engineering.portfolio.blocked.title": "Torre B · Conflicte d'instal·lació del sostre",
+  "construction-engineering.portfolio.blocked.update":
+    "L'enquesta va trobar una superposició de 60 mm entre el conducte i la safata de cables al nivell sis.",
+  "construction-engineering.portfolio.blocked.reply":
+    "L'equip del sostre està esperant. Els dos equips poden marcar la mateixa secció transversal?",
+  "construction-engineering.portfolio.blocked.steps.0": "Mesureu la superposició",
+  "construction-engineering.portfolio.blocked.steps.1": "Coordinar el dibuix de la secció transversal",
+  "construction-engineering.portfolio.blocked.steps.2": "Obtenir l'aprovació del disseny",
+  "construction-engineering.portfolio.trial.title": "Vestíbul · Mostres de pedra",
+  "construction-engineering.portfolio.trial.update":
+    "El propietari va seleccionar el panell B després de veure les tres mostres sota la il·luminació nocturna.",
+  "construction-engineering.portfolio.trial.reply":
+    "El proveïdor i jo vam segellar una mostra de referència. El número de lot està a la part posterior.",
+  "construction-engineering.portfolio.trial.steps.0": "Instal·leu tres mostres",
+  "construction-engineering.portfolio.trial.steps.1": "Registra la selecció del propietari",
+  "construction-engineering.portfolio.trial.steps.2": "Emetre la llista de materials d'acabat",
+  "healthcare-clinic.decision.title": "Guants · Entrega parcial",
+  "healthcare-clinic.decision.question":
+    "Només vam acceptar 12 de 18 caixes. Com aconseguim les 12 caixes que encara necessitem per arribar a les 120?",
+  "healthcare-clinic.decision.options.0": "Demaneu ara dues caixes de deu caixes",
+  "healthcare-clinic.decision.options.1": "Demaneu una caixa i comproveu les últimes sis caixes",
+  "healthcare-clinic.decision.finding":
+    "Vam tenir 96 caixes i vam acceptar 12 més. Les etiquetes de sis caixes difereixen de la llista d'embalatge. Deixem aquestes caixes a un costat.",
+  "healthcare-clinic.decision.arguments.0":
+    "Cada cartró conté deu caixes. Dues caixes portarien el total a 128 sense comptar les caixes en disputa.",
+  "healthcare-clinic.decision.arguments.1":
+    "El proveïdor pot corregir la llista d'embalatge abans del següent termini. Si acceptem les sis caixes, un cartró més ens porta a 124.",
+  "healthcare-clinic.decision.check":
+    "Registraré només les quantitats signades i mantindré les sis caixes fora d'estoc disponible fins que no es verifiquen.",
+  "healthcare-clinic.decision.steps.0": "Separa les sis caixes incomparables",
+  "healthcare-clinic.decision.steps.1": "Confirmeu quants cartrons voleu demanar",
+  "healthcare-clinic.decision.steps.2": "Reconciliar el albarà corregit",
+  "healthcare-clinic.decision.service": "Guants · Lliurament d'un segon cartró",
+  "healthcare-clinic.decision.terms":
+    "El preu inclou un lliurament per separat del segon cartró si no podem acceptar les sis caixes abans de la data límit.",
+  "healthcare-clinic.portfolio.inbox": "Equip de recepció",
+  "healthcare-clinic.portfolio.blocked.title": "Ala oest · Reserves d'habitacions conflictives",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Dos equips van reservar la sala 5 per al mateix matí. La sala 8 està tancada per reparacions.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "La consulta 3 està disponible a partir de les 10. Recepció pot confirmar els horaris nous abans d’enviar els recordatoris?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Marca la doble reserva",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmeu l'habitació de substitució",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Publicar el calendari revisat",
+  "healthcare-clinic.portfolio.trial.title": "Recepció · Prova de nous rètols",
+  "healthcare-clinic.portfolio.trial.update":
+    "Des que vam traslladar els rètols, les peticions diàries d'indicacions van baixar de 36 a 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Els voluntaris també van comprovar la sortida de l'ascensor. El nou mapa té lletres grans i és visible des de les dues portes.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Identificar on es perden els visitants",
+  "healthcare-clinic.portfolio.trial.steps.1": "Prova els nous senyals",
+  "healthcare-clinic.portfolio.trial.steps.2": "Entrega el mapa a recepció",
+  "education-training.decision.title": "Anàlisi de dades · Horari de classes pràctiques",
+  "education-training.decision.question":
+    "Dos dels quatre alumnes que canvien de grup tenen ara una classe obligatòria al mateix temps. Com poden assistir els 54 estudiants?",
+  "education-training.decision.options.0": "Ampliar la sessió pràctica per a dos alumnes",
+  "education-training.decision.options.1": "Organitzar dos intercanvis voluntaris entre grups",
+  "education-training.decision.finding":
+    "Tenim 50 places i dos trasllats confirmats. Els altres dos estudiants no poden faltar al seminari obligatori.",
+  "education-training.decision.arguments.0":
+    "Hi ha dos ordinadors disponibles a les 18:00. Un tutor podria supervisar el mateix exercici aquella nit.",
+  "education-training.decision.arguments.1":
+    "Dos estudiants del grup principal van preguntar sobre el canvi. Puc comprovar els dos horaris abans d'afegir una classe.",
+  "education-training.decision.check":
+    "Comprovaré que cada alumne aparegui una vegada a la llista definitiva i tingui un lloc de treball assignat.",
+  "education-training.decision.steps.0": "Cerca conflictes d'horaris",
+  "education-training.decision.steps.1": "Reserva dues places alternatives",
+  "education-training.decision.steps.2": "Verifiqueu 54 assignacions d'estacions de treball individuals",
+  "education-training.decision.service": "Anàlisi de dades · Tutoria nocturna",
+  "education-training.decision.terms":
+    "El tutor del vespre supervisarà dues estacions de treball i qualificarà el mateix exercici. Cancel·la si els dos estudiants poden canviar de grup.",
+  "education-training.portfolio.inbox": "Coordinació docent",
+  "education-training.portfolio.blocked.title": "trimestre de primavera · Revisions de projectes",
+  "education-training.portfolio.blocked.update":
+    "Tenim 24 equips i 20 cites de revisió. Els quatre últims equips comparteixen un mentor.",
+  "education-training.portfolio.blocked.reply":
+    "Un segon jurat pot començar a les dues. Podem agafar en préstec una habitació amb un projector?",
+  "education-training.portfolio.blocked.steps.0": "Comptar les cites de revisió disponibles",
+  "education-training.portfolio.blocked.steps.1": "Reserva una segona habitació",
+  "education-training.portfolio.blocked.steps.2": "Aviseu als 24 equips",
+  "education-training.portfolio.trial.title": "Curs d'escriptura · Feedback entre iguals",
+  "education-training.portfolio.trial.update":
+    "Els 32 esborranys van rebre dues revisions. Els estudiants van citar exemples en 56 dels 64 comentaris.",
+  "education-training.portfolio.trial.reply":
+    "Vaig anonimitzar sis exemples. Els tutors els poden utilitzar a la propera classe.",
+  "education-training.portfolio.trial.steps.0": "Assigna els revisors per parelles",
+  "education-training.portfolio.trial.steps.1": "Llegeix 64 comentaris",
+  "education-training.portfolio.trial.steps.2": "Comparteix sis exemples didàctics",
+  "simulated-company.decision.title": "Globex · Reserva de llicència",
+  "simulated-company.decision.question":
+    "Globex va confirmar 250 llicències i en vol 50 en reserva. Com podem llançar-nos a temps al novembre?",
+  "simulated-company.decision.options.0": "Reserveu 250 llicències i afegiu-ne més segons sigui necessari",
+  "simulated-company.decision.options.1": "Reserva 300 llicències i mantén 50 inactives",
+  "simulated-company.decision.finding":
+    "La llista té 250 noms. Una segona oficina es pot unir el dia del llançament, però la comanda de 50 llicències addicionals encara no està signada.",
+  "simulated-company.decision.arguments.0":
+    "El client pot esperar un dia per obtenir més llicències. Evitaria pagar per la capacitat que potser mai utilitzarem.",
+  "simulated-company.decision.arguments.1":
+    "Les dues oficines tenen formació al mateix temps. Una reserva ens permet activar les llicències addicionals tan bon punt rebem la comanda.",
+  "simulated-company.decision.check":
+    "Exclou les 50 llicències opcionals de la factura. Una reserva no és una comanda signada.",
+  "simulated-company.decision.steps.0": "Verifica la llista de 250 usuaris",
+  "simulated-company.decision.steps.1": "Trieu el nombre de llicències que voleu reservar",
+  "simulated-company.decision.steps.2": "Comproveu les llicències activades amb l'ordre signada",
+  "simulated-company.decision.service": "Globex · Reserva de 50 llicències addicionals",
+  "simulated-company.decision.terms":
+    "El proveïdor pot reservar 50 llicències inactives durant 48 hores. Paguem la quota de reserva encara que Globex rebutja.",
+  "simulated-company.portfolio.inbox": "Atenció al client empresarial",
+  "simulated-company.portfolio.blocked.title": "Meridian · Llançament d'inici de sessió únic",
+  "simulated-company.portfolio.blocked.update":
+    "Dels 400 comptes, 380 estan preparats. Els 20 restants encara fan servir el domini antic de la filial.",
+  "simulated-company.portfolio.blocked.reply":
+    "Vaig dividir els comptes afectats. L'equip del directori pot confirmar les noves adreces abans del llançament?",
+  "simulated-company.portfolio.blocked.steps.0": "Executeu el pilot de 400 comptes",
+  "simulated-company.portfolio.blocked.steps.1": "Reconciliar 20 adreces",
+  "simulated-company.portfolio.blocked.steps.2": "Confirmeu l'accés a cada oficina",
+  "simulated-company.portfolio.trial.title": "Beacon · Revisió trimestral",
+  "simulated-company.portfolio.trial.update":
+    "Després dels tallers, l'ús setmanal va passar del 54% al 81%. Ara les tres oficines organitzen les seves pròpies sessions.",
+  "simulated-company.portfolio.trial.reply":
+    "El client va acceptar compartir el pla de formació internament. He afegit les notes dels líders regionals.",
+  "simulated-company.portfolio.trial.steps.0": "Mesura l'ús inicial",
+  "simulated-company.portfolio.trial.steps.1": "Revisa les tres oficines",
+  "simulated-company.portfolio.trial.steps.2": "Presentar el pla del proper trimestre",
   "team.marker": "Demo",
   "team.greeting": "Et donem la benvinguda! {brief}",
   "team.spreadsheet":
@@ -1038,10 +1586,6 @@ export default {
   "team.check": "Confirma les 250 llicències amb el client abans de facturar.",
   "team.owner":
     "Vendes demanarà a Globex que confirmi el nombre de llicències. Finances comprovarà la data d’inici amb l’equip jurídic.",
-  "team.request": "Dues pantalles per a la sala de reunions",
-  "team.requestKind": "Equipament",
-  "team.requestReason":
-    "L’antiga es va apagar durant la revisió d’ahir. Aquestes dues encaixen en els suports que tenim.",
   "team.trip": "Bitllets de tren per visitar el client",
   "team.tripKind": "Viatges",
   "team.tripReason":
@@ -1051,53 +1595,29 @@ export default {
   "team.lunchReason":
     "Catorze persones de deu a quatre, dues de vegetarianes. La cuina necessita el nombre abans de demà al migdia.",
   "team.bookRoom": "Reservar la sala per al taller",
-  "team.sendNotes": "Enviar les notes de la setmana passada",
   "team.standUp": "Reunió diària",
   "team.oneOnOne": "Reunió individual amb {name}",
   "team.planning": "Planificar la setmana vinent",
-  "team.website": "Web nou",
-  "team.websiteOutline": "Estructura acordada",
-  "team.websitePages": "Pàgines redactades",
-  "team.websiteTrial": "Prova amb cinc clients",
-  "team.websiteLive": "Publicació",
-  "team.websiteRead": "Rellegir la nova pàgina d’inici",
-  "team.websiteNote": "Escriure l’avís del dia de llançament",
-  "team.newcomers": "Incorporacions",
   "team.newcomersList": "Llista acordada",
   "team.newcomersAccounts": "Llocs i comptes a punt",
   "team.newcomersStart": "Comença el primer grup",
   "team.newcomersReview": "Balanç al cap d’un mes",
-  "team.newcomersGuide": "Preguntar qui pot acompanyar els nous",
   "team.newcomersLunch": "Organitzar el primer dinar junts",
   "team.leave": "Dos dies lliures",
   "team.leaveReason":
     "He deixat traspassat el que tenia pendent i aquells dies no venç res. Estaré disponible per telèfon.",
-  "team.translation": "Traducció del nou web",
-  "team.translationReason":
-    "Dinou pàgines en tres llengües, a punt una setmana abans del llançament. Ho tradueix la mateixa persona que la versió anterior.",
-  "team.budget": "Pressupost de l’any vinent",
   "team.budgetTeams": "Xifres de tots els equips",
   "team.budgetDraft": "Primer esborrany escrit",
   "team.budgetTalk": "Esborrany debatut",
   "team.budgetFinal": "Pressupost aprovat",
-  "team.budgetRead": "Llegir el primer esborrany del pressupost",
   "team.budgetSend": "Enviar el pressupost final a tothom",
-  "team.customerCall": "Trucada amb el client",
   "team.customerVisit": "Visita al client",
   "team.designReview": "Revisió de disseny",
   "team.interview": "Entrevista",
   "team.teamLunch": "Dinar amb els nous companys",
   "team.workshop": "Taller",
-  "team.openDemo": "Demostració per a tothom",
   "team.lookBack": "Repàs de la setmana",
-  "team.homeReady": "La nova pàgina d’inici és a l’adreça de proves. Proveu-la al mòbil.",
-  "team.homeFast": "Molt més ràpida. La imatge de dalt surt de seguida.",
-  "team.homeFound": "Tres dels cinc clients van trobar els preus sense ajuda.",
-  "team.homeMissed": "Els altres dos van mirar a Suport. Hi enllacem també els preus?",
-  "team.homeLinked": "Bona idea. L’enllaç ja hi és.",
-  "team.homeGo": "Doncs ja ho tenim tot. Dona’m el vistiplau i escric l’avís del llançament.",
   "team.lunchNote": "Serem catorze. Faré la comanda quan ho aprovis.",
-  "team.requestNote": "He demanat un projector en préstec fins que arribin les pantalles.",
   "team.tripNote": "El client està lliure aquell dia a partir de les dues. Portaré les diapositives noves.",
   "team.handoff": "Adjunta la confirmació signada a la comanda abans d’emetre la factura.",
   "team.comparison": "Un mes de diferència suposa 13.750 USD per a 250 llicències i 16.500 USD per a 300.",

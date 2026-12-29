@@ -1013,6 +1013,553 @@ export default {
   "education-training.case.row.5": "Desain",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Pemasaran",
+  "team.briefing.budget": "Anggaran layanan {vendor}",
+  "team.briefing.budgetNote":
+    "Penawaran untuk “{service}” sebesar {amount} USD. Biaya mana yang akan muncul lagi tahun depan?",
+  "team.briefing.compare": "Konfirmasi biaya berulang dengan {vendor}",
+  "team.briefing.training": "Observasi kerja · {role}",
+  "team.briefing.exercise":
+    "{name} akan menjelaskan “{title}” kepada tim baru. Mintalah setiap orang menjelaskan serah terima dengan kata-kata sendiri.",
+  "team.briefing.rehearsal": "Latihan serah terima dengan {name}",
+  "team.briefing.quoted": "Penawaran dari {vendor} diterima",
+  "team.briefing.title": "Terjemahkan slide “{title}”",
+  "team.briefing.terms":
+    "Penawaran mencakup keenam slide dan catatan pembicara. Cocokkan angka dengan buku kerja sebelum mengirim terjemahan.",
+  "small-team.decision.title": "Enam undangan tertunda",
+  "small-team.decision.question":
+    "Enam tim memerlukan bantuan terkait undangan. Sesi pertama hanya cukup untuk tiga tim. Siapa yang harus didahulukan?",
+  "small-team.decision.options.0": "Tiga tim yang masa uji cobanya berakhir malam ini",
+  "small-team.decision.options.1": "Tiga tim yang kolaboratornya sedang online",
+  "small-team.decision.finding":
+    "Tiga undangan gagal terkirim. Tiga lainnya sampai, tetapi rekan kerja membuka ruang kerja pribadi.",
+  "small-team.decision.arguments.0":
+    "Saya memiliki alamat email baru. Besok ketiga tim ini akan kehilangan akses ke ruang kerja uji coba mereka.",
+  "small-team.decision.arguments.1":
+    "Saya dapat menghubungi tiga kolaborator lainnya sekarang dan mencari tahu kapan mereka kehilangan akses ke file bersama.",
+  "small-team.decision.check":
+    "Menerima undangan hanyalah langkah pertama. Saya akan memeriksa suntingan orang kedua di riwayat versi.",
+  "small-team.decision.steps.0": "Lacak enam tautan undangan",
+  "small-team.decision.steps.1": "Tetapkan urutan untuk kedua sesi",
+  "small-team.decision.steps.2": "Verifikasi pengeditan oleh enam kolaborator",
+  "small-team.decision.service": "Bantuan langsung untuk sesi pelatihan kedua",
+  "small-team.decision.terms": "Pelatih dapat meliput kelompok kedua malam ini. Bayar hanya untuk tim yang hadir.",
+  "small-team.portfolio.inbox": "Tim orientasi pelanggan",
+  "small-team.portfolio.blocked.title": "Atlas · Mengimpor kontak",
+  "small-team.portfolio.blocked.update":
+    "Kami mengimpor 980 dari 1.000 kontak. 20 orang terakhir membagikan alamat email.",
+  "small-team.portfolio.blocked.reply":
+    "Ini adalah cabang dari perusahaan yang sama. Bisakah kita menggunakan nomor toko untuk menyimpan kedua nama kontak?",
+  "small-team.portfolio.blocked.steps.0": "Jalankan uji impor",
+  "small-team.portfolio.blocked.steps.1": "Cocokkan 20 catatan cabang",
+  "small-team.portfolio.blocked.steps.2": "Verifikasi semua 1000 kontak",
+  "small-team.portfolio.trial.title": "Panduan pengaturan layanan mandiri",
+  "small-team.portfolio.trial.update":
+    "Delapan dari sepuluh penguji menyelesaikan penyiapan tanpa menghubungi kami. Minggu lalu hanya tiga yang melakukannya.",
+  "small-team.portfolio.trial.reply":
+    "Dua orang yang menelepon sedang menggunakan ponsel. Saya mencatat langkah yang hilang di telepon.",
+  "small-team.portfolio.trial.steps.0": "Dokumentasikan lima menit pertama pengaturan",
+  "small-team.portfolio.trial.steps.1": "Tonton sepuluh uji coba",
+  "small-team.portfolio.trial.steps.2": "Publikasikan panduan pengaturan untuk ponsel",
+  "finance.decision.title": "S-418 · Selisih yang belum terjelaskan",
+  "finance.decision.question":
+    "Setelah rekonsiliasi S-418, kami masih memiliki selisih 700 USD. Dokumen mana yang harus kami minta terlebih dahulu?",
+  "finance.decision.options.0": "Konfirmasi bank untuk penggajian · 500 USD",
+  "finance.decision.options.1": "Rincian kumpulan pengembalian dana · 200 USD",
+  "finance.decision.finding":
+    "Saya memeriksa laporan bank kedua. Penggajian berkurang sebesar 500 USD dan pengembalian dana melebihi total sebesar 200 USD. Kita harus menyelidiki kedua perbedaan tersebut secara terpisah.",
+  "finance.decision.arguments.0":
+    "Bank akan menerima satu permintaan terakhir sebelum tengah hari. Kesenjangan penggajian lebih besar.",
+  "finance.decision.arguments.1":
+    "Penyedia pengembalian dana memulai batch baru pada siang hari. Kami masih dapat mengambil nomor transaksi asli.",
+  "finance.decision.check": "Saya akan menunggu dokumen terpisah untuk kedua entri sebelum menutup akun.",
+  "finance.decision.steps.0": "Pisahkan dua akun yang tidak cocok",
+  "finance.decision.steps.1": "Putuskan dokumen mana yang akan diminta terlebih dahulu",
+  "finance.decision.steps.2": "Rekonsiliasi kedua akun tersebut hingga selisihnya nol",
+  "finance.decision.service": "Konfirmasi bank mendesak untuk penggajian",
+  "finance.decision.terms":
+    "Bank hanya membebankan biaya jika mengembalikan konfirmasi penggajian yang ditandatangani sebelum batas waktu. Salinan standar tiba besok.",
+  "finance.portfolio.inbox": "Tim rekonsiliasi akun",
+  "finance.portfolio.blocked.title": "Riverside · Pembayaran yang tidak terisi",
+  "finance.portfolio.blocked.update":
+    "Bank menerima 42.000 USD dari Riverside. Pemberitahuan pembayaran mereka hanya mencantumkan 36000 USD.",
+  "finance.portfolio.blocked.reply":
+    "Selisih 6000 USD cocok dengan deposit. Bisakah tim penjualan mendapatkan pesanan yang ditandatangani sebelum kami menutup akun?",
+  "finance.portfolio.blocked.steps.0": "Verifikasi transaksi bank",
+  "finance.portfolio.blocked.steps.1": "Dapatkan bukti setoran",
+  "finance.portfolio.blocked.steps.2": "Hapus akun yang ditangguhkan",
+  "finance.portfolio.trial.title": "Penutupan bulanan · Faktur duplikat",
+  "finance.portfolio.trial.update":
+    "Kami memeriksa 320 faktur dan menandai tujuh pasang. Lima adalah kuitansi yang diterbitkan ulang.",
+  "finance.portfolio.trial.reply":
+    "Saya mencocokkan dua pasangan yang tersisa dengan klaim aslinya. Kedua duplikat ditahan.",
+  "finance.portfolio.trial.steps.0": "Muat daftar pengeluaran",
+  "finance.portfolio.trial.steps.1": "Lacak tujuh pasangan faktur",
+  "finance.portfolio.trial.steps.2": "Setujui daftar perbedaan",
+  "manufacturing.decision.title": "Batch 412 · Pelacakan nomor seri",
+  "manufacturing.decision.question":
+    "Kita punya waktu tersisa 18 menit untuk batch 412. Enam label tidak terbaca. Bagaimana cara kita memeriksanya?",
+  "manufacturing.decision.options.0": "Dua orang memeriksa perintah kerja · 15 menit",
+  "manufacturing.decision.options.1": "Pindai seluruh baki lagi · 25 menit",
+  "manufacturing.decision.finding":
+    "Dengan dua stasiun kerja, perbaikan memakan waktu 162 dari 180 menit yang tersedia. Enam label pada baki B3 telah pudar.",
+  "manufacturing.decision.arguments.0":
+    "Kita bisa membaca nomor seri yang terukir. Dua orang dapat memeriksanya berdasarkan perintah kerja dan masih memiliki waktu tiga menit lagi.",
+  "manufacturing.decision.arguments.1":
+    "Pemindaian baru akan memberi kita catatan untuk setiap bagian. Pergeseran berikutnya harus menyelesaikan tujuh menit terakhir.",
+  "manufacturing.decision.check": "Jangan melepaskan batch 412 sampai tim mutu menyetujui setiap nomor seri.",
+  "manufacturing.decision.steps.0": "Pisahkan enam label yang tidak dapat dibaca",
+  "manufacturing.decision.steps.1": "Pilih metode penelusuran untuk baki B3",
+  "manufacturing.decision.steps.2": "Arsipkan daftar nomor seri yang ditandatangani",
+  "manufacturing.decision.service": "Batch 412 · Penyewaan pemindai seluler",
+  "manufacturing.decision.terms":
+    "Pemindai seluler dapat membaca seluruh baki dalam 25 menit. Harga tersebut sudah termasuk nomor urut laporan dan serah terima shift.",
+  "manufacturing.portfolio.inbox": "Tim kualitas dan peralatan",
+  "manufacturing.portfolio.blocked.title": "Lini produksi 2 · Getaran spindel",
+  "manufacturing.portfolio.blocked.update":
+    "Setelah alat diganti, getaran meningkat dari 2,1 menjadi 4,8 mm/s. Kami menghentikan jalur produksi.",
+  "manufacturing.portfolio.blocked.reply":
+    "Spindel cadangan ada di sini. Bisakah pemeliharaan membawa log getaran dari shift sebelumnya?",
+  "manufacturing.portfolio.blocked.steps.0": "Catat peningkatan getaran yang tiba-tiba",
+  "manufacturing.portfolio.blocked.steps.1": "Bandingkan kedua shift dengan tim pemeliharaan",
+  "manufacturing.portfolio.blocked.steps.2": "Dapatkan izin untuk melanjutkan produksi",
+  "manufacturing.portfolio.trial.title": "Pemasok kedua · Uji paking",
+  "manufacturing.portfolio.trial.update":
+    "Semua 200 gasket lulus uji kebocoran. Kami menggunakan peralatan uji yang sama dengan pemasok asli.",
+  "manufacturing.portfolio.trial.reply":
+    "Saya menandai setiap sampel dengan nomor rongga cetakannya. Pembeli memerlukan laporan yang ditandatangani sebelum melakukan pesanan pengujian.",
+  "manufacturing.portfolio.trial.steps.0": "Validasi peralatan tes",
+  "manufacturing.portfolio.trial.steps.1": "Periksa 200 sampel apakah ada kebocoran",
+  "manufacturing.portfolio.trial.steps.2": "Menandatangani laporan batch pengujian",
+  "engineering.decision.title": "Pembayaran · Pengujian dengan cache kosong",
+  "engineering.decision.question":
+    "Pembaruan ini mengurangi kesalahan tambahan dari 320 menjadi 40. Tes mana yang harus kita jalankan dalam 15 menit ke depan?",
+  "engineering.decision.options.0": "Ulangi start dingin dengan 5% lalu lintas",
+  "engineering.decision.options.1": "Pisahkan permintaan berulang pada replika terpisah",
+  "engineering.decision.finding":
+    "Tes lulus dengan cache penuh. Setelah restart, pembayaran pertama terkadang masih gagal.",
+  "engineering.decision.arguments.0":
+    "Saya dapat menghapus cache pengujian dan memutar ulang permintaan yang sama. Kemudian kita bisa membandingkan kedua periode pengujian tersebut.",
+  "engineering.decision.arguments.1":
+    "Permintaan berulang memiliki ID yang sama. Replika terpisah akan memberi tahu kita jika kita menghitung keranjang belanja yang sama dua kali.",
+  "engineering.decision.check":
+    "Kami akan menjaga lalu lintas pada 5% hingga setiap titik akhir melewati dua pengujian berturut-turut.",
+  "engineering.decision.steps.0": "Catat kegagalan pembayaran pertama",
+  "engineering.decision.steps.1": "Pilih lingkungan pengujian",
+  "engineering.decision.steps.2": "Bandingkan dua pengujian yang berhasil untuk setiap titik akhir",
+  "engineering.decision.service": "Lingkungan pengujian terisolasi untuk pembayaran",
+  "engineering.decision.terms":
+    "Harga sudah termasuk replika khusus untuk dua pengujian dengan log anonim. Kami menghapus replika setelah pengujian.",
+  "engineering.portfolio.inbox": "Tim rilis perangkat lunak",
+  "engineering.portfolio.blocked.title": "Seluler · Sinkronisasi offline",
+  "engineering.portfolio.blocked.update":
+    "Dua dari 50 pengeditan offline muncul dua kali setelah kereta meninggalkan terowongan.",
+  "engineering.portfolio.blocked.reply":
+    "Kedua hasil edit tersebut dikirim kembali sebelum konfirmasi pertama tiba. Bisakah kita mereproduksi penundaan di Android?",
+  "engineering.portfolio.blocked.steps.0": "Catat log saat menghubungkan kembali",
+  "engineering.portfolio.blocked.steps.1": "Reproduksi konfirmasi yang tertunda",
+  "engineering.portfolio.blocked.steps.2": "Verifikasi satu penulisan per pengeditan",
+  "engineering.portfolio.trial.title": "Pembuatan perangkat lunak · Pengujian paralel",
+  "engineering.portfolio.trial.update":
+    "Setelah membagi pengujian, waktu pembuatan rata-rata turun dari 18 menit menjadi 11 menit selama 40 kali berjalan.",
+  "engineering.portfolio.trial.reply":
+    "Keempat proses tetap berada di bawah batas memori. Saya menyimpan log pengujian paling lambat.",
+  "engineering.portfolio.trial.steps.0": "Seimbangkan kelompok uji",
+  "engineering.portfolio.trial.steps.1": "Ukur kinerja 40 build",
+  "engineering.portfolio.trial.steps.2": "Terapkan antrean build baru",
+  "sales-support.decision.title": "Bluepeak · Validasi ekspor",
+  "sales-support.decision.question":
+    "Bluepeak punya waktu untuk satu tes sebelum meninjau 200 lisensi. Ekspor mana yang akan mengkonfirmasi perbaikannya?",
+  "sales-support.decision.options.0": "Laporan asli yang gagal · 80.000 baris",
+  "sales-support.decision.options.1": "Bulan tersibuk · 120.000 baris",
+  "sales-support.decision.finding":
+    "Ekspor 80.000 baris sekarang berfungsi. Pelanggan telah mengirimkan sampel yang lebih besar untuk akhir bulan.",
+  "sales-support.decision.arguments.0":
+    "Pembelian menginginkan perbandingan yang ditandatangani dengan laporan kejadian asli. Kita dapat memeriksa setiap baris satu per satu.",
+  "sales-support.decision.arguments.1":
+    "Laporan bulanan berikutnya akan lebih besar. Saya lebih suka menemukan batasan dalam pengujian yang diawasi sebelum pelanggan menggunakannya.",
+  "sales-support.decision.check":
+    "Saya akan menjaga kemungkinan perpanjangan sebesar 40% hingga pelanggan menyetujui ekspor.",
+  "sales-support.decision.steps.0": "Kumpulkan dua sampel ekspor",
+  "sales-support.decision.steps.1": "Sepakati data untuk tes penerimaan",
+  "sales-support.decision.steps.2": "Lampirkan hasil yang ditandatangani pada dokumen perpanjangan",
+  "sales-support.decision.service": "Bluepeak · Uji beban yang diawasi",
+  "sales-support.decision.terms":
+    "Lab akan mengawasi ekspor 120.000 baris dan mengonfirmasi penghitungannya. Pelanggan tetap harus menandatangani laporan penerimaan.",
+  "sales-support.portfolio.inbox": "Meningkatnya masalah pelanggan",
+  "sales-support.portfolio.blocked.title": "Pelabuhan · Pembaruan berisiko",
+  "sales-support.portfolio.blocked.update":
+    "Harbour ingin membatalkan 40 lisensi. Laporan penggunaan tidak termasuk kedua kantor regional.",
+  "sales-support.portfolio.blocked.reply":
+    "Saya menemukan 31 pengguna aktif di sana. Bisakah kami menyertakannya sebelum menelepon pembeli?",
+  "sales-support.portfolio.blocked.steps.0": "Catat permintaan pengurangan",
+  "sales-support.portfolio.blocked.steps.1": "Rekonsiliasi penggunaan regional",
+  "sales-support.portfolio.blocked.steps.2": "Konfirmasikan berapa banyak lisensi yang akan diperpanjang",
+  "sales-support.portfolio.trial.title": "Uji coba dukungan prioritas",
+  "sales-support.portfolio.trial.update":
+    "Kami menjawab 18 dari 20 permintaan mendesak dalam waktu 15 menit. Minggu lalu kami menjawab 12.",
+  "sales-support.portfolio.trial.reply":
+    "Kedua permintaan yang terlambat sampai pada pergantian shift. Tim malam sepakat untuk memulai sepuluh menit lebih awal.",
+  "sales-support.portfolio.trial.steps.0": "Arahkan permintaan mendesak ke tim dukungan",
+  "sales-support.portfolio.trial.steps.1": "Tinjau balasan pertama untuk 20 permintaan",
+  "sales-support.portfolio.trial.steps.2": "Publikasikan jadwal shift yang telah direvisi",
+  "hr-admin.decision.title": "Perlengkapan untuk hari pertama",
+  "hr-admin.decision.question":
+    "Setelah pindah peralatan, kami masih membutuhkan satu buah laptop. Apa yang harus kita lakukan untuk shift pertama?",
+  "hr-admin.decision.options.0": "Sewa laptop yang dikonfigurasi untuk satu hari",
+  "hr-admin.decision.options.1": "Ganti sesi latihan pagi dan pendahuluan",
+  "hr-admin.decision.finding":
+    "Keempat laptop yang kami terima memiliki label inventaris. Satu karyawan baru masih membutuhkan perangkat untuk sesi pagi.",
+  "hr-admin.decision.arguments.0": "Semua mentor sudah dipesan untuk pagi hari. Sewa membuat grup tetap bersama.",
+  "hr-admin.decision.arguments.1":
+    "Laptop yang dipinjam akan dikembalikan pada siang hari. Saya dapat menukar sesi jika tim TI memeriksanya tepat waktu.",
+  "hr-admin.decision.check":
+    "Sebelum pelatihan saya akan memeriksa setiap tanda terima dengan nama karyawan dan nomor peralatan.",
+  "hr-admin.decision.steps.0": "Periksa keempat label peralatan",
+  "hr-admin.decision.steps.1": "Lengkapi stasiun kerja terakhir",
+  "hr-admin.decision.steps.2": "Periksa daftar peralatan yang ditandatangani",
+  "hr-admin.decision.service": "Penyewaan dan pengaturan laptop satu hari",
+  "hr-admin.decision.terms":
+    "Penyewaan sudah termasuk pengaturan dan pengumpulan. Batalkan sebelum pengiriman jika laptop yang dipinjam lolos pemeriksaan.",
+  "hr-admin.portfolio.inbox": "Layanan karyawan",
+  "hr-admin.portfolio.blocked.title": "Sayap utara · Relokasi kantor",
+  "hr-admin.portfolio.blocked.update":
+    "Kami memindahkan 36 karyawan, tetapi hanya 32 meja yang terhubung. Empat port jaringan masih offline.",
+  "hr-admin.portfolio.blocked.reply":
+    "Kantor bisa buka besok. Bisakah tim IT menguji keempat port tersebut sebelum kita pindah?",
+  "hr-admin.portfolio.blocked.steps.0": "Siapkan rencana tempat duduk",
+  "hr-admin.portfolio.blocked.steps.1": "Uji ulang empat port jaringan",
+  "hr-admin.portfolio.blocked.steps.2": "Kirim jadwal perpindahan",
+  "hr-admin.portfolio.trial.title": "Program mentoring untuk manajer",
+  "hr-admin.portfolio.trial.update":
+    "Semua 12 pasangan bertemu bulan ini. Sembilan meminta putaran kedua untuk memberikan umpan balik.",
+  "hr-admin.portfolio.trial.reply":
+    "Tiga mentor secara sukarela menjadi tuan rumah permainan peran. Saya memesan ruang pelatihan.",
+  "hr-admin.portfolio.trial.steps.0": "Membentuk 12 pasangan pendampingan",
+  "hr-admin.portfolio.trial.steps.1": "Kumpulkan catatan sesi pertama",
+  "hr-admin.portfolio.trial.steps.2": "Jadwalkan latihan umpan balik",
+  "legal-procurement.decision.title": "Perpanjangan · Akun layanan",
+  "legal-procurement.decision.question":
+    "Tawaran untuk 300 lisensi menyisakan 20 lisensi yang belum terpakai. Kami menemukan 24 akun layanan. Apa yang harus kita negosiasikan?",
+  "legal-procurement.decision.options.0": "Pertahankan 300 dan tentukan pengecualian",
+  "legal-procurement.decision.options.1": "Tambahkan empat lisensi bulanan",
+  "legal-procurement.decision.finding":
+    "Laporan ini mencakup 280 pengguna. 24 tugas otomatis muncul dalam file terpisah.",
+  "legal-procurement.decision.arguments.0":
+    "Empat tugas hanya dijalankan di lingkungan pengujian. Pemasok dapat menyebutkan nama mereka dalam amandemen kontrak.",
+  "legal-procurement.decision.arguments.1":
+    "Tugas-tugas ini juga dijalankan selama latihan pemulihan. Lisensi bulanan mencakup periode ini tanpa komitmen tahunan.",
+  "legal-procurement.decision.check":
+    "Saya akan membandingkan daftar pengecualian yang ditandatangani dengan ID akun sebelum pemberitahuan perpanjangan dikeluarkan.",
+  "legal-procurement.decision.steps.0": "Identifikasi akun tanpa pengawasan",
+  "legal-procurement.decision.steps.1": "Siapkan alternatif untuk empat akun",
+  "legal-procurement.decision.steps.2": "Periksa daftar lisensi yang ditandatangani",
+  "legal-procurement.decision.service": "Empat izin sementara untuk latihan pemulihan",
+  "legal-procurement.decision.terms":
+    "Penawaran ini mencakup empat lisensi selama satu bulan tanpa perpanjangan otomatis. Gunakan hanya jika pengecualian ditolak.",
+  "legal-procurement.portfolio.inbox": "Tim peninjau pemasok",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Lampiran kontrak tidak ada",
+  "legal-procurement.portfolio.blocked.update":
+    "Maskapai berjanji akan merespons dalam waktu dua jam. Kontrak yang ditandatangani masih menyebutkan empat jam.",
+  "legal-procurement.portfolio.blocked.reply":
+    "Pembeli menemukan lampiran yang direvisi tanpa tanda tangan. Siapa yang dapat memperoleh salinan yang ditandatangani oleh kedua belah pihak?",
+  "legal-procurement.portfolio.blocked.steps.0": "Bandingkan perjanjian layanan",
+  "legal-procurement.portfolio.blocked.steps.1": "Minta lampiran yang ditandatangani oleh kedua belah pihak",
+  "legal-procurement.portfolio.blocked.steps.2": "Ajukan waktu respons yang disepakati",
+  "legal-procurement.portfolio.trial.title": "Pengemasan · Tender bersama",
+  "legal-procurement.portfolio.trial.update":
+    "Tiga tawaran kini mencakup lima spesifikasi yang sama. Spreadnya turun dari 19% menjadi 6%.",
+  "legal-procurement.portfolio.trial.reply":
+    "Ketiga penawar menegaskan bahwa harga sudah termasuk transportasi. Saya menyimpan balasan mereka dengan perbandingan.",
+  "legal-procurement.portfolio.trial.steps.0": "Sejajarkan lima spesifikasi",
+  "legal-procurement.portfolio.trial.steps.1": "Periksa harga termasuk pengiriman",
+  "legal-procurement.portfolio.trial.steps.2": "Kirimkan daftar pemasok yang dipilih",
+  "retail-ops.decision.title": "Toko Timur · 30 pesanan terakhir",
+  "retail-ops.decision.question":
+    "Setelah transfer stok, toko timur masih membutuhkan 30 unit. Bagaimana cara pelanggan mengambil pesanannya tepat waktu?",
+  "retail-ops.decision.options.0": "Satu van tambahan sebelum pukul 18:00",
+  "retail-ops.decision.options.1": "Tawarkan penjemputan di toko stasiun",
+  "retail-ops.decision.finding":
+    "Toko Timur memiliki 480 pesanan yang dikonfirmasi dan 450 unit setelah transfer. Toko di stasiun memiliki tepat 30 unit yang tersedia.",
+  "retail-ops.decision.arguments.0":
+    "Van dapat berangkat pada pukul 16:20. Satu pengiriman memungkinkan 30 pelanggan menyimpan lokasi penjemputan mereka.",
+  "retail-ops.decision.arguments.1":
+    "Banyak pelanggan melewati stasiun dalam perjalanan pulang. Kami dapat menawarkan mereka pilihan dan hanya memindahkan unit yang tersisa.",
+  "retail-ops.decision.check":
+    "Saya akan membatasi pesanan baru hingga setiap pengambilan memiliki satu reservasi stok.",
+  "retail-ops.decision.steps.0": "Temukan 30 unit yang belum dipesan",
+  "retail-ops.decision.steps.1": "Rencanakan 30 pengambilan terakhir",
+  "retail-ops.decision.steps.2": "Periksa pemesanan terhadap tanda terima",
+  "retail-ops.decision.service": "Toko Timur · Van ekstra untuk 30 unit",
+  "retail-ops.decision.terms":
+    "Satu mobil van dapat mengangkut 30 barang. Tim pengiriman perlu kepastian sebelum pukul 16.20 agar tiba di toko Timur sebelum pukul 18.00.",
+  "retail-ops.portfolio.inbox": "Tim operasi toko",
+  "retail-ops.portfolio.blocked.title": "Toko selatan · Pengembalian hilang",
+  "retail-ops.portfolio.blocked.update":
+    "Mesin kasir menunjukkan 18 pengembalian. Hanya 15 item yang sampai di gudang.",
+  "retail-ops.portfolio.blocked.reply":
+    "Tiga barang yang ditukarkan pergi ke tempat pajangan. Bisakah tim malam memindai label mereka?",
+  "retail-ops.portfolio.blocked.steps.0": "Hitung kembali stok",
+  "retail-ops.portfolio.blocked.steps.1": "Lacak tiga tag pertukaran",
+  "retail-ops.portfolio.blocked.steps.2": "Tutup buku besar pengembalian",
+  "retail-ops.portfolio.trial.title": "Riverside · Pembukaan toko sementara",
+  "retail-ops.portfolio.trial.update":
+    "Pembukaan uji coba menarik 260 pengunjung. Memindahkan mesin kasir mengurangi waktu tunggu menjadi empat menit.",
+  "retail-ops.portfolio.trial.reply": "Tanda-tanda baru sudah ada. Saya memesan mesin kasir kedua untuk akhir pekan.",
+  "retail-ops.portfolio.trial.steps.0": "Siapkan penyimpanan sementara",
+  "retail-ops.portfolio.trial.steps.1": "Ukur waktu tunggu saat checkout",
+  "retail-ops.portfolio.trial.steps.2": "Konfirmasikan staf akhir pekan",
+  "consulting-agency.decision.title": "Helios · Perubahan ruang lingkup proyek",
+  "consulting-agency.decision.question":
+    "Bahkan setelah menggunakan kembali pekerjaan yang ada, Helios membutuhkan 18 jam tambahan. Apa yang harus kami tawarkan kepada klien?",
+  "consulting-agency.decision.options.0": "Pertahankan kedua bengkel dan kenakan biaya untuk 18 jam tambahan",
+  "consulting-agency.decision.options.1": "Gantikan satu lokakarya dengan ulasan tertulis",
+  "consulting-agency.decision.finding":
+    "Kami sekarang memperkirakan 338 jam, bukan 320 jam yang disepakati. Semua waktu tambahan digunakan untuk memimpin lokakarya dan menindaklanjutinya.",
+  "consulting-agency.decision.arguments.0":
+    "Kedua wilayah ingin mendiskusikan prioritas secara langsung. Saya dapat mengajukan permintaan terpisah untuk jam tambahan.",
+  "consulting-agency.decision.arguments.1":
+    "Kedua wilayah menggunakan lembar penilaian yang sama. Tinjauan tertulis akan menghapus seluruh 18 jam.",
+  "consulting-agency.decision.check":
+    "Saya akan mengonfirmasi hasil secara tertulis sebelum memesan salah satu fasilitator.",
+  "consulting-agency.decision.steps.0": "Cantumkan 18 jam tambahan secara terpisah",
+  "consulting-agency.decision.steps.1": "Pilih apa yang akan ditawarkan kepada klien",
+  "consulting-agency.decision.steps.2": "Dapatkan perjanjian perubahan yang ditandatangani",
+  "consulting-agency.decision.service": "Helios · Kontrak untuk fasilitator kedua",
+  "consulting-agency.decision.terms":
+    "Cadangan fasilitator hanya berdasarkan perintah perubahan yang ditandatangani. Tinjauan tertulis tidak memerlukan dukungan dari luar.",
+  "consulting-agency.portfolio.inbox": "Tim pengiriman proyek klien",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Tidak ada wawancara",
+  "consulting-agency.portfolio.blocked.update":
+    "Kami menyelesaikan 16 dari 20 wawancara. Keempat peserta yang tersisa adalah manajer toko.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Dua toko menawarkan janji temu sebelum dibuka. Bisakah kami mengirimkan satu pewawancara ke setiap toko?",
+  "consulting-agency.portfolio.blocked.steps.0": "Indeks 16 transkrip",
+  "consulting-agency.portfolio.blocked.steps.1": "Jadwalkan wawancara dengan empat manajer toko",
+  "consulting-agency.portfolio.blocked.steps.2": "Verifikasi hasil penelitian lapangan",
+  "consulting-agency.portfolio.trial.title": "Summit · Lokakarya penetapan harga",
+  "consulting-agency.portfolio.trial.update":
+    "Enam tim menguji tiga tawaran. Empat memilih opsi tengah untuk jam dukungannya.",
+  "consulting-agency.portfolio.trial.reply":
+    "Saya memisahkan dua tanggapan lainnya. Kedua tim menginginkan kontrak yang lebih pendek.",
+  "consulting-agency.portfolio.trial.steps.0": "Siapkan tiga ringkasan penawaran",
+  "consulting-agency.portfolio.trial.steps.1": "Adakan enam sesi dengan klien",
+  "consulting-agency.portfolio.trial.steps.2": "Sajikan opsi harga",
+  "marketing-brand.decision.title": "Iklan pencarian · Pengembalian dana audit",
+  "marketing-brand.decision.question":
+    "Tes ini menghasilkan 340 pesanan, tetapi 28 pengembalian dana menunggu keputusan. Kapan kami harus mengumumkan varian pemenang?",
+  "marketing-brand.decision.options.0": "Laporkan 312 pesanan yang sudah selesai sekarang",
+  "marketing-brand.decision.options.1": "Tunggu 48 jam untuk konfirmasi pengembalian dana",
+  "marketing-brand.decision.finding":
+    "Pembatalan dikecualikan sebelum tes. 28 permintaan pengembalian dana baru tiba setelah pembayaran.",
+  "marketing-brand.decision.arguments.0":
+    "Batas waktu iklan adalah malam ini. Kita dapat melaporkan angka yang konservatif tanpa menambah anggaran.",
+  "marketing-brand.decision.arguments.1":
+    "Kelompok kontrol memiliki periode pengembalian dana penuh. Jika kita berhenti sekarang, kita akan membandingkan periode-periode yang panjangnya berbeda.",
+  "marketing-brand.decision.check":
+    "Saya akan mencocokkan setiap pengembalian dana dengan ID pesanannya sebelum kita membandingkan kontribusi bersih.",
+  "marketing-brand.decision.steps.0": "Tandai 28 pengembalian dana terbuka",
+  "marketing-brand.decision.steps.1": "Tetapkan akhir eksperimen",
+  "marketing-brand.decision.steps.2": "Hitung ulang kontribusi setelah pengembalian dana",
+  "marketing-brand.decision.service": "Audit independen atas atribusi penjualan",
+  "marketing-brand.decision.terms":
+    "Peninjau akan merekonsiliasi kedua kelompok uji dalam waktu 48 jam yang sama. Tidak ada pengeluaran iklan tambahan yang disertakan.",
+  "marketing-brand.portfolio.inbox": "Tim kampanye",
+  "marketing-brand.portfolio.blocked.title": "Video kampanye musim panas · Hak penggunaan",
+  "marketing-brand.portfolio.blocked.update":
+    "Dari 12 adegan, tiga di antaranya hanya dilisensikan untuk media sosial. Mereka juga muncul dalam versi untuk toko.",
+  "marketing-brand.portfolio.blocked.reply":
+    "Saya memiliki rekaman alternatif untuk dua adegan. Bisakah studio memfilmkan close-up lagi?",
+  "marketing-brand.portfolio.blocked.steps.0": "Periksa 12 lisensi video",
+  "marketing-brand.portfolio.blocked.steps.1": "Ganti tiga adegan yang dibatasi",
+  "marketing-brand.portfolio.blocked.steps.2": "Setujui versi untuk toko",
+  "marketing-brand.portfolio.trial.title": "Eksperimen email selamat datang",
+  "marketing-brand.portfolio.trial.update":
+    "Kami mengirim 8000 email. Baris subjek yang lebih pendek meningkatkan tingkat pembukaan dari 24% menjadi 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "Tingkat berhenti berlangganan tetap di 0,2% di kedua kelompok. Saya juga memeriksa pratinjau seluler.",
+  "marketing-brand.portfolio.trial.steps.0": "Pisahkan daftar pelanggan",
+  "marketing-brand.portfolio.trial.steps.1": "Bandingkan tarif pembukaan dan berhenti berlangganan",
+  "marketing-brand.portfolio.trial.steps.2": "Perbarui email selamat datang",
+  "logistics-supply.decision.title": "Memuat dok 3 · Kapasitas cadangan",
+  "logistics-supply.decision.question":
+    "Hanya 16 dari 32 ruang palet yang dikonfirmasi untuk perjalanan pulang. Berapa banyak truk tambahan yang harus kita pesan untuk pukul 17:30?",
+  "logistics-supply.decision.options.0": "Pesan enam truk dan batalkan satu saat pengemudi tiba",
+  "logistics-supply.decision.options.1": "Pesan lima truk dan pindahkan 16 palet dalam semalam",
+  "logistics-supply.decision.finding":
+    "16 ruang pertama berada di gerbang dua. Pengemudi kedua masih menunggu untuk masuk.",
+  "logistics-supply.decision.arguments.0":
+    "Kami dapat membatalkan truk keenam hingga pukul 17:00. Setelah itu kami membayar penuh perjalanan.",
+  "logistics-supply.decision.arguments.1":
+    "Truk malam memiliki 16 ruang kosong. Palet akan tiba satu jam kemudian, masih dalam hitungan jam penerimaan.",
+  "logistics-supply.decision.check":
+    "Saya akan membandingkan pemindaian gerbang dengan daftar kargo sebelum membatalkan truk cadangan.",
+  "logistics-supply.decision.steps.0": "Verifikasi 16 ruang palet pertama",
+  "logistics-supply.decision.steps.1": "Cadangan 16 posisi palet terakhir",
+  "logistics-supply.decision.steps.2": "Bandingkan log gerbang dengan daftar kargo",
+  "logistics-supply.decision.service": "Dermaga 3 · Reservasi truk keenam",
+  "logistics-supply.decision.terms":
+    "Tersedia satu kendaraan 16 palet. Pembatalan gratis sampai pukul 17:00, kemudian biaya perjalanan penuh dibayar.",
+  "logistics-supply.portfolio.inbox": "Koordinasi transportasi",
+  "logistics-supply.portfolio.blocked.title": "Rute 7 · Tanda terima pengiriman tidak ada",
+  "logistics-supply.portfolio.blocked.update":
+    "Dari 64 pengiriman, lima masih belum memiliki tanda terima yang ditandatangani. Truk yang sama melakukan kelima pengiriman.",
+  "logistics-supply.portfolio.blocked.reply":
+    "Pemindai pengemudi sedang offline. Bisakah depo memeriksa antrian upload sebelum melakukan penagihan?",
+  "logistics-supply.portfolio.blocked.steps.0": "Periksa lokasi pengiriman",
+  "logistics-supply.portfolio.blocked.steps.1": "Pulihkan lima tanda tangan",
+  "logistics-supply.portfolio.blocked.steps.2": "Lepaskan file penagihan",
+  "logistics-supply.portfolio.trial.title": "Zona B · Rute pengambilan pesanan",
+  "logistics-supply.portfolio.trial.update":
+    "Rute baru ini mengurangi jarak berjalan kaki dari 820 menjadi 610 meter per batch pesanan.",
+  "logistics-supply.portfolio.trial.reply":
+    "Kami memeriksa 30 batch tanpa peningkatan kesalahan pengambilan. Shift malam menginginkan peta rak yang sama.",
+  "logistics-supply.portfolio.trial.steps.0": "Petakan penyeberangan lorong",
+  "logistics-supply.portfolio.trial.steps.1": "Validasi 30 batch pesanan",
+  "logistics-supply.portfolio.trial.steps.2": "Bagikan rute dengan shift malam",
+  "construction-engineering.decision.title": "BOQ-07 · Pojok Barat",
+  "construction-engineering.decision.question":
+    "Kami masih kekurangan tanda tangan untuk lahan seluas 40 m² setelah pemeriksaan bersama. Bagaimana cara kami memverifikasi klaim sebesar 3400 USD?",
+  "construction-engineering.decision.options.0": "Sewa platform pengangkat lainnya untuk pengukuran hari ini",
+  "construction-engineering.decision.options.1": "Ukur setelah perancah dilepas",
+  "construction-engineering.decision.finding":
+    "Kedua belah pihak menandatangani 1240 dari 1280 m². 40 m² terakhir berada di belakang scaffolding di sisi barat.",
+  "construction-engineering.decision.arguments.0":
+    "Para surveyor masih berada di lokasi. Platform pengangkat lain dapat mencapai sudut sebelum mereka berangkat.",
+  "construction-engineering.decision.arguments.1":
+    "Perancah akan dilepas dalam dua hari. Kami dapat mengesahkan area yang disepakati sekarang dan menghindari persewaan lagi.",
+  "construction-engineering.decision.check":
+    "Saya akan mengecualikan sudut barat dari sertifikat sampai kedua belah pihak menandatangani lembar pengukuran.",
+  "construction-engineering.decision.steps.0": "Tandai 40 m² pada gambar fasad",
+  "construction-engineering.decision.steps.1": "Jadwalkan pengukuran di sudut barat",
+  "construction-engineering.decision.steps.2": "Lampirkan hasil pengukuran yang telah ditandatangani pada BOQ-07",
+  "construction-engineering.decision.service": "Sudut barat · Penyewaan platform tambahan",
+  "construction-engineering.decision.terms":
+    "Harga mencakup satu sore dengan operator. Jangan memperpanjang sewa jika kita menunda pengukurannya.",
+  "construction-engineering.portfolio.inbox": "Koordinasi lokasi konstruksi",
+  "construction-engineering.portfolio.blocked.title": "Tower B · Konflik pemasangan plafon",
+  "construction-engineering.portfolio.blocked.update":
+    "Survei menemukan adanya tumpang tindih 60 mm antara saluran dan baki kabel di tingkat enam.",
+  "construction-engineering.portfolio.blocked.reply":
+    "Tim langit-langit sedang menunggu. Bisakah kedua tim menandai bagian yang sama?",
+  "construction-engineering.portfolio.blocked.steps.0": "Ukur tumpang tindihnya",
+  "construction-engineering.portfolio.blocked.steps.1": "Koordinasikan gambar penampang",
+  "construction-engineering.portfolio.blocked.steps.2": "Dapatkan persetujuan desain",
+  "construction-engineering.portfolio.trial.title": "Lobi · Sampel batu",
+  "construction-engineering.portfolio.trial.update":
+    "Pemilik memilih panel B setelah melihat ketiga sampel di bawah pencahayaan malam.",
+  "construction-engineering.portfolio.trial.reply":
+    "Pemasok dan saya menyegel sampel referensi. Nomor batch ada di belakang.",
+  "construction-engineering.portfolio.trial.steps.0": "Instal tiga sampel",
+  "construction-engineering.portfolio.trial.steps.1": "Catat pilihan pemiliknya",
+  "construction-engineering.portfolio.trial.steps.2": "Keluarkan daftar bahan finishing",
+  "healthcare-clinic.decision.title": "Sarung tangan · Pengiriman sebagian",
+  "healthcare-clinic.decision.question":
+    "Kami hanya menerima 12 dari 18 kotak. Bagaimana kita mendapatkan 12 kotak yang masih kita perlukan untuk mencapai 120?",
+  "healthcare-clinic.decision.options.0": "Pesan dua karton berisi sepuluh kotak sekarang",
+  "healthcare-clinic.decision.options.1": "Pesan satu karton dan centang enam kotak terakhir",
+  "healthcare-clinic.decision.finding":
+    "Kami memiliki 96 kotak dan menerima 12 kotak lagi. Label pada enam kotak berbeda dengan daftar kemasan. Kami menyisihkan kotak-kotak itu.",
+  "healthcare-clinic.decision.arguments.0":
+    "Setiap karton berisi sepuluh kotak. Dua karton akan menjadikan totalnya menjadi 128 tanpa menghitung kotak yang disengketakan.",
+  "healthcare-clinic.decision.arguments.1":
+    "Pemasok dapat memperbaiki daftar pengepakan sebelum batas waktu berikutnya. Jika kita menerima keenam kotak tersebut, satu karton lagi akan menambah jumlah kita menjadi 124.",
+  "healthcare-clinic.decision.check":
+    "Saya hanya akan mencatat jumlah yang ditandatangani dan menyimpan enam kotak dari stok yang tersedia sampai diverifikasi.",
+  "healthcare-clinic.decision.steps.0": "Pisahkan enam kotak yang tidak cocok",
+  "healthcare-clinic.decision.steps.1": "Konfirmasikan berapa banyak karton yang akan dipesan",
+  "healthcare-clinic.decision.steps.2": "Rekonsiliasi slip pengepakan yang telah diperbaiki",
+  "healthcare-clinic.decision.service": "Sarung Tangan · Pengiriman karton kedua",
+  "healthcare-clinic.decision.terms":
+    "Harga sudah termasuk pengiriman terpisah dari karton kedua jika kami tidak dapat menerima enam kotak sebelum batas waktu.",
+  "healthcare-clinic.portfolio.inbox": "Tim penerima tamu",
+  "healthcare-clinic.portfolio.blocked.title": "Sayap Barat · Pemesanan kamar bentrok",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Dua tim memesan Kamar 5 untuk pagi yang sama. Kamar 8 ditutup untuk perbaikan.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "Ruang periksa 3 tersedia setelah pukul 10.00. Bisakah bagian penerimaan memastikan jadwal baru sebelum mengirim pengingat?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Tandai pemesanan ganda",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Konfirmasikan ruang pengganti",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Publikasikan jadwal yang direvisi",
+  "healthcare-clinic.portfolio.trial.title": "Penerimaan · Menguji tanda-tanda baru",
+  "healthcare-clinic.portfolio.trial.update":
+    "Sejak kami memindahkan rambu, permintaan petunjuk arah harian turun dari 36 menjadi 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Relawan juga memeriksa pintu keluar lift. Peta baru memiliki huruf besar dan terlihat dari kedua pintu.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Identifikasi di mana pengunjung tersesat",
+  "healthcare-clinic.portfolio.trial.steps.1": "Uji tanda-tanda baru",
+  "healthcare-clinic.portfolio.trial.steps.2": "Serahkan peta ke resepsionis",
+  "education-training.decision.title": "Analisis data · Jadwal kelas praktikum",
+  "education-training.decision.question":
+    "Dua dari empat siswa yang berganti kelompok kini memiliki kelas wajib pada waktu yang bersamaan. Bagaimana semua siswa yang berjumlah 54 orang dapat hadir?",
+  "education-training.decision.options.0": "Perpanjang sesi praktik untuk dua siswa",
+  "education-training.decision.options.1": "Aturlah dua pertukaran sukarela antar kelompok",
+  "education-training.decision.finding":
+    "Kami memiliki 50 tempat dan dua transfer yang dikonfirmasi. Dua siswa lainnya tidak boleh melewatkan seminar wajib mereka.",
+  "education-training.decision.arguments.0":
+    "Dua komputer tersedia pada pukul 18:00. Seorang tutor dapat mengawasi latihan yang sama malam itu.",
+  "education-training.decision.arguments.1":
+    "Dua siswa di kelompok utama bertanya tentang peralihan. Saya dapat memeriksa kedua jadwal tersebut sebelum kita menambahkan kelas.",
+  "education-training.decision.check":
+    "Saya akan memeriksa bahwa setiap siswa muncul satu kali di daftar akhir dan memiliki tempat kerja yang ditugaskan.",
+  "education-training.decision.steps.0": "Temukan konflik jadwal",
+  "education-training.decision.steps.1": "Pesan dua tempat alternatif",
+  "education-training.decision.steps.2": "Verifikasi 54 tugas stasiun kerja individu",
+  "education-training.decision.service": "Analisis data · Sesi bimbingan belajar malam",
+  "education-training.decision.terms":
+    "Tutor malam akan mengawasi dua tempat kerja dan menilai latihan yang sama. Batal jika kedua siswa dapat berpindah kelompok.",
+  "education-training.portfolio.inbox": "Koordinasi pengajaran",
+  "education-training.portfolio.blocked.title": "Jangka musim semi · Tinjauan proyek",
+  "education-training.portfolio.blocked.update":
+    "Kami memiliki 24 tim dan 20 janji peninjauan. Empat tim terakhir berbagi mentor.",
+  "education-training.portfolio.blocked.reply":
+    "Juri kedua bisa mulai pukul dua. Bolehkah kami meminjam ruangan yang dilengkapi proyektor?",
+  "education-training.portfolio.blocked.steps.0": "Hitung janji tinjauan yang tersedia",
+  "education-training.portfolio.blocked.steps.1": "Pesan kamar kedua",
+  "education-training.portfolio.blocked.steps.2": "Beritahu semua 24 tim",
+  "education-training.portfolio.trial.title": "Kursus menulis · Umpan balik rekan",
+  "education-training.portfolio.trial.update":
+    "Semua 32 draf menerima dua ulasan. Siswa mengutip contoh di 56 dari 64 komentar.",
+  "education-training.portfolio.trial.reply":
+    "Saya menganonimkan enam contoh. Tutor dapat menggunakannya di kelas berikutnya.",
+  "education-training.portfolio.trial.steps.0": "Tetapkan pengulas secara berpasangan",
+  "education-training.portfolio.trial.steps.1": "Baca 64 komentar",
+  "education-training.portfolio.trial.steps.2": "Bagikan enam contoh pengajaran",
+  "simulated-company.decision.title": "Globex · Reservasi lisensi",
+  "simulated-company.decision.question":
+    "Globex mengonfirmasi 250 lisensi dan menginginkan 50 lisensi cadangan. Bagaimana kami bisa meluncurkannya tepat waktu di bulan November?",
+  "simulated-company.decision.options.0": "Pesan 250 lisensi dan tambahkan lebih banyak sesuai kebutuhan",
+  "simulated-company.decision.options.1": "Cadangan 300 lisensi dan biarkan 50 tidak aktif",
+  "simulated-company.decision.finding":
+    "Daftar ini memiliki 250 nama. Kantor kedua dapat bergabung pada hari peluncuran, namun pesanan untuk 50 lisensi tambahan masih belum ditandatangani.",
+  "simulated-company.decision.arguments.0":
+    "Pelanggan dapat menunggu satu hari untuk mendapatkan lisensi lainnya. Saya akan menghindari membayar untuk kapasitas yang mungkin tidak pernah kami gunakan.",
+  "simulated-company.decision.arguments.1":
+    "Kedua kantor mengadakan pelatihan pada waktu yang bersamaan. Reservasi memungkinkan kami mengaktifkan lisensi tambahan segera setelah kami menerima pesanan.",
+  "simulated-company.decision.check":
+    "Saya akan mengecualikan 50 lisensi opsional dari faktur. Reservasi bukanlah pesanan yang ditandatangani.",
+  "simulated-company.decision.steps.0": "Verifikasi daftar 250 pengguna",
+  "simulated-company.decision.steps.1": "Pilih jumlah lisensi yang akan dipesan",
+  "simulated-company.decision.steps.2": "Periksa lisensi yang diaktifkan terhadap pesanan yang ditandatangani",
+  "simulated-company.decision.service": "Globex · Reservasi 50 lisensi tambahan",
+  "simulated-company.decision.terms":
+    "Pemasok dapat mencadangkan 50 lisensi tidak aktif selama 48 jam. Kami membayar biaya reservasi meskipun Globex menolak.",
+  "simulated-company.portfolio.inbox": "Layanan pelanggan perusahaan",
+  "simulated-company.portfolio.blocked.title": "Meridian · Peluncuran sistem masuk tunggal",
+  "simulated-company.portfolio.blocked.update":
+    "Dari 400 akun, 380 sudah siap. Sisanya 20 masih menggunakan domain lama milik anak perusahaan.",
+  "simulated-company.portfolio.blocked.reply":
+    "Saya membagi akun yang terpengaruh. Bisakah tim direktori mengonfirmasi alamat baru sebelum peluncuran?",
+  "simulated-company.portfolio.blocked.steps.0": "Jalankan uji coba 400 akun",
+  "simulated-company.portfolio.blocked.steps.1": "Rekonsiliasi 20 alamat",
+  "simulated-company.portfolio.blocked.steps.2": "Konfirmasikan akses untuk setiap kantor",
+  "simulated-company.portfolio.trial.title": "Beacon · Tinjauan triwulanan",
+  "simulated-company.portfolio.trial.update":
+    "Setelah lokakarya, penggunaan mingguan meningkat dari 54% menjadi 81%. Ketiga kantor sekarang menjalankan sesi mereka sendiri.",
+  "simulated-company.portfolio.trial.reply":
+    "Pelanggan setuju untuk membagikan rencana pelatihan secara internal. Saya menambahkan catatan pemimpin regional.",
+  "simulated-company.portfolio.trial.steps.0": "Ukur penggunaan awal",
+  "simulated-company.portfolio.trial.steps.1": "Tinjau ketiga kantor",
+  "simulated-company.portfolio.trial.steps.2": "Sajikan rencana kuartal berikutnya",
   "team.marker": "Demo",
   "team.greeting": "Selamat datang! {brief}",
   "team.spreadsheet": "Ini spreadsheet-nya. “{focus}” ada di baris 3. Coba edit F3 dan bandingkan totalnya.",
@@ -1027,9 +1574,6 @@ export default {
   "team.check": "Konfirmasikan 250 lisensi dengan pelanggan sebelum penagihan.",
   "team.owner":
     "Tim penjualan akan meminta Globex memastikan jumlah lisensi. Tim keuangan akan memeriksa tanggal mulai dengan tim hukum.",
-  "team.request": "Dua layar untuk ruang rapat",
-  "team.requestKind": "Peralatan",
-  "team.requestReason": "Layar lama mati saat rapat tinjauan kemarin. Kedua layar ini cocok dengan braket yang ada.",
   "team.trip": "Tiket kereta untuk kunjungan ke pelanggan",
   "team.tripKind": "Perjalanan",
   "team.tripReason":
@@ -1039,53 +1583,29 @@ export default {
   "team.lunchReason":
     "Empat belas orang dari pukul sepuluh sampai empat, dua di antaranya vegetarian. Dapur perlu jumlahnya paling lambat besok siang.",
   "team.bookRoom": "Pesan ruangan untuk lokakarya",
-  "team.sendNotes": "Kirim catatan minggu lalu",
   "team.standUp": "Rapat singkat harian",
   "team.oneOnOne": "Pertemuan empat mata dengan {name}",
   "team.planning": "Rencanakan minggu depan",
-  "team.website": "Situs web baru",
-  "team.websiteOutline": "Kerangka disepakati",
-  "team.websitePages": "Halaman selesai ditulis",
-  "team.websiteTrial": "Uji coba dengan lima pelanggan",
-  "team.websiteLive": "Peluncuran",
-  "team.websiteRead": "Baca ulang beranda baru",
-  "team.websiteNote": "Tulis pengumuman hari peluncuran",
-  "team.newcomers": "Orientasi",
   "team.newcomersList": "Daftar periksa disepakati",
   "team.newcomersAccounts": "Meja dan akun siap",
   "team.newcomersStart": "Kelompok pertama mulai",
   "team.newcomersReview": "Tinjauan setelah sebulan",
-  "team.newcomersGuide": "Tanyakan siapa yang bisa mendampingi rekan baru",
   "team.newcomersLunch": "Atur makan siang pertama bersama",
   "team.leave": "Cuti dua hari",
   "team.leaveReason":
     "Pekerjaan saya sudah diserahkan dan tidak ada tenggat pada hari-hari itu. Saya bisa dihubungi lewat telepon.",
-  "team.translation": "Terjemahan situs web baru",
-  "team.translationReason":
-    "Sembilan belas halaman dalam tiga bahasa, selesai seminggu sebelum peluncuran. Penerjemahnya sama dengan versi sebelumnya.",
-  "team.budget": "Anggaran tahun depan",
   "team.budgetTeams": "Angka dari semua tim",
   "team.budgetDraft": "Draf pertama selesai",
   "team.budgetTalk": "Draf dibahas",
   "team.budgetFinal": "Anggaran disetujui",
-  "team.budgetRead": "Membaca draf pertama anggaran",
   "team.budgetSend": "Mengirim anggaran final ke semua orang",
-  "team.customerCall": "Telepon dengan pelanggan",
   "team.customerVisit": "Kunjungan ke pelanggan",
   "team.designReview": "Tinjauan desain",
   "team.interview": "Wawancara",
   "team.teamLunch": "Makan siang dengan rekan baru",
   "team.workshop": "Lokakarya",
-  "team.openDemo": "Demo untuk semua",
   "team.lookBack": "Tinjauan mingguan",
-  "team.homeReady": "Halaman depan yang baru sudah ada di alamat uji. Silakan coba di ponsel.",
-  "team.homeFast": "Jauh lebih cepat. Gambar di atas langsung muncul.",
-  "team.homeFound": "Tiga dari lima pelanggan menemukan harga tanpa bantuan.",
-  "team.homeMissed": "Dua lainnya mencari di Dukungan. Kita taruh tautan harga di sana juga?",
-  "team.homeLinked": "Ide bagus. Tautannya sudah dipasang.",
-  "team.homeGo": "Kalau begitu semua siap. Beri tanda dan saya tulis pengumuman peluncurannya.",
   "team.lunchNote": "Kita berempat belas. Saya pesan begitu Anda setujui.",
-  "team.requestNote": "Saya pinjam proyektor dulu sampai layarnya datang.",
   "team.tripNote": "Pelanggan kosong hari itu mulai pukul dua. Saya bawa slide yang baru.",
   "team.handoff": "Lampirkan konfirmasi bertanda tangan pada pesanan sebelum menerbitkan tagihan.",
   "team.comparison": "Pergeseran satu bulan bernilai US$13.750 untuk 250 lisensi dan US$16.500 untuk 300 lisensi.",

@@ -994,6 +994,536 @@ export default {
   "education-training.case.row.5": "طراحی",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "بازاریابی",
+  "team.briefing.budget": "بودجه خدمات {vendor}",
+  "team.briefing.budgetNote":
+    "مبلغ پیشنهادی برای «{service}» برابر با {amount} دلار آمریکاست. کدام هزینه‌ها سال آینده تکرار می‌شوند؟",
+  "team.briefing.compare": "بررسی هزینه‌های دوره‌ای با {vendor}",
+  "team.briefing.training": "مشاهده کار از نزدیک · {role}",
+  "team.briefing.exercise":
+    "{name} مراحل «{title}» را به تیم جدید نشان می‌دهد. از هر نفر بخواهید روند تحویل کار را با زبان خودش توضیح دهد.",
+  "team.briefing.rehearsal": "تمرین تحویل کار با {name}",
+  "team.briefing.quoted": "پیشنهاد قیمت از {vendor} دریافت شد",
+  "team.briefing.title": "ترجمه اسلایدهای «{title}»",
+  "team.briefing.terms":
+    "پیشنهاد قیمت شامل هر شش اسلاید و یادداشت‌های ارائه‌دهنده است. پیش از ارسال ترجمه، اعداد را با کارپوشه تطبیق دهید.",
+  "small-team.decision.title": "شش دعوت نامه معلق",
+  "small-team.decision.question":
+    "شش تیم برای ارسال دعوت‌نامه کمک می‌خواهند و در جلسه اول فقط برای سه تیم جا داریم. از کدام تیم‌ها شروع کنیم؟",
+  "small-team.decision.options.0": "سه تیمی که دوره آزمایشی آن‌ها امشب تمام می‌شود",
+  "small-team.decision.options.1": "سه تیمی که همکارانشان آنلاین هستند",
+  "small-team.decision.finding":
+    "سه دعوت‌نامه برگشت خورد. سه دعوت‌نامه دیگر رسید، اما همکاران فضای کاری شخصی را باز کردند.",
+  "small-team.decision.arguments.0":
+    "من آدرس های ایمیل جدید را دارم. فردا این سه تیم دسترسی به فضاهای آزمایشی خود را از دست خواهند داد.",
+  "small-team.decision.arguments.1":
+    "اکنون می توانم با سه همکار دیگر تماس بگیرم و بفهمم چه زمانی دسترسی به فایل مشترک را از دست می دهند.",
+  "small-team.decision.check":
+    "دریافت دعوت نامه تنها قدم اول است. من ویرایش های شخص دوم را در تاریخچه نسخه بررسی می کنم.",
+  "small-team.decision.steps.0": "ردیابی شش پیوند دعوت",
+  "small-team.decision.steps.1": "ترتیب هر دو جلسه را تنظیم کنید",
+  "small-team.decision.steps.2": "ویرایش‌های شش شریک را تأیید کنید",
+  "small-team.decision.service": "کمک زنده برای دومین جلسه آموزشی",
+  "small-team.decision.terms": "مربی می تواند امشب گروه دوم را پوشش دهد. فقط برای تیم هایی که حضور دارند پرداخت کنید.",
+  "small-team.portfolio.inbox": "تیم پذیرش مشتری",
+  "small-team.portfolio.blocked.title": "Atlas · وارد کردن مخاطبان",
+  "small-team.portfolio.blocked.update":
+    "ما 980 مخاطب از 1000 مخاطب را وارد کردیم. 20 نفر آخر یک آدرس ایمیل به اشتراک می گذارند.",
+  "small-team.portfolio.blocked.reply":
+    "اینها شعبه های همین شرکت هستند. آیا می‌توانیم از شماره‌های فروشگاه برای حفظ هر دو نام مخاطب استفاده کنیم؟",
+  "small-team.portfolio.blocked.steps.0": "یک واردات آزمایشی را اجرا کنید",
+  "small-team.portfolio.blocked.steps.1": "20 رکورد شعبه را مطابقت دهید",
+  "small-team.portfolio.blocked.steps.2": "همه 1000 مخاطب را تأیید کنید",
+  "small-team.portfolio.trial.title": "راهنمای راه اندازی سلف سرویس",
+  "small-team.portfolio.trial.update":
+    "هشت نفر از ده آزمایش کننده بدون تماس با ما راه اندازی را به پایان رساندند. هفته گذشته فقط سه نفر این کار را انجام دادند.",
+  "small-team.portfolio.trial.reply": "دو نفری که تماس گرفتند با موبایل بودند. مرحله گم شده را روی گوشی ضبط کردم.",
+  "small-team.portfolio.trial.steps.0": "پنج دقیقه اول راه اندازی را مستند کنید",
+  "small-team.portfolio.trial.steps.1": "ده دوره آزمایشی را تماشا کنید",
+  "small-team.portfolio.trial.steps.2": "راهنمای نصب گوشی ها را منتشر کنید",
+  "finance.decision.title": "S-418 · مغایرت حساب",
+  "finance.decision.question": "پس از تطبیق حساب S-418 هنوز ۷۰۰ دلار اختلاف داریم. کدام مدرک را زودتر درخواست کنیم؟",
+  "finance.decision.options.0": "تاییدیه بانکی حقوق و دستمزد · 500 تومان",
+  "finance.decision.options.1": "جزئیات دسته بازپرداخت · 200 تومان",
+  "finance.decision.finding":
+    "صورت حساب دوم بانک را چک کردم. حقوق و دستمزد 500 دلار کوتاه است و بازپرداخت بیش از 200 دلار است. ما باید هر دو تفاوت را جداگانه بررسی کنیم.",
+  "finance.decision.arguments.0": "بانک آخرین درخواست را قبل از ظهر می پذیرد. اختلاف حقوق و دستمزد بیشتر است.",
+  "finance.decision.arguments.1":
+    "ارائه‌دهنده بازپرداخت یک دسته جدید را در ظهر شروع می‌کند. هنوز هم می‌توانیم شماره‌های تراکنش اصلی را بازیابی کنیم.",
+  "finance.decision.check": "قبل از بستن حساب ها منتظر اسناد جداگانه برای هر دو ورودی خواهم بود.",
+  "finance.decision.steps.0": "دو حساب بی همتا را جدا کنید",
+  "finance.decision.steps.1": "تصمیم بگیرید که کدام سند را ابتدا درخواست کنید",
+  "finance.decision.steps.2": "هر دو حساب را با هم تطبیق دهید تا اختلاف صفر شود",
+  "finance.decision.service": "تاییدیه فوری بانکی برای حقوق و دستمزد",
+  "finance.decision.terms":
+    "بانک فقط در صورتی کسر می کند که تاییدیه حقوق و دستمزد امضا شده را قبل از قطع شدن بازگرداند. نسخه استاندارد فردا می رسد.",
+  "finance.portfolio.inbox": "تیم تطبیق حساب ها",
+  "finance.portfolio.blocked.title": "ریورساید · پرداخت تخصیص نیافته",
+  "finance.portfolio.blocked.update":
+    "این بانک 42000 دلار از ریورساید دریافت کرده است. در اطلاعیه پرداخت آنها فقط 36000 دلار ذکر شده است.",
+  "finance.portfolio.blocked.reply":
+    "تفاوت 6000 دلار با یک سپرده مطابقت دارد. آیا تیم فروش می تواند سفارش امضا شده را قبل از بستن حساب ها دریافت کند؟",
+  "finance.portfolio.blocked.steps.0": "تراکنش بانکی را تأیید کنید",
+  "finance.portfolio.blocked.steps.1": "مدارک سپرده را بدست آورید",
+  "finance.portfolio.blocked.steps.2": "حساب تعلیق را پاک کنید",
+  "finance.portfolio.trial.title": "بسته شدن ماهانه · فاکتورهای تکراری",
+  "finance.portfolio.trial.update":
+    "ما 320 فاکتور را بررسی کردیم و هفت جفت را علامت گذاری کردیم. پنج رسید دوباره صادر می شود.",
+  "finance.portfolio.trial.reply":
+    "من دو جفت باقی مانده را با ادعاهای اصلی مطابقت دادم. هر دو نسخه تکراری در حالت انتظار هستند.",
+  "finance.portfolio.trial.steps.0": "ثبت هزینه را بارگیری کنید",
+  "finance.portfolio.trial.steps.1": "ردیابی هفت جفت فاکتور",
+  "finance.portfolio.trial.steps.2": "لیست مغایرت ها را تایید کنید",
+  "manufacturing.decision.title": "دسته 412 · پیگیری شماره سریال",
+  "manufacturing.decision.question":
+    "18 دقیقه برای دسته 412 باقی مانده است. شش برچسب غیرقابل خواندن هستند. چگونه باید آنها را بررسی کنیم؟",
+  "manufacturing.decision.options.0": "دو نفر سفارشات کار را بررسی می کنند · 15 دقیقه",
+  "manufacturing.decision.options.1": "دوباره کل سینی را اسکن کنید · 25 دقیقه",
+  "manufacturing.decision.finding":
+    "با دو ایستگاه کاری، تعمیرات 162 دقیقه از 180 دقیقه موجود را می طلبد. شش برچسب روی سینی B3 محو شده اند.",
+  "manufacturing.decision.arguments.0":
+    "می توانیم شماره سریال های حک شده را بخوانیم. دو نفر می توانند آنها را در برابر دستورات کاری بررسی کنند و هنوز سه دقیقه فرصت دارند.",
+  "manufacturing.decision.arguments.1":
+    "یک اسکن جدید به ما یک رکورد برای هر قسمت می دهد. شیفت بعدی باید هفت دقیقه آخر را تمام کند.",
+  "manufacturing.decision.check": "تا زمانی که تیم کیفیت هر شماره سریال را تأیید نکند، دسته 412 را منتشر نکنید.",
+  "manufacturing.decision.steps.0": "شش برچسب ناخوانا را جدا کنید",
+  "manufacturing.decision.steps.1": "روش ردیابی سینی B3 را انتخاب کنید",
+  "manufacturing.decision.steps.2": "لیست امضا شده شماره سریال ها را بایگانی کنید",
+  "manufacturing.decision.service": "Batch 412 · اجاره اسکنر موبایل",
+  "manufacturing.decision.terms":
+    "اسکنر موبایل می تواند کل سینی را در 25 دقیقه بخواند. قیمت شامل گزارش شماره سریال و تحویل شیفت می باشد.",
+  "manufacturing.portfolio.inbox": "تیم کیفیت و تجهیزات",
+  "manufacturing.portfolio.blocked.title": "خط تولید 2 · لرزش اسپیندل",
+  "manufacturing.portfolio.blocked.update":
+    "پس از تعویض ابزار، ارتعاش از 2.1 به 4.8 میلی متر بر ثانیه افزایش یافت. خط تولید را متوقف کردیم.",
+  "manufacturing.portfolio.blocked.reply":
+    "دوک یدکی اینجاست. آیا تعمیر و نگهداری می تواند ثبت لرزش شیفت قبلی را بیاورد؟",
+  "manufacturing.portfolio.blocked.steps.0": "افزایش ناگهانی ارتعاش را ثبت کنید",
+  "manufacturing.portfolio.blocked.steps.1": "هر دو شیفت را با تیم تعمیر و نگهداری مقایسه کنید",
+  "manufacturing.portfolio.blocked.steps.2": "کسب مجوز برای از سرگیری تولید",
+  "manufacturing.portfolio.trial.title": "تامین کننده دوم · تست واشر",
+  "manufacturing.portfolio.trial.update":
+    "همه 200 واشر تست نشتی را پشت سر گذاشتند. ما از همان تجهیزات آزمایشی به عنوان تامین کننده اصلی استفاده کردیم.",
+  "manufacturing.portfolio.trial.reply":
+    "من هر نمونه را با شماره حفره قالب مشخص کردم. خریدار قبل از ثبت سفارش آزمایشی به گزارش امضا شده نیاز دارد.",
+  "manufacturing.portfolio.trial.steps.0": "اعتبار تجهیزات تست",
+  "manufacturing.portfolio.trial.steps.1": "200 نمونه را برای نشت بررسی کنید",
+  "manufacturing.portfolio.trial.steps.2": "گزارش دسته آزمایشی را امضا کنید",
+  "engineering.decision.title": "پرداخت · تست با کش خالی",
+  "engineering.decision.question":
+    "به روز رسانی خطاهای اضافی را از 320 به 40 کاهش می دهد. کدام تست را باید در 15 دقیقه آینده اجرا کنیم؟",
+  "engineering.decision.options.0": "شروع سرد را با 5 درصد ترافیک تکرار کنید",
+  "engineering.decision.options.1": "درخواست های مکرر را روی یک ماکت جداگانه جدا کنید",
+  "engineering.decision.finding":
+    "آزمون با کش کامل گذرانده شد. پس از راه اندازی مجدد، اولین پرداخت هنوز هم گاهی اوقات با شکست مواجه می شود.",
+  "engineering.decision.arguments.0":
+    "من می توانم کش تست را پاک کنم و همان درخواست ها را دوباره پخش کنم. سپس می توانیم دو دوره آزمون را با هم مقایسه کنیم.",
+  "engineering.decision.arguments.1":
+    "درخواست های مکرر همان شناسه دارند. یک ماکت جداگانه به ما می گوید که آیا سبد خرید یکسان را دو بار بشماریم.",
+  "engineering.decision.check":
+    "تا زمانی که هر نقطه پایانی دو تست متوالی را پشت سر بگذارد، ترافیک را روی 5٪ نگه می داریم.",
+  "engineering.decision.steps.0": "اولین شکست پرداخت را ثبت کنید",
+  "engineering.decision.steps.1": "محیط تست را انتخاب کنید",
+  "engineering.decision.steps.2": "دو آزمون موفق را برای هر نقطه پایانی مقایسه کنید",
+  "engineering.decision.service": "محیط آزمایش ایزوله برای پرداخت ها",
+  "engineering.decision.terms":
+    "قیمت شامل یک ماکت اختصاصی برای دو تست با لاگ های ناشناس است. پس از تست ماکت را حذف می کنیم.",
+  "engineering.portfolio.inbox": "تیم انتشار نرم افزار",
+  "engineering.portfolio.blocked.title": "موبایل · همگام سازی آفلاین",
+  "engineering.portfolio.blocked.update": "دو مورد از 50 ویرایش آفلاین دو بار پس از خروج قطار از تونل ظاهر شد.",
+  "engineering.portfolio.blocked.reply":
+    "هر دو ویرایش قبل از رسیدن اولین تایید دوباره ارسال شدند. آیا می توانیم تاخیر را در اندروید بازتولید کنیم؟",
+  "engineering.portfolio.blocked.steps.0": "هنگام اتصال مجدد، گزارش را ثبت کنید",
+  "engineering.portfolio.blocked.steps.1": "تأیید تأخیر را بازتولید کنید",
+  "engineering.portfolio.blocked.steps.2": "یک نوشته در هر ویرایش را تأیید کنید",
+  "engineering.portfolio.trial.title": "ساخت نرم افزار · تست موازی",
+  "engineering.portfolio.trial.update":
+    "پس از تقسیم تست ها، میانگین زمان ساخت از 18 دقیقه به 11 دقیقه در 40 اجرا کاهش یافت.",
+  "engineering.portfolio.trial.reply": "هر چهار فرآیند زیر حد حافظه باقی ماندند. من گزارش کندترین تست را ذخیره کردم.",
+  "engineering.portfolio.trial.steps.0": "بین گروه های آزمایشی تعادل برقرار کنید",
+  "engineering.portfolio.trial.steps.1": "عملکرد 40 ساخت را اندازه گیری کنید",
+  "engineering.portfolio.trial.steps.2": "صف ساخت جدید را مستقر کنید",
+  "sales-support.decision.title": "Bluepeak · اعتبار سنجی صادرات",
+  "sales-support.decision.question":
+    "Bluepeak قبل از بررسی 200 مجوز برای یک تست زمان دارد. کدام صادرات اصلاح را تأیید می کند؟",
+  "sales-support.decision.options.0": "گزارش اصلی ناموفق · 80000 ردیف",
+  "sales-support.decision.options.1": "شلوغ ترین ماه · 120000 ردیف",
+  "sales-support.decision.finding":
+    "صادرات 80000 ردیف در حال حاضر کار می کند. مشتری نمونه بزرگتری را برای پایان ماه ارسال کرده است.",
+  "sales-support.decision.arguments.0":
+    "خرید یک مقایسه امضا شده با گزارش حادثه اصلی می خواهد. ما می توانیم هر ردیف را جداگانه بررسی کنیم.",
+  "sales-support.decision.arguments.1":
+    "گزارش ماهانه بعدی بزرگتر خواهد بود. ترجیح می‌دهم قبل از اینکه مشتری از آن استفاده کند، حد را در یک آزمایش نظارت شده پیدا کنم.",
+  "sales-support.decision.check": "تا زمانی که مشتری صادرات را تایید کند، احتمال تمدید را روی 40٪ نگه می دارم.",
+  "sales-support.decision.steps.0": "دو نمونه صادراتی را جمع آوری کنید",
+  "sales-support.decision.steps.1": "در مورد داده های آزمون پذیرش توافق کنید",
+  "sales-support.decision.steps.2": "نتایج امضا شده را به اسناد تمدید پیوست کنید",
+  "sales-support.decision.service": "Bluepeak · تست بار تحت نظارت",
+  "sales-support.decision.terms":
+    "آزمایشگاه بر صادرات 120000 ردیف نظارت و شمارش را تأیید می کند. مشتری همچنان باید گزارش پذیرش را امضا کند.",
+  "sales-support.portfolio.inbox": "تشدید مشکلات مشتری",
+  "sales-support.portfolio.blocked.title": "بندر · تجدید در معرض خطر",
+  "sales-support.portfolio.blocked.update":
+    "بندر می خواهد 40 مجوز را لغو کند. گزارش استفاده شامل هر دو دفتر منطقه ای نمی شود.",
+  "sales-support.portfolio.blocked.reply":
+    "من 31 کاربر فعال در آنجا پیدا کردم. آیا می توانیم آنها را قبل از تماس با خریدار درج کنیم؟",
+  "sales-support.portfolio.blocked.steps.0": "درخواست کاهش را ثبت کنید",
+  "sales-support.portfolio.blocked.steps.1": "تطبیق استفاده منطقه ای",
+  "sales-support.portfolio.blocked.steps.2": "تأیید کنید که چند مجوز تمدید شود",
+  "sales-support.portfolio.trial.title": "اجرای آزمایشی پشتیبانی ویژه",
+  "sales-support.portfolio.trial.update":
+    "ما در عرض 15 دقیقه به 18 درخواست از 20 درخواست فوری پاسخ دادیم. هفته گذشته 12 را پاسخ دادیم.",
+  "sales-support.portfolio.trial.reply":
+    "هر دو درخواست دیرهنگام در تغییر شیفت رسید. تیم عصر حاضر شد ده دقیقه زودتر شروع کند.",
+  "sales-support.portfolio.trial.steps.0": "درخواست های فوری را به تیم پشتیبانی هدایت کنید",
+  "sales-support.portfolio.trial.steps.1": "اولین پاسخ ها به 20 درخواست را مرور کنید",
+  "sales-support.portfolio.trial.steps.2": "برنامه نوبت کاری اصلاح شده را منتشر کنید",
+  "hr-admin.decision.title": "تجهیزات روز اول",
+  "hr-admin.decision.question": "پس از جابجایی تجهیزات همچنان به یک لپ تاپ نیاز داریم. برای شیفت اول چیکار کنیم؟",
+  "hr-admin.decision.options.0": "یک لپ تاپ پیکربندی شده برای یک روز اجاره کنید",
+  "hr-admin.decision.options.1": "جلسه عملی صبحگاهی و مقدمه را تغییر دهید",
+  "hr-admin.decision.finding":
+    "چهار لپ تاپ که ما دریافت کردیم دارای برچسب موجودی هستند. یک کارمند جدید هنوز برای جلسه صبح به دستگاه نیاز دارد.",
+  "hr-admin.decision.arguments.0": "همه مربیان برای صبح رزرو شده اند. اجاره گروه را کنار هم نگه می دارد.",
+  "hr-admin.decision.arguments.1":
+    "یک لپ‌تاپ قرضی ظهر برمی‌گردد. اگر تیم فناوری اطلاعات به موقع آن را بررسی کند، می‌توانم جلسات را عوض کنم.",
+  "hr-admin.decision.check": "قبل از آموزش، هر رسید را با نام کارمند و شماره تجهیزات بررسی می کنم.",
+  "hr-admin.decision.steps.0": "چهار برچسب تجهیزات را بررسی کنید",
+  "hr-admin.decision.steps.1": "آخرین ایستگاه کاری را تجهیز کنید",
+  "hr-admin.decision.steps.2": "ثبت تجهیزات امضا شده را بررسی کنید",
+  "hr-admin.decision.service": "اجاره و راه اندازی لپ تاپ یک روزه",
+  "hr-admin.decision.terms":
+    "اجاره شامل راه اندازی و جمع آوری است. اگر لپ تاپ قرض گرفته شده بازرسی را پشت سر بگذارد، قبل از ارسال لغو کنید.",
+  "hr-admin.portfolio.inbox": "خدمات کارکنان",
+  "hr-admin.portfolio.blocked.title": "بال شمالی · جابجایی دفتر",
+  "hr-admin.portfolio.blocked.update":
+    "ما 36 کارمند را جابجا می کنیم، اما فقط 32 میز به هم متصل هستند. چهار پورت شبکه هنوز آفلاین هستند.",
+  "hr-admin.portfolio.blocked.reply":
+    "دفاتر می توانند فردا باز شوند. آیا تیم فناوری اطلاعات می‌تواند چهار پورت را قبل از حرکت آزمایش کند؟",
+  "hr-admin.portfolio.blocked.steps.0": "یک برنامه نشستن آماده کنید",
+  "hr-admin.portfolio.blocked.steps.1": "چهار پورت شبکه را دوباره تست کنید",
+  "hr-admin.portfolio.blocked.steps.2": "برنامه حرکت را ارسال کنید",
+  "hr-admin.portfolio.trial.title": "برنامه راهنمایی برای مدیران",
+  "hr-admin.portfolio.trial.update":
+    "همه 12 جفت در این ماه ملاقات کردند. نه برای ارائه بازخورد برای دور دوم درخواست کرد.",
+  "hr-admin.portfolio.trial.reply": "سه مربی برای میزبانی یک نقش آفرینی داوطلب شدند. اتاق تمرین را رزرو کردم.",
+  "hr-admin.portfolio.trial.steps.0": "12 جفت مربی تشکیل دهید",
+  "hr-admin.portfolio.trial.steps.1": "یادداشت های جلسه اول را جمع آوری کنید",
+  "hr-admin.portfolio.trial.steps.2": "یک تمرین بازخورد را برنامه ریزی کنید",
+  "legal-procurement.decision.title": "تمدید · حساب های خدمات",
+  "legal-procurement.decision.question":
+    "پیشنهاد برای 300 مجوز، 20 مجوز را بدون استفاده باقی می گذارد. ما 24 حساب خدمات پیدا کردیم. چه مذاکره ای داشته باشیم؟",
+  "legal-procurement.decision.options.0": "300 را نگه دارید و معافیت ها را تعریف کنید",
+  "legal-procurement.decision.options.1": "چهار مجوز ماهانه اضافه کنید",
+  "legal-procurement.decision.finding":
+    "این گزارش 280 کاربر را پوشش می دهد. 24 کار خودکار در یک فایل جداگانه ظاهر می شوند.",
+  "legal-procurement.decision.arguments.0":
+    "چهار وظیفه فقط در محیط تست اجرا می شود. تامین کننده می تواند آنها را در اصلاحیه قرارداد نام ببرد.",
+  "legal-procurement.decision.arguments.1":
+    "این وظایف در طول تمرینات ریکاوری نیز انجام می شود. مجوز ماهانه این دوره را بدون تعهد سالانه پوشش می دهد.",
+  "legal-procurement.decision.check":
+    "قبل از اینکه اخطار تمدید منتشر شود، فهرست استثناهای امضا شده را با شناسه‌های حساب مقایسه می‌کنم.",
+  "legal-procurement.decision.steps.0": "حساب های بدون نظارت را شناسایی کنید",
+  "legal-procurement.decision.steps.1": "یک جایگزین برای چهار حساب آماده کنید",
+  "legal-procurement.decision.steps.2": "لیست امضا شده مجوزها را بررسی کنید",
+  "legal-procurement.decision.service": "چهار مجوز موقت برای مانور بازیابی",
+  "legal-procurement.decision.terms":
+    "این قیمت چهار مجوز را به مدت یک ماه بدون تمدید خودکار پوشش می دهد. فقط در صورت رد شدن معافیت از آن استفاده کنید.",
+  "legal-procurement.portfolio.inbox": "تیم بررسی تامین کننده",
+  "legal-procurement.portfolio.blocked.title": "باغ میوه · ضمیمه قرارداد مفقود شده",
+  "legal-procurement.portfolio.blocked.update":
+    "حامل قول داد ظرف دو ساعت پاسخ دهد. در قرارداد امضا شده همچنان چهار ساعت مشخص شده است.",
+  "legal-procurement.portfolio.blocked.reply":
+    "خریدار پیوست اصلاح شده را بدون امضا پیدا کرد. چه کسی می تواند یک کپی با امضای هر دو طرف دریافت کند؟",
+  "legal-procurement.portfolio.blocked.steps.0": "قراردادهای خدمات را مقایسه کنید",
+  "legal-procurement.portfolio.blocked.steps.1": "درخواست ضمیمه امضا شده توسط هر دو طرف",
+  "legal-procurement.portfolio.blocked.steps.2": "زمان پاسخگویی توافق شده را بایگانی کنید",
+  "legal-procurement.portfolio.trial.title": "بسته بندی · مناقصه مشترک",
+  "legal-procurement.portfolio.trial.update":
+    "سه پیشنهاد اکنون همان پنج مشخصات را پوشش می دهند. اسپرد از 19 درصد به 6 درصد کاهش یافت.",
+  "legal-procurement.portfolio.trial.reply":
+    "هر سه پیشنهاد دهنده تایید کردند که قیمت شامل حمل و نقل می شود. من پاسخ های آنها را با مقایسه ذخیره کردم.",
+  "legal-procurement.portfolio.trial.steps.0": "پنج مشخصات را تراز کنید",
+  "legal-procurement.portfolio.trial.steps.1": "قیمت ها از جمله تحویل را بررسی کنید",
+  "legal-procurement.portfolio.trial.steps.2": "لیست تامین کنندگان منتخب را ارسال کنید",
+  "retail-ops.decision.title": "فروشگاه شرق · آخرین 30 سفارش",
+  "retail-ops.decision.question":
+    "پس از واگذاری سهام، فروشگاه شرق همچنان به 30 واحد نیاز دارد. مشتریان چگونه می توانند سفارشات خود را به موقع دریافت کنند؟",
+  "retail-ops.decision.options.0": "یک ون اضافه قبل از ساعت 18:00",
+  "retail-ops.decision.options.1": "پیشنهاد تحویل در فروشگاه ایستگاه",
+  "retail-ops.decision.finding":
+    "فروشگاه مشرق دارای 480 سفارش تایید شده و 450 واحد پس از واگذاری می باشد. فروشگاه در ایستگاه دقیقا 30 واحد موجود است.",
+  "retail-ops.decision.arguments.0":
+    "ون می تواند ساعت 16:20 حرکت کند. یک بار تحویل به همه 30 مشتری امکان می دهد محل تحویل خود را حفظ کنند.",
+  "retail-ops.decision.arguments.1":
+    "بسیاری از مشتریان در راه خانه از ایستگاه عبور می کنند. ما می‌توانیم به آن‌ها این انتخاب را پیشنهاد کنیم و تنها واحدهای باقی‌مانده را جابه‌جا کنیم.",
+  "retail-ops.decision.check":
+    "من سفارشات جدید را تا زمانی که هر پیکاپ دقیقاً یک رزرو انبار داشته باشد محدود خواهم کرد.",
+  "retail-ops.decision.steps.0": "30 واحد رزرو نشده را پیدا کنید",
+  "retail-ops.decision.steps.1": "30 پیکاپ آخر را برنامه ریزی کنید",
+  "retail-ops.decision.steps.2": "رزروها را در مقابل رسیدها بررسی کنید",
+  "retail-ops.decision.service": "فروشگاه شرق · وانت اضافه 30 عددی",
+  "retail-ops.decision.terms":
+    "هر ۳۰ قلم کالا در یک ون جا می‌گیرد. برای رسیدن به فروشگاه شرقی قبل از ساعت ۱۸:۰۰ باید تا ساعت ۱۶:۲۰ به واحد حمل‌ونقل خبر بدهیم.",
+  "retail-ops.portfolio.inbox": "تیم عملیات فروشگاه",
+  "retail-ops.portfolio.blocked.title": "فروشگاه جنوب · بازگردانده های گمشده",
+  "retail-ops.portfolio.blocked.update": "صندوق 18 بازده را نشان می دهد. فقط 15 کالا وارد انبار شد.",
+  "retail-ops.portfolio.blocked.reply":
+    "سه مورد رد و بدل شده به جایگاه نمایش رفتند. آیا تیم عصر می تواند برچسب های خود را اسکن کند؟",
+  "retail-ops.portfolio.blocked.steps.0": "تعداد سهام برگشتی",
+  "retail-ops.portfolio.blocked.steps.1": "ردیابی سه تگ تبادل",
+  "retail-ops.portfolio.blocked.steps.2": "دفتر برگشت را ببندید",
+  "retail-ops.portfolio.trial.title": "ریورساید · افتتاح فروشگاه موقت",
+  "retail-ops.portfolio.trial.update":
+    "افتتاحیه آزمایشی 260 بازدید کننده را جذب کرد. با جابجایی صندوق، زمان انتظار به چهار دقیقه کاهش یافت.",
+  "retail-ops.portfolio.trial.reply": "نشانه های جدید در جای خود هستند. من یک صندوق دوم را برای آخر هفته رزرو کردم.",
+  "retail-ops.portfolio.trial.steps.0": "فروشگاه موقت را آماده کنید",
+  "retail-ops.portfolio.trial.steps.1": "زمان انتظار در پرداخت را اندازه گیری کنید",
+  "retail-ops.portfolio.trial.steps.2": "کارمندان آخر هفته را تأیید کنید",
+  "consulting-agency.decision.title": "Helios · تغییر دامنه پروژه",
+  "consulting-agency.decision.question":
+    "حتی پس از استفاده مجدد از کار موجود، Helios به 18 ساعت اضافی نیاز دارد. چه چیزی را به مشتری ارائه دهیم؟",
+  "consulting-agency.decision.options.0": "هر دو کارگاه را نگه دارید و 18 ساعت اضافی شارژ کنید",
+  "consulting-agency.decision.options.1": "یک کارگاه را با یک بررسی کتبی جایگزین کنید",
+  "consulting-agency.decision.finding":
+    "ما اکنون 338 ساعت به جای 320 ساعت توافق شده تخمین می زنیم. تمام وقت اضافی برای هدایت کارگاه ها و پیگیری است.",
+  "consulting-agency.decision.arguments.0":
+    "هر دو منطقه می خواهند در مورد اولویت ها شخصا بحث کنند. من می توانم درخواست جداگانه ای برای ساعات اضافی ارسال کنم.",
+  "consulting-agency.decision.arguments.1":
+    "هر دو منطقه از یک برگه امتیازدهی استفاده می کنند. یک بررسی کتبی تمام 18 ساعت را حذف می کند.",
+  "consulting-agency.decision.check":
+    "قبل از رزرو هر یک از تسهیل کننده ها، موارد قابل تحویل را به صورت کتبی تأیید می کنم.",
+  "consulting-agency.decision.steps.0": "18 ساعت اضافی را جداگانه فهرست کنید",
+  "consulting-agency.decision.steps.1": "انتخاب کنید چه چیزی را به مشتری ارائه دهید",
+  "consulting-agency.decision.steps.2": "توافقنامه تغییر امضا شده را دریافت کنید",
+  "consulting-agency.decision.service": "Helios · قرارداد با تسهیلگر دوم",
+  "consulting-agency.decision.terms":
+    "تسهیل کننده را فقط در مقابل یک دستور تغییر امضا شده رزرو کنید. بررسی کتبی نیازی به پشتیبانی خارجی ندارد.",
+  "consulting-agency.portfolio.inbox": "تیم تحویل پروژه مشتری",
+  "consulting-agency.portfolio.blocked.title": "لومن · مصاحبه های از دست رفته",
+  "consulting-agency.portfolio.blocked.update":
+    "ما 16 مصاحبه از 20 مصاحبه را تکمیل کردیم. هر چهار شرکت کننده باقیمانده مدیران فروشگاه هستند.",
+  "consulting-agency.portfolio.blocked.reply":
+    "دو فروشگاه قبل از افتتاح قرار ملاقات گذاشتند. آیا می توانیم به هر فروشگاه یک مصاحبه کننده بفرستیم؟",
+  "consulting-agency.portfolio.blocked.steps.0": "رونوشت فهرست 16",
+  "consulting-agency.portfolio.blocked.steps.1": "مصاحبه با چهار مدیر فروشگاه را برنامه ریزی کنید",
+  "consulting-agency.portfolio.blocked.steps.2": "بررسی نتایج تحقیقات میدانی",
+  "consulting-agency.portfolio.trial.title": "اجلاس · کارگاه قیمت گذاری",
+  "consulting-agency.portfolio.trial.update":
+    "شش تیم سه پیشنهاد را آزمایش کردند. چهار گزینه میانی را برای ساعات پشتیبانی خود انتخاب کردند.",
+  "consulting-agency.portfolio.trial.reply":
+    "من دو پاسخ دیگر را جدا کردم. هر دو تیم خواهان قراردادهای کوتاه تری بودند.",
+  "consulting-agency.portfolio.trial.steps.0": "سه خلاصه پیشنهاد را آماده کنید",
+  "consulting-agency.portfolio.trial.steps.1": "شش جلسه با مشتریان برگزار کنید",
+  "consulting-agency.portfolio.trial.steps.2": "گزینه های قیمت گذاری را ارائه دهید",
+  "marketing-brand.decision.title": "جستجوی تبلیغات · ممیزی بازپرداخت",
+  "marketing-brand.decision.question":
+    "این آزمایش 340 سفارش ایجاد کرد، اما 28 بازپرداخت در انتظار است. چه زمانی باید نوع برنده را اعلام کنیم؟",
+  "marketing-brand.decision.options.0": "اکنون 312 سفارش تکمیل شده را گزارش دهید",
+  "marketing-brand.decision.options.1": "48 ساعت برای تایید بازپرداخت صبر کنید",
+  "marketing-brand.decision.finding": "لغو قبل از آزمون حذف شد. 28 درخواست بازپرداخت جدید پس از پرداخت وارد شد.",
+  "marketing-brand.decision.arguments.0":
+    "آخرین مهلت تبلیغات تا امشب بدون افزایش بودجه می توانیم رقم محافظه کارانه ای را گزارش کنیم.",
+  "marketing-brand.decision.arguments.1":
+    "گروه کنترل دوره بازپرداخت کامل را داشت. اگر اکنون متوقف شویم، دوره هایی با طول های مختلف را با هم مقایسه خواهیم کرد.",
+  "marketing-brand.decision.check":
+    "قبل از اینکه مشارکت خالص را مقایسه کنیم، هر بازپرداخت را با شناسه سفارش آن مطابقت می‌دهم.",
+  "marketing-brand.decision.steps.0": "28 بازپرداخت باز را تگ کنید",
+  "marketing-brand.decision.steps.1": "پایان آزمایش را تنظیم کنید",
+  "marketing-brand.decision.steps.2": "محاسبه مجدد سهم پس از بازپرداخت",
+  "marketing-brand.decision.service": "حسابرسی مستقل اسناد فروش",
+  "marketing-brand.decision.terms":
+    "بازبین هر دو گروه آزمون را در همان 48 ساعت آشتی خواهد داد. هزینه تبلیغات اضافی شامل نمی شود.",
+  "marketing-brand.portfolio.inbox": "تیم کمپین",
+  "marketing-brand.portfolio.blocked.title": "ویدیوی کمپین تابستانی · حقوق استفاده",
+  "marketing-brand.portfolio.blocked.update":
+    "از 12 صحنه، سه صحنه فقط برای رسانه های اجتماعی مجوز دارند. آنها همچنین در نسخه برای فروشگاه ها ظاهر می شوند.",
+  "marketing-brand.portfolio.blocked.reply":
+    "ضبط های جایگزین برای دو صحنه دارم. آیا استودیو می تواند دوباره از کلوزآپ فیلمبرداری کند؟",
+  "marketing-brand.portfolio.blocked.steps.0": "12 مجوز ویدئو را بررسی کنید",
+  "marketing-brand.portfolio.blocked.steps.1": "سه صحنه محدود شده را جایگزین کنید",
+  "marketing-brand.portfolio.blocked.steps.2": "نسخه را برای فروشگاه ها تأیید کنید",
+  "marketing-brand.portfolio.trial.title": "آزمایش ایمیل خوش آمدید",
+  "marketing-brand.portfolio.trial.update":
+    "ما 8000 ایمیل فرستادیم. موضوع کوتاه‌تر نرخ باز بودن را از 24% به 31% افزایش داد.",
+  "marketing-brand.portfolio.trial.reply":
+    "نرخ لغو اشتراک در هر دو گروه 0.2 درصد باقی ماند. پیش نمایش موبایل را هم چک کردم.",
+  "marketing-brand.portfolio.trial.steps.0": "لیست مشترکین را تقسیم کنید",
+  "marketing-brand.portfolio.trial.steps.1": "نرخ افتتاح و لغو اشتراک را مقایسه کنید",
+  "marketing-brand.portfolio.trial.steps.2": "ایمیل های خوش آمدگویی را به روز کنید",
+  "logistics-supply.decision.title": "اسکله بارگیری 3 · ظرفیت پشتیبان",
+  "logistics-supply.decision.question":
+    "تنها 16 فضای از 32 فضای پالت برای سفر برگشت تایید شده است. برای ساعت 17:30 چند کامیون اضافی رزرو کنیم؟",
+  "logistics-supply.decision.options.0": "شش کامیون رزرو کنید و با رسیدن راننده یکی را لغو کنید",
+  "logistics-supply.decision.options.1": "پنج کامیون رزرو کنید و 16 پالت را یک شبه جابجا کنید",
+  "logistics-supply.decision.finding": "16 فضای اول در دروازه دو قرار دارند. راننده دوم همچنان منتظر ورود است.",
+  "logistics-supply.decision.arguments.0":
+    "ما می توانیم کامیون ششم را تا ساعت 17:00 کنسل کنیم. پس از آن هزینه کامل سفر را پرداخت می کنیم.",
+  "logistics-supply.decision.arguments.1":
+    "کامیون شب دارای 16 فضای آزاد است. پالت‌ها یک ساعت بعد می‌رسند، هنوز در عرض چند ساعت.",
+  "logistics-supply.decision.check": "قبل از لغو یک کامیون پشتیبان، اسکن های گیت را با لیست محموله مقایسه می کنم.",
+  "logistics-supply.decision.steps.0": "16 فضای اول پالت را بررسی کنید",
+  "logistics-supply.decision.steps.1": "16 موقعیت آخر پالت را رزرو کنید",
+  "logistics-supply.decision.steps.2": "لاگ دروازه را با لیست محموله مقایسه کنید",
+  "logistics-supply.decision.service": "بارانداز 3 · رزرو کامیون ششم",
+  "logistics-supply.decision.terms":
+    "یک وسیله نقلیه 16 پالت موجود است. کنسلی تا ساعت 17:00 رایگان است، سپس تمام سفر قابل پرداخت است.",
+  "logistics-supply.portfolio.inbox": "هماهنگی حمل و نقل",
+  "logistics-supply.portfolio.blocked.title": "مسیر 7 · رسید تحویل گم شده است",
+  "logistics-supply.portfolio.blocked.update":
+    "از 64 تحویل، پنج مورد هنوز فاقد رسید امضا شده هستند. همان کامیون هر پنج تحویل را انجام داد.",
+  "logistics-supply.portfolio.blocked.reply":
+    "اسکنر راننده آفلاین بود. آیا انبار می تواند صف آپلود را قبل از صدور صورت حساب بررسی کند؟",
+  "logistics-supply.portfolio.blocked.steps.0": "مکان های تحویل را بررسی کنید",
+  "logistics-supply.portfolio.blocked.steps.1": "بازیابی پنج امضا",
+  "logistics-supply.portfolio.blocked.steps.2": "فایل صورتحساب را منتشر کنید",
+  "logistics-supply.portfolio.trial.title": "منطقه B · مسیر برداشت سفارش",
+  "logistics-supply.portfolio.trial.update": "مسیر جدید مسافت پیاده‌روی را از 820 به 610 متر در هر دسته سفارش کاهش داد.",
+  "logistics-supply.portfolio.trial.reply":
+    "ما 30 دسته را بدون افزایش خطا در انتخاب بررسی کردیم. شیفت شب همون نقشه قفسه رو میخواد.",
+  "logistics-supply.portfolio.trial.steps.0": "نقشه گذرگاه های راهرو",
+  "logistics-supply.portfolio.trial.steps.1": "اعتبار 30 دسته از سفارشات",
+  "logistics-supply.portfolio.trial.steps.2": "مسیر را با شیفت شب به اشتراک بگذارید",
+  "construction-engineering.decision.title": "BOQ-07 · گوشه غربی",
+  "construction-engineering.decision.question":
+    "ما هنوز برای 40 متر مربع پس از بازرسی مشترک فاقد امضا هستیم. چگونه ادعای 3400 دلار را تأیید کنیم؟",
+  "construction-engineering.decision.options.0": "امروز سکوی بالابر دیگری را برای اندازه گیری اجاره کنید",
+  "construction-engineering.decision.options.1": "بعد از برداشتن داربست اندازه گیری کنید",
+  "construction-engineering.decision.finding":
+    "هر دو طرف برای 1240 از 1280 متر مربع امضا کردند. 40 متر مربع آخر پشت داربست در ضلع غربی است.",
+  "construction-engineering.decision.arguments.0":
+    "نقشه برداران همچنان در محل هستند. یک سکوی بالابر دیگر می تواند قبل از خروج آنها به گوشه برسد.",
+  "construction-engineering.decision.arguments.1":
+    "داربست ها تا دو روز دیگر برداشته می شوند. اکنون می توانیم منطقه مورد توافق را تأیید کنیم و از اجاره دیگری اجتناب کنیم.",
+  "construction-engineering.decision.check":
+    "من گوشه غربی را از گواهی حذف می کنم تا زمانی که هر دو طرف برگه اندازه گیری را امضا کنند.",
+  "construction-engineering.decision.steps.0": "40 متر مربع را در نقشه نما علامت گذاری کنید",
+  "construction-engineering.decision.steps.1": "اندازه گیری ها را در گوشه غربی برنامه ریزی کنید",
+  "construction-engineering.decision.steps.2": "اندازه گیری های امضا شده را به BOQ-07 وصل کنید",
+  "construction-engineering.decision.service": "گوشه غربی · اجاره سکوی اضافی",
+  "construction-engineering.decision.terms":
+    "قیمت یک بعد از ظهر با اپراتور پوشش می دهد. اگر اندازه گیری ها را به تعویق انداختیم، اجاره را تمدید نکنید.",
+  "construction-engineering.portfolio.inbox": "هماهنگی محل ساخت و ساز",
+  "construction-engineering.portfolio.blocked.title": "برج B · تعارض نصب سقف",
+  "construction-engineering.portfolio.blocked.update":
+    "بررسی نشان داد که بین کانال و سینی کابل در سطح شش همپوشانی 60 میلی متری وجود دارد.",
+  "construction-engineering.portfolio.blocked.reply":
+    "تیم سقف منتظر است. آیا هر دو تیم می توانند مقطع مشابهی را علامت بزنند؟",
+  "construction-engineering.portfolio.blocked.steps.0": "همپوشانی را اندازه بگیرید",
+  "construction-engineering.portfolio.blocked.steps.1": "نقشه مقطع را هماهنگ کنید",
+  "construction-engineering.portfolio.blocked.steps.2": "تایید طراحی را دریافت کنید",
+  "construction-engineering.portfolio.trial.title": "لابی · نمونه سنگ",
+  "construction-engineering.portfolio.trial.update": "مالک پانل B را پس از دیدن هر سه نمونه در نور شب انتخاب کرد.",
+  "construction-engineering.portfolio.trial.reply":
+    "من و تامین کننده یک نمونه مرجع را مهر و موم کردیم. شماره دسته در پشت است.",
+  "construction-engineering.portfolio.trial.steps.0": "سه نمونه نصب کنید",
+  "construction-engineering.portfolio.trial.steps.1": "انتخاب مالک را ثبت کنید",
+  "construction-engineering.portfolio.trial.steps.2": "لیست مواد تکمیلی را صادر کنید",
+  "healthcare-clinic.decision.title": "دستکش · تحویل جزئی",
+  "healthcare-clinic.decision.question":
+    "ما فقط 12 باکس از 18 جعبه را پذیرفتیم. چگونه 12 جعبه ای را که هنوز برای رسیدن به 120 نیاز داریم بدست آوریم؟",
+  "healthcare-clinic.decision.options.0": "همین الان دو کارتن ده تایی سفارش دهید",
+  "healthcare-clinic.decision.options.1": "یک کارتن سفارش دهید و شش جعبه آخر را علامت بزنید",
+  "healthcare-clinic.decision.finding":
+    "96 باکس داشتیم و 12 باکس دیگر پذیرفتیم. برچسب روی شش جعبه با لیست بسته بندی متفاوت است. آن جعبه ها را کنار گذاشتیم.",
+  "healthcare-clinic.decision.arguments.0":
+    "هر کارتن حاوی ده جعبه است. دو کارتن بدون احتساب جعبه های مورد بحث، مجموع را به 128 می رساند.",
+  "healthcare-clinic.decision.arguments.1":
+    "تامین کننده می تواند لیست بسته بندی را قبل از مهلت بعدی اصلاح کند. اگر هر شش جعبه را بپذیریم، یک کارتن بیشتر ما را به 124 می رساند.",
+  "healthcare-clinic.decision.check":
+    "من فقط مقادیر امضا شده را ثبت می‌کنم و شش جعبه را تا زمان تأیید، خارج از موجودی در دسترس نگه می‌دارم.",
+  "healthcare-clinic.decision.steps.0": "شش جعبه بی همتا را از هم جدا کنید",
+  "healthcare-clinic.decision.steps.1": "تأیید کنید که چه تعداد کارتن باید سفارش دهید",
+  "healthcare-clinic.decision.steps.2": "برگه بسته بندی اصلاح شده را تطبیق دهید",
+  "healthcare-clinic.decision.service": "دستکش · تحویل کارتن دوم",
+  "healthcare-clinic.decision.terms":
+    "اگر نتوانیم شش جعبه را قبل از موعد مقرر بپذیریم، قیمت شامل تحویل جداگانه کارتن دوم می شود.",
+  "healthcare-clinic.portfolio.inbox": "تیم پذیرش",
+  "healthcare-clinic.portfolio.blocked.title": "بال غربی · رزرو اتاق های متناقض",
+  "healthcare-clinic.portfolio.blocked.update":
+    "دو تیم اتاق 5 را برای همان صبح رزرو کردند. اتاق 8 برای تعمیر بسته است.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "اتاق معاینه ۳ بعد از ساعت ۱۰ در دسترس است. آیا پذیرش می‌تواند پیش از ارسال یادآوری، زمان‌های جدید را تأیید کند؟",
+  "healthcare-clinic.portfolio.blocked.steps.0": "رزرو دوبل را علامت گذاری کنید",
+  "healthcare-clinic.portfolio.blocked.steps.1": "اتاق تعویض را تایید کنید",
+  "healthcare-clinic.portfolio.blocked.steps.2": "برنامه زمانبندی اصلاح شده را منتشر کنید",
+  "healthcare-clinic.portfolio.trial.title": "پذیرش · تست علائم جدید",
+  "healthcare-clinic.portfolio.trial.update":
+    "از آنجایی که تابلوها را جابه‌جا کردیم، درخواست‌های روزانه برای مسیرها از 36 به 14 کاهش یافت.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "داوطلبان خروجی آسانسور را نیز بررسی کردند. نقشه جدید دارای حروف بزرگ است و از هر دو در قابل مشاهده است.",
+  "healthcare-clinic.portfolio.trial.steps.0": "محل گم شدن بازدیدکنندگان را مشخص کنید",
+  "healthcare-clinic.portfolio.trial.steps.1": "علائم جدید را تست کنید",
+  "healthcare-clinic.portfolio.trial.steps.2": "نقشه را به پذیرش تحویل دهید",
+  "education-training.decision.title": "تجزیه و تحلیل داده ها · برنامه کلاسی عملی",
+  "education-training.decision.question":
+    "دو نفر از چهار دانش آموز در حال تغییر گروه در حال حاضر یک کلاس اجباری در همان زمان. چگونه همه 54 دانش آموز می توانند شرکت کنند؟",
+  "education-training.decision.options.0": "تمدید جلسه عملی برای دو دانش آموز",
+  "education-training.decision.options.1": "دو مبادله داوطلبانه بین گروه ها ترتیب دهید",
+  "education-training.decision.finding":
+    "ما 50 مکان و دو انتقال قطعی داریم. دو دانشجوی دیگر نمی توانند سمینار مورد نیاز خود را از دست بدهند.",
+  "education-training.decision.arguments.0":
+    "دو کامپیوتر در ساعت 18:00 در دسترس است. یک مربی می تواند همان تمرین را در آن شب نظارت کند.",
+  "education-training.decision.arguments.1":
+    "دو دانش آموز در گروه اصلی در مورد تعویض سوال کردند. قبل از اینکه کلاس اضافه کنیم، می‌توانم هر دو برنامه را بررسی کنم.",
+  "education-training.decision.check":
+    "من بررسی می کنم که هر دانش آموز یک بار در لیست نهایی ظاهر شود و یک ایستگاه کاری اختصاص داده شده باشد.",
+  "education-training.decision.steps.0": "تضادهای جدول زمانی را پیدا کنید",
+  "education-training.decision.steps.1": "دو مکان جایگزین رزرو کنید",
+  "education-training.decision.steps.2": "54 تکلیف ایستگاه کاری فردی را تأیید کنید",
+  "education-training.decision.service": "تجزیه و تحلیل داده ها · جلسه تدریس خصوصی",
+  "education-training.decision.terms":
+    "معلم شبانه بر دو ایستگاه کاری نظارت خواهد کرد و همان تمرین را درجه بندی می کند. اگر هر دو دانش‌آموز بتوانند گروه را تغییر دهند لغو کنید.",
+  "education-training.portfolio.inbox": "هماهنگی تدریس",
+  "education-training.portfolio.blocked.title": "ترم بهار · بررسی پروژه",
+  "education-training.portfolio.blocked.update": "ما 24 تیم و 20 انتصاب بررسی داریم. چهار تیم آخر یک مربی مشترک دارند.",
+  "education-training.portfolio.blocked.reply":
+    "هیئت منصفه دوم می تواند از دو شروع شود. آیا می توانیم یک اتاق با پروژکتور قرض بگیریم؟",
+  "education-training.portfolio.blocked.steps.0": "تعداد قرارهای بازبینی موجود",
+  "education-training.portfolio.blocked.steps.1": "اتاق دوم را رزرو کنید",
+  "education-training.portfolio.blocked.steps.2": "به تمام 24 تیم اطلاع دهید",
+  "education-training.portfolio.trial.title": "دوره نویسندگی · بازخورد همتایان",
+  "education-training.portfolio.trial.update":
+    "همه 32 پیش نویس دو بررسی دریافت کردند. دانش آموزان در 56 مورد از 64 نظر مثال زدند.",
+  "education-training.portfolio.trial.reply":
+    "من شش نمونه را ناشناس گذاشتم. مربیان می توانند از آنها در کلاس بعدی استفاده کنند.",
+  "education-training.portfolio.trial.steps.0": "داوران را به صورت جفت تعیین کنید",
+  "education-training.portfolio.trial.steps.1": "64 نظر را بخوانید",
+  "education-training.portfolio.trial.steps.2": "شش مثال آموزشی را به اشتراک بگذارید",
+  "simulated-company.decision.title": "Globex · رزرو مجوزها",
+  "simulated-company.decision.question":
+    "Globex تعداد ۲۵۰ مجوز را تأیید کرده و ۵۰ مجوز ذخیره می‌خواهد. چطور در ماه نوامبر به‌موقع راه‌اندازی کنیم؟",
+  "simulated-company.decision.options.0": "250 مجوز رزرو کنید و در صورت نیاز بیشتر اضافه کنید",
+  "simulated-company.decision.options.1": "300 مجوز رزرو کنید و 50 مجوز را غیرفعال نگه دارید",
+  "simulated-company.decision.finding":
+    "این لیست 250 نام دارد. دفتر دوم ممکن است در روز راه اندازی بپیوندد، اما دستور 50 مجوز اضافی هنوز امضا نشده است.",
+  "simulated-company.decision.arguments.0":
+    "مشتری می تواند یک روز برای مجوزهای بیشتر صبر کند. من از پرداخت هزینه برای ظرفیتی که ممکن است هرگز استفاده نکنیم اجتناب می کنم.",
+  "simulated-company.decision.arguments.1":
+    "هر دو دفتر به طور همزمان آموزش دارند. رزرو به ما امکان می دهد به محض دریافت سفارش، مجوزهای اضافی را فعال کنیم.",
+  "simulated-company.decision.check": "من 50 مجوز اختیاری را از فاکتور حذف خواهم کرد. رزرو یک سفارش امضا شده نیست.",
+  "simulated-company.decision.steps.0": "لیست 250 کاربر را تأیید کنید",
+  "simulated-company.decision.steps.1": "تعداد مجوزهای رزرو را انتخاب کنید",
+  "simulated-company.decision.steps.2": "مجوزهای فعال شده را در برابر سفارش امضا شده بررسی کنید",
+  "simulated-company.decision.service": "Globex · رزرو ۵۰ مجوز اضافی",
+  "simulated-company.decision.terms":
+    "تأمین‌کننده می‌تواند ۵۰ مجوز غیرفعال را برای ۴۸ ساعت رزرو کند. حتی اگر Globex نپذیرد باید هزینه رزرو را بپردازیم.",
+  "simulated-company.portfolio.inbox": "خدمات مشتریان سازمانی",
+  "simulated-company.portfolio.blocked.title": "مریدین · عرضه تک ثبت نام",
+  "simulated-company.portfolio.blocked.update":
+    "از 400 حساب، 380 حساب آماده است. 20 باقی مانده هنوز از دامنه قدیمی شرکت فرعی استفاده می کنند.",
+  "simulated-company.portfolio.blocked.reply":
+    "من حساب های آسیب دیده را تقسیم کردم. آیا تیم دایرکتوری می تواند آدرس های جدید را قبل از راه اندازی تایید کند؟",
+  "simulated-company.portfolio.blocked.steps.0": "پایلوت 400 اکانت را اجرا کنید",
+  "simulated-company.portfolio.blocked.steps.1": "20 آدرس را تطبیق دهید",
+  "simulated-company.portfolio.blocked.steps.2": "تأیید دسترسی برای هر دفتر",
+  "simulated-company.portfolio.trial.title": "بیکن · بررسی فصلی",
+  "simulated-company.portfolio.trial.update":
+    "پس از برگزاری کارگاه ها، استفاده هفتگی از 54 درصد به 81 درصد افزایش یافت. اکنون هر سه دفتر جلسات خود را برگزار می کنند.",
+  "simulated-company.portfolio.trial.reply":
+    "مشتری موافقت کرد که طرح آموزشی را به صورت داخلی به اشتراک بگذارد. یادداشت های سرنخ های منطقه ای را اضافه کردم.",
+  "simulated-company.portfolio.trial.steps.0": "مصرف اولیه را اندازه گیری کنید",
+  "simulated-company.portfolio.trial.steps.1": "هر سه دفتر را بررسی کنید",
+  "simulated-company.portfolio.trial.steps.2": "ارائه طرح سه ماهه آینده",
   "team.marker": "نمایشی",
   "team.greeting": "خوش آمدید! {brief}",
   "team.spreadsheet": "این هم صفحه‌گسترده. «{focus}» در ردیف ۳ است. F3 را تغییر دهید و جمع‌ها را مقایسه کنید.",
@@ -1007,9 +1537,6 @@ export default {
   "team.decision": "صدور صورتحساب را تا تأیید کتبی تاریخ شروع از سوی واحد حقوقی متوقف کنید.",
   "team.check": "پیش از صدور صورتحساب تعداد ۲۵۰ جایگاه را با مشتری بررسی کنید.",
   "team.owner": "فروش تعداد جایگاه‌ها را از Globex تأیید می‌گیرد. امور مالی تاریخ شروع را با واحد حقوقی بررسی می‌کند.",
-  "team.request": "دو نمایشگر برای اتاق جلسه",
-  "team.requestKind": "تجهیزات",
-  "team.requestReason": "نمایشگر قبلی وسط جلسهٔ بازبینی دیروز خاموش شد. این دو روی پایه‌های فعلی نصب می‌شوند.",
   "team.trip": "بلیت قطار برای دیدار مشتری",
   "team.tripKind": "سفر",
   "team.tripReason": "چهار نفریم و همان روز برمی‌گردیم. قیمت پیش‌خرید امشب تمام می‌شود و بعد تقریباً دو برابر است.",
@@ -1017,52 +1544,28 @@ export default {
   "team.lunchKind": "پذیرایی",
   "team.lunchReason": "چهارده نفر از ده تا چهار، دو نفر گیاه‌خوارند. آشپزخانه تا فردا ظهر تعداد را لازم دارد.",
   "team.bookRoom": "رزرو اتاق برای کارگاه",
-  "team.sendNotes": "فرستادن یادداشت‌های هفتهٔ گذشته",
   "team.standUp": "جلسهٔ کوتاه روزانه",
   "team.oneOnOne": "گفت‌وگوی دونفره با {name}",
   "team.planning": "برنامه‌ریزی هفتهٔ آینده",
-  "team.website": "وب‌سایت جدید",
-  "team.websiteOutline": "توافق روی ساختار",
-  "team.websitePages": "نوشتن صفحه‌ها",
-  "team.websiteTrial": "آزمایش با پنج مشتری",
-  "team.websiteLive": "انتشار",
-  "team.websiteRead": "یک بار دیگر خواندن صفحهٔ اصلی جدید",
-  "team.websiteNote": "نوشتن اطلاعیهٔ روز انتشار",
-  "team.newcomers": "همکاران جدید",
   "team.newcomersList": "توافق روی فهرست کارها",
   "team.newcomersAccounts": "آماده شدن میزها و حساب‌ها",
   "team.newcomersStart": "شروع گروه اول",
   "team.newcomersReview": "مرور پس از یک ماه",
-  "team.newcomersGuide": "پرسیدن اینکه چه کسی همراه تازه‌واردها باشد",
   "team.newcomersLunch": "برنامه‌ریزی اولین ناهار مشترک",
   "team.leave": "دو روز مرخصی",
   "team.leaveReason": "کارهای بازم را تحویل داده‌ام و در این دو روز چیزی سررسید ندارد. با تلفن در دسترسم.",
-  "team.translation": "ترجمهٔ وب‌سایت جدید",
-  "team.translationReason":
-    "نوزده صفحه به سه زبان، یک هفته پیش از راه‌اندازی آماده می‌شود. مترجم همان مترجم نسخهٔ قبل است.",
-  "team.budget": "بودجهٔ سال آینده",
   "team.budgetTeams": "ارقام همهٔ تیم‌ها",
   "team.budgetDraft": "نوشتن پیش‌نویس اول",
   "team.budgetTalk": "بحث دربارهٔ پیش‌نویس",
   "team.budgetFinal": "تأیید نهایی",
-  "team.budgetRead": "خواندن پیش‌نویس اول بودجه",
   "team.budgetSend": "فرستادن بودجهٔ نهایی برای همه",
-  "team.customerCall": "تماس با مشتری",
   "team.customerVisit": "بازدید از مشتری",
   "team.designReview": "بررسی طراحی",
   "team.interview": "مصاحبه",
   "team.teamLunch": "ناهار با همکاران جدید",
   "team.workshop": "کارگاه",
-  "team.openDemo": "نمایش برای همه",
   "team.lookBack": "مرور هفته",
-  "team.homeReady": "صفحهٔ اصلی جدید روی نشانی آزمایشی است. لطفاً با گوشی امتحانش کنید.",
-  "team.homeFast": "خیلی سریع‌تر شده. تصویر بالا فوراً می‌آید.",
-  "team.homeFound": "سه نفر از پنج مشتری قیمت‌ها را بدون کمک پیدا کردند.",
-  "team.homeMissed": "دو نفر دیگر در بخش پشتیبانی دنبالش گشتند. آنجا هم پیوند قیمت‌ها را بگذاریم؟",
-  "team.homeLinked": "فکر خوبی است. پیوند را گذاشتم.",
-  "team.homeGo": "پس همه چیز آماده است. شما تأیید کنید تا اعلان راه‌اندازی را بنویسم.",
   "team.lunchNote": "چهارده نفریم. همین که تأیید کنید سفارش می‌دهم.",
-  "team.requestNote": "تا رسیدن نمایشگرها یک پروژکتور امانت گرفته‌ام.",
   "team.tripNote": "مشتری آن روز از ساعت دو وقت دارد. اسلایدهای جدید را می‌آورم.",
   "team.handoff": "پیش از صدور صورتحساب تأییدیهٔ امضاشده را به سفارش پیوست کنید.",
   "team.comparison": "تغییر یک‌ماهه برای ۲۵۰ جایگاه ۱۳٬۷۵۰ دلار و برای ۳۰۰ جایگاه ۱۶٬۵۰۰ دلار اختلاف ایجاد می‌کند.",

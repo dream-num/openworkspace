@@ -975,6 +975,534 @@ export default {
   "education-training.case.row.5": "디자인",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "마케팅",
+  "team.briefing.budget": "{vendor} 서비스 예산",
+  "team.briefing.budgetNote": "‘{service}’ 견적 금액 {amount}달러를 기준으로 내년에도 발생할 비용을 확인하세요.",
+  "team.briefing.compare": "{vendor}에 정기 비용 확인",
+  "team.briefing.training": "업무 참관 · {role}",
+  "team.briefing.exercise":
+    "{name} 님이 새 팀에 ‘{title}’ 진행 과정을 설명합니다. 각자 자신의 말로 인수인계 절차를 설명해 보도록 하세요.",
+  "team.briefing.rehearsal": "{name} 님과 인수인계 연습",
+  "team.briefing.quoted": "{vendor} 견적서 수령",
+  "team.briefing.title": "‘{title}’ 슬라이드 번역",
+  "team.briefing.terms":
+    "견적에는 슬라이드 6장과 발표자 노트가 포함됩니다. 번역본을 보내기 전에 통합 문서와 수치가 일치하는지 확인하세요.",
+  "small-team.decision.title": "초대 단계에서 멈춘 여섯 팀",
+  "small-team.decision.question":
+    "초대에 어려움을 겪는 여섯 팀 중 첫 시연에는 세 팀만 참여할 수 있습니다. 어느 팀부터 도울까요?",
+  "small-team.decision.options.0": "오늘 밤 체험 기간이 끝나는 세 팀",
+  "small-team.decision.options.1": "협력자가 온라인에 있는 세 팀",
+  "small-team.decision.finding":
+    "초대 메일 세 통이 반송됐습니다. 나머지 세 통은 도착했지만 공동작업자들이 개인 작업공간을 열었습니다.",
+  "small-team.decision.arguments.0":
+    "새 이메일 주소가 있습니다. 내일 이 세 팀은 평가판 작업 영역에 대한 액세스 권한을 잃게 됩니다.",
+  "small-team.decision.arguments.1":
+    "이제 다른 세 명의 공동작업자에게 전화를 걸어 언제 공유 파일에 액세스할 수 없는지 알아볼 수 있습니다.",
+  "small-team.decision.check":
+    "초대장을 받는 것은 첫 번째 단계일 뿐입니다. 버전 기록에서 두 번째 사람의 편집 내용을 확인하겠습니다.",
+  "small-team.decision.steps.0": "6개의 초대 링크 추적",
+  "small-team.decision.steps.1": "두 세션의 순서 설정",
+  "small-team.decision.steps.2": "6명의 공동작업자의 편집 내용을 확인합니다.",
+  "small-team.decision.service": "두 번째 교육 세션에 대한 실시간 지원",
+  "small-team.decision.terms":
+    "오늘 밤에는 트레이너가 두 번째 그룹을 담당할 수 있습니다. 참석하는 팀에 대해서만 비용을 지불하세요.",
+  "small-team.portfolio.inbox": "고객 온보딩 팀",
+  "small-team.portfolio.blocked.title": "Atlas · 연락처 가져오기",
+  "small-team.portfolio.blocked.update":
+    "연락처 1,000개 중 980개를 가져왔습니다. 마지막 20명은 이메일 주소를 공유합니다.",
+  "small-team.portfolio.blocked.reply":
+    "이들은 같은 회사의 지점입니다. 매장 번호를 사용하여 두 연락처 이름을 모두 유지할 수 있나요?",
+  "small-team.portfolio.blocked.steps.0": "테스트 가져오기 실행",
+  "small-team.portfolio.blocked.steps.1": "20개의 지점 기록을 일치시키세요",
+  "small-team.portfolio.blocked.steps.2": "1000개의 연락처를 모두 확인하세요.",
+  "small-team.portfolio.trial.title": "셀프서비스 설정 가이드",
+  "small-team.portfolio.trial.update":
+    "테스터 10명 중 8명은 전화도 없이 설정을 완료했습니다. 지난주에는 단 3명만이 그랬습니다.",
+  "small-team.portfolio.trial.reply": "전화를 건 두 사람은 휴대전화였다. 빠진 걸음을 휴대폰으로 녹음했어요.",
+  "small-team.portfolio.trial.steps.0": "설정의 처음 5분을 문서화하세요.",
+  "small-team.portfolio.trial.steps.1": "10번의 테스트 실행 보기",
+  "small-team.portfolio.trial.steps.2": "휴대폰용 설정 가이드 게시",
+  "finance.decision.title": "S-418 · 미확인 차액",
+  "finance.decision.question": "S-418 대사 후에도 700달러의 차액이 남습니다. 마감 전에 어떤 증빙을 먼저 요청할까요?",
+  "finance.decision.options.0": "급여에 대한 은행 확인 · 500 USD",
+  "finance.decision.options.1": "환불 일괄 세부정보 · 200 USD",
+  "finance.decision.finding":
+    "두 번째 은행 명세서를 확인했습니다. 급여가 500 USD 부족하고 환급 금액이 총액 200 USD를 초과합니다. 우리는 두 가지 차이점을 별도로 조사해야 합니다.",
+  "finance.decision.arguments.0": "은행은 정오 이전에 마지막 요청을 수락할 것입니다. 급여 차이가 더 큽니다.",
+  "finance.decision.arguments.1":
+    "환불 제공업체는 정오에 새로운 일괄 처리를 시작합니다. 여전히 원래 거래 번호를 검색할 수 있습니다.",
+  "finance.decision.check": "계좌를 폐쇄하기 전에 두 항목에 대한 별도의 서류가 나올 때까지 기다리겠습니다.",
+  "finance.decision.steps.0": "일치하지 않는 두 계정을 격리합니다.",
+  "finance.decision.steps.1": "어떤 서류를 먼저 요청할지 결정하세요",
+  "finance.decision.steps.2": "차액이 0이 될 때까지 두 계정을 조정합니다.",
+  "finance.decision.service": "급여에 대한 긴급 은행 확인",
+  "finance.decision.terms":
+    "은행은 마감 전에 서명된 급여 확인서를 반환하는 경우에만 비용을 청구합니다. 표준 사본은 내일 도착합니다.",
+  "finance.portfolio.inbox": "거래 내역 대사팀",
+  "finance.portfolio.blocked.title": "리버사이드 · 할당되지 않은 결제",
+  "finance.portfolio.blocked.update":
+    "은행은 Riverside로부터 42,000달러를 받았습니다. 지불 통지에는 36000 USD만 기재되어 있습니다.",
+  "finance.portfolio.blocked.reply":
+    "6000 USD의 차이가 보증금과 일치합니다. 계정을 폐쇄하기 전에 영업팀이 서명된 주문을 받을 수 있나요?",
+  "finance.portfolio.blocked.steps.0": "은행 거래 확인",
+  "finance.portfolio.blocked.steps.1": "예금 증거 확보",
+  "finance.portfolio.blocked.steps.2": "서스펜스 계정 지우기",
+  "finance.portfolio.trial.title": "월별 마감 · 중복 청구서",
+  "finance.portfolio.trial.update":
+    "우리는 320개의 송장을 확인하고 7개 쌍을 표시했습니다. 재발행된 영수증은 5개입니다.",
+  "finance.portfolio.trial.reply": "나머지 두 쌍을 원래 주장과 일치시켰습니다. 두 중복 항목 모두 보류 중입니다.",
+  "finance.portfolio.trial.steps.0": "비용 기록부 로드",
+  "finance.portfolio.trial.steps.1": "7개의 송장 쌍 추적",
+  "finance.portfolio.trial.steps.2": "불일치 목록 승인",
+  "manufacturing.decision.title": "412번 생산 로트 · 일련번호 추적",
+  "manufacturing.decision.question":
+    "412번 로트 작업 시간이 18분 남았는데 라벨 6장이 읽히지 않습니다. 어떻게 확인할까요?",
+  "manufacturing.decision.options.0": "두 사람이 작업 지시서와 대조 · 15분",
+  "manufacturing.decision.options.1": "트레이 전체 재스캔 · 25분",
+  "manufacturing.decision.finding":
+    "워크스테이션이 두 대인 경우 수리 시간은 180분 중 162분이 소요됩니다. 트레이 B3의 라벨 6개가 흐려졌습니다.",
+  "manufacturing.decision.arguments.0":
+    "새겨진 일련번호를 읽을 수 있습니다. 두 사람이 작업 지시와 대조하여 확인할 수 있으며 아직 3분 남았습니다.",
+  "manufacturing.decision.arguments.1":
+    "새로 스캔하면 모든 부분에 대한 기록이 제공됩니다. 다음 교대조는 마지막 7분을 완료해야 합니다.",
+  "manufacturing.decision.check": "품질팀이 모든 일련번호를 승인할 때까지 412번 로트의 출하를 보류하세요.",
+  "manufacturing.decision.steps.0": "읽을 수 없는 라벨 6개를 분리하세요.",
+  "manufacturing.decision.steps.1": "트레이 B3의 추적 방법을 선택하세요.",
+  "manufacturing.decision.steps.2": "서명된 일련번호 목록 보관",
+  "manufacturing.decision.service": "배치 412 · 모바일 스캐너 대여",
+  "manufacturing.decision.terms":
+    "모바일 스캐너는 25분 안에 전체 트레이를 읽을 수 있습니다. 가격에는 일련번호 보고서와 교대 인계 비용이 포함됩니다.",
+  "manufacturing.portfolio.inbox": "품질 및 장비팀",
+  "manufacturing.portfolio.blocked.title": "2생산라인 · 스핀들 진동",
+  "manufacturing.portfolio.blocked.update":
+    "공구 교환 후 진동은 2.1mm/s에서 4.8mm/s로 증가했습니다. 우리는 생산라인을 중단했습니다.",
+  "manufacturing.portfolio.blocked.reply":
+    "예비 스핀들이 여기에 있습니다. 유지보수를 통해 이전 근무조의 진동 로그를 가져올 수 있습니까?",
+  "manufacturing.portfolio.blocked.steps.0": "급격한 진동 증가를 기록합니다.",
+  "manufacturing.portfolio.blocked.steps.1": "두 교대근무를 유지보수 팀과 비교",
+  "manufacturing.portfolio.blocked.steps.2": "생산 재개 허가 획득",
+  "manufacturing.portfolio.trial.title": "2차 공급업체 · 가스켓 테스트",
+  "manufacturing.portfolio.trial.update":
+    "개스킷 200개 모두 누출 테스트를 통과했습니다. 우리는 원래 공급업체와 동일한 테스트 장비를 사용했습니다.",
+  "manufacturing.portfolio.trial.reply":
+    "각 샘플에 금형 캐비티 번호를 표시했습니다. 구매자는 테스트 주문을 하기 전에 서명된 보고서가 필요합니다.",
+  "manufacturing.portfolio.trial.steps.0": "테스트 장비 검증",
+  "manufacturing.portfolio.trial.steps.1": "200개 샘플의 누출 여부를 확인하세요.",
+  "manufacturing.portfolio.trial.steps.2": "테스트 배치 보고서에 서명",
+  "engineering.decision.title": "결제 · 빈 캐시로 테스트하기",
+  "engineering.decision.question":
+    "업데이트는 추가 오류를 320에서 40으로 줄입니다. 다음 15분 안에 어떤 테스트를 실행해야 합니까?",
+  "engineering.decision.options.0": "트래픽의 5%로 콜드 스타트를 반복합니다.",
+  "engineering.decision.options.1": "반복되는 요청을 별도의 복제본으로 격리",
+  "engineering.decision.finding":
+    "전체 캐시로 테스트가 통과되었습니다. 다시 시작한 후에도 가끔 첫 번째 결제가 실패하는 경우가 있습니다.",
+  "engineering.decision.arguments.0":
+    "테스트 캐시를 지우고 동일한 요청을 재생할 수 있습니다. 그런 다음 두 테스트 기간을 비교할 수 있습니다.",
+  "engineering.decision.arguments.1":
+    "반복되는 요청에는 동일한 ID가 있습니다. 별도의 복제본은 동일한 장바구니를 두 번 계산했는지 알려줍니다.",
+  "engineering.decision.check": "모든 엔드포인트가 두 번의 연속 테스트를 통과할 때까지 트래픽을 5%로 유지합니다.",
+  "engineering.decision.steps.0": "첫 번째 결제 실패 기록",
+  "engineering.decision.steps.1": "테스트 환경 선택",
+  "engineering.decision.steps.2": "각 엔드포인트에 대한 두 가지 성공적인 테스트 비교",
+  "engineering.decision.service": "결제를 위한 격리된 테스트 환경",
+  "engineering.decision.terms":
+    "가격에는 익명화된 로그가 포함된 두 가지 테스트에 대한 전용 복제본이 포함됩니다. 테스트 후 복제본을 삭제합니다.",
+  "engineering.portfolio.inbox": "소프트웨어 출시팀",
+  "engineering.portfolio.blocked.title": "모바일 · 오프라인 동기화",
+  "engineering.portfolio.blocked.update": "50개의 오프라인 편집 중 2개는 기차가 터널을 떠난 후 두 번 나타났습니다.",
+  "engineering.portfolio.blocked.reply":
+    "첫 번째 확인이 도착하기 전에 두 수정 사항이 모두 다시 전송되었습니다. Android에서 지연을 재현할 수 있나요?",
+  "engineering.portfolio.blocked.steps.0": "재접속 시 로그 기록",
+  "engineering.portfolio.blocked.steps.1": "지연된 확인을 재현",
+  "engineering.portfolio.blocked.steps.2": "편집당 하나의 쓰기 확인",
+  "engineering.portfolio.trial.title": "소프트웨어 빌드 · 병렬 테스트",
+  "engineering.portfolio.trial.update":
+    "테스트를 분할한 후 40회 실행 시 평균 빌드 시간이 18분에서 11분으로 단축되었습니다.",
+  "engineering.portfolio.trial.reply":
+    "4개 프로세스 모두 메모리 제한 미만으로 유지되었습니다. 가장 느린 테스트의 로그를 저장했습니다.",
+  "engineering.portfolio.trial.steps.0": "테스트 그룹 균형 유지",
+  "engineering.portfolio.trial.steps.1": "40개 빌드의 성능 측정",
+  "engineering.portfolio.trial.steps.2": "새 빌드 대기열 배포",
+  "sales-support.decision.title": "Bluepeak · 수출 검증",
+  "sales-support.decision.question":
+    "Bluepeak는 200개의 라이선스를 검토하기 전에 한 번의 테스트 시간을 가집니다. 어떤 내보내기로 수정 사항이 확인되나요?",
+  "sales-support.decision.options.0": "실패한 원본 보고서 · 80000행",
+  "sales-support.decision.options.1": "가장 바쁜 달 · 120000행",
+  "sales-support.decision.finding": "이제 80000개 행 내보내기가 작동합니다. 고객이 월말에 더 큰 샘플을 보냈습니다.",
+  "sales-support.decision.arguments.0":
+    "구매팀에서는 원본 사고 보고서와 서명된 비교를 원합니다. 각 행을 개별적으로 확인할 수 있습니다.",
+  "sales-support.decision.arguments.1":
+    "다음 월간 보고서는 더 커질 것입니다. 고객이 사용하기 전에 감독 테스트에서 한계를 찾는 것을 선호합니다.",
+  "sales-support.decision.check": "고객이 수출을 승인할 때까지 갱신 확률을 40%로 유지하겠습니다.",
+  "sales-support.decision.steps.0": "두 개의 내보내기 샘플 수집",
+  "sales-support.decision.steps.1": "승인 테스트를 위한 데이터에 동의합니다.",
+  "sales-support.decision.steps.2": "서명된 결과를 갱신 문서에 첨부하세요.",
+  "sales-support.decision.service": "Bluepeak · 감독 부하 테스트",
+  "sales-support.decision.terms":
+    "랩에서는 120,000개 행의 내보내기를 감독하고 개수를 확인합니다. 고객은 수락 보고서에 서명해야 합니다.",
+  "sales-support.portfolio.inbox": "고객 문제가 에스컬레이션됨",
+  "sales-support.portfolio.blocked.title": "항구 · 갱신이 위험에 처해 있음",
+  "sales-support.portfolio.blocked.update":
+    "Harbor에서는 라이선스 40개를 취소하려고 합니다. 사용량 보고서에는 두 지역 사무소가 모두 제외됩니다.",
+  "sales-support.portfolio.blocked.reply":
+    "그곳에서 31명의 활성 사용자를 찾았습니다. 구매자와 통화하기 전에 이를 포함시킬 수 있나요?",
+  "sales-support.portfolio.blocked.steps.0": "축소 요청 기록",
+  "sales-support.portfolio.blocked.steps.1": "지역별 사용량 조정",
+  "sales-support.portfolio.blocked.steps.2": "갱신할 라이선스 수 확인",
+  "sales-support.portfolio.trial.title": "우선 지원 시범 운영",
+  "sales-support.portfolio.trial.update":
+    "긴급 요청 20건 중 18건을 15분 이내에 답변했습니다. 지난 주에 우리는 12번으로 대답했습니다.",
+  "sales-support.portfolio.trial.reply":
+    "두 가지 늦은 요청 모두 교대 근무 변경 시 도착했습니다. 저녁 팀은 10분 일찍 시작하기로 합의했습니다.",
+  "sales-support.portfolio.trial.steps.0": "긴급 요청을 지원팀으로 전달",
+  "sales-support.portfolio.trial.steps.1": "20개 요청에 대한 첫 번째 답변을 검토하세요.",
+  "sales-support.portfolio.trial.steps.2": "변경된 교대근무 일정 게시",
+  "hr-admin.decision.title": "첫날 장비",
+  "hr-admin.decision.question":
+    "장비를 옮긴 후에도 여전히 노트북 한 대가 필요합니다. 첫 번째 교대 근무를 위해 무엇을 해야 합니까?",
+  "hr-admin.decision.options.0": "구성된 노트북을 하루 동안 대여하세요",
+  "hr-admin.decision.options.1": "오전 실습과 소개를 전환합니다.",
+  "hr-admin.decision.finding":
+    "우리가 받은 노트북 4개에는 재고 라벨이 있습니다. 한 명의 신입 직원은 여전히 오전 세션용 장치가 필요합니다.",
+  "hr-admin.decision.arguments.0": "오전에는 모든 멘토가 예약되어 있습니다. 임대는 그룹을 하나로 유지합니다.",
+  "hr-admin.decision.arguments.1":
+    "빌린 노트북은 정오에 돌아올 거예요. IT 팀이 제 시간에 확인하면 세션을 바꿀 수 있습니다.",
+  "hr-admin.decision.check": "교육을 받기 전에 각 영수증을 직원 이름과 장비 번호와 비교하여 확인합니다.",
+  "hr-admin.decision.steps.0": "4가지 장비 라벨을 확인하세요.",
+  "hr-admin.decision.steps.1": "마지막 워크스테이션을 장비하세요",
+  "hr-admin.decision.steps.2": "서명된 장비 등록부를 확인하세요.",
+  "hr-admin.decision.service": "1일 노트북 대여 및 설치",
+  "hr-admin.decision.terms":
+    "렌탈에는 설치 및 수거가 포함됩니다. 빌린 노트북이 검사를 통과한 경우 배송 전에 취소하세요.",
+  "hr-admin.portfolio.inbox": "직원 서비스",
+  "hr-admin.portfolio.blocked.title": "북관 · 사무실 이전",
+  "hr-admin.portfolio.blocked.update":
+    "직원 36명을 옮기는데 책상이 32개만 연결되어 있어요. 4개의 네트워크 포트가 아직 오프라인 상태입니다.",
+  "hr-admin.portfolio.blocked.reply":
+    "내일 사무실을 열 수 있습니다. 이동하기 전에 IT 팀이 4개의 포트를 테스트할 수 있습니까?",
+  "hr-admin.portfolio.blocked.steps.0": "좌석 배치도를 준비하세요",
+  "hr-admin.portfolio.blocked.steps.1": "4개의 네트워크 포트를 다시 테스트하세요.",
+  "hr-admin.portfolio.blocked.steps.2": "이사 일정 보내기",
+  "hr-admin.portfolio.trial.title": "관리자 멘토링 프로그램",
+  "hr-admin.portfolio.trial.update":
+    "이번 달에는 12쌍이 모두 만났습니다. 나인은 피드백 제공에 대한 두 번째 라운드를 요청했습니다.",
+  "hr-admin.portfolio.trial.reply": "세 명의 멘토가 역할극을 진행하기 위해 자원했습니다. 연습실을 예약했어요.",
+  "hr-admin.portfolio.trial.steps.0": "12개의 멘토링 쌍 형성",
+  "hr-admin.portfolio.trial.steps.1": "첫 번째 세션 메모 수집",
+  "hr-admin.portfolio.trial.steps.2": "피드백 연습 예약",
+  "legal-procurement.decision.title": "갱신 · 서비스 계정",
+  "legal-procurement.decision.question":
+    "300개의 라이센스를 제공하면 20개가 사용되지 않은 채로 남습니다. 24개의 서비스 계정을 찾았습니다. 우리는 무엇을 협상해야 할까요?",
+  "legal-procurement.decision.options.0": "300을 유지하고 면제 정의",
+  "legal-procurement.decision.options.1": "4개의 월별 라이선스 추가",
+  "legal-procurement.decision.finding":
+    "보고서에는 280명의 사용자가 포함됩니다. 24개의 자동화된 작업이 별도의 파일에 표시됩니다.",
+  "legal-procurement.decision.arguments.0":
+    "4개의 작업은 테스트 환경에서만 실행됩니다. 공급자는 계약 개정에 이를 명시할 수 있습니다.",
+  "legal-procurement.decision.arguments.1":
+    "이러한 작업은 회복 훈련 중에도 실행됩니다. 월간 라이선스는 연간 약정 없이 이 기간을 보장합니다.",
+  "legal-procurement.decision.check": "갱신 공지가 나오기 전에 서명된 예외 목록과 계정 ID를 비교해 보겠습니다.",
+  "legal-procurement.decision.steps.0": "무인 계정 식별",
+  "legal-procurement.decision.steps.1": "4개 계정에 대한 대안 준비",
+  "legal-procurement.decision.steps.2": "서명된 라이선스 목록을 확인하세요.",
+  "legal-procurement.decision.service": "복구 훈련용 임시 라이센스 4개",
+  "legal-procurement.decision.terms":
+    "이 견적에는 자동 갱신 없이 한 달 동안 4개의 라이선스가 포함됩니다. 면제가 거부된 경우에만 사용하세요.",
+  "legal-procurement.portfolio.inbox": "공급업체 검토팀",
+  "legal-procurement.portfolio.blocked.title": "과수원 · 누락된 계약 별관",
+  "legal-procurement.portfolio.blocked.update":
+    "운송업체는 2시간 이내에 응답하겠다고 약속했습니다. 서명된 계약에는 여전히 4시간이 명시되어 있습니다.",
+  "legal-procurement.portfolio.blocked.reply":
+    "구매자는 서명이 없는 수정된 부록을 발견했습니다. 누가 양 당사자의 서명이 있는 사본을 받을 수 있나요?",
+  "legal-procurement.portfolio.blocked.steps.0": "서비스 계약 비교",
+  "legal-procurement.portfolio.blocked.steps.1": "양 당사자가 서명한 별첨 요청",
+  "legal-procurement.portfolio.blocked.steps.2": "합의된 응답 시간을 제출하세요.",
+  "legal-procurement.portfolio.trial.title": "포장·공동입찰",
+  "legal-procurement.portfolio.trial.update":
+    "이제 세 번의 입찰이 동일한 다섯 가지 사양을 다루고 있습니다. 스프레드는 19%에서 6%로 감소했습니다.",
+  "legal-procurement.portfolio.trial.reply":
+    "세 입찰자 모두 가격에 운송비가 포함되어 있음을 확인했습니다. 나는 그들의 답변을 비교와 함께 저장했습니다.",
+  "legal-procurement.portfolio.trial.steps.0": "다섯 가지 사양을 정렬",
+  "legal-procurement.portfolio.trial.steps.1": "배송비 포함 가격 확인",
+  "legal-procurement.portfolio.trial.steps.2": "선정된 공급업체 목록 제출",
+  "retail-ops.decision.title": "동부 매장 · 최근 30개 주문",
+  "retail-ops.decision.question":
+    "재고 이전 후에도 동쪽 매장에는 여전히 30개가 필요합니다. 고객이 주문한 상품을 정시에 수령하려면 어떻게 해야 합니까?",
+  "retail-ops.decision.options.0": "18:00 이전에 밴 1대 추가",
+  "retail-ops.decision.options.1": "역 매장에서 픽업 제공",
+  "retail-ops.decision.finding":
+    "동부점은 확정주문 480건, 이전 후 450건이 있다. 역에 있는 매장에는 정확히 30개의 유닛이 있습니다.",
+  "retail-ops.decision.arguments.0":
+    "밴은 16:20에 출발할 수 있습니다. 한 번의 배송으로 30명의 고객 모두가 픽업 위치를 유지할 수 있습니다.",
+  "retail-ops.decision.arguments.1":
+    "많은 고객이 집으로 돌아가는 길에 역을 지나갑니다. 우리는 그들에게 선택권을 주고 남은 유닛들만 이동시킬 수 있었습니다.",
+  "retail-ops.decision.check": "각 픽업마다 재고가 정확히 1개 예약될 때까지 신규 주문을 제한하겠습니다.",
+  "retail-ops.decision.steps.0": "예약되지 않은 유닛 30개 찾기",
+  "retail-ops.decision.steps.1": "마지막 30개 픽업 계획",
+  "retail-ops.decision.steps.2": "영수증을 기준으로 예약 확인",
+  "retail-ops.decision.service": "이스트 매장 · 30대용 추가 밴",
+  "retail-ops.decision.terms":
+    "차량 한 대로 30개를 모두 옮길 수 있습니다. 동부 매장에 18:00까지 도착하려면 16:20까지 배차를 결정해야 합니다.",
+  "retail-ops.portfolio.inbox": "매장운영팀",
+  "retail-ops.portfolio.blocked.title": "남쪽 매장 · 반품 누락",
+  "retail-ops.portfolio.blocked.update":
+    "금전등록기에는 18건의 반품이 표시됩니다. 창고에는 15개의 품목만 도착했습니다.",
+  "retail-ops.portfolio.blocked.reply": "교환품 3개가 전시대로 갔습니다. 저녁 팀이 라벨을 스캔할 수 있나요?",
+  "retail-ops.portfolio.blocked.steps.0": "반품된 재고 계산",
+  "retail-ops.portfolio.blocked.steps.1": "세 개의 교환 태그 추적",
+  "retail-ops.portfolio.blocked.steps.2": "반품 원장을 닫습니다.",
+  "retail-ops.portfolio.trial.title": "리버사이드 · 임시점포 오픈",
+  "retail-ops.portfolio.trial.update":
+    "시범 오픈에는 260명의 방문객이 모였다. 금전 등록기를 옮기면 대기 시간이 4분으로 단축되었습니다.",
+  "retail-ops.portfolio.trial.reply":
+    "새로운 표지판이 자리잡고 있습니다. 나는 주말을 위해 두 번째 금전 등록기를 예약했습니다.",
+  "retail-ops.portfolio.trial.steps.0": "임시 저장소 준비",
+  "retail-ops.portfolio.trial.steps.1": "결제 시 대기 시간 측정",
+  "retail-ops.portfolio.trial.steps.2": "주말 인력 확정",
+  "consulting-agency.decision.title": "Helios · 프로젝트 범위 변경",
+  "consulting-agency.decision.question":
+    "기존 작업을 재사용한 후에도 Helios에는 18시간이 추가로 필요합니다. 우리는 고객에게 무엇을 제공해야 합니까?",
+  "consulting-agency.decision.options.0": "워크샵을 모두 유지하고 추가 18시간 동안 요금을 청구하세요.",
+  "consulting-agency.decision.options.1": "하나의 워크샵을 서면 리뷰로 대체",
+  "consulting-agency.decision.finding":
+    "이제 우리는 합의된 320시간 대신 338시간을 추정합니다. 모든 추가 시간은 워크숍을 이끌고 후속 조치를 취하는 데 사용됩니다.",
+  "consulting-agency.decision.arguments.0":
+    "두 지역 모두 우선순위를 직접 논의하고 싶어합니다. 추가 근무 시간에 대해서는 별도의 요청을 제출할 수 있습니다.",
+  "consulting-agency.decision.arguments.1":
+    "두 지역 모두 동일한 채점표를 사용합니다. 서면 검토를 통해 18시간이 모두 삭제됩니다.",
+  "consulting-agency.decision.check": "진행자를 예약하기 전에 결과물을 서면으로 확인하겠습니다.",
+  "consulting-agency.decision.steps.0": "추가 18시간을 별도로 나열하세요.",
+  "consulting-agency.decision.steps.1": "고객에게 무엇을 제공할지 선택하세요",
+  "consulting-agency.decision.steps.2": "서명된 변경 계약을 얻습니다.",
+  "consulting-agency.decision.service": "Helios · 두 번째 진행자 계약",
+  "consulting-agency.decision.terms":
+    "서명된 변경 명령에 대해서만 진행자를 예약하십시오. 서면 리뷰에는 외부 지원이 필요하지 않습니다.",
+  "consulting-agency.portfolio.inbox": "클라이언트 프로젝트 납품팀",
+  "consulting-agency.portfolio.blocked.title": "루멘 · 인터뷰 누락",
+  "consulting-agency.portfolio.blocked.update":
+    "인터뷰 20개 중 16개를 완료했습니다. 나머지 4명의 참가자는 모두 매장 관리자입니다.",
+  "consulting-agency.portfolio.blocked.reply":
+    "두 매장은 오픈 전 예약을 제안했습니다. 각 매장에 면접관을 한 명씩 보낼 수 있나요?",
+  "consulting-agency.portfolio.blocked.steps.0": "색인 16 성적표",
+  "consulting-agency.portfolio.blocked.steps.1": "매장 매니저 4명과의 인터뷰 일정 잡기",
+  "consulting-agency.portfolio.blocked.steps.2": "현장조사 결과 확인",
+  "consulting-agency.portfolio.trial.title": "서밋 · 가격 워크숍",
+  "consulting-agency.portfolio.trial.update":
+    "6개 팀이 3가지 제안을 테스트했습니다. Four는 지원 시간을 고려하여 중간 옵션을 선택했습니다.",
+  "consulting-agency.portfolio.trial.reply":
+    "나는 다른 두 가지 응답을 분리했습니다. 두 팀 모두 더 짧은 계약을 원했습니다.",
+  "consulting-agency.portfolio.trial.steps.0": "세 가지 제안 요약을 준비하세요.",
+  "consulting-agency.portfolio.trial.steps.1": "고객과 6번의 세션을 진행하세요.",
+  "consulting-agency.portfolio.trial.steps.2": "가격 옵션 제시",
+  "marketing-brand.decision.title": "검색광고 · 환불심사",
+  "marketing-brand.decision.question":
+    "테스트를 통해 340건의 주문이 생성되었지만 28건의 환불이 보류 중입니다. 승리한 변종은 언제 발표해야 합니까?",
+  "marketing-brand.decision.options.0": "지금 312개의 완료된 주문을 보고하세요.",
+  "marketing-brand.decision.options.1": "환불 확인을 위해 48시간을 기다리세요",
+  "marketing-brand.decision.finding": "시험 전 취소는 제외되었습니다. 결제 후 28개의 새로운 환불 요청이 도착했습니다.",
+  "marketing-brand.decision.arguments.0":
+    "광고 마감일은 오늘 밤입니다. 예산을 늘리지 않고도 보수적인 수치를 보고할 수 있습니다.",
+  "marketing-brand.decision.arguments.1":
+    "대조군은 전액 환불 기간을 가졌습니다. 지금 멈추면 다양한 길이의 기간을 비교하겠습니다.",
+  "marketing-brand.decision.check": "순 기여도를 비교하기 전에 각 환불을 주문 ID와 일치시키겠습니다.",
+  "marketing-brand.decision.steps.0": "28개의 공개 환불에 태그를 지정하세요.",
+  "marketing-brand.decision.steps.1": "실험 종료 설정",
+  "marketing-brand.decision.steps.2": "환불 후 기여도 재계산",
+  "marketing-brand.decision.service": "판매 기여에 대한 독립적 감사",
+  "marketing-brand.decision.terms":
+    "검토자는 동일한 48시간 동안 두 테스트 그룹을 모두 조정합니다. 추가 광고비는 포함되지 않습니다.",
+  "marketing-brand.portfolio.inbox": "캠페인팀",
+  "marketing-brand.portfolio.blocked.title": "여름 캠페인 영상 · 사용 권한",
+  "marketing-brand.portfolio.blocked.update":
+    "12개 장면 중 3개 장면은 소셜 미디어에만 라이선스가 부여됩니다. 상점 버전에도 나타납니다.",
+  "marketing-brand.portfolio.blocked.reply":
+    "두 장면에 대한 대체 녹음이 있습니다. 스튜디오에서 클로즈업을 다시 촬영할 수 있나요?",
+  "marketing-brand.portfolio.blocked.steps.0": "12개의 비디오 라이센스를 확인하세요",
+  "marketing-brand.portfolio.blocked.steps.1": "제한된 장면 3개 교체",
+  "marketing-brand.portfolio.blocked.steps.2": "매장용 버전 승인",
+  "marketing-brand.portfolio.trial.title": "환영 이메일 실험",
+  "marketing-brand.portfolio.trial.update":
+    "우리는 8000통의 이메일을 보냈습니다. 제목 줄이 짧아지면서 공개율이 24%에서 31%로 증가했습니다.",
+  "marketing-brand.portfolio.trial.reply":
+    "구독 취소율은 두 그룹 모두 0.2%에 머물렀다. 모바일 미리보기도 확인해 봤습니다.",
+  "marketing-brand.portfolio.trial.steps.0": "구독자 목록 분할",
+  "marketing-brand.portfolio.trial.steps.1": "개시율과 구독 취소율 비교",
+  "marketing-brand.portfolio.trial.steps.2": "환영 이메일 업데이트",
+  "logistics-supply.decision.title": "로딩도크 3 · 백업 용량",
+  "logistics-supply.decision.question":
+    "왕복 여행에는 팔레트 공간 32개 중 16개만 확정되었습니다. 17시 30분에 몇 대의 트럭을 추가로 예약해야 합니까?",
+  "logistics-supply.decision.options.0": "트럭 6대를 예약하고 운전자가 도착하면 트럭 1대를 취소합니다.",
+  "logistics-supply.decision.options.1": "트럭 5대를 예약하고 밤새 팔레트 16개를 이동하세요.",
+  "logistics-supply.decision.finding":
+    "처음 16개 공간은 2번 게이트에 있습니다. 두 번째 운전자가 아직 진입을 기다리고 있습니다.",
+  "logistics-supply.decision.arguments.0":
+    "6번째 트럭은 17시까지 취소할 수 있습니다. 그 이후에는 전체 여행 비용을 지불합니다.",
+  "logistics-supply.decision.arguments.1":
+    "야간 트럭에는 16개의 여유 공간이 있습니다. 팔레트는 한 시간 후에 도착하며, 여전히 수령 시간 내에 있습니다.",
+  "logistics-supply.decision.check": "백업 트럭을 취소하기 전에 게이트 스캔을 화물 목록과 비교해보겠습니다.",
+  "logistics-supply.decision.steps.0": "처음 16개의 팔레트 공간을 확인하세요.",
+  "logistics-supply.decision.steps.1": "마지막 16개 팔레트 위치 예약",
+  "logistics-supply.decision.steps.2": "게이트 로그를 화물 목록과 비교",
+  "logistics-supply.decision.service": "Dock 3 · 여섯번째 트럭 예약",
+  "logistics-supply.decision.terms":
+    "16개 팔레트 차량 1대를 사용할 수 있습니다. 취소는 17:00까지 무료이며, 그 이후에는 전체 여행 비용을 지불해야 합니다.",
+  "logistics-supply.portfolio.inbox": "운송 조정",
+  "logistics-supply.portfolio.blocked.title": "Route 7 · 배송 영수증 누락",
+  "logistics-supply.portfolio.blocked.update":
+    "배송된 64개 중 5개에는 여전히 서명된 영수증이 없습니다. 같은 트럭이 5건의 배송을 모두 수행했습니다.",
+  "logistics-supply.portfolio.blocked.reply":
+    "운전자의 스캐너가 오프라인 상태였습니다. 저장소에서 청구하기 전에 업로드 대기열을 확인할 수 있습니까?",
+  "logistics-supply.portfolio.blocked.steps.0": "배송 위치 확인",
+  "logistics-supply.portfolio.blocked.steps.1": "5개의 서명을 복구하세요",
+  "logistics-supply.portfolio.blocked.steps.2": "청구 파일 릴리스",
+  "logistics-supply.portfolio.trial.title": "B존 · 오더 피킹 루트",
+  "logistics-supply.portfolio.trial.update": "새로운 경로는 주문당 도보 거리를 820미터에서 610미터로 줄였습니다.",
+  "logistics-supply.portfolio.trial.reply":
+    "피킹 오류가 증가하지 않은 채 30개의 배치를 확인했습니다. 야간 근무자는 동일한 선반 지도를 원합니다.",
+  "logistics-supply.portfolio.trial.steps.0": "통로 교차점 지도",
+  "logistics-supply.portfolio.trial.steps.1": "30개의 주문 배치를 검증합니다.",
+  "logistics-supply.portfolio.trial.steps.2": "야간 근무자와 경로를 공유하세요",
+  "construction-engineering.decision.title": "BOQ-07 · 서쪽 코너",
+  "construction-engineering.decision.question":
+    "합동검사 후에도 40m²에 대한 서명이 아직 부족합니다. 3400 USD에 대한 청구를 어떻게 확인합니까?",
+  "construction-engineering.decision.options.0": "지금 측정을 위한 또 다른 리프팅 플랫폼을 임대하세요",
+  "construction-engineering.decision.options.1": "비계 제거 후 측정",
+  "construction-engineering.decision.finding":
+    "양 당사자는 1280m² 중 1240에 서명했습니다. 마지막 40m²는 서쪽 비계 뒤에 있습니다.",
+  "construction-engineering.decision.arguments.0":
+    "측량사는 아직 현장에 있습니다. 다른 리프팅 플랫폼은 그들이 떠나기 전에 모퉁이에 도달할 수 있습니다.",
+  "construction-engineering.decision.arguments.1":
+    "이틀 후에 비계가 제거됩니다. 이제 합의된 면적을 인증하고 추가 임대를 피할 수 있습니다.",
+  "construction-engineering.decision.check":
+    "양측이 측정 시트에 서명할 때까지 인증서에서 서쪽 모서리를 제외하겠습니다.",
+  "construction-engineering.decision.steps.0": "정면 도면에 40m²를 표시하십시오.",
+  "construction-engineering.decision.steps.1": "서쪽 모서리에서 측정 일정을 잡습니다.",
+  "construction-engineering.decision.steps.2": "서명된 측정값을 BOQ-07에 첨부합니다.",
+  "construction-engineering.decision.service": "서쪽 코너 · 플랫폼 추가대여",
+  "construction-engineering.decision.terms":
+    "가격은 교환원과 함께하는 어느 날 오후에 해당됩니다. 측정을 연기하더라도 임대를 연장하지 마십시오.",
+  "construction-engineering.portfolio.inbox": "건설 현장 조정",
+  "construction-engineering.portfolio.blocked.title": "타워B · 천장 설치 충돌",
+  "construction-engineering.portfolio.blocked.update":
+    "조사 결과 6층의 덕트와 케이블 트레이 사이에 60mm의 중첩이 발견되었습니다.",
+  "construction-engineering.portfolio.blocked.reply":
+    "천장팀이 기다리고 있습니다. 두 팀이 동일한 횡단면을 표시할 수 있나요?",
+  "construction-engineering.portfolio.blocked.steps.0": "오버랩 측정",
+  "construction-engineering.portfolio.blocked.steps.1": "단면 도면 조정",
+  "construction-engineering.portfolio.blocked.steps.2": "설계승인 획득",
+  "construction-engineering.portfolio.trial.title": "로비 · 석재 샘플",
+  "construction-engineering.portfolio.trial.update":
+    "소유자는 저녁 조명 아래에서 세 개의 샘플을 모두 본 후 패널 B를 선택했습니다.",
+  "construction-engineering.portfolio.trial.reply":
+    "공급자와 나는 참조 샘플을 봉인했습니다. 배치 번호는 뒷면에 있습니다.",
+  "construction-engineering.portfolio.trial.steps.0": "샘플 3개 설치",
+  "construction-engineering.portfolio.trial.steps.1": "소유자의 선택을 녹음하세요.",
+  "construction-engineering.portfolio.trial.steps.2": "마감재 목록 발행",
+  "healthcare-clinic.decision.title": "장갑 · 부분 배송",
+  "healthcare-clinic.decision.question":
+    "18상자 중 12상자만 검수를 마쳤습니다. 목표인 120상자까지 부족한 12상자를 어떻게 확보할까요?",
+  "healthcare-clinic.decision.options.0": "지금 10박스 2박스 주문하세요",
+  "healthcare-clinic.decision.options.1": "한 상자를 주문하고 마지막 6개 상자를 확인하세요.",
+  "healthcare-clinic.decision.finding":
+    "우리는 96개의 상자를 가지고 있었고 12개를 더 받았습니다. 6개 상자의 라벨은 포장 목록과 다릅니다. 우리는 그 상자들을 한쪽으로 치워두었습니다.",
+  "healthcare-clinic.decision.arguments.0":
+    "각 상자에는 10개의 상자가 들어 있습니다. 논쟁의 여지가 있는 상자를 세지 않고 상자 2개를 합치면 총 128개가 됩니다.",
+  "healthcare-clinic.decision.arguments.1":
+    "공급업체는 다음 마감일 이전에 포장 목록을 수정할 수 있습니다. 6개 상자를 모두 수용하면 상자 하나를 더 추가하면 124개가 됩니다.",
+  "healthcare-clinic.decision.check": "서명된 수량만 기록하고 확인될 때까지 6개 상자의 재고를 보관하겠습니다.",
+  "healthcare-clinic.decision.steps.0": "일치하지 않는 상자 6개를 분리하세요.",
+  "healthcare-clinic.decision.steps.1": "주문할 상자 수를 확인하세요.",
+  "healthcare-clinic.decision.steps.2": "수정된 포장 명세서를 조정합니다.",
+  "healthcare-clinic.decision.service": "장갑 · 두 번째 상자 배송",
+  "healthcare-clinic.decision.terms":
+    "마감일 이전에 6개의 상자를 받을 수 없는 경우 가격에는 두 번째 상자의 별도 배송이 포함됩니다.",
+  "healthcare-clinic.portfolio.inbox": "리셉션 팀",
+  "healthcare-clinic.portfolio.blocked.title": "서관 · 객실 예약 충돌",
+  "healthcare-clinic.portfolio.blocked.update":
+    "같은 날 아침 두 팀이 Room 5를 예약했습니다. 8호실은 수리를 위해 폐쇄되었습니다.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "3번 진료실은 10시 이후에 비어 있습니다. 알림을 보내기 전에 접수팀에서 변경된 시간을 확인해 주시겠어요?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "이중 예약 신고",
+  "healthcare-clinic.portfolio.blocked.steps.1": "교체실 확인",
+  "healthcare-clinic.portfolio.blocked.steps.2": "수정된 일정 공개",
+  "healthcare-clinic.portfolio.trial.title": "리셉션 · 새로운 간판 테스트",
+  "healthcare-clinic.portfolio.trial.update": "표지판을 이동한 이후 일일 길찾기 요청이 36건에서 14건으로 감소했습니다.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "자원봉사자들은 엘리베이터 출구도 점검했다. 새 지도에는 큰 글자가 있으며 양쪽 문에서 모두 볼 수 있습니다.",
+  "healthcare-clinic.portfolio.trial.steps.0": "방문자가 길을 잃은 곳을 파악하세요",
+  "healthcare-clinic.portfolio.trial.steps.1": "새로운 표지판을 테스트해보세요",
+  "healthcare-clinic.portfolio.trial.steps.2": "리셉션에 지도를 건네주세요",
+  "education-training.decision.title": "데이터 분석 · 실습 수업 일정",
+  "education-training.decision.question":
+    "반을 옮기는 학생 4명 중 2명은 필수 수업과 시간이 겹칩니다. 54명 모두 실습에 참여하려면 어떻게 해야 할까요?",
+  "education-training.decision.options.0": "두 학생을 위한 실습 세션 연장",
+  "education-training.decision.options.1": "그룹 간 자발적인 교류 2건을 마련합니다.",
+  "education-training.decision.finding":
+    "50개의 장소가 있고 2개의 확정된 이동이 있습니다. 나머지 두 학생은 필수 세미나를 놓칠 수 없습니다.",
+  "education-training.decision.arguments.0":
+    "18:00에는 두 대의 컴퓨터를 사용할 수 있습니다. 가정교사는 그날 저녁 동일한 운동을 감독할 수 있습니다.",
+  "education-training.decision.arguments.1":
+    "메인 그룹의 두 학생이 전환에 관해 질문했습니다. 수업을 추가하기 전에 두 일정을 모두 확인할 수 있습니다.",
+  "education-training.decision.check":
+    "각 학생이 최종 목록에 한 번 표시되고 할당된 워크스테이션이 있는지 확인하겠습니다.",
+  "education-training.decision.steps.0": "시간표 충돌 찾기",
+  "education-training.decision.steps.1": "대체 장소 두 곳을 예약하세요",
+  "education-training.decision.steps.2": "54개의 개별 워크스테이션 할당 확인",
+  "education-training.decision.service": "데이터 분석 · 저녁 튜터링",
+  "education-training.decision.terms":
+    "저녁 교사는 두 개의 워크스테이션을 감독하고 동일한 운동을 채점합니다. 두 학생 모두 그룹을 변경할 수 있으면 취소하세요.",
+  "education-training.portfolio.inbox": "교육 조정",
+  "education-training.portfolio.blocked.title": "봄학기 · 프로젝트 검토",
+  "education-training.portfolio.blocked.update":
+    "우리는 24개 팀과 20개의 검토 약속을 갖고 있습니다. 마지막 4개 팀은 멘토를 공유합니다.",
+  "education-training.portfolio.blocked.reply":
+    "두 번째 배심원은 2명부터 시작할 수 있습니다. 프로젝터가 있는 방을 빌릴 수 있나요?",
+  "education-training.portfolio.blocked.steps.0": "사용 가능한 검토 약속 수 계산",
+  "education-training.portfolio.blocked.steps.1": "두 번째 방 예약",
+  "education-training.portfolio.blocked.steps.2": "24개 팀 모두에게 통보",
+  "education-training.portfolio.trial.title": "글쓰기 강좌 · 동료 피드백",
+  "education-training.portfolio.trial.update":
+    "32개 초안 모두 2개의 리뷰를 받았습니다. 학생들은 댓글 64개 중 56개에서 사례를 인용했습니다.",
+  "education-training.portfolio.trial.reply":
+    "나는 여섯 가지 예를 익명으로 처리했습니다. 튜터들은 다음 수업에서 그것들을 사용할 수 있습니다.",
+  "education-training.portfolio.trial.steps.0": "검토자를 쌍으로 지정",
+  "education-training.portfolio.trial.steps.1": "댓글 64개 읽기",
+  "education-training.portfolio.trial.steps.2": "여섯 가지 교육 사례 공유",
+  "simulated-company.decision.title": "Globex · 라이센스 예약",
+  "simulated-company.decision.question":
+    "Globex는 250개의 라이센스를 확인했으며 50개를 예비로 원합니다. 어떻게 11월에 제 시간에 출시할 수 있나요?",
+  "simulated-company.decision.options.0": "250개의 라이선스를 예약하고 필요에 따라 라이선스를 추가하세요.",
+  "simulated-company.decision.options.1": "300개의 라이선스를 예약하고 50개를 비활성 상태로 유지",
+  "simulated-company.decision.finding":
+    "목록에는 250개의 이름이 있습니다. 출시일에 두 번째 사무실이 합류할 수 있지만 추가 라이선스 50개 주문은 아직 서명되지 않았습니다.",
+  "simulated-company.decision.arguments.0":
+    "고객은 추가 라이선스를 받기 위해 하루를 기다릴 수 있습니다. 나는 결코 사용하지 않을 용량에 대해 비용을 지불하지 않을 것입니다.",
+  "simulated-company.decision.arguments.1":
+    "두 사무실 모두 동시에 교육을 받습니다. 예약을 통해 주문을 받는 즉시 추가 라이센스를 활성화할 수 있습니다.",
+  "simulated-company.decision.check":
+    "청구서에서 50개의 선택적 라이선스를 제외하겠습니다. 예약은 서명된 주문이 아닙니다.",
+  "simulated-company.decision.steps.0": "250명의 사용자 목록을 확인하세요.",
+  "simulated-company.decision.steps.1": "예약할 라이선스 수를 선택하세요.",
+  "simulated-company.decision.steps.2": "서명된 주문과 비교하여 활성화된 라이선스를 확인하세요.",
+  "simulated-company.decision.service": "Globex · 추가 라이센스 50개 예약",
+  "simulated-company.decision.terms":
+    "공급업체는 48시간 동안 50개의 비활성 라이센스를 예약할 수 있습니다. Globex가 거절되더라도 예약 수수료를 지불합니다.",
+  "simulated-company.portfolio.inbox": "기업 고객 서비스",
+  "simulated-company.portfolio.blocked.title": "Meridian · Single Sign-On 출시",
+  "simulated-company.portfolio.blocked.update":
+    "400개 계정 중 380개 계정이 준비되었습니다. 나머지 20개는 여전히 자회사의 이전 도메인을 사용하고 있습니다.",
+  "simulated-company.portfolio.blocked.reply":
+    "영향을 받은 계정을 분할했습니다. 출시 전에 디렉터리 팀에서 새 주소를 확인할 수 있나요?",
+  "simulated-company.portfolio.blocked.steps.0": "400개 계정 파일럿 실행",
+  "simulated-company.portfolio.blocked.steps.1": "20개 주소 조정",
+  "simulated-company.portfolio.blocked.steps.2": "모든 사무실에 대한 액세스 확인",
+  "simulated-company.portfolio.trial.title": "비콘 · 분기별 검토",
+  "simulated-company.portfolio.trial.update":
+    "워크숍 이후 주간 사용량은 54%에서 81%로 증가했습니다. 이제 세 사무소 모두 자체 세션을 운영하고 있습니다.",
+  "simulated-company.portfolio.trial.reply":
+    "고객은 교육 계획을 내부적으로 공유하는 데 동의했습니다. 지역 리더의 메모를 추가했습니다.",
+  "simulated-company.portfolio.trial.steps.0": "초기 사용량 측정",
+  "simulated-company.portfolio.trial.steps.1": "세 사무실 모두 검토",
+  "simulated-company.portfolio.trial.steps.2": "다음 분기 계획 제시",
   "team.marker": "데모",
   "team.greeting": "환영합니다! {brief}",
   "team.spreadsheet": "스프레드시트입니다. 3행의 {focus} 항목에서 F3을 수정하고 합계를 비교하세요.",
@@ -988,9 +1516,6 @@ export default {
   "team.decision": "법무팀이 시작일을 서면으로 확인할 때까지 청구를 보류하세요.",
   "team.check": "청구 처리 전에 고객과 250석을 확인하세요.",
   "team.owner": "영업팀은 Globex에 좌석 수를 확인하고 재무팀은 법무팀과 시작일을 확인합니다.",
-  "team.request": "회의실용 모니터 2대",
-  "team.requestKind": "장비",
-  "team.requestReason": "기존 모니터가 어제 검토 회의 중에 꺼졌습니다. 이 두 대는 지금 쓰는 거치대에 그대로 맞습니다.",
   "team.trip": "고객 방문 열차표",
   "team.tripKind": "출장",
   "team.tripReason": "네 명이 당일로 다녀옵니다. 조기 예매 가격은 오늘 밤까지이고, 그 뒤에는 거의 두 배입니다.",
@@ -998,51 +1523,28 @@ export default {
   "team.lunchKind": "식음료",
   "team.lunchReason": "10시부터 4시까지 열네 명이며 두 명은 채식을 합니다. 주방에 내일 정오까지 인원을 알려야 합니다.",
   "team.bookRoom": "워크숍 회의실 예약하기",
-  "team.sendNotes": "지난주 회의록 보내기",
   "team.standUp": "데일리 스탠드업",
   "team.oneOnOne": "{name} 님과 일대일 면담",
   "team.planning": "다음 주 계획",
-  "team.website": "새 웹사이트",
-  "team.websiteOutline": "구성 확정",
-  "team.websitePages": "페이지 작성",
-  "team.websiteTrial": "고객 다섯 곳과 시험 사용",
-  "team.websiteLive": "공개",
-  "team.websiteRead": "새 첫 화면 다시 읽기",
-  "team.websiteNote": "공개일 안내문 쓰기",
-  "team.newcomers": "신규 입사",
   "team.newcomersList": "체크리스트 확정",
   "team.newcomersAccounts": "자리와 계정 준비",
   "team.newcomersStart": "첫 그룹 입사",
   "team.newcomersReview": "한 달 뒤 돌아보기",
-  "team.newcomersGuide": "새 동료를 안내할 사람 찾기",
   "team.newcomersLunch": "첫 점심 모임 준비",
   "team.leave": "이틀 휴가",
   "team.leaveReason": "맡은 일은 모두 인계했고 그 이틀에는 마감이 없습니다. 전화는 받을 수 있습니다.",
-  "team.translation": "새 웹사이트 번역",
-  "team.translationReason": "열아홉 쪽을 세 개 언어로 옮겨 공개 일주일 전에 받습니다. 지난 버전과 같은 번역가입니다.",
-  "team.budget": "내년 예산",
   "team.budgetTeams": "모든 팀의 숫자 취합",
   "team.budgetDraft": "초안 작성",
   "team.budgetTalk": "초안 논의",
   "team.budgetFinal": "최종 승인",
-  "team.budgetRead": "예산 초안 읽기",
   "team.budgetSend": "확정된 예산을 모두에게 보내기",
-  "team.customerCall": "고객 통화",
   "team.customerVisit": "고객 방문",
   "team.designReview": "디자인 검토",
   "team.interview": "면접",
   "team.teamLunch": "새 동료들과 점심",
   "team.workshop": "워크숍",
-  "team.openDemo": "전체 시연",
   "team.lookBack": "한 주 돌아보기",
-  "team.homeReady": "새 첫 화면을 테스트 주소에 올렸습니다. 휴대폰으로 한번 열어 보세요.",
-  "team.homeFast": "훨씬 빨라졌어요. 맨 위 그림이 바로 뜹니다.",
-  "team.homeFound": "다섯 고객 중 세 곳은 도움 없이 가격을 찾았습니다.",
-  "team.homeMissed": "나머지 두 곳은 지원 페이지에서 찾더군요. 거기에도 가격 링크를 넣을까요?",
-  "team.homeLinked": "좋은 생각이에요. 링크를 넣었습니다.",
-  "team.homeGo": "그럼 다 됐습니다. 한마디만 주시면 공개 안내문을 쓰겠습니다.",
   "team.lunchNote": "모두 열네 명입니다. 승인해 주시면 바로 주문하겠습니다.",
-  "team.requestNote": "모니터가 올 때까지 프로젝터를 빌려 두었습니다.",
   "team.tripNote": "고객은 그날 두 시 이후에 시간이 됩니다. 새 슬라이드를 가져가겠습니다.",
   "team.handoff": "청구서 발행 전에 서명된 확인서를 주문서에 첨부하세요.",
   "team.comparison": "250석에서 날짜를 한 달 미루면 13,750달러, 300석이면 16,500달러의 차이가 납니다.",

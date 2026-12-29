@@ -1011,6 +1011,548 @@ export default {
   "education-training.case.row.5": "Thiết kế",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "Tiếp thị",
+  "team.briefing.budget": "Ngân sách dịch vụ của {vendor}",
+  "team.briefing.budgetNote":
+    "Báo giá cho “{service}” là {amount} USD. Những chi phí nào sẽ phát sinh lại vào năm sau?",
+  "team.briefing.compare": "Xác nhận chi phí định kỳ với {vendor}",
+  "team.briefing.training": "Quan sát công việc · {role}",
+  "team.briefing.exercise":
+    "{name} sẽ giới thiệu “{title}” cho nhóm mới. Hãy đề nghị từng người mô tả quy trình bàn giao theo cách hiểu của mình.",
+  "team.briefing.rehearsal": "Thực hành bàn giao với {name}",
+  "team.briefing.quoted": "Đã nhận báo giá từ {vendor}",
+  "team.briefing.title": "Dịch các trang trình bày của “{title}”",
+  "team.briefing.terms":
+    "Báo giá bao gồm cả sáu trang trình bày và ghi chú của người thuyết trình. Hãy đối chiếu các số liệu với sổ làm việc trước khi gửi bản dịch.",
+  "small-team.decision.title": "Sáu lời mời đang chờ xử lý",
+  "small-team.decision.question":
+    "Sáu nhóm cần hỗ trợ gửi lời mời. Buổi hướng dẫn đầu tiên chỉ đủ chỗ cho ba nhóm. Nên ưu tiên nhóm nào?",
+  "small-team.decision.options.0": "Ba nhóm hết hạn dùng thử tối nay",
+  "small-team.decision.options.1": "Ba đội có cộng tác viên trực tuyến",
+  "small-team.decision.finding":
+    "Ba thư mời bị trả lại. Ba thư còn lại đã đến nơi nhưng các cộng tác viên lại mở không gian làm việc cá nhân.",
+  "small-team.decision.arguments.0":
+    "Tôi có địa chỉ email mới. Ngày mai ba đội này sẽ mất quyền truy cập vào không gian làm việc thử nghiệm của họ.",
+  "small-team.decision.arguments.1":
+    "Bây giờ tôi có thể gọi cho ba cộng tác viên còn lại và tìm hiểu xem khi nào họ mất quyền truy cập vào tệp được chia sẻ.",
+  "small-team.decision.check":
+    "Nhận được lời mời chỉ là bước đầu tiên. Tôi sẽ kiểm tra chỉnh sửa của người thứ hai trong lịch sử phiên bản.",
+  "small-team.decision.steps.0": "Theo dõi sáu liên kết lời mời",
+  "small-team.decision.steps.1": "Đặt thứ tự cho cả hai phiên",
+  "small-team.decision.steps.2": "Xác minh chỉnh sửa của sáu cộng tác viên",
+  "small-team.decision.service": "Hỗ trợ trực tiếp cho buổi đào tạo thứ hai",
+  "small-team.decision.terms":
+    "Huấn luyện viên có thể phụ trách nhóm thứ hai tối nay. Chỉ trả tiền cho các đội tham dự.",
+  "small-team.portfolio.inbox": "Nhóm giới thiệu khách hàng",
+  "small-team.portfolio.blocked.title": "Atlas · Nhập danh bạ",
+  "small-team.portfolio.blocked.update":
+    "Chúng tôi đã nhập 980 trong số 1.000 địa chỉ liên hệ. 20 người cuối cùng chia sẻ một địa chỉ email.",
+  "small-team.portfolio.blocked.reply":
+    "Đây là những chi nhánh của cùng một công ty. Chúng tôi có thể sử dụng số cửa hàng để giữ cả hai tên liên lạc không?",
+  "small-team.portfolio.blocked.steps.0": "Chạy thử nghiệm nhập",
+  "small-team.portfolio.blocked.steps.1": "Ghép 20 hồ sơ chi nhánh",
+  "small-team.portfolio.blocked.steps.2": "Xác minh tất cả 1000 liên hệ",
+  "small-team.portfolio.trial.title": "Hướng dẫn thiết lập tự phục vụ",
+  "small-team.portfolio.trial.update":
+    "Tám trong số mười người thử nghiệm đã thiết lập xong mà không gọi cho chúng tôi. Tuần trước chỉ có ba người làm được.",
+  "small-team.portfolio.trial.reply":
+    "Hai người gọi đều đang dùng di động. Tôi đã ghi lại bước còn thiếu trên điện thoại.",
+  "small-team.portfolio.trial.steps.0": "Ghi lại năm phút thiết lập đầu tiên",
+  "small-team.portfolio.trial.steps.1": "Xem mười lần chạy thử",
+  "small-team.portfolio.trial.steps.2": "Xuất bản hướng dẫn cài đặt cho điện thoại",
+  "finance.decision.title": "S-418 · Chênh lệch chưa rõ nguyên nhân",
+  "finance.decision.question":
+    "Sau khi đối chiếu S-418, chúng ta vẫn còn chênh lệch 700 USD. Chúng ta nên yêu cầu tài liệu nào trước tiên?",
+  "finance.decision.options.0": "Xác nhận của ngân hàng về bảng lương · 500 USD",
+  "finance.decision.options.1": "Chi tiết đợt hoàn tiền · 200 USD",
+  "finance.decision.finding":
+    "Tôi đã kiểm tra bản sao kê ngân hàng thứ hai. Biên chế bị thiếu 500 USD và số tiền hoàn lại vượt quá tổng số 200 USD. Chúng ta phải điều tra cả hai sự khác biệt một cách riêng biệt.",
+  "finance.decision.arguments.0":
+    "Ngân hàng sẽ chấp nhận một yêu cầu cuối cùng trước buổi trưa. Sự chênh lệch về tiền lương lớn hơn.",
+  "finance.decision.arguments.1":
+    "Nhà cung cấp hoàn tiền bắt đầu đợt mới vào buổi trưa. Chúng tôi vẫn có thể truy xuất số giao dịch ban đầu.",
+  "finance.decision.check": "Tôi sẽ đợi các tài liệu riêng biệt cho cả hai mục trước khi đóng tài khoản.",
+  "finance.decision.steps.0": "Cô lập hai tài khoản không trùng khớp",
+  "finance.decision.steps.1": "Quyết định tài liệu nào sẽ yêu cầu đầu tiên",
+  "finance.decision.steps.2": "Đối chiếu cả hai tài khoản cho đến khi chênh lệch bằng 0",
+  "finance.decision.service": "Xác nhận khẩn cấp của ngân hàng để trả lương",
+  "finance.decision.terms":
+    "Ngân hàng chỉ tính phí nếu trả lại xác nhận bảng lương đã ký trước khi cắt. Bản sao tiêu chuẩn sẽ đến vào ngày mai.",
+  "finance.portfolio.inbox": "Nhóm đối chiếu tài khoản",
+  "finance.portfolio.blocked.title": "Riverside · Thanh toán chưa phân bổ",
+  "finance.portfolio.blocked.update":
+    "Ngân hàng đã nhận được 42000 USD từ Riverside. Thông báo thanh toán của họ chỉ liệt kê 36000 USD.",
+  "finance.portfolio.blocked.reply":
+    "Khoản chênh lệch 6000 USD tương ứng với khoản tiền gửi. Đội ngũ bán hàng có thể nhận được đơn đặt hàng đã ký trước khi chúng tôi đóng tài khoản không?",
+  "finance.portfolio.blocked.steps.0": "Xác minh giao dịch ngân hàng",
+  "finance.portfolio.blocked.steps.1": "Lấy bằng chứng tiền gửi",
+  "finance.portfolio.blocked.steps.2": "Xóa tài khoản hồi hộp",
+  "finance.portfolio.trial.title": "Chốt sổ hàng tháng · Hóa đơn trùng lặp",
+  "finance.portfolio.trial.update":
+    "Chúng tôi đã kiểm tra 320 hóa đơn và đánh dấu bảy cặp. Năm là biên lai được cấp lại.",
+  "finance.portfolio.trial.reply": "Tôi ghép hai cặp còn lại với yêu cầu ban đầu. Cả hai bản sao đều đang bị treo.",
+  "finance.portfolio.trial.steps.0": "Tải sổ đăng ký chi phí",
+  "finance.portfolio.trial.steps.1": "Theo dõi bảy cặp hóa đơn",
+  "finance.portfolio.trial.steps.2": "Phê duyệt danh sách các sai lệch",
+  "manufacturing.decision.title": "Lô 412 · Theo dõi số serial",
+  "manufacturing.decision.question": "Lô 412 còn 18 phút nhưng sáu nhãn không quét được. Nên kiểm tra bằng cách nào?",
+  "manufacturing.decision.options.0": "Hai người đối chiếu phiếu sản xuất · 15 phút",
+  "manufacturing.decision.options.1": "Quét lại toàn bộ khay · 25 phút",
+  "manufacturing.decision.finding":
+    "Với hai máy trạm, việc sửa chữa mất 162 trong số 180 phút. Sáu nhãn trên khay B3 đã mờ.",
+  "manufacturing.decision.arguments.0":
+    "Chúng ta có thể đọc được số sê-ri được khắc. Hai người có thể kiểm tra chúng theo lệnh công việc và vẫn còn ba phút.",
+  "manufacturing.decision.arguments.1":
+    "Một lần quét mới sẽ cho chúng ta một bản ghi cho mọi phần. Ca tiếp theo sẽ phải kết thúc trong bảy phút cuối cùng.",
+  "manufacturing.decision.check": "Không phát hành lô 412 cho đến khi nhóm chất lượng phê duyệt từng số sê-ri.",
+  "manufacturing.decision.steps.0": "Cô lập sáu nhãn không thể đọc được",
+  "manufacturing.decision.steps.1": "Chọn phương pháp theo dõi cho khay B3",
+  "manufacturing.decision.steps.2": "Lưu trữ danh sách số serial đã ký",
+  "manufacturing.decision.service": "Lô 412 · Cho thuê máy scan di động",
+  "manufacturing.decision.terms":
+    "Máy quét di động có thể đọc toàn bộ khay trong 25 phút. Giá đã bao gồm báo số seri và bàn giao ca.",
+  "manufacturing.portfolio.inbox": "Nhóm chất lượng và thiết bị",
+  "manufacturing.portfolio.blocked.title": "Dây chuyền sản xuất 2 · Rung động trục chính",
+  "manufacturing.portfolio.blocked.update":
+    "Sau khi thay dụng cụ, độ rung tăng từ 2,1 lên 4,8 mm/s. Chúng tôi đã dừng dây chuyền sản xuất.",
+  "manufacturing.portfolio.blocked.reply":
+    "Trục xoay dự phòng ở đây. Bảo trì có thể mang nhật ký rung động từ ca trước không?",
+  "manufacturing.portfolio.blocked.steps.0": "Ghi lại độ rung tăng đột ngột",
+  "manufacturing.portfolio.blocked.steps.1": "So sánh cả hai ca với đội bảo trì",
+  "manufacturing.portfolio.blocked.steps.2": "Xin phép tiếp tục sản xuất",
+  "manufacturing.portfolio.trial.title": "Nhà cung cấp thứ hai · Kiểm tra miếng đệm",
+  "manufacturing.portfolio.trial.update":
+    "Tất cả 200 miếng đệm đều vượt qua bài kiểm tra rò rỉ. Chúng tôi đã sử dụng thiết bị kiểm tra giống như nhà cung cấp ban đầu.",
+  "manufacturing.portfolio.trial.reply":
+    "Tôi đánh dấu từng mẫu bằng số khoang khuôn. Người mua cần báo cáo đã ký trước khi đặt hàng thử nghiệm.",
+  "manufacturing.portfolio.trial.steps.0": "Xác nhận thiết bị thử nghiệm",
+  "manufacturing.portfolio.trial.steps.1": "Kiểm tra rò rỉ 200 mẫu",
+  "manufacturing.portfolio.trial.steps.2": "Ký báo cáo lô thử nghiệm",
+  "engineering.decision.title": "Thanh toán · Kiểm tra với bộ đệm trống",
+  "engineering.decision.question":
+    "Bản cập nhật giảm các lỗi bổ sung từ 320 xuống 40. Chúng tôi nên chạy thử nghiệm nào trong 15 phút tới?",
+  "engineering.decision.options.0": "Lặp lại khởi đầu nguội với 5% lưu lượng",
+  "engineering.decision.options.1": "Cô lập các yêu cầu lặp lại trên một bản sao riêng biệt",
+  "engineering.decision.finding":
+    "Thử nghiệm đã thành công với bộ đệm đầy đủ. Sau khi khởi động lại, khoản thanh toán đầu tiên thỉnh thoảng vẫn bị lỗi.",
+  "engineering.decision.arguments.0":
+    "Tôi có thể xóa bộ đệm thử nghiệm và phát lại các yêu cầu tương tự. Sau đó chúng ta có thể so sánh hai giai đoạn thử nghiệm.",
+  "engineering.decision.arguments.1":
+    "Các yêu cầu lặp lại có cùng một ID. Một bản sao riêng biệt sẽ cho chúng ta biết liệu chúng ta có đếm cùng một giỏ hàng hai lần hay không.",
+  "engineering.decision.check":
+    "Chúng tôi sẽ duy trì lưu lượng truy cập ở mức 5% cho đến khi mọi điểm cuối vượt qua hai bài kiểm tra liên tiếp.",
+  "engineering.decision.steps.0": "Ghi lại lần thanh toán thất bại đầu tiên",
+  "engineering.decision.steps.1": "Chọn môi trường thử nghiệm",
+  "engineering.decision.steps.2": "So sánh hai thử nghiệm thành công cho từng điểm cuối",
+  "engineering.decision.service": "Môi trường thử nghiệm biệt lập để thanh toán",
+  "engineering.decision.terms":
+    "Giá bao gồm một bản sao dành riêng cho hai thử nghiệm với nhật ký ẩn danh. Chúng tôi xóa bản sao sau khi thử nghiệm.",
+  "engineering.portfolio.inbox": "Nhóm phát hành phần mềm",
+  "engineering.portfolio.blocked.title": "Di động · Đồng bộ ngoại tuyến",
+  "engineering.portfolio.blocked.update":
+    "Hai trong số 50 bản chỉnh sửa ngoại tuyến xuất hiện hai lần sau khi tàu rời khỏi đường hầm.",
+  "engineering.portfolio.blocked.reply":
+    "Cả hai chỉnh sửa đều được gửi lại trước khi có xác nhận đầu tiên. Chúng tôi có thể tái tạo độ trễ trên Android không?",
+  "engineering.portfolio.blocked.steps.0": "Ghi nhật ký khi kết nối lại",
+  "engineering.portfolio.blocked.steps.1": "Tái tạo xác nhận bị trì hoãn",
+  "engineering.portfolio.blocked.steps.2": "Xác minh một lần viết cho mỗi lần chỉnh sửa",
+  "engineering.portfolio.trial.title": "Xây dựng phần mềm · Thử nghiệm song song",
+  "engineering.portfolio.trial.update":
+    "Sau khi chia nhỏ các bài kiểm tra, thời gian xây dựng trung bình giảm từ 18 phút xuống còn 11 phút sau 40 lần chạy.",
+  "engineering.portfolio.trial.reply":
+    "Tất cả bốn quá trình đều ở dưới mức giới hạn bộ nhớ. Tôi đã lưu nhật ký của bài kiểm tra chậm nhất.",
+  "engineering.portfolio.trial.steps.0": "Cân bằng các nhóm kiểm tra",
+  "engineering.portfolio.trial.steps.1": "Đo lường hiệu suất của 40 bản dựng",
+  "engineering.portfolio.trial.steps.2": "Triển khai hàng đợi xây dựng mới",
+  "sales-support.decision.title": "Bluepeak · Xác thực xuất",
+  "sales-support.decision.question":
+    "Bluepeak có thời gian để kiểm tra một lần trước khi xem xét 200 giấy phép. Bản xuất nào sẽ xác nhận bản sửa lỗi?",
+  "sales-support.decision.options.0": "Báo cáo ban đầu không thành công · 80000 hàng",
+  "sales-support.decision.options.1": "Tháng bận rộn nhất · 120000 hàng",
+  "sales-support.decision.finding":
+    "Việc xuất 80000 hàng hiện đã hoạt động. Khách hàng đã gửi một mẫu lớn hơn vào cuối tháng.",
+  "sales-support.decision.arguments.0":
+    "Bộ phận mua hàng muốn có một bản so sánh có chữ ký với báo cáo sự cố ban đầu. Chúng ta có thể kiểm tra từng hàng riêng lẻ.",
+  "sales-support.decision.arguments.1":
+    "Báo cáo hàng tháng tiếp theo sẽ lớn hơn. Tôi muốn tìm ra giới hạn trong một cuộc kiểm tra có giám sát trước khi khách hàng sử dụng nó.",
+  "sales-support.decision.check": "Tôi sẽ giữ xác suất gia hạn ở mức 40% cho đến khi khách hàng chấp thuận xuất khẩu.",
+  "sales-support.decision.steps.0": "Thu thập hai mẫu xuất khẩu",
+  "sales-support.decision.steps.1": "Thống nhất dữ liệu cho thử nghiệm chấp nhận",
+  "sales-support.decision.steps.2": "Đính kèm kết quả đã ký vào hồ sơ gia hạn",
+  "sales-support.decision.service": "Bluepeak · Kiểm tra tải có giám sát",
+  "sales-support.decision.terms":
+    "Phòng thí nghiệm sẽ giám sát việc xuất 120000 hàng và xác nhận số lượng. Khách hàng vẫn phải ký biên bản nghiệm thu.",
+  "sales-support.portfolio.inbox": "Các vấn đề gia tăng của khách hàng",
+  "sales-support.portfolio.blocked.title": "Cảng · Gia hạn có nguy cơ",
+  "sales-support.portfolio.blocked.update":
+    "Harbor muốn hủy bỏ 40 giấy phép. Báo cáo sử dụng không bao gồm cả hai văn phòng khu vực.",
+  "sales-support.portfolio.blocked.reply":
+    "Tôi tìm thấy 31 người dùng đang hoạt động ở đó. Chúng ta có thể đưa chúng vào trước cuộc gọi với người mua không?",
+  "sales-support.portfolio.blocked.steps.0": "Ghi lại yêu cầu giảm",
+  "sales-support.portfolio.blocked.steps.1": "Điều chỉnh việc sử dụng khu vực",
+  "sales-support.portfolio.blocked.steps.2": "Xác nhận số lượng giấy phép cần gia hạn",
+  "sales-support.portfolio.trial.title": "Thí điểm hỗ trợ ưu tiên",
+  "sales-support.portfolio.trial.update":
+    "Chúng tôi đã trả lời 18 trong số 20 yêu cầu khẩn cấp trong vòng 15 phút. Tuần trước chúng tôi đã trả lời 12.",
+  "sales-support.portfolio.trial.reply":
+    "Cả hai yêu cầu muộn đều đến lúc đổi ca. Đội buổi tối đồng ý bắt đầu sớm hơn mười phút.",
+  "sales-support.portfolio.trial.steps.0": "Định tuyến các yêu cầu khẩn cấp đến nhóm hỗ trợ",
+  "sales-support.portfolio.trial.steps.1": "Xem lại câu trả lời đầu tiên cho 20 yêu cầu",
+  "sales-support.portfolio.trial.steps.2": "Xuất bản lịch làm việc đã sửa đổi",
+  "hr-admin.decision.title": "Thiết bị cho ngày đầu tiên",
+  "hr-admin.decision.question":
+    "Sau khi di chuyển thiết bị, chúng ta vẫn cần 1 chiếc laptop. Chúng ta nên làm gì trong ca làm việc đầu tiên?",
+  "hr-admin.decision.options.0": "Thuê một máy tính xách tay có cấu hình trong một ngày",
+  "hr-admin.decision.options.1": "Chuyển đổi buổi thực hành buổi sáng và phần giới thiệu",
+  "hr-admin.decision.finding":
+    "Bốn máy tính xách tay chúng tôi nhận được đều có nhãn hàng tồn kho. Một nhân viên mới vẫn cần một thiết bị cho buổi làm việc buổi sáng.",
+  "hr-admin.decision.arguments.0":
+    "Tất cả các cố vấn đã được đặt trước cho buổi sáng. Việc thuê giúp giữ nhóm lại với nhau.",
+  "hr-admin.decision.arguments.1":
+    "Laptop mượn sẽ về vào buổi trưa. Tôi có thể đổi phiên nếu đội IT kiểm tra kịp thời.",
+  "hr-admin.decision.check": "Trước khi đào tạo, tôi sẽ kiểm tra từng biên lai với tên nhân viên và số thiết bị.",
+  "hr-admin.decision.steps.0": "Kiểm tra bốn nhãn thiết bị",
+  "hr-admin.decision.steps.1": "Trang bị máy trạm cuối cùng",
+  "hr-admin.decision.steps.2": "Kiểm tra sổ đăng ký thiết bị đã ký",
+  "hr-admin.decision.service": "Cho thuê và cài đặt máy tính xách tay một ngày",
+  "hr-admin.decision.terms":
+    "Giá thuê bao gồm thiết lập và thu thập. Hủy bỏ trước khi vận chuyển nếu máy tính xách tay mượn vượt qua quá trình kiểm tra.",
+  "hr-admin.portfolio.inbox": "Dịch vụ nhân viên",
+  "hr-admin.portfolio.blocked.title": "Cánh phía Bắc · Di dời văn phòng",
+  "hr-admin.portfolio.blocked.update":
+    "Chúng tôi đang di chuyển 36 nhân viên nhưng chỉ có 32 bàn được kết nối. Bốn cổng mạng vẫn ngoại tuyến.",
+  "hr-admin.portfolio.blocked.reply":
+    "Văn phòng có thể mở cửa vào ngày mai. Nhóm CNTT có thể kiểm tra bốn cổng trước khi chúng tôi di chuyển không?",
+  "hr-admin.portfolio.blocked.steps.0": "Chuẩn bị sơ đồ chỗ ngồi",
+  "hr-admin.portfolio.blocked.steps.1": "Kiểm tra lại bốn cổng mạng",
+  "hr-admin.portfolio.blocked.steps.2": "Gửi lịch di chuyển",
+  "hr-admin.portfolio.trial.title": "Chương trình tư vấn dành cho nhà quản lý",
+  "hr-admin.portfolio.trial.update":
+    "Tất cả 12 cặp đều gặp nhau trong tháng này. Chín yêu cầu vòng thứ hai để đưa ra phản hồi.",
+  "hr-admin.portfolio.trial.reply": "Ba cố vấn tình nguyện tổ chức một vở kịch. Tôi đã đặt phòng tập.",
+  "hr-admin.portfolio.trial.steps.0": "Cặp cố vấn Mẫu 12",
+  "hr-admin.portfolio.trial.steps.1": "Thu thập ghi chú buổi học đầu tiên",
+  "hr-admin.portfolio.trial.steps.2": "Lên lịch thực hiện phản hồi",
+  "legal-procurement.decision.title": "Gia hạn · Tài khoản dịch vụ",
+  "legal-procurement.decision.question":
+    "Ưu đãi cho 300 giấy phép còn lại 20 giấy phép chưa được sử dụng. Chúng tôi tìm thấy 24 tài khoản dịch vụ. Chúng ta nên thương lượng điều gì?",
+  "legal-procurement.decision.options.0": "Giữ 300 và xác định các trường hợp miễn trừ",
+  "legal-procurement.decision.options.1": "Thêm bốn giấy phép hàng tháng",
+  "legal-procurement.decision.finding":
+    "Báo cáo bao gồm 280 người dùng. 24 tác vụ tự động xuất hiện trong một tệp riêng biệt.",
+  "legal-procurement.decision.arguments.0":
+    "Bốn tác vụ chỉ chạy trong môi trường thử nghiệm. Nhà cung cấp có thể nêu tên họ trong bản sửa đổi hợp đồng.",
+  "legal-procurement.decision.arguments.1":
+    "Các tác vụ này cũng chạy trong các bài tập phục hồi. Giấy phép hàng tháng bao gồm khoảng thời gian này mà không cần cam kết hàng năm.",
+  "legal-procurement.decision.check":
+    "Tôi sẽ so sánh danh sách ngoại lệ đã ký với ID tài khoản trước khi thông báo gia hạn được gửi đi.",
+  "legal-procurement.decision.steps.0": "Xác định các tài khoản không được giám sát",
+  "legal-procurement.decision.steps.1": "Chuẩn bị một giải pháp thay thế cho bốn tài khoản",
+  "legal-procurement.decision.steps.2": "Kiểm tra danh sách giấy phép đã ký",
+  "legal-procurement.decision.service": "Bốn giấy phép tạm thời cho cuộc diễn tập phục hồi",
+  "legal-procurement.decision.terms":
+    "Báo giá bao gồm bốn giấy phép trong một tháng mà không cần gia hạn tự động. Chỉ sử dụng nó nếu sự miễn trừ bị từ chối.",
+  "legal-procurement.portfolio.inbox": "Nhóm đánh giá nhà cung cấp",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Thiếu phụ lục hợp đồng",
+  "legal-procurement.portfolio.blocked.update":
+    "Người vận chuyển hứa sẽ trả lời trong vòng hai giờ. Hợp đồng đã ký vẫn ghi rõ bốn giờ.",
+  "legal-procurement.portfolio.blocked.reply":
+    "Người mua tìm thấy phụ lục sửa đổi không có chữ ký. Ai có thể nhận được một bản sao có chữ ký của cả hai bên?",
+  "legal-procurement.portfolio.blocked.steps.0": "So sánh các thỏa thuận dịch vụ",
+  "legal-procurement.portfolio.blocked.steps.1": "Yêu cầu một phụ lục có chữ ký của cả hai bên",
+  "legal-procurement.portfolio.blocked.steps.2": "Nộp thời gian phản hồi đã thỏa thuận",
+  "legal-procurement.portfolio.trial.title": "Bao bì · Đấu thầu chung",
+  "legal-procurement.portfolio.trial.update":
+    "Hiện nay có ba hồ sơ dự thầu bao gồm năm thông số kỹ thuật giống nhau. Mức chênh lệch giảm từ 19% xuống 6%.",
+  "legal-procurement.portfolio.trial.reply":
+    "Cả ba nhà thầu đều xác nhận giá đã bao gồm vận chuyển. Tôi đã lưu câu trả lời của họ với sự so sánh.",
+  "legal-procurement.portfolio.trial.steps.0": "Căn chỉnh năm thông số kỹ thuật",
+  "legal-procurement.portfolio.trial.steps.1": "Kiểm tra giá bao gồm cả giao hàng",
+  "legal-procurement.portfolio.trial.steps.2": "Gửi danh sách các nhà cung cấp được lựa chọn",
+  "retail-ops.decision.title": "Cửa hàng phía đông · 30 đơn hàng gần đây nhất",
+  "retail-ops.decision.question":
+    "Sau khi chuyển nhượng kho, cửa hàng phía đông vẫn cần 30 chiếc. Làm thế nào khách hàng có thể nhận đơn hàng đúng hạn?",
+  "retail-ops.decision.options.0": "Thêm một xe trước 18:00",
+  "retail-ops.decision.options.1": "Cung cấp dịch vụ nhận hàng tại cửa hàng nhà ga",
+  "retail-ops.decision.finding":
+    "Cửa hàng phía đông có 480 đơn hàng xác nhận và 450 đơn vị sau chuyển nhượng. Cửa hàng ở nhà ga có đúng 30 chiếc.",
+  "retail-ops.decision.arguments.0":
+    "Xe có thể khởi hành lúc 16:20. Một lần giao hàng cho phép tất cả 30 khách hàng giữ nguyên địa điểm nhận hàng của họ.",
+  "retail-ops.decision.arguments.1":
+    "Nhiều khách hàng đi qua trạm trên đường về nhà. Chúng ta có thể cho họ lựa chọn và chỉ di chuyển những đơn vị còn lại.",
+  "retail-ops.decision.check":
+    "Tôi sẽ giới hạn các đơn đặt hàng mới cho đến khi mỗi lần lấy hàng có đúng một lần đặt trước trong kho.",
+  "retail-ops.decision.steps.0": "Xác định vị trí 30 đơn vị không được bảo vệ",
+  "retail-ops.decision.steps.1": "Lên kế hoạch cho 30 lần đón cuối cùng",
+  "retail-ops.decision.steps.2": "Kiểm tra việc đặt chỗ với biên lai",
+  "retail-ops.decision.service": "Cửa hàng phía đông · Xe thêm 30 chiếc",
+  "retail-ops.decision.terms":
+    "Một xe chở được cả 30 món hàng. Đội điều vận cần quyết định trước 16:20 để đến cửa hàng phía Đông trước 18:00.",
+  "retail-ops.portfolio.inbox": "Nhóm vận hành cửa hàng",
+  "retail-ops.portfolio.blocked.title": "Cửa hàng phía Nam · Thiếu hàng trả lại",
+  "retail-ops.portfolio.blocked.update": "Máy tính tiền hiển thị 18 tờ khai. Chỉ có 15 sản phẩm đã về kho.",
+  "retail-ops.portfolio.blocked.reply":
+    "Ba món đồ được trao đổi đã được đưa lên quầy trưng bày. Đội buổi tối có thể quét nhãn của họ không?",
+  "retail-ops.portfolio.blocked.steps.0": "Đếm hàng bị trả lại",
+  "retail-ops.portfolio.blocked.steps.1": "Theo dõi ba thẻ trao đổi",
+  "retail-ops.portfolio.blocked.steps.2": "Đóng sổ cái trả lại",
+  "retail-ops.portfolio.trial.title": "Riverside · Khai trương cửa hàng tạm thời",
+  "retail-ops.portfolio.trial.update":
+    "Buổi mở cửa thử nghiệm thu hút 260 khách. Sau khi chuyển quầy thu ngân, thời gian chờ giảm còn bốn phút.",
+  "retail-ops.portfolio.trial.reply":
+    "Các dấu hiệu mới đã được đặt ra. Tôi đã dành một máy tính tiền thứ hai vào cuối tuần.",
+  "retail-ops.portfolio.trial.steps.0": "Chuẩn bị cửa hàng tạm thời",
+  "retail-ops.portfolio.trial.steps.1": "Đo thời gian chờ đợi khi thanh toán",
+  "retail-ops.portfolio.trial.steps.2": "Xác nhận nhân sự cuối tuần",
+  "consulting-agency.decision.title": "Helios · Thay đổi phạm vi dự án",
+  "consulting-agency.decision.question":
+    "Ngay cả sau khi sử dụng lại công việc hiện có, Helios vẫn cần thêm 18 giờ. Chúng ta nên cung cấp cho khách hàng những gì?",
+  "consulting-agency.decision.options.0": "Giữ cả hai xưởng và tính phí thêm 18 giờ",
+  "consulting-agency.decision.options.1": "Thay thế một buổi hội thảo bằng một bài đánh giá bằng văn bản",
+  "consulting-agency.decision.finding":
+    "Bây giờ chúng tôi ước tính 338 giờ thay vì 320 như đã thỏa thuận. Tất cả thời gian dư thừa đều dành cho việc dẫn dắt hội thảo và theo dõi.",
+  "consulting-agency.decision.arguments.0":
+    "Cả hai khu vực đều muốn trực tiếp thảo luận về các ưu tiên. Tôi có thể gửi yêu cầu riêng về số giờ làm thêm.",
+  "consulting-agency.decision.arguments.1":
+    "Cả hai khu vực đều sử dụng cùng một bảng tính điểm. Một bản đánh giá bằng văn bản sẽ loại bỏ tất cả 18 giờ.",
+  "consulting-agency.decision.check":
+    "Tôi sẽ xác nhận các sản phẩm được giao bằng văn bản trước khi đăng ký người hỗ trợ.",
+  "consulting-agency.decision.steps.0": "Liệt kê riêng 18 giờ bổ sung",
+  "consulting-agency.decision.steps.1": "Chọn những gì sẽ cung cấp cho khách hàng",
+  "consulting-agency.decision.steps.2": "Nhận được thỏa thuận thay đổi đã ký",
+  "consulting-agency.decision.service": "Helios · Hợp đồng với người điều phối thứ hai",
+  "consulting-agency.decision.terms":
+    "Chỉ bảo lưu người hướng dẫn khi có lệnh thay đổi đã được ký. Việc đánh giá bằng văn bản không cần sự hỗ trợ từ bên ngoài.",
+  "consulting-agency.portfolio.inbox": "Nhóm phân phối dự án khách hàng",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Bỏ lỡ cuộc phỏng vấn",
+  "consulting-agency.portfolio.blocked.update":
+    "Chúng tôi đã hoàn thành 16 trong số 20 cuộc phỏng vấn. Tất cả bốn người tham gia còn lại đều là quản lý cửa hàng.",
+  "consulting-agency.portfolio.blocked.reply":
+    "Hai cửa hàng đưa ra lời hẹn trước khi khai trương. Chúng ta có thể cử một người phỏng vấn đến mỗi cửa hàng không?",
+  "consulting-agency.portfolio.blocked.steps.0": "Chỉ số 16 bảng điểm",
+  "consulting-agency.portfolio.blocked.steps.1": "Lên lịch phỏng vấn với bốn người quản lý cửa hàng",
+  "consulting-agency.portfolio.blocked.steps.2": "Xác minh kết quả nghiên cứu thực địa",
+  "consulting-agency.portfolio.trial.title": "Hội nghị thượng đỉnh · Hội thảo về giá",
+  "consulting-agency.portfolio.trial.update":
+    "Sáu đội đã thử nghiệm ba lời đề nghị. Four đã chọn phương án ở giữa vì số giờ hỗ trợ của mình.",
+  "consulting-agency.portfolio.trial.reply": "Tôi tách hai câu trả lời còn lại. Cả hai đội đều muốn hợp đồng ngắn hơn.",
+  "consulting-agency.portfolio.trial.steps.0": "Chuẩn bị ba bản tóm tắt đề nghị",
+  "consulting-agency.portfolio.trial.steps.1": "Tổ chức sáu buổi họp với khách hàng",
+  "consulting-agency.portfolio.trial.steps.2": "Trình bày các lựa chọn về giá",
+  "marketing-brand.decision.title": "Quảng cáo tìm kiếm · Kiểm tra hoàn tiền",
+  "marketing-brand.decision.question":
+    "Cuộc thử nghiệm đã tạo ra 340 đơn đặt hàng nhưng 28 đơn hàng đang chờ hoàn tiền. Khi nào chúng ta nên công bố biến thể chiến thắng?",
+  "marketing-brand.decision.options.0": "Báo cáo 312 đơn hàng đã hoàn thành ngay bây giờ",
+  "marketing-brand.decision.options.1": "Đợi 48 giờ để xác nhận hoàn tiền",
+  "marketing-brand.decision.finding":
+    "Việc hủy bỏ đã được loại trừ trước khi thử nghiệm. 28 yêu cầu hoàn tiền mới đã đến sau khi thanh toán.",
+  "marketing-brand.decision.arguments.0":
+    "Hạn chót quảng cáo là tối nay. Chúng tôi có thể báo cáo một con số thận trọng mà không cần tăng ngân sách.",
+  "marketing-brand.decision.arguments.1":
+    "Nhóm kiểm soát đã có thời gian hoàn trả đầy đủ. Nếu dừng lại bây giờ, chúng ta sẽ so sánh các khoảng thời gian có độ dài khác nhau.",
+  "marketing-brand.decision.check":
+    "Tôi sẽ khớp từng khoản tiền hoàn lại với ID đơn đặt hàng trước khi chúng tôi so sánh khoản đóng góp ròng.",
+  "marketing-brand.decision.steps.0": "Gắn thẻ 28 khoản tiền hoàn lại đang mở",
+  "marketing-brand.decision.steps.1": "Đặt kết thúc thử nghiệm",
+  "marketing-brand.decision.steps.2": "Tính toán lại khoản đóng góp sau khi hoàn trả",
+  "marketing-brand.decision.service": "Kiểm toán độc lập về phân bổ doanh số bán hàng",
+  "marketing-brand.decision.terms":
+    "Người đánh giá sẽ đối chiếu cả hai nhóm kiểm tra trong cùng 48 giờ. Không có chi tiêu quảng cáo bổ sung được bao gồm.",
+  "marketing-brand.portfolio.inbox": "Nhóm chiến dịch",
+  "marketing-brand.portfolio.blocked.title": "Video chiến dịch mùa hè · Quyền sử dụng",
+  "marketing-brand.portfolio.blocked.update":
+    "Trong số 12 cảnh, ba cảnh chỉ được cấp phép cho mạng xã hội. Chúng cũng xuất hiện trong phiên bản dành cho cửa hàng.",
+  "marketing-brand.portfolio.blocked.reply":
+    "Tôi có bản ghi thay thế cho hai cảnh. Studio có thể quay cận cảnh lại được không?",
+  "marketing-brand.portfolio.blocked.steps.0": "Kiểm tra 12 giấy phép video",
+  "marketing-brand.portfolio.blocked.steps.1": "Thay thế ba cảnh bị hạn chế",
+  "marketing-brand.portfolio.blocked.steps.2": "Phê duyệt phiên bản cho cửa hàng",
+  "marketing-brand.portfolio.trial.title": "Thử nghiệm email chào mừng",
+  "marketing-brand.portfolio.trial.update":
+    "Chúng tôi đã gửi 8000 email. Dòng chủ đề ngắn hơn tăng tỷ lệ mở từ 24% lên 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "Tỷ lệ hủy đăng ký ở mức 0,2% ở cả hai nhóm. Tôi cũng đã kiểm tra bản xem trước trên thiết bị di động.",
+  "marketing-brand.portfolio.trial.steps.0": "Chia danh sách thuê bao",
+  "marketing-brand.portfolio.trial.steps.1": "So sánh tỷ lệ mở và hủy đăng ký",
+  "marketing-brand.portfolio.trial.steps.2": "Cập nhật email chào mừng",
+  "logistics-supply.decision.title": "Dock tải 3 · Dung lượng dự phòng",
+  "logistics-supply.decision.question":
+    "Chỉ có 16 trong số 32 chỗ pallet được xác nhận cho chuyến trở về. Chúng ta nên dự trữ thêm bao nhiêu xe tải vào lúc 17:30?",
+  "logistics-supply.decision.options.0": "Đặt sáu xe tải và hủy một xe khi tài xế đến",
+  "logistics-supply.decision.options.1": "Đặt trước 5 xe tải và di chuyển 16 pallet qua đêm",
+  "logistics-supply.decision.finding": "16 chỗ đầu tiên ở cổng 2. Người lái xe thứ hai vẫn đang đợi để vào.",
+  "logistics-supply.decision.arguments.0":
+    "Chúng ta có thể hủy chuyến xe thứ sáu tới 17:00. Sau đó chúng tôi thanh toán toàn bộ chuyến đi.",
+  "logistics-supply.decision.arguments.1":
+    "Xe tải đêm có 16 chỗ trống. Các pallet sẽ đến sau một giờ nữa, vẫn trong vòng giờ nhận hàng.",
+  "logistics-supply.decision.check":
+    "Tôi sẽ so sánh bản quét cổng với danh sách hàng hóa trước khi hủy xe tải dự phòng.",
+  "logistics-supply.decision.steps.0": "Xác minh 16 chỗ pallet đầu tiên",
+  "logistics-supply.decision.steps.1": "Dự trữ 16 vị trí pallet cuối cùng",
+  "logistics-supply.decision.steps.2": "So sánh nhật ký cổng với danh sách hàng hóa",
+  "logistics-supply.decision.service": "Bến 3 · Đặt chỗ xe thứ sáu",
+  "logistics-supply.decision.terms":
+    "Có sẵn một xe 16 pallet. Hủy vé miễn phí đến 17h00, sau đó phải thanh toán toàn bộ chuyến đi.",
+  "logistics-supply.portfolio.inbox": "Điều phối vận tải",
+  "logistics-supply.portfolio.blocked.title": "Tuyến 7 · Thiếu biên lai giao hàng",
+  "logistics-supply.portfolio.blocked.update":
+    "Trong số 64 lô hàng được giao, 5 lô vẫn thiếu biên nhận có chữ ký. Cùng một chiếc xe tải đã thực hiện cả năm chuyến giao hàng.",
+  "logistics-supply.portfolio.blocked.reply":
+    "Máy quét của tài xế đã ngoại tuyến. Kho có thể kiểm tra hàng đợi tải lên trước khi thanh toán không?",
+  "logistics-supply.portfolio.blocked.steps.0": "Kiểm tra địa điểm giao hàng",
+  "logistics-supply.portfolio.blocked.steps.1": "Khôi phục năm chữ ký",
+  "logistics-supply.portfolio.blocked.steps.2": "Phát hành hồ sơ thanh toán",
+  "logistics-supply.portfolio.trial.title": "Khu B · Tuyến lấy hàng",
+  "logistics-supply.portfolio.trial.update":
+    "Tuyến đường mới giảm khoảng cách đi bộ từ 820 xuống 610 mét cho mỗi đơn hàng.",
+  "logistics-supply.portfolio.trial.reply":
+    "Chúng tôi đã kiểm tra 30 lô mà không có sự gia tăng lỗi chọn hàng nào. Ca đêm muốn cùng một kệ đồ.",
+  "logistics-supply.portfolio.trial.steps.0": "Bản đồ lối đi qua lại",
+  "logistics-supply.portfolio.trial.steps.1": "Xác thực 30 lô đơn hàng",
+  "logistics-supply.portfolio.trial.steps.2": "Chia sẻ lộ trình với ca đêm",
+  "construction-engineering.decision.title": "BOQ-07 · Góc phía Tây",
+  "construction-engineering.decision.question":
+    "Chúng tôi vẫn thiếu chữ ký cho 40 mét vuông sau cuộc kiểm tra chung. Làm cách nào để chúng tôi xác minh yêu cầu bồi thường 3400 USD?",
+  "construction-engineering.decision.options.0": "Thuê một bệ nâng khác để đo ngay hôm nay",
+  "construction-engineering.decision.options.1": "Đo sau khi tháo giàn giáo",
+  "construction-engineering.decision.finding":
+    "Cả hai bên đã ký 1240 trên 1280 mét vuông. 40 mét vuông cuối cùng nằm phía sau giàn giáo ở phía tây.",
+  "construction-engineering.decision.arguments.0":
+    "Các nhà khảo sát vẫn còn ở hiện trường. Một bệ nâng khác có thể chạm tới góc trước khi họ rời đi.",
+  "construction-engineering.decision.arguments.1":
+    "Giàn giáo sẽ được dỡ bỏ trong hai ngày. Chúng tôi có thể chứng nhận khu vực đã thỏa thuận ngay bây giờ và tránh việc phải thuê lại.",
+  "construction-engineering.decision.check":
+    "Tôi sẽ loại trừ góc phía tây khỏi giấy chứng nhận cho đến khi cả hai bên ký vào bảng đo.",
+  "construction-engineering.decision.steps.0": "Đánh dấu 40 m2 trên bản vẽ mặt tiền",
+  "construction-engineering.decision.steps.1": "Lên lịch đo ở góc phía Tây",
+  "construction-engineering.decision.steps.2": "Đính kèm số đo đã ký vào BOQ-07",
+  "construction-engineering.decision.service": "Góc phía Tây · Cho thuê sàn bổ sung",
+  "construction-engineering.decision.terms":
+    "Giá bao gồm một buổi chiều với một nhà điều hành. Không gia hạn thời gian thuê nếu chúng tôi hoãn việc đo.",
+  "construction-engineering.portfolio.inbox": "Điều phối công trường",
+  "construction-engineering.portfolio.blocked.title": "Tháp B · Xung đột lắp đặt trần",
+  "construction-engineering.portfolio.blocked.update":
+    "Cuộc khảo sát đã tìm thấy sự chồng chéo 60 mm giữa ống dẫn và khay cáp ở tầng sáu.",
+  "construction-engineering.portfolio.blocked.reply":
+    "Đội trần đang chờ đợi. Cả hai đội có thể đánh dấu cùng một mặt cắt ngang không?",
+  "construction-engineering.portfolio.blocked.steps.0": "Đo sự chồng chéo",
+  "construction-engineering.portfolio.blocked.steps.1": "Phối hợp vẽ mặt cắt ngang",
+  "construction-engineering.portfolio.blocked.steps.2": "Nhận phê duyệt thiết kế",
+  "construction-engineering.portfolio.trial.title": "Tiền sảnh · Mẫu đá",
+  "construction-engineering.portfolio.trial.update":
+    "Người chủ đã chọn bảng B sau khi xem cả ba mẫu dưới ánh sáng buổi tối.",
+  "construction-engineering.portfolio.trial.reply":
+    "Tôi và nhà cung cấp đã niêm phong mẫu tham chiếu. Số lô ở mặt sau.",
+  "construction-engineering.portfolio.trial.steps.0": "Cài đặt ba mẫu",
+  "construction-engineering.portfolio.trial.steps.1": "Ghi lại sự lựa chọn của chủ sở hữu",
+  "construction-engineering.portfolio.trial.steps.2": "Ban hành danh mục vật liệu hoàn thiện",
+  "healthcare-clinic.decision.title": "Găng tay · Giao hàng từng phần",
+  "healthcare-clinic.decision.question":
+    "Chúng tôi chỉ chấp nhận 12 trong số 18 hộp. Làm thế nào để có được 12 ô mà chúng ta vẫn cần đạt tới 120?",
+  "healthcare-clinic.decision.options.0": "Đặt hàng hai thùng mười hộp ngay bây giờ",
+  "healthcare-clinic.decision.options.1": "Đặt một thùng carton và kiểm tra sáu hộp cuối cùng",
+  "healthcare-clinic.decision.finding":
+    "Chúng tôi có 96 hộp và nhận thêm 12 hộp nữa. Nhãn trên sáu hộp khác với danh sách đóng gói. Chúng tôi đặt những chiếc hộp đó sang một bên.",
+  "healthcare-clinic.decision.arguments.0":
+    "Mỗi thùng chứa mười hộp. Hai thùng sẽ nâng tổng số lên 128 nếu không tính các hộp đang tranh chấp.",
+  "healthcare-clinic.decision.arguments.1":
+    "Nhà cung cấp có thể sửa lại phiếu đóng gói trước thời hạn tiếp theo. Nếu chúng ta chấp nhận tất cả sáu hộp thì thêm một thùng nữa sẽ đưa chúng ta tới 124.",
+  "healthcare-clinic.decision.check":
+    "Tôi sẽ chỉ ghi lại số lượng đã ký và giữ sáu hộp trong kho cho đến khi được xác minh.",
+  "healthcare-clinic.decision.steps.0": "Tách sáu hộp chưa từng có",
+  "healthcare-clinic.decision.steps.1": "Xác nhận số lượng thùng carton cần đặt hàng",
+  "healthcare-clinic.decision.steps.2": "Đối chiếu phiếu đóng gói đã sửa",
+  "healthcare-clinic.decision.service": "Găng tay · Giao thùng carton thứ hai",
+  "healthcare-clinic.decision.terms":
+    "Giá bao gồm việc vận chuyển riêng thùng carton thứ hai nếu chúng tôi không thể chấp nhận sáu hộp trước thời hạn.",
+  "healthcare-clinic.portfolio.inbox": "Đội ngũ lễ tân",
+  "healthcare-clinic.portfolio.blocked.title": "Cánh Tây · Xung đột đặt phòng",
+  "healthcare-clinic.portfolio.blocked.update":
+    "Hai đội đặt phòng 5 trong cùng một buổi sáng. Phòng 8 đóng cửa để sửa chữa.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "Phòng khám số 3 còn trống sau 10 giờ. Bộ phận tiếp đón có thể xác nhận lịch mới trước khi gửi lời nhắc không?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Gắn cờ đặt phòng đôi",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Xác nhận phòng thay thế",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Công bố lịch trình sửa đổi",
+  "healthcare-clinic.portfolio.trial.title": "Lễ tân · Kiểm tra bảng hiệu mới",
+  "healthcare-clinic.portfolio.trial.update":
+    "Kể từ khi chúng tôi di chuyển các biển báo, số yêu cầu chỉ đường hàng ngày đã giảm từ 36 xuống 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "Các tình nguyện viên cũng kiểm tra lối ra thang máy. Bản đồ mới có chữ lớn và có thể nhìn thấy từ cả hai cửa.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Xác định nơi du khách bị lạc",
+  "healthcare-clinic.portfolio.trial.steps.1": "Kiểm tra các dấu hiệu mới",
+  "healthcare-clinic.portfolio.trial.steps.2": "Bàn giao bản đồ cho lễ tân",
+  "education-training.decision.title": "Phân tích dữ liệu · Lịch học thực hành",
+  "education-training.decision.question":
+    "Hai trong số bốn học sinh chuyển nhóm hiện có lớp học bắt buộc cùng một lúc. Làm thế nào để tất cả 54 học sinh có thể tham dự?",
+  "education-training.decision.options.0": "Mở rộng buổi thực hành cho hai sinh viên",
+  "education-training.decision.options.1": "Sắp xếp hai cặp học viên tự nguyện đổi nhóm",
+  "education-training.decision.finding":
+    "Chúng tôi có 50 địa điểm và hai lần chuyển nhượng đã được xác nhận. Hai sinh viên còn lại không thể bỏ lỡ buổi hội thảo bắt buộc của họ.",
+  "education-training.decision.arguments.0":
+    "Hai máy tính có sẵn lúc 18:00. Một gia sư có thể giám sát bài tập tương tự vào tối hôm đó.",
+  "education-training.decision.arguments.1":
+    "Hai sinh viên trong nhóm chính hỏi về việc chuyển đổi. Tôi có thể kiểm tra cả hai lịch trình trước khi chúng tôi thêm lớp học.",
+  "education-training.decision.check":
+    "Tôi sẽ kiểm tra xem mỗi học sinh có xuất hiện một lần trong danh sách cuối cùng và có một trạm làm việc được chỉ định hay không.",
+  "education-training.decision.steps.0": "Tìm xung đột về thời gian biểu",
+  "education-training.decision.steps.1": "Đặt hai địa điểm thay thế",
+  "education-training.decision.steps.2": "Xác minh 54 bài tập máy trạm riêng lẻ",
+  "education-training.decision.service": "Phân tích dữ liệu · Buổi dạy kèm buổi tối",
+  "education-training.decision.terms":
+    "Gia sư buổi tối sẽ giám sát hai máy trạm và chấm điểm cùng một bài tập. Hủy bỏ nếu cả hai học sinh có thể thay đổi nhóm.",
+  "education-training.portfolio.inbox": "Phối hợp giảng dạy",
+  "education-training.portfolio.blocked.title": "Học kỳ mùa xuân · Đánh giá dự án",
+  "education-training.portfolio.blocked.update":
+    "Chúng tôi có 24 đội và 20 cuộc hẹn xem xét. Bốn đội cuối cùng có chung một cố vấn.",
+  "education-training.portfolio.blocked.reply":
+    "Bồi thẩm đoàn thứ hai có thể bắt đầu lúc hai giờ. Chúng tôi có thể mượn một phòng có máy chiếu được không?",
+  "education-training.portfolio.blocked.steps.0": "Đếm các cuộc hẹn xem xét có sẵn",
+  "education-training.portfolio.blocked.steps.1": "Đặt phòng thứ hai",
+  "education-training.portfolio.blocked.steps.2": "Thông báo cho tất cả 24 đội",
+  "education-training.portfolio.trial.title": "Khóa học viết · Phản hồi ngang hàng",
+  "education-training.portfolio.trial.update":
+    "Tất cả 32 bản thảo đều nhận được hai lượt đánh giá. Học sinh trích dẫn ví dụ ở 56/64 ý kiến.",
+  "education-training.portfolio.trial.reply":
+    "Tôi đã ẩn danh sáu ví dụ. Gia sư có thể sử dụng chúng trong lớp học tiếp theo.",
+  "education-training.portfolio.trial.steps.0": "Phân công người nhận xét theo cặp",
+  "education-training.portfolio.trial.steps.1": "Đọc 64 bình luận",
+  "education-training.portfolio.trial.steps.2": "Chia sẻ sáu ví dụ giảng dạy",
+  "simulated-company.decision.title": "Globex · Bảo lưu giấy phép",
+  "simulated-company.decision.question":
+    "Globex đã xác nhận 250 giấy phép và muốn dự trữ 50 giấy phép. Làm thế nào chúng ta có thể ra mắt đúng thời hạn vào tháng 11?",
+  "simulated-company.decision.options.0": "Dự trữ 250 giấy phép và bổ sung thêm nếu cần",
+  "simulated-company.decision.options.1": "Dự trữ 300 giấy phép và giữ 50 giấy phép không hoạt động",
+  "simulated-company.decision.finding":
+    "Danh sách có 250 tên. Văn phòng thứ hai có thể tham gia vào ngày ra mắt, nhưng đơn đặt hàng thêm 50 giấy phép vẫn chưa được ký.",
+  "simulated-company.decision.arguments.0":
+    "Khách hàng có thể đợi một ngày để có thêm giấy phép. Tôi sẽ tránh phải trả tiền cho năng lực mà chúng tôi có thể không bao giờ sử dụng.",
+  "simulated-company.decision.arguments.1":
+    "Cả hai văn phòng đều được đào tạo cùng một lúc. Việc đặt trước cho phép chúng tôi kích hoạt các giấy phép bổ sung ngay khi chúng tôi nhận được đơn đặt hàng.",
+  "simulated-company.decision.check":
+    "Tôi sẽ loại trừ 50 giấy phép tùy chọn khỏi hóa đơn. Việc đặt chỗ không phải là một lệnh đã ký.",
+  "simulated-company.decision.steps.0": "Xác minh danh sách 250 người dùng",
+  "simulated-company.decision.steps.1": "Chọn số lượng giấy phép để dự trữ",
+  "simulated-company.decision.steps.2": "Kiểm tra giấy phép đã kích hoạt theo đơn đặt hàng đã ký",
+  "simulated-company.decision.service": "Globex · Đặt trước 50 giấy phép bổ sung",
+  "simulated-company.decision.terms":
+    "Nhà cung cấp có thể dự trữ 50 giấy phép không hoạt động trong 48 giờ. Chúng tôi thanh toán phí đặt chỗ ngay cả khi Globex từ chối.",
+  "simulated-company.portfolio.inbox": "Dịch vụ khách hàng doanh nghiệp",
+  "simulated-company.portfolio.blocked.title": "Meridian · Triển khai đăng nhập một lần",
+  "simulated-company.portfolio.blocked.update":
+    "Trong số 400 tài khoản, 380 tài khoản đã sẵn sàng. 20 tên miền còn lại vẫn sử dụng tên miền cũ của công ty con.",
+  "simulated-company.portfolio.blocked.reply":
+    "Tôi chia nhỏ các tài khoản bị ảnh hưởng. Nhóm thư mục có thể xác nhận địa chỉ mới trước khi ra mắt không?",
+  "simulated-company.portfolio.blocked.steps.0": "Chạy thử nghiệm 400 tài khoản",
+  "simulated-company.portfolio.blocked.steps.1": "Đối chiếu 20 địa chỉ",
+  "simulated-company.portfolio.blocked.steps.2": "Xác nhận quyền truy cập cho mọi văn phòng",
+  "simulated-company.portfolio.trial.title": "Beacon · Đánh giá hàng quý",
+  "simulated-company.portfolio.trial.update":
+    "Sau hội thảo, mức sử dụng hàng tuần đã tăng từ 54% lên 81%. Cả ba văn phòng hiện đều tổ chức các phiên họp riêng.",
+  "simulated-company.portfolio.trial.reply":
+    "Khách hàng đồng ý chia sẻ kế hoạch đào tạo nội bộ. Tôi đã thêm ghi chú của lãnh đạo khu vực.",
+  "simulated-company.portfolio.trial.steps.0": "Đo mức sử dụng ban đầu",
+  "simulated-company.portfolio.trial.steps.1": "Xem lại cả ba văn phòng",
+  "simulated-company.portfolio.trial.steps.2": "Trình bày kế hoạch quý tiếp theo",
   "team.marker": "Minh họa",
   "team.greeting": "Chào mừng bạn! {brief}",
   "team.spreadsheet": "Đây là bảng tính. Mục “{focus}” ở hàng 3. Hãy sửa F3 rồi so sánh các tổng.",
@@ -1025,9 +1567,6 @@ export default {
   "team.check": "Xác nhận 250 chỗ với khách hàng trước khi lập hóa đơn.",
   "team.owner":
     "Bộ phận kinh doanh sẽ nhờ Globex xác nhận số chỗ. Bộ phận tài chính sẽ kiểm tra ngày bắt đầu với pháp chế.",
-  "team.request": "Hai màn hình cho phòng họp",
-  "team.requestKind": "Thiết bị",
-  "team.requestReason": "Màn hình cũ bị tắt giữa buổi rà soát hôm qua. Hai màn hình này lắp vừa giá treo hiện có.",
   "team.trip": "Vé tàu đi gặp khách hàng",
   "team.tripKind": "Công tác",
   "team.tripReason": "Bốn người, đi về trong ngày. Giá sớm hết hạn tối nay, sau đó đắt gần gấp đôi.",
@@ -1035,52 +1574,28 @@ export default {
   "team.lunchKind": "Ăn uống",
   "team.lunchReason": "Mười bốn người từ mười giờ đến bốn giờ, hai người ăn chay. Nhà bếp cần số lượng trước trưa mai.",
   "team.bookRoom": "Đặt phòng cho buổi hội thảo",
-  "team.sendNotes": "Gửi ghi chú của tuần trước",
   "team.standUp": "Họp nhanh hằng ngày",
   "team.oneOnOne": "Gặp riêng {name}",
   "team.planning": "Lên kế hoạch tuần sau",
-  "team.website": "Trang web mới",
-  "team.websiteOutline": "Chốt bố cục",
-  "team.websitePages": "Viết xong nội dung",
-  "team.websiteTrial": "Dùng thử với năm khách hàng",
-  "team.websiteLive": "Ra mắt",
-  "team.websiteRead": "Đọc lại trang chủ mới",
-  "team.websiteNote": "Viết thông báo cho ngày ra mắt",
-  "team.newcomers": "Nhân sự mới",
   "team.newcomersList": "Chốt danh sách việc",
   "team.newcomersAccounts": "Chuẩn bị xong chỗ ngồi và tài khoản",
   "team.newcomersStart": "Nhóm đầu tiên bắt đầu",
   "team.newcomersReview": "Nhìn lại sau một tháng",
-  "team.newcomersGuide": "Hỏi xem ai có thể hướng dẫn người mới",
   "team.newcomersLunch": "Sắp xếp bữa trưa đầu tiên cùng nhau",
   "team.leave": "Nghỉ phép hai ngày",
   "team.leaveReason": "Tôi đã bàn giao việc đang làm và những ngày đó không có hạn nào. Có thể gọi điện cho tôi.",
-  "team.translation": "Bản dịch trang web mới",
-  "team.translationReason":
-    "Mười chín trang, ba ngôn ngữ, xong trước ngày ra mắt một tuần. Vẫn là người đã dịch bản trước.",
-  "team.budget": "Ngân sách năm sau",
   "team.budgetTeams": "Số liệu của các nhóm",
   "team.budgetDraft": "Viết xong bản nháp",
   "team.budgetTalk": "Thảo luận bản nháp",
   "team.budgetFinal": "Ký duyệt",
-  "team.budgetRead": "Đọc bản nháp ngân sách",
   "team.budgetSend": "Gửi ngân sách cuối cùng cho mọi người",
-  "team.customerCall": "Gọi điện với khách hàng",
   "team.customerVisit": "Thăm khách hàng",
   "team.designReview": "Duyệt thiết kế",
   "team.interview": "Phỏng vấn",
   "team.teamLunch": "Ăn trưa với đồng nghiệp mới",
   "team.workshop": "Hội thảo",
-  "team.openDemo": "Trình diễn cho mọi người",
   "team.lookBack": "Nhìn lại tuần",
-  "team.homeReady": "Trang chủ mới đã có trên địa chỉ thử nghiệm. Mời mọi người mở thử trên điện thoại.",
-  "team.homeFast": "Nhanh hơn nhiều. Ảnh trên cùng hiện ra ngay.",
-  "team.homeFound": "Ba trong năm khách hàng tìm được giá mà không cần trợ giúp.",
-  "team.homeMissed": "Hai người còn lại tìm trong mục Hỗ trợ. Mình đặt thêm liên kết giá ở đó nhé?",
-  "team.homeLinked": "Ý hay. Đã thêm liên kết.",
-  "team.homeGo": "Vậy là xong hết. Bạn đồng ý thì tôi viết thông báo ra mắt.",
   "team.lunchNote": "Có mười bốn người. Bạn duyệt là tôi đặt ngay.",
-  "team.requestNote": "Trong lúc chờ màn hình, tôi mượn tạm một máy chiếu.",
   "team.tripNote": "Khách hàng rảnh hôm đó từ hai giờ. Tôi sẽ mang bản trình bày mới.",
   "team.handoff": "Đính kèm xác nhận đã ký vào đơn hàng trước khi phát hành hóa đơn.",
   "team.comparison": "Chênh lệch một tháng là 13.750 USD với 250 chỗ và 16.500 USD với 300 chỗ.",

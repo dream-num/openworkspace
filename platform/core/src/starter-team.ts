@@ -146,10 +146,9 @@ export function starterTeamScenario(
   const check = t(review?.check ?? teamMessages.check);
   const owner = t(review?.owner ?? teamMessages.owner);
   const handoff = t(review?.handoff ?? teamMessages.handoff);
-  // Keep the existing localized side project in editions that do not have a translated follow-up yet.
-  const followUp = language.tag === "en-US" || language.tag === "zh-CN" ? decisions[pack.id] : undefined;
-  const sideProject = t(followUp?.title ?? teamMessages.website);
-  const poll = followUp && {
+  const followUp = decisions[pack.id];
+  const sideProject = t(followUp.title);
+  const poll = {
     speaker: 2,
     question: t(followUp.question),
     options: followUp.options.map((option) => t(option)),
@@ -162,101 +161,81 @@ export function starterTeamScenario(
   const room = {
     name: sideProject,
     people: [0, 1, 3, 4],
-    messages: followUp
-      ? [
-          { speaker: 3, text: t(followUp.finding) },
-          { speaker: 1, text: t(followUp.arguments[0]), reactions: [{ speaker: 0, emoji: "\u{1F44D}" }] },
-          { speaker: 4, text: t(followUp.arguments[1]), reactions: [{ speaker: 3, emoji: "\u{1F44D}" }] },
-          { speaker: 0, text: t(followUp.check) },
-        ]
-      : [
-          {
-            speaker: 3,
-            text: t(teamMessages.homeReady),
-            reactions: [
-              { speaker: 0, emoji: "\u{1F44D}" },
-              { speaker: 4, emoji: "\u{1F389}" },
-            ],
-          },
-          { speaker: 1, text: t(teamMessages.homeFast) },
-          { speaker: 4, text: t(teamMessages.homeFound), reactions: [{ speaker: 3, emoji: "\u{1F44F}" }] },
-          { speaker: 4, text: t(teamMessages.homeMissed) },
-          { speaker: 3, text: t(teamMessages.homeLinked), reactions: [{ speaker: 4, emoji: "\u2764\uFE0F" }] },
-          { speaker: 1, text: t(teamMessages.homeGo) },
-        ],
+    messages: [
+      { speaker: 3, text: t(followUp.finding) },
+      { speaker: 1, text: t(followUp.arguments[0]), reactions: [{ speaker: 0, emoji: "\u{1F44D}" }] },
+      { speaker: 4, text: t(followUp.arguments[1]), reactions: [{ speaker: 3, emoji: "\u{1F44D}" }] },
+      { speaker: 0, text: t(followUp.check) },
+    ],
   };
-  const portfolio = followUp && portfolios[pack.id];
+  const portfolio = portfolios[pack.id];
   const cases: TeamProject[] = [];
-  if (portfolio) {
-    for (const item of [portfolio.blocked, portfolio.trial]) {
-      const blocked = item === portfolio.blocked;
-      const lead = blocked ? 1 : 4;
-      const partner = blocked ? 3 : 2;
-      const update = t(item.update);
-      const reply = t(item.reply);
-      const task = blocked ? 1 : 2;
-      const steps = item.steps.map((step, i) => ({
-        title: t(step),
-        days: (blocked ? [-5, -1, 3] : [-9, -2, 4])[i],
-        done: i < task,
-        notes: i === task ? reply : update,
-        assignee: i === task ? partner : lead,
-      }));
-      cases.push({
-        title: t(item.title),
-        owner: lead,
-        people: [0, partner],
-        summary: [update, reply].join("\n"),
-        milestones: steps,
-        steps,
-        discussion: {
-          messages: [
-            { speaker: lead, text: update },
-            { speaker: partner, text: t(teamMessages.assign, { task: steps[task].title }) },
-            { speaker: partner, text: reply },
-          ],
-          health: blocked ? "atRisk" : "onTrack",
-          task,
-        },
-      });
-    }
+  for (const item of [portfolio.blocked, portfolio.trial]) {
+    const blocked = item === portfolio.blocked;
+    const lead = blocked ? 1 : 4;
+    const partner = blocked ? 3 : 2;
+    const update = t(item.update);
+    const reply = t(item.reply);
+    const task = blocked ? 1 : 2;
+    const steps = item.steps.map((step, i) => ({
+      title: t(step),
+      days: (blocked ? [-5, -1, 3] : [-9, -2, 4])[i],
+      done: i < task,
+      notes: i === task ? reply : update,
+      assignee: i === task ? partner : lead,
+    }));
+    cases.push({
+      title: t(item.title),
+      owner: lead,
+      people: [0, partner],
+      summary: [update, reply].join("\n"),
+      milestones: steps,
+      steps,
+      discussion: {
+        messages: [
+          { speaker: lead, text: update },
+          { speaker: partner, text: t(teamMessages.assign, { task: steps[task].title }) },
+          { speaker: partner, text: reply },
+        ],
+        health: blocked ? "atRisk" : "onTrack",
+        task,
+      },
+    });
   }
-  const inbox = portfolio &&
-    followUp && {
-      name: t(portfolio.inbox) + " · " + marker,
-      topics: [
-        {
-          subject: cases[1].steps[1].title,
-          author: 4,
-          body: t(portfolio.trial.update),
-          responder: 2,
-          reply: t(portfolio.trial.reply),
-          status: "resolved",
-        },
-        {
-          subject: cases[0].steps[1].title,
-          author: 1,
-          body: t(portfolio.blocked.update),
-          responder: 3,
-          reply: t(portfolio.blocked.reply),
-          status: "in_progress",
-        },
-        { subject: title, author: 0, body: question, responder: 1, reply: evidence, status: "open" },
-        {
-          subject: sideProject,
-          author: 2,
-          body: t(followUp.question),
-          responder: 3,
-          reply: t(followUp.terms),
-          status: "in_progress",
-        },
-      ],
-    };
-  const training = followUp ? t(briefing.training, { role: people[2].title }) : t(teamMessages.newcomers);
-  const trainingNote = followUp && t(briefing.exercise, { name: people[2].name, title });
-  const budget = followUp ? t(briefing.budget, { vendor: followUp.vendor }) : t(teamMessages.budget);
-  const budgetNote =
-    followUp && t(briefing.budgetNote, { amount: number(followUp.amount), service: t(followUp.service) });
+  const inbox = {
+    name: t(portfolio.inbox) + " · " + marker,
+    topics: [
+      {
+        subject: cases[1].steps[1].title,
+        author: 4,
+        body: t(portfolio.trial.update),
+        responder: 2,
+        reply: t(portfolio.trial.reply),
+        status: "resolved",
+      },
+      {
+        subject: cases[0].steps[1].title,
+        author: 1,
+        body: t(portfolio.blocked.update),
+        responder: 3,
+        reply: t(portfolio.blocked.reply),
+        status: "in_progress",
+      },
+      { subject: title, author: 0, body: question, responder: 1, reply: evidence, status: "open" },
+      {
+        subject: sideProject,
+        author: 2,
+        body: t(followUp.question),
+        responder: 3,
+        reply: t(followUp.terms),
+        status: "in_progress",
+      },
+    ],
+  };
+  const training = t(briefing.training, { role: people[2].title });
+  const trainingNote = t(briefing.exercise, { name: people[2].name, title });
+  const budget = t(briefing.budget, { vendor: followUp.vendor });
+  const budgetNote = t(briefing.budgetNote, { amount: number(followUp.amount), service: t(followUp.service) });
   const comparison = review
     ? t(teamMessages.compare, {
         metric: t(review.metric),
@@ -291,7 +270,7 @@ export function starterTeamScenario(
     ],
     discussion: [
       { speaker: 4, text: brief },
-      { speaker: 0, text: question, reply: followUp && { speaker: 3, text: t(followUp.finding) } },
+      { speaker: 0, text: question, reply: { speaker: 3, text: t(followUp.finding) } },
       { speaker: 1, text: evidence },
       ...team.colleagues.map((person, index) => ({ speaker: leads.length + index, text: t(person.line) })),
       { speaker: 2, text: comparison },
@@ -323,28 +302,16 @@ export function starterTeamScenario(
     // What every team has beside its case, so that a day in the sample looks like a day at work.
     /** More than are sent in, since not every pack brings every form: the first of these that it can carry. */
     requests: [
-      followUp
-        ? {
-            speaker: 3,
-            title: t(followUp.service),
-            forms: ["purchase-request", "contract-review"],
-            reason: t(followUp.terms),
-            vendor: followUp.vendor,
-            purchaseCategory: "Services",
-            quantity: 1,
-            amount: followUp.amount,
-          }
-        : {
-            speaker: 3,
-            title: t(teamMessages.request),
-            forms: ["purchase-request", "expense-claim"],
-            kind: t(teamMessages.requestKind),
-            purchaseCategory: "Hardware",
-            reason: t(teamMessages.requestReason),
-            vendor: "Northwind",
-            quantity: 2,
-            amount: 4860,
-          },
+      {
+        speaker: 3,
+        title: t(followUp.service),
+        forms: ["purchase-request", "contract-review"],
+        reason: t(followUp.terms),
+        vendor: followUp.vendor,
+        purchaseCategory: "Services",
+        quantity: 1,
+        amount: followUp.amount,
+      },
       {
         speaker: 4,
         title: t(teamMessages.trip),
@@ -368,48 +335,35 @@ export function starterTeamScenario(
       },
       {
         speaker: 1,
-        title: followUp ? t(briefing.title, { title }) : t(teamMessages.translation),
+        title: t(briefing.title, { title }),
         forms: ["contract-review", "purchase-request"],
-        reason: t(followUp ? briefing.terms : teamMessages.translationReason),
+        reason: t(briefing.terms),
         vendor: "Fabrikam",
-        quantity: followUp ? 6 : 19,
-        amount: followUp ? 210 : 2380,
+        quantity: 6,
+        amount: 210,
       },
     ] satisfies StarterTeamRequest[] as StarterTeamRequest[],
     projects: [
       {
         title: sideProject,
-        discussion: { messages: room.messages, task: 1, health: followUp && "atRisk", quote: Boolean(followUp) },
-        summary: followUp && [followUp.finding, followUp.question, followUp.check].map((line) => t(line)).join("\n"),
+        discussion: { messages: room.messages, task: 1, health: "atRisk", quote: true },
+        summary: [followUp.finding, followUp.question, followUp.check].map((line) => t(line)).join("\n"),
         owner: 3,
         people: [0, 1, 4],
-        milestones: followUp
-          ? [
-              { title: t(followUp.steps[0]), days: 0, done: true },
-              { title: t(briefing.quoted, { vendor: followUp.vendor }), days: 0, done: true },
-              { title: t(followUp.steps[2]), days: 1 },
-            ]
-          : [
-              { title: t(teamMessages.websiteOutline), days: -24, done: true },
-              { title: t(teamMessages.websitePages), days: -11, done: true },
-              { title: t(teamMessages.websiteTrial), days: -2, done: true },
-              { title: t(teamMessages.websiteLive), days: 12 },
-            ],
-        steps: followUp
-          ? [
-              { title: t(followUp.steps[0]), notes: t(followUp.finding), days: 0, done: true },
-              {
-                title: t(followUp.steps[1]),
-                notes: [followUp.question, ...followUp.arguments].map((line) => t(line)).join("\n"),
-                days: 0,
-              },
-              { title: t(followUp.steps[2]), notes: t(followUp.check), days: 1 },
-            ]
-          : [
-              { title: t(teamMessages.sendNotes), days: 0, done: true },
-              { title: t(teamMessages.websiteRead), days: 0 },
-              { title: t(teamMessages.websiteNote), days: 5 },
-            ],
+        milestones: [
+          { title: t(followUp.steps[0]), days: 0, done: true },
+          { title: t(briefing.quoted, { vendor: followUp.vendor }), days: 0, done: true },
+          { title: t(followUp.steps[2]), days: 1 },
+        ],
+        steps: [
+          { title: t(followUp.steps[0]), notes: t(followUp.finding), days: 0, done: true },
+          {
+            title: t(followUp.steps[1]),
+            notes: [followUp.question, ...followUp.arguments].map((line) => t(line)).join("\n"),
+            days: 0,
+          },
+          { title: t(followUp.steps[2]), notes: t(followUp.check), days: 1 },
+        ],
       },
       ...cases,
       {
@@ -426,7 +380,7 @@ export function starterTeamScenario(
         steps: [
           { title: t(teamMessages.bookRoom), days: 0, done: true },
           {
-            title: followUp ? t(briefing.rehearsal, { name: people[2].name }) : t(teamMessages.newcomersGuide),
+            title: t(briefing.rehearsal, { name: people[2].name }),
             notes: trainingNote,
             days: 2,
           },
@@ -446,7 +400,7 @@ export function starterTeamScenario(
         ],
         steps: [
           {
-            title: followUp ? t(briefing.compare, { vendor: followUp.vendor }) : t(teamMessages.budgetRead),
+            title: t(briefing.compare, { vendor: followUp.vendor }),
             notes: budgetNote,
             days: 0,
           },
@@ -470,7 +424,7 @@ export function starterTeamScenario(
       { title: t(teamMessages.planning), people: [0, 2, 3], day: 0, hour: 15, hours: 1, color: purple },
       {
         title: sideProject,
-        description: followUp && t(followUp.check),
+        description: t(followUp.check),
         people: [0, 1, 3, 4],
         day: 1,
         hour: 11,
@@ -478,9 +432,9 @@ export function starterTeamScenario(
         color: pink,
       },
       {
-        title: cases[0]?.title ?? t(teamMessages.customerCall),
-        description: cases[0]?.summary,
-        people: portfolio ? [1, 0, 3] : [4],
+        title: cases[0].title,
+        description: cases[0].summary,
+        people: [1, 0, 3],
         day: 1,
         hour: 14,
         hours: 1,
@@ -500,9 +454,9 @@ export function starterTeamScenario(
       { title: t(teamMessages.workshop), people: [0, 1, 2, 3, 4], day: 3, hour: 10, hours: 3, color: teal },
       { title: training, description: trainingNote, people: [2, 4], day: 3, hour: 14.5, hours: 1, color: green },
       {
-        title: cases[1]?.title ?? t(teamMessages.openDemo),
-        description: cases[1]?.summary,
-        people: portfolio ? [4, 0, 2] : [0, 1, 2, 3, 4],
+        title: cases[1].title,
+        description: cases[1].summary,
+        people: [4, 0, 2],
         day: 4,
         hour: 11,
         hours: 1,
@@ -522,7 +476,7 @@ export function starterTeamScenario(
     /** What those who asked for something add in words. */
     notes: [
       { speaker: 0, text: t(teamMessages.lunchNote) },
-      { speaker: 3, text: t(followUp?.terms ?? teamMessages.requestNote) },
+      { speaker: 3, text: t(followUp.terms) },
       { speaker: 4, text: t(teamMessages.tripNote) },
     ],
     workflow: t(team.workflow),
