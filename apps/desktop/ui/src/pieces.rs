@@ -279,7 +279,7 @@ pub fn page_title(title: impl Into<SharedString>, lead: Option<SharedString>, cx
                 .font_weight(FontWeight::BOLD)
                 .child(title.into()),
         )
-        .children(lead.map(|lead| div().text_color(paint.on_surface_variant).child(lead)))
+        .children(lead.map(|lead| div().text_color(paint.on_surface_variant).says(lead)))
 }
 /// A soft wash of a color that runs out into the ground: behind the title of a page that welcomes.
 pub fn wash(color: Hsla, ground: Hsla) -> Background {
@@ -368,14 +368,15 @@ pub fn group(title: Option<SharedString>, lines: Vec<AnyElement>, cx: &App) -> D
             .text_size(px(13.))
             .font_weight(crate::MEDIUM)
             .text_color(paint.on_surface_variant)
-            .child(title)
+            .says(title)
     });
     column()
         .gap(px(8.))
         .children(title)
         .child(card(cx).children(lines.collect::<Vec<_>>()))
 }
-/// One of them: what it is, what it means, and at the right its control or what holds.
+/// One of them: what it is, what it means, and at the right its control or what holds. Where both have no room beside
+/// each other the control stands under the words.
 pub fn choice(
     label: impl Into<SharedString>,
     lead: Option<SharedString>,
@@ -385,14 +386,16 @@ pub fn choice(
     row()
         .min_h(px(if lead.is_some() { 60. } else { 48. }))
         .py(px(8.))
-        .gap(px(16.))
+        .flex_wrap()
+        .gap_x(px(16.))
+        .gap_y(px(6.))
         .child(
             column()
                 .flex_1()
-                .min_w_0()
+                .min_w(px(140.))
                 .gap(px(1.))
                 .child(div().font_weight(crate::MEDIUM).says(label.into()))
                 .children(lead.map(|lead| quiet(lead, cx))),
         )
-        .child(div().flex_none().child(control))
+        .child(div().flex_none().max_w_full().child(control))
 }

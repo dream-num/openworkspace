@@ -653,11 +653,14 @@ impl Region {
         row()
             .min_h(px(60.))
             .py(px(8.))
-            .gap(px(16.))
+            // Where there is little room the control stands under the words, as in `pieces::choice`.
+            .flex_wrap()
+            .gap_x(px(16.))
+            .gap_y(px(6.))
             .child(
                 column()
                     .flex_1()
-                    .min_w_0()
+                    .min_w(px(140.))
                     .gap(px(1.))
                     .child(
                         div()
@@ -667,7 +670,7 @@ impl Region {
                     .child(quiet(said, cx)),
             )
             .children(inherit)
-            .child(div().flex_none().child(control))
+            .child(div().flex_none().max_w_full().child(control))
             .into_any_element()
     }
 
@@ -905,11 +908,14 @@ impl Region {
             row()
                 .my(px(12.))
                 .px(px(12.))
+                .py(px(8.))
                 .min_h(px(44.))
-                .gap(px(12.))
+                .flex_wrap()
+                .gap_x(px(12.))
+                .gap_y(px(4.))
                 .rounded(px(6.))
                 .bg(paint.on_surface.opacity(0.05))
-                .child(div().flex_1().min_w_0().says(text))
+                .child(div().flex_1().min_w(px(180.)).says(text))
                 .child(
                     small_button("use-suggestion")
                         .link()
@@ -928,7 +934,7 @@ impl Region {
         let save = row()
             .py(px(12.))
             .gap(px(16.))
-            .child(div().flex_1().min_w_0().child(preview(cx)))
+            .child(div().flex_1().min_w_0().says(preview(cx)))
             .child(
                 button("save-region")
                     .primary()
