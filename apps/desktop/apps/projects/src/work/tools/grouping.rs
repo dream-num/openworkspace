@@ -344,8 +344,8 @@ impl Render for Groups {
                 if self.editing == Some(at) {
                     body = body.child(
                         self.choices(at, cx)
-                            .pl(px(12.))
-                            .border_l_2()
+                            .ps(px(12.))
+                            .border_s(px(2.))
                             .border_color(paint.outline_variant),
                     );
                 }

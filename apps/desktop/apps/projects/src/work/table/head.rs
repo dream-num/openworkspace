@@ -179,7 +179,7 @@ impl WorkTable {
             .id("choose")
             .h_full()
             .flex_1()
-            .pr(px(20.))
+            .pe(px(20.))
             .relative()
             .along()
             .items_center()

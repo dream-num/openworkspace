@@ -262,6 +262,8 @@ pub(super) fn progress(
     let click = begin.clone();
     let (mouse, keys, release) = (cells.clone(), cells.clone(), cells.clone());
     let enabled = !work.is_busy(cx);
+    // The thumb and the fill share the pointer's scale, including in the task panel.
+    let _fixed = ows_ui::sides::fixed();
     let track = row()
         .id(SharedString::from(format!("progress {place}")))
         .group("progress")
@@ -278,8 +280,8 @@ pub(super) fn progress(
         .child(
             div()
                 .absolute()
-                .left(gpui::relative(share))
-                .ml(px(-5.))
+                .starts_at(gpui::relative(share))
+                .ms(px(-5.))
                 .size(px(10.))
                 .rounded_full()
                 .bg(paint.primary)

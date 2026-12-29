@@ -17,7 +17,7 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Named, Paints, Words, main_key,
+    Named, Paints, Sides, Words, main_key,
     parts::{measured, wheeled},
     sides,
 };
@@ -661,7 +661,7 @@ impl Render for WorkTable {
                 .text_size(px(12.))
                 .bg(paint.primary)
                 .text_color(paint.on_primary)
-                .child(cx.text_with(
+                .says(cx.text_with(
                     "projects.work.columnPixels",
                     &[("width", (width as i64).into())],
                 ))
