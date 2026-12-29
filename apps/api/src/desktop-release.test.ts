@@ -149,3 +149,37 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(long.status, 400);
   });
 }
+
+test("Local Office components require a signed inventory and never redirect outside the workspace", async (context) => {
+  const sha256 = "b".repeat(64);
+  const viewer = { name: `viewer-${sha256}.pack`, size: 6, sha256 };
+  const helper = { name: "import-linux-x86_64.br", size: 4, sha256 };
+  const manifest =
+    JSON.stringify({ product: "open-workspace-preview", viewer, packages: [helper], languages: {} }, null, 2) + "\n";
+  const files = await folder(context, {
+    "converter.json": manifest,
+    [viewer.name]: "viewer",
+    [helper.name]: "code",
+    ignored: "private",
+  });
+  const app = fastify();
+  context.after(() => app.close());
+  desktopRelease(files, "http://localhost").serve(app);
+  const url = desktopRoutes.converter;
+  assert.equal((await app.inject(url)).statusCode, 404);
+  await writeFile(join(files, "converter.json.sig"), "signed\n");
+  assert.deepEqual((await app.inject(url)).json(), { manifest, signature: "signed" });
+  for (const asset of [viewer, helper]) {
+    const response = await app.inject(url + "/" + asset.name);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.headers["content-length"], String(asset.size));
+    assert.equal(response.headers["content-encoding"], undefined);
+    assert.match(String(response.headers["cache-control"]), /no-transform/);
+  }
+  await writeFile(join(files, helper.name), "truncated");
+  for (const missing of [helper.name, "import-macos-aarch64.br", "ignored", "converter.json.sig"]) {
+    const response = await app.inject(url + "/" + missing);
+    assert.equal(response.statusCode, 404);
+    assert.equal(response.headers.location, undefined);
+  }
+});

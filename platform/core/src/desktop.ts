@@ -41,6 +41,8 @@ export const desktopRoutes = {
   session: `${API}/desktop/session`,
   /** GET, without signing in: the client this workspace gives out, as a `DesktopRelease`; 404 where it gives none. */
   release: `${API}/desktop/release`,
+  /** The signed local viewer and import helpers. Assets are served here even on isolated networks. */
+  converter: `${API}/desktop/converter`,
   /** GET, without signing in, followed by `/` and a package's name: the package, or where it is published. */
   packages: `${API}/desktop/packages`,
   /** The page's address where a person answers a computer that asks, and where the client is had. */

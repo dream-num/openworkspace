@@ -11,6 +11,7 @@ import {
 } from "@open-workspace/core/desktop";
 import type { DesktopManifest, DesktopRelease } from "@open-workspace/core/desktop";
 import type { FastifyInstance } from "fastify";
+import { servePreview } from "./desktop-preview.ts";
 
 /*
  * The desktop client a workspace gives out (DT9; decision 0139, item 9). A release of the server comes with the signed
@@ -42,6 +43,7 @@ export function desktopRelease(folder: string | undefined, origin: string) {
 
   return {
     serve(app: FastifyInstance) {
+      servePreview(app, folder);
       app.get(
         desktopRoutes.release,
         {
