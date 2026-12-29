@@ -8,7 +8,7 @@ Go to `#/desktop` in the workspace. The page has two steps: download and install
 
 - "Download the desktop app" at the foot of the sign-in page, before you have signed in.
 - "Get the desktop app" in the account menu.
-- A card beside your picture on the page you start on. It comes once, after your first steps in the workspace are done or skipped. It does not come back in any browser after you have answered it or connected the app.
+- A card beside your picture on the page you start on. It comes once and does not come back in any browser after you have answered it or connected the app.
 
 They show only on a computer the workspace has a package for.
 

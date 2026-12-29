@@ -2,6 +2,8 @@
 
 ## Try Northstar Meridian before inviting a team
 
+To look around alone, without a server or an account, choose **Try it on this computer first** in the [desktop client](desktop.md#a-workspace-on-your-own-computer). It opens with the same sample company.
+
 ### Walk into a working team
 
 Choose a layout and switch the interface language if needed. The language switch applies only to you. Set team defaults in **Admin › Account › Language and region**. Each personal setting follows the organization until you change it from **Account › Language and region**. For example, you can use Simplified Chinese with US dates and Los Angeles time while your team uses English.
