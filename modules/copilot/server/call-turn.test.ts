@@ -334,7 +334,11 @@ describe("call turn-taking rules", () => {
       { capability: "workspace.request.decide", input: { id: "req-1", decision: "approve" }, actorId: "ada" },
       { capability: "meet.agent.hold", input: { call: "call-1" }, actorId: "bob" },
       { capability: "meet.agent.resume", input: { call: "call-1" }, actorId: "ada" },
-      { capability: "meet.present.narrate", input: { call: "call-1", action: "lecture" }, actorId: "ada" },
+      {
+        capability: "meet.present.narrate",
+        input: { call: "call-1", action: "lecture", resumeAfterQuestions: true },
+        actorId: "ada",
+      },
       { capability: "meet.present.narrate", input: { call: "call-1", action: "resume" }, actorId: "ada" },
       { capability: "meet.agent.stop", input: { call: "call-1" }, actorId: "ada" },
     ]);
@@ -405,4 +409,16 @@ describe("call turn-taking rules", () => {
     );
     assert.deepEqual(commands, [], "neither non-admitted co-hosts nor ambiguous multi-pending approvals execute");
   });
+});
+
+it("a question asked of a lecture is known in Chinese without its mark", () => {
+  for (const words of [
+    "\u8fd9\u4e2a\u7248\u672c\u54ea\u5929\u53d1\u5e03",
+    "\u516c\u544a\u7531\u8c01\u6765\u5199\u3002",
+    "\u4eca\u5929\u80fd\u53d1\u5417",
+    "Why Friday",
+  ])
+    assert.equal(lectureQuestion(words), true, words);
+  for (const words of ["\u597d\u7684", "\u8fd9\u4e00\u9875\u5f88\u6e05\u695a\u3002", "Go on."])
+    assert.equal(lectureQuestion(words), false, words);
 });

@@ -1,6 +1,6 @@
 import type { Caption } from "@open-workspace/core/call-agent";
 import { lecturePhrases } from "@open-workspace/core/call-presentation";
-import { addressedTask } from "@open-workspace/core/wake-name";
+import { addressedHost } from "@open-workspace/core/wake-name";
 
 /*
  * Deterministic turn-taking for a hosting agent in a call (MA3; requirements-agent-host, AGH-027, AGH-121 to AGH-125;
@@ -30,7 +30,10 @@ export function lectureQuestion(text: string): boolean {
   return (
     /[?\uff1f]$/u.test(words) ||
     /^(?:why|how|what|where|when|who|which)\b/iu.test(words) ||
-    /^(?:\u8bf7\u95ee|\u4e3a\u4ec0\u4e48|\u600e\u4e48|\u5982\u4f55)/u.test(words) ||
+    // Chinese keeps the asking word where the answer goes, and what is heard often comes without its mark.
+    /^(?:\u8bf7\u95ee|\u5982\u4f55)|\u4e3a\u4ec0\u4e48|\u4ec0\u4e48|\u600e\u4e48|\u54ea|\u8c01|\u591a\u5c11|\u662f\u5426|\u662f\u4e0d\u662f|\u6709\u6ca1\u6709|\u80fd\u4e0d\u80fd|\u53ef\u4e0d\u53ef\u4ee5|\u51e0(?:\u4e2a|\u5929|\u70b9|\u53f7|\u65f6)/u.test(
+      words,
+    ) ||
     /[\u5417\u5462][\u3002!.\uff01]?$/u.test(words)
   );
 }
@@ -45,7 +48,7 @@ export function decideTurn(input: TurnContext): TurnDecision {
   if (!text) return { action: "ignore", reason: "empty" };
 
   // Addressing the agent by name always wins, even in quiet mode or above the speaking share cap.
-  const addressed = addressedTask(input.agentName, text);
+  const addressed = addressedHost(input.agentName, text);
   if (addressed !== undefined) {
     return { action: "speak", task: addressed || text, addressed: true };
   }
@@ -231,7 +234,7 @@ function normalizeCommand(raw: string): string {
 export function parseSpokenHostCommand(text: string, agentName?: string): SpokenHostCommand | undefined {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
-  const addressed = agentName ? addressedTask(agentName, trimmed) : undefined;
+  const addressed = agentName ? addressedHost(agentName, trimmed) : undefined;
   const normalized = normalizeCommand(addressed ?? trimmed);
   if (!normalized) return undefined;
   // A presentation can disclose speaker notes to the room. Require a direct, exact address.

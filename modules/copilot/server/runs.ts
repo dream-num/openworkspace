@@ -229,7 +229,15 @@ import type { Profiles } from "./profile.ts";
 import { programIn, programMeant } from "./program-names.ts";
 import { projectEvidence } from "./project-evidence.ts";
 import { projectJudgment } from "./project-judgment.ts";
-import { answerFormat, attachmentsBlock, instructions, serverSkillsBlock, situation, skillsBlock } from "./prompt.ts";
+import {
+  answerFormat,
+  attachmentsBlock,
+  instructions,
+  serverSkillsBlock,
+  comingDays,
+  situation,
+  skillsBlock,
+} from "./prompt.ts";
 import { explicitIssue, observedFormat, reportSources } from "./providers/answer-review.ts";
 import { piProvider } from "./providers/pi.ts";
 import { recapRequest, repeatedTopic } from "./recap.ts";
@@ -275,7 +283,13 @@ import {
 } from "./setup-conversation.ts";
 import type { SetupSettings } from "./setup-conversation.ts";
 import {
+  describedInCall,
+  filesToFind,
+  hereInCall,
+  isCall,
   offeredInTurn,
+  schemaInCall,
+  titled,
   SHARED_PROMPT,
   SHARED_SOURCES_TOOL,
   sharedPrompt,
@@ -387,6 +401,37 @@ function exportingExisting(prompt: string) {
     /导出|另存|打印|\b(?:export|save as|print)\b/iu.test(prompt) &&
     !/新建|创建|制作|编写|改写|汇总|合并|生成|\b(?:create|write|build|generate|combine|summarize)\b/iu.test(prompt)
   );
+}
+
+/** What the acts a role is offered at once may weigh, in characters: about half of what a model request may hold. */
+const ROLE_TOOLS_WEIGHT = 18_000;
+
+/**
+ * The acts of a role a run starts with. Somebody is waiting to hear the answer, and looking for an act costs a turn of
+ * the model, so as many as fit are given at once, in the order the place's module offers them: what is asked for most
+ * comes first. The others are left to be looked for.
+ */
+function initialRoleTools(tools: AgentTool[], order: readonly string[]): string[] {
+  const place = (tool: AgentTool) => {
+    const at = order.indexOf(tool.capability);
+    return tool.capability === SHARED_SOURCES_TOOL ? -1 : at < 0 ? order.length : at;
+  };
+  let left = ROLE_TOOLS_WEIGHT;
+  return tools
+    .toSorted((a, b) => place(a) - place(b))
+    .filter((tool) => {
+      const weight = tool.description.length + JSON.stringify(tool.input).length;
+      if (weight > left) return false;
+      left -= weight;
+      return true;
+    })
+    .map((tool) => tool.name);
+}
+
+function callSchema(shared: SharedRun, entry: CatalogEntry): Partial<Pick<AgentTool, "input" | "description">> {
+  const input = schemaInCall(shared.turn, entry);
+  const description = describedInCall(shared.turn, entry);
+  return { ...(input && { input }), ...(description && { description }) };
 }
 
 function initialConversationTools(
@@ -785,6 +830,8 @@ interface Live {
     offered: Set<string>;
     checked: Map<string, ResourceRef>;
     passages: Map<string, KnowledgePassage>;
+    /** The files among them, for an act that names one by its title. */
+    files: Map<string, string | undefined>;
     withheld: boolean;
   };
   /** The audience its sources were last checked for. */
@@ -2159,6 +2206,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           "Keeps one note in the agent's memory: something its person asks it to remember, or a rule they give for later. Copy the words of their own message exactly.",
         input: { ...entry.input, properties: { text: (entry.input.properties as Record<string, unknown>).text } },
       }),
+      ...(live.shared && !as && callSchema(live.shared.run, entry)),
       async execute(call, given, signal) {
         if (
           !allowedEffect(live, entry.effect, entry.id) ||
@@ -2176,11 +2224,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             incompleteSource: true,
           };
         }
+        const shared = live.shared;
+        for (const title of shared ? filesToFind(shared.run.turn, entry, given, shared.files) : [])
+          await sourcesTool(live)?.execute(call, { query: title }, signal);
         const supplied = as
           ? as.request(given)
           : entry === create && creation
             ? officeFilename(live.record.prompt, given)
-            : given;
+            : shared
+              ? hereInCall(shared.run.turn, entry, given, shared.files)
+              : given;
         // The audit's record of the call carries this request id: the note of it names the same, for My agents.
         let request: string | undefined;
         let finishCreation: ReturnType<typeof reserveOfficeOutput>;
@@ -3091,7 +3144,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               const file = await options.documents
                 ?.entry(passage.resource.workspace, passage.resource.id)
                 .catch(() => undefined);
-              if (file?.name) titles.set(passage.id, file.name);
+              if (file?.name) {
+                titles.set(passage.id, file.name);
+                const { id } = passage.resource;
+                const name = titled(file.name);
+                shared.files.set(name, shared.files.has(name) && shared.files.get(name) !== id ? undefined : id);
+              }
             }
           }
           if (found.withheld) shared.withheld = true;
@@ -7123,6 +7181,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 offered: new Set<string>(),
                 checked: new Map<string, ResourceRef>(),
                 passages: new Map<string, KnowledgePassage>(),
+                files: new Map<string, string | undefined>(),
                 withheld: false,
               },
             }
@@ -7199,14 +7258,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const discover = chosen.toolDiscovery && tools.length > CONVERSATION_TOOLS;
         const pages = chosen.toolDiscovery && !shared ? skillSources(context, selected, []) : undefined;
         live.contextSources = pages;
-        const initialTools = discover
-          ? [
-              ...new Set([
-                ...builtIn.map((tool) => tool.name),
-                ...initialConversationTools(tools, input.toolQuery ?? input.prompt),
-              ]),
-            ].slice(0, CONVERSATION_TOOLS - 2)
-          : undefined;
+        const initialTools = !discover
+          ? undefined
+          : shared
+            ? initialRoleTools(tools, shared.order ?? [])
+            : [
+                ...new Set([
+                  ...builtIn.map((tool) => tool.name),
+                  ...initialConversationTools(tools, input.toolQuery ?? input.prompt),
+                ]),
+              ].slice(0, CONVERSATION_TOOLS - 2);
         const system =
           question?.system ??
           [
@@ -7218,8 +7279,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                     agent && { name: agent.stored.name, persona: agent.stored.persona, notes: [] },
                     undefined,
                     false,
+                    false,
+                    isCall(shared.turn.place) ? "call" : "general",
                   ),
-                  `Now: ${new Date(at).toISOString()}${context.localization?.timeZone ? ` (${context.actor.name}'s time zone is ${context.localization.timeZone})` : ""}.`,
+                  `Now: ${new Date(at).toISOString()}${context.localization?.timeZone ? ` (${context.actor.name}'s time zone is ${context.localization.timeZone})` : ""}. ${comingDays(new Date(at), context.localization?.timeZone)}`,
                   sharedRules(shared.turn, context.actor.name, Boolean(sources), Boolean(placeMemoryBlock)),
                   ...(placeMemoryBlock ? [placeMemoryBlock] : []),
                 ]
@@ -7249,6 +7312,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             {
               system,
               initialTools,
+              ...(shared && initialTools && { toolSlots: initialTools.length + 1 }),
               contextSources: pages,
               history: [],
               prompt: question?.prompt ?? (shared ? sharedPrompt(shared.turn) : input.prompt),

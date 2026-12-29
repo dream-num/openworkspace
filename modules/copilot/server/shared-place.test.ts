@@ -15,7 +15,11 @@ import type { Profiles } from "./profile.ts";
 import { createRuns } from "./runs.ts";
 import type { RunsOptions } from "./runs.ts";
 import {
+  describedInCall,
+  filesToFind,
+  hereInCall,
   offeredInTurn,
+  schemaInCall,
   SHARED_PROMPT,
   SHARED_SOURCES_TOOL,
   sharedPrompt,
@@ -599,4 +603,64 @@ test("a shared run never loads or exposes outside MCP connection tools (AGH-010,
   assert.equal(played[0].offered.includes("automation.connection.operations"), false);
   assert.equal(played[0].offered.includes("automation.connection.read"), false);
   assert.equal(played[0].offered.includes("automation.connection.write"), false);
+});
+
+test("an act in a call is shown without the call and takes people and files by their names", () => {
+  const turn: SharedTurn = {
+    place: call,
+    people: [
+      { user: "u-grace", participant: "p-grace", name: "Grace Hopper" },
+      { user: "u-ada", participant: "p-ada", name: "Ada Lovelace" },
+    ],
+    before: [],
+    said: { by: { id: "ada", name: "Ada" }, text: "Echo, mute Grace." },
+    instructs: true,
+  };
+  const entry = {
+    ...tool("meet.present.start", "meet", "command"),
+    description: "Shows a file to everyone. Allowed only for a host. Answers the presentation.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["call", "file"],
+      properties: {
+        call: { type: "string", maxLength: 64 },
+        meeting: { type: "string" },
+        file: { type: "string", minLength: 1, description: "The file's id." },
+        participant: { type: "string" },
+        owner: { type: "string" },
+        note: { type: "string", maxLength: 500, description: "What to say." },
+        expectedRevision: { type: "integer" },
+      },
+    },
+  } as unknown as CatalogEntry;
+  assert.equal(describedInCall(turn, entry), "Shows a file to everyone.");
+  assert.deepEqual(schemaInCall(turn, entry), {
+    type: "object",
+    required: ["file"],
+    properties: {
+      file: { type: "string", description: "The file, by its title." },
+      participant: { type: "string", description: "Who is meant, by the name they go by in this call." },
+      owner: { type: "string", description: "Who is meant, by the name they go by in this call." },
+      note: { type: "string", description: "What to say." },
+    },
+  });
+
+  const files = new Map([["release plan", "f-1"]]);
+  // A call the model names itself gives way to the one it is in.
+  assert.deepEqual(
+    hereInCall(
+      turn,
+      entry,
+      { call: "another", meeting: "m", file: "The release plan", participant: "grace", owner: "Ada Lovelace" },
+      files,
+    ),
+    { file: "f-1", participant: "p-grace", owner: "u-ada", call: "standup" },
+  );
+  assert.deepEqual(filesToFind(turn, entry, { file: "Release plan" }, files), []);
+  assert.deepEqual(filesToFind(turn, entry, { file: "Budget" }, files), ["Budget"]);
+  assert.deepEqual(filesToFind(turn, entry, { file: "3d7444b5-7e1d-4ddb-b1a2-095ee228960c" }, files), []);
+  const elsewhere = { ...turn, place: { ...call, type: "chat.conversation" } };
+  assert.equal(schemaInCall(elsewhere, entry), undefined);
+  assert.deepEqual(hereInCall(elsewhere, entry, { file: "Budget" }, files), { file: "Budget" });
 });

@@ -90,6 +90,7 @@ export default {
   "copilot.meeting.discuss": "讨论“{title}”",
   "copilot.meeting.next": "讨论话题中的未决问题并确定下一步行动",
   "copilot.call.withheld": "我无法在这里回答这个问题。",
+  "copilot.call.failed": "这次没有完成，请再说一次。",
   "copilot.call.unknown": "我不知道——会议的来源中没有这个问题的答案。需要我把它记为会议纪要中的待解决问题吗？",
   "copilot.call.privateUnknown":
     "在您和主持人共同可读的来源中找不到答案。如需查询您自己的文件和邮件，请询问您自己的工作区智能体。",

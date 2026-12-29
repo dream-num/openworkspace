@@ -109,6 +109,7 @@ export default {
   "copilot.meeting.discuss": "Discuss {title}",
   "copilot.meeting.next": "Review the thread’s open questions and agree on next steps",
   "copilot.call.withheld": "I cannot answer that here.",
+  "copilot.call.failed": "That didn't work. Please say it once more.",
   "copilot.call.unknown":
     "I don't know — none of the meeting's sources answer that. Would you like me to note this as an open question for the minutes?",
   "copilot.call.privateUnknown":
