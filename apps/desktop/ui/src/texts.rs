@@ -642,6 +642,7 @@ pub fn check(english: &str, chinese: &str, code: &[&str], prefixes: &[&str]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::PoisonError;
 
     #[test]
     fn chinese_sets_a_space_around_what_is_latin() {
@@ -689,8 +690,12 @@ mod tests {
         );
     }
 
+    /// Whoever lays words over the texts does it for the whole program: two tests would take away each other's.
+    static LAYS: Mutex<()> = Mutex::new(());
+
     #[test]
     fn an_organizations_words_stand_over_the_clients_and_go_again() {
+        let _alone = LAYS.lock().unwrap_or_else(PoisonError::into_inner);
         add(
             r#"{"laid.trash": "Trash", "laid.from": "From {who}"}"#,
             r#"{"laid.trash": "T", "laid.from": "F {who}"}"#,
@@ -855,6 +860,7 @@ mod tests {
     /// What the workspace hands out may be older or newer than the client.
     #[test]
     fn a_language_is_learned_as_far_as_it_fits() {
+        let _alone = LAYS.lock().unwrap_or_else(PoisonError::into_inner);
         add(
             r#"{"learned.open": "Open", "learned.from": "From {who}", "learned.files": "{n, plural, one {# file} other {# files}}"}"#,
             r#"{"learned.open": "O", "learned.from": "F {who}", "learned.files": "{n} F"}"#,
