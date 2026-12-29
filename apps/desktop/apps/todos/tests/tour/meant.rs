@@ -78,6 +78,8 @@ fn meant(look: &str, language: Language, mark: &str) {
     let list = Route::of(["tasks", "list", &format!("primary:{me}")]);
     walk.tour.update(|window, cx| open(list, window, cx));
     walk.tour.wait(&format!("item {task}"));
+    // The menu offers projects once the workspace has said that there are some.
+    walk.tour.pass(Duration::from_secs(2));
 
     let first = walk.meets(&quay);
     walk.asks(&task);
