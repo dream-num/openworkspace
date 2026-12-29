@@ -535,12 +535,9 @@ export function EventDialog({
       .map((r) => r.id)
       .sort()
       .join(",") !== [...selectedResources].sort().join(",");
-  const onlyReminder =
-    event &&
-    reminder !== (event.reminderMinutes ?? null) &&
-    initialContent.current === content &&
-    initial.current === snapshot() &&
-    !choice;
+  const edited = initialContent.current !== content || initial.current !== snapshot() || !!choice;
+  const reminderChanged = reminder !== (event?.reminderMinutes ?? draft?.options?.reminderMinutes ?? null);
+  const onlyReminder = event && reminderChanged && !edited;
   const timeInput = (): TimeInput => {
     if (allDay) return { kind: "allDay", start: startDate, end: addDays(endDate < startDate ? startDate : endDate, 1) };
     if (
@@ -794,6 +791,7 @@ export function EventDialog({
     <Modal
       className={`cal-event-dialog cal-full-editor${fullscreen ? " cal-fullscreen" : ""}`}
       labelledBy={heading}
+      hasUnsavedChanges={edited || reminderChanged || saving}
       onClose={onClose}
       focus={titleField}
     >

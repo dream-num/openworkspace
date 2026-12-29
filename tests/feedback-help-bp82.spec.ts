@@ -48,6 +48,8 @@ test("BP82: Send feedback redacts screenshot with zero personal data, persists f
   await page.mouse.down();
   await page.mouse.move(box!.x + 260, box!.y + 150, { steps: 6 });
   await page.mouse.up();
+  await page.mouse.click(8, 8);
+  await expect(dialog.getByTestId("feedback-summary")).toHaveValue("Decision toolbar spacing feedback");
   await expect(dialog.getByTestId("feedback-screenshot-edited-badge")).toBeVisible();
 
   // Confirm opt-in reporter checkbox is OFF by default and inspect "What will be sent"

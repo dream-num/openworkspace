@@ -433,7 +433,9 @@ export function useTasksView({
                 ref={focusOnMount}
                 value={newList}
                 onChange={(change) => setNewList(change.target.value)}
-                onBlur={() => setNewList(undefined)}
+                onBlur={() => {
+                  if (!newList.trim()) setNewList(undefined);
+                }}
                 onKeyDown={(key) => {
                   if (composing(key)) return;
                   if (key.key === "Escape") setNewList(undefined);

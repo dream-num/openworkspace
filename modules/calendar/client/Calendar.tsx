@@ -2183,7 +2183,7 @@ function TimeGrid({
     days.length === 1 ? { ...rect, left: x, right: x, width: 0 } : rect;
 
   const startTimeDrag = (day: PlainDate) => (down: ReactPointerEvent<HTMLDivElement>) => {
-    // The outside press dismisses quick create. Its release must not start another draft.
+    // A press outside quick create must not replace its draft or start another one on release.
     if (!onSelectTime || activeGhost || down.button !== 0 || down.target !== down.currentTarget) return;
     const colEl = down.currentTarget;
     const rect = colEl.getBoundingClientRect();

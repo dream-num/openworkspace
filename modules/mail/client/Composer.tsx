@@ -42,7 +42,7 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
-import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { scheduleLoad, useDialogEdits } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { AddressBookEntry } from "@open-workspace/core/address-book";
@@ -364,6 +364,7 @@ export function Composer({
   const [showFormat, setShowFormat] = useState(false);
   const [formats, setFormats] = useState<FormatState>(DEFAULT_FORMAT);
   const [popover, setPopover] = useState<"color" | "link" | "emoji" | null>(null);
+  const linkEdits = useDialogEdits(popover === "link");
   const [linkText, setLinkText] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkError, setLinkError] = useState("");
@@ -534,11 +535,11 @@ export function Composer({
     }
   }, [richMode, small, visible]);
 
-  // Close composer popovers on outside click or Escape.
+  // Escape still dismisses the link form after an edit.
   useEffect(() => {
     if (!popover) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (popoverRef.current?.contains(event.target as Node)) return;
+      if (linkEdits.edited || popoverRef.current?.contains(event.target as Node)) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest?.("[data-compose-popover-trigger]")) return;
       setPopover(null);
@@ -555,7 +556,7 @@ export function Composer({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [popover]);
+  }, [popover, linkEdits.edited]);
 
   useEffect(() => {
     if (popover === "link") linkUrlRef.current?.focus();
@@ -1669,6 +1670,7 @@ export function Composer({
           <div
             ref={popoverRef}
             className="ml-compose-popover ml-link-popover"
+            onInput={linkEdits.onInput}
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Link editing must retain the rich text selection in its anchored popover.
             role="dialog"
             aria-label={t("mail.compose.insertLink")}

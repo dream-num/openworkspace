@@ -95,7 +95,7 @@ Editing shortcuts inside an open document, spreadsheet, or presentation (`Cmd/Ct
 - **Landmarks:** Pages provide top-level header (`<header>`), navigation (`<nav aria-label="...">`), search (`role="search"`), and main content (`<main>`) landmarks so screen-reader users can jump directly between sections.
 - **Headings:** Each view maintains a clean heading hierarchy starting from a single `<h1>`.
 - **Calendar grids:** Both week/day (`TimeGrid`) and month (`MonthGrid`) views expose a complete ARIA grid hierarchy (`role="grid"` → `role="rowgroup"` / `role="row"` → `role="rowheader"` / `role="columnheader"` / `role="gridcell"`), with all-day events as a labeled row and busy overlays marked with `role="note"`.
-- **Dialogs and popovers:** Built on `@base-ui/react` (`platform/client-core/src/overlays/index.tsx`), providing `role="dialog"`, `aria-labelledby`, backdrop dismissal, and `Escape` handling.
+- **Dialogs and popovers** use `@base-ui/react` with `role="dialog"`, accessible names and `Escape` handling. Shared dialogs ignore backdrop presses after the first field edit, including clearing an existing value. Search boxes and edits inside nested dialogs leave the parent unchanged. Editors with custom controls can also signal unsaved changes. Explicit close and cancel actions retain the editor's usual behavior.
 - **Live regions:** Save states, loading notices, and confirmations use `role="status"`; validation and request failures use `role="alert"`.
 
 ## Focus management, contrast, motion, and target size

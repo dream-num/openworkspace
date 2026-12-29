@@ -778,10 +778,16 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await expectArchived(page);
   await button("Back to projects").click();
   await button("New project").click();
-  await name.fill("Renewal this year");
+  await page.getByText("Use a past project as a reference").click();
+  await page.locator(".prj-dialog").getByRole("searchbox").fill(previous);
+  await page.mouse.click(8, 8);
+  await expect(name).toHaveCount(0);
+  await button("New project").click();
   await page.getByText("Use a past project as a reference").click();
   await button(previous).click();
+  await page.mouse.click(8, 8);
   await expect(page.getByText("Checklist based on " + previous)).toBeVisible();
+  await name.fill("Renewal this year");
   const participant = page.locator(".prj-dialog .psect-plan .pc-chip").first();
   await participant.locator(".pc-trigger").focus();
   await expect(participant.locator(".pc-popup")).toBeInViewport();

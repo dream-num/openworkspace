@@ -215,6 +215,7 @@ function CardDate({ w, item, date }: { w: Work; item: ProjectItem; date(value: n
   return (
     <Popover
       open={open}
+      hasUnsavedChanges={draft !== (item.dueDate ?? "")}
       onOpenChange={(next) => {
         set(item.dueDate ?? "");
         show(next);

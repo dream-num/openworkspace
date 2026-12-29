@@ -512,6 +512,7 @@ function Plan({
   return (
     <Popover
       open={open}
+      hasUnsavedChanges={date !== mark.date}
       onOpenChange={(next) => {
         setDate(mark.date);
         setOpen(next);
