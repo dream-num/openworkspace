@@ -6,6 +6,7 @@ pub mod again;
 pub mod command_line;
 pub mod installed;
 pub mod local;
+pub mod motion;
 pub mod notify;
 pub mod once;
 pub mod preset;

@@ -29,6 +29,7 @@ block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "std",
+  "NSAccessibility",
   "NSApplication",
   "NSButton",
   "NSControl",
@@ -41,6 +42,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
   "NSStatusBarButton",
   "NSStatusItem",
   "NSView",
+  "NSWorkspace",
   "objc2-core-foundation",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
@@ -101,6 +103,7 @@ windows-sys = { version = "0.61.2", features = [
   "Win32_System_LibraryLoader",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 [dev-dependencies]

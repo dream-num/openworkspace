@@ -7,6 +7,7 @@ mod arriving;
 mod begin;
 mod first_run;
 mod home;
+mod motion;
 mod place;
 mod tray;
 
@@ -297,6 +298,7 @@ fn main() {
                 place::fills(window, cx);
             }
             place::follow(&home, places, window, cx);
+            motion::follow(&home, window, cx);
             // Links wait in the channel until there is a window to ask in.
             let view = home.downgrade();
             window
