@@ -265,9 +265,18 @@ function OptionColor({ w, entry, change }: { w: Work; entry: WorkOption; change(
   );
 }
 
-function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close(): void }) {
+function FieldForm({
+  w,
+  field,
+  set,
+  close,
+}: {
+  w: Work;
+  field: WorkField;
+  set(field: WorkField): void;
+  close(): void;
+}) {
   const { work, label, model, view } = w;
-  const [field, set] = useState(initial);
   const [confirm, setConfirm] = useState(false);
   const stages = field.id === "stage";
   const existing = stages || model.fields.has(field.id);
@@ -619,6 +628,7 @@ export function FieldsDialog({
           ? model.fields.get(initial)
           : undefined,
   );
+  const [draft, setDraft] = useState<WorkField>();
   const visible = columnsOf(view, work.fields);
   const all = [
     ...visible,
@@ -632,9 +642,10 @@ export function FieldsDialog({
       className="psect-dialog pw-dialog"
       title={label(stages ? "stages" : entry ? "field" : "fields")}
       onClose={close}
+      hasUnsavedChanges={!!draft}
     >
       {entry ? (
-        <FieldForm w={w} initial={entry} close={close} />
+        <FieldForm w={w} field={draft ?? entry} set={setDraft} close={close} />
       ) : (
         <div className="pw-stack">
           <div>

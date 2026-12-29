@@ -102,6 +102,35 @@ async function setup(projects: TestProjects, request: APIRequestContext, kinds: 
   };
 }
 
+test("field type and option color changes survive an outside press without typing", async ({
+  page,
+  projects,
+  request,
+}) => {
+  const { path } = await setup(projects, request, ["single"]);
+  await page.goto(path);
+  const fields = page.locator(".pw-tools").getByRole("button", { name: "Fields", exact: true });
+  const dialog = page.locator(".pw-dialog");
+  await fields.click();
+  await dialog.getByRole("button", { name: "Add field", exact: true }).click();
+  const type = dialog.getByRole("button", { name: "Field type" });
+  await type.click();
+  await dialog.locator('[data-kind="number"]').click();
+  await page.mouse.click(8, 8);
+  await expect(type).toHaveText("Number");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  await fields.click();
+  await dialog.getByRole("button", { name: "Edit · Channel", exact: true }).click();
+  const color = dialog.getByRole("button", { name: "Change color", exact: true }).first();
+  await color.click();
+  await dialog.locator('.pw-palette [data-tone="teal"]').click();
+  await page.mouse.click(8, 8);
+  await expect(color.locator(".pw-dot")).toHaveAttribute("data-tone", "teal");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
 test("field catalog creates all registered types and persists their configuration", async ({
   page,
   request,
@@ -227,6 +256,10 @@ test("every writable field saves and clears and calculated fields follow their s
         raw[kind] = ["2027-04-03", "2027-04-10"];
       } else if (kind === "multiple" || kind === "relation" || kind === "file" || kind === "people") {
         await popup.getByRole("checkbox").first().check();
+        if (kind === "relation") {
+          await page.mouse.click(8, 8);
+          await expect(popup.getByRole("checkbox").first()).toBeChecked();
+        }
         if (kind === "multiple") await popup.getByRole("checkbox").last().check();
       }
       await capture(page, info, "value-" + kind);
@@ -305,9 +338,12 @@ test("continuous editing, repeated paste, rectangular fill and validation use th
   });
   await cell(0, 0).focus();
   await page.keyboard.type("Plan");
+  await page.mouse.click(8, 8);
   await expect(input).toHaveValue("Plan");
+  await expect(input).toBeFocused();
+  expect(writes).toBe(0);
   await page.screenshot({ path: info.outputPath("cell-input.png") });
-  await input.press("Tab");
+  await page.keyboard.press("Tab");
   await expect(cell(0, 1)).toBeFocused();
   expect(writes).toBe(1);
   await page.keyboard.type("4.5");
@@ -318,8 +354,20 @@ test("continuous editing, repeated paste, rectangular fill and validation use th
   await page.keyboard.press("F2");
   await expect(input).toHaveValue("6");
   await input.fill("9");
-  await input.press("Escape");
+  await page.mouse.click(8, 8);
+  await expect(input).toHaveValue("9");
+  await page.keyboard.press("Backspace");
+  await page.mouse.click(8, 8);
+  await expect(input).toHaveValue("");
+  expect(writes).toBe(2);
+  await page.keyboard.press("Escape");
   await expect(cell(1, 1)).toHaveText("6");
+  await cell(1, 1).press("F2");
+  await input.fill("7");
+  await page.mouse.click(8, 8);
+  await cell(1, 0).focus();
+  await expect(cell(1, 1)).toHaveText("7");
+  expect(writes).toBe(3);
   await expect(cell(0, 1)).toHaveText("4.5");
   await cell(0, 2).press("9");
   await input.fill("120");

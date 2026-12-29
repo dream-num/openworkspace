@@ -80,7 +80,7 @@ export function useRange(
 ) {
   const t = useT();
   const [range, set] = useState<Area>();
-  const [draft, edit] = useState<{ item: string; field: string; initial: string }>();
+  const [draft, edit] = useState<Point & { initial: string }>();
   const cancel = useRef<() => void>(undefined);
   const dragged = useRef(false);
   const saving = useRef(false);
@@ -92,14 +92,26 @@ export function useRange(
   }
   useEffect(() => {
     const reset = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest(".pw-data, .pw-menu, .pw-column-head")) set(undefined);
+      if (!(e.target instanceof Element) || e.target.closest(".pw-data, .pw-menu, .pw-column-head")) return;
+      // A blank press must leave typing and Escape with the current editor.
+      if (
+        document.activeElement?.matches(".pw-cell-input") &&
+        table.current?.contains(document.activeElement) &&
+        !e.target.closest(
+          'button, a, input, textarea, select, label, summary, [contenteditable], [tabindex]:not([tabindex="-1"])',
+        )
+      ) {
+        e.preventDefault();
+        return;
+      }
+      set(undefined);
     };
     document.addEventListener("mousedown", reset);
     return () => {
       cancel.current?.();
       document.removeEventListener("mousedown", reset);
     };
-  }, [layout, columns]);
+  }, [layout, columns, table]);
   const area = range && bounds(range);
   const areas = area ? [...(range?.extra ?? []), area] : [];
   function targets(row: number, col: number) {
@@ -212,36 +224,38 @@ export function useRange(
     document.addEventListener("mouseup", finish);
     window.addEventListener("blur", stop);
   }
-  function editor(row: number, col: number) {
+  async function commit(input: HTMLInputElement | HTMLTextAreaElement, next?: Point) {
+    if (!draft || saving.current || input.dataset.finished) return;
+    const { row, col } = draft;
     const item = rows[row],
       key = fields[col];
-    if (!draft || item.id !== draft.item || key !== draft.field) return null;
     const field = w.model.fields.get(key)!;
-    async function commit(input: HTMLInputElement | HTMLTextAreaElement, next?: Point) {
-      if (saving.current) return;
-      const values = input.value ? [input.value] : [];
-      if (!validInput(field, values)) {
-        input.setAttribute("aria-invalid", "true");
-        w.setError(w.label("invalidValue"));
-        input.focus();
-        return;
-      }
-      saving.current = true;
-      const ok = input.value === (w.model.values(item, key)[0] ?? "") || (await w.change([item.id], key, values));
-      saving.current = false;
-      if (!ok) {
-        input.focus();
-        return;
-      }
-      // Moving focus fires blur before React unmounts this input. Never submit it twice.
-      input.dataset.finished = "true";
-      edit(undefined);
-      if (next) {
-        const target = rows[next.row] && fields[next.col] ? next : { row, col };
-        set(single(target));
-        focus(target);
-      }
+    const values = input.value ? [input.value] : [];
+    if (!validInput(field, values)) {
+      input.setAttribute("aria-invalid", "true");
+      w.setError(w.label("invalidValue"));
+      input.focus();
+      return;
     }
+    saving.current = true;
+    const ok = input.value === (w.model.values(item, key)[0] ?? "") || (await w.change([item.id], key, values));
+    saving.current = false;
+    if (!ok) {
+      input.focus();
+      return;
+    }
+    // The next cell can get focus before React unmounts this input. Submit only once.
+    input.dataset.finished = "true";
+    edit(undefined);
+    if (next) {
+      const target = rows[next.row] && fields[next.col] ? next : { row, col };
+      set(single(target));
+      focus(target);
+    }
+  }
+  function editor(row: number, col: number) {
+    if (!draft || row !== draft.row || col !== draft.col) return null;
+    const field = w.model.fields.get(fields[col])!;
     const props = {
       className: "pw-cell-input",
       autoFocus: true,
@@ -254,9 +268,6 @@ export function useRange(
       "aria-label": field.name,
       defaultValue: draft.initial,
       maxLength: 4000,
-      onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        if (!e.currentTarget.dataset.finished) void commit(e.currentTarget);
-      },
       onKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         e.stopPropagation();
         if (composing(e)) return;
@@ -300,7 +311,7 @@ export function useRange(
     function begin(initial: string) {
       set(single(point));
       w.setError("");
-      edit({ item: item.id, field: key, initial });
+      edit({ row, col, initial });
     }
     const outside = (event: React.SyntheticEvent) =>
       !event.currentTarget.contains(event.target as Node) ||
@@ -315,6 +326,12 @@ export function useRange(
         "data-start": box.left === col,
         "data-end": box.right === col,
       }),
+      onFocus(e: React.FocusEvent<HTMLDivElement>) {
+        // Only moving to a different cell accepts an edit, even after a visit to the toolbar.
+        if (!draft || outside(e) || (draft.row === row && draft.col === col)) return;
+        const input = table.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(".pw-cell-input");
+        if (input) void commit(input);
+      },
       onMouseDown(e: ReactMouseEvent<HTMLDivElement>) {
         if (e.button !== 0 || outside(e)) return;
         if (e.shiftKey && range) {

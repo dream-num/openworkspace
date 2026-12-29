@@ -276,7 +276,7 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await expect(page.locator(".pw-response output")).toContainText("Updated 2 cells across 2 tasks.");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(tasks.first()).not.toContainText("High");
-  await expect(effort).toHaveText("3");
+  await expect(effort).toHaveText("13");
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(tasks.nth(1)).toContainText("High");
   await chooseLayout(page, "Board");

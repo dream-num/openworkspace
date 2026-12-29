@@ -96,6 +96,7 @@ Editing shortcuts inside an open document, spreadsheet, or presentation (`Cmd/Ct
 - **Headings:** Each view maintains a clean heading hierarchy starting from a single `<h1>`.
 - **Calendar grids:** Both week/day (`TimeGrid`) and month (`MonthGrid`) views expose a complete ARIA grid hierarchy (`role="grid"` → `role="rowgroup"` / `role="row"` → `role="rowheader"` / `role="columnheader"` / `role="gridcell"`), with all-day events as a labeled row and busy overlays marked with `role="note"`.
 - **Dialogs and popovers** use `@base-ui/react` with `role="dialog"`, accessible names and `Escape` handling. Shared dialogs ignore backdrop presses after the first field edit, including clearing an existing value. Search boxes and edits inside nested dialogs leave the parent unchanged. Editors with custom controls can also signal unsaved changes. Explicit close and cancel actions retain the editor's usual behavior.
+- **Project progress** keeps pending filter, sort and field changes open on an outside press. In the table, Enter, Tab or moving to a different cell accepts an inline edit. Clicking a blank area leaves the value in the editor. Escape cancels the edit.
 - **Live regions:** Save states, loading notices, and confirmations use `role="status"`; validation and request failures use `role="alert"`.
 
 ## Focus management, contrast, motion, and target size

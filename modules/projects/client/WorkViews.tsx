@@ -140,23 +140,76 @@ export function WorkSearch({ w }: { w: Work }) {
 type Count = (draft: WorkView) => number;
 const noValue = (op: string) => ["empty", "filled", "today", "inWeek"].includes(op);
 
-function Filters({ w, count, sorting, close }: { w: Work; count: Count; sorting?: boolean; close(): void }) {
-  const t = useT();
-  const initial = w.filterField;
-  const [scope, setScope] = useState(w.view.scope);
-  const { view, model, label } = w;
-  const [filters, setFilters] = useState<WorkView["filters"]>(() =>
-    initial && !view.filters.some((f) => f.field === initial)
-      ? [...view.filters, { field: initial, op: "is", value: "" }]
-      : view.filters,
+type Criteria = Pick<WorkView, "scope" | "filters" | "sorts" | "any">;
+
+function CriteriaPopover({
+  w,
+  count,
+  sorting,
+  active,
+  open,
+  setOpen,
+}: {
+  w: Work;
+  count: Count;
+  sorting?: boolean;
+  active: number;
+  open: boolean;
+  setOpen(open: boolean): void;
+}) {
+  const [draft, setDraft] = useState<Criteria>();
+  if (!open && draft) setDraft(undefined);
+  const Icon = sorting ? ArrowUpDown : ListFilter;
+  const title = w.label(sorting ? "sortTool" : "filterTool");
+  return (
+    <Popover
+      className="pw-filter-surface"
+      open={open}
+      hasUnsavedChanges={!!draft}
+      onOpenChange={setOpen}
+      triggerClassName={"pw-tool" + (active ? " pw-filter-active" : "")}
+      triggerLabel={title}
+      trigger={
+        <>
+          <Icon size={16} />
+          <span>{title}</span>
+          {!!active && <b>{displayNumber(active)}</b>}
+        </>
+      }
+    >
+      {open && (
+        <Filters w={w} count={count} sorting={sorting} draft={draft} change={setDraft} close={() => setOpen(false)} />
+      )}
+    </Popover>
   );
-  const [sorts, setSorts] = useState(view.sorts);
-  const [any, setAny] = useState(view.any);
+}
+
+function Filters({
+  w,
+  count,
+  sorting,
+  draft,
+  change,
+  close,
+}: Props & { count: Count; sorting?: boolean; draft?: Criteria; change(next: Criteria): void }) {
+  const t = useT();
+  const { view, model, label } = w;
+  const [initial] = useState<Criteria>(() => {
+    const field = w.filterField;
+    const filters =
+      field && !view.filters.some((f) => f.field === field)
+        ? [...view.filters, { field, op: "is" as const, value: "" }]
+        : view.filters;
+    return { filters, scope: view.scope, any: view.any, sorts: view.sorts };
+  });
+  const criteria = draft ?? initial;
+  const { filters, sorts, scope, any } = criteria;
+  const setFilters = (filters: WorkView["filters"]) => change({ ...criteria, filters });
+  const setSorts = (sorts: WorkView["sorts"]) => change({ ...criteria, sorts });
   const choices = model.filterable;
   const patch = (index: number, change: Partial<WorkView["filters"][number]>) =>
     setFilters(filters.map((f, i) => (index === i ? { ...f, ...change } : f)));
   const incomplete = !sorting && filters.some((f) => !noValue(f.op) && !f.value);
-  const draft = { ...view, scope, any, filters, sorts };
   function preset(field: string, value: string, name: string) {
     const existing = filters.find((f) => f.field === field && f.op === "is" && f.value === value);
     return (
@@ -186,7 +239,7 @@ function Filters({ w, count, sorting, close }: { w: Work; count: Count; sorting?
             <SelectControl
               className="ow-ui-select"
               value={any ? "any" : "all"}
-              onChange={(e) => setAny(e.target.value === "any")}
+              onChange={(e) => change({ ...criteria, any: e.target.value === "any" })}
               aria-label={label("match")}
             >
               <option value="all">{label("all")}</option>
@@ -203,7 +256,11 @@ function Filters({ w, count, sorting, close }: { w: Work; count: Count; sorting?
           <>
             <label className="pw-scope">
               {t("projects.plan.filter")}
-              <SelectControl className="ow-ui-select" value={scope} onChange={(e) => setScope(e.target.value)}>
+              <SelectControl
+                className="ow-ui-select"
+                value={scope}
+                onChange={(e) => change({ ...criteria, scope: e.target.value })}
+              >
                 <option value="">{t("projects.plan.all")}</option>
                 <option value="open">{t("projects.plan.focus")}</option>
                 <option value="task">{t("projects.panel.kind.task")}</option>
@@ -342,18 +399,14 @@ function Filters({ w, count, sorting, close }: { w: Work; count: Count; sorting?
       </div>
       <div className="pw-criteria-foot">
         <output>
-          {label("matches")} <b>{incomplete ? "—" : displayNumber(count(draft))}</b>
+          {label("matches")} <b>{incomplete ? "—" : displayNumber(count({ ...view, ...criteria }))}</b>
         </output>
         <button
           type="button"
           disabled={sorting ? !sorts.length : !filters.length && !scope}
           onClick={() => {
             if (sorting) setSorts([]);
-            else {
-              setFilters([]);
-              setScope("");
-              setAny(false);
-            }
+            else change({ ...criteria, filters: [], scope: "", any: false });
           }}
         >
           {label("clear")}
@@ -485,40 +538,16 @@ export function WorkTools({
           >
             <Search size={18} />
           </button>
-          <Popover
-            className="pw-filter-surface"
+          <CriteriaPopover
+            w={w}
+            count={count}
+            active={filters}
             open={w.filterField !== undefined}
-            onOpenChange={(open) => w.showFilters(open ? "" : undefined)}
-            triggerClassName={"pw-tool" + (filters ? " pw-filter-active" : "")}
-            triggerLabel={label("filterTool")}
-            trigger={
-              <>
-                <ListFilter size={16} />
-                <span>{label("filterTool")}</span>
-                {!!filters && <b>{displayNumber(filters)}</b>}
-              </>
-            }
-          >
-            {w.filterField !== undefined && <Filters w={w} count={count} close={() => w.showFilters(undefined)} />}
-          </Popover>
+            setOpen={(open) => w.showFilters(open ? "" : undefined)}
+          />
           {grid && (
             <>
-              <Popover
-                className="pw-filter-surface"
-                open={sorting}
-                onOpenChange={showSort}
-                triggerClassName={"pw-tool" + (sorts ? " pw-filter-active" : "")}
-                triggerLabel={label("sortTool")}
-                trigger={
-                  <>
-                    <ArrowUpDown size={16} />
-                    <span>{label("sortTool")}</span>
-                    {!!sorts && <b>{displayNumber(sorts)}</b>}
-                  </>
-                }
-              >
-                {sorting && <Filters w={w} sorting count={count} close={() => showSort(false)} />}
-              </Popover>
+              <CriteriaPopover w={w} count={count} sorting active={sorts} open={sorting} setOpen={showSort} />
               <div
                 className={"pw-tool pw-group-button" + (group ? " pw-filter-active" : "")}
                 title={model.names.get(group) ?? label("group")}
