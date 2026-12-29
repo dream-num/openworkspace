@@ -22,7 +22,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight, Render,
-    SharedString, Task, Window, div, prelude::*, px,
+    Task, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_calls::{
