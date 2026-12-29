@@ -18,7 +18,7 @@ import { textOfHtml } from "./text.ts";
  * Web Mail's service (E2) against the native mail stand-in of tests/support: finding mail by every
  * condition together (MAIL-027, MAT-15's search), reading, replying and forwarding with files (MAIL-020), sending once
  * after a timeout (MAIL-021), and shared mailboxes with their members' rights, the real sender in the audit and
- * removal (MAIL-024, MAT-02). What a person sees is in tests/mail.spec.ts.
+ * removal (MAIL-024, MAT-02). What a person sees is in tests/__tests__/mail.spec.ts.
  */
 
 const standIn = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));

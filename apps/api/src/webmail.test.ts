@@ -13,7 +13,7 @@ import { qualifyWritingAuthority } from "./testing-mail-writing.ts";
  * send and Grace only read. Both find it among their mailboxes; Ada replies as support@, Grace sees the reply in its
  * sent mail and the audit names Ada; Grace's send as support@ is refused; once she is taken off, support@ is gone from
  * her list and refused. A send given the same id twice goes once. The native mail qualification invokes the same scenario.
- * The browser exercises the mailbox switcher in tests/mail.spec.ts.
+ * The browser exercises the mailbox switcher in tests/__tests__/mail.spec.ts.
  */
 
 const SECRET = "webmail-api-test-secret";

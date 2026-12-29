@@ -245,7 +245,7 @@ Proves: HAT-08, and AGH-011 and AGH-012 for a run (`server/shared-place.test.ts`
 
 ## Every step
 
-- [x] COP-08, COP-11, WSA-025. [Browser coverage](../../tests/agent-secretary.spec.ts) checks illustrated answers, visual data, local form entry, inert examples and opening a sanitized page as a private Sites draft.
+- [x] COP-08, COP-11, WSA-025. [Browser coverage](../../tests/__tests__/agent-secretary.spec.ts) checks illustrated answers, visual data, local form entry, inert examples and opening a sanitized page as a private Sites draft.
 
 - [x] PND-BP-AT-01. Inspect a direct edit, then inspect an unmerged change from the same secretary. [Browser coverage](../../tests/agent-review.spec.ts) verifies attribution after another edit.
 
@@ -271,7 +271,7 @@ For an outside app reading or changing its person's existing agent, Copilot look
 
 The two Sheets reading shortcuts limit the configured model to the active tab or selected A1 range. Workbook inventory and write tools stay outside these calls.
 
-The [weekly report and mail routines](server/secretary.ts) run at the times their owner sets in Flows, within Calendar working hours. A weekly report is a private, editable Doc. It lists completed tasks and approved requests first, followed by open tasks. Updated documents, meetings, minutes and replies supply context. The assistant checks source dates and separates verified outcomes from activity in weekly and monthly drafts. A mail follow-up keeps a quotation from the latest delivered message, proposes a pending task, and opens the native thread. Employees edit a reply before asking for an exact-recipient approval. The [two-database scenario](../../apps/api/src/secretary-routines.test.ts) covers concurrent schedules, declined tasks, an already answered email and a single delivery. The [desktop scenario](../../tests/agent-secretary.spec.ts) covers the source, report, draft and approval links.
+The [weekly report and mail routines](server/secretary.ts) run at the times their owner sets in Flows, within Calendar working hours. A weekly report is a private, editable Doc. It lists completed tasks and approved requests first, followed by open tasks. Updated documents, meetings, minutes and replies supply context. The assistant checks source dates and separates verified outcomes from activity in weekly and monthly drafts. A mail follow-up keeps a quotation from the latest delivered message, proposes a pending task, and opens the native thread. Employees edit a reply before asking for an exact-recipient approval. The [two-database scenario](../../apps/api/src/secretary-routines.test.ts) covers concurrent schedules, declined tasks, an already answered email and a single delivery. The [desktop scenario](../../tests/__tests__/agent-secretary.spec.ts) covers the source, report, draft and approval links.
 
 - [x] Summarize the unread timeline and followed thread replies of one selected Chat Home conversation. Chat supplies the reader's unread subset to the existing bounded summary flow.
 

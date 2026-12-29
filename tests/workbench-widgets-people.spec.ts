@@ -348,7 +348,7 @@ test("a letter is put away, brought back and answered in the mail tile", async (
   };
   let child: ChildProcess | undefined;
   try {
-    // The stand-in for a mail server people already have, as in tests/mail.spec.ts.
+    // The stand-in for a mail server people already have, as in tests/__tests__/mail.spec.ts.
     child = spawn(process.execPath, ["tests/support/mail-providers.mjs"], {
       env: { ...process.env, PORT: "0" },
       stdio: ["ignore", "pipe", "inherit"],

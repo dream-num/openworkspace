@@ -15,7 +15,7 @@ import type { Headers } from "./testing.ts";
  * mail server the organization's administrators see Mail not configured and the members reach none of its
  * administration, over HTTP and MCP; an administrator connects the local test instance by Mail's settings in Admin,
  * sees its domain and Alice and Bob, and tests it: Alice writes to Bob, mail outside the demonstration domain is
- * refused. The instance is the native mail stand-in of tests/support; what a person sees is in tests/mail.spec.ts.
+ * refused. The instance is the native mail stand-in of tests/support; what a person sees is in tests/__tests__/mail.spec.ts.
  */
 
 const SECRET = "mail-api-test-secret";

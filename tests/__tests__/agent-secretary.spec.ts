@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { turnOnWithDefaults } from "./support/features";
-import { firstDayInbox } from "./support/first-day-inbox";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { clickOnceWhilePending } from "./support/pending-action";
+import { turnOnWithDefaults } from "../support/features";
+import { firstDayInbox } from "../support/first-day-inbox";
+import { freshServer, makeAdministrator, WITH_AI } from "../support/first-run";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { clickOnceWhilePending } from "../support/pending-action";
 
 async function prepareSecretary(
   page: Page,
@@ -640,8 +640,10 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
     await expect(composer).toBeEnabled();
     await composer.fill(prompt);
     await composer.press("Enter");
+    // The submitted prompt can still be visible while the first server update arrives.
+    await expect(page.locator(".cp-turn[data-state]")).toHaveAttribute("data-state", "done", { timeout: 30_000 });
     const turn = page.locator(".cp-turn");
-    await expect(turn).toHaveAttribute("data-state", "done", { timeout: 30_000 });
+    await expect(turn).toHaveCount(1);
     const calls = await (await page.request.get(`http://127.0.0.1:${model.port}/stub/requests`)).json();
     expect(JSON.stringify(calls.at(-1).messages)).toContain("workspace-choices");
     await expect(turn.locator("img, a")).toHaveCount(0);

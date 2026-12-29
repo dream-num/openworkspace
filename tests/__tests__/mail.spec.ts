@@ -9,8 +9,8 @@ import { createInterface } from "node:readline";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { compressRtf, writeMsg } from "../modules/mail/server/msg-fixture.ts";
-import { nativeClient } from "../modules/mail/server/providers/native.ts";
+import { compressRtf, writeMsg } from "../../modules/mail/server/msg-fixture.ts";
+import { nativeClient } from "../../modules/mail/server/providers/native.ts";
 import {
   PAGE,
   api,
@@ -22,11 +22,11 @@ import {
   sessionUserId,
   setAccountLanguage,
   visit,
-} from "./support/accounts";
-import { openAdminPage } from "./support/admin";
-import { signaturePage } from "./support/signature-page";
-import { trackPosition } from "./support/track-position";
-import { vacationPage } from "./support/vacation-page";
+} from "../support/accounts";
+import { openAdminPage } from "../support/admin";
+import { signaturePage } from "../support/signature-page";
+import { trackPosition } from "../support/track-position";
+import { vacationPage } from "../support/vacation-page";
 
 /*
  * Mail in Admin (E1; MAIL-010, MAT-01): with no mail server connected, the deployment's administrator finds Mail under
@@ -1134,11 +1134,13 @@ test("MAIL-051: resolve a directory address and send a Drive upload as an Excel 
       .info()
       .attach("attachment-and-drive-link", { body: await composer.screenshot(), contentType: "image/png" });
     await composer.getByRole("button", { name: "Save & close" }).click();
+    await expect(composer).toHaveCount(0);
     const drafts = await call<{ messages: { id: string }[] }>(ada, "mail.message.search", {
       mailbox: ALICE,
       folder: "drafts",
       subject,
     });
+    expect(drafts.messages).toHaveLength(1);
     const saved = await call<{ draft: { text: string } }>(ada, "mail.draft.get", {
       mailbox: ALICE,
       draft: drafts.messages[0].id,
