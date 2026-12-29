@@ -437,7 +437,12 @@ What each can be held to, tried on macOS on 2026-12-28:
 | Outside the sandbox after a yes | A push and a call of `gh` arrived | The same | The same |
 | Does not work inside | `npm` and `pnpm`, and `git` where the folder is only a part of a repository | A command leaves an empty `.claude` in the folder | |
 
-On Windows and Linux the tests with a pretended program pass on real computers. The one real program tried there is Codex 0.172.0 on Windows 11: it is found and signed in, and is not offered. Its ordinary sandbox does not close folders to reading. Its other one does, but leaves that written in the permissions of the person's home, where it would hold for their own use of Codex as well. Claude Code and Antigravity change files there after a yes and run no commands, since their sandbox was tried on macOS alone.
+On Windows and Linux the tests with a pretended program pass on real computers. Of the real ones Codex 0.172.0 was tried there:
+
+- **Windows 11 26H2.** Its ordinary sandbox closes no folder to reading and refuses every command. The other one, with accounts of its own, leaves what it closes written in the permissions of the person's home, where it would hold for their own use of Codex as well. The client starts it with Microsoft's sandbox, `windows.sandbox="mxc"`, for its own runs alone: no administrator, no account and no changed permission. Writing is held to the folder and nothing is reached over the network. For a project in the home the profile names what may be read, so the rest of the home and every other drive are closed. A project on another drive leaves that drive readable, because Git does not start where the folders above it are closed; the home is closed there too. Where Windows has no such sandbox, Codex is not offered.
+- **Linux.** Inside a folder that is closed, one that may only be read stays closed as well. So nothing is closed there: the profile names what may be read, which is the system, Codex itself, the tools and the folder. It needs user namespaces. The sandbox was tried in a container, without a sign-in and so without an answer of the model.
+
+Claude Code and Antigravity change files there after a yes and run no commands, since their sandbox was tried on macOS alone.
 
 `ows-pretended-agent` speaks the three protocols as badly as a test asks for. `harness/tests` and the walks `apps/copilot/tests/tour/computers.rs` and `app/tests/at_work.rs` use it or a computer of their own making; `harness/tests/real.rs` and `OWS_TOUR_REAL=codex,antigravity` ask the real ones, which costs the person's own allowance.
 
@@ -594,5 +599,5 @@ The scenarios of the other packages are written here when their package starts.
 - A notice to the person when a computer was connected, and a list of their own computers on the account page. Until then an administrator lists and ends sessions in Admin › Security › Session control.
 - Where the archives of [the workspace on this computer](#a-workspace-on-this-computer) are fetched from in places that reach GitHub slowly. `OWS_DOWNLOADS` takes several addresses, and the project has named one.
 - What Windows and Linux need to draw video without converting each picture on the processor. DT2 measures it.
-- Claude Code and Antigravity have not run on Windows or Linux, Codex cannot be held to its folder on Windows, and Claude Code has not answered with an account of its own.
+- Claude Code and Antigravity have not run on Windows or Linux, and Codex has not answered on Linux with an account.
 - Holding a key to talk on Windows and Linux: the code for both is there and has not run. A window without room for the assistant's panel, as one of a conversation or a letter, has neither the star nor the capsule.

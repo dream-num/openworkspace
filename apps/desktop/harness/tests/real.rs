@@ -67,9 +67,7 @@ fn they_say_what_they_are() {
                     about.can,
                     models.join(", ")
                 );
-                // The ordinary sandbox of Codex on Windows closes no folder to reading.
-                let held = !(cfg!(windows) && program.kind == Kind::Codex);
-                assert!(!about.signed_in || (about.can.read == held && !about.models.is_empty()));
+                assert!(!about.signed_in || (about.can.read && !about.models.is_empty()));
             }
             Err(problem) => eprintln!("{}: {problem:?}", program.kind.name()),
         }

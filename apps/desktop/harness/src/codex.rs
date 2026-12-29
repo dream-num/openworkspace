@@ -74,6 +74,11 @@ fn command(program: &Program, folder: &Path) -> Command {
     set("web_search", &json!("disabled"));
     set("notify", &json!([]));
     set("project_root_markers", &json!([]));
+    if cfg!(windows) {
+        // The only sandbox of Codex there that closes a folder to reading without accounts and rules of its own on the
+        // computer. It never falls back to a weaker one: where Windows does not have it, no command runs.
+        set("windows.sandbox", &json!("mxc"));
+    }
     command.current_dir(folder);
     command
 }
@@ -82,7 +87,7 @@ fn command(program: &Program, folder: &Path) -> Command {
 fn command_held(program: &Program, folder: &Path, home: Option<&Path>, own: &Path) -> Command {
     let mut command = command(program, folder);
     let set = |name: &str, value: &Value| format!("{name}={}", toml(value));
-    let profiles = profiles(folder, home, own);
+    let profiles = profiles(program, folder, home, own);
     command.args(["-c", &set("default_permissions", &json!(PROFILE))]);
     command.args(["-c", &set("permissions", &profiles)]);
     command
@@ -93,10 +98,11 @@ fn passing(own: &Path) -> PathBuf {
     own.join("passing")
 }
 
-/// Whether the folders above this one are closed even for a look at what they are. That is so in the sandbox of macOS,
-/// and no profile can say otherwise: it opens a folder with all that lies in it, or not at all.
+/// Whether the folders above this one are closed even for a look at what they are. That is so in the sandboxes of macOS
+/// and Windows, and no profile can say otherwise: it opens a folder with all that lies in it, or not at all.
 fn is_closed_above(folder: &Path, home: Option<&Path>) -> bool {
-    cfg!(target_os = "macos") && home.is_some_and(|home| folder.starts_with(home) && folder != home)
+    cfg!(any(target_os = "macos", windows))
+        && home.is_some_and(|home| folder.starts_with(home) && folder != home)
 }
 
 /// What stands around a command of either kind.
@@ -113,15 +119,49 @@ fn variables(folder: &Path, home: Option<&Path>) -> Map<String, Value> {
     around
 }
 
+/// Where Codex itself lies: it starts once more inside of its sandbox. Never a folder with more in it than a program.
+fn lies(program: &Path) -> Option<PathBuf> {
+    let program = real(program).ok()?;
+    let packages = |at: &&Path| at.file_name().is_some_and(|name| name == "node_modules");
+    if let Some(packages) = program.ancestors().find(packages) {
+        return Some(packages.join("@openai"));
+    }
+    let beside = program.parent()?;
+    let whole = beside
+        .parent()
+        .filter(|at| at.join("codex-package.json").is_file());
+    Some(whole.unwrap_or(beside).into())
+}
+
 /// What Codex may see and write, for its own commands and for one that the person allowed.
-fn profiles(folder: &Path, home: Option<&Path>, own: &Path) -> Value {
+fn profiles(program: &Program, folder: &Path, home: Option<&Path>, own: &Path) -> Value {
     let mut files = Map::new();
     let mut set = |path: &Path, may: &str| {
         files.insert(path.to_string_lossy().into(), json!(may));
     };
-    set(Path::new(":root"), "read");
+    let inside = home.is_some_and(|home| folder.starts_with(home));
+    // What may be read is named, and the home is not among it, instead of closing the home. On Linux a folder that is
+    // only read stays closed inside of one that is closed. On Windows a shell does not find such a folder and begins at
+    // the top of the drive. There a project on another drive is left to the other way: Git needs the folders above it.
+    let names = cfg!(target_os = "linux") || (cfg!(windows) && inside);
+    if names {
+        set(Path::new(":minimal"), "read");
+        if let Some(lies) = lies(&program.path) {
+            set(&lies, "read");
+        }
+        for name in ["ProgramFiles", "ProgramFiles(x86)"] {
+            let programs = std::env::var_os(name).map(PathBuf::from);
+            if let Some(programs) = programs.filter(|at| cfg!(windows) && at.is_dir()) {
+                set(&programs, "read");
+            }
+        }
+    } else {
+        set(Path::new(":root"), "read");
+    }
     if let Some(home) = home {
-        set(home, "deny");
+        if !names {
+            set(home, "deny");
+        }
         for tool in find::tools(home) {
             set(&tool, "read");
         }
@@ -388,7 +428,7 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
         Box::new(Codex {
             task: prepared.task.clone(),
             folder: prepared.folder.clone(),
-            profiles: profiles(&prepared.folder, home.as_deref(), &prepared.own),
+            profiles: profiles(program, &prepared.folder, home.as_deref(), &prepared.own),
             variables: variables(&prepared.folder, home.as_deref()),
             closed_above: is_closed_above(&prepared.folder, home.as_deref()),
             passing,
