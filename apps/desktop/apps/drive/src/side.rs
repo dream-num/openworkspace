@@ -12,7 +12,7 @@ use crate::{
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*, px};
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         column, glyph, row, side, side_button, side_head, side_main, side_row, side_row_button,
         symbol,
@@ -152,7 +152,7 @@ impl Drive {
             cx,
         )
         // Its icon stands under the first letter of what it belongs to.
-        .ml(px(34.))
+        .ms(px(34.))
         .child(
             symbol(if open {
                 "folder_special-fill"

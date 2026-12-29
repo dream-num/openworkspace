@@ -54,7 +54,7 @@ use gpui_component::scroll::ScrollableElement;
 use inbox::Inbox;
 use one::One;
 use ows_ui::{
-    Entry, Named, Page, Paints, Route, Words,
+    Entry, Named, Page, Paints, Route, Sides, Words,
     apart::{self, Alone, Kind},
     count::{Count, count},
     edge::Limits,
@@ -536,7 +536,7 @@ fn draw_count(count: String, open: bool, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(20.))
         .font_weight(ows_ui::MEDIUM)
-        .child(count)
+        .says(count)
 }
 
 impl Render for Approvals {

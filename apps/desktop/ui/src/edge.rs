@@ -2,11 +2,11 @@
 //! with the arrows as well, and two clicks or Enter take it back to where it was at first. How far it goes says
 //! [`Limits`]. The page's is `platform/client-core/src/ui/Splitter.tsx`.
 
-use crate::tip::Tip;
 use crate::{
     Words,
     parts::{Pressed, row},
 };
+use crate::{sides, tip::Tip};
 use gpui::{
     App, AppContext, ClickEvent, EmptyView, Hsla, KeyDownEvent, Orientation, Pixels, Role,
     SharedString, Stateful, div, prelude::*, px,
@@ -113,7 +113,7 @@ pub fn edge<T: 'static>(
             }
         })
         .on_key_down(move |event: &KeyDownEvent, window, cx| {
-            let key = event.keystroke.key.as_str();
+            let key = sides::arrow(&event.keystroke.key);
             let to = match key {
                 "enter" => Some(Moved::Back),
                 key => limits.keyed(key, wide, side).map(Moved::To),

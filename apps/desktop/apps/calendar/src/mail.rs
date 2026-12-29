@@ -11,7 +11,7 @@ use ows_api::calendar::{
     MailPreferenceSetInput, MailSync, MailSyncInput, MailSyncOutput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, When, Words,
+    Calls, Loaded, Named, Sides, When, Words,
     checkbox::Checkbox,
     parts::{button, column, failed, glyph, quiet, row, toast, waiting_rows},
 };
@@ -163,13 +163,13 @@ impl Render for FromMail {
                     );
                     column()
                         .py(px(4.))
-                        .child(one.title.clone())
+                        .says(one.title.clone())
                         .child(quiet(format!("{kind} · {start}"), cx))
                 })
                 .collect();
             column()
                 .relative()
-                .child(cx.text_with("calendar.mail.scanSummary", &given))
+                .says(cx.text_with("calendar.mail.scanSummary", &given))
                 .child(
                     column()
                         .max_h(px(220.))

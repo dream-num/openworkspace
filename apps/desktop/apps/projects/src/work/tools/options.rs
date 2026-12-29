@@ -10,7 +10,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Worded, bare, column, input, row, small_button},
     pick::choice_line,
@@ -270,7 +270,7 @@ fn line(words: SharedString, end: impl IntoElement) -> gpui::Div {
         .px(px(7.))
         .py(px(5.))
         .text_size(px(13.))
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
         .child(div().flex_none().w(gpui::relative(0.54)).child(end))
 }
 fn note(words: SharedString, cx: &App) -> gpui::Div {
@@ -279,7 +279,7 @@ fn note(words: SharedString, cx: &App) -> gpui::Div {
         .text_size(px(12.))
         .line_height(px(17.))
         .text_color(cx.paint().on_surface_variant)
-        .child(words)
+        .says(words)
 }
 impl Render for Options {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -424,13 +424,14 @@ pub fn slices(work: &Entity<Work>, cx: &App) -> Option<impl IntoElement + use<>>
     Some(
         row()
             .id("slices")
+            .in_order()
             .overflow_x_scroll()
             .gap(px(4.))
             .text_size(px(13.))
             .child(
                 div()
                     .flex_none()
-                    .pr(px(4.))
+                    .pe(px(4.))
                     .font_weight(MEDIUM)
                     .child(state.model.name(by)),
             )

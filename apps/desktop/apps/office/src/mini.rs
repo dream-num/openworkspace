@@ -4,6 +4,7 @@
 
 use gpui::{App, Div, FontWeight, Hsla, Img, SharedString, div, prelude::*, px, relative};
 use ows_ui::{
+    Sides,
     cut::cut,
     kind::look,
     look::{hsla, over},
@@ -148,7 +149,7 @@ fn cells(words: &str, colors: Option<Colors>, one: f32) -> Div {
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .border_color(grid())
-                .when(column > 0, |cell| cell.border_l_1())
+                .when(column > 0, |cell| cell.border_s_1())
                 .when_some(names, |cell, (mark, _)| {
                     let cell = cell.bg(mark).border_color(mark).text_color(gpui::white());
                     cell.font_weight(FontWeight::BOLD)
@@ -200,8 +201,8 @@ fn plain(kind: &str, words: &str, one: f32, cx: &App) -> Div {
     let tabs = (!names.is_empty()).then(|| {
         row()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .bottom_0()
             .gap(px(1.5 * one))
             .px(px(4. * one))

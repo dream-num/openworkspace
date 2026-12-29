@@ -6,6 +6,7 @@ use crate::{
     Named, Paints, Words,
     cut::cut,
     parts::{column, framed, glyph, row},
+    sides::Sides,
 };
 use gpui::{
     AnyElement, App, IntoElement, ObjectFit, ParentElement, RenderImage, Styled, Window, div, img,
@@ -53,7 +54,7 @@ pub fn choose(
                 .filter(|(source, _)| source.window == windows);
             let cards = those.map(|(source, picture)| card(source, picture, &chosen, cx));
             let cards: Vec<_> = cards.collect();
-            let title = div().font_weight(crate::MEDIUM).child(cx.text(title));
+            let title = div().font_weight(crate::MEDIUM).says(cx.text(title));
             (!cards.is_empty()).then(|| {
                 let cards = row().flex_wrap().items_start().gap(px(12.)).children(cards);
                 column().gap(px(8.)).child(title).child(cards)

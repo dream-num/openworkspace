@@ -4,7 +4,7 @@ use gpui::{App, Context, Div, IntoElement, Render, Window, div, prelude::*, px};
 use jiff::civil::DateTime;
 use ows_api::{Capability, Value};
 use ows_ui::{
-    Calls, Loaded, Named, When, Words,
+    Calls, Loaded, Named, Sides, When, Words,
     parts::{Worded, bare, column, quiet, row, small_button, symbol, waiting_rows},
 };
 use serde_json::json;
@@ -131,7 +131,7 @@ impl History {
                     .child(told(who, words_of(&one.fields), &[], cx))
                     .child(quiet(cx.long(one.at), cx).flex_none()),
             )
-            .child(column().pl(px(26.)).children(edges))
+            .child(column().ps(px(26.)).children(edges))
     }
     fn draw_all(&self, cx: &mut Context<Self>) -> Div {
         match &self.all {

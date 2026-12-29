@@ -18,7 +18,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    CallError, Loaded, Named, Paints, Route, Words,
+    CallError, Loaded, Named, Paints, Route, Sides, Words,
     parts::{
         Worded, button, column, failed, glyph, input, measured, resting, row, small_button, symbol,
         waiting,
@@ -71,7 +71,7 @@ fn band(icon: Option<&str>, text: impl Into<SharedString>, look: (Hsla, Hsla), l
         .text_size(px(13.))
         .line_height(px(19.))
         .children(icon.map(|icon| symbol(icon).size(px(16.)).mt(px(1.5)).flex_none()))
-        .child(div().flex_1().min_w_0().child(text.into()))
+        .child(div().flex_1().min_w_0().says(text.into()))
 }
 /// The same for what is wrong.
 fn alert(text: impl Into<SharedString>, cx: &App) -> Div {
@@ -121,8 +121,8 @@ impl Fill {
         let stripe = div()
             .absolute()
             .top(px(-1.))
-            .left(px(-1.))
-            .right(px(-1.))
+            .starts_at(px(-1.))
+            .ends_at(px(-1.))
             .h(px(2. * ROUND))
             .rounded_t(px(ROUND))
             .bg(said::accent(theme));
@@ -134,7 +134,7 @@ impl Fill {
             .rounded_t(px((ROUND - high).max(1.)))
             .bg(paint.surface);
         let square = |part: Div| match square {
-            true => part.rounded_tl(px(0.)),
+            true => part.rounded_ts(px(0.)),
             false => part,
         };
         square(self.card(cx))
@@ -159,7 +159,7 @@ impl Fill {
         });
         let content = column()
             .gap(px(10.))
-            .child(said::lettered(div(), &theme, Role::Header, 28.).child(title))
+            .child(said::lettered(div(), &theme, Role::Header, 28.).says(title))
             .child(alert(text.to_owned(), cx).relative().named("form-none"))
             .children(sign_in);
         let mut cards = Cards::default();
@@ -228,7 +228,7 @@ impl Fill {
                 .text_size(px(12.))
                 .line_height(px(15.))
                 .text_color(paint.error)
-                .child(cx.text("forms.runner.requiredLegend"))
+                .says(cx.text("forms.runner.requiredLegend"))
         });
         let made = form.ai_disclosure.as_ref();
         let made = made.is_some_and(|made| made["containsAiGenerated"] == true);
@@ -414,9 +414,9 @@ impl Fill {
                 .absolute()
                 .top(px(-1.))
                 .bottom(px(-1.))
-                .left(px(-1.))
+                .starts_at(px(-1.))
                 .w(px(2. * ROUND))
-                .rounded_l(px(ROUND))
+                .rounded_s(px(ROUND))
                 .bg(said::accent(theme))
         });
         self.card(cx)
@@ -429,9 +429,9 @@ impl Fill {
             .child(
                 self.inside(content)
                     .relative()
-                    .ml(px(4.))
-                    .rounded_r(px(INSIDE))
-                    .rounded_l(px(7.))
+                    .ms(px(4.))
+                    .rounded_e(px(INSIDE))
+                    .rounded_s(px(7.))
                     .bg(paint.surface),
             )
             .named(format!("question {}", question.title))
@@ -479,7 +479,7 @@ impl Fill {
                 .child(
                     div()
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text("forms.runner.challengeHeading")),
+                        .says(cx.text("forms.runner.challengeHeading")),
                 )
                 .child(asked.prompt.clone())
                 .child(
@@ -549,7 +549,7 @@ impl Fill {
                 .text_size(px(12.))
                 .text_color(paint.on_surface_variant)
                 .child(track)
-                .child(words)
+                .says(words)
         });
         let clear = small_button("clear")
             .ghost()
@@ -613,7 +613,7 @@ impl Fill {
                 let feedback = grade.feedback.as_deref().filter(|text| !text.is_empty());
                 let line =
                     feedback.map_or(points.clone(), |text| format!("{points} \u{2014} {text}"));
-                div().text_size(px(13.)).child(line)
+                div().text_size(px(13.)).says(line)
             });
             let each: Vec<_> = each.collect();
             column()
@@ -628,7 +628,7 @@ impl Fill {
                 .child(
                     div()
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text_with("forms.runner.scoreSummary", &given)),
+                        .says(cx.text_with("forms.runner.scoreSummary", &given)),
                 )
                 .children(each)
                 .named("score")
@@ -640,7 +640,7 @@ impl Fill {
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("forms.runner.gradePending"))
+                .says(cx.text("forms.runner.gradePending"))
                 .named("grade-pending")
         });
         let another = sent.show_submit_another.then(|| {

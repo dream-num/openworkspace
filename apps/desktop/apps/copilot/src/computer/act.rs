@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::ActiveTheme;
 use ows_api::copilot::device_work_list::Ask;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cards::{Tone, note},
     parts::column,
     program::Work,
@@ -83,13 +83,13 @@ impl Act {
         } else {
             div()
                 .text_color(paint.on_surface_variant)
-                .child(cx.text_with("copilot.device.act.where", &given))
+                .says(cx.text_with("copilot.device.act.where", &given))
         };
         let itself = self.detail.as_ref().unwrap_or(&self.title);
         let about = (!holds(itself, &self.title)).then(|| self.title.clone());
         // A sentence stays a sentence. What the program wrote down is a command or a file.
         let about = about.map(|about| {
-            let line = div().min_w_0().child(about);
+            let line = div().min_w_0().says(about);
             if matches!(self.kind, "other" | "hand") {
                 return line;
             }
@@ -108,7 +108,7 @@ impl Act {
             .children(self.holds.then(|| {
                 div()
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text("copilot.device.act.holds"))
+                    .says(cx.text("copilot.device.act.holds"))
             }))
     }
 }
@@ -190,9 +190,9 @@ impl RenderOnce for Whole {
                     })
                     .text_size(px(13.))
                     .line_height(px(20.))
-                    .child(words),
+                    .says(words),
             )
-            .child(more.absolute().left_0().right_0().bottom_0().h(px(14.)))
+            .child(more.absolute().at_start().at_end().bottom_0().h(px(14.)))
             .named(name)
     }
 }

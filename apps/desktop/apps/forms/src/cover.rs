@@ -5,7 +5,10 @@ use gpui::{
     AnyElement, Div, FontWeight, Hsla, Image, ImageFormat, ObjectFit, SharedString, div, hsla, img,
     prelude::*, px,
 };
-use ows_ui::parts::{column, row, symbol};
+use ows_ui::{
+    Sides,
+    parts::{column, row, symbol},
+};
 use serde_json::Value;
 use std::sync::{Arc, LazyLock};
 
@@ -260,7 +263,7 @@ impl Cover {
             "dropdown" => row()
                 .h(at(15.))
                 .justify_between()
-                .pr(at(9.))
+                .pe(at(9.))
                 .children(asked.choices.first().map(|one| words(one).max_w(at(210.))))
                 .child(symbol("keyboard_arrow_down").size(at(18.)).text_color(line))
                 .into_any_element(),

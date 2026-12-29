@@ -102,7 +102,7 @@ pub fn shell_at(
     kept.keep(&store);
     let mut begin = Begin::read(&api, &store, false).expect("the workspace answers");
     // The tour says which language it is in, whatever the person chose.
-    begin.forget_language();
+    begin.speak(language, &api, &store);
     move |window: &mut Window, cx: &mut App| {
         crate::keys(cx);
         cx.new(|cx| Shell::new(api, store, begin, entries, window, cx))

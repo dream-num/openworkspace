@@ -10,7 +10,7 @@ use gpui::{
 use gpui_component::{Disableable, Icon};
 use ows_client::{Api, CallError, UNIVER_RELEASE, transfer};
 use ows_ui::{
-    Answer, Calls, Loaded, MEDIUM, Named, Paints, Route, Words, files, kind, open,
+    Answer, Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words, files, kind, open,
     parts::{button, column, icon_button, quiet, row, symbol, tiny_icon_button, toast, tonal},
     picture::picture,
     workspace::Workspace,
@@ -334,13 +334,13 @@ impl Render for Output {
                             .font_weight(MEDIUM)
                             .line_clamp(if self.among { 2 } else { 6 })
                             .text_ellipsis()
-                            .child(file.name.clone()),
+                            .says(file.name.clone()),
                     )
                     .child(
                         div()
                             .text_size(px(12.))
                             .text_color(paint.on_surface_variant)
-                            .child(lead),
+                            .says(lead),
                     ),
             )
             .children(copy)
@@ -424,7 +424,7 @@ impl Render for Output {
             .child(opens)
             .when(!actions.is_empty(), |card| {
                 let actions = row()
-                    .justify_end()
+                    .justify_to_end()
                     .flex_wrap()
                     .gap(px(4.))
                     .children(actions);

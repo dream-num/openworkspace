@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::button::ButtonVariants;
 use ows_api::copilot::skill_get::Skill;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, Words, Workspace,
+    Answer, Calls, MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
     beside::Now,
     parts::{quiet, row, sized, tiny_button, tiny_icon_button, toast_note, toast_problem},
     pieces::app_mark,
@@ -36,8 +36,8 @@ fn limit(icon: &str, name: SharedString, cx: &App) -> gpui::Div {
         .h(px(32.))
         .max_w_full()
         .gap(px(6.))
-        .pl(px(12.))
-        .pr(px(4.))
+        .ps(px(12.))
+        .pe(px(4.))
         .rounded_full()
         .font_weight(MEDIUM)
         .child(sign(icon, 18., cx))
@@ -228,7 +228,7 @@ impl Composer {
                 .role(Role::Button)
                 .aria_label(words)
                 .tab_index(0)
-                .pr(px(10.))
+                .pe(px(10.))
                 .border_1()
                 .border_dashed()
                 .border_color(paint.soft_line())

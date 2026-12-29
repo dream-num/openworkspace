@@ -23,7 +23,7 @@ use gpui::{AppContext, Context, Div, ParentElement, SharedString, Styled, Window
 use gpui_component::button::ButtonVariants;
 use ows_api::meet::meeting_get::{Lobby, Meeting};
 use ows_ui::{
-    Named, Route, When, Words, Workspace, open,
+    Named, Route, Sides, When, Words, Workspace, open,
     parts::{Waits, button, column, glyph, icon_button, quiet, row},
     who::{self, Card},
 };
@@ -135,7 +135,7 @@ impl Detail {
             "schedule",
             column()
                 .gap(px(4.))
-                .child(when)
+                .says(when)
                 .children(own)
                 .children(again)
                 .children(event),
@@ -208,7 +208,7 @@ impl Detail {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .child(cx.text_with("meet.detail.code", &code_line)),
+                            .says(cx.text_with("meet.detail.code", &code_line)),
                     )
                     .child(
                         div().my(px(-4.)).child(

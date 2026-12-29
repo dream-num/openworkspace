@@ -19,7 +19,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, News, Paints, Route, Words, Workspace,
+    Named, News, Paints, Route, Sides, Words, Workspace,
     fields::problem,
     open,
     parts::{button, column, glyph, large, row},
@@ -191,8 +191,8 @@ impl Over {
             .child(
                 row()
                     .gap(px(8.))
-                    .child(div().relative().flex_1().flex().child(declines))
-                    .child(div().relative().flex_1().flex().child(answers)),
+                    .child(div().relative().flex_1().along().child(declines))
+                    .child(div().relative().flex_1().along().child(answers)),
             )
             .named("phone-ring")
             .into_any_element()
@@ -245,7 +245,7 @@ impl Over {
             div()
                 .text_size(px(12.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("meet.phone.held"))
+                .says(cx.text("meet.phone.held"))
         });
         row()
             .flex_none()

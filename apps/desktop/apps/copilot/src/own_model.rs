@@ -15,7 +15,7 @@ use ows_api::models::{
     KeyAsk, KeyAskInput, KeyGet, KeyGetInput, KeyGetOutput, key_ask::HistoryItem,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Page, Paints, Route, Words,
+    Calls, Loaded, Named, Off, Page, Paints, Route, Sides, Words,
     board::{press, press_first},
     markdown::markdown,
     open,
@@ -233,7 +233,7 @@ impl TextChat {
     fn turn(&self, at: usize, cx: &App) -> AnyElement {
         let turn = &self.turns[at];
         let paint = cx.paint();
-        let asked = row().w_full().justify_end().child(
+        let asked = row().w_full().justify_to_end().child(
             div()
                 .max_w(px(560.))
                 .px(px(14.))
@@ -283,7 +283,7 @@ impl Render for TextChat {
                     width(column())
                         .gap(px(8.))
                         .child(div().relative().w_full().child(field).named("field"))
-                        .child(row().justify_end().child(send)),
+                        .child(row().justify_to_end().child(send)),
                 ),
             )
     }

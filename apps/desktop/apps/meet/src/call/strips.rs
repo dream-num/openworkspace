@@ -17,7 +17,7 @@ use ows_calls::{
     session::Phase,
 };
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{button, row, symbol},
 };
 
@@ -38,15 +38,15 @@ impl CallView {
             .flex_none()
             .max_w_full()
             .min_h(px(40.))
-            .pl(px(12.))
-            .pr(px(6.))
+            .ps(px(12.))
+            .pe(px(6.))
             .py(px(6.))
             .gap(px(8.))
             .rounded(px(8.))
             .bg(paint.surface_container_high)
             .text_color(paint.on_surface)
             .child(icon)
-            .child(div().min_w_0().pr(px(6.)).child(text))
+            .child(div().min_w_0().pe(px(6.)).says(text))
             .children(actions)
     }
 

@@ -13,7 +13,7 @@ mod draw;
 
 pub use card::{Card, Kind, Link, Member};
 
-use crate::{look::Paints, texts::Given, workspace::Hub};
+use crate::{look::Paints, sides::Sides, texts::Given, workspace::Hub};
 use draw::Shown;
 pub use draw::source;
 use gpui::{
@@ -103,8 +103,8 @@ pub fn chip(id: impl Into<ElementId>, card: Card, size: f32, cx: &App) -> Known 
         .min_w_0()
         .min_h(px(24.))
         .py(px(2.))
-        .pl(px(2.))
-        .pr(px(8.))
+        .ps(px(2.))
+        .pe(px(8.))
         .gap(px(6.))
         .text_size(px(13.))
         .line_height(px(18.))
@@ -133,7 +133,7 @@ pub fn told(
     let (before, after) = said.split_once(PLACE).unwrap_or((&said, ""));
     let words = |words: &str| {
         let words = words.trim().to_owned();
-        (!words.is_empty()).then(|| div().min_w_0().child(words))
+        (!words.is_empty()).then(|| div().min_w_0().says(words))
     };
     crate::parts::row()
         .min_w_0()
@@ -192,7 +192,7 @@ impl RenderOnce for Known {
         div()
             .id(self.id)
             .relative()
-            .flex()
+            .along()
             .min_w_0()
             .max_w_full()
             .rounded(px(if self.under == Under::Pill { 99. } else { 4. }))

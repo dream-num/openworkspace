@@ -17,7 +17,7 @@ use ows_api::meet::{
     poll_close::{Option2 as Choice, Poll},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{
         Waits, button, card, chip, column, failed, glyph, input, quiet, row, symbol, waiting_rows,
@@ -293,7 +293,7 @@ impl Polls {
             .child(div().relative().child(anonymous).named("anonymous"))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(div().relative().child(cancel))
                     .child(div().relative().child(starts)),
@@ -329,12 +329,15 @@ impl Polls {
                 .named(format!("mark {text}"))
                 .into_any_element()
         } else {
-            let count = votes.map(|votes| format!("{votes} ({}%)", (share * 100.).round() as i64));
+            let count = votes.map(|votes| {
+                let share = ows_ui::money::percent(f64::from(share) * 100., 0);
+                format!("{votes} ({share})")
+            });
             let tick = right.then(|| symbol("check").size(px(16.)).text_color(paint.success));
             row()
                 .gap(px(6.))
                 .children(tick)
-                .child(div().flex_1().min_w_0().child(text.clone()))
+                .child(div().flex_1().min_w_0().says(text.clone()))
                 .children(count.map(|count| quiet(count, cx)))
                 .into_any_element()
         };
@@ -398,8 +401,8 @@ impl Polls {
             let scores = summary.scores.iter().flatten().map(|score| {
                 row()
                     .justify_between()
-                    .child(score.name.clone())
-                    .child(format!("{}%", score.score))
+                    .says(score.name.clone())
+                    .child(ows_ui::money::percent(score.score as f64, 0))
             });
             column()
                 .gap(px(4.))
@@ -409,7 +412,7 @@ impl Polls {
                 .child(
                     div()
                         .font_weight(ows_ui::MEDIUM)
-                        .child(cx.text_with("meet.interaction.quizScoreSummary", &given)),
+                        .says(cx.text_with("meet.interaction.quizScoreSummary", &given)),
                 )
                 .children(scores)
         });
@@ -476,7 +479,7 @@ impl Polls {
                             .flex_1()
                             .min_w_0()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(poll.question.clone()),
+                            .says(poll.question.clone()),
                     )
                     .child(state),
             )

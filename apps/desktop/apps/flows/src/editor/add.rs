@@ -27,7 +27,7 @@ use gpui_component::{
 };
 use ows_api::automation::StepSuggest;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, row},
 };
 use serde_json::{Value, json};
@@ -327,7 +327,7 @@ impl Render for Add {
                 .text_color(paint.on_primary_container)
                 .font_weight(ows_ui::MEDIUM)
                 .child(way.join(" \u{203a} "));
-            let said = said.clone().map(|said| div().min_w_0().child(said));
+            let said = said.clone().map(|said| div().min_w_0().says(said));
             row()
                 .flex_none()
                 .flex_wrap()
@@ -351,7 +351,7 @@ impl Render for Add {
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)));
             let field = Styled::h(ows_ui::parts::input(&self.goal, cx), px(NARROW))
-                .pl(px(24.))
+                .ps(px(24.))
                 .bg(paint.surface_tonal)
                 .border_color(paint.surface_tonal)
                 .disabled(self.busy)

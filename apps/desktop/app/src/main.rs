@@ -84,12 +84,37 @@ impl Start {
     }
 }
 
+/// The texts of the first run in the languages whose others come from the workspace: this window is there before one is
+/// known.
+const FIRST: [(Language, &str); 17] = [
+    (Language::Taiwanese, include_str!("../texts/zh-TW.json")),
+    (Language::HongKong, include_str!("../texts/zh-HK.json")),
+    (Language::Japanese, include_str!("../texts/ja-JP.json")),
+    (Language::Korean, include_str!("../texts/ko-KR.json")),
+    (Language::French, include_str!("../texts/fr-FR.json")),
+    (Language::German, include_str!("../texts/de-DE.json")),
+    (Language::Spanish, include_str!("../texts/es-ES.json")),
+    (Language::Catalan, include_str!("../texts/ca-ES.json")),
+    (Language::Italian, include_str!("../texts/it-IT.json")),
+    (Language::Portuguese, include_str!("../texts/pt-BR.json")),
+    (Language::Russian, include_str!("../texts/ru-RU.json")),
+    (Language::Polish, include_str!("../texts/pl-PL.json")),
+    (Language::Slovak, include_str!("../texts/sk-SK.json")),
+    (Language::Indonesian, include_str!("../texts/id-ID.json")),
+    (Language::Vietnamese, include_str!("../texts/vi-VN.json")),
+    (Language::Arabic, include_str!("../texts/ar-SA.json")),
+    (Language::Persian, include_str!("../texts/fa-IR.json")),
+];
+
 /// Adds the texts of the first run.
 fn texts() {
     ows_ui::texts::add(
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    for (language, file) in FIRST {
+        ows_ui::texts::add_in(language, file);
+    }
 }
 
 /// What the person sees this computer as in their list of programs. On Linux the shell knows the name as a variable and
@@ -718,6 +743,69 @@ mod tests {
             nameless.is_empty(),
             "a screen reader cannot say what these are until `.aria_label(…)` does: {nameless:#?}"
         );
+    }
+
+    /// Arabic and Persian begin at the right, so a line has a beginning and an end and no left and right.
+    #[test]
+    fn a_line_begins_where_the_language_does() {
+        // What stands on the screen itself: the window's own buttons, and a part of the screen that is taken.
+        let of_the_screen = [
+            "ui/src/sides.rs",
+            "ui/src/frame.rs",
+            "ui/src/capture/region.rs",
+        ];
+        let sides = [
+            ".pl(",
+            ".pr(",
+            ".ml(",
+            ".mr(",
+            ".ml_auto(",
+            ".mr_auto(",
+            ".left_0(",
+            ".right_0(",
+            ".border_l_",
+            ".border_r_",
+            ".border_l(",
+            ".border_r(",
+            ".rounded_l",
+            ".rounded_r(",
+            ".rounded_tl(",
+            ".rounded_tr(",
+            ".rounded_bl(",
+            ".rounded_br(",
+            ".justify_end(",
+        ];
+        let mut found = vec![];
+        for (path, code) in code() {
+            if of_the_screen.iter().any(|one| path.ends_with(one)) {
+                continue;
+            }
+            for (at, line) in code.lines().enumerate() {
+                let is_code = !line.trim_start().starts_with(['/', '"']);
+                if is_code && sides.iter().any(|side| line.contains(side)) {
+                    found.push(format!("{}:{}", path.display(), at + 1));
+                }
+            }
+        }
+        assert!(
+            found.is_empty(),
+            "say `ps`, `at_end` and the like of `ows_ui::Sides` here: {found:#?}"
+        );
+    }
+
+    /// GPUI would draw an Arabic text of several lines with its end in the first one.
+    #[test]
+    fn words_are_said() {
+        let as_a_child = concat!(".child(", "cx.text");
+        let mut found = vec![];
+        for (path, code) in code() {
+            for (at, line) in code.lines().enumerate() {
+                if line.contains(as_a_child) {
+                    found.push(format!("{}:{}", path.display(), at + 1));
+                }
+            }
+        }
+        assert!(found.is_empty(), "`.says(…)` draws these: {found:#?}");
     }
 
     /// The last answer of a read is shown before the new one comes, and is kept under the name the read gives it. What

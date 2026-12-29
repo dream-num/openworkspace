@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use jiff::civil::Weekday;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     parts::{
         Waits, Worded, column, field, heading, icon_button, input, main_head, quiet, row,
@@ -36,7 +36,7 @@ fn part(icon: &str, title: &str, hint: SharedString, body: impl IntoElement, cx:
             .gap(px(8.))
             .child(
                 column()
-                    .child(div().font_weight(MEDIUM).child(cx.text(title)))
+                    .child(div().font_weight(MEDIUM).says(cx.text(title)))
                     .children((!hint.is_empty()).then(|| quiet(hint, cx))),
             )
             .child(body),
@@ -271,11 +271,11 @@ impl Schedule {
             .gap(px(8.))
             .rounded(px(10.))
             .bg(paint.surface_container)
-            .child(cx.text("calendar.schedule.copyHours"))
+            .says(cx.text("calendar.schedule.copyHours"))
             .child(row().flex_wrap().gap(px(12.)).children(days))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(
                         small_button("copy-cancel")
@@ -530,7 +530,7 @@ impl Render for Schedule {
         let body = column()
             .p(px(20.))
             .gap(px(24.))
-            .child(div().pl(px(WORDS)).child(calm::title(
+            .child(div().ps(px(WORDS)).child(calm::title(
                 "schedule-title",
                 &self.title,
                 window,
@@ -563,7 +563,7 @@ impl Render for Schedule {
                             .w(px(470.))
                             .flex_none()
                             .h_full()
-                            .border_r_1()
+                            .border_e_1()
                             .border_color(paint.outline_variant)
                             .child(
                                 div()

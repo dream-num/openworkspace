@@ -5,7 +5,7 @@ use crate::words;
 use gpui::{AnyElement, App, Context, Div, Role, SharedString, Window, div, prelude::*, relative};
 use ows_api::notifications::attention_summary::Suggestion;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     cut::cut,
     desk::{Act, Size, Tints, act, figure_beside, head, note, says, text, title as titled, u},
     look::over,
@@ -76,7 +76,7 @@ impl Statistics {
                 .id(("hour", of.hour as usize))
                 .flex()
                 .flex_col()
-                .justify_end()
+                .justify_to_end()
                 .flex_1()
                 .h_full()
                 .hover(move |place| place.bg(fill))
@@ -105,7 +105,7 @@ impl Statistics {
                     .id("hours")
                     .role(Role::Image)
                     .aria_label(cx.text_with("notices.desk.day.chart", &given))
-                    .flex()
+                    .along()
                     .flex_1()
                     .min_h_0()
                     .gap(u(3.))
@@ -193,7 +193,7 @@ impl Statistics {
                         .child(
                             row().h(u(12.5)).child(
                                 div()
-                                    .flex()
+                                    .along()
                                     .h(u(4.))
                                     .w(relative(wide))
                                     .min_w(u(6.))
@@ -225,7 +225,7 @@ impl Statistics {
                         .text_size(u(13.))
                         .line_height(u(18.))
                         .text_color(tints.soft)
-                        .child(cx.text_with("notices.desk.day.total", &total)),
+                        .says(cx.text_with("notices.desk.day.total", &total)),
                 )
             });
         let whole = if compact {
@@ -368,8 +368,8 @@ fn parts(loud: f32, first: gpui::Hsla, rest: gpui::Hsla, stands: bool) -> Vec<Di
             false => part
                 .h_full()
                 .w(relative(share))
-                .when(begins, |part| part.rounded_l(round))
-                .when(ends, |part| part.rounded_r(round)),
+                .when(begins, |part| part.rounded_s(round))
+                .when(ends, |part| part.rounded_e(round)),
         }
     };
     let mut parts = vec![];

@@ -91,7 +91,7 @@
   "ui.discard.title": "Discard unsaved changes?",
   "ui.done": "Done",
   "ui.error.offline": "The workspace cannot be reached right now.",
-  "ui.error.other": "That didn't work. Try again.",
+  "ui.error.other": "That did not work. Try again.",
   "ui.error.signedOut": "Your session has ended. Sign in again.",
   "ui.expandEditor": "Expand editor",
   "ui.film.cannotPlay": "This video can't be played here.",

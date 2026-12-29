@@ -10,7 +10,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt};
 use ows_api::{Capability, chat};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     open,
     parts::{column, field, icon_button, quiet, row, symbol, toast_problem},
@@ -85,7 +85,7 @@ impl Digest {
         let often = found.frequency.clone().unwrap_or("off".into());
         let to = found.delivery.clone();
         let how_often = if fixed {
-            div().child(cx.text(&format!("chat.digest.{often}")))
+            div().says(cx.text(&format!("chat.digest.{often}")))
         } else {
             let choices = ["off", "daily", "weekly"];
             let choices =
@@ -99,7 +99,7 @@ impl Digest {
                     view.update(cx, |this, cx| this.set(&often, to.as_deref(), window, cx));
                 },
             );
-            div().flex().child(choice)
+            div().along().child(choice)
         };
         let where_to = (often != "off").then(|| {
             let places = ["posted", "private"].map(|place| {
@@ -144,7 +144,7 @@ impl Digest {
             row()
                 .gap(px(8.))
                 .child(kind.flex_none())
-                .child(div().flex_1().min_w_0().child(item.text.clone()))
+                .child(div().flex_1().min_w_0().says(item.text.clone()))
                 .child(link)
         });
         let period = [("period", (&own.period).into())];
@@ -159,7 +159,7 @@ impl Digest {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text_with("chat.digest.mine", &period)),
+                            .says(cx.text_with("chat.digest.mine", &period)),
                     )
                     .child(
                         row()
@@ -218,7 +218,7 @@ impl Render for Digest {
                 }));
             column()
                 .child(div().relative().child(check).named("digest-mine"))
-                .child(quiet(cx.text("chat.digest.subscribeMeans"), cx).pl(px(24.)))
+                .child(quiet(cx.text("chat.digest.subscribeMeans"), cx).ps(px(24.)))
         });
         let own = found.mine.first().map(|own| self.own(own, cx));
         body.children(goes).children(ask).children(own)

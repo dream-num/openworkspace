@@ -16,7 +16,7 @@ use ows_api::{
     workspace::{TaskGet, TaskGetInput},
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     board::press_first,
     open,
     parts::{Parts, chip, column, row, waiting},
@@ -87,7 +87,7 @@ impl Work for Listen {
                     .text_color(paint.on_error_container)
                     .text_size(px(12.))
                     .line_height(px(16.))
-                    .child(cx.text_with("copilot.spokenDoc.outOfDate", &[reads]))
+                    .says(cx.text_with("copilot.spokenDoc.outOfDate", &[reads]))
                     .named("out-of-date")
             });
             let sections = spoken.sections.iter().map(|section| {
@@ -255,7 +255,7 @@ impl Work for Narrate {
                 .w_full()
                 .flex_wrap()
                 .gap(px(8.))
-                .child(div().min_w_0().font_weight(MEDIUM).child(heading))
+                .child(div().min_w_0().font_weight(MEDIUM).says(heading))
                 .child(chip(cx.text(from), ground, ink));
             let told = preview("told", "copilot.slideNarration.list", cx)
                 .id(("told", slide.number as usize))

@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use jiff::{ToSpan, civil::Weekday};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     cut::cut,
     fields::problem,
@@ -512,7 +512,7 @@ impl FieldForm {
             div()
                 .p(px(8.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("projects.plan.noResults"))
+                .says(cx.text("projects.plan.noResults"))
         });
         let reckoned = (split < found.len()).then(|| {
             lines(split, found.len())
@@ -655,7 +655,7 @@ impl FieldForm {
         let colors = row()
             .absolute()
             .top_full()
-            .left_0()
+            .at_start()
             .occlude()
             .p(px(10.))
             .gap(px(8.))

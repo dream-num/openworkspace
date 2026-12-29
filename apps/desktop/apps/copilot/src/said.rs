@@ -8,26 +8,24 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Role, SharedString, Styled,
-    StyledText, div, prelude::*, px,
+    div, prelude::*, px,
 };
 use jiff::civil::{Date, DateTime, Time, Weekday};
 use ows_api::copilot::run_read::{SourceCitation, Value2};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words, open, open_link,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
+    flow::Rich,
+    open, open_link,
     parts::{column, row, symbol},
     passage::Passage,
     pieces::app_mark,
+    when::Form,
 };
 use std::collections::HashSet;
 
 /// `Fri, Jan 1, 2027`, as the page writes a day that was read.
 fn day(date: Date, cx: &App) -> String {
-    let named = cx.clock().weekday(date.weekday(), false);
-    let dated = dated(&date.to_string(), cx);
-    match cx.language() {
-        ows_ui::Language::English => format!("{named}, {dated}"),
-        ows_ui::Language::Chinese => format!("{dated}{named}"),
-    }
+    cx.clock().say(date, Form::WeekdayDated)
 }
 /// A reading of a time, as the person writes dates.
 fn shown(value: &Value2, cx: &App) -> String {
@@ -58,12 +56,8 @@ fn shown(value: &Value2, cx: &App) -> String {
         _ => {
             let at = text(&value.local);
             let read = at.parse::<DateTime>().map_or(at, |at| {
-                let join = match cx.language() {
-                    ows_ui::Language::English => ", ",
-                    ows_ui::Language::Chinese => " ",
-                };
                 let time = cx.clock().time_as(at.time());
-                format!("{}{join}{time}", day(at.date(), cx))
+                cx.clock().beside(&day(at.date(), cx), &time)
             });
             format!("{read} ({})", text(&value.time_zone))
         }
@@ -116,7 +110,7 @@ impl Talk {
             .child(
                 div()
                     .min_w_0()
-                    .child(cx.text_with("copilot.time.frame", &frame)),
+                    .says(cx.text_with("copilot.time.frame", &frame)),
             );
         let mentions = time.mentions.iter().filter_map(|mention| {
             let words = ("words", (&mention.text).into());
@@ -126,7 +120,7 @@ impl Talk {
                         .text_size(px(14.))
                         .line_height(px(20.))
                         .font_weight(MEDIUM)
-                        .child(cx.text_with("copilot.time.which", &[words]));
+                        .says(cx.text_with("copilot.time.which", &[words]));
                     let choices = mention.candidates.iter().flatten();
                     let choices = choices.map(|choice| {
                         let (label, said) = (shown(&choice.value, cx), plain(&choice.value));
@@ -138,7 +132,7 @@ impl Talk {
                             .rounded_full()
                             .text_color(paint.primary)
                             .aria_label(cx.text_with("copilot.time.choose", &words))
-                            .child(label)
+                            .says(label)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.say(said.clone(), window, cx);
                             }))
@@ -162,7 +156,7 @@ impl Talk {
                 }
                 ("unresolved", _) => {
                     let asked = cx.text_with("copilot.time.needsMore", &[words]);
-                    Some(column().text_color(paint.on_surface).child(asked))
+                    Some(column().text_color(paint.on_surface).says(asked))
                 }
                 (_, Some(value)) => {
                     let value = ("value", shown(value, cx).into());
@@ -227,11 +221,11 @@ impl Talk {
             .mb(px(8.))
             .line_height(px(20.))
             .font_weight(MEDIUM)
-            .child(cx.text("copilot.source.cited"));
+            .says(cx.text("copilot.source.cited"));
         let passages =
             (!passages.is_empty()).then(|| column().my(px(12.)).gap(px(8.)).children(passages));
         let outside =
-            (!outside.is_empty()).then(|| column().pl(px(4.)).gap(px(8.)).children(outside));
+            (!outside.is_empty()).then(|| column().ps(px(4.)).gap(px(8.)).children(outside));
         let shown = well(cx)
             .child(title)
             .children(projects)
@@ -321,8 +315,8 @@ impl Talk {
                     .items_start()
                     .gap(px(6.))
                     .mt(px(5.))
-                    .pl(px(10.))
-                    .border_l_2()
+                    .ps(px(10.))
+                    .border_s(px(2.))
                     .border_color(paint.outline_variant)
                     .text_color(paint.on_surface)
                     .children(author)
@@ -377,7 +371,7 @@ impl Talk {
                     .child(
                         div()
                             .min_w_0()
-                            .child(cx.text_with("copilot.reference.cited", &words)),
+                            .says(cx.text_with("copilot.reference.cited", &words)),
                     )
             });
         let own: Vec<_> = own.collect();
@@ -420,7 +414,7 @@ pub fn chip(name: impl Into<SharedString>, cx: &App) -> gpui::Stateful<gpui::Div
         // Its name: who calls this gives it.
         .role(Role::Button)
         .tab_index(0)
-        .self_start()
+        .self_to_start()
         .max_w_full()
         .px(px(14.))
         .py(px(10.))
@@ -453,12 +447,12 @@ fn found(passage: &Passage, cx: &App) -> AnyElement {
     let title = match passage.route() {
         Some(to) => panel::link(name.clone(), None, title, cx)
             .on_click(move |_, window, cx| open(to.clone(), window, cx)),
-        None => row().id(name.clone()).child(title),
+        None => row().id(name.clone()).says(title),
     };
     let when = (passage.updated_at > 0).then(|| {
         let date = cx.clock().at(passage.updated_at).date();
         div()
-            .ml_auto()
+            .ms_auto()
             .text_size(px(12.))
             .text_color(paint.on_surface_variant)
             .child(dated(&date.to_string(), cx))
@@ -502,7 +496,7 @@ fn found(passage: &Passage, cx: &App) -> AnyElement {
             div()
                 .line_height(px(17.))
                 .text_color(paint.on_surface_variant)
-                .child(passage.text.clone()),
+                .says(passage.text.clone()),
         )
         .into_any_element()
 }
@@ -524,7 +518,7 @@ fn outside(citation: &SourceCitation, cx: &App) -> AnyElement {
         .relative()
         .text_size(px(16.))
         .line_height(px(18.))
-        .child(StyledText::new(words.clone()));
+        .child(Rich::new(words.clone()));
     let label = match link {
         Some(link) => label
             .role(Role::Link)
@@ -550,7 +544,7 @@ fn outside(citation: &SourceCitation, cx: &App) -> AnyElement {
         .child(
             column()
                 .min_w_0()
-                .items_start()
+                .items_to_start()
                 .child(label.named(name))
                 .child(
                     div()

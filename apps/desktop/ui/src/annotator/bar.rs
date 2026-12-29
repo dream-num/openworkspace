@@ -4,11 +4,11 @@ use super::{
     ACCENT, Annotator, BAR, CHOSEN, FAINT, INK, LINE, ON_ACCENT, ON_CHOSEN, ROUND,
     model::{COLOURS, Tool, WIDTHS, whole},
 };
-use crate::tip::Tip;
 use crate::{
     Named, Words,
     parts::{glyph, row},
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, SharedString, Stateful, Styled, Window,
     div, prelude::*, px, rgb, rgba,
@@ -246,7 +246,7 @@ impl Annotator {
             div()
                 .id(name)
                 .relative()
-                .flex()
+                .along()
                 .flex_none()
                 .items_center()
                 .gap(px(8.))
@@ -257,7 +257,7 @@ impl Annotator {
                 .cursor_pointer()
                 .role(gpui::accesskit::Role::Button)
                 .aria_label(label.clone())
-                .child(label)
+                .says(label)
         };
         let leave = words("annotator-cancel", cx.text("ui.cancel"))
             .hover(|button| button.bg(rgba(HOVER)))
@@ -278,8 +278,8 @@ impl Annotator {
             .flex_none()
             .w_full()
             .h(px(56.))
-            .pl(px(before))
-            .pr(px(16.))
+            .ps(px(before))
+            .pe(px(16.))
             .gap(px(8.))
             .rounded_t(px(ROUND))
             .bg(rgb(BAR))
@@ -289,7 +289,7 @@ impl Annotator {
                     .min_w_0()
                     .truncate()
                     .font_weight(crate::MEDIUM)
-                    .child(cx.text("ui.annotator.title")),
+                    .says(cx.text("ui.annotator.title")),
             )
             .child(
                 row()
@@ -306,7 +306,7 @@ impl Annotator {
             .child(
                 row()
                     .flex_1()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(leave.named("annotator-cancel"))
                     .child(done.named("annotator-done")),
@@ -340,7 +340,7 @@ impl Annotator {
             .text_size(px(13.))
             .text_color(rgb(FAINT))
             .child(div().flex_1().min_w_0().truncate().children(hint))
-            .child(div().mr(px(12.)).child(format!("{width} × {height}")))
+            .child(div().me(px(12.)).child(format!("{width} × {height}")))
             .child(zoom(
                 "ui.annotator.smaller",
                 "zoom_out",

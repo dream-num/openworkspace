@@ -16,7 +16,7 @@ use gpui::{
 use gpui_component::button::ButtonVariants;
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace, kind, open, open_link,
+    Calls, Named, Paints, Sides, When, Words, Workspace, kind, open, open_link,
     parts::{
         Pressed, Worded, column, empty, glyph, icon_button, quiet, row, small_button, small_input,
         symbol, toast_note, toast_problem,
@@ -98,7 +98,7 @@ impl Panel {
                 .line_height(px(18.))
                 .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(words))
+                .says(cx.text(words))
         };
         let pins = board.pins.iter().map(|pin| {
             let place = RoomPlace::of(&self.room.id)
@@ -165,7 +165,7 @@ impl Panel {
                                 .truncate()
                                 .child(ows_ui::cut::cut(pin.sender.name.clone())),
                         )
-                        .child(div().line_clamp(3).text_ellipsis().child(words.clone()))
+                        .child(div().line_clamp(3).text_ellipsis().says(words.clone()))
                         .children(pin.note.clone().map(|note| quiet(note, cx)))
                         .child(quiet(at, cx)),
                 )
@@ -272,7 +272,7 @@ impl Panel {
                 )
                 .child(
                     row()
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(8.))
                         .children(from_drive)
                         .child(send.named("board-post")),

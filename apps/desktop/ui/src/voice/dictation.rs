@@ -7,6 +7,7 @@ use super::{Busy, Heard, Held, Mute, RATE, silence, sound, wav};
 use crate::{
     CallError, Calls, Named, Paints, Words, Workspace,
     parts::{Waits, hinted_button, icon_button, large, quiet, row, toast_note},
+    sides::Sides,
     when,
 };
 use futures_channel::mpsc;
@@ -503,8 +504,8 @@ impl Render for Dictation {
                 .flex_1()
                 .min_w(px(140.))
                 .overflow_hidden()
-                .justify_end()
-                .child(words.child(self.words.clone()))
+                .justify_to_end()
+                .child(words.says(self.words.clone()))
                 .named("dictate-words")
         };
         // What was understood stands over the assistant's bar, and what it does under it.

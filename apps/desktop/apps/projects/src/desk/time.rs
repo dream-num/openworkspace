@@ -18,13 +18,14 @@ use gpui_component::{
     popover::Popover,
 };
 use ows_ui::{
-    Language, MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, When, Words,
     desk::{Act, Tints, act, head, note, says, title, u},
     open,
     parts::{column, row},
     people::person,
     pick::{Day, date_field},
     tip::Tip,
+    when::Form,
     who::{self, Card},
 };
 
@@ -83,7 +84,7 @@ impl Progress {
                 .children(owner.map(|owner| note(owner, 1, &tints)));
             let share = (stand.share()).map(|share| title(percent(share), 1, &frame).flex_none());
             let lane = Self::draw_name(at, stand, frame.sample)
-                .flex()
+                .along()
                 .items_center()
                 .gap(u(10.));
             if stacked {
@@ -170,26 +171,29 @@ impl Progress {
         } else {
             (NAMES + GAP, NEXT + GAP)
         };
-        let over = || div().absolute().bottom_0().left(u(left)).right(u(right));
+        let over = || {
+            div()
+                .absolute()
+                .bottom_0()
+                .starts_at(u(left))
+                .ends_at(u(right))
+        };
         let starts = months.starts().map(|(start, at)| {
-            let name = match cx.language() {
-                Language::English => start.strftime("%b").to_string(),
-                Language::Chinese => start.strftime("%-m\u{6708}").to_string(),
-            };
+            let name = cx.clock().say(start, Form::ShortMonth);
             div()
                 .absolute()
                 .top_0()
-                .left(relative(at))
+                .starts_at(relative(at))
                 .when(!stacked, Styled::bottom_0)
-                .pl(u(8.))
-                .border_l_1()
+                .ps(u(8.))
+                .border_s_1()
                 .border_color(tints.line)
                 .child(note(name, 1, &tints))
         });
         let today = row()
             .absolute()
             .top(u(-1.))
-            .left(relative(months.at(self.today)))
+            .starts_at(relative(months.at(self.today)))
             // Its middle is on the day, however long the word is.
             .w_0()
             .justify_center()
@@ -204,7 +208,7 @@ impl Progress {
                     .line_height(u(22.))
                     .font_weight(MEDIUM)
                     .whitespace_nowrap()
-                    .child(cx.text("projects.desk.today")),
+                    .says(cx.text("projects.desk.today")),
             );
         column()
             .relative()
@@ -265,7 +269,7 @@ impl Progress {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(relative(months.at(mark.date)))
+                .starts_at(relative(months.at(mark.date)))
                 .w_0()
                 .justify_center()
                 .child(
@@ -414,8 +418,8 @@ fn draw_moving(
 fn today_line(at: f32, tints: &Tints) -> Div {
     div()
         .absolute()
-        .left(relative(at))
-        .ml(u(-1.))
+        .starts_at(relative(at))
+        .ms(u(-1.))
         .w(u(2.))
         .bg(tints.on.opacity(0.72))
 }
@@ -436,12 +440,12 @@ fn draw_bar(bar: Option<Bar>, high: f32, tone: &Tone) -> Vec<Div> {
             .absolute()
             .top_0()
             .bottom_0()
-            .left(relative(start))
-            .ml(over(bar.early))
-            .right(relative(1. - end))
-            .mr(over(late))
-            .rounded_l(round(bar.early))
-            .rounded_r(round(late))
+            .starts_at(relative(start))
+            .ms(over(bar.early))
+            .ends_at(relative(1. - end))
+            .me(over(late))
+            .rounded_s(round(bar.early))
+            .rounded_e(round(late))
             .bg(ink)
     };
     let whole = drawn(bar.to, bar.late, tone.pale);

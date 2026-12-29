@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, scroll::ScrollableElement};
 use ows_api::automation::{FlowList, TemplateList};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, open,
+    Calls, Named, Paints, Route, Sides, Words, open,
     parts::{button, column, framed, quiet, row, toast_problem},
 };
 use serde::Deserialize;
@@ -198,12 +198,12 @@ impl Render for Details {
             effect.map(|function| cx.text(&format!("flows.add.effect.{}", function.effect))),
         ];
         let kinds: Vec<_> = kinds.iter().flatten().map(SharedString::as_ref).collect();
-        let part = |id: &str| div().font_weight(FontWeight::BOLD).child(cx.text(id));
+        let part = |id: &str| div().font_weight(FontWeight::BOLD).says(cx.text(id));
         let refused = function.as_ref().filter(|_| !entry.is_ready());
         let refused = refused.map(|function| {
             let why = &function.availability;
             let why = words::unavailable(&why.state, why.reason.as_deref(), cx);
-            div().text_color(paint.on_surface_variant).child(why)
+            div().text_color(paint.on_surface_variant).says(why)
         });
         let shape =
             |value: &Value| code(serde_json::to_string_pretty(value).unwrap_or_default(), cx);
@@ -232,8 +232,8 @@ impl Render for Details {
             .gap(px(4.))
             .cursor_pointer()
             .focus_visible(|fold| fold.underline())
-            .child(marker(self.technical, 14.).ml(px(-3.)))
-            .child(cx.text("flows.panel.technicalDetails"))
+            .child(marker(self.technical, 14.).ms(px(-3.)))
+            .says(cx.text("flows.panel.technicalDetails"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.technical = !this.technical;
                 cx.notify();
@@ -265,14 +265,14 @@ impl Render for Details {
                         .text_color(paint.primary)
                         .cursor_pointer()
                         .hover(|link| link.underline())
-                        .child(name)
+                        .says(name)
                         .on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             open(route.clone(), window, cx);
                         })
                 });
                 column()
-                    .child(div().font_weight(FontWeight::BOLD).child(count))
+                    .child(div().font_weight(FontWeight::BOLD).says(count))
                     .children(links)
                     .into_any_element()
             }
@@ -289,19 +289,19 @@ impl Render for Details {
             .max_h(px(560.))
             .gap(px(12.))
             .child(div().child(kinds.join(" \u{b7} ")))
-            .child(div().text_color(paint.on_surface_variant).child(lead))
+            .child(div().text_color(paint.on_surface_variant).says(lead))
             .children(access)
             .child(
                 column()
                     .gap(px(8.))
-                    .items_start()
+                    .items_to_start()
                     .child(fold)
                     .children(technical),
             )
             .when(!templates.is_empty(), |detail| {
                 let names = templates.into_iter();
                 let names = names
-                    .map(|(_, name)| row().gap(px(8.)).pl(px(8.)).child("\u{2022}").child(name));
+                    .map(|(_, name)| row().gap(px(8.)).ps(px(8.)).child("\u{2022}").says(name));
                 detail.child(
                     column()
                         .gap(px(2.))

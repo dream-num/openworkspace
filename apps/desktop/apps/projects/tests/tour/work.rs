@@ -354,7 +354,7 @@ fn works_with_tasks() {
         tour.shot("batch-fields");
         let priority = match language {
             Language::Chinese => "choose \u{4f18}\u{5148}\u{7ea7}",
-            Language::English => "choose Priority",
+            _ => "choose Priority",
         };
         tour.click(priority);
         settle(&mut tour);
@@ -362,7 +362,7 @@ fn works_with_tasks() {
         settle(&mut tour);
         let high = match language {
             Language::Chinese => "choose \u{9ad8}",
-            Language::English => "choose High",
+            _ => "choose High",
         };
         tour.click(high);
         settle(&mut tour);
@@ -489,7 +489,7 @@ fn arranges_a_view() {
         tour.wait("work-search");
         tour.write(match language {
             Language::Chinese => "\u{9ad8}",
-            Language::English => "high",
+            _ => "high",
         });
         tour.wait("offer priority high");
         settle(&mut tour);

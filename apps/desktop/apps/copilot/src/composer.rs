@@ -31,7 +31,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, Words, Workspace,
+    Answer, Calls, Named, Paints, Route, Sides, Words, Workspace,
     beside::{self, Now},
     look::over,
     palette::Paint,
@@ -591,7 +591,7 @@ impl Render for Composer {
                 .rounded(px(12.))
                 .bg(paint.surface_container_low)
                 .text_color(paint.on_surface_variant)
-                .child(why.clone())
+                .says(why.clone())
                 .named("closed")
                 .into_any_element();
         }
@@ -633,13 +633,13 @@ impl Render for Composer {
         let lies_over = proposed.is_some();
         let field = div()
             .when(lies_over, |field| {
-                field.absolute().top_0().left_0().right_0()
+                field.absolute().top_0().at_start().at_end()
             })
             .child(field);
         let boxed = column()
             .relative()
             .map(|boxed| match beside {
-                true => boxed.pt(px(12.)).pb(px(10.)).pl(px(14.)).pr(px(10.)),
+                true => boxed.pt(px(12.)).pb(px(10.)).ps(px(14.)).pe(px(10.)),
                 false => boxed.p(px(16.)),
             })
             .gap(px(8.))

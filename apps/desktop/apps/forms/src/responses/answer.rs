@@ -12,8 +12,8 @@ use gpui::{
 };
 use jiff::civil::{Date, DateTime};
 use ows_ui::{
-    Language, Named, Paints, Route, When, Words,
-    money::{money, number},
+    Named, Paints, Route, Sides, When, Words,
+    money::{money_with, number},
     parts::{Pressed, column, row, symbol},
     prose::Prose,
     tip::Tip,
@@ -39,39 +39,19 @@ pub fn amount(value: f64) -> SharedString {
     number(value, places(value)).into()
 }
 /// Money with all that was entered. A currency that is none stands behind the number as it is.
-pub fn sum(value: f64, currency: &str, cx: &App) -> SharedString {
+pub fn sum(value: f64, currency: &str) -> SharedString {
     let code = currency.trim();
     if code.len() != 3 || !code.chars().all(|letter| letter.is_ascii_alphabetic()) {
         return format!("{} {code}", amount(value)).trim().to_owned().into();
     }
-    let usual = money(value, Some(&code.to_uppercase()), cx);
-    let after = usual.split_once('.').map_or(0, |(_, after)| after.len());
-    if places(value) <= after {
-        return usual;
-    }
-    let sign: String = usual
-        .chars()
-        .take_while(|one| !one.is_ascii_digit())
-        .collect();
-    format!("{sign}{}", amount(value.abs())).into()
+    money_with(value, &code.to_uppercase(), places(value)).into()
 }
 fn day(date: Date, cx: &App) -> String {
-    date.strftime(match cx.language() {
-        Language::English => "%b %-d, %Y",
-        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
-    })
-    .to_string()
+    cx.clock().dated(date)
 }
 fn moment(at: DateTime, cx: &App) -> String {
-    let join = match cx.language() {
-        Language::English => ", ",
-        Language::Chinese => " ",
-    };
-    format!(
-        "{}{join}{}",
-        day(at.date(), cx),
-        cx.clock().time_as(at.time())
-    )
+    let clock = cx.clock();
+    clock.beside(&clock.dated(at.date()), &clock.time_as(at.time()))
 }
 
 /// What an answer says in one line, or nothing where it is more than a line.
@@ -79,7 +59,7 @@ pub fn line(shown: &Shown, names: &Names, cx: &App) -> Option<SharedString> {
     Some(match shown {
         Shown::Nothing => "\u{2014}".into(),
         Shown::Step(value, last) => format!("{} / {last}", plain(*value)).into(),
-        Shown::Money(value, currency) => sum(*value, currency, cx),
+        Shown::Money(value, currency) => sum(*value, currency),
         Shown::Number(value) => amount(*value),
         Shown::Date(date) => day(*date, cx).into(),
         Shown::Moment(at) => moment(*at, cx).into(),
@@ -126,10 +106,10 @@ pub fn draw(
                 .children(signs.collect::<Vec<_>>())
                 .child(
                     div()
-                        .ml(px(4.))
+                        .ms(px(4.))
                         .text_size(px(13.))
                         .text_color(paint.on_surface_variant)
-                        .child(said),
+                        .says(said),
                 )
         }
         Shown::Money(..) => div()
@@ -146,7 +126,7 @@ pub fn draw(
                 question.to_owned().into(),
             ];
             let rows = rows.iter().map(|(label, words)| {
-                let name = div().font_weight(ows_ui::MEDIUM).child(label.clone());
+                let name = div().font_weight(ows_ui::MEDIUM).says(label.clone());
                 vec![name.into_any_element(), chips(words).into_any_element()]
             });
             table(head.into(), rows.collect(), |_, cell| cell, cx)
@@ -193,7 +173,7 @@ pub fn files(all: &[File], accent: Hsla, cx: &App) -> Div {
             .text_size(px(13.))
             .child(icon("attach_file"))
             // A name in the middle of a row has no width of its own as `cut` has it: its letters ask for the room.
-            .child(div().min_w_0().truncate().child(label.clone()))
+            .child(div().min_w_0().truncate().says(label.clone()))
             .children(file.size.filter(|size| *size > 0).map(|size| {
                 div()
                     .flex_none()
@@ -267,7 +247,7 @@ pub fn table(
 }
 fn items(all: &Items, names: &Names, cx: &App) -> Div {
     let total = |value: f64| match &all.currency {
-        Some(currency) => sum(value, currency, cx),
+        Some(currency) => sum(value, currency),
         None => amount(value),
     };
     let last = all.columns.len();
@@ -284,17 +264,17 @@ fn items(all: &Items, names: &Names, cx: &App) -> Div {
         cells.map(IntoElement::into_any_element).collect()
     });
     let rows = rows.collect();
-    let placed = |at: usize, cell: Div| cell.when(at == last, |cell| cell.text_right());
+    let placed = |at: usize, cell: Div| cell.when(at == last, |cell| cell.text_end());
     column()
         .w_full()
         .gap(px(8.))
         .child(table(head, rows, placed, cx))
         .child(
             div()
-                .text_right()
+                .text_end()
                 .text_size(px(13.))
                 .font_weight(FontWeight::BOLD)
-                .child(cx.text_with(
+                .says(cx.text_with(
                     "forms.lineItems.total",
                     &[("total", total(all.total).into())],
                 )),

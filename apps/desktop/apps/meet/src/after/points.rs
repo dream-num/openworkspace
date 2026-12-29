@@ -23,7 +23,7 @@ use ows_api::minutes::{
     summary_get::{StructuredResultItem, Summary},
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, open,
+    Calls, Named, Paints, Route, Sides, Words, open,
     parts::{
         Waits, Worded, card, chip, column, field, icon_button, quiet, row, small_button,
         toast_problem,
@@ -191,7 +191,7 @@ impl Minutes {
             Some(draft) => self.draw_draft(draft, item, cx),
             None => column()
                 .gap(px(8.))
-                .child(item.text.clone())
+                .says(item.text.clone())
                 .children(acts.then(|| self.draw_doing(item, cx)))
                 .children(self.draw_cited(item, cx)),
         };
@@ -233,7 +233,7 @@ impl Minutes {
                 None => row()
                     .gap(px(8.))
                     .child(quiet(cx.text("meet.minutes.proposedOwner"), cx))
-                    .child(owner.name.clone()),
+                    .says(owner.name.clone()),
             },
             _ => quiet(cx.text("meet.minutes.noOwner"), cx),
         };

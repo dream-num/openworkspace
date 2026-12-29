@@ -23,7 +23,7 @@ use ows_api::copilot::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     board::{Board, press, press_first},
     checkbox::Checkbox,
     open,
@@ -46,7 +46,7 @@ pub fn draw(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> AnyEle
         row()
             .items_start()
             .gap(px(8.))
-            .pl(px(4.))
+            .ps(px(4.))
             .text_size(px(13.))
             .text_color(paint.on_surface_variant)
             .child("\u{25e6}")
@@ -73,7 +73,7 @@ pub fn draw(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> AnyEle
             column()
                 .gap(px(4.))
                 .child(badges(change, cx))
-                .child(div().font_weight(FontWeight::BOLD).child(title.clone()))
+                .child(div().font_weight(FontWeight::BOLD).says(title.clone()))
                 .children(label.map(|label| detail(label, cx))),
         )
         .children(facts)

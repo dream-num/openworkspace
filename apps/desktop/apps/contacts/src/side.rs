@@ -7,7 +7,6 @@ use gpui::{
     px,
 };
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
-use ows_ui::cut::cut;
 use ows_ui::{
     Named, Paints, Words,
     parts::{
@@ -16,6 +15,7 @@ use ows_ui::{
     },
     pieces::finder,
 };
+use ows_ui::{Sides, cut::cut};
 
 impl Contacts {
     pub(crate) fn draw_side(&self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -127,7 +127,7 @@ impl Contacts {
                                 .justify_between()
                                 .items_end()
                                 // In one column with the button over the list, and on the line of these words.
-                                .pr(px(10.))
+                                .pe(px(10.))
                                 .child(side_section(cx.text("contacts.labels")))
                                 .child(div().mb(px(-1.)).child(new_label)),
                         )
@@ -150,7 +150,7 @@ impl Contacts {
         let field = row()
             .relative()
             .h(px(28.))
-            .pl(px(8.))
+            .ps(px(8.))
             .rounded(px(6.))
             .border_1()
             .text_size(px(13.));
@@ -173,8 +173,8 @@ impl Contacts {
                 .absolute()
                 .top(px(1.))
                 .bottom(px(1.))
-                .left(px(28.))
-                .right(px(4.))
+                .starts_at(px(28.))
+                .ends_at(px(4.))
                 .bg(ground)
                 .text_color(on.opacity(0.86))
                 .child(div().truncate().child(cut(cx.text("contacts.findAnyone"))))
@@ -198,7 +198,7 @@ impl Contacts {
         let menu = div()
             .relative()
             .absolute()
-            .right(px(2.))
+            .ends_at(px(2.))
             .opacity(0.)
             .group_hover("label", |menu| menu.opacity(1.))
             .named(format!("label-menu {}", label.name))

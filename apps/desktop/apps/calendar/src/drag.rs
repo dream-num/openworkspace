@@ -24,6 +24,7 @@ use ows_api::{
 use ows_ui::{
     Answer, Calls, Words,
     parts::{toast, toast_problem},
+    sides,
 };
 
 /// How far the pointer goes before it is a drag and no longer a click.
@@ -63,7 +64,7 @@ impl Calendar {
     /// The day a place of the window is on, among those that are shown side by side.
     fn day_at(&self, bounds: Bounds<Pixels>, x: Pixels) -> usize {
         let days = self.drawn.days.len().max(1);
-        let part = (x - bounds.left()) / bounds.size.width.max(px(1.));
+        let part = sides::after_start(x, bounds) / bounds.size.width.max(px(1.));
         ((part * days as f32).floor().max(0.) as usize).min(days - 1)
     }
     fn minute_at(&self, y: Pixels) -> f32 {
@@ -75,12 +76,12 @@ impl Calendar {
         let across = self.month_columns();
         let days = self.drawn.days.len().max(1);
         let rows = days.div_ceil(across);
-        let part = |at: Pixels, from: Pixels, size: Pixels, count: usize| {
-            let part = f32::from(at - from) / f32::from(size).max(1.) * count as f32;
+        let part = |along: Pixels, size: Pixels, count: usize| {
+            let part = f32::from(along) / f32::from(size).max(1.) * count as f32;
             (part.floor().max(0.) as usize).min(count - 1)
         };
-        let column = part(at.x, bounds.left(), bounds.size.width, across);
-        let row = part(at.y, bounds.top(), bounds.size.height, rows);
+        let column = part(sides::after_start(at.x, bounds), bounds.size.width, across);
+        let row = part(at.y - bounds.top(), bounds.size.height, rows);
         (row * across + column).min(days - 1)
     }
 

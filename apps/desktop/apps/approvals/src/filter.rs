@@ -15,7 +15,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::approvals as api;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     parts::{button, column, holds, row, tiny_icon_button},
     people::person,
     pick::{Chosen, Day, People, choice_field, small_choice_button},
@@ -421,8 +421,8 @@ impl Filter {
             .text_color(ink)
             .text_size(px(13.))
             .font_weight(ows_ui::MEDIUM)
-            .pl(px(4.))
-            .pr(px(2.))
+            .ps(px(4.))
+            .pe(px(2.))
             .gap(px(6.))
             .child(person(&who.id, who.name.clone(), who.picture, 22., cx))
             .child(
@@ -502,7 +502,7 @@ fn labelled(label: SharedString, field: impl IntoElement, cx: &App) -> Div {
                 .text_size(px(12.))
                 .line_height(px(16.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(label),
+                .says(label),
         )
         .child(field)
 }

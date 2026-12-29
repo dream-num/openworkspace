@@ -28,7 +28,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use inbox::Inbox;
 use ows_ui::{
-    Entry, Named, Page, Route, When, Words, Workspace,
+    Entry, Named, Page, Route, Sides, When, Words, Workspace,
     inside::{self, Inside},
     lists::Lists,
     open, page,
@@ -148,7 +148,7 @@ impl Notices {
             side_row(*id, cx.text(label), open_now, cx)
                 .child(place_icon(icon, open_now))
                 // The page's words are longer than a narrow side: they go on in a second line.
-                .child(div().flex_1().min_w_0().py(px(4.)).child(cx.text(label)))
+                .child(div().flex_1().min_w_0().py(px(4.)).says(cx.text(label)))
                 .children(count(waits, cx))
                 .on_click(move |_, window, cx| {
                     open(Route::of(["requests"]).with("role", *id), window, cx);
@@ -181,7 +181,7 @@ impl Notices {
                         .flex_1()
                         .min_w_0()
                         .py(px(4.))
-                        .child(cx.text("ui.quiet.on"))
+                        .says(cx.text("ui.quiet.on"))
                         .child(
                             div()
                                 .text_size(px(12.))

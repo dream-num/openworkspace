@@ -26,7 +26,7 @@ use ows_api::automation::{
     run_get::{Awaiting, Error, Run, Step},
 };
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     parts::{Waits, button, chip, column, glyph, quiet, row, toast_problem},
 };
 use serde_json::Value;
@@ -303,7 +303,7 @@ impl Watched {
             words.child(failure(error, cx))
         });
         let why = run.reason.clone().filter(|_| run.state == "waiting");
-        let why = why.map(|why| div().min_w_0().text_size(px(12.)).child(why));
+        let why = why.map(|why| div().min_w_0().text_size(px(12.)).says(why));
         let name = format!("state {}", run.state);
         let became = state(&run.state, cx).relative().named(name);
         let stop = (may && !ended(&run.state)).then(|| {
@@ -318,7 +318,7 @@ impl Watched {
                 .gap(px(8.))
                 .text_color(paint.on_surface_variant)
                 .child(became)
-                .children(said.into_iter().map(|said| div().child(said)))
+                .children(said.into_iter().map(|said| div().says(said)))
                 .children(error)
                 .children(why)
                 .children(stop),
@@ -450,7 +450,7 @@ impl Watched {
         let asks = (step.confirm == Some(true) && waits && mine).then(|| {
             let pointer = step.pointer.clone();
             box_(paint.secondary_container, paint.on_secondary_container)
-                .child(cx.text("flows.run.confirmLead"))
+                .says(cx.text("flows.run.confirmLead"))
                 .child(
                     row().child(
                         button("confirm-step")
@@ -474,7 +474,7 @@ impl Watched {
                 .child(
                     div()
                         .font_weight(ows_ui::MEDIUM)
-                        .child(waiting.reason.clone()),
+                        .says(waiting.reason.clone()),
                 )
                 .child(if waiting.r#for == "approval" {
                     cx.text("flows.run.waitsApproval")
@@ -519,8 +519,8 @@ impl Watched {
                 };
                 Some(
                     box_(paint.secondary_container, paint.on_secondary_container)
-                        .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(id)))
-                        .child(reason.to_owned()),
+                        .child(div().font_weight(ows_ui::MEDIUM).says(cx.text(id)))
+                        .says(reason.to_owned()),
                 )
             });
         let value = |label: &str, name: &str, value: &Option<Value>, eye: Option<seen::Eye>| {
@@ -637,8 +637,8 @@ impl Watched {
             run.state == "waiting" && approvers.iter().any(|approver| approver.id == *me)
         });
         let title = cx.text(&format!("flows.run.awaiting.{}", awaiting.r#for));
-        box_.child(div().font_weight(ows_ui::MEDIUM).child(title))
-            .child(line)
+        box_.child(div().font_weight(ows_ui::MEDIUM).says(title))
+            .says(line)
             .children(asked.map(|id| {
                 let button = |key: &'static str, yes: bool| {
                     let id = id.clone();
@@ -708,7 +708,7 @@ fn rows(output: &Value, cx: &App) -> Option<Div> {
     let count = div()
         .min_w_0()
         .font_weight(gpui::FontWeight::BOLD)
-        .child(count);
+        .says(count);
     Some(
         column()
             .mt(px(8.))

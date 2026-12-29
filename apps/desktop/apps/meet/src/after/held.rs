@@ -36,7 +36,7 @@ use ows_api::{
     recording::{RecordingList, RecordingListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open,
     pane::{Pane, Room},
     parts::{
         Worded, button, card, chip, column, heading, icon_button, main_head, quiet, row,
@@ -371,7 +371,7 @@ fn draw_preview(preview: &Preview, cx: &gpui::App) -> Div {
             .items_start()
             .gap(px(8.))
             .child(symbol(icon).size(px(16.)).flex_none())
-            .child(div().min_w_0().child(text))
+            .child(div().min_w_0().says(text))
     };
     let decided = preview.decisions.iter();
     let decided = decided.map(|text| line("check_circle", text.clone()));

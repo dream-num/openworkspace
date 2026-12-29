@@ -11,7 +11,7 @@ use ows_api::copilot::{
     PendingchangeReferencesInput, PendingchangeReferencesOutput, pendingchange_references::Choice,
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, Words, open, open_link,
+    Calls, MEDIUM, Named, Paints, Route, Sides, Words, open, open_link,
     parts::{Parts, Worded, column, row, small_button, symbol},
     pick::choice_button,
 };
@@ -141,7 +141,7 @@ impl References {
             .flex_1()
             .min_w(px(180.))
             .child(detail(document, cx))
-            .child(div().my(px(4.)).child(choice.title.clone()))
+            .child(div().my(px(4.)).says(choice.title.clone()))
             .child(see);
         source(said, act, cx)
     }
@@ -176,7 +176,7 @@ impl Render for References {
                 }))
                 .named("references-again");
             let why = cx.text("copilot.reference.failed");
-            let why = div().flex_1().min_w_0().text_color(paint.error).child(why);
+            let why = div().flex_1().min_w_0().text_color(paint.error).says(why);
             return whole.child(row().flex_wrap().gap(px(8.)).child(why).child(again));
         }
         let Some(read) = &self.read else {
@@ -193,7 +193,7 @@ impl Render for References {
                 .child(
                     div()
                         .font_weight(MEDIUM)
-                        .child(cx.text("copilot.reference.title")),
+                        .says(cx.text("copilot.reference.title")),
                 )
                 .child(
                     row()

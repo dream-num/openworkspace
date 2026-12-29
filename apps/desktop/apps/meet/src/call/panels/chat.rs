@@ -15,7 +15,7 @@ use ows_api::{
     rtc::call_get::Participant,
 };
 use ows_ui::{
-    Calls as _, Loaded, Named, Paints, Route, When, Words, Workspace, open,
+    Calls as _, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{column, failed, icon_button, quiet, row, toast_problem, waiting_rows},
     people::person,
     picture,
@@ -230,7 +230,7 @@ fn draw(chat: &Entity<Chat>, at: usize, window: &mut Window, cx: &mut App) -> An
                 .min_w_0()
                 .gap(px(4.))
                 .child(head)
-                .children((!message.text.is_empty()).then(|| div().child(message.text)))
+                .children((!message.text.is_empty()).then(|| div().says(message.text)))
                 .children(files),
         )
         .into_any_element()
@@ -316,7 +316,7 @@ impl Render for Chat {
                     .mb(px(8.))
                     .p(px(12.))
                     .gap(px(4.))
-                    .items_start()
+                    .items_to_start()
                     .rounded(px(8.))
                     .bg(paint.surface_container)
                     .child(quiet(cx.text("meet.chat.note"), cx))

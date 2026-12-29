@@ -15,7 +15,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, Words, Workspace,
     parts::{
         Worded, button, chip, column, held, quiet, row, small_button, symbol, tiny_icon_button,
     },
@@ -214,7 +214,7 @@ impl Form {
                     .relative()
                     .h(px(40.))
                     .gap(px(8.))
-                    .child(div().flex().flex_1().min_w_0().child(who))
+                    .child(div().along().flex_1().min_w_0().child(who))
                     .child(without)
                     .named(format!("chosen {}", one.name))
             })
@@ -261,7 +261,7 @@ impl Details {
                             paint.primary_container,
                             paint.on_primary_container,
                         ))
-                        .child(said)
+                        .says(said)
                 } else {
                     quiet(said, cx).flex_none()
                 };
@@ -275,7 +275,7 @@ impl Details {
                     .children(mark.map(|(icon, ink)| {
                         row()
                             .absolute()
-                            .right(px(-2.))
+                            .ends_at(px(-2.))
                             .bottom(px(-2.))
                             .size(px(16.))
                             .border_2()
@@ -300,7 +300,7 @@ impl Details {
                     .child(row().min_w_0().gap(px(8.)).child(face).child(called))
                     .child(said)
                     // What they wrote stands under their name.
-                    .children(note.map(|note| quiet(note, cx).w_full().pl(px(GUEST + 6.))))
+                    .children(note.map(|note| quiet(note, cx).w_full().ps(px(GUEST + 6.))))
                     .named(format!("guest {name}"))
             })
             .collect();
@@ -308,12 +308,12 @@ impl Details {
             div()
                 .relative()
                 .py(px(2.))
-                .child(address.clone())
+                .says(address.clone())
                 .named(format!("outside {address}"))
         });
         let count = cx.text_with("calendar.guestCount", &[("count", count.into())]);
         let body = column()
-            .child(div().pb(px(4.)).child(count))
+            .child(div().pb(px(4.)).says(count))
             .children(addresses)
             .children(rows);
         Some(fact("group", body, cx))
@@ -341,7 +341,7 @@ impl Details {
                     .flex_wrap()
                     .gap(px(6.))
                     .py(px(2.))
-                    .child(div().min_w_0().child(name))
+                    .child(div().min_w_0().says(name))
                     .child(chip(status, ground, ink))
             })
             .collect();
@@ -375,7 +375,7 @@ impl Details {
         let update = agent.then(|| {
             column()
                 .gap(px(8.))
-                .child(cx.text("calendar.agent.updateLabel"))
+                .says(cx.text("calendar.agent.updateLabel"))
                 .child(
                     div()
                         .relative()
@@ -385,7 +385,7 @@ impl Details {
                 .child(quiet(cx.text("calendar.agent.updateHint"), cx))
                 .child(
                     row()
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(8.))
                         .children(self.update_kept.then(|| {
                             div()
@@ -410,8 +410,8 @@ impl Details {
                 .flex_none()
                 .mx(px(8.))
                 .gap(px(12.))
-                .pl(px(26.))
-                .pr(px(24.))
+                .ps(px(26.))
+                .pe(px(24.))
                 .pt(px(12.))
                 .pb(px(32.))
                 .border_t_1()
@@ -425,7 +425,7 @@ impl Details {
                                 .flex_1()
                                 .min_w(px(72.))
                                 .font_weight(MEDIUM)
-                                .child(cx.text("calendar.going")),
+                                .says(cx.text("calendar.going")),
                         )
                         .children(answers),
                 )

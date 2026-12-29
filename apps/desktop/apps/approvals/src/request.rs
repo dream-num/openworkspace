@@ -13,8 +13,8 @@ use crate::{
 };
 use futures_channel::oneshot;
 use gpui::{
-    App, Context, Entity, EventEmitter, Pixels, ScrollHandle, SharedString, Subscription, Task,
-    Window, prelude::*, px,
+    Context, Entity, EventEmitter, Pixels, ScrollHandle, SharedString, Subscription, Task, Window,
+    prelude::*, px,
 };
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use ows_api::approvals as api;
@@ -353,9 +353,9 @@ fn moved(known: &Request, now: &Request) -> bool {
 }
 
 /// The amount a request asks for, written out.
-pub fn sum_of(request: &Request, cx: &App) -> Option<SharedString> {
+pub fn sum_of(request: &Request) -> Option<SharedString> {
     let (sum, currency) = request.form_schema.as_ref()?.amount(&request.form_values)?;
-    Some(money(sum, currency.as_deref(), cx))
+    Some(money(sum, currency.as_deref()))
 }
 
 #[cfg(test)]

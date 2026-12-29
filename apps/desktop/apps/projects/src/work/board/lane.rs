@@ -10,7 +10,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     look::over,
     parts::{
@@ -53,7 +53,7 @@ impl Board {
         let columns = columns.collect::<Vec<_>>();
         let extend = may_extend.then(|| self.draw_extend(self.lanes[at].id(), cx));
         div()
-            .flex()
+            .along()
             .gap(px(12.))
             .map(|line| match is_plain {
                 true => line.items_start(),
@@ -176,8 +176,8 @@ impl Board {
                 div()
                     .absolute()
                     .top_0()
-                    .left_0()
-                    .right_0()
+                    .at_start()
+                    .at_end()
                     .h(px(200.))
                     .rounded_t(px(13.))
                     .bg(linear_gradient(
@@ -352,7 +352,7 @@ impl Board {
                         .hover(|line| line.underline())
                         .on_click(move |_, window, cx| rules(Some(id.clone()), window, cx))
                 })
-                .child(words)
+                .says(words)
                 .named(format!("needs {}", group.name))
         });
         let may_write = Self::may_write(work, &group.id);

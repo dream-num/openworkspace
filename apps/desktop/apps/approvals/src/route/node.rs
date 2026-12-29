@@ -9,7 +9,7 @@ use crate::{
 use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, chip, column, field, glyph, icon_button, quiet, row, small_button},
 };
 use serde_json::json;
@@ -43,7 +43,7 @@ impl Designer {
                 .rounded(px(8.))
                 .bg(paint.surface_tonal)
         };
-        let strong = |words: SharedString| div().font_weight(FontWeight::BOLD).child(words);
+        let strong = |words: SharedString| div().font_weight(FontWeight::BOLD).says(words);
         // The steps of a way are set in the chart; here they are only named.
         let steps = |this: &Self, path: &str, cx: &Context<Self>| {
             let steps = list(&this.design, path).iter().map(|node| {

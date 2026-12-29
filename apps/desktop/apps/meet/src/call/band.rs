@@ -11,7 +11,7 @@ use gpui::{
 };
 use ows_calls::contract::Caption;
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     palette::Paint,
     parts::{column, row, symbol},
     who::{self, Card},
@@ -48,8 +48,8 @@ impl Stage {
         Some(
             row()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .bottom(px(12.))
                 .justify_center()
                 .child(
@@ -79,7 +79,7 @@ impl Stage {
             .bg(gpui::white().opacity(0.16))
             .text_size(px(12.))
             .child(symbol(icon).size(px(16.)))
-            .child(text)
+            .says(text)
     }
 
     fn line(&self, line: &Caption, paint: &Paint, cx: &mut Context<Self>) -> AnyElement {
@@ -113,7 +113,7 @@ impl Stage {
                 .text_size(px(12.))
                 .text_color(gpui::white().opacity(0.8))
                 .hover(|it| it.underline())
-                .child(text)
+                .says(text)
                 .on_click(cx.listener(move |stage, _, _, cx| {
                     if !stage.originals.remove(&id) {
                         stage.originals.insert(id.clone());
@@ -125,7 +125,7 @@ impl Stage {
                 div()
                     .text_size(px(14.))
                     .text_color(gpui::white().opacity(0.8))
-                    .child(line.text.clone())
+                    .says(line.text.clone())
             });
             column()
                 .gap(px(2.))
@@ -143,7 +143,7 @@ impl Stage {
                         row()
                             .gap(px(6.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(name)
+                            .says(name)
                             .when(line.by_agent, |name| {
                                 name.child(badge(cx.text("meet.agent.mark"), paint))
                             }),
@@ -152,7 +152,7 @@ impl Stage {
                         div()
                             .text_size(px(16.))
                             .line_height(px(22.))
-                            .child(said.clone()),
+                            .says(said.clone()),
                     )
                     .children(original),
             )

@@ -16,7 +16,7 @@ use ows_api::mail::{
 };
 use ows_client::{CallError, new_id};
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Words, open_link,
+    Calls, Loaded, Named, Off, Paints, Sides, Words, open_link,
     parts::{bare, button, column, failed, field, input, quiet, row, waiting},
     pick::choice_field,
 };
@@ -358,7 +358,7 @@ impl Copies {
         let guide = bare(button("copy-guide"), cx)
             // Its words stand under the button when the line breaks.
             .px(px(4.))
-            .ml(px(-4.))
+            .ms(px(-4.))
             .label(cx.text("mail.import.imapGuide"))
             .on_click(|_, window, cx| open_link(known.guide, window, cx))
             .named("copy-guide");
@@ -377,7 +377,7 @@ impl Copies {
                     row()
                         .gap(px(8.))
                         .child(crate::add::brands::mark(service, 16.))
-                        .child(words),
+                        .says(words),
                 )
                 .on_click(cx.listener(move |this, _, window, cx| this.authorize(&id, window, cx)))
                 .named("copy-authorize")
@@ -409,7 +409,7 @@ impl Copies {
                 .gap(px(8.))
                 .py(px(6.))
                 .child(div().flex_1().min_w_0().child(ows_ui::cut::cut(folder)))
-                .children(cells.map(|cell| div().flex_none().w(px(60.)).text_right().child(cell)));
+                .children(cells.map(|cell| div().flex_none().w(px(60.)).text_end().child(cell)));
             match name {
                 Some(name) => line.relative().named(name),
                 None => line.items_end().text_color(paint.on_surface_variant),
@@ -548,7 +548,7 @@ impl Copies {
                 .named("copy-stay");
             column()
                 .gap(px(8.))
-                .child(cx.text("mail.import.eraseHelp"))
+                .says(cx.text("mail.import.eraseHelp"))
                 .child(row().flex_wrap().gap(px(8.)).child(erase).child(cancel))
         });
         let name = format!("{} \u{2192} {}", item.source, item.target);

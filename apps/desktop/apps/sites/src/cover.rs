@@ -3,7 +3,7 @@
 
 use crate::start;
 use gpui::{App, Div, ObjectFit, Rgba, Window, div, img, prelude::*, px, rgb};
-use ows_ui::start::cover;
+use ows_ui::{Sides, start::cover};
 
 /// The colors of sites from the first templates there were, and of all others: the banner's and the page's.
 fn look(template: Option<&str>) -> (Rgba, Rgba) {
@@ -50,7 +50,7 @@ pub fn small(template: Option<&str>, width: f32, (above, below): (f32, f32)) -> 
     let part = |(left, top): (f32, f32), (wide, high): (f32, f32), color: Rgba| {
         div()
             .absolute()
-            .left(at(left))
+            .starts_at(at(left))
             .top(at(top))
             .w(at(wide))
             .h(at(high))

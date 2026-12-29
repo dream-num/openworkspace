@@ -15,7 +15,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     cut::cut,
     open, open_link,
     parts::{button, column, icon_button, large, menu_choice, row, symbol, waiting},
@@ -177,7 +177,7 @@ impl Duties {
                     row()
                         .gap(px(6.))
                         .text_size(px(13.))
-                        .child(label)
+                        .says(label)
                         .child(symbol("keyboard_arrow_down").size(px(18.))),
                 )
                 .dropdown_menu(move |menu, _, _| {
@@ -264,7 +264,7 @@ impl Duties {
                     words("duties-more", cx)
                         .role(Role::Button)
                         .aria_label(cx.text("workbench.loadMore"))
-                        .child(cx.text("workbench.loadMore"))
+                        .says(cx.text("workbench.loadMore"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.limit += PAGE;
                             cx.notify();
@@ -285,7 +285,7 @@ impl Duties {
             }))
             .children(more.then(|| {
                 let label = cx.text("workbench.manage.moreProjects");
-                row().child(way("all-projects", label.clone(), "#/projects", cx).child(label))
+                row().child(way("all-projects", label.clone(), "#/projects", cx).says(label))
             }))
     }
 
@@ -314,7 +314,7 @@ impl Duties {
                 words("clear-filters", cx)
                     .role(Role::Button)
                     .aria_label(cx.text("workbench.manage.reset"))
-                    .child(cx.text("workbench.manage.reset"))
+                    .says(cx.text("workbench.manage.reset"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.chosen = None;
                         this.query
@@ -327,7 +327,7 @@ impl Duties {
             let words = cx.text(&format!("workbench.manage.{text}"));
             way(name, words.clone(), link, cx)
                 .child(symbol(icon).size(px(16.)))
-                .child(words)
+                .says(words)
         };
         none.child(
             row()
@@ -395,7 +395,7 @@ impl Duties {
                         .children(has(Source::Requests).then(|| {
                             let words = cx.text("workbench.manage.requests");
                             way("all-requests", words.clone(), "#/requests", cx)
-                                .child(words)
+                                .says(words)
                                 .child(arrow())
                         })),
                 )
@@ -413,7 +413,7 @@ impl Duties {
                 }))
                 .children(more.then(|| {
                     let label = cx.text("workbench.manage.moreRequests");
-                    row().child(way("more-requests", label.clone(), "#/requests", cx).child(label))
+                    row().child(way("more-requests", label.clone(), "#/requests", cx).says(label))
                 }))
                 .named("waiting-for-me")
         });
@@ -466,7 +466,7 @@ impl Duties {
                         .flex_1()
                         .min_w_0()
                         .truncate()
-                        .child(cx.text("workbench.manage.admin")),
+                        .says(cx.text("workbench.manage.admin")),
                 )
                 .child(arrow())
                 .named("admin")
@@ -517,7 +517,7 @@ impl Duties {
                     })
                     .text_color(paint.primary)
                     .child(symbol("refresh").size(px(16.)))
-                    .child(cx.text("workbench.refresh")),
+                    .says(cx.text("workbench.refresh")),
             )
     }
 }

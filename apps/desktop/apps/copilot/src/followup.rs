@@ -14,7 +14,7 @@ use ows_api::copilot::{
     AgentFollowupReply, AgentFollowupReplyInput, agent_conversation_get::Followup,
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, Words, open,
+    Calls, MEDIUM, Named, Paints, Route, Sides, Words, open,
     parts::{Waits, area, button, column, glyph, row},
 };
 
@@ -104,10 +104,10 @@ impl Render for Reply {
             .px(px(14.))
             .py(px(10.))
             .bg(paint.surface_container_low)
-            .border_l(px(3.))
+            .border_s(px(3.))
             .border_color(paint.primary)
-            .rounded_l(px(4.))
-            .rounded_r(px(12.))
+            .rounded_s(px(4.))
+            .rounded_e(px(12.))
             .child(SharedString::from(&mail.excerpt));
         let answers = !mail.recipients.is_empty();
         let reply = answers.then(|| {
@@ -118,7 +118,7 @@ impl Render for Reply {
                     .line_height(px(20.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface_variant)
-                    .child(words)
+                    .says(words)
             };
             let field = area(&self.text, cx)
                 .disabled(self.doing)
@@ -141,7 +141,7 @@ impl Render for Reply {
                                 .text_size(px(13.))
                                 .line_height(px(18.))
                                 .font_weight(MEDIUM)
-                                .child(cx.text("copilot.followup.reply")),
+                                .says(cx.text("copilot.followup.reply")),
                         )
                         .child(div().relative().child(field).named("reply"))
                         .children(wrong.map(|why| crate::panel::wrong(why, cx))),

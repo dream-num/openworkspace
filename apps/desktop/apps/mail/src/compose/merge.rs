@@ -9,7 +9,7 @@ use gpui_component::{
     input::{InputEvent, InputState, TextareaState},
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{Worded, column, icon_button, quiet, row, small_button, small_input},
     pick::small_choice_button,
 };
@@ -320,8 +320,8 @@ impl Composer {
                         .child(quiet(cx.text("mail.merge.preview"), cx))
                         .children(whose),
                 )
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(subject))
-                .child(div().child(text))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).says(subject))
+                .child(div().says(text))
                 .named("filled"),
         )
     }

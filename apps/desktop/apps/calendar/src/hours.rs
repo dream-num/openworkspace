@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use jiff::{Timestamp, civil::Date};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     parts::{column, row, symbol, wheeled},
     when::offset,
 };
@@ -48,7 +48,7 @@ pub(crate) fn noted(note: impl Fn(Bounds<Pixels>) + 'static) -> impl IntoElement
     canvas(move |bounds, _, _| note(bounds), |_, _, _, _| {})
         .absolute()
         .top_0()
-        .left_0()
+        .at_start()
         .size_full()
 }
 
@@ -161,8 +161,8 @@ impl Calendar {
                     .h_full()
                     .flex_none()
                     .items_end()
-                    .justify_end()
-                    .pr(px(8.))
+                    .justify_to_end()
+                    .pe(px(8.))
                     .pb(px(4.))
                     .text_size(px(11.))
                     .text_color(paint.on_surface_variant)
@@ -244,12 +244,12 @@ impl Calendar {
         let place = |first: usize, span: usize, lane: usize| {
             div()
                 .absolute()
-                .left(relative(first as f32 / days))
+                .starts_at(relative(first as f32 / days))
                 .w(relative(span as f32 / days))
                 .top(px(lane as f32 * BAR))
                 .h(px(BAR))
-                .pl(px(2.))
-                .pr(px(6.))
+                .ps(px(2.))
+                .pe(px(6.))
                 .pb(px(2.))
         };
         let mut parts: Vec<AnyElement> = vec![];
@@ -300,7 +300,7 @@ impl Calendar {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(relative(day as f32 / days))
+                .starts_at(relative(day as f32 / days))
                 .w(px(1.))
                 .bg(paint.divider_soft)
         });
@@ -320,11 +320,14 @@ impl Calendar {
             row()
                 .absolute()
                 .bottom_0()
-                .left_0()
+                .at_start()
                 .w_full()
                 .h(px(BAR))
                 .children(days)
         });
+        // Two words stand under each other, and a long one, as in German, has all the room.
+        let all_day = cx.text("calendar.allDay");
+        let is_long = all_day.chars().count() > 8;
         row()
             .flex_none()
             .items_stretch()
@@ -332,13 +335,14 @@ impl Calendar {
                 row()
                     .w(px(GUTTER))
                     .flex_none()
-                    .justify_end()
+                    .justify_to_end()
                     .items_start()
                     .pt(px(4.))
-                    .pr(px(8.))
+                    .pe(px(if is_long { 4. } else { 8. }))
                     .text_size(px(11.))
+                    .when(is_long, |label| label.line_height(px(14.)))
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text("calendar.allDay")),
+                    .child(div().min_w_0().text_end().says(all_day)),
             )
             .child(
                 div()
@@ -393,7 +397,7 @@ impl Calendar {
             .font_weight(MEDIUM)
             .text_color(paint.on_surface_variant)
             .hover(|more| more.bg(paint.state_hover))
-            .child(more)
+            .says(more)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(|this, _, _, cx| {
                 this.long.scroll_to_bottom();
@@ -402,8 +406,8 @@ impl Calendar {
             .named(format!("rest {day}"));
         div()
             .size_full()
-            .pl(px(2.))
-            .pr(px(6.))
+            .ps(px(2.))
+            .pe(px(6.))
             .bg(paint.surface)
             .child(words)
     }
@@ -441,7 +445,7 @@ impl Calendar {
             .children((1..24).map(|hour| {
                 row()
                     .absolute()
-                    .right(px(8.))
+                    .ends_at(px(8.))
                     .top(tall(hour * 60) - px(8.))
                     .h(px(16.))
                     .text_size(px(11.))
@@ -460,8 +464,8 @@ impl Calendar {
             days[block.day].push(
                 div()
                     .absolute()
-                    .left_0()
-                    .right(px(8.))
+                    .at_start()
+                    .ends_at(px(8.))
                     .top(tall(block.top))
                     .h(tall(block.bottom - block.top) - px(2.))
                     .px(px(6.))
@@ -471,7 +475,7 @@ impl Calendar {
                     .bg(paint.surface_container_high)
                     .text_color(paint.on_surface_variant)
                     .text_size(px(11.))
-                    .child(block.who.clone())
+                    .says(block.who.clone())
                     .named(format!("busy {}", block.who))
                     .into_any_element(),
             );
@@ -480,9 +484,9 @@ impl Calendar {
             let share = 1. / block.columns as f32;
             div()
                 .absolute()
-                .left(relative(block.column as f32 * share))
+                .starts_at(relative(block.column as f32 * share))
                 .w(relative(share))
-                .pr(px(2.))
+                .pe(px(2.))
                 .top(tall(top))
                 .h(tall(height) - px(2.))
         };
@@ -503,8 +507,8 @@ impl Calendar {
                     let day = (block.day as i32 + days_on).clamp(0, count as i32 - 1) as usize;
                     let line = div()
                         .absolute()
-                        .left_0()
-                        .right(px(8.))
+                        .at_start()
+                        .ends_at(px(8.))
                         .top(tall(at))
                         .h(px(2.))
                         .bg(todo_color());
@@ -536,15 +540,15 @@ impl Calendar {
                     let minutes = i32::from(now.hour()) * 60 + i32::from(now.minute());
                     div()
                         .absolute()
-                        .left(px(-5.))
-                        .right_0()
+                        .starts_at(px(-5.))
+                        .at_end()
                         .top(tall(minutes) - px(5.))
                         .h(px(10.))
                         .child(
                             div()
                                 .absolute()
-                                .left(px(5.))
-                                .right_0()
+                                .starts_at(px(5.))
+                                .at_end()
                                 .top(px(4.))
                                 .h(px(2.))
                                 .bg(paint.error),
@@ -557,7 +561,7 @@ impl Calendar {
                     .flex_1()
                     .min_w_0()
                     .h_full()
-                    .border_l_1()
+                    .border_s_1()
                     .border_color(paint.divider_soft)
                     .child(
                         div()
@@ -565,8 +569,8 @@ impl Calendar {
                             .top_0()
                             .bottom_0()
                             // With the space beside each block, as much as beside a bar of whole days.
-                            .left(px(2.))
-                            .right(px(4.))
+                            .starts_at(px(2.))
+                            .ends_at(px(4.))
                             .children(parts),
                     )
                     .children(line)
@@ -576,8 +580,8 @@ impl Calendar {
         let lines = (1..24).map(|hour| {
             div()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .top(tall(hour * 60))
                 .h(px(1.))
                 .bg(paint.divider_soft)
@@ -616,8 +620,8 @@ impl Calendar {
         let short = bottom - top < 45;
         column()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .top(tall(top))
             .h(tall(bottom - top) - px(2.))
             .px(px(6.))

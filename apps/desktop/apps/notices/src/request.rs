@@ -28,7 +28,8 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Off, Paints, Route, When, Words, Workspace, open, open_link,
+    CallError, Calls, Loaded, Named, Off, Paints, Route, Sides, When, Words, Workspace, open,
+    open_link,
     parts::{
         Ask, Waits, button, card, column, empty, failed, glyph, heading, icon_button, main_head,
         quiet, row, symbol, toast_with, waiting_rows,
@@ -105,7 +106,7 @@ pub fn asker(request: &Request, picture: Option<String>, size: f32, cx: &App) ->
         if size < 20. {
             line.child(quiet(who, cx).flex_none())
         } else {
-            line.child(who)
+            line.says(who)
         }
     })
 }
@@ -116,7 +117,7 @@ pub fn card_title(text: SharedString) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
-        .child(text)
+        .says(text)
 }
 
 /// Where a request stands, and how many of its approvals are in.
@@ -412,9 +413,9 @@ impl One {
             move |_, cx| {
                 column()
                     .gap(px(6.))
-                    .child(div().font_weight(ows_ui::MEDIUM).child(name.clone()))
+                    .child(div().font_weight(ows_ui::MEDIUM).says(name.clone()))
                     .children(version.clone().map(|version| quiet(version, cx)))
-                    .children(reason.clone().map(|reason| div().child(reason)))
+                    .children(reason.clone().map(|reason| div().says(reason)))
                     .into_any_element()
             },
             move |window, cx| {
@@ -469,7 +470,7 @@ impl One {
             let given = [("count", REASON.into())];
             div()
                 .text_color(cx.paint().error)
-                .child(cx.text_with("notices.request.reasonLong", &given))
+                .says(cx.text_with("notices.request.reasonLong", &given))
         });
         let blocked = self.busy || long.is_some();
         let elsewhere = administration(request).then(|| Route::of(["requests", &request.id]));
@@ -596,7 +597,7 @@ impl One {
                 div()
                     .relative()
                     .text_color(paint.on_surface_variant)
-                    .child(reason.clone())
+                    .says(reason.clone())
                     .named("declined-because")
             }))
             .child(card(cx).p(px(16.)).gap(px(16.)).child(about))
@@ -605,7 +606,7 @@ impl One {
                 div()
                     .relative()
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
                     .named("problem")
             }))
             .children(request.may_decide.then(|| self.decision(request, cx)))

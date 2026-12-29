@@ -7,10 +7,11 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Page, Paints, Route, Words,
+    MEDIUM, Named, Page, Paints, Route, Sides, Words,
     beside::{self, Beside},
     open, page,
     parts::{column, glyph, icon_button, main_head, row, small_button},
+    sides,
 };
 
 /// The app it stands beside, as on the page: `panelHosts`.
@@ -50,7 +51,7 @@ impl Tab {
     /// The one a key of the row leads to.
     fn after(self, key: &str) -> Option<Self> {
         let (all, at) = (Self::ALL, self as usize);
-        let to = match key {
+        let to = match sides::arrow(key) {
             "right" => (at + 1) % all.len(),
             "left" => (at + all.len() - 1) % all.len(),
             "home" => 0,
@@ -101,10 +102,10 @@ impl Panel {
             .text_size(px(15.))
             .line_height(px(22.))
             .font_weight(MEDIUM)
-            .child(cx.text("flows.nav.studio"));
+            .says(cx.text("flows.nav.studio"));
         main_head(cx)
-            .pl(px(16.))
-            .pr(px(8.))
+            .ps(px(16.))
+            .pe(px(8.))
             .child(title)
             .child(close)
     }
@@ -113,10 +114,10 @@ impl Panel {
         let tabs = Tab::ALL.map(|tab| {
             let (words, name) = (cx.text(tab.told().0), format!("panel {tab:?}"));
             let here = tab == self.tab;
-            let line = div().absolute().bottom_0().left_0().right_0().h(px(3.));
+            let line = div().absolute().bottom_0().at_start().at_end().h(px(3.));
             let line = line.rounded_t(px(8.)).bg(paint.primary);
             let said = words.clone();
-            let words = row().relative().h_full().child(words);
+            let words = row().relative().h_full().says(words);
             row()
                 .id(SharedString::from(name.clone()))
                 .role(Role::Tab)

@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt};
 use ows_api::{chat, translation};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, quiet, row, switch, symbol, toast_problem},
     pieces,
 };
@@ -174,7 +174,7 @@ impl Render for Settings {
             let label = cx.text(label);
             pieces::part(icon, label.clone(), self.style == style, cx)
                 .child(symbol(icon).size(px(20.)))
-                .child(label)
+                .says(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.style = style;
                     cx.notify();
@@ -203,7 +203,7 @@ impl Render for Settings {
                             .text_size(px(16.))
                             .line_height(px(24.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text(title)),
+                            .says(cx.text(title)),
                     )
                     .children(help),
             )

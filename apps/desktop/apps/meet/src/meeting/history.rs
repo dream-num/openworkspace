@@ -7,7 +7,7 @@ use gpui::{
 };
 use ows_api::meet::{SessionList, SessionListInput, session_list::Call};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{chip, column, empty, failed, quiet, row, symbol, waiting_rows},
     when::length,
 };
@@ -69,7 +69,7 @@ impl History {
             .cursor_pointer()
             .hover(|row| row.bg(paint.state_hover))
             .child(symbol("history").size(px(18.)))
-            .child(gpui::div().flex_1().min_w_0().child(when))
+            .child(gpui::div().flex_1().min_w_0().says(when))
             .children(lasted.map(|lasted| quiet(lasted, cx)))
             .children(live.then(|| {
                 chip(

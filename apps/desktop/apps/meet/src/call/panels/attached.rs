@@ -12,7 +12,7 @@ use ows_client::{
     transfer::{self, Destination, media_type},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, Workspace, files, kind,
+    Answer, Calls, Named, Paints, Sides, Words, Workspace, files, kind,
     parts::{column, icon_button, quiet, row, toast_note},
     when, work,
 };
@@ -250,7 +250,7 @@ impl Chat {
                         .when(failed, |lead| lead.text_color(paint.error)),
                 );
             let bar = share.map(|share| {
-                let whole = div().absolute().left_0().right_0().bottom_0().h(px(2.));
+                let whole = div().absolute().at_start().at_end().bottom_0().h(px(2.));
                 whole.child(div().h_full().w(gpui::relative(share)).bg(paint.primary))
             });
             let state = match &file.step {
@@ -263,7 +263,7 @@ impl Chat {
                 .overflow_hidden()
                 .w_full()
                 .gap(px(8.))
-                .pl(px(8.))
+                .ps(px(8.))
                 .py(px(4.))
                 .border_1()
                 .border_color(edge)

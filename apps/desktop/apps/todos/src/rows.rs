@@ -21,7 +21,7 @@ use ows_api::todos::{
     ItemConfirm, ItemConfirmInput, ItemDismiss, ItemDismissInput, item_list::Item,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     parts::{
         Pressed, SIDE, Worded, column, empty, failed, glyph, icon_button, lifted, quiet, row,
         small_button, symbol, waiting_rows,
@@ -110,7 +110,7 @@ impl Render for Carried {
             .shadow(lifted())
             .text_size(px(14.))
             .text_color(paint.on_surface)
-            .child(div().min_w_0().truncate().child(self.title.clone()))
+            .child(div().min_w_0().truncate().says(self.title.clone()))
     }
 }
 
@@ -395,7 +395,7 @@ impl Todos {
                     .line_height(px(20.))
                     .line_clamp(LINES)
                     .text_ellipsis()
-                    .child(item.title.clone()),
+                    .says(item.title.clone()),
                 false => title.truncate().child(ows_ui::cut::cut(item.title.clone())),
             });
         let words = column().flex_1().min_w_0().gap(px(2.)).child(title);
@@ -414,7 +414,13 @@ impl Todos {
                     .children(progress)
                     .children(column(columns.who, 0.16, who))
                     .children(column(columns.list, 0.13, listed))
-                    .child(row().flex_none().min_w(px(DUE)).justify_end().children(due));
+                    .child(
+                        row()
+                            .flex_none()
+                            .min_w(px(DUE))
+                            .justify_to_end()
+                            .children(due),
+                    );
                 let notes = notes.map(|notes| row().w_full().child(notes));
                 (words.children(notes).children(changed), Some(beside))
             }
@@ -474,8 +480,8 @@ impl Todos {
             // The ground of a row that is pointed at does not touch that of one that is open.
             .my(px(1.))
             .mx(px(8.))
-            .pl(px(if step { GRIP + 32. } else { GRIP }))
-            .pr(px(4.))
+            .ps(px(if step { GRIP + 32. } else { GRIP }))
+            .pe(px(4.))
             .py(px(6.))
             .gap(px(8.))
             .rounded(px(6.))
@@ -489,7 +495,7 @@ impl Todos {
                 self.carried(line, item, places, group, cx)
             })
             .children((!pending).then(|| self.draw_tick(item, cx)))
-            .child(words.when(pending, |words| words.pl(px(3.))))
+            .child(words.when(pending, |words| words.ps(px(3.))))
             .children(beside)
             .children((pending && !is_card).then(|| self.draw_answer(item, cx)))
             .child(acts)
@@ -502,8 +508,8 @@ impl Todos {
             .child(body)
             .child(
                 div()
-                    .ml(px(if pending { 24. } else { from }))
-                    .mr(px(16.))
+                    .ms(px(if pending { 24. } else { from }))
+                    .me(px(16.))
                     .h(px(1.))
                     .bg(paint.divider_soft),
             )
@@ -513,8 +519,8 @@ impl Todos {
                 row()
                     .relative()
                     .h(px(38.))
-                    .pl(px(TITLE + 2.))
-                    .pr(px(12.))
+                    .ps(px(TITLE + 2.))
+                    .pe(px(12.))
                     .gap(px(2.))
                     .child(symbol("add").size(px(18.)).text_color(paint.primary))
                     .capture_action(cx.listener(|this, _: &Escape, _, cx| {
@@ -551,10 +557,10 @@ impl Todos {
             .text_color(paint.on_surface_variant);
         let grip = div()
             .absolute()
-            .left(px(0.))
+            .starts_at(px(0.))
             .top_0()
             .h(px(40.))
-            .flex()
+            .along()
             .items_center()
             .opacity(0.)
             .group_hover(group, |grip| grip.opacity(1.))
@@ -785,7 +791,7 @@ impl Todos {
             .h(px(32.))
             .mt(px(8.))
             .mx(px(8.))
-            .pl(px(16.))
+            .ps(px(16.))
             .gap(px(8.))
             .rounded(px(6.))
             .pressed(cx.paint().focus_ring)
@@ -794,7 +800,7 @@ impl Todos {
             .text_color(cx.paint().on_surface_variant)
             .hover(|line| line.bg(cx.paint().state_hover))
             .child(symbol(arrow).size(px(20.)))
-            .child(label)
+            .says(label)
             .on_click(cx.listener(move |this, _, _, cx| {
                 if !this.done_shown.remove(&key) {
                     this.done_shown.insert(key.clone());
@@ -825,7 +831,7 @@ impl Todos {
                     .line_height(px(20.))
                     .font_weight(FontWeight::BOLD)
                     .text_color(ink)
-                    .child(cx.text(&format!("todos.view.{title}"))),
+                    .says(cx.text(&format!("todos.view.{title}"))),
             )
             .child(quiet(many.to_string(), cx))
     }

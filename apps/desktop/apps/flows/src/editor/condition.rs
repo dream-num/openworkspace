@@ -15,7 +15,7 @@ use crate::model::{
 use gpui::{Context, Div, Entity, SharedString, Window, div, prelude::*, px};
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{base_button, column, menu_choice, row, symbol},
 };
 use serde_json::{Value, json};
@@ -176,7 +176,7 @@ impl Editor {
                         .text_size(px(12.))
                         .line_height(px(16.))
                         .text_color(paint.on_surface_variant)
-                        .child(label),
+                        .says(label),
                 )
             };
             form = form.child(match rule {
@@ -191,8 +191,8 @@ impl Editor {
                         .w_full()
                         .gap(px(8.))
                         .py(px(8.))
-                        .pl(px(if depth == 1 { 10. } else { 6. }))
-                        .border_l_2()
+                        .ps(px(if depth == 1 { 10. } else { 6. }))
+                        .border_s(px(2.))
                         .border_color(paint.primary)
                         .bg(paint.surface_container_low)
                         .child(head)

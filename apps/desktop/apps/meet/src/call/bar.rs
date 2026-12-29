@@ -20,7 +20,7 @@ use ows_calls::{
     local::{Control, Held},
 };
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{Ask, button, column, menu_item, menu_line, quiet, row, symbol},
     voice::cues::{Channel, Cues},
 };
@@ -82,7 +82,7 @@ fn shown_item(
             .child(
                 column()
                     .max_w(px(280.))
-                    .child(text.clone())
+                    .says(text.clone())
                     .child(quiet(why.clone(), cx)),
             )
             .named(format!("{name} off"))
@@ -268,9 +268,9 @@ impl CallView {
                 move |_, cx| {
                     let end = end.clone();
                     column()
-                        .items_start()
+                        .items_to_start()
                         .gap(px(16.))
-                        .child(cx.text("meet.hangup.lead"))
+                        .says(cx.text("meet.hangup.lead"))
                         .child(
                             div().relative().child(
                                 button("end-for-all")
@@ -499,7 +499,7 @@ impl CallView {
                 row()
                     .absolute()
                     .top_0()
-                    .right(px(-2.))
+                    .ends_at(px(-2.))
                     .h(px(16.))
                     .min_w(px(16.))
                     .px(px(4.))
@@ -693,7 +693,7 @@ impl CallView {
                 .children(name),
         )
         .child(middle)
-        .child(side().justify_end().child(self.panels(false, width, cx)))
+        .child(side().justify_to_end().child(self.panels(false, width, cx)))
     }
 }
 

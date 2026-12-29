@@ -19,7 +19,7 @@ use gpui_component::{
 use ows_api::Capability;
 use ows_api::automation::{FlowDraft, TemplateList};
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Off, Paints, Words, Workspace,
+    CallError, Calls, Loaded, Named, Off, Paints, Sides, Words, Workspace,
     look::over,
     parts::{
         Waits, Worded, button, column, glyph, icon_button, quiet, resting, row, small_button,
@@ -258,7 +258,7 @@ impl Discover {
                     .line_height(px(44.))
                     .font_weight(ows_ui::MEDIUM)
                     .text_center()
-                    .child(cx.text("flows.studio.hero")),
+                    .says(cx.text("flows.studio.hero")),
             )
             .child(field)
             .child(begins(true, cx))
@@ -330,7 +330,7 @@ impl Discover {
                         .text_size(px(16.))
                         .line_height(px(24.))
                         .text_color(paint.on_surface_variant)
-                        .child(cx.text("flows.describe.placeholder"))
+                        .says(cx.text("flows.describe.placeholder"))
                 }),
             )
             .named("description");
@@ -346,7 +346,7 @@ impl Discover {
                 }
                 let label = cx.text("flows.describe.create");
                 make.accessibility_label(label.clone())
-                    .child(row().gap(px(8.)).child(star(18.)).child(label))
+                    .child(row().gap(px(8.)).child(star(18.)).says(label))
             })
             .on_click(cx.listener(|this, _, window, cx| this.describe(window, cx)))
             .named("describe");
@@ -359,7 +359,7 @@ impl Discover {
                 div()
                     .flex_none()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.describe.title")),
+                    .says(cx.text("flows.describe.title")),
             )
             .children((!self.small).then(|| note().flex_1().min_w_0()));
         let foot = row().flex_1().min_w_0().gap(px(8.)).flex_wrap();
@@ -392,7 +392,7 @@ impl Discover {
                         .gap(px(8.))
                         .text_color(paint.error)
                         .child(symbol("error").size(px(18.)).flex_none())
-                        .child(div().min_w_0().child(problem))
+                        .child(div().min_w_0().says(problem))
                 }))
                 .child(row().gap(px(12.)).child(foot).child(make)),
         )
@@ -454,7 +454,7 @@ impl Discover {
                     .aria_label(template.name.clone())
                     .tab_index(0)
                     .relative()
-                    .items_start()
+                    .items_to_start()
                     .w(gpui::relative(0.22))
                     .flex_none()
                     .p(px(20.))
@@ -474,13 +474,13 @@ impl Discover {
                             .text_size(px(16.))
                             .line_height(px(24.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(template.name.clone()),
+                            .says(template.name.clone()),
                     )
                     .child(div().flex_1())
                     .child(
                         row()
                             .w_full()
-                            .justify_end()
+                            .justify_to_end()
                             .text_color(paint.primary)
                             .child(symbol("chevron_right").size(px(20.))),
                     )
@@ -524,7 +524,7 @@ impl Discover {
             let line = |icon, text: SharedString| {
                 let icon = symbol(icon).size(px(16.)).flex_none();
                 let icon = icon.text_color(paint.primary);
-                row().gap(px(10.)).child(icon).child(text)
+                row().gap(px(10.)).child(icon).says(text)
             };
             let when = template.steps.first().cloned().unwrap_or_default();
             row().child(
@@ -548,7 +548,7 @@ impl Discover {
                 paint.tertiary
             })
             .child(icon)
-            .child(label);
+            .says(label);
         let make = button("use-featured")
             .primary()
             .loading(self.making.as_ref() == Some(&id))
@@ -562,7 +562,7 @@ impl Discover {
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
                 .child(symbol("pause_circle").size(px(16.)))
-                .child(cx.text("flows.studio.inactive"));
+                .says(cx.text("flows.studio.inactive"));
             Some(off)
         } else {
             let joins = template.definition.as_ref();
@@ -588,13 +588,13 @@ impl Discover {
                     .text_size(px(22.))
                     .line_height(px(28.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(template.name.clone()),
+                    .says(template.name.clone()),
             )
             .child(
                 div()
                     .pb(px(16.))
                     .text_color(paint.on_surface_variant)
-                    .child(lead),
+                    .says(lead),
             )
             .children(steps)
             .children(
@@ -620,7 +620,7 @@ fn title(words: SharedString) -> Div {
         .text_size(px(20.))
         .line_height(px(28.))
         .font_weight(ows_ui::MEDIUM)
-        .child(words)
+        .says(words)
 }
 /// One of the topics the templates are chosen by, which has a ground while it is chosen.
 pub fn choice(id: String, label: SharedString, on: bool, cx: &App) -> Stateful<Div> {
@@ -653,7 +653,7 @@ pub fn choice(id: String, label: SharedString, on: bool, cx: &App) -> Stateful<D
                     .hover(|choice| choice.bg(paint.state_hover))
             }
         })
-        .child(label)
+        .says(label)
         .named(id)
 }
 
@@ -689,7 +689,7 @@ impl Render for Discover {
                 row()
                     .gap(px(12.))
                     .text_color(paint.error)
-                    .child(cx.text("flows.templates.failed"))
+                    .says(cx.text("flows.templates.failed"))
                     .child(
                         small_button("retry")
                             .worded(cx.text("flows.templates.retry"))

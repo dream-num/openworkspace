@@ -12,13 +12,14 @@ use gpui::{
     ElementId, FontFeatures, FontStyle, FontWeight, GlobalElementId, HighlightStyle, Hitbox,
     HitboxBehavior, Hsla, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Role, SharedString,
-    StrikethroughStyle, Styled, StyledText, Subscription, TextLayout, UnderlineStyle, Window, div,
-    fill, prelude::*, px,
+    StrikethroughStyle, Styled, Subscription, TextLayout, UnderlineStyle, Window, div, fill,
+    prelude::*, px,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
 use gpui_component::ActiveTheme;
 use ows_ui::{
-    Named, Paints, Words as _, Workspace,
+    Named, Paints, Sides, Words as _, Workspace,
+    flow::Rich,
     look::hsla,
     open_link,
     parts::{column, row},
@@ -206,7 +207,7 @@ impl Laid<'_> {
         let code = self.code.into_iter().map(|place| (place, family.clone()));
         Words {
             id,
-            styled: StyledText::new(text.clone())
+            styled: Rich::new(text.clone())
                 .with_highlights(self.styles)
                 .with_font_family_overrides(code.collect::<Vec<_>>()),
             text,
@@ -252,8 +253,8 @@ pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx
             // The lines of a quote have no space between them, so that their bars are one.
             Block::Quote(nodes) => div()
                 .min_w_0()
-                .pl(px(10.))
-                .border_l_3()
+                .ps(px(10.))
+                .border_s(px(3.))
                 .border_color(paint.outline)
                 .child(line(at.to_string(), nodes)),
             Block::Code(code) => {
@@ -273,8 +274,9 @@ pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx
                     .restrict_scroll_to_axis()
                     .whitespace_nowrap()
                     .text_size(px(13.))
+                    .text_left()
                     .child(div().flex().child(div().flex_none().child(words)));
-                div().flex().min_w_0().child(scrolled)
+                div().along().min_w_0().child(scrolled)
             }
             Block::List { ordered, items } => {
                 let items = items.iter().enumerate().map(|(number, nodes)| {
@@ -285,11 +287,11 @@ pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx
                     };
                     let sign = div()
                         .w(px(24.))
-                        .pr(px(6.))
+                        .pe(px(6.))
                         .flex_none()
-                        .text_right()
+                        .text_end()
                         .whitespace_nowrap()
-                        .child(sign);
+                        .says(sign);
                     row().items_start().child(sign).child(
                         div()
                             .flex_1()
@@ -324,7 +326,7 @@ fn table(id: &str, rows: &[Vec<&str>], height: Pixels, cx: &App) -> impl IntoEle
         });
         column()
             .flex_none()
-            .border_l_1()
+            .border_s_1()
             .border_color(paint.outline_variant)
             .children(cells)
     });
@@ -332,7 +334,7 @@ fn table(id: &str, rows: &[Vec<&str>], height: Pixels, cx: &App) -> impl IntoEle
     let digits = FontFeatures(std::sync::Arc::new(vec![("tnum".into(), 1)]));
     let cells = row()
         .flex_none()
-        .border_r_1()
+        .border_e_1()
         .border_b_1()
         .border_color(paint.outline_variant)
         .font_features(digits)
@@ -345,7 +347,7 @@ fn table(id: &str, rows: &[Vec<&str>], height: Pixels, cx: &App) -> impl IntoEle
         .max_h(height)
         .overflow_scroll()
         .restrict_scroll_to_axis()
-        .child(div().flex().child(cells))
+        .child(div().along().child(cells))
         .named("table")
 }
 
@@ -353,7 +355,7 @@ fn table(id: &str, rows: &[Vec<&str>], height: Pixels, cx: &App) -> impl IntoEle
 pub struct Words {
     id: ElementId,
     text: SharedString,
-    styled: StyledText,
+    styled: Rich,
     links: Rc<[(Range<usize>, Leads)]>,
     grounds: Vec<(Range<usize>, Hsla, f32)>,
     pictures: Vec<Placed>,
@@ -615,7 +617,11 @@ fn rows_of(
         let wide = if letter.is_whitespace() {
             px(0.)
         } else {
-            size * if letter.is_ascii() { 0.6 } else { 1. }
+            size * if ows_ui::cut::is_broad(letter) {
+                1.
+            } else {
+                0.6
+            }
         };
         let right = if to.y == from.y { to.x } else { from.x + wide };
         match rows.last_mut().filter(|row| row.top() == from.y) {

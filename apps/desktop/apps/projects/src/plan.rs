@@ -18,7 +18,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Dependency, Milestone, Plan, Project};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     parts::{
         Pressed, Waits, Worded, bare, button, column, glyph, quiet, quiet_cut, row, small_button,
         symbol,
@@ -132,7 +132,8 @@ pub fn summary(goal: &Project, tasks: &[Item], edit: Option<Button>, cx: &App) -
         } else {
             "projects.plan.milestones"
         };
-        let said = format!("{} \u{b7} {}%", cx.text(what), share.round());
+        let written = ows_ui::money::percent(share.into(), 0);
+        let said = format!("{} \u{b7} {written}", cx.text(what));
         let told = cx.text("projects.plan.readable");
         column()
             .id("plan-share")
@@ -324,7 +325,7 @@ fn foot(
         .children(error.map(|words| wrong(words, cx)))
         .child(
             row()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .child(
                     bare(button("cancel"), cx)

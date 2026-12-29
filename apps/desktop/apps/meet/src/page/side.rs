@@ -10,7 +10,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::meet::meeting_get::Meeting;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     parts::{column, row, side, side_head, side_row, side_section, symbol},
 };
 
@@ -128,13 +128,7 @@ impl Meet {
                             .truncate()
                             .child(ows_ui::cut::cut(name.clone())),
                     )
-                    .child(
-                        row()
-                            .flex_none()
-                            .text_size(px(12.))
-                            .opacity(0.8)
-                            .child(when),
-                    )
+                    .child(row().flex_none().text_size(px(12.)).opacity(0.8).says(when))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.lead(Go::Meeting(id.clone()), window, cx);
                     }))

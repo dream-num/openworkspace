@@ -23,7 +23,7 @@ use ows_api::{
     knowledge::PassageGet,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open, open_link,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, open, open_link,
     parts::{
         Waits, Worded, button, card, chip, column, glyph, heading, icon_button, main_head, quiet,
         row, signed, small_button, symbol, toast_problem, waiting_rows,
@@ -226,9 +226,9 @@ impl RecordPage {
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(cx.text("flows.extref.anchorBannerTitle")),
+                            .says(cx.text("flows.extref.anchorBannerTitle")),
                     )
-                    .child(cx.text_with(words, &given)),
+                    .says(cx.text_with(words, &given)),
             )
     }
 
@@ -256,7 +256,7 @@ impl RecordPage {
                         .when(!is_cited, |label| {
                             label.text_color(paint.on_surface_variant)
                         })
-                        .child(cx.text(label)),
+                        .says(cx.text(label)),
                 )
                 .child(
                     div()
@@ -265,7 +265,7 @@ impl RecordPage {
                         .when(is_code, |value| {
                             value.font_family("Menlo").text_size(px(12.))
                         })
-                        .child(value.to_owned()),
+                        .says(value.to_owned()),
                 )
         };
         row()
@@ -335,7 +335,7 @@ impl RecordPage {
             .child(
                 div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.extref.refreshLabel")),
+                    .says(cx.text("flows.extref.refreshLabel")),
             )
             .child(
                 row()
@@ -408,9 +408,9 @@ impl RecordPage {
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(cx.text("flows.extref.unavailableTitle")),
+                            .says(cx.text("flows.extref.unavailableTitle")),
                     )
-                    .child(cx.text(&reason)),
+                    .says(cx.text(&reason)),
             )
             .named("record-refused")
     }
@@ -421,7 +421,7 @@ impl Render for RecordPage {
         let Some(target) = &self.target else {
             let words = cx.text("flows.extref.invalidRoute");
             let name = cx.text("flows.extref.title");
-            let wrong = div().text_color(cx.paint().error).child(words);
+            let wrong = div().text_color(cx.paint().error).says(words);
             return cards(self.head(name, cx), WIDTH, wrong, cx);
         };
         let record = self.answer.ready().and_then(|it| it.reference.as_ref());

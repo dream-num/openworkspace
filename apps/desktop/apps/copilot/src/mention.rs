@@ -13,7 +13,7 @@ use gpui::{
     Styled, Window, deferred, div, prelude::*, px, relative,
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, Words, Workspace,
     parts::{column, lifted, quiet, row, symbol},
 };
 use serde_json::Value;
@@ -496,7 +496,7 @@ impl Composer {
                 .text_color(paint.on_surface_variant)
                 .hover(|back| back.bg(paint.state_hover))
                 .child(symbol("chevron_left").size(px(16.)))
-                .child(cx.text("copilot.project.back"))
+                .says(cx.text("copilot.project.back"))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(|this, _, window, cx| {
@@ -520,8 +520,8 @@ impl Composer {
             .occlude()
             .absolute()
             .bottom(relative(1.))
-            .left(px(-1.))
-            .right(px(-1.))
+            .starts_at(px(-1.))
+            .ends_at(px(-1.))
             .mb(px(9.))
             .max_h(px(320.))
             .p(px(6.))

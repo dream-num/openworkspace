@@ -14,7 +14,7 @@ use gpui_component::{
 use ows_api::{Capability, knowledge::ExpertiseCorrect};
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Page, Paints, Route, Words,
+    Answer, Calls, Loaded, Named, Page, Paints, Route, Sides, Words,
     cards::{block, lines},
     open,
     parts::{
@@ -147,7 +147,7 @@ impl People {
                     .on_click(move |_, window, cx| open(route.clone(), window, cx))
             })
             .truncate()
-            .child(text)
+            .says(text)
     }
 
     fn draw_mine(&self, mine: &Contributions, cx: &mut Context<Self>) -> AnyElement {
@@ -240,7 +240,7 @@ impl People {
                             div()
                                 .flex_none()
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(name.clone()),
+                                .says(name.clone()),
                         )
                         .child(self.draw_subject("found", entry, cx))
                         .named(format!("colleague {name}"))

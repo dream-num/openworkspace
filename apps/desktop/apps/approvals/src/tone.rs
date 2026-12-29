@@ -6,29 +6,21 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Language, Named, Paints, When, Words,
+    Named, Paints, Sides, When,
     parts::{Pressed, column, row, sized, symbol},
     pieces::ground,
 };
 /// A day with its year, as the page writes them here: a decision is looked up years later.
 pub fn whole_day(day: jiff::civil::Date, cx: &App) -> String {
-    let format = match cx.language() {
-        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
-        Language::English => "%b %-d, %Y",
-    };
-    day.strftime(format).to_string()
+    cx.clock().dated(day)
 }
 pub fn day_of(at: i64, cx: &App) -> String {
     whole_day(cx.clock().at(at).date(), cx)
 }
 /// The same with the time.
 pub fn dated(at: i64, cx: &App) -> String {
-    let between = if cx.language() == Language::Chinese {
-        " "
-    } else {
-        ", "
-    };
-    format!("{}{between}{}", day_of(at, cx), cx.clock().time(at))
+    let clock = cx.clock();
+    clock.beside(&day_of(at, cx), &clock.time(at))
 }
 
 /// What a button says in an ink of its own, which it keeps under the pointer.
@@ -38,7 +30,7 @@ pub fn inked(icon: Option<&str>, words: impl Into<SharedString>, ink: Hsla, disa
         .text_color(ink)
         .when(disabled, |line| line.opacity(0.4))
         .children(icon.map(|icon| symbol(icon).size(px(18.)).flex_none()))
-        .child(words.into())
+        .says(words.into())
 }
 
 /// A part of a request: what it says, its way, its discussion.
@@ -58,7 +50,7 @@ pub fn box_title(text: impl Into<SharedString>) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(ows_ui::MEDIUM)
-        .child(text.into())
+        .says(text.into())
 }
 /// A line that shows what stands under it, and puts it away again. `icon` stands before its words.
 pub fn unfolds(
@@ -88,9 +80,9 @@ pub fn unfolds(
         .text_color(ink)
         .pressed(cx.paint().focus_ring)
         .hover(|line| line.underline())
-        .child(sized(sign, 22.).ml(px(-6.)))
-        .children(icon.map(|icon| symbol(icon).size(px(16.)).mr(px(4.))))
-        .child(words)
+        .child(sized(sign, 22.).ms(px(-6.)))
+        .children(icon.map(|icon| symbol(icon).size(px(16.)).me(px(4.))))
+        .says(words)
 }
 
 /// A page of cards that scrolls on its ground, with its content in the middle.
@@ -112,7 +104,7 @@ pub fn group_title(text: impl Into<SharedString>) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
-        .child(text.into())
+        .says(text.into())
 }
 /// How many cards stand beside each other in a window of this width.
 pub fn beside(window: &Window) -> u16 {

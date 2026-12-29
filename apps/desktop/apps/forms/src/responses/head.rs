@@ -15,7 +15,7 @@ use gpui_component::{
     button::{Button, ButtonVariants},
 };
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     marks::star,
     parts::{Worded, column, glyph, row, small_button, switch},
     prose::Prose,
@@ -69,7 +69,7 @@ impl Responses {
             .text_size(px(22.))
             .line_height(px(26.))
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text_with("forms.responses.countHeading", &[("count", count.into())]))
+            .says(cx.text_with("forms.responses.countHeading", &[("count", count.into())]))
             .named("answers-count");
         let to = |name: &'static str, icon: &str, words: &str, file: &str| {
             let to = Route::of(["file", file]);
@@ -161,7 +161,7 @@ impl Responses {
             row()
                 .gap(px(10.))
                 .text_size(px(13.))
-                .child(label)
+                .says(label)
                 .child(switch)
         });
         apart()
@@ -220,7 +220,7 @@ impl Responses {
             .text_size(px(16.))
             .font_weight(FontWeight::BOLD)
             .child(star(16.))
-            .child(cx.text("forms.responses.aiSummaryHeading"));
+            .says(cx.text("forms.responses.aiSummaryHeading"));
         card(self.small(), cx)
             .child(heading)
             .child(Prose::new("overview", said.overview.clone()))

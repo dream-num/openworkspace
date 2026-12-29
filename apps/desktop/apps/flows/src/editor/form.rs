@@ -10,7 +10,7 @@ use crate::{
 use gpui::{App, Context, Div, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Pressed, base_button, column, icon_button, row, symbol},
 };
 use serde_json::Value;
@@ -23,7 +23,7 @@ pub fn title_of(title: impl Into<SharedString>) -> Div {
         .text_size(px(22.))
         .line_height(px(28.))
         .font_weight(ows_ui::MEDIUM)
-        .child(title.into())
+        .says(title.into())
 }
 /// What a panel about the flow as a whole is called, such as its versions: the page's plain heading.
 pub fn heading(title: impl Into<SharedString>) -> Div {
@@ -39,7 +39,7 @@ pub fn name_of(label: impl Into<SharedString>) -> Div {
         .text_size(px(14.))
         .line_height(px(20.))
         .font_weight(ows_ui::MEDIUM)
-        .child(label.into())
+        .says(label.into())
 }
 /// A label over a control, as every field of the panel has it.
 pub fn labeled(label: impl Into<SharedString>, control: impl IntoElement) -> Div {
@@ -50,7 +50,7 @@ pub fn labeled(label: impl Into<SharedString>, control: impl IntoElement) -> Div
 pub fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
     small(cx)
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 fn small(_: &App) -> Div {
     div()
@@ -66,7 +66,7 @@ pub fn lead(text: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(14.))
         .line_height(px(20.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 pub fn wrong(text: impl Into<SharedString>, cx: &App) -> Div {
     div()
@@ -74,7 +74,7 @@ pub fn wrong(text: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(15.))
         .text_color(cx.paint().error)
-        .child(text.into())
+        .says(text.into())
 }
 /// A line around what belongs together, such as the values a flow asks for.
 pub fn boxed(cx: &App) -> Div {
@@ -99,7 +99,7 @@ pub fn waits(value: impl Into<SharedString>, cx: &App) -> Div {
         .border_1()
         .border_color(paint.line())
         .bg(paint.surface)
-        .child(div().flex_1().min_w_0().truncate().child(value.into()))
+        .child(div().flex_1().min_w_0().truncate().says(value.into()))
 }
 /// A choice that waits so: its arrow is pale.
 pub fn waits_to_choose(value: impl Into<SharedString>, cx: &App) -> Div {
@@ -167,7 +167,7 @@ fn pill(
     let label = label.into();
     // The button's own room between its sign and its words is wider than the page's.
     let sign = (!icon.is_empty()).then(|| symbol(icon).size(px(size)).flex_none());
-    let line = row().gap(px(gap)).children(sign).child(label.clone());
+    let line = row().gap(px(gap)).children(sign).says(label.clone());
     base_button(name.into())
         .h(px(32.))
         .px(px(9.))
@@ -381,6 +381,6 @@ pub fn folds(
         .rounded(px(4.))
         .pressed(paint.focus_ring)
         .gap(px(3.))
-        .child(marker(open, letters).ml(px(-3.)))
-        .child(label)
+        .child(marker(open, letters).ms(px(-3.)))
+        .says(label)
 }

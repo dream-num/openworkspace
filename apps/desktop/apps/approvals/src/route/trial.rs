@@ -10,7 +10,7 @@ use gpui::{Context, Div, FontWeight, Window, div, prelude::*, px};
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::Value;
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{column, field, input, quiet, row},
 };
 use std::collections::HashMap;
@@ -132,7 +132,7 @@ impl Designer {
         let steps = way(&nodes, &given);
         let none = steps
             .is_empty()
-            .then(|| div().child(cx.text("approvals.routing.empty")));
+            .then(|| div().says(cx.text("approvals.routing.empty")));
         let steps = steps.into_iter().enumerate().map(|(at, node)| {
             let kind = match amount::rule(&node["target"]) {
                 Some(_) => "amount",

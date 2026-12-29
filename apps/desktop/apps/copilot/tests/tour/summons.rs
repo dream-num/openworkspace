@@ -96,17 +96,17 @@ fn talks(look: &str, language: Language) {
         return;
     };
     let (first, spoken, tidied, answer) = match language {
-        Language::English => (
-            "Summarize the Q4 budget by department and mark what is over",
-            "Um, turn the notes of the weekly into, into three points",
-            "Turn the notes of the weekly into three points",
-            "**Platform** is the most over budget. Every other department is within it.",
-        ),
         Language::Chinese => (
             "\u{6309}\u{90e8}\u{95e8}\u{603b}\u{7ed3}\u{7b2c}\u{56db}\u{5b63}\u{5ea6}\u{9884}\u{7b97}\u{ff0c}\u{6807}\u{51fa}\u{8d85}\u{652f}\u{7684}\u{90e8}\u{95e8}",
             "\u{55ef}\u{ff0c}\u{90a3}\u{4e2a}\u{ff0c}\u{628a}\u{5468}\u{4f1a}\u{7eaa}\u{8981}\u{6574}\u{7406}\u{6210}\u{4e09}\u{6761}",
             "\u{628a}\u{5468}\u{4f1a}\u{7eaa}\u{8981}\u{6574}\u{7406}\u{6210}\u{4e09}\u{6761}",
             "**\u{5e73}\u{53f0}\u{90e8}**\u{8d85}\u{51fa}\u{9884}\u{7b97}\u{6700}\u{591a}\u{ff0c}\u{5176}\u{4f59}\u{90e8}\u{95e8}\u{90fd}\u{5728}\u{8303}\u{56f4}\u{5185}\u{3002}",
+        ),
+        _ => (
+            "Summarize the Q4 budget by department and mark what is over",
+            "Um, turn the notes of the weekly into, into three points",
+            "Turn the notes of the weekly into three points",
+            "**Platform** is the most over budget. Every other department is within it.",
         ),
     };
     let sheet = upload(

@@ -19,7 +19,7 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words, drafts,
+    Answer, Calls, MEDIUM, Named, Paints, Route, Sides, When, Words, drafts,
     fields::{Offer, select},
     open, origin,
     parts::{Worded, button, column, row, small_button, tonal},
@@ -277,7 +277,7 @@ impl Highlight {
                     .flex_auto()
                     .justify_between()
                     .gap(px(8.))
-                    .child(cx.text("copilot.highlight.output"))
+                    .says(cx.text("copilot.highlight.output"))
                     .child(format),
             )
             .child(make);
@@ -303,7 +303,7 @@ impl Render for Highlight {
             let author = SharedString::from(&item.author);
             let author = div()
                 .id(("highlight", at))
-                .self_start()
+                .self_to_start()
                 .role(gpui::Role::Link)
                 .aria_label(author.clone())
                 .tab_index(0)

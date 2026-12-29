@@ -92,7 +92,7 @@ use home::Home;
 use menus::Popped;
 use ows_api::chat;
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Words,
+    Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Sides, Words,
     apart::{Kind, Pressed, open_apart},
     clear,
     count::{Count, count},
@@ -531,7 +531,7 @@ impl Chat {
             let line = cx.paint().outline_variant;
             pane.w(shares.pane)
                 .flex_none()
-                .border_l_1()
+                .border_s_1()
                 .border_color(line)
                 .child(clear::side())
         };

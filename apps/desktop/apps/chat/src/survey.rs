@@ -17,7 +17,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     parts::{Ask, Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
@@ -190,7 +190,7 @@ impl Draft {
             let options: Vec<_> = options.collect();
             let more = (question.options.len() < CHOICES).then(|| {
                 quiet_action(format!("more {at}"), cx.text("chat.poll.addOption"), cx)
-                    .ml(px(-10.))
+                    .ms(px(-10.))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let option = cx.new(|cx| InputState::new(window, cx));
                         option.update(cx, |option, cx| option.focus(window, cx));
@@ -225,7 +225,7 @@ impl Draft {
                             .flex_1()
                             .min_w_0()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(title),
+                            .says(title),
                     )
                     .child(kind)
                     .children(remove),
@@ -248,7 +248,7 @@ impl Render for Draft {
             .collect();
         let more = (self.questions.len() < QUESTIONS).then(|| {
             quiet_action("add-question", cx.text("chat.survey.addQuestion"), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .on_click(cx.listener(|this, _, window, cx| {
                     let question = Self::question(false, window, cx);
                     this.questions.push(question);
@@ -267,7 +267,7 @@ impl Render for Draft {
             div()
                 .relative()
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("form-problem")
         });
         let title = div()
@@ -285,7 +285,7 @@ impl Render for Draft {
             .child(
                 column()
                     .child(div().relative().child(anonymous).named("anonymous"))
-                    .child(quiet(cx.text("chat.survey.anonymousMeans"), cx).pl(px(24.))),
+                    .child(quiet(cx.text("chat.survey.anonymousMeans"), cx).ps(px(24.))),
             )
             .children(questions)
             .child(row().children(more))
@@ -443,7 +443,7 @@ impl Render for Answers {
             div()
                 .relative()
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("form-problem")
         });
         column()
@@ -580,13 +580,13 @@ impl Timeline {
 /// What came of one question.
 fn compiled(item: &chat::survey_get::CompiledItem, cx: &App) -> AnyElement {
     let choices = item.choices.iter().flatten().map(|choice| {
-        let words = div().child(choice.text.clone()).into_any_element();
+        let words = div().says(choice.text.clone()).into_any_element();
         let told = (choice.count, percent(choice.count, item.response_count));
         share(words, told, false, None, cx)
     });
     let texts = item.text_answers.iter().flatten();
     let texts: Vec<_> = texts
-        .map(|text| div().pl(px(10.)).child(format!("\u{2022} {text}")))
+        .map(|text| div().ps(px(10.)).child(format!("\u{2022} {text}")))
         .collect();
     let none = item.kind == "text" && texts.is_empty();
     column()

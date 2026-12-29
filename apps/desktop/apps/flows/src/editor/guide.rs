@@ -4,7 +4,7 @@ use super::{Editor, form::hint};
 use crate::words;
 use gpui::{Context, Div, div, prelude::*, px};
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     parts::{column, row},
 };
 use serde_json::Value;
@@ -36,8 +36,8 @@ impl Editor {
                 .flex_wrap()
                 .gap_x(px(4.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(div().font_weight(gpui::FontWeight::BOLD).child(label))
-                .child(div().min_w_0().child(text))
+                .child(div().font_weight(gpui::FontWeight::BOLD).says(label))
+                .child(div().min_w_0().says(text))
         });
         let lines: Vec<_> = lines.collect();
         Some(column().gap(px(4.)).child(head).children(lines))
@@ -93,7 +93,7 @@ impl Editor {
                             .text_size(px(11.))
                             .line_height(px(16.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(label)
+                            .says(label)
                             .child(
                                 div()
                                     .font_family("Menlo")

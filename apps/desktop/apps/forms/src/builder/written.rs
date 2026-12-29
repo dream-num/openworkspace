@@ -18,7 +18,7 @@ use gpui_component::{
     input::{InputEvent, InputState, Redo, TextDecoration, Textarea, TextareaState, Undo},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     look::{over, pale},
     main_key,
     parts::{Ask, column, icon_button, input, row, symbol},
@@ -346,7 +346,7 @@ impl Written {
                     .children(wrong.then(|| {
                         div()
                             .text_color(cx.paint().error)
-                            .child(cx.text("forms.builder.invalidUrl"))
+                            .says(cx.text("forms.builder.invalidUrl"))
                     }))
                     .into_any_element()
             },

@@ -21,7 +21,7 @@ use ows_api::projects::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words,
+    Calls, Named, Paints, Route, Sides, When, Words,
     checkbox::Checkbox,
     open_link,
     parts::{Worded, bare, button, column, pointed, quiet, row, small_button},
@@ -320,7 +320,7 @@ impl Suggest {
             };
             let link = report.href.clone();
             let see = bare(small_button("see-week"), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .worded(cx.text("projects.head.open"))
                 .on_click(move |_, window, cx| open_link(&link, window, cx))
                 .named("see-week");
@@ -375,7 +375,7 @@ impl Suggest {
             let day = days.iter().find(|one| one.0 == self.day);
             let day = day.map(|one| one.1.clone()).unwrap_or_default();
             let hour = cx.clock().time_as(Time::constant(self.hour, 0, 0, 0));
-            when.child(day).child(hour)
+            when.says(day).child(hour)
         } else {
             when.child(day).child(hour)
         };
@@ -398,7 +398,7 @@ impl Suggest {
                     .into_any_element()
             }
             None => bare(small_button("make-week"), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .worded(cx.text("projects.updates.flow"))
                 .disabled(self.is_busy)
                 .on_click(cx.listener(|this, _, window, cx| this.plan_week(window, cx)))
@@ -413,7 +413,7 @@ impl Suggest {
     }
     fn draw_find(&self, cx: &mut Context<Self>) -> Div {
         let find = bare(small_button("find-tasks"), cx)
-            .ml(px(-10.))
+            .ms(px(-10.))
             .worded(cx.text("projects.updates.suggest"))
             .disabled(self.is_busy)
             .on_click(cx.listener(|this, _, window, cx| this.find(window, cx)))
@@ -427,7 +427,7 @@ impl Suggest {
             .child(written(&self.minutes, "minutes", self.is_busy, cx))
             .child(row().child(find))
             .children(found)
-            .children(none.map(|words| div().child(words)))
+            .children(none.map(|words| div().says(words)))
     }
 }
 /// The id of the minutes in a link to them, or what was typed.
@@ -461,7 +461,7 @@ impl Render for Suggest {
                 .text_size(px(16.))
                 .line_height(px(24.))
                 .font_weight(FontWeight::BOLD)
-                .child(cx.text("projects.updates.attention"))
+                .says(cx.text("projects.updates.attention"))
         });
         let most = if self.is_whole { usize::MAX } else { FEW };
         let lines = delayed.iter().take(most).map(|one| {
@@ -487,7 +487,7 @@ impl Render for Suggest {
         let lines = lines.collect::<Vec<_>>();
         let more = (!self.is_whole && delayed.len() > FEW).then(|| {
             let more = bare(small_button("all-delayed"), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .worded(cx.text("projects.work.more"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.is_whole = true;
@@ -497,7 +497,7 @@ impl Render for Suggest {
             row().child(more)
         });
         let help = concern.as_ref().and_then(|(update, _)| update.help.clone());
-        let help = help.map(|words| div().line_height(px(22.)).child(words));
+        let help = help.map(|words| div().line_height(px(22.)).says(words));
         let acts = goal.active().then(|| {
             let step = concern.is_some().then(|| {
                 let label = cx.text("projects.summary.action");
@@ -517,7 +517,7 @@ impl Render for Suggest {
             });
             let waits = self.is_busy.then(|| quiet(cx.text("projects.loading"), cx));
             let error = self.error.clone();
-            let error = error.map(|error| div().text_color(paint.error).child(error));
+            let error = error.map(|error| div().text_color(paint.error).says(error));
             let parts = step.into_iter().chain([week]).chain(find);
             // A line parts each from what stands over it.
             let parts = parts.map(|part| {

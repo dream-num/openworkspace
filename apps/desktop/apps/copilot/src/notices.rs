@@ -33,7 +33,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, Words,
+    Answer, Calls, MEDIUM, Named, Paints, Route, Sides, Words,
     board::press,
     open,
     parts::{button, column, glyph, row, symbol, tonal},
@@ -91,7 +91,7 @@ pub fn link(
     div()
         .id(id.into())
         .relative()
-        .self_start()
+        .self_to_start()
         .max_w_full()
         .role(gpui::Role::Link)
         .aria_label(words.clone())
@@ -99,7 +99,7 @@ pub fn link(
         .cursor_pointer()
         .text_color(cx.paint().primary)
         .hover(|link| link.underline())
-        .child(words.clone())
+        .says(words.clone())
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
         .named(format!("open {words}"))
         .into_any_element()
@@ -122,7 +122,7 @@ fn over(title: &str, cx: &App) -> AnyElement {
         .line_height(px(20.))
         .font_weight(MEDIUM)
         .text_color(cx.paint().on_surface_variant)
-        .child(cx.text(title))
+        .says(cx.text(title))
         .into_any_element()
 }
 /// `apart`: how far the list stands from its title.
@@ -413,7 +413,7 @@ impl Notices {
         let still = (project.follow_up == Some(true)).then(|| {
             div()
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text("copilot.projectAlert.stillOpen"))
+                .says(cx.text("copilot.projectAlert.stillOpen"))
         });
         let mut risks = project.items.iter().map(|item| risk(item, cx));
         let first = risks.next();
@@ -545,7 +545,7 @@ impl Notices {
         let mine = (!mine.is_empty()).then(|| {
             let title = cx.text("copilot.private.recapActions");
             column()
-                .child(div().font_weight(FontWeight::BOLD).child(title))
+                .child(div().font_weight(FontWeight::BOLD).says(title))
                 .child(pointed(mine, cx))
         });
         let file = minutes
@@ -613,7 +613,7 @@ fn risk(item: &Item, cx: &App) -> AnyElement {
         ("date", dated(&item.date, cx).into()),
     ];
     let words = cx.text_with(&format!("copilot.projectAlert.{}", item.kind), &given);
-    let line = div().child(words.clone());
+    let line = div().says(words.clone());
     let line = match &item.task_id {
         Some(id) => {
             let to = task(id);
@@ -633,7 +633,7 @@ fn risk(item: &Item, cx: &App) -> AnyElement {
     let more = (item.count > 1).then(|| {
         let count = [("count", (item.count - 1).into())];
         let words = cx.text_with("copilot.projectAlert.more", &count);
-        div().text_size(px(12.)).child(words)
+        div().text_size(px(12.)).says(words)
     });
     let (next, why) = match item {
         Item {
@@ -653,7 +653,7 @@ fn risk(item: &Item, cx: &App) -> AnyElement {
             .flex_wrap()
             .gap_x(px(4.))
             .text_color(paint.on_surface_variant)
-            .child(words)
+            .says(words)
             .child(to)
     });
     column()
@@ -664,7 +664,7 @@ fn risk(item: &Item, cx: &App) -> AnyElement {
 
 fn recapped(recap: &MeetingRecap, cx: &App) -> AnyElement {
     let title = recap.title.clone().filter(|title| !title.is_empty());
-    let title = title.map(|title| div().font_weight(FontWeight::BOLD).child(title));
+    let title = title.map(|title| div().font_weight(FontWeight::BOLD).says(title));
     let actions = recap.actions.iter().enumerate().map(|(at, action)| {
         let words = match &action.todo {
             Some(id) => link(format!("action-{at}"), &action.title, task(id), cx),

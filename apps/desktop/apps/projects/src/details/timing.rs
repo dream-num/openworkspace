@@ -7,7 +7,7 @@ use gpui::{
 use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     parts::{column, quiet, row, symbol},
 };
 use serde_json::json;
@@ -222,7 +222,7 @@ impl Render for Timing {
                             .flex_1()
                             .text_size(px(15.))
                             .font_weight(FontWeight::MEDIUM)
-                            .child(cx.text("projects.plan.timing")),
+                            .says(cx.text("projects.plan.timing")),
                     )
                     .child(quiet(zone, cx)),
             )

@@ -17,7 +17,7 @@ fn notes(language: Language, title: &str) -> String {
         Language::Chinese => {
             format!("attached \u{4f1a}\u{8bae}\u{8bb0}\u{5f55} \u{2013} {title}")
         }
-        Language::English => format!("attached Meeting notes \u{2013} {title}"),
+        _ => format!("attached Meeting notes \u{2013} {title}"),
     }
 }
 
@@ -279,7 +279,7 @@ fn whole(how: (&str, Language)) {
     // The menu may open under the pointer, which then has a say in what the arrows lead to.
     tour.click(match how.1 {
         Language::Chinese => "reminder \u{81ea}\u{5b9a}\u{4e49}\u{65f6}\u{95f4}",
-        Language::English => "reminder Custom time",
+        _ => "reminder Custom time",
     });
     tour.wait("reminder-minutes");
     tour.click("reminder-minutes");

@@ -4,7 +4,7 @@
 
 use crate::{Drive, file::File, listing::Listing, place::Place};
 use gpui::{Context, KeyDownEvent, Modifiers, ScrollStrategy, Window};
-use ows_ui::apart::is_apart;
+use ows_ui::{apart::is_apart, sides};
 use std::collections::HashSet;
 
 #[derive(Clone, Debug, Default)]
@@ -145,7 +145,7 @@ impl Drive {
             return;
         }
         let keys = event.keystroke.modifiers;
-        let key = event.keystroke.key.as_str();
+        let key = sides::arrow(&event.keystroke.key);
         match key {
             "down" => self.step(Step::Row(true), keys.shift, cx),
             "up" => self.step(Step::Row(false), keys.shift, cx),

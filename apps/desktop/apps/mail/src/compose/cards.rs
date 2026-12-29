@@ -17,7 +17,7 @@ use ows_client::{
     transfer::{self, media_type},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, kind,
+    Answer, Calls, Named, Paints, Sides, Words, kind,
     parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
     pick::{choice_button, small_choice_button},
     radio::{Radio, RadioGroup},
@@ -507,7 +507,7 @@ pub(super) fn warning(words: SharedString, cx: &gpui::App) -> Div {
         .text_size(px(12.))
         .line_height(px(18.))
         .child(symbol("error").size(px(16.)).mt(px(1.)))
-        .child(div().flex_1().min_w_0().child(words))
+        .child(div().flex_1().min_w_0().says(words))
 }
 /// The same under a file, as a line.
 fn careful(words: SharedString, cx: &gpui::App) -> Div {
@@ -518,7 +518,7 @@ fn careful(words: SharedString, cx: &gpui::App) -> Div {
         .line_height(px(18.))
         .text_color(cx.paint().warning)
         .child(symbol("error").size(px(16.)).mt(px(1.)))
-        .child(div().flex_1().min_w_0().child(words))
+        .child(div().flex_1().min_w_0().says(words))
 }
 
 /// Who cannot open the files, and what to do about it.
@@ -546,7 +546,7 @@ impl Render for Access {
                 line("outside", "mail.files.outsideOpen"),
             ]
         });
-        let shut: Vec<_> = shut.flatten().map(|words| div().child(words)).collect();
+        let shut: Vec<_> = shut.flatten().map(|words| div().says(words)).collect();
         let choices = RadioGroup::vertical("access")
             .selected_index(Some(usize::from(!self.shares)))
             .child(Radio::new("access-share").label(cx.text("mail.files.shareWithThem")))
@@ -570,7 +570,7 @@ impl Render for Access {
         );
         let role = row()
             .gap(px(8.))
-            .child(cx.text("mail.files.role"))
+            .says(cx.text("mail.files.role"))
             .child(role);
         column()
             .relative()

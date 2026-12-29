@@ -13,7 +13,7 @@ use gpui_component::scroll::ScrollableElement;
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words,
     parts::{Worded, column, icon_button, quiet, row, small_button, symbol},
 };
 
@@ -140,8 +140,8 @@ impl Preview {
                     div()
                         .absolute()
                         // Beside the mark, as on the page.
-                        .left(px(22.))
-                        .right_0()
+                        .starts_at(px(22.))
+                        .at_end()
                         .top(px(step * line as f32))
                         .h(px(1.))
                         .bg(paint.surface)
@@ -151,8 +151,8 @@ impl Preview {
                     .role(Role::Image)
                     .aria_label(SharedString::from(label))
                     .absolute()
-                    .left(px(2.))
-                    .right(px(2.))
+                    .starts_at(px(2.))
+                    .ends_at(px(2.))
                     .top(px(start as f32 * HOUR / 60.))
                     .h(px((end - start) as f32 * HOUR / 60.))
                     .rounded(px(4.))
@@ -163,7 +163,7 @@ impl Preview {
                         symbol("calendar_month")
                             .absolute()
                             .top(px(5.))
-                            .left(px(3.))
+                            .starts_at(px(3.))
                             .size(px(16.))
                             .text_color(paint.on_primary_container),
                     )
@@ -185,8 +185,8 @@ impl Preview {
             .map(|(top, bottom)| {
                 div()
                     .absolute()
-                    .left(px(8.))
-                    .right(px(2.))
+                    .starts_at(px(8.))
+                    .ends_at(px(2.))
                     .top(px(top as f32 * HOUR / 60.))
                     .h(px((bottom - top) as f32 * HOUR / 60.))
                     .px(px(4.))
@@ -195,7 +195,7 @@ impl Preview {
                     .text_size(px(11.))
                     .bg(paint.surface_container_high)
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text("calendar.busy"))
+                    .says(cx.text("calendar.busy"))
             })
             .collect();
         div()
@@ -203,7 +203,7 @@ impl Preview {
             .flex_1()
             .min_w_0()
             .h_full()
-            .border_l_1()
+            .border_s_1()
             .border_color(paint.divider_soft)
             .children(bands)
             .children(busy)
@@ -278,7 +278,7 @@ impl Render for Preview {
             .map(|hour| {
                 div()
                     .absolute()
-                    .right(px(6.))
+                    .ends_at(px(6.))
                     .top(px(hour as f32 * HOUR - 8.))
                     .text_size(px(11.))
                     .text_color(paint.on_surface_variant)
@@ -289,8 +289,8 @@ impl Render for Preview {
             .map(|hour| {
                 div()
                     .absolute()
-                    .left_0()
-                    .right_0()
+                    .at_start()
+                    .at_end()
                     .top(px(hour as f32 * HOUR))
                     .h(px(1.))
                     .bg(paint.divider_soft)

@@ -12,7 +12,7 @@ use gpui::{
 use ows_api::chat;
 use ows_client::transfer;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace, files, open,
+    Named, Paints, Route, Sides, Words, Workspace, files, open,
     parts::{
         Pressed, column, large, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem,
     },
@@ -251,7 +251,7 @@ fn film(
         div()
             .absolute()
             .bottom(px(8.))
-            .right(px(8.))
+            .ends_at(px(8.))
             .px(px(8.))
             .py(px(2.))
             .rounded_full()
@@ -264,7 +264,7 @@ fn film(
     let tools = row()
         .absolute()
         .top(px(8.))
-        .right(px(8.))
+        .ends_at(px(8.))
         .rounded(px(6.))
         .bg(paint.surface)
         .shadow(lifted())
@@ -397,7 +397,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
         let tools = row()
             .absolute()
             .top(px(8.))
-            .right(px(8.))
+            .ends_at(px(8.))
             .rounded(px(6.))
             .bg(paint.surface)
             .shadow(lifted())
@@ -408,7 +408,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
         return column()
             .id(SharedString::from(format!("picture {}", file.id)))
             .relative()
-            .items_start()
+            .items_to_start()
             .gap(px(4.))
             .child(
                 div()

@@ -47,7 +47,7 @@ impl Place {
             title: if calling {
                 format!("{name} (+{})", region.calling).into()
             } else {
-                name.into()
+                name.clone()
             },
             words: format!("{name} {} +{}", region.code, region.calling).to_lowercase(),
             calling,

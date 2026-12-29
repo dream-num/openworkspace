@@ -18,7 +18,7 @@ use ows_calls::{
     local::Control,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{Worded, button, column, glyph, menu_item, row, small_button, symbol},
     people::person,
     tip::Tip,
@@ -58,7 +58,7 @@ impl Lobby {
                         .justify_center()
                         .gap(px(12.))
                         .child(face)
-                        .child(cx.text(if camera {
+                        .says(cx.text(if camera {
                             "meet.lobby.cameraStarts"
                         } else {
                             "meet.lobby.cameraOff"
@@ -69,7 +69,7 @@ impl Lobby {
                 row()
                     .absolute()
                     .bottom(px(12.))
-                    .left(px(12.))
+                    .starts_at(px(12.))
                     .h(px(28.))
                     .px(px(8.))
                     .gap(px(8.))
@@ -80,7 +80,7 @@ impl Lobby {
                     .children(
                         level.map(|level| meter(level, paint.primary, gpui::white().opacity(0.3))),
                     )
-                    .child(name),
+                    .says(name),
             )
             .children(says)
             .child(self.draw_effects(cx))
@@ -94,7 +94,11 @@ impl Lobby {
         let wrong = dark(cx).error;
         let line = told(what, gpui::white(), wrong, cx);
         // Beside the menu at the right.
-        let place = row().absolute().top(px(12.)).left(px(12.)).right(px(60.));
+        let place = row()
+            .absolute()
+            .top(px(12.))
+            .starts_at(px(12.))
+            .ends_at(px(60.));
         Some(
             place.child(
                 line.min_h(px(32.))
@@ -126,7 +130,7 @@ impl Lobby {
         row()
             .absolute()
             .bottom(px(12.))
-            .right(px(12.))
+            .ends_at(px(12.))
             .gap(px(8.))
             .child(div().relative().child(blur.named(if blurs {
                 "quick-blur on"
@@ -157,7 +161,7 @@ impl Lobby {
         div()
             .absolute()
             .top(px(12.))
-            .right(px(12.))
+            .ends_at(px(12.))
             .child(more.dropdown_menu_with_anchor(Anchor::TopRight, menu))
             .named("lobby-more")
     }
@@ -217,8 +221,8 @@ impl Lobby {
         row()
             .flex_none()
             .h(px(48.))
-            .pl(px(4.))
-            .pr(px(8.))
+            .ps(px(4.))
+            .pe(px(8.))
             .gap(px(4.))
             .rounded_full()
             .bg(paint.surface)

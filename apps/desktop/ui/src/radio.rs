@@ -1,7 +1,7 @@
 //! One of several, as the page draws it: a ring that is filled around its middle. The components draw a check, which
 //! is the sign of a box that is ticked beside others. What a click and the keys do is the components' own.
 
-use crate::{look::Paints, written};
+use crate::{look::Paints, sides::Sides, written};
 use gpui::{
     AnyElement, App, Axis, BoxShadow, ElementId, InteractiveElement, Interactivity, IntoElement,
     ParentElement, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
@@ -121,7 +121,7 @@ impl RenderOnce for Radio {
                 .min_w_0()
                 .gap(px(4.))
                 .line_height(px(RING))
-                .children(label.map(|label| div().w_full().child(label)))
+                .children(label.map(|label| div().w_full().says(label)))
                 .children(self.under)
         });
         let mut base = self.base;
@@ -129,7 +129,7 @@ impl RenderOnce for Radio {
         base.checked(self.checked)
             .disabled(disabled)
             .when_some(said, |base, said| base.accessibility_label(said))
-            .flex()
+            .along()
             .items_start()
             .gap(px(8.))
             .rounded(px(4.))
@@ -213,7 +213,7 @@ impl RenderOnce for RadioGroup {
         *base.style() = self.style;
         let base = match self.axis {
             Axis::Vertical => base.flex().flex_col(),
-            Axis::Horizontal => base.flex().items_center().flex_wrap(),
+            Axis::Horizontal => base.along().items_center().flex_wrap(),
         };
         base.gap(px(12.))
             .children(self.radios.into_iter().enumerate().map(|(at, mut one)| {

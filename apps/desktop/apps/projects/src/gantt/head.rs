@@ -10,12 +10,13 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::Scr
 use jiff::civil::{Date, Weekday};
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     cut::cut,
     open,
     parts::{Ask, Worded, bare, column, icon_button, quiet, row, signed, small_button, symbol},
     pieces::filter,
     tip::Tip,
+    when::Form,
 };
 
 use super::{
@@ -72,16 +73,16 @@ impl Gantt {
             line()
                 .h(px(EVENTS))
                 .children((!narrow).then(|| sign.text_color(paint.primary)))
-                .child(cx.text("projects.plan.track"))
+                .says(cx.text("projects.plan.track"))
         });
         let names = line().h(px(DAYS)).font_weight(MEDIUM);
         column()
             .absolute()
-            .left_0()
+            .at_start()
             .top_0()
-            .border_r_1()
+            .border_e_1()
             .border_color(paint.outline_variant)
-            .child(names.child(cx.text("projects.plan.title")).child(count))
+            .child(names.says(cx.text("projects.plan.title")).child(count))
             .children(events)
     }
     /// The events in the filter by the day they begin.
@@ -110,8 +111,7 @@ impl Gantt {
             let begins = day.day() == 1;
             let off = day.weekday().to_monday_zero_offset() > 4;
             let over = if begins {
-                // Three letters are the short name in English, and no month is longer in Chinese.
-                clock.month_of(day, false).chars().take(3).collect()
+                clock.say(day, Form::ShortMonth)
             } else {
                 clock.weekday(day.weekday(), true)
             };
@@ -149,7 +149,7 @@ impl Gantt {
                 .items_center()
                 .justify_center()
                 .gap(px(2.))
-                .border_l_1()
+                .border_s_1()
                 .border_color(line)
                 .when(off, |cell| cell.bg(paint.surface_tonal.opacity(0.65)))
                 .when(chosen.contains(&at), |cell| {
@@ -194,7 +194,7 @@ impl Gantt {
             div()
                 .absolute()
                 .top(px(DAYS))
-                .left_0()
+                .at_start()
                 .w_full()
                 .h(px(EVENTS))
                 .child(self.draw_columns(axis, (from, to), cx))
@@ -202,7 +202,7 @@ impl Gantt {
         });
         // The line below runs along the days alone.
         let line = |top: f32| {
-            let line = div().absolute().left_0().w_full().h(px(1.));
+            let line = div().absolute().at_start().w_full().h(px(1.));
             line.top(px(top - 1.)).bg(paint.outline_variant)
         };
         div()
@@ -430,7 +430,7 @@ impl Gantt {
                     .gap(px(6.))
                     .child(to_today.named("timeline-today"))
                     .child(fit.named("fit"))
-                    .child(month.ml(px(6.))),
+                    .child(month.ms(px(6.))),
             )
             .child(
                 row()

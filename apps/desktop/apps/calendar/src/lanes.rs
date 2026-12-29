@@ -22,7 +22,7 @@ use gpui_component::{
 use jiff::{Timestamp, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput, freebusy_query::Calendar as Busy};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     parts::{Worded, column, icon_button, row, small_button, symbol, waiting},
     when::offset,
     who::{self, Card},
@@ -267,7 +267,7 @@ impl Lanes {
                 .gap(px(5.))
                 .text_color(ink)
                 .child(div().size(px(7.)).rounded_full().bg(ink))
-                .child(cx.text_with(id, &[("count", count.into())]))
+                .says(cx.text_with(id, &[("count", count.into())]))
         };
         let ink = if clash { paint.error } else { paint.success };
         let clashes = say("calendar.lanes.conflicts", conflicts.len(), ink);
@@ -349,12 +349,12 @@ impl Lanes {
                 (top < bottom).then(|| {
                     div()
                         .absolute()
-                        .left(px(4.))
-                        .right(px(4.))
+                        .starts_at(px(4.))
+                        .ends_at(px(4.))
                         .top(px(top as f32 / 60. * HOUR + 1.))
                         .h(px((bottom - top) as f32 / 60. * HOUR - 2.))
-                        .pl(px(8.))
-                        .pr(px(6.))
+                        .ps(px(8.))
+                        .pe(px(6.))
                         .when(bottom - top >= 30, |block| block.py(px(4.)))
                         .rounded(px(6.))
                         .overflow_hidden()
@@ -369,7 +369,7 @@ impl Lanes {
                         .child(
                             div()
                                 .absolute()
-                                .left_0()
+                                .at_start()
                                 .top_0()
                                 .bottom_0()
                                 .w(px(3.))
@@ -379,7 +379,7 @@ impl Lanes {
                             row()
                                 .relative()
                                 .gap(px(6.))
-                                .child(cx.text("calendar.busy"))
+                                .says(cx.text("calendar.busy"))
                                 .child(div().truncate().child(clock.times(say(*start), say(*end)))),
                         )
                 })
@@ -390,7 +390,7 @@ impl Lanes {
             .flex_1()
             .min_w_0()
             .h_full()
-            .when(at > 0, |lane| lane.border_l_1().border_color(line_ink(cx)))
+            .when(at > 0, |lane| lane.border_s_1().border_color(line_ink(cx)))
             .when(lane.busy.is_none() && !self.waiting, |lane| {
                 lane.bg(paint.surface_container.opacity(0.6))
             })
@@ -424,7 +424,7 @@ impl Lanes {
             .justify_center()
             .px(px(8.))
             .py(px(6.))
-            .border_l_1()
+            .border_s_1()
             .border_color(line_ink(cx))
             .when(located, |head| head.bg(paint.error.opacity(0.09)))
             .child(row().min_w_0().child(who::chip(id, card, 26., cx)))
@@ -433,11 +433,11 @@ impl Lanes {
                 let said = format!("{}{}", me.unwrap_or_default(), cx.text(id));
                 // Under the name.
                 div()
-                    .pl(px(32.))
+                    .ps(px(32.))
                     .text_size(px(11.))
                     .line_height(px(16.))
                     .text_color(ink)
-                    .child(said)
+                    .says(said)
             }))
             .relative()
             .named(format!("lane {}", lane.name))
@@ -450,8 +450,8 @@ impl Lanes {
         let edge = |pull: Pull| {
             row()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .h(px(10.))
                 .justify_center()
                 .cursor_ns_resize()
@@ -474,8 +474,8 @@ impl Lanes {
         };
         div()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .top(px(start as f32 / 60. * HOUR))
             .h(px((bottom - start).max(SHORTEST) as f32 / 60. * HOUR))
             .border_t_2()
@@ -575,7 +575,7 @@ impl Lanes {
                 .text_size(px(12.))
                 .text_color(cx.paint().on_surface_variant)
                 .child(symbol("schedule").size(px(16.)))
-                .child(cx.text("calendar.lanes.suggestions"))
+                .says(cx.text("calendar.lanes.suggestions"))
                 .children(buttons),
         )
     }
@@ -597,7 +597,7 @@ impl Render for Lanes {
             .map(|hour| {
                 row()
                     .absolute()
-                    .right(px(6.))
+                    .ends_at(px(6.))
                     .top(px(hour as f32 * HOUR - 8.))
                     .h(px(16.))
                     .text_size(px(11.))
@@ -616,7 +616,7 @@ impl Render for Lanes {
                 .on_click(cx.listener(|this, _, _, cx| this.turn(-1, cx)))
                 .named("lanes-before"),
             )
-            .child(div().font_weight(MEDIUM).child(day))
+            .child(div().font_weight(MEDIUM).says(day))
             .child(
                 icon_button("lanes-after", "chevron_right", cx.text("calendar.next.day"))
                     .on_click(cx.listener(|this, _, _, cx| this.turn(1, cx)))
@@ -624,7 +624,7 @@ impl Render for Lanes {
             )
             .children(period.map(|period| {
                 div()
-                    .ml(px(4.))
+                    .ms(px(4.))
                     .px(px(10.))
                     .py(px(6.))
                     .rounded(px(8.))
@@ -669,8 +669,8 @@ impl Render for Lanes {
         let lines = (1..24).map(|hour| {
             div()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .top(px(hour as f32 * HOUR))
                 .h(px(1.))
                 .bg(line_ink(cx))
@@ -723,7 +723,7 @@ impl Render for Lanes {
                         row()
                             .flex_none()
                             .items_stretch()
-                            .pr(px(BAR))
+                            .pe(px(BAR))
                             .rounded_t(px(11.))
                             .bg(paint.surface_container)
                             .border_b_1()
@@ -755,7 +755,7 @@ impl Render for Lanes {
                                         row()
                                             .items_stretch()
                                             .h(px(24. * HOUR))
-                                            .pr(px(BAR))
+                                            .pe(px(BAR))
                                             .child(
                                                 div()
                                                     .relative()

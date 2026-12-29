@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{
         Worded, column, icon_button, measured, menu_choice, row, small_button, symbol,
@@ -144,11 +144,11 @@ impl Tools {
                     .when(self.room > 440., |line| {
                         line.child(symbol(icon).size(px(16.)).flex_none())
                     })
-                    .child(words)
+                    .says(words)
                     .children((count > 0).then(|| {
                         div()
                             .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(count.to_string())
+                            .says(count.to_string())
                     })),
             )
     }
@@ -353,7 +353,7 @@ impl Tools {
         row()
             .flex_none()
             .h(px(28.))
-            .pr(px(3.))
+            .pe(px(3.))
             .rounded(px(8.))
             .bg(paint.surface_container_low)
             .text_size(px(12.))
@@ -364,8 +364,8 @@ impl Tools {
                     .relative()
                     .max_w(px(248.))
                     .truncate()
-                    .pl(px(8.))
-                    .pr(px(4.))
+                    .ps(px(8.))
+                    .pe(px(4.))
                     .py(px(5.))
                     .rounded(px(8.))
                     .cursor_pointer()
@@ -465,7 +465,7 @@ impl Tools {
                 .flex_1()
                 .min_w(px(140.))
                 .text_color(paint.on_surface_variant)
-                .child(words)
+                .says(words)
                 .named("told")
         });
         let open = made.map(|made| {
@@ -500,7 +500,7 @@ impl Tools {
                 .text_size(px(13.))
                 .rounded(px(8.))
                 .when(is_told, |line| {
-                    line.pl(px(10.)).pr(px(4.)).bg(paint.surface_container_low)
+                    line.ps(px(10.)).pe(px(4.)).bg(paint.surface_container_low)
                 })
                 .children(batch)
                 .children(show)
@@ -535,7 +535,12 @@ impl Render for Tools {
             false => (None, Some(rules)),
         };
         let line = |rules: Vec<AnyElement>, id: &'static str| {
-            row().id(id).gap(px(4.)).overflow_x_scroll().children(rules)
+            row()
+                .id(id)
+                .gap(px(4.))
+                .in_order()
+                .overflow_x_scroll()
+                .children(rules)
         };
         let first = match room <= 710. {
             true => column().gap(px(5.)).child(views).child(commands),
@@ -565,7 +570,7 @@ impl Render for Tools {
                 .my(px(2.))
                 .text_size(px(13.))
                 .text_color(paint.error)
-                .child(div().min_w_0().child(words))
+                .child(div().min_w_0().says(words))
                 .child(
                     icon_button("dismiss-problem", "close", cx.text("ui.close"))
                         .on_click(move |_, _, cx| {

@@ -32,7 +32,7 @@ use gpui::{
 use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, When, Words, Workspace,
+    CallError, Calls, Loaded, Named, Paints, Sides, When, Words, Workspace,
     parts::{
         column, empty, failed, icon_button, lifted, row, symbol, toast, toast_problem, waiting_rows,
     },
@@ -642,7 +642,7 @@ impl Timeline {
                 .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .child(line(paint.divider_soft))
-                .child(day.clone())
+                .says(day.clone())
                 .child(line(paint.divider_soft))
                 .into_any_element(),
             Some(Row::Replies(count)) => div()
@@ -653,7 +653,7 @@ impl Timeline {
                 .text_size(px(12.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text_with("chat.replies", &[("count", (*count).into())]))
+                .says(cx.text_with("chat.replies", &[("count", (*count).into())]))
                 .named(format!("thread-count {count}"))
                 .into_any_element(),
             Some(Row::Unshared) => div()
@@ -664,7 +664,7 @@ impl Timeline {
                 .text_size(px(12.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("chat.rootNotShared"))
+                .says(cx.text("chat.rootNotShared"))
                 .into_any_element(),
             Some(Row::New) => {
                 let line = row()
@@ -679,15 +679,15 @@ impl Timeline {
                     .font_weight(ows_ui::MEDIUM)
                     .text_color(paint.primary)
                     .child(line(paint.primary))
-                    .child(cx.text("chat.unread"))
+                    .says(cx.text("chat.unread"))
                     .child(line(paint.primary))
                     .named("new-line");
                 // It stands over the words of the messages, not over their pictures.
                 let layout = self.layout();
                 let catchup = self.catchup.as_ref().map(|(catchup, _)| {
                     div()
-                        .pl(px(layout.words()))
-                        .pr(px(layout.edge))
+                        .ps(px(layout.words()))
+                        .pe(px(layout.edge))
                         .child(catchup.clone())
                 });
                 column()
@@ -743,8 +743,8 @@ impl Render for Timeline {
             // In the middle: at the side it would cover what one can do with the last message in sight.
             let floor = row()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .bottom(px(12.))
                 .justify_center();
             // In a narrow thread the tools of the message below would open under it, and take the click as well.
@@ -774,8 +774,8 @@ impl Render for Timeline {
         let edge = |angle: f32| {
             div()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .h(px(20.))
                 .bg(linear_gradient(
                     angle,
@@ -793,7 +793,7 @@ impl Render for Timeline {
             |_, _, _, _| {},
         );
         let draft = self.draft_waits(cx).map(|draft| {
-            let place = div().absolute().top(px(8.)).right(px(24.));
+            let place = div().absolute().top(px(8.)).ends_at(px(24.));
             place.child(draft)
         });
         column()

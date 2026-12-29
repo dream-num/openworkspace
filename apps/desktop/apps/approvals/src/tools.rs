@@ -16,7 +16,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FontWeight, HighlightStyle, IntoElement,
-    Render, ScrollHandle, SharedString, StyledText, Subscription, Window, div, prelude::*, px,
+    Render, ScrollHandle, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Selectable, WindowExt,
@@ -25,7 +25,8 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
+    flow::Rich,
     money::money,
     parts::{
         Waits, Worded, bare, button, chip, column, field, framed, glyph, quiet, row, small_button,
@@ -81,23 +82,23 @@ fn draw_findings(review: &Review, cx: &App) -> Vec<AnyElement> {
     vec![column().child(head).children(issues).into_any_element()]
 }
 /// What is said of something, behind its name.
-fn labelled(name: &str, words: &str) -> StyledText {
+fn labelled(name: &str, words: &str) -> Rich {
     if name.is_empty() {
-        return StyledText::new(words.to_owned());
+        return Rich::new(words.to_owned());
     }
     let name = format!("{name} \u{b7} ");
     let look = HighlightStyle {
         font_weight: Some(FontWeight::BOLD),
         ..Default::default()
     };
-    StyledText::new(format!("{name}{words}")).with_highlights([(0..name.len(), look)])
+    Rich::new(format!("{name}{words}")).with_highlights([(0..name.len(), look)])
 }
 fn bold(words: impl Into<SharedString>) -> Div {
     div()
         .text_size(px(16.))
         .line_height(px(20.))
         .font_weight(FontWeight::BOLD)
-        .child(words.into())
+        .says(words.into())
 }
 /// Whether something has to be put right first. A trial may name another requester, so that one does not count there.
 fn is_blocked(review: &Review, trial: bool) -> bool {
@@ -135,7 +136,7 @@ fn draw_limits(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) ->
     });
     let title = (!changes.is_empty()).then(|| bold(cx.text("approvals.limits.after")));
     let checks = review.limit_checks.iter().map(|check| {
-        let sum = money(check.maximum.amount, Some(&check.maximum.currency), cx);
+        let sum = money(check.maximum.amount, Some(&check.maximum.currency));
         let words = cx.text_with(
             "approvals.limits.ceiling",
             &[("amount", sum.as_ref().into())],
@@ -172,7 +173,7 @@ fn draw_design(
         )
     });
     let changed = match review.changes.is_empty() {
-        true => none.map(|words| div().text_size(px(16.)).child(words)),
+        true => none.map(|words| div().text_size(px(16.)).says(words)),
         false => Some(
             row()
                 .flex_wrap()
@@ -245,7 +246,7 @@ fn draw_rules(review: &Review, names: &Names, window: &mut Window, cx: &mut App)
         row()
             .gap(px(6.))
             .child("\u{2022}")
-            .child(div().min_w_0().child(field.label.clone()))
+            .child(div().min_w_0().says(field.label.clone()))
             .children(asked)
     });
     let others = design.department_overrides.iter().flatten().map(|one| {
@@ -263,9 +264,9 @@ fn draw_rules(review: &Review, names: &Names, window: &mut Window, cx: &mut App)
     line.gap(px(14.))
         .text_size(px(16.))
         .line_height(px(20.))
-        .child(column().pl(px(20.)).children(fields))
+        .child(column().ps(px(20.)).children(fields))
         .child(div().child(late))
-        .child(div().child(cx.text(away)))
+        .child(div().says(cx.text(away)))
         .children(others)
 }
 fn problem(error: &Option<SharedString>, cx: &App) -> Option<Div> {
@@ -273,7 +274,7 @@ fn problem(error: &Option<SharedString>, cx: &App) -> Option<Div> {
         div()
             .relative()
             .text_color(cx.paint().error)
-            .child(words)
+            .says(words)
             .named("problem")
     })
 }
@@ -310,7 +311,7 @@ fn ends(act: impl IntoElement, cx: &App) -> Div {
         .named("cancel");
     row()
         .w_full()
-        .justify_end()
+        .justify_to_end()
         .gap(px(8.))
         .child(cancel)
         .child(act)

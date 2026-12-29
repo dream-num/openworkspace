@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     desk::{Frame, Grid, Laid, Put, Size, Widget, card, mixed, scaled},
     parts::{Waits, button, column, framed, glyph, row, symbol},
 };
@@ -83,7 +83,7 @@ impl Gallery {
             .map(|(at, widget)| {
                 choice(widget.id, cx.text(widget.label), at == self.chosen, cx)
                     .child(symbol(widget.icon).size(px(18.)))
-                    .child(cx.text(widget.label))
+                    .says(cx.text(widget.label))
                     .children(self.size_there(at).map(|_| {
                         let is_empty = self.empty.iter().any(|id| id == widget.id);
                         let sign = if is_empty { "visibility_off" } else { "check" };
@@ -120,7 +120,7 @@ pub fn legend(title: SharedString, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(18.))
         .text_color(cx.paint().on_surface_variant)
-        .child(title)
+        .says(title)
 }
 /// One of several, as a pill.
 fn choice(
@@ -218,7 +218,7 @@ impl Render for Gallery {
             }))
             .child(stage)
             .child(sizes)
-            .child(div().text_color(paint.on_surface_variant).child(about))
+            .child(div().text_color(paint.on_surface_variant).says(about))
     }
 }
 
@@ -313,7 +313,7 @@ fn open(gallery: &Entity<Gallery>, desk: Entity<Desk>, window: &mut Window, cx: 
             .footer(
                 row()
                     .w_full()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .when(is_empty, |foot| {
                         let says =

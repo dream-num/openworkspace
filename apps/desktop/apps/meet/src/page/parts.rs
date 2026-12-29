@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{column, quiet, row, switch, symbol, toast},
     pieces,
 };
@@ -33,7 +33,7 @@ pub fn section(title: impl Into<SharedString>) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
-        .child(title.into())
+        .says(title.into())
 }
 
 /// A choice that is on or off, with what it means under it.
@@ -66,7 +66,7 @@ pub fn switch_line_while(
                 .flex_1()
                 .min_w_0()
                 .gap(px(2.))
-                .child(label.clone())
+                .says(label.clone())
                 .children(hint.map(|hint| quiet(hint, cx))),
         )
         .child(
@@ -111,7 +111,7 @@ pub fn link(
         .cursor_pointer()
         .text_color(cx.paint().primary)
         .hover(|link| link.underline())
-        .child(label)
+        .says(label)
         .on_click(then)
 }
 
@@ -132,7 +132,7 @@ pub fn note(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
                 .flex_none()
                 .text_color(paint.on_surface_variant),
         )
-        .child(div().min_w_0().child(text.into()))
+        .child(div().min_w_0().says(text.into()))
 }
 
 /// Something small that went wrong, in its place.
@@ -141,7 +141,7 @@ pub fn trouble(text: impl Into<SharedString>, cx: &App) -> AnyElement {
         .text_size(px(12.))
         .line_height(px(18.))
         .text_color(cx.paint().error)
-        .child(text.into())
+        .says(text.into())
         .into_any_element()
 }
 

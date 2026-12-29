@@ -7,7 +7,7 @@ use crate::{
 use gpui::{AnyElement, App, Div, FontWeight, Role, SharedString, div, prelude::*, px};
 use ows_api::notifications::attention_list::{Item, PersonalAgent};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{chip, column, quiet, row, sized},
     people::{self, person},
     pieces::app_tile,
@@ -138,7 +138,7 @@ pub fn words(item: &Item, when: &str, cx: &App) -> Div {
                 .flex_wrap()
                 .mt(px(2.))
                 // The room of what the pointer brings.
-                .pr(px(48.))
+                .pe(px(48.))
                 .gap_x(px(6.))
                 .gap_y(px(2.))
                 .child(quiet(format!("{from} \u{b7} {when}"), cx).line_height(px(16.)))

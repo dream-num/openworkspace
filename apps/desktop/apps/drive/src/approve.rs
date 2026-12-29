@@ -34,7 +34,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace,
+    Calls, Named, Paints, Sides, When, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
     formatted::Writing,
     parts::{Waits, bare, button, column, confirm, field, icon_button, quiet, row, symbol, toast},
@@ -463,7 +463,7 @@ impl Render for Approving {
             column()
                 .gap(px(12.))
                 .children(self.problem.clone().map(|text| problem(text, cx)))
-                .child(row().gap(px(8.)).justify_end().child(back).child(on))
+                .child(row().gap(px(8.)).justify_to_end().child(back).child(on))
         };
         let view = cx.entity();
         let busy = self.busy;

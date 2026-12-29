@@ -9,7 +9,7 @@ use crate::{
 use gpui::{AppContext, Context, Div, Entity, ParentElement, Styled, Window, div, px};
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
-    CallError, Loaded, Named, Paints, Words,
+    CallError, Loaded, Named, Paints, Sides, Words,
     parts::{button, column, heading, icon_button, main_head, quiet, row, symbol, toast},
 };
 use std::time::SystemTime;
@@ -143,7 +143,7 @@ impl Meet {
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(cx.text("meet.window.title"))
+                        .says(cx.text("meet.window.title"))
                         .child(quiet(cx.text("meet.window.lead"), cx)),
                 )
                 .child(

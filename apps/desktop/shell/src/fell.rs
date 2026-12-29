@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_computer::reports::Report;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     frame::window_bar,
     parts::{self, Worded, button, card, column, glyph, icon_button, row, small_button, toast},
 };
@@ -69,7 +69,7 @@ impl Render for Fell {
                     toast(cx.text("shell.ended.copied"), window, cx);
                 },
             );
-            let copy = div().absolute().top(px(6.)).right(px(10.)).child(copy);
+            let copy = div().absolute().top(px(6.)).ends_at(px(10.)).child(copy);
             let written = written(report, 200., cx);
             div()
                 .relative()
@@ -98,13 +98,13 @@ impl Render for Fell {
                             .text_size(px(24.))
                             .line_height(px(32.))
                             .font_weight(FontWeight::BOLD)
-                            .child(title),
+                            .says(title),
                     )
                     .child(
                         div()
                             .mt(px(8.))
                             .text_color(paint.on_surface_variant)
-                            .child(cx.text("shell.ended.lead")),
+                            .says(cx.text("shell.ended.lead")),
                     ),
             )
             .child(

@@ -4,7 +4,7 @@ use crate::{Chat, place::RoomPlace, wire::Room};
 use gpui::{App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, px};
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_ui::{
-    Loaded, Named, Route, Words, open,
+    Loaded, Named, Route, Sides, Words, open,
     parts::{Parts, button, column, empty, glyph, quiet, row, symbol},
 };
 
@@ -25,7 +25,7 @@ impl Chat {
         let room = room.clone();
         window.open_dialog(cx, move |dialog, _, cx| {
             let apps = room.mentionable_connectors.iter().flatten().map(|app| {
-                let words = column().flex_1().min_w_0().child(app.name.clone());
+                let words = column().flex_1().min_w_0().says(app.name.clone());
                 row()
                     .relative()
                     .items_start()
@@ -91,7 +91,7 @@ impl Chat {
             ows_ui::parts::framed(dialog, cx.text("chat.appsAndIntegrations"), 480.).child(
                 column()
                     .gap(px(12.))
-                    .items_start()
+                    .items_to_start()
                     .children(shown)
                     .children(nothing)
                     .child(

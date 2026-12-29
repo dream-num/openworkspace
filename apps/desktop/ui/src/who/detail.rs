@@ -10,6 +10,7 @@ use crate::{
     parts::{column, row, sized, waiting},
     people::{Somebody, cover, person},
     route::Route,
+    sides::Sides,
     workspace::{Calls, Loaded, open},
 };
 use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, px};
@@ -156,7 +157,7 @@ impl Shown {
                 .text_size(px(16.))
                 .line_height(px(28.))
                 .font_weight(crate::MEDIUM)
-                .child(title),
+                .says(title),
         );
         Some(
             column()
@@ -214,7 +215,7 @@ impl Shown {
             parts.push(
                 item(("child", hash(&child.id)), child.name.clone(), cx)
                     .on_click(opens)
-                    .child(div().flex_1().min_w_0().child(child.name.clone()))
+                    .child(div().flex_1().min_w_0().says(child.name.clone()))
                     .child(sized("chevron_right", 18.))
                     .relative()
                     .named(format!("subdepartment {}", child.name))
@@ -249,8 +250,8 @@ impl Shown {
             item("members", said, cx)
                 .aria_expanded(unfolded.is_some())
                 .on_click(folds)
-                .child(div().flex_1().child(words))
-                .children(count.map(|count| div().text_color(quiet).child(count.to_string())))
+                .child(div().flex_1().says(words))
+                .children(count.map(|count| div().text_color(quiet).says(count.to_string())))
                 .child(sized(turned, 18.))
                 .relative()
                 .named("members")
@@ -304,7 +305,7 @@ impl Shown {
                 .w_full()
                 .gap(px(8.))
                 .child(face)
-                .child(div().flex_1().min_w_0().child(group.name.clone()));
+                .child(div().flex_1().min_w_0().says(group.name.clone()));
             row_of("group", &group.id, card, shown, cx)
         });
         groups.collect()
@@ -334,7 +335,7 @@ impl Shown {
                         open(route.clone(), window, cx);
                     })
                     .child(face)
-                    .child(div().flex_1().min_w_0().child(name))
+                    .child(div().flex_1().min_w_0().says(name))
                     .relative()
                     .named(format!("common {}", chat.name))
                     .into_any_element(),
@@ -378,7 +379,7 @@ fn member(
         .w_full()
         .gap(px(8.))
         .child(person(id, name.clone(), picture.clone(), 32., cx))
-        .child(div().flex_1().min_w_0().child(name.clone()));
+        .child(div().flex_1().min_w_0().says(name.clone()));
     row_of(kind, id, Card::person(id, name).picture(picture), shown, cx)
 }
 fn row_of(
@@ -410,7 +411,7 @@ fn label(id: &str, cx: &Context<Shown>) -> AnyElement {
         .text_size(px(12.))
         .font_weight(crate::MEDIUM)
         .text_color(cx.paint().on_surface_variant)
-        .child(cx.text(id))
+        .says(cx.text(id))
         .into_any_element()
 }
 fn reads(cx: &Context<Shown>) -> AnyElement {

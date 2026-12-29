@@ -13,6 +13,7 @@ use crate::{
     pick::choice_button,
     route::Route,
     schedule::{Who, scheduled, target},
+    sides::Sides,
     when::When,
     workspace::{Calls, Loaded, Words, Workspace, open},
 };
@@ -203,13 +204,13 @@ impl Collect {
             all.insert(0, (String::new(), cx.text("ui.collect.choose")));
             return line
                 .gap(px(10.))
-                .child(cx.text("ui.collect.project"))
+                .says(cx.text("ui.collect.project"))
                 .child(choice_button("collect-into", &self.chosen, all, choose))
                 .into_any_element();
         };
         let title = div().min_w_0().font_weight(FontWeight::BOLD);
         let name = all[at].1.clone();
-        let line = line.child(title.child(name.clone()).named(format!("into {name}")));
+        let line = line.child(title.says(name.clone()).named(format!("into {name}")));
         if all.len() == 1 {
             return line.into_any_element();
         }
@@ -252,7 +253,7 @@ impl Render for Collect {
             }
             Loaded::Ready(projects) if projects.is_empty() => column()
                 .gap(px(8.))
-                .items_start()
+                .items_to_start()
                 .child(quiet(cx.text("ui.collect.none"), cx))
                 .child(
                     small_button("to-projects")
@@ -271,7 +272,7 @@ impl Render for Collect {
             .gap(px(12.))
             .child(
                 column()
-                    .items_start()
+                    .items_to_start()
                     .gap(px(8.))
                     .p(px(12.))
                     .rounded(px(8.))
@@ -287,7 +288,7 @@ impl Render for Collect {
                             .w_full()
                             .max_h(px(200.))
                             .overflow_y_scroll()
-                            .child(said.clone()),
+                            .says(said.clone()),
                     ),
             )
             .child(quiet(

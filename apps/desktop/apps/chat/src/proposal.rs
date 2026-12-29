@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     open_link,
     parts::{Waits, Worded, chip, column, glyph, quiet, row, small_button},
@@ -204,7 +204,7 @@ impl Timeline {
                             div()
                                 .text_size(px(13.))
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(time),
+                                .says(time),
                         )
                         .child(quiet(votes, cx)),
                 )
@@ -258,7 +258,7 @@ impl Timeline {
         let time = div()
             .text_size(px(13.))
             .font_weight(ows_ui::MEDIUM)
-            .child(time);
+            .says(time);
         foot(time, row().children(join), cx)
     }
 }

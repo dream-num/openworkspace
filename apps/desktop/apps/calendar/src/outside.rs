@@ -24,7 +24,7 @@ use ows_api::calendar::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, Sides, When, Words,
     checkbox::Checkbox,
     open_link,
     parts::{
@@ -642,7 +642,7 @@ impl Outside {
 
 impl Render for Outside {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let head = |id: &str| div().font_weight(FontWeight::BOLD).child(cx.text(id));
+        let head = |id: &str| div().font_weight(FontWeight::BOLD).says(cx.text(id));
         let (accounts_head, new_head) = (
             head("calendar.coex.connectedAccounts"),
             head("calendar.coex.connectNew"),
@@ -675,7 +675,7 @@ impl Render for Outside {
         let note = self
             .note
             .clone()
-            .map(|text| div().relative().child(text).named("outside-note"));
+            .map(|text| div().relative().says(text).named("outside-note"));
         column()
             .id("outside")
             .relative()

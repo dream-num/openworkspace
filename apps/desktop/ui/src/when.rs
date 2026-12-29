@@ -1,7 +1,12 @@
 //! Times as the person reads them: in their time zone, language and clock. Everything the server sends is milliseconds
 //! since 1970, and a plain date where a day is meant.
 
-use crate::{Workspace, texts::Language};
+pub use crate::formats::Form;
+use crate::{
+    Workspace,
+    formats::{self, Format, Wide},
+    texts::Language,
+};
 use gpui::{App, SharedString};
 use jiff::{
     Timestamp, ZonedDateTime,
@@ -14,6 +19,8 @@ use jiff::{
 pub struct Clock {
     pub zone: TimeZone,
     pub language: Language,
+    /// The format region that somebody chose. Without one, dates and numbers follow the language, as on the page.
+    pub region: Option<&'static Format>,
     pub twelve_hours: bool,
     /// The day their week begins with.
     pub first_day: Weekday,
@@ -21,17 +28,13 @@ pub struct Clock {
     pub fixed: Option<Timestamp>,
 }
 
-/// The days of the week in Chinese, from Monday.
-const WEEKDAYS: [&str; 7] = [
-    "\u{4e00}", "\u{4e8c}", "\u{4e09}", "\u{56db}", "\u{4e94}", "\u{516d}", "\u{65e5}",
-];
-
 impl Clock {
     pub fn new(language: Language) -> Self {
         Self {
             zone: TimeZone::system(),
             language,
-            twelve_hours: language == Language::English,
+            region: None,
+            twelve_hours: formats::of(language.tag()).twelve,
             first_day: Weekday::Sunday,
             fixed: None,
         }
@@ -63,14 +66,19 @@ impl Clock {
             .to_zoned_datetime(self.zone.clone())
     }
 
-    fn write(&self, time: &ZonedDateTime, english: &str, chinese: &str) -> String {
-        let pattern = match self.language {
-            Language::English => english,
-            Language::Chinese => chinese,
-        };
-        let weekday = WEEKDAYS[time.weekday().to_monday_zero_offset() as usize];
-        time.strftime(&pattern.replace("%W", &format!("\u{661f}\u{671f}{weekday}")))
-            .to_string()
+    /// How dates and numbers are written for the person.
+    pub fn format(&self) -> &'static Format {
+        self.region
+            .unwrap_or_else(|| formats::of(self.language.tag()))
+    }
+    /// A date in one of the forms there are.
+    pub fn say(&self, date: Date, form: Form) -> String {
+        self.format().date(date, form)
+    }
+    /// A form of a date, or the other one where its year is not this one.
+    fn say_with_year(&self, date: Date, form: Form, with_year: Form) -> String {
+        let is_now = date.year() == self.now().year();
+        self.say(date, if is_now { form } else { with_year })
     }
 
     /// `9:46 PM`, or `21:46`.
@@ -84,45 +92,25 @@ impl Clock {
     /// The time as the language has it alone, whatever hours the person counts: `9:46 AM`, `09:46`. The page tells the
     /// time at another's place so.
     pub fn told(&self, time: &ZonedDateTime) -> String {
-        self.write(time, "%-I:%M %p", "%H:%M")
+        let format = self.format();
+        format.even_time(time.time(), format.twelve)
     }
 
     /// `Dec 23, 2026`, with its year whichever it is.
     pub fn dated(&self, date: Date) -> String {
-        let time = date
-            .to_zoned_datetime(TimeZone::UTC)
-            .expect("a day has a midnight in UTC");
-        self.write(&time, "%b %-d, %Y", "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}")
+        self.say(date, Form::Dated)
     }
     /// `Dec 23`, with the year where it is another.
     pub fn date(&self, ms: i64) -> String {
         self.date_of(self.at(ms).date())
     }
     pub fn date_of(&self, date: Date) -> String {
-        let time = date
-            .to_zoned_datetime(TimeZone::UTC)
-            .expect("a day has a midnight in UTC");
-        if date.year() == self.now().year() {
-            self.write(&time, "%b %-d", "%-m\u{6708}%-d\u{65e5}")
-        } else {
-            self.dated(date)
-        }
+        self.say_with_year(date, Form::Day, Form::Dated)
     }
 
     /// `Wednesday, December 23`.
     pub fn day_of(&self, date: Date) -> String {
-        let time = date
-            .to_zoned_datetime(TimeZone::UTC)
-            .expect("a day has a midnight in UTC");
-        if date.year() == self.now().year() {
-            self.write(&time, "%A, %B %-d", "%-m\u{6708}%-d\u{65e5}%W")
-        } else {
-            self.write(
-                &time,
-                "%A, %B %-d, %Y",
-                "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}%W",
-            )
-        }
+        self.say_with_year(date, Form::WholeDay, Form::WholeDated)
     }
 
     /// The day a message was written on: today, yesterday, or its date.
@@ -137,54 +125,38 @@ impl Clock {
 
     /// `Mon`, or the word for Monday; `narrow` is its one letter, for a column a letter wide.
     pub fn weekday(&self, day: Weekday, narrow: bool) -> String {
-        let at = day.to_monday_zero_offset() as usize;
-        match self.language {
-            Language::English => {
-                let name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][at];
-                if narrow { &name[..1] } else { name }.to_owned()
-            }
-            Language::Chinese if narrow => WEEKDAYS[at].to_owned(),
-            Language::Chinese => format!("\u{5468}{}", WEEKDAYS[at]),
-        }
+        let wide = if narrow { Wide::Letter } else { Wide::Short };
+        self.format().weekday(day, wide).to_owned()
     }
-
     /// `Monday`, whole, where a day of the week is chosen.
     pub fn weekday_name(&self, day: Weekday) -> String {
-        // The year 2024 began with a Monday.
-        let day = Date::constant(2024, 1, 1 + day.to_monday_zero_offset());
-        let time = day
-            .to_zoned_datetime(TimeZone::UTC)
-            .expect("a day has a midnight in UTC");
-        self.write(&time, "%A", "%W")
+        self.format().weekday(day, Wide::Whole).to_owned()
     }
     /// `December 2026`, or `December` alone where the year is said already.
     pub fn month_of(&self, date: Date, with_year: bool) -> String {
-        let time = date
-            .to_zoned_datetime(TimeZone::UTC)
-            .expect("a day has a midnight in UTC");
-        if with_year {
-            self.write(&time, "%B %Y", "%Y\u{5e74}%-m\u{6708}")
+        let form = if with_year {
+            Form::MonthOfYear
         } else {
-            self.write(&time, "%B", "%-m\u{6708}")
-        }
+            Form::Month
+        };
+        self.say(date, form)
     }
 
     /// `December 27, 2026`.
     pub fn dated_in_full(&self, date: Date) -> String {
-        match self.language {
-            Language::English => date.strftime("%B %-d, %Y").to_string(),
-            Language::Chinese => self.dated(date),
-        }
+        self.say(date, Form::LongDated)
     }
     /// The months some days are of: `December 2026 \u{2013} January 2027`.
     pub fn months(&self, first: Date, last: Date) -> String {
-        let write = |date: Date, form: &str| date.strftime(form).to_string();
-        let (from, to) = match self.language {
-            Language::English if first.year() == last.year() => ("%B", "%B %Y"),
-            Language::English => ("%B %Y", "%B %Y"),
-            Language::Chinese => ("%Y/%-m", "%Y/%-m"),
+        let tag = self.format().tag.as_str();
+        let (from, to) = if tag.starts_with("zh") {
+            let short = |date: Date| date.strftime("%Y/%-m").to_string();
+            (short(first), short(last))
+        } else {
+            let is_said = tag.starts_with("en") && first.year() == last.year();
+            (self.month_of(first, !is_said), self.month_of(last, true))
         };
-        format!("{} \u{2013} {}", write(first, from), write(last, to))
+        format!("{from} \u{2013} {to}")
     }
 
     /// The days from one date to another: `Dec 20 – 26`, `Dec 28 – Jan 3`.
@@ -193,50 +165,42 @@ impl Clock {
         let same_month = (first.year(), first.month()) == (last.year(), last.month());
         if first == last {
             self.date_of(first)
-        } else if self.language == Language::English && same_month {
+        } else if self.format().tag == "en-US" && same_month {
             let end = if last.year() == year {
                 String::new()
             } else {
                 format!(", {}", last.year())
             };
-            format!("{} \u{2013} {}{end}", first.strftime("%b %-d"), last.day())
+            format!(
+                "{} \u{2013} {}{end}",
+                self.say(first, Form::Day),
+                last.day()
+            )
         } else {
             format!("{} \u{2013} {}", self.date_of(first), self.date_of(last))
         }
     }
 
-    /// A time of the day where no date is meant: `9:30 AM`, or `09:30`.
+    /// A time of the day where no date is meant: `9:30 AM`, or `9:30`.
     pub fn time_as(&self, time: Time) -> String {
-        time.strftime(if self.twelve_hours {
-            "%-I:%M %p"
-        } else {
-            "%-H:%M"
-        })
-        .to_string()
+        self.format().time(time, self.twelve_hours)
+    }
+    /// The same with two figures for every hour of a day of 24.
+    pub fn even_time(&self, time: Time) -> String {
+        self.format().even_time(time, self.twelve_hours)
     }
     /// `9:30 – 10:30 AM`, `09:30 – 10:30`. The page's format writes both hours of a day of 24 with two figures in a
     /// span, and an hour alone as it is said.
     pub fn times(&self, start: Time, end: Time) -> String {
-        let written = |time: Time| {
-            if self.twelve_hours {
-                self.time_as(time)
-            } else {
-                time.strftime("%H:%M").to_string()
-            }
-        };
-        let (from, to) = (written(start), written(end));
-        let same_half = (start.hour() < 12) == (end.hour() < 12);
-        let from = match from.split_once(' ') {
-            Some((from, _)) if same_half => from,
-            _ => &from,
-        };
-        format!("{from} \u{2013} {to}")
+        self.format().times(start, end, self.twelve_hours)
     }
     /// An hour beside a day's grid: `9 AM`, `09:00`.
     pub fn hour(&self, hour: i8) -> String {
-        Time::constant(hour, 0, 0, 0)
-            .strftime(if self.twelve_hours { "%-I %p" } else { "%H:%M" })
-            .to_string()
+        self.format().hour(hour, self.twelve_hours)
+    }
+    /// A date and a time that are written already, beside each other: `Dec 23, 9:46 PM`.
+    pub fn beside(&self, date: &str, time: &str) -> String {
+        self.format().beside(date, time)
     }
 
     /// When something is, in one line: its day and its times, or both days where it ends on another.
@@ -269,28 +233,14 @@ impl Clock {
 
     /// `Dec 23, 9:46 PM`.
     pub fn long(&self, ms: i64) -> String {
-        let join = if self.language == Language::English {
-            ", "
-        } else {
-            " "
-        };
-        format!("{}{join}{}", self.date(ms), self.time(ms))
+        self.beside(&self.date(ms), &self.time(ms))
     }
 
     /// `Dec 23, 2026, 9:46:05 PM`, or with two figures for each hour of a day of 24: the page's `displayDateTime`.
     pub fn exact(&self, ms: i64) -> String {
         let time = self.at(ms);
-        let join = if self.language == Language::English {
-            ", "
-        } else {
-            " "
-        };
-        let hours = if self.twelve_hours {
-            "%-I:%M:%S %p"
-        } else {
-            "%H:%M:%S"
-        };
-        format!("{}{join}{}", self.dated(time.date()), time.strftime(hours))
+        let said = self.format().exact_time(time.time(), self.twelve_hours);
+        self.beside(&self.dated(time.date()), &said)
     }
 }
 
@@ -335,7 +285,7 @@ pub fn length(seconds: i64) -> String {
     }
 }
 
-/// A file's size, in the units both languages use.
+/// A file's size, in the units every language uses.
 pub fn size(bytes: i64) -> String {
     let units = ["B", "KB", "MB", "GB", "TB"];
     let (mut size, mut unit) = (bytes.max(0) as f64, 0);
@@ -343,11 +293,9 @@ pub fn size(bytes: i64) -> String {
         size /= 1024.;
         unit += 1;
     }
-    if unit == 0 || size >= 10. {
-        format!("{size:.0} {}", units[unit])
-    } else {
-        format!("{size:.1} {}", units[unit])
-    }
+    let places = usize::from(unit > 0 && size < 10.);
+    let size = formats::numbers().number(&format!("{size:.places$}"));
+    format!("{size} {}", units[unit])
 }
 
 #[cfg(test)]

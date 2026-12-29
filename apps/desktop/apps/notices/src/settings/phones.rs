@@ -10,7 +10,7 @@ use ows_api::notifications::{
     subscription_list::Subscription as FileRule,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words,
     checkbox::Checkbox,
     open,
     parts::{Worded, column, failed, quiet, row, small_button, toast, toast_problem, waiting_rows},
@@ -82,7 +82,7 @@ impl Settings {
         };
         let allowed = kept.push_allowed;
         let cell = || div().flex_none().w(px(140.));
-        let head = |id: &str| div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
+        let head = |id: &str| div().font_weight(ows_ui::MEDIUM).says(cx.text(id));
         let head = row()
             .py(px(8.))
             .child(head("notices.apps.app").flex_1())
@@ -138,7 +138,7 @@ impl Settings {
             let listed = div().relative().child(listed).named(format!("list {app}"));
             let line = row()
                 .min_h(px(40.))
-                .child(div().flex_1().min_w_0().child(name))
+                .child(div().flex_1().min_w_0().says(name))
                 .child(cell().child(row().child(listed)))
                 .child(cell().child(row().child(pushed)));
             lines.push(line.into_any_element());
@@ -156,7 +156,7 @@ impl Settings {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
             Loaded::Ready(devices) if devices.is_empty() => div()
-                .child(cx.text("notices.devices.none"))
+                .says(cx.text("notices.devices.none"))
                 .into_any_element(),
             Loaded::Ready(devices) => {
                 let devices = devices.clone();
@@ -220,9 +220,9 @@ impl Settings {
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
-            Loaded::Ready(files) if files.is_empty() => div()
-                .child(cx.text("notices.files.none"))
-                .into_any_element(),
+            Loaded::Ready(files) if files.is_empty() => {
+                div().says(cx.text("notices.files.none")).into_any_element()
+            }
             Loaded::Ready(files) => {
                 let files = files.clone();
                 let lines = files.into_iter().map(|file| {

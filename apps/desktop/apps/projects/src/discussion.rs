@@ -18,7 +18,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, When, Words, Workspace,
+    Calls, Loaded, Named, Off, Paints, Sides, When, Words, Workspace,
     cut::cut,
     fields::{Offer, select},
     parts::{Pressed, area, column, glyph, icon_button, quiet, row, symbol},
@@ -381,11 +381,11 @@ impl Discussion {
                 div()
                     .text_size(px(16.))
                     .font_weight(FontWeight::MEDIUM)
-                    .child(cx.text("projects.updates.comment")),
+                    .says(cx.text("projects.updates.comment")),
             )
             .child(
                 row()
-                    .mr(px(-10.))
+                    .me(px(-10.))
                     .gap(px(4.))
                     .child(follow(&self.prefs, &goal.id, "task", &self.id, cx))
                     .children(submit),
@@ -418,7 +418,7 @@ impl Discussion {
             column()
                 .gap(px(2.))
                 .child(row().gap(px(8.)).child(who).children(when))
-                .child(div().child(one.text.clone()))
+                .child(div().says(one.text.clone()))
         });
         let lines = lines.collect::<Vec<_>>();
         Some(column().gap(px(8.)).child(head).children(lines))
@@ -477,7 +477,7 @@ impl Discussion {
                     .child(quiet(cx.short(one.sent_at), cx).flex_1())
                     .children(submit),
             )
-            .child(div().child(words))
+            .child(div().says(words))
             .named(format!("said {}", one.text))
             .into_any_element()
     }

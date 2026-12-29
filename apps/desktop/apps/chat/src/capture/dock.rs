@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Route, Sides, Words, Workspace,
     capture::roll::{self, Roll, Step, rolls},
     open,
     parts::{SIDE, Worded, glyph, icon_button, lifted, row, small_button},
@@ -152,11 +152,11 @@ impl Render for Dock {
             .child(
                 div()
                     .min_w_0()
-                    .mr(px(8.))
+                    .me(px(8.))
                     // A clock stays on its line. Why it failed may take two.
                     .when(!failed, |words| words.flex_none().whitespace_nowrap())
                     .when(failed, |words| words.py(px(8.)))
-                    .child(words),
+                    .says(words),
             )
             .children(runs.then(|| pause_button(paused, cx)))
             .child(
@@ -169,8 +169,8 @@ impl Render for Dock {
         // Over the middle of what an app shows, beside the rail and the list of the app.
         let place = row()
             .absolute()
-            .left(px(RAIL + SIDE))
-            .right_0()
+            .starts_at(px(RAIL + SIDE))
+            .at_end()
             .bottom(px(16.) + field)
             .px(px(16.))
             .justify_center();

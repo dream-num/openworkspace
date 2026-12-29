@@ -18,7 +18,7 @@ use ows_api::todos::{
     ItemUpdate, ItemUpdateInput, item_list::Item,
 };
 use ows_ui::{
-    Calls, Named, Route, Words, Workspace,
+    Calls, Named, Route, Sides, Words, Workspace,
     collect::collect_task,
     open,
     parts::{
@@ -256,7 +256,7 @@ impl Todos {
                 let icon = symbol("drive_file_move")
                     .size(px(18.))
                     .my(px(6.))
-                    .mr(px(6.));
+                    .me(px(6.));
                 let (this, item, lists) = (this.clone(), item.clone(), lists.clone());
                 let label = cx.text("todos.moveToList");
                 let to = move |menu: PopupMenu, _: &mut Window, _: &mut Context<PopupMenu>| {

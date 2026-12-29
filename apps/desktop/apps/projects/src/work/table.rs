@@ -19,6 +19,7 @@ use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
     Named, Paints, main_key,
     parts::{measured, wheeled},
+    sides,
 };
 
 use self::{
@@ -597,6 +598,7 @@ impl WorkTable {
 
 impl Render for WorkTable {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let _fixed = sides::fixed();
         let paint = cx.paint();
         self.window = f32::from(ows_ui::frame::inner(window).size.height);
         if !cx.has_active_drag() {
@@ -643,6 +645,7 @@ impl Render for WorkTable {
             .size_0()
         });
         div()
+            .text_left()
             .relative()
             .w_full()
             .rounded(px(10.))

@@ -24,7 +24,7 @@ use gpui_component::{
 };
 use jiff::{civil::Date, tz::TimeZone};
 use ows_ui::{
-    Loaded, MEDIUM, Named, Route, When, Words,
+    Loaded, MEDIUM, Named, Route, Sides, When, Words,
     desk::{
         Act, Actions, Frame, Size, Tile, Tints, Write, Wrote, act, body, problem, says, u, waits,
     },
@@ -507,7 +507,7 @@ impl Render for Agenda {
                 }
                 let date = self.chosen.unwrap_or(today);
                 let plan = self.draw_plan(&scene, date, cx);
-                let both = div().flex().size_full().min_h_0();
+                let both = div().along().size_full().min_h_0();
                 shown.child(if frame.compact {
                     both.flex_col()
                         .gap(u(12.))

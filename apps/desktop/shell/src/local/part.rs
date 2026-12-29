@@ -17,7 +17,7 @@ use ows_api::organization::{
     StarterpackList, StarterpackListInput, StarterpackRemove, StarterpackRemoveInput,
 };
 use ows_ui::{
-    Calls, Named, Words,
+    Calls, Named, Sides, Words,
     checkbox::Checkbox,
     offer::leave,
     parts::{Ask, Worded, column, confirm, progress, quiet, row, small_button, toast},
@@ -183,7 +183,7 @@ impl LocalPart {
                 column()
                     .gap(px(8.))
                     .py(px(12.))
-                    .child(title)
+                    .says(title)
                     .child(bar)
                     .child(quiet(words, cx))
                     .into_any_element()
@@ -259,7 +259,7 @@ impl LocalPart {
                 });
                 column()
                     .gap(px(16.))
-                    .child(cx.text(lead))
+                    .says(cx.text(lead))
                     .children(tick)
                     .into_any_element()
             },

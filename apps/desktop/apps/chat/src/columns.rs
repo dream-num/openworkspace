@@ -8,9 +8,10 @@ use gpui::{
     SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{column, empty, heading, icon_button, main_head, row},
+    sides,
 };
 use serde::{Deserialize, Serialize};
 
@@ -164,21 +165,21 @@ impl Chat {
     /// The edge of what stands beside the conversation, which it is drawn wider by.
     pub fn pane_grip(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let grip = self.grip(Column::Pane, cx);
-        grip.left(px(-GRIP / 2.)).named("pane-grip")
+        grip.starts_at(px(-GRIP / 2.)).named("pane-grip")
     }
     /// Hears over the whole of Chat how a column is drawn wider.
     pub fn with_grips(whole: Div, cx: &mut Context<Self>) -> Div {
         whole
             .on_drag_move(cx.listener(|this, drag: &DragMoveEvent<Grip>, _, cx| {
                 let (at, column) = (drag.event.position.x, drag.drag(cx).0);
-                let before = at - drag.bounds.left();
+                let before = sides::after_start(at, drag.bounds);
                 let wide = match column {
                     Column::Groups => GROUPS.hold(before),
                     Column::List => {
                         let groups = this.taken.groups.unwrap_or_default();
                         this.taken.limits.hold(before - groups)
                     }
-                    Column::Pane => this.aside.1.hold(drag.bounds.right() - at),
+                    Column::Pane => this.aside.1.hold(sides::before_end(at, drag.bounds)),
                 };
                 this.columns.draw(column, wide);
                 cx.notify();
@@ -201,7 +202,7 @@ impl Chat {
             .flex_none()
             .h_full()
             .bg(paint.surface)
-            .border_r_1()
+            .border_e_1()
             .border_color(paint.outline_variant)
             .child(self.list(taken, cx));
         let over = (self.over && taken.groups.is_none()).then(|| {
@@ -209,10 +210,10 @@ impl Chat {
                 .w(px(self.columns.groups))
                 .absolute()
                 .top_0()
-                .left_0()
+                .at_start()
                 .bottom_0()
                 .occlude()
-                .border_r_1()
+                .border_e_1()
                 .border_color(paint.outline_variant)
                 .shadow_lg()
                 .on_mouse_down_out(cx.listener(|this, _, _, cx| {
@@ -221,7 +222,7 @@ impl Chat {
                 }))
         });
         let place =
-            |grip: Stateful<Div>, at: Pixels, name| grip.left(at - px(GRIP / 2.)).named(name);
+            |grip: Stateful<Div>, at: Pixels, name| grip.starts_at(at - px(GRIP / 2.)).named(name);
         let edges = taken
             .groups
             .map(|wide| place(self.grip(Column::Groups, cx), wide, "groups-grip"));
@@ -282,8 +283,8 @@ impl Chat {
             .named("new-chat");
         let absent = self.book.read(cx).absent;
         let head = main_head(cx)
-            .pl(px(10.))
-            .pr(px(10.))
+            .ps(px(10.))
+            .pe(px(10.))
             .gap(px(4.))
             .child(lead)
             .child(heading(self.group_name(&self.group, cx)).flex_1())

@@ -17,7 +17,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, Workspace,
+    Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     fields::hint,
     files,
     parts::{
@@ -339,7 +339,7 @@ impl Profile {
                 .gap(px(6.))
                 .text_color(paint.on_surface_variant)
                 .child(symbol("lock").size(px(16.)))
-                .child(cx.text("shell.profile.managedByOrg"))
+                .says(cx.text("shell.profile.managedByOrg"))
         };
         row()
             .gap(px(14.))
@@ -415,7 +415,7 @@ impl Profile {
                 let field = input(state, cx).disabled(off).aria_label(label.clone());
                 column()
                     .gap(px(6.))
-                    .child(div().font_weight(ows_ui::MEDIUM).child(label))
+                    .child(div().font_weight(ows_ui::MEDIUM).says(label))
                     .child(div().relative().child(field).named(name))
             };
         let managed = (!who.can_edit_name).then(|| hint(cx.text("shell.profile.managedByOrg"), cx));
@@ -444,7 +444,7 @@ impl Profile {
             .child(div().relative().child(named).named("display-name"))
             .child(div().relative().child(about).named("signature"))
             .when(!self.within, |form| {
-                form.child(row().justify_end().child(save))
+                form.child(row().justify_to_end().child(save))
             })
     }
 }

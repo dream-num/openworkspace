@@ -1,140 +1,19 @@
-//! Takes the words of the page's app from its catalogs, so that both say the same and nothing is written twice: the
-//! app's own texts, and the names and descriptions of every capability, event and input of a step, which are thousands.
-//! What only this client says is in `texts/`.
+//! Takes the words of the page's app from its catalogs, as `page.json` names them, so that both say the same and
+//! nothing is written twice: the app's own texts, who a message goes to and what the other apps are called, and the
+//! names and descriptions of every capability, event and input of a step, which are thousands and apart. What only this
+//! client says is in `texts/`.
 
-use serde_json::{Map, Value};
 use std::{env, fs, path::Path};
 
 const ROOT: &str = "../../../..";
-const WORDS: [(&str, &[&str]); 4] = [
-    ("words.en", &["modules/automation/client/messages.ts"]),
-    (
-        "words.zh-CN",
-        &["modules/automation/client/messages.zh-CN.ts"],
-    ),
-    (
-        "names.en",
-        &[
-            "modules/automation/client/events/messages.ts",
-            "platform/client-core/src/i18n/actions/messages.ts",
-        ],
-    ),
-    (
-        "names.zh-CN",
-        &[
-            "modules/automation/client/events/messages.zh-CN.ts",
-            "modules/automation/client/actions/messages.zh-CN.ts",
-            "modules/automation/client/inputs/messages.zh-CN.ts",
-            "platform/client-core/src/i18n/actions/messages.zh-CN.ts",
-        ],
-    ),
-];
-
-/// What the page says with the texts of every app: who a message goes to, and the names of what is done most.
-const SHARED: [(&str, &str); 2] = [
-    ("words.en", "platform/client-core/src/i18n/messages.ts"),
-    ("words.zh-CN", "platform/client-core/src/i18n/zh-CN.ts"),
-];
-/// A module that is an app has the app's name on the page: its English one is in the app's manifest, `flows.module` has
-/// the others. The module, the name, and where the Chinese one stands.
-const APPS: [(&str, &str, &str, &str); 11] = [
-    ("admin", "Admin", "admin", "admin.app.admin.name"),
-    (
-        "approvals",
-        "Approval Center",
-        "approvals",
-        "approvals.app.approvals.name",
-    ),
-    ("automation", "Studio", "automation", "flows.app.flows.name"),
-    ("files", "Drive", "drive", "drive.app.drive.name"),
-    (
-        "identity",
-        "Permissions & approvals",
-        "identity",
-        "identity.app.agents.name",
-    ),
-    (
-        "localization",
-        "Settings",
-        "localization",
-        "localization.app.settings.name",
-    ),
-    ("media", "Images", "media", "images.app.media.name"),
-    ("meet", "Meet", "meet", "meet.app.meet.name"),
-    (
-        "models",
-        "What of my work was used for learning",
-        "models",
-        "models.app.my-learning.name",
-    ),
-    (
-        "projects",
-        "Projects",
-        "projects",
-        "projects.app.projects.name",
-    ),
-    (
-        "workbench",
-        "Workbench",
-        "workbench",
-        "workbench.app.workbench.name",
-    ),
-];
-/// The apps of the office module, by the kind of file each opens.
-const OFFICE: [(&str, &str); 6] = [
-    ("doc", "Docs"),
-    ("sheet", "Sheets"),
-    ("base", "Smart Tables"),
-    ("slide", "Slides"),
-    ("board", "Whiteboard"),
-    ("smartdoc", "Smart Docs"),
-];
-const RECIPIENTS: &str = "workspace.recipients.";
-const PEOPLE: &str = "workspace.people.";
-const CAPABILITY: &str = "flows.capability.";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    for (name, files) in WORDS {
-        let mut words = Map::new();
-        for file in files {
-            words.extend(texts(file));
+    for part in ["words", "names"] {
+        for language in ows_page::LANGUAGES {
+            let words = ows_page::taken(ROOT, part, language);
+            ows_page::write(&format!("{part}.{language}"), words);
         }
-        for (_, file) in SHARED.iter().filter(|(of, _)| *of == name) {
-            let shared = texts(file).into_iter();
-            let shared = shared.filter_map(|(id, text)| {
-                if id.starts_with(CAPABILITY) {
-                    return Some((id, text));
-                }
-                if let Some(id) = id.strip_prefix(PEOPLE) {
-                    return Some((format!("flows.people.{id}"), text));
-                }
-                let id = id.strip_prefix(RECIPIENTS)?;
-                Some((format!("flows.recipients.{id}"), text))
-            });
-            words.extend(shared);
-        }
-        let named = |english: &str, folder: &str, id: &str| {
-            if name == "words.en" {
-                return Value::from(english);
-            }
-            let mut texts = texts(&format!("modules/{folder}/client/messages.zh-CN.ts"));
-            texts.remove(id).unwrap_or_else(|| panic!("no {id}"))
-        };
-        if name.starts_with("words") {
-            for (module, english, folder, id) in APPS {
-                words.insert(format!("flows.module.{module}"), named(english, folder, id));
-            }
-            for (kind, english) in OFFICE {
-                let id = format!("office.app.{kind}.name");
-                words.insert(
-                    format!("flows.office.{kind}"),
-                    named(english, "office", &id),
-                );
-            }
-        }
-        let out = Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{name}.json"));
-        fs::write(out, Value::Object(words).to_string()).unwrap();
     }
     fs::write(
         Path::new(&env::var("OUT_DIR").unwrap()).join("providers.rs"),
@@ -158,13 +37,4 @@ fn providers() -> String {
         .collect();
     assert!(!marks.is_empty(), "{file} has no marks");
     format!("&[{marks}]")
-}
-
-fn texts(file: &str) -> Map<String, Value> {
-    let catalog = ows_page::read(ROOT, file);
-    let words: Map<_, _> = ows_page::entries(&catalog)
-        .map(|(id, text)| (id.replace("workspace.capability.", CAPABILITY), text.into()))
-        .collect();
-    assert!(!words.is_empty(), "{file} has no texts");
-    words
 }

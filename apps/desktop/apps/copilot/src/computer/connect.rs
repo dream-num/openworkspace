@@ -24,7 +24,7 @@ use ows_harness::{
     runner::{Why, try_out},
 };
 use ows_ui::{
-    Named, Off, Paints, Words,
+    Named, Off, Paints, Sides, Words,
     fields::{panel, problem},
     loading::Bar,
     parts::{Waits, bare, button, column, input, row, symbol, toast},
@@ -419,7 +419,7 @@ impl Connect {
                     .flex_none()
                     .text_color(paint.success),
             )
-            .child(cx.text_with("copilot.computer.signedIn", &version));
+            .says(cx.text_with("copilot.computer.signedIn", &version));
         let new = (!found.trusted).then(|| {
             let given = [
                 ("name", self.kind.name().into()),
@@ -514,7 +514,7 @@ impl Render for Connect {
             .children(self.wrong.clone().map(|wrong| problem(wrong, cx)))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .pt(px(4.))
                     .child(div().relative().child(cancel))

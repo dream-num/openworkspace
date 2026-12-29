@@ -7,7 +7,7 @@ use crate::{
 };
 use gpui::{App, Div, FontWeight, SharedString, Window, div, prelude::*, px, relative};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{chip, column, quiet, row},
     who::{Card, Known, chip as chip_of, told},
 };
@@ -126,15 +126,15 @@ fn draw_step(step: &Step, last: bool, noted: bool, on_notes: OnNotes, cx: &App) 
         .text_size(px(13.))
         .on_click(move |_, window, cx| on_notes(&id, window, cx))
         .named(format!("notes {}", step.label));
-        let words = noted.then(|| quiet(step.notes.join(" \u{b7} "), cx).pl(px(20.)));
-        column().items_start().child(title).children(words)
+        let words = noted.then(|| quiet(step.notes.join(" \u{b7} "), cx).ps(px(20.)));
+        column().items_to_start().child(title).children(words)
     });
     // The line that leads on to the next step.
     let on = (!last).then(|| {
         div()
             .absolute()
             .top(relative(1.))
-            .left(px(24.))
+            .starts_at(px(24.))
             .w(px(2.))
             .h(px(11.))
             .bg(paint.outline_variant)
@@ -190,14 +190,14 @@ pub fn someone(id: &str, name: &str, words: Option<String>, cx: &App) -> Div {
                 .when(words.is_some(), |name| name.flex_none())
                 .child(who_is(id, name, 20., cx)),
         )
-        .children(words.map(|words| div().min_w_0().child(words)))
+        .children(words.map(|words| div().min_w_0().says(words)))
 }
 /// What the names of a step stand in.
 fn pill() -> Div {
     row()
         .max_w_full()
-        .pl(px(3.))
-        .pr(px(10.))
+        .ps(px(3.))
+        .pe(px(10.))
         .py(px(2.))
         .text_size(px(12.))
         .line_height(px(18.))
@@ -287,7 +287,7 @@ fn draw_decision(given: &Decision, cx: &App) -> Div {
             given
                 .comment
                 .as_ref()
-                .map(|words| div().child(words.clone())),
+                .map(|words| div().says(words.clone())),
         )
 }
 
@@ -333,7 +333,7 @@ pub fn draw_comment(comment: &Comment, cx: &App) -> Div {
                 )
                 .child(quiet(dated(comment.created_at, cx), cx).text_size(px(12.))),
         )
-        .child(div().child(comment.body.clone()))
+        .child(div().says(comment.body.clone()))
         .named(format!("comment {}", comment.body))
 }
 

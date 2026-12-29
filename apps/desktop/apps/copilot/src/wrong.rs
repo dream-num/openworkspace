@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    MEDIUM, Named, Off, Paints, Words,
+    MEDIUM, Named, Off, Paints, Sides, Words,
     parts::{column, input, row},
 };
 
@@ -84,7 +84,7 @@ impl Render for Wrong {
                 .aria_label(words.clone())
                 .aria_selected(chosen)
                 .when(!chosen, |chip| chip.font_weight(FontWeight::NORMAL))
-                .child(words)
+                .says(words)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     match this.reasons.contains(reason) {
                         _ if this.busy => {}
@@ -137,7 +137,7 @@ impl Render for Wrong {
                     .line_height(px(16.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface_variant)
-                    .child(title),
+                    .says(title),
             )
             .child(row().flex_wrap().gap(px(6.)).children(chips))
             .child(

@@ -10,7 +10,7 @@ use gpui::{
 use gpui_base::input::InlineToken;
 use ows_api::chat;
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{column, quiet, row, symbol},
     people::{self, Owner, agent, person},
 };
@@ -254,7 +254,7 @@ impl Composer {
                 .when(at == offers.chosen, |line| line.bg(paint.surface_hover))
                 .hover(|line| line.bg(paint.surface_hover))
                 .child(div().w(px(24.)).flex_none().child(picture))
-                .child(div().flex_none().child(name))
+                .child(div().flex_none().says(name))
                 .children(lead.map(|lead| quiet(lead, cx).min_w_0().truncate()))
                 // The field keeps the focus: losing it would close the list before the click arrives.
                 .on_mouse_down(
@@ -278,7 +278,7 @@ impl Composer {
             .occlude()
             .absolute()
             .bottom(gpui::relative(1.))
-            .left(px(0.))
+            .starts_at(px(0.))
             .mb(px(6.))
             .w(px(420.))
             .max_h(px(320.))

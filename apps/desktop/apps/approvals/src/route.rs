@@ -21,7 +21,7 @@ use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, column, field, quiet, row, small_button},
 };
 use serde_json::json;
@@ -243,7 +243,7 @@ impl Designer {
             let words = cx.text_with("approvals.setup.preserved", &[("count", count.into())]);
             let steps = labels.into_iter().enumerate();
             let steps =
-                steps.map(|(at, label)| div().pl(px(12.)).child(format!("{}. {label}", at + 1)));
+                steps.map(|(at, label)| div().ps(px(12.)).child(format!("{}. {label}", at + 1)));
             let steps: Vec<_> = steps.collect();
             let open = small_button("open-route")
                 .ghost()
@@ -273,7 +273,7 @@ impl Designer {
                 .border_1()
                 .border_color(paint.outline_variant)
                 .bg(paint.surface)
-                .child(div().font_weight(FontWeight::BOLD).child(label))
+                .child(div().font_weight(FontWeight::BOLD).says(label))
                 .child(self.draw_target(&format!("{NODES}/{at}"), window, cx))
         });
         let steps: Vec<_> = steps.collect();
@@ -371,7 +371,7 @@ impl Designer {
             let own = self.design.pointer(&own).is_some_and(Value::is_object);
             let route = match own {
                 true => self.draw_canvas(&format!("{path}/chainSpec/nodes"), window, cx),
-                false => div().child(cx.text("approvals.author.inherited")),
+                false => div().says(cx.text("approvals.author.inherited")),
             };
             let remove = small_button(("remove-other", at))
                 .ghost()

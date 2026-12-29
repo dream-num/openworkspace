@@ -31,7 +31,7 @@ use ows_api::{
 };
 use ows_client::workspaces;
 use ows_ui::{
-    Calls, Entry, Named, News, Paints, Route, SettingsPart, Words, Workspace, beside, marks,
+    Calls, Entry, Named, News, Paints, Route, SettingsPart, Sides, Words, Workspace, beside, marks,
     offer::leave,
     open,
     parts::{
@@ -440,7 +440,7 @@ impl Render for Settings {
             .overflow_y_scrollbar()
             .child(column().pb(px(16.)).children(rows));
         div()
-            .flex()
+            .along()
             .size_full()
             .child(
                 side(cx)

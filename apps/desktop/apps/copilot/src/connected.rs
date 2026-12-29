@@ -23,7 +23,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, Workspace,
+    MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, block_with, note, state},
     open,
@@ -106,7 +106,7 @@ fn organization(cx: &App) -> AnyElement {
         .flex_1()
         .min_w_0()
         .gap(px(2.))
-        .child(div().font_weight(MEDIUM).child(title.clone()))
+        .child(div().font_weight(MEDIUM).says(title.clone()))
         .child(says(cx.text("copilot.settings.connected.organizationDesc"), cx).text_size(px(13.)));
     let sign = row()
         .flex_none()
@@ -371,7 +371,7 @@ fn enter(
         .children(models)
         .children(nothing)
         .child(note("info", cx.text("copilot.keys.hint"), Tone::Plain, cx))
-        .child(row().justify_end().child(go))
+        .child(row().justify_to_end().child(go))
 }
 
 /// Asks the service which models the key opens.

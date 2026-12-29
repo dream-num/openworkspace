@@ -22,7 +22,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, When, Words, Workspace, open,
+    Answer, Calls, Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{lifted, quiet, row, tiny_icon_button},
     passage::{FILE, Passage, marked_line},
     pieces::{self, finder},
@@ -422,7 +422,7 @@ impl Finder {
             .text_color(paint.primary)
             .cursor_pointer()
             .hover(|line| line.bg(paint.state_hover))
-            .child(cx.text(text))
+            .says(cx.text(text))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |this, _, window, cx| {
@@ -516,7 +516,7 @@ impl Finder {
                 .role(Role::ListBox)
                 .absolute()
                 .top_full()
-                .right_0()
+                .at_end()
                 .w(px(420.))
                 .mt(px(4.))
                 .py(px(6.))

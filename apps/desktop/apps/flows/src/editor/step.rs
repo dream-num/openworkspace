@@ -20,7 +20,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenuItem},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{base_button, column, large, menu_words, quiet, row, symbol},
 };
 use serde_json::json;
@@ -162,7 +162,7 @@ impl Editor {
         let line = row()
             .w_full()
             .gap(px(8.))
-            .child(div().flex_auto().min_w_0().truncate().child(label.clone()))
+            .child(div().flex_auto().min_w_0().truncate().says(label.clone()))
             .child(symbol("arrow_drop_down").size(px(16.)).flex_none());
         let field = chooses(base_button("move-to field"), cx)
             .h(px(36.))

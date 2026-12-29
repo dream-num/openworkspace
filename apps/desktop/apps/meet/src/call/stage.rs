@@ -16,7 +16,7 @@ use gpui::{
 use ows_api::rtc::call_get::{Agent, Participant};
 use ows_calls::{contract::Source, engine::Track, session::Problem};
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     look::{hsla, over},
     palette::{AVATARS, Paint},
     parts::{column, measured, row, symbol},
@@ -281,7 +281,7 @@ impl Stage {
                         row()
                             .absolute()
                             .top(px(8.))
-                            .right(px(8.))
+                            .ends_at(px(8.))
                             .size(px(28.))
                             .justify_center()
                             .rounded_full()
@@ -294,7 +294,7 @@ impl Stage {
                     div()
                         .absolute()
                         .top(px(8.))
-                        .left(px(8.))
+                        .starts_at(px(8.))
                         .max_w(px((width - 64.).max(60.)))
                         .px(px(8.))
                         .py(px(4.))
@@ -303,7 +303,7 @@ impl Stage {
                         .text_color(paint.on_warning_container)
                         .text_size(px(12.))
                         .line_height(px(16.))
-                        .child(cx.text(why))
+                        .says(cx.text(why))
                 }))
                 .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
                 .named(if shows {
@@ -349,7 +349,7 @@ impl Stage {
                     .absolute()
                     .size_full()
                     .justify_center()
-                    .child(cx.text(why))
+                    .says(cx.text(why))
             }))
             .child(
                 label_of(width)
@@ -442,7 +442,7 @@ impl Stage {
                 .child(
                     div()
                         .absolute()
-                        .right(px(12.))
+                        .ends_at(px(12.))
                         .bottom(px(12.))
                         .rounded(px(CORNER))
                         .shadow_lg()
@@ -490,7 +490,11 @@ impl Stage {
         let line = if below { row() } else { column() };
         let line = line.id("strip").gap(px(GAP)).children(rest);
         let line = if below {
-            line.w_full().h(px(small.1)).flex_none().overflow_x_scroll()
+            line.w_full()
+                .h(px(small.1))
+                .flex_none()
+                .in_order()
+                .overflow_x_scroll()
         } else {
             line.h_full().w(px(small.0)).flex_none().overflow_y_scroll()
         };
@@ -546,7 +550,7 @@ impl Stage {
 fn label_of(width: f32) -> Div {
     row()
         .absolute()
-        .left(px(8.))
+        .starts_at(px(8.))
         .bottom(px(8.))
         .max_w(px((width - 16.).max(40.)))
         .min_h(px(24.))
@@ -601,7 +605,7 @@ pub(super) fn badge(text: SharedString, paint: &Paint) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .font_weight(ows_ui::MEDIUM)
-        .child(text)
+        .says(text)
 }
 /// That this is no person, and what it does.
 fn mark(ai: SharedString, state: &str, paint: &Paint, cx: &App) -> Div {
@@ -609,7 +613,7 @@ fn mark(ai: SharedString, state: &str, paint: &Paint, cx: &App) -> Div {
         .flex_none()
         .gap(px(6.))
         .child(badge(ai, paint))
-        .child(div().text_size(px(12.)).child(cx.text(state)))
+        .child(div().text_size(px(12.)).says(cx.text(state)))
 }
 
 impl Render for Stage {

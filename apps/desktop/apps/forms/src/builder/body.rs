@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, Sizable, button::ButtonVariants, input::Input};
 use ows_ui::{
-    MEDIUM, Named, Off, Paints, Words,
+    MEDIUM, Named, Off, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Worded, column, input, row, sized, small_button, switch, symbol},
 };
@@ -74,7 +74,7 @@ impl Builder {
                 .text_size(px(13.))
                 .line_height(px(16.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(&format!("forms.builder.{text}")))
+                .says(cx.text(&format!("forms.builder.{text}")))
                 .children(icon.map(|(icon, size)| sized(icon, size)));
             match (icon, wide) {
                 // Where nothing but words is asked for the line is dotted, as on paper.
@@ -349,7 +349,7 @@ impl Builder {
                         .border_dashed()
                         .border_color(paint.outline)
                         .text_color(paint.on_surface_variant)
-                        .child(cx.text("forms.runner.otherOption")),
+                        .says(cx.text("forms.runner.otherOption")),
                 )
                 .children(cross)
         });
@@ -539,7 +539,7 @@ impl Builder {
                 .text_size(px(12.))
                 .font_weight(gpui::FontWeight::BOLD)
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(&format!("forms.builder.{heading}")));
+                .says(cx.text(&format!("forms.builder.{heading}")));
             sides.push(
                 column()
                     .flex_1()
@@ -687,7 +687,7 @@ impl Builder {
             .pb(px(8.))
             .text_size(px(12.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text("forms.builder.lineItemsColumnsHint"));
+            .says(cx.text("forms.builder.lineItemsColumnsHint"));
         column()
             .gap(px(8.))
             .child(row().items_end().gap(px(10.)).child(currency).child(hint))
@@ -736,7 +736,7 @@ impl Builder {
                 .gap(px(8.))
                 .max_w(px(420.))
                 .text_size(px(14.))
-                .child(label)
+                .says(label)
                 .child(control)
         };
         let specific = div()
@@ -817,7 +817,7 @@ impl Builder {
             div()
                 .text_size(px(12.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text_with("forms.builder.uploadPolicyHint", size))
+                .says(cx.text_with("forms.builder.uploadPolicyHint", size))
         });
         column()
             .gap(px(14.))

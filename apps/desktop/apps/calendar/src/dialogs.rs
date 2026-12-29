@@ -17,7 +17,7 @@ use ows_api::calendar::{
     calendar_list::Calendar as Shared,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Ask, Worded, button, chip, column, empty, failed, field, input, quiet, row, small_button,
         symbol, toast, waiting_rows,
@@ -37,12 +37,12 @@ pub fn show<V: Render>(
     let done = cx.text("calendar.done");
     window.open_dialog(cx, move |dialog, _, _| {
         let icon = icon.map(|icon| symbol(icon).flex_none().size(px(20.)));
-        let words = div().min_w_0().child(title.clone());
+        let words = div().min_w_0().says(title.clone());
         let head = row().gap(px(8.)).children(icon).child(words);
         ows_ui::parts::framed(dialog, head, width)
             .child(view.clone())
             .footer(
-                row().w_full().justify_end().child(
+                row().w_full().justify_to_end().child(
                     button("done")
                         .primary()
                         .label(done.clone())
@@ -219,7 +219,7 @@ pub fn problem_text(problem: Option<&SharedString>, cx: &gpui::App) -> Option<gp
         div()
             .relative()
             .text_color(ink)
-            .child(text.clone())
+            .says(text.clone())
             .named("problem")
     })
 }

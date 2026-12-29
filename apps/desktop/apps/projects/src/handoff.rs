@@ -15,7 +15,7 @@ use ows_api::projects::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, Words,
     fields::{Offer, select},
     loading,
     parts::{column, quiet, row, symbol},
@@ -232,7 +232,7 @@ impl Render for Handoff {
                 .min_w_0()
                 .gap(px(8.))
                 .child(dot(&only.color, cx))
-                .child(div().min_w_0().truncate().child(only.name.clone()))
+                .child(div().min_w_0().truncate().says(only.name.clone()))
                 .into_any_element()
         } else {
             let offered = stages.iter();
@@ -264,7 +264,7 @@ impl Render for Handoff {
             }
         };
         let again = again.then(|| {
-            row().ml(px(-10.)).child(
+            row().ms(px(-10.)).child(
                 act("handoff-again", cx.text("ui.retry"), cx)
                     .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                     .named("handoff-again"),
@@ -405,7 +405,7 @@ impl Preview {
         column()
             .relative()
             .gap(px(2.))
-            .child(div().font_weight(FontWeight::BOLD).child(one.title.clone()))
+            .child(div().font_weight(FontWeight::BOLD).says(one.title.clone()))
             .child(quiet(when, cx))
             .children(marks)
             .named(format!("moves {}", one.title))
@@ -427,7 +427,7 @@ impl Preview {
                 .disabled(self.offset + PAGE >= found.total)
                 .on_click(cx.listener(|this, _, _, cx| this.turn(PAGE, cx)));
             row()
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .child(back.named("moves-back"))
                 .child(on.named("moves-on"))
         });

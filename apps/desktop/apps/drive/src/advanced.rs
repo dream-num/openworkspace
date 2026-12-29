@@ -17,7 +17,7 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    Named, When, Words,
+    Named, Sides, When, Words,
     fields::{Days, Offer, panel, select, tick},
     parts::{Waits, button, column, field, glyph, input, row},
 };
@@ -342,7 +342,7 @@ impl Render for Advanced {
             )
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(
                         button("reset")
@@ -380,7 +380,7 @@ impl Render for Range {
         let chosen = self.days.read(cx) != (None, None) && self.days.are_in_order(cx);
         column().gap(px(16.)).child(self.days.draw(cx)).child(
             row()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .child(
                     button("clear-days")

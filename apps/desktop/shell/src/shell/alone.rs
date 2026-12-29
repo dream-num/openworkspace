@@ -5,7 +5,7 @@
 use super::{At, Grip, Shell};
 use gpui::{AnyElement, App, Context, Div, Pixels, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Route, Sides, Words, Workspace,
     apart::{alone_at, awake, module_of, opens},
     edge::{GRIP, Limits, Moved, Side, edge},
     workspace::{Neighbor, Opened},
@@ -128,15 +128,15 @@ impl Shell {
         // The page of a document takes what the pointer does over it, so that the edge lies on the app's side.
         let edge = left.as_ref().map(|(app, _, width, limits)| {
             self.company_edge(*app, *width, *limits, cx)
-                .left(*width - px(GRIP - 2.))
+                .starts_at(*width - px(GRIP - 2.))
                 .named("alone-grip")
         });
         let left = left.map(|(_, app, width, _)| {
             let app = div().w(width).flex_none().h_full().child(app);
-            app.border_r_1().border_color(line)
+            app.border_e_1().border_color(line)
         });
         let place = div().flex_1().min_w_0().h_full().child(view);
-        let both = div().relative().flex().size_full();
+        let both = div().relative().along().size_full();
         let both = both.children(left).child(place).children(edge);
         Some(both.into_any_element())
     }

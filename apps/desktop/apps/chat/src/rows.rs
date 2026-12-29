@@ -6,7 +6,7 @@ use gpui::{
     Styled, div, prelude::*, px,
 };
 use ows_ui::{
-    Paints,
+    Paints, Sides,
     parts::{column, quiet, row},
 };
 
@@ -34,7 +34,7 @@ impl Row {
         let end = column()
             .flex_none()
             .min_w(px(44.))
-            .items_end()
+            .items_to_end()
             .when(has_tools, |end| {
                 end.group_hover("line", |end| end.opacity(0.))
             })
@@ -44,7 +44,7 @@ impl Row {
             row()
                 .absolute()
                 .top(px(5.))
-                .right(px(6.))
+                .ends_at(px(6.))
                 .p(px(2.))
                 .rounded(px(8.))
                 .bg(paint.surface)

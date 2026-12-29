@@ -15,7 +15,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Named, Off, Paints, Words,
+    Named, Off, Paints, Sides, Words,
     parts::{Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
 };
@@ -293,7 +293,7 @@ impl Draft {
             .child(quiet(cx.text("chat.spaceAgent.sourcesMeans"), cx))
             .children(sources)
             .children(none)
-            .children(add.map(|add| div().flex().child(add)))
+            .children(add.map(|add| div().along().child(add)))
             .into_any_element()
     }
 
@@ -329,7 +329,7 @@ impl Draft {
             let choice = choice_button("agent-skill", &self.skill, choices, move |id, _, cx| {
                 view.update(cx, |this, cx| this.change(cx, |draft| draft.skill = id));
             });
-            let choice = div().flex().child(choice);
+            let choice = div().along().child(choice);
             field(cx.text("chat.spaceAgent.skillChoose"), choice, cx)
         });
         let more = ows_ui::parts::area(&self.more, cx).off(!may, cx);
@@ -377,7 +377,7 @@ impl Draft {
                     rule.update(cx, |rule, cx| rule.focus(window, cx));
                     this.change(cx, |draft| draft.rules.push(rule));
                 }));
-            div().flex().child(add.named("add-rule"))
+            div().along().child(add.named("add-rule"))
         });
         let welcome = input(&self.welcome, cx).off(!may, cx);
         let welcome = div().relative().child(welcome).named("agent-welcome");
@@ -441,7 +441,7 @@ impl Draft {
             Some(
                 row()
                     .gap(px(12.))
-                    .child(column().flex_1().min_w_0().child(label).children(why))
+                    .child(column().flex_1().min_w_0().says(label).children(why))
                     .child(choice),
             )
         });
@@ -518,7 +518,7 @@ impl Draft {
                     topic.update(cx, |topic, cx| topic.focus(window, cx));
                     this.change(cx, |draft| draft.contacts.push((topic, String::new())));
                 }));
-            div().flex().child(add.named("add-contact"))
+            div().along().child(add.named("add-contact"))
         });
         let list = column()
             .gap(px(8.))
@@ -534,6 +534,6 @@ impl Draft {
 pub fn title(id: &str, cx: &App) -> AnyElement {
     div()
         .font_weight(FontWeight::SEMIBOLD)
-        .child(cx.text(id))
+        .says(cx.text(id))
         .into_any_element()
 }

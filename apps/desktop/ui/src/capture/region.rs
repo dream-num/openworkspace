@@ -3,7 +3,7 @@
 //! screen to nobody, its own window is what one chooses in.
 
 use super::{Over, Picture, Standing, Still, Stills, Trouble, capture};
-use crate::{Named, Words, parts::glyph, parts::row};
+use crate::{Named, Words, parts::glyph, parts::row, sides::Sides};
 use gpui::{
     AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, IntoElement,
     KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels,
@@ -345,7 +345,7 @@ impl Render for Region {
             .text_color(rgb(0xffffff))
             .text_size(px(14.))
             .occlude()
-            .child(div().px(px(10.)).child(cx.text("ui.capture.region.hint")))
+            .child(div().px(px(10.)).says(cx.text("ui.capture.region.hint")))
             .child(
                 button(
                     "capture-whole",

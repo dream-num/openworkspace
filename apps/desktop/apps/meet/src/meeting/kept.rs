@@ -13,7 +13,7 @@ use ows_api::meet::{
     MeetingUpdate, MeetingUpdateInput, meeting_get::Meeting, meeting_update::AutoCapture,
 };
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{column, field, quiet, row, symbol, toast_problem},
     pick::choice_button,
 };
@@ -156,7 +156,7 @@ impl Kept {
         });
         field(
             cx.text("meet.recording.qualityLabel"),
-            div().flex().child(choice_button(
+            div().along().child(choice_button(
                 "capture-quality",
                 &now.unwrap_or("standard".into()),
                 qualities.into(),

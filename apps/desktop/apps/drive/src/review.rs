@@ -18,7 +18,7 @@ use ows_api::drive::{
     file_versions::{Approval as Stamp, Step, Version},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
     fields::{hint, problem},
     open,
     parts::{
@@ -368,10 +368,10 @@ impl Review {
                 row()
                     .gap(px(8.))
                     .child(symbol("lock").size(px(16.)))
-                    .child(div().font_weight(gpui::FontWeight::BOLD).child(title)),
+                    .child(div().font_weight(gpui::FontWeight::BOLD).says(title)),
             )
             .children(by)
-            .children(note.map(|note| div().child(note)));
+            .children(note.map(|note| div().says(note)));
         if !self.file.capabilities.can_edit {
             return Some(part);
         }
@@ -514,7 +514,7 @@ fn draw_stamp(text: SharedString, cx: &App) -> Div {
                 .mt(px(2.))
                 .text_color(ink),
         )
-        .child(div().flex_1().min_w_0().child(text))
+        .child(div().flex_1().min_w_0().says(text))
 }
 
 /// The editor's own number of a version, which its note carries: `collab:12 · Before the review`.

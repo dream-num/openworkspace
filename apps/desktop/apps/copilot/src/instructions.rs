@@ -15,7 +15,7 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
     cards::{Tone, block, note},
     fields::hint,
@@ -164,7 +164,7 @@ impl Sheet for Instructions {
         let save = press_first("save-instructions", "copilot.profile.save", cx)
             .loading(board.busy)
             .on_click(cx.listener(|board, _, window, cx| save(board, window, cx)));
-        let presses = row().flex_wrap().justify_end().gap(px(8.));
+        let presses = row().flex_wrap().justify_to_end().gap(px(8.));
         let presses = presses.child(import).child(export).child(save);
         let title = cx.text("copilot.profile.title");
         parts.push(

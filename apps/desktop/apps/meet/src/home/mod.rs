@@ -39,6 +39,7 @@ use ows_ui::{
         small_input, symbol,
     },
     pieces::finder,
+    sides,
 };
 
 pub struct Home {
@@ -121,7 +122,7 @@ impl Home {
     /// The keys of the list: up and down go through the meetings, left and right through the days, Escape puts away
     /// what is open.
     fn press(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let step = match event.keystroke.key.as_str() {
+        let step = match sides::arrow(&event.keystroke.key) {
             "up" => -1,
             "down" => 1,
             "escape" if self.open.is_some() => {

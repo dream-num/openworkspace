@@ -8,6 +8,7 @@ use crate::{
     cut::cut,
     parts::{icon_button, main_head, quiet, row},
     pieces::app_mark,
+    sides::Sides,
     workspace::open_in_browser,
 };
 use gpui::{
@@ -77,7 +78,7 @@ impl Head {
         let end = row()
             .occlude()
             .flex_none()
-            .pr(px(8.))
+            .pe(px(8.))
             .gap(px(4.))
             .children(self.actions)
             .children(apart::marks(false, window, cx))
@@ -86,7 +87,7 @@ impl Head {
         if apart::is_apart(window, cx) {
             return apart::bar(cx).child(front).child(end).into_any_element();
         }
-        let head = main_head(cx).pr_0().gap(px(12.));
+        let head = main_head(cx).pe(px(0.)).gap(px(12.));
         head.child(front).child(end).into_any_element()
     }
 }

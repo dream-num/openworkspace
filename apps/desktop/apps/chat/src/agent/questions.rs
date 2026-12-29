@@ -6,7 +6,7 @@ use crate::form::Form;
 use gpui::{Context, IntoElement, ParentElement, Render, Styled, Subscription, Window, px};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Words,
+    Calls, Sides, Words,
     parts::{column, quiet, row, toast_problem},
 };
 use serde_json::{Value, json};
@@ -156,7 +156,7 @@ impl Render for Questions {
                         .child(
                             row()
                                 .gap(px(6.))
-                                .child(entry.question.clone())
+                                .says(entry.question.clone())
                                 .children(mark),
                         )
                         .child(quiet(entry.answer.clone(), cx)),

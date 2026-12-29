@@ -3,7 +3,7 @@
 use super::{Shell, guides::Guide};
 use gpui::{App, Context, Div, FontWeight, Role, SharedString, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints, Route, Workspace,
+    Named, Paints, Route, Sides, Workspace,
     apart::alone_at,
     brand::{self, Link},
     open_link,
@@ -35,7 +35,7 @@ impl Shell {
         let title = div()
             .text_size(px(15.))
             .font_weight(FontWeight::BOLD)
-            .child(title);
+            .says(title);
         let cards = div().grid().grid_cols(columns).gap(px(12.)).children(cards);
         Some(column().gap(px(10.)).child(title).child(cards))
     }
@@ -53,7 +53,7 @@ impl Shell {
             .text_color(paint.on_primary_container)
             .text_size(px(16.))
             .font_weight(FontWeight::BOLD)
-            .child(first);
+            .says(first);
         let away = (!self.holds(&link, cx)).then(|| {
             symbol("open_in_new")
                 .size(px(16.))
@@ -81,7 +81,7 @@ impl Shell {
                     .line_clamp(2)
                     .text_ellipsis()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(label),
+                    .says(label),
             )
             .children(away)
             .named(name)

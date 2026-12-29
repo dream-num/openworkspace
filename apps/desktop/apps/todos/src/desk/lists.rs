@@ -7,7 +7,7 @@ use super::{
 };
 use gpui::{Context, Div, Role, SharedString, Stateful, Window, div, prelude::*};
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     cut::cut,
     desk::{Tints, check, figure, head, note, rings, says, title, u},
     parts::{column, row, symbol},
@@ -74,7 +74,7 @@ impl Tasks {
             .flatten();
         shown.child(mark).child(name).children(when.map(|when| {
             if place == Place::List {
-                return when.mr(u(-10.));
+                return when.me(u(-10.));
             }
             when.opacity(0.).group_hover(group, |when| when.opacity(1.))
         }))
@@ -98,7 +98,7 @@ impl Tasks {
     pub(super) fn draw_lanes(&self, open: &[Task], tints: &Tints, cx: &mut Context<Self>) -> Div {
         let compact = self.frame.compact;
         let (count, gap) = if compact { (2, 24.) } else { (3, 40.) };
-        let mut shown = div().flex().size_full().min_h_0().gap(u(gap));
+        let mut shown = div().along().size_full().min_h_0().gap(u(gap));
         for (at, lane) in lanes(open, self.today).into_iter().take(count).enumerate() {
             let name = cx.text(lane.name);
             let adding = self.adding.as_ref().filter(|(place, _)| *place == at);
@@ -134,7 +134,7 @@ impl Tasks {
                 .child(
                     div()
                         .flex_none()
-                        .ml_auto()
+                        .ms_auto()
                         .child(button.named(format!("add {at}"))),
                 );
             shown = shown.child(
@@ -150,17 +150,17 @@ impl Tasks {
                                 .absolute()
                                 .top_0()
                                 .bottom_0()
-                                .left(u(-gap / 2.))
-                                .border_l_1()
+                                .starts_at(u(-gap / 2.))
+                                .border_s_1()
                                 .border_color(tints.line),
                         )
                     })
                     .child(header)
                     .children(
-                        adding.map(|(_, line)| div().flex().flex_none().child(line.write.clone())),
+                        adding.map(|(_, line)| div().along().flex_none().child(line.write.clone())),
                     )
                     .when(!tasks.is_empty(), |lane| {
-                        lane.child(column().ml(u(-5.)).children(self.draw_rows(
+                        lane.child(column().ms(u(-5.)).children(self.draw_rows(
                             &tasks,
                             Place::Lane,
                             tints,
@@ -201,8 +201,8 @@ impl Tasks {
                 .justify_center()
                 // The page has its padding and its line outside of the 220.
                 .w(u(249.))
-                .pr(u(28.))
-                .border_r_1()
+                .pe(u(28.))
+                .border_e_1()
                 .border_color(tints.line)
                 .child(
                     rings(
@@ -235,9 +235,9 @@ impl Tasks {
                         list.child(title(cx.text("todos.desk.none"), 3, &frame))
                     }),
             )
-            .child(div().flex().flex_none().child(self.line.write.clone()));
+            .child(div().along().flex_none().child(self.line.write.clone()));
         div()
-            .flex()
+            .along()
             .size_full()
             .min_h_0()
             .gap(u(28.))

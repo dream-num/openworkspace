@@ -16,9 +16,10 @@ use gpui::{
     prelude::*, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{Pressed, measured, row, wheeled},
+    sides,
 };
 
 use super::{
@@ -694,6 +695,7 @@ fn bring(scroll: &ScrollHandle, place: Bounds<Pixels>, is_across: bool) {
 
 impl Render for Board {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let _fixed = sides::fixed();
         let paint = cx.paint();
         self.window = f32::from(ows_ui::frame::inner(window).size.height);
         if !cx.has_active_drag() {
@@ -716,7 +718,7 @@ impl Render for Board {
                 .p(px(24.))
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("projects.plan.noResults"))
+                .says(cx.text("projects.plan.noResults"))
         });
         let rows = (0..self.lanes.len()).map(|at| {
             let lane = &self.lanes[at];
@@ -732,6 +734,7 @@ impl Render for Board {
             .w_full()
             .track_focus(&self.focus)
             .id("board")
+            .text_left()
             .key_context("WorkBoard")
             .on_key_down(cx.listener(Self::key))
             .aria_label(label("board", cx))

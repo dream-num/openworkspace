@@ -18,7 +18,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, note},
     checkbox::Checkbox,
@@ -257,8 +257,8 @@ fn settled(name: &'static str, words: SharedString, cx: &App) -> AnyElement {
         .aria_label(words.clone())
         .w_full()
         .h(px(36.))
-        .pl(px(12.))
-        .pr(px(10.))
+        .ps(px(12.))
+        .pe(px(10.))
         .gap(px(8.))
         .rounded(px(4.))
         .border_1()
@@ -320,7 +320,7 @@ fn toggle(
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text(lead))
+            .says(cx.text(lead))
     });
     let tick = Checkbox::new(name)
         .label(cx.text(text))

@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    Answer, Calls, Named, Paints, When, Words, Workspace,
+    Answer, Calls, Named, Paints, Sides, When, Words, Workspace,
     parts::{Waits, Worded, column, quiet, row, small_button, symbol},
 };
 
@@ -219,7 +219,7 @@ impl Timeline {
                 .gap(px(if picks { 8. } else { 6. }))
                 .children(sign)
                 .children(box_of)
-                .child(div().min_w_0().child(words.clone()));
+                .child(div().min_w_0().says(words.clone()));
             let voters = option
                 .voters
                 .iter()
@@ -316,7 +316,7 @@ impl Timeline {
             "chat.poll.votersTotal",
             &[("count", poll.total_voters.into())],
         );
-        let cast = cast.map(|cast| row().justify_end().child(cast));
+        let cast = cast.map(|cast| row().justify_to_end().child(cast));
         let told = self.answered.get(&poll.message_id).cloned();
         let told = told.map(|told| quiet(told, cx).relative().named("poll-told"));
         let sign = ("checklist", cx.paint().on_surface_variant);

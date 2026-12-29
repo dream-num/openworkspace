@@ -15,7 +15,7 @@ use gpui_component::{
     time_field::{TimeField, TimeFieldState},
 };
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     look::over,
     parts::{bare, button, holds, row, symbol},
     pick::People,
@@ -113,8 +113,8 @@ pub fn headline(id: &'static str, state: &Entity<InputState>, window: &Window, c
     let line = div()
         .absolute()
         .bottom_0()
-        .left_0()
-        .right_0()
+        .at_start()
+        .at_end()
         .h(px(if writes { 2. } else { 1. }))
         .bg(if writes { paint.primary } else { paint.outline });
     div()
@@ -143,7 +143,7 @@ pub fn title(id: &'static str, state: &Entity<InputState>, window: &Window, cx: 
         });
     div()
         .relative()
-        .ml(px(-8.))
+        .ms(px(-8.))
         .pb(px(4.))
         .border_b_1()
         .border_color(if writes {
@@ -160,7 +160,7 @@ fn sign(icon: &str, writes: bool, cx: &App) -> Div {
     let paint = cx.paint();
     row()
         .absolute()
-        .right(px(6.))
+        .ends_at(px(6.))
         .top(px(6.))
         .size(px(20.))
         .justify_center()
@@ -242,7 +242,7 @@ pub fn people(
                 .id("says")
                 .absolute()
                 .bottom_0()
-                .left_0()
+                .at_start()
                 .w_full()
                 .h(px(36.))
                 .bg(on.ground)
@@ -324,7 +324,7 @@ pub fn choice_as<T: Clone + PartialEq + 'static>(
             }
             // The component draws a fifth of the look's color while the pointer is elsewhere: it is named again.
             let button = button.custom(filled).bg(ground).rounded(px(4.));
-            button.pl(px(IN)).pr(px(IN + BEHIND))
+            button.ps(px(IN)).pe(px(IN + BEHIND))
         },
     )
 }
@@ -343,8 +343,8 @@ pub fn hue(
     let more = symbol("keyboard_arrow_down")
         .size(px(16.))
         .text_color(paint.on_surface_variant)
-        .ml(px(31.))
-        .mr(px(9.))
+        .ms(px(31.))
+        .me(px(9.))
         .my(px((HIGH - 16.) / 2.));
     let picker = ColorPicker::new(state)
         .small()
@@ -353,7 +353,7 @@ pub fn hue(
         .featured_colors(COLORS.iter().map(|hex| color(hex)).collect());
     let dot = div()
         .absolute()
-        .left(px(9.))
+        .starts_at(px(9.))
         .top(px((HIGH - 18.) / 2.))
         .size(px(18.))
         .rounded_full()

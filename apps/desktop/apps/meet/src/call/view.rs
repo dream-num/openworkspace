@@ -17,7 +17,7 @@ use gpui::{
 use gpui_component::{Sizable, WindowExt, button::ButtonVariants, spinner::Spinner};
 use ows_calls::local::{Choice, Control};
 use ows_ui::{
-    Named, Paints, Route, Words, open,
+    Named, Paints, Route, Sides, Words, open,
     palette::Paint,
     parts::{button, column, measured, row},
     pieces::{app_color, soft_tile},
@@ -320,7 +320,7 @@ impl CallView {
                         div()
                             .max_w(px(420.))
                             .text_color(paint.on_surface_variant)
-                            .child(cx.text("meet.waiting.lead")),
+                            .says(cx.text("meet.waiting.lead")),
                     ),
             )
             .child(
@@ -339,7 +339,7 @@ impl CallView {
     fn enters(&self, cx: &App) -> Div {
         self.quiet_middle(cx)
             .child(Spinner::new().large())
-            .child(cx.text("meet.call.joining"))
+            .says(cx.text("meet.call.joining"))
             .named("joining")
     }
 
@@ -395,7 +395,7 @@ fn large(text: SharedString) -> Div {
         .text_size(px(24.))
         .line_height(px(32.))
         .font_weight(FontWeight::BOLD)
-        .child(text)
+        .says(text)
 }
 
 impl Render for CallView {
@@ -489,7 +489,7 @@ impl CallView {
                 )
             };
         self.quiet_middle(cx)
-            .child(div().max_w(px(420.)).child(cx.text("meet.lobby.elsewhere")))
+            .child(div().max_w(px(420.)).says(cx.text("meet.lobby.elsewhere")))
             .child(
                 row()
                     .gap(px(8.))

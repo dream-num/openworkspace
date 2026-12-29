@@ -15,7 +15,7 @@ use gpui::{
 use jiff::Timestamp;
 use ows_api::calendar::event_list::Occurrence;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     look::over,
     parts::{column, row, symbol},
 };
@@ -53,8 +53,8 @@ impl Calendar {
         self.in_tone(at, bar, cx)
             .h_full()
             .w_full()
-            .pl(px(6.))
-            .pr(px(6.))
+            .ps(px(6.))
+            .pe(px(6.))
             .gap(px(4.))
             .text_size(px(12.))
             .line_height(px(16.))
@@ -98,7 +98,7 @@ impl Calendar {
             .when(!marked, |event| {
                 event
                     .when(hollow, |event| event.border_1())
-                    .border_l(px(EDGE))
+                    .border_s(px(EDGE))
                     .border_color(tone.bar)
             })
             .map(|event| match answered {
@@ -240,8 +240,8 @@ impl Calendar {
     fn draw_edge(&self, held: Held, cx: &mut Context<Self>) -> Div {
         div()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .bottom_0()
             .h(px(7.))
             .cursor_ns_resize()
@@ -424,7 +424,7 @@ impl Calendar {
                     .text_size(px(11.))
                     .font_weight(MEDIUM)
                     .text_color(ink)
-                    .child(cx.text("calendar.tasks.dueWord")),
+                    .says(cx.text("calendar.tasks.dueWord")),
             )
             .child(
                 div()

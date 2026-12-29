@@ -18,7 +18,7 @@ use gpui_component::{
 use jiff::civil::{Date, Time};
 use ows_api::todos::ItemUpdateInput;
 use ows_ui::{
-    Named, Off, Paints, Words, Workspace, open,
+    Named, Off, Paints, Sides, Words, Workspace, open,
     parts::{
         Worded, column, icon_button, main_head, menu_choice, menu_item, quiet, row, small_button,
         switch, symbol,
@@ -67,7 +67,7 @@ fn still(text: impl Into<SharedString>) -> Div {
 /// A sentence with somebody in it, whose card opens.
 fn told(at: &'static str, id: &str, who: &str, name: &str, cx: &App) -> Div {
     let chip = who::chip(at, Card::person(who, name), 20., cx);
-    let chip = div().relative().flex().min_w_0().child(chip);
+    let chip = div().relative().along().min_w_0().child(chip);
     who::told(id, "name", chip.named(format!("who {name}")), vec![], cx)
 }
 /// The value of a property: a button that shows no frame.
@@ -166,7 +166,7 @@ fn people(field: &gpui::Entity<People>, says: SharedString, window: &Window, cx:
                 .id("says")
                 .absolute()
                 .bottom_0()
-                .left_0()
+                .at_start()
                 .w_full()
                 .h(px(36.))
                 .bg(paint.surface)
@@ -200,7 +200,7 @@ pub(super) fn added(
         .relative()
         .h(px(32.))
         .mx(px(-8.))
-        .pl(px(7.))
+        .ps(px(7.))
         .rounded(px(6.))
         .border_1()
         .map(|line| {
@@ -216,7 +216,7 @@ pub(super) fn added(
             Input::new(field)
                 .appearance(false)
                 .small()
-                .pl(px(11.))
+                .ps(px(11.))
                 .text_size(px(14.)),
         )
 }
@@ -389,7 +389,7 @@ impl Detail {
                 .relative()
                 .gap(px(6.))
                 .child(symbol("check").size(px(16.)).text_color(paint.primary))
-                .child(cx.text("todos.acceptedInMeeting"))
+                .says(cx.text("todos.acceptedInMeeting"))
                 .named("accepted")
         });
         let changed = changed.then(|| {
@@ -398,7 +398,7 @@ impl Detail {
                 .items_start()
                 .gap(px(6.))
                 .child(symbol("info").size(px(16.)).flex_none().my(px(2.)))
-                .child(div().min_w_0().child(cx.text("todos.minutesChanged")))
+                .child(div().min_w_0().says(cx.text("todos.minutesChanged")))
                 .named("minutes-changed")
         });
         (accepted.is_some() || changed.is_some()).then(|| {
@@ -466,7 +466,7 @@ impl Detail {
                         this.update(changes, window, cx);
                     }));
                 // Clear of the field above it, and at the edge of the values.
-                div().pt(px(8.)).pb(px(4.)).pl(px(8.)).child(switch)
+                div().pt(px(8.)).pb(px(4.)).ps(px(8.)).child(switch)
             }))
     }
 
@@ -534,7 +534,7 @@ impl Detail {
             .on_click(cx.listener(|_, _, _, cx| cx.emit(Changed::Closed)))
             .named("close-detail");
         main_head(cx)
-            .pr(px(10.))
+            .pe(px(10.))
             .gap(px(4.))
             .child(row().flex_1().children(finish))
             .child(self.draw_menu(cx))

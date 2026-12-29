@@ -22,7 +22,7 @@ use gpui_component::{
     popover::Popover,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     look::over,
     parts::{
         Pressed, Worded, button, column, icon_button, resting, row, small_button, switch, symbol,
@@ -53,18 +53,18 @@ pub(super) fn framed(content: Div, edge: Edge, accent: Hsla, cx: &App) -> Div {
             let inner = inner.rounded_t(px((12. - high).max(0.)));
             outer
                 .rounded(px(12.))
-                .when(square, |outer| outer.rounded_tl(px(0.)))
+                .when(square, |outer| outer.rounded_ts(px(0.)))
                 .bg(accent)
                 .pt(px(high))
                 .child(inner)
         }
         Edge::Start => {
-            let inner = inner.border_y_1().border_r_1().rounded_r(px(12.));
+            let inner = inner.border_y_1().border_e_1().rounded_e(px(12.));
             outer
                 .rounded(px(12.))
                 .bg(accent)
-                .pl(px(5.))
-                .child(inner.rounded_l(px(7.)))
+                .ps(px(5.))
+                .child(inner.rounded_s(px(7.)))
         }
     }
 }
@@ -137,7 +137,7 @@ fn kind_entry(name: &str, icon: &'static str, label: SharedString, is_own: bool)
                     .flex_none()
                     .text_color(paint.on_surface_variant),
             )
-            .child(label.clone())
+            .says(label.clone())
             .named(name.clone())
     })
     .accessibility_label(said)
@@ -148,7 +148,7 @@ fn menu_line(name: &'static str, icon: &str, words: SharedString, cx: &App) -> S
     div()
         .id(name)
         .relative()
-        .flex()
+        .along()
         .items_center()
         .h(px(48.))
         .px(px(16.))
@@ -165,7 +165,7 @@ fn menu_line(name: &'static str, icon: &str, words: SharedString, cx: &App) -> S
                 .size(px(20.))
                 .text_color(paint.on_surface_variant),
         )
-        .child(words)
+        .says(words)
         .named(name)
 }
 
@@ -204,7 +204,7 @@ impl Builder {
                 .children(self.can_edit.then(|| {
                     div()
                         .absolute()
-                        .right(px(12.))
+                        .ends_at(px(12.))
                         .bottom(px(12.))
                         .child(change)
                 }))
@@ -257,7 +257,7 @@ impl Builder {
                 .bg(ground)
                 .text_color(ink)
                 .text_size(px(13.))
-                .child(words)
+                .says(words)
                 .named(if is_done {
                     "form-saved"
                 } else {
@@ -363,7 +363,7 @@ impl Builder {
                         .text_size(px(12.))
                         .text_color(cx.paint().on_surface_variant)
                         .child(symbol("call_split").size(px(16.)))
-                        .child(cx.text("forms.builder.afterSection")),
+                        .says(cx.text("forms.builder.afterSection")),
                 )
                 .child(div().w(px(260.)).max_w_full().child(field))
         });
@@ -413,8 +413,8 @@ impl Builder {
         let narrow = self.is_narrow();
         let side = if narrow { 16. } else { 24. };
         let content = content
-            .pl(px(if is_active { side } else { side + 4. }))
-            .pr(px(side))
+            .ps(px(if is_active { side } else { side + 4. }))
+            .pe(px(side))
             .pb(px(if narrow { 16. } else { 22. }))
             .pt(px(match grip.is_some() {
                 true => 32.,
@@ -468,8 +468,8 @@ impl Builder {
             .id(SharedString::from(format!("grip {id}")))
             .absolute()
             .top_0()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .h(px(30.))
             .flex()
             .items_center()
@@ -590,7 +590,7 @@ impl Builder {
             div()
                 .text_size(px(12.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text("forms.fields.linked"))
+                .says(cx.text("forms.fields.linked"))
         });
         let has_text = question
             .description
@@ -670,8 +670,8 @@ impl Builder {
         let field = soft(button(SharedString::from(format!("kind {id}"))), cx)
             .w_full()
             .h(px(50.))
-            .pl(px(14.))
-            .pr(px(10.))
+            .ps(px(14.))
+            .pe(px(10.))
             .rounded(px(4.))
             .font_weight(gpui::FontWeight::NORMAL)
             .accessibility_label(read)
@@ -853,7 +853,7 @@ impl Builder {
             .aria_label(label.clone())
             .pressed(cx.paint().focus_ring)
             .text_size(px(13.))
-            .child(label)
+            .says(label)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.change_question(&pressed, window, cx, |one| one.required = !is_required);
             }));
@@ -925,7 +925,7 @@ impl Builder {
                 .gap(px(12.))
                 .justify_between()
                 .text_size(px(14.))
-                .child(label)
+                .says(label)
                 .child(div().relative().child(switch).named(name))
         };
         let mut lines: Vec<AnyElement> = vec![];
@@ -1017,7 +1017,7 @@ impl Builder {
             .py(px(6.))
             .text_size(px(12.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text("forms.builder.menuShow"));
+            .says(cx.text("forms.builder.menuShow"));
         column()
             .relative()
             .w(px(320.))

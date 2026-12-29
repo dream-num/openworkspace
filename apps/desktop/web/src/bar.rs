@@ -9,7 +9,7 @@ use gpui_component::{
     Sizable,
     input::{Input, InputEvent, InputState},
 };
-use ows_ui::{Named, Paints, Words, parts};
+use ows_ui::{Named, Paints, Sides, Words, parts};
 use std::time::Duration;
 
 /// How long a wait may be before it is shown, and how long the band takes across: docs/ui/README.md.
@@ -22,7 +22,7 @@ pub(crate) fn loading(cx: &App) -> impl IntoElement + use<> {
     div()
         .absolute()
         .top_0()
-        .left_0()
+        .at_start()
         .w_full()
         .h(px(3.))
         .overflow_hidden()
@@ -38,7 +38,7 @@ pub(crate) fn loading(cx: &App) -> impl IntoElement + use<> {
                     Animation::new(ACROSS).repeat(),
                     move |band, at| {
                         let (left, width) = band_at(at);
-                        band.left(relative(left)).w(relative(width))
+                        band.starts_at(relative(left)).w(relative(width))
                     },
                 ),
         )
@@ -112,8 +112,8 @@ impl Render for Find {
         parts::row()
             .occlude()
             .gap(px(2.))
-            .pl(px(4.))
-            .pr(px(4.))
+            .ps(px(4.))
+            .pe(px(4.))
             .py(px(4.))
             .rounded(px(8.))
             .border_1()
@@ -137,7 +137,7 @@ impl Render for Find {
                 div()
                     .text_size(px(12.))
                     .text_color(paint.error)
-                    .child(cx.text("web.find.none"))
+                    .says(cx.text("web.find.none"))
                     .named("find-none")
             }))
             .child(

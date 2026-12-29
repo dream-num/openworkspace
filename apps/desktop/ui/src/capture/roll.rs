@@ -8,12 +8,12 @@ use super::{
     in_call,
     live::{Live, Way},
 };
-use crate::tip::Tip;
 use crate::{
     Named, Words,
     parts::{glyph, row},
     when,
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     AnyWindowHandle, App, AppContext, Bounds, Context, Entity, Global, IntoElement, MouseButton,
     ParentElement, Render, SharedString, Styled, Subscription, Task, Window, WindowBounds,
@@ -482,8 +482,8 @@ impl Render for Bar {
             row()
                 .id("capture-bar")
                 .size_full()
-                .pl(px(16.))
-                .pr(px(8.))
+                .ps(px(16.))
+                .pe(px(8.))
                 .gap(px(6.))
                 .rounded(px(14.))
                 .bg(rgb(0x1e1f20))

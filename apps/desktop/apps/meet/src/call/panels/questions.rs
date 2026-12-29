@@ -17,7 +17,7 @@ use ows_api::meet::{
     question_list::Question,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{
         Waits, Worded, button, card, chip, column, failed, glyph, icon_button, input, quiet, row,
@@ -240,9 +240,9 @@ impl Questions {
             .child(
                 div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(question.text.clone()),
+                    .says(question.text.clone()),
             )
-            .children(answer.map(|answer| div().child(answer)))
+            .children(answer.map(|answer| div().says(answer)))
             .child(
                 row()
                     .gap(px(6.))

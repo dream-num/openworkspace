@@ -29,7 +29,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Loaded, MEDIUM, Named, Page, Paints, Route, When, Words, open_link,
+    Answer, Calls, Loaded, MEDIUM, Named, Page, Paints, Route, Sides, When, Words, open_link,
     parts::{
         Parts, Worded, bare, button, column, failed, glyph, row, small_button, symbol, tonal,
         waiting_rows,
@@ -394,11 +394,11 @@ impl Suggestion {
                             .items_start()
                             .gap(px(8.))
                             .child("\u{2022}")
-                            .child(div().flex_1().min_w_0().child(words))
+                            .child(div().flex_1().min_w_0().says(words))
                     });
-                    let words = column().pl(px(8.)).children(words);
+                    let words = column().ps(px(8.)).children(words);
                     column()
-                        .items_start()
+                        .items_to_start()
                         .gap(px(8.))
                         .child(review)
                         .child(words)
@@ -501,7 +501,7 @@ impl Suggestion {
             return column().child(text(one, "description").to_owned());
         }
         let days = [("days", days.join(", ").into())];
-        let said = column().child(cx.text_with("agents.assets.method", &days));
+        let said = column().says(cx.text_with("agents.assets.method", &days));
         let Some(outcomes) = preview["outcomes"].as_object() else {
             return said;
         };
@@ -514,7 +514,7 @@ impl Suggestion {
             ),
             ("edited", edited.into()),
         ];
-        let said = said.child(cx.text_with("agents.assets.methodResults", &used));
+        let said = said.says(cx.text_with("agents.assets.methodResults", &used));
         let number = |of: &Value, name: &str| of[name].as_i64().filter(|count| *count != 0);
         let (effort, compared) = (&preview["effort"], &preview["comparison"]);
         let combined = number(effort, "potentialReduction").map(|_| {
@@ -534,7 +534,7 @@ impl Suggestion {
         let name = format!("details {}", text(one, "id"));
         let held = folds
             .is_open(&name)
-            .then(|| column().children(details.into_iter().map(|line| div().child(line))));
+            .then(|| column().children(details.into_iter().map(|line| div().says(line))));
         let words = cx.text("agents.assets.details");
         let more = more(
             name.clone(),
@@ -564,7 +564,7 @@ impl Suggestion {
             .relative()
             .mt(px(12.))
             .gap(px(4.))
-            .justify_end()
+            .justify_to_end()
             .child(div().relative().child(decline))
             .child(div().relative().child(accept))
     }
@@ -703,13 +703,13 @@ impl Suggestion {
         });
         let name = match &source.known {
             None => div()
-                .child(cx.text("agents.assets.unavailable"))
+                .says(cx.text("agents.assets.unavailable"))
                 .into_any_element(),
             Some((Ref { id, .. }, name)) if source.is_file => {
                 let to = format!("#/file/{id}");
                 way_to(format!("source {at}"), name.clone(), to, cx)
             }
-            Some((_, name)) => div().child(name.clone()).into_any_element(),
+            Some((_, name)) => div().says(name.clone()).into_any_element(),
         };
         let versions = source.versions.as_ref().map(|(before, now)| {
             let before = before.iter().map(|before| format!("v{before} \u{2192} "));
@@ -789,7 +789,7 @@ impl Suggestion {
                 .py(px(18.))
                 .text_center()
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(what))
+                .says(cx.text(what))
                 .named("outdated")
         });
         column()
@@ -899,7 +899,7 @@ fn runs(draft: &Value, cx: &App) -> Option<AnyElement> {
             .text_size(px(14.))
             .line_height(px(20.))
             .text_color(paint.on_surface)
-            .child(words)
+            .says(words)
     };
     if varies {
         let words = caption(cx.text("agents.learning.varying"), cx);
@@ -944,7 +944,7 @@ fn rests_on(kind: Kind, one: &Value, files: &[Value], cx: &App) -> Parts {
     let mut parts: Parts = vec![];
     if kind == Kind::Skill && files.len() > 1 {
         let words = cx.text("agents.assets.sourceUse");
-        parts.push(div().child(words).into_any_element());
+        parts.push(div().says(words).into_any_element());
     }
     for (at, file) in files.iter().enumerate() {
         let to = format!("#/file/{}", text(file, "id"));
@@ -990,7 +990,7 @@ fn problem(words: SharedString, cx: &App) -> AnyElement {
         .relative()
         .pb(px(12.))
         .text_color(cx.paint().error)
-        .child(words)
+        .says(words)
         .named("suggestion-problem")
         .into_any_element()
 }
@@ -1011,7 +1011,7 @@ fn created(made: &LearningProposalsDecideOutput, cx: &App) -> Option<AnyElement>
     };
     let title = div()
         .font_weight(MEDIUM)
-        .child(cx.text("agents.learning.skillCreated"));
+        .says(cx.text("agents.learning.skillCreated"));
     let made = column()
         .relative()
         .w_full()
@@ -1022,7 +1022,7 @@ fn created(made: &LearningProposalsDecideOutput, cx: &App) -> Option<AnyElement>
         .rounded(px(8.))
         .bg(paint.surface_container_low)
         .child(title)
-        .child(div().font_weight(MEDIUM).child(name.to_owned()))
+        .child(div().font_weight(MEDIUM).says(name.to_owned()))
         .child(caption(cx.text(whose), cx))
         .named("skill-made");
     Some(made.into_any_element())
@@ -1057,7 +1057,7 @@ impl Render for Suggestion {
                 .relative()
                 .pb(px(12.))
                 .text_color(paint.on_surface_variant)
-                .child(said)
+                .says(said)
                 .named("suggestion-said")
         });
         let body = match &self.found {

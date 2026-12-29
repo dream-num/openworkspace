@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::input::{InputState, TextareaState};
 use ows_api::approvals::{self as api, RequestRemind};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{Ask, area, column, confirm, field, input, row, toast, toast_problem},
     pick::{People, choice_field},
 };
@@ -31,7 +31,7 @@ impl RequestView {
             return;
         };
         let title = SharedString::from(&request.title);
-        let sum = sum_of(request, cx).map(|sum| format!(" \u{b7} {sum}"));
+        let sum = sum_of(request).map(|sum| format!(" \u{b7} {sum}"));
         let again = (request.resubmission_count > 0).then(|| {
             cx.text_with(
                 "approvals.detail.resubmittedCount",
@@ -68,7 +68,7 @@ impl RequestView {
                 let _held = &asked;
                 let first = row()
                     .flex_wrap()
-                    .child(div().font_weight(FontWeight::BOLD).child(title.clone()))
+                    .child(div().font_weight(FontWeight::BOLD).says(title.clone()))
                     .children(sum.clone());
                 let written = div()
                     .relative()
@@ -254,7 +254,7 @@ impl RequestView {
         .careful()
         .width(440.)
         .open(
-            move |_, _| div().child(lead.clone()).into_any_element(),
+            move |_, _| div().says(lead.clone()).into_any_element(),
             move |window, cx| {
                 view.update(cx, |this, cx| {
                     let input = api::RequestRemindInput {
@@ -342,7 +342,7 @@ impl Render for Approver {
             .named("step-label");
         let half = |part: gpui::Div| part.flex_1().min_w(px(180.));
         let place = if self.limited {
-            half(div().child(cx.text("approvals.detail.positionAfter")))
+            half(div().says(cx.text("approvals.detail.positionAfter")))
         } else {
             half(field(cx.text("approvals.detail.addPosition"), place, cx))
         };

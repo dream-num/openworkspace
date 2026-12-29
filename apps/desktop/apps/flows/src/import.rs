@@ -8,7 +8,7 @@ use gpui_component::{
 };
 use ows_api::automation::FlowImport;
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, open,
+    Calls, Named, Paints, Route, Sides, Words, open,
     parts::{Ask, button, column, field, glyph, quiet, row},
 };
 use serde_json::json;
@@ -61,7 +61,7 @@ impl Render for Import {
             .children(
                 self.problem
                     .clone()
-                    .map(|problem| div().text_color(paint.error).child(problem)),
+                    .map(|problem| div().text_color(paint.error).says(problem)),
             )
     }
 }

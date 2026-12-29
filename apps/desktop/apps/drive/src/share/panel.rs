@@ -28,7 +28,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     fields::Offer,
     parts::{column, row},
     share::{Policy, Shared, Then},
@@ -514,19 +514,19 @@ impl Share {
         let said = self.said.then(|| {
             div()
                 .absolute()
-                .left(px(-4.))
+                .starts_at(px(-4.))
                 .bottom(px(40.))
                 .py(px(8.))
                 .px(px(12.))
                 .rounded(px(6.))
                 .bg(paint.inverse_surface)
                 .text_color(paint.on_inverse_surface)
-                .child(cx.text("drive.linkCopied"))
+                .says(cx.text("drive.linkCopied"))
                 .named("link-copied")
         });
         foot()
             .relative()
-            .when(hidden, |foot| foot.justify_end())
+            .when(hidden, |foot| foot.justify_to_end())
             .children(copy)
             .child(
                 filled("done", cx.text("drive.share.done"), false, cx)

@@ -13,7 +13,7 @@ use gpui_component::{
 };
 use ows_client::Store;
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     cut::cut,
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{Pressed, column, count, menu_item, row, symbol},
@@ -346,7 +346,7 @@ impl Shell {
         let lit = move |mark: gpui::StyleRefinement| mark.text_color(paint.on_chrome);
         let over = |right: f32| {
             let count = self.badge(mark.waiting, cx);
-            count.map(|count| count.absolute().top(px(-6.)).left(px(right)))
+            count.map(|count| count.absolute().top(px(-6.)).starts_at(px(right)))
         };
         let tile = |icon| {
             let tile = self.tile(id, large, open, cx).child(icon);
@@ -496,7 +496,7 @@ impl Shell {
         let drawn = (width, Limits::new(NARROW, widest(window)), Side::Before);
         let ink = cx.paint().on_chrome.opacity(0.7);
         edge("rail-edge", label, drawn, ink, Grip::Rail, moved, cx)
-            .left(width - px(GRIP / 2.))
+            .starts_at(width - px(GRIP / 2.))
             .named("rail-edge")
     }
     pub(super) fn draw_rail(&mut self, to: Pixels, window: Pixels, cx: &mut Context<Self>) {

@@ -12,7 +12,7 @@ use gpui_component::{
     input::{Input, InputState},
 };
 use ows_ui::{
-    MEDIUM, Paints,
+    MEDIUM, Paints, Sides,
     look::{Look, over},
     parts::{base_button, column, row, shade, sized, symbol},
     pieces::soft_tile,
@@ -160,7 +160,7 @@ pub(super) fn words(text: impl Into<SharedString>) -> Div {
         .flex_none()
         .text_size(px(13.))
         .line_height(px(18.))
-        .child(text.into())
+        .says(text.into())
 }
 
 /// The file's mark on a tint of its color. The page draws it larger over an editor than the client's other tiles have it.

@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_ui::{
-    Loaded, Named, Paints, Words,
+    Loaded, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     pane::Room,
     parts::{
@@ -215,8 +215,8 @@ impl Mail {
         row()
             .flex_none()
             .h(px(BAR))
-            .pl(px(10.))
-            .pr(px(16.))
+            .ps(px(10.))
+            .pe(px(16.))
             .child(choose)
             .children(acts)
             .child(renew)

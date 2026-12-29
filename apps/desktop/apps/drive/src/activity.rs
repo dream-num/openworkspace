@@ -22,7 +22,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
     fields::problem,
     open_link,
     parts::{
@@ -277,7 +277,7 @@ impl Activity {
             .child(
                 div()
                     .when(new, |title| title.font_weight(FontWeight::BOLD))
-                    .child(notice.title.clone()),
+                    .says(notice.title.clone()),
             )
             .children(notice.body.clone().map(|body| {
                 div()
@@ -285,7 +285,7 @@ impl Activity {
                     .text_ellipsis()
                     .text_size(px(13.))
                     .text_color(paint.on_surface_variant)
-                    .child(body)
+                    .says(body)
             }))
             .on_click(cx.listener(move |this, _, window, cx| {
                 if new {
@@ -317,7 +317,7 @@ impl Activity {
                 line.child(
                     div()
                         .absolute()
-                        .left(px(5.))
+                        .starts_at(px(5.))
                         .top(px(25.))
                         .size(px(6.))
                         .rounded_full()
@@ -452,10 +452,10 @@ impl Activity {
                 .gap(px(8.))
                 .child(
                     div()
-                        .pl(px(10.))
-                        .border_l_2()
+                        .ps(px(10.))
+                        .border_s(px(2.))
                         .border_color(paint.outline_variant)
-                        .child(thread.text.clone()),
+                        .says(thread.text.clone()),
                 )
                 .children(acts)
                 .children(
@@ -533,7 +533,7 @@ impl Render for Activity {
                         .child(
                             div()
                                 .font_weight(FontWeight::BOLD)
-                                .child(cx.text(&format!("drive.day.{day}"))),
+                                .says(cx.text(&format!("drive.day.{day}"))),
                         )
                         .child(
                             card(cx)

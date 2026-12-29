@@ -1,7 +1,7 @@
 //! What is on or off at once, without a button that saves it. The page's: a line around it while it is off, green while
 //! it is on, and a knob whose color goes with either.
 
-use crate::{Paints, look::over};
+use crate::{Paints, look::over, sides::Sides};
 use gpui::{
     App, BoxShadow, ElementId, IntoElement, RenderOnce, SharedString, StyleRefinement, Window, div,
     prelude::*, px,
@@ -107,7 +107,7 @@ impl RenderOnce for Switch {
             .bg(fade(ground))
             .child(
                 div()
-                    .ml(at)
+                    .ms(at)
                     .size(px(16.))
                     .rounded_full()
                     .bg(fade(knob))
@@ -122,7 +122,7 @@ impl RenderOnce for Switch {
         gpui_base::Switch::new(self.id)
             .checked(self.on)
             .disabled(self.off_limits)
-            .flex()
+            .along()
             .items_center()
             .gap(px(10.))
             .rounded_full()
@@ -137,7 +137,7 @@ impl RenderOnce for Switch {
             .child(track)
             .children(
                 self.label
-                    .map(|label| div().text_size(px(14.)).line_height(px(20.)).child(label)),
+                    .map(|label| div().text_size(px(14.)).line_height(px(20.)).says(label)),
             )
             .refine_style(&self.style)
     }

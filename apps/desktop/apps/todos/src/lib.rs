@@ -29,7 +29,7 @@ use ows_api::todos::{
     ListUpdateInput, item_list::Item, list_list::List,
 };
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Paints, Route, When, Words, Workspace,
+    Calls, Entry, Loaded, Named, Page, Paints, Route, Sides, When, Words, Workspace,
     collect::ask_collects,
     lists::Lists,
     mention::Notice,
@@ -465,7 +465,7 @@ impl Todos {
                 let (other, only) = (other.clone(), only.clone());
                 column()
                     .gap(px(12.))
-                    .child(question.clone())
+                    .says(question.clone())
                     .child(
                         row().child(
                             button("only-this")
@@ -691,7 +691,7 @@ impl Todos {
                                 row()
                                     .justify_between()
                                     .pt(px(8.))
-                                    .pr(px(8.))
+                                    .pe(px(8.))
                                     .child(side_section(cx.text("todos.lists")))
                                     .child(new_list),
                             )

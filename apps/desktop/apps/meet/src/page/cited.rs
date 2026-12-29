@@ -4,7 +4,7 @@ use super::parts::link;
 use gpui::{AnyElement, App, IntoElement, ParentElement, SharedString, Styled, div, px};
 use ows_api::meet::sources_list::Citation;
 use ows_ui::{
-    Named, Paints, When, Words, open_link,
+    Named, Paints, Sides, When, Words, open_link,
     parts::{column, quiet, row, symbol},
 };
 
@@ -63,13 +63,13 @@ impl Cited {
             )
             .named(format!("source {title}"))
             .into_any_element(),
-            None => div().child(title).into_any_element(),
+            None => div().says(title).into_any_element(),
         };
         let at = self.at.map(|at| quiet(cx.clock().time(at), cx).flex_none());
         let line = cx.paint().outline_variant;
         let said = (!self.excerpt.is_empty()).then(|| {
             let words = quiet(self.excerpt, cx);
-            words.pl(px(8.)).border_l_2().border_color(line)
+            words.ps(px(8.)).border_s(px(2.)).border_color(line)
         });
         column()
             .gap(px(2.))

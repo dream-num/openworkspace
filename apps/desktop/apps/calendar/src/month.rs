@@ -13,7 +13,7 @@ use gpui::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     parts::{column, row, symbol},
 };
 
@@ -110,7 +110,7 @@ impl Calendar {
         (from <= to).then(|| {
             row()
                 .absolute()
-                .left(relative(from as f32 / across as f32))
+                .starts_at(relative(from as f32 / across as f32))
                 .w(relative((to - from + 1) as f32 / across as f32))
                 .top(px(HEAD))
                 .h(px(LINE - 2.))
@@ -210,7 +210,7 @@ impl Calendar {
             .min_w_0()
             .overflow_hidden()
             .when(!at.is_multiple_of(self.month_columns()), |cell| {
-                cell.border_l_1().border_color(paint.outline_variant)
+                cell.border_s_1().border_color(paint.outline_variant)
             })
             .when(is_weekend(day), |cell| {
                 cell.bg(paint.surface_container.opacity(0.35))
@@ -304,7 +304,7 @@ impl Calendar {
                     .text_size(px(12.))
                     .font_weight(MEDIUM)
                     .hover(|more| more.bg(paint.state_hover))
-                    .child(more)
+                    .says(more)
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.turn(View::Day, day, window, cx);
@@ -351,7 +351,7 @@ impl Calendar {
                     .flex_none()
                     .text_size(px(11.))
                     .text_color(paint.on_surface_variant)
-                    .child(time),
+                    .says(time),
             )
             .child(
                 div()

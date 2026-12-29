@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use std::sync::Once;
 
 /// The names of capabilities, events and inputs, which only a flow that is drawn needs: thousands of words.
-pub fn learn_names() {
+pub fn learn_names(cx: &mut App) {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         ows_ui::texts::add(
@@ -25,6 +25,13 @@ pub fn learn_names() {
             include_str!(concat!(env!("OUT_DIR"), "/names.zh-CN.json")),
         );
     });
+    ows_ui::tongue::also(NAMES, cx);
+}
+const NAMES: &str = "names";
+/// The language that things are named in, and whether the names are here in it.
+pub fn spoken(cx: &App) -> (Language, bool) {
+    let language = cx.language();
+    (language, ows_ui::texts::learned(language, NAMES))
 }
 
 /// `sheetRead` and `sheet.read` as words.

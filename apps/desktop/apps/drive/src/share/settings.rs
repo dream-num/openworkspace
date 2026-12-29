@@ -10,7 +10,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words, beside,
+    Named, Paints, Sides, Words, beside,
     fields::Offer,
     parts::{bare, button, column, row, symbol},
     route::Route,
@@ -201,7 +201,7 @@ impl Share {
                 column()
                     .flex_1()
                     .min_w(px(190.))
-                    .child(label)
+                    .says(label)
                     .children(from.map(|from| under(from, cx)))
                     .children(kept),
             )

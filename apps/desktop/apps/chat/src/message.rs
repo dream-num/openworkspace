@@ -21,7 +21,7 @@ use gpui::{
 };
 use ows_api::chat::{self, message_get::Owner as Owned};
 use ows_ui::{
-    Named, Paints, When, Words, Workspace, kind, open,
+    Named, Paints, Sides, When, Words, Workspace, kind, open,
     parts::{Avatar, Pressed, column, quiet, quiet_cut, row, symbol},
     people::{Face, Owner, agent, person},
     tip::Tip,
@@ -116,7 +116,7 @@ fn sender_name(sender: &chat::message_get::Sender, cx: &App) -> AnyElement {
             .child(who::name("sender", card, cx))
             .named(format!("sender {name}"))
             .into_any_element(),
-        None => shown.child(name).into_any_element(),
+        None => shown.says(name).into_any_element(),
     }
 }
 
@@ -198,9 +198,9 @@ pub fn bubble(ground: Option<Hsla>, at_end: bool) -> Div {
     };
     let body = body.px(px(12.)).py(px(8.)).bg(ground).rounded(px(20.));
     if at_end {
-        body.rounded_br(px(4.))
+        body.rounded_be(px(4.))
     } else {
-        body.rounded_bl(px(4.))
+        body.rounded_bs(px(4.))
     }
 }
 
@@ -244,8 +244,8 @@ pub fn draw(
         // `10:32 AM` is wider than a face. On a second line it would push the next message away.
         let time = quiet(time.clone(), cx)
             .absolute()
-            .left(px(-8.))
-            .right(px(-8.))
+            .starts_at(px(-8.))
+            .ends_at(px(-8.))
             .text_size(px(11.))
             .line_height(px(20.))
             .whitespace_nowrap()
@@ -348,14 +348,14 @@ pub fn draw(
         };
         div()
             .absolute()
-            .left(px(8.))
-            .right(px(8.))
+            .starts_at(px(8.))
+            .ends_at(px(8.))
             .top(px(if headed || flat { 0. } else { -3. }))
             .bottom(px(if flat { 0. } else { 3. }))
             .rounded(px(12.))
             .bg(ground)
             .when(lit, |ground| {
-                ground.border_l_2().border_color(paint.primary)
+                ground.border_s(px(2.)).border_color(paint.primary)
             })
     });
     // Tab reaches a message, and Enter opens there what the right button does. A click leaves the field its focus.
@@ -459,12 +459,12 @@ pub fn draw(
                 )
                 .child(
                     div()
-                        .flex()
+                        .along()
                         .flex_1()
                         .min_w_0()
                         .when(end, Styled::justify_end)
                         // The room behind a bubble that its menu takes.
-                        .when(menu == Menu::Beside, |beside| beside.pr(px(TOOLS + 8.)))
+                        .when(menu == Menu::Beside, |beside| beside.pe(px(TOOLS + 8.)))
                         .child(body),
                 )
                 .children(tools),
@@ -638,7 +638,7 @@ fn gone(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> Div {
         .gap(px(4.))
         .italic()
         .text_color(paint.on_surface_variant)
-        .child(words)
+        .says(words)
         .children(again)
 }
 
@@ -681,8 +681,8 @@ fn quote(timeline: &Timeline, post: &Post, in_bubble: bool, cx: &App) -> Option<
     let body = column()
         .id(SharedString::from(format!("quote {}", post.id)))
         .relative()
-        .pl(px(30.))
-        .pr(px(10.))
+        .ps(px(30.))
+        .pe(px(10.))
         .py(px(10.))
         .line_height(px(20.))
         .map(|quote| match in_bubble {
@@ -696,15 +696,15 @@ fn quote(timeline: &Timeline, post: &Post, in_bubble: bool, cx: &App) -> Option<
         .child(
             div()
                 .absolute()
-                .left(px(10.))
+                .starts_at(px(10.))
                 .top(px(8.))
                 .text_size(px(22.))
                 .line_height(px(28.))
                 .text_color(paint.primary)
                 .child("\u{201c}"),
         )
-        .children(sender.map(|name| div().font_weight(FontWeight::BOLD).child(name)))
-        .child(div().line_clamp(3).text_ellipsis().child(words))
+        .children(sender.map(|name| div().font_weight(FontWeight::BOLD).says(name)))
+        .child(div().line_clamp(3).text_ellipsis().says(words))
         .when_some(place, |quote, place| {
             quote
                 .cursor_pointer()
@@ -791,7 +791,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
             .p(px(1.))
             .rounded(px(5.))
             .bg(paint.surface)
-            .when(at > 0, |face| face.ml(px(-6.)))
+            .when(at > 0, |face| face.ms(px(-6.)))
             .child(face.square())
     });
     let words = cx.text_with("chat.replies", &[("count", count.into())]);
@@ -799,9 +799,9 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
         .id(SharedString::from(format!("replies {}", post.id)))
         .relative()
         .h(px(28.))
-        .ml(px(-5.))
-        .pl(px(4.))
-        .pr(px(10.))
+        .ms(px(-5.))
+        .ps(px(4.))
+        .pe(px(10.))
         .gap(px(6.))
         .rounded(px(6.))
         .border_1()
@@ -814,7 +814,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
             div()
                 .text_color(paint.primary)
                 .font_weight(ows_ui::MEDIUM)
-                .child(words),
+                .says(words),
         )
         .children(ows_ui::parts::count(unread, cx).map(|new| new.relative().named("replies-new")))
         .children(last)
@@ -839,8 +839,8 @@ pub fn draw_unsent(
                 .gap(px(8.))
                 .text_size(px(12.))
                 .text_color(paint.error)
-                .child(cx.text("chat.notSent"))
-                .child(problem.clone())
+                .says(cx.text("chat.notSent"))
+                .says(problem.clone())
                 .child(
                     inline_action(
                         format!("drop {}", unsent.id),
@@ -875,7 +875,7 @@ pub fn draw_unsent(
     let blocks = crate::text::blocks(&unsent.draft.text, &picks, true);
     let files = unsent.draft.files.iter().map(|file| {
         let icon = kind::mark(kind::of("", &file.name), 18., cx);
-        row().gap(px(6.)).child(icon).child(file.name.clone())
+        row().gap(px(6.)).child(icon).says(file.name.clone())
     });
     let files: Vec<_> = files.collect();
     let layout = timeline.layout();
@@ -897,7 +897,7 @@ pub fn draw_unsent(
     frame(&layout, false, true, div())
         .child(
             div()
-                .flex()
+                .along()
                 .flex_1()
                 .min_w_0()
                 .when(end, Styled::justify_end)

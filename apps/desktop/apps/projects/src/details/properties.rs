@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, Workspace,
+    MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
     cut::cut,
     parts::{Off, Worded, column, glyph, row, small_button, small_input, symbol},
     pick::{Day, date_field},
@@ -208,7 +208,7 @@ impl Properties {
                     .text_size(px(23.))
                     .line_height(px(30.))
                     .font_weight(MEDIUM)
-                    .child(item.title.clone()),
+                    .says(item.title.clone()),
             )
             .child(
                 row()

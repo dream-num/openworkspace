@@ -22,7 +22,7 @@ use ows_api::copilot::{
     device_work_list::{Ask, Step},
 };
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words,
+    Answer, Calls, MEDIUM, Named, Paints, Route, Sides, When, Words,
     announce::InPlace,
     beside,
     parts::{Worded, button, column, icon_button, row, symbol, tiny_button},
@@ -191,7 +191,7 @@ impl AtWork {
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(ink)
-            .child(cx.text(&words))
+            .says(cx.text(&words))
             .children(took)
             .named(format!("work-is {state}"));
         let name = div()
@@ -209,7 +209,7 @@ impl AtWork {
             column()
                 .child(name)
                 .child(stands)
-                .children(error.map(|error| div().child(error)))
+                .children(error.map(|error| div().says(error)))
         };
         let own = self.face.as_ref().filter(|_| work.device_name.is_none());
         let size = if over { 18. } else { 28. };
@@ -229,7 +229,7 @@ impl AtWork {
         let sign = match over {
             true => sign.size(px(20.)),
             false => sign
-                .self_start()
+                .self_to_start()
                 .size(px(32.))
                 .mt(px(2.))
                 .rounded(px(8.))
@@ -272,7 +272,7 @@ impl AtWork {
     fn step(&self, step: &Step, cx: &App) -> AnyElement {
         let (mark, ink) = sign(&step.outcome, cx);
         let words = step_words(&step.capability, &step.title, "", false, cx);
-        let words = div().flex_1().min_w_0().child(words);
+        let words = div().flex_1().min_w_0().says(words);
         let words = match step.capability == ACTS[0] {
             true => words
                 .font_family(cx.theme().mono_font_family.clone())
@@ -334,12 +334,12 @@ impl AtWork {
             .pt(px(10.))
             .border_t_1()
             .border_color(paint.outline_variant)
-            .child(div().font_weight(MEDIUM).child(title))
+            .child(div().font_weight(MEDIUM).says(title))
             .child(asked.gap(px(8.)))
             .child(
                 row()
                     .flex_wrap()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(choice("deny", Says::No, cx))
                     .children(holds.map(|says| choice("hold", says, cx)))
@@ -398,7 +398,7 @@ impl Render for AtWork {
             let earlier = [("count", (count - steps.len()).into())];
             div()
                 .text_color(paint.on_surface_variant)
-                .child(cx.text_with("copilot.device.work.earlier", &earlier))
+                .says(cx.text_with("copilot.device.work.earlier", &earlier))
         });
         let rows: Vec<_> = shown.iter().map(|step| self.step(step, cx)).collect();
         let rows =
@@ -436,7 +436,7 @@ impl Render for AtWork {
                 .text_size(px(12.))
                 .line_height(px(16.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("copilot.device.work.onlyYou"))
+                .says(cx.text("copilot.device.work.onlyYou"))
                 .children(below)
         });
         let before = self.asked.take();
@@ -474,7 +474,7 @@ impl Render for AtWork {
                 .rounded(px(8.))
                 .bg(paint.surface_container)
                 // The space around the words scrolls with them, so that their end is the end.
-                .child(div().px(px(12.)).py(px(10.)).child(text))
+                .child(div().px(px(12.)).py(px(10.)).says(text))
                 .named("work-written")
         });
         let head = self.head(state, question.is_some(), beside, cx);

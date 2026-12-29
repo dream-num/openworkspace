@@ -11,7 +11,7 @@ use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
 };
 use ows_ui::{
-    Paints,
+    Paints, Sides,
     look::over,
     parts::{column, resting, row, symbol},
 };
@@ -68,7 +68,7 @@ pub fn title(text: impl Into<SharedString>) -> Div {
         .min_w_0()
         .text_size(px(15.))
         .font_weight(FontWeight::BOLD)
-        .child(text.into())
+        .says(text.into())
 }
 /// A small word on a ground of its own, with a sign before it where it has one.
 pub fn badge(icon: Option<&str>, text: impl Into<SharedString>, cx: &App) -> Div {
@@ -84,7 +84,7 @@ pub fn badge(icon: Option<&str>, text: impl Into<SharedString>, cx: &App) -> Div
         .text_size(px(11.))
         .font_weight(ows_ui::MEDIUM)
         .children(icon.map(|icon| symbol(icon).size(px(14.)).flex_none()))
-        .child(text.into())
+        .says(text.into())
 }
 /// Something that was chosen, in a little of the form's color.
 pub fn chip(text: impl Into<SharedString>, accent: Hsla, cx: &App) -> Div {
@@ -100,7 +100,7 @@ pub fn chip(text: impl Into<SharedString>, accent: Hsla, cx: &App) -> Div {
         .border_color(over(accent, 0.22, ground))
         .bg(ground)
         .text_size(px(13.))
-        .child(div().min_w_0().child(text.into()))
+        .child(div().min_w_0().says(text.into()))
 }
 /// A quiet strip that explains something.
 pub fn note(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
@@ -117,7 +117,7 @@ pub fn note(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
         .text_color(paint.on_surface_variant)
         .text_size(px(12.))
         .child(symbol(icon).size(px(16.)).flex_none())
-        .child(div().flex_1().min_w_0().child(text.into()))
+        .child(div().flex_1().min_w_0().says(text.into()))
 }
 
 /// The one button that matters, in the form's color.

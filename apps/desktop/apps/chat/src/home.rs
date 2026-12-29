@@ -19,7 +19,7 @@ use gpui::{
 use gpui_component::{Sizable, button::ButtonVariants};
 use ows_api::{chat, copilot};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside, enter, open,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, beside, enter, open,
     parts::{
         Worded, column, empty, failed, icon_button, quiet, row, signed, small_button, symbol,
         toast_problem, waiting,
@@ -435,7 +435,7 @@ impl Home {
             .children(thread.map(|_| {
                 row()
                     .absolute()
-                    .right(px(-4.))
+                    .ends_at(px(-4.))
                     .bottom(px(-4.))
                     .size(px(18.))
                     .justify_center()

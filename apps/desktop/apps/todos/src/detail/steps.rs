@@ -15,9 +15,9 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::todos::{ItemUpdate, ItemUpdateInput, item_list::Item};
 use ows_ui::{
-    Answer, Calls, Named, Paints, When, Words,
+    Answer, Calls, Named, Paints, Sides, When, Words,
     parts::{Pressed, column, glyph, icon_button, menu_item, on_row, quiet, row, toast_problem},
-    texts::Language,
+    when::Form,
 };
 
 /// The field for the day a step is due.
@@ -51,10 +51,7 @@ impl Detail {
             }
             let first_day = cx.clock().first_day;
             // The line has room for the day alone; the calendar says which year it is.
-            let format = match cx.language() {
-                Language::English => "%b %-d",
-                Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
-            };
+            let format = cx.clock().format().field(Form::Day);
             let field = cx.new(|cx| {
                 let state = DatePickerState::new(window, cx);
                 let mut state = state.first_day_of_week(first_day).date_format(format);
@@ -153,7 +150,7 @@ impl Detail {
                 div()
                     .text_size(px(13.))
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("todos.steps")),
+                    .says(cx.text("todos.steps")),
             )
             .children((!self.steps.is_empty()).then(|| {
                 let given = [("done", done.into()), ("total", self.steps.len().into())];
@@ -203,7 +200,7 @@ impl Detail {
             .when(done, |title| {
                 title.line_through().text_color(paint.on_surface_variant)
             })
-            .child(step.title.clone());
+            .says(step.title.clone());
         row()
             .id(SharedString::from(step.id.clone()))
             .group(group.clone())
@@ -212,8 +209,8 @@ impl Detail {
             .relative()
             .min_h(px(32.))
             .mx(px(-8.))
-            .pl(px(3.))
-            .pr(px(2.))
+            .ps(px(3.))
+            .pe(px(2.))
             .gap(px(4.))
             .rounded(px(6.))
             .pressed(paint.focus_ring)

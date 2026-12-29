@@ -10,6 +10,7 @@ use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
     Named, Paints,
     parts::{column, row},
+    sides,
     tip::Tip,
 };
 
@@ -72,7 +73,7 @@ impl Colors {
     }
 
     fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let key = event.keystroke.key.as_str();
+        let key = sides::arrow(&event.keystroke.key);
         if key == "escape" {
             cx.stop_propagation();
             return cx.emit(Took::Nothing);

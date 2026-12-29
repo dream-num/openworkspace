@@ -19,7 +19,7 @@ use ows_api::projects::{
 };
 use ows_client::{Api, CallError, api::Answer};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     beside::ask,
     parts::{
         Pressed, Worded, bare, column, empty, failed, glyph, heading, main_head, measured, quiet,
@@ -460,7 +460,7 @@ fn state_button(id: &'static str, label: SharedString, on: bool, cx: &App) -> St
         .pressed(paint.focus_ring)
         .hover(|button| button.bg(paint.surface_tonal))
         .when(on, |button| button.bg(paint.surface_tonal))
-        .child(label)
+        .says(label)
 }
 
 /// When it changed last, to the second.

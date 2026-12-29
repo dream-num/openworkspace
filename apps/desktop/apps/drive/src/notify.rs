@@ -9,7 +9,7 @@ use ows_api::notifications::{
     SubscriptionGet, SubscriptionGetInput, SubscriptionSet, SubscriptionSetInput,
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, Words,
+    Calls, Named, Paints, Route, Sides, Words,
     fields::{hint, problem},
     open,
     parts::{Pressed, Waits, bare, button, column, row, toast},
@@ -91,7 +91,7 @@ impl Notify {
             .child(
                 div()
                     .font_weight(gpui::FontWeight::BOLD)
-                    .child(cx.text(&format!("drive.notify.{group}"))),
+                    .says(cx.text(&format!("drive.notify.{group}"))),
             )
             .children(values.iter().map(|value| {
                 let name = format!("{group} {value}");
@@ -124,7 +124,7 @@ impl Notify {
                     )
                     .child(
                         hint(cx.text(&format!("drive.notify.{group}.{value}.hint")), cx)
-                            .pl(px(24.)),
+                            .ps(px(24.)),
                     )
                     .named(name)
             }))

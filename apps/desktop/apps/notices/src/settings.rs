@@ -25,7 +25,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace,
+    Calls, Loaded, Named, Paints, SettingsPart, Sides, Words, Workspace,
     checkbox::Checkbox,
     inside,
     parts::{
@@ -364,7 +364,7 @@ impl Settings {
                     div()
                         .flex_1()
                         .min_w_0()
-                        .child(cx.text_with("notices.attention.delegateCurrent", &given)),
+                        .says(cx.text_with("notices.attention.delegateCurrent", &given)),
                 )
                 .child(
                     small_button("clear-delegate")
@@ -504,7 +504,7 @@ fn block(title: &str, lead: &str, content: Vec<AnyElement>, cx: &App) -> Div {
 }
 /// One of several decisions that belong together: a part of their card.
 fn part_of(title: &str, lead: Option<&str>, content: Vec<AnyElement>, cx: &App) -> AnyElement {
-    let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(title));
+    let title = div().font_weight(ows_ui::MEDIUM).says(cx.text(title));
     let words = column()
         .gap(px(2.))
         .child(title)
@@ -537,14 +537,14 @@ fn chip_button(id: &str, text: SharedString, label: SharedString, cx: &App) -> g
         .relative()
         .gap(px(4.))
         .h(px(36.))
-        .pl(px(12.))
-        .pr(px(8.))
+        .ps(px(12.))
+        .pe(px(8.))
         .rounded(px(8.))
         .bg(cx.paint().secondary_container)
         .text_color(cx.paint().on_secondary_container)
         .hover(|chip| chip.opacity(0.88))
         .cursor_pointer()
-        .child(text)
+        .says(text)
         .child(symbol("close").size(px(16.)))
         .named(id.to_owned())
 }

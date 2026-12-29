@@ -18,7 +18,7 @@ use gpui_component::{
     spinner::Spinner,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
     cut::cut,
     look::over,
     open,
@@ -664,7 +664,7 @@ impl Composer {
             .track_focus(&adds.focus)
             .absolute()
             .bottom(relative(1.))
-            .left(px(-1.))
+            .starts_at(px(-1.))
             .mb(px(9.))
             .w(px(if editors > 0 { 300. } else { 244. }))
             .max_w_full()
@@ -727,7 +727,7 @@ impl Composer {
             .on_click(cx.listener(|this, _, window, cx| this.leave_adds(window, cx)));
         let back = match &adds.find {
             Some(_) => back,
-            None => back.child(title),
+            None => back.says(title),
         };
         let finds = adds.find.is_some();
         let (icon, words) = match finds {
@@ -750,7 +750,7 @@ impl Composer {
         row()
             .flex_none()
             .justify_between()
-            .pr(px(4.))
+            .pe(px(4.))
             .child(back.named("add-back"))
             .children(field)
             .child(find)
@@ -793,11 +793,11 @@ impl Composer {
             Some(false) if is_empty => {
                 let wait = Spinner::new().small();
                 let words = cx.text("copilot.loading");
-                Some(said(row().gap(px(10.)).child(wait).child(words)).into_any_element())
+                Some(said(row().gap(px(10.)).child(wait).says(words)).into_any_element())
             }
             None if is_empty => {
                 let looks = !self.looks_for(cx).is_empty();
-                Some(said(div().child(cx.text(branch.nothing(looks)))).into_any_element())
+                Some(said(div().says(cx.text(branch.nothing(looks)))).into_any_element())
             }
             _ => None,
         }

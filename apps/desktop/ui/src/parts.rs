@@ -1,7 +1,6 @@
 //! The parts every app is drawn with. They follow the client's one arrangement: a list on the left in the palette's
 //! own color, and the content on the right. What `gpui-component` has is used as it is; these are what it has not.
 
-use crate::tip::Tip;
 use crate::{
     brand,
     loading::{Bar, Shapes},
@@ -15,6 +14,7 @@ use crate::{
     workspace::Words,
     written::{Keeps, seeks},
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, Element, ElementId, Entity,
     FocusHandle, Focusable, Font, FontWeight, Hsla, Image, ImageFormat, ImageSource,
@@ -65,11 +65,14 @@ pub fn wide(text: &str, size: f32, weight: FontWeight, cx: &App) -> f32 {
 
 /// An icon of `icons/`, by its name.
 pub fn symbol(name: &str) -> Icon {
-    Icon::empty().path(format!("symbols/{name}.svg"))
+    Icon::empty().path(format!("symbols/{}.svg", crate::sides::pointing(name)))
 }
 /// The same for more than 20 pixels, where the page has a finer drawing of it.
 pub fn large(name: &str) -> Icon {
-    Icon::empty().path(format!("symbols/large/{name}.svg"))
+    Icon::empty().path(format!(
+        "symbols/large/{}.svg",
+        crate::sides::pointing(name)
+    ))
 }
 /// The same where the size is not known: in the form for it.
 pub fn sized(name: &str, size: f32) -> Icon {
@@ -96,7 +99,7 @@ impl<E: ParentElement> Named for E {
             )
             .absolute()
             .top_0()
-            .left_0()
+            .at_start()
             .size_full(),
         )
     }
@@ -133,7 +136,7 @@ pub fn measured<V: 'static>(
     )
     .absolute()
     .top_0()
-    .left_0()
+    .at_start()
     .size_full()
 }
 
@@ -178,7 +181,7 @@ impl Waits for Button {
 }
 
 pub fn row() -> Div {
-    div().flex().flex_row().items_center()
+    div().along().items_center()
 }
 pub fn column() -> Div {
     div().flex().flex_col()
@@ -224,7 +227,7 @@ impl Worded for Button {
                 .text_size(px(13.))
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .child(words),
+                .says(words),
         )
     }
 }
@@ -277,8 +280,8 @@ pub fn held(button: Button, on: bool, cx: &App) -> Button {
 pub fn holds(button: Button, value: impl Into<SharedString>) -> Button {
     button
         .font_weight(FontWeight::NORMAL)
-        .pl(px(12.))
-        .pr(px(10.))
+        .ps(px(12.))
+        .pe(px(10.))
         .label(value)
         .child(Falls)
 }
@@ -558,9 +561,9 @@ pub fn side_input(
             .absolute()
             .top(px(2.))
             .bottom(px(2.))
-            .left(px(30.))
-            .right(px(4.))
-            .flex()
+            .starts_at(px(30.))
+            .ends_at(px(4.))
+            .along()
             .items_center()
             .bg(ground)
             .text_color(on.opacity(0.86))
@@ -621,8 +624,8 @@ pub fn side_head(title: impl Into<SharedString>, actions: impl IntoElement) -> D
         .justify_between()
         .h(px(HEAD))
         .flex_none()
-        .pl(px(16.))
-        .pr(px(10.))
+        .ps(px(16.))
+        .pe(px(10.))
         .gap(px(8.))
         .child(
             div()
@@ -644,7 +647,7 @@ pub fn side_section(title: impl Into<SharedString>) -> Div {
         .line_height(px(18.))
         .font_weight(crate::MEDIUM)
         .opacity(0.76)
-        .child(title.into())
+        .says(title.into())
 }
 /// An entry of the list. It is a button of this name to a screen reader, and shows whether it is the one that is open.
 pub fn side_row(
@@ -725,7 +728,7 @@ pub fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(18.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 
 /// The same where it may be longer than its room.
@@ -774,12 +777,12 @@ pub fn chip(text: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .font_weight(crate::MEDIUM)
-        .child(text.into())
+        .says(text.into())
 }
 /// The same, a tab or a pill with a sign before its words, where the page has one.
 pub fn signed<E: ParentElement + Styled>(part: E, icon: &str) -> E {
     // The words are in it already: the sign follows them, and the row runs the other way.
-    part.flex_row_reverse()
+    part.against()
         .gap(px(4.))
         .child(symbol(icon).size(px(14.)).flex_none())
 }
@@ -901,7 +904,7 @@ impl Avatar {
             .child(
                 div()
                     .absolute()
-                    .right(corner)
+                    .ends_at(corner)
                     .bottom(corner)
                     .size(ringed)
                     .flex()
@@ -1024,7 +1027,7 @@ pub fn empty(
                 .text_size(px(16.))
                 .line_height(px(22.))
                 .font_weight(FontWeight::BOLD)
-                .child(title.into()),
+                .says(title.into()),
         )
         .when_some(lead, |empty, lead| {
             empty.child(
@@ -1032,7 +1035,7 @@ pub fn empty(
                     .max_w(px(400.))
                     .pb(px(6.))
                     .text_color(cx.paint().on_surface_variant)
-                    .child(lead),
+                    .says(lead),
             )
         })
 }
@@ -1192,7 +1195,7 @@ pub fn menu_danger(
     PopupMenuItem::element(move |_, _| {
         menu_line()
             .text_color(error)
-            .child(shown.clone())
+            .says(shown.clone())
             .named(name.clone())
     })
     .accessibility_label(label)
@@ -1202,7 +1205,7 @@ pub fn menu_danger(
 pub fn menu_words(name: impl Into<SharedString>, label: impl Into<SharedString>) -> PopupMenuItem {
     let (name, label) = (name.into(), label.into());
     let shown = label.clone();
-    PopupMenuItem::element(move |_, _| menu_line().child(shown.clone()).named(name.clone()))
+    PopupMenuItem::element(move |_, _| menu_line().says(shown.clone()).named(name.clone()))
         .accessibility_label(label)
 }
 /// What stands in an entry of a menu that shows more than its words. With what the component puts between two entries
@@ -1213,7 +1216,7 @@ pub fn menu_line() -> Div {
         .flex_1()
         .min_w_0()
         .min_h(px(30.))
-        .pl(px(6.))
+        .ps(px(6.))
         .gap(px(10.))
 }
 
@@ -1407,7 +1410,7 @@ impl Ask {
     ) {
         let (lead, then): (_, Then) = (lead.into(), Rc::new(then));
         self.open(
-            move |_, _| div().child(lead.clone()).into_any_element(),
+            move |_, _| div().says(lead.clone()).into_any_element(),
             move |window, cx| {
                 // The dialog gives the focus back as it closes. What follows comes after it, and may put it elsewhere.
                 let then = then.clone();
@@ -1464,7 +1467,7 @@ impl Ask {
                 .footer(
                     row()
                         .w_full()
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(8.))
                         .children(aside)
                         .children(cancel)
@@ -1545,8 +1548,8 @@ pub fn drawer(
     let free = cx.theme().spacing_tokens().lg;
     let width = px(width).min(room.width - free * 2.);
     framed(dialog, title, f32::from(width))
-        .ml((room.width - width) / 2.)
-        .mr(-free)
+        .ms((room.width - width) / 2.)
+        .me(-free)
         .my(-free)
         .min_h(room.height)
         .rounded_none()
@@ -1636,7 +1639,7 @@ pub fn part(
                         .text_size(px(15.))
                         .line_height(px(22.))
                         .font_weight(FontWeight::BOLD)
-                        .child(title.into()),
+                        .says(title.into()),
                 )
                 .children(lead.map(|lead| quiet(lead, cx))),
         )
@@ -1700,7 +1703,7 @@ pub fn banner(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
         .bg(paint.warning_container)
         .text_color(paint.on_warning_container)
         .child(symbol(icon).size(px(18.)))
-        .child(div().min_w_0().child(text.into()))
+        .child(div().min_w_0().says(text.into()))
 }
 
 /// A list of anything, for `children`.

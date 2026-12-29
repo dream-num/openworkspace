@@ -11,6 +11,7 @@ use crate::{
     },
     pick::small_choice_button,
     pieces,
+    sides::Sides,
     workspace::{Calls, Loaded, Words},
 };
 use gpui::{
@@ -615,7 +616,7 @@ impl<R: Send + Clone + 'static> Records<R> {
                     .on_click(cx.listener(|this, _, _, cx| this.choose_none(cx)))
                     .named("choose-none"),
             )
-            .child(cx.text_with("ui.chosen", &[("count", self.chosen.len().into())]))
+            .says(cx.text_with("ui.chosen", &[("count", self.chosen.len().into())]))
             .child(div().flex_1())
             .children(acts)
     }

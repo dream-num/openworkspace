@@ -14,7 +14,7 @@ use gpui_component::{
     input::{InputEvent, Textarea, TextareaState},
 };
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{
         Waits, Worded, button, column, icon_button, quiet, resting, row, small_button, symbol,
@@ -405,7 +405,7 @@ impl Builder {
                     cx.notify();
                 }));
             row()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .child(div().relative().child(discard).named("discard-proposed"))
                 .child(div().relative().child(insert).named("insert-proposed"))
@@ -476,8 +476,8 @@ impl Builder {
                 .border_1()
                 .border_color(paint.primary)
                 .py(px(6.))
-                .pl(px(16.))
-                .pr(px(8.))
+                .ps(px(16.))
+                .pe(px(8.))
                 .child(prompt);
             return line
                 .child(prompt)

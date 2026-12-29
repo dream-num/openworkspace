@@ -14,6 +14,7 @@ use crate::{
     pieces,
     place::Head,
     route::Route,
+    sides::Sides,
     workspace::{Calls, Loaded, Page, Words},
 };
 use gpui::{
@@ -443,6 +444,7 @@ impl<S: Sheet> Board<S> {
             pieces::tabs(cx)
                 .w_full()
                 .track_scroll(&self.strip.0)
+                .in_order()
                 .overflow_x_scroll()
                 .children(tabs)
                 .into_any_element(),
@@ -468,7 +470,7 @@ impl<S: Sheet> Board<S> {
         };
         let lead = self.sheet.lead(cx).map(|lead| {
             let ink = cx.paint().on_surface_variant;
-            div().text_color(ink).child(lead)
+            div().text_color(ink).says(lead)
         });
         match S::draw(self, read, window, cx) {
             Body::Whole(whole) => {

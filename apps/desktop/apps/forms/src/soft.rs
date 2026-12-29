@@ -6,24 +6,21 @@ use gpui::{
 };
 use gpui_component::{button::Button, menu::DropdownMenu};
 use ows_ui::{
-    Language, MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{button, column, menu_choice, row, symbol},
 };
 
-/// How high a line is where the page leaves it to its letters. Chinese ones are higher.
+/// How high a line is where the page leaves it to its letters.
 pub fn lines(cx: &App) -> DefiniteLength {
-    relative(match cx.language() {
-        Language::English => 1.21,
-        Language::Chinese => 1.4,
-    })
+    relative(if cx.language().is_low() { 1.21 } else { 1.4 })
 }
 /// The heading of a part, in the size of its words.
 pub fn heading(text: SharedString, size: f32) -> Div {
     let part = div()
         .text_size(px(size))
         .line_height(px((size * 1.21).round()));
-    part.font_weight(FontWeight::BOLD).child(text)
+    part.font_weight(FontWeight::BOLD).says(text)
 }
 /// A line of a form: what it is, and what it holds.
 pub fn field(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
@@ -32,7 +29,7 @@ pub fn field(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) 
         .line_height(px(15.))
         .font_weight(MEDIUM)
         .text_color(cx.paint().on_surface_variant)
-        .child(label.into());
+        .says(label.into());
     column().gap(px(4.)).child(label).child(value)
 }
 /// Makes a button round at its ends, as those are that finish something.
@@ -79,8 +76,8 @@ pub fn choice_of<T: Clone + PartialEq + 'static>(
     let field = soft(button(id.clone()), cx)
         .w_full()
         .font_weight(FontWeight::NORMAL)
-        .pl(px(12.))
-        .pr(px(10.))
+        .ps(px(12.))
+        .pe(px(10.))
         .accessibility_label(label)
         .child(shown)
         .dropdown_menu(move |menu, _, _| {
@@ -135,7 +132,7 @@ pub fn strip(kind: Strip, icon: Option<&str>, text: impl Into<SharedString>, cx:
         .text_color(ink)
         .text_size(px(13.))
         .children(icon.map(|icon| symbol(icon).size(px(16.)).flex_none()))
-        .child(div().flex_1().min_w_0().child(text.into()))
+        .child(div().flex_1().min_w_0().says(text.into()))
 }
 /// A part of a dialog on a ground of its own.
 pub fn panel(cx: &App) -> Div {

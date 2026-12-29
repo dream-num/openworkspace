@@ -17,7 +17,7 @@ use ows_api::mail::{
     ImportPersonalJobStartInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Words, files,
+    Calls, Loaded, Named, Off, Paints, Sides, Words, files,
     parts::{banner, button, chip, column, failed, field, glyph, input, quiet, row, waiting},
     pick::choice_field,
 };
@@ -243,9 +243,9 @@ impl Imports {
                             .font_weight(gpui::FontWeight::SEMIBOLD)
                             .child(ows_ui::cut::cut(job.name.clone())),
                     )
-                    .child(state),
+                    .says(state),
             )
-            .child(cx.text_with("mail.import.wizard.summary", &sums))
+            .says(cx.text_with("mail.import.wizard.summary", &sums))
             .when(!folders.is_empty(), |job| {
                 job.child(row().flex_wrap().gap(px(6.)).children(folders))
             })
@@ -331,7 +331,7 @@ impl Render for Imports {
         let said = self
             .said
             .clone()
-            .map(|said| div().relative().child(said).named("import-said"));
+            .map(|said| div().relative().says(said).named("import-said"));
         // Where the administrator allows no import, only the reason and what was imported before are shown.
         let form = known.enabled.then(|| {
             let form = column().gap(px(12.)).child(field(
@@ -354,7 +354,7 @@ impl Render for Imports {
         });
         let inside = column()
             .gap(px(12.))
-            .child(cx.text_with("mail.import.toPersonal", &address))
+            .says(cx.text_with("mail.import.toPersonal", &address))
             .children(shut)
             .children(form)
             .children(said)

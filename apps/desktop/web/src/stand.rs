@@ -15,7 +15,7 @@ use gpui::{
     Subscription, Task, WeakEntity, Window, div, ease_in_out, px,
 };
 use ows_ui::{
-    Named, Page, Paints, Route, Words, apart,
+    Named, Page, Paints, Route, Sides, Words, apart,
     parts::{bar_button, column, measured, row, waiting_rows},
     place::{self, Head},
     workspace::open_in_browser,
@@ -250,7 +250,7 @@ impl<K: Stands> Stand<K> {
             let end = row()
                 .occlude()
                 .flex_none()
-                .pr(px(8.))
+                .pe(px(8.))
                 .gap(px(4.))
                 .children(apart::marks(false, window, cx))
                 .child(place::browser(self.route.clone(), cx));

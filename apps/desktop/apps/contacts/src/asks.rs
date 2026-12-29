@@ -16,7 +16,7 @@ use ows_api::contacts::{
     TrashChange, TrashChangeInput,
 };
 use ows_ui::{
-    Answer, Calls, Named, Words, Workspace,
+    Answer, Calls, Named, Sides, Words, Workspace,
     parts::{Ask, column, confirm, field, input, row, switch, toast, toast_problem, toast_with},
     pick::choice_button,
     pieces::{segment, segments},
@@ -427,7 +427,7 @@ impl Contacts {
                         let name = ["column 1", "column 2", "column 3", "column 4"][at];
                         row()
                             .justify_between()
-                            .child(cx.text_with("contacts.column", &[("count", (at + 1).into())]))
+                            .says(cx.text_with("contacts.column", &[("count", (at + 1).into())]))
                             .child(choice_button(
                                 name,
                                 &looks.columns[at],
@@ -447,7 +447,7 @@ impl Contacts {
                         .child(
                             row()
                                 .justify_between()
-                                .child(cx.text("contacts.compact"))
+                                .says(cx.text("contacts.compact"))
                                 .child(
                                     div().relative().named("compact").child(
                                         switch("compact", cx)

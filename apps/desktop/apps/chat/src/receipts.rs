@@ -16,7 +16,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, Workspace,
+    Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     frame::inner,
     parts::{Pressed, column, failed, lifted, row, symbol, waiting},
     people::person,
@@ -131,7 +131,7 @@ impl Timeline {
                 .text_size(px(11.))
                 .line_height(px(11.))
                 .font_weight(gpui::FontWeight::MEDIUM)
-                .child(count)
+                .says(count)
         };
         // It is as high as a line of words with its bubble. Beside words alone it stands in their line.
         let bare = self.layout().style.own == Fill::None && !post.text.is_empty();
@@ -367,7 +367,7 @@ impl Readers {
             .justify_center()
             .aria_label(format!("{total} {label}"))
             .child(number)
-            .child(label)
+            .says(label)
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.unread = unread;
                 this.scroll = ScrollHandle::new();
@@ -480,7 +480,7 @@ impl Render for Readers {
                 .py(px(24.))
                 .text_center()
                 .text_color(paint.on_surface_variant)
-                .child(words)
+                .says(words)
         };
         let body = match &self.people {
             Loaded::Waiting => waiting(cx).into_any_element(),

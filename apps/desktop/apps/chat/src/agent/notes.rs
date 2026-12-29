@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::{button::ButtonVariants, input::InputState};
 use ows_ui::{
-    Calls, Named, Words,
+    Calls, Named, Sides, Words,
     parts::{Worded, column, confirm, input, quiet, row, small_button, toast_problem},
     pick::choice_button,
 };
@@ -215,7 +215,7 @@ impl Render for Notes {
             row()
                 .gap(px(8.))
                 .child(kind.flex_none())
-                .child(div().flex_1().min_w_0().child(note.text.clone()))
+                .child(div().flex_1().min_w_0().says(note.text.clone()))
                 .children(buttons)
         });
         let notes: Vec<_> = notes.collect();
@@ -229,7 +229,7 @@ impl Render for Notes {
                 .ghost()
                 .worded(cx.text("chat.spaceMemory.clear"))
                 .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)));
-            div().flex().child(clear.named("clear-notes"))
+            div().along().child(clear.named("clear-notes"))
         });
         column()
             .gap(px(8.))

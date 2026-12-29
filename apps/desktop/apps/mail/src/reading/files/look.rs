@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::mail::{AttachmentPreview, AttachmentPreviewInput, AttachmentPreviewOutput};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{button, column, failed, field, glyph, icon_button, quiet, row, sized, waiting},
     picture::picture,
     prose::Prose,
@@ -190,7 +190,7 @@ impl Render for Look {
                 .justify_center()
                 .gap(px(12.))
                 .child(sized(icon, 56.).text_color(paint.on_surface_variant))
-                .child(cx.text(text))
+                .says(cx.text(text))
         };
         let inside: AnyElement = match &self.content {
             Loaded::Waiting => waiting(cx).into_any_element(),

@@ -12,7 +12,7 @@ use gpui::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    Language, MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, Words,
     cut::cut,
     desk::{Tints, head, note, says, text, u},
     parts::{column, row, symbol},
@@ -148,8 +148,8 @@ impl Agenda {
             .min_h(u(40.))
             .max_h(u(84.))
             .gap(u(10.))
-            .pl(u(17.))
-            .pr(u(14.))
+            .ps(u(17.))
+            .pe(u(14.))
             .children(edged(
                 5.,
                 12.,
@@ -184,8 +184,7 @@ impl Agenda {
             .grid_cols_max_content(1)
             .child(
                 place()
-                    // Chinese has no slanted letters.
-                    .when(cx.language() != Language::Chinese, Styled::italic)
+                    .when(cx.language().is_low(), Styled::italic)
                     .group_hover(group.clone(), |words| words.opacity(0.))
                     .child(free),
             )
@@ -196,10 +195,10 @@ impl Agenda {
                     .opacity(0.)
                     .group_hover(group.clone(), |words| words.opacity(1.))
                     .child(symbol("add").size(u(16.)))
-                    .child(cx.text("calendar.desk.add")),
+                    .says(cx.text("calendar.desk.add")),
             );
         div()
-            .flex()
+            .along()
             .flex_shrink_1()
             .flex_grow(hours.min(2.) * 0.6)
             .min_h(u(28.))
@@ -235,13 +234,13 @@ impl Agenda {
 /// The ground of an event, and over it its strong edge, `wide` across. Only a straight cut is known here, so the edge is
 /// a round piece of its own in a place as wide as what is seen of it.
 pub(super) fn edged(wide: f32, round: f32, edge: gpui::Hsla, ground: gpui::Hsla) -> [Div; 2] {
-    let layer = || div().absolute().top_0().bottom_0().left_0();
+    let layer = || div().absolute().top_0().bottom_0().at_start();
     [
-        layer().right_0().rounded(u(round)).bg(ground),
+        layer().at_end().rounded(u(round)).bg(ground),
         layer()
             .w(u(wide))
             .overflow_hidden()
-            .child(layer().w(u(2. * round)).rounded_l(u(round)).bg(edge)),
+            .child(layer().w(u(2. * round)).rounded_s(u(round)).bg(edge)),
     ]
 }
 

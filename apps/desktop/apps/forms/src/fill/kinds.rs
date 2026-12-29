@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     kind,
     money::money,
@@ -49,7 +49,7 @@ pub(super) fn badge(words: impl Into<SharedString>, cx: &App) -> Div {
         .text_color(paint.on_primary_container)
         .text_size(px(11.))
         .font_weight(ows_ui::MEDIUM)
-        .child(words.into())
+        .says(words.into())
 }
 
 /// The mark before a choice, the workspace's own as on the page and not in the form's color: round where only one can be.
@@ -278,19 +278,19 @@ impl Fill {
             let line = self
                 .offer(&offer, cx)
                 .relative()
-                .flex()
+                .along()
                 .items_center()
                 .gap(px(10.))
                 .max_w_full()
                 // Room for the ring of the focus, without moving the mark.
                 .px(px(4.))
-                .ml(px(-4.))
+                .ms(px(-4.))
                 .child(mark(offer.on, one, cx))
                 .child(
                     column()
                         .min_w_0()
                         .gap(px(6.))
-                        .child(option.label.clone())
+                        .says(option.label.clone())
                         .children(picture),
                 )
                 .on_click(cx.listener(move |this, _, _, cx| match one {
@@ -313,13 +313,13 @@ impl Fill {
             let line = self
                 .offer(&offer, cx)
                 .relative()
-                .flex()
+                .along()
                 .items_center()
                 .gap(px(10.))
                 .px(px(4.))
                 .mx(px(-4.))
                 .child(mark(other, one, cx))
-                .child(words)
+                .says(words)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.choose_other(&of, one || !other, window, cx);
                 }))
@@ -420,7 +420,7 @@ impl Fill {
         let names = steps.iter().map(name).collect();
         let quiet = |words: &Option<String>| {
             let words = words.clone().filter(|words| !words.is_empty());
-            words.map(|words| div().text_color(paint.on_surface_variant).child(words))
+            words.map(|words| div().text_color(paint.on_surface_variant).says(words))
         };
         let buttons: Vec<_> = steps
             .iter()
@@ -595,7 +595,7 @@ impl Fill {
             .children(
                 columns
                     .iter()
-                    .map(|column| cell().child(column.label.clone())),
+                    .map(|column| cell().says(column.label.clone())),
             );
         let drawn = rows.iter().enumerate().map(|(nth, of)| {
             let said = answered.and_then(|answered| answered.get(&of.label));
@@ -647,7 +647,7 @@ impl Fill {
                 .items_center()
                 .hover(|row| row.bg(paint.surface_container_low))
                 .on_key_down(self.arrows(names, act, cx))
-                .child(named().child(of.label.clone()))
+                .child(named().says(of.label.clone()))
                 .children(cells)
         });
         let drawn: Vec<_> = drawn.collect();
@@ -704,12 +704,12 @@ impl Fill {
             .text_color(paint.on_surface_variant)
             .font_weight(ows_ui::MEDIUM)
             .children(columns.iter().map(|column| {
-                part(wide(&column.sort), least(&column.sort)).child(column.label.clone())
+                part(wide(&column.sort), least(&column.sort)).says(column.label.clone())
             }))
             .child(
                 part(14., AMOUNT)
-                    .text_right()
-                    .child(cx.text("forms.lineItems.amount")),
+                    .text_end()
+                    .says(cx.text("forms.lineItems.amount")),
             )
             .child(div().w(px(END)).flex_none());
         let drawn = rows.iter().enumerate().map(|(at, of)| {
@@ -731,15 +731,15 @@ impl Fill {
                 .children(cells)
                 .child(
                     part(14., AMOUNT)
-                        .text_right()
+                        .text_end()
                         .truncate()
-                        .child(money(sum, currency, cx)),
+                        .child(money(sum, currency)),
                 )
                 .child(div().relative().w(px(END)).flex_none().child(remove))
         });
         let drawn: Vec<_> = drawn.collect();
         let total = answered["total"].as_f64().unwrap_or_default();
-        let given = [("total", money(total, currency, cx).into())];
+        let given = [("total", money(total, currency).into())];
         let id = question.id.clone();
         let add = soft(
             small_button(SharedString::from(format!("{} add", question.id))),
@@ -775,7 +775,7 @@ impl Fill {
                         div()
                             .text_size(px(16.))
                             .font_weight(gpui::FontWeight::BOLD)
-                            .child(cx.text_with("forms.lineItems.total", &given)),
+                            .says(cx.text_with("forms.lineItems.total", &given)),
                     ),
             )
             .into_any_element()

@@ -14,7 +14,7 @@ use gpui_component::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     cut::{Cut, cut_lit},
     parts::{
         Worded, column, empty, glyph, menu_item, quiet, row, small_button, symbol, tiny_button,
@@ -76,7 +76,7 @@ impl Search {
                 })
                 .accessibility_label(label.clone())
                 // The label of a button has a size of its own.
-                .child(div().text_size(px(13.)).child(label))
+                .child(div().text_size(px(13.)).says(label))
                 .dropdown_caret(true)
                 .dropdown_menu(move |menu, _, cx| {
                     others.iter().fold(menu, |menu, scope| {
@@ -166,7 +166,7 @@ impl Search {
             tiny_button(SharedString::from(id.clone()))
                 .ghost()
                 // Its words end where the lines end.
-                .mr(px(-8.))
+                .me(px(-8.))
                 .text_color(cx.paint().on_surface_variant)
                 .label(cx.text(text))
                 .on_click(cx.listener(move |this, _, window, cx| match of {
@@ -351,7 +351,7 @@ impl Search {
                         .truncate()
                         .text_size(px(12.))
                         .line_height(px(16.))
-                        .child(line.title.clone()),
+                        .says(line.title.clone()),
                 )
                 .on_click(cx.listener(move |this, _, window, cx| this.choose(&clicked, window, cx)))
                 .named(format!("found {}", line.title))
@@ -382,12 +382,7 @@ impl Search {
             .bg(paint.warning_container)
             .text_color(paint.on_warning_container)
             .child(symbol("cloud_off").size(px(18.)))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(cx.text("shell.find.offline")),
-            )
+            .child(div().flex_1().min_w_0().says(cx.text("shell.find.offline")))
             .child(
                 tiny_button("again")
                     .label(cx.text("ui.retry"))
@@ -502,9 +497,9 @@ impl Search {
                         .border_1()
                         .border_color(paint.outline_variant)
                         .bg(paint.surface)
-                        .child(sign),
+                        .says(sign),
                 )
-                .child(cx.text(does))
+                .says(cx.text(does))
         };
         let reaches = self.line().is_some_and(|line| !ways(line, cx).is_empty());
         // The search with answers is the assistant's, for who has it.
@@ -519,7 +514,7 @@ impl Search {
         let page = page.then(|| {
             small_button("everything")
                 .ghost()
-                .mr(px(-10.))
+                .me(px(-10.))
                 .text_color(paint.primary)
                 .icon(glyph("open_in_full"))
                 .worded(cx.text("shell.find.everything"))
@@ -644,7 +639,7 @@ impl Render for Search {
                     }),
             )
             .child(
-                div().flex_1().ml(px(-12.)).child(
+                div().flex_1().ms(px(-12.)).child(
                     Input::new(&self.input)
                         .appearance(false)
                         .cleanable(true)

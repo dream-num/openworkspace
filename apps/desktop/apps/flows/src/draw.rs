@@ -12,7 +12,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu, PopupMenuItem},
 };
 use ows_ui::{
-    CallError, Named, Paints, Route, Words,
+    CallError, Named, Paints, Route, Sides, Words,
     cut::cut,
     kind,
     look::over,
@@ -92,7 +92,7 @@ pub fn off(field: Button, cx: &App) -> Button {
 }
 /// The same where what it opens is searched, which another arrow says.
 pub fn seeks(name: impl Into<SharedString>, value: SharedString, cx: &App) -> Button {
-    let arrow = symbol("keyboard_arrow_down").size(px(18.)).mr(px(-3.));
+    let arrow = symbol("keyboard_arrow_down").size(px(18.)).me(px(-3.));
     held_in(name, value, arrow, cx)
 }
 /// How a field looks that holds a choice: under the pointer its line gets darker and its ground a trace of blue, as the
@@ -249,7 +249,7 @@ fn one_of<T: Clone + PartialEq + 'static>(
 /// The field that looks through a list of Studio, over what narrows it: as wide as the list, on a tint.
 pub fn finds(name: &str, input: &Entity<InputState>, cx: &App) -> Div {
     let paint = cx.paint();
-    let icon = symbol("search").size(px(20.)).mr(px(12.));
+    let icon = symbol("search").size(px(20.)).me(px(12.));
     let field = Styled::h(
         ows_ui::parts::input(written::seeks(input, cx), cx),
         px(NARROW),
@@ -295,7 +295,7 @@ pub fn state_of(kind: &str, words: impl Into<SharedString>, cx: &App) -> Div {
         .bg(ground)
         .font_weight(ows_ui::MEDIUM)
         .text_color(ink)
-        .child(words.into())
+        .says(words.into())
 }
 
 /// The color of the app a step is of, by its icon. What a flow does by itself has the color of flows.
@@ -356,7 +356,7 @@ pub fn code(text: impl Into<SharedString>, cx: &App) -> Div {
         .font_family("Menlo")
         .text_size(px(12.))
         .line_height(px(16.))
-        .child(text.into())
+        .says(text.into())
 }
 
 /// The head of a screen: what it is, and at the right what can be done there.
@@ -407,8 +407,8 @@ pub fn column_names(cx: &App) -> Div {
     row()
         .flex_none()
         .h(px(36.))
-        .pl(px(8.))
-        .pr(px(12.))
+        .ps(px(8.))
+        .pe(px(12.))
         .gap(px(12.))
         .border_b_1()
         .border_color(paint.outline_variant)
@@ -431,8 +431,8 @@ pub fn column_line(
         .relative()
         .flex_none()
         .min_h(px(high))
-        .pl(px(16.))
-        .pr(px(12.))
+        .ps(px(16.))
+        .pe(px(12.))
         .gap(px(12.))
         .rounded(px(12.))
         .bg(paint.surface_tonal)
@@ -452,10 +452,10 @@ pub fn nothing(title: SharedString, lead: SharedString, acts: Option<Div>, cx: &
                 .text_size(px(22.))
                 .line_height(px(28.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(title),
+                .says(title),
         )
         .when(!lead.is_empty(), |nothing| {
-            let lead = div().text_size(px(16.)).line_height(px(24.)).child(lead);
+            let lead = div().text_size(px(16.)).line_height(px(24.)).says(lead);
             nothing.child(lead.text_color(cx.paint().on_surface_variant))
         })
         .children(acts.map(|acts| acts.pt(px(8.))))
@@ -471,7 +471,7 @@ pub fn none_yet(words: SharedString, cx: &App) -> Div {
         .bg(paint.surface_tonal)
         .text_color(paint.on_surface_variant)
         .child(symbol("link").size(px(20.)).text_color(paint.primary))
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
 }
 /// The first four of what a flow is made of, two by two on a small ground, as the page has them before its name.
 pub fn quilt(definition: &Value, cx: &App) -> Div {

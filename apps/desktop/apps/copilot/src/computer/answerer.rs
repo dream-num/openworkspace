@@ -16,7 +16,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants, popover::Popover};
 use ows_api::copilot::{DeviceUpdateInput, device_list::Device};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, Workspace, open,
+    MEDIUM, Named, Paints, Route, Sides, Words, Workspace, open,
     parts::{base_button, column, measured, row, symbol, wide},
     pieces::filter,
     radio::Radio,
@@ -154,7 +154,7 @@ impl Composer {
             .text_size(px(13.))
             .line_height(px(20.))
             .text_color(cx.paint().on_surface_variant)
-            .child(div().min_w_0().child(words))
+            .child(div().min_w_0().says(words))
             .children(nobody.then(|| cx.text("copilot.device.noOrganization")))
             .children(settings)
             .children(turn)
@@ -213,7 +213,7 @@ impl Composer {
                             .text_size(px(13.))
                             .line_height(px(20.))
                             .font_weight(MEDIUM)
-                            .child(words)
+                            .says(words)
                     })),
             );
         let computer = self.answerer.computer()?.clone();
@@ -255,7 +255,7 @@ fn menu(computer: &Entity<Computer>, cx: &mut App) -> AnyElement {
             .line_height(px(16.))
             .font_weight(MEDIUM)
             .text_color(paint.on_surface_variant)
-            .child(cx.text(id))
+            .says(cx.text(id))
     };
     let pick = |change: Change| {
         let update = DeviceUpdateInput {
@@ -287,7 +287,7 @@ fn menu(computer: &Entity<Computer>, cx: &mut App) -> AnyElement {
             .child(body)
     };
     let mut parts: Vec<AnyElement> = vec![];
-    let note = |words: SharedString| div().text_size(px(13.)).line_height(px(20.)).child(words);
+    let note = |words: SharedString| div().text_size(px(13.)).line_height(px(20.)).says(words);
     if usable && device.models.is_empty() {
         let words = cx.text_with("copilot.device.ownModel", &given[..1]);
         parts.push(
@@ -374,7 +374,7 @@ fn menu(computer: &Entity<Computer>, cx: &mut App) -> AnyElement {
         .text_size(px(12.))
         .line_height(px(16.))
         .text_color(paint.on_surface_variant)
-        .child(div().flex_1().min_w_0().child(place))
+        .child(div().flex_1().min_w_0().says(place))
         .child(
             link("answer-settings", None, cx.text("copilot.own.settings"), cx)
                 .flex_none()

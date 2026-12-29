@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use ows_api::calendar::event_create::{DescriptionLine as Line, Run};
 use ows_ui::{
-    Named, Paints, Words as _, open_link,
+    Named, Paints, Sides, Words as _, open_link,
     parts::{
         Ask, Worded, column, glyph, held, icon_button, input, lifted, row, small_button, symbol,
     },
@@ -287,7 +287,7 @@ impl Words {
                 .when(at == offers.chosen, |row| row.bg(paint.state_hover))
                 .hover(|row| row.bg(paint.state_hover))
                 .child(person(id, name.clone(), None, 32., cx).plain())
-                .child(div().min_w_0().truncate().child(name.clone()))
+                .child(div().min_w_0().truncate().says(name.clone()))
                 // The field keeps the focus: losing it would close the list before the click arrives.
                 .on_mouse_down(
                     MouseButton::Left,
@@ -402,7 +402,7 @@ impl Render for Words {
                 }
             }))
             .when(writes, |frame| {
-                let line = div().absolute().bottom_0().left_0().right_0().h(px(2.));
+                let line = div().absolute().bottom_0().at_start().at_end().h(px(2.));
                 frame.child(line.rounded_b(px(4.)).bg(paint.primary))
             })
             .child(
@@ -501,7 +501,7 @@ pub fn draw(name: &'static str, lines: &[Line], cx: &gpui::App) -> Div {
             row()
                 .items_start()
                 .gap(px(6.))
-                .children(sign.map(|sign| div().w(px(16.)).flex_none().child(sign)))
+                .children(sign.map(|sign| div().w(px(16.)).flex_none().says(sign)))
                 .child(div().flex_1().min_w_0().child(text))
         })
         .collect();

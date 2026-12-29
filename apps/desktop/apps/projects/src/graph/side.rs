@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::{WindowExt, scroll::ScrollableElement};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     beside::ask,
     cut::cut,
     open,
@@ -70,7 +70,7 @@ impl Graph {
                     cx,
                 ))
                 .child(row().child(choose))
-                .child(said),
+                .says(said),
         )
     }
     fn draw_ties(&self, group: &Group, shown: &Shown, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -230,7 +230,7 @@ impl Graph {
                 .text_size(px(19.))
                 .line_height(px(28.))
                 .font_weight(FontWeight::BOLD)
-                .child(item.title.clone())
+                .says(item.title.clone())
                 .into_any_element(),
         };
         column()
@@ -243,7 +243,7 @@ impl Graph {
                     .text_size(px(13.))
                     .text_color(paint.primary)
                     .child(sized(icon(item.category), 18.))
-                    .child(cx.text(&format!("projects.graph.{}", item.category))),
+                    .says(cx.text(&format!("projects.graph.{}", item.category))),
             )
             .children(back.map(|back| row().child(back)))
             .child(name)
@@ -251,7 +251,7 @@ impl Graph {
                 div()
                     .text_size(px(13.))
                     .text_color(paint.primary)
-                    .child(cx.text(words))
+                    .says(cx.text(words))
             }))
             .children(self.draw_booking(group, cx))
             .children(self.draw_ties(group, shown, cx))
@@ -268,7 +268,7 @@ fn title(words: SharedString) -> Div {
         .mt(px(12.))
         .text_size(px(13.))
         .font_weight(MEDIUM)
-        .child(words)
+        .says(words)
 }
 /// What one project's record says of the thing.
 fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
@@ -287,7 +287,7 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
     let source = row_of.to.clone().map(|to| {
         let id = SharedString::from(format!("open-source {at}"));
         way(id, cx.text("projects.graph.open"), to, cx)
-            .flex()
+            .along()
             .items_center()
             .gap(px(7.))
             .py(px(7.))
@@ -304,14 +304,14 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
         "milestone" => plain_day(&note, cx),
         _ => note,
     });
-    let note = note.map(|note| div().line_clamp(6).text_ellipsis().child(note));
+    let note = note.map(|note| div().line_clamp(6).text_ellipsis().says(note));
     let project = div()
         .min_w_0()
         .truncate()
         .font_weight(FontWeight::BOLD)
         .child(cut(row_of.project.title.clone()));
     column()
-        .items_start()
+        .items_to_start()
         .gap(px(5.))
         .py(px(12.))
         .border_t_1()

@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words,
+    Answer, Calls, Loaded, Named, Paints, Route, Sides, Words,
     checkbox::Checkbox,
     open,
     parts::{Parts, Waits, button, column, failed, icon_button, input, quiet, row, waiting},
@@ -464,7 +464,7 @@ impl Forwarding {
             .rounded(px(8.))
             .border_1()
             .border_color(cx.paint().outline_variant)
-            .child(title)
+            .says(title)
             .children(lines)
             .children(manages.then(|| self.buttons(entry, cx)))
             .named(format!("rule {to}"))
@@ -534,7 +534,7 @@ impl Forwarding {
         }
         row()
             .flex_wrap()
-            .justify_end()
+            .justify_to_end()
             .gap(px(4.))
             .children(buttons)
             .into_any_element()
@@ -545,7 +545,7 @@ impl Forwarding {
         let Some((one, _)) = &self.chosen else {
             return column()
                 .gap(px(6.))
-                .child(cx.text("chat.rules.target"))
+                .says(cx.text("chat.rules.target"))
                 .child(self.finds.clone())
                 .into_any_element();
         };
@@ -616,7 +616,7 @@ impl Forwarding {
             .child(
                 row()
                     .gap(px(6.))
-                    .child(cx.text("chat.rules.target"))
+                    .says(cx.text("chat.rules.target"))
                     .child(
                         div()
                             .min_w_0()
@@ -628,7 +628,7 @@ impl Forwarding {
             .children(receives)
             .children(sends)
             .children((!only).then(|| self.example(cx)))
-            .child(row().justify_end().child(enable))
+            .child(row().justify_to_end().child(enable))
             .into_any_element()
     }
     fn example(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -665,13 +665,13 @@ impl Forwarding {
                 .rounded(px(8.))
                 .bg(cx.paint().surface_container)
                 .child(quiet(shown.name.clone(), cx))
-                .child(words)
+                .says(words)
                 .named("rule-preview")
         });
         column()
             .gap(px(8.))
             .child(quiet(cx.text("chat.rules.exampleMessage"), cx))
-            .child(div().flex().flex_wrap().gap(px(6.)).children(choices))
+            .child(div().along().flex_wrap().gap(px(6.)).children(choices))
             .children(own)
             .children(shown)
             .into_any_element()
@@ -703,7 +703,7 @@ impl Render for Forwarding {
             div()
                 .relative()
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("form-problem")
         });
         column()

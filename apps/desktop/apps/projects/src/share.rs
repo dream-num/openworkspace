@@ -12,7 +12,7 @@ use ows_api::{
 };
 use ows_client::api::Answer;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     parts::{
         Ask, Worded, button, chip, column, confirm, failed, field, glyph, quiet, row, small_button,
         symbol, toast, toast_problem, waiting_rows,
@@ -574,7 +574,7 @@ impl Render for Share {
                 paint.on_surface_variant,
             ))
         });
-        let title = |text: &str| div().font_weight(FontWeight::BOLD).child(cx.text(text));
+        let title = |text: &str| div().font_weight(FontWeight::BOLD).says(cx.text(text));
         let others = goal.team_members.iter().flatten().enumerate();
         let others = others.map(|(at, one)| {
             let name = one.name.clone().or(one.email.clone()).unwrap_or_default();

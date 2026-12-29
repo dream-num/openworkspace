@@ -12,7 +12,7 @@ use gpui::{
     Stateful, Window, div, linear_color_stop, linear_gradient, prelude::*,
 };
 use ows_ui::{
-    Loaded, Look, Named, Paints, Words, Workspace,
+    Loaded, Look, Named, Paints, Sides, Words, Workspace,
     desk::{
         Act, Frame, Size, Tints, act, body, does, note, problem, text, title as titled, u, waits,
     },
@@ -166,7 +166,7 @@ impl Recent {
         let page = self.page(file, how, tints, window, cx);
         let side = div()
             .absolute()
-            .right_0()
+            .at_end()
             .bottom(u(if compact { -13. } else { -18. }));
         let side = if compact {
             side.w(gpui::relative(0.66)).h(u(76.))
@@ -179,8 +179,8 @@ impl Recent {
             let card = div()
                 .id("continue-card")
                 .absolute()
-                .left(u(-14.))
-                .right(u(-14.))
+                .starts_at(u(-14.))
+                .ends_at(u(-14.))
                 .top(u(-13.))
                 .bottom(u(-13.))
                 .cursor_pointer()
@@ -325,7 +325,7 @@ impl Recent {
                 .when(!sample, |place| place.tab_index(0))
                 .child(sign)
                 // On a narrow desk it goes on over the edge of its place, as on the page, and is not cut off.
-                .child(div().flex_none().whitespace_nowrap().child(name))
+                .child(div().flex_none().whitespace_nowrap().says(name))
                 .on_click(cx.listener(move |this, _, window, cx| this.make(kind, window, cx)))
                 .named(format!("make {kind}"))
         });
@@ -395,7 +395,11 @@ impl Recent {
             .child(art)
             .when(how.wall, |page| {
                 // What reaches the round corners is cut off straight, and covered by the card around them.
-                let around = div().absolute().left(u(-5.)).right(u(-5.)).top(u(-5.));
+                let around = div()
+                    .absolute()
+                    .starts_at(u(-5.))
+                    .ends_at(u(-5.))
+                    .top(u(-5.));
                 let around = around.bottom(u(-5.)).rounded(u(12.));
                 page.child(around.border(u(4.)).border_color(tints.tile))
             })
@@ -472,12 +476,12 @@ impl Recent {
         };
         row()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .bottom_0()
             .h(u(44.))
-            .pl(u(side))
-            .pr(u(4.))
+            .ps(u(side))
+            .pe(u(4.))
             .when(how.wall, |foot| foot.rounded_b(u(7.)).bg(strip))
             .when(!how.wall, |foot| {
                 foot.group_hover(group.clone(), |foot| foot.bg(strip))
@@ -513,7 +517,7 @@ impl Recent {
             let cover = cover
                 .absolute()
                 .top(u(above))
-                .left_0()
+                .at_start()
                 .w_full()
                 .min_h_full();
             return whole.child(cover.object_fit(ObjectFit::Cover));

@@ -43,7 +43,7 @@ fn prepared(name: &str) -> Option<String> {
 fn said((_, language): Style, id: &str) -> String {
     let texts = match language {
         Language::Chinese => include_str!("../../texts/zh-CN.json"),
-        Language::English => include_str!("../../texts/en.json"),
+        _ => include_str!("../../texts/en.json"),
     };
     let texts: Value = serde_json::from_str(texts).unwrap();
     texts[id].as_str().expect("a text").to_owned()

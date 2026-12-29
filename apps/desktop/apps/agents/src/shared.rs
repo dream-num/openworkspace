@@ -18,7 +18,7 @@ use ows_api::identity::{
     sharedagent_list::Account,
 };
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, note, state},
     cut::cut,
@@ -213,7 +213,7 @@ impl Sheet for Shared {
         let rows: Parts = rows.collect();
         let paint = cx.paint();
         let head = (!narrow).then(|| {
-            let named = |share: f32, id: &str| cell(share).truncate().child(cx.text(id));
+            let named = |share: f32, id: &str| cell(share).truncate().says(cx.text(id));
             row()
                 .w_full()
                 .px(px(20.))
@@ -230,7 +230,7 @@ impl Sheet for Shared {
                     div()
                         .flex_none()
                         .w(px(STATE))
-                        .child(cx.text("agents.shared.status")),
+                        .says(cx.text("agents.shared.status")),
                 )
                 .child(div().flex_none().w(px(OPENS)))
         });
@@ -299,7 +299,7 @@ fn line_of(account: &Account, narrow: bool, cx: &mut Context<Board<Shared>>) -> 
                 .when(!narrow, |state| state.w(px(STATE)))
                 .child(standing(account, cx)),
         )
-        .child(row().flex_none().w(px(OPENS)).justify_end().child(opens))
+        .child(row().flex_none().w(px(OPENS)).justify_to_end().child(opens))
         .on_click(cx.listener(move |board, _, window, cx| {
             Shared::show(board, id.clone(), window, cx);
         }))

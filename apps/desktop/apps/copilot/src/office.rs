@@ -31,7 +31,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, MEDIUM, Named, Off, Paints, Route, Words,
+    Calls, MEDIUM, Named, Off, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press_said, reading},
     cards::block,
     drive::ask_files,
@@ -367,7 +367,7 @@ impl<W: Work> Sheet for Office<W> {
                 .py(px(12.))
                 .rounded(px(12.))
                 .bg(cx.paint().surface_container_low)
-                .child(said)
+                .says(said)
                 .named("became")
         });
         let wrong = desk.sheet.problem.clone();
@@ -598,7 +598,7 @@ pub fn title(words: impl Into<SharedString>) -> Div {
         .text_size(px(16.))
         .line_height(px(24.))
         .font_weight(MEDIUM)
-        .child(words.into())
+        .says(words.into())
 }
 /// What the workspace adds to its answer.
 pub fn notices(notices: Option<&Vec<String>>, cx: &App) -> Vec<Div> {
@@ -636,7 +636,7 @@ pub fn cells(
             .min_w(px(COLUMN))
             .px(px(8.))
             .py(px(6.))
-            .border_r_1()
+            .border_e_1()
             .border_b_1()
             .border_color(edge)
             .child(content)
@@ -644,7 +644,7 @@ pub fn cells(
     let blank = || div().into_any_element();
     let line = |mut cells: Vec<AnyElement>| {
         cells.resize_with(wide, blank);
-        div().flex().w_full().children(cells.into_iter().map(one))
+        div().along().w_full().children(cells.into_iter().map(one))
     };
     let head = (!headings.is_empty()).then(|| {
         let cells = headings.into_iter().map(IntoElement::into_any_element);
@@ -656,7 +656,7 @@ pub fn cells(
         .w_full()
         .min_w(px(COLUMN * wide as f32))
         .border_t_1()
-        .border_l_1()
+        .border_s_1()
         .border_color(edge)
         .text_size(px(12.))
         .line_height(px(16.))

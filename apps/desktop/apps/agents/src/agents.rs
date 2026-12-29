@@ -7,7 +7,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 use ows_ui::{
-    Named, Page, Route, Words, Workspace, beside,
+    Named, Page, Route, Sides, Words, Workspace, beside,
     board::Board,
     open,
     parts::{side, side_head, side_row, side_section, symbol},
@@ -172,7 +172,7 @@ impl Render for Agents {
         ];
         div()
             .size_full()
-            .flex()
+            .along()
             .child(
                 side(cx)
                     .child(side_head(cx.text("agents.own.name"), div()))

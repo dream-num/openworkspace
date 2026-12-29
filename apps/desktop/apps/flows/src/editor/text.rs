@@ -19,7 +19,7 @@ use gpui_component::{
     },
 };
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     parts::{row, symbol},
 };
 use serde_json::Value;
@@ -205,8 +205,8 @@ pub(super) fn frame(
         .min_h(px(FIELD))
         .items_start()
         .gap(px(6.))
-        .pl(px(INSET - 1.))
-        .pr(px(7.))
+        .ps(px(INSET - 1.))
+        .pe(px(7.))
         .rounded(px(ROUND))
         .border_1()
         .border_color(line)
@@ -349,8 +349,8 @@ impl Editor {
             .relative()
             .flex_1()
             .min_w_0()
-            .mr(px(-OWN))
-            .ml(px(if begins { -2. * OWN } else { -OWN }))
+            .me(px(-OWN))
+            .ms(px(if begins { -2. * OWN } else { -OWN }))
             .py(px(if rows > 1 {
                 8.
             } else {

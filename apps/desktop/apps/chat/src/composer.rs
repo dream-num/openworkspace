@@ -31,7 +31,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace, drafts,
+    Calls, Named, Paints, Sides, Words, Workspace, drafts,
     origin::{self, Origin},
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
     picture,
@@ -571,7 +571,7 @@ impl Composer {
         let strip = row()
             .relative()
             .gap(px(8.))
-            .pl(px(8.))
+            .ps(px(8.))
             .pb(px(4.))
             .child(
                 symbol(icon)
@@ -615,7 +615,7 @@ impl Composer {
                 .relative()
                 .max_w(px(320.))
                 .gap(px(6.))
-                .pl(px(8.))
+                .ps(px(8.))
                 .border_1()
                 .border_color(paint.outline_variant)
                 .rounded(px(6.))
@@ -799,7 +799,7 @@ impl Render for Composer {
             .flex_none()
             .pb(px(16.))
             .pt(px(4.))
-            .child(measure.absolute().top_0().left_0().size_full());
+            .child(measure.absolute().top_0().at_start().size_full());
         if let Some(closed) = self.closed(cx) {
             return frame.child(closed);
         }

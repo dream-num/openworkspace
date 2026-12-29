@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::calendar::{EventList, EventListInput, event_list::Search as SearchWords};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words,
     parts::{
         Worded, column, empty, failed, field, icon_button, main_head, quiet, row, small_button,
         waiting_rows,
@@ -319,7 +319,7 @@ impl Search {
                 field(cx.text("calendar.find.to"), date("find-to", &self.to), cx),
             ))
             .child(
-                row().justify_end().child(
+                row().justify_to_end().child(
                     small_button("find-now")
                         .primary()
                         .worded(cx.text("calendar.search.open"))
@@ -451,7 +451,7 @@ impl Render for Search {
                 .relative()
                 .p(px(20.))
                 .text_color(paint.error)
-                .child(cx.text("calendar.find.range"))
+                .says(cx.text("calendar.find.range"))
                 .named("problem")
                 .into_any_element()
         } else {

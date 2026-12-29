@@ -12,7 +12,7 @@ use gpui::{Context, Div, Role, SharedString, Stateful, Window, div, prelude::*, 
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_api::calendar::calendar_list::Calendar as Shared;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     look::over,
     parts::{
         column, glyph, menu_item, on_row, row, side, side_button, side_head, side_main, side_row,
@@ -146,7 +146,7 @@ impl Calendar {
             .child(
                 row()
                     .justify_between()
-                    .pl(px(6.))
+                    .ps(px(6.))
                     .child(
                         div()
                             .text_size(px(13.))
@@ -247,7 +247,7 @@ impl Calendar {
                     .text_size(px(12.))
                     .font_weight(MEDIUM)
                     .opacity(0.76)
-                    .child(cx.text("calendar.meetWith")),
+                    .says(cx.text("calendar.meetWith")),
             )
             .child(field.named("meet-with"))
             .children(lines)
@@ -351,7 +351,7 @@ impl Calendar {
                             .opacity(0.76)
                             .hover(|head| head.bg(cx.paint().chrome_hover).opacity(1.))
                             .child(symbol(arrow).size(px(16.)))
-                            .child(cx.text(title))
+                            .says(cx.text(title))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if !this.closed.remove(title) {
                                     this.closed.insert(title);

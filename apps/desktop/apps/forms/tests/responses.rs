@@ -49,8 +49,8 @@ impl Sample {
         let grace = other(ada.address());
         let mut texts: Value = serde_json::from_str(include_str!("responses.json")).unwrap();
         let mut texts = texts[match language {
-            Language::English => "en",
             Language::Chinese => "zh-CN",
+            _ => "en",
         }]
         .take();
         let title = format!("{} {mark}", texts["form"]["title"].as_str().unwrap());
@@ -407,8 +407,8 @@ fn settings(tour: &mut Tour, sample: &Sample) {
         tour.wait_gone(&choice);
     };
     let language = tour.update(|_, cx| match ows_ui::Words::language(cx) {
-        Language::English => 0,
         Language::Chinese => 1,
+        _ => 0,
     });
     choose(tour, "release-mode", language);
     for turn in ["show-points", "show-correct"] {

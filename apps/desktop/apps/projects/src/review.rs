@@ -10,7 +10,7 @@ use ows_api::projects::{
     project_report_list::Report as Report2,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Off, Paints, Words,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, Sides, Words,
     cut::cut,
     open_link,
     parts::{
@@ -136,7 +136,7 @@ fn share(report: &Report2, window: &mut Window, cx: &mut App) {
                             }),
                     ),
                 )
-                .child(div().child(cx.text("projects.review.check")))
+                .child(div().says(cx.text("projects.review.check")))
                 .child(quiet(cx.text("projects.review.access"), cx))
                 .into_any_element()
         },
@@ -175,7 +175,7 @@ impl Review {
                 .items_center()
                 .gap(px(4.))
                 .when(at > 0, |part| {
-                    part.border_l_1().border_color(paint.outline_variant)
+                    part.border_s_1().border_color(paint.outline_variant)
                 })
                 .child(
                     div()
@@ -190,7 +190,7 @@ impl Review {
                         .text_size(px(large))
                         .line_height(px(26.))
                         .font_weight(MEDIUM)
-                        .child(count.to_string()),
+                        .says(count.to_string()),
                 )
         });
         row()
@@ -208,7 +208,7 @@ impl Review {
             .py(px(10.))
             .child(div().flex_1().min_w_0().child(name))
             .child(div().flex_none().w(px(174.)).child(date))
-            .child(row().flex_none().w(px(160.)).justify_end().children(act))
+            .child(row().flex_none().w(px(160.)).justify_to_end().children(act))
     }
     fn draw_line(&self, report: &Report2, edits: bool, cx: &App) -> Div {
         let paint = cx.paint();
@@ -372,7 +372,7 @@ impl Render for Review {
                 .py(px(8.))
                 .rounded(px(12.))
                 .bg(paint.surface_container_low)
-                .child(div().min_w_0().child(cx.text(words)))
+                .child(div().min_w_0().says(cx.text(words)))
                 .child(
                     tool("open-draft", "", cx.text("projects.panel.openDraft"), cx)
                         .child(glyph("open_in_new").size(px(16.)))
@@ -398,7 +398,7 @@ impl Render for Review {
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(cx.text("projects.head.reviewQuestion")),
+                    .says(cx.text("projects.head.reviewQuestion")),
             )
             .child(quiet(cx.text("projects.head.reviewLead"), cx).text_size(px(13.)));
         column()

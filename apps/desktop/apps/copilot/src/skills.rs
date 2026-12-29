@@ -22,7 +22,7 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, MEDIUM, Named, Paints, Route, Words, Workspace,
+    Answer, MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, note, state},
     files,
@@ -159,7 +159,7 @@ impl Sheet for Skills {
         _: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let words = div().child(cx.text("copilot.skills.describe"));
+        let words = div().says(cx.text("copilot.skills.describe"));
         let words = row().gap(px(6.)).child(star(16.)).child(words);
         let describe = small_button("describe-skill")
             .child(words.text_size(px(13.)))
@@ -330,7 +330,7 @@ fn templates(
             .text_size(px(12.))
             .line_height(px(16.))
             .font_weight(MEDIUM)
-            .child(words)
+            .says(words)
             .on_click(cx.listener(move |board, _, _, cx| {
                 board.sheet.kind = (kind != "all").then_some(kind);
                 board.sheet.more = false;
@@ -371,7 +371,7 @@ fn templates(
     let more = many.then(|| {
         let words = cx.text(words);
         let more = link("more-templates", words.clone(), cx)
-            .child(words)
+            .says(words)
             .child(symbol(icon).size(px(18.)))
             .on_click(cx.listener(|board, _, _, cx| {
                 board.sheet.more = !board.sheet.more;
@@ -415,7 +415,7 @@ fn card(
     let label = cx.text_with("copilot.skills.customizeNamed", &named);
     let (id, name) = (template.id.clone(), SharedString::from(&begun.name));
     let customize = link(SharedString::from(format!("customize {id}")), label, cx)
-        .child(cx.text("copilot.skills.customize"))
+        .says(cx.text("copilot.skills.customize"))
         .named(format!("customize {id}"))
         .on_click(cx.listener(move |board, _, window, cx| {
             let what = What::New(begun.clone(), Some(id.clone()));
@@ -437,7 +437,7 @@ fn card(
                 .text_size(px(22.))
                 .line_height(px(28.))
                 .font_weight(MEDIUM)
-                .child(name),
+                .says(name),
         )
         .child(
             div()
@@ -547,7 +547,7 @@ fn cancel(cx: &mut Context<Board<One>>) -> AnyElement {
 }
 /// What can be done with a skill, under it.
 fn actions(actions: Parts) -> AnyElement {
-    let line = row().w_full().flex_wrap().justify_end().gap(px(8.));
+    let line = row().w_full().flex_wrap().justify_to_end().gap(px(8.));
     line.children(actions).into_any_element()
 }
 

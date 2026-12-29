@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::{button::ButtonVariants, menu::ContextMenuExt, menu::DropdownMenu};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     cut::{cut, cut_in},
     look::over,
     parts::{Pressed, Worded, column, glyph, row, small_button, symbol, tiny_icon_button},
@@ -79,7 +79,7 @@ impl WorkTable {
             let place = div()
                 .absolute()
                 .top(px(HEAD + line.top))
-                .left_0()
+                .at_start()
                 .h(px(line.high))
                 .w(px(self.columns.total.max(self.room)));
             let inner = match &line.what {
@@ -92,8 +92,8 @@ impl WorkTable {
                 div()
                     .absolute()
                     .top_0()
-                    .left_0()
-                    .right_0()
+                    .at_start()
+                    .at_end()
                     .h(px(2.))
                     .bg(cx.paint().primary)
             });
@@ -348,7 +348,7 @@ impl WorkTable {
                 .flex_none()
                 .h_full()
                 .w(px(24. + depth as f32 * step))
-                .justify_end()
+                .justify_to_end()
                 .children(lines)
                 .child(row().justify_center().size(px(24.)).children(turn))
         });
@@ -372,7 +372,7 @@ impl WorkTable {
             .w(px(self.columns.edges[0]))
             .gap(px(if is_wide { 5. } else { 4. }))
             .px(px(if is_wide { 9. } else { 6. }))
-            .border_l(px(3.))
+            .border_s(px(3.))
             .border_color(tint.map_or(gpui::transparent_black(), |tint| tone(&tint, cx)))
             .on_mouse_down(
                 MouseButton::Left,
@@ -577,8 +577,8 @@ impl WorkTable {
                 .border_color(ink)
                 .when(area.top == row_at, |box_| box_.border_t_2())
                 .when(area.bottom == row_at, |box_| box_.border_b_2())
-                .when(area.left == column, |box_| box_.border_l_2())
-                .when(area.right == column, |box_| box_.border_r_2())
+                .when(area.left == column, |box_| box_.border_s(px(2.)))
+                .when(area.right == column, |box_| box_.border_e(px(2.)))
         });
         let range = self.range.as_ref().filter(|range| {
             let area = range.area();
@@ -594,7 +594,7 @@ impl WorkTable {
             div()
                 .id("fill")
                 .absolute()
-                .right_0()
+                .at_end()
                 .bottom_0()
                 .size(px(9.))
                 .rounded(px(2.))
@@ -614,13 +614,13 @@ impl WorkTable {
         });
         div()
             .id(("cell", column))
-            .flex()
+            .along()
             .items_center()
             .min_w_0()
             .px(px(10.))
-            .when(is_right, |cell| cell.justify_end().pr(px(14.)))
+            .when(is_right, |cell| cell.justify_to_end().pe(px(14.)))
             .when(!is_last, |cell| {
-                cell.border_r_1().border_color(if is_edge {
+                cell.border_e_1().border_color(if is_edge {
                     paint.outline
                 } else {
                     paint.outline_variant
@@ -735,7 +735,7 @@ impl WorkTable {
                     .line_height(px(22.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface)
-                    .child(words),
+                    .says(words),
             )
             .child(
                 row()
@@ -760,7 +760,7 @@ pub fn edge_shadow(cx: &App) -> Div {
         .absolute()
         .top_0()
         .bottom_0()
-        .left_full()
+        .starts_at(gpui::relative(1.))
         .w(px(5.))
         .bg(gpui::linear_gradient(90., from, to))
 }

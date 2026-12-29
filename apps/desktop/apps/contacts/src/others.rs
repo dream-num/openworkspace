@@ -18,7 +18,6 @@ use ows_api::contacts::{
     ContactMerge, ContactMergeInput, DuplicatesDismiss, DuplicatesDismissInput, OtherDismiss,
     OtherDismissInput, OtherPromote, OtherPromoteInput,
 };
-use ows_ui::cut::cut;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     checkbox::Checkbox,
@@ -31,6 +30,7 @@ use ows_ui::{
     pick::small_choice_button,
     who::{Card, Knows},
 };
+use ows_ui::{Sides, cut::cut};
 use std::ops::Range;
 
 /// How wide the ways to save somebody or to leave them out are together.
@@ -156,7 +156,7 @@ impl Contacts {
                 div()
                     .flex_none()
                     .w(px(ADD))
-                    .child(cx.text("contacts.labels")),
+                    .says(cx.text("contacts.labels")),
             );
             let rows: Vec<_> = people
                 .iter()
@@ -188,7 +188,7 @@ impl Contacts {
                             .text_color(cx.paint().on_surface_variant)
                             .child(cut(self.label_names(one.label_ids.as_ref())))
                     } else {
-                        row().ml(px(-8.)).child(self.draw_add(other, &one.name, cx))
+                        row().ms(px(-8.)).child(self.draw_add(other, &one.name, cx))
                     };
                     person_line(&one.id, card, cells, self.shows(&shown), cx)
                         .child(div().flex_none().w(px(ADD)).child(last))
@@ -243,7 +243,7 @@ impl Contacts {
                     let tools = row()
                         .flex_none()
                         .w(px(TOOLS))
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(4.))
                         .child(self.draw_add(added, name, cx))
                         .child(
@@ -443,7 +443,7 @@ impl Contacts {
             let head = row()
                 .flex_none()
                 .justify_between()
-                .pr(px(16.))
+                .pe(px(16.))
                 .child(lead(cx.text("contacts.externalLead"), cx))
                 .children(manage);
             let rows: Vec<_> = people
@@ -519,7 +519,7 @@ impl Contacts {
                 .child(
                     div()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(cx.text("contacts.duplicates")),
+                        .says(cx.text("contacts.duplicates")),
                 )
                 .child(
                     small_button("merge-all")
@@ -591,7 +591,7 @@ impl Contacts {
             )
             .child(
                 row()
-                    .pl(px(8.))
+                    .ps(px(8.))
                     .gap(px(8.))
                     .child(
                         div()

@@ -9,7 +9,7 @@ use crate::{
 use gpui::{Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_ui::{
-    Named, Words, Workspace,
+    Named, Sides, Words, Workspace,
     checkbox::Checkbox,
     fields::panel,
     parts::{Worded, button, column, field, quiet, row, small_button, symbol},
@@ -82,13 +82,13 @@ impl Render for Settings {
                         column()
                             .flex_1()
                             .min_w_0()
-                            .child(cx.text("drive.settings.convert"))
+                            .says(cx.text("drive.settings.convert"))
                             .child(quiet(cx.text("drive.settings.convertLead"), cx)),
                     ),
             )
             .children(self.synced.clone())
             .child(
-                row().justify_end().child(
+                row().justify_to_end().child(
                     button("done")
                         .primary()
                         .label(cx.text("drive.share.done"))

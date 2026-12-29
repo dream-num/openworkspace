@@ -12,7 +12,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, prelude::*, px,
 };
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{column, row, symbol},
     people,
     when::length,
@@ -102,7 +102,7 @@ impl CallView {
                 0..=SOON => paint.warning,
                 _ => paint.on_surface_variant,
             };
-            div().flex_none().text_color(ink).child(text)
+            div().flex_none().text_color(ink).says(text)
         });
         Some(
             self.pill(cx)
@@ -173,7 +173,7 @@ impl CallView {
                     20.,
                 ))
                 .child(self.mark(cx))
-                .child(div().min_w_0().child(text))
+                .child(div().min_w_0().says(text))
                 .named(if ear.notes {
                     "agent-hears notes"
                 } else {
@@ -195,7 +195,7 @@ impl CallView {
             self.pill(cx)
                 .relative()
                 .child(self.mark(cx))
-                .child(div().min_w_0().child(text))
+                .child(div().min_w_0().says(text))
                 .named("agent-hosts")
                 .into_any_element(),
         )
@@ -246,13 +246,13 @@ impl CallView {
                     row()
                         .gap(px(8.))
                         .child(self.mark(cx))
-                        .child(div().font_weight(ows_ui::MEDIUM).child(title.clone())),
+                        .child(div().font_weight(ows_ui::MEDIUM).says(title.clone())),
                 )
-                .child(div().child(message))
+                .child(div().says(message))
                 .children(
                     problem
                         .clone()
-                        .map(|problem| div().text_color(paint.error).child(problem)),
+                        .map(|problem| div().text_color(paint.error).says(problem)),
                 )
                 .child(
                     row()

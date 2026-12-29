@@ -86,7 +86,7 @@ fn calendar(how: (&str, Language)) {
         Language::Chinese => {
             "\u{67e5}\u{770b}\u{6240}\u{6709}\u{6d3b}\u{52a8}\u{8be6}\u{7ec6}\u{4fe1}\u{606f}"
         }
-        Language::English => "See all event details",
+        _ => "See all event details",
     };
     tour.click(&format!("choose {reads}"));
     tour.click("share");
@@ -153,7 +153,7 @@ fn calendar_dark_in_english() {
 fn elsewhere((_, language): (&str, Language)) -> &'static str {
     match language {
         Language::Chinese => "\u{5176}\u{4ed6}\u{5730}\u{70b9}",
-        Language::English => "Somewhere else",
+        _ => "Somewhere else",
     }
 }
 

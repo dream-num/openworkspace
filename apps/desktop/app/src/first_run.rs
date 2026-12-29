@@ -25,8 +25,9 @@ use ows_shell::{
     local::{self, Here, Ready},
 };
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     parts::{self, Pressed, column, glyph, row, symbol},
+    pick::small_choice_button,
     pieces,
     texts::Language,
     when::size,
@@ -217,9 +218,18 @@ fn by_clause(title: &str) -> Div {
         .children(clauses.map(|clause| div().max_w_full().child(clause.to_owned())))
 }
 
+/// What an address looks like. It begins with one, in Arabic too, and is read from the right there.
+fn example(language: Language) -> SharedString {
+    let words = language.text("address.placeholder");
+    if language.is_from_the_right() {
+        return ows_ui::flow::marked(&words).into();
+    }
+    words
+}
+
 impl FirstRun {
     pub fn new(services: Services, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let placeholder = services.language.text("address.placeholder");
+        let placeholder = example(services.language);
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         input.update(cx, |input, cx| input.focus(window, cx));
         let entered =
@@ -411,7 +421,7 @@ impl FirstRun {
         let (window, input) = (self.window, self.input.clone());
         cx.defer(move |cx| {
             let _ = window.update(cx, |_, window, cx| {
-                let hint = language.text("address.placeholder");
+                let hint = example(language);
                 input.update(cx, |input, cx| input.set_placeholder(hint, window, cx));
                 window.set_window_title(&language.text("window.title"));
             });
@@ -940,7 +950,7 @@ impl FirstRun {
         div()
             .mt(px(8.))
             .text_color(cx.paint().on_surface_variant)
-            .child(text)
+            .says(text)
     }
 
     fn sign(&self, icon: &str, cx: &App) -> Div {
@@ -965,7 +975,7 @@ impl FirstRun {
             .bg(ground)
             .text_color(ink)
             .child(symbol(icon).size(px(18.)).flex_none().mt(px(1.)))
-            .child(div().flex_1().min_w_0().child(text))
+            .child(div().flex_1().min_w_0().says(text))
     }
 
     fn problem(&self, cx: &mut Context<Self>) -> Option<Div> {
@@ -1146,7 +1156,7 @@ impl FirstRun {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(div().font_weight(ows_ui::MEDIUM).child(title))
+                    .child(div().font_weight(ows_ui::MEDIUM).says(title))
                     .child(
                         div()
                             .text_size(px(13.))
@@ -1195,7 +1205,7 @@ impl FirstRun {
                     .text_color(paint.on_surface_variant),
             )
             // Never cut: its end is what says whose it is.
-            .child(div().min_w_0().font_weight(ows_ui::MEDIUM).child(name))
+            .child(div().min_w_0().font_weight(ows_ui::MEDIUM).says(name))
             .named("known-address");
         let go = button("sign-in")
             .primary()
@@ -1286,7 +1296,7 @@ impl FirstRun {
                                     .aria_label(told.clone())
                                     .text_center()
                                     .text_color(cx.paint().on_surface_variant)
-                                    .child(told),
+                                    .says(told),
                             ),
                     )
                     .child(self.actions(tell, true, cx))
@@ -1338,35 +1348,16 @@ impl FirstRun {
 
     /// The languages there are, each by its own name, for whoever cannot read the one the computer is in.
     fn languages(&self, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let all = Language::ALL.into_iter().rev().map(|language| {
-            let chosen = language == self.services.language;
-            let ink = if chosen {
-                paint.on_surface
-            } else {
-                paint.on_surface_variant
-            };
-            div()
-                .id(language.tag())
-                .role(Role::RadioButton)
-                .aria_label(language.name())
-                .aria_toggled(chosen.into())
-                .relative()
-                .px(px(8.))
-                .py(px(4.))
-                .rounded(px(6.))
-                .text_size(px(13.))
-                .line_height(px(18.))
-                .text_color(ink)
-                .when(chosen, |name| name.font_weight(ows_ui::MEDIUM))
-                .cursor_pointer()
-                .pressed(paint.focus_ring)
-                .hover(|name| name.bg(paint.state_hover))
-                .child(language.name())
-                .debug_selector(move || format!("speak {}", language.tag()))
-                .on_click(cx.listener(move |this, _, _, cx| this.speak(language, cx)))
-        });
-        row().gap(px(2.)).children(all)
+        let this = cx.entity().downgrade();
+        let all = Language::ALL.map(|language| (language, language.name().into()));
+        small_choice_button(
+            "speak",
+            &self.services.language,
+            all.into(),
+            move |language, _, cx| {
+                let _ = this.update(cx, |this, cx| this.speak(language, cx));
+            },
+        )
     }
 
     /// The one thing to do, over the whole width, and under it the way back.
@@ -1388,7 +1379,13 @@ impl FirstRun {
     /// What is known of whom and what is connected, one line each.
     fn facts<const N: usize>(&self, facts: [(&str, Option<SharedString>); N], cx: &App) -> Div {
         let lines = facts.into_iter().filter_map(|(label, value)| {
-            let value = div().max_w(px(240.)).truncate().child(value?);
+            // Where to delete it takes two lines in German.
+            let value = div()
+                .max_w(px(240.))
+                .text_end()
+                .line_clamp(2)
+                .text_ellipsis()
+                .says(value?);
             Some(pieces::choice(self.text(label), None, value, cx).into_any_element())
         });
         pieces::group(None, lines.collect(), cx)
@@ -1521,7 +1518,7 @@ impl Render for FirstRun {
             && !(self.resuming && self.quiet);
         let languages = speaks.then(|| {
             let languages = self.languages(cx);
-            languages.absolute().top(px(8.)).right(px(16.))
+            languages.absolute().top(px(8.)).ends_at(px(16.))
         });
         div()
             .relative()

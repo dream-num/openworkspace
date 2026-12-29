@@ -10,7 +10,7 @@ use gpui_component::{
     menu::DropdownMenu,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints,
+    MEDIUM, Named, Paints, Sides,
     fields::Offer,
     look::over,
     parts::{base_button, button, column, glyph, large, menu_choice, row, symbol},
@@ -60,20 +60,20 @@ pub fn title(text: SharedString) -> Div {
         .text_size(px(15.))
         .line_height(px(20.))
         .font_weight(FontWeight::BOLD)
-        .child(text)
+        .says(text)
 }
 pub fn caption(text: SharedString) -> Div {
     div()
         .mb(px(6.))
         .line_height(px(20.))
         .font_weight(FontWeight::SEMIBOLD)
-        .child(text)
+        .says(text)
 }
 pub fn note(text: impl Into<SharedString>, cx: &App) -> Div {
     div()
         .my(px(8.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 /// The small words under others.
 pub fn under(text: impl Into<SharedString>, cx: &App) -> Div {
@@ -81,7 +81,7 @@ pub fn under(text: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 /// What will come of it, told before it happens. A sensitive one stands on the color of a warning.
 pub fn impact(text: impl Into<SharedString>, sensitive: bool, cx: &App) -> Div {
@@ -100,7 +100,7 @@ pub fn impact(text: impl Into<SharedString>, sensitive: bool, cx: &App) -> Div {
         })
         .text_size(px(13.))
         .line_height(px(20.))
-        .child(text.into())
+        .says(text.into())
         .named("impact")
 }
 /// What was refused, with the reason the workspace gives.
@@ -116,7 +116,7 @@ pub fn refusal(text: SharedString, cx: &App) -> impl IntoElement + use<> {
         .rounded(px(6.))
         .bg(paint.error_container)
         .text_color(paint.on_error_container)
-        .child(text)
+        .says(text)
         .named("problem")
 }
 
@@ -239,8 +239,8 @@ pub fn choose<F: Fn(String, &mut Window, &mut App) + 'static>(
         .child(
             base_button(name.clone())
                 .h(px(shape.high))
-                .pl(px(12.))
-                .pr(px(8.))
+                .ps(px(12.))
+                .pe(px(8.))
                 .when(shape.wide, |button| button.w_full())
                 .accessibility_label(format!("{label}: {shown}"))
                 .disabled(off)
@@ -307,19 +307,19 @@ pub fn summary<F: Fn(&mut Window, &mut App) + 'static>(
             row().w(px(15.)).flex_none().child(
                 large("play_arrow-fill")
                     .size(px(17.5))
-                    .ml(px(if open { -5. } else { -5.5 }))
+                    .ms(px(if open { -5. } else { -5.5 }))
                     .flex_none()
                     .rotate(gpui::percentage(turned)),
             ),
         )
-        .child(text)
+        .says(text)
         .children(count.map(|count| {
             div()
-                .ml(px(8.))
+                .ms(px(8.))
                 .text_size(px(12.))
                 .font_weight(FontWeight::NORMAL)
                 .text_color(paint.primary)
-                .child(count)
+                .says(count)
         }))
         .on_click(move |_, window, cx| toggle(window, cx))
         .named(name)

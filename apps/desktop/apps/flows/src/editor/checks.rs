@@ -7,7 +7,7 @@ use super::{
 use crate::model::tree::walk;
 use gpui::{Context, Div, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{column, row},
 };
 
@@ -58,7 +58,7 @@ impl Editor {
             });
             let kind = cx.text(label).to_uppercase();
             let kind = hint(kind, cx);
-            let message = div().text_color(ink).child(finding.message.clone());
+            let message = div().text_color(ink).says(finding.message.clone());
             cards.push(
                 row()
                     .w_full()

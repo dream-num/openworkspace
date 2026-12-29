@@ -11,7 +11,7 @@ use ows_api::projects::{
     project_get::{Binding, Project},
 };
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     cut::cut,
     open,
     parts::{
@@ -158,7 +158,7 @@ impl Communication {
             Some(to) => {
                 let id = SharedString::from(format!("origin {}", binding.id));
                 let button = bare(small_button(id), cx)
-                    .when(is_narrow, |button| button.ml(px(-10.)))
+                    .when(is_narrow, |button| button.ms(px(-10.)))
                     .worded(cx.text("projects.communication.open"))
                     .child(glyph("open_in_new").size(px(16.)))
                     .on_click(move |_, window, cx| open(to.clone(), window, cx));
@@ -171,16 +171,16 @@ impl Communication {
             .flex_wrap()
             .gap_x(px(12.))
             .gap_y(px(4.))
-            .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+            .child(div().font_weight(FontWeight::SEMIBOLD).says(title))
             .child(by)
             .child(small(when, false, cx));
         let words = div()
             .mt(px(8.))
-            .pl(px(10.))
-            .border_l_3()
+            .ps(px(10.))
+            .border_s(px(3.))
             .border_color(paint.outline_variant)
             .line_height(px(22.))
-            .child(quote);
+            .says(quote);
         let said = column().flex_1().min_w_0().child(about).child(words);
         let line = row().items_start().gap(px(12.)).py(px(16.));
         let line = if is_narrow {

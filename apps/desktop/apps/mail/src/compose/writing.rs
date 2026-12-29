@@ -19,7 +19,7 @@ use ows_api::mail::{
     AiDraft, AiDraftInput, DraftProofread, DraftProofreadInput, DraftSuggest, DraftSuggestInput,
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     parts::{Worded, area, bare, column, held, icon_mark, quiet, raised, row, small_button},
     pieces::star,
 };
@@ -262,11 +262,11 @@ impl Composer {
         let busy = writing.going.is_some();
         let proposal = writing.proposal.as_ref();
         let way = proposal.map_or(Way::Write, |proposal| proposal.way);
-        let head = |text: &str, cx: &App| div().font_weight(FontWeight::BOLD).child(cx.text(text));
+        let head = |text: &str, cx: &App| div().font_weight(FontWeight::BOLD).says(cx.text(text));
         let begins = match way {
             Way::Write => column()
                 .gap(px(8.))
-                .child(cx.text("mail.writing.prompt"))
+                .says(cx.text("mail.writing.prompt"))
                 .child(
                     div()
                         .relative()
@@ -309,7 +309,7 @@ impl Composer {
             .child(begins)
             .children(proposal.map(|proposal| self.draw_proposal(proposal, cx)))
             .children(works)
-            .children(problem.map(|problem| div().text_color(paint.error).child(problem)))
+            .children(problem.map(|problem| div().text_color(paint.error).says(problem)))
             .children(too_long)
             .children(tones);
         Some(
@@ -416,7 +416,7 @@ impl Composer {
 
     fn draw_proposal(&self, proposal: &Proposal, cx: &mut Context<Self>) -> Div {
         let notices = proposal.notices.iter();
-        let notices: Vec<_> = notices.map(|notice| div().child(notice.clone())).collect();
+        let notices: Vec<_> = notices.map(|notice| div().says(notice.clone())).collect();
         let shown = column().relative().gap(px(8.));
         let shown = if proposal.way == Way::Correct {
             let same = proposal.changes.is_empty();
@@ -430,10 +430,10 @@ impl Composer {
             shown
                 .children(choose)
                 .child(div().child(self.draw_changes(proposal, cx)))
-                .child(div().font_weight(FontWeight::BOLD).child(cx.text(result)))
+                .child(div().font_weight(FontWeight::BOLD).says(cx.text(result)))
                 .children((!same).then_some(text))
         } else {
-            shown.child(proposal.text.clone())
+            shown.says(proposal.text.clone())
         };
         shown.children(notices).named("proposal")
     }

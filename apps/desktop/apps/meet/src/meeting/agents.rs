@@ -12,7 +12,7 @@ use ows_api::meet::{
     AgentStopInput, AttendeeAgentSet, AttendeeAgentSetInput, meeting_get::Meeting,
 };
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{bare, button, column, field, quiet, row, toast_problem},
     pieces::app_tile,
 };
@@ -143,7 +143,7 @@ impl Agents {
         cx: &mut Context<Self>,
     ) -> Div {
         let mark = self.mark(cx);
-        let words = div().flex_1().min_w_0().child(words);
+        let words = div().flex_1().min_w_0().says(words);
         let lead = lead.map(|lead| quiet(lead, cx));
         if self.place == Place::Lobby {
             let words = column().flex_1().min_w_0().child(words).children(lead);
@@ -153,7 +153,7 @@ impl Agents {
             .gap(px(8.))
             .child(row().gap(px(8.)).child(mark).child(words))
             .children(lead)
-            .children(button.map(|button| div().flex().child(button)))
+            .children(button.map(|button| div().along().child(button)))
     }
 
     /// The agent that hosts for its person, or the offer to let it.
@@ -227,7 +227,7 @@ impl Agents {
         let head = row()
             .gap(px(8.))
             .child(self.mark(cx))
-            .child(cx.text("meet.attend.lobbyTitle"));
+            .says(cx.text("meet.attend.lobbyTitle"));
         if let Some(refused) = refused {
             return Some(column().gap(px(8.)).child(head).child(note(
                 "info",

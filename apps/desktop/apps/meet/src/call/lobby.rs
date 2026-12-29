@@ -30,7 +30,7 @@ use ows_calls::{
     local::{Choice, Control},
 };
 use ows_ui::{
-    Loaded, Named, Paints, Words,
+    Loaded, Named, Paints, Sides, Words,
     parts::{
         Worded, avatar, button, column, failed, row, small_button, symbol, toast_note, waiting,
     },
@@ -321,7 +321,7 @@ impl Lobby {
                 }
             })
             .when(beside, |frame| {
-                frame.border_l_1().border_color(cx.paint().outline_variant)
+                frame.border_s_1().border_color(cx.paint().outline_variant)
             })
             .child(div().flex_1().min_h_0().pt(px(12.)).child(panel));
         Some(frame.named("effects panel"))
@@ -410,7 +410,7 @@ impl Lobby {
                 div()
                     .min_w_0()
                     .text_color(paint.on_surface_variant)
-                    .child(text),
+                    .says(text),
             );
         Some(there)
     }
@@ -430,13 +430,13 @@ impl Lobby {
                             .font_weight(FontWeight::BOLD)
                             .line_clamp(2)
                             .text_ellipsis()
-                            .child(title),
+                            .says(title),
                     )
                     .child(
                         div()
                             .text_size(px(16.))
                             .line_height(px(22.))
-                            .child(cx.text("meet.lobby.ready")),
+                            .says(cx.text("meet.lobby.ready")),
                     ),
             )
             .children(self.others(cx))
@@ -485,7 +485,7 @@ impl Lobby {
                     div()
                         .pb(px(4.))
                         .text_color(paint.on_surface_variant)
-                        .child(cx.text("meet.lobby.elsewhere")),
+                        .says(cx.text("meet.lobby.elsewhere")),
                 )
                 .child(button("move-here", "meet.lobby.moveHere", here, true, cx))
                 .child(button("listen", "meet.lobby.listen", listens, false, cx))
@@ -503,7 +503,7 @@ impl Lobby {
             .children(problem.map(|problem| {
                 div()
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
                     .named("lobby-problem")
             }))
     }
@@ -594,7 +594,7 @@ impl Render for Lobby {
                     .max_w(px(wide))
                     .text_center()
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
             }))
             .child(
                 div()
@@ -603,7 +603,7 @@ impl Render for Lobby {
                     .text_size(px(12.))
                     .line_height(px(18.))
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text(seen)),
+                    .says(cx.text(seen)),
             );
         let (into, ways) = (self.draw_into(cx), self.draw_ways(cx));
         // In a narrow window all of it is one column, longer than the window. The way in stays in sight under it.
@@ -645,7 +645,7 @@ impl Render for Lobby {
         let all = all.child(lobby).children(foot);
         div()
             .relative()
-            .flex()
+            .along()
             .size_full()
             .child(all)
             .children(effects)

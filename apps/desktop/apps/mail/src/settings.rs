@@ -24,7 +24,7 @@ use ows_api::mail::{
     UndoPreferenceUpdateInput,
 };
 use ows_ui::{
-    Answer, CallError, Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    Answer, CallError, Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words,
     parts::{Ask, button, column, failed, field, menu_danger, menu_item, side_button, waiting},
     pick::choice_field,
 };
@@ -69,7 +69,7 @@ fn look<V: Render>(title: &str, width: f32, view: Entity<V>, window: &mut Window
             .named("close-settings");
         crate::framed(dialog, title.clone(), width)
             .child(view.clone())
-            .footer(ows_ui::parts::row().w_full().justify_end().child(close))
+            .footer(ows_ui::parts::row().w_full().justify_to_end().child(close))
     });
 }
 /// How high what scrolls in a dialog may be: its title and its buttons stay in the window.
@@ -86,7 +86,7 @@ fn wrong(problem: Option<SharedString>, cx: &App) -> Option<Div> {
         div()
             .relative()
             .text_color(ink)
-            .child(problem)
+            .says(problem)
             .named("settings-problem")
     })
 }
@@ -258,7 +258,7 @@ impl Mail {
                             .line_height(px(20.))
                             .font_weight(MEDIUM)
                             .text_color(paint.on_surface)
-                            .child(address.clone()),
+                            .says(address.clone()),
                     )
                     .child(stands.clone())
                     .children(last.clone())
@@ -355,7 +355,7 @@ impl Render for UndoTime {
                     column()
                         .gap(px(8.))
                         .child(inherit)
-                        .child(cx.text_with("mail.undo.locked", &reason))
+                        .says(cx.text_with("mail.undo.locked", &reason))
                         .into_any_element()
                 } else {
                     let own = SECONDS.map(|seconds| {
@@ -377,7 +377,7 @@ impl Render for UndoTime {
         };
         column()
             .gap(px(12.))
-            .child(cx.text("mail.undo.help"))
+            .says(cx.text("mail.undo.help"))
             .child(inside)
             .children(wrong(self.problem.clone(), cx))
     }
@@ -477,7 +477,7 @@ impl Render for Signature {
         };
         column()
             .gap(px(12.))
-            .child(cx.text_with("mail.signature.help", &mailbox))
+            .says(cx.text_with("mail.signature.help", &mailbox))
             .child(inside)
             .children(wrong(self.problem.clone(), cx))
     }

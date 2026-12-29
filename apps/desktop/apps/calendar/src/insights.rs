@@ -12,7 +12,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::calendar::{InsightsGet, InsightsGetInput, InsightsGetOutput};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{column, empty, failed, field, input, quiet, row, waiting_rows},
     who::{self, Card},
 };
@@ -185,7 +185,7 @@ impl Insights {
                 row()
                     .gap(px(6.))
                     .child(div().size(px(8.)).rounded_full().bg(ink))
-                    .child(cx.text(&format!("calendar.insights.{id}")))
+                    .says(cx.text(&format!("calendar.insights.{id}")))
                     .child(quiet(hours(minutes, cx), cx))
             }));
         let people: Vec<_> = found
@@ -221,7 +221,7 @@ impl Insights {
                 cx,
             )
         });
-        let head = |id: &str| div().font_weight(FontWeight::BOLD).child(cx.text(id));
+        let head = |id: &str| div().font_weight(FontWeight::BOLD).says(cx.text(id));
         let shares = column()
             .gap(px(12.))
             .child(head("calendar.insights.breakdown"))

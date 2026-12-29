@@ -21,7 +21,7 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Named, Route, Words,
+    Named, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, block, line, lines, note},
     fields::hint,
@@ -178,7 +178,7 @@ fn notes(
                     .flex_1()
                     .min_w_0()
                     .py(px(8.))
-                    .child(kept.text.clone())
+                    .says(kept.text.clone())
                     .children(known),
             )
             .children(follow)
@@ -252,7 +252,7 @@ fn references(
             .on_click(move |_, window, cx| open_link(&href, window, cx));
         let back = gpui::div()
             .id(("reference", at))
-            .flex()
+            .along()
             .gap_2()
             .child(source)
             .child(remove);

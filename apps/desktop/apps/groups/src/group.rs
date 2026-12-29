@@ -13,9 +13,9 @@ use crate::{
 use gpui::ScrollHandle;
 use gpui_component::scroll::ScrollableElement;
 use ows_api::organization::{GroupGet, GroupGetInput};
-use ows_ui::cut::cut;
 use ows_ui::pick::small_choice_button;
 use ows_ui::pieces;
+use ows_ui::{Sides, cut::cut};
 
 pub struct Detail {
     id: String,
@@ -98,6 +98,7 @@ impl Detail {
         pieces::tabs(cx)
             .w_full()
             .track_scroll(&self.strip)
+            .in_order()
             .overflow_x_scroll()
             .children(tabs)
     }
@@ -348,7 +349,7 @@ fn draw_subscription(group: &Group, cx: &mut Context<Board<Detail>>) -> AnyEleme
     .child(
         row()
             .justify_between()
-            .child(cx.text("groups.subscription"))
+            .says(cx.text("groups.subscription"))
             .child(choose),
     )
     .into_any_element()

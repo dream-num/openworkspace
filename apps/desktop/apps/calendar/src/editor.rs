@@ -11,7 +11,7 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{column, icon_button, icon_mark, row},
 };
 
@@ -61,7 +61,7 @@ impl Form {
         let task = self.kind == Kind::Task;
         let decline = self.draw_decline(window, cx);
         let over = column()
-            .pl(px(WORDS + 8.))
+            .ps(px(WORDS + 8.))
             .pb(px(3.))
             .child(self.draw_title(window, cx))
             .child(self.draw_kinds(cx).mt(px(10.)))
@@ -69,8 +69,8 @@ impl Form {
         let body = column()
             .gap(px(10.))
             .pt(px(16.))
-            .pl(px(AT - WORDS - 8.))
-            .pr(px(16.))
+            .ps(px(AT - WORDS - 8.))
+            .pe(px(16.))
             .pb(px(12.))
             .child(over)
             .child(self.draw_times(cx));
@@ -90,7 +90,7 @@ impl Form {
         let body = body.children(self.draw_problem(cx));
         let foot = row()
             .flex_none()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .px(px(16.))
             .pt(px(15.))
@@ -128,10 +128,10 @@ impl Form {
             .flex_none()
             .h(px(42.))
             .pt(px(6.))
-            .pl(px(15.))
-            .pr(px(16.))
-            .rounded_tl(px(28.))
-            .when(!self.finding || task, |head| head.rounded_tr(px(28.)))
+            .ps(px(15.))
+            .pe(px(16.))
+            .rounded_ts(px(28.))
+            .when(!self.finding || task, |head| head.rounded_te(px(28.)))
             .cursor_move()
             .hover(|head| head.bg(hover))
             .on_mouse_down(
@@ -166,7 +166,7 @@ impl Form {
                 .h((most + px(60.)).min(px(620.)))
                 .flex_none()
                 .p(px(12.))
-                .border_l_1()
+                .border_s_1()
                 .border_color(cx.paint().outline_variant)
                 .child(self.draw_finding(cx))
         });

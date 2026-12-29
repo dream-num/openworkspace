@@ -4,7 +4,7 @@ use crate::transfers::{State, Transfer, Transfers, Way};
 use gpui::{AnyElement, Context, IntoElement, Render, SharedString, Window, div, prelude::*, px};
 use gpui_component::{button::ButtonVariants, progress::Progress, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, column, icon_button, lifted, quiet, row, small_button, symbol},
     when,
 };
@@ -168,8 +168,8 @@ impl Render for Transfers {
             .child(
                 row()
                     .h(px(44.))
-                    .pl(px(12.))
-                    .pr(px(6.))
+                    .ps(px(12.))
+                    .pe(px(6.))
                     .gap(px(2.))
                     .child(
                         div()
@@ -209,11 +209,11 @@ impl Render for Transfers {
             .named("transfers");
         row()
             .absolute()
-            .left(px(12.))
-            .right(px(20.))
+            .starts_at(px(12.))
+            .ends_at(px(20.))
             // Above the place where notes about what was done appear.
             .bottom(px(76.))
-            .justify_end()
+            .justify_to_end()
             .child(panel)
     }
 }

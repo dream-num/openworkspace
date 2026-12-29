@@ -5,7 +5,7 @@ use crate::draw::subject;
 use gpui::{App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px};
 use gpui_component::ActiveTheme;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Route, Sides, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::copied,
     command, open,
@@ -94,7 +94,7 @@ impl Sheet for Connect {
             .w_full()
             .gap(px(8.))
             .child(over("agents.connect.signIn", cx))
-            .child(cx.text(&format!("agents.connect.{signs}")));
+            .says(cx.text(&format!("agents.connect.{signs}")));
         if *accounts {
             let scopes = [
                 ("read", "agents.scopeCanRead"),
@@ -110,9 +110,9 @@ impl Sheet for Connect {
                         .bg(cx.paint().surface_container)
                         .font_family(cx.theme().mono_font_family.clone())
                         .text_size(px(13.))
-                        .child(scope),
+                        .says(scope),
                 );
-                row().gap(px(12.)).child(word).child(cx.text(id))
+                row().gap(px(12.)).child(word).says(cx.text(id))
             }));
         }
         let mcp = subject(
@@ -144,7 +144,7 @@ impl Sheet for Connect {
             let login = format!("{ows} login --server {origin} --scope read");
             let install = install
                 .child(copied("login", login, cx))
-                .child(cx.text("agents.connect.deviceCode"));
+                .says(cx.text("agents.connect.deviceCode"));
             (install, skills)
         } else if brought {
             let told = if cfg!(windows) {
@@ -153,18 +153,18 @@ impl Sheet for Connect {
                 format!("export WORKSPACE_SERVER='{origin}'")
             };
             let install = install
-                .child(cx.text("agents.own.commandLocal"))
+                .says(cx.text("agents.own.commandLocal"))
                 .child(copied("login", told, cx));
             (install, skills)
         } else {
-            let install = install.child(cx.text("agents.connect.localCli"));
+            let install = install.says(cx.text("agents.connect.localCli"));
             (install, format!("WORKSPACE_SERVER={origin} {skills}"))
         };
         let learned = column()
             .w_full()
             .gap(px(8.))
             .child(over("agents.connect.skills", cx))
-            .child(cx.text("agents.connect.skillsLead"))
+            .says(cx.text("agents.connect.skillsLead"))
             .child(copied("skills", skills, cx));
         let program = subject(
             "keyboard",
@@ -199,7 +199,7 @@ impl Sheet for Connect {
 
 /// What a part of a card is about.
 fn over(id: &str, cx: &App) -> Div {
-    div().font_weight(ows_ui::MEDIUM).child(cx.text(id))
+    div().font_weight(ows_ui::MEDIUM).says(cx.text(id))
 }
 
 /// Which tools the address lists.
@@ -250,6 +250,6 @@ fn examples(shown: bool, address: &str, cx: &mut Context<Board<Connect>>) -> Div
     column()
         .w_full()
         .gap(px(8.))
-        .child(row().ml(px(-8.)).child(bare(turn, cx)))
+        .child(row().ms(px(-8.)).child(bare(turn, cx)))
         .children(all)
 }

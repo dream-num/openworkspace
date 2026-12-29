@@ -18,7 +18,7 @@ use ows_api::copilot::{
     PlaceMemoryUpdate, PlaceMemoryUpdateInput, place_memory_add::Memory as Entry,
 };
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{button, chip, column, confirm, icon_button, input, quiet, row},
     pick::choice_button,
 };
@@ -181,7 +181,7 @@ impl Memory {
                 paint.surface_container_high,
                 paint.on_surface_variant,
             ))
-            .child(div().flex_1().min_w_0().child(text.clone()))
+            .child(div().flex_1().min_w_0().says(text.clone()))
             .children(acts)
     }
 }

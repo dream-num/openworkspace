@@ -9,7 +9,7 @@ use crate::{
 use gpui::{AnyElement, App, Context, Div, Role, SharedString, canvas, div, prelude::*, px};
 use gpui_component::menu::{ContextMenuExt, DropdownMenu, PopupMenu};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     parts::{column, icon_button, menu_item, row, symbol},
     tip::Tip,
@@ -178,7 +178,7 @@ impl Chart {
                     .line_height(at(24.))
                     .font_weight(ows_ui::MEDIUM)
                     .text_color(if selected { paint.primary } else { ink })
-                    .child(title.clone()),
+                    .says(title.clone()),
             )
             .children(app.map(|app| {
                 div()
@@ -206,7 +206,7 @@ impl Chart {
                 .whitespace_nowrap()
                 .bg(ground)
                 .text_color(ink)
-                .child(state.label.clone())
+                .says(state.label.clone())
         });
         let sign = face.problem.as_ref().map(|problem| {
             let (icon, ink) = match problem.error {
@@ -242,7 +242,7 @@ impl Chart {
             }))
             .map(|main| match slim {
                 true => {
-                    let heading = div().flex_1().min_w_0().pr(at(60.)).child(heading);
+                    let heading = div().flex_1().min_w_0().pe(at(60.)).child(heading);
                     let top = row().w_full().gap(at(8.)).child(tile).child(heading);
                     let signs = signs.collect::<Vec<_>>();
                     let signs = (!signs.is_empty()).then(|| row().gap(at(8.)).children(signs));
@@ -254,7 +254,7 @@ impl Chart {
                     let words = column().flex_1().min_w_0().gap(at(2.));
                     main.gap(at(12.))
                         .px(at(16.))
-                        .when(managed, |main| main.pr(at(76.)))
+                        .when(managed, |main| main.pe(at(76.)))
                         .child(tile)
                         .child(words.child(heading).children(lines))
                         .children(signs)
@@ -299,7 +299,7 @@ impl Chart {
                 .text_size(at(14.))
                 .line_height(at(20.))
                 .text_color(paint.error)
-                .child(problem.said)
+                .says(problem.said)
         });
 
         let whole = div()
@@ -370,12 +370,9 @@ impl Chart {
                 false => line.text_size(at(12.)).line_height(at(16.)),
             };
             match wraps {
-                true => line.child(words.clone()),
+                true => line.says(words.clone()),
                 // Not cut at its own edge: the sign that it goes on is wider in a Chinese line than was measured.
-                false => line
-                    .whitespace_nowrap()
-                    .text_ellipsis()
-                    .child(words.clone()),
+                false => line.whitespace_nowrap().text_ellipsis().says(words.clone()),
             }
         };
         let mut lines = vec![];

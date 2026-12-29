@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::input::{
     InlineToken, InlineTokenContext, InputContent, TextDecoration, TextareaState,
 };
-use ows_ui::Paints;
+use ows_ui::{Paints, Sides};
 use std::{
     ops::Range,
     time::{Duration, Instant},
@@ -468,14 +468,14 @@ impl Composer {
         let words = piece.token().label().clone();
         let place = div()
             .h(piece.line_height())
-            .flex()
+            .along()
             .items_center()
             .flex_none();
         match &**piece.token().id() {
-            "look:bullet" => place.pr(px(6.)).child("\u{2022}").into_any_element(),
+            "look:bullet" => place.pe(px(6.)).child("\u{2022}").into_any_element(),
             "look:quote" => place
                 .w(px(12.))
-                .border_l_3()
+                .border_s(px(3.))
                 .border_color(paint.outline)
                 .into_any_element(),
             "look:emoji" => {

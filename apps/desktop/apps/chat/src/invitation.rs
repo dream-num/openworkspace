@@ -6,7 +6,7 @@ use gpui::{
     SharedString, Styled, img, prelude::*, px, rgb,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     look::over,
     open_link,
     parts::{column, row, symbol},
@@ -91,7 +91,7 @@ pub fn draw(id: &str, link: String, cx: &App) -> AnyElement {
                 .gap(px(8.))
                 .font_weight(ows_ui::MEDIUM)
                 .child(symbol("videocam-fill").size(px(20.)).text_color(yellow()))
-                .child(label),
+                .says(label),
         )
         .named("join-meeting")
         .into_any_element()

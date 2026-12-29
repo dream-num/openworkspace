@@ -5,7 +5,7 @@ use gpui::{App, Div, FontWeight, IntoElement, SharedString, div, prelude::*, px}
 use gpui_component::button::ButtonVariants;
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     look::over,
     open,
     parts::{Pressed, Worded, column, glyph, quiet, row, small_button, symbol},
@@ -127,7 +127,7 @@ impl Overview {
                 .gap(px(8.))
                 .text_size(px(13.))
                 .child(symbol(icon).size(px(18.)))
-                .child(cx.text(words))
+                .says(cx.text(words))
         };
         let title = |words: SharedString| {
             div()
@@ -173,7 +173,7 @@ impl Overview {
                     } else {
                         paint.on_surface_variant
                     })
-                    .child(next.status);
+                    .says(next.status);
                 let head = row()
                     .justify_between()
                     .gap(px(8.))
@@ -220,10 +220,10 @@ impl Overview {
                 let who = row()
                     .flex_wrap()
                     // The face begins where the words do.
-                    .ml(px(-2.))
+                    .ms(px(-2.))
                     .mt(px(6.))
                     .gap(px(8.))
-                    .children(next.step.map(|step| div().ml(px(2.)).child(step)))
+                    .children(next.step.map(|step| div().ms(px(2.)).child(step)))
                     .children(people.collect::<Vec<_>>());
                 column()
                     .child(link)

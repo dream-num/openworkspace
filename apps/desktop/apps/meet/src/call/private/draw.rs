@@ -10,7 +10,7 @@ use gpui_component::{
     button::{Button, ButtonVariants},
 };
 use ows_ui::{
-    Named, Paints, Route, Words, open,
+    Named, Paints, Route, Sides, Words, open,
     parts::{button, column, glyph, icon_button, row, symbol},
     people,
 };
@@ -133,7 +133,7 @@ impl CallView {
                                 .flex_1()
                                 .min_w_0()
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(title),
+                                .says(title),
                         )
                         .child(
                             div().relative().child(
@@ -148,7 +148,7 @@ impl CallView {
                         .text_size(px(12.))
                         .line_height(px(18.))
                         .text_color(paint.on_surface_variant)
-                        .child(note),
+                        .says(note),
                 )
                 .child(
                     row()
@@ -234,7 +234,7 @@ impl CallView {
         let quiet = |text: &str| {
             div()
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(text))
+                .says(cx.text(text))
         };
         let answer = run.map(|run| &run.answer).filter(|it| !it.is_empty());
         let note = match state {
@@ -245,7 +245,7 @@ impl CallView {
             Some("failed") => {
                 let why = run.and_then(|run| run.error.clone());
                 let why = why.map_or_else(|| cx.text("meet.agent.runFailed"), Into::into);
-                Some(div().text_color(paint.error).child(why))
+                Some(div().text_color(paint.error).says(why))
             }
             _ => answer.is_none().then(|| quiet("meet.agent.finished")),
         };
@@ -290,7 +290,7 @@ impl CallView {
             .border_color(paint.outline_variant)
             .bg(paint.surface)
             .text_color(paint.on_surface)
-            .children(answer.map(|text| div().child(text.clone())))
+            .children(answer.map(|text| div().says(text.clone())))
             .children(note)
             .children(retry)
             .child(

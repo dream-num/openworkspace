@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::progress::Progress;
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     look::over,
     parts::{Pressed, column, quiet, row, symbol},
     tip::Tip,
@@ -145,7 +145,7 @@ impl Overview {
             .line_height(px(36.))
             .font_weight(FontWeight::SEMIBOLD)
             .child(div().size(px(8.)).rounded_full().bg(color))
-            .child(count.to_string());
+            .says(count.to_string());
         column()
             .id(name)
             .role(gpui::Role::Button)
@@ -174,7 +174,7 @@ impl Overview {
                     }))
             })
             .child(number)
-            .child(label)
+            .says(label)
             .named(format!("tasks {name}"))
             .into_any_element()
     }
@@ -192,7 +192,7 @@ fn draw_line(task: &Item, is_late: bool, cx: &App) -> Div {
     let who = task.assignee.as_ref();
     let who = who.map(|one| {
         let who = whose(key("who"), (&one.id, &one.name), None, 20., cx);
-        row().ml(px(-2.)).child(who)
+        row().ms(px(-2.)).child(who)
     });
     let due = task.due.map(|due| {
         let day = day_of(due, task.due_at.is_none(), cx);
@@ -204,10 +204,7 @@ fn draw_line(task: &Item, is_late: bool, cx: &App) -> Div {
             .truncate()
             .named(format!("task {}", task.title))
             .into_any_element(),
-        None => div()
-            .truncate()
-            .child(task.title.clone())
-            .into_any_element(),
+        None => div().truncate().says(task.title.clone()).into_any_element(),
     };
     row()
         .py(px(8.))
@@ -234,7 +231,7 @@ pub fn draw_plan(goal: &Project, tasks: &[Item], cx: &App) -> Option<Div> {
             .text_size(px(15.))
             .line_height(px(22.))
             .font_weight(FontWeight::SEMIBOLD)
-            .child(words)
+            .says(words)
     };
     let quiet = |words: String| quiet(words, cx).text_size(px(13.)).line_height(px(20.));
     let copy = (objective.is_some() || criteria.is_some()).then(|| {
@@ -280,9 +277,9 @@ pub fn draw_plan(goal: &Project, tasks: &[Item], cx: &App) -> Option<Div> {
         column()
             .gap(px(4.))
             .child(quiet(format!(
-                "{} \u{b7} {}%",
+                "{} \u{b7} {}",
                 cx.text(what),
-                share.round()
+                ows_ui::money::percent(share.into(), 0)
             )))
             .child(
                 Progress::new("plan-share")

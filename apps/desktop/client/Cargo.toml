@@ -16,6 +16,8 @@ rusqlite.workspace = true
 rustls-platform-verifier.workspace = true
 tungstenite.workspace = true
 base64.workspace = true
+# What the workspace sends compressed, as a whole language. The pictures of the client bring it along already.
+flate2 = "1.1"
 getrandom.workspace = true
 keyring-core.workspace = true
 rustls.workspace = true

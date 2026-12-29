@@ -38,7 +38,7 @@ use gpui_component::{
 };
 use ows_api::{Capability, forms::PolicyGet, localization::PreferencesGet};
 use ows_ui::{
-    Calls, Named, Paints, Words, main_key,
+    Calls, Named, Paints, Sides, Words, main_key,
     pane::{Pane, Room},
     parts::{measured, toast_problem, toast_with},
 };
@@ -837,8 +837,8 @@ impl Builder {
             div()
                 .absolute()
                 .top(px(-7.))
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .h(px(4.))
                 .rounded_full()
                 .bg(accent)

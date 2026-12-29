@@ -10,7 +10,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     fields::{hint, problem},
     parts::{area, column, field, input, row, symbol, tiny_icon_button},
 };
@@ -150,7 +150,7 @@ impl SkillForm {
             .hover(|add| add.underline())
             .focus_visible(|add| add.underline())
             .children(icon.map(|icon| symbol(icon).size(px(18.))))
-            .child(cx.text(words))
+            .says(cx.text(words))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.adds = !this.adds;
                 cx.notify();

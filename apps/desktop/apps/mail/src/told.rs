@@ -1,7 +1,14 @@
 //! What is told of addresses, times and files in more than one place.
 
-use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
-use ows_ui::{Language, when::Clock, who::Card};
+use jiff::{
+    Timestamp,
+    civil::{Date, DateTime, Time},
+    tz::TimeZone,
+};
+use ows_ui::{
+    when::{Clock, Form},
+    who::Card,
+};
 
 /// `Ada Example <ada@example.com>` as the name and the address. Without a name, the address stands for it.
 pub fn who(written: &str) -> (String, String) {
@@ -57,22 +64,15 @@ pub fn list_time(at: i64, clock: &Clock) -> String {
         clock.time_of(&time)
     } else if time.year() == now.year() {
         clock.date_of(time.date())
-    } else if clock.language == Language::English {
-        time.strftime("%-m/%-d/%Y").to_string()
     } else {
-        time.strftime("%Y/%-m/%-d").to_string()
+        clock.say(time.date(), Form::Numbers)
     }
 }
 
 /// A date with its year, and the time: `Dec 27, 2026, 9:09 AM`.
 pub fn full_time(at: i64, clock: &Clock) -> String {
     let time = clock.at(at);
-    let day = if clock.language == Language::English {
-        time.strftime("%b %-d, %Y, ")
-    } else {
-        time.strftime("%Y\u{5e74}%-m\u{6708}%-d\u{65e5} ")
-    };
-    format!("{day}{}", clock.time_of(&time))
+    clock.beside(&clock.dated(time.date()), &clock.time_of(&time))
 }
 
 /// The sender's own clock, where it reads another time than the reader's: `9:00 AM UTC+08:00`.
@@ -94,61 +94,47 @@ pub fn sender_time(at: i64, offset: Option<&str>, clock: &Clock) -> Option<Strin
 /// From when to when an invitation is. A day is said once.
 pub fn calendar_span(start: &str, end: Option<&str>, clock: &Clock) -> String {
     let from = calendar_time(start, clock);
-    let Some(to) = end
-        .map(|end| calendar_time(end, clock))
-        .filter(|to| *to != from)
-    else {
+    let Some(end) = end.filter(|end| calendar_time(end, clock) != from) else {
         return from;
     };
-    let join = if clock.language == Language::English {
-        ", "
-    } else {
-        " "
-    };
-    let day = |time: &str| time.rsplit_once(join).map(|(day, _)| day.to_owned());
-    let to = match day(&to).filter(|same| day(&from).as_ref() == Some(same)) {
-        Some(same) => &to[same.len() + join.len()..],
-        None => &to,
+    let to = match (moment(start, clock), moment(end, clock)) {
+        (Some((first, Some(_))), Some((last, Some(time)))) if first == last => clock.time_as(time),
+        _ => calendar_time(end, clock),
     };
     format!("{from} \u{2013} {to}")
 }
 
 /// A time of an invitation, `20260105T090000Z` or `20260105`, as the reader's clock and calendar have it.
 pub fn calendar_time(written: &str, clock: &Clock) -> String {
+    match moment(written, clock) {
+        Some((day, Some(time))) => clock.beside(&clock.date_of(day), &clock.time_as(time)),
+        Some((day, None)) => clock.date_of(day),
+        None => written.to_owned(),
+    }
+}
+/// The day it is on, and the time where it has one.
+fn moment(written: &str, clock: &Clock) -> Option<(Date, Option<Time>)> {
     let digits: String = written.chars().filter(char::is_ascii_digit).collect();
-    let part = |from: usize, to: usize| {
-        digits
-            .get(from..to)
-            .and_then(|part| part.parse::<i64>().ok())
-    };
-    let day = || {
-        let (year, month, day) = (part(0, 4)?, part(4, 6)?, part(6, 8)?);
-        jiff::civil::Date::new(year as i16, month as i8, day as i8).ok()
-    };
-    let Some(day) = day() else {
-        return written.to_owned();
-    };
+    let part = |from: usize, to: usize| digits.get(from..to)?.parse::<i16>().ok();
+    let day = Date::new(part(0, 4)?, part(4, 6)? as i8, part(6, 8)? as i8).ok()?;
     let Some(hour) = part(8, 10) else {
-        return clock.date_of(day);
+        return Some((day, None));
     };
-    let minute = part(10, 12).unwrap_or(0);
-    let Ok(time) = jiff::civil::Time::new(hour as i8, minute as i8, 0, 0) else {
-        return written.to_owned();
-    };
+    let time = Time::new(hour as i8, part(10, 12).unwrap_or(0) as i8, 0, 0).ok()?;
     let zone = if written.ends_with('Z') {
         TimeZone::UTC
     } else {
         clock.zone.clone()
     };
-    match zone.to_timestamp(DateTime::from_parts(day, time)) {
-        Ok(at) => clock.long(at.as_millisecond()),
-        Err(_) => written.to_owned(),
-    }
+    let at = zone.to_timestamp(DateTime::from_parts(day, time)).ok()?;
+    let here = clock.at(at.as_millisecond());
+    Some((here.date(), Some(here.time())))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ows_ui::Language;
 
     #[test]
     fn a_sender_has_a_name_and_an_address() {

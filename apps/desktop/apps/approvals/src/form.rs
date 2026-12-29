@@ -21,7 +21,7 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     drive::ask_files,
     formatted::Writing,
     money::number,
@@ -648,7 +648,7 @@ impl Render for Form {
                     .flex_wrap()
                     .justify_between()
                     .gap(px(10.))
-                    .child(div().min_w_0().font_weight(ows_ui::MEDIUM).child(title))
+                    .child(div().min_w_0().font_weight(ows_ui::MEDIUM).says(title))
                     .child(progress),
             )
             .children(about.map(|text| quiet(text, cx)));
@@ -682,7 +682,7 @@ impl Render for Form {
             .children(elsewhere.then(|| {
                 div()
                     .text_color(paint.error)
-                    .child(cx.text("approvals.preview.otherSection"))
+                    .says(cx.text("approvals.preview.otherSection"))
             }))
             .child(
                 row()

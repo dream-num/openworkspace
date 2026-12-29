@@ -30,7 +30,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, Words, Workspace,
     cut::cut,
     files,
     parts::{
@@ -483,7 +483,7 @@ impl Sharing {
             .font_weight(FontWeight::BOLD)
             .line_clamp(2)
             .text_ellipsis()
-            .child(cx.text_with("calendar.sharingOf", &name));
+            .says(cx.text_with("calendar.sharingOf", &name));
         row().gap(px(6.)).child(title).child(close.named("close"))
     }
 
@@ -542,7 +542,7 @@ impl Sharing {
             .label(cx.text("calendar.share"))
             .on_click(cx.listener(|this, _, window, cx| this.share(window, cx)))
             .named("share");
-        let actions = row().mt(px(20.)).gap(px(8.)).justify_end();
+        let actions = row().mt(px(20.)).gap(px(8.)).justify_to_end();
         vec![
             list("picked", lines),
             setting(cx.text("calendar.permission"), level, cx),
@@ -557,7 +557,7 @@ impl Sharing {
             .mb(px(8.))
             .text_size(px(15.))
             .font_weight(FontWeight::BOLD)
-            .child(cx.text("calendar.peopleWithAccess"))
+            .says(cx.text("calendar.peopleWithAccess"))
             .into_any_element();
         let holders = match &self.list {
             Loaded::Waiting => waiting_rows(2).into_any_element(),
@@ -579,7 +579,7 @@ impl Sharing {
                     .flex_none()
                     .px(px(10.))
                     .text_color(cx.paint().on_surface_disabled)
-                    .child(cx.text("calendar.owner"));
+                    .says(cx.text("calendar.owner"));
                 let mut lines = vec![line("owner", &one, under, cx).child(fixed)];
                 for (at, entry) in given.entries.iter().enumerate() {
                     let subject = subject_of(&entry.subject);
@@ -666,8 +666,8 @@ impl Sharing {
                 let arrow = symbol("arrow_drop_down").size(px(16.)).flex_none();
                 let words = div().text_size(px(13.)).font_weight(FontWeight::NORMAL);
                 let arrow = arrow.text_color(sign);
-                let words = row().gap(px(10.)).child(words.child(value)).child(arrow);
-                button.h(px(32.)).pl(px(12.)).pr(px(8.)).child(words)
+                let words = row().gap(px(10.)).child(words.says(value)).child(arrow);
+                button.h(px(32.)).ps(px(12.)).pe(px(8.)).child(words)
             },
         );
         let stop = cx.text_with("calendar.stopSharing", &said);
@@ -774,7 +774,7 @@ fn list(id: &'static str, lines: Vec<Div>) -> AnyElement {
 }
 /// What is chosen for everybody at once, under its name.
 fn setting(label: SharedString, value: Div, cx: &App) -> AnyElement {
-    let label = div().text_color(cx.paint().on_surface_variant).child(label);
+    let label = div().text_color(cx.paint().on_surface_variant).says(label);
     column()
         .mt(px(16.))
         .gap(px(6.))
@@ -844,7 +844,7 @@ impl Render for Sharing {
                 .label(cx.text("calendar.done"))
                 .on_click(|_, window, cx| window.close_dialog(cx))
                 .named("done");
-            let done = row().mt(px(20.)).justify_end().child(done);
+            let done = row().mt(px(20.)).justify_to_end().child(done);
             let mut body = self.draw_holders(cx);
             body.push(self.draw_own(cx));
             body.push(done.into_any_element());

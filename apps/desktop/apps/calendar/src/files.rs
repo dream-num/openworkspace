@@ -19,7 +19,7 @@ use ows_api::{
     office::{DocumentCreate, DocumentCreateInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, kind, open,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, kind, open,
     parts::{
         Ask, Pressed, button, column, empty, failed, input, quiet, row, symbol, tiny_icon_button,
         waiting_rows,
@@ -243,8 +243,8 @@ impl Form {
                     .relative()
                     .gap(px(8.))
                     .min_h(px(HIGH))
-                    .pl(px(12.))
-                    .pr(px(4.))
+                    .ps(px(12.))
+                    .pe(px(4.))
                     .rounded(px(8.))
                     .bg(paint.surface_container)
                     .child(

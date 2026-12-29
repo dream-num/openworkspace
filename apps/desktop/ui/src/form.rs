@@ -8,6 +8,7 @@ use crate::{
     parts::{Ask, Named, area, button, column, glyph, input, quiet, row, switch, symbol},
     pick::{Day, People, Someone, choice_field},
     radio::Radio,
+    sides::Sides,
     work::{self, Found, found},
     workspace::{Calls, Words, Workspace},
     written::seeks,
@@ -554,10 +555,10 @@ impl Form {
         let (name, label) = (field.name, field.label.clone());
         let control = match &field.kind {
             Kind::Heading => {
-                return div().pt(px(6.)).font_weight(FontWeight::BOLD).child(label);
+                return div().pt(px(6.)).font_weight(FontWeight::BOLD).says(label);
             }
             Kind::Note => {
-                return div().text_color(cx.paint().on_surface_variant).child(label);
+                return div().text_color(cx.paint().on_surface_variant).says(label);
             }
             Kind::Check(check, said) => {
                 let check = check.clone();
@@ -582,7 +583,7 @@ impl Form {
                     )
                     .children(
                         said.clone()
-                            .map(|said| div().relative().child(said).named(format!("{name} said"))),
+                            .map(|said| div().relative().says(said).named(format!("{name} said"))),
                     );
             }
             Kind::Yes(on) => {
@@ -601,7 +602,7 @@ impl Form {
                             .flex_1()
                             .min_w_0()
                             .gap(px(2.))
-                            .child(label)
+                            .says(label)
                             .children(field.help.clone().map(|help| quiet(help, cx))),
                     )
                     .child(div().relative().child(switch).named(name));
@@ -686,7 +687,7 @@ impl Form {
                     .relative()
                     .text_size(px(12.))
                     .text_color(ink)
-                    .child(cx.text("ui.needed"))
+                    .says(cx.text("ui.needed"))
                     .named(format!("lacking {name}"))
             }))
     }
@@ -739,7 +740,7 @@ impl Form {
                             .flex_1()
                             .min_w_0()
                             .gap(px(2.))
-                            .child(choice.name.clone())
+                            .says(choice.name.clone())
                             .children(choice.lead.clone().map(|lead| quiet(lead, cx))),
                     )
                     .on_click(cx.listener(move |form, _, _, cx| {
@@ -772,8 +773,8 @@ impl Form {
             .aria_expanded(ticks.open)
             .tab_index(0)
             .h(px(36.))
-            .pl(px(12.))
-            .pr(px(8.))
+            .ps(px(12.))
+            .pe(px(8.))
             .gap(px(8.))
             .border_1()
             .border_color(if ticks.open {
@@ -920,9 +921,9 @@ impl Render for Form {
         let fields = match self.most {
             Some(most) => {
                 // The bar has its own place beside the fields.
-                let fields = fields.id("fields").pb(px(2.)).pr(px(14.)).max_h(most);
+                let fields = fields.id("fields").pb(px(2.)).pe(px(14.)).max_h(most);
                 let fields = fields.track_scroll(&self.scroll).overflow_y_scroll();
-                let shown = div().relative().mr(px(-14.)).child(fields);
+                let shown = div().relative().me(px(-14.)).child(fields);
                 shown.vertical_scrollbar(&self.scroll).into_any_element()
             }
             None => fields.into_any_element(),
@@ -942,7 +943,7 @@ impl Render for Form {
                     .bg(paint.error_container)
                     .text_color(paint.on_error_container)
                     .child(symbol("error").size(px(18.)))
-                    .child(div().flex_1().min_w_0().child(problem))
+                    .child(div().flex_1().min_w_0().says(problem))
                     .named("problem")
             }))
     }

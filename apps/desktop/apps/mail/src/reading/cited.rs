@@ -5,7 +5,7 @@ use super::{EDGE, Reading, paragraphs};
 use gpui::{Bounds, Context, Div, FontWeight, Pixels, Role, SharedString, div, prelude::*, px};
 use ows_api::mail::{AnchorResolve, AnchorResolveInput, anchor_resolve::Quote};
 
-use ows_ui::{Calls, Named, Paints, Route, Words};
+use ows_ui::{Calls, Named, Paints, Route, Sides, Words};
 
 /// A place in a mail, as an address and the workspace name it.
 #[derive(Clone, Debug, PartialEq)]
@@ -208,7 +208,7 @@ impl Reading {
             .text_size(px(13.))
             .line_height(px(18.))
             .font_weight(FontWeight::MEDIUM)
-            .child(text);
+            .says(text);
         Some(
             div()
                 .flex_none()

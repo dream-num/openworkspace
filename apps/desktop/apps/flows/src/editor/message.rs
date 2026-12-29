@@ -26,7 +26,7 @@ use gpui_component::{
 };
 use ows_api::Capability;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{Waits, avatar, base_button, button, column, row, symbol},
     people::person,
     tip::Tip,
@@ -492,8 +492,8 @@ impl Editor {
                     .max_w_full()
                     .h(px(26.))
                     .gap(px(6.))
-                    .pl(px(3.))
-                    .pr(px(6.))
+                    .ps(px(3.))
+                    .pe(px(6.))
                     .rounded(px(6.))
                     .bg(paint.primary_container)
                     .text_color(paint.on_primary_container)
@@ -578,7 +578,7 @@ impl Editor {
         let found = self.found_recipients(&query, shared, cx);
         let list = self.recipient_list(found, cx);
         whole.child(
-            gpui::deferred(list.absolute().top_full().mt(px(4.)).left_0().w_full())
+            gpui::deferred(list.absolute().top_full().mt(px(4.)).at_start().w_full())
                 .with_priority(1),
         )
     }
@@ -677,7 +677,7 @@ impl Editor {
         let end = |id: &str, cx: &App| {
             let end = div().px(px(14.)).py(px(8.)).text_size(px(13.));
             end.text_color(cx.paint().on_surface_muted)
-                .child(cx.text(id))
+                .says(cx.text(id))
         };
         let (sections, more) = match found {
             Found::Waiting => return list.child(end("flows.people.searching", cx)),
@@ -698,7 +698,7 @@ impl Editor {
                 .line_height(px(16.))
                 .font_weight(gpui::FontWeight::BOLD)
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(title));
+                .says(cx.text(title));
             lines.push(title.into_any_element());
             for one in all {
                 let refused = !one["unavailable"].is_null();
@@ -767,8 +767,8 @@ impl Editor {
             .relative()
             .h(px(40.))
             .gap(px(10.))
-            .pl(px(14.))
-            .pr(px(12.))
+            .ps(px(14.))
+            .pe(px(12.))
             .when(is_on, |line| line.bg(paint.primary))
             .child(face(&one, &name, 32., cx))
             .child(who);
@@ -813,8 +813,8 @@ impl Editor {
                 .w_full()
                 .gap(px(4.))
                 .line_height(px(20.))
-                .child(div().font_weight(ows_ui::MEDIUM).child(name))
-                .child(div().child(text))
+                .child(div().font_weight(ows_ui::MEDIUM).says(name))
+                .child(div().says(text))
         });
         let lines = lines.enumerate().map(|(at, line)| {
             // A line between two of them.

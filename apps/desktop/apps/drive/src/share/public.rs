@@ -21,7 +21,7 @@ use ows_api::drive::{
 };
 use ows_client::token;
 use ows_ui::{
-    Calls, Language, Named, Paints, When, Words, Workspace,
+    Calls, Named, Paints, Sides, When, Words, Workspace,
     parts::{Off, bare, button, column, input, row},
 };
 
@@ -197,12 +197,8 @@ impl Public {
         );
         if let Some(until) = state.expires_at {
             let clock = cx.clock();
-            let join = match cx.language() {
-                Language::English => ", ",
-                _ => " ",
-            };
             let day = clock.dated(clock.at(until).date());
-            let date = format!("{day}{join}{}", clock.time(until));
+            let date = clock.beside(&day, &clock.time(until));
             let ends = if state.active {
                 "drive.share.public.active"
             } else {
@@ -244,7 +240,7 @@ impl Public {
                 }));
             parts.push(
                 column()
-                    .items_start()
+                    .items_to_start()
                     .gap(px(12.))
                     .child(
                         div()
@@ -266,7 +262,7 @@ impl Public {
                 } else {
                     paint.on_surface_variant
                 };
-                let words = div().text_size(px(13.)).text_color(ink).child(words);
+                let words = div().text_size(px(13.)).text_color(ink).says(words);
                 column().gap(px(4.)).child(words).child(input)
             };
             let field =
@@ -354,7 +350,7 @@ impl Render for Public {
                     .mb(px(12.))
                     .line_height(px(21.))
                     .text_color(cx.paint().error)
-                    .child(cx.text(failed))
+                    .says(cx.text(failed))
                     .named("problem")
                     .into_any_element()
             }));

@@ -23,7 +23,7 @@ use ows_api::{
     transcription::transcript_get::{Segment, Transcript},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Route, Words, Workspace, open,
+    Calls, Loaded, Named, Route, Sides, Words, Workspace, open,
     parts::{
         Ask, Worded, button, column, failed, glyph, icon_button, menu_item, quiet, row,
         small_button, symbol, toast, toast_problem, waiting_rows,
@@ -539,7 +539,7 @@ impl Minutes {
                 .items_start()
                 .gap(px(8.))
                 .child(symbol(icon).size(px(18.)).flex_none())
-                .child(div().min_w_0().child(text))
+                .child(div().min_w_0().says(text))
         };
         let parked = summary.parked_items.iter().flatten();
         let parked: Vec<_> = parked
@@ -611,7 +611,7 @@ impl Render for Minutes {
                 .gap(px(8.))
                 .child(quiet(cx.text("meet.minutes.destination"), cx))
                 .child(
-                    div().flex().child(
+                    div().along().child(
                         button("generate-minutes")
                             .primary()
                             .label(cx.text("meet.minutes.generate"))

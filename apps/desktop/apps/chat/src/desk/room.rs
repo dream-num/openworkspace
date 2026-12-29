@@ -12,7 +12,7 @@ use gpui::{
     AnyElement, App, Context, Div, IntoElement, Role, SharedString, Window, div, prelude::*,
 };
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     desk::{Act, Size, Tints, act, head, note, says, u},
     open_link,
     parts::{column, row},
@@ -168,7 +168,7 @@ impl Messages {
             .child(foot);
         let files = files.then(|| self.files(&shared, files_wide, inks, &tints, window, cx));
         let main = div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .min_w_0()
@@ -211,7 +211,7 @@ impl Messages {
         let (name, room) = (talk.name.clone(), talk.room.id.clone());
         let dot = talk
             .waiting
-            .then(|| dot(true, &inks, &tints, cx).absolute().right_0().top_0());
+            .then(|| dot(true, &inks, &tints, cx).absolute().at_end().top_0());
         div()
             .id(("chat-desk-other", at))
             .role(Role::Button)
@@ -270,8 +270,8 @@ impl Messages {
                 .min_h_0()
                 .flex_shrink(1.)
                 .gap(u(12.))
-                .pl(u(10.))
-                .pr(u(12.))
+                .ps(u(10.))
+                .pe(u(12.))
                 .rounded(u(16.))
                 .when(on, |row| row.bg(tints.fill))
                 .cursor_pointer()
@@ -338,8 +338,8 @@ impl Messages {
             let count = files(line);
             let corner = |part: Div, last: bool| match (ends && last, line.mine) {
                 (false, _) => part,
-                (true, true) => part.rounded_br(u(CORNER)),
-                (true, false) => part.rounded_bl(u(CORNER)),
+                (true, true) => part.rounded_be(u(CORNER)),
+                (true, false) => part.rounded_bs(u(CORNER)),
             };
             let words = (!line.text.is_empty()).then(|| {
                 // What is cut off is the text alone: the reactions hang over the edge.
@@ -355,7 +355,7 @@ impl Messages {
                     div()
                         .absolute()
                         .bottom(u(-7.))
-                        .right(u(-14.))
+                        .ends_at(u(-14.))
                         .px(u(6.))
                         .py(u(2.))
                         .rounded_full()
@@ -425,13 +425,13 @@ impl Messages {
                 .children(words)
                 .children(cards);
             div()
-                .flex()
+                .along()
                 .flex_none()
                 .w_full()
                 .items_end()
                 .gap(u(8.))
                 .pt(u(5.))
-                .when(line.mine, |row| row.justify_end())
+                .when(line.mine, |row| row.justify_to_end())
                 .children(by)
                 .child(said)
         });
@@ -440,7 +440,7 @@ impl Messages {
             .flex_1()
             .min_h_0()
             .min_w_0()
-            .justify_end()
+            .justify_to_end()
             .children(shown)
     }
 }

@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use ows_api::copilot::{AgentStop, AgentStopInput, session_list::Session};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Page, Paints, Route, When, Words, Workspace, apart,
+    Calls, Loaded, MEDIUM, Named, Page, Paints, Route, Sides, When, Words, Workspace, apart,
     beside::{self, Now},
     open,
     parts::{
@@ -268,8 +268,8 @@ impl Panel {
             .font_weight(MEDIUM)
             .child(ows_ui::cut::cut(title));
         main_head(cx)
-            .pl(px(if talks { 16. } else { 10. }))
-            .pr(px(8.))
+            .ps(px(if talks { 16. } else { 10. }))
+            .pe(px(8.))
             .gap(px(8.))
             .child(front)
             .child(title)
@@ -315,7 +315,7 @@ impl Panel {
                 .mt(px(4.))
                 .mx(px(16.))
                 .p(px(4.))
-                .pl(px(12.))
+                .ps(px(12.))
                 .rounded(px(8.))
                 .bg(paint.secondary_container)
                 .text_size(px(13.))
@@ -358,7 +358,7 @@ impl Panel {
                 .bg(paint.primary)
                 .text_size(px(12.))
                 .text_color(paint.on_primary)
-                .child(words)
+                .says(words)
         });
         let hover = paint.state_hover;
         let line = line("beside-work")
@@ -372,7 +372,7 @@ impl Panel {
             .child(symbol("checklist").size(px(18.)).flex_none())
             .child(div().min_w_0().truncate().child(ows_ui::cut::cut(words)))
             .children(waiting)
-            .child(symbol("chevron_right").size(px(18.)).flex_none().ml_auto())
+            .child(symbol("chevron_right").size(px(18.)).flex_none().ms_auto())
             .on_click(move |_, window, cx| {
                 beside::close(window, cx);
                 open(Route::of(["copilot", part]), window, cx);
@@ -440,8 +440,8 @@ impl Panel {
             .aria_label(title.clone())
             .relative()
             .min_h(px(56.))
-            .pl(px(12.))
-            .pr(px(4.))
+            .ps(px(12.))
+            .pe(px(4.))
             .gap(px(8.))
             .rounded(px(8.))
             .cursor_pointer()

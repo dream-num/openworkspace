@@ -3,7 +3,7 @@
 use gpui::{App, Context, Div, Entity, ParentElement, SharedString, Styled, div, prelude::*, px};
 use ows_api::organization::{MemberList, MemberListInput, member_list::Member};
 use ows_ui::{
-    Calls, Paints, Words, Workspace,
+    Calls, Paints, Sides, Words, Workspace,
     parts::{quiet, row},
     people::person,
     who::{self, Card, Known},
@@ -101,7 +101,7 @@ pub fn faces(names: &Entity<Names>, ids: &[String], most: usize, cx: &App) -> Di
         div()
             .flex_none()
             .p(px(2.))
-            .when(at > 0, |face| face.ml(px(-8.)))
+            .when(at > 0, |face| face.ms(px(-8.)))
             .rounded_full()
             .bg(cx.paint().surface)
             .child(person(id, names.name(id, cx), picture, 24., cx))
@@ -110,7 +110,7 @@ pub fn faces(names: &Entity<Names>, ids: &[String], most: usize, cx: &App) -> Di
     row()
         .flex_none()
         .children(shown.collect::<Vec<_>>())
-        .children((more > 0).then(|| quiet(format!("+{more}"), cx).pl(px(4.))))
+        .children((more > 0).then(|| quiet(format!("+{more}"), cx).ps(px(4.))))
 }
 
 /// Who has this id, as their card knows them.

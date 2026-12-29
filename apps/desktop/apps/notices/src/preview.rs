@@ -9,7 +9,7 @@ use crate::{
 use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::workspace::request_list::{Attachment, Request, Shown};
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace, open,
+    Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{Worded, column, glyph, quiet, row, small_button},
     pieces::app_tile,
     review::{Reading, Submitted},
@@ -33,7 +33,7 @@ pub fn facts(rows: Vec<Fact>, cx: &App) -> Option<Div> {
                             .flex_none()
                             .w(px(170.))
                             .text_color(paint.on_surface_variant)
-                            .child(label),
+                            .says(label),
                     )
                     .child(div().flex_1().min_w_0().child(value))
             }))
@@ -44,7 +44,7 @@ pub fn prose(label: SharedString, text: impl Into<SharedString>, cx: &App) -> Di
     column()
         .gap(px(4.))
         .child(quiet(label, cx))
-        .child(div().child(text.into()))
+        .child(div().says(text.into()))
 }
 /// What a request would do, under the mark of the app it is done in.
 fn head(app: &str, label: Option<SharedString>, title: SharedString, cx: &App) -> Div {
@@ -58,7 +58,7 @@ fn head(app: &str, label: Option<SharedString>, title: SharedString, cx: &App) -
                     .text_size(px(16.))
                     .line_height(px(22.))
                     .font_weight(FontWeight::BOLD)
-                    .child(title),
+                    .says(title),
             ),
     )
 }
@@ -66,7 +66,7 @@ fn missing(text: SharedString, cx: &App) -> Div {
     div()
         .relative()
         .text_color(cx.paint().error)
-        .child(text)
+        .says(text)
         .named("unseen")
 }
 
@@ -177,7 +177,7 @@ fn plain(request: &Request, shown: &Shown, cx: &App) -> Div {
     let says = !access && !file && action.is_none();
     column()
         .child(head.children(link))
-        .children(description.filter(|_| says).map(|text| div().child(text)))
+        .children(description.filter(|_| says).map(|text| div().says(text)))
         .children(facts(rows(request, shown, cx), cx))
         .children(materials(request, shown, cx))
 }
@@ -427,7 +427,7 @@ fn plan(request: &Request, cx: &App) -> Option<Div> {
                 });
                 let why = act.why.as_ref().map(|why| {
                     let given = [("why", why.into())];
-                    div().child(cx.text_with("notices.request.plan.why", &given))
+                    div().says(cx.text_with("notices.request.plan.why", &given))
                 });
                 let input = serde_json::to_string_pretty(&act.input).unwrap_or_default();
                 row()
@@ -459,7 +459,7 @@ fn plan(request: &Request, cx: &App) -> Option<Div> {
                                         // Spaces at the start are what shows how it is nested.
                                         let deep = line.len() - line.trim_start().len();
                                         div()
-                                            .pl(px(deep as f32 * 6.))
+                                            .ps(px(deep as f32 * 6.))
                                             .child(line.trim_start().to_owned())
                                     })),
                             )
@@ -479,7 +479,7 @@ pub fn definition_preview(request: &Request, cx: &App) -> Div {
     let paint = cx.paint();
     let value = |value: &Value| -> Div {
         match value {
-            Value::String(text) => div().child(text.clone()),
+            Value::String(text) => div().says(text.clone()),
             Value::Array(terms) if !terms.is_empty() => row().flex_wrap().gap(px(6.)).children(
                 terms
                     .iter()

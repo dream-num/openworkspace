@@ -12,7 +12,7 @@ use gpui::{
     linear_gradient, prelude::*, relative,
 };
 use ows_ui::{
-    MEDIUM, Named, When, Words,
+    MEDIUM, Named, Sides, When, Words,
     desk::{Tints, body, head, note, says, text, title, u},
     parts::{column, row},
 };
@@ -330,16 +330,16 @@ fn line(when: impl Into<SharedString>, said: Div, tints: &Tints) -> Div {
 fn paragraph(text: SharedString, fresh: bool, width: f32, mark: Hsla, window: &Window) -> Div {
     let space = column().flex_none().mb(u(7.));
     if !fresh {
-        return space.child(div().child(text));
+        return space.child(div().says(text));
     }
     let lines = wrapped(&text, width, window).into_iter().map(|line| {
         div()
-            .ml(u(-3.))
+            .ms(u(-3.))
             .px(u(3.))
             .rounded(u(2.))
             .bg(mark.opacity(0.3))
             .whitespace_nowrap()
-            .child(line)
+            .says(line)
     });
     space.items_start().children(lines)
 }
@@ -383,7 +383,7 @@ fn table(rows: &[(Vec<String>, bool)], tints: &Tints) -> Div {
                 .w(relative(share))
                 .px(u(7.))
                 .py(u(6.));
-            cell.when(column > 0, |cell| cell.flex().justify_end())
+            cell.when(column > 0, |cell| cell.along().justify_to_end())
         });
         let cells: Vec<_> = cells.collect();
         row()

@@ -110,7 +110,13 @@ impl Render for Strip {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         // Nothing wraps by itself in what the window lays out without a size: a long one gets the page's width.
-        let letters = |letter: char| if letter.is_ascii() { 6.2 } else { 12. };
+        let letters = |letter: char| {
+            if crate::cut::is_broad(letter) {
+                12.
+            } else {
+                6.2
+            }
+        };
         let long = self.words.chars().map(letters).sum::<f32>() > 264.;
         let own = self.own;
         let notes = move |place, window: &mut Window, _: &mut App| {

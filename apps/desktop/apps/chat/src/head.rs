@@ -19,7 +19,7 @@ use gpui::{
 use gpui_component::Selectable;
 use ows_api::chat;
 use ows_ui::{
-    Named, Paints, Words, Workspace, apart, open,
+    Named, Paints, Sides, Words, Workspace, apart, open,
     parts::{
         Pressed, Worded, column, heading, icon_button, main_head, quiet, row, signed, small_button,
         symbol, toast,
@@ -30,7 +30,7 @@ impl Chat {
     pub fn head(&self, room: &Room, narrow: bool, cx: &mut Context<Self>) -> Div {
         main_head(cx)
             // The picture stands over those of the messages, and the name over theirs.
-            .pl(px(20.))
+            .ps(px(20.))
             .gap(px(8.))
             .children(self.name_and_tools(room, narrow, cx))
     }
@@ -41,7 +41,7 @@ impl Chat {
             row()
                 .flex_1()
                 .min_w_0()
-                .pr(px(8.))
+                .pe(px(8.))
                 .gap(px(8.))
                 .children(self.name_and_tools(&room, true, cx)),
         );
@@ -110,7 +110,7 @@ impl Chat {
             }))
             .named("room-title");
         let under = row()
-            .pl(px(6.))
+            .ps(px(6.))
             .max_w_full()
             .overflow_hidden()
             .gap(px(6.))
@@ -125,7 +125,7 @@ impl Chat {
             column()
                 .flex_1()
                 .min_w_0()
-                .items_start()
+                .items_to_start()
                 .child(title)
                 .child(under),
             row()

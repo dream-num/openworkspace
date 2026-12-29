@@ -13,7 +13,7 @@ use gpui_component::{
 };
 use ows_api::notifications::attention_list::Action;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     desk::{Act, Size, Tints, act, does, empty, figure, note, says, text, title as titled, u},
     parts::{column, large, menu_words, row, symbol},
@@ -87,7 +87,7 @@ impl Decisions {
                     .line_height(u(18.))
                     .font_weight(MEDIUM)
                     .text_color(tints.on)
-                    .child(cx.text("notices.desk.short")),
+                    .says(cx.text("notices.desk.short")),
             )
             .on_click(cx.listener(move |this, _, window, cx| this.open(&id, window, cx)))
             .named("decisions-icon")
@@ -172,7 +172,7 @@ impl Decisions {
                     .items_center()
                     .gap(u(8.))
                     .max_w(u(200.))
-                    .pl(u(10.))
+                    .ps(u(10.))
                     .child(face(ask, 72., tints, window, cx))
                     .child(by(ask, 0., tints, window, cx)),
             ),
@@ -266,8 +266,8 @@ impl Decisions {
                     .aria_label(cx.text_with("notices.desk.first", &words))
                     .when(!tints.sample, |other| other.tab_index(0))
                     .gap(u(1.))
-                    .ml(u(-8.))
-                    .mr(u(8.))
+                    .ms(u(-8.))
+                    .me(u(8.))
                     .px(u(8.))
                     .py(u(6.))
                     .rounded(u(12.))
@@ -336,8 +336,8 @@ impl Decisions {
                             .absolute()
                             .top_0()
                             .bottom_0()
-                            .left(u(-across / 2.))
-                            .border_l_1()
+                            .starts_at(u(-across / 2.))
+                            .border_s_1()
                             .border_color(tints.line),
                     )
                 })
@@ -387,7 +387,7 @@ impl Decisions {
             .gap(u(down))
             .children(rows.into_iter().map(|line| {
                 div()
-                    .flex()
+                    .along()
                     .flex_1()
                     .min_h_0()
                     .gap(u(across))

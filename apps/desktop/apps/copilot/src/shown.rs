@@ -9,8 +9,8 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, EventEmitter, FontWeight, HighlightStyle, Hsla,
-    IntoElement, ParentElement, Render, Role, SharedString, Styled, StyledText, Subscription,
-    Window, div, prelude::*, px, relative,
+    IntoElement, ParentElement, Render, Role, SharedString, Styled, Subscription, Window, div,
+    prelude::*, px, relative,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -20,8 +20,9 @@ use gpui_component::{
     slider::{Slider, SliderEvent, SliderState},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
+    flow::Rich,
     parts::{Waits, Worded, bare, button, column, input, row, small_button, tonal},
     pick::{Day, choice_button, choice_field, date_field},
     picture::picture,
@@ -199,9 +200,9 @@ impl Shown {
             .aria_label(cx.text("copilot.visual.data"))
             .aria_expanded(open)
             .tab_index(0)
-            .self_start()
+            .self_to_start()
             .gap(px(3.))
-            .ml(px(-5.))
+            .ms(px(-5.))
             .cursor_pointer()
             .child(triangle(open).text_color(paint.primary))
             .child(small(cx.text("copilot.visual.data"), cx))
@@ -255,8 +256,8 @@ impl Shown {
                 .cursor_pointer()
                 .when(at == active, |part| part.bg(paint.surface_container_low))
                 .child(div().size(px(10.)).flex_none().rounded_full().bg(tones[at]))
-                .child(div().min_w_0().child(label.clone()))
-                .child(div().ml_auto().flex_none().child(amount(*value, unit)))
+                .child(div().min_w_0().says(label.clone()))
+                .child(div().ms_auto().flex_none().child(amount(*value, unit)))
                 .on_hover(cx.listener(move |this, over, window, cx| {
                     if *over {
                         this.look_at(at, window, cx);
@@ -348,10 +349,10 @@ impl Shown {
                         .aria_expanded(open)
                         .tab_index(0)
                         .gap(px(3.))
-                        .ml(px(-5.))
+                        .ms(px(-5.))
                         .cursor_pointer()
                         .child(triangle(open).text_color(paint.primary))
-                        .child(div().min_w_0().child(item.label.clone()))
+                        .child(div().min_w_0().says(item.label.clone()))
                         .named(format!("detail {}", item.label))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if !this.open.remove(&at) {
@@ -379,7 +380,7 @@ impl Shown {
                     let line = (at < last).then(|| {
                         div()
                             .absolute()
-                            .left(px(6.))
+                            .starts_at(px(6.))
                             .top(px(8.))
                             .bottom_0()
                             .w(px(2.))
@@ -387,7 +388,7 @@ impl Shown {
                     });
                     let dot = div()
                         .absolute()
-                        .left(px(-1.))
+                        .starts_at(px(-1.))
                         .top(px(2.))
                         .size(px(16.))
                         .rounded_full()
@@ -397,7 +398,7 @@ impl Shown {
                     column()
                         .relative()
                         .gap(px(3.))
-                        .pl(px(24.))
+                        .ps(px(24.))
                         .when(at < last, |part| part.pb(px(18.)))
                         .children(line)
                         .child(dot)
@@ -413,7 +414,7 @@ impl Shown {
                             .text_size(px(13.))
                             .font_weight(ows_ui::MEDIUM)
                             .text_color(paint.on_surface_variant)
-                            .child(item.label.clone()),
+                            .says(item.label.clone()),
                         _ => strong(item.label.clone()),
                     };
                     column()
@@ -549,7 +550,7 @@ impl Shown {
                         .text_size(px(13.))
                         .line_height(px(18.))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(field.label.clone()),
+                        .says(field.label.clone()),
                 )
                 .child(entry)
         });
@@ -609,7 +610,7 @@ pub fn framed(cx: &App) -> gpui::Div {
 }
 
 fn strong(text: impl Into<SharedString>) -> gpui::Div {
-    div().font_weight(FontWeight::BOLD).child(text.into())
+    div().font_weight(FontWeight::BOLD).says(text.into())
 }
 /// A word beside the rest.
 fn small(text: impl Into<SharedString>, cx: &App) -> gpui::Div {
@@ -617,16 +618,16 @@ fn small(text: impl Into<SharedString>, cx: &App) -> gpui::Div {
         .text_size(px(12.))
         .line_height(px(18.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }
 /// The words of an item. Two stars around a part make it bold, and nothing else is read into them.
-fn said(text: &str) -> StyledText {
+fn said(text: &str) -> Rich {
     let (whole, bold) = apart(text);
     let heavy = HighlightStyle {
         font_weight: Some(FontWeight::BOLD),
         ..Default::default()
     };
-    StyledText::new(whole).with_highlights(bold.into_iter().map(|part| (part, heavy)))
+    Rich::new(whole).with_highlights(bold.into_iter().map(|part| (part, heavy)))
 }
 /// The words without their stars, and which of them are bold.
 fn apart(text: &str) -> (String, Vec<std::ops::Range<usize>>) {
@@ -674,7 +675,7 @@ fn table(labels: &[String], series: &[Series], unit: &str, cx: &App) -> impl Int
     let paint = cx.paint();
     let cell = |text: SharedString| {
         let cell = div().flex_1().min_w(px(64.)).px(px(8.)).py(px(8.));
-        cell.child(text)
+        cell.says(text)
     };
     let head = std::iter::once(cx.text("copilot.visual.category"))
         .chain(series.iter().map(|row| row.name.clone().into()));
@@ -732,7 +733,7 @@ fn bars(labels: &[String], values: &[f64], unit: &str, cx: &App) -> AnyElement {
                         .items_start()
                         .justify_between()
                         .gap(px(12.))
-                        .child(div().min_w_0().child(label.clone()))
+                        .child(div().min_w_0().says(label.clone()))
                         .child(div().flex_none().child(amount(*value, unit))),
                 )
                 .child(
@@ -746,7 +747,7 @@ fn bars(labels: &[String], values: &[f64], unit: &str, cx: &App) -> AnyElement {
                                 .absolute()
                                 .h_full()
                                 .rounded_full()
-                                .left(relative(place(value.min(0.))))
+                                .starts_at(relative(place(value.min(0.))))
                                 .w(relative((value.abs() / whole) as f32))
                                 .bg(ink),
                         )
@@ -754,7 +755,7 @@ fn bars(labels: &[String], values: &[f64], unit: &str, cx: &App) -> AnyElement {
                             div()
                                 .absolute()
                                 .top(px(-2.))
-                                .left(relative(zero))
+                                .starts_at(relative(zero))
                                 .w(px(1.))
                                 .h(px(13.))
                                 .bg(paint.on_surface_variant)
@@ -805,7 +806,7 @@ impl Render for Checklist {
             .text_size(px(13.))
             .font_weight(ows_ui::MEDIUM)
             .text_color(paint.on_surface_variant)
-            .child(cx.text("copilot.answer.checklist"));
+            .says(cx.text("copilot.answer.checklist"));
         framed(cx)
             .gap(px(12.))
             .child(lead)
@@ -847,7 +848,7 @@ impl Render for Draft {
                     .text_size(px(13.))
                     .line_height(px(18.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(label.clone()),
+                    .says(label.clone()),
             )
             .child(
                 div()
@@ -855,7 +856,7 @@ impl Render for Draft {
                     .child(ows_ui::parts::area(&self.text, cx).aria_label(label))
                     .named("draft"),
             )
-            .child(row().justify_end().child(copy))
+            .child(row().justify_to_end().child(copy))
     }
 }
 

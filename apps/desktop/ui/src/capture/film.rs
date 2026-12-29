@@ -7,6 +7,7 @@ use super::{
 use crate::{
     Named, Paints, Words,
     parts::{icon_button, large, measured, row},
+    sides::Sides,
     voice, when,
 };
 use gpui::{
@@ -243,7 +244,7 @@ impl Player {
                     .relative()
                     .flex_1()
                     .h(px(16.))
-                    .flex()
+                    .along()
                     .items_center()
                     .cursor_pointer()
                     .child(
@@ -322,7 +323,7 @@ impl Render for Player {
                 .justify_center()
                 .text_center()
                 .text_color(rgb(0xffffff))
-                .child(cx.text("ui.film.cannotPlay"))
+                .says(cx.text("ui.film.cannotPlay"))
         });
         let picture = div()
             .id("film-picture")

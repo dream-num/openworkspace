@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, input::InputState};
 use ows_api::drive::{AccessRequest, AccessRequestInput, access_request::Access as Request};
 use ows_ui::{
-    Calls, MEDIUM, Named, Off, Paints, Route, Words, open,
+    Calls, MEDIUM, Named, Off, Paints, Route, Sides, Words, open,
     parts::{Waits, bare, button, column, input, quiet, row, wide},
     pick::choice_field,
     who::{Card, chip},
@@ -81,7 +81,7 @@ fn labeled(label: SharedString, field: impl IntoElement) -> Div {
         .text_size(px(13.))
         .line_height(px(18.))
         .font_weight(MEDIUM)
-        .child(label);
+        .says(label);
     column().gap(px(4.)).child(label).child(field)
 }
 
@@ -159,7 +159,7 @@ impl Asking {
             .child(labeled(cx.text("drive.askAccess.message"), message))
             .child(ask)
             .children(self.problem.clone().map(|text| {
-                let text = div().text_color(cx.paint().error).child(text);
+                let text = div().text_color(cx.paint().error).says(text);
                 row()
                     .relative()
                     .justify_center()
@@ -175,7 +175,7 @@ impl Render for Asking {
             .text_size(px(22.))
             .line_height(px(28.))
             .font_weight(FontWeight::BOLD)
-            .child(cx.text("drive.askAccess.unavailable"))
+            .says(cx.text("drive.askAccess.unavailable"))
             .named("unavailable");
         let content = match &self.asked {
             Some(asked) => self.draw_asked(asked, cx),

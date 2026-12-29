@@ -17,7 +17,7 @@ use gpui_component::{
 use ows_api::drive::{FileTrash, FileTrashInput, FileUpdate, FileUpdateInput};
 use ows_client::transfer::{self, Destination};
 use ows_ui::{
-    Answer, Calls, Named, Route, Words, Workspace, apart,
+    Answer, Calls, Named, Route, Sides, Words, Workspace, apart,
     drive::{Shelf, ask_files},
     files,
     marks::app_mark,
@@ -56,7 +56,7 @@ impl Home {
         let line = move |name: String, words: SharedString, sign: fn(&str, &App) -> AnyElement| {
             let (label, is_own) = (words.clone(), name == own);
             PopupMenuItem::element(move |_, cx| {
-                let line = menu_line().child(sign(&name, cx)).child(words.clone());
+                let line = menu_line().child(sign(&name, cx)).says(words.clone());
                 line.named(format!("to {name}"))
             })
             .icon(check(is_own))
@@ -251,7 +251,7 @@ impl Home {
                 })
                 .into_any_element(),
         };
-        let button = div().relative().flex_none().mr(px(20.)).child(button);
+        let button = div().relative().flex_none().me(px(20.)).child(button);
         Some(button.named("import").into_any_element())
     }
     fn bring_a_file(&mut self, brings: Brings, window: &mut Window, cx: &mut Context<Self>) {

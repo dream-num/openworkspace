@@ -2,7 +2,9 @@
 //! are merged with which, and the regions with their calling codes.
 
 use crate::known::{Address, Birthday, Contact, GroupItem, Name, NewContact, Pair, Phone};
-use ows_ui::Language;
+use gpui::SharedString;
+use jiff::civil::Date;
+use ows_ui::{Language, formats, when::Form};
 use std::sync::LazyLock;
 
 /// A contact as a change sends it: everything the person can write, with what empties a field said outright.
@@ -25,37 +27,16 @@ pub fn named(contact: &Contact) -> GroupItem {
 
 /// The date of a birthday, which may have no year.
 pub fn birthday(birthday: &Birthday, language: Language) -> String {
-    let Birthday { month, day, year } = birthday;
-    const MONTHS: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
-    match language {
-        Language::Chinese => {
-            let year = year
-                .map(|year| format!("{year}\u{5e74}"))
-                .unwrap_or_default();
-            format!("{year}{month}\u{6708}{day}\u{65e5}")
-        }
-        Language::English => {
-            let name = MONTHS
-                .get((*month as usize).wrapping_sub(1))
-                .copied()
-                .unwrap_or_default();
-            let year = year.map(|year| format!(", {year}")).unwrap_or_default();
-            format!("{name} {day}{year}")
-        }
-    }
+    // A year with a leap day stands for the one that is not said.
+    let year = birthday.year.unwrap_or(2000);
+    let Ok(date) = Date::new(year as i16, birthday.month as i8, birthday.day as i8) else {
+        return String::new();
+    };
+    let form = match birthday.year {
+        Some(_) => Form::LongDated,
+        None => Form::LongDay,
+    };
+    formats::of(language.tag()).date(date, form)
 }
 
 /// An address on one line, or as its sender wrote it.
@@ -69,26 +50,21 @@ pub fn address(address: &Address, language: Language) -> String {
         address.locality.clone(),
         address.region.clone(),
         address.postal_code.clone(),
-        region(&address.country).map(|region| region.name(language).to_owned()),
+        region(&address.country).map(|region| region.name(language).to_string()),
     ];
     let parts = lines.chain(rest.into_iter().flatten());
     let parts: Vec<_> = parts.filter(|part| !part.trim().is_empty()).collect();
     parts.join(", ")
 }
 
-/// A place in the world: its code, its calling code and its name.
+/// A place in the world by its code, with its calling code.
 pub struct Region {
     pub code: &'static str,
     pub calling: &'static str,
-    english: &'static str,
-    chinese: &'static str,
 }
 impl Region {
-    pub fn name(&self, language: Language) -> &'static str {
-        match language {
-            Language::English => self.english,
-            Language::Chinese => self.chinese,
-        }
+    pub fn name(&self, language: Language) -> SharedString {
+        language.text(&format!("contacts.region.{}", self.code))
     }
 }
 static REGIONS: LazyLock<Vec<Region>> = LazyLock::new(|| {
@@ -100,8 +76,6 @@ static REGIONS: LazyLock<Vec<Region>> = LazyLock::new(|| {
             Some(Region {
                 code: parts.next()?,
                 calling: parts.next()?,
-                english: parts.next()?,
-                chinese: parts.next()?,
             })
         })
         .collect()

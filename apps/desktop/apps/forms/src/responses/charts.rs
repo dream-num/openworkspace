@@ -12,9 +12,10 @@ use gpui::{
     prelude::FluentBuilder, px, relative,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     look::hsla,
+    money::percent,
     parts::{column, row},
     tip::Tip,
 };
@@ -42,7 +43,7 @@ fn tone(at: usize) -> Hsla {
 }
 /// `3 (37.5%)`.
 fn said(share: &Share) -> SharedString {
-    format!("{} ({}%)", plain(share.count), plain(share.percent)).into()
+    format!("{} ({})", plain(share.count), percent(share.percent, 2)).into()
 }
 
 /// Paints a slice, with the thin line of the ground around it.
@@ -121,7 +122,7 @@ pub fn pie(shares: &[Share], over: Option<usize>, tell: Over, cx: &App) -> Div {
                 .line_height(px(16.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(gpui::white())
-                .child(format!("{}%", plain(percent)))
+                .child(ows_ui::money::percent(percent, 2))
         })
     });
     let on = {
@@ -203,7 +204,7 @@ fn count(share: &Share, cx: &App) -> Div {
     div()
         .flex_none()
         .min_w(px(78.))
-        .text_right()
+        .text_end()
         .text_color(cx.paint().on_surface_variant)
         .child(said(share))
 }
@@ -250,12 +251,12 @@ pub fn grid((columns, rows): value::Counted, cx: &App) -> Div {
     let head = std::iter::once(cx.text("forms.responses.gridRowHeader"));
     let head = head.chain(columns.into_iter().map(SharedString::from));
     let rows = rows.into_iter().map(|(label, counts)| {
-        let name = div().font_weight(ows_ui::MEDIUM).child(label);
+        let name = div().font_weight(ows_ui::MEDIUM).says(label);
         let counts = counts.into_iter().map(|count| {
             let shown = SharedString::from(plain(count));
             match count > 0. {
                 true => badge(None, shown, cx),
-                false => div().child(shown),
+                false => div().says(shown),
             }
         });
         std::iter::once(name)

@@ -20,7 +20,7 @@ use gpui::{
 use gpui_component::WindowExt;
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Language, Look, Named, News, Paints, Route, Words, Workspace,
+    Calls, Language, Look, Named, News, Paints, Route, Sides, Words, Workspace,
     parts::{self, button, empty},
     said::{Kind, Said as Notice},
     voice::summon::{self, Star},
@@ -1020,7 +1020,7 @@ impl Render for WebPage {
                 div()
                     .absolute()
                     .top(px(8.))
-                    .right(px(16.))
+                    .ends_at(px(16.))
                     .child(find.clone())
             }))
     }

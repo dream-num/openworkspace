@@ -18,7 +18,7 @@ use crate::{
 use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, When, Words, Workspace, kind,
+    Named, Paints, Sides, When, Words, Workspace, kind,
     parts::{column, row, symbol},
 };
 use serde_json::Value;
@@ -194,8 +194,8 @@ impl Editor {
                     .relative()
                     .min_h(px(LINE))
                     .gap(px(8.))
-                    .pl(px(12.))
-                    .pr(px(4.))
+                    .ps(px(12.))
+                    .pe(px(4.))
                     .rounded(px(8.))
                     .border_1()
                     .border_color(paint.outline_variant)

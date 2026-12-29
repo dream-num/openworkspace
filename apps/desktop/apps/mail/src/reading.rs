@@ -23,7 +23,7 @@ use ows_api::mail::{
     StatusGetOutput, ThreadGet, ThreadGetInput,
 };
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, apart,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, apart,
     parts::{button, column, failed, glyph, icon_button, measured, quiet, row, waiting_rows},
 };
 use std::collections::{HashMap, HashSet};
@@ -358,7 +358,7 @@ impl Reading {
                     .flex_1()
                     .child(row().occlude().gap(px(8.)).children(acts)),
             )
-            .child(row().occlude().pr(px(8.)).child(unread))
+            .child(row().occlude().pe(px(8.)).child(unread))
             .into_any_element()
     }
     /// Whether the conversation has a window of its own.
@@ -397,8 +397,8 @@ impl Reading {
             .flex_none()
             .pt(px(4.))
             .pb(px(16.))
-            .pl(px(self.inset()))
-            .pr(px(EDGE))
+            .ps(px(self.inset()))
+            .pe(px(EDGE))
             .text_size(px(22.))
             .line_height(px(28.))
             .child(list::subject(&thread.subject, cx))
@@ -583,8 +583,8 @@ impl Reading {
             column()
                 .relative()
                 .gap(px(4.))
-                .pl(px(self.inset()))
-                .pr(px(EDGE))
+                .ps(px(self.inset()))
+                .pe(px(EDGE))
                 .pt(px(16.))
                 .child(row().flex_wrap().gap(px(8.)).children(buttons))
                 .children(why),

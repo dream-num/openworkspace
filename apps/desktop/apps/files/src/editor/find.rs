@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::input::{Escape, InputEvent, InputState, MoveDown, MoveUp};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{quiet, row},
     tip::Tip,
 };
@@ -137,8 +137,8 @@ impl Find {
         line(("found", at), chosen, off.is_some(), cx)
             .role(Role::MenuItem)
             .aria_label(item.label.clone())
-            .pl(px(12.))
-            .pr(px(20.))
+            .ps(px(12.))
+            .pe(px(20.))
             .child(div().w(px(22.)).flex_none().children(icon))
             .child(
                 div()
@@ -150,7 +150,7 @@ impl Find {
             .children(item.path.clone().map(|path| {
                 div()
                     .flex_none()
-                    .pl(px(20.))
+                    .ps(px(20.))
                     .text_size(px(12.))
                     .text_color(end)
                     .child(path)
@@ -187,7 +187,7 @@ impl Render for Find {
             let found = anchored().snap_to_window_with_margin(px(8.)).child(found);
             div()
                 .absolute()
-                .left_0()
+                .at_start()
                 .top_full()
                 .pt(px(6.))
                 .child(deferred(found).with_priority(1))

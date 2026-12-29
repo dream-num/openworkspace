@@ -50,11 +50,7 @@ struct FileAction {
 
 impl Text {
     fn say(&self, language: Language) -> SharedString {
-        let tag = match language {
-            Language::English => "en-US",
-            Language::Chinese => "zh-CN",
-        };
-        let words = self.0.get(tag).or_else(|| self.0.get("en-US"));
+        let words = self.0.get(language.tag()).or_else(|| self.0.get("en-US"));
         words.cloned().unwrap_or_default().into()
     }
 }

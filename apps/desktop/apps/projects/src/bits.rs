@@ -8,14 +8,18 @@ use gpui_component::{
     Icon, Sizable,
     button::{Button, ButtonVariants},
 };
+use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Language, MEDIUM, Named, Paints, Route, When, Words, open,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
+    formats::Format,
+    open,
     parts::{
         Pressed, Worded, avatar, bare, chip, column, glyph, icon_button, quiet, row, sized,
         small_button,
     },
     people::person,
+    when::Form,
     who::{self, Card},
 };
 use serde_json::json;
@@ -71,7 +75,7 @@ pub fn section_head(title: impl Into<SharedString>, tools: impl IntoElement) -> 
                 .text_size(px(17.))
                 .line_height(px(25.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(title.into()),
+                .says(title.into()),
         )
         .child(row().flex_wrap().gap(px(6.)).child(tools))
 }
@@ -82,7 +86,7 @@ pub fn counted(title: impl Into<SharedString>, count: Option<usize>, cx: &App) -
         .gap(px(8.))
         .text_size(px(15.))
         .line_height(px(22.))
-        .child(div().font_weight(FontWeight::SEMIBOLD).child(title.into()))
+        .child(div().font_weight(FontWeight::SEMIBOLD).says(title.into()))
         .children(count)
 }
 /// Something that can be done, as words in the palette's color with a sign before them.
@@ -150,7 +154,7 @@ pub fn leads(id: &str, section: &'static str, label: &str, cx: &App) -> impl Int
         .worded(cx.text(label))
         .child(glyph("chevron_right"))
         // Its arrow ends where the card's content does.
-        .mr(px(-10.))
+        .me(px(-10.))
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
         .named(format!("to {section}"))
 }
@@ -209,7 +213,7 @@ pub fn whose(
     };
     div()
         .relative()
-        .flex()
+        .along()
         .min_w_0()
         .max_w_full()
         .child(shown)
@@ -316,7 +320,7 @@ pub fn fold(
     };
     bare(small_button(id), cx)
         // Its sign begins where the lines above do.
-        .ml(px(-10.))
+        .ms(px(-10.))
         .icon(glyph(icon).size(px(18.)))
         .worded(label)
 }
@@ -339,7 +343,7 @@ pub fn way(
         .hover(|way| way.underline())
         .pressed(paint.focus_ring)
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
-        .child(words)
+        .says(words)
 }
 /// A plain day such as `2027-01-04` as its reader writes dates. The year is left out while it is this one.
 pub fn plain_day(day: &str, cx: &App) -> String {
@@ -349,24 +353,13 @@ pub fn plain_day(day: &str, cx: &App) -> String {
 /// A day with its year and the time, as the page writes when something is due.
 pub fn on_day(at: i64, cx: &App) -> SharedString {
     let clock = cx.clock();
-    let joint = joint(cx);
-    format!(
-        "{}{joint}{}",
-        clock.dated(clock.at(at).date()),
-        clock.time(at)
-    )
-    .into()
+    clock
+        .beside(&clock.dated(clock.at(at).date()), &clock.time(at))
+        .into()
 }
 /// The same to the second, for what was published.
 pub fn exactly(at: i64, cx: &App) -> SharedString {
     cx.clock().exact(at).into()
-}
-fn joint(cx: &App) -> &'static str {
-    if cx.clock().language == Language::English {
-        ", "
-    } else {
-        " "
-    }
 }
 /// The time of something that happened today, and the day of anything else.
 pub fn when(at: i64, cx: &App) -> SharedString {
@@ -467,15 +460,12 @@ pub fn new_id() -> String {
 /// `Dec 23` whatever its year is, as the page says the days of a schedule.
 pub fn short_day(at: i64, cx: &App) -> String {
     let day = cx.clock().at(at).date();
-    let form = match cx.language() {
-        ows_ui::Language::English => "%b %-d",
-        ows_ui::Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
-    };
-    day.strftime(form).to_string()
+    cx.clock().say(day, Form::Day)
 }
 /// The same with its time: `Dec 23, 9:46 PM`.
 pub fn short_time(at: i64, cx: &App) -> SharedString {
-    format!("{}{}{}", short_day(at, cx), joint(cx), cx.clock().time(at)).into()
+    let clock = cx.clock();
+    clock.beside(&short_day(at, cx), &clock.time(at)).into()
 }
 /// The same with how far the clock here is from Greenwich, where a time is said to somebody who may be elsewhere.
 pub fn zoned_time(at: i64, cx: &App) -> SharedString {
@@ -489,46 +479,47 @@ pub fn zoned_time(at: i64, cx: &App) -> SharedString {
         _ => format!("GMT{sign}{hours}:{minutes:02}"),
     };
     let (day, time) = (short_day(at, cx), clock.time(at));
-    match clock.language {
-        Language::English => format!("{day}, {time} {zone}"),
-        Language::Chinese => format!("{day} {zone} {time}"),
+    if clock.format().tag == "zh-CN" {
+        format!("{day} {zone} {time}").into()
+    } else {
+        clock.beside(&day, &format!("{time} {zone}")).into()
     }
-    .into()
 }
 /// The days of a cycle, with their year: `Jan 4 \u{2013} 17, 2027`, as the page's `formatRange` writes them.
-pub fn span_of(
-    first: jiff::civil::Date,
-    last: jiff::civil::Date,
-    language: ows_ui::Language,
-) -> String {
-    let said = |form: &str, day: jiff::civil::Date| day.strftime(form).to_string();
-    let (from, to) = match language {
-        ows_ui::Language::Chinese => (said("%Y/%-m/%-d", first), said("%Y/%-m/%-d", last)),
-        ows_ui::Language::English if first == last => {
-            return said("%b %-d, %Y", first);
-        }
-        ows_ui::Language::English if first.year() != last.year() => {
-            (said("%b %-d, %Y", first), said("%b %-d, %Y", last))
-        }
-        ows_ui::Language::English if first.month() != last.month() => {
-            (said("%b %-d", first), said("%b %-d, %Y", last))
-        }
-        ows_ui::Language::English => (said("%b %-d", first), said("%-d, %Y", last)),
-    };
-    match first == last {
-        true => from,
-        false => format!("{from} \u{2013} {to}"),
+pub fn span_of(first: Date, last: Date, format: &Format) -> String {
+    let whole = |day: Date| format.date(day, Form::Dated);
+    if first == last {
+        return match format.tag.as_str() {
+            "zh-CN" => format.date(first, Form::Numbers),
+            _ => whole(first),
+        };
     }
+    let (from, to) = match format.tag.as_str() {
+        "zh-CN" => (
+            format.date(first, Form::Numbers),
+            format.date(last, Form::Numbers),
+        ),
+        "en-US" if first.year() == last.year() => {
+            let to = if first.month() == last.month() {
+                last.strftime("%-d, %Y").to_string()
+            } else {
+                whole(last)
+            };
+            (format.date(first, Form::Day), to)
+        }
+        _ => (whole(first), whole(last)),
+    };
+    format!("{from} \u{2013} {to}")
 }
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ows_ui::Language::{Chinese, English};
+    use ows_ui::formats::of;
 
     #[test]
     fn a_cycle_is_said_with_its_year() {
         let said = |first: &str, last: &str, language| {
-            span_of(first.parse().unwrap(), last.parse().unwrap(), language)
+            span_of(first.parse().unwrap(), last.parse().unwrap(), of(language))
         };
         for (first, last, words) in [
             ("2027-01-04", "2027-01-17", "Jan 4 \u{2013} 17, 2027"),
@@ -540,10 +531,10 @@ mod tests {
             ),
             ("2027-01-04", "2027-01-04", "Jan 4, 2027"),
         ] {
-            assert_eq!(said(first, last, English), words);
+            assert_eq!(said(first, last, "en-US"), words);
         }
         assert_eq!(
-            said("2027-01-04", "2027-01-17", Chinese),
+            said("2027-01-04", "2027-01-17", "zh-CN"),
             "2027/1/4 \u{2013} 2027/1/17"
         );
     }

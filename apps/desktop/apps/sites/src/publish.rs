@@ -23,7 +23,7 @@ use ows_api::sites::{
     draft_versions::Draft, preview_create::Publication, project_get::Project,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words, Workspace,
+    CallError, Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     cut::cut,
     parts::{
@@ -106,7 +106,7 @@ pub fn ask(detail: Entity<Detail>, whole: &Whole, window: &mut Window, cx: &mut 
                 row()
                     .w_full()
                     .gap(px(8.))
-                    .justify_end()
+                    .justify_to_end()
                     .children(unpublish)
                     .child(place("cancel", cancel))
                     .child(place("confirm", publish)),
@@ -392,7 +392,7 @@ impl Render for Publish {
         let host = host
             .split_once("://")
             .map_or(host.as_str(), |parts| parts.1);
-        let host = quiet(format!("{host}/s/"), cx).pl(px(4.));
+        let host = quiet(format!("{host}/s/"), cx).ps(px(4.));
         let address = input(&self.address, cx)
             .prefix(host)
             .aria_label(cx.text("sites.address"));
@@ -412,7 +412,7 @@ impl Render for Publish {
             div()
                 .relative()
                 .text_color(ink)
-                .child(problem)
+                .says(problem)
                 .named("problem")
         });
         let hidden = Checkbox::new("hidden")
@@ -445,7 +445,7 @@ fn labeled(label: SharedString, field: impl IntoElement, cx: &App) -> Div {
         .line_height(px(20.))
         .font_weight(ows_ui::MEDIUM)
         .text_color(cx.paint().on_surface_variant)
-        .child(label);
+        .says(label);
     column().gap(px(6.)).child(label).child(field)
 }
 fn under(title: SharedString, body: impl IntoElement) -> Div {

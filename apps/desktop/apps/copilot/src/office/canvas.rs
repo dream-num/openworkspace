@@ -20,7 +20,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    MEDIUM, Named, Off, Words,
+    MEDIUM, Named, Off, Sides, Words,
     board::{press, press_first},
     parts::{Parts, column, input, row},
 };
@@ -199,7 +199,7 @@ impl Fields {
         let holds = |field: &Entity<InputState>, label: SharedString| {
             input(field, cx).aria_label(label).small().off(busy, cx)
         };
-        let heading = |words: SharedString| div().font_weight(MEDIUM).child(words);
+        let heading = |words: SharedString| div().font_weight(MEDIUM).says(words);
         let kpis = self.kpis.iter().enumerate().map(|(at, [label, value])| {
             let number = [("number", (at + 1).into())];
             let one = |field, words: &str| {

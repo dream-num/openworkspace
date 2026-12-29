@@ -9,7 +9,7 @@ use gpui::{
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace, beside,
+    Named, Paints, Route, Sides, Words, Workspace, beside,
     look::over,
     parts::{Parts, column, large, quiet, row, sized, symbol, tiny_icon_button, toast},
     people,
@@ -154,8 +154,8 @@ pub fn draw(
         row()
             .absolute()
             .top(px(8.))
-            .right(px(12.))
-            .pl(px(6.))
+            .ends_at(px(12.))
+            .ps(px(6.))
             .gap(px(2.))
             .bg(paint.surface)
             .opacity(0.)
@@ -429,7 +429,7 @@ fn summarize(card: &Card, cx: &App) -> Option<AnyElement> {
             beside::ask(place.clone(), window, cx);
         })
         .child(ows_ui::pieces::star(16.))
-        .child(words)
+        .says(words)
         .named(format!(
             "summarize {}",
             card.name.as_deref().unwrap_or_default()
@@ -533,7 +533,7 @@ fn shut_in(
         .text_size(px(13.))
         .text_color(paint.on_surface_variant)
         .child(symbol(icon).size(px(20.)).flex_none())
-        .child(div().flex_1().min_w_0().child(words))
+        .child(div().flex_1().min_w_0().says(words))
         .children(ask);
     // It looks like a file all the same, one that is shut.
     let cover = (pictured && card.state == "restricted" && is_file(card)).then(|| {

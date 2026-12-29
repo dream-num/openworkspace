@@ -22,9 +22,10 @@ use gpui_component::{
 };
 use jiff::{civil::DateTime, tz::TimeZone};
 use ows_ui::{
-    Calls, Language, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     parts::{area, button, column, glyph, input, measured, quiet, row, switch},
     pick::Day,
+    when::Form,
 };
 use serde_json::{Value, json};
 use std::mem;
@@ -167,12 +168,10 @@ impl Settings {
         });
         let clock = cx.clock();
         let (first_day, twelve) = (clock.first_day, clock.twelve_hours);
-        let format = match (cx.language(), twelve) {
-            (Language::English, true) => "%b %-d, %Y, %-I:%M %p",
-            (Language::English, false) => "%b %-d, %Y, %H:%M",
-            (Language::Chinese, true) => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5} %-I:%M %p",
-            (Language::Chinese, false) => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5} %H:%M",
-        };
+        let format = clock.beside(
+            &clock.format().field(Form::Dated),
+            if twelve { "%-I:%M %p" } else { "%H:%M" },
+        );
         let closing = cx.new(|cx| {
             DatePickerState::new(window, cx)
                 .first_day_of_week(first_day)
@@ -285,7 +284,7 @@ impl Settings {
                     .flex_1()
                     .min_w_0()
                     .gap(px(2.))
-                    .child(div().child(cx.text(text)))
+                    .child(div().says(cx.text(text)))
                     .children(under.map(|id| quiet(cx.text(id), cx).text_size(px(12.)))),
             )
             .child(control.flex_none())
@@ -338,7 +337,7 @@ impl Settings {
             .text_size(px(18.))
             .line_height(px(26.))
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text(title));
+            .says(cx.text(title));
         card(self.small(), cx)
             .child(title)
             .child(column().w_full().children(content))
@@ -349,7 +348,7 @@ impl Settings {
             .line_height(px(18.))
             .font_weight(ows_ui::MEDIUM)
             .text_color(cx.paint().on_surface_variant)
-            .child(cx.text(text));
+            .says(cx.text(text));
         column().min_w_0().gap(px(4.)).child(name).child(control)
     }
 
@@ -448,7 +447,7 @@ impl Render for Settings {
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
         let save = row()
             .relative()
-            .justify_end()
+            .justify_to_end()
             .child(save.named("save-settings"));
         let said = self
             .said

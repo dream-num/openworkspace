@@ -16,7 +16,7 @@ use gpui_component::{
 };
 use ows_client::{Known, workspaces};
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace,
+    Named, Paints, Route, Sides, When, Words, Workspace,
     brand::{self, Which},
     open,
     parts::{
@@ -54,7 +54,7 @@ pub fn account_button(
         row()
             .justify_center()
             .absolute()
-            .right(px(-3.))
+            .ends_at(px(-3.))
             .bottom(px(-3.))
             .size(px(14.))
             .rounded_full()
@@ -332,7 +332,7 @@ fn places(title: SharedString, cx: &App) -> gpui::Div {
                 .line_height(px(20.))
                 .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
-                .child(title),
+                .says(title),
         )
 }
 
@@ -495,10 +495,16 @@ fn invitation(
         .flex_1()
         .min_w_0()
         .gap(px(4.))
-        .child(div().line_height(px(20.)).child(text))
-        .child(row().justify_end().gap(px(8.)).child(decline).child(join));
+        .child(div().line_height(px(20.)).says(text))
+        .child(
+            row()
+                .justify_to_end()
+                .gap(px(8.))
+                .child(decline)
+                .child(join),
+        );
     div()
-        .flex()
+        .along()
         .mt(px(12.))
         .p(px(14.))
         .gap(px(12.))
@@ -518,7 +524,7 @@ fn plain(icon: &str, label: &str, cx: &App) -> gpui::Div {
     let ink = cx.paint().on_surface_variant;
     row()
         .child(symbol(icon).size(px(20.)).text_color(ink))
-        .child(div().flex_1().min_w_0().child(cx.text(label)))
+        .child(div().flex_1().min_w_0().says(cx.text(label)))
 }
 /// It leads to a place in the window.
 fn onward(cx: &App) -> gpui_component::Icon {
@@ -553,7 +559,7 @@ fn modes(cx: &mut App) -> impl IntoElement + use<> {
                 .justify_center()
                 .aria_label(words.clone())
                 .child(symbol(icon).size(px(16.)))
-                .child(words)
+                .says(words)
                 .named(format!("account {label}"))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();
@@ -600,7 +606,7 @@ fn who(
                 .line_height(px(16.))
                 .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_primary_container)
-                .child(cx.text(role))
+                .says(cx.text(role))
         });
         row()
             .gap(px(5.))
@@ -614,7 +620,7 @@ fn who(
                     .truncate()
                     .child(ows_ui::cut::cut(name.unwrap_or(here.name.into()))),
             )
-            .children(role.map(|role| div().pl(px(3.)).child(role)))
+            .children(role.map(|role| div().ps(px(3.)).child(role)))
     });
     let details = standing.details.clone().map(|details| {
         div()
@@ -622,7 +628,7 @@ fn who(
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(paint.on_surface_variant)
-            .child(details)
+            .says(details)
     });
     row()
         .id("person")

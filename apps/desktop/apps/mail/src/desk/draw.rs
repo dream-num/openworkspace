@@ -8,7 +8,7 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     desk::{figure_beside, head, icon_act, note, says, shaded, text, title, u},
     open,
     parts::{avatar, column, row, symbol},
@@ -228,7 +228,7 @@ impl Inbox {
             .mt_auto()
             .mb(u(-8.))
             .children(count)
-            .child(self.icons(first, 0, true, cx).ml_auto().mr(u(-10.)));
+            .child(self.icons(first, 0, true, cx).ms_auto().me(u(-10.)));
         column()
             .flex_1()
             .min_h_0()
@@ -251,7 +251,7 @@ impl Inbox {
         let rest = (cards.len()..count).map(|_| div().flex_1().min_w_0());
         let rest: Vec<_> = rest.collect();
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(gap))
@@ -289,8 +289,8 @@ impl Inbox {
             .absolute()
             .top(u(-6.))
             .bottom(u(-6.))
-            .left(u(-8.))
-            .right(u(-8.))
+            .starts_at(u(-8.))
+            .ends_at(u(-8.))
             .rounded(u(12.))
             .cursor_pointer()
             .tab_index(0)
@@ -303,7 +303,7 @@ impl Inbox {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(u(-gap / 2.))
+                .starts_at(u(-gap / 2.))
                 .w(px(1.))
                 .bg(tints.line)
         });
@@ -325,7 +325,7 @@ impl Inbox {
             .icons(letter, at, false, cx)
             .mt_auto()
             .mb(u(-8.))
-            .ml(u(-10.))
+            .ms(u(-10.))
             .when(!within, |icons| {
                 icons
                     .opacity(0.)

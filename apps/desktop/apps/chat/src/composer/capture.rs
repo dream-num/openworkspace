@@ -17,7 +17,7 @@ use gpui_component::{
     menu::DropdownMenu,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     annotator::annotate,
     capture::{
         Made, Picture, Show, Trouble, Wish, capture as computer, in_call, region,
@@ -191,7 +191,7 @@ impl Composer {
                     .gap(px(6.))
                     .text_size(px(12.))
                     .child(dock::dot(paused, cx))
-                    .child(time),
+                    .says(time),
             )
             .on_click(|_, _, cx| dock::stop(cx))
             .named("recording-chip")
@@ -338,13 +338,13 @@ impl Composer {
             Step::Opening | Step::Ready => row()
                 .gap(px(12.))
                 .child(glyph("screen_record"))
-                .child(cx.text("chat.capture.pickScreen"))
+                .says(cx.text("chat.capture.pickScreen"))
                 .child(grow())
                 .child(give_up("chat.capture.cancel")),
             Step::Counting(left) => row()
                 .gap(px(12.))
                 .child(disc(*left, 32., cx))
-                .child(cx.text_with(
+                .says(cx.text_with(
                     "chat.capture.countdown",
                     &[("seconds", i64::from(*left).into())],
                 ))
@@ -412,7 +412,7 @@ impl Composer {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("chat.capture.review")),
+                            .says(cx.text("chat.capture.review")),
                     )
                     .child(quiet(about, cx).text_size(px(12.)))
                     .children(ended.map(|ended| quiet(ended, cx).text_size(px(12.))))
@@ -499,7 +499,7 @@ impl Composer {
             .child(choices)
             .child(
                 row()
-                    .ml_auto()
+                    .ms_auto()
                     .gap(px(12.))
                     .child(cancel.named("recording-cancel"))
                     .child(start.named("recording-start")),

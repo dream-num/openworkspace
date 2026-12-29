@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::{Selectable, button::ButtonVariants};
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     money::number,
     parts::{
         Pressed, Worded, card, column, glyph, icon_button, quiet, row, small_button, tonal, waiting,
@@ -140,13 +140,13 @@ impl Analytics {
                         .text_color(paint.on_primary_container),
                     _ => tile.bg(paint.surface_tonal),
                 })
-                .child(cx.text(&format!("approvals.report.{word}")))
+                .says(cx.text(&format!("approvals.report.{word}")))
                 .child(
                     div()
                         .text_size(px(if narrow { 20. } else { 24. }))
                         .line_height(px(if narrow { 28. } else { 32. }))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(value),
+                        .says(value),
                 )
         });
         div()
@@ -199,7 +199,7 @@ impl Analytics {
                 .child(
                     div()
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text("approvals.author.insights")),
+                        .says(cx.text("approvals.author.insights")),
                 )
                 .children(words)
         })
@@ -224,11 +224,8 @@ impl Analytics {
         };
         let numbers = |texts: [SharedString; 5]| {
             let cells = texts.into_iter().enumerate();
-            let cells = cells.map(|(at, text)| {
-                cell(if at == 0 { 1.5 } else { 1. })
-                    .text_right()
-                    .child(text)
-            });
+            let cells =
+                cells.map(|(at, text)| cell(if at == 0 { 1.5 } else { 1. }).text_end().says(text));
             cells.collect::<Vec<_>>()
         };
         let line = || row().items_center().gap(px(12.)).py(px(14.));
@@ -241,14 +238,14 @@ impl Analytics {
                 .min_w_0()
                 .gap(px(4.))
                 .child(quiet(words[at].clone(), cx))
-                .child(text)
+                .says(text)
         };
         let head = words.clone();
         let head = line()
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(paint.on_surface_variant)
-            .child(cell(2.4).child(cx.text("approvals.report.name")))
+            .child(cell(2.4).says(cx.text("approvals.report.name")))
             .children(numbers(head));
         let lines = rows.iter().enumerate().map(|(at, one)| {
             let name = label(one, self.group, cx);
@@ -279,7 +276,7 @@ impl Analytics {
                             .text_color(paint.primary)
                             .hover(|name| name.underline())
                             .pressed(paint.focus_ring)
-                            .child(name.clone())
+                            .says(name.clone())
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if !this.busy {
                                     this.follow_line(&one, cx);
@@ -293,7 +290,7 @@ impl Analytics {
                     .text_size(px(16.))
                     .line_height(px(22.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(name)
+                    .says(name)
                     .into_any_element()
             };
             let bar = div()

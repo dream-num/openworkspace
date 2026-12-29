@@ -22,11 +22,12 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         Pressed, Worded, base_button, chip, column, glyph, held, icon_button, input, quiet, row,
         small_button, symbol,
     },
+    sides,
     written::seeks,
 };
 use std::collections::HashSet;
@@ -172,7 +173,7 @@ impl Render for Carried {
             .text_color(paint.on_surface)
             .shadow_md()
             .child(symbol("group").size(px(20.)).text_color(paint.primary))
-            .child(self.label.clone())
+            .says(self.label.clone())
     }
 }
 
@@ -303,11 +304,19 @@ impl Designer {
                         .border_color(paint.outline_variant)
                         .bg(paint.surface)
                         .child(symbol(icon).size(px(16.)))
-                        .child(cx.text(word)),
+                        .says(cx.text(word)),
                 )
             };
-            let path = self.draw_path(root, false, cx);
-            let path = div().w_full().max_w(px(680.)).mx_auto().child(path);
+            let path = {
+                let _fixed = sides::fixed();
+                self.draw_path(root, false, cx)
+            };
+            let path = div()
+                .text_left()
+                .w_full()
+                .max_w(px(680.))
+                .mx_auto()
+                .child(path);
             column()
                 .p(px(16.))
                 .rounded(px(8.))
@@ -478,8 +487,8 @@ impl Designer {
                     .absolute()
                     .top_0()
                     .bottom_0()
-                    .left(relative(0.5))
-                    .ml(px(-1.))
+                    .starts_at(relative(0.5))
+                    .ms(px(-1.))
                     .w(px(2.))
                     .bg(paint.outline_variant),
             )
@@ -532,7 +541,7 @@ impl Designer {
             .aria_selected(chosen)
             .relative()
             .w_full()
-            .text_left()
+            .text_start()
             .min_h(px(64.))
             .map(|card| match nested {
                 true => card.gap(px(6.)).p(px(10.)).flex_wrap(),
@@ -615,7 +624,7 @@ impl Designer {
                 .min_w_0()
                 .p(px(8.))
                 .rounded(px(8.))
-                .border_l_2()
+                .border_s(px(2.))
                 .border_color(paint.outline_variant)
                 .bg(paint.surface_container_low)
                 .text_center()
@@ -640,7 +649,7 @@ impl Designer {
                 .text_color(paint.primary)
                 .hover(|line| line.bg(paint.state_hover))
                 .pressed(paint.primary)
-                .child(words)
+                .says(words)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.choose_node(&path, Some(id.clone()), None, window, cx)
                 }));
@@ -658,7 +667,7 @@ impl Designer {
                     div()
                         .p(px(6.))
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text("approvals.routing.otherwise")),
+                        .says(cx.text("approvals.routing.otherwise")),
                 )
                 .children(none)
                 .child(self.draw_path(&rest, true, cx)),
@@ -711,7 +720,7 @@ impl Designer {
                     .child(self.draw_acts(&path, at, count, cx))
                     .child(self.draw_settings(&format!("{path}/{at}"), window, cx))
             }
-            _ => div().child(cx.text("approvals.author.guide")),
+            _ => div().says(cx.text("approvals.author.guide")),
         };
         column().min_w_0().gap(px(12.)).children(back).child(inside)
     }
@@ -862,7 +871,7 @@ impl Designer {
                         column()
                             .flex_1()
                             .min_w_0()
-                            .child(div().font_weight(FontWeight::BOLD).child(title))
+                            .child(div().font_weight(FontWeight::BOLD).says(title))
                             .child(quiet(help, cx).text_size(px(13.))),
                     )
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -882,7 +891,7 @@ impl Designer {
                 div()
                     .text_size(px(15.))
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("approvals.designer.addStep")),
+                    .says(cx.text("approvals.designer.addStep")),
             )
             .child(quiet(place, cx).text_size(px(14.)))
             .child(

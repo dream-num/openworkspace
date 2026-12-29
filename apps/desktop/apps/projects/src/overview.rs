@@ -11,7 +11,7 @@ use gpui::{
 };
 use ows_api::projects::{self as api, project_get::Project, project_report_list::Report};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, open, open_link,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, open, open_link,
     parts::{Pressed, Worded, column, glyph, measured, quiet, row, small_button, symbol},
 };
 
@@ -120,7 +120,7 @@ impl Overview {
         let lines = asked.iter().take(4).enumerate().map(|(at, one)| {
             let who = (one.requester_id.as_str(), one.requester_name.as_str());
             let who = row()
-                .ml(px(-2.))
+                .ms(px(-2.))
                 .gap(px(4.))
                 .child(whose(("who", at), who, None, 20., cx))
                 .child(small("\u{b7}", false, cx))
@@ -274,7 +274,7 @@ fn heading(title: impl Into<SharedString>, end: impl IntoElement) -> Div {
                 .text_size(px(16.))
                 .line_height(px(24.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(title.into()),
+                .says(title.into()),
         )
         .child(end)
 }
@@ -290,7 +290,7 @@ pub fn side_head(title: impl Into<SharedString>, end: impl IntoElement, cx: &App
                 .text_size(px(15.))
                 .line_height(px(22.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(title.into()),
+                .says(title.into()),
         )
         .text_color(cx.paint().on_surface_variant)
         .child(end)
@@ -377,7 +377,7 @@ pub fn draw_report(report: &Report, cx: &App) -> AnyElement {
                 .flex_1()
                 .min_w_0()
                 .font_weight(ows_ui::MEDIUM)
-                .child(report.title.clone()),
+                .says(report.title.clone()),
         );
     let format = badge(format, paint.primary_container, paint.on_primary_container);
     item(cx)

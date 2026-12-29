@@ -8,13 +8,13 @@ use gpui::{
 use ows_api::contacts::{
     CsvImport, CsvImportInput, SourceExport, SourceExportInput, SourceImport, SourceImportInput,
 };
-use ows_ui::cut::cut;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace, files,
     parts::{Ask, button, column, field, glyph, quiet, row, toast, toast_problem},
     pick::choice_button,
     said::{Kind, Said},
 };
+use ows_ui::{Sides, cut::cut};
 use std::path::PathBuf;
 
 /// The largest files the server takes.
@@ -101,7 +101,7 @@ impl Render for Import {
                 div()
                     .relative()
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
                     .named("import-problem")
             }))
     }
@@ -306,10 +306,10 @@ impl Contacts {
                 move |_, cx| {
                     column()
                         .gap(px(12.))
-                        .child(cx.text("contacts.syncLead"))
+                        .says(cx.text("contacts.syncLead"))
                         .child(field(
                             cx.text("contacts.syncAddress"),
-                            div().child(address.clone()),
+                            div().says(address.clone()),
                             cx,
                         ))
                         .into_any_element()

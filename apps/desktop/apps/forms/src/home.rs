@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_api::forms::form_list::Form;
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words, Workspace,
+    Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
     cards::{Tone, state},
     lists,
     look::over,
@@ -265,9 +265,10 @@ impl Forms {
                     .map(|at| match &rows[at] {
                         Row::Start => this.draw_start(width, cx).into_any_element(),
                         Row::Title => row()
+                            .w_full()
                             .h(px(TITLE))
                             .font_weight(FontWeight::BOLD)
-                            .child(cx.text("forms.recent"))
+                            .says(cx.text("forms.recent"))
                             .into_any_element(),
                         Row::Cards(shown) => {
                             let cards: Vec<_> = forms[shown.clone()]
@@ -430,8 +431,8 @@ impl Forms {
                 row()
                     .flex_1()
                     // The name begins where the sheet of the picture does.
-                    .pl(px(cover::EDGE * width / cover::SHEET))
-                    .pr(px(8.))
+                    .ps(px(cover::EDGE * width / cover::SHEET))
+                    .pe(px(8.))
                     .gap(px(8.))
                     .child(
                         column()
@@ -488,8 +489,8 @@ impl Forms {
             .id(SharedString::from(form.id.clone()))
             .h(px(LINE))
             .w_full()
-            .pl(px(16.))
-            .pr(px(8.))
+            .ps(px(16.))
+            .pe(px(8.))
             .gap(px(12.))
             .bg(paint.card)
             .border_x_1()

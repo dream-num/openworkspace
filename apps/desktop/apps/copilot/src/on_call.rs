@@ -28,7 +28,7 @@ use ows_client::{
     dictation::{Asked, Session, Speaker, Told, listen},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, Workspace,
+    Answer, Calls, Named, Paints, Sides, Words, Workspace,
     parts::{Waits, Worded, column, glyph, quiet, row, small_button, symbol},
     voice::{Busy, Heard, Held, Mute, Player, RATE, level, silence, sound, speaks},
 };
@@ -588,7 +588,7 @@ impl Live {
             .gap(px(6.))
             .child(quiet(label.clone(), cx))
             .child(ows_ui::parts::area(&field, cx).aria_label(label))
-            .child(row().justify_end().child(send.named("send-heard")));
+            .child(row().justify_to_end().child(send.named("send-heard")));
         Some(draft.named("heard-draft").into_any_element())
     }
 }
@@ -611,12 +611,12 @@ impl Render for Live {
             .aria_label(cx.text(says))
             .gap(px(8.))
             .child(symbol(icon).size(px(18.)).text_color(paint.primary))
-            .child(cx.text(says));
+            .says(cx.text(says));
         // The line is there at all times: the buttons below it stay where they are when the agent has finished.
         let below = if speaks {
             quiet(cx.text("copilot.call.microphoneClosed"), cx).into_any_element()
         } else {
-            let words = div().relative().child(self.words.clone());
+            let words = div().relative().says(self.words.clone());
             words.named("call-words").into_any_element()
         };
         let below = (speaks || !self.muted).then(|| div().min_h(px(20.)).child(below));
@@ -638,13 +638,13 @@ impl Render for Live {
                 .rounded(px(8.))
                 .bg(paint.error_container)
                 .text_color(paint.on_error_container)
-                .child(problem)
+                .says(problem)
                 .children(again)
                 .named("call-problem")
         });
         let decides = self.turn.as_ref().is_some_and(|turn| turn.ask.is_some());
         let decides = decides.then(|| {
-            let words = div().relative().child(cx.text("copilot.call.approval"));
+            let words = div().relative().says(cx.text("copilot.call.approval"));
             words.named("call-approval")
         });
         let label = match self.muted {

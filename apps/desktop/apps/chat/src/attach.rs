@@ -21,7 +21,7 @@ use ows_client::{
     transfer::{self, Destination, Staged, media_type},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, When, Words, Workspace,
+    Answer, Calls, Named, Paints, Sides, When, Words, Workspace,
     capture::{Made, Picture, Scrap, capture as computer},
     files, kind,
     parts::{column, icon_button, quiet, row, symbol, toast_note, toast_problem},
@@ -637,7 +637,7 @@ impl Composer {
                         .when(failed, |lead| lead.text_color(paint.error)),
                 );
             let bar = share.map(|share| {
-                let whole = div().absolute().left_0().right_0().bottom_0().h(px(2.));
+                let whole = div().absolute().at_start().at_end().bottom_0().h(px(2.));
                 whole.child(div().h_full().w(gpui::relative(share)).bg(paint.primary))
             });
             row()
@@ -646,7 +646,7 @@ impl Composer {
                 .min_w(px(230.))
                 .max_w(px(320.))
                 .gap(px(8.))
-                .pl(px(8.))
+                .ps(px(8.))
                 .py(px(4.))
                 .border_1()
                 .border_color(if failed {

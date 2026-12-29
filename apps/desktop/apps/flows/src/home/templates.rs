@@ -5,7 +5,7 @@ use crate::draw::{finds, marker, marks};
 use gpui::{AnyElement, App, Context, Div, Role, SharedString, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
-    Language, Loaded, Named, Paints, Route, Words, open,
+    Language, Loaded, Named, Paints, Route, Sides, Words, open,
     parts::{Worded, button, column, quiet, row, small_button},
 };
 use serde_json::Value;
@@ -143,11 +143,11 @@ fn offer(
                 .text_size(px(16.))
                 .line_height(px(24.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(name),
+                .says(name),
         )
-        .child(div().text_color(paint.on_surface_variant).child(lead))
+        .child(div().text_color(paint.on_surface_variant).says(lead))
         .children(more);
-    let card = div().flex().min_w_0().rounded(px(12.)).bg(paint.page);
+    let card = div().along().min_w_0().rounded(px(12.)).bg(paint.page);
     if alone {
         return card
             .items_center()
@@ -158,7 +158,7 @@ fn offer(
             .child(button);
     }
     card.flex_col()
-        .items_start()
+        .items_to_start()
         .gap(px(8.))
         .min_h(px(200.))
         .p(px(24.))
@@ -173,7 +173,7 @@ impl Discover {
             || cx.text("flows.templates.unavailable"),
             SharedString::from,
         );
-        div().text_size(px(12.)).child(why)
+        div().text_size(px(12.)).says(why)
     }
 
     fn card(&self, template: &Template, alone: bool, cx: &mut Context<Self>) -> Div {
@@ -194,8 +194,8 @@ impl Discover {
                 .cursor_pointer()
                 .text_color(paint.primary)
                 .focus_visible(|fold| fold.underline())
-                .child(marker(open, 14.).ml(px(-3.)))
-                .child(cx.text("flows.chart.steps"))
+                .child(marker(open, 14.).ms(px(-3.)))
+                .says(cx.text("flows.chart.steps"))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.unfolded = (this.unfolded.as_ref() != Some(&id)).then(|| id.clone());
                     cx.notify();
@@ -206,7 +206,7 @@ impl Discover {
             row()
                 .items_start()
                 .gap(px(4.))
-                .pl(px(4.))
+                .ps(px(4.))
                 .child(format!("{}.", at + 1))
                 .child(div().flex_1().min_w_0().child(step.clone()))
         });
@@ -237,7 +237,7 @@ impl Discover {
                 move |this, _, window, cx| this.start(&id, window, cx)
             }))
             .named(format!("use {id}"));
-        let fold = column().items_start().child(fold).children(steps);
+        let fold = column().items_to_start().child(fold).children(steps);
         let more = [joins, Some(fold), lacks].into_iter().flatten();
         let more = more.map(IntoElement::into_any_element).collect();
         let said = (template.name.clone(), template.lead.clone());

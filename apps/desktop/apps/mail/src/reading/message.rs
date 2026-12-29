@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::{ActiveTheme, WindowExt, scroll::ScrollableElement};
 use ows_api::mail::{MessageOriginalGet, MessageOriginalGetInput, SenderBlock, SenderBlockInput};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     cut::{self, Said},
     parts::{
         avatar, column, confirm, failed, glyph, icon_button, quiet, row, symbol, toast,
@@ -77,7 +77,7 @@ impl Reading {
             .child(self.draw_head(at, message, cx))
             .child(
                 column()
-                    .when(!self.slim, |words| words.pl(px(INSET)))
+                    .when(!self.slim, |words| words.ps(px(INSET)))
                     .children(protection)
                     .children(self.draw_invite(message, cx))
                     .children(letter.map(|letter| div().w_full().pt(px(12.)).child(letter)))
@@ -193,7 +193,7 @@ impl Reading {
         );
         row()
             .flex_none()
-            .ml_auto()
+            .ms_auto()
             .gap(px(8.))
             .child(self.draw_star(at, message, cx))
             .children(self.draw_offer(at, message, cx))
@@ -332,9 +332,9 @@ fn times(message: &Message, cx: &App) -> Div {
     // In the narrowest conversation the line breaks: nothing is left of it otherwise.
     column()
         .max_w_full()
-        .ml_auto()
-        .items_end()
-        .text_right()
+        .ms_auto()
+        .items_to_end()
+        .text_end()
         .child(line(full_time(message.received_at, cx.clock()).into()))
         .children(sent.map(line))
 }
@@ -414,5 +414,5 @@ fn draft_mark(cx: &App) -> Div {
     div()
         .flex_none()
         .text_color(cx.paint().error)
-        .child(cx.text("mail.web.draftMark"))
+        .says(cx.text("mail.web.draftMark"))
 }

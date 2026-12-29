@@ -7,10 +7,11 @@ use gpui::{
 };
 use gpui_component::ActiveTheme;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace, open, open_link,
+    Named, Paints, Route, Sides, Words, Workspace, open, open_link,
     parts::{column, row, symbol},
     picture::picture,
     prose::Prose,
+    sides,
 };
 use std::{collections::HashMap, ops::Range, rc::Rc};
 
@@ -114,7 +115,11 @@ pub fn body(body: &Body, shown: &Shown, window: &mut Window, cx: &mut App) -> Di
     if cut {
         end = FIRST;
     }
-    let mut out = blocks(&body.blocks[..end], shown, "", window, cx);
+    // A letter begins on the side it was written from, which on the page is the left one, whatever the reader speaks.
+    let mut out = {
+        let _fixed = sides::fixed();
+        blocks(&body.blocks[..end], shown, "", window, cx).text_left()
+    };
     if cut {
         let show = shown.show_whole.clone();
         out = out.child(
@@ -134,7 +139,7 @@ pub fn body(body: &Body, shown: &Shown, window: &mut Window, cx: &mut App) -> Di
             "mail.body.showQuoted"
         });
         out = out.child(
-            div().mt(px(8.)).flex().child(
+            div().mt(px(8.)).along().child(
                 // A small pill, for a sign alone would look like three dots of the letter.
                 ows_ui::parts::icon_button(format!("quoted {}", shown.id), "more_horiz", label)
                     .h(px(16.))
@@ -179,9 +184,9 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
                                     div()
                                         .min_w(px(24.))
                                         .flex_none()
-                                        .text_right()
+                                        .text_end()
                                         .line_height(px(21.))
-                                        .child(sign),
+                                        .says(sign),
                                 )
                                 .child(div().flex_1().min_w_0().child(inner)),
                         )
@@ -192,8 +197,8 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
                 let inner = blocks(inner, shown, &id, window, cx);
                 let quote = div()
                     .min_w_0()
-                    .pl(px(12.))
-                    .border_l_2()
+                    .ps(px(12.))
+                    .border_s(px(2.))
                     .border_color(paint.outline_variant)
                     .text_color(paint.on_surface_variant)
                     .child(inner);
@@ -316,7 +321,7 @@ fn marked(line: Div, shown: &Shown, id: &str, cx: &App) -> Div {
     };
     let bar = div()
         .absolute()
-        .left(px(-8.))
+        .starts_at(px(-8.))
         .top_0()
         .h_full()
         .w(px(3.))
@@ -330,7 +335,7 @@ fn marked(line: Div, shown: &Shown, id: &str, cx: &App) -> Div {
     line.relative()
         .child(bar.named(format!("cited {at}")))
         .when(at == 0, |line| {
-            line.child(told.absolute().top_0().left_0().size_full())
+            line.child(told.absolute().top_0().at_start().size_full())
         })
 }
 /// A link whose words look different is still one link.
@@ -462,7 +467,7 @@ fn table(rows: &[Vec<Cell>], shown: &Shown, id: &str, cx: &App) -> Div {
                 .px(px(10.))
                 .py(px(6.))
                 .when(place > 0, |cell| {
-                    cell.border_l_1().border_color(paint.outline_variant)
+                    cell.border_s_1().border_color(paint.outline_variant)
                 })
                 .when(cell.head, |cell| cell.bg(paint.surface_container))
                 .when_some(ground, |cell, ground| {

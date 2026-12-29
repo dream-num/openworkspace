@@ -14,7 +14,7 @@ use ows_api::{
     workspace::{RequestList, RequestListInput, request_list::Request},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, open,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, open,
     parts::{column, empty, failed, heading, main_head, quiet, row, waiting_rows},
     pieces::app_tile,
 };
@@ -163,7 +163,7 @@ impl Requests {
         // What it is about, so that two from one person are told apart before either is opened.
         let about = asked::about(request).map(|about| {
             quiet(format!("\u{b7} {about}"), cx)
-                .pl(px(4.))
+                .ps(px(4.))
                 .min_w_0()
                 .truncate()
         });
@@ -194,7 +194,7 @@ impl Requests {
                             .font_weight(FontWeight::SEMIBOLD)
                             .line_clamp(2)
                             .text_ellipsis()
-                            .child(title),
+                            .says(title),
                     )
                     .child(
                         row()
@@ -207,7 +207,7 @@ impl Requests {
             .child(
                 column()
                     .flex_none()
-                    .items_end()
+                    .items_to_end()
                     .gap(px(2.))
                     .child(quiet(cx.short(when as i64), cx).h(px(20.)))
                     .child(state(request, cx)),

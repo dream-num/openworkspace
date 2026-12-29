@@ -1,24 +1,11 @@
 //! What a permission allows and what a step did, in words: its acts on the resource it names.
 
 use gpui::{App, SharedString};
-use ows_ui::{Language, Words, Workspace};
+use ows_ui::{Words, Workspace, formats};
 
 /// "One, two and three", as each language joins them.
 pub fn joined(items: Vec<SharedString>, cx: &App) -> String {
-    let chinese = Workspace::of(cx).clock.language == Language::Chinese;
-    let (between, last) = match (chinese, items.len()) {
-        (true, _) => ("\u{3001}", "\u{548c}"),
-        (false, ..=2) => (", ", " and "),
-        (false, _) => (", ", ", and "),
-    };
-    match items.split_last() {
-        None => String::new(),
-        Some((only, [])) => only.to_string(),
-        Some((end, rest)) => {
-            let rest: Vec<&str> = rest.iter().map(|item| &**item).collect();
-            format!("{}{last}{end}", rest.join(between))
-        }
-    }
+    formats::of(cx.language().tag()).list(&items)
 }
 
 /// "Edit Quote A": an act on what it is done to.

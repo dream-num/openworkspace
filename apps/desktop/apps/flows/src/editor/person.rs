@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::Disableable;
 use ows_api::Capability;
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     checkbox::Checkbox,
     parts::{column, row},
     pick::{Chosen as Picked, People, Someone},
@@ -200,7 +200,7 @@ impl Editor {
             let (place, chosen) = (at.to_owned(), chosen.clone());
             let check = Checkbox::new(name.clone())
                 .checked(chosen.contains(&id))
-                .child(div().font_weight(ows_ui::MEDIUM).child(label.clone()))
+                .child(div().font_weight(ows_ui::MEDIUM).says(label.clone()))
                 .accessibility_label(label)
                 .disabled(!self.is_editable())
                 .on_click(cx.listener(move |this, on: &bool, _, cx| {

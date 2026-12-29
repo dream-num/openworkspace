@@ -144,7 +144,7 @@ fn requested(facts: &ComputedFacts, line: &str, cx: &App) -> Option<SharedString
     let amounts = facts.amounts.as_deref().unwrap_or_default();
     let amounts = &amounts[..amounts.len().min(LISTED)];
     if !amounts.is_empty() && line == format!("Amounts: {}", amounts.join(", ")) {
-        let read = amounts.iter().map(|text| amount(text, cx));
+        let read = amounts.iter().map(|text| amount(text));
         let read = read.collect::<Vec<_>>().join(", ");
         return say("amounts", &[("amounts", (&read).into())]);
     }
@@ -157,7 +157,7 @@ fn requested(facts: &ComputedFacts, line: &str, cx: &App) -> Option<SharedString
         .then(|| cx.text("copilot.attention.request.irreversible"))
 }
 /// An amount as the person writes it. Anything that is not a code and digits with one reading stays as it was written.
-fn amount(text: &str, cx: &App) -> String {
+fn amount(text: &str) -> String {
     let read = || {
         let code = text.get(..3)?;
         let digits = text[3..].strip_prefix(char::is_whitespace);
@@ -166,7 +166,7 @@ fn amount(text: &str, cx: &App) -> String {
         let sum = sum(digits).filter(|_| known)?;
         let code = code.to_uppercase();
         let code = if code == "RMB" { "CNY" } else { &code };
-        Some(ows_ui::money::money(sum, Some(code), cx).to_string())
+        Some(ows_ui::money::money(sum, Some(code)).to_string())
     };
     read().unwrap_or_else(|| text.to_owned())
 }

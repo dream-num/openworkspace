@@ -13,7 +13,7 @@ use ows_api::drive::{
     FileSpaceGetInput, file_sent_list::Sent, file_space_get::Space,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace,
+    Calls, Loaded, Named, Paints, Sides, When, Words, Workspace,
     fields::problem,
     parts::{
         HEAD, Worded, column, confirm, icon_button, measured, quiet, row, signed, small_button,
@@ -213,7 +213,7 @@ impl Details {
                     .items_start()
                     .gap(px(8.))
                     .child(symbol(icon).size(px(16.)).mt(px(2.)))
-                    .child(div().flex_1().min_w_0().child(text))
+                    .child(div().flex_1().min_w_0().says(text))
             }))
     }
 
@@ -269,7 +269,7 @@ impl Details {
                     ))
                 })
                 .children(self.freed.as_ref().map(|freed| match freed {
-                    Ok(text) => div().child(text.clone()).into_any_element(),
+                    Ok(text) => div().says(text.clone()).into_any_element(),
                     Err(text) => problem(text.clone(), cx).into_any_element(),
                 }))
                 .when(unused > 0, |part| {
@@ -386,7 +386,7 @@ pub fn fact(name: impl Into<SharedString>, value: impl Into<SharedString>, cx: &
         .items_start()
         .gap(px(12.))
         .child(quiet(name, cx).w(px(76.)).flex_none().pt(px(1.)))
-        .child(div().flex_1().min_w_0().child(value.into()))
+        .child(div().flex_1().min_w_0().says(value.into()))
 }
 
 /// A part of the details, under its name.
@@ -396,7 +396,7 @@ pub fn section(title: SharedString, cx: &App) -> Div {
         .pt(px(16.))
         .border_t_1()
         .border_color(cx.paint().divider_soft)
-        .child(div().font_weight(FontWeight::BOLD).child(title))
+        .child(div().font_weight(FontWeight::BOLD).says(title))
 }
 
 impl Render for Details {
@@ -407,8 +407,8 @@ impl Render for Details {
             .flex_none()
             .h(px(HEAD))
             .gap(px(8.))
-            .pl(px(16.))
-            .pr(px(10.))
+            .ps(px(16.))
+            .pe(px(10.))
             .child(self.file.mark(20., cx))
             .child(
                 div()

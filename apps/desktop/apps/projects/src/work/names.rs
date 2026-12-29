@@ -12,7 +12,7 @@ use gpui_component::{
     input::{Escape, InputEvent, InputState},
 };
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     parts::{Worded, glyph, row, small_button, small_input, tiny_icon_button},
 };
 
@@ -220,7 +220,7 @@ impl Render for Making {
             );
         let form = div()
             .relative()
-            .flex()
+            .along()
             .gap(px(8.))
             .capture_action(cx.listener(|_, _: &Escape, _, cx| {
                 cx.stop_propagation();
@@ -285,12 +285,12 @@ pub fn summary(
         let result = model::aggregate(how, &values.collect::<Vec<f64>>());
         let field = work.model.field(measure);
         let value = match result.filter(|result| result.is_finite()) {
-            Some(value) => number(value, field, 3, cx),
+            Some(value) => number(value, field, 3),
             None => "\u{2014}".into(),
         };
         let name = field.map(|field| field.name.clone()).unwrap_or_default();
         let name = format!("{name} \u{b7} {}", label(how, cx));
-        return Some(line.child(name).child(value));
+        return Some(line.says(name).says(value));
     }
     let done = tasks.iter().filter(|item| item.status == "done").count();
     let share = done as f32 / tasks.len() as f32;
@@ -299,6 +299,6 @@ pub fn summary(
         .tip(cx.text_with("projects.work.groupCount", &told))
         .child(bar(share, paint.success, cx).w(px(72.)))
         .child(format!("{done}/{}", tasks.len()))
-        .child(format!("{}%", (share * 100.).round()));
+        .child(ows_ui::money::percent((share * 100.).into(), 0));
     Some(line)
 }

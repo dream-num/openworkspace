@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::text::{TextView, TextViewStyle};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     markdown::markdown,
     parts::{Worded, bare, column, glyph, row, small_button},
 };
@@ -42,10 +42,10 @@ pub fn prose(id: impl Into<SharedString>, text: impl Into<SharedString>, cx: &Ap
     let quote = plain()
         .px(px(14.))
         .py(px(10.))
-        .border_l(px(3.))
+        .border_s(px(3.))
         .border_color(paint.primary)
         .rounded(px(12.))
-        .rounded_l(px(4.))
+        .rounded_s(px(4.))
         .bg(paint.surface_container_low)
         .text_color(paint.on_surface);
     let text: SharedString = text.into();
@@ -105,15 +105,15 @@ pub fn code(id: &str, name: &str, source: &str, whole: bool, cx: &App) -> AnyEle
         .gap(px(8.))
         .min_h(px(28.))
         .py(px(6.))
-        .pl(px(16.))
-        .pr(px(8.))
+        .ps(px(16.))
+        .pe(px(8.))
         .border_b_1()
         .border_color(paint.outline_variant)
         .text_size(px(13.))
         .line_height(px(20.))
         .font_weight(MEDIUM)
         .text_color(paint.on_surface_variant)
-        .child(div().min_w_0().truncate().child(label))
+        .child(div().min_w_0().truncate().says(label))
         .children(copy);
     let bare = StyleRefinement::default()
         .px(px(16.))

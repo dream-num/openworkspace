@@ -14,8 +14,11 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants;
 use ows_api::chat;
-use ows_ui::parts::{Worded, column, icon_button, quiet, row, small_button, symbol, toast_problem};
 use ows_ui::{Calls, Named, Paints, When, Words, open, parts::Pressed};
+use ows_ui::{
+    Sides,
+    parts::{Worded, column, icon_button, quiet, row, small_button, symbol, toast_problem},
+};
 
 impl Found {
     pub(super) fn line(&mut self, at: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -38,7 +41,7 @@ impl Found {
                 .line_height(px(18.))
                 .font_weight(ows_ui::MEDIUM)
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(words))
+                .says(cx.text(words))
                 .into_any_element(),
             Line::Nothing(words) => {
                 let words = quiet(cx.text(words), cx);
@@ -188,7 +191,7 @@ impl Found {
                     .flex_1()
                     .min_w_0()
                     .child(who)
-                    .child(div().line_clamp(2).text_ellipsis().child(words.clone()))
+                    .child(div().line_clamp(2).text_ellipsis().says(words.clone()))
                     .children(matched)
                     .children(replies),
             )

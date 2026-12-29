@@ -10,7 +10,7 @@ use gpui::{
     prelude::*, relative,
 };
 use ows_ui::{
-    MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, Words,
     desk::{note, says, u},
     parts::{column, row, symbol},
     tip::Tip,
@@ -69,7 +69,7 @@ impl Messages {
             .map(|(at, talk)| self.stand(at, talk, wide, window, cx))
             .collect();
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(gap))
@@ -118,7 +118,7 @@ impl Messages {
         let dot = talk.waiting.then(|| {
             dot(true, &inks, &tints, cx)
                 .absolute()
-                .right(u(-3.))
+                .ends_at(u(-3.))
                 .top(u(-2.))
         });
         let loud = talk.waiting;
@@ -176,8 +176,8 @@ impl Messages {
             floating(&tints)
                 .absolute()
                 .bottom(u(26.))
-                .right(relative(0.5))
-                .mr(u(-52.))
+                .ends_at(relative(0.5))
+                .me(u(-52.))
                 .rounded_full()
                 .when(!focus.is_focused(window), |tick| {
                     tick.opacity(0.)
@@ -191,7 +191,7 @@ impl Messages {
             .flex_1()
             .min_w_0()
             .items_center()
-            .justify_end()
+            .justify_to_end()
             .gap(u(if compact { 12. } else { 10. }))
             .child(bubble)
             .child(under)
@@ -223,15 +223,15 @@ impl Messages {
             place.rounded(u(20.)).max_w_full()
         };
         let lines = if answered.is_some() { 1 } else { 2 };
-        let bubble = shape(says(talk.words(cx), lines, size, high)).rounded_tl(u(6.));
+        let bubble = shape(says(talk.words(cx), lines, size, high)).rounded_ts(u(6.));
         let liked = said.is_some_and(|said| said.text.is_none());
         let bubble = self
             .bubble("chat-desk-bubble".into(), talk, bubble, false, inks, cx)
             .when(liked, |bubble| bubble.child(Self::thumb(&tints)));
         let own = answered.map(|words| {
             shape(says(words, 1, 14., 20.))
-                .self_end()
-                .rounded_br(u(6.))
+                .self_to_end()
+                .rounded_be(u(6.))
                 .bg(inks.own)
                 .text_color(gpui::white())
                 .relative()
@@ -278,7 +278,7 @@ impl Messages {
             .flex_1()
             .min_w_0()
             .min_h_0()
-            .items_start()
+            .items_to_start()
             .justify_center()
             .gap(u(8.))
             .child(bubble)
@@ -307,7 +307,7 @@ impl Messages {
             .children(acts)
             .child(back);
         if compact {
-            let above = div().flex().flex_1().min_h_0().gap(u(14.));
+            let above = div().along().flex_1().min_h_0().gap(u(14.));
             return column()
                 .flex_1()
                 .min_h_0()
@@ -323,7 +323,7 @@ impl Messages {
             .child(top)
             .child(foot);
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(20.))

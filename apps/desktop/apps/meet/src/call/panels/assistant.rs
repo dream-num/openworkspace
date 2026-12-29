@@ -13,7 +13,7 @@ use gpui_component::{
 };
 use ows_api::meet::{AssistantAsk, AssistantAskInput, assistant_ask::Reply};
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     markdown::markdown,
     parts::{Waits, button, card, column, glyph, input, quiet, row},
 };
@@ -169,7 +169,7 @@ impl Assistant {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text(&format!("meet.assistant.mode.{}", reply.mode))),
+                            .says(cx.text(&format!("meet.assistant.mode.{}", reply.mode))),
                     )
                     .child(super::mark(cx))
                     .child(div().flex_1())

@@ -11,7 +11,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{column, pointed, quiet, row},
     pick::{Chosen, People, Someone},
@@ -89,7 +89,7 @@ impl Render for Scope {
             column()
                 .id("templates")
                 .max_h(px(184.))
-                .pl(px(24.))
+                .ps(px(24.))
                 .children(ticks)
                 .children(none)
                 .overflow_y_scrollbar()
@@ -206,7 +206,7 @@ impl Render for LeaveCover {
                 .children(self.taken.then(|| {
                     div()
                         .text_color(paint.error)
-                        .child(cx.text("approvals.cover.conflict"))
+                        .says(cx.text("approvals.cover.conflict"))
                 }))
                 .child(person)
                 .child(self.scope.clone())

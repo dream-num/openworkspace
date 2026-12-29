@@ -20,7 +20,7 @@ use gpui_component::{
     menu::DropdownMenu,
 };
 use ows_ui::{
-    Named, Paints, When, Words, Workspace,
+    Named, Paints, Sides, When, Words, Workspace,
     parts::{
         Worded, banner, column, glyph, heading, icon_button, main_head, menu_choice, menu_item,
         quiet, row, small_button, symbol, tonal,
@@ -109,7 +109,7 @@ impl Drive {
                     row()
                         .gap(px(2.))
                         .children(self.draw_path(cx))
-                        .children(beside.into_iter().map(|button| button.ml(px(8.)))),
+                        .children(beside.into_iter().map(|button| button.ms(px(8.)))),
                 ),
             )
             .child(div().w(px(260.)).min_w(px(120.)).child(self.finder.clone()))
@@ -225,7 +225,7 @@ impl Drive {
         };
         // The first word stands on the line that the list begins on.
         let first = div()
-            .ml(px(-6.))
+            .ms(px(-6.))
             .child(self.draw_step(root, cx.text(root_text), cx));
         let mut out = vec![first.into_any_element()];
         for folder in over {
@@ -686,11 +686,11 @@ impl Drive {
             )
             .child(
                 div()
-                    .pl(px(2.))
-                    .pr(px(12.))
+                    .ps(px(2.))
+                    .pe(px(12.))
                     .text_size(px(13.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text_with("drive.selected", &count)),
+                    .says(cx.text_with("drive.selected", &count)),
             );
         // Who has a shared drive are its members.
         let trashed = self.place == Place::Trash;
@@ -702,7 +702,7 @@ impl Drive {
         };
         tools = tools.children(shared.map(|file| {
             let split = split(file, Size::Compact, None, window, cx);
-            div().flex_none().mr(px(6.)).child(split)
+            div().flex_none().me(px(6.)).child(split)
         }));
         for action in menus::toolbar(self, &chosen, cx) {
             let act = action.act.clone();
@@ -749,7 +749,7 @@ impl Drive {
                 } else {
                     paint.on_surface_variant
                 })
-                .child(cx.text(&format!("drive.column.{column}")))
+                .says(cx.text(&format!("drive.column.{column}")))
                 .children(holds.then(|| {
                     symbol(if sort.falls {
                         "arrow_downward"
@@ -771,8 +771,8 @@ impl Drive {
             .flex_none()
             .h(px(32.))
             .gap(px(12.))
-            .pl(px(HEADS.0))
-            .pr(px(HEADS.1 + self.quick()))
+            .ps(px(HEADS.0))
+            .pe(px(HEADS.1 + self.quick()))
             .border_b_1()
             .border_color(paint.outline_variant)
             .child(div().flex_1().child(head("name", cx)));

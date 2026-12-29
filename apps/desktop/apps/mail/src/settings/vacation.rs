@@ -15,7 +15,7 @@ use ows_api::mail::{
     VacationGet, VacationGetInput, VacationGetOutput, VacationUpdate, VacationUpdateInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, When, Words,
+    Calls, Loaded, Named, Off, Sides, When, Words,
     parts::{banner, column, failed, field, input, quiet, row, waiting},
     radio::{Radio, RadioGroup},
 };
@@ -241,7 +241,7 @@ impl Render for Vacation {
         let mailbox = [("mailbox", (&self.mailbox).into())];
         column()
             .gap(px(12.))
-            .child(cx.text_with("mail.vacation.recipient", &mailbox))
+            .says(cx.text_with("mail.vacation.recipient", &mailbox))
             .children(restricted)
             .child(div().relative().child(turn).named("vacation"))
             .child(days)

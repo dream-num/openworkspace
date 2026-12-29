@@ -7,7 +7,7 @@ use gpui::{
     px, size,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{column, icon_button, large, lifted, row, symbol},
 };
 
@@ -25,8 +25,8 @@ impl Builder {
             return div()
                 .absolute()
                 .bottom(px(12.))
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .flex()
                 .justify_center()
                 .child(tools.occlude())
@@ -70,7 +70,7 @@ impl Builder {
         )
         .absolute()
         .top_0()
-        .left_0()
+        .at_start()
         .size_full()
         .into_any_element()
     }
@@ -101,7 +101,7 @@ impl Builder {
                 .child(
                     div()
                         .absolute()
-                        .left(px(11.))
+                        .starts_at(px(11.))
                         .top(px(11.))
                         .text_color(paint.on_primary_container)
                         .child(symbol("auto_awesome").size(px(14.))),
@@ -162,7 +162,7 @@ impl Builder {
                 div()
                     .absolute()
                     .top(px(8.))
-                    .left(px(8.))
+                    .starts_at(px(8.))
                     .size(px(20.))
                     .rounded_full()
                     .border_2()

@@ -10,7 +10,7 @@ use gpui_component::{
 };
 use ows_sync::{nearby::State, pace::Limits, run::Shown, versions};
 use ows_ui::{
-    Named, Route, When, Words, open,
+    Named, Route, Sides, When, Words, open,
     parts::{
         Ask, Worded, area, column, glyph, holds, menu_choice, menu_item, quiet, small_button,
         switch, toast_note,
@@ -168,7 +168,7 @@ impl SyncFolder {
         let body = move |_: &mut Window, cx: &mut App| {
             column()
                 .gap(px(10.))
-                .child(cx.text("drive.sync.ignored.lead"))
+                .says(cx.text("drive.sync.ignored.lead"))
                 .child(
                     div()
                         .relative()

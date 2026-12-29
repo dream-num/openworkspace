@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{WindowExt, dialog::DialogId, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     frame,
     parts::{SIDE, bare, button, column, framed, main_head, row, symbol, tiny_icon_button},
@@ -116,7 +116,7 @@ impl Form {
     pub(crate) fn draw_middle(&mut self, window: &Window, cx: &mut Context<Self>) -> Div {
         let task = self.kind == Kind::Task;
         let (width, side) = sizes(window);
-        let words = |body: Div| body.pl(px(FAR + 4.));
+        let words = |body: Div| body.ps(px(FAR + 4.));
         let kinds = (!task && self.project.is_none()).then(|| words(self.draw_kinds(cx)));
         let decline = self.draw_decline(window, cx).map(words);
         let body = column()
@@ -143,8 +143,8 @@ impl Form {
                         self.draw_who(window, cx)
                             .pt(px(5.))
                             .w(px(guests))
-                            .pl(px(24.))
-                            .border_l_1()
+                            .ps(px(24.))
+                            .border_s_1()
                             .border_color(line),
                     ),
             )
@@ -182,7 +182,7 @@ impl Form {
                     .flex_1()
                     .min_w_0()
                     .max_w(px(808.))
-                    .mr(px(22.))
+                    .me(px(22.))
                     .child(self.draw_title(window, cx)),
             )
             .child(self.draw_save(cx));
@@ -193,8 +193,8 @@ impl Form {
             .min_w_0()
             .pt(px(4.))
             .pb(px(22.))
-            .pl(px(24.))
-            .pr(px(16.))
+            .ps(px(24.))
+            .pe(px(16.))
             .rounded(px(28.))
             .bg(cx.paint().surface);
         // Beside the list of the calendars there is less room than in a window of the page's.
@@ -219,7 +219,7 @@ impl Form {
             .pb(px(24.))
             .child(
                 column()
-                    .pl(px(AT - 16.))
+                    .ps(px(AT - 16.))
                     .max_w(px(1000.))
                     .gap(px(8.))
                     .children(self.draw_decline(window, cx))
@@ -279,7 +279,7 @@ impl Form {
                 |this, window, cx| this.find_time(true, window, cx),
                 cx,
             ))
-            .children(free.flatten().map(|free| free.ml_auto()));
+            .children(free.flatten().map(|free| free.ms_auto()));
         let body = if self.finding {
             let high = high_of(self.stand, window);
             self.lanes.update(cx, |lanes, _| lanes.high = Some(high));
@@ -394,7 +394,7 @@ impl Form {
             };
             let open = bare(button("assistant"), cx)
                 .px(px(10.))
-                .child(row().gap(px(8.)).child(star(16.)).child(cx.text(label)))
+                .child(row().gap(px(8.)).child(star(16.)).says(cx.text(label)))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.helping = !this.helping;
                     cx.notify();
@@ -410,7 +410,7 @@ impl Form {
             .child(self.draw_finder(window, cx))
             .children(self.draw_members(cx))
             .children(self.draw_invited(cx))
-            .children(whole.map(|text| div().py(px(8.)).child(text)))
+            .children(whole.map(|text| div().py(px(8.)).says(text)))
             .children(simple)
             .children(toggle)
             .children(helper);
@@ -464,7 +464,7 @@ impl Form {
             .pt(px(16.))
             .pb(px(12.))
             .gap(px(8.))
-            .child(cx.text("calendar.guestPermissions"))
+            .says(cx.text("calendar.guestPermissions"))
             .children(
                 checks
                     .into_iter()
@@ -545,7 +545,7 @@ impl Form {
                         div()
                             .text_size(px(12.))
                             .text_color(paint.error)
-                            .child(cx.text("calendar.resource.busyTag"))
+                            .says(cx.text("calendar.resource.busyTag"))
                     }))
                     .child(
                         tiny_icon_button(

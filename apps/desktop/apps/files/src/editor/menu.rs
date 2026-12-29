@@ -13,8 +13,9 @@ use gpui::{
     deferred, div, point, prelude::FluentBuilder, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{column, row},
+    sides,
     tip::Tip,
 };
 use ows_web::frame::{Choice, Entry, Frame, Item, Layout, Panel};
@@ -324,7 +325,7 @@ impl Menu {
 
     fn key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let last = self.levels.len() - 1;
-        let key = event.keystroke.key.as_str();
+        let key = sides::arrow(&event.keystroke.key);
         let modifiers = event.keystroke.modifiers;
         if modifiers.platform || modifiers.control || modifiers.alt {
             return;
@@ -533,8 +534,8 @@ impl Menu {
             None => Role::MenuItem,
         })
         .aria_label(item.label.clone())
-        .pl(px(before))
-        .pr(px(after))
+        .ps(px(before))
+        .pe(px(after))
         .when(roomy, |line| line.min_h(px(40.)))
         .when(item.note.is_some(), |line| line.min_h(px(42.)).gap(px(4.)))
         .when(is_popover, |line| {
@@ -552,7 +553,7 @@ impl Menu {
                     div()
                         .text_size(px(12.))
                         .text_color(quiet)
-                        .child(note.clone()),
+                        .says(note.clone()),
                 )
                 .into_any_element(),
             None => div().flex_1().min_w_0().child(label).into_any_element(),
@@ -560,7 +561,7 @@ impl Menu {
         .children(item.path.clone().map(|path| {
             div()
                 .flex_none()
-                .pl(px(20.))
+                .ps(px(20.))
                 .text_size(px(12.))
                 .text_color(quiet)
                 .child(path)
@@ -568,7 +569,7 @@ impl Menu {
         .children(item.shortcut.as_deref().map(|shortcut| {
             div()
                 .flex_none()
-                .pl(px(apart))
+                .ps(px(apart))
                 .text_color(inks.end)
                 .child(super::keys(shortcut))
         }))
@@ -578,7 +579,7 @@ impl Menu {
         })
         .when(opens(item) || item.panel == Some(Panel::Page), |line| {
             let more = onward().text_color(inks.icon);
-            line.child(div().flex_none().ml(px(12.)).mr(px(-4.)).child(more))
+            line.child(div().flex_none().ms(px(12.)).me(px(-4.)).child(more))
         })
         .on_hover(cx.listener(move |this, over: &bool, window, cx| {
             if *over {
@@ -664,7 +665,7 @@ impl Menu {
                     let line = div().flex_1().h(px(2.)).rounded(px(1.));
                     row()
                         .gap(px(4.))
-                        .pl(px(step as f32 * 6.))
+                        .ps(px(step as f32 * 6.))
                         .child(mark)
                         .child(line.bg(if on {
                             paint.primary
@@ -771,7 +772,7 @@ impl Menu {
                     (1..=shown(columns, CELLS.1)).map(|at_column| cell(at_row, at_column, cx)),
                 )
             }))
-            .child(div().pt(px(7.)).text_center().child(cx.text_with(
+            .child(div().pt(px(7.)).text_center().says(cx.text_with(
                 "files.editor.cells",
                 &[("rows", rows.into()), ("columns", columns.into())],
             )))

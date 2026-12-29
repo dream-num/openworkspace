@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cards::lines,
     checkbox::Checkbox,
     parts::{column, heading, row, symbol},
@@ -47,7 +47,7 @@ pub fn says(words: impl Into<SharedString>, cx: &App) -> Div {
     div()
         .line_height(px(20.))
         .text_color(cx.paint().on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 
 /// One setting. What `beside` holds stands at its right where there is room; what is added to it stands under its name.
@@ -63,7 +63,7 @@ pub fn setting(
         .min_w(px(240.))
         .gap(px(4.))
         .child(title(icon, name, cx))
-        .children(lead.map(|lead| says(lead, cx).pl(px(32.))));
+        .children(lead.map(|lead| says(lead, cx).ps(px(32.))));
     let head = row()
         .flex_wrap()
         .gap_x(px(20.))
@@ -78,7 +78,7 @@ pub fn setting(
 }
 /// What stands under the name of a setting.
 pub fn under(part: impl IntoElement) -> Div {
-    div().w_full().pl(px(32.)).child(part)
+    div().w_full().ps(px(32.)).child(part)
 }
 
 /// A setting that is on or off.

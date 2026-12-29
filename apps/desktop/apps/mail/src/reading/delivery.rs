@@ -2,10 +2,11 @@
 
 use crate::known::Delivered;
 use crate::told::full_time;
-use gpui::{App, Div, HighlightStyle, StyledText, div, prelude::*, px};
+use gpui::{App, Div, HighlightStyle, div, prelude::*, px};
 use ows_api::mail::DeliveryGetOutput;
 use ows_ui::{
     Answer, MEDIUM, Named, Paints, When, Words,
+    flow::Rich,
     parts::{column, quiet, row},
 };
 
@@ -28,7 +29,7 @@ pub fn draw(answer: &Answer<DeliveryGetOutput>, cx: &App) -> Div {
         let why = [(known.len()..text.len(), why)];
         return div()
             .pt(px(8.))
-            .child(quiet("", cx).child(StyledText::new(text).with_highlights(why)))
+            .child(quiet("", cx).child(Rich::new(text).with_highlights(why)))
             .named("no-delivery");
     }
     let lines = answer.recipients.iter().map(|one| {

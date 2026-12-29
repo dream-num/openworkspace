@@ -6,7 +6,7 @@ use gpui::{
     relative, rgba,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     look::worn,
     palette::{PALETTES, Palette},
     parts::{Pressed, column, row, symbol},
@@ -60,9 +60,9 @@ impl Look {
             column()
                 .py(px(16.))
                 .gap(px(10.))
-                .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(title)))
+                .child(div().font_weight(ows_ui::MEDIUM).says(cx.text(title)))
                 // Six in a row, and fewer where a panel stands beside: each has room for its name and the check.
-                .child(samples.flex().flex_wrap().mx(px(-5.)).gap_y(px(8.)))
+                .child(samples.along().flex_wrap().mx(px(-5.)).gap_y(px(8.)))
                 .into_any_element()
         };
         let parts = vec![
@@ -196,8 +196,8 @@ fn miniature(colors: &ows_ui::palette::Colors, begins: bool, ends: bool) -> Div 
         .h(px(14.))
         .justify_center()
         .bg(rgba(colors.chrome))
-        .when(begins, |bar| bar.rounded_tl(px(7.)))
-        .when(ends, |bar| bar.rounded_tr(px(7.)))
+        .when(begins, |bar| bar.rounded_ts(px(7.)))
+        .when(ends, |bar| bar.rounded_te(px(7.)))
         .child(stroke(0.4, 6., colors.on_chrome).opacity(0.25));
     let rail = column()
         .flex_none()
@@ -207,7 +207,7 @@ fn miniature(colors: &ows_ui::palette::Colors, begins: bool, ends: bool) -> Div 
         .gap(px(6.))
         .pt(px(4.))
         .bg(rgba(colors.chrome))
-        .when(begins, |rail| rail.rounded_bl(px(7.)))
+        .when(begins, |rail| rail.rounded_bs(px(7.)))
         .children([app(true), app(false), app(false), app(false)]);
     let side = column()
         .flex_none()
@@ -236,7 +236,7 @@ fn miniature(colors: &ows_ui::palette::Colors, begins: bool, ends: bool) -> Div 
         .h_full()
         .overflow_hidden()
         .bg(rgba(colors.surface))
-        .when(ends, |page| page.rounded_br(px(7.)))
+        .when(ends, |page| page.rounded_be(px(7.)))
         .child(head)
         .child(
             column()

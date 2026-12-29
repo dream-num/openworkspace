@@ -15,7 +15,7 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     cut::cut,
     money,
@@ -123,13 +123,13 @@ pub fn may_change(work: &Work, item: &Item, key: &str) -> bool {
 }
 
 /// A number as the field writes it: its currency, or a share of a hundred.
-pub fn number(value: f64, field: Option<&Field>, places: usize, cx: &App) -> SharedString {
+pub fn number(value: f64, field: Option<&Field>, places: usize) -> SharedString {
     match field.map(|field| field.kind.as_str()) {
         Some("currency") => {
             let code = field.and_then(|field| field.currency.as_deref());
-            money::money(value, Some(code.unwrap_or("USD")), cx)
+            money::money(value, Some(code.unwrap_or("USD")))
         }
-        Some("percent") => format!("{}%", money::number(value, 2)).into(),
+        Some("percent") => money::percent(value, 2).into(),
         _ => money::number(value, places).into(),
     }
 }
@@ -195,13 +195,13 @@ pub fn shown(model: &Model, item: &Item, key: &str, look: Look, cx: &App) -> Any
                 div()
                     .flex_none()
                     .whitespace_nowrap()
-                    .child(number(value, field, 2, cx)),
+                    .child(number(value, field, 2)),
             )
             .into_any_element(),
         "currency" | "number" | "formula" | "rollup" => div()
             .min_w_0()
             .truncate()
-            .child(cut(number(value, field, 10, cx)))
+            .child(cut(number(value, field, 10)))
             .into_any_element(),
         _ => div()
             .min_w_0()
@@ -303,7 +303,7 @@ pub fn cell(
     });
     let press = pressable(id, called, look, cx)
         .when(is_number && look == Look::Table, |press| {
-            press.justify_end()
+            press.justify_to_end()
         })
         .children(caption)
         .child(shown)
@@ -668,7 +668,7 @@ impl Editor {
             .on_click(cx.listener(|this, _, window, cx| this.save_written(window, cx)))
             .named("save");
         row()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .pt(px(6.))
             .border_t_1()
@@ -696,7 +696,7 @@ impl Render for Editor {
                 .font_weight(MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .child(symbol(icon_of(kind)).size(px(16.)).flex_none())
-                .child(div().min_w_0().child(name))
+                .child(div().min_w_0().says(name))
         });
         let find = self
             .find
@@ -737,7 +737,7 @@ impl Render for Editor {
                     .px(px(8.))
                     .text_size(px(12.))
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
             }))
             .named("cell-form")
     }
@@ -775,7 +775,7 @@ pub fn option_line(
         .text_color(paint.on_surface)
         .hover(|line| line.border_color(paint.outline_variant))
         .children(color.map(|color| dot(color, cx)))
-        .child(div().flex_1().min_w_0().child(name))
+        .child(div().flex_1().min_w_0().says(name))
         .when(is_on, |line| {
             line.bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
@@ -914,7 +914,7 @@ impl Render for Due {
                 div()
                     .text_size(px(12.))
                     .text_color(paint.error)
-                    .child(problem)
+                    .says(problem)
             }))
             .named("due-form")
     }

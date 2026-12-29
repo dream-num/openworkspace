@@ -13,7 +13,7 @@ use gpui::{
     Render, Role, SharedString, Stateful, Styled, Subscription, Window, div, point, prelude::*, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, SettingsPart, When, Words, Workspace,
+    MEDIUM, Named, Paints, SettingsPart, Sides, When, Words, Workspace,
     parts::{card, column, measured, quiet, row, small_button, symbol},
     people::person,
     pieces,
@@ -130,7 +130,7 @@ impl StylePanel {
                     .min_h(px(20.))
                     .justify_between()
                     .font_weight(MEDIUM)
-                    .child(cx.text(name))
+                    .says(cx.text(name))
                     .children(check),
             )
             .child(quiet(cx.text(hint), cx).line_height(px(16.)))
@@ -149,11 +149,11 @@ impl StylePanel {
         let head = column()
             .min_w_0()
             .flex_1()
-            .child(div().font_weight(MEDIUM).child(name))
+            .child(div().font_weight(MEDIUM).says(name))
             .children(hint.map(|hint| quiet(hint, cx).line_height(px(16.))));
         let control = pieces::segments(cx).children(values);
         div()
-            .flex()
+            .along()
             .min_h(px(54.))
             .py(px(7.))
             .gap_x(px(16.))
@@ -161,7 +161,7 @@ impl StylePanel {
             .border_t_1()
             .border_color(cx.paint().divider_soft)
             .map(|line| match narrow {
-                true => line.flex_col().items_start(),
+                true => line.flex_col().items_to_start(),
                 false => line.items_center(),
             })
             .child(head)
@@ -201,7 +201,7 @@ impl StylePanel {
                 value.opacity(0.5).cursor_default()
             })
             .children(swatch.map(|fill| swatch_of(fill, cx)))
-            .child(words)
+            .says(words)
             .when(open, |value| {
                 value.on_click(cx.listener(move |this, _, window, cx| {
                     this.choose(change, window, cx);
@@ -303,7 +303,7 @@ impl Render for StylePanel {
                 .rounded(px(8.))
                 .bg(paint.surface_tonal)
                 .text_color(paint.on_surface_variant)
-                .child(words)
+                .says(words)
                 .named("style-locked")
         });
         let measure = measured(
@@ -376,7 +376,7 @@ fn drawing(style: Style, cx: &App) -> Div {
     let shape = |x: f32, y: f32, wide: f32, high: f32, round: f32, ground: Hsla| {
         div()
             .absolute()
-            .left(px(x))
+            .starts_at(px(x))
             .top(px(y))
             .w(px(wide))
             .h(px(high))
@@ -449,7 +449,7 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
             .h(px(20.))
             .gap(px(8.))
             .when(end && brief, |head| head.children(time.take()))
-            .child(div().font_weight(MEDIUM).child(name))
+            .child(div().font_weight(MEDIUM).says(name))
             .children(time)
     };
     let said = |words: &str, mine: bool, behind: Option<Div>| {
@@ -466,7 +466,7 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
             .child(
                 bubble
                     .when(most > px(0.), |it| it.max_w(most))
-                    .child(cx.text(words)),
+                    .says(cx.text(words)),
             )
             .children(place)
     };
@@ -474,7 +474,7 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
         let end = layout.at_end(mine);
         frame(&layout, headed, mine, face_of).child(
             div()
-                .flex()
+                .along()
                 .flex_1()
                 .min_w_0()
                 .when(end, Styled::justify_end)
@@ -504,9 +504,9 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
         .child(said("chat.style.sampleOne", false, None));
     let menu = menu(quick, cx).absolute();
     let (behind, over) = match layout.menu {
-        Menu::Beside => (Some(menu.bottom_0().left(px(6.))), None),
-        Menu::Row => (None, Some(menu.top(px(-24.)).right(px(12.)))),
-        Menu::Above => (None, Some(menu.top(px(-24.)).left(px(layout.words())))),
+        Menu::Beside => (Some(menu.bottom_0().starts_at(px(6.))), None),
+        Menu::Row => (None, Some(menu.top(px(-24.)).ends_at(px(12.)))),
+        Menu::Above => (None, Some(menu.top(px(-24.)).starts_at(px(layout.words())))),
     };
     let second = column().child(said("chat.style.sampleTwo", false, behind));
     let filled = layout.menu == Menu::Row;
@@ -521,8 +521,8 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
     let ground = filled.then(|| {
         div()
             .absolute()
-            .left(px(8.))
-            .right(px(8.))
+            .starts_at(px(8.))
+            .ends_at(px(8.))
             .top(px(if style.flat() { 0. } else { -3. }))
             .bottom(px(if style.flat() { 0. } else { 3. }))
             .rounded(px(12.))

@@ -7,14 +7,14 @@ use crate::{
 };
 use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     money::money,
     parts::{chip, column, quiet, row, symbol},
 };
 
 pub fn draw(preview: &Preview, cx: &App) -> Div {
     let sum = preview.amount.map(|sum| {
-        let sum = money(sum, preview.currency.as_deref(), cx);
+        let sum = money(sum, preview.currency.as_deref());
         quiet(
             cx.text_with(
                 "approvals.preview.total",
@@ -37,7 +37,7 @@ pub fn draw(preview: &Preview, cx: &App) -> Div {
             .gap(px(6.))
             .text_color(cx.paint().error)
             .child(symbol("error").size(px(16.)).mt(px(2.)).flex_none())
-            .child(div().flex_1().min_w_0().child(message.clone()))
+            .child(div().flex_1().min_w_0().says(message.clone()))
     });
     let incomplete = (!preview.field_errors.is_empty())
         .then(|| quiet(cx.text("approvals.preview.incomplete"), cx));
@@ -94,7 +94,7 @@ fn draw_cards(preview: &Preview, cx: &App) -> Div {
             )
             .named(format!("preview {}", step.label));
         let line = (at > 0).then(|| {
-            let line = div().ml(px(24.)).w(px(2.)).h(px(10.));
+            let line = div().ms(px(24.)).w(px(2.)).h(px(10.));
             line.bg(paint.outline_variant)
         });
         column().children(line).child(card)
@@ -102,7 +102,7 @@ fn draw_cards(preview: &Preview, cx: &App) -> Div {
     column().children(cards)
 }
 pub fn strong(words: impl Into<SharedString>) -> Div {
-    div().font_weight(ows_ui::MEDIUM).child(words.into())
+    div().font_weight(ows_ui::MEDIUM).says(words.into())
 }
 /// The way a sample takes through a template that is being made: with whose rules made it, and what the server notes
 /// at each step. Beside the settings of one step the limits of its people are what counts.
@@ -122,7 +122,7 @@ pub fn draw_trial(
     let title = div()
         .text_size(size)
         .font_weight(FontWeight::BOLD)
-        .child(cx.text(title));
+        .says(cx.text(title));
     let rules = preview.applied_override_department_id.as_ref().map(|id| {
         let known = departments.iter().find(|(one, _)| one == id);
         let name = known.map_or_else(
@@ -147,7 +147,7 @@ pub fn draw_trial(
             .py(px(8.))
             .text_size(px(14.))
             .text_color(paint.error)
-            .child(words.clone())
+            .says(words.clone())
     });
     let warnings = preview.warnings.iter().map(|words| said(words.clone(), cx));
     let steps = preview.steps.iter().enumerate();
@@ -156,7 +156,7 @@ pub fn draw_trial(
         let people = preview.copy_to.iter();
         let title = div()
             .font_weight(FontWeight::BOLD)
-            .child(cx.text("approvals.preview.copyToList"));
+            .says(cx.text("approvals.preview.copyToList"));
         row()
             .flex_wrap()
             .gap(px(10.))
@@ -215,7 +215,7 @@ fn limit_words(step: &PreviewStep, cx: &App) -> Option<SharedString> {
     let limit = one.approval_limit.as_ref()?;
     let words = [
         one.role_name.clone().unwrap_or_default(),
-        money(limit.amount, Some(&limit.currency), cx).to_string(),
+        money(limit.amount, Some(&limit.currency)).to_string(),
         source_words(one.limit_source.as_deref()?, cx).to_string(),
     ];
     let words: Vec<_> = words.into_iter().filter(|word| !word.is_empty()).collect();
@@ -260,7 +260,7 @@ fn draw_step(step: &PreviewStep, at: usize, beside: bool, cx: &App) -> Div {
                 .min_w_0()
                 .text_size(px(if beside { 14. } else { 16. }))
                 .font_weight(FontWeight::BOLD)
-                .child(label),
+                .says(label),
         )
         .children(mode);
     let small = |words: SharedString| quiet(words, cx).text_size(px(12.)).line_height(px(16.));
@@ -303,7 +303,7 @@ fn draw_approver(one: &Approver, cx: &App) -> Div {
     let limit = one
         .approval_limit
         .as_ref()
-        .map(|limit| money(limit.amount, Some(&limit.currency), cx).to_string());
+        .map(|limit| money(limit.amount, Some(&limit.currency)).to_string());
     let own = (one.limit_source.as_deref() == Some("template"))
         .then(|| cx.text("approvals.limits.template").to_string());
     if one.delegated_from_name.is_some() {

@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, column, quiet, row, small_button, symbol, tiny_button},
 };
 
@@ -20,7 +20,7 @@ const LINE: f32 = 420.;
 pub const NARROW: f32 = 440.;
 /// A card as wide as it wants to be, where there is room for it.
 pub fn fitted(card: AnyElement) -> AnyElement {
-    div().flex().w_full().child(card).into_any_element()
+    div().along().w_full().child(card).into_any_element()
 }
 
 /// One more thing said under a title, with a sign of its own before it.
@@ -65,7 +65,7 @@ pub fn card_of(
                         .flex_1()
                         .min_w_0()
                         .gap(px(2.))
-                        .child(name.child(title.to_owned()))
+                        .child(name.says(title.to_owned()))
                         .children(about),
                 )
                 .children(state.map(|state| marks::state(state, cx))),
@@ -116,7 +116,7 @@ pub fn refusal(why: SharedString, cx: &App) -> AnyElement {
         .text_size(px(13.))
         .line_height(px(18.))
         .text_color(cx.paint().error)
-        .child(why)
+        .says(why)
         .named("refusal")
         .into_any_element()
 }
@@ -135,7 +135,7 @@ pub fn line(
         .flex_1()
         .min_w_0()
         .gap(px(2.))
-        .child(div().font_weight(ows_ui::MEDIUM).child(title.to_owned()))
+        .child(div().font_weight(ows_ui::MEDIUM).says(title.to_owned()))
         .child(about);
     let end = row().flex_none().gap(px(4.)).children(end);
     column()
@@ -171,7 +171,7 @@ pub fn share(
     let bar = div()
         .absolute()
         .top_0()
-        .left_0()
+        .at_start()
         .h_full()
         .w(relative(part))
         .bg(paint.primary_container)

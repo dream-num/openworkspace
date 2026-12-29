@@ -17,7 +17,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{Ask, button, chip, column, confirm, field, quiet, row},
     pick::choice_button,
 };
@@ -306,7 +306,7 @@ impl Render for Asked {
             .then(|| quiet(cx.text("meet.recording.upgradeHint"), cx));
         column()
             .gap(px(16.))
-            .child(div().child(cx.text("meet.recording.confirmText")))
+            .child(div().says(cx.text("meet.recording.confirmText")))
             .children(video)
             .children(upgrades)
             .children(quality)
@@ -381,7 +381,7 @@ impl Render for Recording {
             (!on && meeting && !writes).then_some("meet.recording.notesUnavailable"),
         ];
         let said = said.into_iter().flatten();
-        let said: Vec<Div> = said.map(|id| div().child(cx.text(id))).collect();
+        let said: Vec<Div> = said.map(|id| div().says(cx.text(id))).collect();
         let lost = self.lost.then(|| cx.text("meet.call.recordingLost"));
         let main = if on {
             let text = if notes {
@@ -417,7 +417,7 @@ impl Render for Recording {
         let upgrades = upgrades.map(|button| div().relative().child(button));
         column()
             .gap(px(16.))
-            .child(div().child(cx.text(lead)))
+            .child(div().says(cx.text(lead)))
             .children(quality)
             .children(said)
             .children(problem.map(|problem| trouble(problem, cx)))

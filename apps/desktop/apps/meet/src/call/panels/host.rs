@@ -12,7 +12,7 @@ use ows_api::{
     rtc::{CallUpdate, CallUpdateInput, call_update::Publish},
 };
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{column, quiet, row, switch},
     pick::choice_button,
 };
@@ -128,7 +128,7 @@ impl Host {
             .min_h(px(40.))
             .gap(px(16.))
             .justify_between()
-            .child(div().min_w_0().child(text.clone()))
+            .child(div().min_w_0().says(text.clone()))
             .child(
                 div()
                     .relative()
@@ -163,7 +163,7 @@ impl Render for Host {
             everyone(&policy.publish.video),
             everyone(&policy.publish.screen),
         );
-        let title = |text: SharedString| div().font_weight(ows_ui::MEDIUM).child(text);
+        let title = |text: SharedString| div().font_weight(ows_ui::MEDIUM).says(text);
         let lock = self.switch(
             "lock",
             cx.text("meet.host.lock"),

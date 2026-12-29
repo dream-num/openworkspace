@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{Worded, bare, column, glyph, icon_button, row, small_button, symbol},
     pick::choice_line,
 };
@@ -452,8 +452,8 @@ pub fn head(icon: &'static str, words: SharedString, cx: &App) -> gpui::Div {
     row()
         .flex_none()
         .gap(px(8.))
-        .pl(px(16.))
-        .pr(px(12.))
+        .ps(px(16.))
+        .pe(px(12.))
         .py(px(9.))
         .text_color(cx.paint().on_surface)
         .child(symbol(icon).size(px(18.)))
@@ -462,7 +462,7 @@ pub fn head(icon: &'static str, words: SharedString, cx: &App) -> gpui::Div {
                 .flex_1()
                 .text_size(px(14.))
                 .font_weight(MEDIUM)
-                .child(words),
+                .says(words),
         )
 }
 pub fn close<V: EventEmitter<DismissEvent>>(cx: &Context<V>) -> impl IntoElement + use<V> {
@@ -540,7 +540,7 @@ impl Render for Criteria {
                         div()
                             .font_weight(MEDIUM)
                             .text_color(paint.on_surface)
-                            .child(count.clone()),
+                            .says(count.clone()),
                     )
                     .named(format!("matches {count}")),
             )

@@ -1,11 +1,11 @@
 //! One line to write in place: a reply, a new to-do, a better title. Enter sends, Escape gives up.
 
 use super::{Frame, Tints, u};
-use crate::tip::Tip;
 use crate::{
     Named, Paints,
     parts::{row, symbol},
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     App, AppContext, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
     IntoElement, KeyDownEvent, Render, Role, SharedString, Subscription, Window, prelude::*, px,
@@ -183,7 +183,7 @@ impl Render for Write {
             .flex_1()
             .min_w_0()
             .h(u(high))
-            .pl(u(start))
+            .ps(u(start))
             .rounded(u(high / 2.))
             .border_1()
             .border_color(if written {
@@ -220,7 +220,7 @@ impl Render for Write {
                     .min_w_0()
                     // The component draws a hint in the theme's gray, which nobody can read on a card in a color.
                     .children(empty.then(|| {
-                        let hint = gpui::div().absolute().left_0().right_0().truncate();
+                        let hint = gpui::div().absolute().at_start().at_end().truncate();
                         hint.text_size(u(14.))
                             .line_height(u(20.))
                             .text_color(tints.soft)

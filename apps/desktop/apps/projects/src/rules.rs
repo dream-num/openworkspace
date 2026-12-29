@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_api::projects::project_get::{Gate, Project};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
+    Calls, MEDIUM, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     fields::panel,
@@ -412,7 +412,7 @@ impl Editor {
     }
     fn draw_foot(&self, cx: &mut Context<Self>) -> Div {
         row()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .child(
                 bare(small_button("rule-cancel"), cx)

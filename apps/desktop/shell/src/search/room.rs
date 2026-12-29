@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     cut::cut,
     parts::{column, input, row},
 };
@@ -110,7 +110,7 @@ impl Render for RoomField {
                 .role(Role::ListBox)
                 .absolute()
                 .top_full()
-                .left_0()
+                .at_start()
                 .w_full()
                 .max_h(px(300.))
                 .overflow_y_scroll()

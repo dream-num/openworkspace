@@ -15,7 +15,7 @@ use crate::{
 use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{column, row},
 };
@@ -450,8 +450,8 @@ impl Editor {
         let inside = path.is_some() && !known.is_empty() && hinted;
         if inside {
             form = form
-                .pl(px(12.))
-                .border_l_2()
+                .ps(px(12.))
+                .border_s(px(2.))
                 .border_color(paint.outline_variant);
         }
         for (key, inner) in known {

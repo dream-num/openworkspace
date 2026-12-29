@@ -18,7 +18,7 @@ use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace,
+    Calls, Named, Paints, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     parts::{
         Waits, Worded, button, column, field, framed, menu_choice, pointed, quiet_cut, row, symbol,
@@ -352,14 +352,14 @@ impl Render for Compose {
         let made = (self.made.is_some() && !self.busy).then(|| {
             div()
                 .font_weight(FontWeight::NORMAL)
-                .child(cx.text("projects.plan.created"))
+                .says(cx.text("projects.plan.created"))
         });
         let half = |label: SharedString, control: Div, cx: &App| {
             field(label, control, cx).flex_1().min_w(px(200.))
         };
         column()
             .gap(px(16.))
-            .pr(px(4.))
+            .pe(px(4.))
             .child(field(
                 cx.text("projects.panel.taskTitle"),
                 written(&self.title, "task-title", is_off, cx),

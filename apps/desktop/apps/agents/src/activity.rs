@@ -15,7 +15,7 @@ use ows_api::identity::{
 };
 use ows_client::{Api, api::CallError};
 use ows_ui::{
-    Answer, Named, Paints, Route, When, Words, Workspace,
+    Answer, Named, Paints, Route, Sides, When, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, facts, state},
     open,
@@ -571,7 +571,7 @@ fn done(
                 .flex_1()
                 .min_w_0()
                 .font_weight(ows_ui::MEDIUM)
-                .child(words),
+                .says(words),
         )
         .child(chip(outcome, cx));
     let ink = match outcome {
@@ -589,13 +589,13 @@ fn done(
         .child(head)
         .child(quiet(cx.clock().long(step.at as i64), cx));
     if let Some(way) = &step.resolution {
-        body = body.child(cx.text(&format!("agents.step.why.{way}")));
+        body = body.says(cx.text(&format!("agents.step.why.{way}")));
     }
     if let Some(reason) = &step.reason {
         body = body.child(SharedString::from(reason));
     }
     if let (Some(code), None, None) = (&step.code, &step.resolution, &step.reason) {
-        body = body.child(cx.text_with("agents.step.code", &[("code", code.into())]));
+        body = body.says(cx.text_with("agents.step.code", &[("code", code.into())]));
     }
     body = body.children(more(step, cx).into_iter().map(|words| quiet(words, cx)));
     let mut ids = vec![];
@@ -667,7 +667,7 @@ fn done(
     });
     // The words of a quiet button stand where it has room around them.
     body = body
-        .child(actions.child(unfold.ml(px(if alone { -8. } else { 0. }))))
+        .child(actions.child(unfold.ms(px(if alone { -8. } else { 0. }))))
         .children(ids);
     row()
         .relative()

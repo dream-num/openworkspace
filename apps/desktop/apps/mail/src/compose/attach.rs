@@ -7,7 +7,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::{AnyElement, Context, Div, Image, SharedString, Window, div, prelude::*, px};
 use ows_client::transfer::media_type;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words,
     files::choose,
     parts::{chip, column, icon_button, quiet, row},
     pieces::{app_color, app_symbol},
@@ -281,8 +281,8 @@ pub(super) fn line(icon: AnyElement, name: &str, cx: &gpui::App) -> Div {
         .w_full()
         .max_w(px(420.))
         .h(px(36.))
-        .pl(px(12.))
-        .pr(px(4.))
+        .ps(px(12.))
+        .pe(px(4.))
         .gap(px(8.))
         .rounded(px(8.))
         .border_1()

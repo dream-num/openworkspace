@@ -1,11 +1,11 @@
 //! Text others wrote, such as a message's: each part of it may look different, it can be selected across the pieces it
 //! is drawn in, and what it links to can be clicked.
 
-use crate::Paints;
+use crate::{Paints, flow::Rich};
 use gpui::{
     App, Bounds, CursorStyle, DispatchPhase, Element, ElementId, GlobalElementId, HighlightStyle,
     Hitbox, HitboxBehavior, InspectorElementId, LayoutId, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, SharedString, StyledText, Subscription, TextLayout, Window, fill,
+    MouseUpEvent, Pixels, Point, SharedString, Subscription, TextLayout, Window, fill,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
 use std::{cell::Cell, ops::Range, rc::Rc};
@@ -18,7 +18,7 @@ type Over = Rc<dyn Fn(Option<&SharedString>, &mut Window, &mut App)>;
 pub struct Prose {
     id: ElementId,
     text: SharedString,
-    styled: StyledText,
+    styled: Rich,
     links: Links,
     open: Open,
     over: Option<Over>,
@@ -29,7 +29,7 @@ impl Prose {
         let text = text.into();
         Self {
             id: id.into(),
-            styled: StyledText::new(text.clone()),
+            styled: Rich::new(text.clone()),
             text,
             links: Rc::new([]),
             open: Rc::new(|link, window, cx| crate::open_link(link, window, cx)),

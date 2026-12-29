@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::{Timestamp, tz::TimeZone};
 use ows_api::calendar::event_get::{Event, ScheduleChange};
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace, open, open_link,
     parts::{
         Pressed, Worded, bare, button, column, failed, glyph, icon_button, row, small_button,
         symbol, tonal, waiting_rows,
@@ -34,8 +34,8 @@ pub fn fact(icon: &str, body: impl IntoElement, cx: &App) -> Div {
         .items_start()
         .gap(px(24.))
         .py(px(8.))
-        .pl(px(26.))
-        .pr(px(24.))
+        .ps(px(26.))
+        .pe(px(24.))
         .child(
             symbol(icon)
                 .size(px(20.))
@@ -86,7 +86,7 @@ pub fn draw_history(
         };
         let name = change.name.as_deref().unwrap_or(&change.by);
         let who = who::chip(("changed", at), Card::person(&change.by, name), 20., cx);
-        let who = div().relative().flex().min_w_0().child(who);
+        let who = div().relative().along().min_w_0().child(who);
         who::told(id, "name", who.named(format!("changed {name}")), vec![], cx)
     };
     let line = || {
@@ -108,14 +108,14 @@ pub fn draw_history(
             row()
                 .gap(px(4.))
                 .text_size(px(13.))
-                .child(cx.text("calendar.project.history"))
+                .says(cx.text("calendar.project.history"))
                 .child(chevron.size(px(16.))),
         )
         .on_click(turn)
         .named("history-more");
     let head = line()
         .children(creator.map(|change| told(0, change)))
-        .child(row().ml_auto().child(more));
+        .child(row().ms_auto().child(more));
     let list = open.then(|| {
         let entries = changes.iter().rev().enumerate().map(|(at, change)| {
             let when = change.at.parse::<Timestamp>().ok();
@@ -125,7 +125,7 @@ pub fn draw_history(
             let spans = from
                 .into_iter()
                 .chain(to.map(|to| format!("\u{2192} {to}")));
-            let small = |text: String| div().text_size(px(12.)).child(text);
+            let small = |text: String| div().text_size(px(12.)).says(text);
             column()
                 .py(px(8.))
                 .gap(px(3.))
@@ -160,7 +160,7 @@ impl Details {
         let guest = event.filter(|event| !event.can_edit).and(allowed);
         let guest = guest.filter(|allowed| allowed.modify || allowed.invite);
         row()
-            .justify_end()
+            .justify_to_end()
             .gap(px(16.))
             .px(px(14.))
             .pt(px(14.))
@@ -199,14 +199,13 @@ impl Details {
         let it = &self.shown.it;
         let own_time = own_time_text(&it.time, &self.shown.placed, cx);
         let repeats = it.recurring.then(|| cx.text("calendar.repeats"));
-        let muted =
-            |text: SharedString| div().text_color(cx.paint().on_surface_variant).child(text);
+        let muted = |text: SharedString| div().text_color(cx.paint().on_surface_variant).says(text);
         let applied = it.applied.as_ref().filter(|applied| *applied != "exact");
         row()
             .items_start()
             .gap(px(24.))
-            .pl(px(28.))
-            .pr(px(24.))
+            .ps(px(28.))
+            .pe(px(24.))
             .pb(px(22.))
             .child(
                 div()
@@ -241,7 +240,7 @@ impl Details {
                             .gap(px(4.))
                             .text_color(cx.paint().on_surface_variant)
                             .child(symbol("repeat").size(px(14.)).flex_none())
-                            .child(text)
+                            .says(text)
                             .named("details-repeats")
                     }))
                     .children(
@@ -256,7 +255,7 @@ impl Details {
         let clash = self.clash.as_ref()?;
         let paint = cx.paint();
         let body = if clash.pending == Some(true) {
-            column().child(cx.text("calendar.coex.timePending"))
+            column().says(cx.text("calendar.coex.timePending"))
         } else {
             let say = |start: &Option<String>, end: &Option<String>| {
                 let (start, end) = (start.as_deref()?, end.as_deref()?);
@@ -268,7 +267,7 @@ impl Details {
                 row()
                     .justify_between()
                     .gap(px(8.))
-                    .child(div().flex_1().min_w_0().child(text))
+                    .child(div().flex_1().min_w_0().says(text))
                     .child(
                         small_button(name)
                             .worded(cx.text(id))
@@ -284,7 +283,7 @@ impl Details {
                 .child(
                     div()
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text("calendar.coex.chooseTime")),
+                        .says(cx.text("calendar.coex.chooseTime")),
                 )
                 .child(line(
                     "keep-ours",
@@ -317,7 +316,7 @@ impl Details {
             .gap(px(7.))
             .text_size(px(13.))
             .child(symbol("videocam").size(px(18.)))
-            .child(cx.text("calendar.meet.add"));
+            .says(cx.text("calendar.meet.add"));
         let add = bare(button("add-meeting"), cx)
             .px(px(12.))
             .child(label)
@@ -335,7 +334,7 @@ impl Details {
         };
         let turn = bare(button("featured"), cx)
             .px(px(12.))
-            .child(div().text_size(px(13.)).child(cx.text(label)))
+            .child(div().text_size(px(13.)).says(cx.text(label)))
             .on_click(cx.listener(|_, _, _, cx| cx.emit(Left::Featured)))
             .named("featured");
         Some(row().py(px(4.)).child(turn))
@@ -385,13 +384,13 @@ impl Details {
                             .aria_label(point.text.clone())
                             .pressed(cx.paint().focus_ring)
                             .text_color(cx.paint().primary)
-                            .child(point.text.clone())
+                            .says(point.text.clone())
                             .on_click(move |_, window, cx| open_link(&link, window, cx))
                     })
                     .collect();
                 let head = div()
                     .font_weight(MEDIUM)
-                    .child(cx.text("calendar.privateMeetingBrief"));
+                    .says(cx.text("calendar.privateMeetingBrief"));
                 let body = column().gap(px(4.)).child(head).children(points);
                 return Some(fact("attach_file", body, cx));
             }
@@ -401,7 +400,7 @@ impl Details {
             .as_ref()
             .filter(|prep| prep.allowed && self.may_prepare())?;
         if prep.enabled {
-            let said = div().relative().child(cx.text("calendar.prep.enabled"));
+            let said = div().relative().says(cx.text("calendar.prep.enabled"));
             return Some(fact("attach_file", said.named("prepared"), cx));
         }
         let prepare = small_button("prepare")
@@ -424,7 +423,7 @@ impl Details {
         let mail = event.mail_source.as_ref().map(|source| {
             let given = [("subject", source.subject.as_str().into())];
             let body = column()
-                .child(cx.text_with("calendar.mail.provenance", &given))
+                .says(cx.text_with("calendar.mail.provenance", &given))
                 .children(Workspace::of(cx).has("mail").then(|| {
                     row().child(
                         Button::new("to-mail")
@@ -477,7 +476,7 @@ impl Details {
             })
             .collect();
         let files = (!files.is_empty()).then(|| {
-            let files = column().items_start().pt(px(4.)).children(files);
+            let files = column().items_to_start().pt(px(4.)).children(files);
             fact("attach_file", files, cx)
         });
         let remind = (event.reminder_minutes.is_some() || it.can_edit) && it.hidden != Some(true);
@@ -510,7 +509,7 @@ impl Details {
         let history = draw_history(event, self.telling, turn, cx);
         let place = it.location.clone().filter(|place| !place.is_empty());
         let place = place.map(|place| {
-            let place = div().relative().child(place).named("details-place");
+            let place = div().relative().says(place).named("details-place");
             fact("corporate_fare", place, cx)
         });
         column()

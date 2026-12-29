@@ -15,7 +15,7 @@ use gpui_component::{
     input::{InputEvent, InputState, TextareaState},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Pressed, area, column, input, pointed, row, symbol},
     pick::{Chosen, People, Someone, choice_field},
@@ -301,8 +301,8 @@ pub fn summary(title: impl Into<SharedString>, open: bool, cx: &App) -> Div {
         .py(px(8.))
         .gap(px(2.))
         .text_color(cx.paint().primary)
-        .child(symbol(icon).size(px(20.)).ml(px(-4.)))
-        .child(title.into())
+        .child(symbol(icon).size(px(20.)).ms(px(-4.)))
+        .says(title.into())
 }
 /// What a choice means, on a ground of its own.
 pub fn help(words: impl Into<SharedString>, cx: &App) -> Div {
@@ -313,7 +313,7 @@ pub fn help(words: impl Into<SharedString>, cx: &App) -> Div {
         .bg(paint.surface_tonal)
         .text_color(paint.on_surface_variant)
         .line_height(px(22.))
-        .child(words.into())
+        .says(words.into())
 }
 /// A part of a row that takes this many shares of it.
 pub fn share(shares: f32, child: impl IntoElement) -> Div {
@@ -335,7 +335,7 @@ pub fn section(
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
-        .child(title.into());
+        .says(title.into());
     column()
         .gap(px(12.))
         .p(px(14.))
@@ -355,5 +355,5 @@ pub fn section(
 }
 /// What is wrong, under what it is about.
 pub fn wrong(words: impl Into<SharedString>, cx: &App) -> Div {
-    div().text_color(cx.paint().error).child(words.into())
+    div().text_color(cx.paint().error).says(words.into())
 }

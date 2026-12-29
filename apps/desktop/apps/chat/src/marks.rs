@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Div, FontWeight, Hsla, ParentElement, SharedString, Styled, prelude::*, px,
 };
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     parts::{chip, row, symbol},
     tip::Tip,
 };
@@ -29,7 +29,7 @@ fn pill(words: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
         .text_size(px(10.))
         .line_height(px(16.))
         .font_weight(FontWeight::BOLD)
-        .child(words.into())
+        .says(words.into())
 }
 fn number(count: i64) -> SharedString {
     if count > 99 {
@@ -101,7 +101,7 @@ pub fn did(words: impl Into<SharedString>, cx: &App) -> Div {
         .line_height(px(16.))
         .font_weight(ows_ui::MEDIUM)
         .child(symbol("check").size(px(14.)).flex_none())
-        .child(words.into())
+        .says(words.into())
 }
 /// How something stands: a poll that runs, a task that is done.
 pub fn state(words: impl Into<SharedString>, cx: &App) -> Div {

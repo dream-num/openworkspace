@@ -10,7 +10,7 @@ use crate::layout::{add_days, month_days};
 use gpui::{BoxShadow, Context, Div, Role, SharedString, Stateful, div, point, prelude::*, px};
 use jiff::{ToSpan, civil::Date};
 use ows_ui::{
-    MEDIUM, Named, Route, When, Words,
+    MEDIUM, Named, Route, Sides, When, Words,
     desk::{title, u},
     parts::{column, row},
 };
@@ -36,7 +36,7 @@ impl Agenda {
                 self.leads("month", name.clone(), route, cx)
                     .flex_1()
                     .min_w_0()
-                    .pl(u(10.))
+                    .ps(u(10.))
                     .hover(|name| name.underline())
                     .child(title(name, 1, &frame))
                     .named("month"),
@@ -66,13 +66,13 @@ impl Agenda {
         let weeks: Vec<_> = (dates.chunks(7))
             .map(|week| {
                 let days = week.iter().map(|date| {
-                    let place = div().flex().flex_1().min_w_0();
+                    let place = div().along().flex_1().min_w_0();
                     let inside = date.first_of_month() == shown.first_of_month();
                     place.when(inside, |place| {
                         place.child(self.draw_cell(scene, *date, leads, cx).size_full())
                     })
                 });
-                div().flex().flex_1().min_h_0().children(days)
+                div().along().flex_1().min_h_0().children(days)
             })
             .collect();
         column()

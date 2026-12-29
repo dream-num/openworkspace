@@ -16,7 +16,7 @@ use gpui_component::{
 };
 use ows_api::projects::project_get::{Binding, Project};
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Route, Words, apart,
+    Loaded, MEDIUM, Named, Paints, Route, Sides, Words, apart,
     cards::{self, Tone},
     cut::cut,
     open,
@@ -401,7 +401,7 @@ impl Dashboard {
             let face = face_of(("who", at), (&one.id, &one.name), None, 24., cx);
             // Each lies a little over the one before, with a line of the ground between them.
             div()
-                .when(at > 0, |face| face.ml(px(-6.)))
+                .when(at > 0, |face| face.ms(px(-6.)))
                 .rounded_full()
                 .border_2()
                 .border_color(paint.surface)
@@ -424,7 +424,7 @@ impl Dashboard {
         row()
             .flex_none()
             .h(px(34.))
-            .pl(px(if has_faces { 6. } else { 0. }))
+            .ps(px(if has_faces { 6. } else { 0. }))
             .rounded(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
@@ -474,7 +474,7 @@ impl Dashboard {
                         div()
                             .min_w_0()
                             .font_weight(FontWeight::BOLD)
-                            .child(title.clone()),
+                            .says(title.clone()),
                     )
                     .children(role)
             });
@@ -547,7 +547,7 @@ impl Dashboard {
                 row()
                     .gap(px(5.))
                     .text_size(px(14.))
-                    .child(label.clone())
+                    .says(label.clone())
                     .child(symbol("keyboard_arrow_down").size(px(16.))),
             )
             .accessibility_label(label);
@@ -587,6 +587,7 @@ impl Dashboard {
             .border_b_0()
             // On a line of its own it takes the room, and the menu stands at the other edge.
             .when(!tall, Styled::flex_1)
+            .in_order()
             .overflow_x_scroll()
             .track_scroll(&self.strip)
             .children(each.collect::<Vec<_>>());
@@ -634,7 +635,7 @@ impl Dashboard {
                     open(to.clone(), window, cx);
                     cx.notify();
                 }))
-                .child(label.clone())
+                .says(label.clone())
                 .children(here.then(|| symbol("check").size(px(16.))))
                 .named(format!("section {section}"));
             let words = if kept {
@@ -666,7 +667,7 @@ impl Dashboard {
         });
         let error = error.map(|error| {
             let words = div().px(px(12.)).py(px(8.)).text_size(px(13.));
-            words.text_color(paint.error).child(error)
+            words.text_color(paint.error).says(error)
         });
         column()
             .w(px(264.))
@@ -690,7 +691,7 @@ impl Dashboard {
                 .h(px(22.))
                 .rounded_full()
                 .gap(px(4.))
-                .flex_row_reverse()
+                .against()
                 .child(symbol("schedule").size(px(14.)))
         });
         (about.is_some() || due.is_some()).then(|| {
@@ -702,7 +703,7 @@ impl Dashboard {
                     div()
                         .max_w_full()
                         .text_color(cx.paint().on_surface_variant)
-                        .child(words)
+                        .says(words)
                 }))
                 .children(due)
         })
@@ -715,7 +716,7 @@ impl Dashboard {
             .child(glyph("chevron_right").size(px(16.)))
             .on_click(move |_, window, cx| open(to.clone(), window, cx))
             .named("team-overview");
-        row().ml(px(-10.)).child(way).into_any_element()
+        row().ms(px(-10.)).child(way).into_any_element()
     }
 }
 fn tone_of(state: &str) -> Tone {

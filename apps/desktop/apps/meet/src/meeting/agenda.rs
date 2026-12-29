@@ -22,7 +22,7 @@ use ows_api::meet::{
     agenda_update::{Extend, Item as Change, Material, Source},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Ask, Waits, button, chip, column, failed, glyph, icon_button, input, quiet, row, symbol,
         toast_problem, waiting_rows,
@@ -412,7 +412,7 @@ impl AgendaPane {
                 .into_any_element()
         } else {
             match &agenda.goal {
-                Some(goal) => div().child(goal.clone()).into_any_element(),
+                Some(goal) => div().says(goal.clone()).into_any_element(),
                 None => quiet(cx.text("meet.agenda.noGoal"), cx).into_any_element(),
             }
         };
@@ -443,7 +443,7 @@ impl AgendaPane {
             let text = cx.text_with(id, &[("time", length(left.abs()).into())]);
             div()
                 .when(left < 0, |time| time.text_color(paint.error))
-                .child(text)
+                .says(text)
         });
         row()
             .gap(px(8.))
@@ -560,7 +560,7 @@ impl AgendaPane {
                         column()
                             .flex_1()
                             .min_w_0()
-                            .child(parked.text.clone())
+                            .says(parked.text.clone())
                             .children(by),
                     )
             })
@@ -661,7 +661,7 @@ impl AgendaPane {
                     .items_start()
                     .gap(px(8.))
                     .child(symbol(icon).size(px(18.)).flex_none())
-                    .child(div().min_w_0().child(text))
+                    .child(div().min_w_0().says(text))
             })
             .collect();
         (!lines.is_empty()).then(|| {

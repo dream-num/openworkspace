@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{count, row, side, side_button, side_head, side_row, side_row_button, symbol},
 };
 use serde::{Deserialize, Serialize};
@@ -54,7 +54,7 @@ impl Render for Dragged {
             .rounded(px(6.))
             .bg(paint.side_selected)
             .text_color(paint.on_side_selected)
-            .child(self.name.clone())
+            .says(self.name.clone())
     }
 }
 /// A section that is dragged to another place in the list.
@@ -182,7 +182,7 @@ impl Chat {
                     this.name_section(None, Some(dragged.id.clone()), window, cx);
                 }))
                 .child(symbol("drive_file_move").size(px(20.)).flex_none())
-                .child(div().flex_1().child(cx.text("chat.sections.drop")))
+                .child(div().flex_1().says(cx.text("chat.sections.drop")))
                 .named("new-section")
         });
         let label = cx.text("chat.settings.title");
@@ -284,7 +284,7 @@ impl Chat {
         // The menu takes the place of what is new while the mouse is on the line.
         let more = div()
             .absolute()
-            .right(px(2.))
+            .ends_at(px(2.))
             .top(px((LINE - 28.) / 2.))
             .invisible()
             .group_hover("group", |more| more.visible())

@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use ows_api::automation::{FlowList, FlowTurnoff, FlowTurnon};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     cut::cut_in,
     lists, open,
     parts::{
@@ -393,7 +393,7 @@ impl Mine {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .items_start()
+                    .items_to_start()
                     .gap(px(2.))
                     .child(div().w_full().child(cut_in(flow.name.clone(), 2)))
                     .children(self.shared(flow, cx)),
@@ -409,7 +409,7 @@ impl Mine {
     }
     fn small_body(&self, cx: &mut Context<Self>) -> AnyElement {
         let none = |words: SharedString, cx: &App| {
-            let none = div().py(px(8.)).child(words);
+            let none = div().py(px(8.)).says(words);
             none.text_color(cx.paint().on_surface_variant)
         };
         let flows = match &self.flows {
@@ -424,8 +424,8 @@ impl Mine {
             Loaded::Ready(flows) => flows,
         };
         let names = column_names(cx)
-            .child(div().flex_1().child(cx.text("flows.mine.name")))
-            .child(div().flex_none().child(cx.text("flows.mine.on")));
+            .child(div().flex_1().says(cx.text("flows.mine.name")))
+            .child(div().flex_none().says(cx.text("flows.mine.on")));
         let lines = flows.iter().map(|flow| self.small_line(flow, cx));
         let lines: Vec<_> = lines.map(IntoElement::into_any_element).collect();
         column()
@@ -516,12 +516,12 @@ impl Mine {
                     .child(
                         div()
                             .min_w_0()
-                            .ml(px(12.))
-                            .mr(px(4.))
+                            .ms(px(12.))
+                            .me(px(4.))
                             .child(cut_in(flow.name.clone(), 2)),
                     )
                     .child(star)
-                    .children(shared.map(|shared| div().ml(px(8.)).flex_none().child(shared))),
+                    .children(shared.map(|shared| div().ms(px(8.)).flex_none().child(shared))),
             )
             .child(
                 column()
@@ -535,12 +535,12 @@ impl Mine {
                 column()
                     .w(px(STATE))
                     .flex_none()
-                    .items_end()
+                    .items_to_end()
                     .child(
                         row()
                             .gap(px(8.))
                             .text_color(cx.paint().on_surface_variant)
-                            .child(cx.text(flow.state_words()))
+                            .says(cx.text(flow.state_words()))
                             .children(run)
                             .child(switch),
                     )
@@ -585,7 +585,7 @@ impl Mine {
                         .bg(paint.error_container)
                         .text_color(paint.on_error_container)
                         .child(symbol(icon).size(px(18.)))
-                        .child(div().flex_1().min_w_0().child(said))
+                        .child(div().flex_1().min_w_0().says(said))
                         .child(
                             small_button(SharedString::from(format!("attend {}", flow.id)))
                                 .worded(cx.text("flows.mine.open"))
@@ -731,15 +731,15 @@ impl Render for Mine {
                     } else {
                         "flows.mine.noMatches"
                     };
-                    let none = div().py(px(14.)).child(cx.text(none));
+                    let none = div().py(px(14.)).says(cx.text(none));
                     none.text_color(cx.paint().on_surface_variant)
                 } else {
-                    let title = |id: &str| div().flex_none().child(cx.text(id));
+                    let title = |id: &str| div().flex_none().says(cx.text(id));
                     let names = column_names(cx)
                         .child(title("flows.mine.name").flex_1())
                         .child(title("flows.mine.starter").w(px(STARTER)))
                         .child(title("flows.mine.lastRun").w(px(LAST)))
-                        .child(title("flows.activity.state").w(px(STATE)).text_right());
+                        .child(title("flows.activity.state").w(px(STATE)).text_end());
                     let lines: Vec<_> = shown.iter().map(|flow| self.line(flow, cx)).collect();
                     column()
                         .gap(px(4.))

@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     parts::{column, empty, row, symbol},
 };
 use std::{ops::Range, rc::Rc};
@@ -104,10 +104,10 @@ impl Calendar {
             place
                 .bg(ground)
                 .when(day == first || day.weekday() == week, |place| {
-                    place.rounded_l(round)
+                    place.rounded_s(round)
                 })
                 .when(day == last || day.weekday() == week.previous(), |place| {
-                    place.rounded_r(round)
+                    place.rounded_e(round)
                 })
         });
         place.child(
@@ -138,7 +138,7 @@ impl Calendar {
                         div()
                             .absolute()
                             .bottom(px(2.))
-                            .left(px(small.cell / 2. - 2.))
+                            .starts_at(px(small.cell / 2. - 2.))
                             .size(px(4.))
                             .rounded_full()
                             .bg(dot),

@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, scroll::ScrollableElement};
 use ows_api::{Value, projects::project_get::Binding};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words,
     drive::ask_files,
     kind, open,
     parts::{
@@ -142,7 +142,7 @@ impl Materials {
                 cx,
             )
             .px(px(6.))
-            .child(div().text_size(px(12.)).child(cx.text(label)))
+            .child(div().text_size(px(12.)).says(cx.text(label)))
             .accessibility_label(cx.text(label))
         };
         let graph = |cx: &App| {
@@ -350,7 +350,7 @@ impl Render for Materials {
             .text_size(px(16.))
             .line_height(px(24.))
             .font_weight(FontWeight::SEMIBOLD)
-            .child(cx.text("projects.files"))
+            .says(cx.text("projects.files"))
             .children(count);
         let some = held && files.iter().any(|file| file.retained.unwrap_or(false));
         let body = if files.is_empty() {
@@ -473,18 +473,18 @@ impl Render for Versions {
             Loaded::Ready(Some(source)) => {
                 let date = exactly(source.saved, cx);
                 div()
-                    .child(cx.text_with("projects.saved", &[("date", date.into())]))
+                    .says(cx.text_with("projects.saved", &[("date", date.into())]))
                     .into_any_element()
             }
             Loaded::Ready(None) => div()
                 .text_color(cx.paint().error)
-                .child(cx.text("projects.unavailable"))
+                .says(cx.text("projects.unavailable"))
                 .into_any_element(),
             _ => waiting(cx).h(px(40.)).into_any_element(),
         };
         column()
             .gap(px(12.))
-            .child(div().font_weight(MEDIUM).child(self.name.clone()))
+            .child(div().font_weight(MEDIUM).says(self.name.clone()))
             .child(choice)
             .child(quiet(cx.text("projects.accessNote"), cx))
     }

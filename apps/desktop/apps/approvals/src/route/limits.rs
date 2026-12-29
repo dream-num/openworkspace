@@ -19,7 +19,7 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Calls, Named, Paints, Route, Words,
+    Calls, Named, Paints, Route, Sides, Words,
     money::{money, number},
     parts::{Pressed, Worded, column, field, input, quiet, row, small_button, tonal, waiting},
     pick::{Chosen, People, choice_field},
@@ -457,15 +457,15 @@ impl Limits {
                     .child(
                         column()
                             .min_w_0()
-                            .mr_auto()
+                            .me_auto()
                             .child(limit.role_name.clone())
                             .child(quiet(holders, cx)),
                     )
-                    .child(div().font_weight(FontWeight::BOLD).child(money(
-                        sum.amount,
-                        Some(&sum.currency),
-                        cx,
-                    )))
+                    .child(
+                        div()
+                            .font_weight(FontWeight::BOLD)
+                            .child(money(sum.amount, Some(&sum.currency))),
+                    )
                     .child(quiet(source_words(&limit.source, cx), cx))
                     .named(format!("limit {}", limit.role_name))
             })
@@ -508,7 +508,7 @@ impl Limits {
                     .flex_1()
                     .min_w_0()
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text(title)),
+                    .says(cx.text(title)),
             )
             .children(manage);
         Some(
@@ -597,7 +597,7 @@ impl Limits {
             let own = role.approval_limit.as_ref().map_or_else(
                 || cx.text("approvals.limits.noGeneral"),
                 |limit| {
-                    let sum = money(limit.amount, Some(&limit.currency), cx);
+                    let sum = money(limit.amount, Some(&limit.currency));
                     format!("{} \u{b7} {sum}", cx.text("approvals.limits.generalLimit")).into()
                 },
             );
@@ -727,7 +727,7 @@ impl Limits {
                 .child(
                     div()
                         .text_size(px(12.))
-                        .child(cx.text("approvals.author.examples")),
+                        .says(cx.text("approvals.author.examples")),
                 )
                 .children(turns)
         });
@@ -758,7 +758,7 @@ impl Limits {
                 .relative()
                 .gap(px(8.))
                 .text_color(paint.error)
-                .child(words)
+                .says(words)
                 .child(
                     small_button("retry")
                         .ghost()
@@ -778,7 +778,7 @@ impl Limits {
                     } else {
                         paint.on_surface_variant
                     })
-                    .child(issue.message.clone())
+                    .says(issue.message.clone())
             })
             .collect();
         let sum = number_of(&self.amount, cx);
@@ -879,7 +879,7 @@ pub fn source_words(source: &str, cx: &App) -> SharedString {
 pub fn change_words(change: &Proposal, role: &str, cx: &App) -> SharedString {
     let limit = change.approval_limit.as_ref().map_or_else(
         || cx.text("approvals.limits.generalLimit"),
-        |limit| money(limit.amount, Some(&limit.currency), cx),
+        |limit| money(limit.amount, Some(&limit.currency)),
     );
     format!("{role} \u{b7} {limit}").into()
 }

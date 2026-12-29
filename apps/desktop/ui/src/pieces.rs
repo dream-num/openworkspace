@@ -8,6 +8,7 @@ pub use crate::marks::{
 use crate::{
     look::{Look, Paints, over},
     parts::{card, column, lifted, quiet, resting, row, small_button, small_input, symbol},
+    sides::Sides,
     written::seeks,
 };
 use gpui::{
@@ -66,7 +67,7 @@ pub fn tab(
                     })
             }
         })
-        .child(label)
+        .says(label)
 }
 
 /// One of the parts of a dialog that has several, in the list at its start. `label` is what a screen reader says of it.
@@ -123,7 +124,7 @@ pub fn segment(
     let label = label.into();
     segment_of(id, shown, cx)
         .aria_label(label.clone())
-        .child(label)
+        .says(label)
 }
 /// The same for more than a word, such as a color and its name.
 pub fn segment_of(id: impl Into<ElementId>, shown: bool, cx: &App) -> Stateful<Div> {
@@ -206,7 +207,7 @@ pub fn filter(
             }
         })
         .focus_visible(|filter| filter.border_color(paint.focus_ring))
-        .child(label)
+        .says(label)
 }
 
 /// The same as a button: it can have an icon, open a menu, or say who was chosen.
@@ -390,7 +391,7 @@ pub fn choice(
                 .flex_1()
                 .min_w_0()
                 .gap(px(1.))
-                .child(div().font_weight(crate::MEDIUM).child(label.into()))
+                .child(div().font_weight(crate::MEDIUM).says(label.into()))
                 .children(lead.map(|lead| quiet(lead, cx))),
         )
         .child(div().flex_none().child(control))

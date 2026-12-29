@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::{ActiveTheme, Disableable, WindowExt};
 use ows_client::transfer;
 use ows_ui::{
-    Answer, CallError, Calls, Loaded, Named, Words,
+    Answer, CallError, Calls, Loaded, Named, Sides, Words,
     capture::capture,
     open,
     parts::{empty, failed, icon_button, quiet, row, waiting},
@@ -221,7 +221,7 @@ impl Viewer {
                 div()
                     .min_w_0()
                     .truncate()
-                    .mr(px(8.))
+                    .me(px(8.))
                     .child(ows_ui::cut::cut(self.name.clone())),
             )
             .children(zoom)
@@ -355,7 +355,7 @@ impl Viewer {
                         return vec![];
                     };
                     let shown = lines.all[range].iter();
-                    let shown = shown.map(|line| div().whitespace_nowrap().child(line.clone()));
+                    let shown = shown.map(|line| div().whitespace_nowrap().says(line.clone()));
                     shown.collect()
                 });
                 let cut = lines

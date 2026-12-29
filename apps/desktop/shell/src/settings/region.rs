@@ -1,7 +1,7 @@
 //! The person's language, how dates and numbers are written, their time zone, and where they start. The page's is
 //! `LanguageAndRegion.tsx` of `modules/localization/client`, whose words and order these are.
 
-use crate::shell::{chosen_language, clock};
+use crate::shell::{PREFERENCES, chosen_language, clock};
 use gpui::{
     AnyElement, App, Context, Div, Entity, Render, SharedString, Subscription, Window, div,
     prelude::*, px,
@@ -12,7 +12,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
     select::{SearchableVec, Select, SelectEvent, SelectState},
 };
-use jiff::{Timestamp, tz};
+use jiff::tz;
 use ows_api::{
     Capability, Value,
     localization::{
@@ -25,16 +25,17 @@ use ows_api::{
     workspace::{StartpageGet, StartpageSet},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace,
+    Calls, Loaded, Named, Paints, Sides, When, Words, Workspace,
     fields::tick,
+    money::{money, number},
     parts::{
         Waits, Worded, banner, button, column, confirm, failed, quiet, row, small_button,
         small_input, toast, toast_problem, waiting_rows,
     },
-    pick::small_choice_button,
+    pick::{grouped_choice_button, small_choice_button},
     pieces,
-    texts::Language,
-    wording,
+    texts::{self, Language},
+    tongue, wording,
     workspace::computers_language,
 };
 use serde::Deserialize;
@@ -176,6 +177,10 @@ pub struct Region {
     busy: bool,
     /// Somebody saved since these were read: they are read again before anything is saved over that.
     stale: bool,
+    /// The language whose texts are being fetched.
+    fetching: Option<Language>,
+    /// The one whose texts could not be had, and whether the workspace has none in it.
+    missing: Option<(Language, bool)>,
     _heard: Vec<Subscription>,
 }
 
@@ -227,6 +232,8 @@ impl Region {
             learning: None,
             busy: false,
             stale: false,
+            fetching: None,
+            missing: None,
             _heard: heard,
         }
     }
@@ -244,6 +251,7 @@ impl Region {
             if this.draft == Draft::default() && !this.busy {
                 this.seen.take(answer);
                 this.show_zone(window, cx);
+                this.fetch_missing(window, cx);
             }
         });
         cx.call::<StartGet>(json!({}), |this, answer, _| this.start = answer.ok());
@@ -280,7 +288,60 @@ impl Region {
         self.draft.follows.unwrap_or(now)
     }
 
+    /// Has the texts of a language here before `then` goes on. Where they cannot be had, everything stays as it is.
+    fn with_language(
+        &mut self,
+        language: Language,
+        window: &Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        (self.busy, self.fetching, self.missing) = (true, Some(language), None);
+        tongue::fetch(language, window, cx, move |this, answer, window, cx| {
+            (this.busy, this.fetching) = (false, None);
+            match answer {
+                Ok(()) => then(this, window, cx),
+                Err(error) => this.missing = Some((language, tongue::has_none(&error))),
+            }
+            cx.notify();
+        });
+        cx.notify();
+    }
+    /// Fetches the language that holds where its texts are not here: the client began without them, or it was chosen
+    /// elsewhere.
+    fn fetch_missing(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let language = self.seen.ready().map(|seen| holds(seen, cx));
+        if let Some(language) = language.filter(|language| !texts::knows(*language)) {
+            self.missing = Some((language, false));
+            self.try_again(window, cx);
+        }
+    }
+    /// Tries the language again that could not be had.
+    fn try_again(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let Some((language, _)) = self.missing.filter(|_| !self.busy) else {
+            return;
+        };
+        if self.draft.language == Some(language) {
+            return self.save(window, cx);
+        }
+        self.with_language(language, window, cx, |this, _, cx| {
+            if let Some(seen) = this.seen.ready() {
+                hold(seen, cx);
+                wording::follow(&seen.context.catalog_revision, cx);
+            }
+        });
+    }
+
     fn save(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let unknown = |language: &Language| !texts::knows(*language);
+        if let Some(language) = self.draft.language.filter(unknown) {
+            if !self.busy {
+                self.with_language(language, window, cx, |this, window, cx| {
+                    this.save(window, cx);
+                });
+            }
+            return;
+        }
         let Some(seen) = self.seen.ready().filter(|_| !self.busy) else {
             return;
         };
@@ -327,11 +388,13 @@ impl Region {
         self.busy = false;
         match answer {
             Ok(seen) => {
-                (self.draft, self.is_other) = (Draft::default(), false);
+                (self.draft, self.is_other, self.missing) = (Draft::default(), false, None);
                 hold(&seen, cx);
                 wording::follow(&seen.context.catalog_revision, cx);
+                // What was given back may leave the organization's language, which is not here yet.
                 self.seen = Loaded::Ready(seen);
                 self.show_zone(window, cx);
+                self.fetch_missing(window, cx);
                 toast(cx.text("shell.region.saved"), window, cx);
             }
             Err(error) if error.code() == "conflict" => self.stale = true,
@@ -519,41 +582,30 @@ fn holds(seen: &PreferencesGetOutput, cx: &App) -> Language {
     chosen_language(seen).unwrap_or_else(|| computers_language(cx))
 }
 
-/// What was saved holds in this window from here on.
+/// What was saved holds in this window from here on, and at the next start without a network. A language whose texts
+/// are not here waits for them.
 fn hold(seen: &PreferencesGetOutput, cx: &mut App) {
-    let language = holds(seen, cx);
-    let mut now = clock(seen, language);
-    let was = &mut cx.global_mut::<Workspace>().clock;
-    now.fixed = was.fixed;
-    *was = now;
-    if language == cx.language() {
-        cx.refresh_windows();
-    } else {
+    let here = Workspace::of(cx);
+    let address = here.api.address().to_string();
+    here.store.keep(&address, PREFERENCES, seen);
+    let language = Some(holds(seen, cx)).filter(|language| texts::knows(*language));
+    let language = language.unwrap_or(cx.language());
+    let now = clock(seen, language);
+    Workspace::tell_time(now, cx);
+    if language != cx.language() {
         Workspace::speak(language, cx);
     }
 }
 
 /// How the client writes a number, an amount and a time from now on.
 fn preview(cx: &App) -> SharedString {
-    let amount = match cx.language() {
-        Language::English => "$12,345.67",
-        Language::Chinese => "US$12,345.67",
-    };
     let time = cx.clock();
-    let at = Timestamp::from_millisecond(EXAMPLE).unwrap_or_default();
-    let day = at.to_zoned_datetime(time.zone.clone());
-    let time = match cx.language() {
-        Language::English => format!("{}, {}", day.strftime("%b %-d, %Y"), time.time(EXAMPLE)),
-        Language::Chinese => format!(
-            "{} {}",
-            day.strftime("%Y\u{5e74}%-m\u{6708}%-d\u{65e5}"),
-            time.time(EXAMPLE)
-        ),
-    };
+    let day = time.dated(time.at(EXAMPLE).date());
+    let time = time.beside(&day, &time.time(EXAMPLE));
     let given = [
-        ("number", "12,345.67".into()),
-        ("amount", amount.into()),
-        ("time", time.as_str().into()),
+        ("number", number(12_345.67, 2).into()),
+        ("amount", money(12_345.67, Some("USD")).into()),
+        ("time", time.into()),
     ];
     cx.text_with("shell.region.preview", &given)
 }
@@ -580,6 +632,13 @@ impl Region {
                     ("reason", locked.reason.as_str().into()),
                 ],
             ),
+            _ if field == Field::Language && self.fetching.is_some() => {
+                let language = self.fetching.map_or("", Language::name);
+                cx.text_with(
+                    "shell.region.languageLoading",
+                    &[("language", language.into())],
+                )
+            }
             None if computers => cx.text("shell.region.source.computer"),
             None => cx.text(field.source(from.source)),
         };
@@ -603,7 +662,7 @@ impl Region {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text(field.name())),
+                            .says(cx.text(field.name())),
                     )
                     .child(quiet(said, cx)),
             )
@@ -619,11 +678,25 @@ impl Region {
         let off = self.busy || now.ui_locale.locked.is_some();
         let choose = {
             let this = this.clone();
-            let all = Language::ALL.map(|one| (one, one.name().into()));
-            small_choice_button("language", &language, all.into(), move |one, _, cx| {
+            let named = |one: Language| (one, SharedString::from(one.name()));
+            let (own, others): (Vec<_>, Vec<_>) =
+                Language::ALL.into_iter().partition(|one| one.is_brought());
+            // As the page has them: those that were read by people who speak them, and those that were not yet.
+            let groups = [
+                ("shell.region.languagesComplete", own),
+                ("shell.region.languagesUnreviewed", others),
+            ];
+            let groups = groups.map(|(heading, all)| {
+                (
+                    cx.text(heading),
+                    all.into_iter().map(named).collect::<Vec<_>>(),
+                )
+            });
+            grouped_choice_button("language", &language, groups.into(), move |one, _, cx| {
                 let _ = this.update(cx, |this, cx| {
                     let same = one == cx.language() && this.has_own_language();
                     this.draft.language = (!same).then_some(one);
+                    this.missing = None;
                     cx.notify();
                 });
             })
@@ -803,7 +876,7 @@ impl Region {
         let words = column()
             .py(px(12.))
             .gap(px(8.))
-            .child(notice)
+            .says(notice)
             .child(quiet(content, cx));
         let lines = vec![
             words.into_any_element(),
@@ -836,7 +909,7 @@ impl Region {
                 .gap(px(12.))
                 .rounded(px(6.))
                 .bg(paint.on_surface.opacity(0.05))
-                .child(div().flex_1().min_w_0().child(text))
+                .child(div().flex_1().min_w_0().says(text))
                 .child(
                     small_button("use-suggestion")
                         .link()
@@ -901,11 +974,26 @@ impl Render for Region {
                     .named("reload-region"),
             )
         });
+        let missing = self.missing.map(|(language, has_none)| {
+            let said = if has_none {
+                "shell.region.languageOwn"
+            } else {
+                "shell.region.languageFailed"
+            };
+            let said = cx.text_with(said, &[("language", language.name().into())]);
+            let again = small_button("language-again")
+                .worded(cx.text("ui.retry"))
+                .disabled(self.busy)
+                .on_click(cx.listener(|this, _, window, cx| this.try_again(window, cx)))
+                .named("language-again");
+            banner("error", said, cx).children((!has_none).then_some(again))
+        });
         let start = self.start.clone().filter(|start| start.personal_allowed);
         let learning = self.learning.clone();
         column()
             .gap(px(20.))
             .children(stale)
+            .children(missing)
             .child(form)
             .children(start.map(|start| self.start(&start, cx)))
             .children(learning.map(|learning| self.learning(&learning, cx)))
@@ -939,13 +1027,12 @@ mod tests {
     /// The page offers these regions, each by a name in both languages.
     #[test]
     fn every_region_has_a_name() {
-        for language in Language::ALL {
+        for texts in [
+            include_str!("../../texts/en.json"),
+            include_str!("../../texts/zh-CN.json"),
+        ] {
             for tag in REGIONS {
                 let id = format!("shell.regionName.{tag}");
-                let texts = match language {
-                    Language::English => include_str!("../../texts/en.json"),
-                    Language::Chinese => include_str!("../../texts/zh-CN.json"),
-                };
                 assert!(texts.contains(&format!("\"{id}\"")), "{id}");
             }
         }

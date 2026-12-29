@@ -17,7 +17,7 @@ use ows_api::copilot::{
     FeedbackRequestNextInput, FeedbackSubmit, FeedbackSubmitInput, feedback_request_next::Prompt,
 };
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     parts::{column, row, tiny_icon_button, toast_problem},
 };
 use std::time::Duration;
@@ -205,7 +205,7 @@ impl Render for Wanted {
             let answer = |id: &'static str, words: &str, cx: &App| {
                 let words = cx.text(words);
                 let answer = round(id, Look::Edged, self.busy, cx);
-                answer.aria_label(words.clone()).child(words)
+                answer.aria_label(words.clone()).says(words)
             };
             let useful = answer("useful", "copilot.rating.useful", cx).on_click(cx.listener(
                 |this, _, window, cx| {

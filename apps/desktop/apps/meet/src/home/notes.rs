@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::meet::{AttendeeNotesList, AttendeeNotesListInput, attendee_notes_list::Note};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{
         card, chip, column, empty, failed, heading, main_head, quiet, row, symbol, waiting_rows,
     },
@@ -69,7 +69,7 @@ impl Notes {
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(item.text.clone())
+                        .says(item.text.clone())
                         .children(speaker),
                 )
         });
@@ -99,7 +99,7 @@ impl Notes {
                     )
                     .child(quiet(cx.long(note.created_at), cx)),
             )
-            .child(note.summary.clone())
+            .says(note.summary.clone())
             .children(items.collect::<Vec<_>>())
             .named(format!("note {}", note.id))
             .into_any_element()

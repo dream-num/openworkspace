@@ -13,7 +13,7 @@ use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::forms::TemplatesList;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
+    Calls, MEDIUM, Named, Paints, Sides, Words,
     fields::hint,
     parts::{button, column, icon_button, row, symbol},
 };
@@ -95,7 +95,7 @@ impl Builder {
                     .text_size(px(16.))
                     .font_weight(MEDIUM)
                     .child(symbol("palette").size(px(20.)))
-                    .child(cx.text("forms.builder.themeDrawerTitle")),
+                    .says(cx.text("forms.builder.themeDrawerTitle")),
             )
             .child(
                 icon_button("close-theme", "close", cx.text("ui.close"))

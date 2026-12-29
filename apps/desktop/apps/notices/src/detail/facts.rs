@@ -10,7 +10,7 @@ use gpui::{
 };
 use ows_api::notifications::{attention_get::HistoryItem, attention_list::Item};
 use ows_ui::{
-    Named, Paints, When, Words, open_link,
+    Named, Paints, Sides, When, Words, open_link,
     parts::{Worded, chip, column, glyph, quiet, row, small_button, symbol},
 };
 
@@ -117,11 +117,11 @@ impl Detail {
                         .cursor_pointer()
                         .text_color(paint.primary)
                         .hover(|link| link.underline())
-                        .child(one.label.clone())
+                        .says(one.label.clone())
                         .on_click(move |_, window, cx| open_link(&link, window, cx))
                         .named(format!("evidence {at}"))
                         .into_any_element(),
-                    None => div().child(one.label.clone()).into_any_element(),
+                    None => div().says(one.label.clone()).into_any_element(),
                 };
                 let result = one.check_result.clone();
                 row()
@@ -131,7 +131,7 @@ impl Detail {
                     .children(one.status.clone().map(|status| notice::note(status, cx)))
                     .children(
                         result
-                            .map(|result| div().text_color(paint.on_surface_variant).child(result)),
+                            .map(|result| div().text_color(paint.on_surface_variant).says(result)),
                     )
             })
             .collect();
@@ -169,7 +169,7 @@ impl Detail {
                     .gap(px(6.))
                     .text_color(cx.paint().on_surface_variant)
                     .child(symbol("schedule").size(px(16.)))
-                    .child(cx.text_with("notices.detail.deadline", &given))
+                    .says(cx.text_with("notices.detail.deadline", &given))
                     .into_any_element(),
             );
         }
@@ -294,7 +294,7 @@ pub(super) fn section(label: &str, cx: &gpui::App) -> Div {
                 .gap(px(6.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .children((label == "sectionHistory").then(|| symbol("history").size(px(16.))))
-                .child(cx.text(&format!("notices.detail.{label}"))),
+                .says(cx.text(&format!("notices.detail.{label}"))),
         )
 }
 /// What something is, and what it holds, on one line.
@@ -309,7 +309,7 @@ fn fact(label: impl Into<SharedString>, value: impl Into<SharedString>, cx: &gpu
                 .flex_none()
                 .w(px(120.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(label.into()),
+                .says(label.into()),
         )
-        .child(div().flex_1().min_w_0().child(value.into()))
+        .child(div().flex_1().min_w_0().says(value.into()))
 }

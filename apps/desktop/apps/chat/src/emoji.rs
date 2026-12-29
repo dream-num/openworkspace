@@ -44,7 +44,7 @@ impl Emoji {
     pub fn name(&self, language: Language) -> &str {
         match language {
             Language::Chinese => &self.chinese,
-            Language::English => &self.english,
+            _ => &self.english,
         }
     }
 }

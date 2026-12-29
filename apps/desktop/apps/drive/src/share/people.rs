@@ -11,7 +11,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, px,
 };
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Words, Workspace,
+    Loaded, MEDIUM, Named, Paints, Sides, Words, Workspace,
     cut::cut,
     fields::Offer,
     parts::{column, row, waiting},
@@ -126,7 +126,7 @@ fn fixed(role: SharedString, cx: &Context<Share>) -> AnyElement {
         .flex_none()
         .px(px(10.))
         .text_color(cx.paint().on_surface_disabled)
-        .child(role)
+        .says(role)
         .into_any_element()
 }
 
@@ -182,7 +182,7 @@ fn line(
                         .gap(px(4.))
                         .font_weight(MEDIUM)
                         .child(div().min_w_0().child(called))
-                        .children(own.then(|| div().flex_none().child(cx.text("drive.share.you")))),
+                        .children(own.then(|| div().flex_none().says(cx.text("drive.share.you")))),
                 )
                 .children(more.map(|more| under(more, cx)))
                 .children(from.map(|from| under(from, cx))),

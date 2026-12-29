@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::ActiveTheme;
 use ows_api::models::{VoiceGetOutput, VoiceSetInput};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     board::Board,
     cards::{Tone, note},
     fields::hint,
@@ -106,7 +106,7 @@ pub fn draw(
         chooses(Some(shortcut))
     });
     let key = div()
-        .flex()
+        .along()
         .items_center()
         .min_h(px(28.))
         .px(px(10.))
@@ -129,7 +129,7 @@ pub fn draw(
         let words = cx.text(words);
         let chip = chip(name, cx).w_full().aria_label(words.clone());
         let chip = chip.when(busy, |chip| chip.opacity(0.48));
-        chip.child(words).named(name)
+        chip.says(words).named(name)
     };
     let record = wide("record-shortcut", words, cx)
         .aria_toggled(records.into())
@@ -172,7 +172,7 @@ pub fn draw(
             .text_color(paint.on_error_container)
             .text_size(px(13.))
             .line_height(px(20.))
-            .child(words)
+            .says(words)
     });
     let label = cx.text("copilot.settings.voice.shortcutLabel");
     let shortcut = field(label, choice, cx)

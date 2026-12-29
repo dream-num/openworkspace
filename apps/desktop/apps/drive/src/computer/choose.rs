@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_sync::remote::{Entry, Id, MINE, Remote, Sort};
 use ows_ui::{
-    Answer, Loaded, Named, Paints, Words,
+    Answer, Loaded, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{column, failed, quiet, row, symbol, waiting_rows},
     pieces::{app_color, ink_of},
@@ -330,8 +330,8 @@ impl Choose {
         rows.push(
             row()
                 .h(px(36.))
-                .pl(px(depth as f32 * 24.))
-                .pr(px(8.))
+                .ps(px(depth as f32 * 24.))
+                .pe(px(8.))
                 .gap(px(4.))
                 .rounded(px(6.))
                 .hover(|row| row.bg(paint.state_hover))
@@ -393,7 +393,7 @@ impl Render for Choose {
         }
         if !trees.shared.is_empty() {
             let shared = quiet(cx.text("drive.sync.choose.shared"), cx);
-            rows.push(shared.pt(px(12.)).pb(px(4.)).pl(px(4.)).into_any_element());
+            rows.push(shared.pt(px(12.)).pb(px(4.)).ps(px(4.)).into_any_element());
         }
         for branch in &trees.shared {
             self.rows(branch, 0, false, &mut rows, cx);

@@ -22,7 +22,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, Workspace, open,
+    Answer, Calls, Named, Paints, Sides, Words, Workspace, open,
     parts::{
         Parts, Pressed, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol,
         tiny_button,
@@ -215,7 +215,7 @@ pub fn received(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) ->
             move |_: &mut PopoverState, _: &mut Window, cx: &mut Context<PopoverState>| {
                 let said = column()
                     .min_w_0()
-                    .child(div().font_weight(ows_ui::MEDIUM).child(name.clone()))
+                    .child(div().font_weight(ows_ui::MEDIUM).says(name.clone()))
                     .child(quiet(whose.clone(), cx));
                 row()
                     .relative()
@@ -433,7 +433,7 @@ impl Timeline {
         } else if only_links {
             None
         } else if input.poll.is_some() || input.survey.is_some() {
-            Some(div().child(draft.text.clone()).into_any_element())
+            Some(div().says(draft.text.clone()).into_any_element())
         } else {
             // As it will stand in the conversation. It names nobody before it is sent.
             let blocks = text::blocks(&draft.text, &[], false);
@@ -453,7 +453,7 @@ impl Timeline {
         lines.extend(
             draft
                 .unseen
-                .then(|| div().child(cx.text("chat.card.error")).into_any_element()),
+                .then(|| div().says(cx.text("chat.card.error")).into_any_element()),
         );
         lines.extend(self.closed_files(&draft, cx));
         lines.extend(input.poll.iter().map(|poll| choices(poll, cx)));
@@ -493,13 +493,13 @@ impl Timeline {
         let name = div()
             .text_size(px(12.))
             .font_weight(FontWeight::SEMIBOLD)
-            .child(draft.name.clone());
+            .says(draft.name.clone());
         let head = row()
             .flex_wrap()
             .gap(px(8.))
             .child(name)
             .child(quiet(cx.text("chat.secretary.onlyYou"), cx))
-            .children(above.map(|above| above.ml_auto()));
+            .children(above.map(|above| above.ms_auto()));
         Some(
             column()
                 .relative()
@@ -521,7 +521,7 @@ impl Timeline {
                 .children(lines)
                 .child(
                     row()
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(8.))
                         .child(discard.named("draft-discard"))
                         .child(send.named("draft-send")),
@@ -571,7 +571,7 @@ impl Timeline {
             .line_height(px(16.))
             .text_color(cx.paint().on_surface_variant)
             .child(symbol("lock").size(px(16.)).flex_none())
-            .child(div().flex_1().min_w_0().child(words))
+            .child(div().flex_1().min_w_0().says(words))
             .children(manage)
             .named("draft-access");
         Some(line.into_any_element())
@@ -648,7 +648,7 @@ fn choices(poll: &Choices, cx: &App) -> AnyElement {
         .map(|minutes| cx.text_with("chat.secretary.closes", &[("minutes", minutes.into())]));
     let kind = kind.map(|id| cx.text(id)).into_iter().chain(closes);
     let options = poll.options.iter().map(|option| {
-        let point = div().w(px(18.)).flex_none().pl(px(4.)).child("\u{2022}");
+        let point = div().w(px(18.)).flex_none().ps(px(4.)).child("\u{2022}");
         let option = div().flex_1().min_w_0().child(option.clone());
         row().items_start().child(point).child(option)
     });

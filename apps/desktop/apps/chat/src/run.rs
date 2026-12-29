@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::Button, input::TextareaState};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace, open,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace, open,
     parts::{button, column, failed, heading, icon_button, main_head, quiet, row, waiting},
 };
 use serde::Deserialize;
@@ -129,13 +129,13 @@ fn needs(url: &str, cx: &App) -> AnyElement {
         .on_click(move |_, window, cx| ows_ui::open_link(&url, window, cx))
         .named("review-access");
     column()
-        .items_start()
+        .items_to_start()
         .gap(px(4.))
         .px(px(16.))
         .py(px(12.))
         .rounded(px(16.))
         .bg(cx.paint().surface_container)
-        .child(cx.text("chat.task.grantNeeded"))
+        .says(cx.text("chat.task.grantNeeded"))
         .child(review)
         .into_any_element()
 }
@@ -161,7 +161,7 @@ fn link(id: impl Into<SharedString>, label: SharedString, cx: &App) -> Stateful<
         .cursor_pointer()
         .underline()
         .text_color(ink)
-        .child(label)
+        .says(label)
 }
 
 /// Something is happening to the task.
@@ -271,7 +271,7 @@ impl Run {
                 .aria_label(cx.text("chat.task.yourAnswer"))
                 .child(ows_ui::parts::area(&self.line, cx))
                 .named("task-reply");
-            let form = column().items_start().gap(px(8.)).mt(px(12.));
+            let form = column().items_to_start().gap(px(8.)).mt(px(12.));
             return form
                 .child(line)
                 .child(send)
@@ -305,7 +305,7 @@ impl Run {
                 .text_size(px(16.))
                 .line_height(px(24.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(cx.text(title));
+                .says(cx.text(title));
             column()
                 .mt(px(20.))
                 .mb(px(4.))
@@ -319,7 +319,7 @@ impl Run {
             row()
                 .items_baseline()
                 .gap(px(4.))
-                .pl(px(6.))
+                .ps(px(6.))
                 .child("\u{2022}")
                 .child(one.id.clone())
                 .child(quiet(one.kind.clone(), cx))
@@ -327,7 +327,7 @@ impl Run {
         let read = (!task.read.is_empty()).then(|| column().children(read).into_any_element());
         let read = read.map(|read| part("chat.task.read", read, cx));
         let told = task.answer.clone().map(|answer| {
-            let answer = div().relative().child(answer).named("task-answer");
+            let answer = div().relative().says(answer).named("task-answer");
             part("chat.task.answer", answer.into_any_element(), cx)
         });
         let waits = task.state == "waiting_for_input";
@@ -355,7 +355,7 @@ impl Run {
             .flex_wrap()
             .gap(px(8.))
             .my(px(4.))
-            .child(cx.text(&format!("chat.task.{}", task.state)))
+            .says(cx.text(&format!("chat.task.{}", task.state)))
             .children(stop)
             .children(self.unstopped.clone().map(|why| refusal(why, cx)));
         let address = Workspace::of(cx).api.address().to_string();
@@ -448,7 +448,7 @@ impl Timeline {
                 }))
                 .named("stop-task")
         });
-        let stop = stop.map(|stop| div().ml_auto().child(stop));
+        let stop = stop.map(|stop| div().ms_auto().child(stop));
         let kept = task.kept.as_ref().filter(|_| task.state == "completed");
         let kept = kept.map(|why| quiet(cx.text(&format!("chat.task.kept.{why}")), cx));
         // Beside a conversation there is not always room for all of it in one line.
@@ -457,7 +457,7 @@ impl Timeline {
             .flex_wrap()
             .gap(px(8.))
             .my(px(4.))
-            .child(cx.text(&format!("chat.task.{}", task.state)))
+            .says(cx.text(&format!("chat.task.{}", task.state)))
             .child(there)
             .children(grant)
             .children(kept)

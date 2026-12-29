@@ -27,7 +27,7 @@ use ows_api::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, Words,
+    Calls, MEDIUM, Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
     cards::lines,
     open, open_link,
@@ -271,7 +271,7 @@ impl Sheet for Approvals {
                 div()
                     .mb(px(8.))
                     .font_weight(MEDIUM)
-                    .child(cx.text("copilot.pending.recentUndoHeading"))
+                    .says(cx.text("copilot.pending.recentUndoHeading"))
             });
             let mut under = column().w_full().children(title).child(rows);
             if !only_recent {
@@ -312,7 +312,7 @@ fn line(
             column()
                 .flex_1()
                 .min_w(px(200.))
-                .child(div().font_weight(MEDIUM).child(title))
+                .child(div().font_weight(MEDIUM).says(title))
                 .child(detail(under, cx)),
         )
         .children(actions)
@@ -443,11 +443,11 @@ fn proposal(
                 .text_color(paint.primary)
                 .font_weight(MEDIUM)
                 .child(sign("flowchart", 18.))
-                .child(cx.text("copilot.work.flowSuggestion"))
+                .says(cx.text("copilot.work.flowSuggestion"))
                 .into_any_element(),
         );
     }
-    let name = div().font_weight(MEDIUM).child(title.clone());
+    let name = div().font_weight(MEDIUM).says(title.clone());
     let name = match saves_flow {
         true => name.text_size(px(16.)).line_height(px(24.)),
         false => name,
@@ -497,7 +497,7 @@ fn proposal(
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
                 .child(sign("pause_circle", 16.))
-                .child(cx.text("copilot.work.approveDraft"))
+                .says(cx.text("copilot.work.approveDraft"))
                 .into_any_element(),
         );
     }
@@ -519,7 +519,7 @@ fn proposal(
         .on_click(move |_, window, cx| open_link(&page, window, cx))
         .named("open-request");
     let (inside, beside) = match saves_flow {
-        true => (None, Some(page.mr_auto())),
+        true => (None, Some(page.me_auto())),
         false => (Some(page), None),
     };
     let said = column()

@@ -5,7 +5,7 @@ use crate::shell::FIND;
 use gpui::{App, Role, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_ui::{
-    Named, Paints, Words, Workspace, open_link,
+    Named, Paints, Sides, Words, Workspace, open_link,
     parts::{Pressed, Worded, button, column, framed, row, small_button, symbol},
 };
 
@@ -32,7 +32,7 @@ fn show(window: &mut Window, cx: &mut App) {
 fn lines(cx: &App) -> impl IntoElement + use<> {
     let paint = cx.paint();
     let line = |title: &str| {
-        let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(title));
+        let title = div().font_weight(ows_ui::MEDIUM).says(cx.text(title));
         column().gap(px(4.)).child(title)
     };
     let ink = paint.on_surface_variant;
@@ -62,13 +62,13 @@ fn lines(cx: &App) -> impl IntoElement + use<> {
             line("shell.help.quick.saved").child(
                 div()
                     .text_color(ink)
-                    .child(cx.text("shell.help.quick.savedLead")),
+                    .says(cx.text("shell.help.quick.savedLead")),
             ),
         )
         .child(line("shell.help.quick.editors").child(row().child(editors)))
         .child(
             row()
-                .justify_end()
+                .justify_to_end()
                 .child(div().relative().child(close).named("quick-close")),
         )
 }

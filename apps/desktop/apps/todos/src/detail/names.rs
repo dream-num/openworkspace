@@ -9,7 +9,7 @@ use gpui::{
 };
 use ows_api::contacts::{AddressbookSearch, AddressbookSearchInput};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, lifted, row},
     pick::Someone,
 };
@@ -172,7 +172,7 @@ impl Detail {
                 .when(chosen, |row| row.bg(paint.state_hover))
                 .hover(|row| row.bg(paint.state_hover))
                 .child(one.face(28., cx))
-                .child(div().min_w_0().truncate().child(one.name.clone()))
+                .child(div().min_w_0().truncate().says(one.name.clone()))
                 // The field keeps the focus: losing it would save the text before the name is in it.
                 .on_mouse_down(
                     MouseButton::Left,

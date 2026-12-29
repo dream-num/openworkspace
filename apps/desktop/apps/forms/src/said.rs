@@ -11,7 +11,7 @@ use gpui::{
     http_client::Url, img, prelude::*, px, relative,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     look::{over, pale},
     open, open_link,
     parts::{Pressed, column, large, lifted, row, symbol, tiny_icon_button},
@@ -294,10 +294,10 @@ fn draw(id: SharedString, text: &str, format: Option<&[Line]>, star: bool, cx: &
                 .child(
                     row()
                         .flex_none()
-                        .justify_end()
+                        .justify_to_end()
                         .w(px(LIST))
-                        .pr(px(7.))
-                        .child(sign),
+                        .pe(px(7.))
+                        .says(sign),
                 )
                 .child(div().flex_1().min_w_0().child(prose(
                     id,
@@ -476,7 +476,7 @@ pub fn header(theme: &Theme, window: &mut Window, cx: &mut App) -> Option<AnyEle
             .absolute()
             .w(relative(wide))
             .h(relative(high))
-            .left(relative((1. - wide) * x / 100.))
+            .starts_at(relative((1. - wide) * x / 100.))
             .top(relative((1. - high) * y / 100.))
             .rounded(px(12.))
             .object_fit(ObjectFit::Fill)
@@ -594,10 +594,10 @@ pub fn video(
         .aria_label(caption.clone())
         .pressed(cx.paint().focus_ring)
         .hover(|link| link.underline())
-        .child(caption)
+        .says(caption)
         .on_click(move |_, window, cx| open_link(&link, window, cx));
     let video = column()
-        .items_start()
+        .items_to_start()
         .gap(px(8.))
         .child(div().relative().w_full().child(card))
         .child(under);
@@ -641,7 +641,7 @@ pub fn attachments(
         let (id, name) = (file.id.clone(), file.name.clone());
         let press = div()
             .id(ElementId::from(SharedString::from(format!("file {id}"))))
-            .flex()
+            .along()
             .items_center()
             .gap(px(6.))
             .min_w_0()
@@ -658,7 +658,7 @@ pub fn attachments(
             .hover(|file| file.bg(paint.state_hover))
             .focus_visible(|file| file.bg(paint.state_hover))
             .child(symbol("attach_file").size(px(16.)))
-            .child(div().min_w_0().child(name.clone()))
+            .child(div().min_w_0().says(name.clone()))
             .on_click(move |_, window, cx| open(Route::of(["file", &id]), window, cx))
             .named(format!("file {name}"));
         let cross = removes.clone().map(|removes| {
@@ -678,13 +678,13 @@ pub fn attachments(
             .border_1()
             .border_color(paint.outline_variant)
             .child(press)
-            .children(cross.map(|cross| div().pr(px(4.)).child(cross)))
+            .children(cross.map(|cross| div().pe(px(4.)).child(cross)))
     });
     let files = row().flex_wrap().gap(px(8.)).children(each);
     let note = div()
         .text_size(px(12.))
         .text_color(paint.on_surface_variant)
-        .child(cx.text("forms.media.access"));
+        .says(cx.text("forms.media.access"));
     Some(column().gap(px(6.)).child(files).child(note))
 }
 
@@ -703,7 +703,7 @@ pub fn tab(words: impl Into<SharedString>, sign: bool, theme: &Theme) -> Div {
         .line_height(px(15.))
         .font_weight(MEDIUM)
         .children(sign.then(|| symbol("flip_to_front").size(px(14.))))
-        .child(words.into())
+        .says(words.into())
 }
 
 #[cfg(test)]

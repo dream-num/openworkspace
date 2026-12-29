@@ -7,6 +7,7 @@ use crate::{
         Named, Parts, button, card, chip, column, framed, heading, icon_button, quiet, row, symbol,
         toast,
     },
+    sides::Sides,
     workspace::Words,
 };
 use gpui::{
@@ -141,7 +142,7 @@ pub fn line(
                 .flex_1()
                 .min_w_0()
                 .gap(px(2.))
-                .child(div().font_weight(crate::MEDIUM).child(title.into()))
+                .child(div().font_weight(crate::MEDIUM).says(title.into()))
                 .children(
                     under
                         .into_iter()
@@ -168,7 +169,7 @@ pub fn table(titles: Vec<(SharedString, Option<f32>)>, rows: Vec<Parts>, cx: &Ap
     let line = move || row().w_full().items_start().gap(px(12.)).py(px(8.));
     let head = titles
         .into_iter()
-        .map(|(title, width)| cell(width).child(title));
+        .map(|(title, width)| cell(width).says(title));
     column()
         .w_full()
         .child(
@@ -200,7 +201,7 @@ pub fn table(titles: Vec<(SharedString, Option<f32>)>, rows: Vec<Parts>, cx: &Ap
 }
 /// Words in a table.
 pub fn words(words: impl Into<SharedString>) -> AnyElement {
-    div().child(words.into()).into_any_element()
+    div().says(words.into()).into_any_element()
 }
 
 /// An icon at the front of a line.
@@ -272,7 +273,7 @@ pub fn note(icon: &str, text: impl Into<SharedString>, tone: Tone, cx: &App) -> 
         .bg(ground)
         .text_color(ink)
         .child(symbol(icon).size(px(18.)).mt(px(1.)))
-        .child(div().flex_1().min_w_0().child(text.into()))
+        .child(div().flex_1().min_w_0().says(text.into()))
 }
 
 /// A figure with what it counts.
@@ -299,7 +300,7 @@ pub fn figure(
                 .text_size(px(22.))
                 .line_height(px(30.))
                 .font_weight(FontWeight::BOLD)
-                .child(value.into()),
+                .says(value.into()),
         )
         .children(under.map(|under| quiet(under, cx)))
 }
@@ -391,8 +392,8 @@ fn draw_copied(
         // In a long text the button stays at its beginning.
         .items_start()
         .gap(px(8.))
-        .pl(px(10.))
-        .pr(px(4.))
+        .ps(px(10.))
+        .pe(px(4.))
         .py(px(3.))
         .rounded(px(6.))
         .border_1()
@@ -405,7 +406,7 @@ fn draw_copied(
                 .py(px(4.))
                 .font_family(cx.theme().mono_font_family.clone())
                 .text_size(px(12.5))
-                .child(value),
+                .says(value),
         )
         .child(
             icon_button(id.clone(), "content_copy", cx.text("ui.copy"))
@@ -436,7 +437,7 @@ pub fn tell(
                     .child(body(window, cx)),
             )
             .footer(
-                row().w_full().justify_end().child(
+                row().w_full().justify_to_end().child(
                     button("done")
                         .primary()
                         .label(done.clone())

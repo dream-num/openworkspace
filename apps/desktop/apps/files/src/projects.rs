@@ -20,7 +20,7 @@ use ows_api::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace,
     cut::cut,
     open,
     parts::{Pressed, Worded, base_button, column, row, symbol, wide},
@@ -275,7 +275,7 @@ impl Linked {
         let ink = paint.on_surface_variant;
         let words = (taken > MARK).then(|| {
             let words = div().text_size(px(13.)).line_height(px(20.));
-            words.font_weight(MEDIUM).child(label.clone())
+            words.font_weight(MEDIUM).says(label.clone())
         });
         let has_words = words.is_some();
         let button = base_button("projects")
@@ -378,12 +378,12 @@ fn project_line(
                 .text_size(px(12.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(role),
+                .says(role),
         );
     let id = SharedString::from(format!("project {}", project.id));
     line(id, off, cx)
         .aria_label(project.title.clone())
-        .pr(px(12.))
+        .pe(px(12.))
         .when(open, |line| line.bg(paint.state_hover))
         .child(mark)
         .child(name)
@@ -391,7 +391,7 @@ fn project_line(
 }
 fn heading(words: SharedString) -> gpui::Div {
     let heading = div().px(px(8.)).pt(px(4.)).pb(px(8.));
-    heading.font_weight(MEDIUM).child(words)
+    heading.font_weight(MEDIUM).says(words)
 }
 
 /// What stands under the button.
@@ -403,7 +403,7 @@ fn content(this: &Entity<Linked>, cx: &App) -> AnyElement {
         line(name.into(), off, cx)
             .aria_label(words.clone())
             .child(symbol(icon).size(px(18.)))
-            .child(div().flex_1().min_w_0().child(words))
+            .child(div().flex_1().min_w_0().says(words))
     };
     let several = linked.projects.len() > 1;
     let shows = match linked.shows {
@@ -445,7 +445,7 @@ fn content(this: &Entity<Linked>, cx: &App) -> AnyElement {
             let other = this.clone();
             let change = several.then(|| {
                 let words = cx.text("files.project.change");
-                row().relative().pl(px(40.)).child(
+                row().relative().ps(px(40.)).child(
                     base_button("change-project")
                         .link()
                         .worded(words)
@@ -486,7 +486,7 @@ fn content(this: &Entity<Linked>, cx: &App) -> AnyElement {
             let said = linked.said.as_ref().map(|(words, is_problem)| {
                 let said = div().relative().px(px(8.)).py(px(6.)).text_size(px(13.));
                 said.when(*is_problem, |said| said.text_color(paint.error))
-                    .child(words.clone())
+                    .says(words.clone())
                     .named("project-said")
             });
             list.child(opens)
@@ -552,7 +552,7 @@ fn drawn_sources(this: &Entity<Linked>, report: &Report, cx: &App) -> AnyElement
     let lines: Vec<_> = lines.collect();
     let none = lines.is_empty().then(|| {
         let none = small().px(px(8.)).text_color(paint.on_surface_variant);
-        none.child(cx.text("files.project.noSources"))
+        none.says(cx.text("files.project.noSources"))
     });
     column()
         .relative()
@@ -562,7 +562,7 @@ fn drawn_sources(this: &Entity<Linked>, report: &Report, cx: &App) -> AnyElement
             small()
                 .px(px(8.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("files.project.sourcesLead")),
+                .says(cx.text("files.project.sourcesLead")),
         )
         .child(row().child(project))
         .children(none)

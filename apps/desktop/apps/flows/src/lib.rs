@@ -37,7 +37,7 @@ use gpui_component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use mine::Mine;
 use one::One;
 use ows_ui::{
-    Calls, Entry, Named, Page, Paints, Route, Words, Workspace,
+    Calls, Entry, Named, Page, Paints, Route, Sides, Words, Workspace,
     apart::{self, Alone, Drawn, Kind},
     edge::Limits,
     inside,
@@ -124,7 +124,7 @@ pub struct Flows {
 
 impl Flows {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        words::learn_names();
+        words::learn_names(cx);
         let catalog = Catalog::shared(cx);
         let view = cx.new(|cx| home::Discover::new(window, cx)).into();
         let mine = cx.new(|cx| Mine::new(catalog.clone(), window, cx));
@@ -268,7 +268,7 @@ impl Flows {
                     open(route(place), window, cx);
                 }))
                 .child(symbol(&shown).size(px(18.)))
-                .child(div().flex_1().min_w_0().child(cx.text(label)))
+                .child(div().flex_1().min_w_0().says(cx.text(label)))
                 .when(outside, |row| {
                     row.child(symbol("open_in_new").size(px(14.)).opacity(0.7))
                 })
@@ -301,7 +301,7 @@ impl Flows {
                 PopupMenuItem::element(move |_, cx| {
                     let words = column()
                         .py(px(6.))
-                        .child(label.clone())
+                        .says(label.clone())
                         .child(quiet(hint.clone(), cx));
                     menu_line().child(words).named(name)
                 })

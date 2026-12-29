@@ -85,15 +85,22 @@ mod buttons {
             (layout.left, layout.right)
         };
         #[cfg(not(target_os = "linux"))]
-        let (left, right) = (
-            [None; gpui::MAX_BUTTONS_PER_SIDE],
-            [
+        let (left, right) = {
+            let none = [None; gpui::MAX_BUTTONS_PER_SIDE];
+            let mut all = [
                 WindowButton::Minimize,
                 WindowButton::Maximize,
                 WindowButton::Close,
             ]
-            .map(Some),
-        );
+            .map(Some);
+            // The bar has them at the left in a language from the right, the one that closes outermost.
+            if crate::sides::from_the_right() {
+                all.reverse();
+                (all, none)
+            } else {
+                (none, all)
+            }
+        };
         let can = window.window_controls();
         [left, right].map(|side| {
             let there = side.into_iter().flatten().filter(|button| match button {
@@ -107,7 +114,7 @@ mod buttons {
 
     impl RenderOnce for Reached {
         fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-            let corner = window_corner_radii(window, cx).top_right;
+            let corners = window_corner_radii(window, cx);
             let is_large = window.is_maximized();
             let [left, right] = both(window, cx);
             let group = |buttons: Vec<WindowButton>, at_right: bool| {
@@ -141,7 +148,12 @@ mod buttons {
                         .justify_center()
                         .w(WIDE)
                         .h_full()
-                        .when(at_right && at + 1 == count, |one| one.rounded_tr(corner))
+                        .when(at_right && at + 1 == count, |one| {
+                            one.rounded_tr(corners.top_right)
+                        })
+                        .when(cfg!(windows) && !at_right && at == 0, |one| {
+                            one.rounded_tl(corners.top_left)
+                        })
                         .bg(ground)
                         .text_color(ink)
                         .opacity(0.)

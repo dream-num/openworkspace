@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_api::notifications::{AttentionDigest, AttentionDigestInput, attention_list::Item};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open, open_link,
     parts::{
         Worded, bare, column, empty, failed, glyph, heading, icon_button, main_head, menu_words,
         quiet, resting, row, small_button, symbol, toast, toast_note, toast_problem, waiting_rows,
@@ -195,7 +195,7 @@ impl Inbox {
         row()
             .absolute()
             .top(px(12.))
-            .right(px(12.))
+            .ends_at(px(12.))
             .p(px(2.))
             .rounded(px(6.))
             .border_1()
@@ -364,8 +364,8 @@ impl Inbox {
             .max_w(px(200.))
             .h(px(28.))
             .gap(px(6.))
-            .pl(px(12.))
-            .pr(px(8.))
+            .ps(px(12.))
+            .pe(px(8.))
             .rounded_full()
             .bg(paint.primary_container)
             .text_color(paint.on_primary_container)
@@ -471,7 +471,7 @@ impl Render for Inbox {
         let narrow = ows_ui::frame::inner(window).size.width < px(1120.);
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
         div()
-            .flex()
+            .along()
             .size_full()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key))
@@ -494,7 +494,7 @@ impl Render for Inbox {
                         } else {
                             pane.flex_none()
                                 .w(px(440.))
-                                .border_l_1()
+                                .border_s_1()
                                 .border_color(cx.paint().outline_variant)
                         }
                     })

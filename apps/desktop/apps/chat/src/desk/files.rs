@@ -12,7 +12,7 @@ use gpui::{
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
-    MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, Words,
     desk::{Tints, note, says, u},
     parts::column,
     picture::picture,
@@ -137,7 +137,7 @@ fn cover_of(
         let (across, down) = (across * by, down * by);
         let shown = shown.size_full().object_fit(ObjectFit::Fill);
         return div()
-            .ml(u((wide - across) / 2.))
+            .ms(u((wide - across) / 2.))
             .w(u(across))
             .h(u(down))
             .child(shown.rounded_t(u(8.)))
@@ -146,8 +146,8 @@ fn cover_of(
     let lines = (0..12).map(|at| {
         div()
             .absolute()
-            .left(u(14.))
-            .right(u(14.))
+            .starts_at(u(14.))
+            .ends_at(u(14.))
             .top(u(49. + 12. * at as f32))
             .h(u(3.))
             .bg(tints.line)
@@ -159,7 +159,7 @@ fn cover_of(
         .child(
             div()
                 .absolute()
-                .left(u(14.))
+                .starts_at(u(14.))
                 .top(u(12.))
                 .child(resource::icon(card, 22. * scale(window), cx)),
         )

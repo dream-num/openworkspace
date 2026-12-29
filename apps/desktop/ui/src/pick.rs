@@ -5,11 +5,11 @@ pub use people::{Chosen, People, Someone, group_name};
 
 use crate::{
     cut::cut,
+    formats::Form,
     look::Paints,
     parts::{Falls, Named, button, holds, menu_choice, row, small_button},
-    texts::Language,
+    sides::Sides,
     when::When,
-    workspace::Words,
     written,
 };
 use gpui::{
@@ -20,7 +20,7 @@ use gpui_component::{
     Disableable, Sizable,
     calendar::Date as Picked,
     date_picker::{DatePicker, DatePickerState},
-    menu::DropdownMenu,
+    menu::{DropdownMenu, PopupMenuItem},
 };
 use jiff::civil::{Date, Time};
 use std::rc::Rc;
@@ -31,11 +31,8 @@ pub fn date_field(
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<DatePickerState> {
-    let first_day = cx.clock().first_day;
-    let format = match cx.language() {
-        Language::English => "%b %-d, %Y",
-        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
-    };
+    let clock = cx.clock();
+    let (first_day, format) = (clock.first_day, clock.format().field(Form::Dated));
     cx.new(|cx| {
         let mut state = DatePickerState::new(window, cx)
             .first_day_of_week(first_day)
@@ -210,6 +207,27 @@ pub fn small_choice_button<T: Clone + PartialEq + 'static>(
     };
     choice_of(id.into(), Shape::Small, names, Rc::new(chosen))
 }
+/// The same for many, which stand in groups under a heading each.
+pub fn grouped_choice_button<T: Clone + PartialEq + 'static>(
+    id: impl Into<SharedString>,
+    value: &T,
+    groups: Vec<(SharedString, Vec<(T, SharedString)>)>,
+    chosen: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
+) -> Div {
+    let (mut names, mut values) = (vec![], vec![]);
+    for (heading, choices) in groups {
+        let mut heading = Some(heading);
+        for (one, name) in choices {
+            let mut name = Name::of((one == *value, name));
+            name.heading = heading.take();
+            names.push(name);
+            values.push(one);
+        }
+    }
+    let chosen =
+        move |at: usize, window: &mut Window, cx: &mut App| chosen(values[at].clone(), window, cx);
+    choice_of(id.into(), Shape::Small, names, Rc::new(chosen))
+}
 type Chooses = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 #[derive(PartialEq)]
 enum Shape {
@@ -223,6 +241,8 @@ struct Name {
     is_chosen: bool,
     label: SharedString,
     off: bool,
+    /// What stands over it and those that follow.
+    heading: Option<SharedString>,
 }
 impl Name {
     fn of((is_chosen, label): (bool, SharedString)) -> Self {
@@ -230,6 +250,7 @@ impl Name {
             is_chosen,
             label,
             off: false,
+            heading: None,
         }
     }
 }
@@ -254,8 +275,8 @@ fn choice_of(id: SharedString, shape: Shape, names: Vec<Name>, chosen: Chooses) 
                 Shape::Field | Shape::Line { .. } => button
                     .w_full()
                     .font_weight(FontWeight::NORMAL)
-                    .pl(px(12.))
-                    .pr(px(10.))
+                    .ps(px(12.))
+                    .pe(px(10.))
                     .accessibility_label(said)
                     .child(
                         row()
@@ -271,6 +292,10 @@ fn choice_of(id: SharedString, shape: Shape, names: Vec<Name>, chosen: Chooses) 
                 let choices = names.iter().enumerate();
                 choices.fold(menu, |menu, (at, name)| {
                     let (chosen, label) = (chosen.clone(), name.label.clone());
+                    let menu = match &name.heading {
+                        Some(heading) => menu.item(PopupMenuItem::label(heading.clone())),
+                        None => menu,
+                    };
                     menu.item(
                         menu_choice(format!("choose {label}"), label, name.is_chosen)
                             .disabled(name.off)

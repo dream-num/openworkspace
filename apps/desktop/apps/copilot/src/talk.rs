@@ -40,7 +40,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     beside::{self, Now},
     parts::{column, failed, quiet, symbol, toast_problem, waiting_rows},
     work,
@@ -955,7 +955,7 @@ impl Talk {
             .rounded(px(8.))
             .text_color(ink)
             .child(symbol("comment").size(px(18.)).flex_none())
-            .child(div().min_w_0().child(tool.label))
+            .child(div().min_w_0().says(tool.label))
             .on_click(|_, window, cx| beside::use_tool(true, window, cx));
         Some(line.named("beside-tool").into_any_element())
     }

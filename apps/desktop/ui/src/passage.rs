@@ -4,17 +4,16 @@
 
 use crate::{
     cut::{self, Cut},
+    flow::Rich,
     look::Paints,
     parts::{quiet, row},
     pieces::app_mark,
     route::Route,
+    sides::Sides,
     when::When,
     workspace::{Words, open},
 };
-use gpui::{
-    AnyElement, App, HighlightStyle, IntoElement, Role, SharedString, StyledText, div, prelude::*,
-    px,
-};
+use gpui::{AnyElement, App, HighlightStyle, IntoElement, Role, SharedString, div, prelude::*, px};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -264,7 +263,7 @@ pub fn marked(text: impl Into<SharedString>, query: &str, cx: &App) -> impl Into
         .into_iter()
         .map(move |range| (range, style))
         .collect::<Vec<_>>();
-    StyledText::new(text).with_highlights(marks)
+    Rich::new(text).with_highlights(marks)
 }
 
 /// The same in one line, which ends where its room does.
@@ -339,7 +338,7 @@ pub fn source_line(
             line.child(
                 div()
                     .pt(px(2.))
-                    .pl(px(26.))
+                    .ps(px(26.))
                     .text_size(px(13.))
                     .text_color(paint.on_surface_variant)
                     .line_clamp(3)

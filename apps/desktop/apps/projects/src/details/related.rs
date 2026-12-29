@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt};
 use ows_api::projects::project_get::{Binding, Project};
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace,
+    Named, Paints, Route, Sides, When, Words, Workspace,
     cut::cut,
     parts::{Pressed, Worded, column, glyph, quiet, row, small_button, symbol},
 };
@@ -349,7 +349,7 @@ impl Related {
 }
 /// What was unfolded begins where the words over it do.
 fn under() -> Div {
-    column().pl(px(22.)).gap(px(8.))
+    column().ps(px(22.)).gap(px(8.))
 }
 
 #[cfg(test)]

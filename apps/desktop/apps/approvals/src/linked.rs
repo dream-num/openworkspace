@@ -19,7 +19,7 @@ use gpui_component::{
 };
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     money::money,
@@ -82,7 +82,7 @@ pub fn ask<V: 'static>(
             .footer(
                 row()
                     .w_full()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(leave.named("cancel"))
                     .child(add.named("confirm")),
@@ -124,7 +124,7 @@ pub fn show(request: Request, window: &mut Window, cx: &mut App) {
                             .text_size(px(16.))
                             .line_height(px(24.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("approvals.detail.chainHeading")),
+                            .says(cx.text("approvals.detail.chainHeading")),
                     )
                     .children(steps)
                     .overflow_y_scrollbar();
@@ -242,16 +242,14 @@ impl Linked {
             None => item.requester.name.clone(),
         };
         let state = cx.text(&format!("approvals.status.{}", item.status));
-        let sum = item
-            .amount
-            .map(|sum| money(sum, item.currency.as_deref(), cx));
-        let small = |words: SharedString| div().text_size(px(12.)).child(words).into_any_element();
+        let sum = item.amount.map(|sum| money(sum, item.currency.as_deref()));
+        let small = |words: SharedString| div().text_size(px(12.)).says(words).into_any_element();
         let facts = row()
             .flex_none()
             .gap(px(14.))
             .text_size(px(13.))
             .children(sum)
-            .child(state)
+            .says(state)
             .child(small(day_of(item.created_at, cx).into()));
         let look = icon_button(
             SharedString::from(format!("look {}", item.id)),
@@ -274,8 +272,8 @@ impl Linked {
             .relative()
             .flex_none()
             .gap(px(12.))
-            .pl(px(12.))
-            .pr(px(6.))
+            .ps(px(12.))
+            .pe(px(6.))
             .py(px(10.))
             .rounded(px(8.))
             .border_1()

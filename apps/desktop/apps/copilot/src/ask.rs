@@ -17,7 +17,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::copilot::run_read::Ask;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words, open_link,
+    MEDIUM, Named, Paints, Sides, Words, open_link,
     parts::{button, column, quiet, row},
 };
 use serde_json::Value;
@@ -106,7 +106,7 @@ pub fn and_request(words: &str, link: Option<&String>, id: &str, cx: &App) -> Di
     row()
         .flex_wrap()
         .text_color(cx.paint().on_surface_variant)
-        .children(words.into_iter().map(|part| div().child(part)))
+        .children(words.into_iter().map(|part| div().says(part)))
         .child(open)
 }
 
@@ -128,7 +128,7 @@ pub fn given(input: &Value, cx: &App) -> Option<AnyElement> {
                     .flex_wrap()
                     .gap_x(px(12.))
                     .child(quiet(name, cx).w(px(112.)).flex_none().pt(px(1.)))
-                    .child(div().flex_1().min_w(px(180.)).child(value))
+                    .child(div().flex_1().min_w(px(180.)).says(value))
             }))
             .into_any_element()
     })
@@ -223,13 +223,13 @@ impl Talk {
                     .text_size(px(16.))
                     .line_height(px(24.))
                     .font_weight(MEDIUM)
-                    .child(what),
+                    .says(what),
             )
             .child(match &act {
                 Some(act) => act.draw(cx),
                 None => div()
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text(meaning(&ask.capability, &ask.effect))),
+                    .says(cx.text(meaning(&ask.capability, &ask.effect))),
             })
             .child(
                 column()
@@ -241,7 +241,7 @@ impl Talk {
             .child(
                 row()
                     .flex_wrap()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(choice("deny", Says::No, cx))
                     .children(holds.map(|says| choice("hold", says, cx)))

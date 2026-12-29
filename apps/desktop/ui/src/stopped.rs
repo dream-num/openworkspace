@@ -4,13 +4,15 @@
 
 use crate::{
     Calls, Named, Paints, Route, Words, Workspace,
+    flow::Rich,
     look::over,
     parts::{Pressed, row, symbol},
+    sides::Sides,
     workspace::open_in_browser,
 };
 use gpui::{
-    App, Context, Entity, EntityId, Global, HighlightStyle, Role, SharedString, StyledText,
-    Subscription, div, prelude::*, px,
+    App, Context, Entity, EntityId, Global, HighlightStyle, Role, SharedString, Subscription, div,
+    prelude::*, px,
 };
 use serde::Deserialize;
 
@@ -114,7 +116,7 @@ pub fn banner(cx: &App) -> Option<impl IntoElement + use<>> {
             .font_weight(crate::MEDIUM)
             .pressed(ink)
             .hover(|link| link.bg(over(ink, 0.1, ground)))
-            .child(cx.text("ui.stopped.manage"))
+            .says(cx.text("ui.stopped.manage"))
             .child(symbol("open_in_new").size(px(14.)))
             .named("stopped-manage")
             .on_click(|_, _, cx| {
@@ -139,7 +141,7 @@ pub fn banner(cx: &App) -> Option<impl IntoElement + use<>> {
             div()
                 .flex_1()
                 .min_w_0()
-                .child(StyledText::new(words).with_highlights(marks)),
+                .child(Rich::new(words).with_highlights(marks)),
         )
         .children(manage);
     Some(strip.named("stopped"))

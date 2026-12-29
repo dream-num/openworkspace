@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_ui::{
-    Loaded, Named, Paints, Words,
+    Loaded, Named, Paints, Sides, Words,
     desk::{Grid, Put, Spot, Widget, ground, place_all, scaled, u, widget},
     look::over,
     parts::{Waits, button, column, framed, measured, row, switch, symbol, waiting},
@@ -260,14 +260,14 @@ impl Looks {
                             .text_size(px(15.))
                             .line_height(px(20.))
                             .font_weight(ows_ui::MEDIUM)
-                            .child(name),
+                            .says(name),
                     )
                     .child(
                         div()
                             .text_size(px(12.))
                             .line_height(px(16.))
                             .when(!chosen, |text| text.text_color(paint.on_surface_variant))
-                            .child(about),
+                            .says(about),
                     ),
             )
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -345,7 +345,7 @@ impl Looks {
             Animation::new(Duration::from_millis(320)).with_easing(gpui::ease_out_quint());
         let board = div()
             .absolute()
-            .left(px(PAD))
+            .starts_at(px(PAD))
             .top(px(PAD))
             .child(scaled(
                 scale,
@@ -472,7 +472,7 @@ impl Looks {
             })
             .focus_visible(|tile| tile.border_color(paint.focus_ring))
             .child(symbol("image").size(px(20.)))
-            .child(label)
+            .says(label)
             .on_click(cx.listener(|this, _, window, cx| this.ask_picture(window, cx)))
             .named("pick")
     }
@@ -512,7 +512,7 @@ impl Render for Looks {
             .child(
                 column()
                     .p(px(2.))
-                    .pr(px(6.))
+                    .pe(px(6.))
                     .gap(px(6.))
                     .child(legend(cx.text("workbench.desk.templates"), cx).mb(px(2.)))
                     .children(templates),
@@ -544,12 +544,12 @@ impl Render for Looks {
                     .named("glass"),
             )
             .child(
-                column().child(cx.text("workbench.desk.glass")).child(
+                column().says(cx.text("workbench.desk.glass")).child(
                     div()
                         .text_size(px(12.))
                         .line_height(px(16.))
                         .text_color(paint.on_surface_variant)
-                        .child(cx.text(&format!("workbench.desk.{explains}"))),
+                        .says(cx.text(&format!("workbench.desk.{explains}"))),
                 ),
             );
         row()
@@ -563,7 +563,7 @@ impl Render for Looks {
                     .min_w_0()
                     .h_full()
                     // The ring around the chosen ground stands out of its place.
-                    .pr(px(4.))
+                    .pe(px(4.))
                     .pb(px(5.))
                     .gap(px(12.))
                     .child(shown)
@@ -594,7 +594,7 @@ impl Render for Looks {
                             .text_size(px(13.))
                             .line_height(px(18.))
                             .text_color(paint.error)
-                            .child(cx.text(&format!("workbench.desk.{problem}")))
+                            .says(cx.text(&format!("workbench.desk.{problem}")))
                             .named("picture-problem")
                     }))
                     .child(glass),
@@ -653,13 +653,13 @@ impl Desk {
                 .footer(
                     row()
                         .w_full()
-                        .justify_end()
+                        .justify_to_end()
                         .gap(px(12.))
                         .children(shown.other().map(|_| {
                             div()
                                 .flex_1()
                                 .text_color(cx.paint().on_surface_variant)
-                                .child(cx.text("workbench.desk.replace"))
+                                .says(cx.text("workbench.desk.replace"))
                                 .named("replaces")
                         }))
                         .child(agree.named("use")),

@@ -17,7 +17,7 @@ use ows_api::projects::{
     project_get::{Field, Milestone, Plan, Project, View, Work},
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
+    Calls, MEDIUM, Named, Paints, Sides, Words,
     loading::Bar,
     parts::{column, field, input, row},
     pick::{Day, choice_field, date_field},
@@ -225,14 +225,14 @@ impl Template {
                 row()
                     .gap(px(5.))
                     .child(dot(&stage.color, cx))
-                    .child(stage.name.clone())
+                    .says(stage.name.clone())
             });
             column()
                 .relative()
                 .text_size(px(13.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(words)
+                .says(words)
                 .child(
                     row()
                         .flex_wrap()
@@ -250,8 +250,8 @@ impl Template {
                 .gap(px(12.))
                 .text_size(px(13.))
                 .line_height(px(20.))
-                .child(div().min_w_0().child(mark.title.clone()))
-                .child(div().flex_none().child(day))
+                .child(div().min_w_0().says(mark.title.clone()))
+                .child(div().flex_none().says(day))
                 .named(format!("template mark {} {}", mark.title, mark.date))
         });
         let marks = marks.collect::<Vec<_>>();

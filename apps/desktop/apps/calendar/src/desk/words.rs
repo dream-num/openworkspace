@@ -7,16 +7,11 @@ use jiff::{
     civil::{Date, Weekday},
     tz::TimeZone,
 };
-use ows_ui::{Language, When, Words, texts::grouped};
+use ows_ui::{When, Words, money::number, texts::grouped, when::Form};
 
-/// `9:30 AM`. In Chinese an hour has no nought before it here.
+/// `9:30 AM`.
 pub fn clock(at: i64, cx: &App) -> String {
-    let clock = cx.clock();
-    if clock.twelve_hours || cx.language() == Language::English {
-        clock.time(at)
-    } else {
-        clock.at(at).strftime("%-H:%M").to_string()
-    }
+    cx.clock().time(at)
 }
 pub fn range(start: i64, end: i64, cx: &App) -> SharedString {
     let (from, to) = (clock(start, cx), clock(end, cx));
@@ -29,10 +24,8 @@ pub fn range(start: i64, end: i64, cx: &App) -> SharedString {
 pub fn when(at: i64, cx: &App) -> String {
     let date = cx.clock().zone.to_datetime(instant(at)).date();
     let (day, time) = (short(date, cx), cx.clock().time(at));
-    match cx.language() {
-        Language::English => format!("{day} {time}"),
-        Language::Chinese => format!("{day}{time}"),
-    }
+    let between = cx.language().between_sentences();
+    format!("{day}{between}{time}")
 }
 /// `Tue`.
 pub fn short(date: Date, cx: &App) -> String {
@@ -43,25 +36,11 @@ pub fn letter(day: Weekday, cx: &App) -> String {
 }
 /// `Tuesday`.
 pub fn weekday(date: Date, cx: &App) -> String {
-    match cx.language() {
-        Language::English => date.strftime("%A").to_string(),
-        Language::Chinese => {
-            let letter = letter(date.weekday(), cx);
-            format!("\u{661f}\u{671f}{letter}")
-        }
-    }
+    cx.clock().weekday_name(date.weekday())
 }
 /// `Tuesday, December 29`.
 pub fn day(date: Date, cx: &App) -> String {
-    match cx.language() {
-        Language::English => date.strftime("%A, %B %-d").to_string(),
-        Language::Chinese => format!(
-            "{}\u{6708}{}\u{65e5}{}",
-            date.month(),
-            date.day(),
-            weekday(date, cx)
-        ),
-    }
+    cx.clock().say(date, Form::WholeDay)
 }
 /// An hour of the day as an axis names it: `14` where a day has 24 hours, `2 PM` where it has twice 12.
 pub fn hour(hour: i64, cx: &App) -> String {
@@ -75,11 +54,7 @@ pub fn hour(hour: i64, cx: &App) -> String {
 /// Hours as a figure: `6.5`.
 pub fn hours(length: i64) -> String {
     let halves = length.div_euclid(30 * MINUTE);
-    if halves % 2 == 0 {
-        (halves / 2).to_string()
-    } else {
-        format!("{}.5", halves / 2)
-    }
+    number(halves as f64 / 2., 1)
 }
 /// `2 hours 30 min`.
 pub fn span(length: i64, cx: &App) -> SharedString {
@@ -119,6 +94,7 @@ pub fn until(event: &AgendaEvent, now: i64, zone: &TimeZone, cx: &App) -> Shared
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ows_ui::Language;
 
     #[test]
     fn hours_are_whole_or_halves() {

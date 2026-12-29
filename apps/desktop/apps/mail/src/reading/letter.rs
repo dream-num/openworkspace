@@ -16,7 +16,7 @@ use gpui_component::{Disableable, WindowExt};
 use ows_api::mail::{AttachmentGet, AttachmentGetInput, RemoteGet, RemoteGetInput};
 use ows_client::Api;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{Worded, banner, column, quiet, small_button, toast_problem},
 };
 use ows_web::WebText;
@@ -365,12 +365,12 @@ pub fn draw_over(link: &SharedString, cx: &App) -> Div {
     let paint = cx.paint();
     div()
         .absolute()
-        .left_0()
+        .at_start()
         .bottom_0()
         .max_w_full()
         .px(px(10.))
         .py(px(4.))
-        .rounded_tr(px(6.))
+        .rounded_te(px(6.))
         .bg(paint.surface_container_high)
         .text_color(paint.on_surface)
         .text_size(px(12.))

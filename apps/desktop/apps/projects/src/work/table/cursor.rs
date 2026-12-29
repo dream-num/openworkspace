@@ -8,7 +8,7 @@ use gpui_component::input::{
     Enter, Escape, IndentInline, Input, InputEvent, InputState, OutdentInline, Textarea,
     TextareaState,
 };
-use ows_ui::{Named, Paints, Words};
+use ows_ui::{Named, Paints, Sides, Words};
 
 use super::{CopyCells, Hold, PasteCells, WorkTable, reckon::What};
 use crate::{
@@ -598,7 +598,7 @@ impl WorkTable {
         let field = match &writing.field {
             // The page's field: nine from the cell's line, in the middle of its height.
             Field::Line(line) => div()
-                .flex()
+                .along()
                 .items_center()
                 .size_full()
                 .child(

@@ -14,7 +14,7 @@ use ows_api::{
     projects::project_get::Project,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Off, Paints, Route, Sides, Words, Workspace,
     look::over,
     open,
     parts::{Pressed, column, icon_button, quiet, row, small_input, symbol, waiting},
@@ -209,7 +209,7 @@ impl Render for Talk {
         let faces = room.people.iter().take(4).enumerate().map(|(at, one)| {
             let who = (one.id.as_str(), one.name.as_str());
             let face = face_of(("face", at), who, one.picture.clone(), 24., cx);
-            div().when(at > 0, |face| face.ml(px(-6.))).child(face)
+            div().when(at > 0, |face| face.ms(px(-6.))).child(face)
         });
         let name = row()
             .id("open-chat")
@@ -291,7 +291,7 @@ impl Render for Talk {
         page.child(title)
             .child(body)
             .children(write)
-            .children(error.map(|error| div().text_color(paint.error).child(error)))
+            .children(error.map(|error| div().text_color(paint.error).says(error)))
             .named("project-chat")
             .into_any_element()
     }
@@ -327,13 +327,13 @@ fn draw_message(room: &str, at: usize, message: &Message, me: &str, cx: &App) ->
         .rounded(px(14.))
         .map(|words| {
             if is_own {
-                let words = words.rounded_tr(px(4.));
+                let words = words.rounded_te(px(4.));
                 words.bg(paint.primary).text_color(paint.on_primary)
             } else {
-                words.rounded_tl(px(4.)).bg(paint.surface).shadow_xs()
+                words.rounded_ts(px(4.)).bg(paint.surface).shadow_xs()
             }
         })
-        .child(div().line_clamp(4).text_ellipsis().child(text))
+        .child(div().line_clamp(4).text_ellipsis().says(text))
         .on_click(move |_, window, cx| open(to.clone(), window, cx));
     let part = column()
         .max_w(relative(0.84))
@@ -342,5 +342,5 @@ fn draw_message(room: &str, at: usize, message: &Message, me: &str, cx: &App) ->
         .child(said)
         .child(words)
         .when(is_own, |part| part.items_end());
-    row().when(is_own, |line| line.justify_end()).child(part)
+    row().when(is_own, |line| line.justify_to_end()).child(part)
 }

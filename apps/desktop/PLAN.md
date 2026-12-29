@@ -11,6 +11,7 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 5. **The workflow.** Formatting, lints, tests, licenses and a build on macOS, Windows and Linux, run when `apps/desktop` or a pack's tokens change.
 
 6. **From installing to the first workspace** ([decision 0154](../../docs/decisions/0154-from-installing-to-the-first-workspace.md)). The two forms of the first window, the address in what was pasted, the address that comes with the client, several workspaces, and one on the person's own computer. DAT-34 to DAT-38. Left: a walk on Windows and Linux with a published archive.
+7. **All the languages of the page** ([decision 0155](../../docs/decisions/0155-the-desktop-clients-languages.md)). The first window in 19 languages, the texts of 17 from the workspace, dates and numbers by language and region, and an arrangement that begins at the right for Arabic and Persian. DAT-39 and DAT-40. Left: people who speak the 17 languages read them, as on the page.
 
 ## DT3, the shell
 

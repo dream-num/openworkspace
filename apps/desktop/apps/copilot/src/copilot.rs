@@ -23,7 +23,7 @@ use gpui::{
     Subscription, Window, div, prelude::*, px, uniform_list,
 };
 use ows_ui::{
-    Loaded, Named, Page, Route, When, Words, Workspace, inside,
+    Loaded, Named, Page, Route, Sides, When, Words, Workspace, inside,
     lists::Lists,
     open,
     parts::{
@@ -189,7 +189,7 @@ impl Copilot {
                         .flex_1()
                         .min_w_0()
                         // What can be done with the conversation stands here under the pointer.
-                        .pr(px(26.))
+                        .pe(px(26.))
                         .child(
                             div()
                                 .truncate()
@@ -208,7 +208,7 @@ impl Copilot {
                 .child(
                     div()
                         .absolute()
-                        .right(px(4.))
+                        .ends_at(px(4.))
                         .invisible()
                         .group_hover("session", |away| away.visible())
                         .child(away.named(format!("remove {title}"))),
@@ -240,7 +240,7 @@ impl Copilot {
                 .py(px(4.))
                 .text_size(px(13.))
                 .opacity(0.76)
-                .child(cx.text("copilot.noConversations"))
+                .says(cx.text("copilot.noConversations"))
                 .into_any_element(),
             Loaded::Ready(sessions) => {
                 uniform_list("history", sessions.len(), cx.processor(Self::history))
@@ -316,7 +316,7 @@ impl Copilot {
         // A new one has no title, and the way to the panel all the same.
         let head = head.unwrap_or_else(|| {
             let ways = Ways::new(&self.talk, false);
-            row().flex_none().justify_end().px(px(16.)).child(ways)
+            row().flex_none().justify_to_end().px(px(16.)).child(ways)
         });
         let status = self.who.read(cx).status.as_ref();
         let summary = status.and_then(|status| tasks::summary(status, cx));
@@ -363,7 +363,7 @@ impl Render for Copilot {
             // The part has a head of its own, whose right side is free.
             Some(part) => {
                 let ways = Ways::new(&self.talk, true);
-                let ways = div().absolute().top_0().right(px(16.)).child(ways);
+                let ways = div().absolute().top_0().ends_at(px(16.)).child(ways);
                 let part = div().relative().size_full().child(part).child(ways);
                 part.into_any_element()
             }

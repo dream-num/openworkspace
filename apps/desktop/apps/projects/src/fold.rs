@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route,
+    MEDIUM, Named, Paints, Route, Sides,
     cut::cut,
     open,
     parts::{Pressed, Worded, bare, column, row, small_button, symbol},
@@ -105,7 +105,7 @@ pub fn wrong(words: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(13.))
         .line_height(px(19.))
         .text_color(cx.paint().error)
-        .child(words.into())
+        .says(words.into())
         .named("wrong")
 }
 /// A part of the details with the line that parts it from the one before.

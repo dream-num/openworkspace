@@ -7,7 +7,8 @@ use gpui::{
 };
 use gpui_component::Icon;
 use ows_ui::{
-    Language, MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, When,
+    flow::Rich,
     parts::{Parts, column, heading, row, symbol},
     when::Clock,
 };
@@ -18,7 +19,7 @@ pub fn detail(words: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .text_color(cx.paint().on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 /// The same after the name of what it says.
 pub fn told(name: &str, words: &str, cx: &App) -> Div {
@@ -29,7 +30,7 @@ pub fn told(name: &str, words: &str, cx: &App) -> Div {
         ..Default::default()
     };
     let end = name.len();
-    let line = gpui::StyledText::new(format!("{name} {words}")).with_highlights([(0..end, bold)]);
+    let line = Rich::new(format!("{name} {words}")).with_highlights([(0..end, bold)]);
     div()
         .text_size(px(12.))
         .line_height(px(16.))
@@ -40,12 +41,7 @@ pub fn told(name: &str, words: &str, cx: &App) -> Div {
 /// A date with its year, and the time, as the page writes them where a list is kept for long: `Dec 28, 2026, 9:00 AM`.
 pub fn full_time(at: i64, clock: &Clock) -> String {
     let time = clock.at(at);
-    let day = if clock.language == Language::English {
-        time.strftime("%b %-d, %Y, ")
-    } else {
-        time.strftime("%Y\u{5e74}%-m\u{6708}%-d\u{65e5} ")
-    };
-    format!("{day}{}", clock.time_of(&time))
+    clock.beside(&clock.dated(time.date()), &clock.time_of(&time))
 }
 /// The same as it is read in another zone, for a time whose zone is said beside it. A zone that this computer does not
 /// know is read as the person's own.
@@ -74,7 +70,7 @@ pub fn badge(words: impl Into<SharedString>, warns: bool, cx: &App) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .font_weight(MEDIUM)
-        .child(words.into())
+        .says(words.into())
 }
 
 /// A part of a page: what it lists, how many there are, and what can be done with all of them.
@@ -92,7 +88,7 @@ pub fn section(title: impl Into<SharedString>, count: usize, actions: Parts, cx:
             .text_color(paint.on_primary)
             .text_size(px(12.))
             .font_weight(MEDIUM)
-            .child(count.to_string())
+            .says(count.to_string())
     });
     let head = row()
         .flex_wrap()
@@ -125,14 +121,14 @@ pub fn link(
         .role(gpui::Role::Link)
         .aria_label(words.clone())
         .tab_index(0)
-        .self_start()
+        .self_to_start()
         .gap(px(4.))
         .text_color(cx.paint().primary)
         .font_weight(MEDIUM)
         .cursor_pointer()
         .hover(|link| link.underline())
         .children(icon.map(|icon| symbol(icon).size(px(16.)).flex_none()))
-        .child(words)
+        .says(words)
 }
 
 /// The line that unfolds what stands under it.
@@ -150,13 +146,13 @@ pub fn fold(
         .aria_label(words.clone())
         .aria_expanded(open)
         .tab_index(0)
-        .self_start()
+        .self_to_start()
         .gap(px(3.))
-        .ml(px(-5.))
+        .ms(px(-5.))
         .text_color(cx.paint().primary)
         .cursor_pointer()
         .child(triangle(open))
-        .child(words)
+        .says(words)
 }
 /// The sign before what can be unfolded.
 pub fn triangle(open: bool) -> Icon {
@@ -181,7 +177,7 @@ pub fn done(words: impl Into<SharedString>, cx: &App) -> AnyElement {
         .text_color(paint.on_secondary_container)
         .text_size(px(13.))
         .line_height(px(20.))
-        .child(words.into())
+        .says(words.into())
         .named("done-here")
         .into_any_element()
 }
@@ -192,7 +188,7 @@ pub fn wrong(words: impl Into<SharedString>, cx: &App) -> AnyElement {
         .relative()
         .role(gpui::Role::Alert)
         .text_color(cx.paint().error)
-        .child(words.into())
+        .says(words.into())
         .named("wrong-here")
         .into_any_element()
 }
@@ -208,7 +204,7 @@ pub fn clear(words: impl Into<SharedString>, cx: &App) -> AnyElement {
         .bg(paint.surface_container_low)
         .text_color(paint.on_surface_variant)
         .child(symbol("check").size(px(18.)).flex_none())
-        .child(div().flex_1().min_w_0().child(words.into()))
+        .child(div().flex_1().min_w_0().says(words.into()))
         .named("all-clear")
         .into_any_element()
 }
@@ -218,11 +214,7 @@ pub fn dated(day: &str, cx: &App) -> String {
     let Ok(date) = day.parse::<jiff::civil::Date>() else {
         return day.to_owned();
     };
-    let pattern = match cx.language() {
-        Language::English => "%b %-d, %Y",
-        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
-    };
-    date.strftime(pattern).to_string()
+    cx.clock().dated(date)
 }
 
 /// The point before a line of a list.
@@ -230,7 +222,7 @@ pub fn point(cx: &App) -> Div {
     div()
         .flex_none()
         .w(px(20.))
-        .pl(px(4.))
+        .ps(px(4.))
         .pt(px(9.))
         .child(div().size(px(5.)).rounded_full().bg(cx.paint().on_surface))
 }
@@ -238,12 +230,14 @@ pub fn point(cx: &App) -> Div {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ows_ui::Language;
 
     #[test]
     fn a_time_is_said_in_the_zone_beside_it() {
         let clock = Clock {
             zone: jiff::tz::TimeZone::get("Asia/Shanghai").unwrap(),
             language: Language::English,
+            region: None,
             twelve_hours: true,
             first_day: jiff::civil::Weekday::Monday,
             fixed: None,

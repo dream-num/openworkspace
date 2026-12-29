@@ -24,7 +24,7 @@
   "security.noPassword": "You sign in without a password.",
   "security.notOwn": "This account has no password or passkey of the workspace's own: it signs in another way, such as your organization's sign-in service.",
   "security.onlyOnPage": "The workspace takes a new passkey, password or second step only on its own page, so that no other program can bring one in. What you have can be seen and removed here.",
-  "security.passkeyGone": "The passkey is removed.",
+  "security.passkeyGone": "Passkey removed",
   "security.passkeyLead": "You can no longer sign in with this passkey. Delete it on the device as well.",
   "security.passkeyName": "Name",
   "security.passkeys": "Passkeys",

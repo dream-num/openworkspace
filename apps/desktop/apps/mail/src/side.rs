@@ -23,7 +23,7 @@ use ows_api::mail::{
     StatusGetOutput,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, MEDIUM, Named, Paints, Words,
+    CallError, Calls, Loaded, MEDIUM, Named, Paints, Sides, Words,
     cut::{self, Said},
     parts::{
         Ask, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side, side_button,
@@ -206,12 +206,7 @@ fn filled(icon: &str, open: bool) -> Icon {
 
 /// How many wait in a folder, a label or a mailbox.
 fn waiting(count: i64) -> Option<Div> {
-    (count > 0).then(|| {
-        div()
-            .flex_none()
-            .text_size(px(12.))
-            .child(count.to_string())
-    })
+    (count > 0).then(|| div().flex_none().text_size(px(12.)).says(count.to_string()))
 }
 /// The words of a row, as heavy as it is drawn, so that they end where its room does.
 fn weight(unread: bool, open: bool) -> FontWeight {
@@ -228,7 +223,7 @@ fn said(text: impl Into<SharedString>) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .opacity(0.8)
-        .child(text.into())
+        .says(text.into())
 }
 
 impl Mail {
@@ -319,12 +314,12 @@ impl Mail {
                         column()
                             .flex_1()
                             .min_w_0()
-                            .items_start()
+                            .items_to_start()
                             .child(
                                 div()
                                     .w_full()
                                     .truncate()
-                                    .text_left()
+                                    .text_start()
                                     .line_height(px(20.))
                                     .font_weight(MEDIUM)
                                     .child(ows_ui::cut::cut(name)),
@@ -333,7 +328,7 @@ impl Mail {
                                 div()
                                     .w_full()
                                     .truncate()
-                                    .text_left()
+                                    .text_start()
                                     .text_size(px(12.))
                                     .line_height(px(18.))
                                     .opacity(0.8)
@@ -533,7 +528,7 @@ impl Mail {
             .named("new-label");
         let head = row()
             .justify_between()
-            .pr(px(8.))
+            .pe(px(8.))
             .child(side_section(cx.text("mail.label.labels")))
             .child(create)
             .into_any_element();
@@ -584,12 +579,12 @@ impl Mail {
         let count = waiting(unread).map(|count| {
             count
                 .absolute()
-                .right(px(8.))
+                .ends_at(px(8.))
                 .group_hover(group.clone(), |count| count.opacity(0.))
         });
         side_row(group.clone(), label.name.clone(), open, cx)
             .group(group)
-            .pr(px(0.))
+            .pe(px(0.))
             .when(unread > 0, |row| row.font_weight(FontWeight::BOLD))
             .child(filled("label", open).size(px(18.)))
             .child(div().flex_1().truncate().child(cut::cut_of([

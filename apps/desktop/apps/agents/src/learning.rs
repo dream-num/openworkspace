@@ -27,7 +27,7 @@ use ows_api::{
 };
 use ows_client::{Api, api::CallError};
 use ows_ui::{
-    Language, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, note, state, table, words},
     checkbox::Checkbox,
@@ -205,7 +205,7 @@ fn tick(
     let label = cx.text(label);
     let words = column()
         .gap(px(2.))
-        .child(div().font_weight(MEDIUM).child(label.clone()))
+        .child(div().font_weight(MEDIUM).says(label.clone()))
         .child(caption(cx.text(lead), cx));
     let tick = Checkbox::new(name)
         .accessibility_label(label)
@@ -222,7 +222,7 @@ fn tick(
 
 /// A small heading in a card.
 fn titled(id: &str, cx: &App) -> AnyElement {
-    let title = div().font_weight(MEDIUM).child(cx.text(id));
+    let title = div().font_weight(MEDIUM).says(cx.text(id));
     title.into_any_element()
 }
 fn pieces(pieces: Vec<SharedString>, cx: &App) -> AnyElement {
@@ -295,7 +295,7 @@ fn applies(mine: &LearningMineOutput, narrow: bool, cx: &App) -> AnyElement {
     let shown = |id: &str, on: bool| switched(id, on, cx);
     let department = mine.department_name.as_ref().map(|name| {
         let words = cx.text_with("agents.learning.department", &[("name", name.into())]);
-        div().font_weight(MEDIUM).child(words)
+        div().font_weight(MEDIUM).says(words)
     });
     let erased = mine.erased.then(|| {
         let text = cx.text("agents.learning.erasedActive");
@@ -360,11 +360,7 @@ fn applies(mine: &LearningMineOutput, narrow: bool, cx: &App) -> AnyElement {
 /// A time with its year: feedback is kept for long.
 fn given_at(at: i64, cx: &App) -> String {
     let clock = cx.clock();
-    let join = match clock.language {
-        Language::English => ", ",
-        Language::Chinese => " ",
-    };
-    [clock.dated(clock.at(at).date()), clock.time(at)].join(join)
+    clock.beside(&clock.dated(clock.at(at).date()), &clock.time(at))
 }
 /// Whether something is captured, with the word for it.
 fn switched(id: &str, on: bool, cx: &App) -> SharedString {
@@ -452,7 +448,7 @@ fn leaves(
     block(cx.text("agents.learning.optOutTitle"), None, vec![], cx)
         .child(structure)
         .child(content)
-        .child(row().justify_end().child(save))
+        .child(row().justify_to_end().child(save))
         .into_any_element()
 }
 
@@ -491,7 +487,7 @@ fn erases(
     block(title, lead, vec![], cx)
         .children(erased)
         .child(reason)
-        .child(row().justify_end().child(erase))
+        .child(row().justify_to_end().child(erase))
         .into_any_element()
 }
 fn erase(board: &mut Board<Learning>, window: &mut Window, cx: &mut Context<Board<Learning>>) {
@@ -525,7 +521,7 @@ fn used(mine: &LearningMineOutput, cx: &App) -> AnyElement {
     let by_app = by_app.map(|(app, count)| format!("{app}: {count}").into());
     let by_app: Vec<_> = by_app.collect();
     block(cx.text("agents.learning.summaryTitle"), None, vec![], cx)
-        .child(cx.text_with("agents.learning.summaryCounts", &counts))
+        .says(cx.text_with("agents.learning.summaryCounts", &counts))
         .when(!by_app.is_empty(), |card| card.child(pieces(by_app, cx)))
         .relative()
         .named("summary")
@@ -579,7 +575,7 @@ fn judged(
             let has_reasons = !reasons.is_empty();
             let what = column()
                 .gap(px(2.))
-                .child(div().font_weight(MEDIUM).child(kind))
+                .child(div().font_weight(MEDIUM).says(kind))
                 .child(caption(said.join(" \u{b7} "), cx))
                 .when(has_reasons, |what| what.child(pieces(reasons, cx)));
             rows.push(vec![what.into_any_element(), delete]);

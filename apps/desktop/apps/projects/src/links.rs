@@ -11,7 +11,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::Inpu
 use ows_api::projects::project_get::Project;
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace,
     beside::ask,
     cut::cut,
     open,
@@ -224,13 +224,13 @@ impl Links {
         let day = |at: i64| clock.dated(clock.at(at).date());
         match self.which {
             Which::Automation => match &item.run {
-                None => div().child(cx.text("projects.links.never")),
+                None => div().says(cx.text("projects.links.never")),
                 Some(run) => {
                     let words = cx.text(&format!("projects.panel.run.{}", run.state));
                     let is_failed = run.state == "failed";
                     let words = div()
                         .when(is_failed, |words| words.text_color(cx.paint().error))
-                        .child(words);
+                        .says(words);
                     let when = small(cx.short(run.at), false, cx);
                     if self.is_narrow() {
                         row().gap(px(8.)).child(words).child(when)
@@ -270,7 +270,7 @@ impl Links {
                 .py(px(10.))
                 .border_b_1()
                 .border_color(paint.outline_variant)
-                .child(div().child(words))
+                .child(div().says(words))
                 .children(edits.then(|| self.draw_unlink(one, label.to_string(), cx)))
                 .into_any_element();
         };
@@ -293,7 +293,7 @@ impl Links {
             .relative()
             .max_w_full()
             .min_h(px(36.))
-            .ml(px(-8.))
+            .ms(px(-8.))
             .px(px(8.))
             .gap(px(6.))
             .rounded(px(8.))
@@ -372,7 +372,7 @@ impl Links {
         };
         let see = item.route.clone().map(|to| {
             tool("open-linked", "", cx.text(label), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .child(glyph("open_in_new").size(px(16.)))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named("open-linked")
@@ -398,8 +398,8 @@ impl Links {
             (36., 16.)
         };
         column()
-            .pl(px(left))
-            .pr(px(right))
+            .ps(px(left))
+            .pe(px(right))
             .pb(px(14.))
             .gap(px(8.))
             .children(about)
@@ -460,7 +460,7 @@ impl Links {
                         .flex_wrap()
                         .gap_x(px(10.))
                         .gap_y(px(2.))
-                        .child(title)
+                        .says(title)
                         .child(small(words, false, cx)),
                 )
                 .children(make)
@@ -492,7 +492,7 @@ impl Links {
                 let id = SharedString::from(format!("flow {}", flow.id));
                 let see = flow.route.clone().map(|to| {
                     tool(id, "", flow.title.clone(), cx)
-                        .ml(px(-10.))
+                        .ms(px(-10.))
                         .child(glyph("open_in_new").size(px(16.)))
                         .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 });
@@ -539,7 +539,7 @@ fn title_of(words: impl Into<SharedString>) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(MEDIUM)
-        .child(words.into())
+        .says(words.into())
 }
 /// Whether the flow runs as it was edited last, with the way to its last run.
 fn draw_flow(item: &Item, cx: &App) -> Div {
@@ -590,7 +590,7 @@ fn draw_project(project: &Project, cx: &App) -> AnyElement {
         .map(|(at, one)| whose(("who", at), (&one.user_id, &name_of(one)), None, 24., cx));
     column()
         .gap(px(8.))
-        .children(project.summary.clone().map(|summary| div().child(summary)))
+        .children(project.summary.clone().map(|summary| div().says(summary)))
         .children(note)
         .child(
             row()
@@ -715,7 +715,7 @@ impl Render for Links {
                 .py(px(8.))
                 .rounded(px(12.))
                 .bg(paint.surface_container_low)
-                .child(cx.text("projects.links.copySuccess"))
+                .says(cx.text("projects.links.copySuccess"))
                 .child(see)
                 .named("flow-copied")
         });

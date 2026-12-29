@@ -14,7 +14,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Off, Paints, Route, Sides, Words, Workspace,
     cut::cut,
     open,
     parts::{Pressed, area, column, icon_button, quiet, row, symbol, waiting},
@@ -224,7 +224,7 @@ impl Threads {
         let who = (id, sender.name.as_str());
         let hand = hands.then(|| {
             let of = message.id.clone();
-            div().relative().ml_auto().child(
+            div().relative().ms_auto().child(
                 tool(("hand", at), "", cx.text("projects.collab.submit"), cx)
                     .disabled(self.busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -248,7 +248,7 @@ impl Threads {
                     .child(small(when(message.sent_at, cx), false, cx))
                     .children(hand),
             )
-            .child(div().line_height(px(21.)).child(text))
+            .child(div().line_height(px(21.)).says(text))
             .into_any_element()
     }
     /// What was said of the task in the progress that people shared before.
@@ -278,7 +278,7 @@ impl Threads {
                 column()
                     .gap(px(4.))
                     .child(row().gap(px(8.)).child(who).child(small(when, false, cx)))
-                    .child(div().line_height(px(21.)).child(one.text.clone()))
+                    .child(div().line_height(px(21.)).says(one.text.clone()))
             });
             column().gap(px(10.)).children(lines.collect::<Vec<_>>())
         });
@@ -302,7 +302,7 @@ impl Threads {
             });
             row().child(
                 tool("hand-task", "", words, cx)
-                    .ml(px(-10.))
+                    .ms(px(-10.))
                     .disabled(self.busy)
                     .on_click(cx.listener(|this, _, window, cx| this.hand(None, window, cx)))
                     .named("hand-task"),
@@ -336,7 +336,7 @@ impl Threads {
             .children(queued)
             .children(self.draw_past(goal, task, cx))
             .children(said)
-            .children(error.map(|error| div().text_color(paint.error).child(error)))
+            .children(error.map(|error| div().text_color(paint.error).says(error)))
             .named("thread")
     }
     fn draw_said(
@@ -355,7 +355,7 @@ impl Threads {
             cx.text("projects.communication.openChat")
         );
         let way = tool("thread-room", "chat", words, cx)
-            .ml(px(-10.))
+            .ms(px(-10.))
             .on_click(move |_, window, cx| open(to.clone(), window, cx))
             .named("thread-room");
         let mut all = vec![row().child(way).into_any_element()];

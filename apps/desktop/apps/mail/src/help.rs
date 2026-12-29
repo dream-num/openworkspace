@@ -17,7 +17,7 @@ use ows_api::mail::{
     AiTimesSuggest, AiTimesSuggestInput, AiTimesSuggestOutput, DraftSave, DraftSaveInput,
 };
 use ows_ui::{
-    CallError, Calls, MEDIUM, Named, Paints, Route, When, Words,
+    CallError, Calls, MEDIUM, Named, Paints, Route, Sides, When, Words,
     parts::{Worded, bare, chip, column, glyph, icon_button, quiet, row, small_button, toast},
     pieces::star,
     workspace::open,
@@ -254,7 +254,7 @@ impl Help {
                             .min_w_0()
                             .text_size(px(14.))
                             .font_weight(MEDIUM)
-                            .child(title),
+                            .says(title),
                     )
                     .children(beside)
                     .child(away),
@@ -262,7 +262,7 @@ impl Help {
             .named(name)
     }
     fn failed(&self, reason: &SharedString, cx: &Context<Self>) -> Div {
-        div().text_color(cx.paint().error).child(reason.clone())
+        div().text_color(cx.paint().error).says(reason.clone())
     }
 
     fn draw_summary(&self, cx: &mut Context<Self>) -> Option<Div> {
@@ -277,10 +277,10 @@ impl Help {
                 let point = |words: &str| {
                     row()
                         .items_start()
-                        .pl(px(5.))
+                        .ps(px(5.))
                         .gap(px(8.))
                         .child(div().flex_none().child("\u{2022}"))
-                        .child(div().flex_1().min_w_0().child(words.to_owned()))
+                        .child(div().flex_1().min_w_0().says(words.to_owned()))
                 };
                 let bullets = summary.bullets.iter().map(|bullet| point(bullet));
                 let paint = cx.paint();
@@ -293,7 +293,7 @@ impl Help {
                         .gap(px(6.))
                         .rounded(px(8.))
                         .bg(paint.surface)
-                        .child(div().min_w_0().child(item.text.clone()))
+                        .child(div().min_w_0().says(item.text.clone()))
                         .children(more.into_iter().flatten().map(|more| meta(more, cx)))
                 });
                 let (bullets, todo): (Vec<_>, Vec<_>) = (bullets.collect(), todo.collect());
@@ -301,7 +301,7 @@ impl Help {
                     .then(|| quiet(cx.text("mail.ai.summary.actionItems"), cx).font_weight(MEDIUM));
                 Some(
                     card(cx)
-                        .child(summary.summary.clone())
+                        .says(summary.summary.clone())
                         .children(
                             (!bullets.is_empty()).then(|| column().gap(px(4.)).children(bullets)),
                         )
@@ -392,7 +392,7 @@ impl Help {
                         .child(quiet(about, cx))
                         .children((!slots.is_empty()).then(|| column().gap(px(6.)).children(slots)))
                         .children(none)
-                        .children(insert.map(|insert| row().justify_end().child(insert))),
+                        .children(insert.map(|insert| row().justify_to_end().child(insert))),
                 )
             }
         }
@@ -450,11 +450,11 @@ impl Help {
                                         .min_w_0()
                                         .text_size(px(14.))
                                         .font_weight(gpui::FontWeight::BOLD)
-                                        .child(one.label.clone()),
+                                        .says(one.label.clone()),
                                 )
                                 .children(tone),
                         )
-                        .child(one.text.clone())
+                        .says(one.text.clone())
                         .child(row().gap(px(6.)).child(write).child(save))
                 });
                 let all: Vec<_> = all.collect();
@@ -564,8 +564,8 @@ impl Render for Help {
             .relative()
             .gap(px(10.))
             .flex_none()
-            .pl(px(inset))
-            .pr(px(16.))
+            .ps(px(inset))
+            .pe(px(16.))
             .pb(px(12.))
             .child(row().flex_wrap().gap(px(8.)).children(asks).child(panel))
             .children(

@@ -24,7 +24,7 @@ use gpui_component::{
 pub use hold::margin;
 use hold::{Held, Motion, grid_of};
 use ows_ui::{
-    Calls, Loaded, Named, News, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, Named, News, Paints, Route, Sides, When, Words, Workspace,
     cut::cut,
     desk::{
         Frame, Grid, Laid, Put, Size, Step, Widget, card, edge, ground, moved, place_all,
@@ -575,7 +575,7 @@ impl Desk {
             .named("edit-layout");
         let kept = self.keep.kept.filter(|_| editing);
         let actions = row()
-            .ml_auto()
+            .ms_auto()
             .flex_none()
             .gap(px(8.))
             .children((!editing).then_some(duties))
@@ -609,7 +609,7 @@ impl Desk {
                     .text_size(px(if narrow { 20. } else { 26. }))
                     .line_height(px(if narrow { 22. } else { 38. }))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(cx.text("workbench.desk.title")),
+                    .says(cx.text("workbench.desk.title")),
             )
             .children(has_day.then(|| {
                 div()
@@ -657,7 +657,7 @@ impl Desk {
             .role(Role::Status)
             .aria_label(words.clone())
             .flex_none()
-            .mr(px(if self.wide > 520. { 6. } else { 0. }))
+            .me(px(if self.wide > 520. { 6. } else { 0. }))
             .gap(px(6.))
             .text_size(px(12.))
             .line_height(px(18.))
@@ -718,7 +718,7 @@ impl Desk {
                     PopupMenuItem::element(move |_, cx| {
                         menu_line()
                             .gap(px(16.))
-                            .child(div().flex_1().child(label.clone()))
+                            .child(div().flex_1().says(label.clone()))
                             .child(
                                 div()
                                     .text_size(px(12.))
@@ -919,7 +919,7 @@ impl Desk {
                 div()
                     .absolute()
                     .top(px(-4.))
-                    .right(px(-4.))
+                    .ends_at(px(-4.))
                     .block_mouse_except_scroll()
                     .when(!shows, |menu| {
                         menu.opacity(0.)
@@ -974,11 +974,11 @@ impl Desk {
         if !self.tiles.is_empty() {
             return Some(
                 empty
-                    .child(cx.text("workbench.desk.quiet"))
+                    .says(cx.text("workbench.desk.quiet"))
                     .named("nothing-now"),
             );
         }
-        let empty = empty.child(cx.text("workbench.desk.empty"));
+        let empty = empty.says(cx.text("workbench.desk.empty"));
         if self.editing {
             return Some(empty.named("no-widgets"));
         }

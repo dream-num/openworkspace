@@ -15,7 +15,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_client::dictation::fitted;
 use ows_ui::{
-    Calls, Named, Words, Workspace,
+    Calls, Named, Sides, Words, Workspace,
     parts::{column, icon_button, quiet, row, symbol},
     voice::{Clip, Dictated, Dictation, Recorded, Recorder},
 };
@@ -158,7 +158,7 @@ impl Composer {
                             .child(
                                 column()
                                     .flex_1()
-                                    .child(label.clone())
+                                    .says(label.clone())
                                     .child(quiet(help.clone(), cx)),
                             )
                             .child(div().size(px(18.)).children(chosen))

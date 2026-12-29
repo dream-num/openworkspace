@@ -28,6 +28,7 @@ use ows_ui::{
     Paints, When, Words, Workspace,
     parts::{confirm, toast},
     pick::Someone,
+    sides,
     surface::{Happened, Surface},
 };
 use std::{cell::Cell, rc::Rc};
@@ -661,7 +662,11 @@ impl Calendar {
             _ => return middle,
         };
         let width = bounds.size.width / across.max(1) as f32;
-        let left = bounds.left() + width * ((at % across.max(1)) as f32 + 0.5);
+        let along = width * ((at % across.max(1)) as f32 + 0.5);
+        let left = match sides::from_the_right() {
+            false => bounds.left() + along,
+            true => bounds.right() - along,
+        };
         point(left, middle.y)
     }
 

@@ -15,9 +15,10 @@ use gpui::{
     prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     palette::Paint,
     parts::{column, row, symbol},
+    sides,
 };
 use serde_json::Value;
 use std::{
@@ -112,7 +113,7 @@ impl Render for Carried {
             .text_color(paint.on_surface)
             .shadow_md()
             .child(symbol(self.icon).size(px(18.)))
-            .child(self.title.clone())
+            .says(self.title.clone())
     }
 }
 
@@ -426,6 +427,7 @@ pub fn state_colors(kind: &str, paint: &Paint) -> (Hsla, Hsla) {
 
 impl Render for Chart {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let _fixed = sides::fixed();
         let paint = cx.paint();
         let room = self.scroll.bounds().size.width;
         // How much there is of what is measured as on the page: at a smaller scale as much, only smaller.
@@ -446,6 +448,7 @@ impl Render for Chart {
         );
         div()
             .id("chart")
+            .text_left()
             .key_context("Chart")
             .track_focus(&self.focus)
             .tab_index(0)

@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words,
+    CallError, Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Worded, bare, button, column, failed, field, framed, glyph, quiet, row, small_button,
         waiting,
@@ -188,7 +188,7 @@ impl Asking {
                     .on_click(cx.listener(|this, _, _, cx| this.read_owned(cx)));
                 let words = div()
                     .text_color(paint.error)
-                    .child(cx.text("approvals.definition.failed"));
+                    .says(cx.text("approvals.definition.failed"));
                 let again = again.named("definitions-again");
                 Some(row().gap(px(6.)).child(words).child(again))
             }
@@ -270,7 +270,7 @@ impl Asking {
         }
     }
     fn draw_ends(&mut self, cx: &mut Context<Self>) -> Div {
-        let ends = row().w_full().justify_end().gap(px(10.));
+        let ends = row().w_full().justify_to_end().gap(px(10.));
         if let At::Write(paper) = &self.at {
             return paper.update(cx, |paper, cx| paper.draw_ends(ends, cx));
         }

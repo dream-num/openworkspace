@@ -6,10 +6,10 @@ use crate::{
     timeline::Timeline,
     wire::{Post, again, named},
 };
-use gpui::{AnyElement, Context, IntoElement, ParentElement, Window, prelude::*};
+use gpui::{AnyElement, Context, IntoElement, ParentElement, Window};
 use ows_api::{chat, translation};
 use ows_ui::{
-    Calls, Named, Words, Workspace,
+    Calls, Named, Sides, Words, Workspace,
     parts::{glyph, quiet, toast_problem},
 };
 
@@ -188,6 +188,6 @@ impl Timeline {
                 this.measure(&id, cx);
             }))
             .named("translation");
-        Some(gpui::div().flex().child(toggle).into_any_element())
+        Some(gpui::div().along().child(toggle).into_any_element())
     }
 }

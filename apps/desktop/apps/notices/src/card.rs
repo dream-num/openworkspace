@@ -32,7 +32,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Language, Named, Paints, When, Words, Workspace,
+    Calls, Language, Named, Paints, Sides, When, Words, Workspace,
     announce::{Comes, Teller},
     clear, open_link,
     parts::{
@@ -433,7 +433,7 @@ impl Card {
                     .gap_y(px(4.))
                     .children(
                         item.personal_agent.as_ref().map(|agent| {
-                            div().font_weight(ows_ui::MEDIUM).child(agent.name.clone())
+                            div().font_weight(ows_ui::MEDIUM).says(agent.name.clone())
                         }),
                     )
                     .child(small(source(language, item), cx).text_size(px(13.)))
@@ -497,7 +497,7 @@ impl Card {
                 .bg(paint.surface_container)
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(line)
+                .says(line)
         });
         column()
             .gap(px(8.))
@@ -508,7 +508,7 @@ impl Card {
                     .font_weight(FontWeight::BOLD)
                     .line_clamp(3)
                     .text_ellipsis()
-                    .child(title),
+                    .says(title),
             )
             .children(lines.into_iter().map(|line| {
                 div()
@@ -517,7 +517,7 @@ impl Card {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .text_color(paint.on_surface_variant)
-                    .child(line)
+                    .says(line)
             }))
             .children(counted)
     }
@@ -689,7 +689,7 @@ impl Card {
             Some(part) => {
                 let way_on = part.aside(window, cx);
                 let view = part.view();
-                let buttons = row().pt(px(4.)).gap(px(8.)).flex_wrap().justify_end();
+                let buttons = row().pt(px(4.)).gap(px(8.)).flex_wrap().justify_to_end();
                 let buttons = buttons.child(self.later(cx)).children(way_on);
                 vec![view.into_any_element(), buttons.into_any_element()]
             }
@@ -815,7 +815,7 @@ impl Render for Card {
                     over.flex()
                         .flex_col()
                         .top(top)
-                        .right(px(MARGIN))
+                        .ends_at(px(MARGIN))
                         .w(px(PRIVATE).min(room.width - px(2. * MARGIN)))
                         .max_h(room.height - top - px(MARGIN))
                         .border_1()
@@ -823,9 +823,9 @@ impl Render for Card {
                 } else {
                     over.top(px(44.))
                         .bottom_0()
-                        .right_0()
+                        .at_end()
                         .w(px(460.))
-                        .border_l_1()
+                        .border_s_1()
                 };
                 over.child(detail)
             }))

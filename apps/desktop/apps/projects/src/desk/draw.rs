@@ -11,7 +11,7 @@ use gpui::{
     App, Context, Div, ElementId, Hsla, Role, SharedString, Stateful, div, prelude::*, relative,
 };
 use ows_ui::{
-    Look, MEDIUM, Named, Route, Words,
+    Look, MEDIUM, Named, Route, Sides, Words,
     desk::{Tints, check, head, mixed, note, rings, rings_apart, says, shaded, title, u},
     look::over,
     open,
@@ -187,7 +187,7 @@ impl Progress {
             .aria_label(label)
             .tip(said)
             .flex_1()
-            .flex()
+            .along()
             .items_center()
             .when(frame.compact, Styled::justify_center)
             .gap(u(13.))
@@ -250,7 +250,7 @@ impl Progress {
                 .px(u(8.))
                 .mx(u(-8.))
                 .child(row().gap(u(11.)).child(dot.bg(tints.hue(at))).child(said))
-                .child(name.pl(u(21.)))
+                .child(name.ps(u(21.)))
         });
         let rows: Vec<_> = rows.collect();
         if frame.compact {
@@ -261,7 +261,7 @@ impl Progress {
                 .justify_between()
                 .gap(u(6.))
                 .children(rings)
-                .child(div().flex().flex_none().w_full().gap(u(2.)).children(rows))
+                .child(div().along().flex_none().w_full().gap(u(2.)).children(rows))
         } else {
             row()
                 .flex_1()
@@ -302,7 +302,7 @@ impl Progress {
             .min_h(u(44.))
             .gap(u(8.))
             // Where there is nothing to check, its words stand in line with those that have a check.
-            .when(mark.is_none() && !frame.compact, |next| next.pl(u(40.)))
+            .when(mark.is_none() && !frame.compact, |next| next.ps(u(40.)))
             .children(mark)
             .child(
                 leads(("next", at), plan(stand), frame.sample)
@@ -418,8 +418,8 @@ impl Progress {
                 .id(("mark", place))
                 .absolute()
                 .top(u((high - size) / 2.))
-                .left(relative(way))
-                .ml(u(high / 2. - way * high - size / 2.))
+                .starts_at(relative(way))
+                .ms(u(high / 2. - way * high - size / 2.))
                 .tip(mark.title)
                 .child(drawn)
         });
@@ -429,9 +429,9 @@ impl Progress {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left_0()
-                .right(relative(1. - share))
-                .mr(u((share - 1.) * high))
+                .at_start()
+                .ends_at(relative(1. - share))
+                .me(u((share - 1.) * high))
                 .rounded_full()
                 .bg(tone.solid)
         });
@@ -441,7 +441,7 @@ impl Progress {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(u(14.))
+                .starts_at(u(14.))
                 .child(says(percent(share), 1, 13., 18.))
                 .text_color(ink)
                 .font_weight(MEDIUM)

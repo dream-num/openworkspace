@@ -5,6 +5,7 @@ use crate::{
     checkbox::Checkbox,
     look::Paints,
     parts::{Named, column, lifted, row, waiting},
+    sides::Sides,
     who,
     workspace::Words,
 };
@@ -155,8 +156,8 @@ impl People {
                     div()
                         .pt(px(8.))
                         .pb(px(4.))
-                        .pl(px(16.))
-                        .pr(px(12.))
+                        .ps(px(16.))
+                        .pe(px(12.))
                         .text_color(paint.on_surface_variant)
                         .font_weight(crate::MEDIUM)
                         .children(named)
@@ -186,7 +187,7 @@ impl People {
                 .px(px(16.))
                 .py(px(8.))
                 .text_color(paint.on_surface_muted)
-                .child(cx.text(end))
+                .says(cx.text(end))
         });
         let list = column()
             .id("found")
@@ -199,7 +200,7 @@ impl People {
             .children(end);
         let list = div()
             .absolute()
-            .left_0()
+            .at_start()
             .w_full()
             .min_w(px(WIDE.0))
             .max_w(px(WIDE.1))
@@ -283,8 +284,8 @@ impl People {
             .relative()
             .flex_none()
             .h(px(44.))
-            .pl(px(16.))
-            .pr(px(12.))
+            .ps(px(16.))
+            .pe(px(12.))
             .gap(px(12.))
             .cursor_pointer()
             .hover(|line| line.bg(paint.state_hover))

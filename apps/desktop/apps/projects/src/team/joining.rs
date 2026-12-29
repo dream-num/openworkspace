@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, WindowExt, input::InputState};
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     parts::{Ask, column, field, pointed, quiet, row, toast},
     pick::choice_button,
@@ -270,7 +270,7 @@ impl Render for Begin {
             });
             column()
                 .gap(px(12.))
-                .pl(px(24.))
+                .ps(px(24.))
                 .child(field(
                     cx.text("projects.team.address"),
                     written(&self.address, "group-address", self.busy, cx),
@@ -306,7 +306,7 @@ impl Render for Begin {
                 div()
                     .relative()
                     .text_color(cx.paint().error)
-                    .child(cx.text("projects.team.duplicate"))
+                    .says(cx.text("projects.team.duplicate"))
                     .named("group-taken")
             }))
     }

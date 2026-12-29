@@ -13,7 +13,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words,
+    Loaded, Named, Paints, Route, Sides, When, Words,
     checkbox::Checkbox,
     formatted::formatted,
     lists,
@@ -136,7 +136,7 @@ impl Inbox {
         line.child(
             column()
                 .min_w_0()
-                .items_start()
+                .items_to_start()
                 .child(title)
                 .children(self.summed.then(|| self.draw_sums(cx))),
         )
@@ -289,14 +289,14 @@ impl Inbox {
         let strong = |words: SharedString| {
             div()
                 .font_weight(gpui::FontWeight::BOLD)
-                .child(words)
+                .says(words)
                 .into_any_element()
         };
-        let plain = |words: SharedString| div().min_w_0().child(words).into_any_element();
+        let plain = |words: SharedString| div().min_w_0().says(words).into_any_element();
         let name = item.requester.name.clone();
         let mut facts = vec![if item.kind == "definition" {
             let face = person(&item.requester.id, name.clone(), None, 22., cx);
-            row().gap(px(6.)).child(face).child(name).into_any_element()
+            row().gap(px(6.)).child(face).says(name).into_any_element()
         } else {
             plain(cx.text_with(
                 "approvals.detail.requester",
@@ -323,7 +323,7 @@ impl Inbox {
         facts.extend(step.map(|step| plain(step.into())));
         facts.extend(
             item.amount
-                .map(|sum| strong(money(sum, item.currency.as_deref(), cx))),
+                .map(|sum| strong(money(sum, item.currency.as_deref()))),
         );
         if item.kind != "definition" || !pending {
             facts.push(plain(dated(item.updated_at, cx).into()));
@@ -603,7 +603,7 @@ fn draw_nothing(inside: bool, cx: &App) -> Div {
             .text_size(px(size))
             .line_height(px(line))
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text(text))
+            .says(cx.text(text))
     };
     let nothing = if inside {
         nothing
@@ -616,7 +616,7 @@ fn draw_nothing(inside: bool, cx: &App) -> Div {
                 div()
                     .text_size(px(16.))
                     .line_height(px(24.))
-                    .child(cx.text("approvals.inbox.pendingHint")),
+                    .says(cx.text("approvals.inbox.pendingHint")),
             )
     } else {
         nothing

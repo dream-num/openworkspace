@@ -16,7 +16,7 @@ use ows_api::{
     rtc::{CallList, CallListInput, call_list::Call},
 };
 use ows_ui::{
-    Calls as _, Loaded, Named, Paints, When, Words, Workspace,
+    Calls as _, Loaded, Named, Paints, Sides, When, Words, Workspace,
     parts::{
         Waits, Worded, button, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
         small_button, symbol, toast_problem, waiting_rows,
@@ -359,7 +359,7 @@ impl Render for Calls {
         }
         place
             .child(self.draw_field(cx))
-            .child(list_head(cx).child(cx.text("meet.calls.history")))
+            .child(list_head(cx).says(cx.text("meet.calls.history")))
             .child(div().flex_1().min_h_0().child(self.draw_recent(cx)))
     }
 }

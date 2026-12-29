@@ -18,7 +18,7 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     look::over,
     parts::{Worded, column, icon_button, row, small_button, symbol},
     tip::Tip,
@@ -74,7 +74,7 @@ impl Chart {
             .line_height(self.at(20.))
             .font_weight(ows_ui::MEDIUM)
             .text_color(cx.paint().on_surface_variant)
-            .child(cx.text(label))
+            .says(cx.text(label))
     }
 
     /// All of the chart, or the choice that is shown alone with the way that leads to it.
@@ -255,7 +255,7 @@ impl Chart {
                     .pb(self.at(8.))
                     .text_size(self.at(12.))
                     .text_color(cx.paint().on_surface_variant)
-                    .child(cx.text_with("flows.chart.folded", &count))
+                    .says(cx.text_with("flows.chart.folded", &count))
                     .child(fold),
             );
         }
@@ -298,7 +298,7 @@ impl Chart {
             .relative()
             .w_full()
             .h(self.at(36.))
-            .justify_end()
+            .justify_to_end()
             .items_center()
             .child(above)
             .child(fold);
@@ -311,7 +311,7 @@ impl Chart {
                 row().items_stretch().w_full().gap(gap).children(
                     paths
                         .into_iter()
-                        .map(|path| div().flex().flex_1().min_w_0().child(path)),
+                        .map(|path| div().along().flex_1().min_w_0().child(path)),
                 )
             } else {
                 column().w_full().gap(gap).children(paths)
@@ -327,11 +327,11 @@ impl Chart {
         let (ink, round) = (self.ink(cx), self.at(12.));
         let bracket = div()
             .absolute()
-            .left(relative(0.25))
-            .right(relative(0.25))
+            .starts_at(relative(0.25))
+            .ends_at(relative(0.25))
             .mx(self.at(-5.))
-            .border_l(self.at(2.))
-            .border_r(self.at(2.))
+            .border_s(self.at(2.))
+            .border_e(self.at(2.))
             .border_color(ink);
         let bracket = match above {
             true => bracket
@@ -374,8 +374,8 @@ impl Chart {
         row()
             .absolute()
             .top(self.at(-15.))
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .justify_center()
             .child(fold)
     }
@@ -461,7 +461,7 @@ impl Chart {
                         .line_height(self.at(16.))
                         .font_weight(ows_ui::MEDIUM)
                         .text_color(cx.paint().primary)
-                        .child(cx.text("flows.condition.matched")),
+                        .says(cx.text("flows.condition.matched")),
                 )
             })
     }
@@ -474,7 +474,7 @@ impl Chart {
             .text_size(self.at(12.))
             .line_height(self.at(16.))
             .text_color(cx.paint().on_surface_variant)
-            .child(words)
+            .says(words)
     }
 
     /// The choice the flow ends with, and under it the last step of each of its paths. Nothing comes after them and
@@ -537,7 +537,7 @@ impl Chart {
                 .child(self.card(&node.pointer, Some(node), shown, cx).mt_auto())
                 .named(format!("end {}", end.name));
             div()
-                .flex()
+                .along()
                 .min_w_0()
                 .map(|place| match alone {
                     true => place.w_full(),
@@ -573,7 +573,7 @@ impl Chart {
             .text_size(self.at(12.))
             .line_height(self.at(16.))
             .font_weight(ows_ui::MEDIUM)
-            .child(words)
+            .says(words)
     }
 
     /// Around steps that belong to the one at their top.
@@ -604,7 +604,7 @@ impl Chart {
             .line_height(self.at(16.))
             .text_color(cx.paint().on_surface_variant)
             .child(line())
-            .child(div().min_w_0().text_center().child(cx.text(label)))
+            .child(div().min_w_0().text_center().says(cx.text(label)))
             .child(line())
     }
 
@@ -686,7 +686,7 @@ impl Chart {
                         .line_height(self.at(20.))
                         .font_weight(ows_ui::MEDIUM)
                         .whitespace_nowrap()
-                        .child(label.clone()),
+                        .says(label.clone()),
                 )
             });
         // The sign is small, but all of the gap takes a click and a step that is let go.
@@ -756,9 +756,9 @@ impl Chart {
                         .text_color(paint.on_surface_variant)
                         .child(symbol("add").size(self.at(20.))),
                 )
-                .child(cx.text("flows.chart.chooseStep"))
+                .says(cx.text("flows.chart.chooseStep"))
                 .on_click(cx.listener(move |_, _, _, cx| cx.emit(Act::Insert(slot.clone())))),
-            false => card.child(cx.text("flows.chart.noSteps")),
+            false => card.says(cx.text("flows.chart.noSteps")),
         };
         let finding = problem.map(|problem| {
             div()
@@ -769,7 +769,7 @@ impl Chart {
                 .text_size(self.at(14.))
                 .line_height(self.at(20.))
                 .text_color(paint.error)
-                .child(problem.said)
+                .says(problem.said)
         });
         let is_open = self.inserting.is_some();
         div()

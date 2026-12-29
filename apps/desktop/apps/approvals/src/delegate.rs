@@ -24,7 +24,7 @@ use gpui_component::{
 use jiff::{ToSpan, civil::Date};
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Route, When, Words,
+    Calls, Loaded, Named, Off, Paints, Route, Sides, When, Words,
     checkbox::Checkbox,
     money::money,
     open,
@@ -47,7 +47,7 @@ pub fn ask(about: Entity<About>, window: &mut Window, cx: &mut App) {
             .named("close-delegations");
         framed(dialog, cx.text("approvals.delegation.title"), 640.)
             .child(page.clone())
-            .footer(row().w_full().justify_end().child(close))
+            .footer(row().w_full().justify_to_end().child(close))
     });
 }
 
@@ -585,7 +585,7 @@ impl Delegations {
             .or(one.template_name.clone())
             .unwrap_or(one.template_id.clone());
         let most = one.max_amount.map(|most| {
-            let most = money(most, Some(one.currency.as_deref().unwrap_or("USD")), cx);
+            let most = money(most, Some(one.currency.as_deref().unwrap_or("USD")));
             cx.text_with(
                 "approvals.delegation.limitLabel",
                 &[("amount", most.as_ref().into())],

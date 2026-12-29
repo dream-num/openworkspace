@@ -32,7 +32,7 @@ use ows_client::{
     api::{Answer, Refused},
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words, Workspace,
+    Calls, Named, Paints, Route, Sides, When, Words, Workspace,
     cards::tell,
     form::{Choice, Form, Given, ask, ask_either, choices},
     open,
@@ -435,7 +435,7 @@ pub fn steps(
         .children(button)
         .children(after)
         .children(done)
-        .child(div().ml_auto().child(more.named(format!("steps {topic}"))))
+        .child(div().ms_auto().child(more.named(format!("steps {topic}"))))
         .into_any_element()
 }
 

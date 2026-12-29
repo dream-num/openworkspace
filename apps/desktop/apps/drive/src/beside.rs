@@ -12,7 +12,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     edge::Limits,
     parts::{
         SIDE, button, column, glyph, heading, icon_button, long_menu, main_head, menu_item, row,
@@ -81,7 +81,7 @@ impl Drive {
             .min_w_0()
             .h_full()
             .bg(cx.paint().surface)
-            .when(open.places, |list| list.border_l_1().border_color(line))
+            .when(open.places, |list| list.border_s_1().border_color(line))
             .child(self.draw_short_head(open.places, cx))
             .children(self.draw_over(cx))
             .child(div().flex_1().min_h_0().child(self.draw_files(cx)))
@@ -112,8 +112,8 @@ impl Drive {
             .dropdown_menu(move |menu, window, cx| places_menu(long_menu(menu, window), &view, cx));
         let new = icon_button("new", "add", cx.text("drive.new"))
             .dropdown_menu(move |menu, window, cx| menus::new_files(menu, &make, window, cx));
-        head.pl(px(8.))
-            .pr(px(8.))
+        head.ps(px(8.))
+            .pe(px(8.))
             .child(
                 row().flex_1().min_w_0().child(
                     div()

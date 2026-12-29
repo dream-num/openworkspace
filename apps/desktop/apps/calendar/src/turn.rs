@@ -13,7 +13,7 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace, open,
+    Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{
         Worded, check, icon_button, main_head, menu_choice, menu_item, menu_line, row,
         small_button, symbol, tiny_icon_button,
@@ -149,8 +149,8 @@ impl Calendar {
                 .relative()
                 .gap(px(4.))
                 .h(px(28.))
-                .pl(px(10.))
-                .pr(px(2.))
+                .ps(px(10.))
+                .pe(px(2.))
                 .rounded_full()
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
@@ -233,7 +233,7 @@ impl Calendar {
                                 menu_line()
                                     .w(px(190.))
                                     .justify_between()
-                                    .child(text.clone())
+                                    .says(text.clone())
                                     .child(
                                         div()
                                             .text_size(px(11.))
@@ -342,7 +342,7 @@ impl Calendar {
                 .bg(paint.warning_container)
                 .text_color(paint.on_warning_container)
                 .child(symbol("info").flex_none().size(px(18.)))
-                .child(div().flex_1().min_w_0().child(text))
+                .child(div().flex_1().min_w_0().says(text))
                 .named("trouble"),
         )
     }

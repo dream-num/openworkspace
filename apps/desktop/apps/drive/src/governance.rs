@@ -19,7 +19,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Words,
+    Calls, Loaded, Named, Sides, Words,
     fields::{Offer, hint, problem, select, tick},
     parts::{Waits, Worded, column, field, icon_button, row, small_button},
     pick::{Chosen, People},
@@ -421,7 +421,7 @@ impl Governance {
             .map(|pickers| pickers[usize::from(rule == Rule::Publish)].clone());
         column()
             .gap(px(6.))
-            .child(div().child(cx.text("drive.teamDrives.governance.designatedApprovers")))
+            .child(div().says(cx.text("drive.teamDrives.governance.designatedApprovers")))
             .children(lines)
             .children(picker.map(|picker| {
                 div()

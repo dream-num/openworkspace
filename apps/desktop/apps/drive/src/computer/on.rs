@@ -19,7 +19,7 @@ use ows_sync::{
     run::Shown,
 };
 use ows_ui::{
-    Named, Paints, Route, When, Words,
+    Named, Paints, Route, Sides, When, Words,
     cards::{block, lines},
     open,
     parts::{
@@ -104,7 +104,7 @@ impl SyncFolder {
                             .min_w_0()
                             .gap(px(2.))
                             .child(heading(title))
-                            .children(lead.map(|lead| div().child(lead)))
+                            .children(lead.map(|lead| div().says(lead)))
                             .child(quiet(short(&shown.folder), cx).truncate())
                             .named(format!("state {}", name(&shown.status.state))),
                     )
@@ -249,7 +249,7 @@ impl SyncFolder {
                     .min_w_0()
                     .gap(px(8.))
                     .child(heading(asked.title))
-                    .child(asked.lead)
+                    .says(asked.lead)
                     .when(!some.is_empty(), |asked| {
                         asked.child(column().gap(px(4.)).children(some))
                     })
@@ -501,7 +501,7 @@ impl SyncFolder {
             .child(
                 row()
                     .flex_wrap()
-                    .pl(px(TILE + 12.))
+                    .ps(px(TILE + 12.))
                     .pb(px(10.))
                     .gap(px(8.))
                     .children(answers),

@@ -6,7 +6,7 @@ use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElemen
 use ows_api::identity::{DesktopReport, DesktopReportInput};
 use ows_computer::reports::Report;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{Waits, button, column, glyph, quiet, row, toast, toast_problem},
 };
 use url::Url;
@@ -96,7 +96,7 @@ pub(crate) fn written(report: &Report, height: f32, cx: &App) -> impl IntoElemen
         .text_size(px(11.))
         .line_height(px(16.))
         .overflow_y_scrollbar()
-        .children(lines.into_iter().map(|line| div().child(line)))
+        .children(lines.into_iter().map(|line| div().says(line)))
 }
 
 impl Render for Ask {
@@ -104,7 +104,7 @@ impl Render for Ask {
         let connected = Workspace::try_of(cx).is_some();
         column()
             .gap(px(14.))
-            .child(cx.text("shell.report.lead"))
+            .says(cx.text("shell.report.lead"))
             .child(written(&self.report, 240., cx))
             .child(quiet(cx.text("shell.report.public"), cx))
             .child(

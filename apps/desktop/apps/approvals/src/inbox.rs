@@ -538,9 +538,7 @@ fn draw_asked(item: &HubItem, cx: &App) -> Div {
     let version = item
         .file_version_number
         .map(|version| cx.text_with("approvals.fileVersion", &[("version", version.into())]));
-    let sum = item
-        .amount
-        .map(|sum| money(sum, item.currency.as_deref(), cx));
+    let sum = item.amount.map(|sum| money(sum, item.currency.as_deref()));
     let facts = [Some(item.requester.name.clone().into()), version, sum];
     let facts: Vec<_> = facts.into_iter().flatten().collect();
     let facts = facts.join(" \u{b7} ");

@@ -1,7 +1,7 @@
 //! A page of the organization's administration an answer leads to, or the request to another administrator that the
 //! person sends themselves (`AdminReview` in `modules/copilot/client/Conversation.tsx`). Nothing is changed from here.
 
-use crate::{notices::head, panel::dated, said::chip};
+use crate::{notices::head, said::chip};
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Subscription, Window, div, prelude::*, px,
@@ -16,7 +16,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Language, Named, Paints, Route, When, Words,
+    Calls, Named, Paints, Route, Sides, When, Words,
     markdown::markdown,
     open_link,
     parts::{Waits, bare, button, column, row},
@@ -62,17 +62,7 @@ pub struct Review {
 
 /// A time to the second, as the page's `displayDateTime` writes it.
 pub fn exactly(at: i64, cx: &App) -> String {
-    let clock = cx.clock();
-    let at = clock.at(at);
-    let day = dated(&at.date().to_string(), cx);
-    let time = match clock.twelve_hours {
-        true => at.strftime("%-I:%M:%S %p").to_string(),
-        false => at.strftime("%H:%M:%S").to_string(),
-    };
-    match cx.language() {
-        Language::English => format!("{day}, {time}"),
-        Language::Chinese => format!("{day} {time}"),
-    }
+    cx.clock().exact(at)
 }
 
 impl Review {
@@ -230,7 +220,7 @@ impl Review {
         let look = chip("review-request", cx)
             .role(Role::Link)
             .aria_label(cx.text("copilot.ask.open"))
-            .child(cx.text("copilot.ask.open"))
+            .says(cx.text("copilot.ask.open"))
             .on_click(move |_, window, cx| open_link(&link, window, cx));
         let look = look.named("review-request").into_any_element();
         words.into_iter().chain([look]).collect()
@@ -242,7 +232,7 @@ fn said(words: SharedString) -> impl IntoElement {
         .id("review-state")
         .relative()
         .role(Role::Status)
-        .child(words)
+        .says(words)
         .named("review-state")
 }
 

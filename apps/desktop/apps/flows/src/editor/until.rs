@@ -16,7 +16,7 @@ use gpui_component::{
 };
 use jiff::civil::{Date, DateTime, Time};
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     parts::{row, symbol},
     pick::date_field,
 };
@@ -174,13 +174,13 @@ impl Editor {
             .w_full()
             .h(px(FIELD))
             // The parts of the time have a little room of their own.
-            .pl(px(INSET - 6.))
+            .ps(px(INSET - 6.))
             .text_size(px(14.))
             .rounded(px(ROUND))
             // Without a day it waits: its letters say so, on the ground of every field.
             .bg(paint.surface)
             .border_color(line(clock.focus_handle(cx).is_focused(window)));
-        let sign = row().absolute().top_0().right(px(INSET)).h_full();
+        let sign = row().absolute().top_0().ends_at(px(INSET)).h_full();
         let sign = sign.child(symbol("schedule").size(px(18.)));
         let timed = div().relative().flex_1().w_0().child(field);
         let timed = timed.when(editable, |timed| timed.child(sign));

@@ -13,7 +13,7 @@ use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         Pressed, Waits, Worded, button, column, field, glyph, heading, main_head, quiet, row,
         small_button, tonal,
@@ -223,7 +223,7 @@ impl Designer {
                     .text_size(px(18.))
                     .line_height(px(24.))
                     .font_weight(gpui::FontWeight::BOLD)
-                    .child(cx.text(now)),
+                    .says(cx.text(now)),
             )
             .child(
                 button("setup")
@@ -257,21 +257,21 @@ impl Designer {
                         .text_color(paint.primary)
                         .hover(|line| line.bg(paint.state_hover)),
                 })
-                .child(words)
+                .says(words)
                 .on_click(cx.listener(move |this, _, _, cx| this.go(name, cx)))
                 .named(format!("part {name}"))
         });
         let places: Vec<_> = places.collect();
-        let (line, all) = (paint.outline_variant, div().flex().flex_none().gap(px(4.)));
+        let (line, all) = (paint.outline_variant, div().along().flex_none().gap(px(4.)));
         match beside {
             true => all
                 .flex_col()
                 .w(px(162.))
                 .mt(px(16.))
                 .mb(px(16.))
-                .pl(px(16.))
-                .pr(px(12.))
-                .border_r_1()
+                .ps(px(16.))
+                .pe(px(12.))
+                .border_e_1()
                 .border_color(line)
                 .children(places),
             false => all

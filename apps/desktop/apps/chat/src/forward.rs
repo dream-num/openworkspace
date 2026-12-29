@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Waits, button, column, field, quiet, row, tiny_icon_button},
 };
@@ -201,11 +201,11 @@ impl Forward {
             row()
                 .relative()
                 .gap(px(4.))
-                .pl(px(10.))
-                .pr(px(2.))
+                .ps(px(10.))
+                .pe(px(2.))
                 .rounded(px(14.))
                 .bg(paint.surface_container_high)
-                .child(one.name.clone())
+                .says(one.name.clone())
                 .child(
                     tiny_icon_button(
                         SharedString::from(format!("drop {at}")),
@@ -268,7 +268,7 @@ impl Forward {
             .iter()
             .enumerate()
             .map(|(at, place)| {
-                let head = div().font_weight(ows_ui::MEDIUM).child(place.name.clone());
+                let head = div().font_weight(ows_ui::MEDIUM).says(place.name.clone());
                 let frame = column()
                     .relative()
                     .gap(px(6.))
@@ -279,12 +279,12 @@ impl Forward {
                     .child(head);
                 if let Some(sent) = self.sent.as_ref().and_then(|sent| sent.get(at)) {
                     let words = cx.text(&format!("chat.forward.{}", sent.state));
-                    return frame.child(words).named(format!("forward {}", sent.state));
+                    return frame.says(words).named(format!("forward {}", sent.state));
                 }
                 if let Some(refusal) = &place.refusal {
                     let words = cx.text(&format!("chat.forward.refusal.{refusal}"));
                     return frame
-                        .child(div().text_color(paint.error).child(words))
+                        .child(div().text_color(paint.error).says(words))
                         .named("forward refusal");
                 }
                 let files = place.files.iter().map(|file| {
@@ -339,7 +339,7 @@ impl Forward {
                             .clone()
                             .map(|author| quiet(author, cx)),
                     )
-                    .child(div().child(place.text.clone()))
+                    .child(div().says(place.text.clone()))
                     .children(files)
                     .named(format!("destination {}", place.name))
             });
@@ -366,7 +366,7 @@ impl Render for Forward {
             div()
                 .relative()
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("form-problem")
         });
         let done = self.sent.is_some();
@@ -406,7 +406,7 @@ impl Render for Forward {
         });
         column().gap(px(14.)).child(body).children(problem).child(
             row()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .children(edit)
                 .child(close)

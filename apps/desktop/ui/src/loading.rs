@@ -4,6 +4,7 @@
 use crate::{
     look::{Look, Paints},
     palette::Paint,
+    sides::Sides,
     workspace::Words,
 };
 use gpui::{
@@ -146,16 +147,16 @@ impl RenderOnce for Bar {
             .absolute()
             .top_0()
             .h_full()
-            .flex()
+            .along()
             .rounded_full()
             .overflow_hidden()
             .children(pieces);
         let line = if still {
-            line.left_0().w_full().into_any_element()
+            line.at_start().w_full().into_any_element()
         } else {
             line.with_animation("runs", Animation::new(SWEEP).repeat(), |line, way| {
                 let (left, wide) = sweep(way);
-                line.left(relative(left)).w(relative(wide))
+                line.starts_at(relative(left)).w(relative(wide))
             })
             .into_any_element()
         };
@@ -165,8 +166,8 @@ impl RenderOnce for Bar {
             .aria_label(cx.text("ui.loading"))
             .absolute()
             .top_0()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .h(px(HIGH))
             .overflow_hidden()
             .bg(track.opacity(0.1))
@@ -200,7 +201,7 @@ impl RenderOnce for Shapes {
             let color = ink.opacity(0.08 * share);
             let line = |wide: f32| div().h(px(8.)).w(relative(wide)).rounded_full().bg(color);
             div()
-                .flex()
+                .along()
                 .w(relative(wide))
                 .gap(px(12.))
                 .child(div().flex_none().size(px(28.)).rounded(px(4.)).bg(color))
@@ -211,7 +212,7 @@ impl RenderOnce for Shapes {
                         .flex_1()
                         .justify_center()
                         .gap(px(8.))
-                        .pr(px(12.))
+                        .pe(px(12.))
                         .child(line(0.45))
                         .child(line(0.76)),
                 )

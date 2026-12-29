@@ -12,7 +12,7 @@ use gpui_component::{
     input::{Escape, InputEvent, InputState},
 };
 use ows_ui::{
-    Named, Paints, Words as _,
+    Named, Paints, Sides, Words as _,
     parts::{icon_button, quiet, row, small_input},
     work,
     written::seeks,
@@ -230,7 +230,7 @@ impl Pages {
         let bar = row()
             .absolute()
             .top(px(12.))
-            .right(px(20.))
+            .ends_at(px(20.))
             .gap(px(4.))
             .p(px(6.))
             .rounded(px(8.))

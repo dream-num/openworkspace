@@ -20,11 +20,12 @@ use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_api::{chat, todos};
 use ows_client::{Api, transfer};
 use ows_ui::{
-    Calls, Language, Named, Paints, When, Words, Workspace, enter, open, open_link,
+    Calls, Named, Paints, Sides, When, Words, Workspace, enter, open, open_link,
     parts::{Parts, Worded, column, large, quiet, row, small_button, symbol, tiny_button},
     people,
     tip::Tip,
     voice::Player,
+    when::Form,
 };
 use std::collections::HashMap;
 
@@ -41,14 +42,9 @@ pub fn from_to(start: Option<&str>, end: Option<&str>, cx: &App) -> Option<Strin
     let start = moment(start?)?;
     let clock = cx.clock();
     let day = clock.at(start).date();
-    let weekday = clock.weekday(day.weekday(), false);
     // A meeting is soon. Its weekday says of which year it is.
-    let this_year = day.with().year(clock.now().year()).build().unwrap_or(day);
-    let day = match cx.language() {
-        Language::English => format!("{weekday}, {}, ", clock.date_of(this_year)),
-        _ => format!("{}{weekday} ", clock.date_of(this_year)),
-    };
-    let from = format!("{day}{}", clock.time(start));
+    let day = clock.say(day, Form::WeekdayDay);
+    let from = clock.beside(&day, &clock.time(start));
     Some(match end.and_then(moment) {
         Some(end) => format!("{from} \u{2013} {}", clock.time(end)),
         None => from,
@@ -179,7 +175,7 @@ pub fn call(post: &Post, notice: &Notice, layout: &Layout, cx: &App) -> AnyEleme
     };
     let said = column()
         .min_w_0()
-        .child(div().font_weight(ows_ui::MEDIUM).child(words))
+        .child(div().font_weight(ows_ui::MEDIUM).says(words))
         .children(address.map(|address| small(address.into()).max_w(px(206.)).truncate()));
     let body = row()
         .relative()
@@ -220,10 +216,10 @@ pub fn call(post: &Post, notice: &Notice, layout: &Layout, cx: &App) -> AnyEleme
     // It stands where the messages stand, though nobody wrote it.
     column()
         .w_full()
-        .items_start()
+        .items_to_start()
         .gap(px(4.))
-        .pl(px(layout.words()))
-        .pr(px(layout.edge))
+        .ps(px(layout.words()))
+        .pe(px(layout.edge))
         .py(px(8.))
         .child(head)
         .child(body.named(format!("call {state}")))
@@ -306,7 +302,7 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
                 .px(px(10.))
                 .text_color(paint.on_surface_variant.opacity(0.6))
                 .tip(waits)
-                .child(cx.text("chat.join"))
+                .says(cx.text("chat.join"))
                 .into_any_element()
         }
     };
@@ -483,16 +479,16 @@ impl Timeline {
         let line = row()
             .relative()
             .min_h(px(44.))
-            .pl(px(4.))
-            .pr(px(14.))
+            .ps(px(4.))
+            .pe(px(14.))
             .py(px(4.))
             .rounded_full()
             .bg(paint.surface_container)
             .child(player.clone());
-        let said = shows.then(|| div().child(post.text.clone()));
+        let said = shows.then(|| div().says(post.text.clone()));
         Some(
             column()
-                .items_start()
+                .items_to_start()
                 .gap(px(4.))
                 .child(line.named("voice"))
                 .children(words)
@@ -688,11 +684,11 @@ impl Timeline {
             .relative()
             .gap(px(4.))
             .rounded(px(4.))
-            .pl(px(6.))
+            .ps(px(6.))
             .bg(cx.paint().surface_container)
             .text_color(cx.paint().on_surface_variant)
             .child(sign)
-            .child(chip.pl_0());
+            .child(chip.ps(px(0.)));
         Some(line.named("fades").into_any_element())
     }
 }

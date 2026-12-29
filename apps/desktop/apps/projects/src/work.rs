@@ -173,7 +173,7 @@ impl Work {
         let word = |id: &str| label(id, cx);
         let says = Says {
             word: &word,
-            days: &|first, last| span_of(first, last, cx.language()),
+            days: &|first, last| span_of(first, last, cx.clock().format()),
         };
         let tasks = &self.tasks;
         let model = Model::new(&self.current, &self.table, tasks, &says, &me(cx), today);

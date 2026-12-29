@@ -34,7 +34,7 @@ impl Ask {
             Some(figure) => Some((figure.value.clone().into(), figure.label.clone().into())),
             None => amounts
                 .and_then(|amounts| amounts.first())
-                .map(|amount| (read_amount(amount, cx), source.clone())),
+                .map(|amount| (read_amount(amount), source.clone())),
         };
         let told = effect
             .and_then(|effect| effect.because.as_ref())
@@ -189,18 +189,14 @@ fn amount_of(written: &str) -> Option<(String, String)> {
     Some((code, number))
 }
 /// An amount as a reader writes it. Anything that has more than one reading stays as it was written.
-fn read_amount(written: &str, cx: &App) -> SharedString {
+fn read_amount(written: &str) -> SharedString {
     let Some((code, number)) = amount_of(written) else {
         return written.to_owned().into();
     };
-    let (whole, after) = number.split_once('.').unwrap_or((&number, ""));
-    let after = after.trim_end_matches('0');
-    if after.len() <= 2 {
-        return money::money(number.parse().unwrap_or_default(), Some(&code), cx);
-    }
     // A price of a very small thing keeps every digit.
-    let sum = money::money(whole.parse().unwrap_or_default(), Some(&code), cx);
-    format!("{}.{after}", sum.strip_suffix(".00").unwrap_or(&sum)).into()
+    let after = number.split_once('.').map_or("", |(_, after)| after);
+    let places = after.trim_end_matches('0').len();
+    money::money_with(number.parse().unwrap_or_default(), &code, places).into()
 }
 
 /// The made-up decisions of the dialogs.
@@ -228,7 +224,7 @@ pub fn samples(cx: &App) -> Vec<Ask> {
                 ..Default::default()
             }
         };
-    let budget = money::money(48_000., Some("USD"), cx);
+    let budget = money::money(48_000., Some("USD"));
     let budget: SharedString = budget.trim_end_matches(".00").to_owned().into();
     let known = |id: &str| cx.text(&format!("notices.detail.defaultText.{id}"));
     vec![

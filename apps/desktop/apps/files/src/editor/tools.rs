@@ -20,7 +20,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{column, row, wide},
     tip::Tip,
 };
@@ -187,7 +187,7 @@ impl Editor {
         let side: Vec<_> = side.iter().map(|tool| self.tool_button(tool, cx)).collect();
         let side = row()
             .flex_none()
-            .ml(px(4.))
+            .ms(px(4.))
             .children(side)
             .when(has_side, |side| side.child(upright(4., cx)))
             .child(self.hides_menus(cx));
@@ -208,7 +208,7 @@ impl Editor {
 
     /// The search of the menus: a field that opens where it is pressed.
     fn find(&self, cx: &mut Context<Self>) -> AnyElement {
-        let place = div().relative().flex_none().mr(px(4.));
+        let place = div().relative().flex_none().me(px(4.));
         if let Some(find) = self.finding() {
             return place
                 .child(find)
@@ -343,7 +343,7 @@ impl Editor {
                     div()
                         .absolute()
                         .bottom(px(2.))
-                        .left(px(7.))
+                        .starts_at(px(7.))
                         .w(px(16.))
                         .h(px(3.))
                         .rounded(px(1.5))
@@ -382,7 +382,7 @@ impl Editor {
                     let both = text.is_some() && picture.is_some();
                     let button = button.min_w(px(30.)).map(|button| match (both, arrow) {
                         (true, _) => button.px(px(10.)),
-                        (false, true) => button.pl(px(3.)).pr(px(6.)),
+                        (false, true) => button.ps(px(3.)).pe(px(6.)),
                         (false, false) => button,
                     });
                     let button = button.child(
@@ -440,7 +440,7 @@ impl Editor {
         let open = self.is_open(&at);
         let main = button
             .w(px(28.))
-            .rounded_r_none()
+            .rounded_e(px(0.))
             .children(self.picture(icon, stand, 20., cx));
         let more = SharedString::from(format!("{id} more"));
         let face = Face {
@@ -453,7 +453,7 @@ impl Editor {
         let arrow = quiet_button(more.clone(), face, cx)
             .w(px(22.))
             .h(px(28.))
-            .rounded_l_none()
+            .rounded_s(px(0.))
             .disabled(off)
             .child(caret());
         let arrow = tipped(arrow, label, None, open).named(more);
@@ -516,13 +516,13 @@ impl Editor {
         let text = div()
             .text_size(px(14.))
             .line_height(px(20.))
-            .child(tool.label.clone());
+            .says(tool.label.clone());
         let picture = self.picture(icon, &stand, 18., cx);
         let main = lined(self.face(tool, &stand, true, cx))
             .font_weight(FontWeight::NORMAL)
-            .pl(px(12.))
-            .pr(px(if splits { 10. } else { 12. }))
-            .when(primary, |main| main.rounded_r_none())
+            .ps(px(12.))
+            .pe(px(if splits { 10. } else { 12. }))
+            .when(primary, |main| main.rounded_e(px(0.)))
             .child(row().gap(px(8.)).children(picture).child(text));
         if !splits {
             return Some(self.presses(main, &id, cx).into_any_element());
@@ -542,8 +542,8 @@ impl Editor {
         };
         let arrow = lined(quiet_button(more.clone(), face, cx))
             .w(px(28.))
-            .ml(px(-1.))
-            .rounded_l_none()
+            .ms(px(-1.))
+            .rounded_s(px(0.))
             .when(open, |arrow| arrow.bg(paint.state_hover))
             .disabled(off)
             .child(small_caret(18.));

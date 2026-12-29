@@ -18,7 +18,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
 };
 use ows_ui::{
-    Calls, Named, Off, Paints, Words,
+    Calls, Named, Off, Paints, Sides, Words,
     parts::{button, glyph, input},
 };
 use serde_json::{Map, json};
@@ -148,7 +148,7 @@ impl Responses {
             .child(
                 beside()
                     .relative()
-                    .justify_end()
+                    .justify_to_end()
                     .child(save.named("save-grades"))
                     .child(release.named("release-grades")),
             )

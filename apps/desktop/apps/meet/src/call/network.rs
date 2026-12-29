@@ -10,7 +10,7 @@ use gpui_component::Disableable;
 use ows_api::rtc::{NetworkCheck as Check, NetworkCheckInput};
 use ows_calls::network::{How, Item, Offered, Report, Ways};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     cards::{Tone, state},
     fields::problem,
     parts::{Ask, Worded, column, glyph, quiet, row, small_button, switch, waiting_rows},
@@ -131,7 +131,7 @@ impl NetworkCheck {
                         div()
                             .min_w_0()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text(&format!("meet.network.item.{}", item.id))),
+                            .says(cx.text(&format!("meet.network.item.{}", item.id))),
                     )
                     .child(state),
             )

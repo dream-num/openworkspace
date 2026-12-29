@@ -17,7 +17,7 @@ use gpui_component::{
 };
 use ows_api::forms::{AiDraft, AiDraftInput, FormCreate, FormCreateInput};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, Words,
+    Calls, MEDIUM, Named, Paints, Route, Sides, Words,
     checkbox::Checkbox,
     parts::{Waits, button, column, framed, row, small_button},
 };
@@ -84,7 +84,7 @@ pub(crate) fn ask(
             row()
                 .w_full()
                 .gap(px(8.))
-                .justify_end()
+                .justify_to_end()
                 .child(div().relative().child(discard).named("discard"))
                 .child(div().relative().child(take).named("confirm")),
         )
@@ -254,7 +254,7 @@ impl Draft {
                     .font_weight(MEDIUM)
                     .children(text(draft, "title")),
             )
-            .children(text(draft, "description").map(|text| div().mt(px(10.)).child(text)));
+            .children(text(draft, "description").map(|text| div().mt(px(10.)).says(text)));
         let head = div()
             .flex_none()
             .pt(px(6.))
@@ -271,13 +271,13 @@ impl Draft {
                     .line_height(px(22.))
                     .font_weight(FontWeight::BOLD)
                     .text_color(paint.primary)
-                    .child(text)
+                    .says(text)
             });
             column()
                 .flex_none()
                 .gap(px(10.))
                 .children(title)
-                .children(text(section, "description").map(|text| div().child(text)))
+                .children(text(section, "description").map(|text| div().says(text)))
                 .children(
                     own.map(|one| sheet().border_1().rounded(px(12.)).child(preview(one, cx))),
                 )
@@ -350,13 +350,13 @@ impl Render for Draft {
                 paint.outline_variant
             })
             .py(px(10.))
-            .pl(px(16.))
-            .pr(px(12.));
+            .ps(px(16.))
+            .pe(px(12.));
         let waits = self.loading.then(|| {
             div()
                 .p(px(12.))
                 .text_color(paint.primary)
-                .child(cx.text("forms.builder.generating"))
+                .says(cx.text("forms.builder.generating"))
         });
         let fresh = self.drafted.is_none() && !self.loading && self.problem.is_none();
         let drafted = self.drafted.as_ref();

@@ -12,7 +12,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     parts::{
@@ -353,7 +353,7 @@ impl Picker {
                             20.,
                             cx,
                         ))
-                        .child(name)
+                        .says(name)
                 })
                 .collect();
             let none = faces
@@ -363,7 +363,7 @@ impl Picker {
                 .flex_none()
                 .max_w(gpui::relative(0.42))
                 .flex_wrap()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(6.))
                 .text_size(px(13.))
                 .children(faces)
@@ -375,8 +375,8 @@ impl Picker {
             .flex_none()
             .min_h(px(40.))
             .gap(px(4.))
-            .pl(px(4. + depth.min(5) as f32 * 14.))
-            .pr(px(8.))
+            .ps(px(4. + depth.min(5) as f32 * 14.))
+            .pe(px(8.))
             .rounded(px(8.))
             .when(on, |line| {
                 line.bg(paint.primary_container)
@@ -532,7 +532,7 @@ impl Render for Picker {
             div()
                 .py(px(16.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("approvals.departments.none"))
+                .says(cx.text("approvals.departments.none"))
         });
         let lines: Vec<_> = lines
             .iter()
@@ -581,7 +581,7 @@ impl Render for Picker {
                         .children(more),
                 ),
             )
-            .children(wrong.map(|words| div().text_color(paint.error).child(words)))
+            .children(wrong.map(|words| div().text_color(paint.error).says(words)))
     }
 }
 

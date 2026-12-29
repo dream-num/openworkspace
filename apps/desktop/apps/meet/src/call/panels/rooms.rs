@@ -18,7 +18,7 @@ use ows_api::meet::{
     breakout_get::Room as Part,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, button, card, chip, column, glyph, input, quiet, row, small_button, symbol,
     },
@@ -309,7 +309,7 @@ impl Rooms {
                 .gap(px(6.))
                 .text_color(paint.error)
                 .child(symbol("notifications").size(px(16.)))
-                .child(div().min_w_0().child(text))
+                .child(div().min_w_0().says(text))
                 .named(format!("help {name}"))
         });
         let open = part.call_id.clone().filter(|_| own || hosts);

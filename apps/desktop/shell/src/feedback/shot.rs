@@ -10,7 +10,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, WindowExt};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     annotator::annotate,
     capture::{Picture, Trouble, capture, region},
     files,
@@ -199,7 +199,7 @@ impl Feedback {
         let waits = self.sending || self.reading;
         let label = div()
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text("shell.feedback.screenshot"));
+            .says(cx.text("shell.feedback.screenshot"));
         let part = column().gap(px(8.)).child(label);
         let trouble = self.trouble.clone().map(|(words, settings)| {
             let leads = settings.map(|address| {
@@ -243,7 +243,7 @@ impl Feedback {
                 .text_color(paint.on_primary_container)
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(cx.text("shell.feedback.edited"))
+                .says(cx.text("shell.feedback.edited"))
                 .named("feedback-edited")
         });
         let edit = small_button("edit-picture")

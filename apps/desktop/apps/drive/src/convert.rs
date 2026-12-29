@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Named, Route, Words, Workspace,
+    Answer, Named, Route, Sides, Words, Workspace,
     fields::{panel, problem},
     open,
     parts::{Waits, bare, button, column, field, input, row},
@@ -185,7 +185,7 @@ impl Render for Copying {
             .collect();
         column()
             .gap(px(14.))
-            .child(div().child(body))
+            .child(div().says(body))
             .child(field(
                 cx.text("drive.copyDialog.nameLabel"),
                 div()
@@ -204,7 +204,7 @@ impl Render for Copying {
             .children(self.problem.clone().map(|text| problem(text, cx)))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(
                         bare(button("cancel"), cx)

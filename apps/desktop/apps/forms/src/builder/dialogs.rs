@@ -17,7 +17,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::forms::{FormList, form_fields::Field};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Waits, button, column, framed, quiet, row},
 };
@@ -51,7 +51,7 @@ pub(crate) fn preview(question: &Question, cx: &App) -> Div {
             row()
                 .gap(px(8.))
                 .child(mark(&question.sort, at + 1, cx))
-                .child(div().min_w_0().child(option.label.clone()))
+                .child(div().min_w_0().says(option.label.clone()))
         });
     let labels = |cells: &Option<Vec<model::Cell>>| {
         let cells = cells.iter().flatten().map(|cell| cell.label.as_str());
@@ -98,7 +98,7 @@ pub(crate) fn preview(question: &Question, cx: &App) -> Div {
             div()
                 .text_size(px(16.))
                 .font_weight(MEDIUM)
-                .child(question.title.clone()),
+                .says(question.title.clone()),
         )
         .children(text.map(|text| quiet(text, cx)))
         .child(quiet(about.join(" · "), cx))
@@ -315,7 +315,7 @@ impl Builder {
                 Some(insert) => dialog.footer(
                     row()
                         .w_full()
-                        .justify_end()
+                        .justify_to_end()
                         .child(div().relative().child(insert).named("confirm")),
                 ),
             }
@@ -366,7 +366,7 @@ impl Builder {
                     row()
                         .w_full()
                         .gap(px(8.))
-                        .justify_end()
+                        .justify_to_end()
                         .child(div().relative().child(cancel).named("cancel"))
                         .child(div().relative().child(insert).named("confirm")),
                 )

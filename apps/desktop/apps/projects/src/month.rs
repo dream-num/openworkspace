@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     cut::cut,
     open,
     parts::{
@@ -177,19 +177,19 @@ impl Month {
             .text_size(px(12.))
             .line_height(px(21.))
             .truncate()
-            .when(!bar.before, |bar| bar.rounded_l(px(6.)))
-            .when(!bar.after, |bar| bar.rounded_r(px(6.)))
+            .when(!bar.before, |bar| bar.rounded_s(px(6.)))
+            .when(!bar.after, |bar| bar.rounded_e(px(6.)))
             // A click on a bar is not one on the day below it.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(move |_, window, cx| opens(&shown, window, cx));
         div()
             .absolute()
             .top(px(TOP + bar.lane as f32 * LANE + 2.))
-            .left(relative(bar.first as f32 / 7.))
+            .starts_at(relative(bar.first as f32 / 7.))
             .w(relative(bar.days as f32 / 7.))
             .h(px(21.))
-            .when(!bar.before, |place| place.pl(px(3.)))
-            .when(!bar.after, |place| place.pr(px(6.)))
+            .when(!bar.before, |place| place.ps(px(3.)))
+            .when(!bar.after, |place| place.pe(px(6.)))
             .child(entry.named(format!("in the month {}", item.title)))
             .into_any_element()
     }
@@ -229,7 +229,7 @@ impl Month {
                     .id(("month deadline", at))
                     .absolute()
                     .top(px(6.))
-                    .right(px(if narrow { 1. } else { 5. }))
+                    .ends_at(px(if narrow { 1. } else { 5. }))
                     .tip(words.clone());
                 if narrow {
                     return sign.size(px(6.)).rounded_full().bg(paint.error);
@@ -250,7 +250,7 @@ impl Month {
                 .pt(px(3.))
                 .items_center()
                 .when(at < 6, |cell| {
-                    cell.border_r_1().border_color(paint.outline_variant)
+                    cell.border_e_1().border_color(paint.outline_variant)
                 })
                 .when(!within, |cell| cell.bg(paint.surface_tonal.opacity(0.44)))
                 .child(number)
@@ -289,7 +289,7 @@ impl Month {
             };
             let place = div()
                 .absolute()
-                .left(relative(at as f32 / 7.))
+                .starts_at(relative(at as f32 / 7.))
                 .w(relative(1. / 7.));
             let id = ("more of", at);
             let name = format!("more of {day}");

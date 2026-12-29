@@ -11,7 +11,7 @@ use crate::{
 use gpui::{App, Context, Entity, Hsla, SharedString, Window, prelude::*, px};
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 use ows_ui::{
-    Words, Workspace,
+    Sides, Words, Workspace,
     kind::look,
     parts::{long_menu, menu_item, menu_words, symbol},
     share::{Action as Way, entries},
@@ -407,7 +407,7 @@ fn second_level(
 ) -> PopupMenu {
     let (icon, label) = under.look();
     // The room that `menu_line` gives every other line of the menu.
-    let icon = symbol(icon).size(px(18.)).my(px(6.)).mr(px(6.));
+    let icon = symbol(icon).size(px(18.)).my(px(6.)).me(px(6.));
     let label = cx.text(label);
     menu.submenu_with_icon(Some(icon), label, window, cx, move |menu, _, cx| {
         entries(menu, cx)

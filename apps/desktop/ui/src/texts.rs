@@ -1,6 +1,8 @@
-//! The client's texts, by the ids they have in every language (decision 0139, item 11). English and Chinese ship
-//! together; a language is one more file beside them. A text is an ICU message: words, `{name}`, and
-//! `{count, plural, one {# file} other {# files}}` or `{kind, select, a {…} other {…}}`, as in the page's catalogs.
+//! The client's texts, by the ids they have in every language (decision 0139, item 11). English and Chinese are in the
+//! client. The other languages are too as far as the first window goes ([`add_in`]), and the rest of one comes from the
+//! workspace once somebody is signed in ([`crate::tongue`], decision 0155). What a language does not have is said in
+//! English. A text is an ICU message: words, `{name}`, and `{count, plural, one {# file} other {# files}}` or
+//! `{kind, select, a {…} other {…}}`, as in the page's catalogs.
 //!
 //! Each crate that draws adds its two files with [`add`], from its `init`, and tests them with [`check`].
 
@@ -12,41 +14,80 @@ use std::{
 
 use crate::wording::{self, Entries};
 
+/// The languages of the workspace, in the order its page lists them (`interfaceLanguages` of `platform/core`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Language {
     English,
     Chinese,
+    Taiwanese,
+    HongKong,
+    Japanese,
+    Korean,
+    French,
+    German,
+    Spanish,
+    Catalan,
+    Italian,
+    Portuguese,
+    Russian,
+    Polish,
+    Slovak,
+    Indonesian,
+    Vietnamese,
+    Arabic,
+    Persian,
 }
 
-/// The languages the workspace knows, each by its own name.
-pub const LANGUAGES: [(&str, &str); 19] = [
-    ("en-US", "English"),
-    ("zh-CN", "\u{7b80}\u{4f53}\u{4e2d}\u{6587}"),
-    ("zh-TW", "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}"),
+/// Each by its tag and by its own name.
+const LANGUAGES: [(Language, &str, &str); 19] = [
+    (Language::English, "en-US", "English"),
     (
+        Language::Chinese,
+        "zh-CN",
+        "\u{7b80}\u{4f53}\u{4e2d}\u{6587}",
+    ),
+    (
+        Language::Taiwanese,
+        "zh-TW",
+        "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}",
+    ),
+    (
+        Language::HongKong,
         "zh-HK",
         "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}\u{ff08}\u{9999}\u{6e2f}\u{ff09}",
     ),
-    ("ja-JP", "\u{65e5}\u{672c}\u{8a9e}"),
-    ("ko-KR", "\u{d55c}\u{ad6d}\u{c5b4}"),
-    ("fr-FR", "Fran\u{e7}ais"),
-    ("de-DE", "Deutsch"),
-    ("es-ES", "Espa\u{f1}ol"),
-    ("ca-ES", "Catal\u{e0}"),
-    ("it-IT", "Italiano"),
-    ("pt-BR", "Portugu\u{ea}s (Brasil)"),
-    ("ru-RU", "\u{420}\u{443}\u{441}\u{441}\u{43a}\u{438}\u{439}"),
-    ("pl-PL", "Polski"),
-    ("sk-SK", "Sloven\u{10d}ina"),
-    ("id-ID", "Bahasa Indonesia"),
-    ("vi-VN", "Ti\u{1ebf}ng Vi\u{1ec7}t"),
-    ("ar-SA", "\u{627}\u{644}\u{639}\u{631}\u{628}\u{64a}\u{629}"),
-    ("fa-IR", "\u{641}\u{627}\u{631}\u{633}\u{6cc}"),
+    (Language::Japanese, "ja-JP", "\u{65e5}\u{672c}\u{8a9e}"),
+    (Language::Korean, "ko-KR", "\u{d55c}\u{ad6d}\u{c5b4}"),
+    (Language::French, "fr-FR", "Fran\u{e7}ais"),
+    (Language::German, "de-DE", "Deutsch"),
+    (Language::Spanish, "es-ES", "Espa\u{f1}ol"),
+    (Language::Catalan, "ca-ES", "Catal\u{e0}"),
+    (Language::Italian, "it-IT", "Italiano"),
+    (Language::Portuguese, "pt-BR", "Portugu\u{ea}s (Brasil)"),
+    (
+        Language::Russian,
+        "ru-RU",
+        "\u{420}\u{443}\u{441}\u{441}\u{43a}\u{438}\u{439}",
+    ),
+    (Language::Polish, "pl-PL", "Polski"),
+    (Language::Slovak, "sk-SK", "Sloven\u{10d}ina"),
+    (Language::Indonesian, "id-ID", "Bahasa Indonesia"),
+    (Language::Vietnamese, "vi-VN", "Ti\u{1ebf}ng Vi\u{1ec7}t"),
+    (
+        Language::Arabic,
+        "ar-SA",
+        "\u{627}\u{644}\u{639}\u{631}\u{628}\u{64a}\u{629}",
+    ),
+    (
+        Language::Persian,
+        "fa-IR",
+        "\u{641}\u{627}\u{631}\u{633}\u{6cc}",
+    ),
 ];
 /// A language by its own name, or its tag where the workspace does not know it.
 pub fn language_name(tag: &str) -> SharedString {
-    let own = LANGUAGES.iter().find(|(known, _)| *known == tag);
-    own.map_or(tag, |(_, name)| name).to_owned().into()
+    let own = LANGUAGES.iter().find(|(_, known, _)| *known == tag);
+    own.map_or(tag, |(_, _, name)| name).to_owned().into()
 }
 
 type Texts = HashMap<String, String>;
@@ -62,6 +103,12 @@ static TEXTS: LazyLock<RwLock<HashMap<Language, Texts>>> = LazyLock::new(|| {
 thread_local! {
     /// The ids that were asked for on this thread and have no text: a tour fails by them, for it cannot read its pictures.
     static LOST: std::cell::RefCell<BTreeSet<String>> = const { std::cell::RefCell::new(BTreeSet::new()) };
+    static FOREIGN: std::cell::RefCell<BTreeSet<String>> = const { std::cell::RefCell::new(BTreeSet::new()) };
+}
+/// Takes the ids whose text was shown in English, for the language that was asked for has none.
+#[cfg(feature = "testing")]
+pub fn foreign() -> BTreeSet<String> {
+    FOREIGN.take()
 }
 /// Takes the ids that stood on the screen instead of a text.
 #[cfg(feature = "testing")]
@@ -99,23 +146,78 @@ pub(crate) fn ids(language: Language) -> HashMap<String, String> {
         .collect()
 }
 
-/// The client's own texts that an organization's stand in the place of.
-static UNDER: Mutex<Option<(Language, Texts)>> = Mutex::new(None);
+/// Adds the texts of one language for what is shown before anybody is signed in.
+pub fn add_in(language: Language, file: &'static str) {
+    let mut all = TEXTS.write().unwrap();
+    all.entry(language).or_default().extend(parse(file));
+}
+
+/// Adds the texts of a language that came from the workspace, each with the English it was written for. The workspace
+/// may be of another age than the client: a text whose English is not the client's is left out, and one that asks for
+/// other values than the client gives. One without English is of what the client has none for either, since the server
+/// says it.
+pub(crate) fn learn(
+    language: Language,
+    part: &'static str,
+    texts: HashMap<String, (String, String)>,
+) {
+    // What is laid over the texts is taken off first, for the English under it is what the client was made with. What
+    // comes later of a language that is spoken leaves it: no organization has words for that.
+    if part.is_empty() {
+        lay(None);
+    }
+    let mut all = TEXTS.write().unwrap();
+    let english = &all[&Language::English];
+    let fits = |id: &String, source: &String, text: &String| {
+        let own = match english.get(id) {
+            Some(own) => own == source && arguments(source) == arguments(text),
+            None => source.is_empty(),
+        };
+        own && !text.trim().is_empty()
+    };
+    let texts = texts.into_iter();
+    let good = texts.filter(|(id, (source, text))| fits(id, source, text));
+    let good: Texts = good.map(|(id, (_, text))| (id, text)).collect();
+    all.entry(language).or_default().extend(good);
+    drop(all);
+    LEARNED.lock().unwrap().push((language, part));
+}
+
+/// The languages whose texts came from the workspace since the client was started, by the file they were in.
+static LEARNED: Mutex<Vec<(Language, &str)>> = Mutex::new(vec![]);
+/// Whether what stands apart of a language came ([`crate::tongue::also`]).
+pub fn learned(language: Language, part: &str) -> bool {
+    LEARNED.lock().unwrap().contains(&(language, part))
+}
+/// Whether a language can be spoken now, in every app.
+pub fn knows(language: Language) -> bool {
+    language.is_brought() || learned(language, "")
+}
+
+/// The client's own texts that an organization's stand in the place of, and nothing where it had none.
+type Under = (Language, Vec<(String, Option<String>)>);
+static UNDER: Mutex<Option<Under>> = Mutex::new(None);
 
 /// Puts an organization's words in the place of the client's in one language, or takes them away again.
 pub(crate) fn lay(own: Option<(Language, Entries)>) {
     let (mut under, mut all) = (UNDER.lock().unwrap(), TEXTS.write().unwrap());
-    if let Some((language, texts)) = under.take() {
-        all.entry(language).or_default().extend(texts);
+    if let Some((language, before)) = under.take() {
+        let texts = all.entry(language).or_default();
+        for (id, text) in before {
+            match text {
+                Some(text) => texts.insert(id, text),
+                None => texts.remove(&id),
+            };
+        }
     }
     let Some((language, entries)) = own else {
         return;
     };
     let own = wording::matched(all[&Language::English].iter(), &entries);
     let texts = all.entry(language).or_default();
-    let packed = own.into_iter().filter_map(|(id, text)| {
-        let before = texts.insert(id.clone(), text)?;
-        Some((id, before))
+    let packed = own.into_iter().map(|(id, text)| {
+        let before = texts.insert(id.clone(), text);
+        (id, before)
     });
     *under = Some((language, packed.collect()));
 }
@@ -158,41 +260,93 @@ impl From<usize> for Given {
 }
 
 impl Language {
-    pub const ALL: [Self; 2] = [Self::English, Self::Chinese];
+    pub const ALL: [Self; 19] = {
+        let mut all = [Self::English; 19];
+        let mut at = 0;
+        while at < all.len() {
+            all[at] = LANGUAGES[at].0;
+            at += 1;
+        }
+        all
+    };
 
+    fn own(self) -> &'static (Self, &'static str, &'static str) {
+        &LANGUAGES[self as usize]
+    }
     /// The tag the server knows it by.
     pub fn tag(self) -> &'static str {
-        match self {
-            Self::English => "en-US",
-            Self::Chinese => "zh-CN",
-        }
+        self.own().1
     }
-
     /// Its name in itself, for the list of languages.
     pub fn name(self) -> &'static str {
-        match self {
-            Self::English => "English",
-            Self::Chinese => "\u{7b80}\u{4f53}\u{4e2d}\u{6587}",
+        self.own().2
+    }
+    /// Whether all its texts are in the client. Those of another come from the workspace.
+    pub fn is_brought(self) -> bool {
+        matches!(self, Self::English | Self::Chinese)
+    }
+    /// Whether it is one of those written in Chinese characters alone, with their signs and their spaces.
+    pub fn is_chinese(self) -> bool {
+        matches!(self, Self::Chinese | Self::Taiwanese | Self::HongKong)
+    }
+    /// Whether it is written in Latin or Cyrillic letters. The others are taller, and none of them is slanted.
+    pub fn is_low(self) -> bool {
+        !self.is_chinese()
+            && !matches!(
+                self,
+                Self::Japanese | Self::Korean | Self::Arabic | Self::Persian
+            )
+    }
+    /// What stands between two sentences.
+    pub fn between_sentences(self) -> &'static str {
+        if self.is_chinese() || self == Self::Japanese {
+            ""
+        } else {
+            " "
         }
+    }
+    /// The comma between names that are not joined by a word.
+    pub fn comma(self) -> &'static str {
+        match self {
+            Self::Chinese | Self::Taiwanese | Self::HongKong | Self::Japanese => "\u{3001}",
+            Self::Arabic | Self::Persian => "\u{60c} ",
+            _ => ", ",
+        }
+    }
+    /// The short word for it in the name of a file.
+    pub fn short(self) -> &'static str {
+        self.tag().split('-').next().unwrap_or_default()
+    }
+    /// Whether it is read from right to left.
+    pub fn is_from_the_right(self) -> bool {
+        matches!(self, Self::Arabic | Self::Persian)
+    }
+
+    /// The one of a tag, where there is one: `zh-Hant-HK`, `pt_PT.UTF-8`, `fr`.
+    pub fn known(tag: &str) -> Option<Self> {
+        let tag = tag.split('.').next().unwrap_or_default();
+        let tag = tag.replace('_', "-").to_ascii_lowercase();
+        let mut parts = tag.split('-');
+        let language = parts.next()?;
+        if language == "zh" {
+            let rest: Vec<_> = parts.collect();
+            let is = |part: &str| rest.contains(&part);
+            return Some(match () {
+                () if is("hk") || is("mo") => Self::HongKong,
+                () if is("tw") || is("hant") => Self::Taiwanese,
+                () => Self::Chinese,
+            });
+        }
+        let known = LANGUAGES.iter().find(|(_, known, _)| {
+            known.split('-').next() == Some(language) && !known.starts_with("zh")
+        });
+        known.map(|(known, _, _)| *known)
     }
 
     /// The first of the person's languages there are texts in, and English where there is none.
     pub fn of(preferred: impl IntoIterator<Item = String>) -> Self {
-        preferred
-            .into_iter()
-            .find_map(|tag| {
-                match tag
-                    .split(['-', '_', '.'])
-                    .next()?
-                    .to_ascii_lowercase()
-                    .as_str()
-                {
-                    "zh" => Some(Self::Chinese),
-                    "en" => Some(Self::English),
-                    _ => None,
-                }
-            })
-            .unwrap_or(Self::English)
+        let found = preferred.into_iter().find_map(|tag| Self::known(&tag));
+        found.unwrap_or(Self::English)
     }
 
     pub fn of_system() -> Self {
@@ -200,7 +354,18 @@ impl Language {
     }
 
     fn message(self, id: &str) -> Option<String> {
-        TEXTS.read().unwrap()[&self].get(id).cloned()
+        self.written(id).map(|(_, message)| message)
+    }
+    /// The text of an id, and the language it is in: English where this one has none.
+    fn written(self, id: &str) -> Option<(Self, String)> {
+        let all = TEXTS.read().unwrap();
+        let said = |language: Self| Some((language, all.get(&language)?.get(id)?.clone()));
+        said(self).or_else(|| {
+            let english = said(Self::English)?;
+            #[cfg(feature = "testing")]
+            FOREIGN.with_borrow_mut(|foreign| foreign.insert(id.to_owned()));
+            Some(english)
+        })
     }
 
     /// The text of an id. An id without a text is a mistake the tests find; it shows itself instead of nothing.
@@ -236,9 +401,12 @@ impl Language {
     }
 
     pub fn text_with(self, id: &str, given: &[(&str, Given)]) -> SharedString {
-        let message = self.message_or_id(id);
+        let (language, message) = self
+            .written(id)
+            .unwrap_or_else(|| (self, self.message_or_id(id)));
         let mut out = String::new();
-        self.write(&message, given, None, &mut out);
+        // A text that is English here counts as English does.
+        language.write(&message, given, None, &mut out);
         #[cfg(feature = "testing")]
         for name in values(&message) {
             // What another case of the message is given need not be there.
@@ -248,15 +416,40 @@ impl Language {
             }
         }
         match self {
-            Self::Chinese if !given.is_empty() => spaced(&out).into(),
+            _ if self.is_chinese() && !given.is_empty() => spaced(&out).into(),
             _ => out.into(),
         }
     }
 
-    /// CLDR's plural category of a whole number, in the languages there are texts in.
+    /// CLDR's plural category of a whole number.
     fn plural(self, count: i64) -> &'static str {
+        let count = count.unsigned_abs();
+        let (ten, hundred) = (count % 10, count % 100);
+        let teens = (11..=14).contains(&hundred);
+        let is_millions = count != 0 && count.is_multiple_of(1_000_000);
         match self {
-            Self::English if count == 1 => "one",
+            Self::English | Self::German if count == 1 => "one",
+            Self::French | Self::Portuguese if count <= 1 => "one",
+            Self::Spanish | Self::Catalan | Self::Italian if count == 1 => "one",
+            Self::French | Self::Portuguese | Self::Spanish | Self::Catalan | Self::Italian
+                if is_millions =>
+            {
+                "many"
+            }
+            Self::Persian if count <= 1 => "one",
+            Self::Russian if ten == 1 && hundred != 11 => "one",
+            Self::Russian | Self::Polish if (2..=4).contains(&ten) && !teens => "few",
+            Self::Polish | Self::Slovak if count == 1 => "one",
+            Self::Russian | Self::Polish => "many",
+            Self::Slovak if (2..=4).contains(&count) => "few",
+            Self::Arabic => match (count, hundred) {
+                (0, _) => "zero",
+                (1, _) => "one",
+                (2, _) => "two",
+                (_, 3..=10) => "few",
+                (_, 11..) => "many",
+                _ => "other",
+            },
             _ => "other",
         }
     }
@@ -290,7 +483,8 @@ impl Language {
                             format!("={count}"),
                             Some(grouped(*count)),
                         ),
-                        // A number that comes as words, such as one with a fraction.
+                        // A number that comes as words, such as one with a fraction, which every language that tells
+                        // them apart counts as "other" or has the same words for.
                         Given::Words(words) if kind == "plural" => {
                             let whole = words.parse().map_or("other", |count| self.plural(count));
                             (whole, format!("={words}"), Some(words.clone()))
@@ -339,17 +533,9 @@ fn spaced(text: &str) -> String {
     out
 }
 
-/// A whole number with its thousands apart, as both languages write it.
+/// A whole number with its thousands apart, as the person who is here reads numbers.
 pub fn grouped(count: i64) -> String {
-    let digits = count.unsigned_abs().to_string();
-    let mut out = String::from(if count < 0 { "-" } else { "" });
-    for (at, digit) in digits.chars().enumerate() {
-        if at > 0 && (digits.len() - at).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(digit);
-    }
-    out
+    crate::formats::numbers().number(&count.to_string())
 }
 
 /// The place of the brace that closes the one `text` begins with.
@@ -600,11 +786,122 @@ mod tests {
     #[test]
     fn the_first_language_there_is() {
         let of = |tags: &[&str]| Language::of(tags.iter().map(|tag| tag.to_string()));
-        assert_eq!(of(&["fr-FR", "zh-Hans-CN", "en-US"]), Language::Chinese);
+        assert_eq!(of(&["nl-NL", "zh-Hans-CN", "en-US"]), Language::Chinese);
+        assert_eq!(of(&["fr-CA", "en-US"]), Language::French);
         assert_eq!(of(&["en_GB.UTF-8"]), Language::English);
         assert_eq!(
-            (of(&["fr-FR"]), of(&[])),
-            (Language::English, Language::English)
+            (of(&["nl-NL"]), of(&["C"]), of(&[])),
+            (Language::English, Language::English, Language::English)
         );
+        for (tag, language) in [
+            ("zh-Hant", Language::Taiwanese),
+            ("zh-Hant-MO", Language::HongKong),
+            ("zh_TW.UTF-8", Language::Taiwanese),
+            ("zh-SG", Language::Chinese),
+            ("pt-PT", Language::Portuguese),
+        ] {
+            assert_eq!(Language::known(tag), Some(language), "{tag}");
+        }
+        for language in Language::ALL {
+            assert_eq!(Language::known(language.tag()), Some(language));
+        }
+    }
+
+    /// The numbers and their categories are `Intl.PluralRules`'.
+    #[test]
+    fn every_language_counts_its_own_way() {
+        let numbers = [0, 1, 2, 3, 5, 11, 12, 21, 22, 25, 101, 102, 111, 1_000_000];
+        let one = "one other other other other other other other other other other other other";
+        for (language, said) in [
+            (Language::English, format!("other {one}")),
+            (Language::German, format!("other {one}")),
+            (
+                Language::French,
+                format!("one {}many", one.strip_suffix("other").unwrap()),
+            ),
+            (
+                Language::Spanish,
+                format!("other {}many", one.strip_suffix("other").unwrap()),
+            ),
+            (Language::Persian, format!("one {one}")),
+            (Language::Japanese, ["other"; 14].join(" ")),
+            (
+                Language::Russian,
+                "many one few few many many many one few many one few many many".into(),
+            ),
+            (
+                Language::Polish,
+                "many one few few many many many many few many many few many many".into(),
+            ),
+            (
+                Language::Slovak,
+                "other one few few other other other other other other other other other other"
+                    .into(),
+            ),
+            (
+                Language::Arabic,
+                "zero one two few few many many many many many other other many other".into(),
+            ),
+        ] {
+            let own = numbers.map(|number| language.plural(number)).join(" ");
+            assert_eq!(own, said, "{language:?}");
+        }
+    }
+
+    /// What the workspace hands out may be older or newer than the client.
+    #[test]
+    fn a_language_is_learned_as_far_as_it_fits() {
+        add(
+            r#"{"learned.open": "Open", "learned.from": "From {who}", "learned.files": "{n, plural, one {# file} other {# files}}"}"#,
+            r#"{"learned.open": "O", "learned.from": "F {who}", "learned.files": "{n} F"}"#,
+        );
+        let text = |source: &str, text: &str| (source.to_owned(), text.to_owned());
+        let german = Language::German;
+        learn(
+            german,
+            "",
+            [
+                ("learned.open".to_owned(), text("Open", "\u{d6}ffnen")),
+                ("learned.from".to_owned(), text("From {who}", "Von {name}")),
+                (
+                    "learned.files".to_owned(),
+                    text("{n, plural, one {# file} other {# old}}", "{n} Dateien"),
+                ),
+                ("learned.gone".to_owned(), text("Gone", "Weg")),
+            ]
+            .into(),
+        );
+        // What the server says in English, in a file of its own that comes later.
+        let named = ("learned.step".to_owned(), text("", "Datei lesen"));
+        assert!(knows(german) && !learned(german, "names"));
+        learn(german, "names", [named].into());
+        assert!(learned(german, "names"));
+        let step = german.text_if("learned.step");
+        assert_eq!(step.unwrap(), "Datei lesen");
+        foreign();
+        assert_eq!(german.text("learned.open"), "\u{d6}ffnen");
+        assert!(foreign().is_empty() && !german.has("learned.gone"));
+        // The rest is said in English, and counted so.
+        let ada = [("who", "Ada".into())];
+        assert_eq!(german.text_with("learned.from", &ada), "From Ada");
+        let files = german.text_with("learned.files", &[("n", 1usize.into())]);
+        assert_eq!(files, "1 file");
+        assert_eq!(foreign().len(), 2);
+        // An organization's words stand over both, and leave them as they were.
+        let entry = |source: &str, text: &str| wording::Entry {
+            source: source.into(),
+            text: text.into(),
+        };
+        let entries: Entries = [
+            ("learned.one".to_owned(), entry("Open", "Auf")),
+            ("learned.two".to_owned(), entry("From {who}", "Durch {who}")),
+        ]
+        .into();
+        lay(Some((german, entries)));
+        assert_eq!(german.text("learned.open"), "Auf");
+        assert_eq!(german.text_with("learned.from", &ada), "Durch Ada");
+        lay(None);
+        assert_eq!(german.text("learned.open"), "\u{d6}ffnen");
+        assert_eq!(german.text_with("learned.from", &ada), "From Ada");
     }
 }

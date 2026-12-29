@@ -19,7 +19,7 @@ use notes::Notes;
 use ows_api::chat;
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, When, Words,
+    Answer, Calls, Loaded, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{
         Pressed, Waits, Worded, button, chip, column, confirm, failed, field, input, quiet,
@@ -169,7 +169,7 @@ pub fn open_agent(room: &Room, window: &mut Window, cx: &mut App) {
         } else {
             "chat.spaceAgent.title"
         });
-        let title = row().gap(px(8.)).child(star(22.)).child(title);
+        let title = row().gap(px(8.)).child(star(22.)).says(title);
         ows_ui::parts::framed(dialog, title, 640.).child(view.clone())
     });
 }
@@ -370,7 +370,7 @@ impl SpaceAgent {
                         row()
                             .gap(px(6.))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(name.clone())
+                            .says(name.clone())
                             .child(agent_mark(cx)),
                     )
                     .child(quiet(whose(&agent.agent.kind, of, cx), cx)),
@@ -415,7 +415,7 @@ impl SpaceAgent {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(title)
+                    .says(title)
                     .child(quiet(means, cx)),
             )
             .children(may.then(|| div().relative().flex_none().child(switch).named("managed")))
@@ -441,7 +441,7 @@ impl SpaceAgent {
                 .child(check)
                 .named(format!("duty {duty}"))
         });
-        let duties = div().flex().flex_wrap().gap(px(8.)).children(duties);
+        let duties = div().along().flex_wrap().gap(px(8.)).children(duties);
         field(cx.text("chat.spaceAgent.duties"), duties, cx).into_any_element()
     }
     /// A part that is folded until someone wants it.
@@ -471,7 +471,7 @@ impl SpaceAgent {
             .pressed(cx.paint().focus_ring)
             .hover(|head| head.bg(paint.surface_hover))
             .child(symbol(icon).size(px(18.)))
-            .child(div().flex_1().min_w_0().child(cx.text(title)))
+            .child(div().flex_1().min_w_0().says(cx.text(title)))
             .child(symbol(arrow).size(px(18.)))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if !this.open.remove(name) {
@@ -527,7 +527,7 @@ impl SpaceAgent {
             let radio = div().relative().child(radio);
             let choice = column()
                 .child(radio.named(format!("agent-choice {at}")))
-                .child(quiet(cx.text(hint), cx).pl(px(24.)));
+                .child(quiet(cx.text(hint), cx).ps(px(24.)));
             row()
                 .items_start()
                 .gap(px(8.))
@@ -582,7 +582,7 @@ impl SpaceAgent {
                         .child(symbol("chat").size(px(16.)).flex_none())
                         .child(quiet(cx.text("chat.spaceAgent.startMode"), cx)),
                 ),
-            None => body.child(cx.text("chat.spaceAgent.none")),
+            None => body.says(cx.text("chat.spaceAgent.none")),
         };
         // Only an agent that belongs to this space takes its name here; any other is named by who it belongs to.
         let named = (may && draft.renames(found)).then(|| {
@@ -658,7 +658,7 @@ impl Render for SpaceAgent {
         let paint = cx.paint();
         let appointed = self.agent().is_some();
         let problem = self.problem.clone().map(|problem| {
-            let words = div().relative().text_color(paint.error).child(problem);
+            let words = div().relative().text_color(paint.error).says(problem);
             words.named("agent-problem")
         });
         let stop = (appointed && self.room.manages()).then(|| {
@@ -693,7 +693,7 @@ impl Render for SpaceAgent {
                         div()
                             .size_full()
                             .overflow_y_scrollbar()
-                            .child(div().pr(px(12.)).child(body)),
+                            .child(div().pe(px(12.)).child(body)),
                     )
                     .named("agent-body"),
             )

@@ -2,6 +2,7 @@
 //! bar of a call and the answers to a request, which it must never cover, and left of a panel at the right. What must
 //! stay free says so with [`foot`], [`side`] or [`beside`] as its child, and has to be `.relative()`.
 
+use crate::sides;
 use gpui::{
     AnyElement, App, AvailableSpace, Bounds, Global, IntoElement, Pixels, Size, Styled, Window,
     WindowId, canvas, point, px, size,
@@ -82,7 +83,10 @@ pub fn over(card: Option<AnyElement>, window: &Window, cx: &mut App) -> Option<i
             let high = room.height - bottom - px(EDGE);
             let most = size(AvailableSpace::Definite(wide), AvailableSpace::MinContent);
             let drawn = card.layout_as_root(most, window, cx);
-            let left = room.width - right - wide;
+            let left = match sides::from_the_right() {
+                false => room.width - right - wide,
+                true => right,
+            };
             let top = room.height - bottom - drawn.height.min(high);
             card.prepaint_at(point(left, top), window, cx);
             card
@@ -105,7 +109,12 @@ fn place(parts: &[(Part, Bounds<Pixels>)], room: Size<Pixels>) -> (Pixels, Pixel
         Part::Side
     };
     // Of two beside each other it stands at the last, as a thread beside a conversation is.
-    let side = of(part).next_back().map(|(_, at)| room.width - at.left());
+    let side = of(part)
+        .next_back()
+        .map(|(_, at)| match sides::from_the_right() {
+            false => room.width - at.left(),
+            true => at.right(),
+        });
     let side = side.unwrap_or_default() + px(EDGE);
     let side = side.min(room.width - px(WIDE + EDGE)).max(px(EDGE));
     (side, foot)

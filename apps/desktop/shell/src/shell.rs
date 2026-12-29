@@ -25,12 +25,13 @@ use ows_api::{
 };
 use ows_client::{Api, CallError, Known, Store};
 use ows_ui::{
-    Entry, Look, Named, News, Paints, Route, When, Words, Workspace,
+    Entry, Look, Named, News, Paints, Route, Sides, When, Words, Workspace,
     apart::{self, alone_at, has_window},
     beside::{self, Asked, Beside, Leaves, Now, Visited},
     brand::{self, Brand},
     count::Counts,
     edge::{Limits, Moved, Side, edge},
+    formats,
     frame::{inner, window_bar},
     look::over,
     offer::{Offer, asking},
@@ -41,8 +42,10 @@ use ows_ui::{
     },
     pieces,
     quiet::Quiet,
+    sides,
     stopped::{self, Stopped},
     texts::Language,
+    tongue::{self, Tongue},
     voice::summon::{self, Summon},
     when::Clock,
     wording,
@@ -90,6 +93,8 @@ pub struct Begin {
     /// How the organization looks, and what it says in its own words.
     brand: Option<serde_json::Value>,
     wording: Option<wording::Pack>,
+    /// The client's texts in a language it does not bring along.
+    tongue: Option<Tongue>,
 }
 
 /// Whether the person was given any part of the administration. What it is, Admin asks itself, in the browser. Without
@@ -169,10 +174,18 @@ impl Begin {
             })
             .collect();
         let preferences: PreferencesGetOutput =
-            read(kept("preferences", &|| call(PreferencesGet::ID))?)?;
+            read(kept(PREFERENCES, &|| call(PreferencesGet::ID))?)?;
         let me = here.principal;
         let role = me.workspace.as_ref().map(|here| here.role.as_str());
         let modules = read(kept("modules", &|| call(ModuleList::ID))?)?;
+        let language = chosen_language(&preferences);
+        // The first window speaks the computer's, and whoever chose none keeps it.
+        let language = language.or_else(|| Language::known(api.language()));
+        let tongue = match language.filter(|language| !language.is_brought()) {
+            // Without it the client speaks English, and the settings say why.
+            Some(language) => tongue::read(api, store, language).ok().flatten(),
+            None => None,
+        };
         let may_be_given = !me.administers() && role != Some("guest") && !lost.get();
         Ok(Self {
             delegated: may_be_given && is_delegated(api),
@@ -184,6 +197,7 @@ impl Begin {
                 .ok()
                 .flatten(),
             preferences,
+            tongue,
             offers,
             models: Models {
                 there: here.models_configured == Some(true),
@@ -198,19 +212,30 @@ impl Begin {
         })
     }
 
-    /// The language that the person or their organization chose, as on the page, or none where nobody did. The
-    /// workspace says its own messages in the same one.
-    pub fn language(&self) -> Option<Language> {
-        chosen_language(&self.preferences)
+    /// The language that the person or their organization chose, as on the page, or the computer's where nobody did,
+    /// and English where the texts of that one could not be had. The workspace says its own messages in the same one.
+    pub fn language(&self, cx: &App) -> Language {
+        let language = chosen_language(&self.preferences).unwrap_or_else(|| cx.language());
+        let is_here = self.tongue.as_ref().map(Tongue::language) == Some(language);
+        if language.is_brought() || is_here {
+            language
+        } else {
+            Language::English
+        }
     }
 
+    /// Speaks this language, whatever the person chose.
     #[cfg(feature = "testing")]
-    pub(crate) fn forget_language(&mut self) {
+    pub(crate) fn speak(&mut self, language: Language, api: &Api, store: &Store) {
         let locale = &mut self.preferences.preferences.ui_locale;
         locale.own = None;
         locale.source = "default".into();
+        self.tongue = tongue::read(api, store, language).expect("the workspace has the language");
     }
 }
+
+/// What the person chose is kept under this name, for a start without a network.
+pub(crate) const PREFERENCES: &str = "preferences";
 
 pub(crate) fn chosen_language(seen: &PreferencesGetOutput) -> Option<Language> {
     let locale = &seen.preferences.ui_locale;
@@ -230,6 +255,7 @@ pub(crate) fn clock(chosen: &PreferencesGetOutput, language: Language) -> Clock 
     // A region that somebody chose, for this person or for everyone, comes before the way of their language.
     let format = &chosen.preferences.format_locale;
     if format.source != "default" || format.locked.is_some() {
+        clock.region = Some(formats::nearest(&context.format_locale));
         clock.twelve_hours = matches!(context.hour_cycle.as_str(), "h11" | "h12");
     }
     clock.begin_week(context.first_day_of_week);
@@ -338,7 +364,8 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let language = begin.language().unwrap_or_else(|| cx.language());
+        let language = begin.language(cx);
+        begin.tongue.into_iter().for_each(tongue::take);
         speak(language, cx);
         wording::wear(begin.wording, cx);
         let clock = clock(&begin.preferences, language);
@@ -771,9 +798,9 @@ impl Shell {
             .child(
                 row()
                     .flex_1()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(4.))
-                    .pr(px(8.))
+                    .pe(px(8.))
                     .child(back)
                     .child(forward),
             )
@@ -811,7 +838,7 @@ impl Shell {
                         .inset_0(),
                     )
                     .child(symbol("search").size(px(16.)))
-                    .child(div().flex_1().child(cx.text("shell.find")))
+                    .child(div().flex_1().says(cx.text("shell.find")))
                     .child(div().opacity(0.72).text_size(px(12.)).child(FIND))
                     .named("find")
                     .on_click(cx.listener(|this, _, window, cx| this.find(window, cx))),
@@ -819,11 +846,11 @@ impl Shell {
             .child(
                 row()
                     .flex_1()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
-                    .pl(px(8.))
+                    .ps(px(8.))
                     // Room for the count, which stands out over the bell's right side.
-                    .pr(px(20.))
+                    .pe(px(20.))
                     // A newer client is there: one click, whenever it suits the person.
                     .children(
                         matches!(self.updates.read(cx).state, State::Ready { .. }).then(|| {
@@ -863,7 +890,7 @@ impl Shell {
                             // Beside the bell's shoulder, and never over the bell itself.
                             .children(
                                 self.badge(unread, cx)
-                                    .map(|count| count.absolute().top(px(-4.)).left(px(15.))),
+                                    .map(|count| count.absolute().top(px(-4.)).starts_at(px(15.))),
                             ),
                     ),
             )
@@ -956,7 +983,7 @@ impl Shell {
                     .text_size(px(12.))
                     .font_weight(ows_ui::MEDIUM)
                     .child(symbol("cloud_off").size(px(16.)))
-                    .child(say)
+                    .says(say)
                     .named("offline")
             })
     }
@@ -1028,7 +1055,7 @@ impl Shell {
                                 .line_clamp(2)
                                 .text_ellipsis()
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(name),
+                                .says(name),
                         )
                         .children(count(waits, cx))
                         .children(at.is_none().then(|| {
@@ -1058,7 +1085,7 @@ impl Shell {
                         div()
                             .text_size(px(15.))
                             .font_weight(FontWeight::BOLD)
-                            .child(cx.text(title)),
+                            .says(cx.text(title)),
                     )
                     .child(div().grid().grid_cols(columns).gap(px(12.)).children(cards))
             })
@@ -1123,21 +1150,25 @@ impl Shell {
     fn with_panel(&self, room: Pixels, cx: &mut Context<Self>) -> gpui::Div {
         div()
             .relative()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .on_drag_move(
                 cx.listener(move |this, drag: &DragMoveEvent<Grip>, window, cx| {
                     let (at, whole) = (drag.event.position.x, inner(window).size.width);
                     match drag.drag(cx) {
-                        Grip::Rail => this.draw_rail(at - drag.bounds.left(), whole, cx),
+                        Grip::Rail => {
+                            this.draw_rail(sides::after_start(at, drag.bounds), whole, cx)
+                        }
                         Grip::Panel => {
-                            this.width = beside::fitting(drag.bounds.right() - at - px(RIM), room);
+                            let wide = sides::before_end(at, drag.bounds) - px(RIM);
+                            this.width = beside::fitting(wide, room);
                             cx.notify();
                         }
                         Grip::App(app) => {
                             let rail = whole - room;
-                            this.draw_company(*app, at - drag.bounds.left() - rail, cx);
+                            let wide = sides::after_start(at, drag.bounds) - rail;
+                            this.draw_company(*app, wide, cx);
                         }
                     }
                 }),
@@ -1174,14 +1205,14 @@ impl Shell {
         let drawn = (width, beside::limits(room), Side::After);
         let primary = cx.paint().primary;
         let grip = edge("beside-grip", label, drawn, primary, Grip::Panel, moved, cx)
-            .left(px(-RIM - 2.))
+            .starts_at(px(-RIM - 2.))
             .named("beside-grip");
         let panel = div()
             .key_context(BESIDE)
             .track_focus(&self.beside_focus)
             .on_action(cx.listener(|_, _: &CloseBeside, window, cx| beside::close(window, cx)))
             .relative()
-            .flex()
+            .along()
             .flex_none()
             .w(width)
             .h_full()
@@ -1194,7 +1225,7 @@ impl Shell {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .right_0()
+                .at_end()
                 .shadow(lifted())
         }))
     }
@@ -1217,15 +1248,15 @@ fn sheet(page: AnyElement, cx: &App) -> impl IntoElement {
         .flex_1()
         .min_w_0()
         .h_full()
-        .pr(px(RIM))
+        .pe(px(RIM))
         .pb(px(RIM))
         .child(div().size_full().bg(paint.surface).child(page))
         .child(
             div()
                 .absolute()
                 .top(px(-RIM))
-                .left(px(-RIM))
-                .right_0()
+                .starts_at(px(-RIM))
+                .at_end()
                 .bottom_0()
                 .border(px(RIM))
                 .border_color(paint.chrome)
@@ -1429,7 +1460,7 @@ mod tests {
         let account = api.address().to_string();
         let grace = json!({ "principal": { "user": { "id": "g", "name": "Grace Hopper" } } });
         store.keep(&account, "session", &grace);
-        store.keep(&account, "preferences", &PreferencesGetOutput::default());
+        store.keep(&account, PREFERENCES, &PreferencesGetOutput::default());
         store.keep(&account, "modules", &json!([]));
         tried.store(0, Ordering::SeqCst);
         assert_eq!(read(false).unwrap(), "Grace Hopper");

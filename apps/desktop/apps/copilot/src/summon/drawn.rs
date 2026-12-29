@@ -12,7 +12,7 @@ use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{column, icon_button, row, shade, symbol},
     pieces::is_dark,
@@ -244,7 +244,7 @@ fn orb(phase: Phase, rim: Rim, cx: &App) -> Div {
         .child(
             div()
                 .absolute()
-                .left(px(4.))
+                .starts_at(px(4.))
                 .top(px(4.))
                 .size(px(36.))
                 .rounded_full()
@@ -341,7 +341,7 @@ impl Capsule {
         };
         let whole = div()
             .absolute()
-            .left_0()
+            .at_start()
             .bottom_0()
             .w_full()
             .child(status)
@@ -451,14 +451,14 @@ impl Capsule {
                         div()
                             .font_weight(MEDIUM)
                             .text_color(paint.primary)
-                            .child(cx.text(phase.text())),
+                            .says(cx.text(phase.text())),
                     )
                     .child(wave(busy, level, rim, cx))
                     .child(
                         div()
                             .font_weight(MEDIUM)
                             .text_color(paint.on_surface_variant)
-                            .child(time),
+                            .says(time),
                     )
                     .children(about),
             )
@@ -468,9 +468,9 @@ impl Capsule {
                     .line_height(px(20.))
                     .font_weight(FontWeight::NORMAL)
                     .text_color(paint.on_surface)
-                    .child(self.words.clone())
+                    .says(self.words.clone())
             }))
-            .child(div().text_color(paint.on_surface_variant).child(hint))
+            .child(div().text_color(paint.on_surface_variant).says(hint))
     }
 
     fn buttons(&self, cx: &mut Context<Self>) -> Div {
@@ -562,8 +562,8 @@ impl Capsule {
             .relative()
             .gap(px(10.))
             .py(px(10.))
-            .pl(px(16.))
-            .pr(px(10.))
+            .ps(px(16.))
+            .pe(px(10.))
             .rounded(px(24.))
             .border_1()
             .border_color(line)
@@ -572,7 +572,7 @@ impl Capsule {
             .text_size(px(13.))
             .line_height(px(18.))
             .shadow(vec![shadow(6., 18., 0.24), shadow(0., 1., 0.12)])
-            .child(div().flex_1().min_w_0().child(text.clone()))
+            .child(div().flex_1().min_w_0().says(text.clone()))
             .child(close)
             .named("voice-summon-notice")
             .into_any_element()

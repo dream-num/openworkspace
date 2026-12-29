@@ -13,7 +13,7 @@ use ows_api::drive::{
     publish_list::Submission,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, Words,
     fields::{Offer, hint, panel, problem, select},
     open,
     parts::{Waits, bare, button, column, field, quiet, row, symbol, waiting},
@@ -143,7 +143,7 @@ impl Publishing {
                             .flex_none()
                             .text_color(cx.paint().success),
                     )
-                    .child(div().min_w_0().child(cx.text_with(
+                    .child(div().min_w_0().says(cx.text_with(
                         "drive.publish.submittedSummary",
                         &[
                             ("approved", sent.approved_count.into()),
@@ -158,7 +158,7 @@ impl Publishing {
             .child(
                 row()
                     .gap(px(8.))
-                    .justify_end()
+                    .justify_to_end()
                     .child(
                         button("see-request")
                             .label(cx.text("drive.publish.viewRequest"))
@@ -189,7 +189,7 @@ impl Render for Publishing {
             Loaded::Failed(error) => return column().child(problem(cx.problem(error), cx)),
             Loaded::Ready(targets) => targets,
         };
-        let foot = row().gap(px(8.)).justify_end().child(
+        let foot = row().gap(px(8.)).justify_to_end().child(
             bare(button("cancel"), cx)
                 .label(cx.text("drive.approvals.cancel"))
                 .on_click(|_, window, cx| window.close_dialog(cx))

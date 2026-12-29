@@ -11,7 +11,7 @@ use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, column, field, quiet, row, small_button},
 };
 use serde_json::json;
@@ -56,10 +56,10 @@ impl Designer {
                     div()
                         .absolute()
                         .top(px(-10.))
-                        .left(px(8.))
+                        .starts_at(px(8.))
                         .px(px(4.))
                         .bg(paint.surface_tonal)
-                        .child(title),
+                        .says(title),
                 )
         };
         match text(&expression, "/kind") {
@@ -258,7 +258,7 @@ impl Designer {
             .child(
                 div()
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("approvals.routing.if")),
+                    .says(cx.text("approvals.routing.if")),
             )
             .child(what)
             .child(how)

@@ -12,7 +12,7 @@ use gpui_component::button::ButtonVariants;
 use ows_api::projects::{self as api, ProjectDigestOutput, project_digest::Signal};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     beside::ask,
     look::over,
     open, open_link,
@@ -312,8 +312,8 @@ impl Brief {
                     let told = shown.then(|| {
                         let link = evidence.href.clone();
                         column()
-                            .pl(px(8.))
-                            .border_l_2()
+                            .ps(px(8.))
+                            .border_s(px(2.))
                             .border_color(paint.outline_variant)
                             .child(
                                 div()
@@ -375,7 +375,7 @@ fn asks(id: &str, cx: &App) -> Option<impl IntoElement + use<>> {
                 row()
                     .gap(px(8.))
                     .child(star(18.))
-                    .child(cx.text("projects.context.ask")),
+                    .says(cx.text("projects.context.ask")),
             )
             .on_click(move |_, window, cx| {
                 ask(assistant("").with("project", id.as_str()), window, cx);
@@ -451,12 +451,12 @@ impl Render for Brief {
                     .gap(px(8.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(symbol(icon).size(px(18.)).text_color(color))
-                    .child(cx.text(&format!("projects.brief.{kind}")))
+                    .says(cx.text(&format!("projects.brief.{kind}")))
                     .child(quiet(these.len().to_string(), cx).font_weight(FontWeight::NORMAL));
                 let part = column().min_w_0().gap(px(8.)).child(name).children(shown);
                 let part = match (is_narrow, later) {
                     (true, true) => part.pt(px(12.)).border_t_1(),
-                    (false, true) => part.pl(px(APART)).border_l_1(),
+                    (false, true) => part.ps(px(APART)).border_s_1(),
                     _ => part,
                 };
                 part.when(!is_narrow, |part| part.flex_1())
@@ -473,7 +473,7 @@ impl Render for Brief {
             row().child(
                 bare(small_button("more-facts"), cx)
                     // Its words begin where the lines above do.
-                    .ml(px(-10.))
+                    .ms(px(-10.))
                     .worded(label)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.more = !this.more;
@@ -514,7 +514,7 @@ impl Render for Brief {
             .line_height(px(24.))
             .font_weight(FontWeight::SEMIBOLD)
             .children(self.models.then(|| star(22.)))
-            .child(title);
+            .says(title);
         let measure = measured(
             |brief: &mut Self, room, cx| {
                 let now = f32::from(room.width);

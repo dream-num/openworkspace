@@ -15,7 +15,7 @@ use jiff::civil::Date;
 use ows_api::projects::project_get::{Baseline, Dependency, Milestone, Plan, Project};
 use ows_client::{Api, CallError};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     parts::{Pressed, Worded, column, glyph, quiet, quiet_cut, row, small_input, symbol},
     pick::{Day, date_field},
     pieces::pill,
@@ -515,7 +515,7 @@ fn section(title: &str, end: Option<impl IntoElement>, cx: &App) -> gpui::Div {
                     div()
                         .text_size(px(15.))
                         .font_weight(MEDIUM)
-                        .child(cx.text(title)),
+                        .says(cx.text(title)),
                 )
                 .children(end),
         )
@@ -551,7 +551,7 @@ impl Render for Extras {
         let told = told
             .filter(|(_, shown)| !shown)
             .filter_map(|(told, _)| told);
-        let told = told.map(|words| row().justify_end().child(quiet_cut(words, cx)));
+        let told = told.map(|words| row().justify_to_end().child(quiet_cut(words, cx)));
         let told = told.collect::<Vec<_>>();
         let plan = self.shown[0].then(|| self.draw_plan(cx));
         let before = self.shown[1].then(|| self.draw_before(cx));

@@ -292,7 +292,7 @@ pub struct Catalog {
     events: Option<Vec<Rc<Event>>>,
     named: HashMap<String, usize>,
     pub entries: Rc<Vec<Entry>>,
-    language: Option<Language>,
+    language: Option<(Language, bool)>,
     pub problem: Option<CallError>,
     /// The steps the person chose lately, and those they marked.
     recent: Vec<String>,
@@ -324,7 +324,7 @@ impl Catalog {
         new
     }
     fn open(cx: &mut App) -> Entity<Self> {
-        words::learn_names();
+        words::learn_names(cx);
         let (recent, favorites) = (shortcuts("recent", cx), shortcuts("favorites", cx));
         let store = &ows_ui::Workspace::of(cx).store;
         let kept = |name: &str| store.choice::<Vec<String>>(name).unwrap_or_default();
@@ -334,6 +334,8 @@ impl Catalog {
             let back = cx.follow(&["automation.flow."], |this: &mut Self, cx| {
                 if this.problem.is_some() {
                     this.read(cx);
+                } else {
+                    this.in_language(cx);
                 }
             });
             let mut this = Self {
@@ -381,14 +383,14 @@ impl Catalog {
             .map(|(at, function)| (function.name.clone(), at))
             .collect();
         self.entries = Rc::new(self.build(cx));
-        self.language = Some(cx.language());
+        self.language = Some(words::spoken(cx));
         cx.notify();
     }
-    /// Names everything again where the person changed the language meanwhile.
+    /// Names everything again where the person changed the language meanwhile, or the names in it came.
     pub fn in_language(&mut self, cx: &mut Context<Self>) {
         if self
             .language
-            .is_some_and(|language| language != cx.language())
+            .is_some_and(|language| language != words::spoken(cx))
         {
             self.arrange(cx);
         }

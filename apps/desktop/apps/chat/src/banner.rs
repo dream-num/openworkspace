@@ -13,7 +13,7 @@ use gpui::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{Parts, column, icon_button, quiet, row, symbol},
 };
 
@@ -42,7 +42,7 @@ impl Chat {
         let mut lines: Parts = vec![];
         if let Some(ends) = &room.ephemeral {
             let words = if ends.ended_at.is_some() {
-                column().child(cx.text("chat.ephemeral.endedBanner"))
+                column().says(cx.text("chat.ephemeral.endedBanner"))
             } else {
                 let read = span(ends.read_seconds, cx).to_string();
                 let unread = span(ends.unread_seconds, cx).to_string();

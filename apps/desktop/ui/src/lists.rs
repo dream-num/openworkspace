@@ -13,6 +13,7 @@ use crate::{
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{column, heading, icon_button, main_head, row},
     pieces::finder,
+    sides::{self, Sides},
     workspace::Neighbor,
 };
 use gpui::{
@@ -141,8 +142,8 @@ impl Lists {
         cx: &mut Context<V>,
     ) -> Div {
         main_head(cx)
-            .pl(px(10.))
-            .pr(px(10.))
+            .ps(px(10.))
+            .pe(px(10.))
             .gap(px(6.))
             .children(self.turner(of, cx))
             .child(div().flex_1().min_w_0().child(heading(title)))
@@ -238,10 +239,10 @@ impl Lists {
                 .w(px(self.kept.groups))
                 .absolute()
                 .top_0()
-                .left_0()
+                .at_start()
                 .bottom_0()
                 .occlude()
-                .border_r_1()
+                .border_e_1()
                 .border_color(paint.outline_variant)
                 .shadow_lg()
                 .on_mouse_down_out(cx.listener(move |view, _, _, cx| {
@@ -251,7 +252,7 @@ impl Lists {
         });
         let edge = groups.map(|wide| {
             self.grip(of, wide, cx)
-                .left(wide - px(GRIP / 2.))
+                .starts_at(wide - px(GRIP / 2.))
                 .named("groups-grip")
         });
         row()
@@ -264,7 +265,7 @@ impl Lists {
             .children(over)
             .on_drag_move(cx.listener(move |view, drag: &DragMoveEvent<Grip>, _, cx| {
                 if drag.drag(cx).0 == id {
-                    let at = drag.event.position.x - drag.bounds.left();
+                    let at = sides::after_start(drag.event.position.x, drag.bounds);
                     of(view).kept.groups = GROUPS.hold(at).into();
                     cx.notify();
                 }

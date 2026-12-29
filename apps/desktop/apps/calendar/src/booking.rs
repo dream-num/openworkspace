@@ -11,7 +11,7 @@ use ows_api::calendar::{
     BookingCancel, BookingCancelInput, BookingGet, BookingGetInput, BookingGetOutput,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words,
     parts::{button, column, confirm, empty, failed, icon_button, main_head, quiet, waiting_rows},
 };
 
@@ -97,7 +97,7 @@ impl Booking {
                 div()
                     .text_size(px(20.))
                     .font_weight(MEDIUM)
-                    .child(cx.text(head)),
+                    .says(cx.text(head)),
             )
             .child(quiet(
                 cx.text_with("calendar.booking.reference", &reference),
@@ -110,9 +110,9 @@ impl Booking {
                         div()
                             .font_weight(MEDIUM)
                             .when(found.cancelled, gpui::Styled::line_through)
-                            .child(found.title.clone()),
+                            .says(found.title.clone()),
                     )
-                    .child(when),
+                    .says(when),
                 cx,
             ))
             .children(problem_text(self.problem.as_ref(), cx))
@@ -155,7 +155,7 @@ impl Render for Booking {
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(Left)))
                             .named("booking-close"),
                     )
-                    .child(cx.text("calendar.booking.manage")),
+                    .says(cx.text("calendar.booking.manage")),
             )
             .child(div().flex_1().min_h_0().child(body))
     }

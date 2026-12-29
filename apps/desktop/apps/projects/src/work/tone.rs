@@ -2,7 +2,7 @@
 
 use gpui::{App, Div, Hsla, SharedString, div, prelude::*, px};
 use ows_ui::{
-    Paints,
+    Paints, Sides,
     cut::cut,
     look::over,
     parts::{row, symbol},
@@ -69,7 +69,7 @@ pub fn count(words: impl Into<SharedString>, cx: &App) -> Div {
         .line_height(px(17.))
         .font_weight(gpui::FontWeight::NORMAL)
         .text_color(paint.on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 /// What stands before the name of a field, by its kind or, for one that every task has, by its own name.
 pub fn icon_of(kind: &str) -> &'static str {

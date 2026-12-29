@@ -26,7 +26,7 @@ use gpui_component::{
 use ows_api::{Capability, drive::ArchiveRead, knowledge::PassageGet};
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace, apart,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace, apart,
     beside::Leaves,
     capture::capture,
     fields::{hint, problem},
@@ -321,10 +321,10 @@ impl Preview {
             .children(apart::marks(false, window, cx))
             .children(apart::leave(false, window, cx));
         if apart::is_apart(window, cx) {
-            let bar = apart::bar(cx).child(front).child(end.pr(px(8.)));
+            let bar = apart::bar(cx).child(front).child(end.pe(px(8.)));
             return bar.into_any_element();
         }
-        let head = main_head(cx).pr(px(8.)).child(front).child(end);
+        let head = main_head(cx).pe(px(8.)).child(front).child(end);
         head.into_any_element()
     }
 
@@ -429,7 +429,7 @@ impl Preview {
             };
             div()
                 .relative()
-                .ml(px(36.))
+                .ms(px(36.))
                 .my(px(4.))
                 .text_size(px(12.))
                 .child(content)
@@ -473,6 +473,8 @@ impl Preview {
                 uniform_list("lines", lines.len(), move |range, _, _| {
                     range
                         .map(|at| {
+                            // The text of a program, with its numbers before it, in every language.
+                            let _fixed = ows_ui::sides::fixed();
                             row()
                                 .items_start()
                                 .gap(px(16.))
@@ -484,7 +486,7 @@ impl Preview {
                                     div()
                                         .w(px(48.))
                                         .flex_none()
-                                        .text_right()
+                                        .text_end()
                                         .text_color(faint)
                                         .child((at + 1).to_string()),
                                 )
@@ -627,7 +629,7 @@ impl Drive {
             .relative()
             .size_full()
             .children((!has_head).then(|| {
-                let head = main_head(cx).pr(px(8.)).child(div().flex_1());
+                let head = main_head(cx).pe(px(8.)).child(div().flex_1());
                 head.children(apart::leave(false, window, cx))
             }))
             .child(div().flex_1().min_h_0().child(body))

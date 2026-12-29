@@ -14,7 +14,7 @@ use ows_client::{
     transfer::{self, Destination},
 };
 use ows_ui::{
-    Answer, Calls, Named, Words, Workspace,
+    Answer, Calls, Named, Sides, Words, Workspace,
     parts::{Ask, button, column, row, toast_problem},
     small::Maker,
     work,
@@ -302,7 +302,7 @@ impl Drive {
                 };
                 column()
                     .gap(px(12.))
-                    .child(lead.clone())
+                    .says(lead.clone())
                     .child(div().line_height(px(22.)).child(names.clone()))
                     .child(
                         row()

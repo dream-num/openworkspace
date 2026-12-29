@@ -23,7 +23,7 @@ use ows_api::{
     drive::{AccessGet, AccessGrant, FileList},
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Route, Words, Workspace, open,
+    CallError, Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace, open,
     parts::{
         Ask, Waits, bare, button, column, framed, row, toast_note, toast_problem, waiting_rows,
     },
@@ -229,7 +229,7 @@ impl Report {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(cx.text_with(said, &[("name", of.into())])),
+                    .says(cx.text_with(said, &[("name", of.into())])),
             )
     }
 
@@ -411,7 +411,7 @@ impl Report {
                             .max_h(px(300.))
                             .px(px(16.))
                             .py(px(12.))
-                            .child(reviewed.text.clone())
+                            .says(reviewed.text.clone())
                             .overflow_y_scrollbar(),
                     ),
             )
@@ -455,14 +455,14 @@ impl Report {
             view.update(cx, set).ok();
         });
         let (_, account) = self.account();
-        let quiet = |said: SharedString| div().text_color(paint.on_surface_variant).child(said);
+        let quiet = |said: SharedString| div().text_color(paint.on_surface_variant).says(said);
         let reviewer = delivery.and_then(|one| one.reviewer.as_ref());
         let reviewer = match reviewer {
             Some(one) => cx.text_with("flows.report.reviewer", &[("name", (&one.name).into())]),
             None => cx.text("flows.report.fallback"),
         };
         let shared = [("name", account.to_owned().into())];
-        let fold = crate::draw::marker(self.shows_link, 14.).ml(px(-3.));
+        let fold = crate::draw::marker(self.shows_link, 14.).ms(px(-3.));
         let head = row()
             .id("report-link")
             .gap(px(4.))
@@ -474,7 +474,7 @@ impl Report {
             .aria_expanded(self.shows_link)
             .focus_visible(|head| head.underline())
             .child(fold)
-            .child(cx.text("flows.report.versionLink"))
+            .says(cx.text("flows.report.versionLink"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.shows_link = !this.shows_link;
                 cx.notify();
@@ -547,7 +547,7 @@ impl Render for Report {
         form.children(self.problem.clone().map(|said| wrong(said, cx)))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(leave.named("leave-report"))
                     .child(go.named("go-report")),

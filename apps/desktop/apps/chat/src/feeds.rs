@@ -21,7 +21,7 @@ use ows_api::notifications::{
     notification_list::{Notification, Source},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open, open_link,
     parts::{
         Parts, Pressed, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
         toast_problem, waiting,
@@ -370,7 +370,7 @@ pub fn card(
         .child(
             div()
                 .when(new, |title| title.font_weight(FontWeight::BOLD))
-                .child(notice.title.clone()),
+                .says(notice.title.clone()),
         )
         .children(notice.body.clone().map(|body| quiet(body, cx)))
         .on_click(move |_, window, cx| {

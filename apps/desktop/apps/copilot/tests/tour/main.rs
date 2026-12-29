@@ -238,11 +238,11 @@ fn shows(look: &str, language: Language) {
     tour.click("new");
     tour.wait("welcome");
     let (typed, name) = match language {
-        Language::English => ("@Dri", "Drive files"),
         Language::Chinese => (
             "@\u{4e91}",
             "\u{4e91}\u{7aef}\u{786c}\u{76d8}\u{6587}\u{4ef6}",
         ),
+        _ => ("@Dri", "Drive files"),
     };
     // The menu of the button has it too, one step further: chosen there, and taken away again by the same press.
     let (one, limit) = (format!("choose {name}"), format!("source {name}"));
@@ -265,8 +265,8 @@ fn shows(look: &str, language: Language) {
     tour.wait_gone("add-apps");
     // Every project, one step further, where the workspace has some.
     let all = match language {
-        Language::English => "offer Browse all projects",
         Language::Chinese => "offer \u{67e5}\u{770b}\u{5168}\u{90e8}\u{9879}\u{76ee}",
+        _ => "offer Browse all projects",
     };
     tour.write("@");
     tour.wait("offer Blameless Incident Postmortem");

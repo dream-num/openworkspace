@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
-    CallError, Loaded, Named, Off, Paints, Route, Words, apart,
+    CallError, Loaded, Named, Off, Paints, Route, Sides, Words, apart,
     cut::cut,
     open,
     parts::{
@@ -95,7 +95,7 @@ impl RequestView {
         let who = row()
             .gap(px(6.))
             .child(person(&request.requester_id, name.clone(), None, 22., cx))
-            .child(div().font_weight(ows_ui::MEDIUM).child(name));
+            .child(div().font_weight(ows_ui::MEDIUM).says(name));
         let who = ows_ui::who::told("approvals.detail.requester", "name", who, vec![], cx);
         let category = request
             .classification
@@ -158,7 +158,7 @@ impl RequestView {
                 .role(gpui::Role::Link)
                 .aria_label(words.clone())
                 .relative()
-                .self_start()
+                .self_to_start()
                 .max_w_full()
                 .min_h(px(28.))
                 .gap(px(4.))
@@ -188,7 +188,7 @@ impl RequestView {
                 });
                 column()
                     .gap(px(2.))
-                    .child(div().font_weight(FontWeight::BOLD).child(cx.text(label)))
+                    .child(div().font_weight(FontWeight::BOLD).says(cx.text(label)))
                     .children(lines)
             })
         };
@@ -252,7 +252,7 @@ impl RequestView {
                         .named("close-summary"),
                     ),
             )
-            .child(div().child(summary.summary.clone()))
+            .child(div().says(summary.summary.clone()))
             .children(points("approvals.secretary.risks", &summary.risks, cx))
             .children(points(
                 "approvals.secretary.checks",
@@ -275,7 +275,7 @@ impl RequestView {
             row()
                 .flex_wrap()
                 .gap(px(8.))
-                .child(cx.text("approvals.cover.title"))
+                .says(cx.text("approvals.cover.title"))
                 .child(chain::someone(&cover.delegate_user_id, &name, None, cx))
         });
         let copied = (!request.copy_to.is_empty()).then(|| {
@@ -448,7 +448,7 @@ impl RequestView {
         let first = (request.can_decide || request.can_resubmit).then(|| {
             row()
                 .flex_wrap()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .children(request.can_decide.then(|| self.draw_more(cx)))
                 .children(request.can_resubmit.then(|| {
@@ -532,7 +532,7 @@ impl RequestView {
                             row()
                                 .gap(px(6.))
                                 .child(star(16.))
-                                .child(cx.text("approvals.action.summarize")),
+                                .says(cx.text("approvals.action.summarize")),
                         )
                         .on_click(cx.listener(|this, _, window, cx| this.summarize(window, cx)))
                         .named("summarize"),

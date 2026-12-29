@@ -25,7 +25,7 @@ use jiff::{
     tz::{self, TimeZone},
 };
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{column, quiet, row, symbol},
     pick::date_field,
@@ -429,9 +429,9 @@ impl Times {
         let field = calm::text("interval", &self.interval, Look::Filled, window, cx);
         row()
             .gap(px(8.))
-            .child(cx.text("calendar.repeatInterval"))
+            .says(cx.text("calendar.repeatInterval"))
             .child(field.w(px(72.)))
-            .child(cx.text_with("calendar.repeatUnit", &given))
+            .says(cx.text_with("calendar.repeatUnit", &given))
     }
 
     /// Until when, or how many times.
@@ -496,7 +496,7 @@ impl Times {
                 .flex_none()
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(id));
+                .says(cx.text(id));
             row()
                 .gap(px(10.))
                 .child(row().gap(px(8.)).child(label).child(date))
@@ -513,7 +513,7 @@ impl Times {
                 .relative()
                 .text_size(px(12.))
                 .text_color(paint.error)
-                .child(cx.text("calendar.endsBefore"))
+                .says(cx.text("calendar.endsBefore"))
                 .named("ends-before")
         });
         column()
@@ -569,13 +569,13 @@ impl Times {
         let behind = if lined { 6. } else { calm::BEHIND };
         let field = calm::place("zone", writes, self.look(), cx)
             .w(calm::wide(&zone, window) + px(44. + behind))
-            .when(lined, |field| field.pl(px(6.)))
+            .when(lined, |field| field.ps(px(6.)))
             .child(
                 row().w_full().child(
                     Select::new(&self.zones)
                         .small()
                         .appearance(false)
-                        .pr(px(behind))
+                        .pe(px(behind))
                         .icon(
                             symbol("arrow_drop_down")
                                 .min_size(px(16.))
@@ -625,7 +625,7 @@ pub fn day_chip(
                     .hover(|chip| chip.bg(paint.state_hover))
             }
         })
-        .child(text)
+        .says(text)
         .named(format!("day-chip {name}"))
 }
 

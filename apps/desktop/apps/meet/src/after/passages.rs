@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, input::TextareaState};
 use ows_api::transcription::{TranscriptEdit, TranscriptEditInput, transcript_get::Segment};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, chip, column, field, glyph, icon_button, quiet, row, small_button,
         toast_problem,
@@ -180,7 +180,7 @@ impl Speech {
         let marks: Vec<_> = marks.collect();
         let words = match correcting {
             Some(correcting) => self.draw_correcting(correcting, cx).into_any_element(),
-            None => div().child(segment.text.clone()).into_any_element(),
+            None => div().says(segment.text.clone()).into_any_element(),
         };
         let about = (focused && correcting.is_none()).then(|| self.draw_about(&segment, cx));
         div()

@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     money::{money, number},
     parts::{Worded, column, field, glyph, icon_button, input, quiet, row, small_button},
@@ -194,7 +194,7 @@ impl Render for Lines {
                         .flex_1()
                         .min_w(px(CELL))
                         .min_h(px(36.))
-                        .justify_end()
+                        .justify_to_end()
                         .child(remove),
                 )
         });
@@ -203,7 +203,7 @@ impl Render for Lines {
             .is_empty()
             .then(|| quiet(cx.text("approvals.form.noLineItems"), cx).py(px(8.)));
         let total = self.total.map(|total| {
-            let sum = money(total, self.currency.as_deref(), cx);
+            let sum = money(total, self.currency.as_deref());
             let words = cx.text_with(
                 "approvals.preview.total",
                 &[("amount", sum.as_ref().into())],
@@ -252,7 +252,7 @@ pub fn draw_grid(
             .min_w(px(56.))
             .flex()
             .justify_center()
-            .child(one.label.clone())
+            .says(one.label.clone())
     });
     // The words over the columns and before the lines name them.
     let named = |line: Div| {
@@ -325,7 +325,7 @@ pub fn draw_grid(
                 .named(name)
         });
         line()
-            .child(named(div().flex_1().min_w(px(76.))).child(of.label.clone()))
+            .child(named(div().flex_1().min_w(px(76.))).says(of.label.clone()))
             .children(cells)
     });
     column().children([head]).children(lines).into_any_element()

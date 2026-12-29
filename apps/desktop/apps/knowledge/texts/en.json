@@ -18,7 +18,7 @@
   "knowledge.kind.sheet": "Spreadsheet",
   "knowledge.kind.site": "Site",
   "knowledge.kind.slide": "Presentation",
-  "knowledge.kind.smartdoc": "Smart doc",
+  "knowledge.kind.smartdoc": "Smart Doc",
   "knowledge.people.confirmedSpeaker": "Confirmed meeting statement",
   "knowledge.people.contributions": "My knowledge contributions",
   "knowledge.people.exclude": "Hide from suggestions",
@@ -97,6 +97,6 @@
   "knowledge.types.sheet": "Spreadsheets",
   "knowledge.types.site": "Sites",
   "knowledge.types.slide": "Presentations",
-  "knowledge.types.smartdoc": "Smart docs",
+  "knowledge.types.smartdoc": "Smart Docs",
   "knowledge.types.video": "Videos"
 }

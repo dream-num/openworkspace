@@ -21,7 +21,7 @@ use ows_api::office::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     board::{press, press_first, press_said},
     fields::tick,
     files::choose,
@@ -361,7 +361,7 @@ impl<const SLIDE: bool> Work for Cut<SLIDE> {
                     });
                 },
             );
-            let ground = ground.absolute().top_0().left_0().size_full();
+            let ground = ground.absolute().top_0().at_start().size_full();
             preview("made", "copilot.imageIsolate.preview", cx)
                 .child(div().relative().w_full().child(ground).child(picture))
                 .child(small(words, cx))

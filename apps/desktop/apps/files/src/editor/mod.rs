@@ -22,7 +22,7 @@ use gpui::{
 use gpui_component::{button::Button, input::InputState};
 use menu::{Chose, Menu, Wears};
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{column, row},
     share::{self, Action, Shared},
 };
@@ -828,8 +828,8 @@ impl Editor {
             div()
                 .absolute()
                 .map(|place| match at_end {
-                    true => place.right_0(),
-                    false => place.left_0(),
+                    true => place.at_end(),
+                    false => place.at_start(),
                 })
                 .top_full()
                 .pt(px(apart))

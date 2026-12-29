@@ -27,7 +27,7 @@ use ows_api::automation::{
     WebhookCreate, WebhookDelete, WebhookList, WebhookRotatesecret, WebhookUpdate,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words,
+    CallError, Calls, Loaded, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Waits, button, column, confirm, failed, glyph, row, symbol, waiting_rows},
 };
@@ -474,7 +474,7 @@ impl Webhook {
             .line_height(px(20.))
             .text_color(cx.paint().on_surface_variant)
             .child(symbol("admin_panel_settings").size(px(16.)).flex_none())
-            .child(div().min_w_0().child(cx.text("flows.webhook.secretHidden")));
+            .child(div().min_w_0().says(cx.text("flows.webhook.secretHidden")));
         let address = column()
             .w_full()
             .gap(px(4.))
@@ -643,7 +643,7 @@ impl Render for Webhook {
                         .child(
                             div()
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(cx.text("flows.webhook.policyDisabledTitle")),
+                                .says(cx.text("flows.webhook.policyDisabledTitle")),
                         )
                         .child(div().child(own)),
                 )
@@ -661,11 +661,11 @@ impl Render for Webhook {
                 .gap(px(6.))
                 .font_weight(ows_ui::MEDIUM)
                 .child(symbol("key").size(px(16.)).flex_none())
-                .child(cx.text("flows.webhook.secretOnceTitle"));
+                .says(cx.text("flows.webhook.secretOnceTitle"));
             let note = div()
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(cx.text("flows.webhook.secretOnceNotice"));
+                .says(cx.text("flows.webhook.secretOnceNotice"));
             column()
                 .w_full()
                 .gap(px(8.))

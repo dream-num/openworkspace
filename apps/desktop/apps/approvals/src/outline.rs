@@ -9,7 +9,7 @@ use crate::{
 use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::Value;
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     parts::{column, quiet, row},
 };
 
@@ -71,9 +71,9 @@ fn draw_steps(nodes: &[Value], form: &Value, names: &Names, inside: bool, cx: &A
         let number = div()
             .flex_none()
             .w(px(if inside { 30. } else { 24. }))
-            .pr(px(4.))
+            .pe(px(4.))
             .py(px(12.))
-            .text_right()
+            .text_end()
             .child(format!("{}.", at + 1));
         let card = column()
             .flex_1()
@@ -98,7 +98,7 @@ fn draw_steps(nodes: &[Value], form: &Value, names: &Names, inside: bool, cx: &A
         .line_height(px(20.))
         .when(inside, |list| {
             list.my(px(8.))
-                .border_l_2()
+                .border_s(px(2.))
                 .border_color(paint.primary_container)
         })
         .children(steps)
@@ -107,7 +107,7 @@ fn head(label: impl Into<SharedString>) -> Div {
     div()
         .mb(px(2.))
         .font_weight(FontWeight::BOLD)
-        .child(label.into())
+        .says(label.into())
 }
 fn small(words: impl Into<SharedString>, cx: &App) -> Div {
     quiet(words, cx).text_size(px(13.)).line_height(px(17.))
@@ -163,7 +163,7 @@ fn draw_step(card: Div, node: &Value, form: &Value, names: &Names, cx: &App) -> 
         return card.child(row().flex_wrap().gap(px(10.)).children(people));
     }
     let stop = (kind == "manager_chain").then(|| stop_words(&target["stopRule"], names, cx));
-    card.children(target_words(target, names, cx).map(|words| div().child(words)))
+    card.children(target_words(target, names, cx).map(|words| div().says(words)))
         .children(stop.map(|words| small(words, cx)))
 }
 /// What there is to say of whom a step goes to, besides the kind.

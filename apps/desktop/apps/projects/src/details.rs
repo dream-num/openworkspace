@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{bare, button, column, drawer, drawer_body, icon_button, quiet, quiet_cut, row},
     written::Keeps,
 };
@@ -282,7 +282,7 @@ impl Render for Details {
         column()
             .gap(px(12.))
             // The bar at the edge does not lie on what stands there.
-            .pr(px(4.))
+            .pe(px(4.))
             .child(parts.properties.clone())
             .child(parts.handoff.clone())
             .child(acts)

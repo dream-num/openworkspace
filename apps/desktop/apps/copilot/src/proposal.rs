@@ -21,7 +21,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{button, row, toast_note, toast_problem},
 };
 use serde_json::json;
@@ -205,7 +205,7 @@ impl Talk {
                 .relative()
                 .role(gpui::Role::Status)
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(words))
+                .says(cx.text(words))
                 .named("proposal-stands")
         });
         // It is shown as the words that go there. Only what is said in the conversation is Markdown.

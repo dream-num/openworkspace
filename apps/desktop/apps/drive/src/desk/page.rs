@@ -10,7 +10,7 @@ use gpui::{
     Transformation, div, percentage, prelude::*, transparent_black,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints,
+    MEDIUM, Named, Paints, Sides,
     desk::{Write, mixed, says, u},
     look::over,
     parts::{column, symbol},
@@ -116,15 +116,15 @@ pub fn prose(file: &File, colors: Colors, how: How) -> Div {
                     .when(at > 0, |line| line.mt(u(7.)))
                     .text_color(colors.ink)
                     .font_weight(MEDIUM)
-                    .child(line);
+                    .says(line);
             }
             let point = is_point(&line);
             let dot = point.then(|| {
-                let dot = div().absolute().left(u(1.)).top(u(7.)).size(u(5.));
+                let dot = div().absolute().starts_at(u(1.)).top(u(7.)).size(u(5.));
                 dot.rounded_full().bg(colors.tone)
             });
-            let place = place.when(point, |line| line.pl(u(12.)));
-            place.children(dot).child(line)
+            let place = place.when(point, |line| line.ps(u(12.)));
+            place.children(dot).says(line)
         }))
 }
 
@@ -155,22 +155,22 @@ pub fn table(file: &File, most: usize, colors: Colors, how: How) -> Div {
             let cells = widths.iter().enumerate().map(|(at, wide)| {
                 let number = row.get(at).is_some_and(|cell| amount(cell).is_some());
                 let place = div().min_w_0().overflow_hidden().whitespace_nowrap();
-                let mut place = place.flex().when(number, |cell| cell.justify_end());
+                let mut place = place.along().when(number, |cell| cell.justify_to_end());
                 let style = place.style();
                 (style.flex_grow, style.flex_basis) =
                     (Some(*wide), Some(gpui::relative(0.).into()));
                 place
-                    .pl(u(left(at)))
-                    .pr(u(7.))
+                    .ps(u(left(at)))
+                    .pe(u(7.))
                     .py(u(5.))
                     .border_b_1()
-                    .border_r_1()
+                    .border_e_1()
                     .border_color(colors.grid)
                     .child(of(row, at))
             });
             let cells: Vec<_> = cells.collect();
             div()
-                .flex()
+                .along()
                 .w_full()
                 .children(cells)
                 .when(line == 0, |row| {
@@ -195,7 +195,7 @@ pub fn slide(lines: &[String], colors: Colors, how: How) -> impl IntoElement + u
     place
         .px(u(x))
         .py(u(y))
-        .justify_end()
+        .justify_to_end()
         .gap(u(3.))
         .rounded(u(8.))
         .bg(ground)

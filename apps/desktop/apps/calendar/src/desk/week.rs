@@ -15,7 +15,7 @@ use gpui::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     desk::{Tints, Write, mixed, says, shade, u},
     parts::{column, row},
@@ -95,7 +95,7 @@ impl Agenda {
             let name = words::hour(first + hour, cx);
             says(name, 1, 13., 18.)
                 .absolute()
-                .left_0()
+                .at_start()
                 .top(u(at - 9.))
                 .text_color(tints.soft)
         });
@@ -118,10 +118,10 @@ impl Agenda {
             .mx(u(-4.))
             .mt(u(-4.))
             .mb(u(-2.))
-            .child(row().flex_none().h(u(28.)).pl(u(HOURS)).children(heads))
+            .child(row().flex_none().h(u(28.)).ps(u(HOURS)).children(heads))
             .child(
                 div()
-                    .flex()
+                    .along()
                     .flex_none()
                     .h(u(table.high))
                     .mt(u(14.))
@@ -160,7 +160,7 @@ impl Agenda {
             .flex_none()
             .gap(u(10.))
             .min_w_0()
-            .pr(u(8.))
+            .pe(u(8.))
             .child(
                 self.day_head(day, full, 7., today, &own, cx)
                     .flex_none()
@@ -187,7 +187,7 @@ impl Agenda {
             .child(
                 div()
                     .flex_none()
-                    .ml_auto()
+                    .ms_auto()
                     .child(self.on_hover(button, false, group, tints)),
             )
     }
@@ -210,8 +210,8 @@ impl Agenda {
             };
             div()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .top(u(at))
                 .border_t_1()
                 .border_color(line)
@@ -224,7 +224,7 @@ impl Agenda {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(u(column as f32 * table.wide))
+                .starts_at(u(column as f32 * table.wide))
                 .w(u(table.wide - 8.))
                 .cursor_copy()
                 .on_click(cx.listener({
@@ -269,7 +269,7 @@ impl Agenda {
         let line = on_table.then(|| {
             div()
                 .absolute()
-                .left_0()
+                .at_start()
                 .w(u(table.wide - 8.))
                 .top(u(table.y(now, today)))
                 .h(u(2.))
@@ -277,7 +277,7 @@ impl Agenda {
                 .child(
                     div()
                         .absolute()
-                        .left(u(-5.))
+                        .starts_at(u(-5.))
                         .top(u(-4.))
                         .size(u(10.))
                         .rounded_full()
@@ -293,10 +293,10 @@ impl Agenda {
                     .absolute()
                     // A press in it is no press on the day under it.
                     .occlude()
-                    .left(u(column as f32 * table.wide))
+                    .starts_at(u(column as f32 * table.wide))
                     .top(u(top))
                     .w(u(table.wide - 8.))
-                    .flex()
+                    .along()
                     .child(adding.line.clone()),
             )
         });
@@ -307,14 +307,14 @@ impl Agenda {
             .flex_1()
             .min_w_0()
             .h_full()
-            .child(placed.absolute().top_0().left_0().size_full())
+            .child(placed.absolute().top_0().at_start().size_full())
             .children(lines)
             .child(
                 div()
                     .absolute()
                     .top_0()
                     .bottom_0()
-                    .left(u(-2.))
+                    .starts_at(u(-2.))
                     .w(u(table.wide - 4.))
                     .rounded(u(12.))
                     .bg(tints.mark.opacity(0.07)),
@@ -384,7 +384,7 @@ impl Agenda {
         link(group.clone(), whole.clone(), tints.sample)
             .group(group.clone())
             .absolute()
-            .left(u(left))
+            .starts_at(u(left))
             .top(u(top))
             .w(u(inner / lane.of as f32 - 3.))
             .h(u((high - 2.).max(18.)))
@@ -514,8 +514,8 @@ fn column_of(short: bool) -> Div {
     column()
         .absolute()
         .top(u(if short { 1. } else { 2. }))
-        .left(u(13.))
-        .right(u(6.))
+        .starts_at(u(13.))
+        .ends_at(u(6.))
         .text_size(u(13.))
         .line_height(u(16.))
 }

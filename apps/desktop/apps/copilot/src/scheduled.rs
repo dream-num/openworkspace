@@ -25,7 +25,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, note, state},
     form::{Choice, Form, Given},
@@ -246,7 +246,7 @@ fn actions(
             .px(px(12.))
             .py(px(8.))
             .text_color(cx.paint().on_surface_variant)
-            .child(cx.text("copilot.scheduled.empty"))
+            .says(cx.text("copilot.scheduled.empty"))
     });
     let name = cx.text("copilot.scheduled.title");
     let lead = cx.text("copilot.scheduled.lead");
@@ -265,7 +265,7 @@ fn actions(
                         .min_w(px(280.))
                         .gap(px(4.))
                         .child(title("schedule", name, cx).gap(px(8.)).child(quota))
-                        .child(says(lead, cx).pl(px(28.))),
+                        .child(says(lead, cx).ps(px(28.))),
                 )
                 .children(plan.is_none().then_some(new)),
         )
@@ -386,7 +386,7 @@ fn planned(
             .text_size(px(12.))
             .line_height(px(20.))
             .text_color(paint.on_surface_variant)
-            .child(words)
+            .says(words)
     };
     let said = column()
         .flex_1()
@@ -396,7 +396,7 @@ fn planned(
             row()
                 .flex_wrap()
                 .gap(px(8.))
-                .child(div().font_weight(MEDIUM).child(action.name.clone()))
+                .child(div().font_weight(MEDIUM).says(action.name.clone()))
                 .child(stands),
         )
         .child(small(action.prompt.clone()))
@@ -440,7 +440,7 @@ fn link(name: &'static str, words: SharedString, to: Route, cx: &App) -> impl In
         .hover(|link| link.underline())
         .focus_visible(|link| link.underline())
         .child(symbol("open_in_new").size(px(16.)))
-        .child(words)
+        .says(words)
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
         .named(name)
 }

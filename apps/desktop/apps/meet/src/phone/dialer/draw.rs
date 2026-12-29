@@ -18,7 +18,7 @@ use gpui_component::{
     input::Input,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     fields::{Offer, problem, select},
     parts::{avatar, button, column, glyph, icon_button, quiet, row, symbol},
     people::person,
@@ -127,7 +127,7 @@ impl Dialer {
                     .id("matches")
                     .absolute()
                     .top_full()
-                    .left_0()
+                    .at_start()
                     .w_full()
                     .max_h(px(220.))
                     .overflow_y_scroll()
@@ -157,7 +157,7 @@ impl Dialer {
         let status = self.phone.read(cx).status.clone();
         let strong = |text: SharedString| {
             let line = div().max_w_full().truncate();
-            line.font_weight(ows_ui::MEDIUM).child(text)
+            line.font_weight(ows_ui::MEDIUM).says(text)
         };
         let contact = self.contacts.iter().find(|one| one.number == self.digits);
         let contact = contact.map(|one| SharedString::from(one.name.clone()));
@@ -268,7 +268,7 @@ impl Dialer {
             .line_height(px(18.))
             .text_color(cx.paint().on_surface_variant)
             .child(symbol("call").size(px(16.)))
-            .child(text)
+            .says(text)
     }
 
     /// Under the field for people, which holds the number.

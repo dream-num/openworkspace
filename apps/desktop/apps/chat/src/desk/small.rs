@@ -11,7 +11,7 @@ use gpui::{
     prelude::*, relative,
 };
 use ows_ui::{
-    MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, Words,
     desk::{Act, act, figure_beside, note, says, u},
     parts::{column, row},
 };
@@ -45,14 +45,14 @@ impl Messages {
             div()
                 .id(("chat-desk-face", at))
                 .relative()
-                .when(at > 0, |face| face.ml(u(-14.)))
+                .when(at > 0, |face| face.ms(u(-14.)))
                 .child(
                     div()
                         .absolute()
                         .top(ring)
                         .bottom(ring)
-                        .left(ring)
-                        .right(ring)
+                        .starts_at(ring)
+                        .ends_at(ring)
                         .rounded(u(if each.is_group() {
                             size / 4.
                         } else {
@@ -71,7 +71,7 @@ impl Messages {
         let badge = (compact && count > 0).then(|| {
             div()
                 .absolute()
-                .right(u(-9.))
+                .ends_at(u(-9.))
                 .top(u(-7.))
                 .p(u(2.))
                 .rounded_full()
@@ -92,7 +92,7 @@ impl Messages {
                 )
         });
         let words = (!compact).then(|| {
-            let words = column().min_w_0().items_start().gap(u(4.));
+            let words = column().min_w_0().items_to_start().gap(u(4.));
             if count > 0 {
                 return words
                     .child(figure_beside(number, 120., &self.frame))
@@ -158,15 +158,15 @@ impl Messages {
         };
         // The thumb hangs over the edge, and only the words are cut off.
         let shape = |words: Div| div().child(words).px(u(x)).py(u(y)).rounded(u(round));
-        let bubble = shape(says(words, lines, size, high)).rounded_bl(u(corner));
+        let bubble = shape(says(words, lines, size, high)).rounded_bs(u(corner));
         let liked = said.is_some_and(|said| said.text.is_none());
         let bubble = self
             .bubble("chat-desk-bubble".into(), talk, bubble, false, inks, cx)
             .when(liked, |bubble| bubble.child(Self::thumb(&tints)));
         let own = answered.map(|words| {
             shape(says(words, if compact { 2 } else { 1 }, 14., 20.))
-                .self_end()
-                .rounded_br(u(corner))
+                .self_to_end()
+                .rounded_be(u(corner))
                 .max_w_full()
                 .bg(inks.own)
                 .text_color(gpui::white())
@@ -181,10 +181,10 @@ impl Messages {
             let within = self.focus.contains_focused(window, cx);
             floating(&tints)
                 .absolute()
-                .right(u(12.))
+                .ends_at(u(12.))
                 .top(relative(1.))
                 .mt(u(-16.))
-                .flex()
+                .along()
                 .p(u(2.))
                 .rounded_full()
                 .when(!within, |pill| {
@@ -253,7 +253,7 @@ impl Messages {
                 column()
                     .relative()
                     .min_w_0()
-                    .items_start()
+                    .items_to_start()
                     .gap(u(8.))
                     .child(bubble)
                     .children(own)

@@ -19,7 +19,7 @@ use ows_api::admin::{
     feedback_submit::{ClientInfo, Feedback as Sent},
 };
 use ows_ui::{
-    Calls, Look, Named, Paints, Words, Workspace,
+    Calls, Look, Named, Paints, Sides, Words, Workspace,
     fields::tick,
     parts::{Pressed, Waits, area, bare, button, column, framed, input, large, quiet, row, symbol},
     pick::choice_field,
@@ -161,7 +161,7 @@ impl Feedback {
     }
 
     fn field(label: &str, field: impl IntoElement, cx: &App) -> Div {
-        let label = div().font_weight(ows_ui::MEDIUM).child(cx.text(label));
+        let label = div().font_weight(ows_ui::MEDIUM).says(cx.text(label));
         column().gap(px(6.)).child(label).child(field)
     }
 
@@ -190,7 +190,7 @@ impl Feedback {
                 .items_start()
                 .gap(px(12.))
                 .child(quiet(label, cx).flex_none().w(px(120.)))
-                .child(div().flex_1().min_w_0().child(value))
+                .child(div().flex_1().min_w_0().says(value))
         });
         let mark = if self.open {
             "keyboard_arrow_down"
@@ -210,7 +210,7 @@ impl Feedback {
                 div()
                     .flex_1()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("shell.feedback.whatWillBeSent")),
+                    .says(cx.text("shell.feedback.whatWillBeSent")),
             )
             .child(symbol(mark).size(px(18.)))
             .named("goes-along")
@@ -303,7 +303,7 @@ impl Feedback {
             "shell.feedback"
         };
         let buttons = row()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .child(
                 bare(button("cancel"), cx)
@@ -348,7 +348,7 @@ impl Feedback {
                 .bg(paint.surface_container)
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(text.clone())
+                .says(text.clone())
         };
         let who = if sent.reporter_included {
             "shell.feedback.sentWithReporter"
@@ -365,7 +365,7 @@ impl Feedback {
             .child(
                 div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("shell.feedback.sentTitle")),
+                    .says(cx.text("shell.feedback.sentTitle")),
             );
         let close = button("close")
             .primary()
@@ -382,7 +382,7 @@ impl Feedback {
                 .children(sent.labels.iter().map(badge))
                 .into_any_element(),
             quiet(cx.text(who), cx).into_any_element(),
-            row().justify_end().child(close).into_any_element(),
+            row().justify_to_end().child(close).into_any_element(),
         ]
     }
 }

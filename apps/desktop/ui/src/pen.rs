@@ -4,11 +4,11 @@
 
 mod sheet;
 
-use crate::Paints;
+use crate::{Paints, flow::Rich, sides::Sides};
 use gpui::{
     AnyElement, App, AppContext, Bounds, Context, Div, Entity, EventEmitter, Focusable, FontStyle,
     FontWeight, HighlightStyle, IntoElement, KeyDownEvent, Modifiers, Pixels, Render, SharedString,
-    StyledText, Subscription, UnderlineStyle, Window, div, prelude::*, px, relative,
+    Subscription, UnderlineStyle, Window, div, prelude::*, px, relative,
 };
 use gpui_component::Size;
 use gpui_component::input::{
@@ -386,10 +386,10 @@ impl Pen {
     }
 
     fn piece(&self, piece: &InlineTokenContext, cx: &App) -> AnyElement {
-        let place = div().h(piece.line_height()).flex().items_center();
+        let place = div().h(piece.line_height()).along().items_center();
         let words = piece.token().label().clone();
         let ink = cx.paint().primary;
-        place.text_color(ink).child(words).into_any_element()
+        place.text_color(ink).says(words).into_any_element()
     }
 }
 
@@ -409,7 +409,7 @@ fn dressed(look: &Look, cx: &App) -> HighlightStyle {
 }
 
 /// Words that look as they are said to, where they are read.
-pub fn styled(runs: &[(String, Look)], cx: &App) -> StyledText {
+pub fn styled(runs: &[(String, Look)], cx: &App) -> Rich {
     let mut text = String::new();
     let mut looks = vec![];
     for (words, look) in runs {
@@ -419,7 +419,7 @@ pub fn styled(runs: &[(String, Look)], cx: &App) -> StyledText {
             looks.push((from..text.len(), dressed(look, cx)));
         }
     }
-    StyledText::new(text).with_highlights(looks)
+    Rich::new(text).with_highlights(looks)
 }
 
 impl Focusable for Pen {

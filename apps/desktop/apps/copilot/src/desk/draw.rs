@@ -7,7 +7,7 @@ use gpui::{
     AnyElement, App, Context, Div, ElementId, Role, SharedString, Stateful, Window, div, prelude::*,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     desk::{Act, Actions, Size, Tints, act, body, does, kicker, says, text, title, u},
     open,
     parts::{column, row, symbol},
@@ -84,7 +84,7 @@ pub(super) fn quiet(
         .when(!off && !tints.sample, |button| button.tab_index(0))
         .focus_visible(move |button| button.bg(fill))
         .child(symbol(icon).size(u(18.)))
-        .child(said)
+        .says(said)
 }
 fn joined(facts: &[SharedString]) -> String {
     facts.join(" \u{b7} ")
@@ -154,7 +154,7 @@ impl Secretary {
         if let Some(running) = &view.running {
             let halt = self.halt(running, &tints, cx).filter(|_| !frame.sample);
             let head = kicker(cx.text("copilot.desk.running"), &tints);
-            let head = head.children(halt.map(|halt| div().ml_auto().child(halt)));
+            let head = head.children(halt.map(|halt| div().ms_auto().child(halt)));
             let said = running.title.clone();
             let title = led(title(said.clone(), 2, &frame));
             let more = running.more;
@@ -461,14 +461,18 @@ impl Secretary {
     /// Two halves with a line between them.
     pub(super) fn halves(&self, one: Div, other: Option<Div>, tints: &Tints) -> Div {
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(APART))
             .child(one.flex_none().w(u(self.half())).min_w_0().min_h_0())
             .children(other.map(|other| {
-                let line = div().absolute().top_0().bottom_0().left(u(-APART / 2.));
-                let line = line.border_l_1().border_color(tints.line);
+                let line = div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .starts_at(u(-APART / 2.));
+                let line = line.border_s_1().border_color(tints.line);
                 let other = other.relative().flex_1().min_w_0().min_h_0();
                 other.child(line)
             }))

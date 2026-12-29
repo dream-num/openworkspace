@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::Value;
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace,
     cut::{cut, cut_in},
     open,
     parts::{
@@ -77,7 +77,7 @@ impl Requests {
                 .py(px(10.))
                 .border_b_1()
                 .border_color(paint.outline_variant)
-                .child(cx.text("projects.panel.unavailable"))
+                .says(cx.text("projects.panel.unavailable"))
                 .into_any_element();
         };
         let (goal, shown) = (self.goal.clone(), one.clone());
@@ -86,7 +86,7 @@ impl Requests {
             .aria_label(request.title.clone())
             .relative()
             .max_w_full()
-            .ml(px(-8.))
+            .ms(px(-8.))
             .px(px(8.))
             .py(px(6.))
             .rounded(px(8.))
@@ -94,12 +94,12 @@ impl Requests {
             .pressed(paint.focus_ring)
             .hover(|name| name.text_color(paint.primary).bg(paint.state_hover))
             .on_click(move |_, window, cx| preview(&goal, &shown, window, cx))
-            .child(request.title.clone())
+            .says(request.title.clone())
             .named(format!("request {}", request.title));
         let template = request.template_name.clone();
         let template = template.filter(|name| !name.is_empty());
         let name = column()
-            .items_start()
+            .items_to_start()
             .min_w_0()
             .child(name)
             .children(template.map(|name| small(name, false, cx)));
@@ -119,10 +119,10 @@ impl Requests {
                     whose(("asked", at), who, None, 20., cx)
                 });
                 let line = row().flex_wrap().gap(px(6.));
-                Some(line.child(step.label.clone()).children(people))
+                Some(line.says(step.label.clone()).children(people))
             }
             None if request.status == "returned" => {
-                Some(row().child(cx.text("projects.approval.edit")))
+                Some(row().says(cx.text("projects.approval.edit")))
             }
             None => None,
         };
@@ -130,7 +130,7 @@ impl Requests {
         let status = row().child(request_chip(&request.status, cx));
         let line = if self.is_narrow() {
             let who = quietly(row().flex_1().min_w_0().gap(px(6.)))
-                .child(cx.text("projects.approval.requester"))
+                .says(cx.text("projects.approval.requester"))
                 .child(who);
             column()
                 .gap(px(8.))
@@ -180,8 +180,8 @@ impl Render for Requests {
                 .when(is_narrow, |pill| {
                     pill.flex_1().px(px(6.)).text_size(px(13.)).gap(px(4.))
                 })
-                .child(words)
-                .children(count.map(|count| div().text_size(px(12.)).child(count)))
+                .says(words)
+                .children(count.map(|count| div().text_size(px(12.)).says(count)))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.filter = which;
                     cx.notify();
@@ -362,17 +362,17 @@ fn draw_step(step: &Step, is_last: bool, cx: &App) -> impl IntoElement + use<> {
     let dot = div()
         .absolute()
         .top(px(5.))
-        .left(px(-5.))
+        .starts_at(px(-5.))
         .size(px(10.))
         .rounded_full()
         .bg(color);
     column()
         .relative()
-        .ml(px(6.))
-        .pl(px(20.))
+        .ms(px(6.))
+        .ps(px(20.))
         .gap(px(6.))
         .when(!is_last, |step| step.pb(px(20.)))
-        .border_l_1()
+        .border_s_1()
         .border_color(if is_last {
             gpui::transparent_black()
         } else {
@@ -383,11 +383,7 @@ fn draw_step(step: &Step, is_last: bool, cx: &App) -> impl IntoElement + use<> {
             row()
                 .justify_between()
                 .gap(px(8.))
-                .child(
-                    div()
-                        .font_weight(FontWeight::BOLD)
-                        .child(step.label.clone()),
-                )
+                .child(div().font_weight(FontWeight::BOLD).says(step.label.clone()))
                 .child(quiet(state, cx).text_size(px(13.))),
         )
         .children((!people.is_empty()).then(|| row().flex_wrap().gap(px(8.)).children(people)))
@@ -496,7 +492,7 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                     .children((!steps.is_empty()).then(|| {
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(cx.text("projects.approval.steps"))
+                            .says(cx.text("projects.approval.steps"))
                     }))
                     .child(
                         column()

@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::Disableable;
 use ows_api::copilot::{device_list::Device, device_update::Choice};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     parts::{Worded, column, icon_button, quiet_cut, row, small_button, switch, symbol},
@@ -117,7 +117,7 @@ pub fn line(
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(paint.on_surface_variant)
-            .child(hint)
+            .says(hint)
     });
     row()
         .items_start()
@@ -131,7 +131,7 @@ pub fn line(
                 .w(px(NAMES))
                 .py(px((HIGH - 20.) / 2.))
                 .text_color(paint.on_surface_variant)
-                .child(name),
+                .says(name),
         )
         .child(
             column()
@@ -168,7 +168,7 @@ pub fn folder(
         }
         None => column()
             .text_color(paint.on_surface_variant)
-            .child(cx.text("copilot.device.folder.none")),
+            .says(cx.text("copilot.device.folder.none")),
     };
     let clear = folder.is_some().then(|| {
         icon_button(

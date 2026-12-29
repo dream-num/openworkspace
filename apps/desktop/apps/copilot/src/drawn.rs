@@ -14,12 +14,14 @@ use crate::{
 };
 use gpui::{
     AnyElement, ClipboardItem, Context, Entity, FontWeight, HighlightStyle, IntoElement,
-    ParentElement, Role, SharedString, Styled, StyledText, Window, div, prelude::*, px, relative,
+    ParentElement, Role, SharedString, Styled, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{ActiveTheme, Disableable, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Attachment;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, open,
+    MEDIUM, Named, Paints, Route, Sides, Words,
+    flow::Rich,
+    open,
     parts::{column, glyph, icon_button, row, symbol, tiny_icon_button, toast},
 };
 
@@ -76,7 +78,7 @@ impl Talk {
         let run = &turn.run;
         let working = !turn.ended();
         let said = self.recording(at, cx);
-        let said = said.map(|said| row().justify_end().child(said));
+        let said = said.map(|said| row().justify_to_end().child(said));
         let target = run.target.as_ref().filter(|_| working);
         let target = target.and_then(|target| target.name.as_ref());
         let target = target.map(|name| works_on(name, cx));
@@ -97,7 +99,7 @@ impl Talk {
             let look = chip("flow-draft", cx)
                 .role(Role::Link)
                 .aria_label(words.clone())
-                .child(words)
+                .says(words)
                 .on_click(move |_, window, cx| open(link.clone(), window, cx));
             body = body.child(look.named("flow-draft"));
         }
@@ -194,7 +196,7 @@ impl Talk {
                     Part::Said(text) => {
                         let words = div().max_w(relative(0.85));
                         let words = words.child(asked::words(text, None, cx));
-                        let line = row().w_full().justify_end().child(words);
+                        let line = row().w_full().justify_to_end().child(words);
                         parts.push(line.into_any_element());
                     }
                     Part::Step { .. } => parts.extend(self.steps(at, place..next, cx)),
@@ -419,7 +421,7 @@ impl Talk {
                 .cursor_pointer()
                 .hover(|choice| choice.bg(paint.surface_hover))
                 .focus_visible(|choice| choice.border_color(paint.focus_ring))
-                .child(div().min_w_0().child(label))
+                .child(div().min_w_0().says(label))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.composer
                         .update(cx, |one, cx| one.write(&choice, window, cx));
@@ -433,7 +435,7 @@ impl Talk {
             .line_height(px(20.))
             .font_weight(MEDIUM)
             .text_color(paint.on_surface_variant)
-            .child(cx.text("copilot.answer.choices"));
+            .says(cx.text("copilot.answer.choices"));
         column()
             .gap(px(6.))
             .child(lead)
@@ -464,20 +466,20 @@ impl Talk {
             .flex_none()
             .w(px(1.))
             .h(px(16.))
-            .ml(px(4.))
-            .mr(px(2.))
+            .ms(px(4.))
+            .me(px(2.))
             .bg(cx.paint().outline_variant);
         let took = self.rows[at].turn.took().map(|seconds| {
             row()
                 .relative()
                 .flex_none()
-                .ml_auto()
+                .ms_auto()
                 .gap(px(5.))
                 .text_size(px(12.))
                 .line_height(px(16.))
                 .text_color(cx.paint().on_surface_variant)
                 .child(symbol("schedule").size(px(14.)).flex_none())
-                .child(cx.text_with("copilot.steps.elapsed", &[("seconds", seconds.into())]))
+                .says(cx.text_with("copilot.steps.elapsed", &[("seconds", seconds.into())]))
                 .named("took")
         });
         let actions = row()
@@ -520,7 +522,7 @@ impl Talk {
                 .w_full()
                 .when(!self.beside, |row| row.max_w(px(WIDTH)))
                 .gap(px(8.))
-                .pl(px(12.))
+                .ps(px(12.))
                 .rounded(px(8.))
                 .bg(paint.error_container)
                 .text_color(paint.on_error_container)
@@ -540,7 +542,7 @@ fn thinking(cx: &gpui::App) -> AnyElement {
         .gap(px(8.))
         .text_color(cx.paint().on_surface_variant)
         .child(Spinner::new().small())
-        .child(cx.text("copilot.thinking"))
+        .says(cx.text("copilot.thinking"))
         .named("thinking")
         .into_any_element()
 }
@@ -551,7 +553,7 @@ fn note(words: SharedString, cx: &gpui::App) -> gpui::Div {
         .text_size(px(13.))
         .line_height(px(20.))
         .text_color(cx.paint().on_surface_variant)
-        .child(words)
+        .says(words)
 }
 
 /// That a run broke off, and why.
@@ -563,7 +565,7 @@ fn broken(why: SharedString, cx: &gpui::App) -> gpui::Stateful<gpui::Div> {
         ..Default::default()
     };
     let end = failed.len();
-    let words = StyledText::new(format!("{failed} {why}")).with_highlights([(0..end, bold)]);
+    let words = Rich::new(format!("{failed} {why}")).with_highlights([(0..end, bold)]);
     column()
         .id("broken")
         .relative()
@@ -585,7 +587,7 @@ fn works_on(name: &str, cx: &gpui::App) -> impl IntoElement + use<> {
         .id("works-on")
         .relative()
         .role(Role::Status)
-        .self_start()
+        .self_to_start()
         .max_w_full()
         .px(px(8.))
         .py(px(2.))
@@ -595,6 +597,6 @@ fn works_on(name: &str, cx: &gpui::App) -> impl IntoElement + use<> {
         .text_size(px(12.))
         .line_height(px(16.))
         .font_weight(MEDIUM)
-        .child(cx.text_with("copilot.workingOn", &[("name", name.into())]))
+        .says(cx.text_with("copilot.workingOn", &[("name", name.into())]))
         .named("works-on")
 }

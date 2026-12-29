@@ -7,7 +7,7 @@ use gpui::{
     prelude::*, px,
 };
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     parts::{column, row, symbol},
 };
 
@@ -49,7 +49,7 @@ impl Render for Activities {
                 .gap(px(4.))
                 .px(px(4.))
                 .child(symbol(icon).size(px(16.)))
-                .child(text)
+                .says(text)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.open = at;
                     cx.notify();

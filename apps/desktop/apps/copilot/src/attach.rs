@@ -13,7 +13,7 @@ use ows_client::{
     transfer::{self, Destination, media_type},
 };
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, When, Words, Workspace, files, kind,
+    Answer, Calls, MEDIUM, Named, Paints, Sides, When, Words, Workspace, files, kind,
     parts::{column, row, symbol, tiny_button, toast_note, toast_problem},
     picture::picture,
     pieces::soft_tile,
@@ -390,7 +390,7 @@ impl Composer {
             let away = div()
                 .absolute()
                 .top(px(3.))
-                .right(px(3.))
+                .ends_at(px(3.))
                 .opacity(0.)
                 .group_hover("thumb", |away| away.opacity(1.))
                 .child(away.named(format!("take-out {name}")));
@@ -465,8 +465,8 @@ impl Composer {
             .max_w(px(224.))
             .gap(px(8.))
             .py(px(6.))
-            .pl(px(10.))
-            .pr(px(6.))
+            .ps(px(10.))
+            .pe(px(6.))
             .rounded(px(12.))
             .border_1()
             .border_color(edge)

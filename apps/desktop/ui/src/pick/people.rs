@@ -8,6 +8,7 @@ use crate::{
     look::Paints,
     parts::{Named, row, symbol, tiny_icon_button},
     people::{Face, agent, person},
+    sides::Sides,
     who::{self, Card, Place},
     workspace::{Calls, Words},
 };
@@ -680,8 +681,8 @@ impl People {
             .min_w_0()
             .max_w_full()
             .h(px(28.))
-            .pl(px(2.))
-            .pr(px(4.))
+            .ps(px(2.))
+            .pe(px(4.))
             .gap(px(6.))
             .rounded_full()
             .bg(cx.paint().surface_container)

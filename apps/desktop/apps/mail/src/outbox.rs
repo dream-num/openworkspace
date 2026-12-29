@@ -10,7 +10,7 @@ use ows_api::mail::{
     OutboxUndoInput,
 };
 use ows_ui::{
-    CallError, Calls, Named, Paints, Words, Workspace,
+    CallError, Calls, Named, Paints, Sides, Words, Workspace,
     parts::{Worded, icon_button, row, small_button, toast, toast_note},
 };
 use serde::{Deserialize, Serialize};
@@ -345,7 +345,7 @@ impl Mail {
         Some(
             div()
                 .absolute()
-                .left(px(16.))
+                .starts_at(px(16.))
                 .bottom(px(16.))
                 .child(
                     row()
@@ -353,14 +353,14 @@ impl Mail {
                         .occlude()
                         .max_w(px(520.))
                         .gap(px(8.))
-                        .pl(px(16.))
-                        .pr(px(6.))
+                        .ps(px(16.))
+                        .pe(px(6.))
                         .py(px(8.))
                         .rounded(px(8.))
                         .shadow_lg()
                         .bg(paint.chrome)
                         .text_color(paint.on_chrome)
-                        .child(div().flex_1().min_w_0().child(cx.text(words)))
+                        .child(div().flex_1().min_w_0().says(cx.text(words)))
                         .children(act)
                         .child(away)
                         .named("sent"),

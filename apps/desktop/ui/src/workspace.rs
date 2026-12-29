@@ -4,6 +4,7 @@
 use crate::{
     beside::Now,
     edge::Limits,
+    formats,
     route::Route,
     texts::{Given, Language},
     when::Clock,
@@ -240,6 +241,7 @@ impl Workspace {
             }
         });
         let now = cx.new(|_| Now::default());
+        formats::count_in(clock.format());
         cx.set_global(Self {
             api,
             store,
@@ -266,8 +268,22 @@ impl Workspace {
         let workspace = cx.global_mut::<Self>();
         workspace.clock.language = language;
         workspace.api = workspace.api.speaking(language.tag());
-        let hub = workspace.hub.clone();
+        formats::count_in(workspace.clock.format());
+        Self::say_again(cx);
+    }
+    /// Everything is read and drawn again, for its words are others now.
+    pub(crate) fn say_again(cx: &mut App) {
+        let hub = Self::of(cx).hub.clone();
         hub.update(cx, |_, cx| cx.emit(News::Reread));
+        cx.refresh_windows();
+    }
+
+    /// Takes how the person reads times and numbers from here on.
+    pub fn tell_time(mut clock: Clock, cx: &mut App) {
+        let was = &mut cx.global_mut::<Self>().clock;
+        clock.fixed = was.fixed;
+        formats::count_in(clock.format());
+        *was = clock;
         cx.refresh_windows();
     }
 
@@ -960,10 +976,23 @@ impl Global for Spoken {}
 
 /// Sets the language of everything that is drawn, the components' own words included.
 pub fn speak(language: Language, cx: &mut App) {
+    // The components have few words of their own, and none in some of the languages.
     gpui_component::set_locale(match language {
-        Language::English => "en",
         Language::Chinese => "zh-CN",
+        Language::Taiwanese => "zh-TW",
+        Language::HongKong => "zh-HK",
+        Language::Japanese => "ja",
+        Language::Korean => "ko",
+        Language::French => "fr",
+        Language::Spanish => "es",
+        Language::Italian => "it",
+        Language::Portuguese => "pt-BR",
+        Language::Russian => "ru",
+        Language::Arabic => "ar",
+        _ => "en",
     });
+    formats::count_in(formats::of(language.tag()));
+    crate::sides::turn(language.is_from_the_right(), cx);
     let spoken = cx.try_global::<Spoken>();
     let first = spoken.map_or(language, |spoken| spoken.first);
     let before = spoken.map(|spoken| spoken.language);

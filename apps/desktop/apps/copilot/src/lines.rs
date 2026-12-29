@@ -11,7 +11,7 @@ use gpui::{
     canvas, div, point, prelude::*, px, relative, size,
 };
 use ows_ui::{
-    Paints,
+    Paints, Sides,
     parts::{column, row},
     tip::Tip,
 };
@@ -61,7 +61,7 @@ pub fn lines(
     let readout = row()
         .flex_wrap()
         .gap(px(8.))
-        .child(div().mr_auto().child(labels[active].clone()));
+        .child(div().me_auto().child(labels[active].clone()));
     let readout = match series {
         [one] => readout.child(
             div()
@@ -89,7 +89,7 @@ pub fn lines(
             .text_size(px(12.))
             .line_height(px(18.))
             .text_color(paint.on_surface_variant)
-            .child(text)
+            .says(text)
     };
     let scale = column()
         .flex_none()
@@ -164,7 +164,7 @@ pub fn lines(
             .id(("label", at))
             .absolute()
             .h_full()
-            .left(relative(from / WIDE))
+            .starts_at(relative(from / WIDE))
             .w(relative((to - from) / WIDE))
             .cursor_pointer()
             .on_hover(cx.listener(move |this, over, window, cx| {

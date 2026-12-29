@@ -8,7 +8,7 @@ use super::{
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Words, Workspace,
+    Named, Sides, Words, Workspace,
     checkbox::Checkbox,
     parts::{bare, button, row},
 };
@@ -43,7 +43,7 @@ impl Share {
             let tick = Checkbox::new("notify")
                 .accessibility_label(words.clone())
                 // As far from the box as in the page's dialog, which is farther than elsewhere.
-                .child(div().pl(px(6.)).child(words))
+                .child(div().ps(px(6.)).says(words))
                 .checked(self.notify)
                 .on_click(cx.listener(|this, on: &bool, _, cx| {
                     this.notify = *on;
@@ -60,7 +60,7 @@ impl Share {
         parts.push(
             row()
                 .mt(px(16.))
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .child(
                     div()

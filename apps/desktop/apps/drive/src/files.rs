@@ -21,7 +21,7 @@ use gpui_component::{
     v_virtual_list,
 };
 use ows_ui::{
-    Loaded, Named, Paints, When, Words, Workspace,
+    Loaded, Named, Paints, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     parts::{
         Worded, chip, empty, failed, glyph, icon_button, lifted, measured, on_row, quiet, row,
@@ -164,7 +164,7 @@ impl Render for Dragged {
                     .max_w(px(220.))
                     .truncate()
                     // What is dragged is asked for its least width, which is none for a line that can be cut.
-                    .child(first.name.clone()),
+                    .says(first.name.clone()),
             )
             .children((self.files.len() > 1).then(|| {
                 chip(
@@ -402,12 +402,13 @@ impl Drive {
         };
         match &self.rows.rows[at] {
             Row::Title(title) => row()
+                .w_full()
                 .h(px(TITLE))
                 .px(inset)
                 .items_end()
                 .pb(px(8.))
                 .font_weight(FontWeight::BOLD)
-                .child(cx.text(title))
+                .says(cx.text(title))
                 .into_any_element(),
             // The line under the heads goes from side to side, over the edge of the list.
             Row::Heads => div()
@@ -417,11 +418,12 @@ impl Drive {
                 .child(
                     self.draw_columns(cx)
                         .absolute()
-                        .left(px(-EDGE))
-                        .right(px(-EDGE)),
+                        .starts_at(px(-EDGE))
+                        .ends_at(px(-EDGE)),
                 )
                 .into_any_element(),
             Row::More => row()
+                .w_full()
                 .h(px(52.))
                 .px(px(12.))
                 .child(
@@ -892,7 +894,7 @@ impl Drive {
             }));
         row()
             .absolute()
-            .left(px(16.))
+            .starts_at(px(16.))
             .top_0()
             .bottom_0()
             .w(px(20.))

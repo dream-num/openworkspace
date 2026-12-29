@@ -16,7 +16,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::notifications::attention_list::Item;
 use ows_ui::{
-    Loaded, Named, Page, Paints, Route, When, Words,
+    Loaded, Named, Page, Paints, Route, Sides, When, Words,
     inside::leave,
     open, open_link,
     parts::{
@@ -177,8 +177,8 @@ impl Bell {
         row()
             .flex_none()
             .h(px(HEAD))
-            .pl(px(18.))
-            .pr(px(12.))
+            .ps(px(18.))
+            .pe(px(12.))
             .gap(px(4.))
             .child(
                 div()
@@ -187,7 +187,7 @@ impl Bell {
                     .line_height(px(24.))
                     .font_weight(FontWeight::BOLD)
                     .whitespace_nowrap()
-                    .child(cx.text("notices.title")),
+                    .says(cx.text("notices.title")),
             )
             .children(all)
             .child(
@@ -279,7 +279,7 @@ impl Bell {
         row()
             .absolute()
             .bottom(px(4.))
-            .right(px(8.))
+            .ends_at(px(8.))
             .p(px(2.))
             .rounded(px(6.))
             .border_1()
@@ -462,7 +462,7 @@ impl Bell {
             .cursor_pointer()
             .hover(|foot| foot.bg(paint.state_hover))
             .focus_visible(|foot| foot.bg(paint.state_hover))
-            .child(cx.text("notices.seeAll"))
+            .says(cx.text("notices.seeAll"))
             .child(symbol("chevron_right").size(px(18.)))
             .on_click(move |_, window, cx| {
                 leave(window, cx);

@@ -13,8 +13,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, Global, HighlightStyle, Hsla, IntoElement,
-    ParentElement, Role, SharedString, Styled, StyledText, Subscription, Window, div, prelude::*,
-    px,
+    ParentElement, Role, SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
 use ows_api::copilot::{
@@ -23,9 +22,10 @@ use ows_api::copilot::{
 };
 use ows_client::{Api, CallError, api::Refused};
 use ows_ui::{
-    Answer, Calls, Loaded, MEDIUM, Named, Page, Paints, Route, Words, Workspace,
+    Answer, Calls, Loaded, MEDIUM, Named, Page, Paints, Route, Sides, Words, Workspace,
     cards::{Tone, state, tell},
     cut::cut,
+    flow::Rich,
     form::{Form, ask},
     inside, open,
     parts::{
@@ -667,7 +667,7 @@ impl FollowUps {
         let subject = (!focus.is_empty() && (next || focus != *heading)).then(|| {
             let words = match risk {
                 Some(risk) => about(risk, cx),
-                None => StyledText::new(focus),
+                None => Rich::new(focus),
             };
             div()
                 .line_clamp(2)
@@ -718,7 +718,7 @@ impl FollowUps {
                             .text_size(px(16.))
                             .line_height(px(24.))
                             .font_weight(MEDIUM)
-                            .child(heading),
+                            .says(heading),
                     )
                     .children(status),
             )
@@ -826,7 +826,7 @@ impl FollowUps {
             .role(Role::Link)
             .aria_label(words.clone())
             .relative()
-            .self_start()
+            .self_to_start()
             .min_h(px(36.))
             .px(px(8.))
             .rounded(px(6.))
@@ -836,7 +836,7 @@ impl FollowUps {
             .font_weight(MEDIUM)
             .text_color(cx.paint().primary)
             .hover(|link| link.underline())
-            .child(words)
+            .says(words)
             .on_click(cx.listener(|this, _, window, cx| {
                 cx.stop_propagation();
                 if this.place == Place::Bell {
@@ -850,7 +850,7 @@ impl FollowUps {
 }
 
 /// A sentence with one of its parts set apart from the rest.
-fn heavy(words: SharedString, part: &str, ink: Option<Hsla>) -> StyledText {
+fn heavy(words: SharedString, part: &str, ink: Option<Hsla>) -> Rich {
     let look = HighlightStyle {
         font_weight: Some(MEDIUM),
         color: ink,
@@ -858,10 +858,10 @@ fn heavy(words: SharedString, part: &str, ink: Option<Hsla>) -> StyledText {
     };
     let at = words.rfind(part).filter(|_| !part.is_empty());
     let marks = at.map(|at| (at..at + part.len(), look));
-    StyledText::new(words).with_highlights(marks)
+    Rich::new(words).with_highlights(marks)
 }
 /// What is wrong, with the task that comes first where the workspace knows it.
-fn about(risk: &Item, cx: &App) -> StyledText {
+fn about(risk: &Item, cx: &App) -> Rich {
     let subject = &risk.title;
     let (id, name, other) = match risk {
         Item {
@@ -876,7 +876,7 @@ fn about(risk: &Item, cx: &App) -> StyledText {
             open_task: Some(other),
             ..
         } => ("open", ["milestone", "task"], other),
-        _ => return StyledText::new(subject.clone()),
+        _ => return Rich::new(subject.clone()),
     };
     let given = [(name[0], subject.into()), (name[1], (&other.title).into())];
     let words = cx.text_with(&format!("copilot.reminder.context.{id}"), &given);

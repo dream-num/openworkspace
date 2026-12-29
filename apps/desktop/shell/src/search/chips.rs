@@ -13,7 +13,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenuItem},
 };
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     cut::cut,
     kind,
     parts::{Waits, Worded, glyph, row, sized, small_button, symbol},
@@ -60,7 +60,7 @@ impl<T> Choice<T> {
                 .w_full()
                 .gap(px(10.))
                 .children(mark.draw(18., cx).map(|mark| place.child(mark)))
-                .child(div().flex_1().whitespace_nowrap().child(label.clone()))
+                .child(div().flex_1().whitespace_nowrap().says(label.clone()))
                 .child(
                     div()
                         .flex_none()
@@ -85,7 +85,7 @@ impl Search {
                 .ghost()
                 .flex_none()
                 // Its words end where the lines end.
-                .mr(px(-10.))
+                .me(px(-10.))
                 .worded(cx.text("shell.find.clearFilters"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.fill(|filters| *filters = Default::default(), window, cx);
@@ -179,7 +179,7 @@ impl Search {
                 .relative()
                 .flex_none()
                 .size(px(16.))
-                .mr(px(-4.))
+                .me(px(-4.))
                 .rounded_full()
                 .hover(|cross| cross.bg(cx.paint().state_hover))
                 .child(symbol("close").size(px(16.)))
@@ -206,7 +206,7 @@ impl Search {
             );
             div().max_w(px(200.)).child(cut(colon))
         });
-        let word = said.unwrap_or_else(|| div().child(label));
+        let word = said.unwrap_or_else(|| div().says(label));
         pill(id, on, cx)
             .when(self.filling == Some(chip), |pill| {
                 pill.border_color(cx.paint().primary)
@@ -258,7 +258,7 @@ impl Search {
         };
         let button = pill("date", now != Span::Any, cx)
             .child(symbol("calendar_month").size(px(16.)))
-            .child(label);
+            .says(label);
         self.draw_menu(
             "date",
             button,
@@ -329,7 +329,7 @@ impl Search {
         let mark = chosen.map_or(Mark::Sign(sign), |choice| choice.mark.clone());
         let button = pill("kind", chosen.is_some(), cx)
             .children(mark.draw(16., cx))
-            .child(label);
+            .says(label);
         self.draw_menu("kind", button, choices, cx, |this, kind, window, cx| {
             this.fill(|filters| filters.kind = kind, window, cx);
         })

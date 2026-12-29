@@ -16,7 +16,7 @@ use gpui_component::{
 use ows_client::{Store, gate};
 use ows_computer::{command_line, start_up};
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Route, Sides, Words, Workspace,
     offer::leave,
     parts::{
         Ask, Worded, column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast,
@@ -241,7 +241,7 @@ impl Computer {
                         .py(px(6.))
                         .rounded(px(6.))
                         .bg(paint.surface_container)
-                        .child(div().font_family(MONO).text_size(px(12.)).child(line))
+                        .child(div().font_family(MONO).text_size(px(12.)).says(line))
                         .child(
                             tiny_icon_button("copy-line", "content_copy", cx.text("shell.copy"))
                                 .on_click(move |_, window, cx| copy(copied.clone(), window, cx)),

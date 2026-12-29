@@ -20,7 +20,7 @@ use gpui_component::{
     popover::Popover,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Pressed, base_button, column, input, row, symbol},
     tip::Tip,
     written::seeks,
@@ -129,13 +129,13 @@ impl Outputs {
             .relative()
             .min_h(px(32.))
             .py(px(6.))
-            .pl(px(inset))
-            .pr(px(8.))
+            .ps(px(inset))
+            .pe(px(8.))
             .rounded(px(4.))
             .hover(|line| line.bg(paint.state_hover))
             .pressed(paint.focus_ring)
             .on_click(move |_, window, cx| chosen(reference.clone(), window, cx))
-            .child(div().min_w_0().child(one.label.clone()))
+            .child(div().min_w_0().says(one.label.clone()))
             .named(format!("option {written}"))
             .into_any_element()
     }
@@ -168,7 +168,7 @@ impl Render for Outputs {
                 .text_size(px(12.))
                 .line_height(px(18.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text(id))
+                .says(cx.text(id))
         };
         let groups = groups.into_iter().map(|(of, all)| {
             if !query.is_empty() {
@@ -195,7 +195,7 @@ impl Render for Outputs {
                     cx.notify();
                 }))
                 .gap(px(3.))
-                .child(marker(open, 14.).ml(px(-3.)))
+                .child(marker(open, 14.).ms(px(-3.)))
                 .child(div().min_w_0().child(of.group.clone()))
                 .named(format!("source {}", of.group));
             let all = all.into_iter().filter(|_| open);
@@ -330,7 +330,7 @@ impl Editor {
             .text_color(paint.on_secondary_container)
             .line_height(px(20.))
             .font_weight(ows_ui::MEDIUM)
-            .child(div().min_w_0().child(label));
+            .child(div().min_w_0().says(label));
         let chip = chip.when(self.is_editable(), |chip| {
             let cross: Icon = symbol("close").min_size(px(14.)).max_size(px(14.));
             let cross = base_button(id.clone())

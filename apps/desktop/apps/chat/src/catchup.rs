@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::Disableable;
 use ows_api::{Capability, chat};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, open,
+    Calls, Loaded, Named, Paints, Sides, Words, open,
     parts::{Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_button},
     tip::Tip,
 };
@@ -148,7 +148,7 @@ impl CatchUp {
                 .items_start()
                 .gap(px(6.))
                 .child("\u{2022}")
-                .child(div().flex_1().min_w_0().child(point.text.clone()))
+                .child(div().flex_1().min_w_0().says(point.text.clone()))
                 .children(links)
         });
         let points: Vec<_> = points.collect();
@@ -174,7 +174,7 @@ impl CatchUp {
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(cx.text("chat.catchUp.title")),
+                    .says(cx.text("chat.catchUp.title")),
             )
             .child(
                 symbol("lock")

@@ -13,6 +13,7 @@ use crate::{
         symbol, toast_problem,
     },
     pieces::pill,
+    sides::Sides,
     tip::Tip,
 };
 use gpui::{
@@ -297,7 +298,7 @@ impl Start {
                 .bg(paint.surface)
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
-                .child(reason)
+                .says(reason)
                 .named("no-creation")
         });
         let cards = if tiles.sideways && !whole {
@@ -305,7 +306,7 @@ impl Start {
                 .id("templates-line")
                 .overflow_x_scroll()
                 .restrict_scroll_to_axis()
-                .child(row().items_start().gap(px(GAP)).children(cards))
+                .child(row().in_order().items_start().gap(px(GAP)).children(cards))
                 .into_any_element()
         } else {
             lines(tiles.many, cards).into_any_element()
@@ -335,7 +336,7 @@ impl Start {
             _ if own => None,
             Loaded::Ready(_) => None,
             Loaded::Waiting => {
-                let bar = div().absolute().top_0().left_0().w_full();
+                let bar = div().absolute().top_0().at_start().w_full();
                 Some(bar.child(Bar::default()).into_any_element())
             }
             Loaded::Failed(_) => {

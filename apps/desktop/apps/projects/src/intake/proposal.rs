@@ -13,7 +13,7 @@ use gpui_component::{
 use ows_api::Value;
 use ows_client::Api;
 use ows_ui::{
-    Calls, Named, Route, Words,
+    Calls, Named, Route, Sides, Words,
     parts::{button, column, row},
     pick::{Day, choice_line, date_field},
 };
@@ -147,7 +147,7 @@ impl Render for Proposal {
         let said = SharedString::from(self.idea.quote.clone());
         let from = match self.idea.to.clone() {
             Some(to) => way("idea-source", said, to, cx),
-            None => div().child(said).into_any_element(),
+            None => div().says(said).into_any_element(),
         };
         let open = |id: &str, cx: &App| {
             let to = Route::of(["tasks", "item", id]);

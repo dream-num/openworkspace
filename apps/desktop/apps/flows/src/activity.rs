@@ -18,7 +18,7 @@ use ows_api::automation::{
     run_list::RunListOutputItem2 as Run,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, Words,
     cut::cut,
     open,
     parts::{
@@ -283,7 +283,7 @@ impl Activity {
                         column()
                             .when(!self.small, |words| words.flex_1())
                             .min_w_0()
-                            .child(decision.message.clone())
+                            .says(decision.message.clone())
                             .child(
                                 row()
                                     .flex_wrap()
@@ -318,7 +318,7 @@ impl Activity {
                     .text_size(px(16.))
                     .line_height(px(24.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.decision.title")),
+                    .says(cx.text("flows.decision.title")),
             )
             .children(cards)
     }
@@ -426,7 +426,7 @@ impl Activity {
                         .w(px(when_wide))
                         .flex_none()
                         .whitespace_nowrap()
-                        .child(when),
+                        .says(when),
                 )
         } else {
             let error = run.error.as_ref();
@@ -434,11 +434,11 @@ impl Activity {
             let waits = run.reason.clone().filter(|_| run.state == "waiting");
             let why = error.or(waits.map(|why| (why, paint.on_surface_variant)));
             let state = column()
-                .items_start()
+                .items_to_start()
                 .gap(px(2.))
                 .child(state(&run.state, cx))
                 .children(why.map(|(why, ink)| {
-                    let why = div().text_size(px(12.)).line_height(px(16.)).child(why);
+                    let why = div().text_size(px(12.)).line_height(px(16.)).says(why);
                     why.text_color(ink)
                 }));
             let name = div().min_w_0().truncate().child(cut(name.clone()));
@@ -460,7 +460,7 @@ impl Activity {
                         .truncate()
                         .children(actor.map(cut)),
                 )
-                .child(div().w(px(WHEN)).flex_none().child(when))
+                .child(div().w(px(WHEN)).flex_none().says(when))
         };
         line.on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("run {name}"))
@@ -472,15 +472,15 @@ impl Activity {
         let filtered = self.only.is_none() && !self.flow.is_empty() || !self.state.is_empty();
         // Beside the chart it is two lines at the left, without the room of a page.
         let beside = |title: SharedString| {
-            let title = div().font_weight(ows_ui::MEDIUM).child(title);
-            let list = column().items_start().gap(px(8.)).child(title);
+            let title = div().font_weight(ows_ui::MEDIUM).says(title);
+            let list = column().items_to_start().gap(px(8.)).child(title);
             list.text_color(cx.paint().on_surface_variant)
         };
         if !filtered {
             let title = cx.text("flows.activity.noActivity");
             let hint = cx.text("flows.activity.emptyHint");
             return if self.small {
-                beside(title).child(hint)
+                beside(title).says(hint)
             } else {
                 nothing(title, hint, None, cx)
             };
@@ -511,7 +511,7 @@ impl Activity {
             Loaded::Ready(runs) => {
                 let lines: Vec<_> = runs.iter().map(|run| self.line(run, cx)).collect();
                 let wide = !self.small;
-                let head = |id: &str| div().flex_none().child(cx.text(id));
+                let head = |id: &str| div().flex_none().says(cx.text(id));
                 let heads = if wide {
                     column_names(cx)
                         .child(head("flows.mine.name").w(NAME))

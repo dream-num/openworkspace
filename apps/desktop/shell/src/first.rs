@@ -14,7 +14,7 @@ use ows_api::identity::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, Workspace, brand,
+    Calls, Named, Paints, Route, Sides, Words, Workspace, brand,
     brand::Which,
     open,
     parts::{
@@ -270,7 +270,7 @@ impl First {
                     false => tab.hover(|tab| tab.bg(paint.state_hover)),
                 })
                 .child(mark)
-                .child(name)
+                .says(name)
                 .named(format!("first-step {step}"))
                 .on_click(cx.listener(move |this, _, _, cx| this.pick(step, cx)))
         });
@@ -304,7 +304,7 @@ impl First {
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(div().font_weight(ows_ui::MEDIUM).child(skill.name.clone()))
+                        .child(div().font_weight(ows_ui::MEDIUM).says(skill.name.clone()))
                         .child(quiet(skill.description.clone(), cx)),
                 )
         });
@@ -317,7 +317,7 @@ impl First {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("shell.first.organizationSkills")),
+                            .says(cx.text("shell.first.organizationSkills")),
                     )
                     .child(quiet(
                         cx.text_with("shell.first.organizationSkillsHint", &given),
@@ -360,7 +360,7 @@ impl First {
                 .rounded(px(8.))
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
-                .child(line)
+                .says(line)
                 .named("first-welcome")
         });
         let guest = self.is_guest.then(|| {
@@ -369,14 +369,14 @@ impl First {
                 .py(px(10.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
-                .child(cx.text_with("shell.first.guestHint", &given))
+                .says(cx.text_with("shell.first.guestHint", &given))
         });
         let email = Workspace::of(cx).me.user.email.clone();
         let email = email.map(|email| {
             row()
                 .gap(px(12.))
                 .child(quiet(cx.text("shell.first.emailLabel"), cx))
-                .child(div().min_w_0().truncate().child(email))
+                .child(div().min_w_0().truncate().says(email))
         });
         let title = self.title.as_ref().map(|title| {
             let label = cx.text("shell.first.jobTitle");
@@ -385,7 +385,7 @@ impl First {
                 .aria_label(label.clone());
             column()
                 .gap(px(6.))
-                .child(div().font_weight(ows_ui::MEDIUM).child(label))
+                .child(div().font_weight(ows_ui::MEDIUM).says(label))
                 .child(div().relative().child(field).named("first-title"))
         });
         let more = (email.is_some() || title.is_some()).then(|| {
@@ -530,7 +530,7 @@ impl Render for First {
             .when(self.is_guest, |whose| {
                 whose
                     .child("\u{b7}")
-                    .child(cx.text("shell.first.guestBadge"))
+                    .says(cx.text("shell.first.guestBadge"))
             });
         let page = pieces::middle(640.)
             .gap(px(20.))
@@ -538,7 +538,13 @@ impl Render for First {
             .child(self.draw_steps(cx))
             .child(pieces::page_title(title, Some(lead), cx))
             .child(body)
-            .child(row().justify_end().gap(px(8.)).children(later).child(go_on));
+            .child(
+                row()
+                    .justify_to_end()
+                    .gap(px(8.))
+                    .children(later)
+                    .child(go_on),
+            );
         column()
             .size_full()
             .bg(paint.content)

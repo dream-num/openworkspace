@@ -195,7 +195,7 @@ impl Home {
             let Ok(begun) = begun.await else { return };
             let _ = this.update_in(cx, |this, window, cx| match begun {
                 Ok(begin) => {
-                    let api = api.speaking(begin.language().unwrap_or(cx.language()).tag());
+                    let api = api.speaking(begin.language(cx).tag());
                     let shell = cx.new(|cx| Shell::new(api, store, begin, entries, window, cx));
                     let ended = cx.subscribe_in(&shell, window, |this, _, ended, window, cx| {
                         this.leave(ended.clone(), window, cx)

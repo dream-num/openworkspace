@@ -4,9 +4,10 @@
 
 use super::{GAP, NAMES, Starts, Tiles, gallery::Start};
 use crate::{
-    Language, Named, Paints, When, Words, Workspace,
+    Named, Paints, When, Words, Workspace,
     cut::cut,
     parts::{column, holds, icon_button, large, measured, menu_choice, row, small_button},
+    sides::Sides,
 };
 use gpui::{
     Anchor, AnyElement, App, Context, Div, FontWeight, KeyDownEvent, Pixels, SharedString, Size,
@@ -140,11 +141,7 @@ pub fn when(at: i64, cx: &App) -> SharedString {
         return clock.time(at).into();
     }
     // With the year, whichever it is.
-    let pattern = match cx.language() {
-        Language::English => "%b %-d, %Y",
-        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
-    };
-    day.strftime(pattern).to_string().into()
+    clock.dated(day.date()).into()
 }
 /// Under which heading a time stands in the lines.
 pub fn section_of(at: i64, cx: &App) -> &'static str {
@@ -230,9 +227,9 @@ pub fn draw_owner<V: 'static>(owner: Owner, choose: fn(&mut V, Owner), cx: &Cont
     let this = cx.entity();
     let text = |owner: Owner, cx: &App| cx.text(&format!("ui.start.owner.{}", owner.name()));
     let button = holds(small_button("owner").ghost(), text(owner, cx))
-        .ml(px(-10.))
-        .pl(px(10.))
-        .pr(px(8.))
+        .ms(px(-10.))
+        .ps(px(10.))
+        .pe(px(8.))
         .font_weight(crate::MEDIUM)
         .text_color(cx.paint().on_surface_variant)
         .dropdown_menu(move |menu, _, cx| {
@@ -309,7 +306,7 @@ pub fn draw_title(
     let by = by.filter(|_| width >= NARROW);
     let title = div()
         .min_w_0()
-        .mr(px(20.))
+        .me(px(20.))
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
@@ -328,7 +325,7 @@ pub fn draw_title(
                 .child(title)
                 .children(more)
                 .child(div().flex_1())
-                .child(row().mr(px(16.)).child(owner)),
+                .child(row().me(px(16.)).child(owner)),
         })
         .children(by.map(|by| {
             div()
@@ -382,7 +379,7 @@ pub fn draw_card(says: Says, sheet: Div, (width, high): (f32, f32), cx: &App) ->
     let when = row()
         .h(px(24.))
         .pt(px(2.))
-        .pr(px(32.))
+        .pe(px(32.))
         .gap(px(6.))
         .child(says.mark)
         .child(when);
@@ -417,15 +414,15 @@ pub fn draw_card(says: Says, sheet: Div, (width, high): (f32, f32), cx: &App) ->
             column()
                 .relative()
                 .flex_1()
-                .pl(px(12.))
-                .pr(px(8.))
+                .ps(px(12.))
+                .pe(px(8.))
                 .pt(px(12.))
                 .child(says.name)
                 .child(when)
                 .child(
                     div()
                         .absolute()
-                        .right(px(6.))
+                        .ends_at(px(6.))
                         .bottom(px(8.))
                         .child(says.more),
                 ),
@@ -439,21 +436,21 @@ pub fn draw_line(says: Says, owner: SharedString, width: f32, cx: &App) -> State
         div()
             .flex_none()
             .w(px(COLUMN))
-            .pr(px(8.))
+            .pe(px(8.))
             .text_color(paint.on_surface_variant)
             .child(cut(text))
     };
     let name = row()
         .flex_1()
         .min_w_0()
-        .pl(px(14.))
-        .pr(px(8.))
+        .ps(px(14.))
+        .pe(px(8.))
         .child(says.name);
     row()
         .id(says.id)
         .h(px(LINE))
         .w_full()
-        .pl(px(12.))
+        .ps(px(12.))
         .rounded(px(6.))
         .map(|line| match chosen {
             true => line
@@ -470,8 +467,8 @@ pub fn draw_line(says: Says, owner: SharedString, width: f32, cx: &App) -> State
             row()
                 .flex_none()
                 .w(px(64.))
-                .pr(px(8.))
-                .justify_end()
+                .pe(px(8.))
+                .justify_to_end()
                 .child(says.more),
         )
 }
@@ -604,7 +601,7 @@ fn draw_row<V: Starts>(
             .line_height(px(36.))
             .font_weight(FontWeight::BOLD)
             .text_color(cx.paint().on_surface_variant)
-            .child(cx.text(&format!("ui.start.section.{name}")))
+            .says(cx.text(&format!("ui.start.section.{name}")))
             .into_any_element(),
         Row::Cards(shown) => {
             let cards: Vec<_> = shown

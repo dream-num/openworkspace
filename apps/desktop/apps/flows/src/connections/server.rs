@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::automation::ConnectorAdd;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     open_link,
     parts::{Ask, Pressed, button, column, field, glyph, quiet, row, symbol},
@@ -138,7 +138,7 @@ impl Connections {
                     column()
                         .min_w_0()
                         .gap(px(4.))
-                        .child(div().font_weight(ows_ui::MEDIUM).child(provider.name))
+                        .child(div().font_weight(ows_ui::MEDIUM).says(provider.name))
                         .child(
                             quiet(cx.text(how), cx)
                                 .text_size(px(12.))
@@ -167,7 +167,7 @@ impl Connections {
             .hover(|tile| tile.bg(paint.state_hover))
             .focus_visible(|tile| tile.border_color(paint.primary))
             .child(symbol("add").size(px(18.)))
-            .child(cx.text("flows.connectors.addServer"))
+            .says(cx.text("flows.connectors.addServer"))
             .on_click(cx.listener(|_, _, window, cx| add(None, window, cx)))
             .named("add-server");
         let head = heading(front_icon("add", cx), cx.text("flows.connectors.ownTitle"))
@@ -335,7 +335,7 @@ impl Form {
             .aria_label(label.clone())
             .pressed(cx.paint().focus_ring)
             .on_click(move |_, window, cx| open_link(address, window, cx))
-            .child(label)
+            .says(label)
             .child(symbol("open_in_new").size(px(14.)))
     }
 }
@@ -385,7 +385,7 @@ impl Render for Form {
                 ));
         }
         if self.kind == "oauth" && self.automatic {
-            form = form.child(cx.text_with("flows.connectors.loginHint", &named));
+            form = form.says(cx.text_with("flows.connectors.loginHint", &named));
         }
         if self.kind == "oauth" && !self.automatic {
             let back = format!("{}{SIGNED_IN}", Workspace::of(cx).api.address());
@@ -431,7 +431,7 @@ impl Render for Form {
             let guide = self.provider.and_then(|one| one.token);
             form = form
                 .when(is_github, |form| {
-                    form.child(cx.text("flows.connectors.githubHint"))
+                    form.says(cx.text("flows.connectors.githubHint"))
                 })
                 .children(guide.map(|guide| {
                     let words = if is_github {
@@ -501,11 +501,10 @@ impl Render for Form {
                     });
             }
         }
-        form.children(self.problem.clone().map(|problem| {
-            div()
-                .text_color(paint.error)
-                .child(problem)
-                .named("problem")
-        }))
+        form.children(
+            self.problem
+                .clone()
+                .map(|problem| div().text_color(paint.error).says(problem).named("problem")),
+        )
     }
 }

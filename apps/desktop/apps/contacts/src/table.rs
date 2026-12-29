@@ -17,7 +17,6 @@ use gpui_component::{
 use ows_api::contacts::{
     ContactHide, ContactHideInput, ContactList, ContactListInput, ContactUpdate, ContactUpdateInput,
 };
-use ows_ui::cut::cut;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
     checkbox::Checkbox,
@@ -28,6 +27,7 @@ use ows_ui::{
     },
     who::{Card, Knows},
 };
+use ows_ui::{Sides, cut::cut};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, ops::Range, rc::Rc};
 
@@ -224,8 +224,8 @@ impl Contacts {
             .flex_none()
             // As high as the names of the columns, whose place it takes: the lines stay where they are.
             .h(px(36.))
-            .pl(px(16.))
-            .pr(px(12.))
+            .ps(px(16.))
+            .pe(px(12.))
             .gap(px(4.))
             .bg(paint.primary_container)
             .text_color(paint.on_primary_container)
@@ -240,7 +240,7 @@ impl Contacts {
                 div()
                     .px(px(8.))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(cx.text_with("contacts.selection", &[("count", many.into())])),
+                    .says(cx.text_with("contacts.selection", &[("count", many.into())])),
             )
             .children((many > 1).then(|| {
                 button("merge", "cell_merge", "contacts.merge", cx)
@@ -387,7 +387,7 @@ impl Contacts {
             .flex_none()
             .w(px(TOOLS))
             .gap(px(2.))
-            .justify_end()
+            .justify_to_end()
             .opacity(0.)
             .group_hover("line", |tools| tools.opacity(1.))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())

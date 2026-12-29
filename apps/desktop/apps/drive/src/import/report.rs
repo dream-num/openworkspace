@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme, Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     cards::{Tone, meter, note, state, table, words},
     cut::{cut, cut_in},
     fields::hint,
@@ -387,7 +387,7 @@ impl Import {
                 words(job.counted(cx)),
                 // Its words stand under those of the head and beside those of the line.
                 row()
-                    .ml(px(-10.))
+                    .ms(px(-10.))
                     .mt(px(-4.))
                     .child(
                         bare(small_button(name.clone()), cx)
@@ -525,7 +525,7 @@ fn draw_counts(job: &Job, cx: &App) -> Div {
                     .text_size(px(18.))
                     .line_height(px(24.))
                     .font_weight(MEDIUM)
-                    .child(count.to_string()),
+                    .says(count.to_string()),
             )
             .child(hint(cx.text(&format!("drive.import.{name}")), cx))
     });

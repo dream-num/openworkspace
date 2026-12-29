@@ -14,7 +14,7 @@ use ows_api::meet::{
     AttendanceGetOutput, AttendanceSet, AttendanceSetInput, attendance_get::Attendee,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{Worded, chip, column, glyph, quiet, row, small_button, toast_problem, waiting_rows},
     people::person,
     when::length,
@@ -175,7 +175,7 @@ impl Attendance {
             .children(people)
             .children(agents)
             .child(
-                div().pt(px(8.)).flex().child(
+                div().pt(px(8.)).along().child(
                     small_button("attendance-csv")
                         .icon(glyph("download").size(px(16.)))
                         .worded(cx.text("meet.attendance.export"))

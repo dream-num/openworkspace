@@ -14,7 +14,7 @@ use look::Look;
 use ows_api::mail::{AttachmentGet, AttachmentGetInput};
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Answer, MEDIUM, Named, Paints, Words, Workspace, kind, open_link,
+    Answer, MEDIUM, Named, Paints, Sides, Words, Workspace, kind, open_link,
     parts::{column, icon_button, quiet, row, toast, toast_problem},
     pieces::{app_color, app_symbol},
     when, work,
@@ -216,8 +216,8 @@ pub fn draw(files: &[&Attachment], key: &Key, cx: &App) -> Option<Div> {
             .relative()
             .max_w(px(280.))
             .h(px(48.))
-            .pl(px(12.))
-            .pr(px(8.))
+            .ps(px(12.))
+            .pe(px(8.))
             .gap(px(8.))
             .rounded(px(8.))
             .border_1()
@@ -307,7 +307,7 @@ pub fn draw_cards(cards: &[Card], cx: &App) -> Option<Div> {
                             .min_w_0()
                             .map(|words| match card.access == "open" {
                                 true => words.truncate().child(ows_ui::cut::cut(name.clone())),
-                                false => words.py(px(6.)).child(name.clone()),
+                                false => words.py(px(6.)).says(name.clone()),
                             }),
                     ),
             )

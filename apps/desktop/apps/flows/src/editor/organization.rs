@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::{Capability, automation::FlowTurnon, identity::ServiceaccountList};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words,
     parts::{Waits, bare, button, column, framed, row, waiting_rows},
     pick::{Chosen, People},
 };
@@ -174,7 +174,7 @@ impl Render for Organization {
                     Loaded::Failed(error) => wrong(cx.problem(error), cx).into_any_element(),
                     _ => waiting_rows(3).into_any_element(),
                 })
-                .child(row().justify_end().child(cancel));
+                .child(row().justify_to_end().child(cancel));
         };
         let accounts = accounts.iter().filter(|one| text(one, "state") == "active");
         let mut offers: Vec<(String, SharedString)> = accounts
@@ -214,13 +214,13 @@ impl Render for Organization {
             .text_size(px(13.))
             .line_height(px(20.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text("flows.orgApprovals.account"));
+            .says(cx.text("flows.orgApprovals.account"));
         let account = column().w_full().gap(px(4.)).child(label).child(account);
         let none = none.then(|| hint(cx.text("flows.orgApprovals.noAccounts"), cx));
 
         let quiet = |id: &str| {
             let said = div().text_color(paint.on_surface_variant);
-            said.child(cx.text(id))
+            said.says(cx.text(id))
         };
         let version = self.flow.service.as_ref();
         let version = version.filter(|_| on).map(|one| one.task_owner_version);
@@ -248,7 +248,7 @@ impl Render for Organization {
             .child(
                 div()
                     .text_color(paint.on_surface_variant)
-                    .child(who)
+                    .says(who)
                     .relative()
                     .named("task-owner"),
             )
@@ -299,7 +299,7 @@ impl Render for Organization {
             .children(problem)
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(cancel.named("cancel-organization"))
                     .child(settle.named("settle-organization")),

@@ -525,7 +525,7 @@ fn the_language_of_the_first_window_is_kept(cx: &mut TestAppContext) {
     let begun = services(Arc::default(), store.clone(), Language::English);
     let (view, cx) = open_with(cx, begun, None);
     until(&view, cx, |view| matches!(view.step, Step::Address));
-    click(cx, "speak zh-CN");
+    view.update(cx, |view, cx| view.speak(Language::Chinese, cx));
     assert_eq!(
         view.read_with(cx, |view, _| view.language()),
         Language::Chinese
@@ -553,6 +553,89 @@ fn the_workspace_of_this_computer_opens_once_it_answers(cx: &mut TestAppContext)
     assert_eq!((known.address, known.account), (address, None));
 }
 
+/// The places of the first window with what may be wrong there, each with a name for its picture.
+fn steps(
+    https: &Address,
+    plain: &Address,
+    session: &Session,
+) -> Vec<(&'static str, Step, Option<Problem>)> {
+    let waiting = Step::Waiting {
+        text: "working",
+        hint: Some("working.keychain"),
+    };
+    let browser = Step::Browser {
+        address: https.clone(),
+        page: String::new(),
+    };
+    let connected = Connected {
+        address: https.clone(),
+        session: Some(session.clone()),
+        local: false,
+        notice: Some("connected.offline"),
+        lost: false,
+    };
+    let untrusted = problem_of(Failure::Untrusted, https);
+    vec![
+        ("keychain", waiting, None),
+        ("address", Step::Address, None),
+        ("problem", Step::Address, Some(untrusted)),
+        ("plain", Step::Plain(plain.clone()), None),
+        ("browser", browser, None),
+        ("link", Step::Link(link(https, "grace@example.com")), None),
+        (
+            "link-plain",
+            Step::Link(link(plain, "grace@example.com")),
+            None,
+        ),
+        ("connected", Step::Connected(Box::new(connected)), None),
+    ]
+}
+
+/// It is there before any workspace that could give its texts.
+#[gpui::test]
+fn the_first_window_has_every_text_in_every_language(cx: &mut TestAppContext) {
+    use local::{Stage, State, Trouble};
+    let https = Address::parse("work.example.com").unwrap();
+    let plain = Address::parse("http://192.168.1.20:3010").unwrap();
+    let (address, _asked) = workspace(vec![session_answer()]);
+    let session = connect(&address);
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    ows_ui::texts::foreign();
+    let full = Trouble {
+        text: "shell.local.error.full",
+        names: "1.2 GB".into(),
+    };
+    let stages = [
+        Stage::Fetching {
+            had: 81 << 20,
+            size: 196 << 20,
+            left: Some(130),
+        },
+        Stage::Starting,
+    ];
+    for language in Language::ALL {
+        view.update(cx, |view, cx| view.speak(language, cx));
+        for (_, step, problem) in steps(&https, &plain, &session) {
+            view.update(cx, |view, cx| {
+                view.go(step, cx);
+                view.problem = problem;
+            });
+            cx.run_until_parked();
+        }
+        let states = stages.clone().map(|stage| State::Under { stage, part: 29 });
+        let offer = ows_computer::local::Offer::pretended(196 << 20, 724 << 20);
+        let more = [State::Offered(offer), State::Failed(full.clone())];
+        for state in states.into_iter().chain(more) {
+            cx.update(|_, cx| Here::pretend(state, None, cx));
+            view.update(cx, |view, cx| view.go(Step::Local, cx));
+            cx.run_until_parked();
+        }
+        let foreign = ows_ui::texts::foreign();
+        assert!(foreign.is_empty(), "{language:?} lacks {foreign:?}");
+    }
+}
+
 /// Draws each step into a picture, as the system's own fonts and renderer do, for a person to look at:
 /// `OWS_PICTURES=<directory> cargo test -p ows-desktop -- --ignored pictures`. Windows has no renderer without a screen.
 #[test]
@@ -571,51 +654,15 @@ fn pictures() {
         .unwrap();
     use local::{Stage, State, Trouble};
     use ows_computer::local::Offer;
-    type Drawn<'a> = &'a dyn Fn() -> (Step, Option<Problem>);
-    let steps: [(&str, Drawn); 8] = [
-        ("keychain", &|| {
-            let hint = Some("working.keychain");
-            let text = "working";
-            (Step::Waiting { text, hint }, None)
-        }),
-        ("address", &|| (Step::Address, None)),
-        ("problem", &|| {
-            (Step::Address, Some(problem_of(Failure::Untrusted, &https)))
-        }),
-        ("plain", &|| (Step::Plain(plain.clone()), None)),
-        ("browser", &|| {
-            (
-                Step::Browser {
-                    address: https.clone(),
-                    page: String::new(),
-                },
-                None,
-            )
-        }),
-        ("link", &|| {
-            (Step::Link(link(&https, "grace@example.com")), None)
-        }),
-        ("link-plain", &|| {
-            (Step::Link(link(&plain, "grace@example.com")), None)
-        }),
-        ("connected", &|| {
-            (
-                Step::Connected(Box::new(Connected {
-                    address: https.clone(),
-                    session: Some(session.clone()),
-                    local: false,
-                    notice: Some("connected.offline"),
-                    lost: false,
-                })),
-                None,
-            )
-        }),
-    ];
     let looks = [
         ("clear:light", Language::Chinese, 880., 640.),
         ("clear:dark", Language::English, 880., 640.),
         ("slack.plum:light", Language::English, 420., 640.),
         ("slack.emerald:dark", Language::Chinese, 860., 526.),
+        ("clear:light", Language::German, 880., 640.),
+        ("clear:light", Language::Japanese, 880., 640.),
+        ("clear:light", Language::Russian, 420., 640.),
+        ("clear:light", Language::Arabic, 880., 640.),
     ];
     for (look, language, width, height) in looks {
         // The Mac's platform exists on the main thread alone, and a test runs on another.
@@ -648,8 +695,7 @@ fn pictures() {
         let view = view.unwrap();
         cx.simulate_window_scale_factor_change(window.into(), 2.);
         cx.run_until_parked();
-        for (name, step) in steps {
-            let (step, problem) = step();
+        for (name, step, problem) in steps(&https, &plain, &session) {
             cx.update_entity(&view, |view, cx| {
                 view.go(step, cx);
                 view.problem = problem;
@@ -726,6 +772,44 @@ fn pictures() {
         shows("add", Step::Address, None, &|view| {
             view.before = Some(Box::new(open.clone()));
         });
+        // The menu of the languages, which a press at the end of the first line opens.
+        shows("languages", Step::Address, None, &|view| view.before = None);
+        let across = if language.is_from_the_right() {
+            48.
+        } else {
+            width - 48.
+        };
+        let position = gpui::point(px(across), px(22.));
+        cx.update_window(window.into(), |_, window, cx| {
+            let (button, modifiers) = (gpui::MouseButton::Left, Modifiers::none());
+            let down = gpui::MouseDownEvent {
+                button,
+                position,
+                modifiers,
+                click_count: 1,
+                first_mouse: false,
+            };
+            let up = gpui::MouseUpEvent {
+                button,
+                position,
+                modifiers,
+                click_count: 1,
+            };
+            window.dispatch_event(gpui::PlatformInput::MouseDown(down), cx);
+            window.dispatch_event(gpui::PlatformInput::MouseUp(up), cx);
+        })
+        .unwrap();
+        cx.run_until_parked();
+        cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx))
+            .unwrap();
+        let file = format!(
+            "languages-{}-{language:?}.png",
+            look.replace([':', '.'], "-")
+        );
+        cx.capture_screenshot(window.into())
+            .unwrap()
+            .save(directory.join(file))
+            .unwrap();
         drop(view);
     }
 }

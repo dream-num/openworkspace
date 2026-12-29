@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     cut,
     parts::{
@@ -121,7 +121,7 @@ fn marked_choice(
     PopupMenuItem::element(move |_, cx| {
         menu_line()
             .child(mark(cx))
-            .child(shown.clone())
+            .says(shown.clone())
             .named(name.clone())
     })
     .accessibility_label(label)
@@ -141,7 +141,7 @@ fn labelled(label: SharedString, field: impl IntoElement) -> AnyElement {
                 .text_size(px(13.))
                 .line_height(px(18.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(label),
+                .says(label),
         )
         .child(field)
         .into_any_element()
@@ -188,7 +188,7 @@ impl Search {
                 .text_size(px(size))
                 .font_weight(ows_ui::MEDIUM)
                 .children(mark.filter(|_| !tight))
-                .child(words)
+                .says(words)
                 .children(more.then(|| sign("keyboard_arrow_down", 16.)))
         };
         let tab = move |id: String, on: bool, words: SharedString, cx: &App| {
@@ -217,8 +217,8 @@ impl Search {
             let line = div()
                 .absolute()
                 .bottom_0()
-                .left(px(12.))
-                .right(px(12.))
+                .starts_at(px(12.))
+                .ends_at(px(12.))
                 .h(px(3.))
                 .rounded_t(px(4.))
                 .bg(paint.primary);
@@ -283,9 +283,10 @@ impl Search {
             .role(Role::Group)
             .aria_label(cx.text("knowledge.search.appFilters"))
             .mt(px(12.))
-            .flex()
+            .along()
             .flex_none()
             .gap(px(if tight { 0. } else { 4. }))
+            .in_order()
             .overflow_x_scroll()
             .border_b_1()
             .border_color(paint.outline_variant)
@@ -648,7 +649,7 @@ impl Search {
             )
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(12.))
                     .child(reset.named("reset"))
                     .child(run.named("run-filters")),
@@ -671,7 +672,7 @@ impl Search {
                     .text_size(px(16.))
                     .line_height(px(20.))
                     .child(sign("star", 18.))
-                    .child(words),
+                    .says(words),
             );
         row()
             .h(px(40.))
@@ -686,8 +687,8 @@ fn closed_choice(id: &'static str, label: SharedString, cx: &App) -> impl IntoEl
     let field = button(id)
         .w_full()
         .font_weight(FontWeight::NORMAL)
-        .pl(px(12.))
-        .pr(px(10.))
+        .ps(px(12.))
+        .pe(px(10.))
         .accessibility_label(label.clone())
         .disabled(true)
         .bg(paint.surface_container)

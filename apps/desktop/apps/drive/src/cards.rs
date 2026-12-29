@@ -6,7 +6,7 @@ use gpui::{
     App, Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Workspace,
+    Named, Paints, Sides, Workspace,
     parts::{column, lifted, quiet, row, symbol},
     people::person,
     picture::picture,
@@ -52,8 +52,8 @@ impl Drive {
         let card = self.card(file, cx).child(
             row()
                 .h(px(46.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .ps(px(12.))
+                .pe(px(4.))
                 .gap(px(8.))
                 .child(self.mark_or_box(file, cx))
                 .child(
@@ -132,8 +132,8 @@ impl Drive {
                 .h(px(62.))
                 .justify_center()
                 .gap(px(2.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .ps(px(12.))
+                .pe(px(4.))
                 .child(
                     row()
                         .h(px(28.))
@@ -144,7 +144,7 @@ impl Drive {
                 )
                 .child(
                     row()
-                        .pr(px(8.))
+                        .pe(px(8.))
                         .gap(px(8.))
                         .child(face)
                         .child(when.flex_1())
@@ -153,8 +153,8 @@ impl Drive {
         } else {
             row()
                 .h(px(62.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .ps(px(12.))
+                .pe(px(4.))
                 .gap(px(8.))
                 .child(self.mark_or_box(file, cx))
                 .child(

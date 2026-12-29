@@ -14,7 +14,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     checkbox::Checkbox,
     parts::{
         Worded, button, column, failed, framed, icon_button, menu_choice, quiet, row, small_button,
@@ -227,7 +227,7 @@ pub fn open(detail: Entity<Detail>, project: Project, window: &mut Window, cx: &
             .w_full()
             .gap(px(8.))
             .children(back)
-            .child(div().flex_1().min_w_0().child(title))
+            .child(div().flex_1().min_w_0().says(title))
             .children(settings);
         let done = button("done").primary().label(cx.text("sites.share.done"));
         let done = match shown {
@@ -248,7 +248,7 @@ pub fn open(detail: Entity<Detail>, project: Project, window: &mut Window, cx: &
                     .child(view.clone()),
             )
             .when_some(done, |dialog, done| {
-                dialog.footer(row().w_full().justify_end().child(place("done", done)))
+                dialog.footer(row().w_full().justify_to_end().child(place("done", done)))
             })
     });
 }
@@ -449,14 +449,14 @@ impl Access {
         let frame = row()
             .min_h(px(56.))
             .rounded(px(4.))
-            .pr(px(11.))
+            .pe(px(11.))
             .py(px(6.))
             .border_color(paint.line())
             .border_1()
-            .pl(px(left))
+            .ps(px(left))
             .when(writes, |frame| {
                 let frame = frame.border_2().border_color(paint.primary);
-                frame.pl(px(left - 1.)).pr(px(10.)).py(px(5.))
+                frame.ps(px(left - 1.)).pe(px(10.)).py(px(5.))
             })
             .child(field.clone());
         let adding = adding.child(place(format!("add-{}", part.name()), frame));
@@ -511,7 +511,7 @@ impl Access {
                 this.grant(part, subjects, role, window, cx);
             }));
         let line = row()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .child(as_what)
             .child(cancel)
@@ -752,7 +752,7 @@ impl Access {
             .child(
                 div()
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text(&format!("sites.part.{}", part.name()))),
+                    .says(cx.text(&format!("sites.part.{}", part.name()))),
             )
             .child(place(name, button))
             .child(quiet(lead, cx).whitespace_normal())
@@ -801,7 +801,7 @@ pub(crate) fn section(title: SharedString) -> Div {
             .text_size(px(16.))
             .line_height(px(24.))
             .font_weight(ows_ui::MEDIUM)
-            .child(title),
+            .says(title),
     )
 }
 

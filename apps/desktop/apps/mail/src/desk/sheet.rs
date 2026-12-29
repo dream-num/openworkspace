@@ -12,7 +12,7 @@ use gpui::{
 };
 use gpui_component::{Sizable, input::Textarea};
 use ows_ui::{
-    MEDIUM, Named, Off, Paints, Words,
+    MEDIUM, Named, Off, Paints, Sides, Words,
     desk::{Act, Tints, act, head, note, says, title, u},
     parts::{column, row},
     tip::Tip,
@@ -58,7 +58,7 @@ impl Inbox {
                 .into_any_element();
         }
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(24.))
@@ -211,8 +211,8 @@ impl Inbox {
             .child(
                 div()
                     .absolute()
-                    .left_0()
-                    .right_0()
+                    .at_start()
+                    .at_end()
                     .bottom_0()
                     .h(u(26.))
                     .bg(fades),
@@ -232,7 +232,7 @@ impl Inbox {
             .border_color(tints.line)
             .map(|sheet| match compact {
                 true => sheet.gap(u(5.)).pt(u(10.)).border_t_1(),
-                false => sheet.gap(u(10.)).pl(u(28.)).border_l_1(),
+                false => sheet.gap(u(10.)).ps(u(28.)).border_s_1(),
             })
             .child(who)
             .child(subject)
@@ -456,7 +456,7 @@ impl Inbox {
             act("mail-desk-cancel", words, Act::Text, &self.frame, &tints)
                 .on_click(cx.listener(move |view, _, _, cx| view.drop_answer(&given, cx)))
         });
-        let more = (!written).then(|| self.icons(letter, 0, false, cx).ml_auto());
+        let more = (!written).then(|| self.icons(letter, 0, false, cx).ms_auto());
         let does = row()
             .flex_none()
             .flex_wrap()

@@ -16,6 +16,7 @@ use crate::{
     Named, Paints, Words,
     cut::cut,
     parts::{Waits, bare, button, column, framed, icon_button, lifted, quiet, row},
+    sides::Sides,
 };
 use gpui::{
     AnyElement, App, Div, Image, ObjectFit, PathBuilder, Role, SharedString, Stateful, Window,
@@ -210,7 +211,7 @@ pub fn over_card(id: &str, eye: Button) -> Div {
     div()
         .absolute()
         .top(px(6.))
-        .right(px(6.))
+        .ends_at(px(6.))
         .occlude()
         .opacity(0.)
         .group_hover("template", |look| look.opacity(1.))
@@ -278,7 +279,7 @@ impl Shown {
                     row()
                         .w_full()
                         .gap(px(8.))
-                        .justify_end()
+                        .justify_to_end()
                         .child(place("cancel", close))
                         .child(place("confirm", make)),
                 )

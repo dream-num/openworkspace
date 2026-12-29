@@ -2,7 +2,6 @@
 //! in. It is plain text with marks a person can read as they are: `**bold**`, `_italic_`, `++underlined++`, `## ` for a
 //! heading, `- ` and `1. ` for lists, and a backslash before a mark that is meant as itself. Each line stands alone.
 
-use crate::tip::Tip;
 use crate::{
     MEDIUM,
     look::Paints,
@@ -10,6 +9,7 @@ use crate::{
     pen::{self, Act, List, Look, Mark, Pen, Wrote, styled},
     workspace::Words,
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, ParentElement, Render,
     SharedString, Styled, Subscription, Window, div, prelude::*, px, relative,
@@ -189,8 +189,8 @@ pub fn formatted(text: &str, cx: &App) -> Div {
                     row()
                         .flex_none()
                         .w(px(24.))
-                        .justify_end()
-                        .pr(px(8.))
+                        .justify_to_end()
+                        .pe(px(8.))
                         .child(mark.clone()),
                 )
                 .child(div().min_w_0().flex_1().child(words)),

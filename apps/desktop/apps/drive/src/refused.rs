@@ -10,7 +10,7 @@ use gpui::{
 use gpui_component::WindowExt;
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, Words,
+    Answer, Calls, Named, Paints, Route, Sides, Words,
     fields::{panel, problem},
     open,
     parts::{Waits, Worded, bare, button, column, row, small_button, toast_problem},
@@ -103,7 +103,7 @@ impl Parts {
                 let to = Route::of(["requests", request]);
                 row()
                     .gap(px(4.))
-                    .child(cx.text("drive.parts.asked"))
+                    .says(cx.text("drive.parts.asked"))
                     .child(
                         bare(small_button(name("follow-part")), cx)
                             .worded(cx.text("drive.parts.follow"))
@@ -115,9 +115,7 @@ impl Parts {
                     )
                     .into_any_element()
             }
-            State::Passes => div()
-                .child(cx.text("drive.parts.passes"))
-                .into_any_element(),
+            State::Passes => div().says(cx.text("drive.parts.passes")).into_any_element(),
             State::Idle | State::Busy | State::Failed(_) => {
                 let ask = bare(small_button(name("ask-part")), cx)
                     .worded(cx.text("drive.parts.ask"))
@@ -167,10 +165,10 @@ impl Render for Parts {
             .collect();
         column()
             .gap(px(14.))
-            .child(div().child(cx.text("drive.parts.refused")))
+            .child(div().says(cx.text("drive.parts.refused")))
             .child(column().children(rows))
             .child(
-                row().justify_end().child(
+                row().justify_to_end().child(
                     bare(button("close-parts"), cx)
                         .label(cx.text("drive.close"))
                         .on_click(|_, window, cx| window.close_dialog(cx))

@@ -12,7 +12,7 @@ use gpui::{
     prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Words, kind, open_link,
+    Named, Paints, Sides, Words, kind, open_link,
     parts::{row, wide},
     tip::Tip,
 };
@@ -131,7 +131,7 @@ impl Mail {
                     }
                     cx.notify();
                 }))
-                .child(said)
+                .says(said)
                 .named(format!("more files {}", message.subject))
         });
         Some(

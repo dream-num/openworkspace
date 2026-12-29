@@ -26,7 +26,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     fields::hint,
     parts::{Off, Waits, bare, button, column, field, framed, input, row, waiting},
     pick::choice_field,
@@ -206,7 +206,7 @@ impl NewDrive {
         };
         row()
             .w_full()
-            .justify_end()
+            .justify_to_end()
             .gap(px(8.))
             .child(
                 bare(button("cancel"), cx)
@@ -318,7 +318,7 @@ impl Render for NewDrive {
         });
         let problem = self.problem.clone().map(|problem| {
             let made = is_made.then(|| cx.text("drive.projectCreated"));
-            let words = column().gap(px(8.)).children(made).child(problem);
+            let words = column().gap(px(8.)).children(made).says(problem);
             wrong(words, cx)
                 .id("problem")
                 .role(Role::Alert)

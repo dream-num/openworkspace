@@ -9,7 +9,7 @@ use ows_api::todos::{
     RulesConfigure, RulesConfigureInput, RulesSettings, RulesSettingsInput, RulesSettingsOutput,
 };
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, row, symbol},
 };
 
@@ -132,10 +132,10 @@ impl Rules {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(div().opacity(shade).child(label))
+                    .child(div().opacity(shade).says(label))
                     .children(
                         (!allowed)
-                            .then(|| div().text_size(px(12.)).child(cx.text("todos.ruleLimited"))),
+                            .then(|| div().text_size(px(12.)).says(cx.text("todos.ruleLimited"))),
                     ),
             )
             .when(may, |line| {
@@ -173,7 +173,7 @@ impl Render for Rules {
                         .text_size(px(12.))
                         .hover(|head| head.bg(paint.chrome_hover))
                         .child(symbol(arrow).size(px(16.)))
-                        .child(cx.text("todos.rules"))
+                        .says(cx.text("todos.rules"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.shown = !this.shown;
                             // Under a long list of lists they would unfold out of sight.
@@ -194,7 +194,7 @@ impl Render for Rules {
                             .px(px(16.))
                             .py(px(4.))
                             .text_size(px(12.))
-                            .child(problem)
+                            .says(problem)
                             .named("rules-problem")
                     }))
             })

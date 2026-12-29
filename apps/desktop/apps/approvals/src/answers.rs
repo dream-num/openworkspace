@@ -10,7 +10,7 @@ use crate::{
 use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::Value;
 use ows_ui::{
-    Named, Paints, Route, When, Words,
+    Named, Paints, Route, Sides, When, Words,
     drive::file_line,
     formatted::formatted,
     kind::{mark, of},
@@ -56,7 +56,7 @@ pub fn draw(request: &Request, about: Option<&About>, wide: f32, cx: &App) -> Di
                 let said = value
                     .as_str()
                     .map_or_else(|| value.to_string(), str::to_owned);
-                line(name.clone(), div().child(said), cx)
+                line(name.clone(), div().says(said), cx)
             })
             .collect();
         let beside = beside(lines.len(), false, wide);
@@ -78,7 +78,7 @@ pub fn draw(request: &Request, about: Option<&About>, wide: f32, cx: &App) -> Di
         let title = div().font_weight(FontWeight::BOLD);
         column()
             .gap(px(2.))
-            .child(title.child(field.label.clone()))
+            .child(title.says(field.label.clone()))
             .child(reader.draw(&field, answer(&field), cx))
     });
     let is_long = |field: &Field| field.r#type == "paragraph";
@@ -169,7 +169,7 @@ pub fn table(head: &[String], rows: &[Vec<SharedString>], cx: &App) -> Div {
             .min_w(px(widths[at].min(56.)))
             .px(px(10.))
             .py(px(8.))
-            .child(text)
+            .says(text)
     };
     let ruled = || row().border_b_1().border_color(paint.outline_variant);
     let titles = head.iter().enumerate();
@@ -244,11 +244,11 @@ impl Reader<'_> {
                         }
                         _ => local(kind, text, cx),
                     };
-                    div().child(text).into_any_element()
+                    div().says(text).into_any_element()
                 }
             },
             (_, Value::Bool(yes)) => div()
-                .child(cx.text(if *yes {
+                .says(cx.text(if *yes {
                     "approvals.yes"
                 } else {
                     "approvals.no"
@@ -257,11 +257,11 @@ impl Reader<'_> {
             (_, Value::Number(given)) => {
                 let given = given.as_f64().unwrap_or_default();
                 let text = if kind == "currency" {
-                    money(given, field.currency().or(self.currency()), cx)
+                    money(given, field.currency().or(self.currency()))
                 } else {
                     number(given, 6).into()
                 };
-                div().child(text).into_any_element()
+                div().says(text).into_any_element()
             }
             (_, Value::Array(all)) => {
                 let words = all
@@ -274,12 +274,12 @@ impl Reader<'_> {
                 } else {
                     words.join(", ")
                 };
-                div().child(text).into_any_element()
+                div().says(text).into_any_element()
             }
             (_, Value::Object(parts)) => {
                 if let Some(amount) = value["amount"].as_f64() {
                     let currency = value["currency"].as_str().or(self.currency());
-                    return div().child(money(amount, currency, cx)).into_any_element();
+                    return div().child(money(amount, currency)).into_any_element();
                 }
                 let said = |value: &Value| match value {
                     Value::Array(all) => all
@@ -303,7 +303,7 @@ impl Reader<'_> {
                         row()
                             .gap(px(8.))
                             .child(quiet(name, cx))
-                            .child(div().child(words)),
+                            .child(div().says(words)),
                     )
                 });
                 column().gap(px(4.)).children(lines).into_any_element()
@@ -317,7 +317,7 @@ impl Reader<'_> {
         row()
             .gap(px(6.))
             .child(person(id, name.clone(), None, 22., cx))
-            .child(name)
+            .says(name)
             .into_any_element()
     }
     /// A link to another request says no more than that: opening it asks whether this person may read it.
@@ -377,7 +377,7 @@ impl Reader<'_> {
         let cell = |row: &Value, column: &Column| -> SharedString {
             match &row[&column.id] {
                 Value::Number(given) if column.r#type == "currency" => {
-                    money(given.as_f64().unwrap_or_default(), currency, cx)
+                    money(given.as_f64().unwrap_or_default(), currency)
                 }
                 Value::Number(given) => number(given.as_f64().unwrap_or_default(), 6).into(),
                 Value::String(text) => local(&column.r#type, text, cx).into(),

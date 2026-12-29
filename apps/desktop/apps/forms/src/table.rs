@@ -21,7 +21,7 @@ use ows_api::forms::{
     form_create::Question, form_fields::Field,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     drive::Shelf,
@@ -189,7 +189,7 @@ fn ask_for_fields(base: String, table: Option<String>, window: &mut Window, cx: 
                 row()
                     .w_full()
                     .gap(px(8.))
-                    .justify_end()
+                    .justify_to_end()
                     .child(div().relative().child(cancel).named("cancel"))
                     .child(div().relative().child(make).named("confirm")),
             )
@@ -419,7 +419,7 @@ impl Fields {
             })
             .child(tick)
             .child(div().flex_1().min_w_0().child(cut(name.clone())))
-            .child(quiet(about, cx).max_w(relative(0.5)).text_right())
+            .child(quiet(about, cx).max_w(relative(0.5)).text_end())
             .named(format!("field {name}"))
     }
 }

@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words, kind,
+    MEDIUM, Named, Paints, Sides, Words, kind,
     parts::{row, wide},
     people::person,
     share::{Size, split},
@@ -176,8 +176,8 @@ impl Editor {
                     .w(px(52.))
                     .h(px(36.))
                     .rounded(px(6.))
-                    .pl(px(6.))
-                    .pr(px(4.))
+                    .ps(px(6.))
+                    .pe(px(4.))
                     .child(mark)
             } else {
                 let icon = own("Ellipsis", 20., self.frame(cx), cx);
@@ -302,9 +302,9 @@ impl Editor {
             row()
                 .id(("badge", at))
                 .h(px(26.))
-                .ml(px(if is_board { 0. } else { 2. }))
-                .pl(px(8.))
-                .pr(px(10.))
+                .ms(px(if is_board { 0. } else { 2. }))
+                .ps(px(8.))
+                .pe(px(10.))
                 .gap(px(6.))
                 .rounded(px(6.))
                 .bg(paint.surface_container)
@@ -468,8 +468,8 @@ impl Editor {
         let one = |one: &Person| {
             row()
                 .h(px(36.))
-                .pl(px(2.))
-                .pr(px(8.))
+                .ps(px(2.))
+                .pe(px(8.))
                 .gap(px(6.))
                 .text_size(px(13.))
                 .line_height(px(18.))

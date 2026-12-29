@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{ActiveTheme, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Step;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{column, row, symbol},
 };
@@ -99,7 +99,7 @@ pub fn code(words: impl Into<SharedString>, cx: &App) -> gpui::Div {
         .text_size(px(12.))
         .font_family(cx.theme().mono_font_family.clone())
         .text_color(cx.paint().on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 /// What a tool said, as it said it.
 pub fn report(id: impl Into<gpui::ElementId>, words: SharedString, cx: &App) -> AnyElement {
@@ -189,7 +189,7 @@ impl Talk {
                         .flex_none()
                         .text_size(px(12.))
                         .font_weight(gpui::FontWeight::NORMAL)
-                        .child(count),
+                        .says(count),
                 )
                 .child(
                     symbol("keyboard_arrow_down")
@@ -249,14 +249,14 @@ impl Talk {
             .aria_label(title.clone())
             .aria_expanded(open)
             .tab_index(0)
-            .self_start()
+            .self_to_start()
             .max_w_full()
             .items_start()
             .cursor_pointer()
             .gap(px(3.))
-            .ml(px(-5.))
+            .ms(px(-5.))
             .child(triangle(open).mt(px(4.)))
-            .child(div().min_w_0().child(title))
+            .child(div().min_w_0().says(title))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if !this.open.remove(&call) {
                     this.open.insert(call.clone());
@@ -279,12 +279,12 @@ impl Talk {
                 div()
                     .mt(px(2.))
                     .text_color(paint.on_error_container)
-                    .child(reason)
+                    .says(reason)
             }));
         let leads = (!ends).then(|| {
             div()
                 .absolute()
-                .left(px(23.))
+                .starts_at(px(23.))
                 .top(px(29.))
                 .bottom(px(-6.))
                 .w(px(1.))

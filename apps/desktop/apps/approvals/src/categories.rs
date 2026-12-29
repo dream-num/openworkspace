@@ -17,7 +17,7 @@ use gpui_component::{
 use ows_api::approvals as api;
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     fields::problem,
     parts::{
         Ask, Waits, Worded, bare, button, card, column, failed, field, glyph, heading, icon_button,
@@ -195,7 +195,7 @@ impl Render for Editor {
             .child(
                 column()
                     .gap(px(12.))
-                    .child(cx.text("approvals.catalog.icon"))
+                    .says(cx.text("approvals.catalog.icon"))
                     .child(row().flex_wrap().gap(px(8.)).children(icons)),
             )
             .children(known.map(|known| self.draw_more(&known, cx)))
@@ -234,7 +234,7 @@ impl Render for Target {
         });
         column()
             .gap(px(16.))
-            .child(div().child(self.lead.clone()))
+            .child(div().says(self.lead.clone()))
             .children(into)
             .children(self.answer.draw(cx))
     }
@@ -514,7 +514,7 @@ impl Categories {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .pl(px(6.))
+                    .ps(px(6.))
                     .gap(px(4.))
                     .child(
                         div()

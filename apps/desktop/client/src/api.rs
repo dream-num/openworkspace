@@ -5,6 +5,7 @@ use crate::{
     Address, Client, Session,
     kept::{self, Kept},
 };
+use flate2::read::GzDecoder;
 use ows_api::Capability;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -150,6 +151,10 @@ impl Api {
         }))
     }
 
+    /// The language it is answered in, by its tag.
+    pub fn language(&self) -> &str {
+        &self.0.language
+    }
     /// The same, answered in another language.
     pub fn speaking(&self, language: &str) -> Self {
         Self(Arc::new(Inner {
@@ -361,6 +366,35 @@ impl Api {
         Ok(kept::Bytes { kind, bytes, may })
     }
 
+    /// A file of the page that is asked for again now and then, by the mark it had the last time: the file and its mark,
+    /// or nothing where it is still the same. It comes compressed, for it is one of many words.
+    pub fn newer(
+        &self,
+        path: &str,
+        mark: Option<&str>,
+        most: u64,
+    ) -> Answer<Option<(String, Vec<u8>)>> {
+        let request = self.request("GET", path).header("Accept-Encoding", "gzip");
+        let request = match mark {
+            Some(mark) => request.header("If-None-Match", mark),
+            None => request,
+        };
+        let response = match self.send(request, SendBody::none()) {
+            Err(CallError::Refused(refused)) if refused.status == 304 => return Ok(None),
+            answer => answer?,
+        };
+        let mark = header(&response, "etag").unwrap_or_default();
+        let is_small = header(&response, "content-encoding").as_deref() == Some("gzip");
+        let body = response.into_body().into_reader();
+        let mut bytes = vec![];
+        let read = match is_small {
+            true => GzDecoder::new(body).take(most).read_to_end(&mut bytes),
+            false => body.take(most).read_to_end(&mut bytes),
+        };
+        read.map_err(|_| CallError::Offline)?;
+        Ok(Some((mark, bytes)))
+    }
+
     /// A picture that lies outside of the workspace, as a form or a message names one. It is asked for as a browser
     /// asks: without the session, and wherever it has moved to.
     pub fn outside(&self, address: &str, most: u64) -> Answer<(String, Vec<u8>)> {
@@ -552,6 +586,23 @@ mod tests {
         for header in ["cookie: ow_session=token\r\n", "accept-language: zh-CN\r\n"] {
             assert!(asked.contains(header), "{asked}");
         }
+    }
+
+    #[test]
+    fn a_file_is_read_again_only_where_it_changed() {
+        let (api, asked) = api(vec![
+            answer("200 OK", "ETag: \"one\"\r\n", "[1]"),
+            answer("304 Not Modified", "ETag: \"one\"\r\n", ""),
+        ]);
+        let first = api.newer("/desktop-texts/ja-JP.json", None, 100);
+        assert_eq!(first.unwrap(), Some(("\"one\"".into(), b"[1]".to_vec())));
+        let request = asked.recv().unwrap();
+        assert!(request.starts_with("GET /desktop-texts/ja-JP.json "));
+        assert!(request.contains("accept-encoding: gzip\r\n"), "{request}");
+        let again = api.newer("/desktop-texts/ja-JP.json", Some("\"one\""), 100);
+        assert_eq!(again.unwrap(), None);
+        let request = asked.recv().unwrap();
+        assert!(request.contains("if-none-match: \"one\"\r\n"), "{request}");
     }
 
     #[test]

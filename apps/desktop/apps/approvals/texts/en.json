@@ -281,7 +281,7 @@
   "approvals.designer.orgWide": "Organization-wide",
   "approvals.designer.pickGroup": "Choose a group",
   "approvals.designer.ratingMax": "Max rating",
-  "approvals.designer.reportingFile": "Base smart table file",
+  "approvals.designer.reportingFile": "Smart table file",
   "approvals.designer.reportingHeading": "Read-only reporting smart table (optional)",
   "approvals.designer.reportingHelp": "Operational approval records stay in dedicated storage with strict record visibility. Optionally sync a read-only summary copy to an admin-owned Base smart table for dashboards.",
   "approvals.designer.reportingTableId": "Table ID (optional)",

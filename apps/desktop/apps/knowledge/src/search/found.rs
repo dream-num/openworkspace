@@ -5,11 +5,12 @@ use super::{Again, Busy, CLOSE, NAMES, Results, Search, TIGHT, files::File};
 use crate::kind;
 use gpui::{
     AnyElement, App, Context, Div, FocusHandle, FontWeight, HighlightStyle, IntoElement, Role,
-    SharedString, Stateful, StyledText, div, prelude::*, px,
+    SharedString, Stateful, div, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
-    Named, Paints, Route, When, Words, cut,
+    Named, Paints, Route, Sides, When, Words, cut,
+    flow::Rich,
     look::over,
     open,
     parts::{Pressed, Waits, bare, button, card, column, large, row, small_button, symbol},
@@ -133,7 +134,7 @@ impl Hit {
             let under = row()
                 .gap(px(12.))
                 .child(small(12.).flex_1().min_w_0().child(cut::cut(self.kind)))
-                .children(day.map(|day| small(12.).child(day)));
+                .children(day.map(|day| small(12.).says(day)));
             return line
                 .child(div().flex_none().w(px(20.)).child(self.mark))
                 .child(copy.child(under));
@@ -151,14 +152,14 @@ impl Hit {
                     // A day in Chinese needs a little more than the page gives it.
                     .w(px((inner * 0.13).max(108.)))
                     .whitespace_nowrap()
-                    .text_right()
+                    .text_end()
                     .children(day),
             )
     }
 }
 
 /// A text of several lines with the words that were searched for in bold.
-fn found_in(text: String, words: &str) -> StyledText {
+fn found_in(text: String, words: &str) -> Rich {
     let bold = HighlightStyle {
         font_weight: Some(FontWeight::BOLD),
         ..HighlightStyle::default()
@@ -167,7 +168,7 @@ fn found_in(text: String, words: &str) -> StyledText {
         .into_iter()
         .map(|place| (place, bold))
         .collect();
-    StyledText::new(text).with_highlights(places)
+    Rich::new(text).with_highlights(places)
 }
 
 /// A file that was found by its name.
@@ -243,13 +244,13 @@ fn title(text: &str, count: usize, more: bool, cx: &App) -> Div {
                 .text_size(px(15.))
                 .line_height(px(20.))
                 .font_weight(FontWeight::BOLD)
-                .child(cx.text(text)),
+                .says(cx.text(text)),
         )
         .child(
             div()
                 .text_size(px(14.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(count),
+                .says(count),
         )
 }
 /// A line of words between the filters and what was found.
@@ -261,7 +262,7 @@ fn said(role: Role, name: &'static str, text: SharedString) -> Stateful<Div> {
         .mt(px(16.))
         .text_size(px(16.))
         .line_height(px(20.))
-        .child(div().min_w_0().child(text))
+        .child(div().min_w_0().says(text))
         .named(name)
 }
 /// Where nothing stands, and what to do about it.
@@ -323,9 +324,9 @@ impl Search {
                             .text_size(px(16.))
                             .font_weight(FontWeight::BOLD)
                             .text_color(cx.paint().on_surface)
-                            .child(cx.text("knowledge.search.empty")),
+                            .says(cx.text("knowledge.search.empty")),
                     )
-                    .child(cx.text("knowledge.search.tryAgain"));
+                    .says(cx.text("knowledge.search.tryAgain"));
                 parts.push(empty.named("empty").into_any_element());
             }
         }
@@ -337,7 +338,7 @@ impl Search {
                 "knowledge.search.enter"
             });
             // On the page a line of words has as much again over and under it.
-            let hint = nothing(cx).child(words).named("hint");
+            let hint = nothing(cx).says(words).named("hint");
             parts.push(hint.into_any_element());
         }
         parts
@@ -423,7 +424,7 @@ impl Search {
                         .gap(px(8.))
                         .text_size(px(14.))
                         .child(star(20.))
-                        .child(label),
+                        .says(label),
                 )
                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                 .named("ask")

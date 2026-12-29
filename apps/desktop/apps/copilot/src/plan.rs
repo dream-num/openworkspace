@@ -15,7 +15,7 @@ use ows_api::{
     copilot::{ScheduleCreate, ScheduleCreateInput, schedule_create},
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
+    Calls, MEDIUM, Named, Paints, Sides, Words,
     board::{press, press_first},
     checkbox::Checkbox,
     fields::problem,
@@ -316,7 +316,7 @@ impl Plan {
             .font_weight(MEDIUM)
             .hover(|head| head.bg(paint.state_hover))
             .focus_visible(|head| head.bg(paint.state_hover))
-            .child(words)
+            .says(words)
             .child(symbol(sign).size(px(18.)))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.advanced = !this.advanced;
@@ -382,7 +382,7 @@ impl Plan {
         }
         let paint = cx.paint();
         let title = div().font_weight(MEDIUM);
-        let title = title.child(cx.text("copilot.scheduled.preview"));
+        let title = title.says(cx.text("copilot.scheduled.preview"));
         let runs = runs.iter().map(|run| SharedString::from(run.clone()));
         let next = column()
             .relative()
@@ -445,6 +445,6 @@ impl Render for Plan {
             .child(self.reads(cx))
             .children(self.next(cx))
             .children(self.problem.clone().map(|why| problem(why, cx)))
-            .child(row().justify_end().gap(px(8.)).child(leave).child(make))
+            .child(row().justify_to_end().gap(px(8.)).child(leave).child(make))
     }
 }

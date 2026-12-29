@@ -17,7 +17,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::Inpu
 use ows_api::Capability;
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Named, Off, Paints, Words, Workspace,
+    Answer, Calls, Named, Off, Paints, Sides, Words, Workspace,
     cards::{Tone, note},
     cut::cut,
     fields::{hint, problem, tick},
@@ -435,7 +435,7 @@ impl Import {
             )))
             .child(hint(cx.text("drive.import.chatExcludedNote"), cx))
             .child(
-                row().justify_end().child(
+                row().justify_to_end().child(
                     button("import-preview")
                         .primary()
                         .label(cx.text(if self.doing == Some(Doing::Preview) {

@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{Disableable, Selectable, WindowExt, button::ButtonVariants};
 use ows_api::drive::file_search::File;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     drive::Shelf,
     kind,
     parts::{Waits, Worded, bare, button, column, framed, icon_button, quiet, row, small_button},
@@ -120,8 +120,8 @@ impl Enclose {
                 .relative()
                 .max_w(px(220.))
                 .h(px(28.))
-                .pl(px(8.))
-                .pr(px(4.))
+                .ps(px(8.))
+                .pe(px(4.))
                 .gap(px(6.))
                 .rounded(px(6.))
                 .bg(paint.surface_container)

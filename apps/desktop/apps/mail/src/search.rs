@@ -11,7 +11,7 @@ use gpui_component::{
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_api::mail::MessageSearchInput;
 use ows_ui::{
-    Named, Off, Paints, When, Words,
+    Named, Off, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{HEAD, bare, button, column, icon_button, input, quiet, row},
     pick::{Day, choice_field, date_field},
@@ -322,7 +322,7 @@ impl Mail {
                         .w(px(NAMES))
                         .line_height(px(36.))
                         .text_color(paint.on_surface_variant)
-                        .child(cx.text(text)),
+                        .says(cx.text(text)),
                 )
                 .child(
                     column()
@@ -404,7 +404,7 @@ impl Mail {
             .children(refused.map(|reason| quiet(reason, cx)))
             .child(
                 row()
-                    .justify_end()
+                    .justify_to_end()
                     .pt(px(8.))
                     .gap(px(8.))
                     .child(
@@ -432,7 +432,7 @@ impl Mail {
             .absolute()
             // Under the field it belongs to.
             .top(px(HEAD - 7.))
-            .right(px(16.))
+            .ends_at(px(16.))
             .w(px(480.))
             .max_w_full()
             .p(px(20.))
@@ -458,13 +458,13 @@ impl Mail {
         // sides of the list. One on what the form itself opens, a month or a list, does not come here.
         let around = [
             div().w(px(2. * AROUND)),
-            div().right_full(),
-            div().left_full(),
+            div().ends_at(gpui::relative(1.)),
+            div().starts_at(gpui::relative(1.)),
         ];
         let around = around.into_iter().enumerate().map(|(at, part)| {
             part.absolute()
                 .map(|part| match at {
-                    0 => part.top(px(HEAD)).left(px(-AROUND)),
+                    0 => part.top(px(HEAD)).starts_at(px(-AROUND)),
                     _ => part.top_0().w(px(AROUND)),
                 })
                 .h(px(AROUND))

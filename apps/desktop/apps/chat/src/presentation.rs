@@ -13,7 +13,7 @@ use gpui::{
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Parts, Pressed, column, quiet, row, symbol},
 };
 use std::rc::Rc;
@@ -119,7 +119,7 @@ impl Presentation {
             let label = Inline::Marked(Mark::Bold, vec![label]);
             let detail = Inline::Text(format!("  {}", point.detail));
             let sign = div().size(px(5.)).rounded_full().bg(paint.primary);
-            let sign = div().w(px(20.)).pt(px(8.5)).pl(px(4.5)).child(sign);
+            let sign = div().w(px(20.)).pt(px(8.5)).ps(px(4.5)).child(sign);
             let sign = sign.flex_none();
             let words = words(&at.to_string(), vec![label, detail], window, cx);
             let words = words.flex_1();
@@ -161,7 +161,7 @@ impl Presentation {
             let gaps = 8. * (columns - 1) as f32;
             let each = ((f32::from(inside) - gaps) / columns as f32).floor();
             let links = links.into_iter().map(|link| {
-                let place = div().flex().flex_none().w(px(each)).max_w_full();
+                let place = div().along().flex_none().w(px(each)).max_w_full();
                 place.child(link)
             });
             let links = row()
@@ -197,7 +197,7 @@ impl Presentation {
                     .text_size(px(16.))
                     .line_height(px(24.))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(self.title.clone()),
+                    .says(self.title.clone()),
             )
             .child(
                 column()
@@ -250,7 +250,7 @@ fn action(
                 .hover(|button| button.bg(paint.state_hover)),
         })
         .on_click(press)
-        .child(div().min_w_0().text_center().child(name.clone()))
+        .child(div().min_w_0().text_center().says(name.clone()))
         .child(symbol("open_in_new").size(px(14.)).flex_none())
         .named(format!("link {name}"))
         .into_any_element()
@@ -290,13 +290,13 @@ fn asset(
                 .flex_1()
                 .min_w_0()
                 .font_weight(ows_ui::MEDIUM)
-                .child(name.clone()),
+                .says(name.clone()),
         )
         .child(outside.text_color(paint.on_surface_variant));
-    let frame = div().id(id).relative().w_full().flex().overflow_hidden();
+    let frame = div().id(id).relative().w_full().along().overflow_hidden();
     let frame = match lines {
         true => frame
-            .child(preview.w(px(80.)).rounded_l(px(7.)).border_r_1())
+            .child(preview.w(px(80.)).rounded_s(px(7.)).border_e_1())
             .child(label),
         false => frame
             .flex_col()

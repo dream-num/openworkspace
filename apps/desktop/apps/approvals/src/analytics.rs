@@ -21,7 +21,7 @@ use ows_ui::{
     Calls, Loaded, Named, When, Words,
     fields::problem,
     files,
-    money::number,
+    money::{number, percent},
     parts::{
         Ask, Waits, Worded, column, confirm, failed, field, glyph, heading, input, main_head,
         measured, quiet, small_button, toast_problem, waiting_rows,
@@ -127,7 +127,7 @@ fn ratio(part: i64, whole: i64) -> String {
     } else {
         part as f64 / whole as f64
     };
-    format!("{}%", number(share * 100., 1))
+    percent(share * 100., 1)
 }
 
 impl Analytics {

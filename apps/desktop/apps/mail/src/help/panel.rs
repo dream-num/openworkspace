@@ -16,7 +16,7 @@ use ows_api::mail::{
     AiAsk, AiAskInput, AiAskOutput, AiCrmContext, AiCrmContextInput, AiCrmContextOutput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     parts::{
         HEAD, Off, Waits, Worded, column, failed, heading, icon_button, quiet, row, small_button,
         small_input, symbol, waiting,
@@ -165,7 +165,7 @@ impl Panel {
             Asked::Not => return None,
             Asked::Going => return Some(waiting(cx)),
             Asked::Failed(reason) => {
-                return Some(div().text_color(paint.error).child(reason.clone()));
+                return Some(div().text_color(paint.error).says(reason.clone()));
             }
             Asked::There(answer) => answer,
         };
@@ -194,7 +194,7 @@ impl Panel {
                         .text_size(px(13.))
                         .line_clamp(3)
                         .text_ellipsis()
-                        .child(source.excerpt.clone()),
+                        .says(source.excerpt.clone()),
                 )
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                 .named(format!("source {}", at + 1))
@@ -208,7 +208,7 @@ impl Panel {
                 .p(px(12.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
-                .child(answer.answer.clone())
+                .says(answer.answer.clone())
                 .children(head)
                 .children(sources)
                 .named("answer"),
@@ -224,7 +224,7 @@ impl Panel {
             .child(
                 div()
                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .child(cx.text("mail.ai.crm.title")),
+                    .says(cx.text("mail.ai.crm.title")),
             )
             .child(again);
         let part = column().relative().gap(px(8.)).child(head);
@@ -386,7 +386,7 @@ impl Render for Panel {
                     )
                     .named("question"),
             )
-            .child(row().justify_end().child(submit))
+            .child(row().justify_to_end().child(submit))
             .children(self.draw_answer(cx))
             .child(self.draw_crm(cx))
             .children(self.alone.then(|| div().h(px(88.))));
@@ -397,8 +397,8 @@ impl Render for Panel {
             row()
                 .flex_none()
                 .h(px(HEAD))
-                .pl(px(14.))
-                .pr(px(6.))
+                .ps(px(14.))
+                .pe(px(6.))
                 .gap(px(8.))
                 .child(star(18.))
                 .child(heading(cx.text("mail.ai.panel.title")).flex_1())

@@ -18,10 +18,10 @@ use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words,
+    formats::Format,
     parts::{button, column, held, icon_button, quiet, row},
-    texts::Language,
-    when::offset,
+    when::{Form, offset},
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -48,28 +48,20 @@ pub struct Free {
 impl EventEmitter<SlotChosen> for Free {}
 
 /// The days from one to another with their year, as a heading has them.
-fn heading(first: Date, last: Date, language: Language) -> String {
-    let chinese = language == Language::Chinese;
-    let write = |day: Date| {
-        let pattern = if chinese {
-            "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}"
-        } else {
-            "%B %-d, %Y"
-        };
-        day.strftime(pattern).to_string()
-    };
+fn heading(first: Date, last: Date, format: &Format) -> String {
+    let write = |day: Date| format.date(day, Form::LongDated);
     let same_month = (first.year(), first.month()) == (last.year(), last.month());
     if first == last {
         write(first)
-    } else if chinese {
+    } else if format.tag != "en-US" || first.year() != last.year() {
         format!("{} \u{2013} {}", write(first), write(last))
-    } else if same_month {
-        let end = last.strftime("%-d, %Y");
-        format!("{} \u{2013} {end}", first.strftime("%B %-d"))
-    } else if first.year() == last.year() {
-        format!("{} \u{2013} {}", first.strftime("%B %-d"), write(last))
     } else {
-        format!("{} \u{2013} {}", write(first), write(last))
+        let first = format.date(first, Form::LongDay);
+        if same_month {
+            format!("{first} \u{2013} {}", last.strftime("%-d, %Y"))
+        } else {
+            format!("{first} \u{2013} {}", write(last))
+        }
     }
 }
 
@@ -186,8 +178,8 @@ impl Free {
         let block = |(top, bottom): (i32, i32)| {
             div()
                 .absolute()
-                .left_0()
-                .right(px(8.))
+                .at_start()
+                .ends_at(px(8.))
                 .top(px(top as f32 * HOUR / 60.))
                 .h(px((bottom - top) as f32 * HOUR / 60.))
                 .rounded(px(6.))
@@ -212,7 +204,7 @@ impl Free {
                             .line_height(px(15.))
                             .font_weight(MEDIUM)
                             .text_color(paint.on_surface_variant)
-                            .child(cx.text("calendar.busy")),
+                            .says(cx.text("calendar.busy")),
                     )
             })
             .collect();
@@ -234,7 +226,7 @@ impl Free {
                 .absolute()
                 .named("free-time")
         });
-        let date = heading(day, day, cx.clock().language);
+        let date = heading(day, day, cx.clock().format());
         let label = cx.text_with("calendar.chooseTime", &[("date", date.as_str().into())]);
         let ring = paint.primary;
         div()
@@ -246,7 +238,7 @@ impl Free {
             .flex_1()
             .min_w_0()
             .h_full()
-            .border_l_1()
+            .border_s_1()
             .border_color(paint.divider)
             .cursor_crosshair()
             .focus_visible(|column| column.border_1().border_color(ring))
@@ -348,12 +340,12 @@ impl Free {
             )
             .child(
                 div()
-                    .ml(px(12.))
+                    .ms(px(12.))
                     .text_size(px(22.))
                     .line_height(px(28.))
-                    .child(heading(days[0], days[days.len() - 1], cx.clock().language)),
+                    .child(heading(days[0], days[days.len() - 1], cx.clock().format())),
             )
-            .child(row().flex_none().ml_auto().children(views))
+            .child(row().flex_none().ms_auto().children(views))
     }
 }
 
@@ -402,7 +394,7 @@ impl Render for Free {
             .items_end()
             .pt(px(6.))
             .pb(px(8.))
-            .pr(px(BAR))
+            .pe(px(BAR))
             .border_b_1()
             .border_color(paint.divider)
             .text_size(px(11.))
@@ -421,7 +413,7 @@ impl Render for Free {
         let hours = (1..24).map(|hour| {
             div()
                 .absolute()
-                .right(px(8.))
+                .ends_at(px(8.))
                 .top(px(hour as f32 * HOUR - 8.))
                 .text_size(px(11.))
                 .line_height(px(16.))
@@ -431,8 +423,8 @@ impl Render for Free {
         let lines = (1..24).map(|hour| {
             div()
                 .absolute()
-                .left_0()
-                .right_0()
+                .at_start()
+                .at_end()
                 .top(px(hour as f32 * HOUR - 1.))
                 .h(px(1.))
                 .bg(paint.divider)
@@ -447,7 +439,7 @@ impl Render for Free {
         let grid = row()
             .items_stretch()
             .h(px(HOUR * 24.))
-            .pr(px(BAR))
+            .pe(px(BAR))
             .child(div().relative().w(px(GUTTER)).flex_none().children(hours))
             .child(
                 row()
@@ -498,7 +490,7 @@ mod tests {
 
     #[test]
     fn a_heading_says_the_year_once() {
-        let say = |first, last| heading(first, last, Language::English);
+        let say = |first, last| heading(first, last, ows_ui::formats::of("en-US"));
         let (sunday, saturday) = (date(2026, 12, 20), date(2026, 12, 26));
         assert_eq!(say(sunday, sunday), "December 20, 2026");
         assert_eq!(say(sunday, saturday), "December 20 \u{2013} 26, 2026");

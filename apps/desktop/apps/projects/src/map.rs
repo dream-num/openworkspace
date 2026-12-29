@@ -12,9 +12,10 @@ use gpui::{
     size,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::{cut, cut_in},
     parts::{Pressed, column, icon_button, row, sized},
+    sides,
 };
 use radial::{Arm, Spot, radial};
 
@@ -414,7 +415,7 @@ impl Map {
         )
         .absolute()
         .top_0()
-        .left_0()
+        .at_start()
         .size_full()
         .into_any_element()
     }
@@ -591,7 +592,7 @@ impl Map {
                                 .text_size(px(12.))
                                 .line_height(px(22.))
                                 .font_weight(MEDIUM)
-                                .child(words),
+                                .says(words),
                         )
                         .into_any_element(),
                 );
@@ -636,8 +637,8 @@ impl Map {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(move |_, _, _, cx| cx.emit(Said::Only(wanted))))
                 .child(div().size(px(9.)).rounded_full().bg(color(kind)))
-                .child(words)
-                .child(div().text_color(paint.on_surface).child(count.to_string()))
+                .says(words)
+                .child(div().text_color(paint.on_surface).says(count.to_string()))
                 .named(format!("only {kind}"))
         });
         let kinds = kinds.collect::<Vec<_>>();
@@ -682,7 +683,7 @@ impl Map {
         row()
             .absolute()
             .top(px(16.))
-            .right(px(16.))
+            .ends_at(px(16.))
             .p(px(4.))
             .rounded(px(22.))
             .bg(paint.surface)
@@ -850,7 +851,7 @@ impl Map {
                 .top(relative(y / 100.))
                 .w(relative(wide / 100.))
                 .h(px(0.))
-                .flex()
+                .along()
                 .items_center()
                 .child(card)
         };
@@ -880,7 +881,7 @@ impl Map {
                         .font_weight(FontWeight::BOLD)
                         .child(cut_in(project.1.clone(), 2)),
                 )
-                .children(is_two.then(|| div().text_size(px(12.)).child(cx.text(words))));
+                .children(is_two.then(|| div().text_size(px(12.)).says(cx.text(words))));
             placed((root(index), 50.), 24., card.into_any_element())
         });
         let roots = roots.collect::<Vec<_>>();
@@ -934,6 +935,7 @@ impl Map {
 }
 impl Render for Map {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let _fixed = sides::fixed();
         if self.drawn.is_dense() {
             self.draw_dense(window, cx)
         } else {

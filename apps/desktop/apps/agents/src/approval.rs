@@ -4,7 +4,7 @@
 use crate::rows::{caption, more, way};
 use gpui::{AnyElement, App, Div, IntoElement, SharedString, Window, div, prelude::*, px};
 use ows_ui::{
-    MEDIUM, Paints, Words,
+    MEDIUM, Paints, Sides, Words,
     parts::{column, row, symbol},
     texts::grouped,
     who::{self, Card},
@@ -101,7 +101,7 @@ pub fn draw(draft: &Value, names: &Names, folds: &impl Folds, cx: &App) -> Div {
         .child(
             div()
                 .font_weight(MEDIUM)
-                .child(cx.text("agents.assets.preview")),
+                .says(cx.text("agents.assets.preview")),
         )
         .children(
             preview["templateVersion"]
@@ -116,16 +116,16 @@ pub fn draw(draft: &Value, names: &Names, folds: &impl Folds, cx: &App) -> Div {
             .min_w_0()
             .flex_wrap()
             .gap_x(px(8.))
-            .children(words.into_iter().map(|line| div().child(line)));
+            .children(words.into_iter().map(|line| div().says(line)));
         let fold = format!("route {at}");
         let example = folds.is_open(&fold).then(|| {
             let values = case["formValues"].as_object().into_iter().flatten();
             let values =
                 values.map(|(field, value)| format!("{} = {}", name(names, field), plain(value)));
             column()
-                .pl(px(24.))
+                .ps(px(24.))
                 .child(caption(cx.text("agents.assets.example"), cx))
-                .children(values.map(|line| div().child(line)))
+                .children(values.map(|line| div().says(line)))
         });
         column()
             .w_full()
@@ -178,7 +178,7 @@ fn caution(words: impl Into<SharedString>, cx: &App) -> AnyElement {
         .rounded(px(8.))
         .bg(paint.warning_container)
         .text_color(paint.on_warning_container)
-        .child(words.into())
+        .says(words.into())
         .into_any_element()
 }
 
@@ -236,7 +236,7 @@ fn path(case: &Value, route: usize, cx: &App) -> Div {
             1 => group(),
             _ => several(group()),
         };
-        people.child(cx.text("agents.assets.cc")).children(copies)
+        people.says(cx.text("agents.assets.cc")).children(copies)
     });
     let warnings = case["warnings"].as_array().into_iter().flatten();
     let warnings = warnings.filter_map(|text| Some(caution(text.as_str()?.to_owned(), cx)));

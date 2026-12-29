@@ -29,7 +29,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError, api::Refused};
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, When, Words, Workspace,
+    Answer, Calls, Named, Paints, Route, Sides, When, Words, Workspace,
     form::{Choice, Form, Given, ask},
     open,
     parts::{Ask, Waits, button, column, glyph, quiet, row, toast, toast_problem},
@@ -461,7 +461,7 @@ impl Render for Ringing {
                             div()
                                 .text_size(px(16.))
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(title),
+                                .says(title),
                         )
                         .child(quiet(cx.text(lead), cx))
                         .children(why),
@@ -472,7 +472,7 @@ impl Render for Ringing {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .justify_end()
+                    .justify_to_end()
                     .children(chat)
                     .child(away)
                     .children(take),

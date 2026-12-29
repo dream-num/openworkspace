@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     parts::{column, icon_button, row, small_input, symbol},
 };
@@ -203,7 +203,7 @@ impl Search {
             .id("offers")
             .absolute()
             .top_full()
-            .left_0()
+            .at_start()
             .mt(px(8.))
             .w(px(320.))
             .max_h(px(368.))

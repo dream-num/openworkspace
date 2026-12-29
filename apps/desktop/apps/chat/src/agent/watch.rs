@@ -8,7 +8,7 @@ use gpui::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Words,
+    Calls, Sides, Words,
     parts::{column, quiet, row, symbol, toast_problem},
     people::person,
 };
@@ -190,7 +190,7 @@ impl Watch {
                 let by = cx.text_with("chat.governance.adviceBy", &by);
                 column()
                     .gap(px(4.))
-                    .child(div().flex().child(crate::marks::state(by, cx)))
+                    .child(div().along().child(crate::marks::state(by, cx)))
                     .child(quiet(advice.summary.clone(), cx))
             });
             let decide = |what: &str| json!({ "id": request.id, "decision": what });
@@ -207,7 +207,7 @@ impl Watch {
                 ),
             ];
             let words = column()
-                .child(lead)
+                .says(lead)
                 .children(request.message.clone().map(|words| quiet(words, cx)))
                 .children(advice);
             line(Some(face.into_any_element()), words)
@@ -220,7 +220,7 @@ impl Watch {
         let flags = self.flags.iter().map(|flag| {
             let rule = [("rule", (&flag.rule).into())];
             let words = column()
-                .child(cx.text_with("chat.governance.flagRule", &rule))
+                .says(cx.text_with("chat.governance.flagRule", &rule))
                 .children(flag.message_text.clone())
                 .child(quiet(flag.reason.clone(), cx));
             let action =
@@ -247,7 +247,7 @@ impl Watch {
         let away = self.away.iter().map(|one| {
             let days = [("days", one.inactive_days.into())];
             let words = column()
-                .child(one.name.clone())
+                .says(one.name.clone())
                 .child(quiet(cx.text_with("chat.governance.inactiveFor", &days), cx));
             let decide = |what: &str| {
                 json!({ "conversation": self.room, "proposal": one.id, "decision": what })
@@ -284,7 +284,7 @@ fn list(name: SharedString, none: &str, lines: Vec<AnyElement>, cx: &App) -> gpu
     let none = lines.is_empty().then(|| quiet(cx.text(none), cx));
     column()
         .gap(px(6.))
-        .child(div().font_weight(ows_ui::MEDIUM).child(name))
+        .child(div().font_weight(ows_ui::MEDIUM).says(name))
         .children(lines)
         .children(none)
 }
@@ -329,7 +329,7 @@ impl Render for Watch {
                 cx,
             ))
             .child(list(days, "chat.governance.noInactive", away, cx))
-            .child(div().flex().child(scan))
+            .child(div().along().child(scan))
             .children(why)
     }
 }

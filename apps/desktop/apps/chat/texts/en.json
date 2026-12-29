@@ -125,7 +125,7 @@
   "chat.card.ownerOther": "{name} is the owner",
   "chat.card.ownerYou": "You are the owner",
   "chat.card.requestAccess": "Request access",
-  "chat.card.restricted": "You don’t have access",
+  "chat.card.restricted": "You don't have access",
   "chat.card.role.commenter": "You can comment",
   "chat.card.role.editor": "You can edit",
   "chat.card.role.manager": "You can manage",

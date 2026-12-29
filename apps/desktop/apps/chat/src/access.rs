@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    CallError, Calls, Named, Words,
+    CallError, Calls, Named, Sides, Words,
     parts::{Waits, bare, button, column, framed, quiet, row, toast_problem},
     pick::choice_button,
     radio::{Radio, RadioGroup},
@@ -112,7 +112,13 @@ fn ask<V: 'static>(
             .named("confirm");
         framed(dialog, title.clone(), 520.)
             .child(access.clone())
-            .footer(row().justify_end().gap(px(8.)).child(cancel).child(agree))
+            .footer(
+                row()
+                    .justify_to_end()
+                    .gap(px(8.))
+                    .child(cancel)
+                    .child(agree),
+            )
     });
 }
 
@@ -235,13 +241,13 @@ impl Render for Access {
         );
         let role = row()
             .gap(px(8.))
-            .child(cx.text("chat.accessRole"))
+            .says(cx.text("chat.accessRole"))
             .child(role);
         column()
             .relative()
             .gap(px(12.))
             .children(self.found.external.then(|| cx.text("chat.externalWarning")))
-            .children(shut.into_iter().map(|words| div().child(words)))
+            .children(shut.into_iter().map(|words| div().says(words)))
             .when(can, |form| form.child(choices))
             .when(can && self.to.is_some(), |form| form.child(role))
             .when(!can && self.shut().next().is_some(), |form| {

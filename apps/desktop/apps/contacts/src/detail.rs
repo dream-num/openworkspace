@@ -22,7 +22,7 @@ use ows_api::contacts::{
     OtherPromoteInput,
 };
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, enter, open,
+    Answer, Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, enter, open,
     parts::{
         HEAD, Worded, avatar, card, chip, column, confirm, empty, failed, glyph, icon_button,
         main_head, quiet, row, small_button, symbol, toast, toast_problem, waiting,
@@ -239,7 +239,7 @@ impl Contacts {
             .child(
                 main_head(cx)
                     .h(px(height))
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(2.))
                     .children(tools)
                     .child(close),
@@ -314,13 +314,13 @@ impl Contacts {
                     .line_height(px(28.))
                     .font_weight(gpui::FontWeight::BOLD)
                     .text_center()
-                    .child(name.to_owned()),
+                    .says(name.to_owned()),
             )
             .children((!lead.is_empty()).then(|| {
                 div()
                     .text_center()
                     .text_color(paint.on_surface_variant)
-                    .child(lead)
+                    .says(lead)
             }))
             .children((!labels.is_empty()).then(|| {
                 row()
@@ -330,8 +330,8 @@ impl Contacts {
                     .gap(px(4.))
                     .children(labels.into_iter().map(|label| {
                         chip("", paint.secondary_container, paint.on_secondary_container)
-                            .children(icon.map(|icon| symbol(icon).size(px(14.)).mr(px(4.))))
-                            .child(label)
+                            .children(icon.map(|icon| symbol(icon).size(px(14.)).me(px(4.))))
+                            .says(label)
                     }))
             }))
     }
@@ -382,7 +382,7 @@ impl Contacts {
                         .text_size(px(12.))
                         .line_height(px(18.))
                         .whitespace_nowrap()
-                        .child(label),
+                        .says(label),
                 )
         };
         let member_id = member.map(|member| member.id.clone()).filter(|_| !mine);
@@ -529,7 +529,7 @@ impl Contacts {
                     .child(
                         div()
                             .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(name.clone()),
+                            .says(name.clone()),
                     )
                     .child(quiet(reach(&found.duplicate), cx))
                     .child(quiet(reasons(&found.reasons, cx), cx))

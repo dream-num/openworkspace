@@ -15,7 +15,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Named, Off, Paints, Route, Words,
+    Named, Off, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press_first, press_said, reading},
     cards::block,
     open,
@@ -168,8 +168,8 @@ fn shown(answer: &MailAnswerOutput, cx: &App) -> gpui::AnyElement {
         .icon(glyph("mail"))
         .on_click(move |_, window, cx| open(to.clone(), window, cx));
     let words = div()
-        .pl(px(12.))
-        .border_l_2()
+        .ps(px(12.))
+        .border_s(px(2.))
         .border_color(cx.paint().primary)
         .child(SharedString::from(words));
     card(cx)

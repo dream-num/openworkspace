@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{scroll::ScrollableElement, skeleton::Skeleton, v_virtual_list};
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     cut::{self, Said},
     parts::{avatar, chip, column, failed, icon_button, row, symbol, waiting_rows},
@@ -125,7 +125,7 @@ impl Mail {
                         .max_w(px(560.))
                         .text_center()
                         .text_color(cx.paint().on_surface_variant)
-                        .child(cx.text(&text)),
+                        .says(cx.text(&text)),
                 )
                 .named("nothing")
                 .into_any_element();
@@ -175,7 +175,7 @@ impl Mail {
             let bar = |width: f32| Skeleton::new().w(px(width)).h(px(12.)).rounded(px(4.));
             return line
                 .bg(paint.surface_tonal)
-                .flex()
+                .along()
                 .items_center()
                 .gap(px(24.))
                 .px(px(16.))
@@ -225,7 +225,7 @@ impl Mail {
                 }
             }));
         // Under the pointer the row has a line around it, and the one the keys act on has it in the color of the focus.
-        let around = div().absolute().top_0().left_0().right_0().bottom(px(-1.));
+        let around = div().absolute().top_0().at_start().at_end().bottom(px(-1.));
         let around = if under {
             around.border_1().border_color(paint.focus_ring)
         } else {
@@ -260,7 +260,7 @@ impl Mail {
             .child(
                 row()
                     .h(px(high))
-                    .pl(px(EDGE))
+                    .ps(px(EDGE))
                     .when(rows.narrow, |line| line.items_start())
                     .child(pale(
                         self.draw_tick(&key, message, chosen, cx),
@@ -275,7 +275,7 @@ impl Mail {
                     .relative()
                     .named(format!("message {}", message.subject)),
             )
-            .children(files.map(|files| files.ml(px(from)).w(px(room))))
+            .children(files.map(|files| files.ms(px(from)).w(px(room))))
             .child(self.draw_quick(&key, message, ground, high, cx))
             .into_any_element()
     }
@@ -392,7 +392,7 @@ impl Mail {
         row()
             .absolute()
             .top(px(top))
-            .right(px(8.))
+            .ends_at(px(8.))
             .h(px(high))
             .opacity(0.)
             .when(!quick.is_empty(), |place| {
@@ -404,7 +404,7 @@ impl Mail {
                 row()
                     .h_full()
                     .gap(px(8.))
-                    .pr(px(4.))
+                    .pe(px(4.))
                     .bg(ground)
                     .children(quick),
             )
@@ -432,20 +432,20 @@ impl Mail {
             .flex_1()
             .min_w_0()
             .h_full()
-            .pl(px(8.))
-            .pr(px(20.))
+            .ps(px(8.))
+            .pe(px(20.))
             .gap(px(8.))
             .child(
                 row()
                     .w(px(rows.sender()))
                     .flex_none()
-                    .pr(px(12.))
+                    .pe(px(12.))
                     .gap(px(8.))
                     .children(draft.then(|| {
                         div()
                             .flex_none()
                             .text_color(if lit { quiet } else { paint.error })
-                            .child(cx.text("mail.web.draftMark"))
+                            .says(cx.text("mail.web.draftMark"))
                     }))
                     .child(self.draw_who(message, cx)),
             )
@@ -472,7 +472,7 @@ impl Mail {
     fn draw_time(&self, message: &Listed, quiet: Hsla, cx: &App) -> Div {
         row()
             .flex_none()
-            .justify_end()
+            .justify_to_end()
             .text_size(px(12.))
             .font_weight(weight(message))
             .when(!message.unread, |time| time.text_color(quiet))
@@ -491,15 +491,15 @@ impl Mail {
             div()
                 .flex_none()
                 .text_color(if lit { quiet } else { paint.error })
-                .child(cx.text("mail.web.draftMark"))
+                .says(cx.text("mail.web.draftMark"))
         });
         column()
             .flex_1()
             .min_w_0()
             .h_full()
             .pt(px(8.))
-            .pl(px(8.))
-            .pr(px(16.))
+            .ps(px(8.))
+            .pe(px(16.))
             .child(
                 row()
                     .h(px(24.))
@@ -537,7 +537,7 @@ impl Mail {
                 chip(label.name.clone(), paint.surface_container_highest, ink)
                     .h(px(18.))
                     .px(px(4.))
-                    .mr(px(6.))
+                    .me(px(6.))
                     .font_weight(FontWeight::NORMAL)
                     .max_w(px(160.))
                     .truncate()
@@ -557,7 +557,7 @@ fn badge(mailbox: &str, lit: bool, cx: &App) -> Div {
     chip(mailbox.to_owned(), paint.surface_container_high, ink)
         .h(px(18.))
         .px(px(6.))
-        .mr(px(6.))
+        .me(px(6.))
         .text_size(px(11.))
         .max_w(px(160.))
         .truncate()

@@ -9,7 +9,7 @@ use gpui_component::{
 use ows_api::mail::{UploadPrepare, UploadPrepareInput};
 use ows_client::transfer::{self, Destination, media_type};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     files::choose,
     kind,
@@ -221,6 +221,6 @@ impl Render for Picker {
             )
             .child(div().h(px(300.)).overflow_y_scrollbar().child(body))
             .children(chosen)
-            .children(problem.map(|problem| div().text_color(cx.paint().error).child(problem)))
+            .children(problem.map(|problem| div().text_color(cx.paint().error).says(problem)))
     }
 }

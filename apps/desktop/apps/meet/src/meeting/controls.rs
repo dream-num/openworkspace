@@ -5,7 +5,7 @@ use crate::page::parts::{section, switch_line};
 use gpui::{Context, Div, ParentElement, Styled, div, px};
 use ows_api::meet::meeting_get::Meeting;
 use ows_ui::{
-    Words,
+    Sides, Words,
     parts::{column, field},
     pick::choice_button,
 };
@@ -24,7 +24,7 @@ impl Detail {
             .child(section(cx.text("meet.panel.host")))
             .child(field(
                 cx.text("meet.host.accessPolicy"),
-                div().flex().child(choice_button(
+                div().along().child(choice_button(
                     "access",
                     &meeting.access,
                     access.into(),

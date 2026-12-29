@@ -16,7 +16,7 @@ use crate::{
 use gpui::{App, Context, Div, Pixels, SharedString, div, prelude::*, px};
 use ows_api::approvals::RequestPreview;
 use ows_ui::{
-    Calls, Language, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{Worded, column, row, small_button, tonal},
     who::{self, Card},
 };
@@ -33,12 +33,9 @@ pub(super) enum Looked {
     Now(Rc<Value>),
 }
 
-/// A line of the panel in what a browser gives letters of this size, which is more for Chinese.
+/// A line of the panel in what a browser gives letters of this size.
 fn line_height(cx: &App) -> Pixels {
-    px(match cx.language() {
-        Language::English => 16.,
-        _ => 20.,
-    })
+    px(if cx.language().is_low() { 16. } else { 20. })
 }
 fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
     lead(text, cx).line_height(line_height(cx))
@@ -124,7 +121,7 @@ impl Editor {
                 .font_family("Menlo")
                 .text_size(px(13.))
                 .line_height(px(16.))
-                .child(when.to_owned())
+                .says(when.to_owned())
         });
         column()
             .w_full()
@@ -158,7 +155,7 @@ impl Editor {
             this.look(name.clone(), asked.clone(), cx);
         }));
         let high = line_height(cx);
-        let said = |id: &str| div().w_full().line_height(high).child(cx.text(id));
+        let said = |id: &str| div().w_full().line_height(high).says(cx.text(id));
         let answer = match looked {
             None | Some(Looked::Asking) => None,
             Some(Looked::Changed) => Some(("changed", said("flows.paths.changed"))),
@@ -217,7 +214,7 @@ fn approve(route: &Value, path: &str, cx: &App) -> Div {
     let stages = list(&route["steps"]).into_iter().enumerate();
     let stages = stages.map(|(at, stage)| {
         let label = stage["label"].as_str().unwrap_or_default().to_owned();
-        let label = div().w_full().font_weight(ows_ui::MEDIUM).child(label);
+        let label = div().w_full().font_weight(ows_ui::MEDIUM).says(label);
         line()
             .child(label)
             .children(people(&at.to_string(), &stage["approvers"]))

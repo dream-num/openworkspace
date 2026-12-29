@@ -7,7 +7,7 @@ use gpui::{Anchor, AnyElement, App, Entity, SharedString, Window, div, prelude::
 use gpui_component::menu::DropdownMenu;
 use ows_api::notifications::attention_list::Item;
 use ows_ui::{
-    MEDIUM, Named, Route, Words, inside,
+    MEDIUM, Named, Route, Sides, Words, inside,
     parts::{column, icon_button, menu_item, quiet, row},
     workspace::Opened,
 };
@@ -105,14 +105,14 @@ pub fn entry(
         });
     let head = row()
         .gap(px(8.))
-        .pl(px(8.))
+        .ps(px(8.))
         .children(notice::dot(item, cx))
         .child(
             div()
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .font_weight(MEDIUM)
-                .child(cx.text("notices.followUps")),
+                .says(cx.text("notices.followUps")),
         )
         .child(quiet(when, cx).flex_1())
         .child(div().relative().child(menu));

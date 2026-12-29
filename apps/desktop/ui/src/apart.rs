@@ -8,6 +8,7 @@ use crate::{
     frame::{inner, on_close, window_bar, window_options},
     parts::{HEAD, bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
+    sides::Sides,
     voice::summon::{self, Summon},
     workspace::{Entry, Opened, Workspace},
 };
@@ -636,7 +637,7 @@ impl Apart {
             )
             .child(
                 row()
-                    .pr(px(8.))
+                    .pe(px(8.))
                     .gap(px(4.))
                     .relative()
                     .occlude()
@@ -649,11 +650,11 @@ impl Apart {
         let view = self.panels.get(self.beside?)?.view();
         let width = beside::fitting(beside::kept(cx), inner(window).size.width);
         let panel = div()
-            .flex()
+            .along()
             .flex_none()
             .w(width)
             .h_full()
-            .border_l_1()
+            .border_s_1()
             .border_color(cx.paint().outline_variant);
         Some(panel.child(view).into_any_element())
     }
@@ -793,7 +794,7 @@ impl Render for Apart {
             .children(crate::stopped::banner(cx))
             .child(
                 div()
-                    .flex()
+                    .along()
                     .flex_1()
                     .min_h_0()
                     .child(div().flex_1().min_w_0().h_full().child(self.page.view()))

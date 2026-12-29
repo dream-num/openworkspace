@@ -16,7 +16,7 @@ use ows_sync::{
     remote::MINE,
 };
 use ows_ui::{
-    Loaded, Named, Paints, Words,
+    Loaded, Named, Paints, Sides, Words,
     cards::{Tone, block, facts, note},
     parts::{
         Waits, Worded, card, column, failed, glyph, quiet, quiet_cut, row, small_button,
@@ -240,13 +240,13 @@ impl SyncFolder {
                                         .text_size(px(20.))
                                         .line_height(px(28.))
                                         .font_weight(FontWeight::BOLD)
-                                        .child(cx.text("drive.sync.begin.title")),
+                                        .says(cx.text("drive.sync.begin.title")),
                                 )
                             })
                             .child(
                                 div()
                                     .text_color(cx.paint().on_surface_variant)
-                                    .child(cx.text("drive.sync.begin.lead")),
+                                    .says(cx.text("drive.sync.begin.lead")),
                             ),
                     ),
             )
@@ -289,7 +289,7 @@ impl SyncFolder {
                             .child(
                                 div()
                                     .font_weight(ows_ui::MEDIUM)
-                                    .child(cx.text("drive.sync.begin.where")),
+                                    .says(cx.text("drive.sync.begin.where")),
                             )
                             .child(quiet_cut(short(&begin.folder), cx)),
                     )

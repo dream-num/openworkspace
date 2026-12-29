@@ -21,8 +21,9 @@ use ows_api::projects::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
+    flow::Rich,
     parts::{
         Pressed, Waits, Worded, bare, button, column, field, heading, input, main_head, measured,
         pointed, quiet, row, small_button, waiting,
@@ -365,7 +366,7 @@ impl Portfolio {
                         }))
                         .named("previous-projects"),
                 )
-                .child(shown)
+                .says(shown)
                 .child(
                     bare(small_button("next"), cx)
                         .worded(cx.text("projects.graph.next"))
@@ -390,7 +391,7 @@ impl Portfolio {
         let none = (goals.is_empty() && self.editing.is_none()).then(|| {
             div()
                 .relative()
-                .child(cx.text("projects.updates.empty"))
+                .says(cx.text("projects.updates.empty"))
                 .named("nothing-followed")
         });
         let columns = self.columns.min(cards.len()).max(1);
@@ -499,7 +500,7 @@ impl Portfolio {
         }
         if let Some(update) = sum.health {
             let text = |words: Div| words.line_height(px(22.)).min_w_0().into_any_element();
-            lines.push(text(div().child(update.text.clone())));
+            lines.push(text(div().says(update.text.clone())));
             for (id, said) in [
                 ("projects.summary.next", &update.next),
                 ("projects.updates.help", &update.help),
@@ -511,8 +512,7 @@ impl Portfolio {
                         font_weight: Some(FontWeight::BOLD),
                         ..Default::default()
                     };
-                    let words =
-                        gpui::StyledText::new(whole).with_highlights([(0..label.len(), strong)]);
+                    let words = Rich::new(whole).with_highlights([(0..label.len(), strong)]);
                     lines.push(text(div().child(words)));
                 }
             }
@@ -556,7 +556,7 @@ impl Portfolio {
         if let Some((mark, date, is_late)) = sum.next {
             let late = is_late.then(|| {
                 tone_chip(cx.text("projects.work.late"), paint.error)
-                    .mr(px(8.))
+                    .me(px(8.))
                     .flex_none()
             });
             let words = format!(
@@ -650,7 +650,7 @@ fn tone_chip(label: SharedString, tone: Hsla) -> Div {
         .text_size(px(13.))
         .line_height(px(16.))
         .font_weight(MEDIUM)
-        .child(label)
+        .says(label)
 }
 
 type Update = api::project_get::Update;
@@ -780,14 +780,14 @@ impl Render for Portfolio {
             .read(cx)
             .error
             .clone()
-            .map(|error| div().text_color(cx.paint().error).child(error));
+            .map(|error| div().text_color(cx.paint().error).says(error));
         // Until the ones that were asked for are there, those before them are not shown for them.
         let read = self
             .read
             .as_ref()
             .filter(|read| self.asked.as_ref().is_none_or(|ids| *ids == read.ids));
         let partial = read.is_some_and(|read| read.partial);
-        let partial = partial.then(|| div().child(cx.text("projects.summary.unavailable")));
+        let partial = partial.then(|| div().says(cx.text("projects.summary.unavailable")));
         let editing = self.editing.clone();
         let shown = match read {
             None => vec![
@@ -943,11 +943,11 @@ impl Render for Choose {
             Loaded::Failed(error) => Some(cx.problem(error)),
             _ => None,
         };
-        let error = error.map(|error| div().text_color(cx.paint().error).child(error));
+        let error = error.map(|error| div().text_color(cx.paint().error).says(error));
         let cards = self.found.ready();
         let none = cards
             .is_some_and(Vec::is_empty)
-            .then(|| div().child(cx.text("projects.work.none")));
+            .then(|| div().says(cx.text("projects.work.none")));
         let lines = cards.into_iter().flatten().map(|card| {
             let id = card.id.clone();
             let tick = Checkbox::new(SharedString::from(format!("choose {id}")))

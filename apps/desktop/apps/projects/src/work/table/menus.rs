@@ -3,7 +3,7 @@
 use gpui::{App, ClipboardItem, Context, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Side, menu::PopupMenu, menu::PopupMenuItem};
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{menu_item, menu_line, row, symbol},
     tip::Tip,
 };
@@ -29,7 +29,7 @@ fn keyed(
     let shown = words.clone();
     PopupMenuItem::element(move |_, cx| {
         menu_line()
-            .child(div().flex_1().min_w_0().child(shown.clone()))
+            .child(div().flex_1().min_w_0().says(shown.clone()))
             .child(
                 div()
                     .text_size(px(12.))
@@ -276,7 +276,7 @@ impl WorkTable {
                             .max_w(px(260.))
                             .text_size(px(12.))
                             .text_color(cx.paint().on_surface_variant)
-                            .child(words.clone())
+                            .says(words.clone())
                     }
                 })
                 .disabled(true),

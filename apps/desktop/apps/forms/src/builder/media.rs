@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use ows_client::{Api, transfer::media_type};
 use ows_ui::{
-    Calls, Named, Words,
+    Calls, Named, Sides, Words,
     drive::Shelf,
     files,
     parts::{Ask, Waits, button, column, framed, input, row, waiting},
@@ -189,7 +189,7 @@ impl Takes for Media {
 }
 /// A field under its name, which is not quiet in these dialogs.
 fn named(label: SharedString, control: impl IntoElement) -> Div {
-    column().gap(px(4.)).child(label).child(control)
+    column().gap(px(4.)).says(label).child(control)
 }
 impl Render for Media {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -217,7 +217,7 @@ impl Render for Media {
             column()
                 .gap(px(8.))
                 .child(row().flex_wrap().gap(px(8.)).children(buttons))
-                .child(div().text_size(px(13.)).child(cx.text("forms.media.copy")))
+                .child(div().text_size(px(13.)).says(cx.text("forms.media.copy")))
                 .children(self.busy.then(|| busy_line(cx)))
                 .children(
                     self.failed
@@ -284,7 +284,7 @@ impl Builder {
             let insert = div().relative().child(insert).named("confirm");
             framed(dialog, title.clone(), 520.)
                 .child(media.clone())
-                .footer(row().w_full().justify_end().child(insert))
+                .footer(row().w_full().justify_to_end().child(insert))
         });
     }
     /// Puts a picture or a video between the questions.

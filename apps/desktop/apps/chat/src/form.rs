@@ -14,7 +14,7 @@ use jiff::civil::Date;
 use ows_api::Capability;
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{Ask, column, field, input, quiet, row},
     people,
@@ -395,7 +395,7 @@ impl Form {
                     }));
                 column()
                     .child(div().relative().child(check).named(name))
-                    .children(lead.map(|lead| quiet(lead, cx).pl(px(24.))))
+                    .children(lead.map(|lead| quiet(lead, cx).ps(px(24.))))
                     .into_any_element()
             }
             Kind::Checks(all) => {
@@ -405,7 +405,7 @@ impl Form {
                     let who = div()
                         .text_size(px(13.))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(who);
+                        .says(who);
                     let check = Checkbox::new((name, at))
                         .accessibility_label(one.name.clone())
                         .child(row().gap(px(6.)).child(face).child(who))
@@ -461,7 +461,7 @@ impl Render for Form {
             .map(|piece| self.draw(piece, cx))
             .collect();
         let problem = self.problem.clone().map(|problem| {
-            let words = div().relative().text_color(paint.error).child(problem);
+            let words = div().relative().text_color(paint.error).says(problem);
             words.font_weight(ows_ui::MEDIUM).named("form-problem")
         });
         column()

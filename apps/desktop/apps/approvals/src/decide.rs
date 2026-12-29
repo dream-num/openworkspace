@@ -79,9 +79,7 @@ pub fn ask_line<V: 'static>(
         let version = cx.text_with("approvals.fileVersion", &[("version", version.into())]);
         whose = format!("{whose} \u{b7} {version}");
     }
-    let sum = item
-        .amount
-        .map(|sum| money(sum, item.currency.as_deref(), cx));
+    let sum = item.amount.map(|sum| money(sum, item.currency.as_deref()));
     let lines: Vec<_> = [Some(item.title.clone().into()), Some(whose.into()), sum]
         .into_iter()
         .flatten()

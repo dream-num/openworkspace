@@ -17,7 +17,7 @@ use gpui_component::{
     popover::Popover,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words, Workspace,
+    MEDIUM, Named, Paints, Sides, Words, Workspace,
     parts::{
         Worded, column, field, held, icon_button, icon_mark, input, lifted, menu_choice, quiet,
         row, small_button, symbol, tiny_button,
@@ -189,7 +189,7 @@ impl Editor {
             .text_size(px(13.))
             .font_weight(FontWeight::SEMIBOLD)
             .underline()
-            .child(cx.text("mail.compose.formattingGlyph"));
+            .says(cx.text("mail.compose.formattingGlyph"));
         let turn = icon_mark("formatting", sign, words).text_color(cx.paint().on_surface_variant);
         held(turn, self.bar, cx)
             .size(px(TOOL))
@@ -253,13 +253,13 @@ impl Editor {
                     .relative()
                     .text_size(px(12.))
                     .text_color(cx.paint().error)
-                    .child(cx.text("mail.compose.linkInvalid"))
+                    .says(cx.text("mail.compose.linkInvalid"))
                     .named("link-invalid")
             });
             let (words, address) = (input(&linking.words, cx), input(&linking.address, cx));
             let (apply, away, entered) = (this.clone(), this.clone(), this.clone());
             let foot = row()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(8.))
                 .child(
                     small_button("link-cancel")

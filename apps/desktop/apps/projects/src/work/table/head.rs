@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::{button::ButtonVariants, menu::ContextMenuExt, menu::DropdownMenu};
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     look::over,
     parts::{Pressed, Worded, row, small_button, symbol, tiny_icon_button},
@@ -57,7 +57,7 @@ impl WorkTable {
             .w(px(columns.edges[0]))
             .px(px(12.))
             .gap(px(8.))
-            .border_r_1()
+            .border_e_1()
             .border_color(match columns.is_divided && columns.frozen == 0 {
                 true => paint.outline,
                 false => paint.outline_variant,
@@ -67,7 +67,7 @@ impl WorkTable {
                 div()
                     .min_w_0()
                     .truncate()
-                    .child(cx.text("projects.plan.item")),
+                    .says(cx.text("projects.plan.item")),
             )
             .children((!is_empty).then(|| count(work.items.len().to_string(), cx)))
             .child(div().flex_1())
@@ -110,7 +110,7 @@ impl WorkTable {
         div()
             .absolute()
             .top(px(top))
-            .left_0()
+            .at_start()
             .w(px(columns.total.max(self.room)))
             .h(px(HEAD))
             .occlude()
@@ -177,7 +177,7 @@ impl WorkTable {
         let choose = div()
             .id("choose")
             .relative()
-            .flex()
+            .along()
             .items_center()
             .min_w_0()
             .gap(px(6.))
@@ -213,7 +213,7 @@ impl WorkTable {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .right_0()
+                .at_end()
                 .w(px(12.))
                 .justify_center()
                 .group("widen")
@@ -270,9 +270,9 @@ impl WorkTable {
                 .w(px(3.))
                 .bg(paint.primary);
             if at_end {
-                line.right_0()
+                line.at_end()
             } else {
-                line.left_0()
+                line.at_start()
             }
         };
         let moves = MovesColumn {
@@ -289,7 +289,7 @@ impl WorkTable {
             .h_full()
             .px(px(9.))
             .bg(ground)
-            .border_r_1()
+            .border_e_1()
             .border_color(match is_edge {
                 true => paint.outline,
                 false => paint.outline_variant,
@@ -302,7 +302,7 @@ impl WorkTable {
             .child(
                 div()
                     .absolute()
-                    .right(px(10.))
+                    .ends_at(px(10.))
                     .invisible()
                     .group_hover("head", |menu| menu.visible())
                     .child(menu),
@@ -489,7 +489,7 @@ impl WorkTable {
             let words = row()
                 .absolute()
                 .top_0()
-                .left_0()
+                .at_start()
                 .w(px(self.columns.edges[0] - 2.))
                 .h(px(36.))
                 .px(px(14.))

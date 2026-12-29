@@ -10,7 +10,7 @@ use gpui::{Div, Pixels, Subscription};
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::organization::{GroupCreation, GroupCreationInput};
 use ows_ui::{
-    Page,
+    Page, Sides,
     edge::Limits,
     lists::{self, Lists},
     workspace::{Neighbor, Opened},
@@ -177,7 +177,7 @@ impl Groups {
             let name = cx.text(&format!("groups.app.filter.{view}"));
             side_row(view, name.clone(), self.view == view, cx)
                 .child(symbol(icon).size(px(18.)))
-                .child(name)
+                .says(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.lists.chose();
                     open(Route::of(["groups"]).with("view", view), window, cx);

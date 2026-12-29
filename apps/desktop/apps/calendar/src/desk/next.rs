@@ -10,7 +10,7 @@ use super::{
 use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, div, prelude::*};
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     desk::{does, figure, kicker, mixed, says, title, u},
     parts::{column, row},
 };
@@ -38,8 +38,8 @@ impl Agenda {
             let high = (block.length * COLUMN.1).max(4.);
             div()
                 .absolute()
-                .left(u(5.))
-                .right(u(5.))
+                .starts_at(u(5.))
+                .ends_at(u(5.))
                 .top(u(block.start * COLUMN.1))
                 .h(u(high))
                 .rounded(u(4.))
@@ -94,7 +94,7 @@ impl Agenda {
                         ),
                 )
             });
-        div().flex().flex_1().min_h_0().child(whole.named("today"))
+        div().along().flex_1().min_h_0().child(whole.named("today"))
     }
 
     pub(super) fn draw_next(&self, scene: &Scene, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -162,13 +162,13 @@ impl Agenda {
             .w(u(70.))
             .flex()
             .flex_col()
-            .items_end()
+            .items_to_end()
             .gap(u(5.))
             .child(name_of(day.date, cx))
             .child(figure(day.date.day().to_string(), 70., &frame))
             .named("date");
         let top = div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .gap(u(16.))
@@ -204,7 +204,7 @@ impl Agenda {
             let color = mark(block.color);
             div()
                 .absolute()
-                .left(u(block.start * wide))
+                .starts_at(u(block.start * wide))
                 .w(u((block.length * wide - 2.).max(6.)))
                 .map(|part| {
                     if is_next {
@@ -221,7 +221,7 @@ impl Agenda {
         let line = shown.now.map(|now| {
             div()
                 .absolute()
-                .left(u(now * wide - 1.))
+                .starts_at(u(now * wide - 1.))
                 .top(u(-5.))
                 .bottom(u(-5.))
                 .w(u(2.))
@@ -230,7 +230,7 @@ impl Agenda {
                 .child(
                     div()
                         .absolute()
-                        .left(u(-3.))
+                        .starts_at(u(-3.))
                         .top(u(-3.))
                         .size(u(8.))
                         .rounded_full()
@@ -252,15 +252,15 @@ impl Agenda {
             .collect();
         let marks = marks.into_iter().map(|(at, name)| {
             // A mark stands in the middle of its place, and at the ends beside it.
-            let place = div().absolute().top_0().flex();
+            let place = div().absolute().top_0().along();
             if at <= 0. {
-                place.left_0()
+                place.at_start()
             } else if at >= wide {
-                place.right_0()
+                place.at_end()
             } else {
-                place.left(u(at - 40.)).w(u(80.)).justify_center()
+                place.starts_at(u(at - 40.)).w(u(80.)).justify_center()
             }
-            .child(name)
+            .says(name)
         });
         column()
             .flex_none()
@@ -296,5 +296,5 @@ fn name_of(date: Date, cx: &App) -> Div {
         .line_height(u(18.))
         .font_weight(MEDIUM)
         .text_color(cx.paint().error)
-        .child(name)
+        .says(name)
 }

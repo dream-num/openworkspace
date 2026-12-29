@@ -7,7 +7,7 @@ use gpui::{
 };
 use ows_client::transfer;
 use ows_ui::{
-    Paints, Workspace,
+    Paints, Sides, Workspace,
     capture::{Scrap, film::Player},
     parts::{large, row},
     work,
@@ -72,8 +72,8 @@ impl Shown {
             .child(large("progress_activity").size(px(24.)));
         let bar = div()
             .absolute()
-            .left_0()
-            .right_0()
+            .at_start()
+            .at_end()
             .bottom_0()
             .h(px(3.))
             .child(div().h_full().w(relative(share)).bg(paint.primary));

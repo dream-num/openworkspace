@@ -8,7 +8,7 @@ use super::{
 };
 use gpui::{Context, Div, Role, SharedString, Stateful, div, prelude::*};
 use ows_ui::{
-    MEDIUM, Named, Words,
+    MEDIUM, Named, Sides, Words,
     cut::cut,
     desk::{Tints, Write, says, title, u},
     parts::{column, row, symbol},
@@ -37,7 +37,7 @@ impl Agenda {
         });
         let days: Vec<_> = days.collect();
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .mx(u(-side))
@@ -142,7 +142,7 @@ impl Agenda {
     ) -> Stateful<Div> {
         let id = SharedString::from(format!("date {}", day.date));
         self.leads(id.clone(), full, day_route(day.date), cx)
-            .flex()
+            .along()
             .items_end()
             .gap(u(gap))
             .rounded(u(8.))
@@ -220,7 +220,7 @@ impl Agenda {
                         .flex_none()
                         .text_color(tints.soft)
                         .tabular()
-                        .child(time),
+                        .says(time),
                 )
             })
             .when(!today, |chip| {

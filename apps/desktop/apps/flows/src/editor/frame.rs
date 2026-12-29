@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_api::Capability;
 use ows_ui::{
-    Loaded, Named, Paints, Route, Words, apart,
+    Loaded, Named, Paints, Route, Sides, Words, apart,
     pane::Pane,
     parts::{
         Waits, Worded, bare, button, column, glyph, held, icon_button, icon_mark, large, measured,
@@ -69,7 +69,7 @@ impl Editor {
         row()
             .w_full()
             .gap(px(8.))
-            .child(div().flex_1().min_w_0().child(said.into()))
+            .child(div().flex_1().min_w_0().says(said.into()))
             .children(act.map(|act| div().flex_none().child(act)))
     }
 
@@ -90,7 +90,7 @@ impl Editor {
                 .bg(wrong)
                 .text_color(wrong_ink)
                 .text_size(px(12.))
-                .child(cx.text_with("flows.editor.paused", &words));
+                .says(cx.text_with("flows.editor.paused", &words));
             strips.push(Self::strip(said, None, cx).named("paused"));
         }
         let mut newest = vec![];
@@ -303,7 +303,7 @@ impl Editor {
                     .text_size(px(16.))
                     .font_weight(gpui::FontWeight::BOLD)
                     .whitespace_nowrap()
-                    .child(said),
+                    .says(said),
             )
             .child(div().when(!writes, |field| field.opacity(0.)).child(name))
             .children(seen)
@@ -312,7 +312,7 @@ impl Editor {
             .occlude()
             .min_w_0()
             // What is written begins where a title does.
-            .ml(px(-10.))
+            .ms(px(-10.))
             .gap(px(4.))
             .child(name)
             .child(undo)

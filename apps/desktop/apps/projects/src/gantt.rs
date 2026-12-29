@@ -12,8 +12,9 @@ use gpui::{
 use jiff::{ToSpan, civil::Date};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     parts::{column, measured, wheeled},
+    sides,
 };
 
 use crate::{
@@ -316,6 +317,7 @@ impl Gantt {
 
 impl Render for Gantt {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let _fixed = sides::fixed();
         let (Some(goal), Some(axis)) = (self.goal.read(cx).ready(), self.axis.clone()) else {
             return column();
         };
@@ -391,7 +393,7 @@ impl Render for Gantt {
             .on_key_down(step)
             .absolute()
             .left(px(names))
-            .right_0()
+            .at_end()
             .top(px(top))
             .bottom_0()
             .overflow_scroll()
@@ -408,6 +410,7 @@ impl Render for Gantt {
             );
         let chart = div()
             .id("timeline-chart")
+            .text_left()
             .relative()
             .h(px(tall + 2.))
             .w_full()
@@ -444,7 +447,7 @@ impl Render for Gantt {
                 div()
                     .absolute()
                     .left(px(names))
-                    .right_0()
+                    .at_end()
                     .top_0()
                     .h(px(top))
                     .overflow_hidden()
@@ -453,11 +456,11 @@ impl Render for Gantt {
             .child(
                 div()
                     .absolute()
-                    .left_0()
+                    .at_start()
                     .top(px(top))
                     .bottom_0()
                     .w(px(names))
-                    .border_r_1()
+                    .border_e_1()
                     .border_color(paint.outline_variant)
                     .overflow_hidden()
                     .children(lines),
@@ -467,7 +470,7 @@ impl Render for Gantt {
                 div()
                     .absolute()
                     .left(px(names))
-                    .right_0()
+                    .at_end()
                     .top(px(top))
                     .bottom_0()
                     .overflow_hidden()

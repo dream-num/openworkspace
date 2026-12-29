@@ -26,7 +26,8 @@ use ows_api::notifications::{
     attention_list::{Action, Item},
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, beside, inside, marks,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace, beside, inside,
+    marks,
     parts::{
         HEAD, Waits, Worded, bare, button, column, failed, glyph, heading, icon_button, quiet, row,
         small_button, symbol, toast, waiting_rows,
@@ -365,7 +366,7 @@ impl Detail {
                 column()
                     .gap(px(8.))
                     .child(words(&self.changes, "changes"))
-                    .child(row().justify_end().child(
+                    .child(row().justify_to_end().child(
                         send("send-changes", "notices.detail.sendChanges", ready, cx).on_click(
                             cx.listener(|this, _, window, cx| {
                                 this.send_changes(window, cx);
@@ -386,7 +387,7 @@ impl Detail {
                     )
                     .child(words(&self.note, "hand-over-note"))
                     .child(
-                        row().justify_end().child(
+                        row().justify_to_end().child(
                             send(
                                 "confirm-hand-over",
                                 "notices.detail.confirmHandOver",
@@ -416,7 +417,7 @@ pub fn warning(text: impl Into<SharedString>, cx: &gpui::App) -> Div {
         .text_size(px(12.))
         .line_height(px(16.))
         .child(symbol("warning").flex_none().size(px(16.)))
-        .child(div().flex_1().min_w_0().child(text.into()))
+        .child(div().flex_1().min_w_0().says(text.into()))
 }
 
 /// The page's measures of a suggestion's card.
@@ -434,7 +435,7 @@ impl Detail {
         let problem = div()
             .relative()
             .text_color(cx.paint().error)
-            .child(problem)
+            .says(problem)
             .named("problem");
         Some(problem.into_any_element())
     }
@@ -448,7 +449,7 @@ impl Detail {
         let acts = ready && waits(&item.state) && !item.actions.is_empty();
         let acts = acts.then(|| {
             let last = item.actions.len() - 1;
-            let mut row = row().flex_wrap().justify_end().gap(px(8.));
+            let mut row = row().flex_wrap().justify_to_end().gap(px(8.));
             for (at, action) in item.actions.iter().enumerate().rev() {
                 let name = SharedString::from(format!("action {}", action.id));
                 let button = button(name).label(sentence(language, &action.label));
@@ -505,8 +506,8 @@ impl Detail {
             .flex_none()
             .h(px(BAR))
             .pt(px(4.))
-            .pl(px(EDGE))
-            .pr(px(12.))
+            .ps(px(EDGE))
+            .pe(px(12.))
             .gap(px(8.))
             .child(marks::star(24.))
             .children(from)

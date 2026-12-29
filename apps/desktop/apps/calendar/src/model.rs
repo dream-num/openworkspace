@@ -15,7 +15,10 @@ use ows_api::{
     },
     todos::item_list::Item,
 };
-use ows_ui::{When, Words, texts::Language, when::Clock};
+use ows_ui::{
+    When, Words,
+    when::{Clock, Form},
+};
 
 /// An occurrence with where it stands.
 #[derive(Clone, Debug)]
@@ -113,24 +116,22 @@ fn moment_text(placed: &Placed, zone: Option<&str>, clock: &Clock) -> String {
     );
     let (first, last) = placed.dates.unwrap_or((from.date(), to.date()));
     let years = first.year() != last.year();
-    let english = clock.language == Language::English;
+    let tag = clock.format().tag.as_str();
+    let (english, chinese) = (tag.starts_with("en"), tag == "zh-CN");
     let day = |day: Date| {
         let name = weekday_name(day, clock);
-        match (english, years) {
-            (true, _) => {
-                let year = if years { ", %Y" } else { "" };
-                format!("{name}, {}", day.strftime(&format!("%B %-d{year}")))
+        match years {
+            // Chinese writes a single date with its characters, and what has times or an end with strokes.
+            false if !chinese || (placed.dates.is_some() && first == last) => {
+                clock.say(day, Form::WholeDay)
             }
-            // A single date is written with its characters, and what has times or an end with strokes.
-            (_, false) if placed.dates.is_some() && first == last => {
-                format!("{}{name}", day.strftime("%-m\u{6708}%-d\u{65e5}"))
-            }
-            (_, false) => format!("{}{name}", day.strftime("%-m/%-d")),
-            (_, true) => format!("{}{name}", day.strftime("%Y/%-m/%-d")),
+            true if !chinese => clock.say(day, Form::WholeDated),
+            false => format!("{}{name}", day.strftime("%-m/%-d")),
+            true => format!("{}{name}", day.strftime("%Y/%-m/%-d")),
         }
     };
     if placed.dates.is_some() {
-        return match (first == last, english || years) {
+        return match (first == last, !chinese || years) {
             (true, _) => day(first),
             (_, true) => format!("{} \u{2013} {}", day(first), day(last)),
             _ => format!("{}\u{81f3}{}", day(first), day(last)),
@@ -139,8 +140,8 @@ fn moment_text(placed: &Placed, zone: Option<&str>, clock: &Clock) -> String {
     let zone = zone.unwrap_or_default();
     let said = if first == last {
         let times = clock.times(from.time(), to.time());
-        if english {
-            format!("{}, {times} {zone}", day(first))
+        if !chinese {
+            clock.beside(&day(first), &format!("{times} {zone}"))
         } else {
             let times = times.replace(" \u{2013} ", "\u{2013}");
             format!("{} {zone} {times}", day(first))
@@ -151,6 +152,8 @@ fn moment_text(placed: &Placed, zone: Option<&str>, clock: &Clock) -> String {
             let time = time.rsplit(" \u{2013} ").next().unwrap_or_default();
             if english {
                 format!("{day} at {time} {zone}")
+            } else if !chinese {
+                clock.beside(&day, &format!("{time} {zone}"))
             } else {
                 format!("{day} {zone} {time}")
             }
@@ -173,18 +176,15 @@ pub fn appointment_text(start: &str, end: &str, clock: &Clock) -> Option<String>
     }
     let (start, end): (Timestamp, Timestamp) = (start.parse().ok()?, end.parse().ok()?);
     let (from, to) = (clock.zone.to_datetime(start), clock.zone.to_datetime(end));
-    let english = clock.language == Language::English;
+    let tag = clock.format().tag.as_str();
+    let (english, chinese) = (tag.starts_with("en"), tag == "zh-CN");
     let name = clock.zone.iana_name().unwrap_or_default();
     let zone = |at| zone_name(name, &clock.zone, at, english);
-    let day = |at: DateTime| {
-        let form = if english { "%b %-d, %Y" } else { "%Y/%-m/%-d" };
-        at.strftime(form).to_string()
-    };
     let say = |at: DateTime, times: &str, zone: String| {
-        if english {
-            format!("{}, {times} {zone}", day(at))
+        if chinese {
+            format!("{} {zone} {times}", clock.say(at.date(), Form::Numbers))
         } else {
-            format!("{} {zone} {times}", day(at))
+            clock.beside(&clock.dated(at.date()), &format!("{times} {zone}"))
         }
     };
     if from.date() == to.date() {
@@ -228,7 +228,7 @@ pub fn own_time_text(time: &Time, placed: &Placed, cx: &App) -> Option<SharedStr
     {
         return None;
     }
-    let english = clock.language == Language::English;
+    let english = clock.format().tag.starts_with("en");
     let short = zone_name(name, &zone, placed.start, english);
     let there = Clock {
         zone,
@@ -379,22 +379,16 @@ impl Rule {
 
 /// The name of the day of the week in full, as a sentence has it.
 pub fn weekday_name(day: Date, clock: &Clock) -> String {
-    if clock.language == Language::English {
-        return day.strftime("%A").to_string();
-    }
-    format!("\u{661f}\u{671f}{}", clock.weekday(day.weekday(), true))
+    clock.weekday_name(day.weekday())
 }
 /// `Sun, Dec 27` over the hours of a day, and with the whole name where there is room for it.
 pub fn day_text(day: Date, whole: bool, clock: &Clock) -> String {
-    let name = if whole {
-        weekday_name(day, clock)
-    } else {
-        clock.weekday(day.weekday(), false)
-    };
-    if clock.language == Language::English {
-        format!("{name}, {}", clock.date_of(day))
-    } else {
-        format!("{}{name}", clock.date_of(day))
+    let is_now = day.year() == clock.now().year();
+    match (whole, is_now) {
+        (true, true) => clock.say(day, Form::WholeDay),
+        (true, false) => clock.say(day, Form::WholeDated),
+        (false, true) => clock.say(day, Form::WeekdayDay),
+        (false, false) => clock.say(day, Form::WeekdayDated),
     }
 }
 /// `9:00 AM \u{2013} 10:00 AM`, `9:00 \u{2013} 10:00`: a time that is being chosen has both of its ends as each is said
@@ -526,6 +520,7 @@ pub fn next_dates(rule: &Rule, first: Date, most: usize) -> Vec<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ows_ui::Language;
     use serde_json::json;
 
     fn day(text: &str) -> Date {
@@ -604,6 +599,7 @@ mod tests {
     fn a_time_reads_as_on_the_page() {
         let clock = |language, twelve_hours| Clock {
             language,
+            region: None,
             twelve_hours,
             zone: TimeZone::fixed(jiff::tz::Offset::constant(9)),
             first_day: Weekday::Sunday,

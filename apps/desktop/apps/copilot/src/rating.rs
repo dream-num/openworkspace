@@ -12,7 +12,7 @@ use gpui::{
 use ows_api::copilot::{FeedbackDelete, FeedbackDeleteInput, FeedbackSubmit, FeedbackSubmitInput};
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Words,
+    Answer, Calls, MEDIUM, Named, Paints, Sides, Words,
     parts::{column, row, symbol},
 };
 use std::time::Duration;
@@ -276,7 +276,7 @@ impl Rating {
                 .aria_label(words.clone())
                 .aria_selected(chosen)
                 .child(symbol(&icon).size(px(16.)))
-                .child(words)
+                .says(words)
                 .on_click(cx.listener(move |this, _, window, cx| this.rate(verdict, window, cx)))
                 .named(verdict)
                 .into_any_element()
@@ -288,18 +288,18 @@ impl Rating {
                 .role(role)
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(words)
+                .says(words)
         };
         let thanks = self.thanks.as_ref().map(|(_, words)| {
             line(words.clone(), "rated", Role::Status)
-                .ml(px(4.))
+                .ms(px(4.))
                 .text_color(cx.paint().on_surface_variant)
                 .named("rated")
                 .into_any_element()
         });
         let problem = self.problem.as_ref().map(|error| {
             line(cx.problem(error), "rating-failed", Role::Alert)
-                .ml(px(4.))
+                .ms(px(4.))
                 .text_color(cx.paint().error)
                 .named("rating-failed")
                 .into_any_element()

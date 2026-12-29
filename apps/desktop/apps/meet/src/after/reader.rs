@@ -28,7 +28,7 @@ use ows_api::{
 };
 use ows_client::api::Api;
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, When, Words, Workspace,
+    CallError, Calls, Loaded, Named, Paints, Sides, When, Words, Workspace,
     pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
@@ -303,7 +303,7 @@ impl Reader {
                     .child(div().relative().child(shown.clone()).named("share-person"))
                     .child(field(
                         cx.text("meet.detail.access"),
-                        div().flex().child(choice_button(
+                        div().along().child(choice_button(
                             "share-role",
                             &role,
                             roles.into(),

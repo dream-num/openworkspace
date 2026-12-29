@@ -18,7 +18,7 @@ use jiff::{
     civil::{Date, Time},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     parts::{Worded, bare, column, held, icon_button, row, small_button, symbol, tiny_icon_button},
     pick::{Day, date_field},
     pieces::pill,
@@ -224,14 +224,14 @@ impl Composer {
             let chosen = row()
                 .relative()
                 .h(px(28.))
-                .pl(px(10.))
-                .pr(px(4.))
+                .ps(px(10.))
+                .pe(px(4.))
                 .gap(px(4.))
                 .rounded(px(14.))
                 .bg(paint.secondary_container)
                 .text_color(paint.on_secondary_container)
                 .text_size(px(12.))
-                .child(when)
+                .says(when)
                 .child(clear)
                 .named("new-due");
             parts.push(chosen.into_any_element());
@@ -266,8 +266,8 @@ impl Render for Composer {
         let line = row()
             .relative()
             .h(px(38.))
-            .pl(px(17.))
-            .pr(px(4.))
+            .ps(px(17.))
+            .pe(px(4.))
             .gap(px(1.))
             .child(symbol("add").size(px(20.)).text_color(paint.primary))
             .child(
@@ -280,7 +280,7 @@ impl Render for Composer {
             let empty = Self::written(&self.title, cx).is_empty();
             let end = row()
                 .flex_1()
-                .justify_end()
+                .justify_to_end()
                 .gap(px(6.))
                 .child(
                     bare(small_button("add-cancel"), cx)
@@ -303,8 +303,8 @@ impl Render for Composer {
                     row()
                         .relative()
                         .h(px(30.))
-                        .pl(px(20.))
-                        .pr(px(4.))
+                        .ps(px(20.))
+                        .pe(px(4.))
                         .gap(px(4.))
                         .text_color(paint.on_surface_variant)
                         .child(symbol("notes").size(px(14.)).flex_none())
@@ -315,8 +315,8 @@ impl Render for Composer {
                     row()
                         .flex_wrap()
                         .pt(px(4.))
-                        .pl(px(48.))
-                        .pr(px(8.))
+                        .ps(px(48.))
+                        .pe(px(8.))
                         .gap(px(6.))
                         .children(self.draw_when(cx))
                         .child(end),

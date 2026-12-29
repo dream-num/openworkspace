@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::todos::list_list::List;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Pressed, column, empty, quiet, row, symbol, waiting_rows},
 };
 
@@ -46,7 +46,8 @@ impl Todos {
         });
         let cards: Vec<_> = cards.collect();
         let cards = match beside {
-            true => row().items_start().children(cards),
+            // It scrolls across, and a line that does begins at the left.
+            true => row().in_order().items_start().children(cards),
             false => column().items_center().w_full().children(cards),
         };
         let pending = pending.map(|card| card.w_full().max_w(px(ALONE)).flex_none());
@@ -133,7 +134,7 @@ impl Todos {
                 .relative()
                 .mx(px(6.))
                 .h(px(36.))
-                .pl(px(18.))
+                .ps(px(18.))
                 .gap(px(12.))
                 .rounded(px(6.))
                 .aria_label(cx.text("todos.add"))
@@ -141,7 +142,7 @@ impl Todos {
                 .text_color(cx.paint().primary)
                 .hover(|line| line.bg(cx.paint().state_hover))
                 .child(symbol("add").size(px(20.)).flex_none())
-                .child(cx.text("todos.add"))
+                .says(cx.text("todos.add"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.adding = Some(to.clone());
                     this.composer
@@ -153,8 +154,8 @@ impl Todos {
         });
         let head = row()
             .h(px(32.))
-            .pl(px(16.))
-            .pr(px(8.))
+            .ps(px(16.))
+            .pe(px(8.))
             .gap(px(8.))
             .child(Self::card_title(name.clone()))
             .child(self.draw_list_menu(&place, format!("menu {name}"), cx));

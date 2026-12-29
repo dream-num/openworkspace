@@ -3,8 +3,11 @@
 use super::Composer;
 use gpui::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, div, px};
 use ows_api::chat;
-use ows_ui::parts::{Worded, small_button};
 use ows_ui::{Named, Paints, Words, parts::row};
+use ows_ui::{
+    Sides,
+    parts::{Worded, small_button},
+};
 
 impl Composer {
     /// Why nothing can be written here, where that is so.
@@ -47,7 +50,7 @@ impl Composer {
             .rounded(px(8.))
             .bg(paint.surface_container)
             .text_color(paint.on_surface_variant)
-            .child(div().min_w_0().child(why))
+            .child(div().min_w_0().says(why))
             .children(unblock);
         Some(line.named("no-field").into_any_element())
     }

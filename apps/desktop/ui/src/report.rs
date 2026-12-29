@@ -5,6 +5,7 @@ use crate::{
     parts::{
         Ask, Named, Worded, column, icon_button, input, row, small_button, toast, toast_problem,
     },
+    sides::Sides,
     workspace::{Calls, Words},
 };
 use gpui::{
@@ -74,7 +75,7 @@ impl Render for Report {
         });
         column()
             .gap(px(12.))
-            .child(cx.text("ui.report.what"))
+            .says(cx.text("ui.report.what"))
             .child(row().flex_wrap().gap(px(6.)).children(reasons))
             .child(row().relative().child(input(&self.note, cx)).named("note"))
     }

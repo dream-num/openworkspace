@@ -13,7 +13,7 @@ use ows_api::meet::{
     sources_list::Answer,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     parts::{card, chip, column, quiet, row, symbol, toast_problem},
 };
 
@@ -104,9 +104,9 @@ impl Sources {
             .child(
                 gpui::div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(answer.question.clone()),
+                    .says(answer.question.clone()),
             )
-            .child(answer.answer.clone())
+            .says(answer.answer.clone())
             .children(citations)
             .children(keeps)
             .children(kept)
@@ -152,7 +152,7 @@ impl Render for Sources {
                     .child(
                         column()
                             .min_w_0()
-                            .child(one.question.clone())
+                            .says(one.question.clone())
                             .child(quiet(one.asked_by.name.clone(), cx)),
                     )
             });

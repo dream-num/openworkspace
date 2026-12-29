@@ -4,7 +4,7 @@ use gpui::{
     App, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful, div, prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     open_link,
     parts::{column, heading, main_head, row, shade, symbol},
@@ -110,8 +110,8 @@ pub fn line(
             div()
                 .absolute()
                 .top(px(-1.))
-                .left(px(55.))
-                .right(px(7.))
+                .starts_at(px(55.))
+                .ends_at(px(7.))
                 .h(px(1.))
                 .bg(paint.outline_variant.opacity(0.58))
         }))
@@ -138,7 +138,7 @@ pub fn role(text: impl Into<SharedString>, (ground, ink): (Hsla, Hsla)) -> Div {
         .text_size(px(12.))
         .line_height(px(17.))
         .text_color(ink)
-        .child(text.into())
+        .says(text.into())
 }
 /// The arrow at the end of what opens something larger.
 pub fn arrow() -> impl IntoElement {
@@ -179,5 +179,5 @@ pub fn note(text: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(13.))
         .line_height(px(21.))
         .text_color(cx.paint().on_surface_variant)
-        .child(text.into())
+        .says(text.into())
 }

@@ -11,7 +11,7 @@ use gpui_component::{
     input::{Enter, InputState},
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, open as go,
+    Calls, Named, Paints, Route, Sides, Words, open as go,
     parts::{Pressed, Waits, button, column, empty, input, quiet, row, symbol},
 };
 use serde::Deserialize;
@@ -206,7 +206,7 @@ impl Question {
             .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().surface_hover))
             .child(symbol(if said { "comment" } else { "draft" }).size(px(18.)))
-            .child(column().flex_1().min_w_0().child(label.clone()).children(
+            .child(column().flex_1().min_w_0().says(label.clone()).children(
                 source.text.clone().map(|text| {
                     quiet(text, cx).when(!self.quoted, |text| text.line_clamp(3).text_ellipsis())
                 }),
@@ -242,7 +242,7 @@ impl Render for Question {
             div()
                 .relative()
                 .text_color(paint.error)
-                .child(problem)
+                .says(problem)
                 .named("form-problem")
         });
         let answer = self.answer.clone().filter(|_| !self.quoted);
@@ -252,7 +252,7 @@ impl Render for Question {
                 .p(px(12.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
-                .child(answer);
+                .says(answer);
             answer.named("agent-answer")
         });
         let look = button("find-sources")
@@ -284,7 +284,7 @@ impl Render for Question {
             .children(answer)
             .children(sources)
             .children(nothing)
-            .child(row().justify_end().gap(px(8.)).child(look).child(ask))
+            .child(row().justify_to_end().gap(px(8.)).child(look).child(ask))
     }
 }
 

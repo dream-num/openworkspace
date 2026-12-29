@@ -26,7 +26,7 @@ use gpui_component::{
 use ows_api::forms::TemplatesList;
 use ows_client::Api;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     fields::hint,
     look::over,
     parts::{
@@ -377,7 +377,7 @@ impl Header {
             let check = is_own.then(|| {
                 div()
                     .absolute()
-                    .right(px(4.))
+                    .ends_at(px(4.))
                     .bottom(px(4.))
                     .size(px(20.))
                     .flex()

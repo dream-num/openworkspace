@@ -19,7 +19,7 @@ use gpui::{
 };
 use ows_api::{Capability, forms::AiDraft};
 use ows_ui::{
-    Calls, Loaded, Named, Page, Paints, Route, Words, apart,
+    Calls, Loaded, Named, Page, Paints, Route, Sides, Words, apart,
     cards::Tone,
     kind,
     parts::{
@@ -472,7 +472,7 @@ impl One {
                                 .bg(paint.primary_container)
                                 .text_color(paint.on_primary_container)
                                 .text_size(px(11.))
-                                .child(count.to_string()),
+                                .says(count.to_string()),
                         )
                     })
                     .named(format!("tab {name}"))

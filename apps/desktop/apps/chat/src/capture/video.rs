@@ -19,7 +19,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_client::transfer::{self, Destination, media_type};
 use ows_ui::{
-    Answer, CallError, Named, Paints, Words, Workspace,
+    Answer, CallError, Named, Paints, Sides, Words, Workspace,
     capture::{
         Device, Made, Show, Wish,
         roll::{self, Ended, Review, Roll, Step, rolls},
@@ -249,7 +249,7 @@ impl Video {
             Step::Opening => place.child(over().child(waiting(cx).text_color(rgb(0xffffff)))),
             Step::Failed(trouble) => {
                 let words = why(trouble, false, cx);
-                let words = div().w_full().p(px(24.)).text_center().child(words);
+                let words = div().w_full().p(px(24.)).text_center().says(words);
                 place.child(over().text_color(rgb(0xffffff)).child(words))
             }
             Step::Counting(left) => place
@@ -306,7 +306,7 @@ impl Video {
                     .ghost()
                     .label(cx.text("chat.capture.cancel"))
                     .on_click(move |_, _, cx| roll.update(cx, Roll::wait));
-                line.child(cx.text_with("chat.capture.countdown", &given))
+                line.says(cx.text_with("chat.capture.countdown", &given))
                     .child(grow())
                     .child(wait.named("video-wait"))
             }

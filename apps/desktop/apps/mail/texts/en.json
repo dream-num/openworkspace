@@ -308,7 +308,7 @@
   "mail.files.noPreview": "A preview is unavailable for this file.",
   "mail.files.noneFound": "No files found",
   "mail.files.outside": "This file opens in the app your computer has for it.",
-  "mail.files.outsideOpen": "{name}: {people} is outside the organization, and its rules for sharing outside apply.",
+  "mail.files.outsideOpen": "{name}: outside the organization: {people}. The rules for sharing outside apply.",
   "mail.files.role": "They can",
   "mail.files.role.commenter": "Comment",
   "mail.files.role.editor": "Edit",

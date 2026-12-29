@@ -17,7 +17,7 @@ use gpui_component::input::{
     TextareaState, Undo,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace, main_key,
+    Named, Paints, Sides, Words, Workspace, main_key,
     parts::{column, glyph, icon_button, quiet_cut, row, symbol},
     picture,
 };
@@ -445,8 +445,8 @@ impl Editor {
                 .named(format!("take-out {name}"));
             let head = row()
                 .gap(px(8.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .ps(px(12.))
+                .pe(px(4.))
                 .child(symbol("table").size(px(16.)))
                 .child(quiet_cut(name.clone(), cx).flex_1())
                 .child(away);

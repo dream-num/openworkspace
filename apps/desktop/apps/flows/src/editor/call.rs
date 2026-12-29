@@ -24,7 +24,7 @@ use gpui_component::Disableable;
 use ows_api::Capability;
 use ows_api::automation::function_list::Function;
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     parts::{column, failed, waiting_rows},
 };
 use serde_json::{Map, Value, json};
@@ -106,7 +106,7 @@ impl Editor {
                 .bg(paint.surface_tonal)
                 .text_size(px(12.))
                 .line_height(px(15.))
-                .child(said)
+                .says(said)
         });
         // What it is stands close to its name, over the fields.
         let about = self.about(&known, cx).children(effect);

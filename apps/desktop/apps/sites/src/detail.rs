@@ -24,7 +24,7 @@ use ows_api::sites::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Language, Loaded, Named, Paints, Route, When, Words,
+    Answer, Calls, Language, Loaded, Named, Paints, Route, Sides, When, Words,
     cards::{Tone, state},
     parts::{
         HEAD, Worded, column, confirm, failed, heading, icon_button, measured, quiet, row,
@@ -383,7 +383,7 @@ impl Detail {
         });
         let chart = row().items_end().h(px(44.)).gap(px(2.)).children(bars);
         section(cx.text("sites.visits"))
-            .child(cx.text_with(
+            .says(cx.text_with(
                 "sites.visitsIn",
                 &[
                     ("count", visits.total_views.into()),
@@ -646,7 +646,7 @@ fn whole_line(words: String) -> Div {
     div()
         .whitespace_normal()
         .font_weight(FontWeight::BOLD)
-        .child(words)
+        .says(words)
 }
 fn section(title: impl Into<gpui::SharedString>) -> Div {
     column().gap(px(8.)).child(
@@ -654,7 +654,7 @@ fn section(title: impl Into<gpui::SharedString>) -> Div {
             .text_size(px(15.))
             .line_height(px(22.))
             .font_weight(FontWeight::BOLD)
-            .child(title.into()),
+            .says(title.into()),
     )
 }
 
@@ -705,8 +705,8 @@ impl Render for Detail {
                 row()
                     .flex_none()
                     .h(px(HEAD))
-                    .pl(px(16.))
-                    .pr(px(10.))
+                    .ps(px(16.))
+                    .pe(px(10.))
                     .gap(px(8.))
                     .border_b_1()
                     .border_color(paint.divider_soft)

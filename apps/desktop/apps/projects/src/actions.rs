@@ -4,7 +4,7 @@ use gpui::{App, AppContext, Entity, IntoElement, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, input::TextareaState};
 use ows_api::projects as api;
 use ows_ui::{
-    Named, Paints, Words, apart,
+    Named, Paints, Sides, Words, apart,
     parts::{Ask, column, confirm, field, toast},
 };
 
@@ -51,7 +51,7 @@ pub fn archive(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
                         .rounded(px(8.))
                         .bg(paint.warning_container)
                         .text_color(paint.on_warning_container)
-                        .child(words)
+                        .says(words)
                 });
                 let words = div()
                     .relative()
@@ -59,7 +59,7 @@ pub fn archive(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
                     .named("archive-note");
                 column()
                     .gap(px(16.))
-                    .child(div().child(cx.text("projects.head.archiveBody")))
+                    .child(div().says(cx.text("projects.head.archiveBody")))
                     .children(counts)
                     .child(field(cx.text("projects.head.archiveNote"), words, cx))
                     .into_any_element()

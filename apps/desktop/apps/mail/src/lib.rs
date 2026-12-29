@@ -43,7 +43,8 @@ use ows_api::mail::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, CallError, Calls, Entry, Loaded, News, Page, Paints, Route, When, Words, Workspace,
+    Answer, CallError, Calls, Entry, Loaded, News, Page, Paints, Route, Sides, When, Words,
+    Workspace,
     apart::{Kind, Pressed, open_apart},
     collect::ask_collects,
     count::{Count, count},
@@ -834,7 +835,7 @@ impl Render for Mail {
                     .absolute()
                     .size_full()
                     .top_0()
-                    .left_0()
+                    .at_start()
                     .child(composer)
             }));
         let all = if self.from.is_some() {
@@ -851,7 +852,7 @@ impl Render for Mail {
 /// A dialog that shows something, with its title in the size and at the distance that those have which ask.
 pub(crate) fn framed(dialog: Dialog, title: impl Into<SharedString>, width: f32) -> Dialog {
     let title = div()
-        .pr(px(4.))
+        .pe(px(4.))
         .truncate()
         .child(ows_ui::cut::cut(title.into()));
     ows_ui::parts::framed(dialog, title, width)
@@ -883,5 +884,5 @@ pub(crate) fn fold(
         .text_color(cx.paint().on_surface_variant)
         .cursor_pointer()
         .child(triangle)
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
 }

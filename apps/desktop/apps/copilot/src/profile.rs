@@ -16,7 +16,7 @@ use ows_api::copilot::{
     agent_update::Face as Face2,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, note},
     fields::hint,
@@ -285,7 +285,13 @@ impl Sheet for Profile {
         parts.push(field(cx.text("copilot.agent.name"), name, cx).into_any_element());
         parts.push(field(cx.text("copilot.agent.persona"), persona, cx).into_any_element());
         parts.push(looks.into_any_element());
-        parts.push(row().w_full().justify_end().child(save).into_any_element());
+        parts.push(
+            row()
+                .w_full()
+                .justify_to_end()
+                .child(save)
+                .into_any_element(),
+        );
         Body::Parts(parts)
     }
 }
@@ -327,7 +333,7 @@ fn other(state: &Entity<ColorPickerState>, now: &str, name: &str, cx: &App) -> i
     // The color stands under an icon that shows nothing: the picker draws it as a square otherwise.
     let dot = div()
         .absolute()
-        .left(px(8.))
+        .starts_at(px(8.))
         .size(px(14.))
         .rounded_full()
         .border_1()
@@ -342,8 +348,8 @@ fn other(state: &Entity<ColorPickerState>, now: &str, name: &str, cx: &App) -> i
     row()
         .relative()
         .h(px(28.))
-        .pl(px(8.))
-        .pr(px(10.))
+        .ps(px(8.))
+        .pe(px(10.))
         .bg(paint.surface)
         .border_1()
         .border_color(paint.outline_variant)

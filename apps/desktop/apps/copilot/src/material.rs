@@ -20,7 +20,7 @@ use ows_api::{
     office::{DocumentCreate, DocumentCreateInput},
 };
 use ows_ui::{
-    Language, MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     parts::{Pressed, button, column, framed, row, symbol, tonal},
     workspace::open_link,
 };
@@ -54,13 +54,9 @@ pub fn time(slot: &AgendaItem, zone: bool, cx: &App) -> String {
     let clock = cx.clock();
     let said = match (at(&block.start), at(&block.end)) {
         (Some(start), Some(end)) => {
-            let join = match cx.language() {
-                Language::English => ", ",
-                Language::Chinese => " ",
-            };
             let day = clock.date_of(start.date());
             let (start, end) = (clock.time_as(start.time()), clock.time_as(end.time()));
-            format!("{day}{join}{start} \u{2013} {end}")
+            clock.beside(&day, &format!("{start} \u{2013} {end}"))
         }
         _ => format!("{} \u{2013} {}", block.start, block.end),
     };
@@ -314,7 +310,7 @@ fn table(rows: &[Vec<String>], cx: &App) -> AnyElement {
                         .aria_label(first.clone())
                         .pressed(cx.paint().focus_ring)
                         .hover(|source| source.underline())
-                        .child(first.clone())
+                        .says(first.clone())
                         .on_click(move |_, window, cx| open_link(&to, window, cx))
                         .into_any_element()
                 }
@@ -372,7 +368,7 @@ pub fn material(
     let title = cx.text("copilot.material.prepared");
     let prepared = column()
         .gap(px(8.))
-        .child(div().font_weight(FontWeight::BOLD).child(title))
+        .child(div().font_weight(FontWeight::BOLD).says(title))
         .child(row().flex_wrap().items_start().gap(px(12.)).children(files));
     Some(prepared.into_any_element())
 }
@@ -457,7 +453,7 @@ impl Notices {
                 }));
             return column()
                 .gap(px(4.))
-                .child(cx.text("copilot.next.discarded"))
+                .says(cx.text("copilot.next.discarded"))
                 .child(row().child(again.named(format!("prepare again {named}"))))
                 .into_any_element();
         }
@@ -482,7 +478,7 @@ impl Notices {
                     .flex_1()
                     .min_w_0()
                     .line_height(px(20.))
-                    .child(div().font_weight(MEDIUM).child(name))
+                    .child(div().font_weight(MEDIUM).says(name))
                     .child(detail(count, cx).line_height(px(20.))),
             )
             .child(
@@ -543,7 +539,7 @@ fn keep(draft: Draft, window: &mut Window, cx: &mut Context<Notices>) {
             .footer(
                 row()
                     .w_full()
-                    .justify_end()
+                    .justify_to_end()
                     .gap(px(8.))
                     .child(discard.named("discard"))
                     .child(save.named("confirm")),

@@ -22,7 +22,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words, Workspace, open,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Sides, Words, Workspace, open,
     parts::{Ask, Worded, button, column, confirm, field, glyph, quiet, row, small_button, symbol},
     pick::{Chosen, People, choice_button},
     who::{self, Card},
@@ -225,7 +225,7 @@ impl Team {
             }
             None => div()
                 .font_weight(MEDIUM)
-                .child(title.clone())
+                .says(title.clone())
                 .into_any_element(),
         };
         let write = email.map(|email| {
@@ -538,7 +538,7 @@ impl Render for Member {
                 div()
                     .relative()
                     .text_color(cx.paint().error)
-                    .child(cx.text("projects.team.guest"))
+                    .says(cx.text("projects.team.guest"))
                     .named("guest-chosen")
             }))
             .children(role)

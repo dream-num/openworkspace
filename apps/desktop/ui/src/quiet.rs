@@ -7,6 +7,7 @@ use crate::{
     parts::{Ask, Worded, column, quiet, row, small_button},
     pick::{Day, date_field, time_button},
     radio::{Radio, RadioGroup},
+    sides::Sides,
     when::Clock,
 };
 use gpui::{
@@ -255,7 +256,7 @@ impl Render for Asking {
                         .relative()
                         .w_full()
                         .gap(px(12.))
-                        .child(div().w(px(110.)).child(label))
+                        .child(div().w(px(110.)).says(label))
                         .child(quiet(until, cx))
                         .named(format!("length {minutes}")),
                 )
@@ -263,7 +264,7 @@ impl Render for Asking {
         let own = Radio::new("length custom").child(
             div()
                 .relative()
-                .child(cx.text("ui.quiet.custom"))
+                .says(cx.text("ui.quiet.custom"))
                 .named("length custom"),
         );
         let custom = self.chosen == Some(lengths.len());
@@ -279,7 +280,7 @@ impl Render for Asking {
         column()
             .relative()
             .gap(px(12.))
-            .children(lead.map(|lead| div().child(lead)))
+            .children(lead.map(|lead| div().says(lead)))
             .children(focus.map(|focus| div().child(focus)))
             .children(resume.map(|resume| row().child(resume)))
             .child(
@@ -296,7 +297,7 @@ impl Render for Asking {
                 body.child(
                     column()
                         .gap(px(6.))
-                        .pl(px(24.))
+                        .ps(px(24.))
                         .child(quiet(
                             cx.text_with("ui.quiet.end", &[("zone", zone.into())]),
                             cx,
@@ -319,7 +320,7 @@ impl Render for Asking {
                 div()
                     .relative()
                     .text_color(cx.paint().error)
-                    .child(problem)
+                    .says(problem)
                     .named("problem")
             }))
             .named("quiet")

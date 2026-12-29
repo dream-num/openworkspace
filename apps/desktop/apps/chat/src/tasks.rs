@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::{chat, todos};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     collect::collect_task,
     open,
@@ -275,7 +275,7 @@ impl Tasks {
                     .child(
                         div()
                             .when(finished, |title| title.line_through().opacity(0.6))
-                            .child(item.title.clone()),
+                            .says(item.title.clone()),
                     )
                     .children(waits.then(|| quiet(cx.text_with("chat.tasks.waiting", &given), cx)))
                     .children(due)
@@ -337,7 +337,7 @@ impl Tasks {
             .p(px(10.))
             .rounded(px(8.))
             .bg(paint.surface_container)
-            .child(item.title.clone())
+            .says(item.title.clone())
             .child(
                 row()
                     .gap(px(6.))
@@ -501,7 +501,7 @@ impl Render for Tasks {
                 .px(px(12.))
                 .pt(px(8.))
                 .gap(px(6.))
-                .child(words)
+                .says(words)
                 .child(signed(private, "lock"))
         });
         let nothing = open_ones
@@ -557,8 +557,8 @@ impl Render for Tasks {
             .child(
                 row()
                     .justify_between()
-                    .pl(px(16.))
-                    .pr(px(8.))
+                    .ps(px(16.))
+                    .pe(px(8.))
                     .pt(px(12.))
                     .pb(px(4.))
                     .children(add)

@@ -4,7 +4,7 @@ use super::{Backgrounds, State};
 use gpui::{AnyElement, App, Div, Hsla, div, prelude::*, px};
 use gpui_component::{Sizable, spinner::Spinner};
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     parts::{Worded, row, small_button, symbol},
 };
 
@@ -79,7 +79,7 @@ pub fn told(what: Told, ink: Hsla, wrong: Hsla, cx: &mut App) -> Div {
         .gap(px(8.))
         .text_color(ink)
         .child(div().flex_none().child(what.mark(ink, wrong)))
-        .child(div().min_w_0().child(cx.text(what.text())))
+        .child(div().min_w_0().says(cx.text(what.text())))
         .children(again)
         .named(what.name())
 }

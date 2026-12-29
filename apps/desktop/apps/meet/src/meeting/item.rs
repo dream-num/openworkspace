@@ -16,7 +16,7 @@ use ows_api::meet::{
     agenda_get::{Action, Decision, Item},
 };
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{Worded, card, chip, column, field, input, quiet, row, small_button, symbol},
     pick::{Day, People, Someone, choice_button, date_field},
@@ -61,7 +61,7 @@ impl AgendaPane {
         let came: Vec<_> = decided.chain(acted).collect();
         let known = item.clone();
         let records = self.host.then(|| {
-            div().flex().child(
+            div().along().child(
                 small_button("record")
                     .worded(cx.text("meet.agenda.outcomePlaceholder"))
                     .on_click(
@@ -85,7 +85,7 @@ impl AgendaPane {
                             .flex_1()
                             .min_w_0()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(item.title.clone()),
+                            .says(item.title.clone()),
                     )
                     .children(changes),
             )
@@ -117,7 +117,7 @@ fn draw_came(icon: &str, text: &str, about: Vec<AnyElement>, confirmed: bool, cx
             .text_size(px(12.))
             .text_color(paint.primary)
             .child(symbol("check").size(px(14.)))
-            .child(cx.text("meet.agenda.confirmed"))
+            .says(cx.text("meet.agenda.confirmed"))
     });
     row()
         .items_start()
@@ -133,7 +133,7 @@ fn draw_came(icon: &str, text: &str, about: Vec<AnyElement>, confirmed: bool, cx
                 .flex_1()
                 .min_w_0()
                 .gap(px(4.))
-                .child(text.to_owned())
+                .says(text.to_owned())
                 .child(
                     row()
                         .flex_wrap()
@@ -275,7 +275,7 @@ impl Render for Outcome {
             .gap(px(12.))
             .child(field(
                 cx.text("meet.agenda.outcomeKind"),
-                div().flex().child(choice_button(
+                div().along().child(choice_button(
                     "outcome-kind",
                     &self.kind,
                     kinds.into(),

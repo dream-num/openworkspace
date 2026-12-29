@@ -7,6 +7,7 @@ use crate::{
     Named, Paints, Words, Workspace, clear,
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{measured, row},
+    sides::{self, Sides},
 };
 use gpui::{
     AnyElement, App, Context, Div, DragMoveEvent, IntoElement, Pixels, Window, div, prelude::*, px,
@@ -131,8 +132,8 @@ impl Pane {
             let at = wide - px(GRIP / 2.);
             let edge = edge(id, label, (wide, limits, side), ink, Grip(id), moved, cx);
             match side {
-                Side::Before => edge.left(at),
-                Side::After => edge.right(at),
+                Side::Before => edge.starts_at(at),
+                Side::After => edge.ends_at(at),
             }
             .named("pane-grip")
         });
@@ -140,8 +141,8 @@ impl Pane {
             let place = div().h_full().child(panel);
             match limits {
                 Some((wide, _)) => match side {
-                    Side::Before => place.border_r_1(),
-                    Side::After => place.relative().border_l_1().child(clear::side()),
+                    Side::Before => place.border_e_1(),
+                    Side::After => place.relative().border_s_1().child(clear::side()),
                 }
                 .flex_none()
                 .w(wide)
@@ -176,8 +177,8 @@ impl Pane {
                 if let Some((_, limits)) = limits {
                     let at = drag.event.position.x;
                     let wide = match pane.side {
-                        Side::Before => at - drag.bounds.left(),
-                        Side::After => drag.bounds.right() - at,
+                        Side::Before => sides::after_start(at, drag.bounds),
+                        Side::After => sides::before_end(at, drag.bounds),
                     };
                     pane.drawn = Some(limits.hold(wide).into());
                     cx.notify();

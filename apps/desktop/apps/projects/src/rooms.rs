@@ -10,7 +10,7 @@ use gpui_component::{
 use ows_api::projects::project_get::Discussion;
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, Workspace,
+    Calls, Named, Paints, Route, Sides, Words, Workspace,
     checkbox::Checkbox,
     open,
     parts::{Ask, Worded, column, field, pointed, quiet, row, small_button, toast_problem},
@@ -103,7 +103,7 @@ fn draw_people(
             .justify_between()
             .gap(px(8.))
             .py(px(4.))
-            .pr(px(4.))
+            .pe(px(4.))
             .child(whose(("invited", at), (id, name), None, 24., cx))
             .child(pointed(tick, format!("invite {name}")))
     });
@@ -268,7 +268,7 @@ impl Render for Now {
             .children(
                 self.trouble
                     .clone()
-                    .map(|words| div().text_color(error).child(words)),
+                    .map(|words| div().text_color(error).says(words)),
             )
             .children(ready)
     }

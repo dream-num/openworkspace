@@ -23,7 +23,7 @@ use ows_api::{
     organization::{DepartmentList, DepartmentListInput, RoleList, RoleListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, fields,
+    Calls, Loaded, Named, Paints, Sides, Words, fields,
     parts::{
         self, Waits, Worded, button, column, failed, framed, menu_item, row, small_button, switch,
         symbol, tiny_icon_button, toast, toast_with, waiting,
@@ -441,8 +441,8 @@ impl Publish {
             row()
                 .gap(px(6.))
                 .h(px(28.))
-                .pl(px(10.))
-                .pr(px(2.))
+                .ps(px(10.))
+                .pe(px(2.))
                 .max_w_full()
                 .rounded_full()
                 .bg(paint.surface_container_high)
@@ -501,7 +501,7 @@ impl Publish {
             .child(
                 div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("forms.responses.acceptingLabel")),
+                    .says(cx.text("forms.responses.acceptingLabel")),
             )
             .child(place(
                 "accepting",
@@ -542,7 +542,7 @@ impl Publish {
                 div()
                     .text_size(px(13.))
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("forms.publish.manageCollaborators")),
+                    .says(cx.text("forms.publish.manageCollaborators")),
             )
             .child(fields::hint(cx.text("forms.publish.collaboratorsHint"), cx));
         let line = row().gap(px(12.)).child(words).child(share);
@@ -599,7 +599,7 @@ impl Publish {
             .rounded(px(4.))
             .focus_visible(move |head| head.bg(hover))
             .child(symbol(icon).size(px(16.)))
-            .child(cx.text("forms.publish.prefillHeading"))
+            .says(cx.text("forms.publish.prefillHeading"))
             .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
             .named("beforehand");
         let body = self.beforehand.as_ref().map(|asked| {
@@ -636,7 +636,7 @@ impl Publish {
             .min_w_0()
             .h(px(36.))
             .px(px(12.))
-            .flex()
+            .along()
             .items_center()
             .rounded(px(8.))
             .border_1()

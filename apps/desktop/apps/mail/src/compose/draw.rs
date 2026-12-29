@@ -17,7 +17,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words, main_key,
+    MEDIUM, Named, Paints, Sides, Words, main_key,
     parts::{
         Waits, Worded, button, column, glyph, held, icon_button, quiet, row, shade, small_button,
         waiting,
@@ -95,8 +95,8 @@ impl Composer {
         row()
             .flex_none()
             .h(px(LINE))
-            .pl(px(EDGE))
-            .pr(px(8.))
+            .ps(px(EDGE))
+            .pe(px(8.))
             .gap(px(4.))
             .bg(paint.surface_tonal)
             .child(
@@ -134,7 +134,7 @@ impl Composer {
                     .min_w(px(32.))
                     .h(px(LINE - 1.))
                     .text_color(paint.on_surface_variant)
-                    .child(cx.text(label)),
+                    .says(cx.text(label)),
             )
             .child(
                 row()
@@ -163,7 +163,7 @@ impl Composer {
         let none = people.read(cx).chosen().is_empty();
         let field = div().relative().child(people.clone()).named(name);
         // What is typed begins where the values of the other lines do, and not where a field's frame would.
-        self.line(label, cx, field.when(none, |field| field.ml(px(-10.))))
+        self.line(label, cx, field.when(none, |field| field.ms(px(-10.))))
     }
 
     /// From which address, or in the name of which group, and whether each gets a mail of their own.
@@ -210,7 +210,7 @@ impl Composer {
             let turn = self
                 .aside("merge-mode", words, cx)
                 // Its words end where the lines do.
-                .mr(px(-8.))
+                .me(px(-8.))
                 .text_color(cx.paint().primary)
                 .icon(glyph("group").size(px(16.)))
                 .on_click(cx.listener(|this, _, window, cx| this.turn_merge(window, cx)));
@@ -248,7 +248,7 @@ impl Composer {
             })
         });
         let to = self.draw_people("to", "mail.compose.to", &self.to, cx);
-        let copies = row().flex_none().h(px(LINE - 1.)).mr(px(-8.));
+        let copies = row().flex_none().h(px(LINE - 1.)).me(px(-8.));
         let copies = copies.children(cc).children(bcc);
         let mut lines = vec![to.child(copies)];
         if self.shows_cc {
@@ -422,7 +422,7 @@ impl Composer {
             .px(px(EDGE))
             .pt(px(10.))
             .pb(px(12.))
-            .child(div().mr(px(6.)).child(send))
+            .child(div().me(px(6.)).child(send))
             .children(turn)
             .child(attach)
             .children(link)
@@ -464,7 +464,7 @@ impl Composer {
                 .px(px(16.))
                 .py(px(6.))
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("problem")
         });
         let plain = self.merge.is_none();
@@ -510,7 +510,7 @@ impl Composer {
             column()
                 .absolute()
                 .inset_0()
-                .justify_end()
+                .justify_to_end()
                 .px(px(EDGE))
                 .pb(px(4.))
                 .child(writing)
@@ -571,7 +571,7 @@ impl Render for Composer {
             .child(head)
             .children(inside)
             .named("composer");
-        let place = div().absolute().size_full().top_0().left_0().flex();
+        let place = div().absolute().size_full().top_0().at_start().along();
         if full {
             // What is behind it does not answer while it takes the window.
             // Wider than this, the lines of a mail are hard to follow.
@@ -591,6 +591,6 @@ impl Render for Composer {
         } else {
             sheet.w(px(600.)).h(px(620.)).max_h_full()
         };
-        place.items_end().justify_end().p(px(APART)).child(sheet)
+        place.items_end().justify_to_end().p(px(APART)).child(sheet)
     }
 }

@@ -7,7 +7,7 @@ use ows_api::drive::{
     DriveStorageGet, DriveStorageGetInput, DriveStorageGetOutput, StorageSummaryOutput,
 };
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{Worded, banner, bare, column, heading, quiet, row, small_button, symbol},
     pieces::{app_color, ink_of},
     when,
@@ -149,7 +149,7 @@ impl Drive {
         Some(
             row()
                 .flex_none()
-                .pr(px(12.))
+                .pe(px(12.))
                 .bg(cx.paint().surface_container)
                 .child(
                     div()

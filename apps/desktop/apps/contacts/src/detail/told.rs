@@ -3,7 +3,7 @@
 
 use gpui::{App, ClipboardItem, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace, open, open_link,
+    Named, Paints, Route, Sides, Words, Workspace, open, open_link,
     parts::{column, quiet, row, tiny_icon_button, toast},
 };
 
@@ -71,11 +71,11 @@ impl Facts {
                         .cursor_pointer()
                         .text_color(paint.primary)
                         .hover(|text| text.underline())
-                        .child(value.clone())
+                        .says(value.clone())
                         .on_click(move |_, window, cx| follow(&link, window, cx))
                         .named(format!("fact {value}"))
                         .into_any_element(),
-                    None => div().child(value).into_any_element(),
+                    None => div().says(value).into_any_element(),
                 };
                 let copy = tiny_icon_button(("copy", at), "content_copy", cx.text("contacts.copy"))
                     .on_click(move |_, window, cx| {
@@ -120,7 +120,7 @@ pub fn section(text: SharedString) -> Div {
         .text_size(px(15.))
         .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
-        .child(text)
+        .says(text)
 }
 
 /// An address is written to in Mail where the workspace has it.

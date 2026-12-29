@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_component::{button::Button, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Words, kind,
+    Named, Sides, Words, kind,
     look::{Paints, over},
     parts::{button, column, glyph, row, symbol},
     pieces::mark,
@@ -34,7 +34,7 @@ impl Presented {
             .text_size(px(12.))
             .line_height(px(18.))
             .child(symbol(icon).size(px(16.)))
-            .child(text)
+            .says(text)
     }
 
     /// A button of the file's own bars. What is on, or the one to press now, has the colour.
@@ -254,7 +254,7 @@ impl Presented {
                     .text_size(px(12.))
                     .line_height(px(18.))
                     .text_color(paint.on_surface_variant)
-                    .child(who)
+                    .says(who)
                     .named(if self.follows || mine {
                         "presenter"
                     } else {
@@ -360,7 +360,7 @@ impl Presented {
                 .line_height(px(18.))
                 .text_color(paint.on_surface_variant)
                 .child(symbol("lock").size(px(16.)).flex_none())
-                .child(div().min_w_0().child(text))
+                .child(div().min_w_0().says(text))
                 .named("view-only"),
         )
     }
@@ -380,7 +380,7 @@ impl Presented {
             .gap(px(6.))
             .font_weight(ows_ui::MEDIUM)
             .child(symbol(icon).size(px(16.)))
-            .child(text)
+            .says(text)
     }
 
     /// The slides to choose from.
@@ -412,7 +412,7 @@ impl Presented {
                     div()
                         .flex_none()
                         .w(px(20.))
-                        .text_right()
+                        .text_end()
                         .child((at + 1).to_string()),
                 )
                 .child(div().min_w_0().truncate().child(ows_ui::cut::cut(title)))
@@ -452,7 +452,7 @@ impl Presented {
                     .line_height(px(18.))
                     .text_color(paint.on_surface_variant)
                     .child(symbol("lock").size(px(14.)))
-                    .child(cx.text("meet.present.speakerNotesPrivate")),
+                    .says(cx.text("meet.present.speakerNotesPrivate")),
             )
             .child(div().line_height(px(22.)).child(notes))
             .named("speaker-notes")
@@ -516,7 +516,7 @@ impl Presented {
         if !self.is_mine(cx) || self.deck.is_empty() {
             let alone = !self.is_mine(cx) && !self.room.read(cx).hosts();
             let lighting = alone.then(|| self.lighting(cx));
-            let line = line().justify_end().children(lighting);
+            let line = line().justify_to_end().children(lighting);
             return self.plays().then(|| line.child(self.filling(window, cx)));
         }
         let (at, of) = (self.at().unwrap_or(0), self.deck.len());
@@ -623,7 +623,7 @@ impl Presented {
                         .relative()
                         .min_w(px(48.))
                         .text_center()
-                        .child(count)
+                        .says(count)
                         .named(format!("at-slide {}", at + 1)),
                 )
                 .child(on)

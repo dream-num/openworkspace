@@ -7,7 +7,7 @@ use gpui_component::{WindowExt, scroll::ScrollableElement};
 use ows_api::projects::{PolicyGet, PolicyGetInput, policy_get::Policy};
 use ows_client::{Api, api::CallError};
 use ows_ui::{
-    Calls, Named, Route, When, Words, open,
+    Calls, Named, Route, Sides, When, Words, open,
     parts::{column, framed},
 };
 use serde_json::Value;
@@ -126,7 +126,7 @@ impl Projects {
                 .overflow_y_scrollbar()
                 .gap(px(14.))
                 .child(facts.clone())
-                .child(div().child(summary.clone()))
+                .child(div().says(summary.clone()))
                 .child(div().child(rules.clone()))
                 .named("policy-text");
             framed(dialog, title.clone(), 480.)

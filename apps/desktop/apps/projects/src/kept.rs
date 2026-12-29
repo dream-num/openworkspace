@@ -11,7 +11,7 @@ use gpui_component::{ActiveTheme, WindowExt, scroll::ScrollableElement};
 use ows_api::{Value, projects::project_get::Binding};
 use ows_client::{Api, steps};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     capture::{Capture, capture},
     kind::{Viewer, viewer},
     parts::{bare, button, column, empty, framed, glyph, quiet, row, waiting},
@@ -59,7 +59,7 @@ pub fn show(binding: &Binding, now: Option<&Source>, window: &mut Window, cx: &m
             .named("close-kept");
         framed(dialog, title.clone(), (wide - 32.).min(1120.))
             .child(body)
-            .footer(row().w_full().justify_end().child(leave))
+            .footer(row().w_full().justify_to_end().child(leave))
     });
 }
 
@@ -174,7 +174,7 @@ impl Kept {
             row()
                 .size_full()
                 .justify_center()
-                .child(div().px(px(16.)).child(words))
+                .child(div().px(px(16.)).says(words))
         };
         let inside: AnyElement = match version.ready().map(|version| &version.seen) {
             None => waiting(cx).into_any_element(),
@@ -190,7 +190,7 @@ impl Kept {
                             div()
                                 .font_family(cx.theme().mono_font_family.clone())
                                 .text_size(px(13.))
-                                .child(words.clone()),
+                                .says(words.clone()),
                         )
                         .children(more.then(|| quiet(cx.text("projects.previewLimited"), cx))),
                 )
@@ -232,7 +232,7 @@ impl Kept {
             .min_w_0()
             .min_h_0()
             .gap(px(8.))
-            .child(div().h(px(20.)).truncate().font_weight(MEDIUM).child(title))
+            .child(div().h(px(20.)).truncate().font_weight(MEDIUM).says(title))
             .child(
                 div()
                     .flex_1()

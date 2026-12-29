@@ -5,7 +5,9 @@ use super::{
     gallery::{Start, Starts, whose},
     over_card,
 };
-use crate::{Calls, Named, Paints, Words, parts::row, pick::choice_button, picture::picture};
+use crate::{
+    Calls, Named, Paints, Words, parts::row, pick::choice_button, picture::picture, sides::Sides,
+};
 use gpui::{AnyElement, App, Context, Div, ObjectFit, SharedString, Window, div, prelude::*, px};
 use ows_api::office::{
     TemplateOrgCover, TemplateOrgCoverInput, TemplateOrgList, TemplateOrgListInput, TemplateOrgUse,
@@ -140,7 +142,7 @@ impl Published {
                         .hover(|tab| tab.bg(paint.state_hover))
                         .focus_visible(|tab| tab.bg(paint.state_hover)),
                 })
-                .child(words)
+                .says(words)
                 .children(count)
                 .on_click(cx.listener(move |view, _, window, cx| {
                     let start = view.start_mut();
@@ -150,7 +152,7 @@ impl Published {
                 }))
                 .named(format!("templates {name}"))
         });
-        Some(row().flex_none().gap(px(4.)).mr(px(2.)).children(tabs))
+        Some(row().flex_none().gap(px(4.)).me(px(2.)).children(tabs))
     }
 
     /// Whom the shown templates are published for.

@@ -24,7 +24,7 @@ use ows_api::identity::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Language, Named, Paints, Route, When, Words, Workspace,
+    Named, Paints, Route, Sides, When, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_said, reading},
     cards::{Tone, front, line, lines, listed, state},
     marks, open,
@@ -198,8 +198,8 @@ fn acting(
     // Its words begin under its name.
     let mut about = column()
         .w_full()
-        .pl(px(68.))
-        .pr(px(16.))
+        .ps(px(68.))
+        .pe(px(16.))
         .py(px(12.))
         .gap(px(12.));
     about = if inside {
@@ -233,7 +233,7 @@ fn own(agent: &Agent, here: bool, cx: &App) -> AnyElement {
     });
     column()
         .gap(px(4.))
-        .child(said)
+        .says(said)
         .children(effect)
         .into_any_element()
 }
@@ -313,7 +313,7 @@ fn connected(
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(time)
+                    .says(time)
                     .child(quiet(cx.text("agents.trustedLead"), cx)),
             )
             .children(here.then_some(stop));
@@ -451,7 +451,7 @@ fn actions(
         let activity = press_said("activity", cx.text_with("agents.activityOf", &named))
             .ghost()
             // Its sign begins where the words above do.
-            .ml(px(-10.))
+            .ms(px(-10.))
             .icon(glyph("history"))
             .on_click(move |_, window, cx| open(to.clone(), window, cx))
             .named(format!("activity {}", agent.name));
@@ -769,7 +769,7 @@ fn ruled(rules: &[Rule], changeable: bool, cx: &App) -> AnyElement {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(label)
+                    .says(label)
                     .children(locked.map(|locked| quiet(locked, cx))),
             )
             .children(level.map(|level| quiet(level, cx).flex_none()))
@@ -779,8 +779,8 @@ fn ruled(rules: &[Rule], changeable: bool, cx: &App) -> AnyElement {
                 row()
                     .flex_none()
                     .w(px(18.))
-                    .ml(px(-4.))
-                    .mr(px(-4.))
+                    .ms(px(-4.))
+                    .me(px(-4.))
                     .children(sign)
             }));
         if !opens {
@@ -805,10 +805,7 @@ fn ruled(rules: &[Rule], changeable: bool, cx: &App) -> AnyElement {
     let given = [("organization", name.unwrap_or_default().into())];
     let mut lead = cx.text_with("agents.rulesLead", &given).to_string();
     if rules.iter().any(|rule| rule.level == DEFAULT) {
-        // Two sentences: Chinese ones follow each other without a space.
-        if cx.language() == Language::English {
-            lead.push(' ');
-        }
+        lead += cx.language().between_sentences();
         lead += &cx.text("agents.own.rulesDefault");
     }
     let title = cx.text("agents.rules");

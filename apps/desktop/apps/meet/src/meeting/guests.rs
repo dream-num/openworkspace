@@ -15,7 +15,7 @@ use ows_api::meet::{
     external_invite::Invite, meeting_get::Meeting,
 };
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, Sides, When, Words,
     parts::{
         button, column, confirm, field, icon_button, input, quiet, row, symbol, toast,
         toast_problem,
@@ -188,7 +188,7 @@ impl Render for GuestLink {
         let makes = self.available.then(|| {
             column()
                 .gap(px(8.))
-                .child(div().flex().child(choice_button(
+                .child(div().along().child(choice_button(
                     "guest-mode",
                     &self.mode,
                     modes,

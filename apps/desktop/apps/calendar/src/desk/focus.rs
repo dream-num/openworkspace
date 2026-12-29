@@ -14,7 +14,7 @@ use gpui::{
     prelude::*,
 };
 use ows_ui::{
-    Loaded, MEDIUM, Named, When, Words,
+    Loaded, MEDIUM, Named, Sides, When, Words,
     desk::{
         Act, Frame, Size, Tile, Tints, act, body, does, figure_beside, head, note, problem, text,
         title, u, waits,
@@ -121,7 +121,7 @@ impl Focus {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left(u(at(start)))
+                .starts_at(u(at(start)))
                 .w(u(at(end) - at(start)))
                 .rounded(u(4.))
                 .bg(color)
@@ -135,7 +135,7 @@ impl Focus {
                 .absolute()
                 .top(u(-4.))
                 .bottom(u(-4.))
-                .left(u(at(now)))
+                .starts_at(u(at(now)))
                 .w(u(2.))
                 .bg(tints.on)
         });
@@ -227,9 +227,9 @@ impl Focus {
             let unit = said("calendar.focusDesk.hours", "hours", hours.clone());
             let best = one.best.filter(|_| !narrow);
             let best = best.map(|best| said("calendar.focusDesk.longest", "range", range(best)));
-            let place = div().flex().min_w_0().max_w_full();
+            let place = div().along().min_w_0().max_w_full();
             let place = if narrow {
-                place.flex_col().items_start().gap(u(6.))
+                place.flex_col().items_to_start().gap(u(6.))
             } else {
                 place.items_center().gap(u(16.))
             };
@@ -245,7 +245,7 @@ impl Focus {
             )
         };
         let top = div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .when(!narrow, |place| place.items_center())
@@ -367,9 +367,9 @@ impl Focus {
                 .child(line)
                 .child(
                     div()
-                        .flex()
+                        .along()
                         .flex_none()
-                        .justify_end()
+                        .justify_to_end()
                         .w(u(times))
                         .whitespace_nowrap()
                         .tabular()
@@ -380,7 +380,7 @@ impl Focus {
                                 said.text_color(tints.ink).font_weight(MEDIUM)
                             }
                         })
-                        .child(said),
+                        .says(said),
                 )
                 .when_some(does.filter(|_| !busy), |day, does| {
                     day.when(!tints.sample, |day| day.tab_index(0))
@@ -445,13 +445,13 @@ impl Render for Focus {
         let right = column()
             .flex_1()
             .min_w_0()
-            .pl(u(28.))
-            .border_l_1()
+            .ps(u(28.))
+            .border_s_1()
             .border_color(plain.line)
             .children(self.draw_ahead(&days, now, &plain, wide, cx));
         body(&frame, &plain, false).child(
             div()
-                .flex()
+                .along()
                 .size_full()
                 .min_h_0()
                 .gap(u(28.))

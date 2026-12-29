@@ -10,8 +10,9 @@ use gpui::{
     SharedString, Styled, Window, canvas, div, point, prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, bare, measured, row, small_button, tonal},
+    sides,
 };
 use plan::{Place, Plan, plan};
 use read::{Drawing, read};
@@ -122,7 +123,7 @@ impl Diagram {
                 .text_size(px(13. * scale))
                 .line_height(px(18. * scale))
                 .text_center()
-                .child(div().min_w_0().child(node.label.clone()))
+                .child(div().min_w_0().says(node.label.clone()))
         });
         let edges = self.drawing.edges.iter().zip(&self.plan.edges);
         let words = edges.filter(|(edge, _)| !edge.label.is_empty());
@@ -149,7 +150,7 @@ impl Diagram {
                         .min_w_0()
                         .px(px(3. * scale))
                         .bg(ground)
-                        .child(edge.label.clone()),
+                        .says(edge.label.clone()),
                 )
         });
         let (width, height) = self.plan.size;
@@ -158,7 +159,7 @@ impl Diagram {
             .flex_none()
             .w(px(width * scale))
             .h(px(height * scale))
-            .child(lines.absolute().top_0().left_0().size_full())
+            .child(lines.absolute().top_0().at_start().size_full())
             .children(nodes)
             .children(words)
             .into_any_element()
@@ -197,7 +198,7 @@ impl Render for Diagram {
         let head = row()
             .justify_between()
             .gap(px(8.))
-            .child(div().font_weight(FontWeight::BOLD).child(title.clone()))
+            .child(div().font_weight(FontWeight::BOLD).says(title.clone()))
             .children(turn);
         let most = px(520.).min(ows_ui::frame::inner(window).size.height * 0.6);
         let view = div()
@@ -214,7 +215,11 @@ impl Render for Diagram {
                     .justify_center()
                     .min_w_full()
                     .w(width * scale)
-                    .child(self.graph(scale, cx)),
+                    .text_left()
+                    .child({
+                        let _fixed = sides::fixed();
+                        self.graph(scale, cx)
+                    }),
             );
         let measure = measured(
             |this: &mut Self, size, cx| {

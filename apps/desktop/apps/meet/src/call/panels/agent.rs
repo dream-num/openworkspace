@@ -21,7 +21,7 @@ use ows_api::meet::{
     ListeningSetInput, agent_get::Delegation,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{button, column, field, glyph, quiet, row, symbol},
     people::{self, Owner},
     pick::choice_button,
@@ -221,7 +221,7 @@ impl Agent {
         let skills = skills.and_then(|agent| self.skills(agent, cx));
         column()
             .gap(px(12.))
-            .child(div().child(cx.text("meet.hosting.explain")))
+            .child(div().says(cx.text("meet.hosting.explain")))
             .children(skills)
             .child(row().child(self.button(
                 "appoint-agent",
@@ -462,7 +462,7 @@ impl Agent {
                         .min_h(px(36.))
                         .gap(px(12.))
                         .justify_between()
-                        .child(div().min_w_0().child(label))
+                        .child(div().min_w_0().says(label))
                         .child(value),
                 )
                 .children(why)

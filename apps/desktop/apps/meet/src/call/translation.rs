@@ -7,7 +7,7 @@ use super::{
 use gpui::{App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px};
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{column, icon_button, row, switch, symbol},
     pick::choice_button,
 };
@@ -52,7 +52,7 @@ impl CallView {
                 .text_size(px(12.))
                 .line_height(px(18.))
                 .text_color(paint.on_surface_variant)
-                .child(text)
+                .says(text)
         };
 
         let mut choices = vec![(None, cx.text("meet.translation.originalLanguage"))];
@@ -96,7 +96,7 @@ impl CallView {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("meet.translation.title")),
+                            .says(cx.text("meet.translation.title")),
                     )
                     .child(
                         div().relative().child(
@@ -109,7 +109,7 @@ impl CallView {
             .child(
                 column()
                     .gap(px(6.))
-                    .child(cx.text("meet.translation.targetLanguage"))
+                    .says(cx.text("meet.translation.targetLanguage"))
                     .child(row().child(choice))
                     .children(why.map(quiet)),
             )
@@ -120,7 +120,7 @@ impl CallView {
                         row()
                             .gap(px(8.))
                             .child(symbol("volume_up").size(px(18.)))
-                            .child(div().flex_1().child(name))
+                            .child(div().flex_1().says(name))
                             .child(div().relative().child(speaks).named(if hears {
                                 "interpretation on"
                             } else {

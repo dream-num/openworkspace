@@ -6,7 +6,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::{Value, projects::project_report_generate::Report};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
+    Calls, MEDIUM, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     open_link,
     parts::{
@@ -237,9 +237,9 @@ impl Draft {
                     .gap(px(8.))
                     .text_color(paint.success)
                     .child(symbol("check_circle").size(px(20.)))
-                    .child(div().font_weight(FontWeight::BOLD).child(cx.text(title))),
+                    .child(div().font_weight(FontWeight::BOLD).says(cx.text(title))),
             )
-            .child(div().child(report.title.clone()))
+            .child(div().says(report.title.clone()))
             .child(quiet(cx.text(lead), cx))
             .child(row().gap(px(8.)).child(see).children(again))
             .children(self.draw_making(cx))
@@ -279,8 +279,8 @@ impl Render for Draft {
                     cx.notify();
                 }))
                 .child(symbol(icon).size(px(20.)))
-                .child(div().font_weight(MEDIUM).child(cx.text(label)))
-                .child(div().text_size(px(12.)).child(cx.text(hint)))
+                .child(div().font_weight(MEDIUM).says(cx.text(label)))
+                .child(div().text_size(px(12.)).says(cx.text(hint)))
                 .named(format!("format {format}"))
         });
         let assist = if self.models {
@@ -317,7 +317,7 @@ impl Render for Draft {
             .child(
                 div()
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("projects.head.progressQuestion")),
+                    .says(cx.text("projects.head.progressQuestion")),
             )
             .child(quiet(cx.text("projects.workspace.reportsLead"), cx))
             .child(row().items_stretch().gap(px(8.)).children(formats))

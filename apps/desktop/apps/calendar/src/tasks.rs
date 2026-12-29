@@ -6,6 +6,7 @@ use ows_api::todos::{ItemComplete, ItemCompleteInput, ItemReopen, ItemReopenInpu
 use ows_ui::{
     Answer, Calls, Route, Words, open,
     parts::{toast, toast_problem},
+    sides,
     surface::Happened,
 };
 
@@ -69,7 +70,7 @@ impl Calendar {
     ) {
         let whole_day = self.is_due_date(held);
         let shift = event.keystroke.modifiers.shift && matches!(held, Held::Plan(_));
-        let (days, minutes, longer) = match event.keystroke.key.as_str() {
+        let (days, minutes, longer) = match sides::arrow(&event.keystroke.key) {
             "up" if shift => (0, 0, -15),
             "down" if shift => (0, 0, 15),
             "up" if !whole_day => (0, -15, 0),

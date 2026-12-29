@@ -22,7 +22,7 @@ use gpui_component::{
 };
 use ows_api::projects::{self as api, project_get::Project, project_list::Suggestion};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{column, glyph, measured, row, waiting_rows},
 };
 use std::{
@@ -493,7 +493,7 @@ impl Render for Graph {
         let unsure = !self.waits(cx) && (self.own.incomplete || behind);
         let unsure = (unsure || trouble.is_some()).then(|| {
             let words = trouble.unwrap_or_else(|| cx.text("projects.graph.error"));
-            row().flex_wrap().gap(px(4.)).child(words).child(
+            row().flex_wrap().gap(px(4.)).says(words).child(
                 tool("graph-again", "", cx.text("projects.graph.retry"), cx)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.goal.update(cx, |goal, cx| goal.read(cx));
@@ -517,7 +517,7 @@ impl Render for Graph {
                 row()
                     .flex_wrap()
                     .gap(px(4.))
-                    .child(cx.text("projects.graph.empty"))
+                    .says(cx.text("projects.graph.empty"))
                     .children(self.draw_clear(cx))
                     .into_any_element()
             }
@@ -530,10 +530,10 @@ impl Render for Graph {
                     .h_full()
                     .overflow_y_scrollbar()
                     .p(px(18.))
-                    .border_l_1()
+                    .border_s_1()
                     .border_color(paint.outline_variant)
                     // Inside the round corners of the frame, whose ground is the map's.
-                    .rounded_r(px(19.))
+                    .rounded_e(px(19.))
                     .bg(paint.surface)
                     .child(self.draw_evidence(&group, &shown, cx))
             });

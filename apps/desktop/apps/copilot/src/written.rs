@@ -17,7 +17,7 @@ use gpui_component::{
 };
 use ows_api::sites::{ProjectCreate, ProjectCreateInput, project_create::File};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, open,
+    Calls, Named, Paints, Route, Sides, Words, open,
     parts::{self, Worded, area, bare, column, glyph, quiet, row, small_button},
 };
 use ows_web::{Pictures, WebText};
@@ -186,7 +186,7 @@ impl Written {
                 .relative()
                 .role(Role::Status)
                 .text_color(cx.paint().error)
-                .child(cx.text(words))
+                .says(cx.text(words))
                 .named("page-trouble")
         })
     }

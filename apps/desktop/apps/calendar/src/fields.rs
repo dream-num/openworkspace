@@ -13,7 +13,7 @@ use gpui_component::{
     input::InputState,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{
         Waits, Worded, button, column, held, quiet, row, small_button, symbol, tiny_icon_button,
@@ -57,10 +57,13 @@ pub fn reminder(
     };
     let named = |name: SharedString, field: AnyElement| {
         if over {
-            let name = div().text_color(cx.paint().on_surface_variant).child(name);
-            column().items_start().child(name.pb(px(6.))).child(field)
+            let name = div().text_color(cx.paint().on_surface_variant).says(name);
+            column()
+                .items_to_start()
+                .child(name.pb(px(6.)))
+                .child(field)
         } else {
-            row().gap(px(4.)).child(name).child(field)
+            row().gap(px(4.)).says(name).child(field)
         }
     };
     let written = (chosen == Lead::Own).then(|| {
@@ -201,7 +204,7 @@ impl Form {
             .rounded(px(8.))
             .bg(cx.paint().warning_container)
             .text_color(cx.paint().on_warning_container)
-            .child(cx.text("calendar.dstChoice"))
+            .says(cx.text("calendar.dstChoice"))
             .child(
                 RadioGroup::vertical("clocks")
                     .children(radios)
@@ -276,7 +279,7 @@ impl Form {
             .named("times");
         let fields = self
             .times_open
-            .then(|| div().pl(px(8.)).pt(px(8.)).child(self.times.clone()));
+            .then(|| div().ps(px(8.)).pt(px(8.)).child(self.times.clone()));
         self.line("schedule", column().child(said).children(fields), cx)
     }
     pub(crate) fn draw_times(&self, cx: &mut Context<Self>) -> Div {
@@ -372,15 +375,15 @@ impl Form {
                 .gap(px(8.))
                 .min_h(px(HIGH))
                 .py(px(4.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .ps(px(12.))
+                .pe(px(4.))
                 .rounded(px(8.))
                 .bg(cx.paint().surface_container)
                 .child(
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(cx.text(text))
+                        .says(cx.text(text))
                         .children(code.map(|code| quiet(code, cx))),
                 )
                 .child(without)
@@ -417,7 +420,7 @@ impl Form {
                 .cursor_text()
                 .px(px(calm::IN - 2.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(text))
+                .says(cx.text(text))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.words_open = true;
                     this.words.update(cx, |words, cx| words.focus(window, cx));
@@ -661,7 +664,7 @@ impl Form {
                 .rounded(px(8.))
                 .bg(paint.error_container)
                 .text_color(paint.on_error_container)
-                .child(problem)
+                .says(problem)
                 .named("form-problem"),
         )
     }

@@ -12,12 +12,12 @@
   "web.leave.title": "不保存就离开？",
   "web.notSaved": "无法保存“{name}”。",
   "web.offline": "目前无法连接到工作区。",
-  "web.opening": "正在打开",
+  "web.opening": "正在打开…",
   "web.other": "无法打开此页面。",
   "web.saved": "已保存“{name}”",
-  "web.saving": "正在保存您的更改",
+  "web.saving": "正在保存你的更改",
   "web.show": "在文件夹中显示",
-  "web.signedOut": "您的会话已结束，请重新登录。",
+  "web.signedOut": "你的会话已结束，请重新登录。",
   "web.text.broken": "此内容无法在这里按原有版式显示。",
   "web.unsupported": "此页面无法在这里的应用内显示，将改为在浏览器中打开。"
 }

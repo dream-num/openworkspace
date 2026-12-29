@@ -14,7 +14,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Words, Workspace,
+    Calls, Loaded, Sides, Words, Workspace,
     parts::{column, field},
     pick::choice_button,
 };
@@ -133,7 +133,7 @@ impl After {
             .child(section(cx.text("meet.afterMeeting.title")))
             .child(field(
                 cx.text("meet.afterMeeting.conversation"),
-                div().flex().child(to),
+                div().along().child(to),
                 cx,
             ))
             .children(failed)
@@ -150,7 +150,7 @@ impl After {
             ))
             .child(field(
                 cx.text("meet.afterMeeting.shareAccess"),
-                div().flex().child(access),
+                div().along().child(access),
                 cx,
             ))
     }

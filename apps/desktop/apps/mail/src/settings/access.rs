@@ -18,7 +18,7 @@ use ows_api::mail::{
     AppPasswordRevoke, AppPasswordRevokeInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, button, chip, column, failed, field, input, quiet, row, small_button,
         waiting,
@@ -140,7 +140,7 @@ impl Access {
         let title = div()
             .flex_1()
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text(title));
+            .says(cx.text(title));
         column()
             .gap(px(8.))
             .p(px(12.))
@@ -175,7 +175,7 @@ impl Access {
                         .flex_none()
                         .child(quiet(cx.text(label), cx)),
                 )
-                .child(div().min_w_0().child(value))
+                .child(div().min_w_0().says(value))
         }))
     }
     fn draw_way(&self, title: &str, way: &Way, shut: &str, cx: &Context<Self>) -> Div {
@@ -238,14 +238,14 @@ impl Access {
                 .rounded(px(6.))
                 .bg(paint.warning_container)
                 .text_color(paint.on_warning_container)
-                .child(cx.text("mail.access.appPasswords.secretBanner"))
+                .says(cx.text("mail.access.appPasswords.secretBanner"))
                 .child(
                     row()
                         .gap(px(8.))
                         .child(
                             div()
                                 .font_family(cx.theme().mono_font_family.clone())
-                                .child(shown),
+                                .says(shown),
                         )
                         .child(copy),
                 )
@@ -320,7 +320,7 @@ impl Render for Access {
         };
         column()
             .gap(px(12.))
-            .child(lead)
+            .says(lead)
             .children(wrong(self.problem.clone(), cx))
             .child(
                 div()
@@ -386,7 +386,7 @@ impl Render for Aliases {
         column()
             .relative()
             .gap(px(12.))
-            .child(cx.text_with("mail.aliases.help", &mailbox))
+            .says(cx.text_with("mail.aliases.help", &mailbox))
             .child(inside)
             .named("aliases")
     }

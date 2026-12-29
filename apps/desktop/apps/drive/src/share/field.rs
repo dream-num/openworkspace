@@ -22,7 +22,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Words, Workspace,
+    Answer, Calls, MEDIUM, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     cut::cut,
     parts::{column, lifted, row, symbol, tiny_icon_button, waiting},
@@ -397,8 +397,8 @@ impl Field {
                 .bg(paint.surface_container)
         } else {
             chip.h(px(26.))
-                .pl(px(3.))
-                .pr(px(6.))
+                .ps(px(3.))
+                .pe(px(6.))
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
         };
@@ -481,8 +481,8 @@ impl Field {
             .relative()
             .flex_none()
             .gap(px(10.))
-            .pl(px(14.))
-            .pr(px(if holders { 14. } else { 12. }))
+            .ps(px(14.))
+            .pe(px(if holders { 14. } else { 12. }))
             .map(|row| match holders {
                 true => row.min_h(px(44.)).py(px(6.)),
                 false => row.h(px(40.)),
@@ -535,7 +535,7 @@ impl Field {
                 .line_height(px(16.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("drive.share.send.inside"));
+                .says(cx.text("drive.share.send.inside"));
             rows.push(head.into_any_element());
         }
         rows.extend((0..self.lines.len()).map(|at| self.draw_line(at, cx)));
@@ -560,7 +560,7 @@ impl Field {
                 .py(px(8.))
                 .text_size(px(13.))
                 .text_color(paint.on_surface_muted)
-                .child(cx.text(end))
+                .says(cx.text(end))
         });
         let field = self.place.get();
         let window_high = window.viewport_size().height;
@@ -584,7 +584,7 @@ impl Field {
             .children(end);
         let list = div()
             .absolute()
-            .left_0()
+            .at_start()
             .w(self.across.get().size.width.max(field.size.width))
             .map(|list| match (below, holders) {
                 (true, true) => list.top_full(),
@@ -634,7 +634,7 @@ fn badge(source: &str, cx: &App) -> Option<impl IntoElement + use<>> {
         .text_size(px(11.))
         .line_height(px(18.))
         .font_weight(MEDIUM);
-    Some(badge.child(words))
+    Some(badge.says(words))
 }
 
 /// Finds who may have the file, and which of the contacts are members.

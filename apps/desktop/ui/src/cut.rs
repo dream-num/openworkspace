@@ -4,6 +4,7 @@
 //! full-width comma that stands alone at half its width, so a Chinese line would end in the middle of a letter and say
 //! nothing of what is missing. These measure the lines as they are drawn.
 
+use crate::{flow, sides};
 use gpui::{
     App, AvailableSpace, Bounds, ContentMask, Div, Element, ElementId, FontWeight, GlobalElementId,
     Hsla, InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextRun,
@@ -47,6 +48,12 @@ impl Said {
         self.ground = Some(ground);
         self
     }
+}
+
+/// Whether a letter is about as wide as it is high, as the Chinese, Japanese and Korean ones are, to guess the room of a
+/// text before it is laid out. Those of the other alphabets are about half as wide.
+pub fn is_broad(letter: char) -> bool {
+    letter >= '\u{2e80}'
 }
 
 /// A text in one line, as wide as it is or as its room allows. What it stands in must be able to become narrower than
@@ -148,13 +155,21 @@ impl Element for Cut {
         }
         let size = style.font_size.to_pixels(window.rem_size());
         let text = window.text_system();
+        let short = |end: usize| {
+            let end = said[..end].trim_end().len();
+            // The first letter always stays, as in a browser: where not even that has room, the edge cuts it.
+            let end = end.max(said.chars().next().map_or(0, char::len_utf8));
+            let short = format!("{}…", &said[..end]);
+            text.shape_line(short.into(), size, &runs(&self.0, end, "…", style), None)
+        };
+        // A text from the right ends at its left, so a place in it says nothing of what stands before it.
+        if flow::is_from_the_right(&said) {
+            let ends: Vec<usize> = said.char_indices().map(|(at, _)| at).collect();
+            return short(ends[longest(ends.len(), |at| short(ends[at]).width() <= room)]);
+        }
         let dots = text.shape_line("…".into(), size, &[style.to_run("…".len())], None);
         let end = line.index_for_x((room - dots.width()).max(px(0.)));
-        let end = said[..end.unwrap_or(said.len())].trim_end().len();
-        // The first letter always stays, as in a browser: where not even that has room, the edge cuts it.
-        let end = end.max(said.chars().next().map_or(0, char::len_utf8));
-        let short = format!("{}…", &said[..end]);
-        text.shape_line(short.into(), size, &runs(&self.0, end, "…", style), None)
+        short(end.unwrap_or(said.len()))
     }
 
     fn paint(
@@ -213,12 +228,30 @@ pub fn cut_in(text: impl Into<SharedString>, lines: usize) -> CutIn {
     let text: SharedString = text.into();
     let end = text.char_indices().nth(MOST_IN).map(|(end, _)| end);
     let text = end.map_or_else(|| text.clone(), |end| text[..end].to_owned().into());
-    CutIn { text, lines }
+    CutIn {
+        is_marked: sides::from_the_right() && flow::is_from_the_right(&text),
+        is_words: false,
+        text,
+        lines,
+    }
+}
+/// The whole of a text, which takes its room as every other does. For `flow` alone.
+pub(crate) fn flowing(text: SharedString, lines: usize, is_marked: bool) -> CutIn {
+    CutIn {
+        text,
+        lines,
+        is_marked,
+        is_words: true,
+    }
 }
 
 pub struct CutIn {
     text: SharedString,
     lines: usize,
+    /// Whether its lines are said to begin at the right.
+    is_marked: bool,
+    /// Whether it is as wide as its words where it is asked for the least it needs.
+    is_words: bool,
 }
 
 /// The lines as they were broken last, and for which room.
@@ -244,22 +277,23 @@ impl Element for CutIn {
     ) -> (LayoutId, Self::RequestLayoutState) {
         let (look, broken) = (look_here(window), Broken::default());
         let (text, most) = (self.text.clone(), self.lines);
+        let (is_marked, is_words) = (self.is_marked, self.is_words);
         let (style, kept) = (look.clone(), broken.clone());
         let layout =
             window.request_measured_layout(Style::default(), move |known, room, window, _| {
                 let high = style.line_height_in_pixels(window.rem_size());
                 let room = known.width.or(match room.width {
                     AvailableSpace::Definite(room) => Some(room),
-                    AvailableSpace::MinContent => Some(px(0.)),
-                    AvailableSpace::MaxContent => None,
+                    AvailableSpace::MinContent if !is_words => Some(px(0.)),
+                    _ => None,
                 });
                 let Some(room) = room else {
-                    return takes(&broken_at(&text, None, &style, window), high);
+                    return takes(&broken_at(&text, None, is_marked, &style, window), high);
                 };
                 if room <= px(0.) {
                     return Size::default();
                 }
-                let lines = fitted(&text, most, room, &style, window);
+                let lines = fitted(&text, most, room, is_marked, &style, window);
                 let mut size = takes(&lines, high);
                 size.width = known.width.unwrap_or(size.width.min(room));
                 *kept.borrow_mut() = Some((room, lines));
@@ -282,7 +316,15 @@ impl Element for CutIn {
         let last = broken.borrow().as_ref().map(|(room, _)| *room);
         if last.is_none_or(|last| (last - room).abs() > px(0.5)) {
             // It may be as wide as its longest line, which must not be broken again.
-            let lines = fitted(&self.text, self.lines, room + px(0.5), look, window);
+            let room_in = room + px(0.5);
+            let lines = fitted(
+                &self.text,
+                self.lines,
+                room_in,
+                self.is_marked,
+                look,
+                window,
+            );
             *broken.borrow_mut() = Some((room, lines));
         }
     }
@@ -311,12 +353,23 @@ impl Element for CutIn {
 fn broken_at(
     text: &str,
     room: Option<Pixels>,
+    is_marked: bool,
     style: &TextStyle,
     window: &Window,
 ) -> Vec<WrappedLine> {
     let size = style.font_size.to_pixels(window.rem_size());
+    let mut text = SharedString::from(text.to_owned());
+    if flow::is_from_the_right(&text) {
+        let runs = [style.to_run(text.len())];
+        let most = room.unwrap_or(px(f32::MAX));
+        let lines = flow::lines_of(&text, &runs, size, most, window);
+        let lines = lines.into_iter().map(|line| match &text[line] {
+            line if is_marked => flow::marked(line),
+            line => line.to_owned(),
+        });
+        text = lines.collect::<Vec<_>>().join("\n").into();
+    }
     let runs = [style.to_run(text.len())];
-    let text = text.to_owned().into();
     let lines = window
         .text_system()
         .shape_text(text, size, &runs, room, None);
@@ -327,6 +380,7 @@ fn fitted(
     text: &str,
     most: usize,
     room: Pixels,
+    is_marked: bool,
     style: &TextStyle,
     window: &Window,
 ) -> Vec<WrappedLine> {
@@ -334,14 +388,14 @@ fn fitted(
         let lines = lines.iter().map(|line| line.wrap_boundaries().len() + 1);
         lines.sum::<usize>() <= most
     };
-    let all = broken_at(text, Some(room), style, window);
+    let all = broken_at(text, Some(room), is_marked, style, window);
     if fits(&all) {
         return all;
     }
     let ends: Vec<usize> = text.char_indices().map(|(at, _)| at).collect();
     let short = |letters: usize| {
         let text = format!("{}…", text[..ends[letters]].trim_end());
-        broken_at(&text, Some(room), style, window)
+        broken_at(&text, Some(room), is_marked, style, window)
     };
     short(longest(ends.len(), |letters| fits(&short(letters))))
 }

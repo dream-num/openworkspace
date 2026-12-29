@@ -11,7 +11,7 @@ use gpui::{
     IntoElement, Role, SharedString, Stateful, Window, div, ease_out_quint, prelude::*, px,
 };
 use ows_ui::{
-    Look, Named, Paints, When, Words,
+    Look, Named, Paints, Sides, When, Words,
     desk::{self, Tints, turned, u},
     open,
     parts::{row, symbol},
@@ -165,7 +165,7 @@ fn whose(
     let mark = (one.is_some() && group).then(|| {
         row()
             .absolute()
-            .right(u(-4.))
+            .ends_at(u(-4.))
             .bottom(u(-3.))
             .justify_center()
             .size(u(20.))
@@ -292,7 +292,7 @@ impl Messages {
     pub fn thumb(tints: &Tints) -> impl IntoElement + use<> {
         row()
             .absolute()
-            .right(u(14.))
+            .ends_at(u(14.))
             .bottom(u(-13.))
             .justify_center()
             .w(u(30.))

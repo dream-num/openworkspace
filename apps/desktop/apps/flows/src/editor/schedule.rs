@@ -21,7 +21,7 @@ use gpui_component::{
 use jiff::civil;
 use ows_api::Capability;
 use ows_ui::{
-    Language, Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     parts::{chip, column, row, symbol},
     when::offset,
 };
@@ -45,12 +45,8 @@ fn part(zone: &str) -> &'static str {
 fn read_as(time: &str, cx: &App) -> Option<String> {
     let time: civil::DateTime = time.parse().ok()?;
     let clock = cx.clock();
-    let join = match cx.language() {
-        Language::English => ", ",
-        Language::Chinese => " ",
-    };
     let (day, time) = (clock.date_of(time.date()), clock.time_as(time.time()));
-    Some(format!("{day}{join}{time}"))
+    Some(clock.beside(&day, &time))
 }
 
 impl Editor {
@@ -308,7 +304,7 @@ impl Editor {
             .w_full()
             .h(px(FIELD))
             // The parts of the time have a little room of their own.
-            .pl(px(INSET - 6.))
+            .ps(px(INSET - 6.))
             .text_size(px(14.))
             .rounded(px(ROUND))
             .bg(paint.surface)
@@ -317,7 +313,7 @@ impl Editor {
             } else {
                 paint.line()
             });
-        let sign = row().absolute().top_0().right(px(INSET)).h_full();
+        let sign = row().absolute().top_0().ends_at(px(INSET)).h_full();
         let sign = sign.child(symbol("schedule").size(px(18.)));
         div()
             .relative()
@@ -388,7 +384,7 @@ impl Editor {
             .bg(paint.secondary_container)
             .text_color(paint.on_secondary_container)
             .line_height(px(20.))
-            .child(cx.text_with("flows.schedule.nextActive", &words));
+            .says(cx.text_with("flows.schedule.nextActive", &words));
         Some(said)
     }
 
@@ -452,7 +448,7 @@ impl Editor {
             row()
                 .items_start()
                 .gap(px(9.))
-                .pl(px(5.))
+                .ps(px(5.))
                 .child(dot.flex_none().bg(paint.on_surface))
                 .child(
                     row()
@@ -468,7 +464,7 @@ impl Editor {
             .text_size(px(11.))
             .text_color(paint.on_surface_variant)
             .font_weight(gpui::FontWeight::BOLD)
-            .child(title);
+            .says(title);
         let shown = column()
             .w_full()
             .gap(px(4.))

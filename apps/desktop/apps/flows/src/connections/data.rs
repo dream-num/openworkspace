@@ -15,7 +15,7 @@ use ows_api::automation::{
     dataconnection_list::Connection as DataConnection,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Ask, Worded, button, chip, column, confirm, failed, field, glyph, quiet, row, small_button,
         switch, symbol, toast_problem, waiting_rows,
@@ -192,7 +192,7 @@ impl Data {
             row()
                 .gap(px(6.))
                 .child(symbol(icon).size(px(18.)).text_color(ink))
-                .child(cx.text(if *ok {
+                .says(cx.text(if *ok {
                     "flows.hub.success"
                 } else {
                     "flows.hub.failed"
@@ -217,7 +217,7 @@ impl Data {
                         row()
                             .flex_wrap()
                             .gap(px(6.))
-                            .child(div().font_weight(ows_ui::MEDIUM).child(one.name.clone()))
+                            .child(div().font_weight(ows_ui::MEDIUM).says(one.name.clone()))
                             .child(plain(cx.text(&format!("flows.datasync.kind.{}", one.kind))))
                             .child(plain(
                                 cx.text(&format!("flows.datasync.mode.{}", one.access_mode)),
@@ -308,7 +308,7 @@ impl Render for Data {
                 band(cx).child(failed(error, again, cx))
             }
             Loaded::Ready(list) if list.is_empty() => {
-                band(cx).child(cx.text("flows.datasync.personal.empty"))
+                band(cx).says(cx.text("flows.datasync.personal.empty"))
             }
             Loaded::Ready(list) => {
                 let list = list.clone();
@@ -678,11 +678,10 @@ impl Render for Target {
         };
         form.children(secret.map(|label| self.part("secret", label, cx)))
             .child(quiet(cx.text("flows.datasync.secretHint"), cx).text_size(px(12.)))
-            .children(self.problem.clone().map(|problem| {
-                div()
-                    .text_color(paint.error)
-                    .child(problem)
-                    .named("problem")
-            }))
+            .children(
+                self.problem
+                    .clone()
+                    .map(|problem| div().text_color(paint.error).says(problem).named("problem")),
+            )
     }
 }

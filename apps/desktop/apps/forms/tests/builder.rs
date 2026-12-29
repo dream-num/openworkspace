@@ -655,8 +655,8 @@ fn walk(look: &str, language: Language) {
     };
     let mut words: Value = serde_json::from_str(include_str!("builder.json")).unwrap();
     let words = words[match language {
-        Language::English => "en",
         Language::Chinese => "zh-CN",
+        _ => "en",
     }]
     .take();
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();

@@ -255,14 +255,10 @@ impl Progress {
 
 /// A day without its year: all that is shown is near.
 fn short(date: Date, cx: &gpui::App) -> String {
-    let form = match cx.language() {
-        ows_ui::Language::English => "%b %-d",
-        ows_ui::Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
-    };
-    date.strftime(form).to_string()
+    cx.clock().say(date, ows_ui::when::Form::Day)
 }
 fn percent(share: f32) -> String {
-    format!("{}%", (f64::from(share) * 100.).round())
+    ows_ui::money::percent(f64::from(share) * 100., 0)
 }
 
 impl Render for Progress {

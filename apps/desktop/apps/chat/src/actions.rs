@@ -20,7 +20,7 @@ use gpui::{
 use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
 use ows_ui::{
-    Answer, Calls, Named, Paints, When, Words, Workspace, open,
+    Answer, Calls, Named, Paints, Sides, When, Words, Workspace, open,
     parts::{icon_button, lifted, menu_danger, menu_item, row, toast, toast_problem},
     tip::Tip,
 };
@@ -374,10 +374,10 @@ impl Timeline {
             }))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .map(|bar| match menu {
-                Menu::Beside => bar.bottom_0().left(px(6.)),
-                Menu::Row => bar.top(px(-24.)).right(px(12.)),
-                Menu::Above if layout.at_end(mine) => bar.top(px(-24.)).right(px(12.)),
-                Menu::Above => bar.top(px(-24.)).left(self.words_at()),
+                Menu::Beside => bar.bottom_0().starts_at(px(6.)),
+                Menu::Row => bar.top(px(-24.)).ends_at(px(12.)),
+                Menu::Above if layout.at_end(mine) => bar.top(px(-24.)).ends_at(px(12.)),
+                Menu::Above => bar.top(px(-24.)).starts_at(self.words_at()),
             })
             .children(quick)
             .child(tools);

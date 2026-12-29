@@ -15,7 +15,7 @@ use ows_api::notifications::{
     attention_summary::{App as OfApp, Hour, Suggestion},
 };
 use ows_ui::{
-    Calls, Loaded, Route, When, Words,
+    Calls, Loaded, Route, Sides, When, Words,
     desk::{Frame, Size, Tile, body, problem, u, waits},
     parts::{column, toast_problem, toast_with},
 };
@@ -252,7 +252,7 @@ impl Render for Statistics {
                     whole.child(side).child(apps.justify_between())
                 } else {
                     div()
-                        .flex()
+                        .along()
                         .flex_1()
                         .min_h_0()
                         .gap(u(36.))
@@ -291,7 +291,7 @@ impl Render for Statistics {
                         .gap(u(18.))
                         .child(
                             div()
-                                .flex()
+                                .along()
                                 .flex_1()
                                 .min_h_0()
                                 .gap(u(40.))

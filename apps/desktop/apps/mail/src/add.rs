@@ -27,7 +27,7 @@ use ows_api::mail::{
     status_get::ConnectItem as Way,
 };
 use ows_ui::{
-    CallError, Calls, Named, News, Off, Paints, Words, Workspace, open_link,
+    CallError, Calls, Named, News, Off, Paints, Sides, Words, Workspace, open_link,
     parts::{
         Waits, Worded, banner, bare, button, column, field, input, quiet, row, small_button,
         symbol, tonal, waiting,
@@ -709,7 +709,7 @@ impl AddMailbox {
             .h(px(40.))
             .disabled(self.busy || why.is_some())
             .accessibility_label(words.clone())
-            .child(row().gap(px(10.)).child(mark).child(words));
+            .child(row().gap(px(10.)).child(mark).says(words));
         (button, why.map(|why| quiet(why, cx)))
     }
     fn draw_choice(&self, cx: &mut Context<Self>) -> Div {
@@ -893,7 +893,7 @@ impl AddMailbox {
             .pt(px(12.))
             .border_t_1()
             .border_color(cx.paint().soft_line())
-            .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(title)))
+            .child(div().font_weight(ows_ui::MEDIUM).says(cx.text(title)))
             .child(
                 row()
                     .gap(px(8.))
@@ -920,7 +920,7 @@ impl AddMailbox {
                     row()
                         .gap(px(6.))
                         .child(brands::mark(brand, 16.))
-                        .child(div().text_size(px(12.)).line_height(px(16.)).child(words)),
+                        .child(div().text_size(px(12.)).line_height(px(16.)).says(words)),
                 )
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.fill(pair.as_ref(), window, cx);
@@ -1150,7 +1150,11 @@ impl AddMailbox {
             .label(cx.text(words))
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)))
             .named("submit");
-        row().justify_end().gap(px(8.)).children(back).child(submit)
+        row()
+            .justify_to_end()
+            .gap(px(8.))
+            .children(back)
+            .child(submit)
     }
 }
 /// The mark and the name of the servers an organization recommends.
@@ -1178,7 +1182,7 @@ fn strip(mark: AnyElement, words: SharedString, cx: &App) -> Div {
         .line_height(px(18.))
         .font_weight(ows_ui::MEDIUM)
         .child(mark)
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
 }
 
 impl Render for AddMailbox {
@@ -1203,7 +1207,7 @@ impl Render for AddMailbox {
             div()
                 .relative()
                 .text_color(ink)
-                .child(problem)
+                .says(problem)
                 .named("add-problem")
         });
         let actions = (self.at != At::Choose).then(|| self.draw_actions(cx));

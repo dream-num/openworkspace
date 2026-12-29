@@ -10,7 +10,7 @@ use gpui::{
 use jiff::civil::{Date, Weekday};
 use ows_api::projects::project_get::{Dependency, Project};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     cut::cut,
     parts::{Pressed, column, row, symbol},
     tip::Tip,
@@ -208,11 +208,11 @@ impl Gantt {
                 .top(px(top))
                 .w(px(long))
                 .h(px(high))
-                .when(!span.before, |bar| bar.rounded_l(radius))
-                .when(!span.after, |bar| bar.rounded_r(radius))
+                .when(!span.before, |bar| bar.rounded_s(radius))
+                .when(!span.after, |bar| bar.rounded_e(radius))
                 .bg(ground)
                 .text_color(ink)
-                .flex()
+                .along()
                 .items_center()
                 .when(moves && !plan, |bar| {
                     let shadow = around.clone();
@@ -263,9 +263,9 @@ impl Gantt {
                 .on_mouse_down(MouseButton::Left, hold(part))
                 .when(!plan, |edge| edge.child(sign));
             let edge = if part == Part::End {
-                edge.right_0()
+                edge.at_end()
             } else {
-                edge.left_0()
+                edge.at_start()
             };
             Some(edge.named(format!("{name} {side} of {}", item.title)))
         };
@@ -296,7 +296,7 @@ impl Gantt {
                 .line_height(px(18.))
                 .font_weight(MEDIUM)
                 .whitespace_nowrap()
-                .child(words);
+                .says(words);
             Some(deferred(bubble))
         });
         let bar = bar.children(edges).named(format!("{name} {}", item.title));
@@ -350,7 +350,7 @@ impl Gantt {
         let pins = self.draw_pins(goal, line, top, cx);
         div()
             .absolute()
-            .left_0()
+            .at_start()
             .top(px(at as f32 * ROW))
             .w_full()
             .h(px(ROW))
@@ -418,7 +418,7 @@ impl Gantt {
     /// The ground of a line that the pointer is on, or that a line is drawn to.
     pub(super) fn draw_light(&self, at: usize, line: &Line, aimed: bool, cx: &App) -> Option<Div> {
         let color = self.light_of(line, aimed, cx)?;
-        let ground = div().absolute().left_0().w_full().h(px(ROW));
+        let ground = div().absolute().at_start().w_full().h(px(ROW));
         Some(ground.top(px(at as f32 * ROW)).bg(color))
     }
     fn light_of(&self, line: &Line, aimed: bool, cx: &App) -> Option<Hsla> {
@@ -505,7 +505,7 @@ impl Gantt {
             .named(format!("timed {}", item.title));
         row()
             .absolute()
-            .left_0()
+            .at_start()
             .top(self.scroll.offset().y + px(at as f32 * ROW))
             .w_full()
             .h(px(ROW))
@@ -523,7 +523,7 @@ impl Gantt {
                     .relative()
                     .flex_1()
                     .min_w_0()
-                    .items_start()
+                    .items_to_start()
                     .child(title)
                     .child(
                         row()
@@ -531,7 +531,7 @@ impl Gantt {
                             .min_w_0()
                             .gap(px(4.))
                             // The face begins where the title does.
-                            .when(byline.is_some(), |line| line.ml(px(-2.)))
+                            .when(byline.is_some(), |line| line.ms(px(-2.)))
                             .children(byline)
                             .children(when),
                     ),
@@ -590,9 +590,9 @@ impl Gantt {
             }))
             .child(symbol(icon).size(px(18.)));
         let seek = if is_before {
-            seek.left(px(8.))
+            seek.starts_at(px(8.))
         } else {
-            seek.right(px(8.))
+            seek.ends_at(px(8.))
         };
         Some(seek.named(format!("seek {title}")).into_any_element())
     }
@@ -609,7 +609,7 @@ impl Gantt {
             .bg(paint.inverse_surface)
             .text_color(paint.on_inverse_surface)
             .text_size(px(12.))
-            .child(cx.text("projects.plan.linkDrag"));
+            .says(cx.text("projects.plan.linkDrag"));
         let at = self.pointer + point(px(12.), px(12.));
         Some(deferred(anchored().position(at).child(words)).into_any_element())
     }

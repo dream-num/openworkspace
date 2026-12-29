@@ -15,7 +15,7 @@ use ows_api::mail::{
     SenderBlock, SenderBlockInput, SenderList, SenderListInput, SenderUnblock, SenderUnblockInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     cut::{Said, cut_of},
     parts::{
         Waits, Worded, button, column, failed, field, input, quiet, row, small_button, waiting,
@@ -182,14 +182,14 @@ impl Render for Blocks {
             .named("blocked-entry");
         column()
             .gap(px(12.))
-            .child(cx.text("mail.blocked.help"))
+            .says(cx.text("mail.blocked.help"))
             .child(field(cx.text("mail.blocked.senderLabel"), entry, cx))
             .child(field(cx.text("mail.blocked.actionLabel"), action, cx))
             .child(row().child(block))
             .children(
                 self.said
                     .clone()
-                    .map(|said| div().relative().child(said).named("blocked-said")),
+                    .map(|said| div().relative().says(said).named("blocked-said")),
             )
             .children(wrong(self.problem.clone(), cx))
             .child(list)

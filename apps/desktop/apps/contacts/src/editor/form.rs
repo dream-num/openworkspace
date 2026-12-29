@@ -13,7 +13,7 @@ use gpui_component::{
     select::Select,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, avatar, button, chip, column, field, glyph, heading, icon_button, input,
         large, main_head, row, small_button, symbol,
@@ -28,7 +28,7 @@ fn small(name: impl Into<String>, icon: &str, text: SharedString) -> Button {
         .icon(glyph(icon).size(px(16.)))
         .worded(text)
         // Its words stand under the fields' own edge.
-        .ml(px(-8.))
+        .ms(px(-8.))
         .named(name)
 }
 
@@ -300,7 +300,7 @@ impl Editor {
                     .relative()
                     .cursor_pointer()
                     .children(on.then(|| symbol("check").size(px(16.))))
-                    .child(label.name.clone())
+                    .says(label.name.clone())
                     .on_click(cx.listener(move |this, _, _, cx| {
                         match this.chosen.iter().position(|chosen| *chosen == id) {
                             Some(at) => {

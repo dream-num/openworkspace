@@ -15,8 +15,8 @@ use ows_api::organization::{
     GroupTopicGet, GroupTopicGetInput, GroupTopicGetOutput, GroupTopicManage,
     GroupTopicManageInput,
 };
-use ows_ui::cut::cut;
 use ows_ui::parts::menu_item;
+use ows_ui::{Sides, cut::cut};
 use ows_ui::{
     parts::{Worded, glyph, small_button},
     people::person,
@@ -333,7 +333,7 @@ impl Thread {
                             .children(by_mail)
                             .children(moderation_chip(&post.moderation_state, cx)),
                     )
-                    .child(div().line_height(px(22.)).child(post.body.clone()))
+                    .child(div().line_height(px(22.)).says(post.body.clone()))
                     .children(decision),
             )
             .into_any_element()
@@ -392,7 +392,7 @@ impl Render for Thread {
                         .named("reply"),
                 )
                 .child(
-                    row().justify_end().px(px(8.)).pb(px(8.)).child(
+                    row().justify_to_end().px(px(8.)).pb(px(8.)).child(
                         press_first("send", "groups.app.sendReply", cx)
                             .icon(glyph("send"))
                             .disabled(empty || self.busy)
@@ -427,7 +427,7 @@ impl Render for Thread {
                                             .text_size(px(16.))
                                             .line_height(px(22.))
                                             .font_weight(FontWeight::BOLD)
-                                            .child(topic.subject.clone()),
+                                            .says(topic.subject.clone()),
                                     )
                                     .child(
                                         row()

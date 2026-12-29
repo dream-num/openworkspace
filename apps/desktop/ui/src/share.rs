@@ -8,6 +8,7 @@ use crate::{
     look::{MEDIUM, Paints, over},
     parts::{Named, base_button, glyph, menu_item, row, toast, toast_note, toast_problem},
     route::Route,
+    sides::Sides,
     tip::Tip,
     workspace::{Words, Workspace, open as open_place},
 };
@@ -388,7 +389,7 @@ pub fn split(
             .text_size(px(14.))
             .font_weight(MEDIUM)
             .whitespace_nowrap()
-            .child(label.clone())
+            .says(label.clone())
     });
     let half = |id: &'static str| {
         base_button(id)
@@ -405,11 +406,11 @@ pub fn split(
             half("share")
                 .accessibility_label(label)
                 .map(|button| match size {
-                    Size::Whole => button.pl(px(16.)).pr(px(12.)),
+                    Size::Whole => button.ps(px(16.)).pe(px(12.)),
                     _ => button.px(px(10.)),
                 })
-                .rounded_l(px(round))
-                .rounded_r(px(0.))
+                .rounded_s(px(round))
+                .rounded_e(px(0.))
                 .child(row().gap(px(8.)).child(glyph("person_add")).children(word))
                 .on_click(move |_, window, cx| manage(first.clone(), window, cx))
                 .tip(hint)
@@ -422,9 +423,9 @@ pub fn split(
                     half("share-options")
                         .accessibility_label(cx.text("ui.share.options"))
                         .w(px(36.))
-                        .rounded_l(px(0.))
-                        .rounded_r(px(round))
-                        .border_l_1()
+                        .rounded_s(px(0.))
+                        .rounded_e(px(round))
+                        .border_s_1()
                         .border_color(over(ink, 0.22, ground))
                         .child(glyph("keyboard_arrow_down"))
                         .dropdown_menu_with_anchor(Anchor::TopRight, move |popup, _, cx| {

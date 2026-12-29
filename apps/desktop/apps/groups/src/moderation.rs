@@ -5,7 +5,10 @@ use ows_api::organization::{
     GroupModerationDecide, GroupModerationDecideInput, GroupTopicGet, GroupTopicGetInput,
     GroupTopicList, GroupTopicListInput,
 };
-use ows_ui::parts::{Worded, small_button};
+use ows_ui::{
+    Sides,
+    parts::{Worded, small_button},
+};
 
 /// A message that waits: a conversation that is not begun yet, or a reply in one.
 pub struct Waiting {
@@ -146,7 +149,7 @@ impl Render for Moderation {
                         ))
                         .child(quiet(when(topic.created_at, cx), cx)),
                 )
-                .child(div().child(body.clone()))
+                .child(div().says(body.clone()))
         });
         let cards: Vec<_> = cards.collect();
         div()

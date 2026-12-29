@@ -8,7 +8,7 @@ use gpui::{
 use jiff::{ToSpan, civil::Date, civil::Weekday, tz::TimeZone};
 use ows_api::workbench::{ActivityList, ActivityListInput, activity_list::Fact};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, beside,
     desk::{Frame, Size, Tile, Tints, Widget, body, problem, says, u, waits},
     parts::{column, row},
     texts::grouped,
@@ -252,7 +252,7 @@ impl RhythmTile {
             .id("map")
             .role(Role::Image)
             .aria_label(cx.text_with("workbench.rhythm.total", &given))
-            .flex()
+            .along()
             .gap(u(gap))
             .children(weeks)
     }

@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_calls::engine::DeviceKind;
 use ows_ui::{
-    Named, Paints, When, Words,
+    Named, Paints, Sides, When, Words,
     fields::{Offer, panel, problem, select},
     parts::{Waits, button, column, field, glyph, quiet, row, sized},
     when::length,
@@ -163,7 +163,7 @@ impl Active {
             .relative()
             .text_size(px(16.))
             .font_weight(ows_ui::MEDIUM)
-            .child(status)
+            .says(status)
             .named("telephone-state");
         let face = fit.map(|fit| self.draw_face(call, fit.face, cx));
         let under_it = fit.map_or(0., |fit| fit.gap * 0.6);
@@ -190,7 +190,7 @@ impl Active {
                     .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(name)),
             )
-            .child(div().text_color(paint.on_surface_variant).child(under))
+            .child(div().text_color(paint.on_surface_variant).says(under))
     }
 
     /// A control as a disc with its name under it.
@@ -212,7 +212,7 @@ impl Active {
                     .text_size(px(12.))
                     .line_height(px(18.))
                     .text_color(dark(cx).on_surface)
-                    .child(name),
+                    .says(name),
             )
     }
 
@@ -597,7 +597,7 @@ impl Sound {
                     crate::call::devices::list(menu, kind, now.as_deref(), chosen.clone(), cx)
                 });
         let button = div().relative().child(button).named(id);
-        field(cx.text(label), div().flex().child(button), cx)
+        field(cx.text(label), div().along().child(button), cx)
     }
 }
 impl Render for Sound {
@@ -660,7 +660,7 @@ impl Render for Details {
                 .justify_between()
                 .gap(px(16.))
                 .child(quiet(cx.text(label), cx))
-                .child(div().min_w_0().text_right().child(value))
+                .child(div().min_w_0().text_end().says(value))
         });
         column().pt(px(8.)).gap(px(16.)).children(facts)
     }
@@ -718,7 +718,7 @@ impl Render for Transfer {
             .child(quiet(cx.text("meet.phone.transferHint"), cx))
             .child(field(cx.text("meet.phone.target"), to, cx))
             .child(
-                row().justify_end().child(
+                row().justify_to_end().child(
                     div().relative().child(
                         button("transfer")
                             .primary()

@@ -27,7 +27,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Named, Page, Paints, Route, When, Words,
+    Answer, Calls, Named, Page, Paints, Route, Sides, When, Words,
     cited::Answered,
     loading::Bar,
     open,
@@ -530,13 +530,13 @@ impl Search {
             .child(
                 div()
                     .text_size(px(16.))
-                    .child(cx.text("knowledge.search.run")),
+                    .says(cx.text("knowledge.search.run")),
             )
             .on_click(cx.listener(|this, _, window, cx| this.enter(window, cx)));
         row()
             .h(px(50.))
-            .pl(px(12.))
-            .pr(px(6.))
+            .ps(px(12.))
+            .pe(px(6.))
             .gap(px(8.))
             .rounded(px(6.))
             .border_1()
@@ -617,7 +617,7 @@ impl Render for Search {
                         div()
                             .absolute()
                             .top_0()
-                            .left_0()
+                            .at_start()
                             .w_full()
                             .h(px(3.))
                             .child(Bar::default())

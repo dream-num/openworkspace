@@ -14,7 +14,7 @@ use ows_api::forms::{
     FormCreate, FormCreateInput, TemplatesList, TemplatesListInput, TemplatesListOutput,
 };
 use ows_ui::{
-    Calls, Named, Route, Words,
+    Calls, Named, Route, Sides, Words,
     checkbox::Checkbox,
     parts::{Worded, button, column, input, quiet, row, symbol, toast_problem},
     pieces::star,
@@ -201,7 +201,7 @@ impl Forms {
             .flex_none()
             .text_size(px(16.))
             .font_weight(ows_ui::MEDIUM)
-            .child(cx.text("forms.startNew"));
+            .says(cx.text("forms.startNew"));
         let table = soft(button("from-table"), cx)
             .rounded_full()
             .child(ows_ui::kind::mark("base", 18., cx))
@@ -225,7 +225,7 @@ impl Forms {
                 .named("gallery")
         });
         let front = row().h(px(HEAD)).w_full().gap(px(16.)).child(title);
-        let end = |line: Div| line.children(gallery.map(|gallery| div().ml_auto().child(gallery)));
+        let end = |line: Div| line.children(gallery.map(|gallery| div().ms_auto().child(gallery)));
         if !self.drafts {
             return end(front.child(table));
         }
@@ -327,7 +327,7 @@ impl Forms {
                     .flex_1()
                     .min_w_0()
                     .overflow_x_scroll()
-                    .child(row().gap(px(8.)).children(pills)),
+                    .child(row().in_order().gap(px(8.)).children(pills)),
             )
     }
     /// A template as it is, before a form is made of it.

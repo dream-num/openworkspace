@@ -7,6 +7,7 @@
 use crate::{
     look::Paints,
     parts::{Named, Worded, column, on_ground, row, small_button, symbol, tiny_icon_button},
+    sides::Sides,
     tip::Tip,
     workspace::Words,
 };
@@ -125,7 +126,7 @@ impl Said {
 
     /// Long words on the buttons leave none of the line for the text: they stand under it then.
     fn is_wide(&self) -> bool {
-        let wide = |c: char| if c.is_ascii() { 1 } else { 2 };
+        let wide = |c: char| if crate::cut::is_broad(c) { 2 } else { 1 };
         let words = self.actions.iter().flat_map(|(words, _)| words.chars());
         self.actions.len() > 1 || words.map(wide).sum::<usize>() > 12
     }
@@ -353,8 +354,8 @@ impl Render for Foot {
                 .aria_label(said.text.clone())
                 .min_h(px(44.))
                 .py(px(8.))
-                .pl(px(14.))
-                .pr(px(if beside && !actions.is_empty() || close.is_some() {
+                .ps(px(14.))
+                .pe(px(if beside && !actions.is_empty() || close.is_some() {
                     8.
                 } else {
                     14.
@@ -371,7 +372,7 @@ impl Render for Foot {
                         .min_w_0()
                         .child(div().line_clamp(5).text_ellipsis().child(said.words()))
                         .when(!beside, |text| {
-                            let under = row().relative().pt(px(4.)).ml(px(-8.)).gap(px(4.));
+                            let under = row().relative().pt(px(4.)).ms(px(-8.)).gap(px(4.));
                             text.child(under.children(std::mem::take(&mut actions)))
                         }),
                 )

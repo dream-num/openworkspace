@@ -7,7 +7,7 @@ use gpui::{
     prelude::*, px,
 };
 use ows_ui::{
-    Paints,
+    Paints, Sides,
     parts::{lifted, row, symbol},
 };
 use std::time::Duration;
@@ -23,12 +23,12 @@ impl Render for Carried {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         // At the right of the pointer and under it, so that the place it is let go at is seen.
-        div().pl(px(12.)).pt(px(12.)).child(
+        div().ps(px(12.)).pt(px(12.)).child(
             row()
                 .h(px(44.))
                 .max_w(px(320.))
-                .pl(px(12.))
-                .pr(px(18.))
+                .ps(px(12.))
+                .pe(px(18.))
                 .gap(px(8.))
                 .rounded(px(8.))
                 .border_1()
@@ -38,7 +38,7 @@ impl Render for Carried {
                 .text_size(px(14.))
                 .shadow(lifted())
                 .child(symbol("drag_indicator").size(px(20.)).flex_none())
-                .child(div().min_w_0().truncate().child(self.title.clone())),
+                .child(div().min_w_0().truncate().says(self.title.clone())),
         )
     }
 }

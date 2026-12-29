@@ -24,7 +24,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{
         button, column, confirm, glyph, icon_button, input, menu_danger, menu_item, quiet, row,
         symbol,
@@ -226,7 +226,7 @@ impl People {
             .h(px(36.))
             .px(px(16.))
             .justify_between()
-            .child(div().font_weight(ows_ui::MEDIUM).child(title))
+            .child(div().font_weight(ows_ui::MEDIUM).says(title))
             .children(actions)
     }
 

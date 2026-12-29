@@ -14,7 +14,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
 };
 use ows_ui::{
-    Entry, Named, Paints, Route, Words, Workspace, open,
+    Entry, Named, Paints, Route, Sides, Words, Workspace, open,
     parts::{
         Pressed, Worded, card, column, heading, main_head, measured, quiet, row, small_button,
         small_input, symbol,
@@ -247,7 +247,7 @@ impl Help {
                 .rounded(px(6.))
                 .bg(paint.surface_container)
                 .text_size(px(13.))
-                .child(cx.text("shell.help.modelFreeNote"))
+                .says(cx.text("shell.help.modelFreeNote"))
                 .named("help-no-model")
         });
         column()
@@ -287,7 +287,7 @@ impl Help {
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text(&format!("shell.help.audience.{whom}")));
+            .says(cx.text(&format!("shell.help.audience.{whom}")));
         let mark = row()
             .justify_center()
             .size(px(36.))
@@ -303,7 +303,7 @@ impl Help {
                 .line_height(px(19.))
                 .text_color(paint.on_surface_variant)
                 .child(div().flex_none().child("\u{2022}"))
-                .child(div().flex_1().min_w_0().child(text))
+                .child(div().flex_1().min_w_0().says(text))
         };
         // Without a model there is no assistant to open.
         let opens = id != "secretary" || (self.models && Workspace::of(cx).has("copilot"));
@@ -332,9 +332,9 @@ impl Help {
                 div()
                     .text_size(px(15.))
                     .font_weight(FontWeight::BOLD)
-                    .child(title),
+                    .says(title),
             )
-            .child(div().text_size(px(13.)).line_height(px(20.)).child(summary))
+            .child(div().text_size(px(13.)).line_height(px(20.)).says(summary))
             .child(bullet(first))
             .child(bullet(second));
         let shown = card(cx)
@@ -368,7 +368,7 @@ impl Help {
                 .py(px(32.))
                 .text_center()
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text_with("shell.help.noResults", &query))
+                .says(cx.text_with("shell.help.noResults", &query))
                 .named("help-none")
                 .into_any_element()
         } else {
@@ -429,7 +429,7 @@ impl Help {
                     div()
                         .font_weight(ows_ui::MEDIUM)
                         .when(is_done, |title| title.text_color(paint.on_surface_variant))
-                        .child(title.clone()),
+                        .says(title.clone()),
                 )
                 .child(quiet(say(&format!("step.{id}.desc")), cx));
             let leads = *leads;

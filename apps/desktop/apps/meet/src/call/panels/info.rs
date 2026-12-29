@@ -8,7 +8,7 @@ use gpui::{
 };
 use ows_api::meet::{FileList, FileListInput};
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Sides, Words, Workspace,
     parts::{button, column, field, glyph, quiet, row, toast},
 };
 
@@ -62,7 +62,7 @@ impl Info {
         let most = call.and_then(|call| call.max_duration_minutes);
         let most = most.map(|most| {
             let text = cx.text_with("meet.info.most", &[("minutes", most.into())]);
-            field(cx.text("meet.info.length"), div().child(text), cx)
+            field(cx.text("meet.info.length"), div().says(text), cx)
         });
         let copied = link.clone();
         let copies = button("copy-link")

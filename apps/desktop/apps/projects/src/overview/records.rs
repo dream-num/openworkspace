@@ -4,7 +4,7 @@
 use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, prelude::*, px};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Sides, Words, Workspace,
     parts::{column, row, symbol, waiting},
 };
 
@@ -98,7 +98,7 @@ impl Overview {
                 .relative()
                 .py(px(8.))
                 .gap(px(10.))
-                .ml(px(-2.))
+                .ms(px(-2.))
                 .child(words.flex_1().min_w_0())
                 .child(small(when(*at, cx), false, cx).flex_none())
                 .named(format!("change {title}"))
@@ -222,7 +222,7 @@ fn draw_people(goal: &Project, cx: &App) -> Div {
             .id(key("member"))
             .relative()
             .py(px(6.))
-            .ml(px(-2.))
+            .ms(px(-2.))
             .gap(px(10.))
             .justify_between()
             .child(whose(key("face"), (&one.id, &name), None, 32., cx))

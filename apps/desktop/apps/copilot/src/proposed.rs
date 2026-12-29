@@ -17,7 +17,7 @@ use ows_api::copilot::{
     agent_conversation_get::{AgendaItem, Project},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{button, column, row, toast, tonal},
 };
 use serde_json::json;
@@ -116,7 +116,7 @@ impl Notices {
             .child(
                 div()
                     .font_weight(FontWeight::BOLD)
-                    .child(cx.text("copilot.projectAlert.agenda")),
+                    .says(cx.text("copilot.projectAlert.agenda")),
             )
             .children(zone.map(|zone| detail(zone, cx)));
         let changed = self.wrong.contains_key(AGENDA);
@@ -202,7 +202,7 @@ impl Notices {
             .flex_1()
             .min_w_0()
             .child(row().flex_wrap().gap_x(px(8.)).child(title).children(of))
-            .child(div().text_color(paint.on_surface_variant).child(when));
+            .child(div().text_color(paint.on_surface_variant).says(when));
         row()
             .id(("slot", at))
             .py(px(4.))

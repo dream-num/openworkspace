@@ -9,50 +9,22 @@ const ROOT: &str = "../../../..";
 const OFFICE: &str = "modules/office/client";
 const SHARED: &str = "platform/client-core/src/i18n";
 const KINDS: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];
-/// What the page says of a kind of file, with the name of the kind in it: the page's text, and what it is called here.
-const OF_KIND: &[(&str, &str, Form)] = &[
-    ("startANewKind", "startNew", Form::One),
-    ("blankKind", "blank", Form::One),
-    ("createNewKind", "create", Form::One),
-    ("fileImport.create", "importNew", Form::One),
-    ("recentKinds", "recent", Form::Many),
-    ("noKindsYet", "none", Form::Many),
-    ("noMatchingKinds", "noneFound", Form::Many),
-];
-/// What it says of all of them alike.
-const OF_ALL: &[(&str, &str)] = &[
-    ("actionsForName", "actions"),
-    ("fileImport.action", "import"),
-    ("fileImport.created", "imported"),
-    ("fileImport.title", "importInto"),
-    ("helpFeedback", "help"),
-    ("importing", "importing"),
-    ("mainMenu", "menu"),
-    ("movedToTrash", "trashed"),
-    ("nameSaved", "renamed"),
-    ("openAFile", "openFile"),
-    ("openFilePicker", "picker"),
-    ("picker.formats", "formats"),
-    ("picker.mine", "importFrom.files"),
-    ("picker.upload", "importFrom.computer"),
-    ("remove", "remove"),
-    ("rename", "rename"),
-    ("search", "search"),
-    ("selectABlankFileOrChoose", "noneLead"),
-    ("settings", "settings"),
-];
-
-#[derive(Clone, Copy, PartialEq)]
-enum Form {
-    One,
-    Many,
-}
-
 fn read(path: &str) -> String {
     ows_page::read(ROOT, path)
 }
 fn entries(catalog: &str) -> HashMap<String, String> {
     ows_page::entries(catalog).collect()
+}
+/// What the page says of a kind of file, with the name of the kind in it: the page's text, what it is called here, and
+/// whether it speaks of one file or of many. `page.json` has them.
+fn of_kinds() -> Vec<(String, String, bool)> {
+    let all = fs::read_to_string("page.json").unwrap();
+    let all: Value = serde_json::from_str(&all).unwrap();
+    let word = |value: &Value| value.as_str().unwrap().to_owned();
+    let kinds = all["kinds"].as_object().unwrap().iter();
+    kinds
+        .map(|(page, own)| (page.clone(), word(&own[0]), own[1] == "one"))
+        .collect()
 }
 fn write(name: &str, text: &str) {
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join(name);
@@ -148,22 +120,20 @@ fn words(
 ) {
     let shared = entries(catalog);
     let of = |id: &str| {
-        let text = shared.get(&format!("workspace.{id}"));
+        let text = shared.get(id);
         text.unwrap_or_else(|| panic!("{language} has no {id}"))
     };
-    let mut words = Map::new();
+    let mut words = ows_page::taken(ROOT, "texts", language);
     let mut say = |id: String, text: &str| {
         // The client says the familiar "you" everywhere.
         words.insert(id, text.replace('\u{60a8}', "\u{4f60}").into());
     };
-    for (page, own) in OF_ALL {
-        say(format!("office.{own}"), of(page));
-    }
+    let of_kinds = of_kinds();
     for (kind, [name, one, many, title]) in KINDS.iter().zip(kinds) {
         say(format!("office.{kind}.name"), name);
         say(format!("office.{kind}.untitled"), title);
-        for (page, own, form) in OF_KIND {
-            let noun = if *form == Form::One { one } else { many };
+        for (page, own, is_one) in &of_kinds {
+            let noun = if *is_one { one } else { many };
             // As the page's `nounParams`: a word such as PDF stays as it is.
             let is_short = noun.chars().take(2).all(|one| one.is_ascii_uppercase());
             let lower = if is_short {

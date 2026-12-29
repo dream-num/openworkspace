@@ -7,7 +7,7 @@ use gpui::{
     ease_in_out, fill, point, px, size,
 };
 use ows_ui::{
-    Paints, Words,
+    Paints, Sides, Words,
     palette::Paint,
     parts::{column, row},
 };
@@ -210,7 +210,7 @@ fn slides(cx: &App) -> impl IntoElement + use<> {
                 .child(pill(240., 14., cx)),
         ));
     div()
-        .flex()
+        .along()
         .size_full()
         .child(
             column()
@@ -219,7 +219,7 @@ fn slides(cx: &App) -> impl IntoElement + use<> {
                 .h_full()
                 .p(px(16.))
                 .gap(px(14.))
-                .border_r_1()
+                .border_e_1()
                 .border_color(paint.divider_soft)
                 .child(pill(0., 30., cx).w_full())
                 .children((0..3).map(|_| small(paint))),
@@ -261,7 +261,7 @@ fn base(cx: &App) -> impl IntoElement + use<> {
         .child(line(44.).children([88., 110., 76., 60., 54.].map(|width| pill(width, 10., cx))))
         .child(breathing("breathes", column().children(names.map(record))));
     div()
-        .flex()
+        .along()
         .size_full()
         .child(
             column()
@@ -270,7 +270,7 @@ fn base(cx: &App) -> impl IntoElement + use<> {
                 .h_full()
                 .p(px(16.))
                 .gap(px(18.))
-                .border_r_1()
+                .border_e_1()
                 .border_color(paint.divider_soft)
                 .children([210., 96., 128., 82.].map(|width| pill(width, 10., cx))),
         )
@@ -294,13 +294,13 @@ fn board(cx: &App) -> impl IntoElement + use<> {
         .child(
             bar(row())
                 .top(px(16.))
-                .right(px(20.))
+                .ends_at(px(20.))
                 .children((0..8).map(tool)),
         )
         .child(
             bar(column())
                 .top(px(120.))
-                .left(px(20.))
+                .starts_at(px(20.))
                 .children((0..10).map(tool)),
         )
 }

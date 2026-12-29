@@ -26,7 +26,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
     parts::{Waits, Worded, button, chip, column, quiet, row, small_button, symbol, waiting},
     pieces::{segment, segments},
@@ -444,7 +444,7 @@ impl Managing {
                 .child(
                     small_button("add-member")
                         .primary()
-                        .ml_auto()
+                        .ms_auto()
                         .worded(cx.text("drive.teamDrives.addMember"))
                         .waits(self.busy || self.who.is_empty(), cx)
                         .on_click(cx.listener(|this, _, _, cx| this.add(cx)))
@@ -494,7 +494,7 @@ impl Managing {
                 .children(lines.into_iter().map(|(label, value)| {
                     row()
                         .child(quiet(cx.text(label), cx).flex_1())
-                        .child(div().child(value))
+                        .child(div().says(value))
                 })),
         )
     }
@@ -529,7 +529,7 @@ impl Managing {
                             ))
                             .children(
                                 lock.as_ref()
-                                    .map(|lock| hint(lock.reason.clone(), cx).pl(px(24.))),
+                                    .map(|lock| hint(lock.reason.clone(), cx).ps(px(24.))),
                             )
                     }),
                 ),
@@ -594,7 +594,7 @@ impl Render for Managing {
             }))
             .child(body)
             .child(
-                row().justify_end().pt(px(8.)).child(
+                row().justify_to_end().pt(px(8.)).child(
                     button("done")
                         .primary()
                         .label(cx.text("drive.teamDrives.done"))

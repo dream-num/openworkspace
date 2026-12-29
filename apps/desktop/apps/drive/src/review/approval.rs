@@ -2,6 +2,7 @@
 
 use super::*;
 use ows_ui::{
+    Sides,
     formatted::formatted,
     parts::{Worded, glyph, small_button, small_input},
 };
@@ -318,7 +319,7 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
                         .flex_wrap()
                         .gap(px(6.))
                         .when(step.target_kind != "user" || people.is_empty(), |row| {
-                            row.child(div().child(label))
+                            row.child(div().says(label))
                         })
                         .children(people.into_iter().map(|one| chip("asked", one, 18.))),
                 )
@@ -326,7 +327,7 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
                     div()
                         .flex_none()
                         .text_color(ink)
-                        .child(cx.text(&format!("drive.approvals.step.{}", step.decision))),
+                        .says(cx.text(&format!("drive.approvals.step.{}", step.decision))),
                 ),
         )
         .children(behalf.into_iter().enumerate().map(|(at, (one, other))| {

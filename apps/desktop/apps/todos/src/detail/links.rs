@@ -5,7 +5,7 @@ use super::Detail;
 use gpui::{Context, Div, prelude::*, px};
 use ows_api::drive::{FileList, FileListInput};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, Workspace,
+    Calls, Named, Paints, Route, Sides, Words, Workspace,
     drive::file_line,
     kind, open,
     parts::{column, row, symbol},
@@ -95,14 +95,14 @@ impl Detail {
                     .gap(px(6.))
                     .text_color(paint.on_surface_variant)
                     .child(symbol("lock").size(px(18.)))
-                    .child(cx.text("todos.restricted"))
+                    .says(cx.text("todos.restricted"))
                     .named("restricted")
                     .into_any_element(),
             };
             Some(line)
         });
         let lines: Vec<_> = lines.collect();
-        (!lines.is_empty()).then(|| column().items_start().gap(px(4.)).children(lines))
+        (!lines.is_empty()).then(|| column().items_to_start().gap(px(4.)).children(lines))
     }
 }
 

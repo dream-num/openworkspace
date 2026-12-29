@@ -22,7 +22,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, Words, Workspace,
+    Answer, Calls, Named, Paints, Route, Sides, Words, Workspace,
     fields::problem,
     kind::mark,
     open_link,
@@ -335,10 +335,10 @@ impl Answers {
         let said = comment.filter(|comment| !comment.text.is_empty());
         let said = said.map(|comment| {
             div()
-                .pl(px(10.))
-                .border_l_2()
+                .ps(px(10.))
+                .border_s(px(2.))
                 .border_color(paint.outline_variant)
-                .child(comment.text.clone())
+                .says(comment.text.clone())
         });
         let answers = comment.and_then(|comment| {
             if comment.resolved {
@@ -347,7 +347,7 @@ impl Answers {
             comment.may_answer.then(|| self.reply_to_comment(cx))
         });
         column()
-            .items_start()
+            .items_to_start()
             .gap(px(8.))
             .child(open)
             .children(said)
@@ -457,7 +457,7 @@ impl Render for Answers {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .child(title.clone())
+                    .says(title.clone())
                     .children(finish)
                     .children(done)
                     .into_any_element()

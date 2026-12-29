@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Pressed, column, field, glyph, icon_button, input, quiet, row},
     pick::choice_field,
     written::seeks,
@@ -163,7 +163,7 @@ impl Chooser {
                 .id("no-match")
                 .role(Role::Status)
                 .py(px(12.))
-                .child(cx.text("approvals.chooser.noMatch"))
+                .says(cx.text("approvals.chooser.noMatch"))
                 .into_any_element();
         }
         let (favorites, recent) = (draft::favorites(cx), draft::recent(cx));
@@ -197,7 +197,7 @@ impl Chooser {
                 .text_size(px(15.))
                 .line_height(px(22.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(cx.text(title));
+                .says(cx.text(title));
             column()
                 .gap(px(10.))
                 .child(title)

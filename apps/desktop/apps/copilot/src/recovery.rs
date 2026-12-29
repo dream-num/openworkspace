@@ -14,7 +14,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     parts::{button, column},
 };
 
@@ -78,7 +78,7 @@ impl Talk {
                 .text_size(px(13.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(words)
+                .says(words)
         };
         let Some(issue) = &run.recovery else {
             let mut steps = turn.steps();
@@ -113,16 +113,16 @@ impl Talk {
                 .named("check-original")
         });
         let state = state.flatten();
-        let state = state.map(|state| div().child(cx.text(&format!("copilot.recovery.{state}"))));
+        let state = state.map(|state| div().says(cx.text(&format!("copilot.recovery.{state}"))));
         let notice = column()
             .id("recovery")
             .role(Role::Status)
             .relative()
-            .items_start()
+            .items_to_start()
             .gap(px(6.))
             .px(px(12.))
             .py(px(4.))
-            .border_l(px(3.))
+            .border_s(px(3.))
             .border_color(paint.outline)
             .text_size(px(13.))
             .line_height(px(20.))
@@ -131,7 +131,7 @@ impl Talk {
                 div()
                     .font_weight(FontWeight::BOLD)
                     .text_color(paint.on_surface)
-                    .child(cx.text(title)),
+                    .says(cx.text(title)),
             )
             .child(div().child(advice(issue, cx)))
             .children(check.map(|check| div().mt(px(4.)).child(check)))

@@ -4,7 +4,7 @@
 use gpui::{App, SharedString};
 use jiff::{ToSpan, civil::Date};
 use ows_api::todos::item_list::Item;
-use ows_ui::{Language, When, Words};
+use ows_ui::{When, Words, when::Form};
 use std::cmp::Ordering;
 
 /// How far "the next days" reach.
@@ -158,18 +158,11 @@ pub fn day(date: Date, today: Date, long: bool, cx: &App) -> SharedString {
         1 => return cx.text("todos.desk.tomorrow"),
         _ => {}
     }
-    let near = (2..DAYS as i32).contains(&days);
-    match (cx.language(), near) {
-        (Language::English, true) if long => date.strftime("%A").to_string(),
-        (Language::Chinese, true) if long => {
-            let letter = cx.clock().weekday(date.weekday(), true);
-            format!("\u{661f}\u{671f}{letter}")
-        }
-        (_, true) => cx.clock().weekday(date.weekday(), false),
-        (Language::English, false) => date.strftime("%b %-d").to_string(),
-        (Language::Chinese, false) => {
-            format!("{}\u{6708}{}\u{65e5}", date.month(), date.day())
-        }
+    let clock = cx.clock();
+    match (2..DAYS as i32).contains(&days) {
+        true if long => clock.weekday_name(date.weekday()),
+        true => clock.weekday(date.weekday(), false),
+        false => clock.say(date, Form::Day),
     }
     .into()
 }

@@ -1,5 +1,5 @@
 {
-  "web.back": "Go back",
+  "web.back": "Back",
   "web.browser": "Open in the browser",
   "web.ended": "The page stopped. What was saved is in the workspace.",
   "web.find": "Find on this page",
@@ -12,7 +12,7 @@
   "web.leave.title": "Leave without saving?",
   "web.notSaved": "{name} could not be saved.",
   "web.offline": "The workspace cannot be reached right now.",
-  "web.opening": "Opening",
+  "web.opening": "Opening…",
   "web.other": "The page could not be opened.",
   "web.saved": "Saved {name}",
   "web.saving": "Saving your changes",

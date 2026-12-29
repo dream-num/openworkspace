@@ -20,7 +20,7 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, MEDIUM, Named, Off, Paints, Route, When, Words, Workspace,
+    Calls, MEDIUM, Named, Off, Paints, Route, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     open,
     parts::{Ask, Pressed, column, field, input, pointed, quiet, row, toast, toast_problem},
@@ -432,7 +432,7 @@ impl Form {
         });
         let more = makes_group.then(|| {
             column()
-                .pl(px(26.))
+                .ps(px(26.))
                 .gap(px(16.))
                 .child(muted(cx.text("projects.collab.teamHint"), cx))
                 .children(chat)
@@ -538,7 +538,7 @@ fn after(missed: &groups::Failure, name: &str, window: &mut Window, cx: &mut App
                 column()
                     .relative()
                     .gap(px(14.))
-                    .child(cx.text("projects.form.setup"))
+                    .says(cx.text("projects.form.setup"))
                     .child(div().text_color(cx.paint().error).child(missed.clone()))
                     .named("project-setup")
                     .into_any_element()
@@ -624,7 +624,7 @@ impl Render for Form {
             div()
                 .relative()
                 .text_color(cx.paint().error)
-                .child(problem)
+                .says(problem)
                 .named("project-problem")
         });
         let more = self.of.is_none().then(|| {
@@ -633,7 +633,7 @@ impl Render for Form {
             let owner = crate::bits::whose("owner", (&me.id, &me.name), picture, 24., cx);
             let owner = row()
                 .gap(px(12.))
-                .child(cx.text("projects.team.owner"))
+                .says(cx.text("projects.team.owner"))
                 .child(owner);
             let calendar = Workspace::of(cx).has("calendar");
             let calendar = calendar.then(|| muted(cx.text("projects.form.calendar"), cx));
@@ -664,7 +664,7 @@ impl Render for Form {
         let form = column()
             .max_h(room.max(px(280.)))
             .overflow_y_scrollbar()
-            .pr(px(6.))
+            .pe(px(6.))
             .gap(px(16.))
             .child(title)
             .children(self.template.clone())

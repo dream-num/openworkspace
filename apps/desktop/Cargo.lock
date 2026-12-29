@@ -6487,6 +6487,7 @@ version = "0.1.0"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.23.1",
+ "flate2",
  "getrandom 0.4.4",
  "keyring-core",
  "ows-api",
@@ -6554,6 +6555,7 @@ dependencies = [
  "gpui",
  "gpui-component",
  "image",
+ "jiff 1.1.1",
  "ows-api",
  "ows-shell",
  "ows-ui",

@@ -4,7 +4,7 @@
 use gpui::{App, Div, SharedString, div, prelude::*, px};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{column, quiet, row},
 };
 
@@ -67,7 +67,7 @@ pub fn checklist(goal: &Project, cx: &App) -> Div {
             .text_size(px(13.))
             .line_height(px(18.))
             .text_color(paint.on_surface_variant)
-            .child(cx.text("projects.links.historyPeople"))
+            .says(cx.text("projects.links.historyPeople"))
             .children(people)
     });
     let counts = PARTS.iter().zip(Counts::of(goal).0);
@@ -79,7 +79,7 @@ pub fn checklist(goal: &Project, cx: &App) -> Div {
                 .gap(px(3.))
                 .border_b_1()
                 .border_color(paint.outline_variant)
-                .child(cx.text(&format!("projects.panel.check.{id}")))
+                .says(cx.text(&format!("projects.panel.check.{id}")))
                 .child(quiet(
                     cx.text_with("projects.panel.precedent", &[("count", count.into())]),
                     cx,
@@ -100,7 +100,7 @@ pub fn checklist(goal: &Project, cx: &App) -> Div {
                 .text_size(px(16.))
                 .line_height(px(22.))
                 .font_weight(MEDIUM)
-                .child(title),
+                .says(title),
         )
         .children(people)
         .children(lines)

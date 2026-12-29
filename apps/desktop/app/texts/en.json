@@ -54,7 +54,7 @@
   "local.fetches": "Download",
   "local.get": "Download and start",
   "local.keeps": "Delete it",
-  "local.keeps.where": "Any time in Settings › This computer",
+  "local.keeps.where": "Any time in Settings › On this computer",
   "local.lead": "Sets up a workspace on this computer, filled with a sample company. Everything stays here, and only this computer can open it.",
   "local.lead.again": "Your content from before is still here and opens again.",
   "local.makes": "Getting your workspace ready",

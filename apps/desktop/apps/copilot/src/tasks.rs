@@ -18,7 +18,7 @@ use ows_api::copilot::{
     agent_wake::{Failure, Resource},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, Route, Sides, When, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, note},
     open,
@@ -100,20 +100,20 @@ fn first_check(read: &Standing, cx: &mut Context<Board<Tasks>>) -> Option<AnyEle
         settings.worded(cx.text("copilot.work.firstCheckSettings")),
         cx,
     )
-    .ml(px(-12.))
+    .ms(px(-12.))
     .on_click(|_, window, cx| open(Route::of(["agent", "background"]), window, cx))
     .named("first-check-settings");
     let words = column()
         .flex_1()
         .min_w(px(280.))
-        .items_start()
+        .items_to_start()
         .child(title("copilot.work.firstCheck", 0, cx))
         .child(
             div()
                 .my(px(4.))
                 .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
-                .child(cx.text("copilot.work.firstCheckBody")),
+                .says(cx.text("copilot.work.firstCheckBody")),
         )
         .child(settings);
     let got_it = tonal(button("got-it").label(cx.text("copilot.work.gotIt")), cx)
@@ -136,11 +136,11 @@ fn first_check(read: &Standing, cx: &mut Context<Board<Tasks>>) -> Option<AnyEle
             symbol("auto_awesome-fill")
                 .size(px(24.))
                 .flex_none()
-                .self_start()
+                .self_to_start()
                 .text_color(paint.primary),
         )
         .child(words)
-        .child(div().relative().flex_none().ml_auto().child(got_it));
+        .child(div().relative().flex_none().ms_auto().child(got_it));
     Some(card.named("first-check").into_any_element())
 }
 
@@ -232,7 +232,7 @@ impl Sheet for Tasks {
                         .flex_1()
                         .min_w(px(200.))
                         .text_color(cx.paint().on_surface_variant)
-                        .child(cx.text("copilot.work.nothingNow")),
+                        .says(cx.text("copilot.work.nothingNow")),
                 ),
             false => part("copilot.work.now", now, cx),
         });
@@ -304,14 +304,14 @@ fn title(words: &str, count: usize, cx: &App) -> Div {
             .bg(paint.primary)
             .text_color(paint.on_primary)
             .text_size(px(12.))
-            .child(count.to_string())
+            .says(count.to_string())
     });
     row()
         .gap(px(8.))
         .text_size(px(16.))
         .line_height(px(24.))
         .font_weight(MEDIUM)
-        .child(cx.text(words))
+        .says(cx.text(words))
         .children(count)
 }
 fn part(words: &str, lines: Vec<AnyElement>, cx: &App) -> Div {
@@ -339,7 +339,7 @@ fn said(words: impl Into<SharedString>, under: Option<String>, cx: &App) -> Div 
         .min_w(px(200.))
         .gap(px(4.))
         .line_height(px(20.))
-        .child(words.into())
+        .says(words.into())
         .children(under.map(|under| detail(under, cx).line_height(px(20.))))
 }
 
@@ -425,7 +425,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         .text_color(ink)
         .text_size(px(12.))
         .font_weight(MEDIUM)
-        .child(cx.text(&format!("copilot.work.state.{standing}")))
+        .says(cx.text(&format!("copilot.work.state.{standing}")))
         .named(format!("standing {standing}"));
     let state = row()
         .flex_wrap()
@@ -437,7 +437,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         .child(
             div()
                 .max_w_full()
-                .child(cx.text_with(&reason(status), &name)),
+                .says(cx.text_with(&reason(status), &name)),
         );
     row()
         .w_full()
@@ -456,7 +456,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
                     div()
                         .text_size(px(22.))
                         .line_height(px(28.))
-                        .child(agent.name.clone()),
+                        .says(agent.name.clone()),
                 )
                 .child(state)
                 .children(next),

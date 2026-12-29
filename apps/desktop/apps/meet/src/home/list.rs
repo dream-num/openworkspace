@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::meet::meeting_get::Meeting;
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words, open,
+    Loaded, Named, Paints, Route, Sides, When, Words, open,
     parts::{
         Worded, chip, column, empty, failed, icon_button, menu_item, quiet, row, small_button,
         symbol, waiting_rows,
@@ -177,7 +177,7 @@ impl Home {
                         div()
                             .font_weight(ows_ui::MEDIUM)
                             .when(over && !runs, |time| time.text_color(soft))
-                            .child(time),
+                            .says(time),
                     )
                     .children(until.map(small)),
             )

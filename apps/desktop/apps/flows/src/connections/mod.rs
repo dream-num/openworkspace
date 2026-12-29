@@ -21,7 +21,7 @@ use ows_api::automation::{
     DatanodeListInput, connection_list::Connection, connector_list::Connector, datanode_list::Node,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open, open_link,
+    Calls, Loaded, Named, Paints, Route, Sides, Words, open, open_link,
     parts::{
         Ask, Worded, bare, button, chip, column, confirm, failed, field, large, quiet, row,
         small_button, toast_problem, waiting_rows,
@@ -52,7 +52,7 @@ pub fn manage(window: &mut Window, cx: &mut App) -> Entity<Connections> {
             .on_click(|_, window, cx| window.close_dialog(cx));
         ows_ui::parts::framed(dialog, cx.text("flows.connectors.title"), 672.)
             .child(shown.clone())
-            .child(row().justify_end().child(close.named("close-accounts")))
+            .child(row().justify_to_end().child(close.named("close-accounts")))
     });
     view
 }
@@ -449,7 +449,7 @@ impl Connections {
             div()
                 .text_color(paint.on_surface_variant)
                 .when(bad, |line| line.text_color(paint.error))
-                .child(said),
+                .says(said),
         );
         let reason = own.and_then(|connection| connection.reason.clone());
         let operations = connector.operations.iter().map(|operation| {
@@ -470,16 +470,16 @@ impl Connections {
             let name = name.unwrap_or_else(|| operation.name.clone());
             row()
                 .gap(px(6.))
-                .child(div().font_family("Menlo").text_size(px(12.)).child(name))
+                .child(div().font_family("Menlo").text_size(px(12.)).says(name))
                 .child(chip(cx.text(words), ground, ink))
         });
         let part = |id: &str| {
-            let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
+            let title = div().font_weight(ows_ui::MEDIUM).says(cx.text(id));
             band(cx).child(title)
         };
         let operations =
             part("flows.connectors.operations").child(if connector.operations.is_empty() {
-                div().child(cx.text("flows.connectors.noOperations"))
+                div().says(cx.text("flows.connectors.noOperations"))
             } else {
                 row().flex_wrap().gap(px(8.)).children(operations)
             });
@@ -501,7 +501,7 @@ impl Connections {
         framed(cx)
             .child(head)
             .children(
-                reason.map(|reason| band(cx).text_color(paint.on_surface_variant).child(reason)),
+                reason.map(|reason| band(cx).text_color(paint.on_surface_variant).says(reason)),
             )
             .child(operations)
             .children(uses)
@@ -514,7 +514,7 @@ impl Connections {
                 self.checked
                     .get(&connector.id)
                     .cloned()
-                    .map(|said| band(cx).child(said).named("checked")),
+                    .map(|said| band(cx).says(said).named("checked")),
             )
             .child(self.actions(connector, cx))
             .named(format!("connector {}", connector.name))
@@ -604,7 +604,7 @@ fn section(title: SharedString) -> Div {
         .text_size(px(18.))
         .line_height(px(24.))
         .font_weight(ows_ui::MEDIUM)
-        .child(title);
+        .says(title);
     column().gap(px(12.)).child(title)
 }
 
@@ -628,7 +628,7 @@ fn heading(icon: AnyElement, name: SharedString) -> Heading {
                 .pb(px(4.))
                 .text_size(px(22.))
                 .line_height(px(28.))
-                .child(name),
+                .says(name),
         ),
     }
 }
@@ -672,7 +672,7 @@ fn band(cx: &App) -> Div {
 fn acts(cx: &App) -> Div {
     row()
         .flex_wrap()
-        .justify_end()
+        .justify_to_end()
         .gap(px(8.))
         .px(px(16.))
         .py(px(8.))
@@ -717,7 +717,7 @@ impl Render for Connections {
             .text_size(px(16.))
             .line_height(px(24.))
             .text_color(cx.paint().on_surface_variant)
-            .child(cx.text("flows.connectors.lead"));
+            .says(cx.text("flows.connectors.lead"));
         let shown = move |body: Div, cx: &mut Context<Self>| {
             if open_tab != ALL {
                 return place(title, Some(column().child(lead).child(tabs)), body, cx);

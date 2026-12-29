@@ -310,7 +310,7 @@ fn correcting(style: Style) {
 fn own(style: Style, name: &str) -> Option<String> {
     let mark = match style.1 {
         Language::Chinese => "Zh",
-        Language::English => "En",
+        _ => "En",
     };
     prepared(&format!("{name}{mark}"))
 }

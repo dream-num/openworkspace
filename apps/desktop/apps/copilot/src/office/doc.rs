@@ -23,7 +23,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words,
+    MEDIUM, Named, Paints, Sides, Words,
     board::{press, press_first, press_said},
     drive::ask_files,
     parts::{Parts, column, glyph, row},
@@ -48,9 +48,9 @@ fn read(blocks: &[Block2]) -> Vec<AnyElement> {
             ("heading", _) => div()
                 .mt(px(4.))
                 .font_weight(MEDIUM)
-                .child(words)
+                .says(words)
                 .into_any_element(),
-            _ => div().child(words).into_any_element(),
+            _ => div().says(words).into_any_element(),
         }
     });
     blocks.collect()

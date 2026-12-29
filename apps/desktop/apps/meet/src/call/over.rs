@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_calls::local::{Control, Held};
 use ows_ui::{
-    Calls as _, Named, News, Paints, Words, Workspace, enter, open,
+    Calls as _, Named, News, Paints, Sides, Words, Workspace, enter, open,
     parts::{button, column, glyph, row, toast_problem},
     people::person,
     voice::cues::{Cue, Cues, ring},
@@ -251,14 +251,14 @@ impl Over {
                                     .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(name)),
                             )
-                            .child(div().text_color(paint.on_surface_variant).child(title)),
+                            .child(div().text_color(paint.on_surface_variant).says(title)),
                     ),
             )
             .child(
                 row()
                     .gap(px(8.))
                     .child(
-                        div().relative().flex_1().flex().child(
+                        div().relative().flex_1().along().child(
                             answers(
                                 "decline",
                                 "call",
@@ -273,7 +273,7 @@ impl Over {
                         ),
                     )
                     .child(
-                        div().relative().flex_1().flex().child(
+                        div().relative().flex_1().along().child(
                             answers(
                                 "accept",
                                 "videocam",
@@ -351,7 +351,7 @@ impl Over {
                         div()
                             .text_size(px(12.))
                             .text_color(paint.on_surface_variant)
-                            .child(cx.text("meet.waiting.title"))
+                            .says(cx.text("meet.waiting.title"))
                     })),
             )
             .children((!waits).then_some(microphone))

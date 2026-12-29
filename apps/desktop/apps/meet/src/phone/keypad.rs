@@ -5,7 +5,7 @@ use crate::call::look::filled;
 use gpui::{Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::Button;
 use ows_ui::{
-    Named, Words,
+    Named, Sides, Words,
     palette::Paint,
     parts::{button, column, row},
     tip::Tip,
@@ -87,7 +87,7 @@ pub fn keys(
                         div()
                             .text_size(px(large))
                             .line_height(px(measure.key * 0.44))
-                            .child(shown),
+                            .says(shown),
                     )
                     .when(sign != '*' && sign != '#', |face| {
                         face.child(

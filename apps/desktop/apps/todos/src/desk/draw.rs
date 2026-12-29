@@ -14,7 +14,7 @@ use gpui_component::{
     menu::DropdownMenu,
 };
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Words,
+    Loaded, MEDIUM, Named, Paints, Sides, Words,
     desk::{
         Act, Size, Tints, act, body, empty, head, mixed, note, problem, rings, says, text, title,
         u, waits,
@@ -194,7 +194,7 @@ impl Tasks {
                         .child(note(more, 1, tints)),
                 )
             });
-        div().flex().flex_1().min_h_0().child(whole.named("tasks"))
+        div().along().flex_1().min_h_0().child(whole.named("tasks"))
     }
 
     fn draw_small(
@@ -268,7 +268,7 @@ impl Tasks {
             .min_h(u(if compact { 8. } else { 36. }))
             .gap(u(12.))
             .children(row_of)
-            .children(shift.map(|shift| div().flex_none().ml_auto().child(shift)));
+            .children(shift.map(|shift| div().flex_none().ms_auto().child(shift)));
         vec![top.into_any_element(), foot.into_any_element()]
     }
     /// The one thing to do, with a large circle that shows what a press does.
@@ -304,12 +304,12 @@ impl Tasks {
             )
             .children(due.map(|due| due.mt(u(5.))));
         div()
-            .flex()
+            .along()
             .flex_1()
             .min_h_0()
             .map(|place| {
                 if compact {
-                    place.flex_col().items_start().gap(u(8.))
+                    place.flex_col().items_to_start().gap(u(8.))
                 } else {
                     place.items_start().gap(u(14.))
                 }

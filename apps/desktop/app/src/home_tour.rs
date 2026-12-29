@@ -228,6 +228,130 @@ fn without_a_network() {
     drop(home);
 }
 
+/// The first pages of the apps in the languages of `OWS_LANGUAGES`, or in each that comes from the workspace. None of
+/// them may show a text in English for want of a translation.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn in_every_language() {
+    let chosen = std::env::var("OWS_LANGUAGES").ok();
+    let is_chosen = |language: &Language| match &chosen {
+        Some(tags) => tags.split(' ').any(|tag| tag == language.tag()),
+        None => !language.is_brought(),
+    };
+    for language in Language::ALL.into_iter().filter(is_chosen) {
+        let (look, size) = ("clear:light", (1280., 800.));
+        let name = format!("speaks-{}", language.tag());
+        let all = crate::apps::all();
+        let Some(mut tour) = ows_shell::testing::tour(&name, look, language, size, all) else {
+            return;
+        };
+        // The names in a flow are read once Flows is opened, and stand in English for as long as that takes.
+        tour.update(|window, cx| ows_ui::open(Route::of(["flows"]), window, cx));
+        tour.until("the names", |_| {
+            let is_there = language.is_brought() || ows_ui::texts::learned(language, "names");
+            is_there.then_some(())
+        });
+        tour.pass(std::time::Duration::from_millis(500));
+        drop(ows_ui::texts::foreign());
+        for (place, route) in [
+            ("workbench", Route::of(["workbench"])),
+            ("chat", Route::of(["chat"])),
+            ("calendar", Route::of(["calendar"])),
+            ("todos", Route::of(["tasks"])),
+            ("drive", Route::of(["drive"])),
+            ("mail", Route::of(["mail"])),
+            ("approvals", Route::of(["approvals"])),
+            ("projects", Route::of(["projects"])),
+            ("forms", Route::of(["forms"])),
+            ("sites", Route::of(["sites"])),
+            ("studio", Route::of(["flows"])),
+            ("library", Route::of(["flows", "catalog"])),
+            ("secretary", Route::of(["copilot"])),
+            ("sheets", Route::of(["sheet"])),
+            ("contacts", Route::of(["contacts"])),
+            ("agents", Route::of(["agents"])),
+            ("settings", Route::of(["settings", "language"])),
+        ] {
+            tour.update(|window, cx| ows_ui::open(route, window, cx));
+            tour.pass(std::time::Duration::from_millis(1200));
+            tour.shot(place);
+        }
+        let mut foreign = ows_ui::texts::foreign();
+        // The words of the old templates, which a small picture of a file is drawn from, are in the client's own
+        // languages alone.
+        foreign.retain(|id| !id.starts_with("office.sample."));
+        assert!(foreign.is_empty(), "{language:?} lacks {foreign:?}");
+    }
+}
+
+/// A language that the client does not bring along comes from the workspace, and stays when the network goes.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn a_language_comes_from_the_workspace() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let relay = Relay::to(address.strip_prefix("http://").expect("without encryption"));
+    let session = ows_client::testing::session(relay.address.clone(), &cookie);
+    let store = Store::in_memory();
+    // Nobody chose a language, whatever a walk that stopped on its way left.
+    let client = ows_client::Client::default();
+    let api = ows_client::Api::new(&client, relay.address.clone(), Some(&session), "en-US");
+    let mine = api.call_value("localization.preferences.get", &serde_json::json!({}));
+    let locale = &mine.expect("the workspace answers")["preferences"]["uiLocale"];
+    if !locale["own"].is_null() {
+        let version = &locale["version"];
+        let choice = serde_json::json!({ "expectedVersions": { "uiLocale": version } });
+        api.call_value("localization.preferences.reset", &choice)
+            .expect("a choice can be given back");
+    }
+    let vault = signed_in(session, &store);
+    store.choose("computerOffered", &true);
+    let (mut tour, home) = open("language", Language::English, &vault, &store);
+    tour.wait("online");
+    let settings = |tour: &mut Tour| {
+        let place = Route::of(["settings", "language"]);
+        tour.update(|window, cx| ows_ui::open(place, window, cx));
+        tour.wait("save-region");
+    };
+    settings(&mut tour);
+    tour.click("language");
+    tour.shot("1-all-languages");
+    tour.click(&format!("choose {}", Language::Japanese.name()));
+
+    // Nothing answers: everything stays as it is, and the person can try again.
+    relay.cut();
+    tour.wait("offline");
+    tour.click("save-region");
+    tour.wait("language-again");
+    assert_eq!(tour.update(|_, cx| cx.language()), Language::English);
+    tour.shot("2-not-to-be-had");
+    relay.mend();
+    tour.wait("online");
+    tour.click("language-again");
+    tour.until("Japanese", |cx| {
+        (cx.language() == Language::Japanese).then_some(())
+    });
+    tour.wait("save-region");
+    tour.shot("3-japanese");
+
+    // It was kept on this computer: a start without a network speaks it.
+    relay.cut();
+    drop((tour, home));
+    let (mut tour, home) = open("language-kept", Language::English, &vault, &store);
+    tour.wait("offline");
+    assert_eq!(tour.update(|_, cx| cx.language()), Language::Japanese);
+    tour.shot("4-without-a-network");
+    relay.mend();
+    tour.wait("online");
+    settings(&mut tour);
+    tour.click("inherit uiLocale");
+    tour.until("English", |cx| {
+        (cx.language() == Language::English).then_some(())
+    });
+    drop(home);
+}
+
 /// Someone who belongs to two organizations, or to one while another invites them. They end where they began.
 #[test]
 #[ignore = "needs a person of two organizations"]

@@ -19,8 +19,9 @@ use ows_api::projects::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     checkbox::Checkbox,
+    flow::Rich,
     parts::{Worded, bare, button, column, pointed, quiet, row, small_button},
     pick::choice_button,
 };
@@ -124,7 +125,7 @@ pub fn health(state: &str, cx: &App) -> Div {
         .text_size(px(13.))
         .line_height(px(20.))
         .font_weight(MEDIUM)
-        .child(cx.text(&format!("projects.updates.{state}")))
+        .says(cx.text(&format!("projects.updates.{state}")))
 }
 /// What comes next or what helps, after its name.
 fn more_said(label: &str, words: Option<&String>, cx: &App) -> Option<Div> {
@@ -135,7 +136,7 @@ fn more_said(label: &str, words: Option<&String>, cx: &App) -> Option<Div> {
         font_weight: Some(FontWeight::BOLD),
         ..Default::default()
     };
-    let text = gpui::StyledText::new(text).with_highlights([(0..label.len(), name)]);
+    let text = Rich::new(text).with_highlights([(0..label.len(), name)]);
     Some(div().line_height(px(22.)).child(text))
 }
 
@@ -487,7 +488,7 @@ impl Pulse {
                 .min_w(px(220.))
                 .gap(px(4.))
                 .text_size(px(13.))
-                .child(cx.text("projects.collab.changed"))
+                .says(cx.text("projects.collab.changed"))
                 .child(quiet(Self::automatic(goal, &tally, cx), cx))
                 .child(quiet(
                     cx.text_with("projects.collab.openBreakdown", &counts),
@@ -511,7 +512,7 @@ impl Pulse {
             };
             row().child(
                 bare(small_button("draft-progress"), cx)
-                    .ml(px(-10.))
+                    .ms(px(-10.))
                     .worded(cx.text(words))
                     .disabled(self.is_busy || is_stale || !is_ready)
                     .on_click(cx.listener(|this, _, window, cx| this.assist(window, cx)))
@@ -540,9 +541,9 @@ impl Pulse {
                 .child(
                     div()
                         .font_weight(FontWeight::BOLD)
-                        .child(cx.text("projects.collab.reviewRisk")),
+                        .says(cx.text("projects.collab.reviewRisk")),
                 )
-                .child(words)
+                .says(words)
         });
         let state = self.state(goal, &tally, cx);
         let mut choices = HEALTH
@@ -594,7 +595,7 @@ impl Pulse {
             )
             .children(warning)
             .child(acts)
-            .children(error.map(|error| div().text_color(paint.error).child(error)))
+            .children(error.map(|error| div().text_color(paint.error).says(error)))
             .named("writing-progress")
     }
     fn draw_shared(&self, goal: &Project, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -609,7 +610,7 @@ impl Pulse {
             .border_t_1()
             .border_color(paint.outline_variant)
             .font_weight(MEDIUM)
-            .child(cx.text("projects.collab.shared"));
+            .says(cx.text("projects.collab.shared"));
         let mut parts = vec![title.into_any_element()];
         let people = people_of(goal);
         let shown = if self.is_whole { all.len() } else { 1 };
@@ -646,7 +647,7 @@ impl Pulse {
                         .border_color(paint.outline_variant)
                 })
                 .child(about)
-                .child(div().line_height(px(22.)).child(one.text.clone()))
+                .child(div().line_height(px(22.)).says(one.text.clone()))
                 .children(more_said("projects.summary.next", one.next.as_ref(), cx))
                 .children(more_said("projects.updates.help", one.help.as_ref(), cx))
                 .named(format!("shared {at}"));
@@ -659,7 +660,7 @@ impl Pulse {
                 "projects.collab.all"
             };
             let all = bare(small_button("all-shared"), cx)
-                .ml(px(-10.))
+                .ms(px(-10.))
                 .worded(cx.text(words))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.is_whole = !this.is_whole;
@@ -703,7 +704,7 @@ fn warned(cx: &App) -> Div {
         .text_size(px(13.))
         .rounded(px(10.))
         .bg(paint.surface_container_low)
-        .border_l_3()
+        .border_s(px(3.))
         .border_color(paint.warning)
 }
 /// The frame of what is told about the project beside its work.
@@ -732,7 +733,7 @@ impl Render for Pulse {
             .text_size(px(16.))
             .line_height(px(24.))
             .font_weight(MEDIUM)
-            .child(cx.text("projects.collab.progress"));
+            .says(cx.text("projects.collab.progress"));
         let head = row()
             .flex_wrap()
             .justify_between()
@@ -823,7 +824,7 @@ fn draw_published(one: &progress_get::Update, cx: &App) -> Div {
                 .child(health(&one.health, cx))
                 .child(quiet(when, cx).text_size(px(13.))),
         )
-        .child(div().line_height(px(22.)).child(one.text.clone()))
+        .child(div().line_height(px(22.)).says(one.text.clone()))
         .children(more_said("projects.summary.next", one.next.as_ref(), cx))
         .children(more_said("projects.updates.help", one.help.as_ref(), cx))
 }
@@ -835,7 +836,7 @@ impl Render for Published {
                 return div()
                     .relative()
                     .text_color(cx.paint().error)
-                    .child(cx.text("projects.panel.unavailable"))
+                    .says(cx.text("projects.panel.unavailable"))
                     .named("project-closed")
                     .into_any_element();
             }
@@ -845,11 +846,9 @@ impl Render for Published {
         let updates = updates
             .map(|one| draw_published(one, cx))
             .collect::<Vec<_>>();
-        let none = updates.is_empty().then(|| {
-            div()
-                .mt(px(8.))
-                .child(cx.text("projects.updates.noUpdates"))
-        });
+        let none = updates
+            .is_empty()
+            .then(|| div().mt(px(8.)).says(cx.text("projects.updates.noUpdates")));
         framed(cx)
             .w_full()
             .max_w(px(720.))
@@ -862,7 +861,7 @@ impl Render for Published {
                     .text_size(px(26.))
                     .line_height(px(34.))
                     .font_weight(FontWeight::BOLD)
-                    .child(shown.title.clone()),
+                    .says(shown.title.clone()),
             )
             .children(none)
             .children(updates)

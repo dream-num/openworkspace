@@ -8,7 +8,7 @@ use gpui::{
 };
 use ows_api::copilot::{run_read::Attachment, session_read::Turn as Run};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     cut::cut,
     kind,
     look::over,
@@ -83,8 +83,8 @@ fn given(file: &Attachment, window: &mut Window, cx: &mut App) -> AnyElement {
         .max_w(px(260.))
         .gap(px(10.))
         .py(px(8.))
-        .pl(px(10.))
-        .pr(px(14.))
+        .ps(px(10.))
+        .pe(px(14.))
         .rounded(px(12.))
         .border_1()
         .border_color(paint.outline_variant)
@@ -133,10 +133,14 @@ fn given(file: &Attachment, window: &mut Window, cx: &mut App) -> AnyElement {
 fn files(files: &[Attachment], window: &mut Window, cx: &mut App) -> Option<gpui::Div> {
     let files: Vec<_> = files.iter().map(|file| given(file, window, cx)).collect();
     (!files.is_empty()).then(|| {
-        let files = row().justify_end().flex_wrap().gap(px(8.)).children(files);
+        let files = row()
+            .justify_to_end()
+            .flex_wrap()
+            .gap(px(8.))
+            .children(files);
         row()
             .w_full()
-            .justify_end()
+            .justify_to_end()
             .child(files.max_w(relative(SHARE)))
     })
 }
@@ -267,7 +271,7 @@ pub fn broken(text: &str) -> Vec<&str> {
 fn token(name: &str, of: &Of, cx: &App) -> AnyElement {
     let paint = cx.paint();
     let (icon, ink) = match of {
-        Of::Project(_, Some(state)) => return div().child(state.clone()).into_any_element(),
+        Of::Project(_, Some(state)) => return div().says(state.clone()).into_any_element(),
         Of::Project(..) => ("folder_special", paint.primary),
         Of::Skill => ("menu_book", paint.tertiary),
     };
@@ -310,7 +314,7 @@ fn told(prompt: &str, names: &[(Range<usize>, Of)], cx: &App) -> gpui::Div {
                 lines.push(vec![]);
             }
             for part in broken(line) {
-                let part = div().child(part.to_owned()).into_any_element();
+                let part = div().says(part.to_owned()).into_any_element();
                 lines.last_mut().unwrap().push(part);
             }
         }
@@ -358,7 +362,7 @@ pub fn words(prompt: &str, run: Option<&Run>, cx: &App) -> AnyElement {
         .px(px(16.))
         .py(px(10.))
         .rounded(px(20.))
-        .rounded_br(px(4.))
+        .rounded_be(px(4.))
         .line_height(px(20.))
         .bg(paint.primary_container)
         .text_color(paint.on_primary_container)
@@ -376,7 +380,7 @@ pub fn pending(
     cx: &mut App,
 ) -> gpui::Div {
     let files = files(files_of, window, cx);
-    let line = row().w_full().justify_end();
+    let line = row().w_full().justify_to_end();
     let words = div().max_w(relative(SHARE)).child(words(prompt, None, cx));
     column()
         .gap(px(12.))
@@ -399,7 +403,7 @@ impl Talk {
         let line = row()
             .group("asked")
             .w_full()
-            .justify_end()
+            .justify_to_end()
             .items_end()
             .gap(px(4.))
             .child(over)

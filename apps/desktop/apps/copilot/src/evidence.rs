@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{Sizable, spinner::Spinner};
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, When, Words, open,
+    Calls, MEDIUM, Named, Paints, Route, Sides, When, Words, open,
     parts::{column, row},
 };
 use serde_json::{Value, json};
@@ -72,7 +72,7 @@ impl Render for Evidence {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let known = match &self.known {
             Some(Some(known)) => known,
-            Some(None) => return div().child(cx.text("copilot.work.sourceUnavailable")),
+            Some(None) => return div().says(cx.text("copilot.work.sourceUnavailable")),
             None => return row().child(Spinner::new().small()),
         };
         let say = |id: &str, name: &'static str, value: &Option<String>| {
@@ -103,7 +103,7 @@ impl Render for Evidence {
             .p(px(12.))
             .rounded(px(8.))
             .bg(cx.paint().surface_container_low)
-            .child(div().font_weight(MEDIUM).child(known.name.clone()))
+            .child(div().font_weight(MEDIUM).says(known.name.clone()))
             .children(
                 under
                     .into_iter()

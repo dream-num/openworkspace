@@ -23,7 +23,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, dialog::DialogEntrance};
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     parts::{bare, button, column, icon_button, row, symbol, waiting},
     share::{Action, Delivery, Shared, delivery, dialog_ground, manage},
     written::{self, Keeps},
@@ -232,7 +232,7 @@ impl Sheet {
                     .font_weight(FontWeight::BOLD)
                     .line_clamp(2)
                     .text_ellipsis()
-                    .child(title)
+                    .says(title)
                     .named("share-title"),
             )
             .children(settings)
@@ -259,7 +259,7 @@ impl Render for Sheet {
                         .relative()
                         .my(px(14.))
                         .text_color(cx.paint().on_surface_variant)
-                        .child(reason.clone())
+                        .says(reason.clone())
                         .named("problem"),
                 )
                 .child(

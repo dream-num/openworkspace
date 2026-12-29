@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::Disableable;
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Named, Paints, Route, Words,
+    Calls, Named, Paints, Route, Sides, Words,
     drive::ask_files,
     files, kind,
     look::over,
@@ -275,7 +275,7 @@ impl Materials {
         let day = day_of(request.created_at, cx);
         let what = match sum {
             Some((sum, currency)) => {
-                format!("{day} \u{b7} {}", money(sum, currency.as_deref(), cx))
+                format!("{day} \u{b7} {}", money(sum, currency.as_deref()))
             }
             None => day,
         };
@@ -373,7 +373,7 @@ fn draw_info(title: impl Into<SharedString>, about: Vec<String>, cx: &App) -> Di
         .flex_1()
         .min_w_0()
         .gap(px(3.))
-        .child(div().min_w_0().child(title.into()))
+        .child(div().min_w_0().says(title.into()))
         .children(about)
 }
 /// What kind of file it is. Drive has the words for the workspace's own kinds; any other is known by its ending.
@@ -404,7 +404,7 @@ impl Render for Materials {
                     .gap(px(6.))
                     .font_weight(ows_ui::MEDIUM)
                     .child(symbol(icon).size(px(18.)))
-                    .child(cx.text_with(label, &[("count", count.into())]));
+                    .says(cx.text_with(label, &[("count", count.into())]));
                 let beside = if roomy && !both && count > 1 { 2 } else { 1 };
                 let lines = div().grid().grid_cols(beside).gap(px(8.)).children(lines);
                 column().min_w_0().gap(px(8.)).child(title).child(lines)

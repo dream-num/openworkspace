@@ -7,7 +7,7 @@ use crate::{
 use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
 use gpui_component::{Selectable, scroll::ScrollableElement};
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Words,
+    Loaded, MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
     parts::{Pressed, column, failed, quiet, row, symbol, waiting_rows},
     pick::choice_button,
@@ -28,7 +28,7 @@ impl Graph {
                 .h(px(32.))
                 .px(px(14.))
                 .text_size(px(13.))
-                .child(cx.text(label))
+                .says(cx.text(label))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.list = list;
                     cx.notify();
@@ -179,7 +179,7 @@ impl Graph {
                 .h(px(32.))
                 .px(px(14.))
                 .text_size(px(13.))
-                .child(cx.text(label))
+                .says(cx.text(label))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.mode = mode;
                     this.arrange(cx);
@@ -301,7 +301,7 @@ impl Graph {
                         .child(words(kind)),
                 )
                 .child(words(one.to))
-                .child(div().ml(px(6.)).child(count))
+                .child(div().ms(px(6.)).says(count))
                 .named(format!("sum {id}"))
         });
         let all = all.collect::<Vec<_>>();
@@ -309,6 +309,7 @@ impl Graph {
             row()
                 .id("bundles")
                 .gap(px(8.))
+                .in_order()
                 .overflow_x_scroll()
                 .children(all)
                 .into_any_element(),
@@ -351,7 +352,7 @@ impl Graph {
                     div()
                         .max_w_full()
                         .font_weight(FontWeight::BOLD)
-                        .child(offer.title.clone()),
+                        .says(offer.title.clone()),
                 )
                 .children(
                     (offer.state == "archived")

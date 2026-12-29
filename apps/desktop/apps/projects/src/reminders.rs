@@ -13,7 +13,7 @@ use gpui_component::{
 use jiff::civil::Time;
 use ows_api::projects::{self as api, project_watch_list::Watch};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words,
     parts::{Worded, column, glyph, row, small_button, tiny_button},
     pick::{Day, choice_button, date_field, time_button},
 };
@@ -110,7 +110,9 @@ impl Reminders {
             .children(at.map(|at| div().text_size(px(13.)).child(on_day(at, cx))))
             .children(dismiss);
         item(cx)
-            .when(is_due, |item| item.border_l_4().border_color(paint.error))
+            .when(is_due, |item| {
+                item.border_s(px(4.)).border_color(paint.error)
+            })
             .child(top)
             .child(under)
             .named(format!("reminder {}", watch.condition_summary))
@@ -225,7 +227,7 @@ impl Reminders {
             .child(written(&form.words, "remind-words", is_busy, cx))
             .children(when)
             .children(time)
-            .child(row().justify_end().gap(px(8.)).child(cancel).child(add))
+            .child(row().justify_to_end().gap(px(8.)).child(cancel).child(add))
             .named("reminder-form")
     }
 }

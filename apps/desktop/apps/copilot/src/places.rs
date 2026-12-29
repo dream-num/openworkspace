@@ -15,7 +15,7 @@ use ows_api::copilot::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Calls, Loaded, Named, Words,
+    Calls, Loaded, Named, Sides, Words,
     board::{press, press_first},
     cards::{Tone, block, lines, state},
     parts::{
@@ -329,7 +329,7 @@ impl Places {
             .flex_wrap()
             .gap(px(8.))
             .child(state(category, Tone::Plain, cx))
-            .child(div().min_w_0().child(entry.text.clone()));
+            .child(div().min_w_0().says(entry.text.clone()));
         let presses = can_manage.then(|| {
             let again = entry.clone();
             let edit = press("edit-entry", "copilot.placeMemory.edit", cx)

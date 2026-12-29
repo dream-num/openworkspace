@@ -18,7 +18,7 @@ use ows_api::automation::{
     trace_list::Trace, trace_timeline::Span,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words, open,
+    CallError, Calls, Loaded, Named, Paints, Sides, Words, open,
     parts::{button, chip, column, failed, quiet, row, signed, symbol, waiting_rows},
     texts::grouped,
 };
@@ -195,7 +195,7 @@ impl Traces {
                 .id(SharedString::from(format!("hop {} record", span.id)))
                 .gap(px(4.))
                 .child(symbol("language").size(px(16.)))
-                .child(record.label.clone());
+                .says(record.label.clone());
             match place {
                 Some(place) => line
                     .role(Role::Link)
@@ -213,7 +213,7 @@ impl Traces {
             .gap(px(8.))
             .child(plain(direction, cx))
             .child(plain(channel, cx))
-            .child(div().font_weight(FontWeight::BOLD).child(name))
+            .child(div().font_weight(FontWeight::BOLD).says(name))
             .child(ended(&span.status, cx))
             .children(span.duration_ms.map(|ms| quiet(long(ms, cx), cx)));
         let about = row()
@@ -227,7 +227,7 @@ impl Traces {
             .children(failed)
             .children(record);
         div()
-            .flex()
+            .along()
             .rounded(px(12.))
             .overflow_hidden()
             .border_1()
@@ -249,7 +249,7 @@ impl Traces {
     fn timeline(&self, whole: &TraceTimelineOutput, cx: &Context<Self>) -> Div {
         let paint = cx.paint();
         let part = |id: &str| {
-            let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
+            let title = div().font_weight(ows_ui::MEDIUM).says(cx.text(id));
             column().gap(px(8.)).child(title)
         };
         let hops = [("count", whole.summary.total_spans.into())];
@@ -293,7 +293,7 @@ impl Traces {
                         .child(
                             div()
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(cx.text_with(by, &given)),
+                                .says(cx.text_with(by, &given)),
                         )
                         .child(plain(
                             cx.text(&format!("flows.driver.state.{}", driver.handover_state)),
@@ -510,7 +510,7 @@ fn stage(class: &str, took: Option<SharedString>, cx: &App) -> Div {
             stage.bg(paint.surface_container)
         })
         .child(div().size(px(10.)).flex_none().rounded_full().bg(color))
-        .child(cx.text(&format!("flows.stages.class.{class}")))
+        .says(cx.text(&format!("flows.stages.class.{class}")))
         .children(took.map(|took| div().font_weight(FontWeight::BOLD).child(took)))
 }
 
@@ -538,7 +538,7 @@ impl Render for Traces {
                     .text_size(px(18.))
                     .line_height(px(24.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.trace.heading")),
+                    .says(cx.text("flows.trace.heading")),
             )
             .child(quiet(cx.text("flows.trace.lead"), cx));
         let find = row()

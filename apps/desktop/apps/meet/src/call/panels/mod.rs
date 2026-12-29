@@ -37,7 +37,7 @@ use gpui::{
 use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{
         HEAD, Worded, chip, column, glyph, heading, icon_button, large, quiet, row, small_button,
     },
@@ -216,8 +216,8 @@ pub fn framed(
     let head = row()
         .flex_none()
         .h(px(HEAD))
-        .pl(px(16.))
-        .pr(px(12.))
+        .ps(px(16.))
+        .pe(px(12.))
         .justify_between()
         .border_b_1()
         .border_color(paint.outline_variant)

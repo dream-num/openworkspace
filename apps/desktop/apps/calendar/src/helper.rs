@@ -17,7 +17,7 @@ use ows_api::calendar::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     parts::{button, column, quiet, row, tonal},
     pieces::star,
@@ -132,7 +132,7 @@ impl Helper {
     }
 
     pub(crate) fn draw_simple(&self, cx: &mut Context<Self>) -> Div {
-        let words = |text: SharedString| div().py(px(4.)).child(text);
+        let words = |text: SharedString| div().py(px(4.)).says(text);
         let said = match &self.simple {
             None => self
                 .waiting
@@ -163,7 +163,7 @@ impl Helper {
                         row()
                             .flex_wrap()
                             .gap_x(px(4.))
-                            .child(cx.text_with("calendar.suggestedTime", &given))
+                            .says(cx.text_with("calendar.suggestedTime", &given))
                             .child(take)
                     }
                 })
@@ -210,8 +210,8 @@ impl Helper {
             .gap(px(2.))
             .text_size(px(12.))
             .line_height(px(16.))
-            .child(div().font_weight(FontWeight::BOLD).child(text))
-            .child(one.reason.clone())
+            .child(div().font_weight(FontWeight::BOLD).says(text))
+            .says(one.reason.clone())
             .children(room.map(|room| quiet(room, cx)));
         let take = calm::act(("use-slot", at), cx.text("calendar.ai.useSlot"), cx)
             .on_click(cx.listener(move |_, _, _, cx| {
@@ -281,7 +281,7 @@ impl Render for Helper {
                     .line_height(px(18.))
                     .font_weight(MEDIUM)
                     .child(star(16.))
-                    .child(cx.text("calendar.ai.title")),
+                    .says(cx.text("calendar.ai.title")),
             )
             .child(calm::text("wish", &self.words, Look::Filled, window, cx))
             .child(div().relative().child(room).named("need-room"))

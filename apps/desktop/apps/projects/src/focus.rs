@@ -18,7 +18,7 @@ use ows_api::projects::{
     work_query::{Item, WorkloadItem},
 };
 use ows_ui::{
-    Calls, Language, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace,
     money::number,
     open,
     parts::{
@@ -28,6 +28,7 @@ use ows_ui::{
     pick::small_choice_button,
     pieces,
     texts::grouped,
+    when::Form,
 };
 
 use crate::{
@@ -188,7 +189,7 @@ impl Review {
                     }
                 })
                 .on_click(cx.listener(move |this, _, _, cx| this.choose(id, None, 0, cx)))
-                .child(cx.text(label))
+                .says(cx.text(label))
                 .children(count)
                 .named(format!("focus {id}"))
         });
@@ -262,23 +263,17 @@ impl Review {
                 cx,
             ),
             None => div()
-                .child(cx.text("projects.pulse.unassigned"))
+                .says(cx.text("projects.pulse.unassigned"))
                 .into_any_element(),
         };
         let due = item.due.as_deref().and_then(|due| due.parse::<Date>().ok());
         let starts = item.planned_start.as_deref().and_then(ms);
-        let language = cx.language();
         let when = if let Some(due) = due {
-            let date = month_day(due, language);
+            let date = clock.say(due, Form::Day);
             cx.text_with("projects.plan.due", &[("date", date.into())])
         } else if let Some(starts) = starts {
-            let day = month_day(clock.at(starts).date(), language);
-            let join = if language == Language::English {
-                ", "
-            } else {
-                " "
-            };
-            format!("{day}{join}{}", clock.time(starts)).into()
+            let day = clock.say(clock.at(starts).date(), Form::Day);
+            clock.beside(&day, &clock.time(starts)).into()
         } else {
             cx.text("projects.plan.unscheduled")
         };
@@ -292,7 +287,7 @@ impl Review {
             .text_size(px(13.))
             .line_height(px(18.))
             .when(item.overdue, |when| when.text_color(paint.error))
-            .child(when);
+            .says(when);
         let line = self.line(cx).hover(|line| line.bg(paint.state_hover));
         let line = if self.narrow {
             line.flex_col().items_stretch().child(what).child(
@@ -311,7 +306,13 @@ impl Review {
                         .flex_none()
                         .child(who),
                 )
-                .child(row().min_w(px(114.)).flex_none().justify_end().child(when))
+                .child(
+                    row()
+                        .min_w(px(114.))
+                        .flex_none()
+                        .justify_to_end()
+                        .child(when),
+                )
         };
         line.named(format!("line {}", item.title))
             .into_any_element()
@@ -346,7 +347,7 @@ impl Review {
                 cx,
             ),
             None => div()
-                .child(cx.text("projects.pulse.unassigned"))
+                .says(cx.text("projects.pulse.unassigned"))
                 .into_any_element(),
         };
         let hours = number(one.planned_minutes as f64 / 60., 2);
@@ -502,14 +503,6 @@ impl Render for Review {
     }
 }
 
-/// `Dec 23` whichever year it is, as the page says when a task is due.
-fn month_day(date: Date, language: Language) -> String {
-    let form = match language {
-        Language::English => "%b %-d",
-        Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
-    };
-    date.strftime(form).to_string()
-}
 /// Quieter words that may go on in the next line.
 pub fn small(words: impl Into<SharedString>, cx: &App) -> Div {
     quiet(words, cx)
@@ -542,8 +535,8 @@ pub fn fold(
         .text_color(paint.primary)
         .pressed(paint.focus_ring)
         // The sign has room around it, and stands at the edge like the words above it.
-        .child(symbol(sign).size(px(18.)).flex_none().ml(px(-6.)))
-        .child(div().min_w_0().child(label))
+        .child(symbol(sign).size(px(18.)).flex_none().ms(px(-6.)))
+        .child(div().min_w_0().says(label))
 }
 /// Words that lead somewhere, in this color until the pointer is on them.
 pub fn link(
@@ -565,7 +558,7 @@ pub fn link(
         .pressed(paint.focus_ring)
         .hover(|link| link.text_color(paint.primary).underline())
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
-        .child(words)
+        .says(words)
 }
 /// How much of the most something is. The line stands in more height than it takes, as a browser's does.
 fn bar(share: f32, cx: &App) -> Div {
@@ -745,7 +738,7 @@ impl Render for Focus {
             Loaded::Ready(all) => {
                 let none = all
                     .is_empty()
-                    .then(|| div().child(cx.text("projects.pulse.empty")));
+                    .then(|| div().says(cx.text("projects.pulse.empty")));
                 let page = pieces::page(WIDE)
                     .children(shared)
                     .children(self.draw_groups(all.len(), cx))
@@ -821,12 +814,5 @@ mod tests {
         };
         let ids = of_team(&goal).into_iter().map(|(id, _)| id);
         assert_eq!(ids.collect::<Vec<_>>(), ["quay", "signs"]);
-    }
-
-    #[test]
-    fn a_day_is_said_without_its_year() {
-        let day = jiff::civil::date(2027, 1, 5);
-        assert_eq!(month_day(day, Language::English), "Jan 5");
-        assert_eq!(month_day(day, Language::Chinese), "1\u{6708}5\u{65e5}");
     }
 }

@@ -8,7 +8,7 @@ use ows_api::drive::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Named, Words,
+    Answer, Named, Sides, Words,
     fields::{Offer, hint, select},
     parts::{banner, column, heading, row},
     radio::Radio,
@@ -157,7 +157,7 @@ impl Lacking {
                 .collect();
             let say = |id: &str, people: Vec<&CannotOpenItem>| {
                 let given = [("name", name.into()), ("people", names(people).into())];
-                div().child(cx.text_with(id, &given))
+                div().says(cx.text_with(id, &given))
             };
             column()
                 .gap(px(2.))
@@ -218,8 +218,8 @@ impl Lacking {
                 .collect();
             row()
                 .gap(px(8.))
-                .pl(px(24.))
-                .child(cx.text("drive.fileAccess.role"))
+                .ps(px(24.))
+                .says(cx.text("drive.fileAccess.role"))
                 .child(select(
                     "given-role",
                     &role,

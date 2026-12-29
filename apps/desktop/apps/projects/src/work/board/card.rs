@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    MEDIUM, Named, Paints, Sides, When, Words,
     look::over,
     parts::{menu_choice, menu_item, menu_line, row, symbol, tiny_icon_button},
     tip::Tip,
@@ -69,9 +69,9 @@ impl Board {
                 .absolute()
                 .top_0()
                 .bottom_0()
-                .left_0()
+                .at_start()
                 .w(px(3.))
-                .rounded_l(px(9.))
+                .rounded_s(px(9.))
                 .bg(tone(&color, cx))
         });
         let head = self.draw_title(item, at, group, slot, (may_name, naming), cx);
@@ -169,8 +169,8 @@ impl Board {
             .children(is_before.then(|| {
                 div()
                     .absolute()
-                    .left_0()
-                    .right_0()
+                    .at_start()
+                    .at_end()
                     .top(px(-6.))
                     .h(px(3.))
                     .rounded_full()
@@ -189,7 +189,7 @@ impl Board {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let paint = cx.paint();
-        let line = div().flex().items_start().gap(px(8.));
+        let line = div().along().items_start().gap(px(8.));
         if let Some(naming) = naming {
             return line.child(naming).into_any_element();
         }
@@ -207,7 +207,7 @@ impl Board {
             })
             .when(is_done, |title| title.line_through())
             .hover(|title| title.text_color(paint.primary))
-            .child(item.title.clone());
+            .says(item.title.clone());
         let edit = (may_name && self.room > 720.).then(|| {
             let task = item.clone();
             let words = format!("{} \u{b7} {}", label("edit", cx), item.title);
@@ -237,7 +237,7 @@ impl Board {
             apart("menu")
                 .relative()
                 .flex_none()
-                .mr(px(-4.))
+                .me(px(-4.))
                 .child(menu)
                 .named(format!("card-menu {}", item.title))
         });
@@ -284,7 +284,7 @@ impl Board {
                     .px(px(7.))
                     .py(px(2.))
                     .rounded(px(6.))
-                    .child(words)
+                    .says(words)
                     .into_any_element(),
             );
         };
@@ -394,7 +394,7 @@ impl Board {
             .id("day")
             .relative()
             .p(px(5.))
-            .mr(px(-5.))
+            .me(px(-5.))
             .rounded(px(7.))
             .cursor_pointer()
             .role(gpui::Role::Button)
@@ -520,7 +520,7 @@ fn card_menu(
             menu_line()
                 .gap(px(10.))
                 .child(dot(&color, cx))
-                .child(div().min_w_0().child(name.clone()))
+                .child(div().min_w_0().says(name.clone()))
                 .named(format!("move-to {name}"))
         });
         menu = menu.item(

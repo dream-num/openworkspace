@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{block, lines},
     checkbox::Checkbox,
@@ -173,7 +173,7 @@ pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>
                 .child(
                     row()
                         .gap(px(6.))
-                        .child(div().min_w_0().font_weight(ows_ui::MEDIUM).child(title))
+                        .child(div().min_w_0().font_weight(ows_ui::MEDIUM).says(title))
                         .children(refused),
                 )
                 .children(under.into_iter().map(|line| quiet(line, cx))),

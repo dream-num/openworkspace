@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::Button};
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     cut::cut,
     parts::{Worded, glyph, small_button},
     prose::Prose,
@@ -58,7 +58,7 @@ impl Responses {
                 div()
                     .relative()
                     .text_size(px(13.))
-                    .child(said)
+                    .says(said)
                     .named("where"),
             )
             .child(after.named("after"))

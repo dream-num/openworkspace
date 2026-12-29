@@ -28,7 +28,7 @@ use ows_harness::{
     work::Trouble,
 };
 use ows_ui::{
-    Language, Loaded, MEDIUM, Named, Paints, When, Words,
+    Loaded, MEDIUM, Named, Paints, Sides, When, Words,
     cards::copied,
     cut::cut,
     parts::{
@@ -273,7 +273,7 @@ impl Programs {
         about.extend(version.flatten());
         let dot = |color| div().flex_none().size(px(8.)).rounded_full().bg(color);
         let line = |mark: Option<AnyElement>, words: SharedString| {
-            row().gap(px(6.)).children(mark).child(words)
+            row().gap(px(6.)).children(mark).says(words)
         };
         let works = |id: &str| {
             let words = cx.text_with(id, &given[..1]);
@@ -309,7 +309,7 @@ impl Programs {
                     .line_height(px(20.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface)
-                    .child(device.name.clone()),
+                    .says(device.name.clone()),
             )
             .child(div().child(SharedString::from(about.join(" \u{b7} "))))
             .child(stands);
@@ -361,7 +361,7 @@ impl Programs {
                 .on_click(cx.listener(move |this, _, window, cx| this.connect(kind, window, cx)))
                 .named("connect-again");
             let part = column()
-                .items_start()
+                .items_to_start()
                 .gap(px(8.))
                 .child(wrong_line(
                     cx.text_with("copilot.computer.lost", &given[..1]),
@@ -386,7 +386,7 @@ impl Programs {
                     .update(cx, |computer, cx| computer.check(&id, cx));
             }))
             .named("check-again");
-        let part = column().w_full().items_start().gap(px(8.));
+        let part = column().w_full().items_to_start().gap(px(8.));
         if let Some(said @ (Obstacle::Stopped | Obstacle::Untested)) = said {
             // The person may have another version of it by now.
             let words = wrong_line(cx.text_with(said.text(), &given), cx);
@@ -659,11 +659,7 @@ impl Programs {
         let paint = cx.paint();
         let going = matches!(self.search, Search::Going);
         let names: Vec<_> = kinds.iter().map(|kind| kind.name()).collect();
-        let between = match cx.language() {
-            Language::Chinese => "\u{3001}",
-            Language::English => ", ",
-        };
-        let names = [("names", names.join(between).into())];
+        let names = [("names", names.join(cx.language().comma()).into())];
         let label = match &self.search {
             Search::Not => "copilot.computer.look",
             Search::Going => "copilot.computer.looking",
@@ -809,7 +805,7 @@ pub fn wrong_line(words: SharedString, cx: &App) -> AnyElement {
         .line_height(px(20.))
         .text_color(cx.paint().error)
         .child(symbol("error").size(px(18.)).flex_none().mt(px(1.)))
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
         .named("program-problem")
         .into_any_element()
 }
@@ -826,7 +822,7 @@ pub fn quiet_line(icon: &str, words: SharedString, cx: &App) -> AnyElement {
         .line_height(px(20.))
         .text_color(cx.paint().on_surface_variant)
         .child(symbol(icon).size(px(18.)).flex_none().mt(px(1.)))
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
         .named("program-note")
         .into_any_element()
 }
@@ -886,7 +882,7 @@ impl Render for Programs {
                     .text_size(px(13.))
                     .font_weight(MEDIUM)
                     .text_color(cx.paint().on_surface_variant)
-                    .child(cx.text(title));
+                    .says(cx.text(title));
                 let cards = column().gap(px(12.)).children(cards);
                 column().gap(px(8.)).child(title).child(cards)
             })

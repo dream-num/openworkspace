@@ -8,7 +8,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::projects::{self as api, project_advisor_list::Finding};
 use ows_client::Api;
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     look::over,
     open,
     parts::{
@@ -242,7 +242,7 @@ impl Checks {
                             .flex_1()
                             .min_w_0()
                             .font_weight(MEDIUM)
-                            .child(of.title.clone()),
+                            .says(of.title.clone()),
                     )
                     .children(acts),
             )
@@ -255,7 +255,7 @@ impl Checks {
                     .child(kind)
                     .children(state),
             )
-            .child(div().child(of.summary.clone()))
+            .child(div().says(of.summary.clone()))
             .child(row().flex_wrap().gap(px(6.)).children(links))
             .named(format!("finding {}", of.title))
             .into_any_element()

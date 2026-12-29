@@ -11,7 +11,7 @@ use gpui::{
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::automation::FlowRun;
 use ows_ui::{
-    Calls, Paints, Words,
+    Calls, Paints, Sides, Words,
     parts::{Ask, column},
 };
 use serde_json::{Map, Value, json};
@@ -199,12 +199,12 @@ impl Render for Starting {
             .gap(px(12.))
             .child(self.fields.draw(false, cx))
             .when(self.fields.is_empty(), |form| {
-                form.child(cx.text("flows.starter.manualLine"))
+                form.says(cx.text("flows.starter.manualLine"))
             })
             .children(
                 self.problem
                     .clone()
-                    .map(|problem| div().text_color(paint.error).child(problem)),
+                    .map(|problem| div().text_color(paint.error).says(problem)),
             )
     }
 }

@@ -180,11 +180,7 @@ impl Tour {
                 .to_string()
         }));
         std::fs::create_dir_all(&folder).unwrap();
-        let tag = if language == Language::Chinese {
-            "zh"
-        } else {
-            "en"
-        };
+        let tag = language.short();
         let mut tour = Self {
             cx,
             window,

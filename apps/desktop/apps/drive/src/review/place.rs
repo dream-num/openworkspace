@@ -16,7 +16,7 @@ use gpui_component::Disableable;
 use ows_api::drive::{FileVersions, FileVersionsInput};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Page, Paints, Route, Words, Workspace, apart,
+    Calls, Loaded, Named, Page, Paints, Route, Sides, Words, Workspace, apart,
     beside::Leaves,
     pane::{Pane, Room},
     parts::{
@@ -425,11 +425,11 @@ impl Files {
             .children(apart::marks(false, window, cx))
             .children(apart::leave(false, window, cx));
         if apart::is_apart(window, cx) {
-            let bar = apart::bar(cx).child(front).child(end.pr(px(8.)));
+            let bar = apart::bar(cx).child(front).child(end.pe(px(8.)));
             return bar.into_any_element();
         }
         main_head(cx)
-            .pr(px(8.))
+            .pe(px(8.))
             .child(front)
             .child(end)
             .into_any_element()
@@ -478,6 +478,7 @@ impl Files {
                 .role(gpui::Role::TabList)
                 .flex_none()
                 .gap(px(6.))
+                .in_order()
                 .overflow_x_scroll()
                 .children(names.collect::<Vec<_>>())
                 .into_any_element()
@@ -525,7 +526,7 @@ impl Files {
                 .child(
                     div()
                         .relative()
-                        .child(count.clone())
+                        .says(count.clone())
                         .named(format!("at {count}")),
                 )
                 .child(to(
@@ -592,7 +593,7 @@ impl Files {
                 .gap(px(12.))
                 .p(px(24.))
                 .child(large(icon).size(px(48.)))
-                .child(div().text_center().child(cx.text(words)))
+                .child(div().text_center().says(cx.text(words)))
         };
         let missing = |cx: &App| {
             let again = small_button("again")

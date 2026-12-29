@@ -20,7 +20,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
+    Calls, MEDIUM, Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{Ask, Waits, Worded, column, icon_button, quiet, row, small_button, symbol, toast},
     people::{Face, agent},
 };
@@ -345,7 +345,7 @@ impl Detail {
             column()
                 .relative()
                 .gap(px(6.))
-                .child(cx.text_with(&said, &[("agent", agent.into())]))
+                .says(cx.text_with(&said, &[("agent", agent.into())]))
                 .children(undo)
                 .named(format!("by {}", change.rule))
         });
@@ -394,7 +394,7 @@ impl Detail {
                         Some((start, end)) => part
                             .child(cx.clock().span(start, end))
                             .child(said("todos.firstOpening", cx)),
-                        None => part.child(cx.text("todos.ruleConfirm")),
+                        None => part.says(cx.text("todos.ruleConfirm")),
                     })
                     .child(
                         row().child(
@@ -470,7 +470,7 @@ impl Detail {
                     row()
                         .gap(px(6.))
                         .child(symbol("app-agent").size(px(18.)))
-                        .child(cx.text(&format!("todos.work.{state}"))),
+                        .says(cx.text(&format!("todos.work.{state}"))),
                 )
                 .children(work.error.clone().map(|error| quiet(error, cx)))
                 .children(file.map(|file| row().child(file)))
@@ -514,8 +514,8 @@ fn draw_link(link: SharedString, cx: &App) -> Div {
         row()
             .relative()
             .h(px(32.))
-            .pl(px(8.))
-            .pr(px(2.))
+            .ps(px(8.))
+            .pe(px(2.))
             .gap(px(4.))
             .rounded(px(6.))
             .border_1()

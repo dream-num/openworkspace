@@ -16,7 +16,7 @@ use ows_api::identity::{
 use ows_client::Store;
 use ows_computer::{command_line, notify::Allowed, start_up};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words,
+    Calls, Named, Paints, Route, Sides, Words,
     brand::{self, Which},
     parts::{Worded, button, column, icon_button, lifted, row, small_button, switch, symbol},
     pieces,
@@ -172,7 +172,7 @@ impl Setup {
                 .gap(px(6.))
                 .text_color(paint.on_surface_variant)
                 .child(symbol("check").size(px(18.)))
-                .child(cx.text("shell.setup.isDone"))
+                .says(cx.text("shell.setup.isDone"))
                 .into_any_element()
         } else {
             let part = part.clone();
@@ -255,7 +255,7 @@ impl Setup {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("shell.setup")),
+                            .says(cx.text("shell.setup")),
                     ),
             )
             .child(

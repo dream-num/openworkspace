@@ -15,7 +15,7 @@ use gpui::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Route, Words, Workspace, beside,
+    Calls, MEDIUM, Named, Paints, Route, Sides, Words, Workspace, beside,
     cut::cut,
     look::over,
     parts::{column, quiet, row, symbol},
@@ -488,14 +488,14 @@ fn hello(
                 .text_size(px(size))
                 .line_height(px(line))
                 .font_weight(weight)
-                .child(title),
+                .says(title),
         )
         .child(
             div()
                 .pt(px(gap))
                 .line_height(px(20.))
                 .text_color(cx.paint().on_surface_variant)
-                .child(lead),
+                .says(lead),
         )
 }
 
@@ -536,7 +536,7 @@ fn draw(start: Start, off: bool, id: SharedString, cx: &App) -> Stateful<Div> {
                 .flex_none()
                 .text_color(cx.paint().primary)
         }))
-        .child(div().min_w_0().child(start.words))
+        .child(div().min_w_0().says(start.words))
         .when(!off, |start| {
             start.on_click(move |_, window, cx| press(window, cx))
         })
@@ -582,7 +582,7 @@ fn skilled(skills: Vec<Start>, cx: &App) -> Div {
         .line_height(px(16.))
         .font_weight(MEDIUM)
         .text_color(paint.on_surface_variant)
-        .child(cx.text("copilot.skills.starterLabel"));
+        .says(cx.text("copilot.skills.starterLabel"));
     let row = row()
         .w_full()
         .flex_wrap()

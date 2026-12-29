@@ -18,7 +18,7 @@ use gpui_component::{
     input::{InputEvent, InputState},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     parts::{Worded, column, failed, icon_button, quiet, row, small_button, waiting},
 };
 use std::rc::Rc;
@@ -375,7 +375,7 @@ impl Picker {
                         .gap(px(8.))
                         .font_weight(ows_ui::MEDIUM)
                         .child(bare_mark(words::icon(&app.module), 20., cx))
-                        .child(div().min_w_0().child(name.clone())),
+                        .child(div().min_w_0().says(name.clone())),
                 )
                 .child(counts.text_size(px(12.)).line_height(px(16.)))
                 .named(format!("app {name}"))
@@ -458,8 +458,8 @@ impl Picker {
             .min_h(px(72.))
             .justify_center()
             .gap(px(2.))
-            .pl(px(12.))
-            .pr(px(36.))
+            .ps(px(12.))
+            .pe(px(36.))
             .py(px(8.))
             .rounded(px(8.))
             .border_1()
@@ -480,7 +480,7 @@ impl Picker {
                     .gap(px(8.))
                     .font_weight(ows_ui::MEDIUM)
                     .child(bare_mark(entry.icon(), 18., cx))
-                    .child(div().min_w_0().child(entry.label.clone())),
+                    .child(div().min_w_0().says(entry.label.clone())),
             )
             .child(
                 quiet(said, cx)
@@ -493,7 +493,7 @@ impl Picker {
                 let line = line.text_color(paint.primary);
                 card.child(line.child(of.join(" \u{b7} ")))
             })
-            .child(div().absolute().top(px(4.)).right(px(4.)).child(star))
+            .child(div().absolute().top(px(4.)).ends_at(px(4.)).child(star))
             .named(format!("entry {}", entry.id))
     }
     /// The entries under the groups they are of.
@@ -597,7 +597,7 @@ impl Render for Picker {
             .justify_between()
             .min_h(px(32.))
             .text_color(cx.paint().on_surface_variant)
-            .child(count)
+            .says(count)
             .children(clear);
         let picker = picker
             .when(self.asked.is_none(), |picker| {

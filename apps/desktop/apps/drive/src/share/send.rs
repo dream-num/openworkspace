@@ -24,7 +24,7 @@ use ows_api::{
 };
 use ows_client::{CallError, new_id};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, Sides, Words, Workspace,
     fields::Offer,
     look::over,
     parts::{area, bare, button, column, row, symbol, tiny_icon_button},
@@ -380,7 +380,7 @@ impl Send {
                     )
                 })
                 .child(symbol(icon).size(px(19.)))
-                .child(cx.text(&format!("drive.share.send.{id}")))
+                .says(cx.text(&format!("drive.share.send.{id}")))
                 .named(format!("send to {id}"))
         });
         row().gap(px(4.)).mb(px(16.)).children(buttons)
@@ -410,7 +410,7 @@ impl Send {
                     .border_color(paint.outline_variant)
                     .bg(paint.surface_container)
                     .text_size(px(13.))
-                    .child(one.name.clone())
+                    .says(one.name.clone())
                     .child(without)
                     .named(format!("chosen {}", one.name))
             });
@@ -524,7 +524,7 @@ impl Send {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(div().font_weight(MEDIUM).child(label))
+                    .child(div().font_weight(MEDIUM).says(label))
                     .child(
                         under(self.meaning(gets, cx), cx)
                             .mt(px(2.))
@@ -556,7 +556,7 @@ impl Send {
                 .named("open-conversation")
         });
         column()
-            .child(div().relative().my(px(14.)).child(said).named("sent"))
+            .child(div().relative().my(px(14.)).says(said).named("sent"))
             .child(
                 foot()
                     .child(

@@ -7,7 +7,6 @@ use super::{
     detail::{Detail, Read, sees_departments},
     known, leave, name,
 };
-use crate::tip::Tip;
 use crate::{
     Named, Paints, Words, Workspace,
     cut::cut,
@@ -16,6 +15,7 @@ use crate::{
     telephone,
     workspace::{Calls, open, open_in_browser},
 };
+use crate::{sides::Sides, tip::Tip};
 use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, Context, Div, ElementId, FocusHandle, Role,
     SharedString, Stateful, Task, Window, div, prelude::*, px, relative,
@@ -71,7 +71,7 @@ pub fn source(source: &str, cx: &App) -> Option<Div> {
         .text_size(px(12.))
         .line_height(px(18.))
         .font_weight(crate::MEDIUM);
-    Some(badge.child(words))
+    Some(badge.says(words))
 }
 
 impl Shown {
@@ -374,7 +374,7 @@ impl Shown {
             .children(words(before))
             .child(whose)
             .children(words(after));
-        let state = left.then(|| gone(cx.text(former(erased)), cx).ml(px(6.)));
+        let state = left.then(|| gone(cx.text(former(erased)), cx).ms(px(6.)));
         Some(line.children(state))
     }
 
@@ -417,7 +417,7 @@ impl Shown {
             let clock = &Workspace::of(cx).clock;
             let date = clock.dated(clock.at(at).date());
             let when = cx.text_with("ui.who.departedOn", &[("date", date.into())]);
-            facts.push(div().child(when).into_any_element());
+            facts.push(div().says(when).into_any_element());
         }
         let place = match (&card.organization, &card.company) {
             (Some(name), _) => Some((named("ui.who.organization", "organization"), name)),
@@ -477,7 +477,7 @@ impl Shown {
             row()
                 .gap(px(8.))
                 .child(symbol(icon).size(px(16.)))
-                .child(words)
+                .says(words)
         };
         if let Some(zone) = card.zone.as_deref().filter(|_| lives) {
             let mut clock = Workspace::of(cx).clock.clone();
@@ -504,10 +504,11 @@ impl Shown {
     }
     /// What it is, and what stands behind it.
     fn fact(&self, label: SharedString, shown: impl IntoElement, cx: &Context<Self>) -> AnyElement {
-        let label = div().flex_none().child(label);
-        let label = match cx.language() {
-            crate::Language::Chinese => label.w(px(72.)),
-            crate::Language::English => label.w(relative(0.3)),
+        let label = div().flex_none().says(label);
+        let label = if cx.language().is_chinese() {
+            label.w(px(72.))
+        } else {
+            label.w(relative(0.3))
         };
         row()
             .items_start()
@@ -749,7 +750,7 @@ fn members(all: &[Member], depth: usize, cx: &Context<Shown>) -> Vec<AnyElement>
         let shown = row()
             .gap(px(8.))
             .child(card.face(24., cx))
-            .child(div().min_w_0().child(one.name.clone()));
+            .child(div().min_w_0().says(one.name.clone()));
         let group = one.kind == Kind::Group;
         let count = group.then(|| {
             let count = cx.text_with("ui.who.members", &[("count", one.count.into())]);
@@ -769,7 +770,7 @@ fn members(all: &[Member], depth: usize, cx: &Context<Shown>) -> Vec<AnyElement>
         );
         if !one.members.is_empty() {
             let inner = members(&one.members, depth * 100 + at + 1, cx);
-            let inner = column().pl(px(32.)).gap(px(4.)).children(inner);
+            let inner = column().ps(px(32.)).gap(px(4.)).children(inner);
             lines.push(inner.into_any_element());
         }
     }
@@ -781,7 +782,7 @@ pub(super) fn line(words: impl Into<SharedString>, cx: &gpui::App) -> Div {
     div()
         .min_w_0()
         .text_color(cx.paint().on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 fn mark(words: SharedString, cx: &gpui::App) -> Div {
     div()
@@ -791,7 +792,7 @@ fn mark(words: SharedString, cx: &gpui::App) -> Div {
         .bg(cx.paint().surface_container)
         .text_size(px(12.))
         .line_height(px(20.))
-        .child(words)
+        .says(words)
 }
 fn gone(words: SharedString, cx: &gpui::App) -> Div {
     let paint = cx.paint();
@@ -816,7 +817,7 @@ pub(super) fn link(
     let paint = cx.paint();
     div()
         .id(id)
-        .flex()
+        .along()
         .items_center()
         .min_w_0()
         .gap(px(4.))
@@ -828,7 +829,7 @@ pub(super) fn link(
         .text_color(paint.primary)
         .hover(Styled::underline)
         .focus_visible(|link| link.shadow(super::ring(cx)))
-        .child(div().min_w_0().child(words))
+        .child(div().min_w_0().says(words))
         .children(leads.then(|| sized("chevron_right", 16.)))
 }
 /// A row of what is open beside the card. `words` are what a screen reader says of it.
@@ -840,7 +841,7 @@ pub(super) fn item(
     let paint = cx.paint();
     div()
         .id(id)
-        .flex()
+        .along()
         .items_center()
         .w_full()
         .min_h(px(36.))

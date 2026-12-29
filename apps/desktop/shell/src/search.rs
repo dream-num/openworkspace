@@ -35,7 +35,7 @@ use line::{Act, Line};
 use looking::Asked;
 use ows_client::CallError;
 use ows_ui::{
-    Entry, Loaded, News, Route, Words, Workspace, beside,
+    Entry, Loaded, News, Route, Sides, Words, Workspace, beside,
     fields::Days,
     open,
     pick::{Chosen, People},
@@ -265,7 +265,7 @@ impl Search {
             let aside = (field.center().x - room / 2.).clamp(-most, most);
             dialog
                 .w(width)
-                .ml(if field.size.width > px(0.) {
+                .ms(if field.size.width > px(0.) {
                     aside
                 } else {
                     px(0.)

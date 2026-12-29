@@ -9,7 +9,7 @@ use gpui_component::{Sizable, WindowExt};
 use ows_api::drive::{FileList, FileListInput, file_list::File};
 use ows_client::transfer::{self, media_type};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, Workspace, files, kind, open,
+    Calls, Named, Paints, Route, Sides, Words, Workspace, files, kind, open,
     parts::{Pressed, column, icon_button, quiet, row, symbol, toast, toast_problem, waiting},
     picture::picture,
     work,
@@ -171,7 +171,7 @@ pub fn draw(
             .children(shown);
         let grown = name.clone();
         return column()
-            .items_start()
+            .items_to_start()
             .gap(px(2.))
             .child(
                 div()

@@ -16,7 +16,7 @@ use ows_api::automation::{
     flow_export::Flow as Document, flow_revision_list::Revision,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, files,
+    Calls, Loaded, Named, Paints, Sides, Words, files,
     parts::{
         Waits, bare, button, chip, column, failed, glyph, row, toast, toast_note, waiting_rows,
     },
@@ -269,7 +269,7 @@ impl Render for Export {
                 .font_family("Menlo")
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .child(document.content.clone())
+                .says(document.content.clone())
                 .named("document")
                 .into_any_element(),
         };

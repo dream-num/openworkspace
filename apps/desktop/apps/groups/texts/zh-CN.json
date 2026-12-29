@@ -111,7 +111,7 @@
   "groups.name": "名称",
   "groups.noMail": "不填邮箱时，成员只能在网页上使用此群组。",
   "groups.noMatchingTopics": "没有符合搜索条件的会话。",
-  "groups.noMembers": "还没有成员",
+  "groups.noMembers": "还没有成员。",
   "groups.off": "关闭",
   "groups.on": "开启",
   "groups.ownerHelp": "你是该群组的所有者。",

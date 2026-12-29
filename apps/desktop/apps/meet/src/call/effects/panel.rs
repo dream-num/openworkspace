@@ -14,7 +14,7 @@ use gpui_component::{Disableable, scroll::ScrollableElement};
 use ows_api::meet::PreferencesUpdateInput;
 use ows_calls::engine::Track;
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints, Sides, Words,
     fields::problem,
     parts::{button, column, large, quiet, row, sized, switch, symbol},
     pick::small_choice_button,
@@ -103,7 +103,7 @@ impl EffectsPanel {
                     .gap(px(8.))
                     .text_color(paint.on_surface_variant)
                     .child(large("videocam_off").size(px(24.)))
-                    .child(cx.text("meet.green.cameraOff")),
+                    .says(cx.text("meet.green.cameraOff")),
             ),
         }
     }
@@ -125,7 +125,7 @@ impl EffectsPanel {
             row()
                 .absolute()
                 .top(px(6.))
-                .right(px(6.))
+                .ends_at(px(6.))
                 .size(px(20.))
                 .justify_center()
                 .rounded_full()
@@ -344,7 +344,7 @@ fn section(title: SharedString, cx: &gpui::App) -> Div {
             .text_size(px(13.))
             .font_weight(ows_ui::MEDIUM)
             .text_color(cx.paint().on_surface_variant)
-            .child(title),
+            .says(title),
     )
 }
 

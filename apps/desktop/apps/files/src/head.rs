@@ -17,7 +17,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu, PopupMenuItem},
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Words, Workspace, apart, kind,
+    MEDIUM, Named, Paints, Sides, Words, Workspace, apart, kind,
     parts::{bar_button, column, icon_button, main_head, menu_item, row},
     pieces::mark,
     tip::Tip,
@@ -165,7 +165,7 @@ impl File {
         // The page says the name itself: it stands there once.
         if self.heads_itself(cx) {
             let surface = cx.paint().surface;
-            let end = row().occlude().pr(px(8.)).gap(px(4.)).children(marks);
+            let end = row().occlude().pe(px(8.)).gap(px(4.)).children(marks);
             let bar = apart::bar(cx).border_color(surface).child(div().flex_1());
             let end = end.child(browser).children(more);
             return bar.child(end).into_any_element();
@@ -174,7 +174,7 @@ impl File {
         let name = self.name(&writes, window, cx);
         let front = row().flex_1().min_w_0().h_full();
         let front = match shape {
-            Some(Shape::Lines) => front.child(tile(icon, color, 36., cx).mr(px(6.))).child(
+            Some(Shape::Lines) => front.child(tile(icon, color, 36., cx).me(px(6.))).child(
                 column()
                     .flex_1()
                     .min_w_0()
@@ -183,7 +183,7 @@ impl File {
                     .children(menus),
             ),
             Some(Shape::Row) => front
-                .child(tile(icon, color, 28., cx).ml(px(2.)).mr(px(8.)))
+                .child(tile(icon, color, 28., cx).ms(px(2.)).me(px(8.)))
                 .child(
                     row()
                         .flex_1()
@@ -210,7 +210,7 @@ impl File {
         let end = row()
             .flex_none()
             .occlude()
-            .pr(px(8.))
+            .pe(px(8.))
             .gap(px(4.))
             .children(linked)
             .children(acts)
@@ -222,9 +222,9 @@ impl File {
             return apart::bar(cx).child(front).child(end).into_any_element();
         }
         main_head(cx)
-            .pr_0()
+            .pe(px(0.))
             .gap(px(12.))
-            .when(shape.is_some(), |bar| bar.pl(px(8.)))
+            .when(shape.is_some(), |bar| bar.ps(px(8.)))
             .child(front)
             .child(end)
             .into_any_element()

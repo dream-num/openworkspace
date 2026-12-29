@@ -7,6 +7,7 @@ use crate::{
     look::over,
     parts::{column, resting, row},
     pieces::{mark, tint_of},
+    sides::Sides,
 };
 use gpui::{
     App, Div, FontWeight, Hsla, Img, ObjectFit, SharedString, div, linear_color_stop,
@@ -79,8 +80,8 @@ fn paper(cx: &App) -> Div {
         .absolute()
         .top(px(14.))
         .bottom_0()
-        .left(gpui::relative(0.1))
-        .right(gpui::relative(0.1))
+        .starts_at(gpui::relative(0.1))
+        .ends_at(gpui::relative(0.1))
         .rounded_t(px(4.))
         .overflow_hidden()
         .bg(cx.paint().surface)
@@ -103,7 +104,7 @@ fn lines(words: &str, cx: &App) -> Div {
                 .text_size(px(9.))
                 .line_height(px(12.))
                 .font_weight(FontWeight::BOLD)
-                .child(title),
+                .says(title),
         )
         .children(rest.into_iter().map(|line| {
             div()
@@ -113,7 +114,7 @@ fn lines(words: &str, cx: &App) -> Div {
                 .text_size(px(7.))
                 .line_height(px(11.))
                 .text_color(paint.on_surface_variant)
-                .child(line)
+                .says(line)
         }))
 }
 fn cells(words: &str, color: Hsla, cx: &App) -> Div {
@@ -154,7 +155,7 @@ fn cells(words: &str, color: Hsla, cx: &App) -> Div {
                     .px(px(5.))
                     .pt(px(2.))
                     .truncate()
-                    .when(at > 0, |cell| cell.border_l_1().border_color(rule))
+                    .when(at > 0, |cell| cell.border_s_1().border_color(rule))
                     .child(cut(cell))
             }))
     }))
@@ -190,7 +191,7 @@ fn slide(words: &str, color: Hsla) -> Div {
                 .text_size(px(13.))
                 .line_height(px(18.))
                 .font_weight(FontWeight::BOLD)
-                .child(title),
+                .says(title),
         )
         .children(under.map(|under| {
             div()

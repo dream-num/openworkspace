@@ -5,7 +5,7 @@ use gpui::{
     AnyElement, App, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints,
+    MEDIUM, Named, Paints, Sides,
     cut::cut,
     open_link,
     parts::{Parts, Pressed, chip, column, row, symbol},
@@ -78,7 +78,7 @@ pub fn caption(words: impl Into<SharedString>, cx: &App) -> Div {
         .text_size(px(13.))
         .line_height(px(20.))
         .text_color(cx.paint().on_surface_variant)
-        .child(words.into())
+        .says(words.into())
 }
 /// How something stands, at the right of its line.
 pub fn badge(words: impl Into<SharedString>, good: Option<bool>, cx: &App) -> AnyElement {
@@ -132,7 +132,7 @@ impl Line {
                     .line_height(px(24.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface)
-                    .child(self.title),
+                    .says(self.title),
             )
             .child(self.under);
         let alone = self.apart && narrow;
@@ -142,7 +142,7 @@ impl Line {
                 .max_w_full()
                 .flex_wrap()
                 .gap(px(8.))
-                .when(alone, |back| back.w_full().justify_end())
+                .when(alone, |back| back.w_full().justify_to_end())
                 .children(self.back)
         });
         row()
@@ -196,7 +196,7 @@ impl Line {
             panel
                 .w_full()
                 .pb(px(16.))
-                .when(!narrow, |panel| panel.pl(px(48.)))
+                .when(!narrow, |panel| panel.ps(px(48.)))
         });
         column()
             .w_full()

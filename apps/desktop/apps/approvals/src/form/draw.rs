@@ -14,7 +14,7 @@ use gpui_component::{
 };
 use ows_api::Value;
 use ows_ui::{
-    Named, Off, Paints, Words,
+    Named, Off, Paints, Sides, Words,
     checkbox::Checkbox,
     cut::cut,
     money::number,
@@ -400,8 +400,8 @@ impl Form {
             row()
                 .gap(px(8.))
                 .min_h(px(40.))
-                .pl(px(12.))
-                .pr(px(8.))
+                .ps(px(12.))
+                .pe(px(8.))
                 .rounded(px(8.))
                 .bg(paint.surface_tonal)
                 .child(
@@ -451,7 +451,7 @@ impl Form {
                     .role(gpui::Role::Alert)
                     .py(px(4.))
                     .text_color(paint.error)
-                    .child(error.message.clone())
+                    .says(error.message.clone())
             })
             .collect();
         // A box says what it is beside itself, and rows have their button in the same line.

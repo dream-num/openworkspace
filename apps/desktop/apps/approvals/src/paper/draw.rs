@@ -16,7 +16,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Loaded, Named, Off, Paints, Words,
+    Loaded, Named, Off, Paints, Sides, Words,
     parts::{
         Waits, Worded, bare, button, chip, column, field, icon_button, input, quiet, row,
         small_button, symbol, waiting,
@@ -85,7 +85,7 @@ impl Paper {
             Loaded::Waiting => None,
             Loaded::Failed(error) => Some(
                 column()
-                    .items_start()
+                    .items_to_start()
                     .gap(px(8.))
                     .child(div().text_color(paint.error).child(cx.problem(error)))
                     .child(
@@ -104,7 +104,7 @@ impl Paper {
         // The line runs in the room over the title, so that nothing moves while one writes.
         let waits = !self.current && !matches!(self.preview, Loaded::Failed(_));
         let waits = waits.then(|| {
-            let line = div().absolute().top_0().left(px(12.)).right(px(12.));
+            let line = div().absolute().top_0().starts_at(px(12.)).ends_at(px(12.));
             line.h(px(3.)).child(waiting(cx))
         });
         column()
@@ -181,7 +181,7 @@ impl Paper {
         // A request of a project rests on what the project links.
         let materials = self.project.is_none().then(|| {
             let heading = cx.text("approvals.materials.heading");
-            let heading = div().font_weight(ows_ui::MEDIUM).child(heading);
+            let heading = div().font_weight(ows_ui::MEDIUM).says(heading);
             column()
                 .gap(px(8.))
                 .child(heading)
@@ -229,7 +229,7 @@ impl Paper {
         let error = cx.paint().error;
         let trouble = trouble
             .into_iter()
-            .map(|words| div().text_color(error).child(words));
+            .map(|words| div().text_color(error).says(words));
         let unread = match &self.preview {
             Loaded::Failed(error) => Some(cx.problem(error)),
             _ => None,
@@ -237,7 +237,7 @@ impl Paper {
         let unread = unread.map(|words| {
             row()
                 .gap(px(8.))
-                .child(div().min_w_0().text_color(error).child(words))
+                .child(div().min_w_0().text_color(error).says(words))
                 .child(
                     small_button("preview-again")
                         .worded(cx.text("ui.retry"))
@@ -324,15 +324,15 @@ impl Paper {
                     .overflow_y_scroll()
                     .track_scroll(&self.scroll)
                     // What has the focus has a ring, which goes out over the edge, and the scrollbar a place beside it.
-                    .pl(px(3.))
-                    .pr(px(12.))
+                    .ps(px(3.))
+                    .pe(px(12.))
                     .child(written),
             )
             .vertical_scrollbar(&self.scroll)
             .named("paper");
         row()
             .items_start()
-            .ml(px(-3.))
+            .ms(px(-3.))
             .gap(px(12.))
             .child(form)
             .children(way)
