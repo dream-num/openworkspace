@@ -2296,6 +2296,14 @@ export function createCalls(options: CallsOptions): Calls {
     },
     speak,
     speakStream,
+    async speechProfile(id, context) {
+      const { list } = await admitted(id, context, [], { priority: "interactive", check: true });
+      // Only warm a single Bailian voice. A fallback could have a different voice or data policy.
+      if (list.length !== 1 || list[0].connection.preset !== "qwen") return undefined;
+      const { connection, model } = list[0];
+      const reading = await options.reading?.(context);
+      return JSON.stringify([connection.id, connection.version, model.model, reading?.voice, reading?.maxCharacters]);
+    },
     draw,
     async translate(input, context) {
       const use = uses.get(input.use);

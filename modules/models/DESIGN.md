@@ -74,6 +74,8 @@ Use `modelBatches` on complete records before serialization, `textParts` for pro
 
 ## Live meeting speech (MA2, MA3)
 
+For a fixed meeting greeting, `speechProfile` checks the current admission policy and returns an opaque identity only for one admitted Bailian model. The identity changes with the connection version, model, default voice or reading limit. Preparing speech still goes through the ordinary queue, authorization, budget and usage accounting. Replaying a matching greeting makes no additional provider request.
+
 The optional [private speech service](../../services/speech/README.md) advertises `sherpa-melo-tts` when its operator installs the voice. The adapter asks for PCM and resamples the continuous stream to 24 kHz. Reading aloud wraps that same audio in WAV. The existing model use, budget and permission checks apply.
 
 For `copilot.callHost` the OpenRouter chat request prefers [low time to first token](https://openrouter.ai/courses/control-routing/provider-selection) among providers of the same model. Administrators still choose the model and fallbacks. Provider prices and availability can vary. Other uses retain their ordinary routing.
