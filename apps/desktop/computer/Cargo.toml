@@ -81,11 +81,11 @@ objc2-user-notifications = { version = "0.3", default-features = false, features
 # The desktop's notifications and its place for signs over D-Bus. The client has it for the portals already.
 [target.'cfg(target_os = "linux")'.dependencies]
 futures-util.workspace = true
-zbus = { version = "6.9", default-features = false, features = ["default-rt", "proxy", "service"] }
+zbus = { version = "6.10", default-features = false, features = ["default-rt", "proxy", "service"] }
 
 # A service that is pretended, at the other end of a socket.
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-zbus = { version = "6.9", default-features = false, features = ["p2p"] }
+zbus = { version = "6.10", default-features = false, features = ["p2p"] }
 
 [target.'cfg(windows)'.dependencies]
 # Toasts, the taskbar and the signs beside the clock, by the version GPUI uses.
