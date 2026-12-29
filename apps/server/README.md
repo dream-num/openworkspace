@@ -55,6 +55,23 @@ For a dedicated Office conversion server, keep `api,collab,worker` on the first 
 
 For a separate WebSocket pool, join a trusted machine with `--roles live`. It uses this same installation and the cluster stores. Keep the API pool available for HTTP and for live fallback. See [role selection](../../docs/design/cluster.md#3-roles).
 
+## On one's own computer
+
+The desktop client can run a whole workspace on the computer it is on, for one person and without accounts (DT9). It fetches an archive with everything in it: Node.js, this server and the page. How it starts and what is in it is in the [design](DESIGN.md#on-ones-own-computer-dt9).
+
+Make and try the archive for the system you are on:
+
+```bash
+pnpm build
+pnpm --filter openworkspace.io run build
+node scripts/local-package.ts --out <directory>
+node scripts/test-local-package.ts <directory>/open-workspace-local-<version>-<system>-<arch>.tar.gz
+```
+
+The first script fetches the Node.js release it names and compares it with the checksums published beside it. `--node <directory>` takes an unpacked release instead. The second unpacks the archive into a folder of its own, uses the workspace as the client does and removes everything again.
+
+`OWS_RELEASE_SIGNING_KEY="$(cat <file>)" node scripts/local-package.ts manifest <directory>` describes and signs the archives in `local.json`, with the [key of the client's own packages](../desktop/README.md#releases). A release does all of this in [its workflow](../../.github/workflows/local-package.yml), on every system the client is built for, when it also makes the client's packages.
+
 ## The local mail test
 
 `ows add mail --test [--data DIRECTORY]` sets up mail on this machine for the demonstration domain `openworkspace.test`, with `alice@openworkspace.test` and `bob@openworkspace.test` ([modules/mail](../../modules/mail/README.md), E1). It initializes Open Workspace's native Apache-2.0 Rust mail engine (`open-workspace-mail`, [decision 0105](../../docs/decisions/0105-native-rust-mail-engine.md)) under the data directory with SQLite, makes it listen on the loopback address only and refuse mail to any other domain, and has Alice write to Bob to show it works. The next `ows start` runs it beside the server, and Admin › Apps › Mail shows it. Run again, it keeps the accounts, the mail and the secrets already there.

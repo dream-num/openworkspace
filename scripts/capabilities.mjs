@@ -88,6 +88,8 @@ function outputProblems(schema) {
 }
 
 const validActs = new Ajv().compile(capabilityActsSchema);
+/** As the registry has it, which compiles a schema only when its capability is first called. */
+const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
 
 /** Every rule one capability's definition breaks, each starting with its id. */
 export function capabilityProblems(definition, testing = false) {
@@ -106,6 +108,13 @@ export function capabilityProblems(definition, testing = false) {
   const { kind, effect, idempotent, openWorld } = definition;
   found.push(...fieldProblems(definition.input, "the input"));
   found.push(...outputProblems(definition.output));
+  for (const side of ["input", "output"]) {
+    try {
+      ajv.compile(definition[side]);
+    } catch (error) {
+      found.push(`the schema of its ${side} is not valid: ${error.message}`);
+    }
+  }
   const description = typeof definition.description === "string" ? definition.description.trim() : "";
   if (description.length < DESCRIPTION_FLOOR) {
     found.push(

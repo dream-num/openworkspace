@@ -743,11 +743,19 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
   // Union types (`["string", "null"]`) are how the inputs say "this or empty"; other unknown keywords are mistakes.
   const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
   const validActs = ajv.compile(capabilityActsSchema);
+  /** Compiled when it is first asked for: a server has some thousands, and most are never called. */
+  function validator(schema: object) {
+    let made: ValidateFunction | undefined;
+    return () => (made ??= ajv.compile(schema));
+  }
   // `definition` is the capability's as the catalog shows it: a task's input takes a callback as well.
-  const entries = new Map<
-    string,
-    { capability: Capability; definition: CapabilityDefinition; input: ValidateFunction; output: ValidateFunction }
-  >();
+  interface Entry {
+    capability: Capability;
+    definition: CapabilityDefinition;
+    input: () => ValidateFunction;
+    output: () => ValidateFunction;
+  }
+  const entries = new Map<string, Entry>();
   type ReadReceipt = { reach: TaskReach; items?: string[]; confirmation?: string };
   const sourceReads = new WeakMap<object, Map<string, Promise<ReadReceipt | undefined>>>();
   // The request service asks which acts are administration when an agent asks for a plan of them (section 13.1).
@@ -1123,7 +1131,7 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
     },
     register(capabilities) {
       const found: string[] = [];
-      const compiled: [Capability, CapabilityDefinition, ValidateFunction, ValidateFunction][] = [];
+      const made: Entry[] = [];
       const ids = new Set<string>();
       for (const capability of capabilities) {
         const { definition } = capability;
@@ -1131,19 +1139,20 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
         if (ids.has(definition.id)) mine.push(`${definition.id}: registered twice`);
         ids.add(definition.id);
         const shown = withCallback(definition);
-        try {
-          compiled.push([capability, shown, ajv.compile(shown.input), ajv.compile(definition.output)]);
-        } catch (error) {
-          mine.push(
-            `${definition.id}: its schema is not valid: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
+        // `pnpm check` compiles them all, which finds what only that finds.
+        for (const schema of [shown.input, definition.output])
+          if (!ajv.validateSchema(schema)) mine.push(`${definition.id}: its schema is not valid: ${ajv.errorsText()}`);
+        made.push({
+          capability,
+          definition: shown,
+          input: validator(shown.input),
+          output: validator(definition.output),
+        });
         found.push(...mine);
       }
       if (found.length)
         throw new CapabilityRuleError(`Capabilities that break the rules of the catalog:\n  ${found.join("\n  ")}`);
-      for (const [capability, definition, input, output] of compiled)
-        entries.set(definition.id, { capability, definition, input, output });
+      for (const entry of made) entries.set(entry.definition.id, entry);
     },
 
     definitions: () => [...entries.values()].map(({ definition }) => definition),
@@ -1783,7 +1792,8 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
     const { operation } = recording;
     const entry = entries.get(id);
     if (!entry) throw new WorkspaceError("not_found", `There is no capability ${id}.`);
-    const { capability, definition, input: validInput } = entry;
+    const { capability, definition } = entry;
+    const validInput = entry.input();
     // A set-up session makes the administrator and nothing else, on every channel (FR1).
     if (caller.setup && !setupSessionCapabilities.includes(id)) {
       throw new WorkspaceError(
@@ -2357,7 +2367,6 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
     // A capability may add identifiers to its own record: what it made, whom it reached (`noteAudit`).
     const context = withAuditNotes(admission.context, operation);
     const pointedAt = operation.resource;
-    const { output: validOutput } = entry;
     // A confirmation holds for one act (AGP-031). Once that ran, a repeat is answered from what it left, its receipt
     // or its task, for as long as a key keeps its answer; after that the same call is a new act, and asks again.
     const spent = !context.preview && confirmation?.usedAt !== undefined;
@@ -2572,15 +2581,13 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
       if (acted) operation.resource = acted;
     }
     // What a caller receives is the output as JSON, so that is what is checked: a field left undefined is absent.
-    if (
-      options.checkOutputs &&
-      !(output instanceof Picture) &&
-      !validOutput(output === undefined ? output : JSON.parse(JSON.stringify(output)))
-    ) {
-      throw new WorkspaceError(
-        "internal",
-        `${id} answered with something its output schema does not allow: ${described(validOutput.errors)}`,
-      );
+    if (options.checkOutputs && !(output instanceof Picture)) {
+      const validOutput = entry.output();
+      if (!validOutput(output === undefined ? output : JSON.parse(JSON.stringify(output))))
+        throw new WorkspaceError(
+          "internal",
+          `${id} answered with something its output schema does not allow: ${described(validOutput.errors)}`,
+        );
     }
     return output;
   }

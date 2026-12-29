@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
  *   OWS_NOTARY_KEY, OWS_NOTARY_KEY_ID, OWS_NOTARY_ISSUER   the App Store Connect key for Apple's notary service
  *   OWS_WINDOWS_SIGN           a command that signs the file whose path follows it
  */
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
@@ -44,10 +44,10 @@ import type {
 } from "../platform/core/src/desktop.ts";
 import { keep, ofMap, ofSymbols } from "./desktop-names.ts";
 import { webrtc } from "./desktop-webrtc.ts";
+import { publicOf, releaseKey, writeSigned } from "./release-signing.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const client = join(root, "apps/desktop");
-const PUBLIC_KEY = join(client, "release.pub");
 const ID = "io.openworkspace.desktop";
 const NAME = "Open Workspace";
 
@@ -62,10 +62,6 @@ const [command = "build", place] = positionals;
 
 const run = (program: string, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) =>
   void execFileSync(program, args, { stdio: "inherit", cwd: root, ...options });
-
-/** Ed25519 keys travel as their 32 bytes in base64: the client checks with nothing else. */
-const publicOf = (key: ReturnType<typeof createPublicKey>) =>
-  Buffer.from(key.export({ format: "jwk" }).x!, "base64url").toString("base64");
 
 function keys(file: string | undefined) {
   if (!file || existsSync(file)) throw new Error("Name a new file for the private key.");
@@ -98,30 +94,10 @@ function manifest(folder: string | undefined) {
   const described: DesktopManifest = { product: "open-workspace-desktop", version, packages };
   const text = `${JSON.stringify(described, null, 2)}\n`;
   if (!desktopManifest(text)) throw new Error("The manifest is not one the workspace would read.");
-  writeFileSync(join(folder, DESKTOP_MANIFEST), text);
-  rmSync(join(folder, DESKTOP_SIGNATURE), { force: true });
-  const key = process.env.OWS_RELEASE_SIGNING_KEY;
-  if (!key)
-    return console.log(
-      `${packages.length} packages are described. No OWS_RELEASE_SIGNING_KEY: no client takes them as an update.`,
-    );
-  const signing = createPrivateKey(key);
-  const expected = releaseKey();
-  if (expected && expected !== publicOf(createPublicKey(signing)))
-    throw new Error("The signing key does not belong to the public key the clients are built with.");
-  writeFileSync(join(folder, DESKTOP_SIGNATURE), `${sign(null, Buffer.from(text), signing).toString("base64")}\n`);
-  console.log(`${packages.length} packages are described and signed.`);
-}
-
-function releaseKey() {
-  const given = process.env.OWS_RELEASE_KEY ?? (existsSync(PUBLIC_KEY) ? readFileSync(PUBLIC_KEY, "utf8") : "");
-  const key = given
-    .split("\n")
-    .filter((line) => !line.startsWith("#"))
-    .join("")
-    .trim();
-  if (key && Buffer.from(key, "base64").length !== 32) throw new Error("The public key is not one of Ed25519.");
-  return key || undefined;
+  const signed = writeSigned(folder, DESKTOP_MANIFEST, DESKTOP_SIGNATURE, text);
+  console.log(
+    `${packages.length} packages are described${signed ? " and signed." : ". No OWS_RELEASE_SIGNING_KEY: no client takes them as an update."}`,
+  );
 }
 
 async function build() {
