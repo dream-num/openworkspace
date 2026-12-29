@@ -31,7 +31,7 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { DISCUSSION_EVENT } from "@open-workspace/core/projects";
 import type { ProjectMilestone, ProjectRecord, ScheduleChange } from "@open-workspace/core/projects";
-import { addDays, calendarDays, createTimeService, instant, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
+import { addDays, calendarDays, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
 import { Fragment, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -47,7 +47,8 @@ import { hasRoom, useScheduleSurface } from "./ProjectMeetings";
 import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { PlanControls } from "./ProjectPlan";
 import { PlanningTools } from "./ProjectProgress";
-import { shiftBlock } from "./task-schedule";
+import { ScheduleCell } from "./ScheduleCell";
+import { shiftBlock, taskBlock } from "./task-schedule";
 import type { DragPart } from "./task-schedule";
 import { TaskDiscussion } from "./TaskDiscussion";
 import { invalidExtras, saveExtras, TaskExtras, taskExtras } from "./TaskExtras";
@@ -864,7 +865,6 @@ function ScheduleList({
   items,
   activeId,
   projection,
-  edit,
   open,
   filtered,
   linkTask,
@@ -875,7 +875,6 @@ function ScheduleList({
   items: ProjectItem[];
   activeId?: string;
   projection: ReturnType<typeof useListProjection>;
-  edit?: (item: ProjectItem) => void;
   filtered: boolean;
   linkTask?(): void;
 }) {
@@ -1314,16 +1313,8 @@ function ScheduleList({
                         {range.handle(row, col)}
                         {range.editor(row, col) ??
                           (field === "due" ? (
-                            edit && item.kind === "task" && item.editable && item.status === "open" ? (
-                              <button
-                                type="button"
-                                className="pt-edit-date"
-                                data-empty={item.start === undefined}
-                                title={t("projects.plan.adjust")}
-                                onClick={() => edit(item)}
-                              >
-                                {label}
-                              </button>
+                            writable ? (
+                              <ScheduleCell w={w} item={item} label={label} />
                             ) : (
                               <span>{label}</span>
                             )
@@ -1683,7 +1674,6 @@ export function ProjectSchedule({
           projection={projection}
           items={items}
           open={surface.open}
-          edit={canEdit ? setAdjusting : undefined}
           linkTask={linkTask}
           filtered={!!query || !!filter || !!w.view.filters.length || w.slice !== undefined}
         />
@@ -1824,10 +1814,7 @@ function TaskTiming({
   const [editing, setEditing] = useState(false);
   const scheduleForm = useId();
   const creator = task.createdBy;
-  const zone = task.timeZone ?? displayTimeZone();
-  const local = (at: number) => createTimeService().toLocal(instant(at), zone).slice(0, 16);
-  const originalStart = task.end ? local(task.start!) : "";
-  const originalEnd = task.end ? local(task.end) : "";
+  const { timeZone: zone, start: originalStart, end: originalEnd } = taskBlock(task, displayTimeZone());
   const times = useTaskTimes(originalStart, originalEnd, 1);
   const { start, end, invalid } = times;
   const [snapshot] = useState(goal);

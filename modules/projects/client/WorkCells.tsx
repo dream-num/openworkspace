@@ -44,6 +44,7 @@ import { computedField } from "@open-workspace/core/projects";
 import type { WorkField, WorkOption } from "@open-workspace/core/projects";
 import { createElement, memo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { AssigneePicker } from "./AssigneePicker";
 import { available } from "./project-groups";
 import type { ProjectItem } from "./project-sources";
 import { useApprovalRows } from "./ProjectApprovals";
@@ -418,29 +419,14 @@ export const Cell = memo(function Cell({
     return (
       <div className="pw-inline pw-owner">
         {trigger}
-        <Popover
-          className="pw-value-surface"
-          open={open}
-          onOpenChange={setOpen}
-          triggerLabel={title}
-          trigger={<ChevronDown size={16} />}
-        >
-          <div className="pw-popup pw-values psect-dialog">
-            {[...model.people].map(([person, personName]) => (
-              <button
-                type="button"
-                key={person}
-                disabled={w.busy}
-                onClick={async () => {
-                  if (await w.edit(item, { projectAssignee: person })) setOpen(false);
-                }}
-              >
-                {personName}
-                {item.assigneeId === person && <Check size={16} />}
-              </button>
-            ))}
-          </div>
-        </Popover>
+        <AssigneePicker
+          goal={goal}
+          people={model.people}
+          selected={item.assigneeId}
+          label={title}
+          busy={w.busy}
+          assign={(person) => w.edit(item, { projectAssignee: person })}
+        />
       </div>
     );
   if (!editable) return trigger;

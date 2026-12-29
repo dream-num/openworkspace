@@ -4,6 +4,14 @@ import type { ProjectItem } from "./project-sources";
 export type DragPart = "move" | "start" | "end";
 const clock = createTimeService();
 
+// A deadline without a scheduled block is a separate task property.
+export function taskBlock(item: ProjectItem, zone: string) {
+  const timeZone = item.timeZone ?? zone;
+  const local = (at: number) => clock.toLocal(instant(at), timeZone).slice(0, 16);
+  const planned = item.start !== undefined && item.end !== undefined;
+  return { timeZone, start: planned ? local(item.start!) : "", end: planned ? local(item.end!) : "" };
+}
+
 // Calendar supplies occurrences in start order. Instant rooms have a link time but no scheduled end.
 export function orderDiscussions(items: ProjectItem[], now: number) {
   const active: ProjectItem[] = [],

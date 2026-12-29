@@ -1946,6 +1946,71 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   padding: 0;
   border-radius: 13px;
 }
+.pw-assignees {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(368px, var(--available-height, 65dvh));
+}
+.pw-assignee-search {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  min-width: 0;
+  gap: 8px;
+  padding-inline: 10px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--ow-color-on-surface-variant);
+  background: var(--ow-color-surface-container);
+}
+.pw-assignee-search:focus-within {
+  border-color: var(--ow-color-primary);
+}
+.pw-assignee-search > input,
+.pw-assignee-search > input:focus {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+  color: var(--ow-color-on-surface);
+  caret-color: var(--ow-color-primary);
+  font: inherit;
+  font-size: 13px;
+}
+.pw-assignee-search > input::placeholder {
+  color: var(--ow-color-on-surface-variant);
+}
+.pw-assignees .pp-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+}
+/* This picker has one kind of result. Keep the empty and truncated result hints. */
+.pw-assignees .pp-heading,
+.pw-assignees[data-more="false"] .pp-option + .pp-end {
+  display: none;
+}
+.pw-assignees .pp-option {
+  height: 44px;
+  padding-inline: 10px;
+  gap: 10px;
+  border-radius: 7px;
+}
+.pw-assignees .pp-option[aria-selected="true"] {
+  background: var(--ow-color-primary-container);
+}
+.pw-assignees .pp-option[aria-selected="true"] :is(.pp-name, .pp-detail) {
+  color: var(--ow-color-on-primary-container);
+}
 .pw-value-surface .pw-popup {
   padding: 7px;
   gap: 8px;
@@ -2151,28 +2216,43 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   }
 }
 .pw-dialog.pw-grouping {
-  width: min(340px, calc(100vw - 20px));
+  width: min(360px, calc(100vw - 20px));
   max-height: min(560px, var(--available-height, 80dvh));
 }
 .pw-grouping .pw-criteria-head {
   padding-block: 8px;
 }
 .pw-grouping .pw-criteria-body {
-  gap: 2px;
-  padding: 8px;
+  gap: 6px;
+  padding: 10px;
   font-size: 13px;
 }
 .pw-grouping .pw-criteria-body > label {
   padding: 6px 8px;
 }
-.pw-grouping .pw-criteria-body > strong {
+.pw-grouping .pw-criteria-body > output {
   padding: 10px 10px 4px;
   font-size: 12px;
   font-weight: var(--ow-font-weight-medium);
   color: var(--ow-color-on-surface-variant);
 }
+.pw-group-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
 .pw-grouping .pw-criteria-body input {
-  margin: 4px;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+.pw-levels .pw-group-choices {
+  margin-block: 6px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--ow-color-outline-variant);
+}
+.pw-group-choices small {
+  padding: 8px 10px;
+  color: var(--ow-color-on-surface-variant);
 }
 .pw-grouping .pw-criteria-foot {
   padding: 6px 8px;
@@ -2191,12 +2271,15 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   list-style: none;
 }
 .pw-level {
-  gap: 4px;
-  border-radius: 8px;
+  gap: 2px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: 9px;
   padding: 4px;
   padding-inline-start: 8px;
-  background: var(--ow-color-surface-tonal);
   color: var(--ow-color-on-surface);
+}
+.pw-level:has([aria-expanded="true"]) {
+  border-color: var(--ow-color-primary);
 }
 .pw-level[draggable="true"] {
   cursor: grab;
@@ -2204,11 +2287,20 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
 .pw-level[data-drop="true"] {
   box-shadow: inset 0 0 0 2px var(--ow-color-primary);
 }
-.pw-level > span {
-  min-width: 20px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: var(--ow-color-on-surface-variant);
+.pw-grouping .pw-level button.pw-group-field-button {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-inline: 7px;
+  color: var(--ow-color-on-surface);
+}
+.pw-grouping .pw-group-field-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.pw-group-field-button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
 }
 .pw-grouping bdi {
   flex: 1;
@@ -2227,6 +2319,7 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   min-height: 30px;
   min-width: 30px;
 }
+.pw-grouping button.pw-add-group,
 .pw-grouping button.pw-group-choice {
   justify-content: flex-start;
   gap: 10px;
@@ -2236,11 +2329,17 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   color: var(--ow-color-on-surface);
   font-weight: 400;
 }
+.pw-grouping button.pw-add-group {
+  color: var(--ow-color-primary);
+  font-weight: var(--ow-font-weight-medium);
+}
 .pw-group-choice svg,
+.pw-group-field-button svg,
 .pw-level > svg {
   color: var(--ow-color-on-surface-variant);
 }
 @media (pointer: coarse) {
+  .pw-grouping button.pw-add-group,
   .pw-grouping button.pw-group-choice,
   .pw-grouping .pw-level button {
     min-width: 40px;
@@ -3577,8 +3676,34 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   color: var(--ow-color-on-surface);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ow-color-on-surface) 6%, transparent);
 }
-.pt-schedule > .pw-inspector[data-expanded="true"] {
-  width: 100%;
+.pt-schedule:has(> .pw-inspector[data-expanded="true"]) {
+  --pw-inspector-size: 50vw;
+}
+.psect-dialog.pw-popup.pw-schedule-editor {
+  display: grid;
+  width: min(416px, calc(100vw - 32px));
+  max-height: min(420px, 85dvh);
+  padding: 16px;
+  gap: 14px;
+  box-sizing: border-box;
+}
+.pw-schedule-editor header {
+  justify-content: space-between;
+}
+.pw-schedule-editor header small {
+  color: var(--ow-color-on-surface-variant);
+}
+.pw-schedule-editor footer {
+  justify-content: flex-end;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+  padding-block-start: 10px;
+}
+.pw-schedule-editor .pw-clear-schedule {
+  margin-inline-end: auto;
+}
+.pt-entry button.pt-edit-date:has([data-empty="true"]) {
+  color: var(--ow-color-primary);
+  background: var(--pt-soft);
 }
 .pw-panel-resize {
   position: absolute;

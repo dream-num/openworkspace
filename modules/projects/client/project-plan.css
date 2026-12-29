@@ -489,8 +489,7 @@
   min-width: 0;
   font-size: 13px;
 }
-.pt-owner > div,
-.pt-owner-list > div {
+.pt-owner > div {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -501,16 +500,7 @@
   border: 1px solid var(--ow-color-outline-variant);
   border-radius: 8px;
 }
-.pt-owner-list {
-  max-height: min(30dvh, 200px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-block: 4px;
-  border: 1px solid var(--ow-color-outline-variant);
-  border-radius: 8px;
-}
-.pt-owner > div > button,
-.pt-owner-list > div > button {
+.pt-owner > div > button {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -532,15 +522,6 @@
   min-width: 32px;
   justify-content: end;
 }
-.pt-owner-list > div:hover {
-  background: var(--ow-color-state-hover);
-}
-.pt-owner button > bdi {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .pt-sticky {
   position: sticky;
   top: 0;

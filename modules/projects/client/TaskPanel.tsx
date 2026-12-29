@@ -1,7 +1,7 @@
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useGridResize } from "@open-workspace/client-core/ui/DataGrid";
-import { Maximize, Minimize } from "@open-workspace/client-core/ui/icons";
+import { Columns2, Minimize } from "@open-workspace/client-core/ui/icons";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -31,16 +31,18 @@ export function TaskPanel({
   const t = useT();
   const id = useId();
   const host = useRef<HTMLDialogElement>(null);
-  const [expanded, expand] = useState(false);
-  const [wide, setWide] = useState(() => matchMedia("(min-width: 1100px)").matches);
+  const [half, expand] = useState(false);
+  const [viewport, setViewport] = useState(innerWidth);
   useLayoutEffect(() => {
-    const media = matchMedia("(min-width: 1100px)");
-    const update = () => setWide(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    const update = () => setViewport(innerWidth);
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, []);
-  const docked = wide && !!panel;
-  const max = Math.min(760, Math.floor(innerWidth * 0.55));
+  const docked = viewport >= 1100 && !!panel;
+  const canExpand = docked && panel.width < Math.floor(viewport / 2);
+  const expanded = canExpand && half;
+  const action = t(expanded ? "projects.work.restorePanel" : "projects.work.halfPanel");
+  const max = Math.min(760, Math.floor(viewport * 0.55));
   const resize = useGridResize(host, 400, Math.max(400, max), (_, width) => panel?.set(width), "start");
   useLayoutEffect(() => {
     const node = host.current;
@@ -53,7 +55,7 @@ export function TaskPanel({
   }, [docked]);
   useLayoutEffect(() => {
     const node = host.current;
-    if (!node || !(pending || expanded)) return;
+    if (!node || !pending) return;
     const background = Array.from(node.parentElement!.children).filter(
       (el): el is HTMLElement => el !== node && el instanceof HTMLElement && !el.inert,
     );
@@ -61,7 +63,7 @@ export function TaskPanel({
     return () => {
       for (const el of background) el.inert = false;
     };
-  }, [pending, expanded, docked]);
+  }, [pending, docked]);
   useLayoutEffect(() => {
     const parent = host.current?.parentElement;
     if (!parent || !resize.preview) return;
@@ -74,13 +76,15 @@ export function TaskPanel({
     <>
       <div className="pw-nav pw-inline">
         {navigation}
-        {docked && (
+        {canExpand && (
           <button
             type="button"
-            aria-label={t(expanded ? "projects.plan.collapse" : "projects.graph.expand")}
+            aria-label={action}
+            title={action}
+            aria-pressed={expanded}
             onClick={() => expand(!expanded)}
           >
-            {expanded ? <Minimize size={18} /> : <Maximize size={18} />}
+            {expanded ? <Minimize size={18} /> : <Columns2 size={18} />}
           </button>
         )}
         {dismiss}
@@ -89,7 +93,7 @@ export function TaskPanel({
     </>
   );
   const className = "psect-dialog pt-composer pw-drawer";
-  if (!panel || !wide)
+  if (!docked)
     return (
       <Dialog title={title} className={className} onClose={onClose}>
         {content}
