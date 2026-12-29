@@ -16,6 +16,7 @@ use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     cut::cut,
     parts::{Ask, Pressed, column, failed, framed, input, quiet, row, symbol, waiting_rows},
+    written::seeks,
 };
 
 use crate::{
@@ -326,7 +327,7 @@ impl Render for Offers {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.find, cx))
+                    .child(input(seeks(&self.find, cx), cx))
                     .named("find-offer"),
             )
             .child(body)

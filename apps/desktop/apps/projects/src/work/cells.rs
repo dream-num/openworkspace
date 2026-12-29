@@ -25,6 +25,7 @@ use ows_ui::{
     },
     pick::{Day, date_field},
     who,
+    written::seeks,
 };
 
 use super::{
@@ -32,7 +33,7 @@ use super::{
     changes::Edit,
     grid, label,
     model::{self, Choice, Field, Model, Put},
-    popup::popup,
+    popup::{Drafts, popup},
     tone::{bar, dot, dot_of, icon_of, tag},
     value::{Said, Value},
 };
@@ -419,6 +420,14 @@ struct Editor {
     _heard: Vec<Subscription>,
 }
 impl EventEmitter<Done> for Editor {}
+impl Drafts for Editor {
+    fn is_changed(&self, cx: &App) -> bool {
+        match &self.what {
+            What::Quick => false,
+            What::Written(value) => value.read(cx).read(cx) != self.before,
+        }
+    }
+}
 impl Focusable for Editor {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         match (&self.find, &self.what) {
@@ -692,7 +701,7 @@ impl Render for Editor {
         let find = self
             .find
             .as_ref()
-            .map(|find| small_input(find, cx).h(px(32.)));
+            .map(|find| small_input(seeks(find, cx), cx).h(px(32.)));
         let is_valid = self.is_valid(cx);
         let (body, foot) = match &self.what {
             What::Quick => (self.draw_quick(is_busy, cx), None),
@@ -783,6 +792,12 @@ pub struct Due {
     _heard: Subscription,
 }
 impl EventEmitter<gpui::DismissEvent> for Due {}
+impl Drafts for Due {
+    fn is_changed(&self, cx: &App) -> bool {
+        let day = self.day.read(cx).date().start();
+        day.map(|day| day.to_string()) != self.item.due_date
+    }
+}
 impl Focusable for Due {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()

@@ -21,6 +21,7 @@ use ows_ui::{
     },
     pieces,
     texts::Given,
+    written::seeks,
 };
 use std::{collections::BTreeSet, rc::Rc};
 
@@ -221,7 +222,7 @@ impl Help {
         });
         let icon = symbol("search").size(px(16.));
         let search = div().relative().w(px(420.)).max_w_full().child(
-            small_input(&self.query, cx)
+            small_input(seeks(&self.query, cx), cx)
                 .cleanable(true)
                 .prefix(icon.text_color(paint.on_surface_variant)),
         );

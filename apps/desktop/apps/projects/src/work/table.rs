@@ -662,7 +662,8 @@ impl Render for WorkTable {
             .on_action(cx.listener(Self::copy))
             .on_action(cx.listener(Self::paste))
             .on_mouse_down_out(cx.listener(|this, _, _, cx| {
-                if !this.cells.read(cx).is_open() && this.range.take().is_some() {
+                let is_used = this.writing.is_some() || this.cells.read(cx).is_open();
+                if !is_used && this.range.take().is_some() {
                     cx.notify();
                 }
             }))

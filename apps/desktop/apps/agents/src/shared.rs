@@ -29,6 +29,7 @@ use ows_ui::{
     },
     people::{Face, Owner, agent as face, person},
     who::{self, Card, Knows},
+    written::seeks,
 };
 use serde_json::json;
 
@@ -194,7 +195,9 @@ impl Sheet for Shared {
         let finds = div()
             .relative()
             .w_full()
-            .child(input(&board.sheet.find, cx).aria_label(cx.text("agents.shared.filter")))
+            .child(
+                input(seeks(&board.sheet.find, cx), cx).aria_label(cx.text("agents.shared.filter")),
+            )
             .named("find-shared");
         let mut parts: Parts = vec![finds.into_any_element()];
         if shown.is_empty() {

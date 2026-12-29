@@ -14,6 +14,7 @@ use ows_ui::{
     files::choose,
     kind,
     parts::{Pressed, button, column, empty, failed, input, quiet, row, waiting},
+    written::seeks,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -213,7 +214,7 @@ impl Render for Picker {
                         div()
                             .relative()
                             .flex_1()
-                            .child(input(&self.input, cx))
+                            .child(input(seeks(&self.input, cx), cx))
                             .named("drive-search"),
                     )
                     .child(upload),

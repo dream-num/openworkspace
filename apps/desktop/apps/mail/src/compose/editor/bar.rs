@@ -123,6 +123,7 @@ impl Editor {
                 if let InputEvent::Change = event {
                     if let Some(linking) = &mut this.linking {
                         linking.bad = false;
+                        linking.is_changed = true;
                     }
                     cx.notify();
                 }
@@ -133,6 +134,7 @@ impl Editor {
             address,
             over,
             bad: false,
+            is_changed: false,
             begins: true,
             _heard: heard,
         });
@@ -215,10 +217,13 @@ impl Editor {
             cx.notify();
         });
         let open = self.menu == Some(menu);
+        let linking = self.linking.as_ref().filter(|_| menu == Menu::Link);
+        let is_changed = linking.is_some_and(|linking| linking.is_changed);
         div().relative().named(name).child(
             Popover::new(name)
                 .anchor(gpui::Anchor::BottomLeft)
                 .open(open)
+                .overlay_closable(!is_changed)
                 .on_open_change(turn)
                 .trigger(held(trigger, open, cx))
                 .content(move |_, window, cx| {

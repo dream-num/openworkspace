@@ -25,6 +25,7 @@ use ows_ui::{
     },
     pick::choice_button,
     tip::Tip,
+    written::seeks,
 };
 use std::ops::Range;
 
@@ -443,7 +444,7 @@ impl Render for Picker {
                         div()
                             .flex_1()
                             .relative()
-                            .child(input(&self.search, cx))
+                            .child(input(seeks(&self.search, cx), cx))
                             .named("emoji-search"),
                     )
                     .children(tone),

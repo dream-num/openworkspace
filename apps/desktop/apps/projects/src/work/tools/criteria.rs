@@ -14,6 +14,7 @@ use ows_ui::{
 use crate::work::{
     Work, label,
     model::{Choice, Field, Filter, Sort, View},
+    popup::Drafts,
     value::Value,
 };
 
@@ -70,9 +71,20 @@ pub struct Criteria {
     any: bool,
     rules: Vec<Rule>,
     sorts: Vec<Sort>,
+    /// The view as it was opened, with the condition that was asked for.
+    begun: View,
     focus: FocusHandle,
 }
 impl EventEmitter<DismissEvent> for Criteria {}
+impl Drafts for Criteria {
+    fn is_changed(&self, cx: &App) -> bool {
+        let (now, begun) = (self.draft(cx), &self.begun);
+        now.scope != begun.scope
+            || now.any != begun.any
+            || now.filters != begun.filters
+            || now.sorts != begun.sorts
+    }
+}
 impl Focusable for Criteria {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
@@ -98,6 +110,7 @@ impl Criteria {
         for filter in filters {
             criteria.add(filter, window, cx);
         }
+        criteria.begun = criteria.draft(cx);
         criteria
     }
     pub fn sorts(work: Entity<Work>, cx: &mut Context<Self>) -> Self {
@@ -108,6 +121,7 @@ impl Criteria {
             any: view.any,
             rules: vec![],
             sorts: view.sorts.clone(),
+            begun: view.clone(),
             focus: cx.focus_handle(),
             work,
         }

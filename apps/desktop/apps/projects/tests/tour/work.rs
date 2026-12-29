@@ -278,6 +278,46 @@ fn works_with_tasks() {
             is_made("Print the signs")
         });
 
+        // A number, written where it stands. A press on nothing leaves it open, and the next letter goes into it too. One
+        // on another cell saves it.
+        let size = |title: &str| kept(&own.id, title)["values"][0]["values"][0].clone();
+        let at = tour.wait("cell size Send the letters");
+        tour.click_at(at.center());
+        settle(&mut tour);
+        tour.keys("escape");
+        settle(&mut tour);
+        tour.write("5");
+        tour.wait("cell-input");
+        let table = tour.wait("work-table");
+        tour.click_at(gpui::point(
+            table.center().x,
+            table.bottom() + gpui::px(60.),
+        ));
+        settle(&mut tour);
+        assert!(tour.sees("cell-input"), "the number is still being written");
+        tour.write("2");
+        tour.shot("number");
+        tour.click("cell stage Print the signs");
+        tour.wait_gone("cell-input");
+        until(&mut tour, "the number", || size("Send the letters") == "52");
+        tour.keys("escape");
+        settle(&mut tour);
+
+        // A filter that is being set stays as well, until Escape gives it up.
+        tour.click("filter-work");
+        tour.wait("criteria");
+        settle(&mut tour);
+        tour.click("preset blocked");
+        tour.click_at(gpui::point(
+            table.center().x,
+            table.bottom() + gpui::px(60.),
+        ));
+        settle(&mut tour);
+        assert!(tour.sees("criteria"), "the filter is still being set");
+        tour.shot("filter-kept");
+        tour.keys("escape");
+        tour.wait_gone("criteria");
+
         // Another name, written in its line.
         tour.hover("row Send the letters");
         tour.click("rename Send the letters");

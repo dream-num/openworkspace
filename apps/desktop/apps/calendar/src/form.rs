@@ -239,6 +239,8 @@ pub struct Form {
     pub(crate) before: Option<Content>,
     /// The title and the guests a new one began with: closing loses nothing then.
     given: (String, Vec<String>),
+    /// A new one as it was offered.
+    begun: Option<Content>,
     pub(crate) title: Entity<InputState>,
     pub(crate) times: Entity<Times>,
     pub(crate) times_open: bool,
@@ -456,6 +458,7 @@ impl Form {
                 start.title.trim().to_owned(),
                 start.guests.iter().map(|one| one.id.clone()).collect(),
             ),
+            begun: None,
             title,
             times,
             times_open: false,
@@ -517,6 +520,7 @@ impl Form {
         this.settle_guests(window, cx);
         this.follow_times(window, cx);
         this.title.update(cx, |title, cx| title.focus(window, cx));
+        this.begun = Some(this.content(cx));
         this
     }
 
@@ -689,6 +693,19 @@ impl Form {
                     || !self.guests.iter().map(|one| &one.id).eq(guests)
             }
         }
+    }
+
+    /// Whether anything in it was changed at all, if only its time. A press beside it then leaves it open.
+    pub(crate) fn is_touched(&self, cx: &gpui::App) -> bool {
+        let is_changed = self.begun.as_ref().is_some_and(|begun| {
+            let now = Content {
+                // The person's own calendar may have come after the form.
+                calendar: begun.calendar.clone(),
+                ..self.content(cx)
+            };
+            self.before.is_none() && now != *begun
+        });
+        is_changed || self.saving || self.is_dirty(cx)
     }
 
     pub(crate) fn turn_kind(&mut self, kind: Kind, cx: &mut Context<Self>) {

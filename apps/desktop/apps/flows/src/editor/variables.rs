@@ -23,6 +23,7 @@ use ows_ui::{
     Named, Paints, Words,
     parts::{Pressed, base_button, column, input, row, symbol},
     tip::Tip,
+    written::seeks,
 };
 use serde_json::Value;
 use std::rc::Rc;
@@ -156,7 +157,7 @@ impl Render for Outputs {
                 None => groups.push((one, vec![one])),
             }
         }
-        let search = gpui::Styled::h(input(&self.search, cx), px(32.))
+        let search = gpui::Styled::h(input(seeks(&self.search, cx), cx), px(32.))
             .rounded(px(16.))
             .border_color(paint.outline_variant)
             .bg(paint.surface);

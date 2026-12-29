@@ -244,7 +244,13 @@ fn offers(tour: &mut Tour, list: &Value, other: &str) {
     tour.click("add-step");
     tour.wait("new-step");
     tour.write("Ask for the logo");
+    // A press on nothing leaves it as it is, and nothing is made of it.
+    let under = tour.wait("new-step");
+    tour.click_at(gpui::point(under.center().x, gpui::px(700.)));
+    tour.pass(std::time::Duration::from_millis(400));
+    assert!(tour.sees("new-step") && !tour.sees("item Ask for the logo"));
     tour.shot("new-step");
+    tour.click("new-step");
     tour.keys("enter");
     tour.wait("item Ask for the logo");
     // The lists hang on the line under the first one.

@@ -24,6 +24,7 @@ use ows_ui::{
         Ask, Pressed, button, column, empty, failed, input, quiet, row, symbol, tiny_icon_button,
         waiting_rows,
     },
+    written::seeks,
 };
 use std::time::Duration;
 
@@ -160,7 +161,7 @@ impl Render for Files {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.input, cx))
+                    .child(input(seeks(&self.input, cx), cx))
                     .named("find-file"),
             )
             .child(

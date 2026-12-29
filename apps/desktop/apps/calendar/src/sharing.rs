@@ -39,6 +39,7 @@ use ows_ui::{
     },
     pick::{Chosen, People, Someone, choice_field},
     who::{self, Card},
+    written::{self, Keeps},
 };
 use std::{collections::HashMap, path::PathBuf};
 
@@ -90,6 +91,7 @@ impl Sharing {
                 // Closed on the way, only some of those who were chosen would have it, and nobody would hear who.
                 .keyboard(!busy)
                 .overlay_closable(!busy)
+                .leaves(|_, _| true)
                 .close_button(false)
                 .w(px(WIDE).min(room.width - px(AROUND)))
                 .p(px(24.))
@@ -854,6 +856,7 @@ impl Render for Sharing {
             .id("sharing")
             .track_focus(&self.focus)
             .relative()
+            .child(written::Mark)
             .child(self.draw_head(cx))
             .children(problem_text(self.problem.as_ref(), cx))
             .child(field)

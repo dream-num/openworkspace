@@ -304,6 +304,8 @@ impl Progress {
             })
         };
         let day = moving.map(|moving| moving.day.clone());
+        let to = day.as_ref().map(|day| day.read(cx).date().start());
+        let is_changed = to.is_some_and(|to| to != Some(mark.date));
         let press = Press {
             label,
             open: false,
@@ -319,6 +321,7 @@ impl Progress {
                 Popover::new(SharedString::from(name))
                     .anchor(Anchor::TopCenter)
                     .open(day.is_some())
+                    .overlay_closable(!is_changed)
                     .on_open_change(turn)
                     .trigger(press)
                     .p_0()

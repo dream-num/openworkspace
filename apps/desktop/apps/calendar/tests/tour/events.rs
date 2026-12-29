@@ -49,7 +49,15 @@ fn described(how: (&str, Language), day: i32) {
     let spot = at(&mut tour, day, 5.);
     tour.click_at(spot);
     tour.wait("event-title");
+    // As it was offered it goes on a press beside it. What was written stays.
+    tour.click_at(spot);
+    tour.wait_gone("event-title");
+    tour.click_at(spot);
+    tour.wait("event-title");
     tour.write(&title);
+    tour.click_at(spot);
+    tour.pass(std::time::Duration::from_millis(400));
+    assert!(tour.sees("event-title"), "what was written is still there");
     tour.click("more-options");
     tour.wait("tab-find");
     tour.click("guests");

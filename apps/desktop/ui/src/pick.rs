@@ -10,6 +10,7 @@ use crate::{
     texts::Language,
     when::When,
     workspace::Words,
+    written,
 };
 use gpui::{
     App, AppContext, Div, Entity, Focusable, FontWeight, IntoElement, ParentElement, SharedString,
@@ -273,7 +274,10 @@ fn choice_of(id: SharedString, shape: Shape, names: Vec<Name>, chosen: Chooses) 
                     menu.item(
                         menu_choice(format!("choose {label}"), label, name.is_chosen)
                             .disabled(name.off)
-                            .on_click(move |_, window, cx| chosen(at, window, cx)),
+                            .on_click(move |_, window, cx| {
+                                written::chose(window, cx);
+                                chosen(at, window, cx)
+                            }),
                     )
                 })
             }),

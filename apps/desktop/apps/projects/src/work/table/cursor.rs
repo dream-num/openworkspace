@@ -104,6 +104,14 @@ enum Field {
     Line(Entity<InputState>),
     Lines(Entity<TextareaState>),
 }
+impl Field {
+    fn focus(&self, cx: &gpui::App) -> gpui::FocusHandle {
+        match self {
+            Self::Line(line) => line.focus_handle(cx),
+            Self::Lines(lines) => lines.focus_handle(cx),
+        }
+    }
+}
 /// A cell that is written in.
 pub struct Writing {
     at: (usize, usize),
@@ -268,6 +276,20 @@ impl WorkTable {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self
+            .writing
+            .as_ref()
+            .is_some_and(|writing| writing.at != at)
+        {
+            self.commit(None, false, window, cx);
+            if self
+                .writing
+                .as_ref()
+                .is_some_and(|writing| writing.is_wrong)
+            {
+                return;
+            }
+        }
         window.focus(&self.focus, cx);
         if let Some(range) = self.range.as_mut().filter(|_| event.modifiers.shift) {
             range.end = at;
@@ -434,7 +456,7 @@ impl WorkTable {
                             this.work.update(cx, |work, cx| work.fail(None, cx));
                         }
                     }
-                    InputEvent::Blur => this.commit(None, false, window, cx),
+                    InputEvent::Blur => this.keep_writing(window, cx),
                     _ => {}
                 }
             };
@@ -455,10 +477,7 @@ impl WorkTable {
             });
             (Field::Line(line), heard)
         };
-        let focus = match &field {
-            Field::Line(line) => line.focus_handle(cx),
-            Field::Lines(lines) => lines.focus_handle(cx),
-        };
+        let focus = field.focus(cx);
         self.range = Some(Range::one(at));
         self.writing = Some(Writing {
             at,
@@ -470,6 +489,19 @@ impl WorkTable {
         });
         window.focus(&focus, cx);
         cx.notify();
+    }
+    /// A press on nothing, in the table or beside it, leaves what is being written, and the next letter goes into it
+    /// too. A press on another cell has saved it by then.
+    fn keep_writing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        cx.defer_in(window, |this, window, cx| {
+            let is_nowhere = window.focused(cx).is_none() || this.focus.is_focused(window);
+            let Some(writing) = this.writing.as_ref().filter(|_| is_nowhere) else {
+                return;
+            };
+            if !this.work.read(cx).is_busy(cx) {
+                window.focus(&writing.field.focus(cx), cx);
+            }
+        });
     }
     /// Saves what was written. `next` is the cell the cursor goes to then.
     fn commit(

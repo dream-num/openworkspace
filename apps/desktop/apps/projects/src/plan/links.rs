@@ -15,6 +15,8 @@ use ows_ui::{
     cut::cut,
     parts::{column, field, framed, icon_button, input, quiet, row, small_input, symbol},
     pick::choice_line,
+    written::Keeps,
+    written::seeks,
 };
 
 use super::{MANY, action, foot, keep, more, turns_back};
@@ -85,7 +87,7 @@ pub fn links(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
         let asked = links.clone();
         let foot = links.update(cx, |links, cx| links.draw_foot(cx));
         framed(dialog, cx.text("projects.plan.links"), WIDE)
-            .on_cancel(move |_, _, cx| !asked.read(cx).busy)
+            .leaves(move |_, cx| !asked.read(cx).busy)
             .child(links.clone())
             .footer(foot)
     });
@@ -205,7 +207,7 @@ impl Links {
                 cx.notify();
             });
         };
-        let find = (tasks.len() > MANY).then(|| small_input(&self.finds[at], cx));
+        let find = (tasks.len() > MANY).then(|| small_input(seeks(&self.finds[at], cx), cx));
         let line = choice_line(
             name,
             label.clone(),
@@ -228,7 +230,7 @@ impl Render for Links {
         let find = (links.len() > MANY).then(|| {
             div()
                 .relative()
-                .child(input(&self.find, cx))
+                .child(input(seeks(&self.find, cx), cx))
                 .named("find-link")
         });
         let found = links

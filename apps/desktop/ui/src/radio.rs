@@ -1,7 +1,7 @@
 //! One of several, as the page draws it: a ring that is filled around its middle. The components draw a check, which
 //! is the sign of a box that is ticked beside others. What a click and the keys do is the components' own.
 
-use crate::look::Paints;
+use crate::{look::Paints, written};
 use gpui::{
     AnyElement, App, Axis, BoxShadow, ElementId, InteractiveElement, Interactivity, IntoElement,
     ParentElement, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
@@ -144,6 +144,7 @@ impl RenderOnce for Radio {
             .when_some(self.on_click, |base, then| {
                 base.on_change(move |next, _, window, cx| {
                     window.prevent_default();
+                    written::chose(window, cx);
                     then(&next, window, cx);
                 })
             })

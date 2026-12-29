@@ -13,6 +13,7 @@ use crate::{
     switch::Switch,
     who::Card,
     workspace::Words,
+    written::{Keeps, seeks},
 };
 use gpui::{
     AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, Element, ElementId, Entity,
@@ -540,7 +541,7 @@ pub fn side_input(
     let on = paint.on_chrome_container;
     let writes = state.read(cx).focus_handle(cx).is_focused(window);
     let icon = symbol("search").size(px(16.));
-    let field = small_input(state, cx).cleanable(true);
+    let field = small_input(seeks(state, cx), cx).cleanable(true);
     let place = div().relative();
     if writes {
         return place.child(field.prefix(icon.text_color(paint.on_surface_variant)));
@@ -1474,7 +1475,7 @@ impl Ask {
                             }
                         })),
                 )
-                .on_cancel(move |_, window, cx| Self::leave(escaped.as_ref(), window, cx))
+                .leaves(move |window, cx| Self::leave(escaped.as_ref(), window, cx))
                 .on_ok(move |_, window, cx| ready && !waits && entered(window, cx))
         });
     }
@@ -1482,12 +1483,14 @@ impl Ask {
 
 /// What every dialog has: its place, where it comes up without moving, its width, the room around what it shows, its
 /// letters and its title. Enter belongs to the field it is pressed in: a dialog that does something on Enter says so
-/// with `on_ok`, and no other closes on it.
+/// with `on_ok`, and no other closes on it. Once something in it was changed a press beside it leaves it open. A dialog
+/// that decides itself when it may close says so with [`Keeps::leaves`].
 pub fn framed(dialog: Dialog, title: impl IntoElement, width: f32) -> Dialog {
     dialog
         .centered()
         .entrance(DialogEntrance::Fade)
         .on_ok(|_, _, _| false)
+        .leaves(|_, _| true)
         .w(px(width))
         .p(px(24.))
         .gap(px(20.))
@@ -1581,8 +1584,10 @@ impl RenderOnce for DialogHead {
         row()
             // A long name of a thing takes a second line, and the head grows with it.
             .min_h(px(36.))
+            .relative()
             .mb(px(4.))
             .gap(px(12.))
+            .child(crate::written::Mark)
             .child(
                 div()
                     .flex_1()
@@ -1592,7 +1597,13 @@ impl RenderOnce for DialogHead {
                     .font_weight(FontWeight::BOLD)
                     .child(self.0),
             )
-            .child(close.flex_none())
+            .child(
+                div()
+                    .relative()
+                    .flex_none()
+                    .child(close)
+                    .named("dialog-close"),
+            )
     }
 }
 

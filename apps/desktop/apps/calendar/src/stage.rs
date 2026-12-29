@@ -187,7 +187,7 @@ impl Calendar {
             .child(view)
             .child(noted(move |bounds| drawn.set(bounds)))
             .children(float.held.map(|held| Self::draw_hold(held, cx)));
-        // What is outside of the card closes it, and hears nothing else.
+        // What is outside of the card closes it, and hears nothing else. A form that was changed stays.
         let ground = div()
             .occlude()
             .w(room.size.width)
@@ -196,7 +196,14 @@ impl Calendar {
                 MouseButton::Left,
                 cx.listener(|this, _, window, cx| {
                     cx.stop_propagation();
-                    this.leave(window, cx);
+                    let float = this.float.as_ref();
+                    let stays = float.is_some_and(|float| match &float.body {
+                        Card::Form(form) => form.read(cx).is_touched(cx),
+                        Card::Details(_) => false,
+                    });
+                    if !stays {
+                        this.leave(window, cx);
+                    }
                 }),
             );
         Some(

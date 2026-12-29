@@ -3,16 +3,17 @@
 
 use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Render, TestAppContext,
-    VisualTestContext, Window, div,
+    VisualTestContext, Window, div, point, px,
 };
 use gpui_component::{input::InputState, menu::DropdownMenu};
 use ows_ui::{
     Language, Named,
     parts::{Ask, button, icon_button, input, small_button},
     tour::Tour,
+    written::seeks,
 };
 use serde_json::Value;
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, time::Duration};
 
 struct Bar;
 impl Render for Bar {
@@ -57,11 +58,13 @@ fn enter_opens_the_menu_once(cx: &mut TestAppContext) {
 /// A button that opens a small form of one field, and what was written in it.
 struct Form {
     field: Entity<InputState>,
+    /// Whether the field only looks for something.
+    seeks: bool,
     said: Rc<RefCell<Option<String>>>,
 }
 impl Render for Form {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let (field, said) = (self.field.clone(), self.said.clone());
+        let (field, said, looks) = (self.field.clone(), self.said.clone(), self.seeks);
         div().child(
             button("ask")
                 .label("Ask")
@@ -69,7 +72,10 @@ impl Render for Form {
                 .on_click(move |_, window, cx| {
                     let (shown, written, said) = (field.clone(), field.clone(), said.clone());
                     Ask::new("A new list", "Create").open(
-                        move |_, cx| input(&shown, cx).into_any_element(),
+                        move |_, cx| {
+                            let field = if looks { seeks(&shown, cx) } else { &shown };
+                            input(field, cx).into_any_element()
+                        },
                         move |_, cx| {
                             *said.borrow_mut() = Some(written.read(cx).value().to_string());
                             true
@@ -94,7 +100,11 @@ fn a_form_is_written_and_entered_without_a_click() {
         (700., 400.),
         |window, cx| {
             let field = cx.new(|cx| InputState::new(window, cx));
-            cx.new(|_| Form { field, said: given })
+            cx.new(|_| Form {
+                field,
+                seeks: false,
+                said: given,
+            })
         },
     );
     tour.click("ask");
@@ -103,6 +113,77 @@ fn a_form_is_written_and_entered_without_a_click() {
     tour.keys("enter");
     tour.wait_gone("confirm");
     assert_eq!(said.borrow().as_deref(), Some("Groceries"));
+}
+
+/// What a dialog does when somebody presses beside it: it goes as it came, and stays once something was written in it.
+/// Escape and the cross close it either way.
+#[test]
+fn a_press_beside_keeps_what_was_written() {
+    let mut tour = Tour::open(
+        "beside",
+        "clear:light",
+        Language::English,
+        (700., 400.),
+        |window, cx| {
+            let field = cx.new(|cx| InputState::new(window, cx));
+            let said = Rc::default();
+            cx.new(|_| Form {
+                field,
+                seeks: false,
+                said,
+            })
+        },
+    );
+    let beside = point(px(30.), px(380.));
+    for (written, leaves) in [("", ""), ("Groceries", "escape"), ("Fruit", "cross")] {
+        tour.click("ask");
+        tour.wait("confirm");
+        if !written.is_empty() {
+            tour.write(written);
+        }
+        tour.click_at(beside);
+        if leaves.is_empty() {
+            tour.wait_gone("confirm");
+            continue;
+        }
+        tour.pass(Duration::from_millis(500));
+        assert!(tour.sees("confirm"), "{written} is still there");
+        match leaves {
+            "escape" => tour.keys("escape"),
+            _ => tour.click("dialog-close"),
+        }
+        tour.wait_gone("confirm");
+    }
+    // It is another dialog the next time, in which nothing was written yet.
+    tour.click("ask");
+    tour.wait("confirm");
+    tour.click_at(beside);
+    tour.wait_gone("confirm");
+}
+
+/// What somebody looks for in a dialog is no change of it.
+#[test]
+fn a_search_lets_the_dialog_go() {
+    let mut tour = Tour::open(
+        "looks",
+        "clear:light",
+        Language::English,
+        (700., 400.),
+        |window, cx| {
+            let field = cx.new(|cx| InputState::new(window, cx));
+            let said = Rc::default();
+            cx.new(|_| Form {
+                field,
+                seeks: true,
+                said,
+            })
+        },
+    );
+    tour.click("ask");
+    tour.wait("confirm");
+    tour.write("Ada");
+    tour.click_at(point(px(30.), px(380.)));
+    tour.wait_gone("confirm");
 }
 
 /// What a screen reader finds in the window as it is drawn now.

@@ -26,6 +26,7 @@ use ows_ui::{
     Answer, Calls, Named, Paints, Words,
     parts::{bare, button, column, icon_button, row, symbol, waiting},
     share::{Action, Delivery, Shared, delivery, dialog_ground, manage},
+    written::{self, Keeps},
 };
 use panel::{Leave, Share, View};
 use send::Send;
@@ -73,6 +74,7 @@ pub fn dialog(shared: Shared, action: Action, window: &mut Window, cx: &mut App)
             // What is on its way is waited for: whoever closes it now would not hear what came of it.
             .keyboard(!busy)
             .overlay_closable(!busy)
+            .leaves(|_, _| true)
             .close_button(false)
             .w(px(WIDE).min(room.width - px(AROUND)))
             .p_0()
@@ -281,6 +283,7 @@ impl Render for Sheet {
             .max_h(most)
             .overflow_y_scroll()
             .p(px(ROOM))
+            .child(written::Mark)
             .child(head)
             .child(body)
             .named("sheet")

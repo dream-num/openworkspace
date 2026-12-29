@@ -19,6 +19,7 @@ use ows_ui::{
     frame,
     parts::{SIDE, bare, button, column, framed, main_head, row, symbol, tiny_icon_button},
     pieces::{star, tab, tabs},
+    written::Keeps,
 };
 use std::rc::Rc;
 
@@ -68,7 +69,7 @@ impl Form {
                 .pt(px(if side > 24. { 21. } else { 12. }))
                 .pb_0()
                 .gap_0()
-                .on_cancel(move |_, window, cx| {
+                .leaves(move |window, cx| {
                     leave(window, cx);
                     false
                 })

@@ -85,6 +85,8 @@ struct Linking {
     over: Range<usize>,
     /// Whether the address leads nowhere.
     bad: bool,
+    /// Whether anything was written in it: a press beside it then leaves it open.
+    is_changed: bool,
     /// Whether the popover has just been opened, and the address waits for the focus.
     begins: bool,
     _heard: [Subscription; 2],

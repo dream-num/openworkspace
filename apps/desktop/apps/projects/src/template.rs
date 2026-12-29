@@ -22,6 +22,7 @@ use ows_ui::{
     parts::{column, field, input, row},
     pick::{Day, choice_field, date_field},
     texts::grouped,
+    written::seeks,
 };
 
 use crate::{
@@ -307,7 +308,7 @@ impl Render for Template {
                 .child(
                     div()
                         .relative()
-                        .child(input(&self.find, cx))
+                        .child(input(seeks(&self.find, cx), cx))
                         .named("find-template"),
                 )
                 .child(self.draw_choice(cx))

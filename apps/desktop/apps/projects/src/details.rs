@@ -15,6 +15,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     parts::{bare, button, column, drawer, drawer_body, icon_button, quiet, quiet_cut, row},
+    written::Keeps,
 };
 
 use crate::{
@@ -69,7 +70,7 @@ pub fn open(work: &Entity<Work>, id: &str, window: &mut Window, cx: &mut App) {
         let id = gpui::SharedString::from(format!("details of {id}"));
         let body = drawer_body(id, foot.is_some(), details.clone(), window, cx);
         let dialog = drawer(dialog, head, WIDE, window, cx)
-            .on_cancel(move |_, _, cx| asked.update(cx, Details::may_close))
+            .leaves(move |_, cx| asked.update(cx, Details::may_close))
             .child(body.named("details"));
         match foot {
             Some(foot) => dialog.footer(foot),

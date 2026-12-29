@@ -15,6 +15,7 @@ use ows_ui::{
     Named, Paints, Words as _,
     parts::{icon_button, quiet, row, small_input},
     work,
+    written::seeks,
 };
 use std::{ops::Range, sync::Arc};
 
@@ -224,7 +225,7 @@ impl Pages {
         let field = div()
             .relative()
             .w(px(200.))
-            .child(small_input(&find.words, cx))
+            .child(small_input(seeks(&find.words, cx), cx))
             .named("find-words");
         let bar = row()
             .absolute()

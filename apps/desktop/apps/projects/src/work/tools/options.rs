@@ -22,6 +22,7 @@ use crate::{
     work::{
         Work, label,
         model::{AGGREGATES, Put, View, is_numeric},
+        popup::Drafts,
     },
 };
 
@@ -35,6 +36,12 @@ pub struct Options {
     _heard: Vec<Subscription>,
 }
 impl EventEmitter<DismissEvent> for Options {}
+impl Drafts for Options {
+    /// What is set in it holds at once.
+    fn is_changed(&self, _: &App) -> bool {
+        false
+    }
+}
 impl Focusable for Options {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()

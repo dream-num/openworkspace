@@ -26,6 +26,7 @@ use ows_ui::{
     },
     pick::{Day, date_field},
     pieces::pill,
+    written::Keeps,
 };
 use serde_json::json;
 
@@ -135,7 +136,7 @@ fn compose(
         let foot = compose.update(cx, |compose, cx| compose.draw_foot(cx));
         let asked = compose.clone();
         framed(dialog, cx.text("projects.panel.createTask"), WIDE)
-            .on_cancel(move |_, _, cx| !asked.read(cx).busy)
+            .leaves(move |_, cx| !asked.read(cx).busy)
             .child(
                 div()
                     .relative()

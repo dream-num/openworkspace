@@ -30,6 +30,7 @@ use ows_ui::{
     fields::hint,
     parts::{Off, Waits, bare, button, column, field, framed, input, row, waiting},
     pick::choice_field,
+    written::Keeps,
 };
 
 const WIDE: f32 = 480.;
@@ -346,7 +347,7 @@ impl Drive {
             let foot = asked.update(cx, |asked, cx| asked.draw_foot(cx));
             let closing = asked.clone();
             framed(dialog, cx.text("drive.newProject"), WIDE)
-                .on_cancel(move |_, _, cx| !closing.read(cx).busy)
+                .leaves(move |_, cx| !closing.read(cx).busy)
                 .child(asked.clone())
                 .footer(foot)
         });

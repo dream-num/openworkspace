@@ -118,6 +118,12 @@ impl Walk {
         // The address has the focus, and says when it leads nowhere.
         tour.pass(Duration::from_millis(300));
         tour.write("no address");
+        // A press beside it leaves what was written.
+        let form = tour.wait("link-text").origin;
+        tour.click_at(form - gpui::point(gpui::px(-20.), gpui::px(90.)));
+        tour.pass(Duration::from_millis(300));
+        assert!(tour.sees("link-address"), "the link is still there");
+        tour.click("link-address");
         tour.keys("enter");
         tour.wait("link-invalid");
         tour.keys("secondary-a");

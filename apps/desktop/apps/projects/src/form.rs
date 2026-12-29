@@ -25,6 +25,7 @@ use ows_ui::{
     open,
     parts::{Ask, Pressed, column, field, input, pointed, quiet, row, toast, toast_problem},
     pick::{Chosen, Day, People, date_field, time_button},
+    written::seeks,
 };
 use serde_json::json;
 
@@ -504,7 +505,7 @@ impl Form {
         let plan = learns.map(|goal| checklist(goal, cx));
         let find = div()
             .relative()
-            .child(input(&self.find, cx))
+            .child(input(seeks(&self.find, cx), cx))
             .named("find-past");
         Some(
             column()

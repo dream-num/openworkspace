@@ -19,6 +19,7 @@ use ows_ui::{
     parts::{Pressed, Worded, column, glyph, quiet, quiet_cut, row, small_input, symbol},
     pick::{Day, date_field},
     pieces::pill,
+    written::seeks,
 };
 use serde_json::json;
 
@@ -303,7 +304,9 @@ impl Extras {
         offers: Vec<AnyElement>,
         cx: &App,
     ) -> gpui::Div {
-        let field = small_input(find, cx).h(px(36.)).aria_label(cx.text(label));
+        let field = small_input(seeks(find, cx), cx)
+            .h(px(36.))
+            .aria_label(cx.text(label));
         column()
             .gap(px(4.))
             .child(div().relative().child(field).named(name))

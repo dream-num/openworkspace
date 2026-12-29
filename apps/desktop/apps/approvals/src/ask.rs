@@ -21,6 +21,7 @@ use ows_ui::{
     },
     pick::choice_field,
     said,
+    written::Keeps,
 };
 use std::rc::Rc;
 
@@ -75,7 +76,7 @@ pub fn open(
         framed(dialog, cx.text("approvals.new.title"), width)
             .child(asking.clone())
             .footer(ends)
-            .on_cancel(move |_, _, cx| !held.read(cx).is_busy(cx))
+            .leaves(move |_, cx| !held.read(cx).is_busy(cx))
     });
 }
 

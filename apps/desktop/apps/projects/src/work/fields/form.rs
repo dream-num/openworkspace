@@ -21,6 +21,7 @@ use ows_ui::{
         small_button, symbol,
     },
     pick::{Day, choice_field, date_field},
+    written::seeks,
 };
 
 use super::{LONG, steps};
@@ -530,7 +531,7 @@ impl FieldForm {
             .text_size(px(13.))
             .capture_key_down(cx.listener(Self::key))
             .child(
-                input(find, cx)
+                input(seeks(find, cx), cx)
                     .aria_label(cx.text("projects.panel.search"))
                     .prefix(symbol("search").size(px(18.))),
             )

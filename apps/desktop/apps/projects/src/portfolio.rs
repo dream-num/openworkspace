@@ -30,6 +30,7 @@ use ows_ui::{
     pick::small_choice_button,
     pieces,
     texts::grouped,
+    written::seeks,
 };
 
 use crate::{
@@ -1001,7 +1002,7 @@ impl Render for Choose {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.find, cx))
+                    .child(input(seeks(&self.find, cx), cx))
                     .named("find-projects"),
             )
             .children(error)

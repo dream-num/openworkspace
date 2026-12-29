@@ -19,6 +19,7 @@ use ows_ui::{
     },
     people::person,
     pieces::soft_tile,
+    written::seeks,
 };
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -212,7 +213,7 @@ impl Render for Forward {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.query, cx))
+                    .child(input(seeks(&self.query, cx), cx))
                     .named("find-chat"),
             )
             .child(div().h(px(320.)).overflow_y_scrollbar().child(list))

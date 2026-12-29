@@ -360,8 +360,11 @@ impl Todos {
         let hint = cx.text("todos.addStep");
         let title = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let heard = cx.subscribe_in(&title, window, |this, _, event, window, cx| {
-            if matches!(event, InputEvent::Blur | InputEvent::PressEnter { .. }) {
-                this.add_step(window, cx);
+            match event {
+                InputEvent::PressEnter { .. } => this.add_step(window, cx),
+                // What was written waits for Enter, wherever somebody presses meanwhile. Without a word it goes.
+                InputEvent::Blur if this.is_step_empty(cx) => this.drop_step(cx),
+                _ => {}
             }
         });
         // The menu gives the focus back as it closes.
@@ -374,6 +377,14 @@ impl Todos {
             title,
             _heard: heard,
         });
+        cx.notify();
+    }
+    fn is_step_empty(&self, cx: &App) -> bool {
+        let step = self.step.as_ref();
+        step.is_some_and(|step| step.title.read(cx).value().trim().is_empty())
+    }
+    pub(super) fn drop_step(&mut self, cx: &mut Context<Self>) {
+        self.step = None;
         cx.notify();
     }
     fn add_step(&mut self, window: &mut Window, cx: &mut Context<Self>) {

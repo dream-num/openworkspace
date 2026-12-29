@@ -8,6 +8,7 @@ pub use crate::marks::{
 use crate::{
     look::{Look, Paints, over},
     parts::{card, column, lifted, quiet, resting, row, small_button, small_input, symbol},
+    written::seeks,
 };
 use gpui::{
     AnyElement, App, Background, Div, ElementId, Entity, FontWeight, Hsla, Role, SharedString,
@@ -293,7 +294,7 @@ pub fn wash(color: Hsla, ground: Hsla) -> Background {
 pub fn finder(state: &Entity<InputState>, cx: &App) -> Input {
     let paint = cx.paint();
     let icon = symbol("search").size(px(16.));
-    small_input(state, cx)
+    small_input(seeks(state, cx), cx)
         .w(px(260.))
         .bg(paint.surface_container)
         .border_color(paint.surface_container)

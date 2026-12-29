@@ -13,6 +13,7 @@ use ows_ui::{
     checkbox::Checkbox,
     kind,
     parts::{Ask, Pressed, column, empty, failed, input, quiet, row, waiting_rows},
+    written::seeks,
 };
 use std::{ops::Range, time::Duration};
 
@@ -189,7 +190,7 @@ impl Render for Choice {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.query, cx))
+                    .child(input(seeks(&self.query, cx), cx))
                     .named("find-file"),
             )
             .child(div().h(px(320.)).child(list))

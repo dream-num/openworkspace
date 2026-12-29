@@ -11,6 +11,7 @@ use ows_ui::{
     Named, Paints, Words,
     parts::{Pressed, column, field, glyph, icon_button, input, quiet, row},
     pick::choice_field,
+    written::seeks,
 };
 
 /// How wide a template is at least, and the room between two.
@@ -255,7 +256,7 @@ impl Render for Chooser {
         let width = f32::from(ows_ui::frame::inner(window).size.width);
         let width = (width - 32.).min(960.) - 48.;
         let beside = ((width + GAP) / (CARD + GAP)).max(1.) as u16;
-        let search = div().relative().child(input(&self.search, cx));
+        let search = div().relative().child(input(seeks(&self.search, cx), cx));
         column()
             .relative()
             .gap(px(GAP))

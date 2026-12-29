@@ -17,6 +17,8 @@ use ows_ui::{
     checkbox::Checkbox,
     parts::{Worded, bare, column, field, framed, pointed, row, small_button, small_input},
     pick::{Day, date_field},
+    written::Keeps,
+    written::seeks,
 };
 
 use super::{MANY, action, foot, keep, more};
@@ -115,7 +117,7 @@ fn open(goal: &Entity<Goal>, of: Milestone, is_new: bool, window: &mut Window, c
         let asked = mark.clone();
         let foot = mark.update(cx, |mark, cx| mark.draw_foot(cx));
         framed(dialog, cx.text(title), WIDE)
-            .on_cancel(move |_, _, cx| !asked.read(cx).busy)
+            .leaves(move |_, cx| !asked.read(cx).busy)
             .child(mark.clone())
             .footer(foot)
     });
@@ -207,7 +209,7 @@ impl Mark {
         let of = cx.text("projects.plan.tasks");
         let find = div()
             .relative()
-            .child(small_input(&self.find, cx).disabled(self.busy))
+            .child(small_input(seeks(&self.find, cx), cx).disabled(self.busy))
             .named("find-of-milestone");
         Some(
             field(format!("{of} \u{b7} {}", self.of.task_ids.len()), find, cx).child(

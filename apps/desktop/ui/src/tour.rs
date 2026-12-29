@@ -160,6 +160,7 @@ impl Tour {
         cx.allow_parking();
         cx.update(|cx| {
             gpui_component::init(cx);
+            crate::written::begin(cx);
             speak(language, cx);
             Look::parse(look).expect("a palette and a mode").apply(cx);
         });

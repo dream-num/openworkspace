@@ -27,6 +27,7 @@ use ows_ui::{
         Pressed, Worded, base_button, chip, column, glyph, held, icon_button, input, quiet, row,
         small_button, symbol,
     },
+    written::seeks,
 };
 use std::collections::HashSet;
 
@@ -887,7 +888,7 @@ impl Designer {
             .child(
                 div()
                     .relative()
-                    .child(input(&find, cx).prefix(sign))
+                    .child(input(seeks(&find, cx), cx).prefix(sign))
                     .named("find-kind"),
             )
             .child(column().gap(px(10.)).children(kinds))

@@ -1,7 +1,7 @@
 //! A box that is ticked beside others, as the page draws it: 18 px with a round tick. The components' is smaller and
 //! has another sign. What a click and the keys do is the components' own.
 
-use crate::look::Paints;
+use crate::{look::Paints, written};
 use gpui::{
     AnyElement, App, BoxShadow, ElementId, Hsla, InteractiveElement, Interactivity, IntoElement,
     MouseButton, ParentElement, PathBuilder, RenderOnce, SharedString, StatefulInteractiveElement,
@@ -193,6 +193,7 @@ impl RenderOnce for Checkbox {
             .when_some(self.on_change, |base, then| {
                 base.on_change(move |next, _, window, cx| {
                     window.prevent_default();
+                    written::chose(window, cx);
                     then(&(next == CheckboxState::Checked), window, cx);
                 })
             })

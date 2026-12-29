@@ -21,6 +21,7 @@ use ows_ui::{
         small_button, small_input, symbol,
     },
     pieces::{app_color, filter, ground, page, soft_tile, tab, tabs},
+    written,
 };
 use serde_json::Value;
 use std::rc::Rc;
@@ -249,17 +250,22 @@ fn one_of<T: Clone + PartialEq + 'static>(
 pub fn finds(name: &str, input: &Entity<InputState>, cx: &App) -> Div {
     let paint = cx.paint();
     let icon = symbol("search").size(px(20.)).mr(px(12.));
-    let field = Styled::h(ows_ui::parts::input(input, cx), px(NARROW))
-        .bg(paint.surface_tonal)
-        .border_color(paint.surface_tonal)
-        .prefix(icon)
-        .cleanable(true);
+    let field = Styled::h(
+        ows_ui::parts::input(written::seeks(input, cx), cx),
+        px(NARROW),
+    )
+    .bg(paint.surface_tonal)
+    .border_color(paint.surface_tonal)
+    .prefix(icon)
+    .cleanable(true);
     div().relative().w_full().child(field).named(name)
 }
 /// The same as wide as the panel or the dialog it stands in.
 pub fn sought(name: &str, input: &Entity<InputState>, cx: &App) -> Div {
     let icon = symbol("search").size(px(16.));
-    let field = small_input(input, cx).prefix(icon).cleanable(true);
+    let field = small_input(written::seeks(input, cx), cx)
+        .prefix(icon)
+        .cleanable(true);
     div().relative().w_full().child(field).named(name)
 }
 /// One of the choices that narrow what is shown.

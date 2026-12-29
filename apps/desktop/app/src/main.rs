@@ -181,6 +181,7 @@ fn main() {
         // Kept here, so that the channel stays open while the client runs.
         let _links = &links;
         gpui_component::init(cx);
+        ows_ui::written::begin(cx);
         #[cfg(windows)]
         cx.observe_new(|_: &mut Root, window, _| {
             if let Some(handle) = window.and_then(|window| handle(window)) {

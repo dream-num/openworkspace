@@ -12,7 +12,10 @@ use gpui::{
     SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, button::ButtonVariants, input::Input, scroll::ScrollableElement,
+    Disableable,
+    button::ButtonVariants,
+    input::{Escape, Input},
+    scroll::ScrollableElement,
 };
 use ows_api::todos::{
     ItemConfirm, ItemConfirmInput, ItemDismiss, ItemDismissInput, item_list::Item,
@@ -514,6 +517,10 @@ impl Todos {
                     .pr(px(12.))
                     .gap(px(2.))
                     .child(symbol("add").size(px(18.)).text_color(paint.primary))
+                    .capture_action(cx.listener(|this, _: &Escape, _, cx| {
+                        cx.stop_propagation();
+                        this.drop_step(cx);
+                    }))
                     .child(field.text_size(px(14.)))
                     .named("new-step")
             }))

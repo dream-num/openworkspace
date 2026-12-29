@@ -20,6 +20,7 @@ use ows_ui::{
     },
     people::person,
     radio::Radio,
+    written::seeks,
 };
 use std::{
     collections::{BTreeSet, HashSet},
@@ -563,7 +564,7 @@ impl Render for Picker {
             .child(
                 div()
                     .relative()
-                    .child(input(&self.search, cx).prefix(sign))
+                    .child(input(seeks(&self.search, cx), cx).prefix(sign))
                     .named("search-departments"),
             )
             .child(quiet(state, cx).text_size(px(13.)))

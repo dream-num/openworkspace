@@ -24,8 +24,14 @@ impl RenderOnce for Hung {
     }
 }
 
-/// `from` with `shown` under it, while that is there. `closed` hears that a click elsewhere or Escape closed it.
-pub fn popup<V: Render + Focusable>(
+/// A small form that says whether something in it was changed and not saved yet.
+pub trait Drafts {
+    fn is_changed(&self, cx: &App) -> bool;
+}
+
+/// `from` with `shown` under it, while that is there. `closed` hears that a click elsewhere or Escape closed it. What
+/// was changed in it stays when somebody clicks elsewhere, and Escape alone gives it up.
+pub fn popup<V: Render + Focusable + Drafts>(
     id: impl Into<SharedString>,
     from: impl IntoElement,
     shown: Option<&Entity<V>>,
@@ -36,10 +42,11 @@ pub fn popup<V: Render + Focusable>(
     let Some(shown) = shown.cloned() else {
         return from.into_any_element();
     };
-    let focus = shown.focus_handle(cx);
+    let (focus, is_changed) = (shown.focus_handle(cx), shown.read(cx).is_changed(cx));
     Popover::new(id.into())
         .anchor(anchor)
         .open(true)
+        .overlay_closable(!is_changed)
         .track_focus(&focus)
         .on_open_change(move |open, window, cx| {
             if !*open {

@@ -77,6 +77,7 @@ pub mod who;
 pub mod wording;
 pub mod work;
 pub mod workspace;
+pub mod written;
 
 pub use look::{Look, MEDIUM, Paints};
 pub use ows_client::{CallError, api::Answer};
