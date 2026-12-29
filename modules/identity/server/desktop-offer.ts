@@ -26,6 +26,12 @@ export const desktopOfferSetting: ConfigDefinition = {
     "Whether the page still offers the desktop app to this person. It asks once, and never someone who has connected the app.",
 };
 
+function person(context: ExecutionContext) {
+  if (context.delegation || context.actor.kind !== "person" || context.actor.agent)
+    throw new WorkspaceError("forbidden", "The desktop app is offered to people, and only they answer.");
+  return context.actor.id;
+}
+
 export function desktopOffers(options: {
   repository: AccountsRepository;
   configuration?: ConfigurationService;
@@ -51,11 +57,6 @@ export function desktopOffers(options: {
     // Someone who is signed in on a client has one, also where it was connected before this was kept.
     const sessions = await repository.sessionsOf(user, Date.now());
     return sessions.some((entry) => entry.userAgent?.startsWith(`${DESKTOP_AGENT}/`)) ? "connected" : "open";
-  }
-  function person(context: ExecutionContext) {
-    if (context.delegation || context.actor.kind !== "person" || context.actor.agent)
-      throw new WorkspaceError("forbidden", "The desktop app is offered to people, and only they answer.");
-    return context.actor.id;
   }
   async function view(context: ExecutionContext): Promise<DesktopOffer> {
     const user = person(context);
