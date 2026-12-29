@@ -502,10 +502,10 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
     yaml,
     /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/,
   );
-  // The packages of the desktop client and their signed description stand in the same list, where there are any.
+  // Both the installers and the local workspace archives carry signed manifests in the checksum list.
   assert.match(
     yaml,
-    /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* desktop\.json\* > SHA256SUMS/,
+    /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* \{desktop,local\}\.json\* > SHA256SUMS/,
   );
   assert.match(yaml, /dist\/release\/open-workspace-\*-\{macos,windows,linux\}-\* \\\n/);
 
