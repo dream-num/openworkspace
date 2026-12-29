@@ -35,7 +35,9 @@ pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> A
         return person(&sender.id, sender.name.clone(), picture, size, cx);
     }
     let (id, name) = (&sender.id, sender.name.clone());
-    agent(id, name, face_of(sender), "idle", size).owned(owner_of(sender))
+    let face = agent(id, name, face_of(sender), "idle", size);
+    // Among what somebody reads it moves only under the pointer. The page has all of them move.
+    face.owned(owner_of(sender)).rests()
 }
 /// Whose agent wrote it. That of a space is the space's own, and an app is nobody's.
 fn owner_of(sender: &chat::message_get::Sender) -> Option<Owner> {

@@ -213,6 +213,8 @@ impl Stage {
                     eyes: face.eyes.clone(),
                 });
                 let picture = people::agent(&agent.of, name.clone(), own, drawn_state(state), face);
+                let holds = lost || matches!(state, "held" | "blocked");
+                let picture = if holds { picture.still() } else { picture };
                 // A large tile shows the agent alone. Its name says whose it is.
                 picture.owned((face <= 40.).then(|| owner_of(agent)))
             }
@@ -572,11 +574,11 @@ fn color_of(id: &str) -> Hsla {
 }
 
 /// The states the agents' pictures are drawn in are fewer than those a call knows.
-fn drawn_state(state: &str) -> &'static str {
+pub(super) fn drawn_state(state: &str) -> &'static str {
     match state {
-        "listening" | "waiting" => "waiting",
+        "waiting" => "waiting",
         "thinking" => "thinking",
-        "speaking" | "presenting" => "working",
+        "listening" | "speaking" | "presenting" => "working",
         "blocked" => "blocked",
         _ => "idle",
     }

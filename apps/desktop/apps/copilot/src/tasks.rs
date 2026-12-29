@@ -22,7 +22,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, note},
     open,
-    parts::{Worded, bare, button, column, empty, glyph, row, small_button, symbol, tonal},
+    parts::{Avatar, Worded, bare, button, column, empty, glyph, row, small_button, symbol, tonal},
     people::{Face, agent as face_of},
     tip::Tip,
     workspace::Workspace,
@@ -50,16 +50,26 @@ pub fn place(resource: &Resource) -> Option<Route> {
 }
 
 /// The agent's face, by what it does.
-pub fn face(agent: &Agent, state: &str, size: f32) -> impl IntoElement + use<> {
+pub fn face(agent: &Agent, state: &str, size: f32) -> Avatar {
     let face = Face {
         shape: agent.face.shape.clone(),
         color: agent.face.color.clone(),
         eyes: agent.face.eyes.clone(),
     };
-    // The picture of an agent that cannot work is an exclamation mark without the face. Who it is has to be seen, and
-    // the words beside it say that it cannot.
-    let state = if state == "working" { state } else { "idle" };
-    face_of(&agent.id, agent.name.clone(), Some(face), state, size)
+    let face = face_of(&agent.id, agent.name.clone(), Some(face), state, size);
+    match agent.state.as_str() {
+        "suspended" => face.still(),
+        _ => face,
+    }
+}
+/// The same by how the agent stands as a whole. One that cannot work keeps its face, where the page has an exclamation
+/// mark in its place: who it is has to be seen, and the words beside it say that it cannot.
+pub fn standing_face(agent: &Agent, standing: &str, size: f32) -> Avatar {
+    match standing {
+        "working" => face(agent, "working", size),
+        "stopped" | "suspended" => face(agent, "idle", size).still(),
+        _ => face(agent, "idle", size),
+    }
 }
 
 /// How long after an agent was made its page says what it does next.
@@ -447,7 +457,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         .py(px(20.))
         .rounded(px(16.))
         .bg(paint.surface_container_low)
-        .child(face(agent, &status.state, 56.))
+        .child(standing_face(agent, &status.state, 56.))
         .child(
             column()
                 .flex_1()

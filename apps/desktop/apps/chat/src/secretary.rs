@@ -223,7 +223,7 @@ pub fn received(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) ->
                     .max_w(px(260.))
                     .px(px(16.))
                     .py(px(12.))
-                    .child(face(36.))
+                    .child(face(36.).still())
                     .child(said)
                     .named("secretary-profile")
             };
@@ -241,7 +241,11 @@ pub fn received(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) ->
     let received = cx.text_with("chat.secretary.received", &given);
     let sign = "\u{1f44c}".into_any_element();
     let mut chips = vec![
-        chip("secretary-face", face(18.).into_any_element(), identity),
+        chip(
+            "secretary-face",
+            face(18.).rests().into_any_element(),
+            identity,
+        ),
         chip("secretary-received", sign, received),
     ];
     let works = cx.text_with("chat.secretary.working", &given);

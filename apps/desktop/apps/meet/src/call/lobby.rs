@@ -169,7 +169,7 @@ impl Lobby {
                 .py(px(8.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
-                .child(agent(&ear.participant, name, ear.face, "listening", 24.))
+                .child(agent(&ear.participant, name, ear.face, "working", 24.))
                 .child(mark(cx))
                 .child(
                     div()

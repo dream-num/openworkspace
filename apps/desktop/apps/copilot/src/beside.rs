@@ -203,7 +203,8 @@ impl Panel {
         };
         let talks = self.view == View::Conversation;
         let front = if talks {
-            self.who.read(cx).face(24., cx)
+            let does = self.talk.read(cx).does();
+            self.who.read(cx).face(does, 24., cx)
         } else {
             icon_button("beside-back", "arrow_back", cx.text("copilot.back"))
                 .on_click(cx.listener(|this, _, window, cx| match this.view {

@@ -191,7 +191,7 @@ impl People {
                     eyes: face.eyes.clone(),
                 });
                 let face = people::agent(&agent.of, user.name.clone(), own, "idle", 32.);
-                face.owned(owner_of(agent)).into_any_element()
+                face.owned(owner_of(agent)).still().into_any_element()
             }
             None => {
                 let card = Card::person(&user.id, &user.name).picture(user.picture.clone());

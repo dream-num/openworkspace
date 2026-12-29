@@ -6,7 +6,10 @@ use super::{
     hosting::{Hosting, told},
     memory::Memory,
 };
-use crate::page::parts::{section, switch_line, trouble};
+use crate::{
+    call::stage::drawn_state,
+    page::parts::{section, switch_line, trouble},
+};
 use gpui::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, SharedString,
     Styled, Subscription, Window, div, prelude::*, px,
@@ -245,6 +248,7 @@ impl Agent {
         } else {
             agent.state.as_deref().unwrap_or("idle")
         };
+        let drawn = drawn_state(state);
         let state = cx.text(&format!("meet.hosting.state.{state}"));
         let face = person.agent.as_ref().and_then(|it| it.face.as_ref());
         let face = face.map(|face| people::Face {
@@ -252,7 +256,7 @@ impl Agent {
             color: face.color.clone(),
             eyes: face.eyes.clone(),
         });
-        let face = people::agent(&person.user.id, name.clone(), face, "idle", 32.);
+        let face = people::agent(&person.user.id, name.clone(), face, drawn, 32.);
         let owner = person.agent.as_ref().map(|agent| {
             let (name, id) = (agent.for_name.clone(), agent.of.clone());
             let (picture, state) = (agent.owner_picture.clone(), agent.owner_state.clone());
@@ -261,7 +265,7 @@ impl Agent {
                 _ => Owner::person(id, name.unwrap_or_default()).with(picture, state),
             }
         });
-        let face = face.owned(owner);
+        let face = face.owned(owner).still();
         let hears = hosting.listens();
         let notes = agent.settings.as_ref().and_then(|it| it.notes) == Some(true);
         let why = (!mine).then(|| cx.text("meet.hosting.onlyHostListen"));

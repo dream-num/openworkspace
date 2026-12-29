@@ -170,18 +170,21 @@ impl Sheet for Profile {
             face: draft.face.clone(),
             ..agent.clone()
         };
-        let head = row().gap(px(16.)).child(face(&shown, "idle", 96.)).child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .child(
-                    div()
-                        .text_size(px(20.))
-                        .line_height(px(28.))
-                        .says(whose(agent, cx)),
-                )
-                .child(quiet(cx.text("copilot.agent.intro"), cx)),
-        );
+        let head = row()
+            .gap(px(16.))
+            .child(face(&shown, "idle", 96.).happy())
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .text_size(px(20.))
+                            .line_height(px(28.))
+                            .says(whose(agent, cx)),
+                    )
+                    .child(quiet(cx.text("copilot.agent.intro"), cx)),
+            );
         let suspended = (agent.state == "suspended").then(|| {
             let text = cx.text("copilot.agent.suspended");
             note("warning", text, Tone::Bad, cx).into_any_element()

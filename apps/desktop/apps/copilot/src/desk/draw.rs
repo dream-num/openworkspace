@@ -102,12 +102,15 @@ impl Secretary {
                 color: "1f7cf2".to_owned(),
                 eyes: "202124".to_owned(),
             };
-            return place.child(face_of("sample", "", Some(face), "idle", room));
+            return place.child(face_of("sample", "", Some(face), "idle", room).still());
         }
         let who = self.who.as_ref().map(|who| who.read(cx));
-        let state = if busy { "working" } else { "idle" };
         let agent = who.and_then(|who| who.agent.as_ref());
-        place.children(agent.map(|agent| face(agent, state, room)))
+        // On the desk it moves only while it is at something.
+        place.children(agent.map(|agent| match busy {
+            true => face(agent, "working", room),
+            false => face(agent, "idle", room).still(),
+        }))
     }
     /// The face, and what is said beside it.
     pub(super) fn lead(&self, me: Div, said: Div) -> Div {

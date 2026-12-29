@@ -285,6 +285,11 @@ impl Talk {
     pub fn running(&self) -> Option<&Row> {
         self.rows.iter().find(|row| !row.turn.ended())
     }
+    /// What the agent does in this conversation, as its face shows it: the turn under way, or else the last one.
+    pub fn does(&self) -> &'static str {
+        let row = self.running().or(self.rows.last());
+        row.map_or("idle", |row| row.turn.does())
+    }
     fn row(&mut self, run: &str) -> Option<&mut Row> {
         self.rows.iter_mut().find(|row| row.turn.run.id == run)
     }

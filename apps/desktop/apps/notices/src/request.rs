@@ -94,8 +94,12 @@ pub fn asker(request: &Request, picture: Option<String>, size: f32, cx: &App) ->
     });
     // An agent of the organization asks as a service of it, by its own face.
     let whole = asker.kind == "service" && face.is_some();
+    let waits = match request.state.as_str() {
+        "waiting" => "waiting",
+        _ => "idle",
+    };
     let face: AnyElement = if request.app.is_none() && (whole || asker.kind == "agent") {
-        people::agent(&asker.id, asker.name.clone(), face, "waiting", size)
+        people::agent(&asker.id, asker.name.clone(), face, waits, size)
             .owned(whole.then_some(Owner::Organization))
             .into_any_element()
     } else {

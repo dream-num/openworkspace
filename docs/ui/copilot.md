@@ -244,6 +244,8 @@ The person's Workspace Agent (WA1): its face and label above the greeting, its s
 
 Held by `tests/workspace-agent.spec.ts`, written and not run in the batch that built it.
 
+The desktop client draws and moves the same faces with GPUI, in the same places, sizes and states ([design](../../apps/desktop/DESIGN.md#the-agents-faces)). Two things differ on purpose: the faces among the messages of a conversation move only at work and under the pointer, and an agent that cannot work keeps its face at the head of its page, where the browser shows an exclamation mark in its place.
+
 ### The Agent page and the work on its own (WA2)
 
 There is no Google page to follow for the Agent page; its lists follow Workspace Studio's Activity, as the brief says. **Not measured.** The batch that built WA2 had no browser and no access to Google's products, so neither Workspace Studio's Activity nor anything else was captured at 1440x900 or 390x844, and nothing below is a measure of Google's. Every value is the interface pack's token; a reviewer with access compares the lists with Workspace Studio's Activity and records the measures here, with the date and the window width.

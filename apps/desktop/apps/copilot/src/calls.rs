@@ -432,11 +432,7 @@ impl Render for Ringing {
                 .on_click(|_, window, cx| open(Route::of(["agent", "talk"]), window, cx))
                 .named("call-chat")
         });
-        let state = if self.live.is_some() || rings {
-            "working"
-        } else {
-            "idle"
-        };
+        let state = if rings { "waiting" } else { "idle" };
         let card = column()
             .id("agent-rings")
             .role(match rings {

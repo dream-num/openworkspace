@@ -318,19 +318,22 @@ impl Shown {
             let count = cx.text_with("ui.who.members", &[("count", card.count.into())]);
             line(count, cx)
         });
-        row().gap(px(16.)).child(card.face(64., cx)).child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(2.))
-                .child(called)
-                .children(card.role().map(|role| line(role.to_owned(), cx)))
-                .children(reading.map(|reading| line(reading, cx)))
-                .children(self.draw_owner(cx))
-                .children(guest)
-                .children(email)
-                .children(count),
-        )
+        row()
+            .gap(px(16.))
+            .child(card.drawn_face(64., true, cx))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .child(called)
+                    .children(card.role().map(|role| line(role.to_owned(), cx)))
+                    .children(reading.map(|reading| line(reading, cx)))
+                    .children(self.draw_owner(cx))
+                    .children(guest)
+                    .children(email)
+                    .children(count),
+            )
     }
     /// Whose agent it is. A person's own opens their card.
     fn draw_owner(&self, cx: &mut Context<Self>) -> Option<Div> {

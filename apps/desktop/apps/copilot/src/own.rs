@@ -12,7 +12,7 @@ use crate::{
     profile::Profile,
     rules::Permissions,
     skills::Skills,
-    tasks::{face, nobody},
+    tasks::{nobody, standing_face},
     voice::Voice,
     who::Who,
 };
@@ -182,7 +182,7 @@ impl Render for Own {
                 .size_full()
                 .px(px(12.))
                 .gap(px(10.))
-                .child(face(agent, state, 40.))
+                .child(standing_face(agent, state, 40.))
                 .child(
                     column()
                         .flex_1()

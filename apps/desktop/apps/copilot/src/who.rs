@@ -9,7 +9,7 @@ use gpui::{
 use ows_api::copilot::{
     AgentGet, AgentGetInput, AgentStatus, AgentStatusInput, AgentStatusOutput, agent_get::Agent,
 };
-use ows_ui::{Answer, Calls, Words, Workspace, pieces::app_tile};
+use ows_ui::{Answer, Calls, Words, Workspace, parts::Avatar, pieces::app_tile};
 
 pub struct Who {
     pub agent: Option<Agent>,
@@ -38,7 +38,8 @@ pub fn called(cx: &App) -> SharedString {
 pub fn face(size: f32, cx: &App) -> Option<AnyElement> {
     let known = cx.try_global::<Known>()?.0.upgrade()?;
     let agent = known.read(cx).agent.as_ref()?;
-    Some(tasks::face(agent, "idle", size).into_any_element())
+    let face = tasks::face(agent, "idle", size);
+    Some(face.rests().into_any_element())
 }
 
 impl Who {
@@ -90,11 +91,18 @@ impl Who {
         );
     }
 
-    /// The agent's face. Guests have none and see the assistant's own sign.
-    pub fn face(&self, size: f32, cx: &App) -> AnyElement {
-        let state = self.status.as_ref().map_or("idle", |status| &status.state);
+    /// The agent's face, by what it does in the conversation beside it.
+    pub fn face(&self, state: &str, size: f32, cx: &App) -> AnyElement {
+        self.drawn(size, cx, |agent| tasks::face(agent, state, size))
+    }
+    /// The agent's face as it welcomes the person.
+    pub fn glad_face(&self, size: f32, cx: &App) -> AnyElement {
+        self.drawn(size, cx, |agent| tasks::face(agent, "idle", size).happy())
+    }
+    /// Guests have no agent and see the assistant's own sign.
+    fn drawn(&self, size: f32, cx: &App, face: impl FnOnce(&Agent) -> Avatar) -> AnyElement {
         match &self.agent {
-            Some(agent) => tasks::face(agent, state, size).into_any_element(),
+            Some(agent) => face(agent).into_any_element(),
             None if is_member(cx) => div().size(px(size)).flex_none().into_any_element(),
             None => app_tile("copilot", size, cx).into_any_element(),
         }

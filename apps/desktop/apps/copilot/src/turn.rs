@@ -65,6 +65,19 @@ pub struct Turn {
 }
 
 impl Turn {
+    /// What the agent does in it, as its face shows it.
+    pub fn does(&self) -> &'static str {
+        let acts =
+            |part: &Part| matches!(part, Part::Step { step, .. } if step.outcome == "running");
+        match self.run.state.as_str() {
+            "waiting" => "waiting",
+            "failed" => "blocked",
+            "done" => "done",
+            "running" if !self.run.answer.is_empty() || self.parts.iter().any(acts) => "working",
+            "running" => "thinking",
+            _ => "idle",
+        }
+    }
     /// A run that has just begun: its events tell the rest.
     pub fn begun(run: Run) -> Self {
         Self {
@@ -306,6 +319,7 @@ mod tests {
             turn.hear(told(event));
         }
         assert_eq!(turn.run.answer, "Let me look.");
+        assert_eq!(turn.does(), "working");
         assert!(turn.ask.as_ref().is_some_and(|ask| ask.id == "r"));
         assert!(
             matches!(&turn.parts[1], Part::Step { variant: ".folder", step } if step.outcome == "waiting")

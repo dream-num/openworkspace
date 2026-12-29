@@ -372,12 +372,17 @@ impl Card {
         let owner = Owner::person(&of.id, &of.name);
         Some(owner.with(self.of_picture.clone(), self.of_state.clone()))
     }
+    /// The face alone. An agent's holds still in a list.
     pub fn face(&self, size: f32, cx: &App) -> AnyElement {
+        self.drawn_face(size, false, cx)
+    }
+    pub(super) fn drawn_face(&self, size: f32, lives: bool, cx: &App) -> AnyElement {
         let plain = |avatar: Avatar| avatar.plain().into_any_element();
         match self.kind {
             Kind::Agent => {
                 let face = self.face.clone();
                 let face = agent(&self.id, self.name.clone(), face, "idle", size);
+                let face = if lives { face } else { face.still() };
                 plain(face.owned(self.owner()))
             }
             Kind::Group | Kind::Label => {

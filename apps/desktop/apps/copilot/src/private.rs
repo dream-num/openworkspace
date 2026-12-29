@@ -283,14 +283,17 @@ impl Render for Private {
                 heading(name.clone().map_or_else(|| own.clone(), Into::into)).line_height(px(20.)),
             )
             .children(name.map(|_| quiet(own, cx).line_height(px(16.)).truncate()));
-        let head = main_head(cx).child(who.face(32., cx)).child(words).child(
-            row()
-                .flex_none()
-                .gap(px(if worded { 8. } else { 4. }))
-                .children(highlights)
-                .child(calls)
-                .child(remove),
-        );
+        let head = main_head(cx)
+            .child(who.face(self.talk.read(cx).does(), 32., cx))
+            .child(words)
+            .child(
+                row()
+                    .flex_none()
+                    .gap(px(if worded { 8. } else { 4. }))
+                    .children(highlights)
+                    .child(calls)
+                    .child(remove),
+            );
         let (room, view) = (self.room.clone(), cx.entity().downgrade());
         let measure = canvas(
             move |place, _, cx| {

@@ -167,8 +167,16 @@ fn acting(
             "inside" => Owner::me(cx),
             _ => None,
         };
-        let picture = face(&agent.id, agent.name.clone(), shape, "idle", 40.);
-        picture.owned(owner).into_any_element()
+        let at_work = agent
+            .work
+            .as_ref()
+            .is_some_and(|work| work.state == "working");
+        let does = if at_work { "working" } else { "idle" };
+        let picture = face(&agent.id, agent.name.clone(), shape, does, 40.).owned(owner);
+        match agent.state.as_str() {
+            "active" => picture.into_any_element(),
+            _ => picture.still().into_any_element(),
+        }
     };
     let tone = match agent.state.as_str() {
         "active" => Tone::Good,

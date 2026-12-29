@@ -89,6 +89,7 @@ impl Someone {
                 .plain()
                 .into_any_element(),
             "agent" => agent(&self.id, self.name.clone(), self.face.clone(), "idle", size)
+                .still()
                 .into_any_element(),
             kind => row()
                 .justify_center()

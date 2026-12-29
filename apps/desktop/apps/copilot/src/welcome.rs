@@ -512,7 +512,7 @@ impl Hello {
 }
 impl Render for Hello {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let face = self.who.read(cx).face(56., cx);
+        let face = self.who.read(cx).face("idle", 56., cx);
         hello(
             face,
             None,
@@ -601,7 +601,7 @@ impl Render for Welcome {
         // The panel says whose it is, as the page does. On its own page the name stands over the list at the side.
         let agent = self.who.read(cx).agent.as_ref().filter(|_| beside);
         let whose = agent.map(|agent| crate::profile::whose(agent, cx));
-        let face = self.who.read(cx).face(48., cx);
+        let face = self.who.read(cx).glad_face(48., cx);
         let (title, lead) = (greeting(cx), self.lead(cx));
         let one = |(start, off): (Start, bool)| {
             let name = SharedString::from(format!("suggest {}", start.name));
