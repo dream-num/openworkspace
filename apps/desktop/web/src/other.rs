@@ -349,7 +349,7 @@ impl RenderOnce for Drawn {
             // It was elsewhere meanwhile.
             shown.update(cx, |shown, _| *shown = shows(self.handle.clone()));
         }
-        let place = div().size_full().relative().says(self.view);
+        let place = div().size_full().relative().child(self.view);
         #[cfg(windows)]
         let place = place.child(self.handle.room.looks());
         place
