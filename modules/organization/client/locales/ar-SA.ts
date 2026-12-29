@@ -817,14 +817,15 @@ export default {
   "organization.demo.start": "تجربة حالة",
   "organization.demo.suggest": "الإجراء الموصى به · {action}",
   "organization.demo.teamCleanup":
-    "سيُزال أيضًا الأعضاء التجريبيون وإشعارات محادثاتهم، وستُخفى رسائلك المباشرة وتغادر المحادثات ويُؤرشف المشروع. ستُحذف الاجتماعات وسير العمل بما فيها التعديلات. قد يُحتفظ بسجل المحادثات.",
+    "سيُزال أيضًا الأعضاء التجريبيون وإشعارات محادثاتهم، وستُخفى رسائلك المباشرة وستغادر المحادثات. ستُؤرشف المشاريع وتُحذف الاجتماعات ومسارات العمل مع التغييرات. قد يبقى سجل المحادثات. يُحذف صندوق الوارد التجريبي إذا لم يتغير، ويُحتفظ به إذا وردت ردود جديدة.",
   "organization.demo.teamDirect": "مراسلة {name}",
   "organization.demo.teamFlow": "مسودة سير عمل",
   "organization.demo.teamGroup": "محادثة جماعية",
   "organization.demo.teamHeading": "الانضمام إلى فريق Northstar",
   "organization.demo.teamIntro":
     "شارك في نقاش فريق Northstar حول تجديد العقد أو اختر قطاعًا آخر. جرّب حالة لاستكشاف القرارات دون حفظ أي شيء.",
-  "organization.demo.teamLead": "ينضم هؤلاء الموظفون وعددهم {count} كأعضاء.",
+  "organization.demo.teamLead":
+    "ينضم هؤلاء الموظفون وعددهم {count} كأعضاء. وتُضاف أيضًا اجتماعات خاصة ومشاريع ومناقشات للفريق ومسودة سير عمل حسب التطبيقات المفعّلة.",
   "organization.demo.teamMeetings": "الاجتماعات",
   "organization.demo.teamMembers": "الأشخاص",
   "organization.demo.teamProject": "المشروع",

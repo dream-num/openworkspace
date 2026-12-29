@@ -842,14 +842,15 @@ export default {
   "organization.demo.start": "Fall ausprobieren",
   "organization.demo.suggest": "Empfohlene Aktion · {action}",
   "organization.demo.teamCleanup":
-    "Auch die Beispielmitglieder und ihre Chatbenachrichtigungen werden entfernt. Ihre Direktnachrichten werden ausgeblendet, Sie verlassen die Chats und das Projekt wird archiviert. Die Besprechungen und der Workflow werden samt Änderungen gelöscht. Der Chatverlauf kann erhalten bleiben.",
+    "Auch die Beispielmitglieder und ihre Chatbenachrichtigungen werden entfernt. Ihre Direktnachrichten werden ausgeblendet. Sie verlassen die Chats. Projekte werden archiviert, Besprechungen und Workflows samt Änderungen gelöscht. Der Chatverlauf kann erhalten bleiben. Ein unveränderter Beispielposteingang wird gelöscht. Bei neuen Antworten bleibt er erhalten.",
   "organization.demo.teamDirect": "Nachricht an {name}",
   "organization.demo.teamFlow": "Workflow-Entwurf",
   "organization.demo.teamGroup": "Gruppenchat",
   "organization.demo.teamHeading": "Dem Northstar-Team beitreten",
   "organization.demo.teamIntro":
     "Beteiligen Sie sich bei Northstar an der Diskussion über die Vertragsverlängerung oder wählen Sie eine andere Branche. Spielen Sie eine Entscheidung durch, ohne etwas zu speichern.",
-  "organization.demo.teamLead": "Diese {count} Beschäftigten treten als Mitglieder bei.",
+  "organization.demo.teamLead":
+    "Diese {count} Beschäftigten treten als Mitglieder bei. Je nach aktivierten Apps kommen private Besprechungen, Projekte, Teamdiskussionen und ein Workflowentwurf hinzu.",
   "organization.demo.teamMeetings": "Besprechungen",
   "organization.demo.teamMembers": "Personen",
   "organization.demo.teamProject": "Projekt",

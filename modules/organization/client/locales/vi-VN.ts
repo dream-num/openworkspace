@@ -832,14 +832,15 @@ export default {
   "organization.demo.start": "Thử tình huống",
   "organization.demo.suggest": "Hành động đề xuất · {action}",
   "organization.demo.teamCleanup":
-    "Các thành viên mẫu và thông báo trò chuyện của họ cũng sẽ bị xóa. Tin nhắn riêng của bạn sẽ bị ẩn, bạn sẽ rời các cuộc trò chuyện và dự án sẽ được lưu trữ. Cuộc họp và quy trình làm việc sẽ bị xóa cùng mọi thay đổi. Lịch sử trò chuyện có thể được giữ lại.",
+    "Hệ thống cũng sẽ xóa các thành viên mẫu và thông báo trò chuyện của họ. Bạn sẽ rời các cuộc trò chuyện và tin nhắn trực tiếp của bạn sẽ bị ẩn. Các dự án sẽ được lưu trữ. Các cuộc họp và quy trình làm việc cùng mọi thay đổi sẽ bị xóa. Nhật ký trò chuyện có thể vẫn được giữ lại. Hộp thư mẫu chưa chỉnh sửa sẽ bị xóa, còn hộp thư có phản hồi mới sẽ được giữ lại.",
   "organization.demo.teamDirect": "Nhắn tin cho {name}",
   "organization.demo.teamFlow": "Bản nháp quy trình làm việc",
   "organization.demo.teamGroup": "Trò chuyện nhóm",
   "organization.demo.teamHeading": "Tham gia nhóm Northstar",
   "organization.demo.teamIntro":
     "Tham gia thảo luận gia hạn hợp đồng của Northstar hoặc chọn ngành khác. Thử một tình huống để tìm hiểu các quyết định mà không lưu gì cả.",
-  "organization.demo.teamLead": "{count} nhân viên này tham gia với tư cách thành viên.",
+  "organization.demo.teamLead":
+    "{count} nhân viên này sẽ tham gia với tư cách thành viên. Tùy theo ứng dụng được bật, hệ thống cũng thêm các cuộc họp riêng tư, dự án, cuộc thảo luận nhóm và một bản nháp quy trình làm việc.",
   "organization.demo.teamMeetings": "Cuộc họp",
   "organization.demo.teamMembers": "Mọi người",
   "organization.demo.teamProject": "Dự án",

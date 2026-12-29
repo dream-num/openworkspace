@@ -844,14 +844,15 @@ export default {
   "organization.demo.start": "Prova un caso",
   "organization.demo.suggest": "Azione consigliata · {action}",
   "organization.demo.teamCleanup":
-    "Verranno rimossi anche i membri di esempio e le loro notifiche di chat. I messaggi diretti saranno nascosti, uscirai dalle chat e il progetto sarà archiviato. Le riunioni e il flusso di lavoro saranno eliminati con le modifiche. La cronologia delle chat potrebbe essere conservata.",
+    "Verranno rimossi anche i membri di esempio e le loro notifiche di chat. I tuoi messaggi diretti saranno nascosti e uscirai dalle chat. I progetti verranno archiviati, le riunioni e i flussi di lavoro eliminati insieme alle modifiche. La cronologia delle chat potrebbe rimanere. La casella di posta di esempio verrà eliminata se non è stata modificata e conservata se ci sono nuove risposte.",
   "organization.demo.teamDirect": "Invia un messaggio a {name}",
   "organization.demo.teamFlow": "Bozza di flusso di lavoro",
   "organization.demo.teamGroup": "Chat di gruppo",
   "organization.demo.teamHeading": "Unisciti al team Northstar",
   "organization.demo.teamIntro":
     "Partecipa alla discussione sul rinnovo di Northstar o scegli un altro settore. Prova un caso per esplorare le decisioni senza salvare nulla.",
-  "organization.demo.teamLead": "Questi {count} dipendenti partecipano come membri.",
+  "organization.demo.teamLead":
+    "Questi {count} dipendenti partecipano come membri. In base alle app attive vengono aggiunti anche riunioni private, progetti, discussioni di gruppo e una bozza di flusso di lavoro.",
   "organization.demo.teamMeetings": "Riunioni",
   "organization.demo.teamMembers": "Persone",
   "organization.demo.teamProject": "Progetto",

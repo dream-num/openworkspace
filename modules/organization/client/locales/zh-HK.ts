@@ -762,14 +762,15 @@ export default {
   "organization.demo.start": "演練案例",
   "organization.demo.suggest": "建議做法 · {action}",
   "organization.demo.teamCleanup":
-    "系統亦會移除模擬成員及其即時通訊通知、隱藏你的私人訊息、讓你退出對話、封存項目，並刪除會議和工作流程，包括你所作的變更。對話記錄可能會保留。",
+    "系統亦會移除模擬成員及其即時通訊通知、隱藏你的私人訊息、讓你退出對話、封存項目，並刪除會議和工作流程，包括你所作的變更。系統可能保留對話記錄。未經修改的範例協作收件箱會被刪除，已有新回覆的則會保留。",
   "organization.demo.teamDirect": "傳送訊息給 {name}",
   "organization.demo.teamFlow": "工作流程草稿",
   "organization.demo.teamGroup": "群組對話",
   "organization.demo.teamHeading": "加入 Northstar 團隊",
   "organization.demo.teamIntro":
     "參與 Northstar 的續約討論，或選擇其他行業。試做案例，體驗決策過程，不會儲存任何內容。",
-  "organization.demo.teamLead": "{count} 位員工將以成員身分加入。",
+  "organization.demo.teamLead":
+    "{count} 位員工將以成員身分加入。視乎已啟用的應用程式，系統亦會加入私人會議、項目、團隊討論及工作流程草稿。",
   "organization.demo.teamMeetings": "會議",
   "organization.demo.teamMembers": "人員",
   "organization.demo.teamProject": "項目",

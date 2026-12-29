@@ -839,14 +839,15 @@ export default {
   "organization.demo.start": "Vyskúšať prípad",
   "organization.demo.suggest": "Odporúčaná akcia · {action}",
   "organization.demo.teamCleanup":
-    "Odstránia sa aj ukážkoví členovia a ich upozornenia z četu. Vaše súkromné správy sa skryjú, opustíte čety a projekt sa archivuje. Stretnutia a pracovný postup sa odstránia aj so zmenami. História četov môže zostať zachovaná.",
+    "Odstránia sa aj ukážkoví členovia a ich upozornenia z četu. Vaše súkromné správy sa skryjú a z četov odídete. Projekty sa archivujú a stretnutia aj pracovné postupy sa odstránia vrátane zmien. História četov sa môže zachovať. Nezmenená ukážková schránka sa odstráni. Ak obsahuje nové odpovede, zostane zachovaná.",
   "organization.demo.teamDirect": "Poslať správu: {name}",
   "organization.demo.teamFlow": "Koncept pracovného postupu",
   "organization.demo.teamGroup": "Skupinový čet",
   "organization.demo.teamHeading": "Pridať sa k tímu Northstar",
   "organization.demo.teamIntro":
     "Zapojte sa do diskusie tímu Northstar o predĺžení zmluvy alebo si vyberte iné odvetvie. Vyskúšajte prípad a preskúmajte rozhodnutia bez ukladania údajov.",
-  "organization.demo.teamLead": "Zamestnanci ({count}) sa pripoja ako členovia.",
+  "organization.demo.teamLead":
+    "Zamestnanci ({count}) sa pripoja ako členovia. V závislosti od zapnutých aplikácií pribudnú aj súkromné stretnutia, projekty, tímové diskusie a koncept pracovného postupu.",
   "organization.demo.teamMeetings": "Stretnutia",
   "organization.demo.teamMembers": "Ľudia",
   "organization.demo.teamProject": "Projekt",

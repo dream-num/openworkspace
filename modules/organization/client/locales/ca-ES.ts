@@ -841,14 +841,15 @@ export default {
   "organization.demo.start": "Prova un cas",
   "organization.demo.suggest": "Acció recomanada · {action}",
   "organization.demo.teamCleanup":
-    "També se suprimiran els membres d’exemple i les seves notificacions de xat. S’amagaran els teus missatges directes, sortiràs dels xats i s’arxivarà el projecte. Se suprimiran les reunions i el flux de treball amb els canvis. És possible que es conservi l’historial de xat.",
+    "També se suprimiran els membres d’exemple i les seves notificacions de xat. Els teus missatges directes s’amagaran i sortiràs dels xats. Els projectes s’arxivaran i les reunions i els fluxos de treball se suprimiran amb els canvis. És possible que es conservi l’historial de xat. La safata d’entrada d’exemple se suprimirà si no s’ha modificat i es conservarà si hi ha respostes noves.",
   "organization.demo.teamDirect": "Envia un missatge a {name}",
   "organization.demo.teamFlow": "Esborrany de flux de treball",
   "organization.demo.teamGroup": "Xat de grup",
   "organization.demo.teamHeading": "Uneix-te a l’equip de Northstar",
   "organization.demo.teamIntro":
     "Participa en el debat sobre la renovació de Northstar o tria un altre sector. Prova un cas i explora les decisions sense desar res.",
-  "organization.demo.teamLead": "Aquests {count} empleats s’incorporen com a membres.",
+  "organization.demo.teamLead":
+    "Aquests {count} empleats s’incorporen com a membres. Segons les aplicacions activades, també s’hi afegeixen reunions privades, projectes, converses d’equip i un esborrany de flux de treball.",
   "organization.demo.teamMeetings": "Reunions",
   "organization.demo.teamMembers": "Persones",
   "organization.demo.teamProject": "Projecte",
