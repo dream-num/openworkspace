@@ -65,6 +65,22 @@ fn within(place: &Place, room: Bounds<Pixels>) -> Bounds<Pixels> {
     }
 }
 
+/// Makes a window as large as its display again where Linux did not: X11 takes the wish only from a window that is seen.
+pub fn fills(window: &mut Window, cx: &mut App) {
+    if !cfg!(target_os = "linux") {
+        return;
+    }
+    let wait = window.spawn(cx, async move |cx| {
+        cx.background_executor().timer(RESTS).await;
+        let _ = cx.update(|window, _| {
+            if !window.is_maximized() {
+                window.zoom_window();
+            }
+        });
+    });
+    wait.detach();
+}
+
 /// Writes down where the window is whenever the person has moved it or changed its size.
 pub fn follow<T: 'static>(front: &Entity<T>, store: Store, window: &mut Window, cx: &mut App) {
     front.update(cx, |_, cx| {
@@ -76,7 +92,8 @@ pub fn follow<T: 'static>(front: &Entity<T>, store: Store, window: &mut Window, 
                 let _ = cx.update(|window, cx| {
                     // One that is put away or minimized says nothing about where it belongs.
                     if window.is_window_active() {
-                        store.choose(KEY, &Place::of(window, cx));
+                        let place = Place::of(window, cx).or_before(store.choice(KEY));
+                        store.choose(KEY, &place);
                     }
                 });
             });
@@ -88,8 +105,20 @@ pub fn follow<T: 'static>(front: &Entity<T>, store: Store, window: &mut Window, 
 }
 
 impl Place {
+    /// On Linux a maximized window tells how large it is now, and not how large it was before.
+    fn or_before(self, before: Option<Self>) -> Self {
+        match before {
+            Some(before) if self.maximized && cfg!(target_os = "linux") => Self {
+                at: before.at,
+                size: before.size,
+                ..self
+            },
+            _ => self,
+        }
+    }
     fn of(window: &Window, cx: &App) -> Self {
-        let bounds = window.inner_window_bounds();
+        // With its shadow, where the client draws one: a window is opened with the same.
+        let bounds = window.window_bounds();
         let there = bounds.get_bounds();
         let display = window.display(cx).and_then(|display| display.uuid().ok());
         Self {
@@ -104,6 +133,20 @@ impl Place {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_maximized_window_keeps_the_place_it_had() {
+        let before = place((300., 80.), (1200., 800.));
+        let now = Place {
+            maximized: true,
+            ..place((0., 0.), (1920., 1080.))
+        };
+        let kept = now.clone().or_before(Some(before.clone()));
+        let is_linux = cfg!(target_os = "linux");
+        assert_eq!(kept.size, if is_linux { before.size } else { now.size });
+        assert!(kept.maximized);
+        assert_eq!(before.clone().or_before(Some(now)), before);
+    }
 
     fn place(at: (f32, f32), size: (f32, f32)) -> Place {
         Place {

@@ -17,7 +17,7 @@ use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
     AnyWindowHandle, App, AppContext, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
-    WindowOptions, actions, point, px,
+    WindowBounds, WindowOptions, actions, point, px,
 };
 use gpui_component::{Root, TitleBar};
 use home::Front;
@@ -253,6 +253,7 @@ fn main() {
         .detach();
 
         let (bounds, display) = place::kept(&store, cx);
+        let is_whole = matches!(bounds, WindowBounds::Maximized(_));
         let options = WindowOptions {
             window_bounds: Some(bounds),
             display_id: display,
@@ -292,6 +293,9 @@ fn main() {
             });
             let places = store.clone();
             let home = cx.new(|cx| Front::new(services, store, ended, window, cx));
+            if is_whole {
+                place::fills(window, cx);
+            }
             place::follow(&home, places, window, cx);
             // Links wait in the channel until there is a window to ask in.
             let view = home.downgrade();
