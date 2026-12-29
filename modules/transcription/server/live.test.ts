@@ -81,3 +81,63 @@ test("only a single complete microphone turn under the same listening lease can 
     assert.deepEqual(seen, expected, scenario);
   }
 });
+
+test("what somebody said is read again once when the provider hangs up before it was told", async (t) => {
+  let tries = 0;
+  let heard = 0;
+  const seen: string[] = [];
+  const models = {
+    async hearing() {
+      return { streams: true };
+    },
+    async supports() {
+      return true;
+    },
+    async streamTranscribe(input: StreamTranscribeInput) {
+      const first = ++tries === 1;
+      let failed: (error: Error) => void = () => undefined;
+      const done = new Promise<{ text: string }>((resolve, reject) => {
+        failed = reject;
+        if (!first) resolve({ text: "All of it" });
+      });
+      done.catch(() => undefined);
+      async function* text() {
+        for await (const piece of input.audio) {
+          heard += first ? 0 : piece.length;
+          yield { text: "Partial", final: false };
+          if (first) {
+            const error = new Error("Live recognition ended before completing the turn");
+            failed(error);
+            throw error;
+          }
+        }
+        yield { text: "All of it", final: true, segment: 0 };
+      }
+      return { text: text(), done };
+    },
+  } as unknown as ModelService;
+  const session: CallHearingSession = {
+    workspace: "ws",
+    call: { id: "call" } as CallHearingSession["call"],
+    fence: 1,
+    signal: t.signal,
+    canHearPcm: true,
+    liveVoice: () => undefined,
+    async hearIn() {},
+    async *heard() {
+      const track = { track: "mic", participant: "bob" };
+      for (let at = 0; at < 3; at++)
+        yield { ...track, type: "audio", format: "pcm16", payload: Buffer.alloc(640), timestamp: at * 20, voice: true };
+      yield { ...track, type: "voice", speaking: false, at: 60 };
+    },
+    async caption(caption) {
+      if (caption.final) seen.push(caption.text);
+    },
+    kept: () => undefined,
+    timed() {},
+  };
+  await liveRecognition(models, () => undefined).run(session);
+  assert.equal(tries, 2);
+  assert.equal(heard, 3 * 640, "the second reading starts at the beginning");
+  assert.deepEqual(seen, ["All of it"]);
+});
