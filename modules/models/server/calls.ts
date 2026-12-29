@@ -70,6 +70,9 @@ import type {
 } from "./repository.ts";
 import { LIVE_MAX_SECONDS, MAX_SPEECH_CHARACTERS } from "./voice-settings.ts";
 
+/** What people in a call wait for. */
+const liveCallUses = new Set(["copilot.callHost", "copilot.callTurn", "meet.captionTranslation"]);
+
 /*
  * One call (docs/design/models.md, section 4). A use is served only while its feature is on for the caller's
  * organization (decision 0054), and is resolved to the model the organization confirmed for it and its fallbacks: a
@@ -1012,7 +1015,8 @@ export function createCalls(options: CallsOptions): Calls {
       )
         await budget.reserveUnmetered();
       if (call.operation === "translate") {
-        const answer = await translateWith(endpoint, provider, model.model, call.translate!, signal);
+        const quick = liveCallUses.has(call.use.declaration.id);
+        const answer = await translateWith(endpoint, provider, model.model, call.translate!, signal, quick);
         await finish("done", undefined, answer.usage);
         return { ok: true, result: answer.texts };
       }
@@ -1082,7 +1086,7 @@ export function createCalls(options: CallsOptions): Calls {
       const answer = await provider.generate(
         model.model,
         {
-          ...(call.use.declaration.id === "copilot.callHost" ? { preferLowLatency: true } : {}),
+          ...(liveCallUses.has(call.use.declaration.id) ? { preferLowLatency: true } : {}),
           messages: input.messages,
           ...(input.tools ? { tools: input.tools } : {}),
           ...(input.output ? { output: input.output } : {}),
@@ -1813,6 +1817,7 @@ export function createCalls(options: CallsOptions): Calls {
               input.authorize!,
               input.language,
               !!input.liveInterpretation,
+              input.liveHeard,
             )
           : await engine.speakStream({
               model: model.model,

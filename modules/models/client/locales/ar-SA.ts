@@ -134,11 +134,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper عالي الدقة بأوزان مفتوحة",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
     "التعرّف على الكلام (ASR) بالصينية ولغات أخرى",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "التعرّف الفوري على الكلام (ASR) بالصينية والإنجليزية",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "التعرّف على الكلام (ASR) بلغات متعددة على دفعات",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "التعرّف السريع على الكلام (ASR) بالصينية ولغات أخرى",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "التعرّف على الكلام (ASR) بلغات متعددة",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "التعرّف السريع على الكلام (ASR) بالصينية ولغات أخرى",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "التعرّف الفوري على الكلام (ASR) بالصينية والإنجليزية",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "تحويل النص إلى كلام بزمن استجابة قصير",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "سرد عالي الوضوح",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "التعرّف على الكلام (ASR) بلغات متعددة",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "تحويل نص إلى كلام (TTS) محلي متوافق مع OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS بأوزان مفتوحة",

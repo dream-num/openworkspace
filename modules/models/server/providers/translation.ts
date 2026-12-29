@@ -148,6 +148,23 @@ export function deepLTarget(tag: string): string {
   return language;
 }
 
+/** What a model answered, where some leave the object out or fence it, or give the sentences of the only segment apart. */
+function translationsIn(answer: string, segments: number): unknown {
+  let parsed: unknown;
+  try {
+    const start = answer.search(/[[{]/u);
+    parsed = JSON.parse(answer.slice(start, Math.max(answer.lastIndexOf("}"), answer.lastIndexOf("]")) + 1));
+  } catch {
+    throw invalidResponse();
+  }
+  const given = Array.isArray(parsed) ? parsed : (parsed as { translations?: unknown } | null)?.translations;
+  if (segments !== 1) return given;
+  if (typeof given === "string") return [given];
+  const apart = Array.isArray(given) && given.length > 1 && given.every((each) => typeof each === "string");
+  if (!apart) return given;
+  return [given.reduce((whole: string, next: string) => whole + (unspaced.test(next[0] ?? "") ? "" : " ") + next)];
+}
+
 /** No remote glossary is written. Terms travel as protected XML for DeepL and as named placeholders for a language model. */
 export async function translateWith(
   endpoint: Endpoint,
@@ -155,6 +172,8 @@ export async function translateWith(
   model: string,
   input: Batch,
   signal: AbortSignal,
+  /** Somebody in a call waits for it: a model that would think first answers at once. */
+  quick = false,
 ): Promise<{ texts: string[]; usage?: ModelUsage }> {
   const protectedText = terminology(input);
   if (endpoint.family === "deepl") {
@@ -185,19 +204,11 @@ export async function translateWith(
         { role: "user", content: JSON.stringify({ source: input.from, target: input.to, texts: protectedText.plain }) },
       ],
       temperature: 0,
+      ...(quick ? { preferLowLatency: true } : {}),
     },
     signal,
   );
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(result.text);
-  } catch {
-    throw invalidResponse();
-  }
-  return {
-    texts: protectedText.restore((parsed as { translations?: unknown } | null)?.translations, false),
-    usage: result.usage,
-  };
+  return { texts: protectedText.restore(translationsIn(result.text, input.texts.length), false), usage: result.usage };
 }
 
 /** Keep a provider request below its segment and byte limits even after JSON/XML escaping and term markers. */

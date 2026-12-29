@@ -14,6 +14,7 @@ import { APICallError, embedMany, generateText, jsonSchema, Output, streamText }
 import type { JSONValue, ModelMessage, ToolSet } from "ai";
 import { scribeRealtime, supportsReasoningEffort } from "../catalog.ts";
 import type { ModelTransport } from "../network.ts";
+import { presetOf } from "../presets.ts";
 import type { ModelCapability } from "../repository.ts";
 import { ProviderFailure, failureOf } from "./failures.ts";
 import { deepLRequest } from "./translation.ts";
@@ -340,7 +341,12 @@ export function providerFor(endpoint: Endpoint): Provider {
         }
         // Bailian can omit audio models from its compatible HTTP catalog.
         if (endpoint.preset === "qwen" && body.data.length) {
-          for (const id of ["qwen3-asr-flash", "qwen3.8-omni-flash-realtime", "qwen3.8-livetranslate-flash-realtime"]) {
+          const { speechModels = [], ttsModels = [] } = presetOf("qwen") ?? {};
+          for (const id of [
+            ...[...speechModels, ...ttsModels].map((model) => model.id),
+            "qwen3.8-omni-flash-realtime",
+            "qwen3.8-livetranslate-flash-realtime",
+          ]) {
             if (!body.data.some((entry) => entry.id === id)) body.data.push({ id, name: id });
           }
         }
@@ -389,10 +395,15 @@ export function providerFor(endpoint: Endpoint): Provider {
         : undefined;
       // Keep the selected model and the organization's fallback order. Only the
       // upstream provider for a spoken reply is sorted by time to first token.
+      // Qwen thinks for up to ten seconds unless it is told not to, while a room waits.
       const providerOptions =
         endpoint.preset === "openrouter" && request.preferLowLatency
           ? { connection: { provider: { sort: "latency" } } }
-          : reasoningProviderOptions(endpoint, model, request.reasoningEffort);
+          : reasoningProviderOptions(
+              endpoint,
+              model,
+              request.reasoningEffort ?? (endpoint.preset === "qwen" && request.preferLowLatency ? "off" : undefined),
+            );
       const options = {
         model: languageModel(endpoint, model),
         ...conversation(request.messages),

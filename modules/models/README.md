@@ -31,7 +31,17 @@ An administrator can set a monthly dollar limit per person for autonomous work a
 
 ## Speech recognition in calls and dictation
 
-The Alibaba Qwen (Bailian) connection offers Qwen3 ASR Flash even when the provider lists only its chat models. The speech engine uses [Bailian audio input](https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference) on the connection's chat completions route. It wraps microphone PCM as WAV and sends Ogg utterances from the call voice service directly. This model returns text at the end of an utterance. It shares the connection's network policy, cancellation, metering and retry handling. Other compatible connections keep their own transcription route.
+The Alibaba Qwen (Bailian) connection offers its speech models even when the provider lists only its chat models. Three ways of recognition are built:
+
+- `qwen-audio-3.1-asr-flash` is proposed for dictation and calls. It returns text at the end of an utterance over [Bailian audio input](https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference) on the connection's chat completions route. Microphone PCM is wrapped as WAV and Ogg utterances from the call voice service are sent directly.
+- `qwen-audio-3.1-asr-flash-streaming` returns words while somebody speaks, over [Bailian's recognition WebSocket](https://www.alibabacloud.com/help/zh/model-studio/real-time-speech-recognition-user-guide). Every open microphone of a call holds a connection, so the captions of a call are refused where its microphones exceed what the connection may hold at once.
+- `qwen3-asr-flash` stays available for connections that already use it.
+
+A recognizer drops a foreign name in front of Chinese words. The names of the agents a call listens for are therefore given to it as a hint with each request.
+
+Bailian speaks with `qwen-audio-3.1-tts-flash` by default. It has no `/audio/speech` route, so `server/engines/qwen-speech.ts` reads the streamed PCM of its own two addresses.
+
+All of these share the connection's network policy, cancellation, metering and retry handling. Other compatible connections keep their own transcription and speech routes. A chat use that a person in a call waits for (`copilot.callHost`, `copilot.callTurn` and `meet.captionTranslation`) asks the model to answer without thinking first.
 
 ## Native meeting voice
 

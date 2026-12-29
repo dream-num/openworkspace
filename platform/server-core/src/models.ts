@@ -554,6 +554,8 @@ export interface SpeakStreamInput extends SpeakInput {
   formats: readonly SpokenFormat[];
   /** One authorized 16 kHz mono PCM question. Only a dedicated live-voice use may receive it. */
   liveQuestion?: Uint8Array;
+  /** What was said in the call before that question. The live model takes it as data. */
+  liveHeard?: string;
 }
 export interface SpokenStream {
   /** Worded by the live model, available after its audio stream finishes. */

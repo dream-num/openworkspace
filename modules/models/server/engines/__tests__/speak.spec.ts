@@ -303,3 +303,41 @@ test("OpenRouter refuses stereo speech before the call can play it as mono", asy
     (error: unknown) => error instanceof ProviderFailure && error.kind === "failed",
   );
 });
+
+test("Bailian's speech models answer PCM events at an address of their own", async () => {
+  const requests: { url: string; body: { model: string; input: Record<string, unknown> } }[] = [];
+  const engine = synthesisEngineFor(
+    {
+      preset: "qwen",
+      family: "openai",
+      address: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      key: "test-key",
+    },
+    async (input, init) => {
+      requests.push({ url: String(input), body: JSON.parse(String(init?.body)) });
+      const event = (data: Uint8Array, last = false) =>
+        `data:${JSON.stringify({ output: { audio: { data: Buffer.from(data).toString("base64") }, finish_reason: last ? "stop" : "null" } })}\n\n`;
+      return new Response(event(new Uint8Array(480).fill(1)) + event(new Uint8Array(240).fill(2), true));
+    },
+  );
+  const signal = new AbortController().signal;
+  for (const [model, path, voice] of [
+    ["qwen-audio-3.1-tts-flash", "audio/tts/SpeechSynthesizer", "longanhuan_v3.1"],
+    ["qwen3-tts-flash", "aigc/multimodal-generation/generation", "Cherry"],
+  ]) {
+    const spoken = await engine.speakStream!({ model, text: "Hello.", language: "zh-CN", formats: ["pcm"], signal });
+    let bytes = 0;
+    for await (const piece of spoken.audio) bytes += piece.length;
+    assert.equal(bytes, 720);
+    assert.equal(spoken.sampleRate, 24_000);
+    const { url, body } = requests.at(-1)!;
+    assert.equal(url, `https://dashscope.aliyuncs.com/api/v1/services/${path}`);
+    assert.equal(body.input.voice, voice);
+  }
+  assert.deepEqual(requests[0].body.input.language_hints, ["zh"]);
+  assert.equal(requests[1].body.input.language_type, "Chinese");
+  await assert.rejects(
+    async () => engine.speakStream!({ model: "qwen-plus", text: "Hello.", formats: ["pcm"], signal }),
+    /cannot speak with "qwen-plus"/,
+  );
+});

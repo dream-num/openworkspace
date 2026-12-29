@@ -137,11 +137,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper دقیق با وزن‌های باز",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
     "بازشناسی گفتار (ASR) به چینی و زبان‌های دیگر",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "بازشناسی هم‌زمان گفتار (ASR) به چینی و انگلیسی",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "بازشناسی دسته‌ای گفتار چندزبانه (ASR)",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "بازشناسی سریع گفتار (ASR) به چینی و زبان‌های دیگر",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "بازشناسی گفتار چندزبانه (ASR)",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "بازشناسی سریع گفتار (ASR) به چینی و زبان‌های دیگر",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "بازشناسی هم‌زمان گفتار (ASR) به چینی و انگلیسی",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "تبدیل متن به گفتار با تأخیر کم",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "روایت با کیفیت بالا",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "بازشناسی گفتار چندزبانه (ASR)",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "TTS محلی سازگار با OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS با وزن‌های باز",

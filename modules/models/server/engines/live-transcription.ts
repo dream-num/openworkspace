@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { ProviderFailure } from "../providers/index.ts";
 import type { Endpoint } from "../providers/index.ts";
 import type { SpeechEvent, SpeechRequest, SpeechStream } from "./index.ts";
 import { liveSocket } from "./live-socket.ts";
+import { qwenHints } from "./qwen-asr.ts";
 
 /**
  * One manual activity per stream. RTC already decides where the speaker paused.
@@ -11,10 +13,13 @@ import { liveSocket } from "./live-socket.ts";
 export async function liveTranscription(
   endpoint: Endpoint,
   request: SpeechRequest,
-  protocol: "gemini" | "scribe",
+  protocol: "gemini" | "scribe" | "qwen",
 ): Promise<SpeechStream> {
   request.signal.throwIfAborted();
-  const socket = liveSocket(endpoint, request.model);
+  const socket = liveSocket(endpoint, request.model, protocol === "qwen" ? "inference" : "realtime");
+  const task = randomUUID();
+  const tells = (action: string, payload: object) =>
+    socket.send(JSON.stringify({ header: { action, task_id: task, streaming: "duplex" }, payload }));
   let ready = false,
     ended = false,
     closed = false;
@@ -36,13 +41,30 @@ export async function liveTranscription(
     wake?.();
   }
   const cancel = () => finish(new ProviderFailure("aborted", "Live recognition stopped."));
-  const failed = () =>
-    finish(new ProviderFailure("failed", "Live recognition ended before completing the turn.", { temporary: true }));
+  const failed = (_event?: unknown, code?: string) =>
+    finish(
+      new ProviderFailure(
+        "failed",
+        `Live recognition ended before completing the turn${code ? ` (${code.slice(0, 80)})` : ""}.`,
+        { temporary: true },
+      ),
+    );
   request.signal.addEventListener("abort", cancel, { once: true });
   socket.onerror = failed;
   socket.onclose = failed;
   socket.onopen = () => {
     if (closed || protocol === "scribe") return;
+    if (protocol === "qwen") {
+      const language = request.language?.split("-")[0].toLowerCase();
+      return tells("run-task", {
+        task_group: "audio",
+        task: "asr",
+        function: "recognition",
+        model: request.model,
+        parameters: { format: "pcm", sample_rate: 16000, ...(language && { language_hints: [language] }) },
+        input: { messages: qwenHints(request.hints) },
+      });
+    }
     socket.send(
       JSON.stringify({
         setup: {
@@ -59,6 +81,28 @@ export async function liveTranscription(
     try {
       const event = JSON.parse(typeof data === "string" ? data : Buffer.from(data).toString("utf8"));
       if (event.error || event.goAway) return failed();
+      if (protocol === "qwen") {
+        const sentence = event.payload?.output?.sentence;
+        if (!ready) {
+          if (event.header?.event !== "task-started") return failed();
+          ready = true;
+          wake?.();
+        } else if (event.header?.event === "result-generated") {
+          if (typeof sentence?.text !== "string" || sentence.heartbeat) return;
+          // One utterance may hold several sentences, each of them recognized by itself.
+          const text = committed + sentence.text;
+          if (sentence.sentence_end) committed = text;
+          if (!text.trim()) return;
+          pending = { type: "partial", segment: 0, text };
+          wake?.();
+        } else if (event.header?.event === "task-finished" && ended) {
+          pending = committed.trim() ? { type: "final", segment: 0, text: committed.trim() } : undefined;
+          finish();
+        } else {
+          failed(event, event.header?.error_code);
+        }
+        return;
+      }
       if (protocol === "scribe") {
         if (!ready) {
           if (event.message_type !== "session_started") return failed();
@@ -136,6 +180,7 @@ export async function liveTranscription(
   return {
     write(pcm) {
       if (ended || closed || !pcm.byteLength) return;
+      if (protocol === "qwen") return socket.send(pcm);
       const data = Buffer.from(pcm).toString("base64");
       if (protocol === "scribe") {
         if (tail) sendChunk(tail, false);
@@ -148,6 +193,7 @@ export async function liveTranscription(
     end() {
       if (ended || closed) return;
       ended = true;
+      if (protocol === "qwen") return tells("finish-task", { input: {} });
       if (protocol === "scribe") {
         if (tail) sendChunk(tail, true);
         else finish();
