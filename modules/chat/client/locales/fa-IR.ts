@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name} در حال انجام آن است",
   "chat.secretary.finished": "کاری که {name} انجام داد",
   "chat.secretary.unfinished": "{name} نتوانست آن را تمام کند",
+  "chat.secretary.given": "بر اساس {count, number} پیام",
+  "chat.secretary.givenGone": "این پیام دیگر اینجا نیست",
   "chat.secretary.pending": "{count, number} پیش‌نویس برای بازبینی",
   "chat.secretary.onlyYou": "فقط شما می‌توانید این پیش‌نویس را ببینید",
   "chat.secretary.anonymous": "ناشناس",

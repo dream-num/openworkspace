@@ -533,9 +533,10 @@ export interface AppManifest {
   }>;
   /**
    * Draws what a program on the person's own computer does for them, where they asked for it, to them alone (decision
-   * 0152). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
+   * 0152). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`. `given` is how
+   * it shows what of its place went to the program, `ProgramWork.given`.
    */
-  ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void }>;
+  ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void; given?: ReactNode }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */
   AgentIdentityFields?: ComponentType<{
     seed: string;

@@ -102,7 +102,10 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   test.setTimeout(150_000);
   const [, grace, ada] = pages;
   const { mac, room, ask, work } = await group("Launch with Codex");
-  await call(ada, "chat.message.send", { conversation: room, text: "The export button does nothing in Safari." });
+  const { id: theirs } = await call<{ id: string }>(ada, "chat.message.send", {
+    conversation: room,
+    text: "The export button does nothing in Safari.",
+  });
   await ask("let Codex file this as an issue");
 
   const window = windows(grace);
@@ -122,6 +125,15 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await window.getByRole("button", { name: "3 steps" }).click();
   await expect(window.getByRole("listitem")).toHaveCount(3);
   await window.getByRole("button", { name: "3 steps" }).click();
+
+  // Which messages it was given beside her words, each as it stands now.
+  const given = window.getByRole("button", { name: "Based on 1 message" });
+  await given.click();
+  const material = window.getByRole("link", { name: /The export button does nothing in Safari\./ });
+  await expect(material).toBeVisible();
+  await expect(material).toHaveAttribute("href", new RegExp(`${theirs}`));
+  await given.click();
+  await expect(material).toBeHidden();
 
   const command = 'gh issue create --title "Export does nothing in Safari" --label bug';
   await turn.say(

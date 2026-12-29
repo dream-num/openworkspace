@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name} 正在處理",
   "chat.secretary.finished": "查看 {name} 的處理過程",
   "chat.secretary.unfinished": "{name} 未能完成",
+  "chat.secretary.given": "參考了 {count, number} 則訊息",
+  "chat.secretary.givenGone": "這則訊息已不在此處",
   "chat.secretary.pending": "{count, number} 份草稿待審閱",
   "chat.secretary.onlyYou": "只有您能看見這份草稿",
   "chat.secretary.anonymous": "匿名",

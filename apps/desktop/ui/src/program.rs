@@ -16,6 +16,8 @@ pub struct Host {
     pub changed: Rc<dyn Fn(&mut App)>,
     /// It is higher or lower than before.
     pub grew: Rc<dyn Fn(&mut App)>,
+    /// How the app shows what of the place the program was given beside the words, `Work::given`.
+    pub given: Option<AnyView>,
 }
 
 /// Says where the work stands now.

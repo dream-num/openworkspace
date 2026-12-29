@@ -24,6 +24,8 @@ export default {
   "chat.secretary.working": "{name} na tom pracuje",
   "chat.secretary.finished": "Priebeh práce: {name}",
   "chat.secretary.unfinished": "{name}: nepodarilo sa dokončiť",
+  "chat.secretary.given": "{count, plural, one {Na základe # správy} other {Na základe # správ}}",
+  "chat.secretary.givenGone": "Táto správa tu už nie je",
   "chat.secretary.pending":
     "{count, plural, one {# koncept na kontrolu} few {# koncepty na kontrolu} other {# konceptov na kontrolu}}",
   "chat.secretary.onlyYou": "Tento koncept vidíte iba vy",

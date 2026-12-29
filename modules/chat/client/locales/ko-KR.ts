@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name}이(가) 처리하고 있습니다",
   "chat.secretary.finished": "{name}의 처리 과정 보기",
   "chat.secretary.unfinished": "{name}이(가) 완료하지 못했습니다",
+  "chat.secretary.given": "메시지 {count, number}개 참고",
+  "chat.secretary.givenGone": "이 메시지는 더 이상 없습니다",
   "chat.secretary.pending": "검토할 초안 {count, number}개",
   "chat.secretary.onlyYou": "이 초안은 나에게만 표시됩니다",
   "chat.secretary.anonymous": "익명",

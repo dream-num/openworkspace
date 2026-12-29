@@ -815,6 +815,8 @@
   "chat.secretary.destination": "To {destination}",
   "chat.secretary.discard": "Discard",
   "chat.secretary.finished": "What {name} did",
+  "chat.secretary.given": "{count, plural, one {Based on # message} other {Based on # messages}}",
+  "chat.secretary.givenGone": "This message is no longer here",
   "chat.secretary.groupSettings": "Group settings",
   "chat.secretary.identity": "{name} · {owner}’s secretary",
   "chat.secretary.multiple": "Multiple choice",

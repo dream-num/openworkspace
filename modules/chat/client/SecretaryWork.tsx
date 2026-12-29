@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode, RefObject } from "react";
+import { GivenMessages } from "./GivenMessages";
 import { holdPlace } from "./timeline-place";
 
 /*
@@ -147,7 +148,7 @@ export function useWorkFor(message: string) {
 }
 
 /** The window under the message that asked, for the person who wrote it. */
-export function SecretaryWork({ message }: { message: string }) {
+export function SecretaryWork({ conversation, message }: { conversation: string; message: string }) {
   const works = useContext(Works);
   const Window = appById("copilot")?.ProgramWork;
   const found = useWorkFor(message);
@@ -181,7 +182,11 @@ export function SecretaryWork({ message }: { message: string }) {
   return (
     <div ref={root} className="ch-secretary-work">
       <Suspense>
-        <Window work={work} changed={() => void works?.look()} />
+        <Window
+          work={work}
+          changed={() => void works?.look()}
+          given={work.given && <GivenMessages conversation={conversation} ids={work.given} />}
+        />
       </Suspense>
     </div>
   );

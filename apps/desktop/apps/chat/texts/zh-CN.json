@@ -815,6 +815,8 @@
   "chat.secretary.destination": "发送至 {destination}",
   "chat.secretary.discard": "放弃",
   "chat.secretary.finished": "查看 {name} 的处理过程",
+  "chat.secretary.given": "参考了 {count, number} 条消息",
+  "chat.secretary.givenGone": "这条消息已不在这里",
   "chat.secretary.groupSettings": "群聊设置",
   "chat.secretary.identity": "{name} · {owner} 的秘书",
   "chat.secretary.multiple": "多选",

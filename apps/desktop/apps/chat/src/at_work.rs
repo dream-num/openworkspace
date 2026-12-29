@@ -2,7 +2,7 @@
 //! computer (decision 0152). Only they are given it, so it is kept apart from the messages. The assistant's app draws
 //! the window of each.
 
-use crate::{secretary, timeline::Timeline, wire::Post};
+use crate::{given::Given, secretary, timeline::Timeline, wire::Post};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Task, WeakEntity, div, px,
@@ -191,13 +191,20 @@ impl Timeline {
                 (shown.tell.clone())(work, cx);
             } else {
                 let (works, view, at) = (works.clone(), cx.weak_entity(), item.clone());
+                let grew: Rc<dyn Fn(&mut App)> = Rc::new(move |cx| {
+                    _ = view.update(cx, |this, cx| this.measure(&at, cx));
+                });
+                let given = work.given.clone().filter(|given| !given.is_empty());
+                let given = given.map(|given| {
+                    let (room, grew) = (self.room.id.clone(), grew.clone());
+                    cx.new(|_| Given::new(room, given, grew)).into()
+                });
                 let host = Host {
                     changed: Rc::new(move |cx| {
                         _ = works.update(cx, |works, cx| works.look(cx));
                     }),
-                    grew: Rc::new(move |cx| {
-                        _ = view.update(cx, |this, cx| this.measure(&at, cx));
-                    }),
+                    grew,
+                    given,
                 };
                 let shown = draws(work, host, cx);
                 self.windows.shown.insert(item.clone(), shown);

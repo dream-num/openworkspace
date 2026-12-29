@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name} hi està treballant",
   "chat.secretary.finished": "Què ha fet {name}",
   "chat.secretary.unfinished": "{name} no ho ha pogut acabar",
+  "chat.secretary.given": "{count, plural, one {Segons # missatge} other {Segons # missatges}}",
+  "chat.secretary.givenGone": "Aquest missatge ja no és aquí",
   "chat.secretary.pending": "{count, plural, one {# esborrany per revisar} other {# esborranys per revisar}}",
   "chat.secretary.onlyYou": "Només tu pots veure aquest esborrany",
   "chat.secretary.anonymous": "Anònim",

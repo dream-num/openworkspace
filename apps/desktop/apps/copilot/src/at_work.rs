@@ -403,6 +403,9 @@ impl Render for AtWork {
         let rows: Vec<_> = shown.iter().map(|step| self.step(step, cx)).collect();
         let rows =
             (!rows.is_empty()).then(|| column().gap(px(4.)).children(earlier).children(rows));
+        // Over, it is one line, and what it was given stands behind the steps.
+        let given = self.host.given.clone();
+        let given = given.filter(|_| !is_over(state) || self.all || count <= newest);
         let toggle = (count > newest).then(|| {
             let icon = match self.all {
                 true => "keyboard_arrow_up",
@@ -503,6 +506,7 @@ impl Render for AtWork {
             })
             .focus_visible(|frame| frame.border_color(ring))
             .child(head)
+            .children(given)
             .children(rows)
             .children(written)
             .children(question)

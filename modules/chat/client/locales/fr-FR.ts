@@ -25,6 +25,8 @@ export default {
   "chat.secretary.working": "{name} s’en occupe",
   "chat.secretary.finished": "Ce que {name} a fait",
   "chat.secretary.unfinished": "{name} n’a pas pu terminer",
+  "chat.secretary.given": "{count, plural, one {D’après # message} other {D’après # messages}}",
+  "chat.secretary.givenGone": "Ce message n’est plus disponible",
   "chat.secretary.pending": "{count, plural, one {# brouillon à relire} other {# brouillons à relire}}",
   "chat.secretary.onlyYou": "Vous seul pouvez voir ce brouillon",
   "chat.secretary.anonymous": "Anonyme",

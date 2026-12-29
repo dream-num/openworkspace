@@ -2321,7 +2321,7 @@ function MessageRow({
             )}
             {ownSecretary && (
               <>
-                <SecretaryWork message={message.id} />
+                <SecretaryWork conversation={conversation.id} message={message.id} />
                 <SecretaryReview message={message.id} />
               </>
             )}

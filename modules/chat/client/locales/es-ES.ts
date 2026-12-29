@@ -24,6 +24,8 @@ export default {
   "chat.secretary.working": "{name} está en ello",
   "chat.secretary.finished": "Qué hizo {name}",
   "chat.secretary.unfinished": "{name} no pudo terminar",
+  "chat.secretary.given": "{count, plural, one {Según # mensaje} other {Según # mensajes}}",
+  "chat.secretary.givenGone": "Este mensaje ya no está aquí",
   "chat.secretary.pending": "{count, plural, one {# borrador por revisar} other {# borradores por revisar}}",
   "chat.secretary.onlyYou": "Solo tú puedes ver este borrador",
   "chat.secretary.anonymous": "Anónimo",

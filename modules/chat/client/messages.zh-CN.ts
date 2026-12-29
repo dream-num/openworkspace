@@ -11,6 +11,8 @@ export default {
   "chat.secretary.working": "{name} 正在处理",
   "chat.secretary.finished": "查看 {name} 的处理过程",
   "chat.secretary.unfinished": "{name} 未能完成",
+  "chat.secretary.given": "参考了 {count, number} 条消息",
+  "chat.secretary.givenGone": "这条消息已不在这里",
   "chat.secretary.pending": "{count} 条待确认",
   "chat.secretary.onlyYou": "草稿仅你可见",
   "chat.secretary.access":

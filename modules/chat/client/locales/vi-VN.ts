@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name} đang xử lý",
   "chat.secretary.finished": "Những gì {name} đã làm",
   "chat.secretary.unfinished": "{name} không thể hoàn tất",
+  "chat.secretary.given": "Dựa trên {count, number} tin nhắn",
+  "chat.secretary.givenGone": "Tin nhắn này không còn ở đây",
   "chat.secretary.pending": "{count, number} bản nháp cần xem lại",
   "chat.secretary.onlyYou": "Chỉ bạn có thể xem bản nháp này",
   "chat.secretary.anonymous": "Ẩn danh",

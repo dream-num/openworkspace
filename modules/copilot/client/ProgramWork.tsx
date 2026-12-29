@@ -19,6 +19,7 @@ import type { RunStep } from "@open-workspace/copilot-contracts";
 import type { ProgramWork } from "@open-workspace/core/program-work";
 import { requestOperations, requestPage } from "@open-workspace/core/request";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useAgent } from "./agent-store";
 import { ComputerAsk, computerAct } from "./ComputerAsk";
 import { AgentFaceView } from "./face";
@@ -91,7 +92,15 @@ function Written({ text }: { text: string }) {
   );
 }
 
-export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork; changed(): void }) {
+export default function ProgramWorkWindow({
+  work,
+  changed,
+  given,
+}: {
+  work: ProgramWork;
+  changed(): void;
+  given?: ReactNode;
+}) {
   const t = useT();
   const { name, deviceName, run, session, state, stepCount, written, error, startedAt, endedAt } = work;
   const id = useId();
@@ -207,6 +216,7 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
           />
         )}
       </div>
+      {(!quiet || all || !more) && given}
       {shown.length > 0 && (
         <ol className="cp-work-steps" data-all={all || undefined}>
           {all && count > steps.length && (

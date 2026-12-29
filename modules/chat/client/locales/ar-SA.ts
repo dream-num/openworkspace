@@ -23,6 +23,9 @@ export default {
   "chat.secretary.working": "يعمل {name} على ذلك",
   "chat.secretary.finished": "ما أنجزه {name}",
   "chat.secretary.unfinished": "تعذّر على {name} إكمال العمل",
+  "chat.secretary.given":
+    "{count, plural, one {استنادًا إلى رسالة واحدة} two {استنادًا إلى رسالتين} few {استنادًا إلى # رسائل} many {استنادًا إلى # رسالة} other {استنادًا إلى # رسالة}}",
+  "chat.secretary.givenGone": "لم تعد هذه الرسالة موجودة هنا",
   "chat.secretary.pending":
     "{count, plural, one {مسودة واحدة للمراجعة} two {مسودتان للمراجعة} few {# مسودات للمراجعة} other {# مسودة للمراجعة}}",
   "chat.secretary.onlyYou": "أنت وحدك من يمكنه رؤية هذه المسودة",

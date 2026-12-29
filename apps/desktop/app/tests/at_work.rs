@@ -274,6 +274,12 @@ fn hands_over(look: &str, language: Language) {
     walk.tour.wait("work-step rg \"exportCsv\" src");
     walk.stands("running", "running-open");
     walk.tour.click("work-steps");
+    // Which messages it was given, each as it is now and a way to where it stands.
+    walk.tour.click("given");
+    walk.tour.wait(&format!("given {said}"));
+    walk.stands("running", "given");
+    walk.tour.click("given");
+    walk.tour.wait_gone(&format!("given {said}"));
     // It folds into the dots beside the assistant's face.
     walk.tour.click("secretary-works");
     walk.tour.wait_gone("work");

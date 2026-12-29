@@ -23,6 +23,8 @@ export default {
   "chat.secretary.working": "{name} работает над этим",
   "chat.secretary.finished": "Что сделано: {name}",
   "chat.secretary.unfinished": "{name}: не удалось завершить",
+  "chat.secretary.given": "{count, plural, one {На основе # сообщения} other {На основе # сообщений}}",
+  "chat.secretary.givenGone": "Этого сообщения больше нет",
   "chat.secretary.pending":
     "{count, plural, one {# черновик на проверку} few {# черновика на проверку} other {# черновиков на проверку}}",
   "chat.secretary.onlyYou": "Этот черновик виден только вам",

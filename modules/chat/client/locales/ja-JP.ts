@@ -24,6 +24,8 @@ export default {
   "chat.secretary.working": "{name} が対応しています",
   "chat.secretary.finished": "{name} の処理内容を見る",
   "chat.secretary.unfinished": "{name} は完了できませんでした",
+  "chat.secretary.given": "{count, number} 件のメッセージを参照",
+  "chat.secretary.givenGone": "このメッセージはもうありません",
   "chat.secretary.pending": "確認待ちの下書き {count, number} 件",
   "chat.secretary.onlyYou": "この下書きは自分にだけ表示されます",
   "chat.secretary.anonymous": "匿名",

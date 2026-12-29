@@ -24,6 +24,8 @@ export default {
   "chat.secretary.working": "{name} sedang mengerjakannya",
   "chat.secretary.finished": "Yang dilakukan {name}",
   "chat.secretary.unfinished": "{name} tidak dapat menyelesaikannya",
+  "chat.secretary.given": "Berdasarkan {count, number} pesan",
+  "chat.secretary.givenGone": "Pesan ini sudah tidak ada di sini",
   "chat.secretary.pending": "{count, number} draf untuk ditinjau",
   "chat.secretary.onlyYou": "Hanya Anda yang dapat melihat draf ini",
   "chat.secretary.anonymous": "Anonim",
