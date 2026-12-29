@@ -46,6 +46,15 @@ jobs:
       version: ${{ github.event.release.tag_name }}
       signed: true
 
+  # The workspace the client runs on a person's own computer.
+  local:
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && vars.DESKTOP_RELEASES == 'true'
+    uses: ./.github/workflows/local-package.yml
+    secrets: inherit
+    with:
+      version: ${{ github.event.release.tag_name }}
+      signed: true
+
   # The server carries the signed description of its client, so the client comes first.
   qualify:
     needs: desktop
@@ -55,12 +64,13 @@ jobs:
     uses: ./.github/workflows/server-install.yml
 
   release-artifacts:
-    needs: [engines, qualify, desktop]
+    needs: [engines, qualify, desktop, local]
     if: >-
-      !cancelled() && (needs.engines.result == 'success' || needs.qualify.result == 'success')
+      !cancelled() && needs.local.result != 'failure' &&
+      (needs.engines.result == 'success' || needs.qualify.result == 'success')
     name: Build, SBOM, checksums, and sign release artifacts
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write
       id-token: write
@@ -150,6 +160,12 @@ jobs:
           pattern: desktop-package-*
           path: ${{ runner.temp }}/desktop
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: needs.local.result == 'success'
+        with:
+          pattern: local-[mp]*
+          path: ${{ runner.temp }}/desktop
+          merge-multiple: true
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
@@ -193,7 +209,7 @@ jobs:
             cp "$RUNNER_TEMP/qualified/cli-install/openworkspace.io-cli-${RELEASE_TAG#v}.tgz" dist/release/
             (cd dist/release && for archive in openworkspace.io-*.tgz; do sha256sum "$archive" > "$archive.sha256"; done)
           fi
-          if [ -d "$RUNNER_TEMP/desktop" ]; then cp "$RUNNER_TEMP"/desktop/open-workspace-* public/desktop-client/desktop.json* dist/release/; fi
+          if [ -d "$RUNNER_TEMP/desktop" ]; then cp "$RUNNER_TEMP"/desktop/{open-workspace-*,local.json*} public/desktop-client/desktop.json* dist/release/; fi
           tar \
             --sort=name \
             --mtime="@${SOURCE_DATE_EPOCH}" \
@@ -208,7 +224,7 @@ jobs:
             shopt -s nullglob
             cd dist/release
             sha256sum "open-workspace-${RELEASE_TAG}.tar.gz" open-workspace.sbom.cdx.json third-party-licenses.txt openapi.json open-workspace-mail-* *.tgz *.node \
-              open-workspace-*-{macos,windows,linux}-* desktop.json* > SHA256SUMS
+              open-workspace-*-{macos,windows,linux}-* {desktop,local}.json* > SHA256SUMS
             sha256sum --check SHA256SUMS
           )
 
