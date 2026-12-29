@@ -73,12 +73,14 @@ test("a task retry targets only the exact draft or published file prepared befor
     "mcp",
   );
   let checkpoint: unknown;
-  const run = async (taskId: string) => {
+  const run = async (taskId: string, abort?: "before-submit" | "before-retry") => {
+    const controller = new AbortController();
+    if (abort === "before-retry") controller.abort();
     const { context, result } = observeDocumentSave({ ...base, taskId }, file.id);
     const task: TaskRun = {
       context,
       checkpoint,
-      signal: AbortSignal.timeout(5000),
+      signal: controller.signal,
       task: {
         id: taskId,
         kind: "office.sheet.write",
@@ -99,6 +101,7 @@ test("a task retry targets only the exact draft or published file prepared befor
     await privateDiagnostics(task, file.id, async () => {
       await resumeTool(task, documents, routed, async () => {
         const { revision } = await routed.read(callerOf(context), file.id);
+        if (abort === "before-submit") controller.abort();
         return submitToolChange(
           routed,
           context,
@@ -114,9 +117,13 @@ test("a task retry targets only the exact draft or published file prepared befor
   };
 
   // A first edit branches from revision 7 but submits at the new draft's revision 1.
+  await assert.rejects(run("cancelled", "before-submit"), { name: "AbortError" });
+  assert.deepEqual(writes, []);
   await assert.rejects(run("first"), { code: "internal" });
   const draft = writes[0][0];
   assert.notEqual(draft, "main");
+  await assert.rejects(run("first", "before-retry"), { name: "AbortError" });
+  assert.equal(writes.length, 1);
   fail = false;
   assert.deepEqual(await run("first"), { file: file.id, worktree: draft, revision: 2 });
   assert.deepEqual(writes, [

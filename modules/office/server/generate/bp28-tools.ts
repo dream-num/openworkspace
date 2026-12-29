@@ -14,6 +14,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import { imageShapes, preservesFigures, textParts } from "@open-workspace/server-core/models";
 import type { ImageShape, ModelService } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import type { PrepareDocument } from "../computation.ts";
 import type { OfficeRepository } from "../locale/repository.ts";
 import { capability, command, generationTargets, id, kinds, present, query } from "../tools/define.ts";
 import {
@@ -32,12 +33,11 @@ import {
 } from "../tools/docs.ts";
 import type { DocumentRange } from "../tools/docs.ts";
 import { officeEvents } from "../tools/events.ts";
-import type { HeadlessLicense } from "../tools/headless.ts";
-import { initialContent } from "../tools/initial-content.ts";
 import type { ToolKit } from "../tools/kit.ts";
 import { savedResult } from "../tools/recovery.ts";
 import { protectedEdit } from "../tools/session.ts";
 import type { UnitKind } from "../tools/session.ts";
+import { styleCanvasSheet } from "../tools/sheet-canvas.ts";
 import { openWorkbook, previewOf as sheetPreview, readSheet, writeRows } from "../tools/sheets.ts";
 import type { Cell, Workbook } from "../tools/sheets.ts";
 import { presentations } from "../tools/slide.tools.ts";
@@ -141,7 +141,7 @@ export interface Bp28Options {
   kit: ToolKit;
   documents: Documents;
   snapshots: Pick<Documents, "read">;
-  license: HeadlessLicense;
+  prepare: PrepareDocument;
   configuration?: Pick<ConfigurationService, "value">;
   repository?: OfficeRepository;
   events?: Events;
@@ -211,7 +211,7 @@ async function readStreamBounded(stream: AsyncIterable<Uint8Array>, limit: numbe
 }
 
 export function bp28Tools(options: Bp28Options): Capability[] {
-  const { models, kit, documents, license } = options;
+  const { models, kit, documents, prepare } = options;
 
   const reader: SourceReader = {
     find: (context, given) => documents.find(callerOf(context), given),
@@ -818,7 +818,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
         name: present(input.name)?.trim() || plan.title,
         parentId: input.folder ?? null,
       };
-      const content = await initialContent(license, file, { rows: allRows });
+      const content = await prepare(file, { rows: allRows });
       const made = await documents.create(owner, file, content, (entry) =>
         savedResult(entry.id, { applied: true, plan, file: entry, ...told }),
       );
@@ -1209,30 +1209,6 @@ export function bp28Tools(options: Bp28Options): Capability[] {
 
       const layout = layoutSheetCanvas(canvas);
       const accent = canvas.accentColor ?? "#1A73E8";
-      const styleCanvasSheet = (workbook: Workbook, sheetName: string) => {
-        const ws = workbook.getSheetByName(sheetName);
-        if (!ws) return;
-        ws.getRange(layout.titleRow, 0, 1, layout.width).setFontWeight("bold").setFontSize(14).setBackground("#E8F0FE");
-        if (layout.kpiLabelRow !== undefined && layout.kpiValueRow !== undefined && layout.kpiCount > 0) {
-          ws.getRange(layout.kpiLabelRow, 0, 1, layout.kpiCount).setFontWeight("bold").setBackground("#F1F3F4");
-          ws.getRange(layout.kpiValueRow, 0, 1, layout.kpiCount)
-            .setFontWeight("bold")
-            .setFontSize(13)
-            .setBackground("#F8F9FA");
-        }
-        for (const row of layout.tableTitleRows) {
-          ws.getRange(row, 0, 1, layout.width).setFontWeight("bold");
-        }
-        for (const header of layout.tableHeaderRows) {
-          ws.getRange(header.row, 0, 1, header.columns)
-            .setBackground(accent)
-            .setFontColor("#FFFFFF")
-            .setFontWeight("bold");
-        }
-        for (let col = 0; col < layout.width; col++) {
-          ws.setColumnWidth(col, 148);
-        }
-      };
 
       if (target) {
         const view = await kit.change(
@@ -1242,7 +1218,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
           workbooks,
           async (api, workbook) => {
             const written = await writeRows(api, workbook, canvas.sheetName, "A1", layout.rows);
-            styleCanvasSheet(workbook, written.sheet);
+            styleCanvasSheet(workbook, written.sheet, layout, accent);
             return written;
           },
           input.expectedRevision,
@@ -1267,9 +1243,21 @@ export function bp28Tools(options: Bp28Options): Capability[] {
         name: present(input.name)?.trim() || canvas.title,
         parentId: input.folder ?? null,
       };
-      const content = await initialContent(license, file, { rows: layout.rows });
+      // Publish the first version with its final name and formatting. An interrupted second
+      // edit used to leave the raw rows in Drive behind an already completed creation receipt.
+      const { view, ...content } = await prepare(file, { canvas: { sheetName: canvas.sheetName, layout, accent } });
+      if (!view) throw new WorkspaceError("internal", "The generated sheet has no view.");
+      const result = {
+        applied: true,
+        canvas,
+        sheet: view.sheet,
+        range: view.range,
+        values: view.values,
+        ...(view.formulas ? { formulas: view.formulas } : {}),
+        ...told,
+      };
       const made = await documents.create(owner, file, content, (entry) =>
-        savedResult(entry.id, { applied: true, canvas, file: entry, ...told }),
+        savedResult(entry.id, { ...result, file: entry }),
       );
       await options
         .aiFeedback?.()
@@ -1285,28 +1273,8 @@ export function bp28Tools(options: Bp28Options): Capability[] {
           outputText: canvas.title,
         })
         .catch(() => undefined);
-      const view = await kit.change(context, "office.sheet.canvas", made, workbooks, async (_api, workbook) => {
-        const first = workbook.getSheets()[0];
-        if (first) {
-          if (first.getSheetName() !== canvas.sheetName && !workbook.getSheetByName(canvas.sheetName)) {
-            first.setName(canvas.sheetName);
-          }
-          styleCanvasSheet(workbook, first.getSheetName());
-        }
-        return readSheet(workbook);
-      });
       const { revision } = await options.snapshots.read(owner, made.id);
-      return {
-        applied: true,
-        canvas,
-        file: made,
-        revision,
-        sheet: view.sheet,
-        range: view.range,
-        values: view.values,
-        ...(view.formulas ? { formulas: view.formulas } : {}),
-        ...told,
-      };
+      return { ...result, file: made, revision };
     },
   );
 

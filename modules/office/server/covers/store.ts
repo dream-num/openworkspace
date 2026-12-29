@@ -35,7 +35,7 @@ export interface CoverStore {
   sweepStale(): Promise<number>;
 }
 
-function hashOf(workspace: string, fileId: string): string {
+export function hashOf(workspace: string, fileId: string): string {
   return createHash("sha256").update(`${workspace}\0${fileId}`).digest("hex").slice(0, 24);
 }
 

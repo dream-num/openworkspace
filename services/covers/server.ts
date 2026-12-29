@@ -1,6 +1,7 @@
 import { COVER_CROP, coverServiceRoutes, coverUnits, printableUnits } from "@open-workspace/core/api";
 import type { FormCoverContent } from "@open-workspace/core/api";
 import fastify from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { drawFormCover, formCoverSchema } from "./form.ts";
 import { servePictures } from "./pictures.ts";
 import type { PictureOptions } from "./pictures.ts";
@@ -29,9 +30,15 @@ function prefersWebp(acceptHeader: string | undefined): boolean {
   return webpQ > 0 && webpQ >= (pngQ >= 0 ? pngQ : 0);
 }
 
+// Chunked JSON has no declared length. Retire conservatively rather than
+// serializing a potentially large parsed document a second time.
+function renderBytes(request: FastifyRequest) {
+  return Number(request.headers["content-length"] ?? 64 * 1024 ** 2);
+}
+
 export function serveCovers(options: { pageRoot: string; license?: string; pictures?: PictureOptions }) {
   const renderer = createCoverRenderer(options);
-  const app = fastify({ bodyLimit: 64 * 1024 * 1024 });
+  const app = fastify({ bodyLimit: 64 * 1024 * 1024, requestTimeout: 32_000 });
   app.addContentTypeParser(
     ["application/pdf", "application/octet-stream"],
     { parseAs: "buffer" },
@@ -39,7 +46,25 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       done(null, body);
     },
   );
+  // Share the two slots between uploads and rendering. Parsing first would buffer up to
+  // 64 MiB per caller even while the renderer is busy.
+  const reading = new Set<FastifyRequest>();
   let pending = 0;
+  async function admit(request: FastifyRequest, reply: FastifyReply) {
+    if (pending + reading.size >= 2) {
+      request.raw.resume();
+      return reply.code(429).header("retry-after", "1").send({ message: "The cover renderer is busy." });
+    }
+    reading.add(request);
+    const release = () => reading.delete(request);
+    reply.raw.once("finish", release);
+    reply.raw.once("close", release);
+  }
+  function start(request: FastifyRequest) {
+    // A client disconnect can release a partial upload, but cannot cancel an active render.
+    reading.delete(request);
+    pending++;
+  }
   app.get("/health/live", async () => ({ live: true }));
   app.get("/" + coverServiceRoutes.ready, async (_request, reply) => {
     const state = await renderer.status();
@@ -49,6 +74,7 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
     app.post<{ Body: Record<string, unknown> }>(
       "/" + coverServiceRoutes.render(unit),
       {
+        onRequest: admit,
         schema: {
           body:
             unit === "site"
@@ -76,11 +102,9 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
         },
       },
       async (request, reply) => {
-        if (pending >= 2)
-          return reply.code(429).header("retry-after", "1").send({ message: "The cover renderer is busy." });
-        pending++;
+        start(request);
         try {
-          const image = await renderer.render(unit, request.body);
+          const image = await renderer.render(unit, request.body, renderBytes(request));
           if (image.crop) {
             const { left, top, width, height } = image.crop;
             reply.header(COVER_CROP, [left, top, width, height].join(","));
@@ -100,13 +124,12 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
   app.post<{ Body: FormCoverContent }>(
     "/" + coverServiceRoutes.render("form"),
     {
+      onRequest: admit,
       bodyLimit: (512 + 64) * 1024,
       schema: { body: formCoverSchema },
     },
     async (request, reply) => {
-      if (pending >= 2)
-        return reply.code(429).header("retry-after", "1").send({ message: "The cover renderer is busy." });
-      pending++;
+      start(request);
       try {
         const image = await drawFormCover(request.body, options.pictures);
         return reply.type("image/webp").header("cache-control", "no-store").send(image);
@@ -115,13 +138,11 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       }
     },
   );
-  app.post<{ Body: Buffer }>("/" + coverServiceRoutes.renderPdf, async (request, reply) => {
+  app.post<{ Body: Buffer }>("/" + coverServiceRoutes.renderPdf, { onRequest: admit }, async (request, reply) => {
     if (!Buffer.isBuffer(request.body) || !request.body.byteLength) {
       return reply.code(422).send({ message: "Expected PDF bytes." });
     }
-    if (pending >= 2)
-      return reply.code(429).header("retry-after", "1").send({ message: "The cover renderer is busy." });
-    pending++;
+    start(request);
     const format = prefersWebp(typeof request.headers.accept === "string" ? request.headers.accept : undefined)
       ? "webp"
       : "png";
@@ -141,6 +162,7 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
     app.post<{ Body: { snapshot: Record<string, unknown>; page: number } }>(
       "/" + coverServiceRoutes.inspect(unit),
       {
+        onRequest: admit,
         schema: {
           body: {
             type: "object",
@@ -153,10 +175,9 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
         },
       },
       async (request, reply) => {
-        if (pending >= 2) return reply.code(429).header("retry-after", "1").send({ message: "The renderer is busy." });
-        pending++;
+        start(request);
         try {
-          const review = await renderer.inspect(unit, request.body.snapshot, request.body.page);
+          const review = await renderer.inspect(unit, request.body.snapshot, request.body.page, renderBytes(request));
           return reply.header("cache-control", "no-store").send(review);
         } catch (error) {
           return reply.code(isContentError(error) ? 422 : 503).send({ message: "The layout could not be inspected." });
@@ -170,13 +191,13 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
     app.post<{ Body: Record<string, unknown> }>(
       "/" + coverServiceRoutes.printPdf(unit),
       {
+        onRequest: admit,
         schema: { body: { type: "object", required: ["id"], properties: { id: { type: "string", minLength: 1 } } } },
       },
       async (request, reply) => {
-        if (pending >= 2) return reply.code(429).header("retry-after", "1").send({ message: "The renderer is busy." });
-        pending++;
+        start(request);
         try {
-          const bytes = await renderer.printPdf(unit, request.body);
+          const bytes = await renderer.printPdf(unit, request.body, renderBytes(request));
           return reply.type("application/pdf").header("cache-control", "no-store").send(Buffer.from(bytes));
         } catch (error) {
           return reply.code(isContentError(error) ? 422 : 503).send({ message: "The document could not be printed." });

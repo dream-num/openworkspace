@@ -107,6 +107,7 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     interface Sheet {
       name?: string;
       hidden?: number;
+      zoomRatio?: number;
       rowCount?: number;
       columnCount?: number;
       defaultColumnWidth?: number;
@@ -117,7 +118,14 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     }
     const sheets = (data.sheets ?? {}) as Record<string, Sheet>;
     const order = (data.sheetOrder ?? Object.keys(sheets)) as string[];
-    const sheet = order.map((id) => sheets[id]).find((entry) => entry && !entry.hidden) ?? {};
+    const id = order.find((id) => sheets[id] && !sheets[id].hidden);
+    const sheet = id === undefined ? {} : sheets[id];
+    // The capture viewport uses unzoomed track sizes. A saved zoom above 100% can push the
+    // requested range outside the canvas. Keep the original snapshot and HiDPI scale intact.
+    const snapshot =
+      id !== undefined && (sheet.zoomRatio ?? 1) > 1
+        ? { ...data, sheets: { ...sheets, [id]: { ...sheet, zoomRatio: 1 } } }
+        : data;
     const columnWidth = (track?: Track) => track?.w ?? sheet.defaultColumnWidth ?? 88;
     const limit = Math.min(sheet.columnCount ?? 26, 26);
     let columns = span(sheet.columnData, columnWidth, FRAME.width, limit);
@@ -139,7 +147,7 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     );
     return [
       {
-        data,
+        data: snapshot,
         target: {
           kind: "sheet-range",
           range: `A1:${columnName(columns - 1)}${rows}`,
@@ -184,17 +192,60 @@ const recoverable = (error: unknown) =>
 /** Whether a failed cover is the file's own doing (nothing to draw, too large) and not worth asking for again. */
 export const isContentError = (error: unknown) => error instanceof SiteCoverError || recoverable(error);
 
+// Bound the lifetime of a busy browser even when there is never an idle gap.
+// Charge converted input, not compressed upload size. The SDK owns its Chromium
+// processes and does not expose their handles or per-process working sets.
+export function createRenderQueue(stop: () => Promise<void>, available = process.availableMemory) {
+  const MiB = 1024 ** 2;
+  let queue: Promise<unknown> = Promise.resolve();
+  let idle: NodeJS.Timeout | undefined;
+  let jobs = 0;
+  let bytes = 0;
+
+  async function recycle() {
+    clearTimeout(idle);
+    jobs = bytes = 0;
+    await stop();
+  }
+
+  function close() {
+    clearTimeout(idle);
+    return (queue = queue.then(recycle, recycle));
+  }
+
+  function enqueue<T>(size: number, work: () => Promise<T>) {
+    const next = queue.then(async () => {
+      clearTimeout(idle);
+      let failed = false;
+      try {
+        return await work();
+      } catch (error) {
+        failed = !isContentError(error);
+        throw error;
+      } finally {
+        jobs++;
+        bytes += size;
+        if (failed || size >= 8 * MiB || bytes >= 32 * MiB || jobs >= 64 || available() < 1024 * MiB) {
+          await recycle();
+        } else {
+          idle = setTimeout(() => void close(), IDLE).unref();
+        }
+      }
+    });
+    queue = next.catch(() => {});
+    return next;
+  }
+  return { enqueue, close };
+}
+
 export function createCoverRenderer(options: { pageRoot: string; license?: string }) {
   const pageRoot = resolve(options.pageRoot);
   const pdf = createPdfCoverRenderer(getBrowser);
   let runtime: Promise<Runtime> | undefined;
   let browser: Browser | undefined;
-  let idle: NodeJS.Timeout | undefined;
-  // One cover at a time: the render page holds one Unit, and a queue keeps the browser's memory flat.
-  let queue: Promise<unknown> = Promise.resolve();
+  const { enqueue, close } = createRenderQueue(stop);
 
   async function stop() {
-    clearTimeout(idle);
     const current = runtime;
     runtime = undefined;
     const previous = browser;
@@ -266,25 +317,6 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
     throw failure;
   }
 
-  function enqueue<T>(work: () => Promise<T>) {
-    const next = queue.then(async () => {
-      clearTimeout(idle);
-      try {
-        return await work();
-      } catch (error) {
-        if (!isContentError(error)) await stop();
-        throw error;
-      } finally {
-        idle = setTimeout(() => {
-          queue = queue.then(stop, stop);
-        }, IDLE);
-        idle.unref();
-      }
-    });
-    queue = next.catch(() => {});
-    return next;
-  }
-
   return {
     /** Whether covers can be drawn here: the render page has to be built and a Chromium browser installed. */
     async status(): Promise<{ ready: boolean; reason?: "page" | "browser" }> {
@@ -292,11 +324,11 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
       const browser = await resolveUniverRenderBrowser().catch(() => undefined);
       return browser?.status === "found" ? { ready: true } : { ready: false, reason: "browser" };
     },
-    render(kind: CoverUnit | "site", data: Snapshot) {
-      return enqueue(() => render(kind, data));
+    render(kind: CoverUnit | "site", data: Snapshot, size: number) {
+      return enqueue(size, () => render(kind, data));
     },
-    inspect(kind: "board" | "slide", data: Snapshot, page: number): Promise<RenderedLayoutReview> {
-      return enqueue(async (): Promise<RenderedLayoutReview> => {
+    inspect(kind: "board" | "slide", data: Snapshot, page: number, size: number): Promise<RenderedLayoutReview> {
+      return enqueue(size, async (): Promise<RenderedLayoutReview> => {
         const instance = await getRuntime();
         const signal = AbortSignal.timeout(RENDER_TIMEOUT);
         if (kind === "board") {
@@ -378,10 +410,10 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
       });
     },
     renderPdf(bytes: Uint8Array, format: "png" | "webp" = "png") {
-      return enqueue(() => pdf.render(bytes, format));
+      return enqueue(bytes.byteLength, () => pdf.render(bytes, format));
     },
-    printPdf(kind: PrintableUnit, data: Snapshot) {
-      return enqueue(async () => {
+    printPdf(kind: PrintableUnit, data: Snapshot, size: number) {
+      return enqueue(size, async () => {
         const instance = await getRuntime();
         const { bytes, pageCount } = await instance.printPdf({
           unitType: kind,
@@ -394,6 +426,6 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
         return bytes;
       });
     },
-    close: stop,
+    close,
   };
 }

@@ -822,14 +822,15 @@ export default {
   "organization.demo.start": "事例を試す",
   "organization.demo.suggest": "推奨される対応 · {action}",
   "organization.demo.teamCleanup":
-    "サンプルメンバーとそのチャット通知も削除され、ダイレクトメッセージは非表示になります。チャットから退出し、プロジェクトはアーカイブされ、会議とワークフローは変更内容も含めて削除されます。チャット履歴は残る場合があります。",
+    "サンプルメンバーとそのチャット通知も削除され、ダイレクトメッセージは非表示になります。チャットから退出し、プロジェクトはアーカイブされ、会議とワークフローは変更内容も含めて削除されます。チャット履歴は残る場合があります。未変更のサンプルの共同トレイは削除されますが、新しい返信がある場合は残ります。",
   "organization.demo.teamDirect": "{name} にメッセージを送信",
   "organization.demo.teamFlow": "ワークフローの下書き",
   "organization.demo.teamGroup": "グループチャット",
   "organization.demo.teamHeading": "Northstar チームに参加",
   "organization.demo.teamIntro":
     "Northstar の契約更新の議論に参加するか、別の業種を選んでください。何も保存せずに事例を通して意思決定を体験できます。",
-  "organization.demo.teamLead": "社員 {count} 人がメンバーとして参加します。",
+  "organization.demo.teamLead":
+    "社員 {count} 人がメンバーとして参加します。有効なアプリに応じて、非公開の会議、プロジェクト、チームのディスカッション、ワークフローの下書きも追加されます。",
   "organization.demo.teamMeetings": "会議",
   "organization.demo.teamMembers": "ユーザー",
   "organization.demo.teamProject": "プロジェクト",

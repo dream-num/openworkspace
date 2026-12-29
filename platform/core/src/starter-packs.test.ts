@@ -307,6 +307,10 @@ test("pack catalogs cover every shipped field and preserve arguments without mat
       assert.ok(text.trim(), tag + " " + id);
       assert.equal(text, catalog[id], tag + " " + id);
       assert.deepEqual(args(text), args(field.en), tag + " " + id);
+      if (/\.(briefing|decision|portfolio)\./.test(id)) {
+        assert.notEqual(text, field.en, tag + " " + id);
+        assert.doesNotMatch(text, /[\u200b\ufffd]/u, tag + " " + id);
+      }
     }
     const custom = { ...STARTER_PACKS[0].name };
     assert.equal(language.text(custom), custom.en);
@@ -460,22 +464,36 @@ for (const tag of ["en-US", "zh-CN"])
     }
   });
 
-test("each follow-up ties the split vote to the same evidence, work and quote in both pack languages", () => {
-  for (const tag of ["en-US", "zh-CN"]) {
+for (const { tag } of interfaceLanguages) {
+  test(`${tag}: each industry connects its split vote, project tasks, quote and inbox`, async () => {
+    const language = await loadStarterPackLanguage(tag);
     const questions = new Set<string>();
     const projects = new Set<string>();
     for (const pack of STARTER_PACKS) {
       if (pack.id === "blank") continue;
-      const { poll, room, requests, events, projects: work, notes, inbox } = starterTeamScenario(pack, tag);
-      assert.ok(poll, pack.id);
+      const {
+        poll,
+        room,
+        requests,
+        events,
+        projects: work,
+        notes,
+        inbox,
+        steps: mainSteps,
+      } = starterTeamScenario(pack, language);
+      assert.equal(work.length, 5);
+      assert.equal(mainSteps.length + work.flatMap((project) => project.steps).length, 17);
       assert.equal(poll.options.length, 2);
       assert.notEqual(poll.options[0], poll.options[1]);
       assert.ok(poll.question.length <= 300 && poll.options.every((label) => label.length <= 200));
       assert.deepEqual(poll.voters.flat(), room.people);
       assert.ok(!room.people.includes(poll.speaker));
       assert.equal(new Set(work.map((item) => item.owner)).size, 5);
-      assert.equal(inbox?.topics.length, 4);
-      assert.ok(inbox?.topics.every(({ author, responder }) => author !== responder));
+      assert.equal(inbox.topics.length, 4);
+      assert.ok(inbox.topics.every(({ author, responder }) => author !== responder));
+      const decision = inbox.topics.find((item) => item.subject === room.name);
+      assert.equal(decision?.body, poll.question);
+      assert.equal(decision?.reply, requests[0].reason);
       const cases = work.filter((item) => item.discussion);
       assert.equal(cases.length, 3);
       for (const { title, discussion, owner, people, steps } of cases) {
@@ -496,7 +514,8 @@ test("each follow-up ties the split vote to the same evidence, work and quote in
       assert.ok(task.notes?.includes(poll.question));
       for (const line of room.messages.slice(1, 3)) assert.ok(task.notes?.includes(line.text));
       for (const line of [
-        inbox!.name,
+        inbox.name,
+        ...inbox.topics.flatMap(({ subject, body, reply }) => [subject, body, reply]),
         ...cases.flatMap((item) => [
           item.title,
           ...item.steps.map((step) => step.title),
@@ -513,15 +532,15 @@ test("each follow-up ties the split vote to the same evidence, work and quote in
       ]) {
         assert.ok(line.trim());
         assert.doesNotMatch(line, /\{\w+\}/);
-        assert.equal(/\p{Script=Han}/u.test(line), tag === "zh-CN", line);
+        if (tag !== "ja-JP") assert.equal(/\p{Script=Han}/u.test(line), tag.startsWith("zh-"), line);
       }
       questions.add(poll.question);
       projects.add(room.name);
     }
     assert.equal(questions.size, STARTER_PACKS.length - 1);
     assert.equal(projects.size, questions.size);
-  }
-});
+  });
+}
 
 test("template members count like other employees, independent of how they sign in", () => {
   const sample = { userId: "sample-example", source: "starter-team" };

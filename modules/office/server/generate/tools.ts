@@ -20,12 +20,11 @@ import type {
   ModelUseDeclaration,
 } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import type { PrepareDocument } from "../computation.ts";
 import type { OfficeRepository } from "../locale/repository.ts";
 import { texts } from "../texts.ts";
 import { capability, command, generationTargets, id, present, query } from "../tools/define.ts";
 import { officeEvents } from "../tools/events.ts";
-import type { HeadlessLicense } from "../tools/headless.ts";
-import { initialContent } from "../tools/initial-content.ts";
 import type { ToolKit } from "../tools/kit.ts";
 import { savedResult } from "../tools/recovery.ts";
 import { protectedEdit } from "../tools/session.ts";
@@ -249,7 +248,7 @@ export interface GenerationOptions {
   /** Where a document's saved content is read: the collaboration service where there is one. */
   snapshots: Pick<Documents, "read">;
   textOf(snapshot: unknown): string;
-  license: HeadlessLicense;
+  prepare: PrepareDocument;
   configuration?: Pick<ConfigurationService, "value">;
   repository?: OfficeRepository;
   events?: Events;
@@ -302,7 +301,7 @@ const notices = {
 };
 
 export function generationTools(options: GenerationOptions): Capability[] {
-  const { models, kit, documents, license } = options;
+  const { models, kit, documents, prepare } = options;
 
   const reader: SourceReader = {
     find: (context, given) => documents.find(callerOf(context), given),
@@ -623,7 +622,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
         name: present(input.name)?.trim() || approved.title,
         parentId: input.folder ?? null,
       };
-      const content = await initialContent(license, file, { slides });
+      const content = await prepare(file, { slides });
       const made = await documents.create(owner, file, content, (entry) =>
         savedResult(entry.id, { file: entry, slides, ...told }),
       );
@@ -2014,7 +2013,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
     kit,
     documents,
     snapshots: options.snapshots,
-    license,
+    prepare,
     configuration: options.configuration,
     repository: options.repository,
     events: options.events,

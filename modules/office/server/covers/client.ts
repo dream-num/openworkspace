@@ -20,14 +20,16 @@ export interface RenderedCover {
 }
 
 export interface CoverClient {
+  renderJson?(unit: CoverUnit, body: Buffer, signal?: AbortSignal): Promise<RenderedCover>;
   status(): Promise<ModuleStatus["covers"]>;
   inspect?(unit: "board" | "slide", snapshot: unknown, page: number): Promise<RenderedLayoutReview>;
   render(
     unit: CoverUnit | "site" | "form",
     content: Record<string, unknown> | FormCoverContent,
+    signal?: AbortSignal,
   ): Promise<RenderedCover>;
   printPdf(unit: PrintableUnit, snapshot: unknown): Promise<Buffer>;
-  renderPdf(bytes: Uint8Array, options?: { preferWebp?: boolean }): Promise<RenderedCover>;
+  renderPdf(bytes: Uint8Array, options?: { preferWebp?: boolean; signal?: AbortSignal }): Promise<RenderedCover>;
 }
 
 const PNG_MAGIC = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -71,6 +73,8 @@ async function readImageReply(reply: Response): Promise<RenderedCover> {
     rawType === "image/png" || rawType === "image/webp" ? rawType : undefined;
   if (!reply.ok || !contentType) {
     await reply.body?.cancel();
+    if (reply.status === 413)
+      throw new WorkspaceError("invalid_input", "This document is too large to draw as a cover.");
     if (reply.status === 422) throw new WorkspaceError("invalid_input", "This document cannot be drawn as a cover.");
     if (reply.status === 429) {
       const parsed = Number(reply.headers.get("retry-after"));
@@ -120,6 +124,14 @@ export function coverClient(address?: string): CoverClient {
   async function render(
     unit: CoverUnit | "site" | "form",
     content: Record<string, unknown> | FormCoverContent,
+    signal?: AbortSignal,
+  ): Promise<RenderedCover> {
+    return renderJson(unit, JSON.stringify(content), signal);
+  }
+  async function renderJson(
+    unit: CoverUnit | "site" | "form",
+    body: string | Buffer,
+    signal?: AbortSignal,
   ): Promise<RenderedCover> {
     if (!base) throw new WorkspaceError("not_configured", "Set WORKSPACE_COVERS_URL to enable file covers.");
     const reply = await fetch(new URL(coverServiceRoutes.render(unit), base), {
@@ -128,15 +140,18 @@ export function coverClient(address?: string): CoverClient {
         "content-type": "application/json",
         accept: unit === "site" || unit === "form" ? "image/webp" : "image/png",
       },
-      body: JSON.stringify(content),
+      body,
       redirect: "error",
-      signal: AbortSignal.timeout(32_000),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(32_000)]) : AbortSignal.timeout(32_000),
     }).catch(() => {
       throw unavailable();
     });
     return readImageReply(reply);
   }
-  async function renderPdf(bytes: Uint8Array, options?: { preferWebp?: boolean }): Promise<RenderedCover> {
+  async function renderPdf(
+    bytes: Uint8Array,
+    options?: { preferWebp?: boolean; signal?: AbortSignal },
+  ): Promise<RenderedCover> {
     if (!base) throw new WorkspaceError("not_configured", "Set WORKSPACE_COVERS_URL to enable file covers.");
     const accept = options?.preferWebp === false ? "image/png" : "image/webp, image/png;q=0.9";
     const reply = await fetch(new URL(coverServiceRoutes.renderPdf, base), {
@@ -144,7 +159,9 @@ export function coverClient(address?: string): CoverClient {
       headers: { "content-type": "application/pdf", accept },
       body: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
       redirect: "error",
-      signal: AbortSignal.timeout(32_000),
+      signal: options?.signal
+        ? AbortSignal.any([options.signal, AbortSignal.timeout(32_000)])
+        : AbortSignal.timeout(32_000),
     }).catch(() => {
       throw unavailable();
     });
@@ -191,5 +208,5 @@ export function coverClient(address?: string): CoverClient {
     }
     return JSON.parse((await readBounded(reply, 32_768)).toString("utf8")) as RenderedLayoutReview;
   }
-  return { status, render, renderPdf, printPdf, inspect };
+  return { status, render, renderJson, renderPdf, printPdf, inspect };
 }

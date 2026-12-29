@@ -972,6 +972,533 @@ export default {
   "education-training.case.row.5": "デザイン",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "マーケティング",
+  "team.briefing.budget": "{vendor} のサービス予算",
+  "team.briefing.budgetNote": "「{service}」の見積額 {amount} 米ドルを基に、来年も発生する費用を確認してください。",
+  "team.briefing.compare": "{vendor} に継続費用を確認する",
+  "team.briefing.training": "業務見学 · {role}",
+  "team.briefing.exercise":
+    "{name} が新しいチームに「{title}」の流れを説明します。引き継ぎの手順を一人ずつ自分の言葉で説明してもらいましょう。",
+  "team.briefing.rehearsal": "{name} と引き継ぎの練習をする",
+  "team.briefing.quoted": "{vendor} から見積もりを受領",
+  "team.briefing.title": "「{title}」のスライドを翻訳する",
+  "team.briefing.terms":
+    "見積もりにはスライド 6 枚とスピーカー ノートが含まれます。訳文を送る前に、数値をワークブックと照合してください。",
+  "small-team.decision.title": "招待が進まない6チーム",
+  "small-team.decision.question":
+    "招待の手順で6チームが困っています。初回の説明会に参加できるのは3チームです。どちらを優先しますか？",
+  "small-team.decision.options.0": "今夜で試用期間が切れる3チーム",
+  "small-team.decision.options.1": "共同編集者がオンラインの3チーム",
+  "small-team.decision.finding":
+    "招待メールが3通戻ってきました。残りの3通は届きましたが、共同編集者が開いたのは個人用のワークスペースでした。",
+  "small-team.decision.arguments.0":
+    "新しいメールアドレスを持っています。明日、これら 3 つのチームはトライアル ワークスペースにアクセスできなくなります。",
+  "small-team.decision.arguments.1":
+    "これで、他の 3 人の共同編集者に電話して、共有ファイルへのアクセスがいつ失われるかを確認できるようになりました。",
+  "small-team.decision.check":
+    "招待状を受け取ることは最初のステップにすぎません。バージョン履歴で二人目の編集内容を確認してみます。",
+  "small-team.decision.steps.0": "6 つの招待リンクをたどる",
+  "small-team.decision.steps.1": "両方のセッションの順序を設定する",
+  "small-team.decision.steps.2": "6 人の共同編集者による編集を検証する",
+  "small-team.decision.service": "2 回目のトレーニング セッションのライブ アシスタンス",
+  "small-team.decision.terms":
+    "トレーナーは今夜第 2 グループをカバーできるでしょう。参加するチームに対してのみ支払います。",
+  "small-team.portfolio.inbox": "お客様の導入支援チーム",
+  "small-team.portfolio.blocked.title": "Atlas · 連絡先のインポート",
+  "small-team.portfolio.blocked.update":
+    "1,000 件の連絡先のうち 980 件をインポートしました。最後の 20 人は電子メール アドレスを共有します。",
+  "small-team.portfolio.blocked.reply": "これらは同じ会社の支店です。店舗番号を使用して両方の連絡先名を保持できますか?",
+  "small-team.portfolio.blocked.steps.0": "テストインポートを実行する",
+  "small-team.portfolio.blocked.steps.1": "20 のブランチ レコードと一致する",
+  "small-team.portfolio.blocked.steps.2": "1000 件の連絡先すべてを確認する",
+  "small-team.portfolio.trial.title": "セルフサービスセットアップガイド",
+  "small-team.portfolio.trial.update":
+    "テスター 10 人中 8 人は、私たちに電話をかけずにセットアップを完了しました。先週は3人だけだった。",
+  "small-team.portfolio.trial.reply": "電話をかけてきた二人は携帯電話だった。欠けていたステップを電話で録音しました。",
+  "small-team.portfolio.trial.steps.0": "セットアップの最初の 5 分間を文書化する",
+  "small-team.portfolio.trial.steps.1": "10 回のテスト実行を視聴する",
+  "small-team.portfolio.trial.steps.2": "電話機のセットアップガイドを公開する",
+  "finance.decision.title": "S-418 · 未解明の差額",
+  "finance.decision.question":
+    "S-418 の照合後も700米ドルの差額が残っています。締め切り前にどちらの証憑を取り寄せますか？",
+  "finance.decision.options.0": "給与の銀行確認 · 500 USD",
+  "finance.decision.options.1": "返金バッチの詳細 · 200 USD",
+  "finance.decision.finding":
+    "2 番目の銀行取引明細書を確認しました。給与が 500 米ドル不足しており、払い戻しが合計を 200 米ドル上回っています。両方の違いを個別に調査する必要があります。",
+  "finance.decision.arguments.0": "銀行は正午までに最後のリクエストを受け付けます。給与格差はさらに大きくなります。",
+  "finance.decision.arguments.1":
+    "返金プロバイダーは正午に新しいバッチを開始します。元のトランザクション番号を取得することはできます。",
+  "finance.decision.check": "アカウントを閉じる前に、両方のエントリについて別の書類が届くのを待ちます。",
+  "finance.decision.steps.0": "2 つの一致しないアカウントを分離する",
+  "finance.decision.steps.1": "最初にどの書類を要求するかを決定する",
+  "finance.decision.steps.2": "差異がゼロになるまで両方のアカウントを調整します",
+  "finance.decision.service": "給与支払いのための緊急の銀行確認",
+  "finance.decision.terms":
+    "銀行は、締め切り前に署名済みの給与確認書を返送した場合にのみ料金を請求します。標準版は明日到着します。",
+  "finance.portfolio.inbox": "入出金照合チーム",
+  "finance.portfolio.blocked.title": "Riverside · 未割り当ての支払い",
+  "finance.portfolio.blocked.update":
+    "銀行はRiversideから 42000 米ドルを受け取りました。彼らの支払い通知には 36,000 ドルしか記載されていません。",
+  "finance.portfolio.blocked.reply":
+    "差額の 6000 USD がデポジットに相当します。アカウントを閉鎖する前に、営業チームが署名入りの注文書を受け取ることはできますか?",
+  "finance.portfolio.blocked.steps.0": "銀行取引を確認する",
+  "finance.portfolio.blocked.steps.1": "入金証拠を入手する",
+  "finance.portfolio.blocked.steps.2": "仮勘定を清算する",
+  "finance.portfolio.trial.title": "月次決算・請求書の重複",
+  "finance.portfolio.trial.update":
+    "320 件の請求書をチェックし、7 足にフラグを付けました。再発行された領収書は5枚です。",
+  "finance.portfolio.trial.reply": "残りの 2 つのペアを元の主張と照合しました。重複したものは両方とも保留中です。",
+  "finance.portfolio.trial.steps.0": "経費台帳をロードする",
+  "finance.portfolio.trial.steps.1": "7 つの請求書のペアを追跡する",
+  "finance.portfolio.trial.steps.2": "不一致リストを承認する",
+  "manufacturing.decision.title": "ロット412 · 製造番号の追跡",
+  "manufacturing.decision.question": "ロット412の作業は残り18分です。読み取れないラベル6枚をどう確認しますか？",
+  "manufacturing.decision.options.0": "2人で作業指示書と照合 · 15分",
+  "manufacturing.decision.options.1": "トレー全体を再スキャン · 25分",
+  "manufacturing.decision.finding":
+    "作業台を2台に増やし、手直し時間は180分のうち162分に収まりました。トレーB3のラベルが6枚色あせています。",
+  "manufacturing.decision.arguments.0":
+    "刻印された製造番号は読めます。2人で作業指示書と照合すれば、交代までに3分余ります。",
+  "manufacturing.decision.arguments.1":
+    "再スキャンなら全品の記録が残ります。ただし、最後の7分は次のシフトに引き継ぐ必要があります。",
+  "manufacturing.decision.check":
+    "どちらにしても、品質管理担当がすべての製造番号を承認するまでロット412の出荷は保留します。",
+  "manufacturing.decision.steps.0": "6 つの読めないラベルを分離する",
+  "manufacturing.decision.steps.1": "トレーB3の照合方法を決める",
+  "manufacturing.decision.steps.2": "署名済みの製造番号一覧を保管する",
+  "manufacturing.decision.service": "ロット412 · 移動式スキャナーのレンタル",
+  "manufacturing.decision.terms":
+    "移動式スキャナーならトレー全体を25分で読み取れます。見積もりには製造番号の記録と次のシフトへの引き継ぎも含まれます。",
+  "manufacturing.portfolio.inbox": "品質管理・設備保全チーム",
+  "manufacturing.portfolio.blocked.title": "第2ライン · 主軸の振動",
+  "manufacturing.portfolio.blocked.update":
+    "工具交換後、振動は 2.1 mm/s から 4.8 mm/s に上昇しました。生産ラインを停止しました。",
+  "manufacturing.portfolio.blocked.reply":
+    "予備の主軸が届きました。保全担当の方、前のシフトの振動記録も持ってきてもらえますか？",
+  "manufacturing.portfolio.blocked.steps.0": "急激な振動の増加を記録する",
+  "manufacturing.portfolio.blocked.steps.1": "保全担当と両シフトの振動記録を比較する",
+  "manufacturing.portfolio.blocked.steps.2": "生産再開の許可を得る",
+  "manufacturing.portfolio.trial.title": "第2の仕入先 · ガスケットの試験",
+  "manufacturing.portfolio.trial.update":
+    "200 個のガスケットすべてが漏れテストに合格しました。元のサプライヤーと同じテスト機器を使用しました。",
+  "manufacturing.portfolio.trial.reply":
+    "各サンプルに金型キャビティ番号をマークしました。購入者はテスト注文を行う前に署名済みレポートが必要です。",
+  "manufacturing.portfolio.trial.steps.0": "テスト機器を検証する",
+  "manufacturing.portfolio.trial.steps.1": "200 個のサンプルの漏れをチェック",
+  "manufacturing.portfolio.trial.steps.2": "テストバッチレポートに署名する",
+  "engineering.decision.title": "決済 · キャッシュを空にして再テスト",
+  "engineering.decision.question":
+    "修正後、想定を超えるエラーが320件から40件に減りました。次の15分でどちらを試しますか？",
+  "engineering.decision.options.0": "5% のトラフィックでコールド スタートを繰り返す",
+  "engineering.decision.options.1": "繰り返されるリクエストを別のレプリカに分離する",
+  "engineering.decision.finding":
+    "テストは完全なキャッシュで合格しました。再起動後も、最初の支払いが失敗することがあります。",
+  "engineering.decision.arguments.0":
+    "テスト キャッシュをクリアして、同じリクエストを再実行できます。次に、2 つのテスト期間を比較できます。",
+  "engineering.decision.arguments.1":
+    "繰り返されるリクエストは同じ ID を持ちます。別のレプリカは、同じショッピング カートを 2 回数えたかどうかを教えてくれます。",
+  "engineering.decision.check":
+    "すべてのエンドポイントが 2 回連続のテストに合格するまで、トラフィックを 5% に維持します。",
+  "engineering.decision.steps.0": "最初の支払い失敗を記録する",
+  "engineering.decision.steps.1": "テスト環境の選択",
+  "engineering.decision.steps.2": "各エンドポイントで成功した 2 つのテストを比較する",
+  "engineering.decision.service": "支払い用に分離されたテスト環境",
+  "engineering.decision.terms":
+    "価格には、匿名化されたログを使用した 2 つのテスト用の専用レプリカが含まれています。テスト後にレプリカを削除します。",
+  "engineering.portfolio.inbox": "ソフトウェアリリースチーム",
+  "engineering.portfolio.blocked.title": "モバイル・オフライン同期",
+  "engineering.portfolio.blocked.update":
+    "50 件のオフライン編集のうち 2 件は、列車がトンネルを出た後に 2 回表示されました。",
+  "engineering.portfolio.blocked.reply":
+    "最初の確認が到着する前に、両方の編集が再度送信されました。 Android で遅延を再現できますか?",
+  "engineering.portfolio.blocked.steps.0": "再接続時にログを記録する",
+  "engineering.portfolio.blocked.steps.1": "遅れた確認を再現する",
+  "engineering.portfolio.blocked.steps.2": "編集ごとに 1 つの書き込みを検証する",
+  "engineering.portfolio.trial.title": "ソフトウェアのビルド · 並行テスト",
+  "engineering.portfolio.trial.update":
+    "テストを分割した後、40 回の実行でビルド時間の中央値は 18 分から 11 分に短縮されました。",
+  "engineering.portfolio.trial.reply":
+    "4 つのプロセスはすべてメモリ制限を下回っていました。最も遅いテストのログを保存しました。",
+  "engineering.portfolio.trial.steps.0": "テストグループのバランスを取る",
+  "engineering.portfolio.trial.steps.1": "40 個のビルドのパフォーマンスを測定する",
+  "engineering.portfolio.trial.steps.2": "新しいビルドキューをデプロイする",
+  "sales-support.decision.title": "Bluepeak · エクスポートの検証",
+  "sales-support.decision.question":
+    "Bluepeak の200ライセンスの審査までにテストはあと1回です。どのデータをエクスポートして修正を確認しますか？",
+  "sales-support.decision.options.0": "失敗した元のレポート · 80000 行",
+  "sales-support.decision.options.1": "最も忙しい月 · 120000 行",
+  "sales-support.decision.finding":
+    "80000 行のエクスポートが機能するようになりました。顧客は月末に向けてより大きなサンプルを送ってきました。",
+  "sales-support.decision.arguments.0":
+    "購買担当は、元のインシデント報告書との署名済みの比較を望んでいます。各行を個別に確認できます。",
+  "sales-support.decision.arguments.1":
+    "次回の月次レポートはさらに大きくなる予定です。顧客が使用する前に、教師付きテストで制限を見つけたいと考えています。",
+  "sales-support.decision.check": "お客様が輸出を承認するまで、更新確率を 40% に保ちます。",
+  "sales-support.decision.steps.0": "2 つのエクスポート サンプルを収集する",
+  "sales-support.decision.steps.1": "受け入れテストのデータに同意する",
+  "sales-support.decision.steps.2": "署名された結果を更新書類に添付します",
+  "sales-support.decision.service": "Bluepeak・監視付き負荷テスト",
+  "sales-support.decision.terms":
+    "ラボは 120,000 行のエクスポートを監視し、カウントを確認します。顧客は引き続き受入報告書に署名する必要があります。",
+  "sales-support.portfolio.inbox": "顧客対応の引き継ぎ窓口",
+  "sales-support.portfolio.blocked.title": "Harbor · 契約更新のリスク",
+  "sales-support.portfolio.blocked.update":
+    "Harbor は40ライセンスの解約を希望しています。利用状況レポートには地方の2拠点が含まれていません。",
+  "sales-support.portfolio.blocked.reply":
+    "そこで 31 人のアクティブ ユーザーが見つかりました。購入者との電話の前にそれらを含めることはできますか?",
+  "sales-support.portfolio.blocked.steps.0": "削減リクエストを記録する",
+  "sales-support.portfolio.blocked.steps.1": "地域の使用状況を調整する",
+  "sales-support.portfolio.blocked.steps.2": "更新するライセンスの数を確認する",
+  "sales-support.portfolio.trial.title": "優先サポートの試験運用",
+  "sales-support.portfolio.trial.update":
+    "20 件の緊急リクエストのうち 18 件に 15 分以内に回答しました。先週は 12 件と回答しました。",
+  "sales-support.portfolio.trial.reply":
+    "遅いリクエストは両方ともシフト変更時に到着しました。夜のチームは10分早くスタートすることに同意した。",
+  "sales-support.portfolio.trial.steps.0": "緊急のリクエストをサポート チームに転送する",
+  "sales-support.portfolio.trial.steps.1": "20 件のリクエストに対する最初の返信を確認する",
+  "sales-support.portfolio.trial.steps.2": "修正されたシフトスケジュールを公開する",
+  "hr-admin.decision.title": "初日の装備",
+  "hr-admin.decision.question": "機材を移してもノートPCが1台足りません。初日の朝はどう対応しますか？",
+  "hr-admin.decision.options.0": "設定済みのラップトップを 1 日レンタルする",
+  "hr-admin.decision.options.1": "午前中の実技と導入を切り替える",
+  "hr-admin.decision.finding":
+    "私たちが受け取った 4 台のラップトップには在庫ラベルが付いています。 1 人の新入社員は、午前のセッションのためにまだデバイスを必要としています。",
+  "hr-admin.decision.arguments.0": "すべてのメンターは午前中に予約されています。レンタルはグループを団結させます。",
+  "hr-admin.decision.arguments.1":
+    "借りたノートパソコンは正午に戻ってきます。 IT チームが時間内に確認できれば、セッションを交換できます。",
+  "hr-admin.decision.check": "トレーニング前に、私は各レシートを従業員の名前と機器番号と照合します。",
+  "hr-admin.decision.steps.0": "4 つの機器ラベルを確認してください",
+  "hr-admin.decision.steps.1": "最後のワークステーションを装備する",
+  "hr-admin.decision.steps.2": "署名された機器登録を確認する",
+  "hr-admin.decision.service": "ノートパソコンの 1 日レンタルとセットアップ",
+  "hr-admin.decision.terms":
+    "レンタルにはセットアップと回収が含まれています。借りたノートパソコンが検査に合格した場合は、発送前にキャンセルしてください。",
+  "hr-admin.portfolio.inbox": "従業員サービス",
+  "hr-admin.portfolio.blocked.title": "北ウイング・オフィス移転",
+  "hr-admin.portfolio.blocked.update":
+    "従業員 36 名を異動させていますが、接続されているデスクは 32 台のみです。 4 つのネットワーク ポートがまだオフラインです。",
+  "hr-admin.portfolio.blocked.reply":
+    "明日はオフィスが開く可能性があります。 IT チームは移転前に 4 つのポートをテストできますか?",
+  "hr-admin.portfolio.blocked.steps.0": "座席表を準備する",
+  "hr-admin.portfolio.blocked.steps.1": "4 つのネットワーク ポートを再テストします",
+  "hr-admin.portfolio.blocked.steps.2": "移動スケジュールを送信する",
+  "hr-admin.portfolio.trial.title": "管理者向けメンタリングプログラム",
+  "hr-admin.portfolio.trial.update":
+    "今月は12組全員が集まりました。 9 名がフィードバックの提供に関する 2 回目のラウンドを求めました。",
+  "hr-admin.portfolio.trial.reply":
+    "3 人のメンターがロールプレイを主催することを申し出ました。トレーニングルームを予約しました。",
+  "hr-admin.portfolio.trial.steps.0": "12組のメンタリングペアを形成する",
+  "hr-admin.portfolio.trial.steps.1": "最初のセッションのメモを収集する",
+  "hr-admin.portfolio.trial.steps.2": "フィードバック演習をスケジュールする",
+  "legal-procurement.decision.title": "更新・サービスアカウント",
+  "legal-procurement.decision.question":
+    "300ライセンスの見積もりでは予備が20件ありますが、サービスアカウントは24件ありました。どう交渉しますか？",
+  "legal-procurement.decision.options.0": "300 を維持し、除外を定義する",
+  "legal-procurement.decision.options.1": "月額ライセンスを 4 つ追加する",
+  "legal-procurement.decision.finding":
+    "このレポートは 280 人のユーザーを対象としています。 24 の自動タスクは別のファイルに表示されます。",
+  "legal-procurement.decision.arguments.0":
+    "4 つのタスクはテスト環境でのみ実行されます。サプライヤーは契約修正の際にそれらを指名することができます。",
+  "legal-procurement.decision.arguments.1":
+    "これらのタスクは、回復演習中にも実行されます。月額ライセンスは、年間契約なしでこの期間をカバーします。",
+  "legal-procurement.decision.check": "更新通知が発行される前に、署名された例外リストとアカウント ID を比較します。",
+  "legal-procurement.decision.steps.0": "無人のアカウントを特定する",
+  "legal-procurement.decision.steps.1": "4つのアカウントの代替を準備する",
+  "legal-procurement.decision.steps.2": "署名されたライセンスのリストを確認する",
+  "legal-procurement.decision.service": "復旧訓練のための 4 つの仮ライセンス",
+  "legal-procurement.decision.terms":
+    "この見積もりには、自動更新なしの 1 か月間 4 つのライセンスが含まれています。免除が拒否された場合にのみ使用してください。",
+  "legal-procurement.portfolio.inbox": "サプライヤーレビューチーム",
+  "legal-procurement.portfolio.blocked.title": "Orchard · 契約書の付属書が欠落しています",
+  "legal-procurement.portfolio.blocked.update":
+    "運送業者は 2 時間以内に応答すると約束しました。署名された契約書には依然として 4 時間が指定されています。",
+  "legal-procurement.portfolio.blocked.reply":
+    "購入者は、署名のない改訂された付属書を発見しました。双方の署名が入ったコピーを入手できるのは誰ですか?",
+  "legal-procurement.portfolio.blocked.steps.0": "サービス契約を比較する",
+  "legal-procurement.portfolio.blocked.steps.1": "両当事者が署名した附属書を要求する",
+  "legal-procurement.portfolio.blocked.steps.2": "合意された応答時間をファイルに記録する",
+  "legal-procurement.portfolio.trial.title": "梱包・共同入札",
+  "legal-procurement.portfolio.trial.update":
+    "現在、3 件の入札で同じ 5 つの仕様がカバーされています。スプレッドは 19% から 6% に低下しました。",
+  "legal-procurement.portfolio.trial.reply":
+    "入札者 3 名全員が、価格には輸送費が含まれていることを確認しました。私は彼らの返信を比較とともに保存しました。",
+  "legal-procurement.portfolio.trial.steps.0": "5つの仕様を揃える",
+  "legal-procurement.portfolio.trial.steps.1": "送料を含めた価格を確認する",
+  "legal-procurement.portfolio.trial.steps.2": "選択したサプライヤーのリストを送信します",
+  "retail-ops.decision.title": "東店 · 最後の注文 30 件",
+  "retail-ops.decision.question": "在庫を移動しても東店では30点足りません。約束どおりに商品を渡すにはどうしますか？",
+  "retail-ops.decision.options.0": "18:00までに追加のバン1台",
+  "retail-ops.decision.options.1": "駅売店での受け取りも可能",
+  "retail-ops.decision.finding":
+    "東店の受注確定数は480件、移管後は450件となっております。駅の店舗にはちょうど30台あります。",
+  "retail-ops.decision.arguments.0":
+    "バンは16:20に出発できます。 1 回の配達で、30 人の顧客全員が受け取り場所を維持できます。",
+  "retail-ops.decision.arguments.1":
+    "帰宅途中にこの駅を通るお客さんも多いです。彼らに選択肢を提供し、残りのユニットのみを移動させることもできます。",
+  "retail-ops.decision.check": "各ピックアップの在庫予約が 1 つだけになるまで、新規注文を制限します。",
+  "retail-ops.decision.steps.0": "予約されていないユニットを 30 個見つける",
+  "retail-ops.decision.steps.1": "過去 30 件のピックアップを計画する",
+  "retail-ops.decision.steps.2": "予約と領収書を照合する",
+  "retail-ops.decision.service": "東店・増結バン 30台用",
+  "retail-ops.decision.terms":
+    "30点すべてを1台で運べます。東店に18:00までに届けるには、16:20までに配車を決める必要があります。",
+  "retail-ops.portfolio.inbox": "店舗運営チーム",
+  "retail-ops.portfolio.blocked.title": "南店・返品漏れ",
+  "retail-ops.portfolio.blocked.update": "レジには 18 個の返品が表示されます。倉庫に到着した商品はわずか 15 個でした。",
+  "retail-ops.portfolio.blocked.reply": "交換品3点は展示台へ。夜のチームはラベルをスキャンできますか?",
+  "retail-ops.portfolio.blocked.steps.0": "返品された在庫を数える",
+  "retail-ops.portfolio.blocked.steps.1": "3 つの交換タグを追跡します",
+  "retail-ops.portfolio.blocked.steps.2": "返品元帳を閉じる",
+  "retail-ops.portfolio.trial.title": "Riverside · 臨時出店",
+  "retail-ops.portfolio.trial.update":
+    "試験オープンには260名の来場者があった。レジの移転により待ち時間は4分に短縮されました。",
+  "retail-ops.portfolio.trial.reply": "新しい標識が設置されています。週末に2台目のレジを予約しました。",
+  "retail-ops.portfolio.trial.steps.0": "一時ストアを準備する",
+  "retail-ops.portfolio.trial.steps.1": "チェックアウト時の待ち時間を計測する",
+  "retail-ops.portfolio.trial.steps.2": "週末の人員配置を確認する",
+  "consulting-agency.decision.title": "Helios · プロジェクト範囲の変更",
+  "consulting-agency.decision.question":
+    "既存の成果を活用しても、Helios の案件にはあと18時間必要です。何を提案しますか？",
+  "consulting-agency.decision.options.0": "ワークショップを両方実施し、追加の18時間を見積もりに含める",
+  "consulting-agency.decision.options.1": "一方のワークショップを書面での評価に変更",
+  "consulting-agency.decision.finding":
+    "現在、合意された 320 時間ではなく 338 時間と見積もっています。余分な時間はすべて、ワークショップの進行とフォローアップに当てられます。",
+  "consulting-agency.decision.arguments.0":
+    "両地域とも優先事項について直接話し合うことを望んでいる。追加時間については別途リクエストを提出できます。",
+  "consulting-agency.decision.arguments.1":
+    "どちらの地域でも同じスコアリングシートが使用されます。書面によるレビューを行うと、18 時間すべてが削除されます。",
+  "consulting-agency.decision.check": "どちらかのファシリテーターを予約する前に、成果物を書面で確認します。",
+  "consulting-agency.decision.steps.0": "追加の 18 時間を個別にリストします",
+  "consulting-agency.decision.steps.1": "クライアントに何を提供するかを選択する",
+  "consulting-agency.decision.steps.2": "署名済みの変更同意書を入手する",
+  "consulting-agency.decision.service": "Helios · 2人目の進行役との契約",
+  "consulting-agency.decision.terms":
+    "ファシリテーターは、署名された変更命令に対してのみ予約してください。書面によるレビューには外部からのサポートは必要ありません。",
+  "consulting-agency.portfolio.inbox": "クライアントプロジェクト実施チーム",
+  "consulting-agency.portfolio.blocked.title": "ルーメン · インタビューの欠落",
+  "consulting-agency.portfolio.blocked.update": "20件の面接のうち16件を完了しました。残りの参加者 4 人は全員店長です。",
+  "consulting-agency.portfolio.blocked.reply":
+    "2店舗は開店前に予約を受け付けた。各店舗に面接官を1名派遣することはできますか？",
+  "consulting-agency.portfolio.blocked.steps.0": "インデックス 16 トランスクリプト",
+  "consulting-agency.portfolio.blocked.steps.1": "4人の店長との面接をスケジュールする",
+  "consulting-agency.portfolio.blocked.steps.2": "現地調査結果を検証する",
+  "consulting-agency.portfolio.trial.title": "Summit · 価格設定ワークショップ",
+  "consulting-agency.portfolio.trial.update":
+    "6チームが3つのオファーをテストした。 4 社は、サポート時間の点で中間のオプションを選択しました。",
+  "consulting-agency.portfolio.trial.reply": "他の 2 つの回答を分離しました。両チームはより短い契約を望んでいた。",
+  "consulting-agency.portfolio.trial.steps.0": "3 つのオファーの概要を準備する",
+  "consulting-agency.portfolio.trial.steps.1": "クライアントと6回のセッションを行う",
+  "consulting-agency.portfolio.trial.steps.2": "価格オプションを提示する",
+  "marketing-brand.decision.title": "検索広告・返金監査",
+  "marketing-brand.decision.question": "テスト期間の注文340件のうち、28件は返金処理中です。いつ結果を判定しますか？",
+  "marketing-brand.decision.options.0": "完了した 312 件の注文を今すぐ報告してください",
+  "marketing-brand.decision.options.1": "払い戻しの確認まで 48 時間待ちます",
+  "marketing-brand.decision.finding":
+    "テスト前のキャンセルは除外されます。支払い後に 28 件の新たな返金リクエストが到着しました。",
+  "marketing-brand.decision.arguments.0":
+    "広告の締め切りは今夜です。予算を増やさずに控えめな数字を報告することができます。",
+  "marketing-brand.decision.arguments.1":
+    "対照群には全額返金期間がありました。ここで停止すると、異なる長さの期間を比較することになります。",
+  "marketing-brand.decision.check": "純貢献を比較する前に、各払い戻しを注文 ID と照合します。",
+  "marketing-brand.decision.steps.0": "28 件の未処理の払い戻しにタグを付ける",
+  "marketing-brand.decision.steps.1": "実験の終了を設定する",
+  "marketing-brand.decision.steps.2": "返金後に寄付金を再計算する",
+  "marketing-brand.decision.service": "売上帰属に関する独立した監査",
+  "marketing-brand.decision.terms":
+    "レビュー担当者は、同じ 48 時間にわたって両方のテスト グループを調整します。余分な広告費は含まれておりません。",
+  "marketing-brand.portfolio.inbox": "キャンペーンチーム",
+  "marketing-brand.portfolio.blocked.title": "サマーキャンペーン動画・使用権",
+  "marketing-brand.portfolio.blocked.update":
+    "12 シーンのうち 3 シーンはソーシャル メディアのみにライセンスされています。店舗版にも登場します。",
+  "marketing-brand.portfolio.blocked.reply":
+    "2つのシーンの代替録音があります。スタジオは再びクローズアップを撮影できますか?",
+  "marketing-brand.portfolio.blocked.steps.0": "12 個のビデオ ライセンスを確認する",
+  "marketing-brand.portfolio.blocked.steps.1": "3つの制限シーンを差し替える",
+  "marketing-brand.portfolio.blocked.steps.2": "ストア用のバージョンを承認する",
+  "marketing-brand.portfolio.trial.title": "ウェルカムメールの実験",
+  "marketing-brand.portfolio.trial.update":
+    "8000通のメールを送信しました。件名が短くなったことで、開封率が 24% から 31% に増加しました。",
+  "marketing-brand.portfolio.trial.reply":
+    "購読解除率は両グループともに0.2％にとどまった。モバイルプレビューも確認してみました。",
+  "marketing-brand.portfolio.trial.steps.0": "購読者リストを分割する",
+  "marketing-brand.portfolio.trial.steps.1": "開封率と配信停止率を比較する",
+  "marketing-brand.portfolio.trial.steps.2": "ウェルカムメールを更新する",
+  "logistics-supply.decision.title": "第3バース · 予備のトラック",
+  "logistics-supply.decision.question":
+    "帰り便のパレット32枚分のうち、確保できたのは16枚分です。17:30の便に予備のトラックを何台手配しますか？",
+  "logistics-supply.decision.options.0": "6台のトラックを予約し、ドライバーが到着したら1台をキャンセルする",
+  "logistics-supply.decision.options.1": "5台のトラックを予約し、16個のパレットを一晩で移動します",
+  "logistics-supply.decision.finding":
+    "最初の 16 スペースはゲート 2 にあります。 2人目のドライバーはまだ入場を待っています。",
+  "logistics-supply.decision.arguments.0": "6台目は17時までキャンセル可能です。その後、旅行代金全額を支払います。",
+  "logistics-supply.decision.arguments.1":
+    "夜行トラックには16台の空きスペースがあります。パレットは 1 時間後に到着しますが、まだ受け取り時間内です。",
+  "logistics-supply.decision.check":
+    "バックアップトラックをキャンセルする前に、ゲートスキャンと貨物リストを比較します。",
+  "logistics-supply.decision.steps.0": "最初の 16 個のパレット スペースを確認する",
+  "logistics-supply.decision.steps.1": "最後の 16 個のパレット位置を予約します",
+  "logistics-supply.decision.steps.2": "ゲートログと貨物リストを比較する",
+  "logistics-supply.decision.service": "ドック3・6台目予約",
+  "logistics-supply.decision.terms":
+    "16パレット車両を1台ご用意しております。 17:00までのキャンセルは無料ですが、それ以降は旅行代金全額をお支払いいただきます。",
+  "logistics-supply.portfolio.inbox": "輸送調整",
+  "logistics-supply.portfolio.blocked.title": "ルート 7 · 配送伝票の紛失",
+  "logistics-supply.portfolio.blocked.update":
+    "64 件の配達のうち、5 件にはまだ署名済みの受領書がありません。同じトラックが5回の配達すべてを行った。",
+  "logistics-supply.portfolio.blocked.reply":
+    "ドライバーのスキャナーがオフラインでした。デポは請求前にアップロード キューを確認できますか?",
+  "logistics-supply.portfolio.blocked.steps.0": "配達場所を確認する",
+  "logistics-supply.portfolio.blocked.steps.1": "5 つの署名を回復する",
+  "logistics-supply.portfolio.blocked.steps.2": "請求ファイルをリリースする",
+  "logistics-supply.portfolio.trial.title": "ゾーンB・オーダーピッキングルート",
+  "logistics-supply.portfolio.trial.update":
+    "新しいルートにより、注文バッチあたりの歩行距離が 820 メートルから 610 メートルに短縮されました。",
+  "logistics-supply.portfolio.trial.reply":
+    "30 個のバッチをチェックしましたが、ピッキング エラーは増加しませんでした。夜勤者は同じ棚マップを必要とします。",
+  "logistics-supply.portfolio.trial.steps.0": "通路の交差点を地図で示す",
+  "logistics-supply.portfolio.trial.steps.1": "注文の 30 バッチを検証する",
+  "logistics-supply.portfolio.trial.steps.2": "夜勤者とルートを共有する",
+  "construction-engineering.decision.title": "BOQ-07・西コーナー",
+  "construction-engineering.decision.question":
+    "合同測量後も40㎡分の署名がありません。3,400米ドルの請求をどう検証しますか？",
+  "construction-engineering.decision.options.0": "今すぐ測定用に別の昇降プラットフォームをレンタルしてください",
+  "construction-engineering.decision.options.1": "足場を撤去した後の計測",
+  "construction-engineering.decision.finding":
+    "両者は1280㎡のうち1240㎡に署名した。最後の 40 平方メートルは西側の足場の後ろにあります。",
+  "construction-engineering.decision.arguments.0":
+    "測量士はまだ現場にいます。出発する前に、別の昇降プラットフォームがコーナーに到達する可能性があります。",
+  "construction-engineering.decision.arguments.1":
+    "足場は２日後に撤去されます。合意済みのエリアを今すぐ認定し、新たな賃貸を避けることができます。",
+  "construction-engineering.decision.check": "双方が測定シートに署名するまで、西隅を証明書から除外します。",
+  "construction-engineering.decision.steps.0": "ファサード図面に 40 平方メートルをマークします",
+  "construction-engineering.decision.steps.1": "西隅で測定をスケジュールする",
+  "construction-engineering.decision.steps.2": "署名された測定値を BOQ-07 に添付します",
+  "construction-engineering.decision.service": "西コーナー・追加ホームレンタル",
+  "construction-engineering.decision.terms":
+    "料金にはオペレーターによる午後 1 回の料金が含まれます。測定を延期した場合でもレンタルの延長は行わないでください。",
+  "construction-engineering.portfolio.inbox": "建設現場のコーディネート",
+  "construction-engineering.portfolio.blocked.title": "タワーB・天井設置競合",
+  "construction-engineering.portfolio.blocked.update":
+    "調査では、レベル 6 のダクトとケーブル トレイの間に 60 mm の重なりがあることが判明しました。",
+  "construction-engineering.portfolio.blocked.reply":
+    "天井チームが待っています。両チームは同じ断面をマークできるでしょうか?",
+  "construction-engineering.portfolio.blocked.steps.0": "重なりを測定する",
+  "construction-engineering.portfolio.blocked.steps.1": "断面図の調整",
+  "construction-engineering.portfolio.blocked.steps.2": "設計承認を取得する",
+  "construction-engineering.portfolio.trial.title": "ロビー・石材サンプル",
+  "construction-engineering.portfolio.trial.update":
+    "オーナーは、3 つのサンプルすべてを夕方の照明の下で見た後、パネル B を選択しました。",
+  "construction-engineering.portfolio.trial.reply":
+    "サプライヤーと私は参考サンプルを封印しました。裏面にはバッチ番号が記載されています。",
+  "construction-engineering.portfolio.trial.steps.0": "3 つのサンプルをインストールする",
+  "construction-engineering.portfolio.trial.steps.1": "所有者の選択を記録する",
+  "construction-engineering.portfolio.trial.steps.2": "仕上げ材リストの発行",
+  "healthcare-clinic.decision.title": "手袋の分納",
+  "healthcare-clinic.decision.question":
+    "届いた18箱のうち検収済みは12箱です。目標の120箱まであと12箱をどう補いますか？",
+  "healthcare-clinic.decision.options.0": "今すぐ2ケース（計20箱）を発注",
+  "healthcare-clinic.decision.options.1": "1ケースを発注し、残り6箱の表示を確認",
+  "healthcare-clinic.decision.finding":
+    "在庫96箱に検収済みの12箱が加わりました。残り6箱はラベルが納品書と異なるため、別に保管しています。",
+  "healthcare-clinic.decision.arguments.0":
+    "1ケースは10箱入りです。今すぐ2ケース発注すれば、確認中の6箱を除いても128箱になります。",
+  "healthcare-clinic.decision.arguments.1":
+    "次の締め切りまでに納品書を訂正してもらえます。6箱すべてを検収できれば、1ケースの追加で124箱です。",
+  "healthcare-clinic.decision.check":
+    "検収済みの数量だけを記録します。6箱は確認が終わるまで使用可能な在庫に含めません。",
+  "healthcare-clinic.decision.steps.0": "表示が異なる6箱を別に保管する",
+  "healthcare-clinic.decision.steps.1": "発注するケース数を決める",
+  "healthcare-clinic.decision.steps.2": "訂正後の納品書と照合する",
+  "healthcare-clinic.decision.service": "手袋 · 2ケース目の追加配送",
+  "healthcare-clinic.decision.terms":
+    "締め切りまでに6箱を検収できなかった場合に、2ケース目を別送するための見積もりです。",
+  "healthcare-clinic.portfolio.inbox": "外来受付チーム",
+  "healthcare-clinic.portfolio.blocked.title": "西棟 · 診察室の予約重複",
+  "healthcare-clinic.portfolio.blocked.update":
+    "同じ日の午前中に2チームが第5診察室を予約しています。第8診察室は修理中で使えません。",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "第3診察室は10時以降なら空いています。リマインダーを送る前に、受付で変更後の時間枠を確認できますか？",
+  "healthcare-clinic.portfolio.blocked.steps.0": "ダブルブッキングにフラグを立てる",
+  "healthcare-clinic.portfolio.blocked.steps.1": "代わりの診察室を確定する",
+  "healthcare-clinic.portfolio.blocked.steps.2": "修正後のスケジュールを公開します",
+  "healthcare-clinic.portfolio.trial.title": "受付・新看板のテスト",
+  "healthcare-clinic.portfolio.trial.update":
+    "標識を移動して以来、道順を尋ねるリクエストは 1 日あたり 36 件から 14 件に減少しました。",
+  "healthcare-clinic.portfolio.trial.reply":
+    "ボランティアはエレベーターの出口もチェックした。新しい地図は文字が大きく、両方のドアから見えます。",
+  "healthcare-clinic.portfolio.trial.steps.0": "訪問者が迷った場所を特定する",
+  "healthcare-clinic.portfolio.trial.steps.1": "新しい兆候をテストする",
+  "healthcare-clinic.portfolio.trial.steps.2": "地図を受付に渡します",
+  "education-training.decision.title": "データ分析・実践授業スケジュール",
+  "education-training.decision.question":
+    "クラスを移る4人のうち2人は必修科目と時間が重なります。54人全員が実習に参加するにはどうしますか？",
+  "education-training.decision.options.0": "2 人の学生のための実践セッションを延長する",
+  "education-training.decision.options.1": "希望者を募り、クラス間で2組の受講枠を交換",
+  "education-training.decision.finding":
+    "出場枠は50名、移籍が確認されているのは2名です。他の 2 人の学生は必修のセミナーを欠席することはできません。",
+  "education-training.decision.arguments.0":
+    "18:00よりパソコン2台ご利用いただけます。その夜、家庭教師が同じ演習を監督することもできます。",
+  "education-training.decision.arguments.1":
+    "メイングループの 2 人の学生が切り替えについて質問しました。クラスを追加する前に両方のスケジュールを確認できます。",
+  "education-training.decision.check":
+    "各生徒が最終リストに 1 回掲載され、ワークステーションが割り当てられていることを確認します。",
+  "education-training.decision.steps.0": "時刻表の競合を見つける",
+  "education-training.decision.steps.1": "代替の場所を 2 か所予約する",
+  "education-training.decision.steps.2": "54 個の個々のワークステーションの割り当てを検証する",
+  "education-training.decision.service": "データ分析・夜間個別指導",
+  "education-training.decision.terms":
+    "夜の家庭教師は 2 つのワークステーションを監督し、同じ演習を採点します。両方の生徒がグループを変更できる場合はキャンセルしてください。",
+  "education-training.portfolio.inbox": "指導調整",
+  "education-training.portfolio.blocked.title": "春期クラス · 最終発表会",
+  "education-training.portfolio.blocked.update":
+    "24チームに対して発表枠は20枠です。残りの4チームは担当の指導教員が同じです。",
+  "education-training.portfolio.blocked.reply":
+    "もう一組の審査員は午後2時から対応できます。プロジェクターのある教室を借りられますか？",
+  "education-training.portfolio.blocked.steps.0": "審査員が対応できる発表枠を数える",
+  "education-training.portfolio.blocked.steps.1": "2つ目の発表会場を予約する",
+  "education-training.portfolio.blocked.steps.2": "全24チームに通知",
+  "education-training.portfolio.trial.title": "ライティングコース・ピアフィードバック",
+  "education-training.portfolio.trial.update":
+    "32 の草案すべてが 2 件のレビューを受けました。学生は64のコメントのうち56で例を挙げた。",
+  "education-training.portfolio.trial.reply": "6 つの例を匿名化しました。講師は次の授業でそれらを使用できます。",
+  "education-training.portfolio.trial.steps.0": "レビュー担当者をペアで割り当てます",
+  "education-training.portfolio.trial.steps.1": "64 件のコメントを読む",
+  "education-training.portfolio.trial.steps.2": "6つの指導例を共有する",
+  "simulated-company.decision.title": "Globex・ライセンス予約",
+  "simulated-company.decision.question":
+    "Globex は250ライセンスを確定し、さらに50件を予備として希望しています。11月の利用開始に向けてどう手配しますか？",
+  "simulated-company.decision.options.0": "250 ライセンスを予約し、必要に応じてライセンスを追加",
+  "simulated-company.decision.options.1": "300 ライセンスを予約し、50 ライセンスを非アクティブのままにしておく",
+  "simulated-company.decision.finding":
+    "リストには250人の名前が載っている。発売日に 2 番目のオフィスが参加する可能性がありますが、50 個の追加ライセンスの注文はまだ署名されていません。",
+  "simulated-company.decision.arguments.0":
+    "お客様は追加のライセンスを 1 日待つことができます。決して使わないかもしれない容量にお金を払うのは避けたいと思います。",
+  "simulated-company.decision.arguments.1":
+    "両事務所で同時に研修を行っております。予約により、注文を受け取ったらすぐに追加ライセンスをアクティブ化できます。",
+  "simulated-company.decision.check":
+    "50 個のオプション ライセンスは請求書から除外します。予約は署名された注文ではありません。",
+  "simulated-company.decision.steps.0": "250 人のユーザーのリストを確認する",
+  "simulated-company.decision.steps.1": "予約するライセンスの数を選択してください",
+  "simulated-company.decision.steps.2": "アクティベートされたライセンスを署名された注文と照合して確認します",
+  "simulated-company.decision.service": "Globex · 50 追加ライセンスの予約",
+  "simulated-company.decision.terms":
+    "サプライヤーは、50 個の非アクティブなライセンスを 48 時間予約できます。たとえGlobexが辞退した場合でも、当社は予約料を支払います。",
+  "simulated-company.portfolio.inbox": "エンタープライズカスタマーサービス",
+  "simulated-company.portfolio.blocked.title": "Meridian · シングル サインオンのロールアウト",
+  "simulated-company.portfolio.blocked.update":
+    "400 アカウントのうち 380 アカウントが準備完了です。残りの 20 社は依然として子会社の古いドメインを使用しています。",
+  "simulated-company.portfolio.blocked.reply":
+    "影響を受けたアカウントを分割しました。ディレクトリ チームは、リリース前に新しいアドレスを確認できますか?",
+  "simulated-company.portfolio.blocked.steps.0": "400 アカウントのパイロットを実行する",
+  "simulated-company.portfolio.blocked.steps.1": "20 個のアドレスを照合する",
+  "simulated-company.portfolio.blocked.steps.2": "オフィスごとのアクセスを確認する",
+  "simulated-company.portfolio.trial.title": "Beacon · 四半期レビュー",
+  "simulated-company.portfolio.trial.update":
+    "ワークショップ後、毎週の使用率は 54% から 81% に増加しました。現在、3 つのオフィスはすべて独自のセッションを実行しています。",
+  "simulated-company.portfolio.trial.reply":
+    "お客様はトレーニング計画を社内で共有することに同意しました。地域リーダーのメモを追加しました。",
+  "simulated-company.portfolio.trial.steps.0": "初期使用量を測定する",
+  "simulated-company.portfolio.trial.steps.1": "3 つのオフィスすべてを確認する",
+  "simulated-company.portfolio.trial.steps.2": "次の四半期の計画を提示する",
   "team.marker": "デモ",
   "team.greeting": "ようこそ！{brief}",
   "team.spreadsheet": "こちらがスプレッドシートです。{focus} は 3 行目にあります。F3 を編集して合計を比べてください。",
@@ -985,10 +1512,6 @@ export default {
   "team.decision": "法務が開始日を書面で確認するまで請求を保留します。",
   "team.check": "請求処理の前に 250 席であることを顧客に確認します。",
   "team.owner": "営業が Globex に席数を確認し、財務が法務と開始日を確認します。",
-  "team.request": "会議室用ディスプレイ 2 台",
-  "team.requestKind": "備品",
-  "team.requestReason":
-    "昨日のレビュー中に古いディスプレイの画面が消えました。この 2 台は今の金具にそのまま取り付けられます。",
   "team.trip": "お客様訪問の列車のきっぷ",
   "team.tripKind": "出張",
   "team.tripReason": "4 名で日帰りします。早割は今夜までで、その後はほぼ 2 倍になります。",
@@ -996,51 +1519,28 @@ export default {
   "team.lunchKind": "飲食",
   "team.lunchReason": "10 時から 16 時まで 14 名、うち 2 名はベジタリアンです。人数は明日の正午までに厨房へ伝えます。",
   "team.bookRoom": "ワークショップの部屋を予約する",
-  "team.sendNotes": "先週の議事録を送る",
   "team.standUp": "朝会",
   "team.oneOnOne": "{name}さんとの 1 on 1",
   "team.planning": "来週の計画",
-  "team.website": "新しいウェブサイト",
-  "team.websiteOutline": "構成の決定",
-  "team.websitePages": "ページの執筆",
-  "team.websiteTrial": "5 社のお客様による試用",
-  "team.websiteLive": "公開",
-  "team.websiteRead": "新しいトップページを読み直す",
-  "team.websiteNote": "公開日のお知らせを書く",
-  "team.newcomers": "入社準備",
   "team.newcomersList": "チェックリストの決定",
   "team.newcomersAccounts": "席とアカウントの準備",
   "team.newcomersStart": "最初のグループの入社",
   "team.newcomersReview": "1 か月後の振り返り",
-  "team.newcomersGuide": "新しい同僚の案内役を探す",
   "team.newcomersLunch": "最初のランチを計画する",
   "team.leave": "2 日間の休暇",
   "team.leaveReason": "手持ちの仕事は引き継ぎ済みで、その 2 日間に締め切りはありません。電話には出られます。",
-  "team.translation": "新しいウェブサイトの翻訳",
-  "team.translationReason": "19 ページを 3 言語に翻訳し、公開の 1 週間前に受け取ります。前回と同じ翻訳者です。",
-  "team.budget": "来年の予算",
   "team.budgetTeams": "各チームの数字がそろう",
   "team.budgetDraft": "初稿を書く",
   "team.budgetTalk": "初稿を話し合う",
   "team.budgetFinal": "承認",
-  "team.budgetRead": "予算の初稿を読む",
   "team.budgetSend": "確定した予算を全員に送る",
-  "team.customerCall": "お客様との電話会議",
   "team.customerVisit": "お客様訪問",
   "team.designReview": "デザインレビュー",
   "team.interview": "面接",
   "team.teamLunch": "新しい仲間とのランチ",
   "team.workshop": "ワークショップ",
-  "team.openDemo": "全員向けデモ",
   "team.lookBack": "今週の振り返り",
-  "team.homeReady": "新しいトップページをテスト用アドレスに置きました。スマートフォンで試してみてください。",
-  "team.homeFast": "とても速くなりました。いちばん上の画像がすぐに出ます。",
-  "team.homeFound": "5 社のうち 3 社は、案内なしで価格を見つけました。",
-  "team.homeMissed": "残りの 2 社はサポートを探していました。そちらにも価格へのリンクを置きますか？",
-  "team.homeLinked": "いいですね。リンクを入れました。",
-  "team.homeGo": "これで準備完了です。ひと言いただければ、公開日のお知らせを書きます。",
   "team.lunchNote": "全部で 14 名です。承認をいただいたら注文します。",
-  "team.requestNote": "ディスプレイが届くまで、プロジェクターを借りておきました。",
   "team.tripNote": "お客様は当日 2 時以降が空いています。新しいスライドを持っていきます。",
   "team.handoff": "請求書を発行する前に署名済みの確認書を注文書に添付します。",
   "team.comparison": "250 席で 1 か月ずらすと 13,750 ドルの差が出ます。300 席なら 16,500 ドルです。",

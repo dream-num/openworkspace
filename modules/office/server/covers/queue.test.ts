@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { CoverSource } from "@open-workspace/server-core/documents";
 import type { BlobStorage, StoredBlob } from "@open-workspace/server-core/storage";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
+import { renderCoverFromSource } from "./source.ts";
 import { createCoverStore } from "./store.ts";
 
 const PNG_A = Buffer.from(
@@ -65,6 +67,72 @@ function memoryArea(): BlobStorage {
     },
   };
 }
+
+test("uploaded Office covers reject oversized archive entries before importing the document", async () => {
+  const uploads = memoryArea();
+  const zip = createZipArchive([{ path: "xl/worksheets/sheet1.xml", data: Buffer.from("<worksheet/>") }]);
+  const directory = zip.readUInt32LE(zip.length - 6);
+  zip.writeUInt32LE(64 * 1024 * 1024 + 1, directory + 24);
+  const upload = await uploads.begin("original");
+  await upload.write(Readable.from([zip, Buffer.from("\r\n\r\n")]));
+  await upload.commit();
+  for (const ext of ["xlsx", "docx", "pptx"]) {
+    await assert.rejects(
+      renderCoverFromSource(
+        {
+          id: "file",
+          name: "file." + ext,
+          kind: "upload",
+          blobKey: "original",
+          revision: 1,
+          protected: false,
+          inTrash: false,
+        },
+        { uploads, renderer: coverClient() },
+      ),
+      { code: "invalid_input", message: /64 MiB/ },
+    );
+  }
+});
+
+test("a deck cover keeps the first slide and shared assets without changing the saved deck", async () => {
+  const first = { id: "title", layoutId: "layout" };
+  const deck = {
+    id: "deck",
+    slideOrder: ["title", "body"],
+    activeSlideId: "body",
+    slides: { body: { id: "body" }, title: first },
+    masterPages: { master: { id: "master" } },
+    layoutPages: { layout: { masterId: "master" } },
+    resources: [{ name: "images" }],
+  };
+  await renderCoverFromSource(
+    { kind: "slide", id: "deck", name: "Deck", revision: 1, snapshot: deck, protected: false, inTrash: false },
+    {
+      renderer: {
+        ...coverClient(),
+        async render(kind, content) {
+          assert.equal(kind, "slide");
+          assert.deepEqual(content, {
+            ...deck,
+            slideOrder: ["title"],
+            activeSlideId: "title",
+            slides: { title: first },
+          });
+          return { bytes: PNG_A, contentType: "image/png" };
+        },
+      },
+    },
+  );
+  assert.equal(deck.activeSlideId, "body");
+  assert.equal(deck.slideOrder.length, 2);
+  assert.ok(deck.slides.body);
+});
+
+test("a renderer body limit is a permanent cover failure", async (context) => {
+  context.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 413 }));
+  await assert.rejects(coverClient("http://127.0.0.1").render("sheet", {}), { code: "invalid_input" });
+});
 
 test("CoverStore persists covers in BlobStorage, invalidates old revisions, and cleans up on remove", async () => {
   const area = memoryArea();
@@ -186,7 +254,7 @@ test("CoverQueue never persists a cover if remove() races with an in-flight rend
   await new Promise((r) => setTimeout(r, 15));
   await queue.remove("ws1", "race-1");
   releaseRender();
-  await pending;
+  await assert.rejects(pending, { code: "unavailable" });
   assert.equal(
     await store.has("ws1", "race-1"),
     false,
@@ -367,4 +435,107 @@ test("simultaneous grid requests share render capacity and one draw per revision
   } finally {
     queue.close();
   }
+});
+
+test("cancelled cover requests release their place and cannot cancel another caller's draw", async (context) => {
+  const store = createCoverStore(memoryArea());
+  const source = { id: "live", kind: "doc", name: "Doc", revision: 2, inTrash: false, protected: false, snapshot: {} };
+  let begin!: () => void;
+  let resume!: () => void;
+  const started = new Promise<void>((resolve) => {
+    begin = resolve;
+  });
+  const release = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  const draws: string[] = [];
+  const queue = createCoverQueue({
+    concurrency: 1,
+    store,
+    loadSource: async (_, id) => ({ ...source, id }),
+    renderSource: async ({ id }) => {
+      draws.push(id);
+      begin();
+      await release;
+      return { bytes: PNG_A, contentType: "image/png" };
+    },
+  });
+  context.after(() => queue.close());
+  const draw = (id: string, signal?: AbortSignal) => queue.getOrRender("ws", id, { ...source, id }, signal);
+  const owner = draw("live");
+  await started;
+  const signal = AbortSignal.timeout(20);
+  const keepAlive = setTimeout(resume, 1000);
+  try {
+    await Promise.all(
+      [draw("live", signal), draw("queued", signal)].map((job) => assert.rejects(job, { name: "TimeoutError" })),
+    );
+    assert.deepEqual(draws, ["live"]);
+  } finally {
+    clearTimeout(keepAlive);
+    resume();
+  }
+  await owner;
+  await draw("queued");
+  assert.deepEqual(draws, ["live", "queued"]);
+  assert.ok(await store.read("ws", "live", 2));
+});
+
+test("a failed conversion is traceable without exposing identifiers and can be replayed once", async (context) => {
+  const store = createCoverStore(memoryArea());
+  const source = {
+    id: "private-id",
+    name: "private-name.csv",
+    kind: "upload",
+    blobKey: "private-blob",
+    revision: 7,
+    inTrash: false,
+    protected: false,
+  };
+  const messages: string[] = [];
+  let attempts = 0;
+  let clock = 0;
+  const queue = createCoverQueue({
+    store,
+    now: () => clock,
+    loadSource: async () => source,
+    log: (line) => messages.push(line),
+    renderSource: async (_item, _workspace, _signal, stage) => {
+      stage("convert");
+      clock += 17;
+      if (++attempts === 1) throw new WorkspaceError("unavailable", "private-error");
+      return { bytes: PNG_A, contentType: "image/png" };
+    },
+  });
+  context.after(() => queue.close());
+  const draw = () => queue.getOrRender("private-workspace", source.id, source);
+  await assert.rejects(draw(), { code: "unavailable" });
+  assert.equal(await store.has("private-workspace", source.id), false);
+  const replay = await Promise.all([draw(), draw(), draw()]);
+  assert.equal(attempts, 2);
+  assert.deepEqual(
+    replay.map((item) => item.revision),
+    [7, 7, 7],
+  );
+  assert.doesNotMatch(messages.join(" "), /private/);
+  const sample = messages[0].match(/sample=[0-9a-f]{24}/)?.[0];
+  assert.ok(sample && messages.every((message) => message.includes(sample)));
+  assert.match(messages[1], /revision=7 stage=convert code=unavailable waitMs=0 stageMs=17 elapsedMs=17/);
+});
+
+test("a lost lease during the final permission check prevents cache publication", async (context) => {
+  const store = createCoverStore(memoryArea());
+  const source = { id: "lease", kind: "doc", name: "Doc", revision: 2, inTrash: false, protected: false, snapshot: {} };
+  const controller = new AbortController();
+  const queue = createCoverQueue({
+    store,
+    loadSource: async () => {
+      controller.abort();
+      return source;
+    },
+    renderSource: async () => ({ bytes: PNG_A, contentType: "image/png" }),
+  });
+  context.after(() => queue.close());
+  await assert.rejects(queue.getOrRender("ws", source.id, source, controller.signal), { name: "AbortError" });
+  assert.equal(await store.has("ws", source.id), false);
 });

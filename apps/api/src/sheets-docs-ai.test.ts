@@ -399,6 +399,13 @@ scenario(
     assert.equal(canvasPreview.applied, false);
     assert.equal(canvasPreview.canvas.kpis.length, 2);
 
+    const fresh = await ok("office.sheet.canvas", { canvas: canvasPreview.canvas, apply: true });
+    assert.equal(fresh.sheet, "SalesCanvas");
+    assert.equal(fresh.revision, await revision(fresh.file.id));
+    const reopened = await ok("office.sheet.read", { id: fresh.file.id, sheet: "SalesCanvas" });
+    assert.equal(reopened.values[4][0], 3000);
+    assert.deepEqual(reopened.values, fresh.values);
+
     const canvasRev = await revision(genSheetId);
     const canvasApplied = await ok("office.sheet.canvas", {
       id: genSheetId,

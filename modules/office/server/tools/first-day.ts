@@ -11,9 +11,8 @@ import { callerOf } from "@open-workspace/server-core/documents";
 import type { FirstDayFiles } from "@open-workspace/server-core/documents";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import type { PrepareDocument } from "../computation.ts";
 import { checklistRows } from "./checklist-rows.ts";
-import type { HeadlessLicense } from "./headless.ts";
-import { initialContent } from "./initial-content.ts";
 import { waitForTask } from "./queue.ts";
 
 const guideText = [
@@ -26,14 +25,14 @@ export function firstDayTools({
   files,
   registry,
   tasks,
-  license,
+  prepare,
   setup,
   reopen,
 }: {
   files: FirstDayFiles;
   registry: CapabilityRegistry;
   tasks: Tasks;
-  license: HeadlessLicense;
+  prepare: PrepareDocument;
   setup(): Setup | undefined;
   reopen?: (context: ExecutionContext) => Promise<string | undefined>;
 }): Capability[] {
@@ -107,8 +106,8 @@ export function firstDayTools({
       const rows = await readRows(context);
       const guide = { id: randomUUID(), kind: "doc" as const, name: "Getting started (sample)" };
       const checklist = { id: randomUUID(), kind: "sheet" as const, name: "Setup checklist (sample)" };
-      const guideContent = await initialContent(license, guide, { text: guideText });
-      const sheetContent = await initialContent(license, checklist, { rows, firstDayChecklist: true });
+      const guideContent = await prepare(guide, { text: guideText }, run.signal);
+      const sheetContent = await prepare(checklist, { rows, firstDayChecklist: true }, run.signal);
       const source = setup();
       if (!source) throw new WorkspaceError("unavailable", "The setup checklist is unavailable.");
       await files.publish(

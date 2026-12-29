@@ -88,6 +88,7 @@ import {
 import { watchCommentMentions } from "./comment-mentions.ts";
 import { OFFICE_COMMENTS, officeComments } from "./comments.ts";
 import { registerCommitDelivery } from "./commit-delivery.ts";
+import { COVER_CONVERSION, officeExecutor } from "./computation.ts";
 import { DOCUMENT_EXPORT, documentExporter, queuedConversions } from "./conversions.ts";
 import { coverClient } from "./covers/client.ts";
 import { EMBEDDED_FILES, pictureParts } from "./embedded-files.ts";
@@ -243,6 +244,7 @@ export const exchange: ServerModule = {
     ],
     events: [...Object.values(assignmentEvents), licenseCheckRequested],
     provides: [
+      COVER_CONVERSION,
       EDITOR_LICENSE,
       COLLABORATION,
       OFFICE_COMMENTS,
@@ -1486,6 +1488,10 @@ export const exchange: ServerModule = {
           ? { license, source }
           : { license: config.browserLicense, source: "development" };
     services.provide(EDITOR_LICENSE, () => currentEditorLicense().license);
+    services.provide(
+      COVER_CONVERSION,
+      officeExecutor(app).converter(() => (refused ? undefined : { license, licenseKey })),
+    );
     app.get(routes.officeLicense, { preHandler: allow("read"), schema: { hide: true } }, async (request, reply) => {
       reply.header("Cache-Control", "private, no-store");
       if (!(await isOn(request.principal!.workspace!.id))) {

@@ -840,14 +840,15 @@ export default {
   "organization.demo.start": "Experimentar um caso",
   "organization.demo.suggest": "Ação recomendada · {action}",
   "organization.demo.teamCleanup":
-    "Os membros de exemplo e as notificações de chat deles também serão removidos. Suas mensagens diretas serão ocultadas, você sairá dos chats e o projeto será arquivado. As reuniões e o fluxo de trabalho serão excluídos com as alterações. O histórico de chat poderá ser mantido.",
+    "Os membros de exemplo e as notificações de chat deles também serão removidos. Suas mensagens diretas ficarão ocultas e você sairá dos chats. Os projetos serão arquivados e as reuniões e os fluxos de trabalho serão excluídos com as alterações. O histórico do chat poderá ser mantido. A caixa de entrada de exemplo será excluída se não tiver alterações e mantida se houver novas respostas.",
   "organization.demo.teamDirect": "Enviar mensagem para {name}",
   "organization.demo.teamFlow": "Rascunho de fluxo de trabalho",
   "organization.demo.teamGroup": "Chat em grupo",
   "organization.demo.teamHeading": "Participar da equipe da Northstar",
   "organization.demo.teamIntro":
     "Participe da discussão de renovação da Northstar ou escolha outro setor. Experimente um caso para explorar as decisões sem salvar nada.",
-  "organization.demo.teamLead": "Estes {count} funcionários entram como membros.",
+  "organization.demo.teamLead":
+    "Estes {count} funcionários entram como membros. Dependendo dos apps ativados, também são adicionados reuniões privadas, projetos, discussões da equipe e um rascunho de fluxo de trabalho.",
   "organization.demo.teamMeetings": "Reuniões",
   "organization.demo.teamMembers": "Pessoas",
   "organization.demo.teamProject": "Projeto",

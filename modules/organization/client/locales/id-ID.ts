@@ -829,14 +829,15 @@ export default {
   "organization.demo.start": "Coba kasus",
   "organization.demo.suggest": "Tindakan yang disarankan · {action}",
   "organization.demo.teamCleanup":
-    "Anggota contoh dan notifikasi chat mereka juga akan dihapus. Pesan langsung Anda akan disembunyikan, Anda akan keluar dari chat, dan proyek akan diarsipkan. Rapat dan alur kerja akan dihapus beserta perubahannya. Riwayat chat mungkin tetap tersimpan.",
+    "Anggota contoh dan notifikasi chat mereka juga akan dihapus. Pesan langsung Anda akan disembunyikan dan Anda akan keluar dari chat. Project akan diarsipkan. Rapat dan alur kerja beserta perubahannya akan dihapus. Histori chat mungkin tetap tersimpan. Kotak masuk contoh yang belum diubah akan dihapus. Jika ada balasan baru, kotak masuk akan tetap ada.",
   "organization.demo.teamDirect": "Kirim pesan ke {name}",
   "organization.demo.teamFlow": "Draf alur kerja",
   "organization.demo.teamGroup": "Chat grup",
   "organization.demo.teamHeading": "Bergabung dengan tim Northstar",
   "organization.demo.teamIntro":
     "Ikuti diskusi perpanjangan kontrak Northstar atau pilih industri lain. Coba satu kasus untuk menjajaki pilihan keputusan tanpa menyimpan apa pun.",
-  "organization.demo.teamLead": "{count} karyawan ini bergabung sebagai anggota.",
+  "organization.demo.teamLead":
+    "{count} karyawan ini bergabung sebagai anggota. Aplikasi yang diaktifkan juga dapat menambahkan rapat pribadi, project, diskusi tim, dan draf alur kerja.",
   "organization.demo.teamMeetings": "Rapat",
   "organization.demo.teamMembers": "Orang",
   "organization.demo.teamProject": "Proyek",

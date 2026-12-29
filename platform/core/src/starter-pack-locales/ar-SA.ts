@@ -986,6 +986,517 @@ export default {
   "education-training.case.row.5": "التصميم",
   "education-training.case.row.6": "Python",
   "education-training.case.row.7": "التسويق",
+  "team.briefing.budget": "ميزانية خدمات {vendor}",
+  "team.briefing.budgetNote":
+    "تبلغ قيمة عرض «{service}» {amount} دولارًا أمريكيًا. ما التكاليف التي ستتكرر في العام المقبل؟",
+  "team.briefing.compare": "مراجعة التكاليف المتكررة مع {vendor}",
+  "team.briefing.training": "متابعة العمل عن قرب · {role}",
+  "team.briefing.exercise":
+    "سيشرح {name} للفريق الجديد خطوات «{title}». اطلب من كل شخص شرح كيفية تسليم المهام بأسلوبه الخاص.",
+  "team.briefing.rehearsal": "التدرّب على تسليم المهام مع {name}",
+  "team.briefing.quoted": "تم استلام عرض السعر من {vendor}",
+  "team.briefing.title": "ترجمة شرائح «{title}»",
+  "team.briefing.terms": "يشمل عرض السعر الشرائح الست وملاحظات المتحدث. راجع الأرقام في المصنف قبل إرسال الترجمة.",
+  "small-team.decision.title": "ست دعوات معلقة",
+  "small-team.decision.question": "تحتاج ستة فرق إلى مساعدة في إرسال الدعوات، وتتسع الجلسة الأولى لثلاثة فرق. بمن نبدأ؟",
+  "small-team.decision.options.0": "الفرق الثلاثة التي تنتهي فترتها التجريبية الليلة",
+  "small-team.decision.options.1": "الفرق الثلاثة التي يتعاون فيها المتعاونون عبر الإنترنت",
+  "small-team.decision.finding":
+    "تعذّر تسليم ثلاث دعوات. وصلت الدعوات الثلاث الأخرى، لكن المتعاونين فتحوا مساحة عمل شخصية.",
+  "small-team.decision.arguments.0":
+    "لدي عناوين البريد الإلكتروني الجديدة. غدًا، ستفقد هذه الفرق الثلاثة إمكانية الوصول إلى مساحات العمل التجريبية الخاصة بهم.",
+  "small-team.decision.arguments.1":
+    "يمكنني الآن الاتصال بالمتعاونين الثلاثة الآخرين ومعرفة متى يفقدون إمكانية الوصول إلى الملف المشترك.",
+  "small-team.decision.check": "إن تلقي الدعوة ليس سوى الخطوة الأولى. سوف أتحقق من تعديلات الشخص الثاني في سجل الإصدارات.",
+  "small-team.decision.steps.0": "تتبع ستة روابط الدعوة",
+  "small-team.decision.steps.1": "اضبط الترتيب لكلا الدورتين",
+  "small-team.decision.steps.2": "التحقق من التعديلات التي أجراها ستة متعاونين",
+  "small-team.decision.service": "مساعدة حية للدورة التدريبية الثانية",
+  "small-team.decision.terms": "يمكن للمدرب تغطية المجموعة الثانية الليلة. ادفع فقط للفرق التي تحضر.",
+  "small-team.portfolio.inbox": "فريق تأهيل العملاء",
+  "small-team.portfolio.blocked.title": "Atlas · استيراد جهات الاتصال",
+  "small-team.portfolio.blocked.update": "قمنا باستيراد 980 من 1000 جهة اتصال. آخر 20 مشاركة عنوان البريد الإلكتروني.",
+  "small-team.portfolio.blocked.reply":
+    "هذه فروع لنفس الشركة هل يمكننا استخدام أرقام المتاجر للاحتفاظ باسمي جهات الاتصال؟",
+  "small-team.portfolio.blocked.steps.0": "قم بتشغيل عملية استيراد تجريبية",
+  "small-team.portfolio.blocked.steps.1": "تطابق 20 سجلات فرعية",
+  "small-team.portfolio.blocked.steps.2": "التحقق من جميع جهات الاتصال البالغ عددها 1000",
+  "small-team.portfolio.trial.title": "دليل إعداد الخدمة الذاتية",
+  "small-team.portfolio.trial.update":
+    "أنهى ثمانية من عشرة مختبرين عملية الإعداد دون الاتصال بنا. في الأسبوع الماضي فعل ثلاثة فقط.",
+  "small-team.portfolio.trial.reply":
+    "الشخصان اللذان اتصلا كانا على الهاتف المحمول. لقد سجلت الخطوة المفقودة على الهاتف.",
+  "small-team.portfolio.trial.steps.0": "قم بتوثيق الدقائق الخمس الأولى من الإعداد",
+  "small-team.portfolio.trial.steps.1": "شاهد عشرة اختبارات تجريبية",
+  "small-team.portfolio.trial.steps.2": "نشر دليل الإعداد للهواتف",
+  "finance.decision.title": "S-418 · فرق الحسابات غير المفسّر",
+  "finance.decision.question":
+    "بعد تسوية S-418، لا يزال لدينا فرق قدره 700 دولار أمريكي. ما هي الوثيقة التي يجب أن نطلبها أولاً؟",
+  "finance.decision.options.0": "تأكيد البنك لكشوف المرتبات · 500 دولار أمريكي",
+  "finance.decision.options.1": "تفاصيل دفعة الاسترداد · 200 دولار أمريكي",
+  "finance.decision.finding":
+    "لقد تحققت من كشف حساب البنك الثاني. كشوف المرتبات قصيرة بمقدار 500 دولار أمريكي والمبالغ المستردة تتجاوز الإجمالي بمقدار 200 دولار أمريكي. يجب علينا التحقيق في كلا الاختلافين بشكل منفصل.",
+  "finance.decision.arguments.0": "سيقبل البنك طلبًا أخيرًا قبل الظهر. التناقض في الرواتب أكبر.",
+  "finance.decision.arguments.1":
+    "يبدأ موفر استرداد الأموال دفعة جديدة عند الظهر. لا يزال بإمكاننا استرداد أرقام المعاملات الأصلية.",
+  "finance.decision.check": "سأنتظر مستندات منفصلة لكلا الإدخالين قبل إغلاق الحسابات.",
+  "finance.decision.steps.0": "عزل الحسابين غير المتطابقين",
+  "finance.decision.steps.1": "قرر الوثيقة التي ستطلبها أولاً",
+  "finance.decision.steps.2": "التوفيق بين الحسابين حتى يصبح الفرق صفر",
+  "finance.decision.service": "تأكيد البنك العاجل على الرواتب",
+  "finance.decision.terms":
+    "لا يتقاضى البنك رسومًا إلا إذا أعاد تأكيد كشوف المرتبات الموقع قبل الموعد النهائي. النسخة القياسية تصل غدا.",
+  "finance.portfolio.inbox": "فريق تسوية الحسابات",
+  "finance.portfolio.blocked.title": "Riverside · دفعة غير مخصصة",
+  "finance.portfolio.blocked.update":
+    "حصل البنك على 42000 دولار أمريكي من Riverside. يسرد إشعار الدفع الخاص بهم 36000 دولارًا أمريكيًا فقط.",
+  "finance.portfolio.blocked.reply":
+    "الفرق 6000 دولار أمريكي يطابق الوديعة. هل يمكن لفريق المبيعات الحصول على الطلب الموقع قبل إغلاق الحسابات؟",
+  "finance.portfolio.blocked.steps.0": "التحقق من المعاملة المصرفية",
+  "finance.portfolio.blocked.steps.1": "الحصول على أدلة الإيداع",
+  "finance.portfolio.blocked.steps.2": "مسح الحساب المعلق",
+  "finance.portfolio.trial.title": "الإغلاق الشهري · الفواتير المكررة",
+  "finance.portfolio.trial.update": "قمنا بفحص 320 فاتورة ووضعنا علامة على سبعة أزواج. يتم إعادة إصدار خمسة إيصالات.",
+  "finance.portfolio.trial.reply": "لقد قمت بمطابقة الزوجين المتبقيين مع المطالبات الأصلية. كلا التكرارات قيد الانتظار.",
+  "finance.portfolio.trial.steps.0": "تحميل سجل النفقات",
+  "finance.portfolio.trial.steps.1": "تتبع سبعة أزواج من الفواتير",
+  "finance.portfolio.trial.steps.2": "الموافقة على قائمة التناقضات",
+  "manufacturing.decision.title": "الدفعة 412 · تتبع الرقم التسلسلي",
+  "manufacturing.decision.question":
+    "لدينا 18 دقيقة متبقية للدفعة 412. ستة ملصقات غير قابلة للقراءة. كيف يجب علينا التحقق منها؟",
+  "manufacturing.decision.options.0": "يقوم شخصان بفحص أوامر العمل · 15 دقيقة",
+  "manufacturing.decision.options.1": "قم بمسح الدرج بالكامل مرة أخرى · 25 دقيقة",
+  "manufacturing.decision.finding":
+    "باستخدام محطتي عمل، تستغرق الإصلاحات 162 دقيقة من أصل 180 دقيقة متاحة. لقد تلاشت ستة ملصقات موجودة على الدرج B3.",
+  "manufacturing.decision.arguments.0":
+    "يمكننا قراءة الأرقام التسلسلية المحفورة. يمكن لشخصين التحقق منها مقابل أوامر العمل ولا يزال أمامهما ثلاث دقائق.",
+  "manufacturing.decision.arguments.1":
+    "الفحص الجديد سيعطينا سجلاً لكل جزء. يجب أن تنتهي النوبة التالية في الدقائق السبع الأخيرة.",
+  "manufacturing.decision.check": "لا تقم بإصدار الدفعة 412 حتى يوافق فريق الجودة على كل رقم تسلسلي.",
+  "manufacturing.decision.steps.0": "عزل التسميات الستة غير القابلة للقراءة",
+  "manufacturing.decision.steps.1": "اختر طريقة التتبع للدرج B3",
+  "manufacturing.decision.steps.2": "أرشفة القائمة الموقعة من الأرقام التسلسلية",
+  "manufacturing.decision.service": "الدفعة 412 · تأجير الماسح الضوئي المحمول",
+  "manufacturing.decision.terms":
+    "يمكن للماسح الضوئي المحمول قراءة الدرج بالكامل خلال 25 دقيقة. يشمل السعر تقرير الرقم التسلسلي وتسليم الوردية.",
+  "manufacturing.portfolio.inbox": "فريق الجودة والمعدات",
+  "manufacturing.portfolio.blocked.title": "خط الإنتاج 2 · اهتزاز المغزل",
+  "manufacturing.portfolio.blocked.update":
+    "بعد تغيير الأداة، ارتفع الاهتزاز من 2.1 إلى 4.8 ملم/ثانية. لقد أوقفنا خط الإنتاج.",
+  "manufacturing.portfolio.blocked.reply": "المغزل الاحتياطي هنا. هل يمكن للصيانة إحضار سجل الاهتزاز من الوردية السابقة؟",
+  "manufacturing.portfolio.blocked.steps.0": "سجل الزيادة المفاجئة في الاهتزاز",
+  "manufacturing.portfolio.blocked.steps.1": "قارن كلا النوبتين مع فريق الصيانة",
+  "manufacturing.portfolio.blocked.steps.2": "الحصول على إذن لاستئناف الإنتاج",
+  "manufacturing.portfolio.trial.title": "المورد الثاني · اختبار الحشية",
+  "manufacturing.portfolio.trial.update":
+    "اجتازت جميع الحشيات الـ 200 اختبار التسرب. استخدمنا نفس معدات الاختبار التي استخدمها المورد الأصلي.",
+  "manufacturing.portfolio.trial.reply":
+    "لقد قمت بتمييز كل عينة برقم تجويف القالب الخاص بها. يحتاج المشتري إلى التقرير الموقع قبل تقديم طلب الاختبار.",
+  "manufacturing.portfolio.trial.steps.0": "التحقق من صحة معدات الاختبار",
+  "manufacturing.portfolio.trial.steps.1": "فحص 200 عينة للتأكد من عدم وجود تسربات",
+  "manufacturing.portfolio.trial.steps.2": "قم بالتوقيع على تقرير دفعة الاختبار",
+  "engineering.decision.title": "الدفع · اختبار مع ذاكرة تخزين مؤقت فارغة",
+  "engineering.decision.question":
+    "يعمل التحديث على تقليل الأخطاء الإضافية من 320 إلى 40. ما الاختبار الذي يجب علينا إجراؤه خلال الـ 15 دقيقة القادمة؟",
+  "engineering.decision.options.0": "كرر البداية الباردة مع 5% من حركة المرور",
+  "engineering.decision.options.1": "عزل الطلبات المتكررة على نسخة متماثلة منفصلة",
+  "engineering.decision.finding":
+    "تم الاختبار بذاكرة تخزين مؤقت كاملة. بعد إعادة التشغيل، لا تزال الدفعة الأولى تفشل أحيانًا.",
+  "engineering.decision.arguments.0":
+    "يمكنني مسح ذاكرة التخزين المؤقت للاختبار وإعادة تشغيل نفس الطلبات. ثم يمكننا مقارنة فترتي الاختبار.",
+  "engineering.decision.arguments.1":
+    "الطلبات المتكررة لها نفس المعرف. ستخبرنا نسخة طبق الأصل منفصلة عما إذا قمنا بعد نفس عربة التسوق مرتين.",
+  "engineering.decision.check": "سنحافظ على حركة المرور بنسبة 5% حتى تجتاز كل نقطة نهاية اختبارين متتاليين.",
+  "engineering.decision.steps.0": "سجل فشل الدفعة الأولى",
+  "engineering.decision.steps.1": "حدد بيئة الاختبار",
+  "engineering.decision.steps.2": "قارن بين اختبارين ناجحين لكل نقطة نهاية",
+  "engineering.decision.service": "بيئة اختبار معزولة للمدفوعات",
+  "engineering.decision.terms":
+    "يتضمن السعر نسخة طبق الأصل مخصصة لاختبارين بسجلات مجهولة المصدر. نقوم بحذف النسخة المتماثلة بعد الاختبار.",
+  "engineering.portfolio.inbox": "فريق إصدار البرمجيات",
+  "engineering.portfolio.blocked.title": "الهاتف المحمول · المزامنة دون اتصال",
+  "engineering.portfolio.blocked.update": "ظهر اثنان من 50 تعديلًا دون الاتصال بالإنترنت مرتين بعد مغادرة القطار النفق.",
+  "engineering.portfolio.blocked.reply":
+    "تم إرسال كلا التعديلين مرة أخرى قبل وصول التأكيد الأول. هل يمكننا إعادة إنتاج التأخير على Android؟",
+  "engineering.portfolio.blocked.steps.0": "قم بتسجيل السجل عند إعادة الاتصال",
+  "engineering.portfolio.blocked.steps.1": "إعادة إنتاج التأكيد المتأخر",
+  "engineering.portfolio.blocked.steps.2": "التحقق من كتابة واحدة لكل تحرير",
+  "engineering.portfolio.trial.title": "بناء البرمجيات · الاختبار الموازي",
+  "engineering.portfolio.trial.update":
+    "بعد تقسيم الاختبارات، انخفض متوسط وقت البناء من 18 دقيقة إلى 11 دقيقة خلال 40 جولة.",
+  "engineering.portfolio.trial.reply": "بقيت جميع العمليات الأربع أقل من حد الذاكرة. لقد قمت بحفظ سجل أبطأ اختبار.",
+  "engineering.portfolio.trial.steps.0": "تحقيق التوازن بين مجموعات الاختبار",
+  "engineering.portfolio.trial.steps.1": "قياس أداء 40 تصميمًا",
+  "engineering.portfolio.trial.steps.2": "نشر قائمة انتظار البناء الجديدة",
+  "sales-support.decision.title": "Bluepeak · التحقق من تصدير البيانات",
+  "sales-support.decision.question":
+    "لدى Bluepeak فرصة لاختبار واحد قبل مراجعة طلب 200 ترخيص. أي تقرير نصدّره للتأكد من نجاح الإصلاح؟",
+  "sales-support.decision.options.0": "التقرير الأصلي الذي فشل · 80000 صف",
+  "sales-support.decision.options.1": "الشهر الأكثر ازدحاما · 120000 صف",
+  "sales-support.decision.finding": "تصدير 80000 صف يعمل الآن. أرسل العميل عينة أكبر لنهاية الشهر.",
+  "sales-support.decision.arguments.0":
+    "يريد المشتري إجراء مقارنة موقعة مع تقرير الحادث الأصلي. يمكننا التحقق من كل صف على حدة.",
+  "sales-support.decision.arguments.1":
+    "التقرير الشهري القادم سيكون أكبر. أفضل العثور على الحد الأقصى في اختبار خاضع للإشراف قبل أن يستخدمه العميل.",
+  "sales-support.decision.check": "سأبقي احتمال التجديد عند 40% إلى أن يؤكد العميل نجاح تصدير البيانات.",
+  "sales-support.decision.steps.0": "جمع عيّنتَي البيانات المراد تصديرهما",
+  "sales-support.decision.steps.1": "الاتفاق على البيانات الخاصة باختبار القبول",
+  "sales-support.decision.steps.2": "إرفاق النتائج الموقعة بمستندات التجديد",
+  "sales-support.decision.service": "Bluepeak · اختبار الحمل الخاضع للإشراف",
+  "sales-support.decision.terms":
+    "وسيقوم المعمل بالإشراف على تصدير 120000 صف والتأكد من إحصائها. لا يزال يتعين على العميل التوقيع على تقرير القبول.",
+  "sales-support.portfolio.inbox": "تصاعد مشاكل العملاء",
+  "sales-support.portfolio.blocked.title": "Harbor · تجديد العقد في خطر",
+  "sales-support.portfolio.blocked.update":
+    "ترغب شركة Harbor في إلغاء 40 ترخيصًا. لا يشمل تقرير الاستخدام أيًا من المكتبين الإقليميين.",
+  "sales-support.portfolio.blocked.reply": "لقد وجدت 31 مستخدمًا نشطًا هناك. هل يمكننا تضمينها قبل المكالمة مع المشتري؟",
+  "sales-support.portfolio.blocked.steps.0": "تسجيل طلب التخفيض",
+  "sales-support.portfolio.blocked.steps.1": "التوفيق بين الاستخدام الإقليمي",
+  "sales-support.portfolio.blocked.steps.2": "تأكيد عدد التراخيص المراد تجديدها",
+  "sales-support.portfolio.trial.title": "تجربة خدمة الدعم ذات الأولوية",
+  "sales-support.portfolio.trial.update":
+    "لقد استجبنا لـ 18 من أصل 20 طلبًا عاجلاً خلال 15 دقيقة. في الأسبوع الماضي أجبنا على 12.",
+  "sales-support.portfolio.trial.reply":
+    "وصل كلا الطلبين المتأخرين إلى تغيير الوردية. وافق الفريق المسائي على البدء قبل عشر دقائق.",
+  "sales-support.portfolio.trial.steps.0": "توجيه الطلبات العاجلة إلى فريق الدعم",
+  "sales-support.portfolio.trial.steps.1": "قم بمراجعة الردود الأولى على 20 طلبًا",
+  "sales-support.portfolio.trial.steps.2": "نشر جدول التحول المعدل",
+  "hr-admin.decision.title": "تجهيزات اليوم الأول",
+  "hr-admin.decision.question":
+    "وبعد نقل المعدات، ما زلنا بحاجة إلى كمبيوتر محمول واحد. ماذا يجب أن نفعل في التحول الأول؟",
+  "hr-admin.decision.options.0": "استئجار جهاز كمبيوتر محمول مهيأ ليوم واحد",
+  "hr-admin.decision.options.1": "تبديل الجلسة العملية الصباحية والمقدمة",
+  "hr-admin.decision.finding":
+    "أجهزة الكمبيوتر المحمولة الأربعة التي تلقيناها تحمل ملصقات المخزون. لا يزال أحد الموظفين الجدد بحاجة إلى جهاز للجلسة الصباحية.",
+  "hr-admin.decision.arguments.0": "تم حجز جميع المرشدين للصباح. الإيجار يبقي المجموعة معًا.",
+  "hr-admin.decision.arguments.1":
+    "سيعود الكمبيوتر المحمول المستعار عند الظهر. يمكنني تبديل الجلسات إذا قام فريق تكنولوجيا المعلومات بالتحقق منها في الوقت المناسب.",
+  "hr-admin.decision.check": "قبل التدريب، سأقوم بمراجعة كل إيصال مقابل اسم الموظف ورقم المعدات.",
+  "hr-admin.decision.steps.0": "تحقق من ملصقات المعدات الأربعة",
+  "hr-admin.decision.steps.1": "تجهيز محطة العمل الأخيرة",
+  "hr-admin.decision.steps.2": "تحقق من سجل المعدات الموقعة",
+  "hr-admin.decision.service": "تأجير وإعداد الكمبيوتر المحمول ليوم واحد",
+  "hr-admin.decision.terms":
+    "الإيجار يشمل الإعداد والتحصيل. قم بالإلغاء قبل الشحن إذا اجتاز الكمبيوتر المحمول المستعار الفحص.",
+  "hr-admin.portfolio.inbox": "خدمات الموظفين",
+  "hr-admin.portfolio.blocked.title": "الجناح الشمالي · نقل المكتب",
+  "hr-admin.portfolio.blocked.update":
+    "لقد قمنا بنقل 36 موظفًا، ولكن تم توصيل 32 مكتبًا فقط. لا تزال أربعة منافذ للشبكة غير متصلة بالإنترنت.",
+  "hr-admin.portfolio.blocked.reply":
+    "يمكن للمكاتب أن تفتح غدا. هل يمكن لفريق تكنولوجيا المعلومات اختبار المنافذ الأربعة قبل أن ننتقل؟",
+  "hr-admin.portfolio.blocked.steps.0": "إعداد خطة الجلوس",
+  "hr-admin.portfolio.blocked.steps.1": "أعد اختبار أربعة منافذ للشبكة",
+  "hr-admin.portfolio.blocked.steps.2": "إرسال جدول التحرك",
+  "hr-admin.portfolio.trial.title": "برنامج إرشادي للمديرين",
+  "hr-admin.portfolio.trial.update":
+    "اجتمعت جميع الأزواج الـ 12 هذا الشهر. طلب تسعة منهم إجراء جولة ثانية لتقديم الملاحظات.",
+  "hr-admin.portfolio.trial.reply": "تطوع ثلاثة مرشدين لاستضافة لعب الأدوار. لقد حجزت غرفة التدريب.",
+  "hr-admin.portfolio.trial.steps.0": "تشكيل 12 زوجًا إرشاديًا",
+  "hr-admin.portfolio.trial.steps.1": "جمع ملاحظات الجلسة الأولى",
+  "hr-admin.portfolio.trial.steps.2": "جدولة تمرين التغذية الراجعة",
+  "legal-procurement.decision.title": "التجديد · حسابات الخدمة",
+  "legal-procurement.decision.question":
+    "عرض 300 ترخيص يترك 20 ترخيصًا غير مستخدم. لقد وجدنا 24 حساب خدمة. ما الذي يجب أن نتفاوض عليه؟",
+  "legal-procurement.decision.options.0": "احتفظ بـ 300 وحدد الإعفاءات",
+  "legal-procurement.decision.options.1": "إضافة أربعة تراخيص شهرية",
+  "legal-procurement.decision.finding": "يغطي التقرير 280 مستخدمًا. تظهر المهام الآلية الـ 24 في ملف منفصل.",
+  "legal-procurement.decision.arguments.0":
+    "يتم تشغيل أربع مهام فقط في بيئة الاختبار. يمكن للمورد تسميتهم في تعديل العقد.",
+  "legal-procurement.decision.arguments.1":
+    "يتم تشغيل هذه المهام أيضًا أثناء تمارين الاسترداد. يغطي الترخيص الشهري هذه الفترة دون التزام سنوي.",
+  "legal-procurement.decision.check": "سأقارن قائمة الاستثناءات الموقعة بمعرفات الحساب قبل صدور إشعار التجديد.",
+  "legal-procurement.decision.steps.0": "تحديد الحسابات غير المراقبة",
+  "legal-procurement.decision.steps.1": "إعداد بديل لأربعة حسابات",
+  "legal-procurement.decision.steps.2": "تحقق من قائمة التراخيص الموقعة",
+  "legal-procurement.decision.service": "أربعة تراخيص مؤقتة لتمرين الاسترداد",
+  "legal-procurement.decision.terms":
+    "يغطي عرض الأسعار أربعة تراخيص لمدة شهر واحد دون تجديد تلقائي. استخدمه فقط في حالة رفض الإعفاء.",
+  "legal-procurement.portfolio.inbox": "فريق مراجعة الموردين",
+  "legal-procurement.portfolio.blocked.title": "Orchard · ملحق العقد مفقود",
+  "legal-procurement.portfolio.blocked.update": "ووعد الناقل بالرد خلال ساعتين. لا يزال العقد الموقع يحدد أربع ساعات.",
+  "legal-procurement.portfolio.blocked.reply":
+    "ووجد المشتري المرفق المنقح بدون توقيع. من يمكنه الحصول على نسخة موقعة من الطرفين؟",
+  "legal-procurement.portfolio.blocked.steps.0": "قارن اتفاقيات الخدمة",
+  "legal-procurement.portfolio.blocked.steps.1": "طلب ملحق موقع من الطرفين",
+  "legal-procurement.portfolio.blocked.steps.2": "تقديم وقت الاستجابة المتفق عليه",
+  "legal-procurement.portfolio.trial.title": "التعبئة والتغليف · مناقصة مشتركة",
+  "legal-procurement.portfolio.trial.update": "ثلاثة عطاءات تغطي الآن نفس المواصفات الخمسة. وانخفض الفارق من 19٪ إلى 6٪.",
+  "legal-procurement.portfolio.trial.reply":
+    "وأكد مقدمو العروض الثلاثة أن السعر يشمل النقل. لقد حفظت ردودهم مع المقارنة.",
+  "legal-procurement.portfolio.trial.steps.0": "محاذاة خمسة المواصفات",
+  "legal-procurement.portfolio.trial.steps.1": "التحقق من الأسعار بما في ذلك التسليم",
+  "legal-procurement.portfolio.trial.steps.2": "إرسال قائمة الموردين المختارين",
+  "retail-ops.decision.title": "متجر الشرق · آخر 30 طلبًا",
+  "retail-ops.decision.question":
+    "بعد نقل المخزون، لا يزال المتجر الشرقي بحاجة إلى 30 وحدة. كيف يمكن للعملاء استلام طلباتهم في الوقت المحدد؟",
+  "retail-ops.decision.options.0": "شاحنة إضافية واحدة قبل الساعة 18:00",
+  "retail-ops.decision.options.1": "عرض بيك اب في متجر المحطة",
+  "retail-ops.decision.finding":
+    "لدى المتجر الشرقي 480 طلبًا مؤكدًا و450 وحدة بعد النقل. يحتوي المتجر الموجود في المحطة على 30 وحدة متاحة بالضبط.",
+  "retail-ops.decision.arguments.0":
+    "يمكن للشاحنة المغادرة الساعة 16:20. تتيح عملية التسليم الواحدة لجميع العملاء الثلاثين الاحتفاظ بموقع الاستلام الخاص بهم.",
+  "retail-ops.decision.arguments.1":
+    "يمر العديد من العملاء بالمحطة في طريق عودتهم إلى منازلهم. يمكننا أن نعرض عليهم الاختيار وننقل الوحدات المتبقية فقط.",
+  "retail-ops.decision.check": "سأحد من الطلبات الجديدة حتى يكون لكل عملية شراء حجز مخزون واحد بالضبط.",
+  "retail-ops.decision.steps.0": "تحديد موقع 30 وحدة غير محجوزة",
+  "retail-ops.decision.steps.1": "خطط لآخر 30 سيارة بيك اب",
+  "retail-ops.decision.steps.2": "التحقق من التحفظات مقابل الإيصالات",
+  "retail-ops.decision.service": "متجر الشرق · فان إضافي يتسع لـ 30 وحدة",
+  "retail-ops.decision.terms":
+    "تتسع شاحنة واحدة للقطع الثلاثين. يجب إبلاغ فريق النقل بالقرار بحلول الساعة 16:20 للوصول إلى الفرع الشرقي قبل الساعة 18:00.",
+  "retail-ops.portfolio.inbox": "فريق عمليات المتجر",
+  "retail-ops.portfolio.blocked.title": "متجر الجنوب · المرتجعات المفقودة",
+  "retail-ops.portfolio.blocked.update": "يُظهر السجل النقدي 18 عائدًا. وصل 15 قطعة فقط إلى المستودع.",
+  "retail-ops.portfolio.blocked.reply": "ذهبت ثلاثة عناصر متبادلة إلى منصة العرض. هل يستطيع فريق المساء مسح ملصقاتهم؟",
+  "retail-ops.portfolio.blocked.steps.0": "عد المخزون المرتجع",
+  "retail-ops.portfolio.blocked.steps.1": "تتبع ثلاث علامات التبادل",
+  "retail-ops.portfolio.blocked.steps.2": "إغلاق دفتر الأستاذ العودة",
+  "retail-ops.portfolio.trial.title": "Riverside · افتتاح المتجر مؤقتًا",
+  "retail-ops.portfolio.trial.update":
+    "اجتذب الافتتاح التجريبي 260 زائرًا. أدى نقل ماكينة تسجيل النقد إلى تقليل وقت الانتظار إلى أربع دقائق.",
+  "retail-ops.portfolio.trial.reply": "العلامات الجديدة موجودة. لقد حجزت سجل نقدي ثاني لعطلة نهاية الأسبوع.",
+  "retail-ops.portfolio.trial.steps.0": "تحضير المخزن المؤقت",
+  "retail-ops.portfolio.trial.steps.1": "قياس أوقات الانتظار عند الخروج",
+  "retail-ops.portfolio.trial.steps.2": "تأكيد التوظيف في عطلة نهاية الأسبوع",
+  "consulting-agency.decision.title": "Helios · تغيير نطاق العمل",
+  "consulting-agency.decision.question":
+    "وحتى بعد إعادة استخدام العمل الحالي، تحتاج شركة Helios إلى 18 ساعة إضافية. ماذا يجب أن نقدم للعميل؟",
+  "consulting-agency.decision.options.0": "الإبقاء على ورشتي العمل وإضافة 18 ساعة إلى عرض السعر",
+  "consulting-agency.decision.options.1": "استبدال إحدى ورشتي العمل بمراجعة مكتوبة",
+  "consulting-agency.decision.finding":
+    "نحن نقدر الآن 338 ساعة بدلاً من 320 ساعة المتفق عليها. كل الوقت الإضافي مخصص لقيادة ورش العمل والمتابعة.",
+  "consulting-agency.decision.arguments.0":
+    "ترغب كلتا المنطقتين في مناقشة الأولويات شخصيًا. يمكنني تقديم طلب منفصل للساعات الإضافية.",
+  "consulting-agency.decision.arguments.1":
+    "تستخدم كلتا المنطقتين نفس ورقة التسجيل. ستؤدي المراجعة المكتوبة إلى إزالة الـ 18 ساعة كلها.",
+  "consulting-agency.decision.check": "سأؤكد النتائج كتابيًا قبل حجز أي من الميسرين.",
+  "consulting-agency.decision.steps.0": "قم بإدراج الـ 18 ساعة الإضافية بشكل منفصل",
+  "consulting-agency.decision.steps.1": "اختر ما ستقدمه للعميل",
+  "consulting-agency.decision.steps.2": "الحصول على اتفاقية التغيير الموقعة",
+  "consulting-agency.decision.service": "Helios · التعاقد مع ميسّر ثانٍ",
+  "consulting-agency.decision.terms":
+    "قم بحجز الميسر فقط مقابل أمر تغيير موقع. المراجعة المكتوبة لا تحتاج إلى دعم خارجي.",
+  "consulting-agency.portfolio.inbox": "فريق تسليم مشروع العميل",
+  "consulting-agency.portfolio.blocked.title": "Lumen · المقابلات المفقودة",
+  "consulting-agency.portfolio.blocked.update":
+    "أكملنا 16 من 20 مقابلة. جميع المشاركين الأربعة المتبقين هم مديرو المتاجر.",
+  "consulting-agency.portfolio.blocked.reply": "عرض متجران المواعيد قبل الافتتاح. هل يمكننا إرسال مُحاور واحد لكل متجر؟",
+  "consulting-agency.portfolio.blocked.steps.0": "فهرس 16 نسخة",
+  "consulting-agency.portfolio.blocked.steps.1": "جدولة المقابلات مع أربعة مديري المتاجر",
+  "consulting-agency.portfolio.blocked.steps.2": "التحقق من نتائج البحث الميداني",
+  "consulting-agency.portfolio.trial.title": "Summit · ورشة عمل التسعير",
+  "consulting-agency.portfolio.trial.update": "قامت ستة فرق باختبار ثلاثة عروض. اختار أربعة الخيار الأوسط لساعات الدعم.",
+  "consulting-agency.portfolio.trial.reply": "لقد فصلت بين الردين الآخرين. أراد كلا الفريقين عقودًا أقصر.",
+  "consulting-agency.portfolio.trial.steps.0": "قم بإعداد ثلاثة ملخصات للعرض",
+  "consulting-agency.portfolio.trial.steps.1": "عقد ست جلسات مع العملاء",
+  "consulting-agency.portfolio.trial.steps.2": "تقديم خيارات التسعير",
+  "marketing-brand.decision.title": "البحث عن الإعلانات · مراجعة المبالغ المستردة",
+  "marketing-brand.decision.question":
+    "أنتج الاختبار 340 طلبًا، لكن 28 عملية استرداد ما زالت معلقة. متى يجب أن نعلن عن البديل الفائز؟",
+  "marketing-brand.decision.options.0": "أبلغ عن 312 طلبًا مكتملًا الآن",
+  "marketing-brand.decision.options.1": "انتظر 48 ساعة لتأكيد استرداد الأموال",
+  "marketing-brand.decision.finding":
+    "تم استبعاد الإلغاءات قبل الاختبار. وصلت طلبات استرداد الأموال الـ 28 الجديدة بعد الدفع.",
+  "marketing-brand.decision.arguments.0":
+    "الموعد النهائي للإعلان هو الليلة. يمكننا الإبلاغ عن رقم متحفظ دون زيادة الميزانية.",
+  "marketing-brand.decision.arguments.1":
+    "كان لدى المجموعة الضابطة فترة استرداد كاملة. إذا توقفنا الآن، فسنقارن فترات ذات أطوال مختلفة.",
+  "marketing-brand.decision.check": "سأطابق كل مبلغ مسترد مع معرف الطلب الخاص به قبل أن نقارن صافي المساهمة.",
+  "marketing-brand.decision.steps.0": "ضع علامة على المبالغ المستردة الـ 28 المفتوحة",
+  "marketing-brand.decision.steps.1": "تحديد نهاية التجربة",
+  "marketing-brand.decision.steps.2": "إعادة حساب المساهمة بعد المبالغ المستردة",
+  "marketing-brand.decision.service": "التدقيق المستقل لإسناد المبيعات",
+  "marketing-brand.decision.terms":
+    "سيقوم المراجع بالتوفيق بين مجموعتي الاختبار خلال نفس الـ 48 ساعة. لا يتم تضمين أي إنفاق إعلاني إضافي.",
+  "marketing-brand.portfolio.inbox": "فريق الحملة",
+  "marketing-brand.portfolio.blocked.title": "فيديو الحملة الصيفية · حقوق الاستخدام",
+  "marketing-brand.portfolio.blocked.update":
+    "ومن بين المشاهد الـ12، ثلاثة منها مرخصة فقط لوسائل التواصل الاجتماعي. تظهر أيضًا في إصدار المتاجر.",
+  "marketing-brand.portfolio.blocked.reply":
+    "لدي تسجيلات بديلة لمشهدين. هل يمكن للأستوديو تصوير الصورة القريبة مرة أخرى؟",
+  "marketing-brand.portfolio.blocked.steps.0": "تحقق من 12 ترخيصًا للفيديو",
+  "marketing-brand.portfolio.blocked.steps.1": "استبدل ثلاثة مشاهد مقيدة",
+  "marketing-brand.portfolio.blocked.steps.2": "الموافقة على الإصدار للمخازن",
+  "marketing-brand.portfolio.trial.title": "نرحب بتجربة البريد الإلكتروني",
+  "marketing-brand.portfolio.trial.update":
+    "أرسلنا 8000 رسالة بريد إلكتروني. أدى سطر الموضوع الأقصر إلى زيادة معدل الفتح من 24% إلى 31%.",
+  "marketing-brand.portfolio.trial.reply":
+    "بقي معدل إلغاء الاشتراك عند 0.2% في كلا المجموعتين. لقد راجعت معاينة الهاتف المحمول أيضًا.",
+  "marketing-brand.portfolio.trial.steps.0": "تقسيم قائمة المشتركين",
+  "marketing-brand.portfolio.trial.steps.1": "مقارنة معدل فتح الرسائل بمعدل إلغاء الاشتراك",
+  "marketing-brand.portfolio.trial.steps.2": "قم بتحديث رسائل البريد الإلكتروني الترحيبية",
+  "logistics-supply.decision.title": "رصيف التحميل 3 · شاحنات احتياطية",
+  "logistics-supply.decision.question":
+    "تم تأكيد 16 فقط من أصل 32 مساحة منصة نقالة لرحلة العودة. كم عدد الشاحنات الإضافية التي يجب أن نحجزها الساعة 17:30؟",
+  "logistics-supply.decision.options.0": "حجز ست شاحنات وإلغاء واحدة عند وصول السائق",
+  "logistics-supply.decision.options.1": "حجز خمس شاحنات ونقل 16 منصة نقالة طوال الليل",
+  "logistics-supply.decision.finding": "أول 16 مكانًا عند البوابة الثانية. السائق الثاني لا يزال ينتظر الدخول.",
+  "logistics-supply.decision.arguments.0":
+    "يمكننا إلغاء الشاحنة السادسة حتى الساعة 17:00. وبعد ذلك ندفع ثمن الرحلة كاملة.",
+  "logistics-supply.decision.arguments.1":
+    "تحتوي الشاحنة الليلية على 16 مساحة خالية. ستصل المنصات بعد ساعة، ولا تزال ضمن ساعات الاستلام.",
+  "logistics-supply.decision.check": "سأقارن عمليات فحص البوابة مع قائمة البضائع قبل إلغاء الشاحنة الاحتياطية.",
+  "logistics-supply.decision.steps.0": "تحقق من أول 16 مساحة منصة نقالة",
+  "logistics-supply.decision.steps.1": "احجز آخر 16 موضعًا على منصة نقالة",
+  "logistics-supply.decision.steps.2": "قارن سجل البوابة بقائمة البضائع",
+  "logistics-supply.decision.service": "رصيف 3 · حجز الشاحنة السادسة",
+  "logistics-supply.decision.terms":
+    "تتوفر مركبة واحدة ذات 16 منصة نقالة. الإلغاء مجاني حتى الساعة 17:00، ثم يتم دفع الرحلة كاملة.",
+  "logistics-supply.portfolio.inbox": "تنسيق النقل",
+  "logistics-supply.portfolio.blocked.title": "الطريق 7 · إيصالات التسليم مفقودة",
+  "logistics-supply.portfolio.blocked.update":
+    "ومن بين 64 عملية تسليم، هناك خمس عمليات تسليم لا تزال تفتقر إلى إيصال موقع. قامت نفس الشاحنة بتسليم جميع الشحنات الخمس.",
+  "logistics-supply.portfolio.blocked.reply":
+    "كان الماسح الضوئي الخاص بالسائق غير متصل بالإنترنت. هل يمكن للمستودع التحقق من قائمة انتظار التحميل قبل إصدار الفواتير؟",
+  "logistics-supply.portfolio.blocked.steps.0": "التحقق من مواقع التسليم",
+  "logistics-supply.portfolio.blocked.steps.1": "استعادة خمسة التوقيعات",
+  "logistics-supply.portfolio.blocked.steps.2": "قم بتحرير ملف الفواتير",
+  "logistics-supply.portfolio.trial.title": "المنطقة ب · طريق اختيار الطلب",
+  "logistics-supply.portfolio.trial.update":
+    "أدى المسار الجديد إلى تقليل مسافة المشي من 820 إلى 610 مترًا لكل مجموعة من الطلبات.",
+  "logistics-supply.portfolio.trial.reply":
+    "قمنا بفحص 30 دفعة دون أي زيادة في أخطاء الانتقاء. النوبة الليلية تريد نفس خريطة الرف.",
+  "logistics-supply.portfolio.trial.steps.0": "خريطة معابر الممر",
+  "logistics-supply.portfolio.trial.steps.1": "التحقق من صحة 30 دفعة من الطلبات",
+  "logistics-supply.portfolio.trial.steps.2": "شارك الطريق مع النوبة الليلية",
+  "construction-engineering.decision.title": "BOQ-07 · الزاوية الغربية",
+  "construction-engineering.decision.question":
+    "ما زلنا نفتقر إلى التوقيعات على مساحة 40 مترًا مربعًا بعد التفتيش المشترك. كيف نتحقق من المطالبة بمبلغ 3400 دولار أمريكي؟",
+  "construction-engineering.decision.options.0": "استأجر منصة رفع أخرى لإجراء القياسات اليوم",
+  "construction-engineering.decision.options.1": "القياس بعد إزالة السقالات",
+  "construction-engineering.decision.finding":
+    "وقّع الطرفان على قياسات 1240 من أصل 1280 مترًا مربعًا. تقع الأمتار الأربعون المتبقية خلف السقالات في الجهة الغربية.",
+  "construction-engineering.decision.arguments.0":
+    "ولا يزال المساحون في الموقع. يمكن لمنصة رفع أخرى أن تصل إلى الزاوية قبل مغادرتها.",
+  "construction-engineering.decision.arguments.1":
+    "سيتم إزالة السقالات في غضون يومين. يمكننا التصديق على المنطقة المتفق عليها الآن وتجنب استئجار آخر.",
+  "construction-engineering.decision.check": "سأستبعد الزاوية الغربية من الشهادة حتى يوقع الطرفان على ورقة القياس.",
+  "construction-engineering.decision.steps.0": "ضع علامة على مساحة 40 مترًا مربعًا على رسم الواجهة",
+  "construction-engineering.decision.steps.1": "جدول القياسات في الزاوية الغربية",
+  "construction-engineering.decision.steps.2": "قم بإرفاق القياسات الموقعة إلى BOQ-07",
+  "construction-engineering.decision.service": "الزاوية الغربية · تأجير منصة إضافية",
+  "construction-engineering.decision.terms":
+    "السعر يغطي فترة ما بعد الظهر مع عامل الهاتف. لا تقم بتمديد الإيجار إذا قمنا بتأجيل القياسات.",
+  "construction-engineering.portfolio.inbox": "تنسيق موقع البناء",
+  "construction-engineering.portfolio.blocked.title": "برج ب · تعارض تركيب السقف",
+  "construction-engineering.portfolio.blocked.update":
+    "وجد الاستطلاع وجود تداخل بمقدار 60 ملم بين القناة وعلبة الكابلات في المستوى السادس.",
+  "construction-engineering.portfolio.blocked.reply":
+    "فريق السقف ينتظر. هل يستطيع كلا الفريقين وضع علامة على نفس المقطع العرضي؟",
+  "construction-engineering.portfolio.blocked.steps.0": "قياس التداخل",
+  "construction-engineering.portfolio.blocked.steps.1": "تنسيق رسم المقطع العرضي",
+  "construction-engineering.portfolio.blocked.steps.2": "الحصول على موافقة التصميم",
+  "construction-engineering.portfolio.trial.title": "الردهة · عينات حجرية",
+  "construction-engineering.portfolio.trial.update": "اختار المالك اللوحة B بعد رؤية العينات الثلاث تحت إضاءة المساء.",
+  "construction-engineering.portfolio.trial.reply": "لقد قمت أنا والمورد بختم عينة مرجعية. رقم الدفعة موجود في الخلف.",
+  "construction-engineering.portfolio.trial.steps.0": "تثبيت ثلاث عينات",
+  "construction-engineering.portfolio.trial.steps.1": "سجل اختيار المالك",
+  "construction-engineering.portfolio.trial.steps.2": "إصدار قائمة مواد التشطيب",
+  "healthcare-clinic.decision.title": "القفازات · تسليم جزئي",
+  "healthcare-clinic.decision.question":
+    "استلمنا 12 عبوة فقط من أصل 18. كيف نوفر العبوات الـ12 الناقصة ليصل المخزون إلى 120؟",
+  "healthcare-clinic.decision.options.0": "طلب صندوقين الآن بإجمالي 20 عبوة",
+  "healthcare-clinic.decision.options.1": "طلب صندوق واحد والتحقق من ملصقات العبوات الست المتبقية",
+  "healthcare-clinic.decision.finding":
+    "كان لدينا 96 عبوة وقبلنا 12 أخرى. عزلنا ست عبوات لأن ملصقاتها لا تتطابق مع كشف التسليم.",
+  "healthcare-clinic.decision.arguments.0":
+    "يحتوي كل صندوق على عشر عبوات. مع صندوقين سيصبح المخزون 128 عبوة دون احتساب العبوات الست قيد التحقق.",
+  "healthcare-clinic.decision.arguments.1":
+    "يمكن للمورد تصحيح كشف التسليم قبل الموعد التالي للطلب. إذا قبلنا العبوات الست، فسيكفي صندوق إضافي لبلوغ 124 عبوة.",
+  "healthcare-clinic.decision.check":
+    "سأسجل الكميات المقبولة فقط. لن أضيف العبوات الست إلى المخزون المتاح قبل التحقق منها.",
+  "healthcare-clinic.decision.steps.0": "عزل العبوات الست ذات الملصقات غير المطابقة",
+  "healthcare-clinic.decision.steps.1": "تأكيد عدد الصناديق المطلوب طلبها",
+  "healthcare-clinic.decision.steps.2": "مطابقة كشف التسليم المصحح مع الشحنة",
+  "healthcare-clinic.decision.service": "القفازات · تسليم صندوق ثانٍ",
+  "healthcare-clinic.decision.terms":
+    "يشمل العرض إرسال الصندوق الثاني على حدة إذا تعذّر قبول العبوات الست قبل الموعد المحدد.",
+  "healthcare-clinic.portfolio.inbox": "فريق استقبال العيادة",
+  "healthcare-clinic.portfolio.blocked.title": "الجناح الغربي · حجز مزدوج لغرفة الفحص",
+  "healthcare-clinic.portfolio.blocked.update": "حجز فريقان غرفة الفحص 5 في الصباح نفسه. غرفة الفحص 8 مغلقة للصيانة.",
+  "healthcare-clinic.portfolio.blocked.reply":
+    "غرفة الفحص 3 متاحة بعد الساعة العاشرة. هل يمكن لفريق الاستقبال تأكيد المواعيد الجديدة قبل إرسال التذكيرات؟",
+  "healthcare-clinic.portfolio.blocked.steps.0": "ضع علامة على الحجز المزدوج",
+  "healthcare-clinic.portfolio.blocked.steps.1": "تأكيد غرفة الفحص البديلة",
+  "healthcare-clinic.portfolio.blocked.steps.2": "نشر الجدول المعدل",
+  "healthcare-clinic.portfolio.trial.title": "الاستقبال · اختبار العلامات الجديدة",
+  "healthcare-clinic.portfolio.trial.update":
+    "منذ أن قمنا بنقل اللافتات، انخفضت الطلبات اليومية للحصول على الاتجاهات من 36 إلى 14.",
+  "healthcare-clinic.portfolio.trial.reply":
+    "وقام المتطوعون بفحص مخرج المصعد أيضًا. تحتوي الخريطة الجديدة على أحرف كبيرة ويمكن رؤيتها من كلا البابين.",
+  "healthcare-clinic.portfolio.trial.steps.0": "تحديد الأماكن التي يضيع فيها الزوار",
+  "healthcare-clinic.portfolio.trial.steps.1": "اختبر العلامات الجديدة",
+  "healthcare-clinic.portfolio.trial.steps.2": "تسليم الخريطة إلى الاستقبال",
+  "education-training.decision.title": "تحليل البيانات · جدول الحصص العملي",
+  "education-training.decision.question":
+    "اثنان من الطلاب الأربعة الذين يغيرون المجموعات لديهم الآن فصل إلزامي في نفس الوقت. كيف يمكن لجميع الطلاب الـ 54 الحضور؟",
+  "education-training.decision.options.0": "تمديد الحصة العملية لطالبين",
+  "education-training.decision.options.1": "تنظيم عمليتَي تبادل طوعي للمقاعد بين المجموعات",
+  "education-training.decision.finding":
+    "لدينا 50 مكانًا وعمليات نقل مؤكدة. لا يمكن للطالبين الآخرين تفويت الندوة المطلوبة.",
+  "education-training.decision.arguments.0":
+    "يتوفر جهازي كمبيوتر في الساعة 18:00. يمكن للمدرس الإشراف على نفس التمرين في ذلك المساء.",
+  "education-training.decision.arguments.1":
+    "سأل اثنان من الطلاب في المجموعة الرئيسية عن التبديل. يمكنني التحقق من كلا الجدولين قبل أن نضيف فصلًا دراسيًا.",
+  "education-training.decision.check":
+    "سوف أتحقق من ظهور كل طالب مرة واحدة في القائمة النهائية وأن يكون لديه محطة عمل مخصصة له.",
+  "education-training.decision.steps.0": "البحث عن تعارض الجدول الزمني",
+  "education-training.decision.steps.1": "حجز مكانين بديلين",
+  "education-training.decision.steps.2": "التحقق من 54 تعيينًا لمحطة عمل فردية",
+  "education-training.decision.service": "تحليل البيانات · دروس خصوصية مسائية",
+  "education-training.decision.terms":
+    "سيقوم المعلم المسائي بالإشراف على محطتي عمل وتقييم نفس التمرين. قم بالإلغاء إذا كان بإمكان كلا الطالبين تغيير المجموعات.",
+  "education-training.portfolio.inbox": "تنسيق التدريس",
+  "education-training.portfolio.blocked.title": "دفعة الربيع · مناقشة المشاريع",
+  "education-training.portfolio.blocked.update":
+    "لدينا 24 فريقًا و20 موعدًا فقط لمناقشة المشاريع. يشرف على الفرق الأربعة الأخيرة مشرف واحد.",
+  "education-training.portfolio.blocked.reply":
+    "يمكن للجنة المناقشة الثانية البدء في الساعة الثانية ظهرًا. هل يمكننا استخدام قاعة مزودة بجهاز عرض؟",
+  "education-training.portfolio.blocked.steps.0": "حصر مواعيد المناقشة المتاحة",
+  "education-training.portfolio.blocked.steps.1": "حجز قاعة ثانية للمناقشة",
+  "education-training.portfolio.blocked.steps.2": "إخطار جميع الفرق الـ 24",
+  "education-training.portfolio.trial.title": "دورة الكتابة · التغذية الراجعة للأقران",
+  "education-training.portfolio.trial.update":
+    "تلقت جميع المسودات الـ 32 مراجعتين. واستشهد الطلاب بأمثلة في 56 تعليقًا من أصل 64 تعليقًا.",
+  "education-training.portfolio.trial.reply": "لقد قمت بإخفاء هوية ستة أمثلة. يمكن للمدرسين استخدامها في الفصل التالي.",
+  "education-training.portfolio.trial.steps.0": "قم بتعيين المراجعين في أزواج",
+  "education-training.portfolio.trial.steps.1": "قراءة 64 تعليقا",
+  "education-training.portfolio.trial.steps.2": "شارك ستة أمثلة تعليمية",
+  "simulated-company.decision.title": "Globex · حجز الترخيص",
+  "simulated-company.decision.question":
+    "أكدت شركة Globex طلب 250 ترخيصًا وتريد الاحتفاظ بـ50 ترخيصًا إضافيًا احتياطيًا. كيف نضمن بدء الاستخدام في نوفمبر؟",
+  "simulated-company.decision.options.0": "احجز 250 ترخيصًا وأضف المزيد حسب الحاجة",
+  "simulated-company.decision.options.1": "احجز 300 ترخيصًا واحتفظ بـ 50 منها غير نشطة",
+  "simulated-company.decision.finding":
+    "القائمة تضم 250 اسما قد ينضم مكتب ثانٍ في يوم الإطلاق، لكن طلب الحصول على 50 ترخيصًا إضافيًا لا يزال بدون توقيع.",
+  "simulated-company.decision.arguments.0":
+    "يمكن للعميل الانتظار لمدة يوم واحد للحصول على المزيد من التراخيص. سأتجنب الدفع مقابل السعة التي قد لا نستخدمها أبدًا.",
+  "simulated-company.decision.arguments.1":
+    "كلا المكتبين يتدربان في نفس الوقت. يسمح لنا الحجز بتفعيل التراخيص الإضافية بمجرد استلامنا الطلب.",
+  "simulated-company.decision.check": "سأستبعد الـ 50 ترخيصًا اختياريًا من الفاتورة. الحجز ليس أمراً موقعاً.",
+  "simulated-company.decision.steps.0": "التحقق من قائمة 250 مستخدمًا",
+  "simulated-company.decision.steps.1": "اختر عدد التراخيص المراد حجزها",
+  "simulated-company.decision.steps.2": "تحقق من التراخيص المفعلة مقابل الأمر الموقع",
+  "simulated-company.decision.service": "Globex · حجز 50 ترخيصًا إضافيًا",
+  "simulated-company.decision.terms":
+    "يمكن للمورد حجز 50 ترخيصًا غير نشط لمدة 48 ساعة. نحن ندفع رسوم الحجز حتى لو رفضت شركة Globex.",
+  "simulated-company.portfolio.inbox": "خدمة عملاء المؤسسات",
+  "simulated-company.portfolio.blocked.title": "ميريديان · طرح الدخول الموحد",
+  "simulated-company.portfolio.blocked.update":
+    "من أصل 400 حساب، أصبح 380 حسابًا جاهزًا. لا يزال 20 حسابًا يستخدم النطاق القديم للشركة التابعة.",
+  "simulated-company.portfolio.blocked.reply":
+    "لقد قمت بتقسيم الحسابات المتضررة. هل يستطيع فريق الدليل تأكيد العناوين الجديدة قبل الإطلاق؟",
+  "simulated-company.portfolio.blocked.steps.0": "قم بتشغيل الإصدار التجريبي من 400 حساب",
+  "simulated-company.portfolio.blocked.steps.1": "التوفيق بين 20 عناوين",
+  "simulated-company.portfolio.blocked.steps.2": "تأكيد الوصول لكل مكتب",
+  "simulated-company.portfolio.trial.title": "Beacon · مراجعة ربع سنوية",
+  "simulated-company.portfolio.trial.update":
+    "وبعد ورش العمل ارتفع معدل الاستخدام الأسبوعي من 54% إلى 81%. وتدير المكاتب الثلاثة الآن جلساتها الخاصة.",
+  "simulated-company.portfolio.trial.reply":
+    "وافق العميل على مشاركة خطة التدريب داخليًا. أضفت ملاحظات العملاء المحتملين الإقليميين.",
+  "simulated-company.portfolio.trial.steps.0": "قياس الاستخدام الأولي",
+  "simulated-company.portfolio.trial.steps.1": "مراجعة جميع المكاتب الثلاثة",
+  "simulated-company.portfolio.trial.steps.2": "تقديم خطة الربع القادم",
   "team.marker": "تجريبي",
   "team.greeting": "مرحبًا بك! {brief}",
   "team.spreadsheet": "هذا هو جدول البيانات. ستجد «{focus}» في الصف 3. جرّب تعديل F3 وقارن المجاميع.",
@@ -999,9 +1510,6 @@ export default {
   "team.decision": "علّق الفاتورة إلى أن يؤكد القسم القانوني تاريخ البدء كتابيًا.",
   "team.check": "تحقق مع العميل من عدد المقاعد البالغ 250 قبل الفوترة.",
   "team.owner": "سيطلب فريق المبيعات من Globex تأكيد عدد المقاعد. وسيراجع فريق المالية تاريخ البدء مع القسم القانوني.",
-  "team.request": "شاشتان لغرفة الاجتماعات",
-  "team.requestKind": "معدات",
-  "team.requestReason": "انطفأت الشاشة القديمة أثناء مراجعة الأمس، وهاتان تناسبان الحوامل الموجودة.",
   "team.trip": "تذاكر القطار لزيارة العميل",
   "team.tripKind": "سفر",
   "team.tripReason": "نحن أربعة، ذهابًا وإيابًا في اليوم نفسه. ينتهي سعر الحجز المبكر الليلة، وبعدها يتضاعف تقريبًا.",
@@ -1009,52 +1517,28 @@ export default {
   "team.lunchKind": "ضيافة",
   "team.lunchReason": "أربعة عشر شخصًا من العاشرة إلى الرابعة، اثنان منهم نباتيان. يحتاج المطبخ إلى العدد قبل ظهر الغد.",
   "team.bookRoom": "حجز قاعة ورشة العمل",
-  "team.sendNotes": "إرسال محضر الأسبوع الماضي",
   "team.standUp": "اجتماع يومي سريع",
   "team.oneOnOne": "لقاء ثنائي مع {name}",
   "team.planning": "تخطيط الأسبوع المقبل",
-  "team.website": "الموقع الجديد",
-  "team.websiteOutline": "الاتفاق على الهيكل",
-  "team.websitePages": "كتابة الصفحات",
-  "team.websiteTrial": "التجربة مع خمسة عملاء",
-  "team.websiteLive": "الإطلاق",
-  "team.websiteRead": "قراءة الصفحة الرئيسية الجديدة مرة أخرى",
-  "team.websiteNote": "كتابة إعلان يوم الإطلاق",
-  "team.newcomers": "تهيئة الموظفين",
   "team.newcomersList": "الاتفاق على قائمة المهام",
   "team.newcomersAccounts": "تجهيز المكاتب والحسابات",
   "team.newcomersStart": "بدء المجموعة الأولى",
   "team.newcomersReview": "مراجعة بعد شهر",
-  "team.newcomersGuide": "السؤال عمّن يرافق الزملاء الجدد",
   "team.newcomersLunch": "ترتيب أول غداء مشترك",
   "team.leave": "إجازة يومين",
   "team.leaveReason": "سلّمت أعمالي المفتوحة، ولا يوجد ما يُستحق في هذين اليومين. يمكن الاتصال بي هاتفيًا.",
-  "team.translation": "ترجمة الموقع الجديد",
-  "team.translationReason":
-    "تسع عشرة صفحة بثلاث لغات، تصلنا قبل الإطلاق بأسبوع. المترجم هو نفسه الذي ترجم النسخة السابقة.",
-  "team.budget": "ميزانية العام القادم",
   "team.budgetTeams": "أرقام جميع الفرق",
   "team.budgetDraft": "كتابة المسودة الأولى",
   "team.budgetTalk": "مناقشة المسودة",
   "team.budgetFinal": "الاعتماد النهائي",
-  "team.budgetRead": "قراءة المسودة الأولى للميزانية",
   "team.budgetSend": "إرسال الميزانية النهائية إلى الجميع",
-  "team.customerCall": "مكالمة مع العميل",
   "team.customerVisit": "زيارة العميل",
   "team.designReview": "مراجعة التصميم",
   "team.interview": "مقابلة توظيف",
   "team.teamLunch": "غداء مع الزملاء الجدد",
   "team.workshop": "ورشة عمل",
-  "team.openDemo": "عرض للجميع",
   "team.lookBack": "مراجعة الأسبوع",
-  "team.homeReady": "الصفحة الرئيسية الجديدة على عنوان الاختبار. جرّبوها على الهاتف.",
-  "team.homeFast": "أسرع بكثير. الصورة في الأعلى تظهر فورًا.",
-  "team.homeFound": "ثلاثة من العملاء الخمسة وجدوا الأسعار دون مساعدة.",
-  "team.homeMissed": "بحث الاثنان الآخران في صفحة الدعم. هل نضع رابط الأسعار هناك أيضًا؟",
-  "team.homeLinked": "فكرة جيدة. أضفت الرابط.",
-  "team.homeGo": "إذن كل شيء جاهز. أعطني الموافقة وسأكتب إعلان الإطلاق.",
   "team.lunchNote": "سنكون أربعة عشر شخصًا. سأطلب الطعام فور موافقتك.",
-  "team.requestNote": "استعرت جهاز عرض إلى أن تصل الشاشات.",
   "team.tripNote": "العميل متفرغ في ذلك اليوم من الساعة الثانية. سأحضر الشرائح الجديدة.",
   "team.handoff": "أرفق التأكيد الموقّع بالطلب قبل إصدار الفاتورة.",
   "team.comparison": "فرق شهر واحد يعادل 13,750 دولارًا عند 250 مقعدًا، ويرتفع إلى 16,500 دولار عند 300 مقعد.",
