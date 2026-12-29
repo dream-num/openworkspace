@@ -59,7 +59,7 @@ Restart the server and its workers after saving. The active address supplies lin
 
 | Deployment input | Use |
 | --- | --- |
-| `WORKSPACE_URL` or `workspace.url` | Optional fixed origin. This overrides Admin, managed public HTTPS and detection. A cluster falls back to its join address. |
+| `WORKSPACE_URL` or `workspace.url` | Optional fixed origin. This overrides Admin, managed public HTTPS and detection. A cluster falls back to its join address. With `WORKSPACE_AUTH=local` on a loopback address, a server with this setting answers under its own addresses only. |
 | `WORKSPACE_TRUSTED_ORIGINS` or `workspace.trustedOrigins` | Additional exact origins, for example `https://office.example.org`. |
 | `WORKSPACE_TRUSTED_PROXIES` or `workspace.trustedProxies` | IP addresses or CIDR ranges of the immediate reverse proxies. By default no forwarded headers are trusted. |
 
