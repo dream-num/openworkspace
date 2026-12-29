@@ -18,12 +18,13 @@ import type {
   CallAnswerStatus,
   CallOpenQuestion,
   CallSourceCitation,
+  CallSourceKind,
   Caption,
   CaptionTranslation,
   LiveTranscriptSource,
   SpokenInterpretation,
 } from "@open-workspace/core/call-agent";
-import type { MeetingAutoCapture } from "@open-workspace/core/call-management";
+import type { MeetAssistantMode, MeetingAutoCapture } from "@open-workspace/core/call-management";
 import type { CallTranslationPreference } from "@open-workspace/core/call-translation";
 import type { VoiceFormat } from "@open-workspace/core/call-voice-service";
 import type { Availability } from "@open-workspace/core/capability";
@@ -277,6 +278,8 @@ export interface CallHearingSession extends SessionBase {
   hearIn(format: VoiceFormat): Promise<void>;
   /** What is heard, until the session ends. A muted track sends nothing (AGH-112). */
   heard(): AsyncIterable<Heard>;
+  /** The people and the agents in the call now by name, so that a name said aloud is recognized. */
+  names?(): Promise<string[]>;
   /** Shows a caption to the endpoints that are to get it, and keeps a final one while the call runs. */
   caption(
     caption: Caption,
@@ -343,6 +346,10 @@ export const LIVE_INTERPRETATION_USE = "meet.liveInterpretation";
 export interface LiveQuestion {
   read(): Uint8Array | undefined;
   signal: AbortSignal;
+  /** What the call heard before it, one line a person. */
+  heard?: string;
+  /** True once the question turns out to need more than that, such as a file or an action. No live answer is played then. */
+  beyond?: Promise<boolean>;
 }
 const question = Symbol("authorized microphone turn");
 export function withLiveQuestion(context: ExecutionContext, turn: LiveQuestion): ExecutionContext {
@@ -365,6 +372,15 @@ export interface CallAgentLoop {
   run(session: CallAgentSession): Promise<void>;
 }
 
+export interface CallPrompt {
+  id: string;
+  prompt: string;
+  kind?: "agenda" | "instruct";
+  instructs?: boolean;
+  /** Where the agent answers: aloud, or in the call's messages, where whoever wrote to it did. */
+  replyIn?: "voice" | "message";
+}
+
 /** Something that makes a hosting agent speak without being named: a later package's agenda or timer (MA5). */
 export interface CallPromptSource {
   /** Unique among sources, starting with its module's id. */
@@ -373,7 +389,7 @@ export interface CallPromptSource {
   prompts(
     session: Pick<CallAgentSession, "workspace" | "call" | "delegation">,
     signal: AbortSignal,
-  ): AsyncIterable<{ id: string; prompt: string; kind?: "agenda" | "instruct"; instructs?: boolean }>;
+  ): AsyncIterable<CallPrompt>;
 }
 
 /**
@@ -524,6 +540,28 @@ export interface PresentationNarrationDraftRequest {
   language?: string;
 }
 
+/** What a person asks about the call they are in, for themselves: a question, or what was said so far in short. */
+export interface CallAssistRequest {
+  /** Who asks. The sources are what they may read. */
+  caller: ExecutionContext;
+  mode: MeetAssistantMode;
+  question?: string;
+  /** What the agenda keeps already, in its own words. */
+  decisions: string[];
+  actions: string[];
+  openQuestions: string[];
+  sources: { kind: CallSourceKind; title: string; text: string }[];
+  /** The language of the answer. */
+  language: string;
+}
+
+export interface CallAssistResult {
+  /** Absent when the sources do not say it. */
+  answer?: string;
+  /** The places in `sources` the answer rests on. */
+  used: number[];
+}
+
 export interface CallAgentAnswers {
   available(context: ExecutionContext): Promise<Availability>;
   answer(request: CallAnswerRequest, signal?: AbortSignal): Promise<CallAnswerResult>;
@@ -532,6 +570,8 @@ export interface CallAgentAnswers {
    * HAT-39). Treats the page text strictly as untrusted data (AGH-013) and returns undefined when no chat model is ready.
    */
   draftNarration?(request: PresentationNarrationDraftRequest, signal?: AbortSignal): Promise<string | undefined>;
+  /** Answers one person about the call they are in. Undefined when no model is ready to. */
+  assist?(request: CallAssistRequest, signal?: AbortSignal): Promise<CallAssistResult | undefined>;
 }
 
 /** Copilot provides it; Meet looks it up on use for `meet.agent.ask` and in-call message questions (MA6). */

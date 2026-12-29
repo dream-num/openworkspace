@@ -367,6 +367,14 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
         ({ workspace: _w, call: _c, ...caption }) => caption,
       ),
 
+    /** The last final captions of a call, in their order: what was said just now matters more than how it began. */
+    newest: async (workspace: string, call: string, limit: number) => {
+      const last = await repository.lastCaptionPosition(workspace, call);
+      return (await repository.captions(workspace, call, Math.max(0, last - limit), limit)).map(
+        ({ workspace: _w, call: _c, ...caption }) => caption,
+      );
+    },
+
     /** Broadcasts a `sources.updated` live signaling hint to admitted participants in the call (MA6; AGH-151). */
     notifySources: (workspace: string, call: string, answer: string, at: number) =>
       send({ type: "sources", workspace, call, answer, at }),

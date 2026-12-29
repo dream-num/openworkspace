@@ -329,7 +329,7 @@ export function rtcModule(authority?: CallAuthority): ServerModule {
         captions: (ctx, id, on) => captions.set(ctx, id, on),
         captionsAfter: (ctx, id, after, limit) => captions.after(ctx, id, after, limit),
         callCaptions: async (ws, id, options) => {
-          const all = await captions.kept(ws, id, 0, options?.limit ?? 200);
+          const all = await captions.newest(ws, id, options?.limit ?? 200);
           return options?.since !== undefined ? all.filter((entry) => entry.startAt >= options.since!) : all;
         },
         notifySources: (ws, id, answer, at) => captions.notifySources(ws, id, answer, at),
