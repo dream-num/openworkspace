@@ -283,7 +283,9 @@ impl FirstRun {
             _subscriptions: vec![entered, changed, ready],
         };
         this.known = this.offered();
-        this.resume(cx);
+        // A saved workspace without accounts connects synchronously. Give Home
+        // time to subscribe before it emits the connection that opens queued files.
+        cx.defer_in(window, |this, _, cx| this.resume(cx));
         this
     }
 

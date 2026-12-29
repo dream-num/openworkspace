@@ -12,6 +12,7 @@
 mod documents;
 mod http;
 mod keep;
+pub mod local;
 mod reach;
 mod relay;
 #[cfg(test)]

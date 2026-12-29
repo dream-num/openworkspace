@@ -46,6 +46,7 @@
   "link.connect": "连接",
   "link.elsewhere": "这个文档属于 {address} 的工作区。把客户端连接到那个工作区后才能打开。",
   "link.lead": "有链接请求连接此应用。仅当账号和工作区都是你自己的时，才继续。",
+  "link.localPreview": "连接工作区后就能预览这个文件。登录后将自动打开。",
   "link.other": "这个文档属于你在 {address} 的工作区。",
   "link.switch": "切换并打开",
   "link.title": "连接到此工作区？",

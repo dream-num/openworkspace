@@ -33,6 +33,8 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 3. **Windows.** For a file, a conversation, a mail or an app, when it is asked for ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).
 4. **The frame on Linux.** On Windows the client draws it, and the page leaves out what the client's menus cover. On Linux the page still draws its own.
 
+5. **Local Office preview.** DAT-15 and DAT-26. [Decision 0156](../../docs/decisions/0156-local-office-preview.md) covers the signed viewer and native importer. Exercise a cold open, a batch with duplicate paths, an offline reopen, an incompatible update, a changed original and a rejected modified helper before distributing a release.
+
 ## DT6, the sync folder
 
 1. **The engine.** `ows-sync`: what both sides last agreed on, the rules for every combination, and each step made so that it can be broken off. Storms of random changes and breaks test it. Changed blocks only, limits, pauses, names that stay out and folders left out. DAT-17 to DAT-19.

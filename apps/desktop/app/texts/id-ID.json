@@ -46,6 +46,7 @@
   "link.connect": "Hubungkan",
   "link.elsewhere": "Dokumen ini milik ruang kerja di {address}. Hubungkan aplikasi ini ke ruang kerja tersebut untuk membuka dokumen.",
   "link.lead": "Sebuah link meminta untuk menghubungkan aplikasi ini. Lanjutkan hanya jika ini akun dan ruang kerja Anda.",
+  "link.localPreview": "Hubungkan ke ruang kerja untuk melihat pratinjau file ini. File akan terbuka setelah Anda login.",
   "link.other": "Dokumen ini milik ruang kerja Anda di {address}.",
   "link.switch": "Beralih dan buka",
   "link.title": "Hubungkan ke ruang kerja ini?",

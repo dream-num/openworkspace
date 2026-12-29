@@ -6,7 +6,7 @@ use crate::{
     api::{Answer, STALLED, header},
     transfer,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{
     fs::File,
     io::{self, Read, Seek, SeekFrom, Write},
@@ -20,7 +20,7 @@ const PACKAGES: &str = "/workspace-api/desktop/packages";
 const REDIRECTS: usize = 4;
 
 /// `DesktopRelease` of the contract: the manifest as it was signed, to the byte, and its signature.
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Release {
     pub manifest: String,
     pub signature: Option<String>,

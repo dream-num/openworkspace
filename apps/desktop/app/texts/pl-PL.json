@@ -46,6 +46,7 @@
   "link.connect": "Połącz",
   "link.elsewhere": "Ten dokument należy do obszaru roboczego {address}. Aby go otworzyć, połącz z nim tę aplikację.",
   "link.lead": "Link prosi o połączenie tej aplikacji. Kontynuuj tylko wtedy, gdy to Twoje konto i Twój obszar roboczy.",
+  "link.localPreview": "Połącz się z obszarem roboczym, aby wyświetlić podgląd pliku. Plik otworzy się po zalogowaniu.",
   "link.other": "Ten dokument należy do Twojego obszaru roboczego {address}.",
   "link.switch": "Przełącz i otwórz",
   "link.title": "Połączyć z tym obszarem roboczym?",

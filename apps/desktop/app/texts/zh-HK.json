@@ -46,6 +46,7 @@
   "link.connect": "連接",
   "link.elsewhere": "此文件屬於 {address} 的工作區。請將此應用程式連接至該工作區，再開啟文件。",
   "link.lead": "有連結要求將此應用程式連接至工作區。請確認帳戶及工作區均屬於你，然後才繼續。",
+  "link.localPreview": "連接工作區即可預覽此檔案。登入後會自動開啟。",
   "link.other": "此文件屬於你在 {address} 的工作區。",
   "link.switch": "切換並開啟",
   "link.title": "要連接至此工作區嗎？",

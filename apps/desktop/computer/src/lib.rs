@@ -10,6 +10,7 @@ pub mod motion;
 pub mod notify;
 pub mod once;
 pub mod preset;
+pub mod preview;
 pub mod reports;
 pub mod start_up;
 pub mod tray;

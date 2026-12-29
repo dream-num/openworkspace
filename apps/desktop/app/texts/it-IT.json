@@ -46,6 +46,7 @@
   "link.connect": "Collega",
   "link.elsewhere": "Questo documento appartiene all’area di lavoro {address}. Per aprirlo, collega l’app a quell’area.",
   "link.lead": "Un link chiede di collegare questa app. Continua solo se l’account e l’area di lavoro sono tuoi.",
+  "link.localPreview": "Connettiti a uno spazio di lavoro per vedere l’anteprima del file. Si aprirà dopo l’accesso.",
   "link.other": "Questo documento appartiene alla tua area di lavoro {address}.",
   "link.switch": "Cambia area e apri",
   "link.title": "Vuoi collegarti a questa area di lavoro?",

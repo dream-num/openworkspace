@@ -46,7 +46,7 @@ const QUIT: &str = if cfg!(target_os = "macos") {
 #[derive(Default)]
 struct Start {
     /// The page's link or a document, where the system hands it over as an argument (Windows and Linux).
-    link: Option<String>,
+    links: Vec<String>,
     /// With the computer: no window comes up before the person asks for it.
     background: bool,
     /// For trying a language or a palette without changing the system's.
@@ -78,7 +78,7 @@ impl Start {
                 "--once" => start.once = true,
                 again::AGAIN => start.again = true,
                 start_up::BACKGROUND => start.background = true,
-                _ => start.link = Arriving::words(argument).or(start.link),
+                _ => start.links.extend(Arriving::words(argument)),
             }
         }
         start
@@ -159,8 +159,15 @@ fn main() {
         once::wait(&folder);
     }
     // One client runs for a person. A second start hands its link to it, and brings it to the front.
-    let first = match once::start(&folder, start.link.as_deref().unwrap_or_default()) {
-        Ok(once::Start::Handed) if !start.once => return,
+    let first = match once::start(&folder, start.links.first().map_or("", String::as_str)) {
+        Ok(once::Start::Handed) if !start.once => {
+            for words in start.links.iter().skip(1) {
+                if !matches!(once::start(&folder, words), Ok(once::Start::Handed)) {
+                    break;
+                }
+            }
+            return;
+        }
         Ok(once::Start::First(first)) => Some(first),
         _ => None,
     };
@@ -200,7 +207,7 @@ fn main() {
     }
     // The person opens an application that has no window in front: from the Dock, or by starting it again.
     application.on_reopen(show);
-    if let Some(link) = start.link.as_deref().and_then(Arriving::read) {
+    for link in start.links.iter().filter_map(|words| Arriving::read(words)) {
         let _ = links.unbounded_send(link);
     }
     application.run(move |cx: &mut App| {

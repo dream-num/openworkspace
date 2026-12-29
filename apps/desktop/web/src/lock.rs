@@ -17,6 +17,7 @@ pub(crate) enum Verdict {
 #[derive(Clone, Debug)]
 pub(crate) struct Lock {
     home: Option<Url>,
+    local: bool,
     frames: Vec<Url>,
 }
 
@@ -24,15 +25,29 @@ impl Lock {
     pub fn to(home: &str, frames: &[String]) -> Self {
         Self {
             home: Url::parse(home).ok(),
+            local: false,
             frames: frames.iter().filter_map(|at| Url::parse(at).ok()).collect(),
+        }
+    }
+    /// The local viewer may only navigate to its own random entry point.
+    pub fn local(entry: &str) -> Self {
+        Self {
+            local: true,
+            ..Self::to(entry, &[])
         }
     }
     /// For given text, which has no address: nothing is loaded into it.
     pub fn shut() -> Self {
         Self {
             home: None,
+            local: false,
             frames: vec![],
         }
+    }
+
+    /// Only workspace pages can use the saved browser profile and query the session.
+    pub fn uses_workspace(&self) -> bool {
+        self.home.is_some() && !self.local
     }
 
     pub fn is_home(&self, address: &str) -> bool {
@@ -42,6 +57,17 @@ impl Lock {
 
     /// The view itself. `asked` is whether a person followed a link.
     pub fn view(&self, address: &str, asked: bool) -> Verdict {
+        if self.local {
+            return if self
+                .home
+                .as_ref()
+                .is_some_and(|url| url.as_str() == address)
+            {
+                Verdict::Load
+            } else {
+                Verdict::Refuse
+            };
+        }
         if address == "about:blank" && self.home.is_none() {
             return if asked {
                 Verdict::Refuse
@@ -67,6 +93,9 @@ impl Lock {
 
     /// A frame within the page.
     pub fn frame(&self, address: &str, asked: bool) -> Verdict {
+        if self.local {
+            return Verdict::Refuse;
+        }
         let Ok(url) = Url::parse(address) else {
             return Verdict::Refuse;
         };
@@ -94,6 +123,29 @@ impl Lock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_views_do_not_share_the_workspace_session() {
+        assert!(Lock::to("https://example.org", &[]).uses_workspace());
+        assert!(!Lock::local("http://127.0.0.1:1234/id/index.html").uses_workspace());
+        assert!(!Lock::shut().uses_workspace());
+    }
+
+    #[test]
+    fn local_office_views_never_navigate_or_download() {
+        let entry = "http://127.0.0.1:3123/abc/index.html?language=en-US";
+        let lock = Lock::local(entry);
+        assert_eq!(lock.view(entry, false), Verdict::Load);
+        for address in [
+            "http://127.0.0.1:3123/client/local/abc",
+            "https://example.com",
+            "data:text/plain,hi",
+            "file:///tmp/a",
+        ] {
+            assert_eq!(lock.view(address, true), Verdict::Refuse);
+            assert_eq!(lock.view_or_frame(address, false), Verdict::Refuse);
+        }
+    }
 
     #[test]
     fn the_view_stays_at_the_workspace() {

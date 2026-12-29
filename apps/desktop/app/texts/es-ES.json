@@ -46,6 +46,7 @@
   "link.connect": "Conectar",
   "link.elsewhere": "Este documento pertenece al espacio de trabajo de {address}. Conecta esta aplicación a él para abrir el documento.",
   "link.lead": "Un enlace solicita conectar esta aplicación. Continúa solo si la cuenta y el espacio de trabajo son tuyos.",
+  "link.localPreview": "Conéctate a un espacio de trabajo para ver este archivo. Se abrirá cuando inicies sesión.",
   "link.other": "Este documento pertenece a tu espacio de trabajo de {address}.",
   "link.switch": "Cambiar y abrir",
   "link.title": "¿Conectar a este espacio de trabajo?",

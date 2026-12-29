@@ -92,6 +92,15 @@ fn open_with(
     services: Services,
     link: Option<Link>,
 ) -> (Entity<FirstRun>, &mut VisualTestContext) {
+    observe_open(cx, services, link, |_| {})
+}
+
+fn observe_open(
+    cx: &mut TestAppContext,
+    services: Services,
+    link: Option<Link>,
+    mut on_connected: impl FnMut(&Connected) + 'static,
+) -> (Entity<FirstRun>, &mut VisualTestContext) {
     cx.executor().allow_parking();
     cx.update(|cx| {
         gpui_component::init(cx);
@@ -103,6 +112,10 @@ fn open_with(
     let mut view = None;
     let (_, cx) = cx.add_window_view(|window, cx| {
         let first_run = cx.new(|cx| FirstRun::new(services, window, cx));
+        cx.subscribe(&first_run, move |_, _, connected: &Connected, _| {
+            on_connected(connected)
+        })
+        .detach();
         if let Some(link) = link {
             first_run.update(cx, |view, cx| view.open_link(link, cx));
         }
@@ -269,6 +282,21 @@ fn an_address_without_encryption_is_asked_about_first(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("connect-plain").is_some());
     click(cx, "cancel");
     view.read_with(cx, |view, _| assert!(matches!(view.step, Step::Address)));
+}
+
+#[gpui::test]
+fn a_saved_workspace_without_accounts_notifies_the_shell_on_startup(cx: &mut TestAppContext) {
+    let store = Store::in_memory();
+    let address = Address::parse("http://127.0.0.1:3010").unwrap();
+    workspaces::opened(&store, Known::new(&address, None));
+    let services = services(Arc::default(), store, Language::English);
+    let (sent, received) = std::sync::mpsc::channel();
+    let (_, cx) = observe_open(cx, services, None, move |connected| {
+        sent.send(connected.address.clone()).unwrap();
+    });
+    cx.run_until_parked();
+    assert_eq!(received.try_recv(), Ok(address));
+    assert!(received.try_recv().is_err());
 }
 
 #[gpui::test]

@@ -46,6 +46,7 @@
   "link.connect": "Verbinden",
   "link.elsewhere": "Dieses Dokument gehört zum Arbeitsbereich unter {address}. Verbinden Sie diese App damit, um das Dokument zu öffnen.",
   "link.lead": "Ein Link möchte diese App verbinden. Fahren Sie nur fort, wenn das Konto und der Arbeitsbereich Ihnen gehören.",
+  "link.localPreview": "Verbinde dich mit einem Arbeitsbereich, um diese Datei anzusehen. Sie öffnet sich nach der Anmeldung.",
   "link.other": "Dieses Dokument gehört zu Ihrem Arbeitsbereich unter {address}.",
   "link.switch": "Wechseln und öffnen",
   "link.title": "Mit diesem Arbeitsbereich verbinden?",

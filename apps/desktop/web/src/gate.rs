@@ -72,6 +72,7 @@ pub(crate) fn close(cx: &mut App) {
 /// Where one page comes from.
 pub(crate) enum Origin {
     Workspace,
+    Local(Box<gate::local::Preview>),
     Door(Gate, Guest),
 }
 impl Origin {
@@ -86,12 +87,14 @@ impl Origin {
     }
     pub fn home(&self, cx: &App) -> Address {
         match self {
+            Self::Local(local) => local.address.clone(),
             Self::Workspace => Workspace::of(cx).api.address().clone(),
             Self::Door(gate, _) => gate.address(),
         }
     }
     pub fn cookie(&self, cx: &App) -> Option<ViewCookie> {
         match self {
+            Self::Local(_) => None,
             Self::Workspace => Workspace::of(cx).api.view_cookie(),
             Self::Door(gate, _) => Some(gate.cookie()),
         }
@@ -99,14 +102,14 @@ impl Origin {
     /// What the page has in its address beside its place, for the client.
     pub fn names(&self) -> String {
         match self {
-            Self::Workspace => String::new(),
+            Self::Local(_) | Self::Workspace => String::new(),
             Self::Door(_, guest) => format!("&{}={}", gate::NAME, guest.name()),
         }
     }
     /// The workspace's own address for one that the page made from where it came from.
     pub fn outward(&self, address: String) -> String {
         match self {
-            Self::Workspace => address,
+            Self::Local(_) | Self::Workspace => address,
             Self::Door(gate, _) => gate.outward(&address),
         }
     }

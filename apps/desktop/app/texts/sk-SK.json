@@ -46,6 +46,7 @@
   "link.connect": "Pripojiť",
   "link.elsewhere": "Tento dokument patrí do pracovného priestoru {address}. Ak ho chcete otvoriť, pripojte k nemu túto aplikáciu.",
   "link.lead": "Odkaz žiada o pripojenie tejto aplikácie. Pokračujte len vtedy, ak je to váš účet a váš pracovný priestor.",
+  "link.localPreview": "Ak chcete zobraziť ukážku súboru, pripojte sa k pracovnému priestoru. Súbor sa otvorí po prihlásení.",
   "link.other": "Tento dokument patrí do vášho pracovného priestoru {address}.",
   "link.switch": "Prepnúť a otvoriť",
   "link.title": "Pripojiť sa k tomuto pracovnému priestoru?",

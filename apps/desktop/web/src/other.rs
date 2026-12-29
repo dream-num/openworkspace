@@ -73,7 +73,11 @@ impl Native {
         #[cfg(windows)]
         let mut kept = {
             // WebView2 wants a folder even for a session that it keeps in memory.
-            let folder = std::env::temp_dir().join("open-workspace-web");
+            let folder = std::env::temp_dir().join(if plan.workspace.is_some() {
+                "open-workspace-web"
+            } else {
+                "open-workspace-local"
+            });
             wry::WebContext::new(Some(folder))
         };
         // The thin bars over the content that Windows 11 has itself, as the page and the client draw theirs.

@@ -68,9 +68,9 @@ impl Native {
         let delegate = Delegate::new(plan.lock, word, tell.clone(), main);
         // SAFETY: WebKit's own objects, made and set up on the main thread with values of the documented kinds.
         let (view, store) = unsafe {
-            let store = match &plan.script {
-                Some(_) => kept::store(&plan.address, main),
-                // Given text shares nothing with the workspace's pages: no cookie, no storage.
+            let store = match &plan.workspace {
+                Some(address) => kept::store(address, main),
+                // Given text and local previews share no cookies or storage with the workspace.
                 None => WKWebsiteDataStore::nonPersistentDataStore(main),
             };
             let configuration = WKWebViewConfiguration::new(main);

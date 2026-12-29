@@ -46,6 +46,7 @@
   "link.connect": "Connect",
   "link.elsewhere": "This document belongs to the workspace at {address}. Connect this app to it to open the document.",
   "link.lead": "A link asks to connect this app. Continue only if this is your account and your workspace.",
+  "link.localPreview": "Connect to a workspace to preview this file. It will open after sign-in.",
   "link.other": "This document belongs to your workspace at {address}.",
   "link.switch": "Switch and open",
   "link.title": "Connect to this workspace?",

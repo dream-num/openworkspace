@@ -34,6 +34,8 @@ impl Home {
     }
 
     pub fn draw_home(&self, cx: &mut Context<Self>) -> AnyElement {
+        let local = matches!(self.office.kind(), "sheet" | "doc" | "slide")
+            && cx.has_global::<ows_ui::files::LocalFiles>();
         let name = heading(cx.text(self.office.name));
         let search = div().relative().child(finder(&self.search, cx));
         // With the templates the blank file is away as well.
@@ -42,6 +44,19 @@ impl Home {
             .child(self.draw_menu(cx))
             .child(app_tile(self.office.kind(), 36., cx))
             .child(div().flex_1().min_w_0().child(name))
+            .when(local, |head| {
+                let button = small_button("open-local")
+                    .ghost()
+                    .worded(cx.text("office.local.open"))
+                    .on_click(cx.listener(|_, _, window, cx| {
+                        ows_ui::files::choose(true, window, cx, |_, paths, window, cx| {
+                            for path in paths {
+                                ows_ui::files::preview(path, window, cx);
+                            }
+                        })
+                    }));
+                head.child(button)
+            })
             .child(search.named("search"))
             .children(make);
         // How many cards stand beside each other is a matter of the width there is.
@@ -62,6 +77,20 @@ impl Home {
             .bg(cx.paint().content)
             .child(head)
             .child(content.child(measured).children(page))
+            .id("office-local-drop")
+            .when(local, |home| {
+                home.drag_over::<gpui::ExternalPaths>(|area, _, _, cx| {
+                    area.border_2().border_color(cx.paint().primary)
+                })
+                .on_drop(cx.listener(
+                    |_, drop: &gpui::ExternalPaths, window, cx| {
+                        cx.stop_propagation();
+                        for path in drop.paths() {
+                            ows_ui::files::preview(path.clone(), window, cx);
+                        }
+                    },
+                ))
+            })
             .into_any_element()
     }
     /// The way to a new file where no templates are: the page's round button at the foot.

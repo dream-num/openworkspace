@@ -11,10 +11,13 @@ use std::{
 type Job = Box<dyn FnOnce() + Send>;
 const THREADS: usize = 8;
 
-static JOBS: LazyLock<mpsc::Sender<Job>> = LazyLock::new(|| {
+static JOBS: LazyLock<mpsc::Sender<Job>> = LazyLock::new(|| pool(THREADS));
+static PREVIEWS: LazyLock<mpsc::Sender<Job>> = LazyLock::new(|| pool(2));
+
+fn pool(threads: usize) -> mpsc::Sender<Job> {
     let (send, take) = mpsc::channel::<Job>();
     let take = Arc::new(Mutex::new(take));
-    for _ in 0..THREADS {
+    for _ in 0..threads {
         let take = take.clone();
         thread::Builder::new()
             .name("work".into())
@@ -33,7 +36,20 @@ static JOBS: LazyLock<mpsc::Sender<Job>> = LazyLock::new(|| {
             .expect("a thread starts");
     }
     send
-});
+}
+
+/// Keep memory-intensive conversions separate from ordinary calls, including during a batch open.
+pub fn preview<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> oneshot::Receiver<T> {
+    let (send, answer) = oneshot::channel();
+    let _ = PREVIEWS.send(Box::new(move || {
+        if !send.is_canceled() {
+            let _ = send.send(work());
+        }
+    }));
+    answer
+}
 
 /// What came of some work, whatever it is. The client asks for thousands of different answers. What carries them from
 /// one thread to another is there once for all of them, which keeps the program small.
@@ -64,4 +80,38 @@ pub fn apart<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> on
         .spawn(move || drop(send.send(work())))
         .expect("a thread starts");
     answer
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn preview_batch_bounds_running_jobs_and_skips_closed_windows() {
+        let (arrived, next) = mpsc::channel();
+        let (release, go) = mpsc::channel();
+        let go = Arc::new(Mutex::new(go));
+        let mut jobs = Vec::new();
+        for i in 0..5 {
+            let arrived = arrived.clone();
+            let go = go.clone();
+            jobs.push(preview(move || {
+                arrived.send(i).unwrap();
+                go.lock().unwrap().recv().unwrap();
+            }));
+        }
+        let receive = || next.recv_timeout(Duration::from_secs(5)).unwrap();
+        let mut first = [receive(), receive()];
+        first.sort();
+        assert_eq!(first, [0, 1]);
+        drop(jobs.remove(2));
+        assert!(next.recv_timeout(Duration::from_millis(100)).is_err());
+        release.send(()).unwrap();
+        assert_eq!(receive(), 3);
+        release.send(()).unwrap();
+        assert_eq!(receive(), 4);
+        release.send(()).unwrap();
+        release.send(()).unwrap();
+    }
 }

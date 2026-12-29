@@ -8,6 +8,8 @@
 
 mod editor;
 mod head;
+mod local;
+pub use local::open as open_local;
 mod outline;
 mod projects;
 
@@ -635,6 +637,7 @@ mod tests {
             &[
                 include_str!("lib.rs"),
                 include_str!("head.rs"),
+                include_str!("local.rs"),
                 include_str!("outline.rs"),
                 include_str!("editor/mod.rs"),
                 include_str!("editor/bar.rs"),

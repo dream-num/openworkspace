@@ -189,7 +189,7 @@ impl WebPage {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        Self::make(places, route, vec![], part, window, cx)
+        Self::make(places, route, vec![], part, Origin::Workspace, window, cx)
     }
 
     /// The same for a page whose frames show other origins too, such as the one Sites are served from.
@@ -201,7 +201,7 @@ impl WebPage {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        Self::make(places, route, frames, part, window, cx)
+        Self::make(places, route, frames, part, Origin::Workspace, window, cx)
     }
 
     /// Whether a page can `turn` and move here at all.
@@ -224,11 +224,33 @@ impl WebPage {
         this
     }
 
+    /// Only the signed offline viewer can reach the document. No workspace navigation or cookie.
+    pub fn local(
+        preview: ows_client::gate::local::Preview,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let part = Part {
+            until: Some("main[data-state=ready],main[data-state=error]"),
+            ..Part::default()
+        };
+        Self::make(
+            &[],
+            Route::of(["local"]),
+            vec![],
+            part,
+            Origin::Local(Box::new(preview)),
+            window,
+            cx,
+        )
+    }
+
     fn make(
         places: &[&str],
         route: Route,
         frames: Vec<String>,
         part: Part,
+        origin: Origin,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -240,7 +262,7 @@ impl WebPage {
                 match &this.origin {
                     // It has its own way to notice, and loads the page then (`mind`).
                     Origin::Door(gate, _) => gate.look_again(),
-                    Origin::Workspace => this.load_soon(cx),
+                    Origin::Workspace | Origin::Local(_) => this.load_soon(cx),
                 }
             }
             _ => {}
@@ -262,7 +284,7 @@ impl WebPage {
             part,
             frame: Frame::default(),
             native: None,
-            origin: Origin::Workspace,
+            origin,
             minds: Task::ready(()),
             window: window.window_handle(),
             state: State::Waiting(false),
@@ -453,6 +475,12 @@ impl WebPage {
 
     /// The page's own window.
     fn address(&self, cx: &App) -> String {
+        if let Origin::Local(preview) = &self.origin {
+            return preview.address.at(&format!(
+                "/{}/index.html?language={}",
+                preview.id, preview.language
+            ));
+        }
         let names = self.origin.names();
         let home = self.origin.home(cx);
         home.at(&format!("/{}{names}{}", Route::PACK, self.route))
@@ -503,16 +531,24 @@ impl WebPage {
         self.window = window.window_handle();
         // What the page before this one had is free again.
         self.native = None;
-        self.origin = Origin::of(gate::open(&self.route, &self.frames, cx));
+        if !matches!(self.origin, Origin::Local(_)) {
+            self.origin = Origin::of(gate::open(&self.route, &self.frames, cx));
+        }
         self.mind(cx);
         if self.is_lacking() {
             self.state = State::Offline;
             return cx.notify();
         }
         let (tell, mut told) = mpsc::unbounded();
+        let lock = if matches!(self.origin, Origin::Local(_)) {
+            Lock::local(&self.address(cx))
+        } else {
+            Lock::to(&self.origin.home(cx).to_string(), &self.frames)
+        };
+        let uses_workspace = lock.uses_workspace();
         let plan = Plan {
-            lock: Lock::to(&self.origin.home(cx).to_string(), &self.frames),
-            address: Workspace::of(cx).api.address().to_string(),
+            lock,
+            workspace: uses_workspace.then(|| Workspace::of(cx).api.address().to_string()),
             script: Some(self.script(cx)),
             dark: self.dark,
         };
@@ -520,7 +556,11 @@ impl WebPage {
             Ok(native) => native,
             Err(_) => {
                 self.native = None;
-                self.state = State::Unsupported;
+                self.state = if uses_workspace {
+                    State::Unsupported
+                } else {
+                    State::Other
+                };
                 return cx.notify();
             }
         };
@@ -539,7 +579,9 @@ impl WebPage {
                 });
             }
         });
-        self.ask_who(cx);
+        if uses_workspace {
+            self.ask_who(cx);
+        }
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(bar::PATIENCE).await;
             let _ = this.update(cx, |this, cx| {
@@ -560,7 +602,7 @@ impl WebPage {
                 let has = |file| gate.has(file);
                 !gate.is_there() && !self.route.part(1).is_some_and(has)
             }
-            Origin::Workspace => false,
+            Origin::Workspace | Origin::Local(_) => false,
         }
     }
     /// Looks after a page that comes from the client's own door, for as long as it is there: what is to be done when the
@@ -664,6 +706,17 @@ impl WebPage {
     }
 
     fn hear(&mut self, told: Told, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(self.origin, Origin::Local(_)) {
+            match told {
+                Told::Save { reply, .. } => return reply(None),
+                Told::Window(_)
+                | Told::Browser(_)
+                | Told::Said(Said::Open { .. } | Said::Place { .. } | Said::Editor { .. }) => {
+                    return;
+                }
+                _ => {}
+            }
+        }
         match told {
             Told::Done => self.waits_to_draw(cx),
             Told::Shown => {
@@ -885,7 +938,10 @@ impl WebPage {
             self.accent = accent;
             let _ = self.run(&format!("openWorkspaceAccent({to}); 0"));
         }
-        if self.language != cx.language() && !self.leaving {
+        if self.language != cx.language()
+            && !self.leaving
+            && !matches!(self.origin, Origin::Local(_))
+        {
             self.language = cx.language();
             cx.defer_in(window, |this, window, cx| {
                 let leaves = this.leave(window, cx);
@@ -921,7 +977,8 @@ impl WebPage {
             State::Unsupported => ("open_in_new", "web.unsupported"),
         };
         let again = matches!(self.state, State::Offline | State::Ended | State::Other);
-        let browser = matches!(self.state, State::Other | State::Unsupported);
+        let browser = !matches!(self.origin, Origin::Local(_))
+            && matches!(self.state, State::Other | State::Unsupported);
         let buttons = parts::row()
             .gap(px(8.))
             .when(again, |row| {

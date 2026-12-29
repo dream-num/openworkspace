@@ -79,10 +79,15 @@ pub struct Computer {
     command: Option<command_line::State>,
     updates: Entity<Updates>,
     /// What the answers take that are kept for a time without a network, in bytes. None until it was looked up.
-    held: Option<u64>,
+    held: Option<(u64, u64)>,
     _subscription: Subscription,
 }
 
+#[derive(Clone, Copy)]
+enum Clear {
+    Answers,
+    Previews,
+}
 impl Computer {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let updates = Updates::of(cx);
@@ -95,19 +100,21 @@ impl Computer {
             _subscription,
         };
         this.look(cx);
-        this.look_at_held(false, cx);
+        this.look_at_held(None, cx);
         this
     }
 
     /// Looks up what is kept, after it was thrown away where the person asked for that.
-    fn look_at_held(&mut self, clears: bool, cx: &mut Context<Self>) {
+    fn look_at_held(&mut self, clears: Option<Clear>, cx: &mut Context<Self>) {
         let store = Workspace::of(cx).store.clone();
         self.held = None;
         let held = work::aside(move || {
-            if clears {
-                store.clear();
+            match clears {
+                Some(Clear::Answers) => store.clear(),
+                Some(Clear::Previews) => ows_computer::preview::clear(&store),
+                None => {}
             }
-            store.held()
+            (store.held(), ows_computer::preview::held(&store))
         });
         cx.spawn(async move |this, cx| {
             let Ok(held) = held.await else { return };
@@ -120,20 +127,38 @@ impl Computer {
         cx.notify();
     }
 
-    fn held_part(&self, cx: &mut Context<Self>) -> Div {
-        let title = cx.text("shell.computer.held");
-        let size = self.held.map(|held| size(held as i64));
-        let clear = small_button("clear")
+    fn held_part(&self, what: Clear, cx: &mut Context<Self>) -> Div {
+        let (title, lead, id, action, label, button, bytes) = match what {
+            Clear::Answers => (
+                "shell.computer.held",
+                "shell.computer.held.lead",
+                "held",
+                "clear",
+                "kept",
+                "clear kept",
+                self.held.map(|values| values.0),
+            ),
+            Clear::Previews => (
+                "shell.computer.previews",
+                "shell.computer.previews.lead",
+                "previews",
+                "clear-previews",
+                "preview size",
+                "clear previews",
+                self.held.map(|values| values.1),
+            ),
+        };
+        let size = bytes.map(|held| size(held as i64));
+        let clear = small_button(action)
             .worded(cx.text("shell.computer.held.clear"))
-            .disabled(self.held.is_none_or(|held| held == 0))
-            .on_click(cx.listener(|this, _, _, cx| this.look_at_held(true, cx)))
-            .named("clear kept");
+            .disabled(bytes.is_none_or(|held| held == 0))
+            .on_click(cx.listener(move |this, _, _, cx| this.look_at_held(Some(what), cx)))
+            .named(button);
         let control = row()
             .gap(px(12.))
-            .children(size.map(|size| quiet(size, cx).named("kept")))
+            .children(size.map(|size| quiet(size, cx).named(label)))
             .child(clear);
-        let lead = Some(cx.text("shell.computer.held.lead"));
-        line(title, lead, control, "held", cx)
+        line(cx.text(title), Some(cx.text(lead)), control, id, cx)
     }
 
     /// Whether the documents a person opens stay here: not on a computer that others use too.
@@ -145,7 +170,7 @@ impl Computer {
             .on_click(cx.listener(|this, on: &bool, _, cx| {
                 let here = Workspace::of(cx);
                 gate::keep_documents(*on, &here.store, &here.account());
-                this.look_at_held(false, cx);
+                this.look_at_held(None, cx);
             }));
         let lead = Some(cx.text("shell.computer.documents.lead"));
         line(title, lead, keeps, "switch documents", cx)
@@ -406,7 +431,8 @@ impl Render for Computer {
         if gate::OFFERED {
             lines.push(self.documents_part(cx).into_any_element());
         }
-        lines.push(self.held_part(cx).into_any_element());
+        lines.push(self.held_part(Clear::Answers, cx).into_any_element());
+        lines.push(self.held_part(Clear::Previews, cx).into_any_element());
         if !cfg!(windows) {
             lines.push(self.all_part(cx).into_any_element());
         }

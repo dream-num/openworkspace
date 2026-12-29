@@ -112,6 +112,10 @@ Section
   WriteRegStr HKCU "Software\Classes\OpenWorkspace.Document\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKCU "Software\Classes\OpenWorkspace.Document\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
   WriteRegStr HKCU "Software\Classes\.owlink" "" "OpenWorkspace.Document"
+  ; Only offer a viewer in Open With. The existing document associations stay as they are.
+  WriteRegStr HKCU "Software\Classes\.xlsx\OpenWithProgids" "OpenWorkspace.Document" ""
+  WriteRegStr HKCU "Software\Classes\.docx\OpenWithProgids" "OpenWorkspace.Document" ""
+  WriteRegStr HKCU "Software\Classes\.pptx\OpenWithProgids" "OpenWorkspace.Document" ""
   ; Files that are only in Drive, on a disk where Windows has none of its own for that.
   WriteRegStr HKCU "Software\Classes\.indrive" "" "OpenWorkspace.Document"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
@@ -162,6 +166,9 @@ Section "Uninstall"
   ; The name the client gave its notifications.
   DeleteRegKey HKCU "Software\Classes\AppUserModelId\io.openworkspace.desktop"
   DeleteRegKey HKCU "Software\Classes\OpenWorkspace.Document"
+  DeleteRegValue HKCU "Software\Classes\.xlsx\OpenWithProgids" "OpenWorkspace.Document"
+  DeleteRegValue HKCU "Software\Classes\.docx\OpenWithProgids" "OpenWorkspace.Document"
+  DeleteRegValue HKCU "Software\Classes\.pptx\OpenWithProgids" "OpenWorkspace.Document"
   DeleteRegKey HKCU "Software\Classes\.owlink"
   DeleteRegKey HKCU "Software\Classes\.indrive"
   DeleteRegKey HKCU "${GIVEN}"

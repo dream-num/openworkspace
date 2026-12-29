@@ -89,7 +89,7 @@ pub fn read(path: &Path) -> Result<Box<dyn Read>, Trouble> {
     #[cfg(any(not(target_os = "linux"), feature = "webrtc"))]
     let film = system::Reader::new(path).map(|film| Box::new(film) as Box<dyn Read>);
     #[cfg(all(target_os = "linux", not(feature = "webrtc")))]
-    let film = Err(unable(path, (0, 0)));
+    let film: Result<Box<dyn Read>, Trouble> = Err(unable(path, (0, 0)));
     film.or_else(|trouble| {
         let heard = heard::read(path).ok_or(trouble)?;
         Ok(Box::new(heard))

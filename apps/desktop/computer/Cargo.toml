@@ -13,6 +13,8 @@ testing = []
 [dependencies]
 ows-client.workspace = true
 backtrace.workspace = true
+# Also linked by the Drive viewer. Decode the signed helper with a bounded output.
+brotli-decompressor = "5"
 base64.workspace = true
 getrandom.workspace = true
 ring.workspace = true
@@ -100,6 +102,9 @@ windows = { version = "0.62", features = [
 ] }
 windows-registry.workspace = true
 windows-sys = { version = "0.61.2", features = [
+  "Win32_Foundation",
+  "Win32_System_JobObjects",
+  "Win32_Security",
   "Win32_System_LibraryLoader",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",

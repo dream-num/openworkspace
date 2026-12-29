@@ -171,6 +171,8 @@ The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/
 | `usvg` 0.49 | Tells where a part of an emoji's drawing lies, to move it. GPUI draws with the same version | Apache-2.0 or MIT |
 | `nanomp3` 0.2 | Reads the MP3 a model's voice answers. minimp3 in Rust, without a library in another language | MIT or Apache-2.0 |
 | `regex` 1 | The expression that an answer to a form has to fit, checked before it is sent as on the page. GPUI brings the same version | MIT or Apache-2.0 |
+| `brotli-decompressor` 5 | Bounded decompression of Desktop's local Office importer, already used by the PDF viewer | BSD-3-Clause or MIT |
+| [Univer Exchange Import 1.7.0](https://github.com/dream-num/univer-exchange-import/releases/tag/v1.7.0) | The native importer linked into the signed Desktop component only. Release archives are build inputs. | [DreamNum binary terms](https://github.com/dream-num/univer-exchange-import/blob/v1.7.0/LICENSE-BINARY) for the library, Apache-2.0 for headers |
 | `flate2` 1.1 | A language's texts, which the workspace sends compressed ([decision 0155](decisions/0155-the-desktop-clients-languages.md)). The `image` crate brought it already | MIT or Apache-2.0 |
 
 The client's `ring`, `semver` and `windows-registry`, which others bring too, check updates and register the client on Windows (Apache-2.0 and ISC; MIT or Apache-2.0). `backtrace` 0.3 finds the places of a crash and `libc` 0.2 the system's own calls (both MIT or Apache-2.0). `winresource` 0.1 (MIT) puts the icon into the program for Windows when it is built. Each package holds the texts of the licenses its programs are made of, in `THIRD-PARTY-LICENSES.txt`. NSIS (zlib) makes the Windows installer in the workflow, and its small runtime is in the installer.

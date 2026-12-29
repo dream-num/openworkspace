@@ -233,6 +233,49 @@ impl Store {
         });
         found.unwrap_or_default()
     }
+    /// Only signed, content-addressed viewer code can be reused across workspaces.
+    pub fn viewer(&self, digest: &str) -> Option<Vec<u8>> {
+        self.with_answers(|file| {
+            file.query_row(
+                "SELECT value FROM answers WHERE name = ?1 LIMIT 1",
+                [format!("preview.viewer.{digest}")],
+                |row| row.get(0),
+            )
+            .optional()
+        })?
+    }
+
+    /// Protect both complete releases even when many optional languages have been used.
+    pub fn trim_viewers(&self, account: &str, common: &[String]) {
+        self.with_answers(|file| {
+            file.execute(
+                "DELETE FROM answers WHERE rowid IN (SELECT rowid FROM answers WHERE account=?1
+            AND name GLOB 'preview.viewer.*' AND name NOT IN (?2,?3)
+            ORDER BY used DESC,rowid DESC LIMIT -1 OFFSET 17)",
+                params![
+                    account,
+                    common.first().map_or("", String::as_str),
+                    common.get(1).map_or("", String::as_str)
+                ],
+            )
+        });
+    }
+
+    pub fn preview_releases(&self) -> Vec<crate::Release> {
+        self.with_answers(|file| {
+            let mut query = file.prepare(
+                "SELECT value FROM answers WHERE name IN ('preview.release','preview.previous')",
+            )?;
+            let rows = query.query_map([], |row| row.get::<_, Vec<u8>>(0))?;
+            let values = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(values
+                .into_iter()
+                .filter_map(|bytes| serde_json::from_slice(&bytes).ok())
+                .collect())
+        })
+        .unwrap_or_default()
+    }
+
     /// Takes one answer away, as when the person may not read it any more.
     pub fn drop_answer(&self, account: &str, name: &str) {
         self.with_answers(|file| {
@@ -252,9 +295,27 @@ impl Store {
         });
     }
 
+    /// Downloaded preview components have their own lifetime, independent of the HTTP cache.
+    pub fn preview_held(&self) -> u64 {
+        self.with_answers(|file| {
+            file.query_row(
+                "SELECT coalesce(sum(size),0) FROM answers WHERE name GLOB 'preview.*'",
+                [],
+                |row| row.get::<_, i64>(0),
+            )
+        })
+        .unwrap_or(0) as u64
+    }
+    pub fn clear_previews(&self) {
+        self.with_answers(|file| {
+            file.execute("DELETE FROM answers WHERE name GLOB 'preview.*'", [])?;
+            give_back(file)
+        });
+    }
+
     /// How much there is to clear, in bytes.
     pub fn held(&self) -> u64 {
-        let sum = "SELECT coalesce(sum(size), 0) FROM answers WHERE instr(account, ' ') > 0";
+        let sum = "SELECT coalesce(sum(size), 0) FROM answers WHERE instr(account, ' ') > 0 AND name NOT GLOB 'preview.*'";
         let held = self.with_answers(|file| file.query_row(sum, [], |row| row.get::<_, i64>(0)));
         held.unwrap_or(0) as u64
     }
@@ -262,7 +323,10 @@ impl Store {
     /// under an address alone, is small and stays.
     pub fn clear(&self) {
         self.with_answers(|file| {
-            file.execute("DELETE FROM answers WHERE instr(account, ' ') > 0", [])?;
+            file.execute(
+                "DELETE FROM answers WHERE instr(account, ' ') > 0 AND name NOT GLOB 'preview.*'",
+                [],
+            )?;
             give_back(file)
         });
     }
@@ -271,8 +335,10 @@ impl Store {
         let disk = self.0.folder.as_deref().and_then(crate::disk::room);
         self.0.written.store(0, Relaxed);
         self.with_answers(|file| {
-            let mut gone =
-                file.execute("DELETE FROM answers WHERE used < ?1", [now() - KEPT_MS])?;
+            let mut gone = file.execute(
+                "DELETE FROM answers WHERE used < ?1 AND name NOT GLOB 'preview.*'",
+                [now() - KEPT_MS],
+            )?;
             let held = sum(file)?;
             let most = disk.map_or(MOST, |(room, free)| limit(room, free, held));
             if held > most {
@@ -406,9 +472,11 @@ fn on<T>(
 }
 
 fn sum(file: &Connection) -> rusqlite::Result<u64> {
-    file.query_row("SELECT ifnull(sum(size), 0) FROM answers", [], |row| {
-        row.get::<_, i64>(0)
-    })
+    file.query_row(
+        "SELECT ifnull(sum(size), 0) FROM answers WHERE name NOT GLOB 'preview.*'",
+        [],
+        |row| row.get::<_, i64>(0),
+    )
     .map(|size| size as u64)
 }
 
@@ -416,7 +484,7 @@ fn sum(file: &Connection) -> rusqlite::Result<u64> {
 fn make_room(file: &Connection, bytes: u64) -> rusqlite::Result<usize> {
     file.execute(
         "DELETE FROM answers WHERE rowid IN (
-            SELECT rowid FROM (SELECT rowid, sum(size) OVER (ORDER BY used, rowid) - size AS before FROM answers) WHERE before < ?1)",
+            SELECT rowid FROM (SELECT rowid, sum(size) OVER (ORDER BY used, rowid) - size AS before FROM answers WHERE name NOT GLOB 'preview.*') WHERE before < ?1)",
         [bytes as i64],
     )
 }

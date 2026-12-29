@@ -46,6 +46,7 @@
   "link.connect": "Kết nối",
   "link.elsewhere": "Tài liệu này thuộc không gian làm việc tại {address}. Hãy kết nối ứng dụng này với không gian làm việc đó để mở tài liệu.",
   "link.lead": "Một đường liên kết yêu cầu kết nối ứng dụng này. Chỉ tiếp tục nếu đây là tài khoản và không gian làm việc của bạn.",
+  "link.localPreview": "Kết nối với không gian làm việc để xem trước tệp này. Tệp sẽ tự mở sau khi bạn đăng nhập.",
   "link.other": "Tài liệu này thuộc không gian làm việc của bạn tại {address}.",
   "link.switch": "Chuyển và mở",
   "link.title": "Kết nối với không gian làm việc này?",

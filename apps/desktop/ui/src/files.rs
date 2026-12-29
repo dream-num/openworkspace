@@ -9,6 +9,19 @@ use crate::{
 use gpui::{App, Context, PathPromptOptions, Window};
 use std::path::{Path, PathBuf};
 
+/// Installed after sign-in. A local path is never a workspace route or a link from the page.
+pub struct LocalFiles {
+    pub importer: std::sync::Arc<dyn ows_client::gate::local::Importer>,
+    pub show: fn(PathBuf, &mut Window, &mut App),
+}
+impl gpui::Global for LocalFiles {}
+
+pub fn preview(path: PathBuf, window: &mut Window, cx: &mut App) {
+    if let Some(local) = cx.try_global::<LocalFiles>() {
+        (local.show)(path, window, cx);
+    }
+}
+
 /// Asks which files to take. `then` is not called where the person chooses none.
 pub fn choose<V: 'static>(
     many: bool,

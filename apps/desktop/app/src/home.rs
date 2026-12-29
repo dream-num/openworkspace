@@ -8,6 +8,7 @@ use crate::{
 use gpui::{AnyView, App, Context, Entity, Render, Subscription, Window, div, prelude::*};
 use gpui_component::WindowExt;
 use ows_client::{Address, Api, Link, Store, workspaces};
+use ows_computer::preview::Library;
 use ows_computer::{again, reports::Report};
 use ows_shell::{
     Begin, Elsewhere, Ended, Setup, Shell, arrived,
@@ -16,6 +17,7 @@ use ows_shell::{
     report,
 };
 use ows_sync::link::DocumentLink;
+use ows_ui::files::LocalFiles;
 use ows_ui::{
     Paints, Route, Words, Workspace,
     frame::window_bar,
@@ -24,7 +26,7 @@ use ows_ui::{
     said::{Kind, Said},
     work,
 };
-use std::time::Duration;
+use std::{path::PathBuf, sync::Arc, time::Duration};
 
 /// How long the start waits for the workspace before it asks about the last run without one.
 const PATIENCE: Duration = Duration::from_secs(5);
@@ -132,6 +134,8 @@ pub struct Home {
     first: Option<Route>,
     /// A document that was opened before the workspace was.
     document: Option<DocumentLink>,
+    local_files: Vec<PathBuf>,
+    previews: Option<Arc<Library>>,
     _connected: Subscription,
 }
 
@@ -156,6 +160,8 @@ impl Home {
             open: None,
             first: None,
             document: None,
+            local_files: Vec::new(),
+            previews: None,
             _connected,
         }
     }
@@ -207,6 +213,7 @@ impl Home {
                     });
                     this.shell = Some((shell, ended));
                     ows_web::get_editors(window, cx);
+                    this.begin_previews(cx);
                     ows_files::make_ready(window, cx);
                     // Who only looks around on this computer sets nothing up on it. It is offered with the first workspace
                     // they sign in to.
@@ -221,12 +228,14 @@ impl Home {
                             {
                                 shell.update(cx, |shell, cx| shell.go(route, window, cx));
                             }
+                            this.open_files(window, cx);
                             this.ask(window, cx);
                             cx.notify();
                         });
                         (setup, done)
                     });
                     this.ask(window, cx);
+                    this.open_files(window, cx);
                     if let Some(notice) = notice {
                         let text = cx.text(notice);
                         toast_note(text, window, cx);
@@ -266,6 +275,10 @@ impl Home {
     ) -> bool {
         if self.shell.take().is_none() {
             return false;
+        }
+        if let Some(library) = self.previews.take() {
+            library.stop();
+            cx.remove_global::<LocalFiles>();
         }
         if self.setup.take().is_some() {
             cx.remove_global::<AfterSetup>();
@@ -360,6 +373,55 @@ impl Home {
                 });
             }
             Arriving::Document(document) => self.open_document(document, window, cx),
+            Arriving::Office(path) => {
+                self.local_files.push(path);
+                self.open_files(window, cx);
+                cx.notify();
+            }
+        }
+    }
+
+    fn begin_previews(&mut self, cx: &mut Context<Self>) {
+        let here = Workspace::of(cx);
+        if !here.has("office") {
+            return;
+        }
+        let library = Arc::new(Library::for_account(
+            here.api.clone(),
+            self.store.clone(),
+            here.account(),
+        ));
+        self.previews = Some(library.clone());
+        cx.set_global(LocalFiles {
+            importer: library.clone(),
+            show: ows_files::open_local,
+        });
+        let library = Arc::downgrade(&library);
+        cx.spawn(async move |_, cx| {
+            let mut wait = 20;
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_secs(wait))
+                    .await;
+                let Some(service) = library.upgrade() else {
+                    break;
+                };
+                let result = work::apart(move || service.warm()).await;
+                wait = match result {
+                    Ok(Err(ows_client::gate::local::Stage::Offline)) => 30,
+                    Ok(Err(ows_client::gate::local::Stage::Stopped)) | Err(_) => break,
+                    _ => 3600,
+                };
+            }
+        })
+        .detach();
+    }
+
+    fn open_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shell.is_some() && self.setup.is_none() {
+            for path in self.local_files.drain(..) {
+                ows_files::open_local(path, window, cx);
+            }
         }
     }
 
@@ -454,6 +516,14 @@ impl Render for Home {
             .size_full()
             .bg(paint.page)
             .child(window_bar(34., paint.page, paint.on_surface))
+            .when(
+                !self.local_files.is_empty() && self.shell.is_none(),
+                |body| {
+                    body.child(
+                        ows_ui::parts::quiet(cx.text("link.localPreview"), cx).p(gpui::px(12.)),
+                    )
+                },
+            )
             .child(div().flex_1().min_h_0().child(page))
     }
 }

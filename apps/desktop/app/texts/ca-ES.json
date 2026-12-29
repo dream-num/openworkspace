@@ -46,6 +46,7 @@
   "link.connect": "Connecta",
   "link.elsewhere": "Aquest document pertany a l’espai de treball de {address}. Connecta-hi aquesta aplicació per obrir el document.",
   "link.lead": "Un enllaç sol·licita connectar aquesta aplicació. Continua només si el compte i l’espai de treball són teus.",
+  "link.localPreview": "Connecta’t a un espai de treball per previsualitzar el fitxer. S’obrirà quan iniciïs la sessió.",
   "link.other": "Aquest document pertany al teu espai de treball de {address}.",
   "link.switch": "Canvia i obre",
   "link.title": "Vols connectar-te a aquest espai de treball?",

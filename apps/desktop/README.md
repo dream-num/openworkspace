@@ -30,6 +30,12 @@ cd apps/desktop && cargo run -p ows-desktop
 | `ows` against the tests of the command line, in the repository's root | `cargo build -p ows-command` in `apps/desktop`, then `OWS_COMMAND=$PWD/apps/desktop/target/debug/ows node --test apps/cli/src/cli.test.ts` |
 | Licenses, advisories and sources | `cargo deny check licenses advisories bans sources` |
 
+## Preview a local Office file
+
+After signing in, use **Open local file** on the Sheets, Docs or Slides home, drop a file there, or choose Open Workspace in the system's **Open with** menu. The client can read `.xlsx`, `.docx` and `.pptx` files. It leaves the default app and original untouched. Only **Upload to Drive and open** sends the original to the workspace, creating a separate online file.
+
+The first preview needs access to a workspace serving a signed preview release. Once both components are cached, the same account can preview offline even with offline document editing off. Clearing the ordinary cache keeps offline previews available. Clear **Offline Office previews** separately to remove the components until the next preview. Multiple files open two conversions at a time. Opening the same path brings its existing window forward. If the original changes before upload, preview it again to confirm what will be shared. For deployment and the tests with a signed build see [local preview](DESIGN.md#local-office-preview).
+
 ## Packages
 
 ```bash
@@ -47,6 +53,10 @@ A tour that sits in an installed client takes the pictures of an update (`an_ins
 Each release also has the archives of [the workspace on a person's own computer](DESIGN.md#a-workspace-on-this-computer), which [apps/server](../server/README.md) makes. The client looks for them in the project's release. A build of your own names its places with `OWS_DOWNLOADS`, several apart by a space, and takes only what its own key signed.
 
 ## Releases
+
+Merging a root package change into `main` starts Desktop packages and Local workspace packages for all supported targets. A manual run repeats the rehearsal. These builds use temporary keys and never publish. Pair a `desktop-package-<target>` installer with its `desktop-preview-<target>` files from the same run if testing the preview server. Do not distribute rehearsal builds as updates.
+
+For a published release the installer, the separately downloaded native importers and the compressed viewer must use the same signing identity. The desktop job signs the six converters and one viewer in `converter.json`. The server and local workspace take this manifest and its files from `desktop-manifest` before building. A previous compatible cached viewer and importer remain usable when the new manifest is unsupported.
 
 A client takes only updates signed with the key it was built with. Whoever publishes packages, the project or a company with a build of its own, makes that key once:
 

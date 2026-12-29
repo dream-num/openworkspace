@@ -110,7 +110,7 @@ impl WebText {
     fn load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (tell, mut told) = mpsc::unbounded();
         let plan = Plan {
-            address: String::new(),
+            workspace: None,
             lock: Lock::shut(),
             script: None,
             // A letter is written for white paper.

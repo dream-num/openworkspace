@@ -151,11 +151,58 @@ fn send(
     to: &Destination,
     picture: Option<&str>,
     held: bool,
-    mut progress: impl FnMut(u64, u64) -> bool,
+    progress: impl FnMut(u64, u64) -> bool,
 ) -> Answer<Option<Upload>> {
     let unreadable =
         |error: io::Error| CallError::Unreadable(format!("{}: {error}", path.display()));
     let (size, sha256) = sha256(path).map_err(unreadable)?;
+    let file = File::open(path).map_err(unreadable)?;
+    send_reader(api, to, picture, held, progress, (size, sha256), file)
+}
+
+/// Keep the checked bytes until the last part has been sent. Reopening the path
+/// after the check could send a replacement file.
+pub fn upload_preview(
+    api: &Api,
+    path: &Path,
+    expected: &[u8; 32],
+    to: &Destination,
+    progress: impl FnMut(u64, u64) -> bool,
+) -> Result<Option<String>, crate::gate::local::Stage> {
+    use crate::gate::local::{Source, Stage};
+    let source = Source::read(path).map_err(|_| Stage::Changed)?;
+    if &source.digest != expected {
+        return Err(Stage::Changed);
+    }
+    let hash = source
+        .digest
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let info = (source.bytes.len() as u64, hash);
+    send_reader(
+        api,
+        to,
+        None,
+        false,
+        progress,
+        info,
+        io::Cursor::new(source.bytes),
+    )
+    .map(|answer| answer.map(|upload| upload.file_id))
+    .map_err(|_| Stage::Failed)
+}
+
+fn send_reader(
+    api: &Api,
+    to: &Destination,
+    picture: Option<&str>,
+    held: bool,
+    mut progress: impl FnMut(u64, u64) -> bool,
+    (size, sha256): (u64, String),
+    mut file: impl Read + Seek,
+) -> Answer<Option<Upload>> {
+    let unreadable = |error: io::Error| CallError::Unreadable(error.to_string());
     let mut input = serde_json::to_value(to).expect("a destination is plain data");
     input["size"] = size.into();
     input["sha256"] = sha256.into();
@@ -171,7 +218,6 @@ fn send(
     }
     // The address is a path of this workspace, whatever origin it was written with.
     let route = url::Url::parse(&begun.url).map_or(begun.url.clone(), |url| url.path().to_owned());
-    let mut file = File::open(path).map_err(unreadable)?;
     let part = PART.next_multiple_of(begun.part_size.max(1));
     let (mut offset, mut failures) = (begun.offset, 0);
     loop {

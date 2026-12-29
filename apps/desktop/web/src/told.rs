@@ -9,7 +9,7 @@ use std::path::PathBuf;
 pub(crate) struct Plan {
     /// Of the workspace whose page it is: what its files are kept under, where the system lets the client keep them.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-    pub address: String,
+    pub workspace: Option<String>,
     pub lock: Lock,
     /// The client's script. None for a view whose text runs none at all.
     pub script: Option<Script>,

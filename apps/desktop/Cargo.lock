@@ -6528,6 +6528,7 @@ dependencies = [
  "backtrace",
  "base64 0.23.1",
  "block2 0.6.2",
+ "brotli-decompressor",
  "futures-util",
  "getrandom 0.4.4",
  "libc",

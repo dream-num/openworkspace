@@ -11,6 +11,7 @@ pub enum Arriving {
     /// A workspace for the person to sign in to, as the page hands it to somebody who has just installed the client.
     Workspace(Address),
     Document(DocumentLink),
+    Office(PathBuf),
 }
 
 impl Arriving {
@@ -25,6 +26,9 @@ impl Arriving {
         let path = path(words)?;
         let about = path.metadata().ok()?;
         let name = path.file_name()?.to_str()?;
+        if about.is_file() && ows_client::gate::local::kind(&path).is_some() {
+            return Some(Self::Office(path));
+        }
         if !about.is_file() || !may_be(name, about.len()) {
             return None;
         }
@@ -35,7 +39,7 @@ impl Arriving {
     pub fn words(argument: String) -> Option<String> {
         match Self::read(&argument)? {
             Self::Link(_) | Self::Workspace(_) => Some(argument),
-            Self::Document(_) => Some(
+            Self::Office(_) | Self::Document(_) => Some(
                 std::path::absolute(path(&argument)?)
                     .ok()?
                     .to_str()?
@@ -46,7 +50,12 @@ impl Arriving {
 }
 
 fn path(words: &str) -> Option<PathBuf> {
+    // A file handed over by the shell must never initiate access to a network share.
+    if words.starts_with(r"\\") || words.starts_with("//") {
+        return None;
+    }
     match Url::parse(words) {
+        Ok(url) if url.scheme() == "file" && url.host_str().is_some() => None,
         Ok(url) if url.scheme() == "file" => url.to_file_path().ok(),
         // `C:\Work` reads as an address too.
         _ => (!words.is_empty()).then(|| PathBuf::from(words)),
@@ -72,6 +81,27 @@ mod tests {
             "?server=https%3A%2F%2Fa&server=b",
         ] {
             assert!(Arriving::read(&format!("open-workspace://workspace{other}")).is_none());
+        }
+    }
+
+    #[test]
+    fn local_office_open_requests_do_not_treat_remote_urls_as_files() {
+        let file = std::env::temp_dir().join(format!("ows open {}.XLSX", ows_client::new_id()));
+        std::fs::write(&file, b"content is read only after sign in").unwrap();
+        for words in [
+            file.to_str().unwrap().to_owned(),
+            Url::from_file_path(&file).unwrap().to_string(),
+        ] {
+            assert!(matches!(Arriving::read(&words), Some(Arriving::Office(path)) if path == file));
+            assert_eq!(Arriving::words(words).as_deref(), file.to_str());
+        }
+        std::fs::remove_file(file).unwrap();
+        for words in [
+            "file://remote/share/test.xlsx",
+            "//remote/test.docx",
+            r"\\remote\test.pptx",
+        ] {
+            assert!(path(words).is_none());
         }
     }
 

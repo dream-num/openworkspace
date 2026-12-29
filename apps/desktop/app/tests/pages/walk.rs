@@ -341,10 +341,95 @@ async fn opening(stages: &Stages) {
     client.close();
 }
 
+/// Pass a real Office fixture and a workspace serving a test-signed preview bundle.
+/// A second window must draw the same document with no connection to that workspace.
+async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
+    use ows_computer::preview::Library;
+    use ows_ui::files::{LocalFiles, preview};
+    let language = match std::env::var("OWS_LANGUAGE").as_deref() {
+        Ok("en") => Language::English,
+        _ => Language::Chinese,
+    };
+    let client = stages
+        .shell("local", "clear:light", language, (1152., 760.), apps::all())
+        .await;
+    let folder = std::env::temp_dir().join(ows_client::new_id());
+    let store = ows_client::Store::open(&folder).unwrap();
+    let api = client.update(|_, cx| Workspace::of(cx).api.clone());
+    for (step, service) in [("first", api.clone()), ("cached", api.left())] {
+        client.update(|window, cx| {
+            let library = Library::for_account(service, store.clone(), "test reader".into());
+            cx.set_global(LocalFiles {
+                importer: std::sync::Arc::new(library),
+                show: ows_files::open_local,
+            });
+            preview(sample.clone(), window, cx);
+            preview(sample.clone(), window, cx);
+        });
+        let route = client
+            .until("local viewer", async || {
+                client
+                    .places()
+                    .into_iter()
+                    .find(|place| place.part(0) == Some("local-file"))
+            })
+            .await;
+        let file = client.turn_to(&route).await;
+        file.wait("local-preview").await;
+        assert_eq!(client.windows(), 1, "the same file reuses its window");
+        let page = file.page().await;
+        page.wait("document.querySelector('main[data-state=ready] canvas')")
+            .await;
+        assert_eq!(page.run("return location.hostname").await, "127.0.0.1");
+        assert_eq!(page.run("return document.cookie").await, "");
+        let external = page
+            .run(
+                "return performance.getEntriesByType('resource')\
+            .filter(r => r.name.startsWith('http') && new URL(r.name).origin !== location.origin)\
+            .map(r => r.name).join(',')",
+            )
+            .await;
+        assert_eq!(external, "");
+        file.pass(Duration::from_millis(350)).await;
+        file.shot(step).await;
+        let pages = page
+            .run("return document.querySelector('#root > main > footer span')?.textContent || ''")
+            .await;
+        if !pages.is_empty() {
+            page.run("document.querySelector('#root > main > footer button:last-child').click(); return 'next'")
+                .await;
+            page.wait(
+                "document.querySelector('#root > main > footer button:first-child:not(:disabled)')",
+            )
+            .await;
+            assert_ne!(
+                page.run("return document.querySelector('#root > main > footer span').textContent")
+                    .await,
+                pages
+            );
+        }
+        file.press_close();
+        client
+            .until("the preview closed", async || {
+                (client.windows() == 0).then_some(())
+            })
+            .await;
+    }
+    client.close();
+    drop(store);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 pub fn main() {
     let asked: Vec<_> = std::env::args().skip(1).collect();
     let asked = move |name: &str| asked.is_empty() || asked.iter().any(|one| one == name);
     play(async move |stages| {
+        if asked("local-preview")
+            && let Some(sample) = std::env::var_os("OWS_PREVIEW_SAMPLE")
+        {
+            local_preview(stages, sample.into()).await;
+            println!("local-preview ... ok");
+        }
         if asked("leaving") {
             leaving(stages).await;
             println!("leaving ... ok");
