@@ -71,6 +71,7 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
   const add = sql(
     `INSERT INTO notifications (${notificationColumns}) VALUES (${marks(notificationColumnCount)}) ON CONFLICT (workspace_id, user_id, notification_key) DO NOTHING`,
   );
+  const refresh = sql("UPDATE notifications SET notification_key = ?, title = ? WHERE workspace_id = ? AND id = ?");
   const get = sql("SELECT * FROM notifications WHERE workspace_id = ? AND id = ?");
   const unread = sql(
     "SELECT COUNT(*) AS n FROM notifications WHERE workspace_id = ? AND user_id = ? AND read_at IS NULL AND listed = 1",
@@ -194,6 +195,7 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
     database,
     {
       add: (entry) => add.run(...notificationValues(entry)).changes === 1,
+      refresh: (workspace, id, key, title) => void refresh.run(key, JSON.stringify(title), workspace, id),
       get: (workspace, id) => {
         const row = get.get(workspace, id) as NotificationRow | undefined;
         return row && notificationRow(row);
@@ -396,7 +398,7 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
           ).all(...values) as AttentionItemRow[]
         ).map(attentionItemFromRow);
       },
-      listEscalationCandidates: (workspace, nowMs, limit = 500) => {
+      listEscalationCandidates: (workspace, nowMs, limit = 500, after) => {
         const where = [
           "((a.level = 'P0' AND a.state IN ('new', 'presented', 'seen') AND a.escalated_count < 2 AND a.on_behalf_of_user_id IS NULL) OR (a.state = 'snoozed' AND a.snooze_until IS NOT NULL AND a.snooze_until <= ?) OR (a.state IN ('new', 'presented', 'seen', 'snoozed') AND n.expires_at IS NOT NULL AND n.expires_at <= ?))",
         ];
@@ -404,6 +406,10 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
         if (workspace) {
           where.unshift("a.workspace_id = ?");
           values.unshift(workspace);
+        }
+        if (after) {
+          where.push("(a.created_at, a.id) > (?, ?)");
+          values.push(after.createdAt, after.id);
         }
         return (
           sql(

@@ -59,6 +59,14 @@ export function memoryNotifications(): NotificationsRepository {
       state.notifications.push(copy(notification));
       return true;
     },
+    async refresh(workspace, id, key, title) {
+      const entry = state.notifications.find((row) => row.workspace === workspace && row.id === id);
+      if (!entry) return;
+      if (of(workspace, entry.user).some((row) => row.id !== id && row.key === key))
+        throw new Error("Duplicate notification key");
+      entry.key = key;
+      entry.title = copy(title);
+    },
     async get(workspace, id) {
       const found = state.notifications.find((entry) => entry.workspace === workspace && entry.id === id);
       return found && copy(found);
@@ -322,11 +330,16 @@ export function memoryNotifications(): NotificationsRepository {
       rows.sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
       return (filter.limit ? rows.slice(0, filter.limit) : rows).map(copy);
     },
-    async listEscalationCandidates(workspace, nowMs, limit = 500) {
+    async listEscalationCandidates(workspace, nowMs, limit = 500, after) {
       const notifByKey = new Map(state.notifications.map((n) => [`${n.workspace}\0${n.id}`, n]));
       return state.attentionItems
         .filter((entry) => {
           if (workspace && entry.workspaceId !== workspace) return false;
+          if (
+            after &&
+            (entry.createdAt < after.createdAt || (entry.createdAt === after.createdAt && entry.id <= after.id))
+          )
+            return false;
           const isOpenP0 =
             entry.level === "P0" &&
             (entry.state === "new" || entry.state === "presented" || entry.state === "seen") &&

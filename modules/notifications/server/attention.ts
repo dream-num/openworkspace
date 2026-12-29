@@ -247,6 +247,7 @@ export interface AttentionEngineOptions {
 }
 
 export interface AttentionEngine {
+  hasStaleTaskAction(item: StoredAttentionItem): boolean;
   paused(workspace: string, userId: string, at: number): Promise<boolean>;
   registerKinds(kinds: readonly AttentionKindDeclaration[]): void;
   declaredKinds(): AttentionKindDeclaration[];
@@ -447,7 +448,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     return Boolean(decl?.defaultActions?.includes(capability));
   }
 
-  function verifiedActionsForPropagation(item: StoredAttentionItem): AttentionAction[] {
+  function verifiedActions(item: StoredAttentionItem): AttentionAction[] {
     return parseJson<AttentionAction[]>(item.actionsJson, []).filter((action) => {
       if (action.capability === "notifications.attention.act") return true;
       return (
@@ -455,6 +456,30 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         verifyAttentionAction(item.workspaceId, item.id, action)
       );
     });
+  }
+
+  function hasStaleTaskAction(item: StoredAttentionItem, actions?: AttentionAction[]): boolean {
+    return (
+      item.kind === "todos.task.due" && item.actionsJson !== "[]" && (actions ?? verifiedActions(item)).length === 0
+    );
+  }
+
+  // Stale actions still belong in the inbox but must not fill the worker's entire batch.
+  async function* escalationCandidates(workspace: string | undefined, at: number) {
+    let after: StoredAttentionItem | undefined;
+    let remaining = 500;
+    while (remaining > 0) {
+      const items = await repository.listEscalationCandidates(workspace, at, 500, after);
+      for (const item of items) {
+        const notice = await repository.get(item.workspaceId, item.id);
+        const expired = notice?.expiresAt !== undefined && notice.expiresAt <= at;
+        if (!expired && item.state !== "snoozed" && hasStaleTaskAction(item)) continue;
+        yield { item, notice, expired };
+        if (--remaining === 0) return;
+      }
+      if (items.length < 500) return;
+      after = items.at(-1);
+    }
   }
 
   /** What stands beside an item, for a colleague who takes it over and may read another language. */
@@ -790,7 +815,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           ...(n.readAt !== undefined ? { readAt: n.readAt } : {}),
         };
       }
-      const actions = parseJson<AttentionAction[]>(item.actionsJson, []);
+      // A stored action may predate a key change. Keep the safe app link available for manual review.
+      const actions = verifiedActions(item);
+      const stale = hasStaleTaskAction(item, actions);
       const facts = parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined);
       const evidence = parseJson<AttentionEvidence[]>(item.evidenceJson, []).map((ev) => {
         const safeLink = safeAttentionHref(ev.link);
@@ -833,7 +860,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         evidence,
         ...(effect ? { effect } : {}),
         secondLevelLinks,
-        canUndo: item.canUndo,
+        canUndo: !stale && item.canUndo,
         ...(provenance ? { provenance } : {}),
         escalatedCount: item.escalatedCount,
         ...(item.lastEscalatedAt !== undefined ? { lastEscalatedAt: item.lastEscalatedAt } : {}),
@@ -855,7 +882,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         ...(item.openedAt !== undefined ? { openedAt: item.openedAt } : {}),
         ...(item.presentedAt !== undefined ? { presentedAt: item.presentedAt } : {}),
         ...(item.collapsedAt !== undefined ? { collapsedAt: item.collapsedAt } : {}),
-        ...(item.popupSuppressed ? { popupSuppressed: true } : {}),
+        ...(item.popupSuppressed || stale ? { popupSuppressed: true } : {}),
         ...(n?.readAt !== undefined ? { readAt: n.readAt } : {}),
         at: n?.at ?? item.createdAt,
         updatedAt: item.updatedAt,
@@ -941,6 +968,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     },
 
     paused,
+    hasStaleTaskAction,
     async prepareForNotification(workspace, recipients, request, at) {
       const p0DailyCap =
         (await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(workspace)).catch(() => undefined)) ??
@@ -1222,7 +1250,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (!created.delegatedTo) return;
       const { userId: delegateId, onBehalfOf } = created.delegatedTo;
       if (!(await isEligibleDelegate(notification.workspace, delegateId, onBehalfOf, notification.actor?.id))) return;
-      const trustedActions = verifiedActionsForPropagation(created.item);
+      const trustedActions = verifiedActions(created.item);
       try {
         // The reason is written again: the colleague who takes over may read another language.
         const own = request.attention?.levelReason;
@@ -1418,7 +1446,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
       // Filter eligible items (unsnoozed or snooze expired, not collapsed already, not muted, not P3, not popupSuppressed).
       const eligible = openItems.filter((item) => {
-        if (item.popupSuppressed) return false;
+        if (item.popupSuppressed || hasStaleTaskAction(item)) return false;
         if (item.level === "P3") return false;
         if (muted.has(item.kind) && item.level !== "P0") return false;
         if (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at) return false;
@@ -1727,7 +1755,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const delegateUserId = input.delegateUserId!;
         if (!origNotif) throw new WorkspaceError("not_found", "No such attention item of yours.");
         await options.assertCanHandOver(context, origNotif, delegateUserId, item.kind);
-        const trustedActions = verifiedActionsForPropagation(item);
+        const trustedActions = verifiedActions(item);
 
         // Atomically claim the transition before creating the delegated notification so concurrent calls cannot double-hand-over.
         const claimed = await repository.atomically(async (store) => {
@@ -2336,7 +2364,6 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
     async sweepEscalations(workspace) {
       const at = now();
-      const candidates = await repository.listEscalationCandidates(workspace, at, 500);
       let repushed = 0;
       let escalatedToDelegate = 0;
       let wokenFromSnooze = 0;
@@ -2354,13 +2381,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         return active;
       };
 
-      for (const item of candidates) {
+      for await (const { item, notice: notif, expired: expiredNotice } of escalationCandidates(workspace, at)) {
         const ctx = systemContext(item.workspaceId);
         const itemDeptId = await departmentOfUser(item.workspaceId, item.userId);
 
         // 1. Check expiry on underlying notification first so expired snoozed items don't briefly wake up.
-        const notif = await repository.get(item.workspaceId, item.id);
-        if (notif?.expiresAt !== undefined && notif.expiresAt <= at) {
+        if (expiredNotice) {
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
             if (!current || !isAttentionTodo(current.state)) return false;
@@ -2522,7 +2548,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           }
           if (!delegateId) continue;
 
-          const trustedActions = verifiedActionsForPropagation(item);
+          const trustedActions = verifiedActions(item);
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
             if (!current || current.escalatedCount !== 1 || !isAttentionTodo(current.state) || current.onBehalfOfUserId)
