@@ -50,7 +50,7 @@ pub fn draw(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> AnyEle
             .text_size(px(13.))
             .text_color(paint.on_surface_variant)
             .child("\u{25e6}")
-            .child(div().flex_1().min_w_0().child(fact))
+            .child(div().flex_1().min_w_0().says(fact))
     });
     let facts: Vec<_> = facts.collect();
     let facts = (!facts.is_empty()).then(|| column().children(facts));

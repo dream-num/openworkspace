@@ -387,7 +387,7 @@ impl RhythmTile {
                 .into_any_element()
         };
         body(&self.frame, tints, false)
-            .flex_row()
+            .along()
             .gap(u(gap))
             .child(map)
             .child(beside)

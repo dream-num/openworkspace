@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{
     button::ButtonVariants,
-    input::{Input, InputEvent, InputState},
+    input::{InputEvent, InputState},
     scroll::ScrollableElement,
 };
 use jiff::civil::Date;
@@ -31,7 +31,7 @@ use ows_ui::{
     cited::Answered,
     loading::Bar,
     open,
-    parts::{button, column, heading, main_head, measured, row, symbol},
+    parts::{bare_input, button, column, heading, main_head, measured, row, symbol},
     passage::{FILE, Passage},
     pick::{Chosen, People},
     pieces::page,
@@ -518,7 +518,7 @@ impl Search {
         let paint = cx.paint();
         let focused = self.field.focus_handle(cx).contains_focused(window, cx);
         let ring = BoxShadow::new(px(0.), px(0.), paint.focus_ring.opacity(0.26));
-        let words = Input::new(&self.field)
+        let words = bare_input(&self.field, cx)
             .appearance(false)
             .bordered(false)
             .cleanable(true);

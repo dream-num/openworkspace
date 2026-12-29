@@ -311,12 +311,12 @@ impl Render for Highlight {
                 .text_color(paint.primary)
                 .font_weight(MEDIUM)
                 .hover(|author| author.underline())
-                .child(author)
+                .says(author)
                 .on_click(move |_, window, cx| open_link(&to, window, cx));
             column()
                 .gap(px(2.))
                 .child(author)
-                .child(SharedString::from(&item.excerpt))
+                .says(SharedString::from(&item.excerpt))
         });
         let items = column().gap(px(6.)).children(items);
         let makes = self.notice.highlight_revision.is_some();

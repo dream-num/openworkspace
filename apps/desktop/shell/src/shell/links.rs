@@ -36,7 +36,7 @@ impl Shell {
             .text_size(px(15.))
             .font_weight(FontWeight::BOLD)
             .says(title);
-        let cards = div().grid().grid_cols(columns).gap(px(12.)).children(cards);
+        let cards = div().tiles(columns, cards).gap(px(12.));
         Some(column().gap(px(10.)).child(title).child(cards))
     }
 
@@ -62,7 +62,7 @@ impl Shell {
         let name = format!("link {label}");
         card(cx)
             .id(("link", at))
-            .flex_row()
+            .along()
             .items_center()
             .role(Role::Link)
             .aria_label(label.clone())

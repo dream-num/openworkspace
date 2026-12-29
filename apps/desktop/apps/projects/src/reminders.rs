@@ -97,7 +97,7 @@ impl Reminders {
             .flex_1()
             .min_w_0()
             .font_weight(MEDIUM)
-            .child(watch.condition_summary.clone());
+            .says(watch.condition_summary.clone());
         let top = row()
             .items_start()
             .gap(px(12.))

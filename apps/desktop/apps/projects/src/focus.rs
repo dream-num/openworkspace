@@ -362,7 +362,7 @@ impl Review {
         let load = column()
             .min_w_0()
             .gap(px(5.))
-            .child(div().font_weight(FontWeight::BOLD).child(hours))
+            .child(div().font_weight(FontWeight::BOLD).says(hours))
             .child(bar(one.planned_minutes as f32 / most as f32, cx))
             .child(small(more, cx));
         let opens = id.map(|id| {

@@ -142,13 +142,13 @@ impl Designer {
             row()
                 .items_baseline()
                 .gap(px(4.))
-                .child(div().w(px(22.)).flex_none().child(format!("{}.", at + 1)))
+                .child(div().w(px(22.)).flex_none().says(format!("{}.", at + 1)))
                 .child(div().font_weight(FontWeight::BOLD).child(self.node_label(
                     super::NODES,
                     node,
                     cx,
                 )))
-                .child(format!("\u{b7} {who}"))
+                .says(format!("\u{b7} {who}"))
         });
         let steps: Vec<_> = steps.collect();
         whole.child(

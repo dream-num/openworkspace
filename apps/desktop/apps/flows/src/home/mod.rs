@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{
     button::ButtonVariants,
-    input::{Enter, InputEvent, InputState, Textarea, TextareaState},
+    input::{Enter, InputEvent, InputState, TextareaState},
 };
 use ows_api::Capability;
 use ows_api::automation::{FlowDraft, TemplateList};
@@ -22,8 +22,8 @@ use ows_ui::{
     CallError, Calls, Loaded, Named, Off, Paints, Sides, Words, Workspace,
     look::over,
     parts::{
-        Waits, Worded, button, column, glyph, icon_button, quiet, resting, row, small_button,
-        symbol, toast_problem, waiting_rows,
+        Waits, Worded, bare_area, button, column, glyph, icon_button, quiet, resting, row,
+        small_button, symbol, toast_problem, waiting_rows,
     },
     pieces::{page, star},
 };
@@ -312,7 +312,7 @@ impl Discover {
                 }
             }))
             .child(
-                Textarea::new(&self.description)
+                bare_area(&self.description, cx)
                     .appearance(false)
                     .text_size(px(16.))
                     .line_height(px(24.))

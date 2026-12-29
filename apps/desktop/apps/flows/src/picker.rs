@@ -400,7 +400,7 @@ impl Picker {
         column()
             .gap(px(8.))
             .py(px(4.))
-            .child(div().grid().grid_cols(4).gap(px(8.)).children(tiles))
+            .child(div().tiles(4, tiles).gap(px(8.)))
             .children(more)
     }
 
@@ -522,7 +522,7 @@ impl Picker {
                 true => across.min(cards.len()) as u16,
                 false => across as u16,
             };
-            let grid = div().grid().grid_cols(across).gap(px(8.)).children(cards);
+            let grid = div().tiles(across, cards).gap(px(8.));
             all = all.child(column().gap(px(8.)).children(title).child(grid));
             at = end;
         }

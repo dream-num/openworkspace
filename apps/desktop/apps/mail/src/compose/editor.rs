@@ -13,12 +13,12 @@ use gpui::{
     px,
 };
 use gpui_component::input::{
-    InlineToken, InputContent, InputEvent, InputState, InputToken, Redo, TextDecoration, Textarea,
+    InlineToken, InputContent, InputEvent, InputState, InputToken, Redo, TextDecoration,
     TextareaState, Undo,
 };
 use ows_ui::{
     Named, Paints, Sides, Words, Workspace, main_key,
-    parts::{column, glyph, icon_button, quiet_cut, row, symbol},
+    parts::{bare_area, column, glyph, icon_button, quiet_cut, row, symbol},
     picture,
 };
 use std::{
@@ -469,7 +469,7 @@ impl Editor {
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pasted = cx.entity().downgrade();
-        let area = Textarea::new(&self.field)
+        let area = bare_area(&self.field, cx)
             .appearance(false)
             .bordered(false)
             .h(gpui::relative(1.))

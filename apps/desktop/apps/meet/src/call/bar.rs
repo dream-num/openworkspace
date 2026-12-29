@@ -510,7 +510,7 @@ impl CallView {
                     .text_size(px(12.))
                     .line_height(px(16.))
                     .font_weight(ows_ui::MEDIUM)
-                    .child(mark)
+                    .says(mark)
             });
             div()
                 .relative()

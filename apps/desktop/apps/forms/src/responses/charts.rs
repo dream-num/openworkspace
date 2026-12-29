@@ -122,7 +122,7 @@ pub fn pie(shares: &[Share], over: Option<usize>, tell: Over, cx: &App) -> Div {
                 .line_height(px(16.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(gpui::white())
-                .child(ows_ui::money::percent(percent, 2))
+                .says(ows_ui::money::percent(percent, 2))
         })
     });
     let on = {

@@ -373,7 +373,7 @@ impl Governance {
                 row()
                     .gap(px(8.))
                     .child(fewer)
-                    .child(div().child(required.to_string()))
+                    .child(div().says(required.to_string()))
                     .child(more),
                 cx,
             ))

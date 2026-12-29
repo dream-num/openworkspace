@@ -24,7 +24,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, MEDIUM, Named, Off, Paints, Words,
+    Calls, MEDIUM, Named, Off, Paints, Sides, Words,
     board::{press, press_first, press_said},
     fields::tick,
     parts::{Parts, area, column, glyph, icon_button, input, row},
@@ -278,7 +278,7 @@ fn draw_step(
     let number = div()
         .flex_none()
         .font_weight(MEDIUM)
-        .child(format!("{}.", at + 1));
+        .says(format!("{}.", at + 1));
     let head = row()
         .w_full()
         .gap(px(4.))
@@ -467,7 +467,7 @@ impl Work for Slide {
                 .lines()
                 .filter(|line| !line.trim().is_empty());
             let says = says.map(|line| {
-                let line = div().flex_1().min_w_0().child(SharedString::from(line));
+                let line = div().flex_1().min_w_0().says(SharedString::from(line));
                 row().items_start().gap(px(8.)).child("•").child(line)
             });
             let told = (!made.slide.notes.is_empty()).then(|| {

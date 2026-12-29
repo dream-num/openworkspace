@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::approvals as api;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words,
+    Answer, Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, card, chip, column, confirm, failed, glyph, heading, main_head, quiet, row,
         small_button, toast, toast_problem, waiting_rows,
@@ -328,7 +328,7 @@ impl Templates {
                                 div()
                                     .min_w_0()
                                     .font_weight(FontWeight::BOLD)
-                                    .child(SharedString::from(name.clone())),
+                                    .says(SharedString::from(name.clone())),
                             )
                             .child(state)
                             .children((!category.is_empty()).then(|| {
@@ -399,7 +399,7 @@ impl Templates {
                                 div()
                                     .min_w_0()
                                     .font_weight(FontWeight::BOLD)
-                                    .child(SharedString::from(name.clone())),
+                                    .says(SharedString::from(name.clone())),
                             )
                             .child(category),
                     )
@@ -453,7 +453,7 @@ impl Templates {
                 column()
                     .gap(px(14.))
                     .child(group_title(cx.text(id)))
-                    .child(div().grid().grid_cols(beside).gap(px(14.)).children(cards))
+                    .child(div().tiles(beside, cards).gap(px(14.)))
             })
         });
         column()

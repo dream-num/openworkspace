@@ -525,7 +525,7 @@ impl Categories {
                                 false => name.text_size(px(16.)).line_height(px(22.)),
                             })
                             .font_weight(ows_ui::MEDIUM)
-                            .child(SharedString::from(category.name.clone())),
+                            .says(SharedString::from(category.name.clone())),
                     )
                     .child(quiet(state, cx).text_size(px(13.))),
             )

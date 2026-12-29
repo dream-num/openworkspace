@@ -129,7 +129,9 @@ impl Recent {
         };
         let words = column()
             .min_w_0()
-            .when(!compact, |words| words.w_1_2().flex_1().min_h_0())
+            .when(!compact, |words| {
+                words.w_1_2().self_to_start().flex_1().min_h_0()
+            })
             .when(compact, |words| words.flex_none())
             .child(
                 titled(name.clone(), 2, frame)
@@ -213,12 +215,10 @@ impl Recent {
         div()
             .flex_1()
             .min_h_0()
-            .grid()
-            .grid_cols(columns)
+            .tiles(columns, pages)
             .grid_rows(1)
             .gap(u(if compact { 10. } else { 16. }))
             .mb(u(if compact { -13. } else { -18. }))
-            .children(pages)
     }
 
     /// A wall, the last one large, and what can be made anew at its end.
@@ -258,11 +258,9 @@ impl Recent {
             return div()
                 .flex_1()
                 .min_h_0()
-                .grid()
-                .grid_cols(2)
+                .tiles(2, cells)
                 .grid_rows(2)
-                .gap(u(gap))
-                .children(cells);
+                .gap(u(gap));
         }
         // The large one is as wide as one and a half of the others, which stand in three columns beside it.
         let side = (self.frame.room().0 - 3. * gap) / 4.55;
@@ -278,14 +276,7 @@ impl Recent {
                 let first = div().flex_none().w(u(side * 1.55)).child(first);
                 first.h_full()
             }))
-            .child(
-                part()
-                    .grid()
-                    .grid_cols(3)
-                    .grid_rows(2)
-                    .gap(u(gap))
-                    .children(cells),
-            )
+            .child(part().tiles(3, cells).grid_rows(2).gap(u(gap)))
     }
 
     /// The kinds of files that can be made.

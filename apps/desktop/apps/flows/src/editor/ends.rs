@@ -224,7 +224,7 @@ fn approve(route: &Value, path: &str, cx: &App) -> Div {
         let to = cx.text_with("flows.paths.copy", &[("names", "".into())]);
         line()
             .mt(px(12.))
-            .child(to.trim().to_owned())
+            .says(to.trim().to_owned())
             .children(copied)
     });
     let warnings = list(&route["warnings"]);

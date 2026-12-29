@@ -41,7 +41,7 @@ impl Contacts {
             div()
                 .text_size(px(12.))
                 .opacity(0.8)
-                .child(number.to_string())
+                .says(number.to_string())
         };
         let pairs = self.pairs.ready().map_or(0, Vec::len);
         let places = [
@@ -243,7 +243,7 @@ impl Contacts {
                 .text_size(px(12.))
                 .opacity(0.8)
                 .group_hover("label", |count| count.opacity(0.))
-                .child(label.contact_count.to_string()),
+                .says(label.contact_count.to_string()),
         )
         .child(menu)
         .on_click(cx.listener(move |this, _, window, cx| {
@@ -294,7 +294,7 @@ impl Contacts {
             .children(many.map(|many| {
                 div()
                     .text_color(paint.on_surface_variant)
-                    .child(many.to_string())
+                    .says(many.to_string())
             }))
             .child(div().flex_1())
             .children((self.place != Place::Fix).then(|| {

@@ -287,7 +287,7 @@ impl Header {
                     texts.map(|text| cx.text(&format!("forms.header.{text}")));
                 row()
                     .gap(px(8.))
-                    .child(least)
+                    .says(least)
                     .child(
                         div()
                             .relative()
@@ -295,7 +295,7 @@ impl Header {
                             .child(Slider::new(slider).horizontal().accessibility_label(label))
                             .named(name),
                     )
-                    .child(most)
+                    .says(most)
             };
         let across =
             (ratio > 3.).then(|| line(&self.across, "across", ["horizontal", "left", "right"], cx));

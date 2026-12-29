@@ -9,16 +9,16 @@ use gpui::{
     Window, div, list, prelude::*, px, relative,
 };
 use gpui_component::{
-    button::ButtonVariants, input::Input, live_region::LiveRegion, menu::DropdownMenu,
-    skeleton::Skeleton, spinner::Spinner,
+    button::ButtonVariants, live_region::LiveRegion, menu::DropdownMenu, skeleton::Skeleton,
+    spinner::Spinner,
 };
 use ows_client::CallError;
 use ows_ui::{
     Named, Paints, Sides, Words, Workspace,
     cut::{Cut, cut_lit},
     parts::{
-        Worded, column, empty, glyph, menu_item, quiet, row, small_button, symbol, tiny_button,
-        tiny_icon_button,
+        Worded, bare_input, column, empty, glyph, menu_item, quiet, row, small_button, symbol,
+        tiny_button, tiny_icon_button,
     },
     passage::marks,
     pieces,
@@ -640,7 +640,7 @@ impl Render for Search {
             )
             .child(
                 div().flex_1().ms(px(-12.)).child(
-                    Input::new(&self.input)
+                    bare_input(&self.input, cx)
                         .appearance(false)
                         .cleanable(true)
                         .aria_label(cx.text("shell.find")),

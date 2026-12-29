@@ -276,7 +276,7 @@ impl Render for Written {
             .named("page-source");
         framed(cx)
             .gap(px(14.))
-            .child(div().font_weight(FontWeight::BOLD).child(self.title(cx)))
+            .child(div().font_weight(FontWeight::BOLD).says(self.title(cx)))
             .child(self.note(cx))
             .child(
                 row()

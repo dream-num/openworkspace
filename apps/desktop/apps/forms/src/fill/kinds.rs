@@ -454,7 +454,7 @@ impl Fill {
                             .bg(paint.surface)
                             .hover(|button| button.border_color(accent)),
                     })
-                    .child(step.to_string())
+                    .says(step.to_string())
                     .on_click(cx.listener(move |this, _, _, cx| this.set(&id, step.into(), cx)))
                     .named(format!("{}: {step}", question.title))
             })
@@ -533,7 +533,7 @@ impl Fill {
                         div()
                             .text_size(px(12.))
                             .text_color(paint.on_surface_variant)
-                            .child(given.to_string()),
+                            .says(given.to_string()),
                     )
                     .child(button)
             })
@@ -733,7 +733,7 @@ impl Fill {
                     part(14., AMOUNT)
                         .text_end()
                         .truncate()
-                        .child(money(sum, currency)),
+                        .says(money(sum, currency)),
                 )
                 .child(div().relative().w(px(END)).flex_none().child(remove))
         });

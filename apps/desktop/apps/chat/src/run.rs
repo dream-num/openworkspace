@@ -321,7 +321,7 @@ impl Run {
                 .gap(px(4.))
                 .ps(px(6.))
                 .child("\u{2022}")
-                .child(one.id.clone())
+                .says(one.id.clone())
                 .child(quiet(one.kind.clone(), cx))
         });
         let read = (!task.read.is_empty()).then(|| column().children(read).into_any_element());

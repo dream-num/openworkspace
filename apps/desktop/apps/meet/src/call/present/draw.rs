@@ -454,7 +454,7 @@ impl Presented {
                     .child(symbol("lock").size(px(14.)))
                     .says(cx.text("meet.present.speakerNotesPrivate")),
             )
-            .child(div().line_height(px(22.)).child(notes))
+            .child(div().line_height(px(22.)).says(notes))
             .named("speaker-notes")
     }
 
@@ -473,7 +473,7 @@ impl Presented {
                         .p(px(10.))
                         .rounded(px(8.))
                         .bg(paint.surface_container_high)
-                        .child(self.title_of(next, cx)),
+                        .says(self.title_of(next, cx)),
                 )
                 .named("next-slide-title"),
         )

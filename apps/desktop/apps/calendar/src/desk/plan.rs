@@ -186,7 +186,7 @@ impl Agenda {
                 place()
                     .when(cx.language().is_low(), Styled::italic)
                     .group_hover(group.clone(), |words| words.opacity(0.))
-                    .child(free),
+                    .says(free),
             )
             .child(
                 place()

@@ -132,7 +132,7 @@ impl Calendar {
                     }
                 })
                 .when(outside, |cell| cell.opacity(0.55))
-                .child(day.day().to_string())
+                .says(day.day().to_string())
                 .when(busy, |cell| {
                     cell.child(
                         div()
@@ -245,7 +245,7 @@ impl Calendar {
                                 number.hover(|number| number.bg(paint.state_hover))
                             }
                         })
-                        .child(date.day().to_string()),
+                        .says(date.day().to_string()),
                 )
                 .child(
                     div()
@@ -255,7 +255,7 @@ impl Calendar {
                         } else {
                             paint.on_surface_variant
                         })
-                        .child(format!(
+                        .says(format!(
                             "{} \u{b7} {}",
                             clock.month_of(date, false),
                             clock.weekday(date.weekday(), false)

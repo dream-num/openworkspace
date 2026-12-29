@@ -233,7 +233,7 @@ impl Reader<'_> {
                     .rating_max
                     .or(field.validation.max.map(|most| most as i64))
                     .unwrap_or(5);
-                div().child(format!("{given} / {most}")).into_any_element()
+                div().says(format!("{given} / {most}")).into_any_element()
             }
             (_, Value::String(text)) => match reference(text) {
                 Some(id) => self.draw_reference(id, cx),
@@ -279,7 +279,7 @@ impl Reader<'_> {
             (_, Value::Object(parts)) => {
                 if let Some(amount) = value["amount"].as_f64() {
                     let currency = value["currency"].as_str().or(self.currency());
-                    return div().child(money(amount, currency)).into_any_element();
+                    return div().says(money(amount, currency)).into_any_element();
                 }
                 let said = |value: &Value| match value {
                     Value::Array(all) => all

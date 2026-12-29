@@ -257,6 +257,7 @@ pub fn page(width: f32) -> Div {
     column()
         .w_full()
         .max_w(px(width))
+        .narrower()
         .px(px(16.))
         .pt(px(16.))
         .pb(px(32.))

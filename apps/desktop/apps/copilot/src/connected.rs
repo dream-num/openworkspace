@@ -292,7 +292,7 @@ fn own_key(
         row().gap(px(8.)).child(clear).children(begin)
     });
     block(cx.text("copilot.keys.personal"), None, vec![], cx)
-        .children(bound.map(|bound| div().child(bound)))
+        .children(bound.map(|bound| div().says(bound)))
         .children(reach)
         .children(kept)
         .children((key.mode != "off").then(|| enter(board, key, cx)))

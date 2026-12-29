@@ -722,7 +722,7 @@ impl Desk {
                             .child(
                                 div()
                                     .text_size(px(12.))
-                                    .child(format!("{wide} \u{d7} {high}")),
+                                    .says(format!("{wide} \u{d7} {high}")),
                             )
                             .child(shape(size, columns, cx.paint().on_surface))
                             .named(format!("size {}", size.name()))

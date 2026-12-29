@@ -365,7 +365,7 @@ impl Messages {
                         .text_color(tints.on)
                         .text_size(u(13.))
                         .line_height(u(18.))
-                        .child(line.emojis.clone())
+                        .says(line.emojis.clone())
                 });
                 let id = ("chat-desk-said", at);
                 let leads = line.leads.clone();
@@ -419,8 +419,8 @@ impl Messages {
                 .max_w(u(most))
                 .gap(u(4.))
                 .map(|said| match line.mine {
-                    true => said.items_end(),
-                    false => said.items_start(),
+                    true => said.items_to_end(),
+                    false => said.items_to_start(),
                 })
                 .children(words)
                 .children(cards);

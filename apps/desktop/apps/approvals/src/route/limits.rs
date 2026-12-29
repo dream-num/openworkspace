@@ -458,13 +458,13 @@ impl Limits {
                         column()
                             .min_w_0()
                             .me_auto()
-                            .child(limit.role_name.clone())
+                            .says(limit.role_name.clone())
                             .child(quiet(holders, cx)),
                     )
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(money(sum.amount, Some(&sum.currency))),
+                            .says(money(sum.amount, Some(&sum.currency))),
                     )
                     .child(quiet(source_words(&limit.source, cx), cx))
                     .named(format!("limit {}", limit.role_name))
@@ -689,7 +689,7 @@ impl Limits {
             );
             some(field(cx.text("approvals.delegation.currency"), button, cx))
         } else {
-            row().flex_none().h(px(36.)).child(unit.clone())
+            row().flex_none().h(px(36.)).says(unit.clone())
         };
         let limits = self
             .review

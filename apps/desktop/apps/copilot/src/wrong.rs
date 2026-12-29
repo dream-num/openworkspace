@@ -105,14 +105,14 @@ impl Render for Wrong {
             .min_h(px(32.))
             .px(px(12.))
             .aria_label(send.clone())
-            .child(send)
+            .says(send)
             .on_click(cx.listener(|this, _, _, cx| this.tell(cx)));
         let skip = cx.text("copilot.rating.skip");
         let skip = round("rate-skip", Look::Edged, self.busy, cx)
             .min_h(px(32.))
             .text_color(paint.on_surface_variant)
             .aria_label(skip.clone())
-            .child(skip)
+            .says(skip)
             .on_click(cx.listener(|this, _, _, cx| {
                 if !this.busy {
                     cx.emit(Said::Skipped);

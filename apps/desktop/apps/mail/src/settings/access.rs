@@ -375,7 +375,7 @@ impl Render for Aliases {
                         .when(at == 0, |row| row.border_t_1())
                         .border_b_1()
                         .border_color(line)
-                        .child(div().flex_1().min_w_0().child(one.alias.clone()))
+                        .child(div().flex_1().min_w_0().says(one.alias.clone()))
                         .child(quiet(one.mailbox.clone(), cx))
                 });
                 column()

@@ -12,7 +12,7 @@ use gpui::{
     ElementId, FontFeatures, FontStyle, FontWeight, GlobalElementId, HighlightStyle, Hitbox,
     HitboxBehavior, Hsla, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Role, SharedString,
-    StrikethroughStyle, Styled, Subscription, TextLayout, UnderlineStyle, Window, div, fill,
+    StrikethroughStyle, Styled, Subscription, TextAlign, UnderlineStyle, Window, div, fill, point,
     prelude::*, px,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
@@ -24,6 +24,7 @@ use ows_ui::{
     open_link,
     parts::{column, row},
     people,
+    places::Places,
     who::{self, Card},
 };
 use std::{cell::Cell, ops::Range, rc::Rc};
@@ -441,7 +442,7 @@ impl Element for Words {
     ) -> Hitbox {
         self.styled
             .prepaint(None, inspector, bounds, &mut (), window, cx);
-        let layout = self.styled.layout().clone();
+        let places = (!self.pictures.is_empty()).then(|| Places::of(&self.styled, window));
         let style = window.text_style();
         let emoji = f32::from(style.font_size.to_pixels(window.rem_size())) * WIDE;
         for placed in &self.pictures {
@@ -464,9 +465,11 @@ impl Element for Words {
                     (Some(face.into_any_element()), FACE)
                 }
             };
-            let place = layout.position_for_index(at);
-            if let (Some(mut place), Some(mut picture)) = (place, picture) {
-                place.y += (layout.line_height() - px(size)) / 2.;
+            let place = places.as_ref().and_then(|places| {
+                let place = places.corner(placed.room.clone())?;
+                Some(place + point(px(0.), (places.high() - px(size)) / 2.))
+            });
+            if let (Some(place), Some(mut picture)) = (place, picture) {
                 picture.prepaint_as_root(place, AvailableSpace::min_size(), window, cx);
                 self.drawn.push(picture);
             }
@@ -497,9 +500,9 @@ impl Element for Words {
             let copied: String = parts.map(|part| self.said(part.clone())).collect();
             kept.selection.set_fallback_copy_text(copied, cx);
         }
-        let size = window.text_style().font_size.to_pixels(window.rem_size());
+        let places = Places::of(&self.styled, window);
         for (place, color, beside) in &self.grounds {
-            for ground in rows_of(&layout, &self.text, place.clone(), size) {
+            for ground in places.rows(&self.text, place.clone()) {
                 let ground = ground.extend(Edges {
                     left: px(*beside),
                     right: px(*beside),
@@ -510,7 +513,14 @@ impl Element for Words {
             }
         }
         let color = cx.paint().primary.opacity(0.22);
+        let begins_left = window.text_style().text_align == TextAlign::Left;
         for place in selected.ranges().iter().flatten() {
+            if !begins_left {
+                for lit in places.rows(&self.text, place.clone()) {
+                    window.paint_quad(fill(lit, color));
+                }
+                continue;
+            }
             let ends = (
                 layout.position_for_index(place.start),
                 layout.position_for_index(place.end),
@@ -531,18 +541,20 @@ impl Element for Words {
         }
 
         // A name may be broken over two lines: its card stands under the one the pointer is on.
+        let links = self.links.iter();
+        let rows = links.map(|(place, _)| places.rows(&self.text, place.clone()));
+        let rows: Rc<[_]> = rows.collect();
         let place_of = {
-            let (layout, text, links) = (layout.clone(), self.text.clone(), self.links.clone());
+            let rows = rows.clone();
             Rc::new(move |link: usize, at: Point<Pixels>| {
-                let rows = rows_of(&layout, &text, links[link].0.clone(), size);
-                let on = rows.iter().find(|row| row.contains(&at)).copied();
-                on.or(rows.first().copied()).unwrap_or(bounds)
+                let on = rows[link].iter().find(|row| row.contains(&at)).copied();
+                on.or(rows[link].first().copied()).unwrap_or(bounds)
             })
         };
-        let (links, area) = (self.links.clone(), hitbox.clone());
+        let area = hitbox.clone();
         let link_at = Rc::new(move |position: Point<Pixels>, window: &Window| {
-            let at = layout.index_for_position(position).ok()?;
-            let found = links.iter().position(|(place, _)| place.contains(&at));
+            let is_on = |rows: &Vec<Bounds<Pixels>>| rows.iter().any(|row| row.contains(&position));
+            let found = rows.iter().position(is_on);
             found.filter(|_| area.is_hovered(window))
         });
         if link_at(window.mouse_position(), window).is_some() {
@@ -594,45 +606,6 @@ impl Element for Words {
             }
         });
     }
-}
-
-/// Where a part of a text lies, row by row, without the empty end of a row that was broken in it.
-fn rows_of(
-    layout: &TextLayout,
-    text: &str,
-    place: Range<usize>,
-    size: Pixels,
-) -> Vec<Bounds<Pixels>> {
-    let mut rows: Vec<Bounds<Pixels>> = vec![];
-    let letters = text[place.clone()].char_indices();
-    for (at, letter) in letters.map(|(at, letter)| (place.start + at, letter)) {
-        let next = at + letter.len_utf8();
-        let (Some(from), Some(to)) = (
-            layout.position_for_index(at),
-            layout.position_for_index(next),
-        ) else {
-            continue;
-        };
-        // The last letter of a row has the next one below it: it is as wide as such a letter is.
-        let wide = if letter.is_whitespace() {
-            px(0.)
-        } else {
-            size * if ows_ui::cut::is_broad(letter) {
-                1.
-            } else {
-                0.6
-            }
-        };
-        let right = if to.y == from.y { to.x } else { from.x + wide };
-        match rows.last_mut().filter(|row| row.top() == from.y) {
-            Some(row) => row.size.width = right - row.left(),
-            None => rows.push(Bounds::from_corners(
-                from,
-                Point::new(right, from.y + layout.line_height()),
-            )),
-        }
-    }
-    rows
 }
 
 /// The ground of a selection from one place to another, line by line.

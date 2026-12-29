@@ -15,12 +15,11 @@ use gpui::{
 use gpui_component::{
     Disableable, Sizable,
     button::{Button, ButtonVariants},
-    input::Input,
 };
 use ows_ui::{
     Named, Paints, Sides, Words,
     fields::{Offer, problem, select},
-    parts::{avatar, button, column, glyph, icon_button, quiet, row, symbol},
+    parts::{avatar, bare_input, button, column, glyph, icon_button, quiet, row, symbol},
     people::person,
     tip::Tip,
     who::{self, Card},
@@ -399,7 +398,7 @@ impl Render for Dialer {
                     .w_full()
                     .relative()
                     .child(
-                        Input::new(&self.input)
+                        bare_input(&self.input, cx)
                             .aria_label(cx.text("meet.phone.number"))
                             .appearance(false)
                             .text_align(TextAlign::Center)

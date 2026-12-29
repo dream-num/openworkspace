@@ -115,7 +115,7 @@ impl Published {
                     .bg(paint.surface)
                     .text_color(paint.on_surface)
                     .text_size(px(11.))
-                    .child(this.templates.len().to_string())
+                    .says(this.templates.len().to_string())
             });
             let words = cx.text(&format!("ui.start.{name}"));
             let said = match own {

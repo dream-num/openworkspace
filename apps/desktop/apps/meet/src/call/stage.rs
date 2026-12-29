@@ -523,7 +523,7 @@ impl Stage {
                     div()
                         .text_size(px(32.))
                         .line_height(px(40.))
-                        .child(reaction.emoji),
+                        .says(reaction.emoji),
                 )
                 .children(reaction.sender_name.map(|name| {
                     div()

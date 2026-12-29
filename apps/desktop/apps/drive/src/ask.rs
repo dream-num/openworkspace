@@ -101,7 +101,7 @@ impl Asking {
                 chip(id, Card::person(vote.id, vote.name), 20., cx)
             });
             let progress = cx.text_with("drive.askAccess.quorumProgress", &progress);
-            let progress = div().text_size(px(13.)).font_weight(MEDIUM).child(progress);
+            let progress = div().text_size(px(13.)).font_weight(MEDIUM).says(progress);
             column()
                 .gap(px(8.))
                 .py(px(10.))

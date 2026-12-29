@@ -40,7 +40,7 @@ pub(super) fn mark(sort: &Sort, number: usize, cx: &App) -> AnyElement {
     match sort {
         Sort::MultipleChoice | Sort::MultipleChoiceGrid => place.child(box_of(8.)),
         Sort::Checkboxes | Sort::CheckboxGrid => place.child(box_of(3.)),
-        _ => place.child(format!("{number}.")),
+        _ => place.says(format!("{number}.")),
     }
     .into_any_element()
 }

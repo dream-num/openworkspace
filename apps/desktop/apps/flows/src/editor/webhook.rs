@@ -645,7 +645,7 @@ impl Render for Webhook {
                                 .font_weight(ows_ui::MEDIUM)
                                 .says(cx.text("flows.webhook.policyDisabledTitle")),
                         )
-                        .child(div().child(own)),
+                        .child(div().says(own)),
                 )
         });
         let secret = self.secret.clone().map(|secret| {

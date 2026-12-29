@@ -343,7 +343,7 @@ impl Free {
                     .ms(px(12.))
                     .text_size(px(22.))
                     .line_height(px(28.))
-                    .child(heading(days[0], days[days.len() - 1], cx.clock().format())),
+                    .says(heading(days[0], days[days.len() - 1], cx.clock().format())),
             )
             .child(row().flex_none().ms_auto().children(views))
     }
@@ -376,7 +376,7 @@ impl Render for Free {
                     .text_color(ink)
                     .text_size(px(26.))
                     .font_weight(FontWeight::NORMAL)
-                    .child(day.day().to_string());
+                    .says(day.day().to_string());
                 let weekday = clock.weekday(day.weekday(), false).to_uppercase();
                 column()
                     .flex_1()
@@ -384,7 +384,7 @@ impl Render for Free {
                     .items_center()
                     .gap(px(4.))
                     .when(on, |name| name.text_color(paint.primary))
-                    .child(weekday)
+                    .says(weekday)
                     .child(number)
                     .children(whole(day).then(|| cx.text("calendar.allDay")))
             })

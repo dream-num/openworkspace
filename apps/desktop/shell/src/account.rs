@@ -181,7 +181,7 @@ fn menu(
             .text_color(paint.on_primary_container)
             .text_size(px(11.))
             .font_weight(ows_ui::MEDIUM)
-            .child(standing.steps.to_string());
+            .says(standing.steps.to_string());
         let label = "shell.account.firstTime";
         line("first-time", "checklist", label, cx)
             .aria_label(format!("{}, {left}", cx.text(label)))

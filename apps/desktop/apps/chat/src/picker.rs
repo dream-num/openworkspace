@@ -19,7 +19,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, Workspace, files,
+    Calls, Loaded, Named, Paints, Sides, Words, Workspace, files,
     parts::{
         Parts, Pressed, Worded, column, glyph, input, quiet, row, small_button, toast_note, waiting,
     },
@@ -298,7 +298,7 @@ impl Picker {
                 .hover(|tab| tab.bg(paint.surface_hover))
                 .aria_label(label.clone())
                 .tip(label)
-                .child(glyph)
+                .says(glyph)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.group = group;
                     this.turn(window, cx);

@@ -300,7 +300,7 @@ impl Watched {
         let paint = cx.paint();
         let error = run.error.as_ref().map(|error| {
             let words = div().min_w_0().text_color(paint.error);
-            words.child(failure(error, cx))
+            words.says(failure(error, cx))
         });
         let why = run.reason.clone().filter(|_| run.state == "waiting");
         let why = why.map(|why| div().min_w_0().text_size(px(12.)).says(why));
@@ -423,7 +423,7 @@ impl Watched {
         let failure =
             step.error.as_ref().map(|error| {
                 box_(paint.error_container, paint.on_error_container)
-                    .child(div().font_weight(ows_ui::MEDIUM).child(failure(error, cx)))
+                    .child(div().font_weight(ows_ui::MEDIUM).says(failure(error, cx)))
                     .child(words::failure(
                         &error.code,
                         error.detail.as_deref(),

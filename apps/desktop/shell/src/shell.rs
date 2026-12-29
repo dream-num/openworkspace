@@ -1035,7 +1035,7 @@ impl Shell {
                     let card = card(cx)
                         .id(id)
                         .group(id)
-                        .flex_row()
+                        .along()
                         .items_center()
                         .role(Role::Button)
                         .aria_label(name.clone())
@@ -1087,7 +1087,7 @@ impl Shell {
                             .font_weight(FontWeight::BOLD)
                             .says(cx.text(title)),
                     )
-                    .child(div().grid().grid_cols(columns).gap(px(12.)).children(cards))
+                    .child(div().tiles(columns, cards).gap(px(12.)))
             })
         });
         let groups: Vec<_> = groups.flatten().collect();

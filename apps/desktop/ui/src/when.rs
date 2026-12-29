@@ -4,6 +4,7 @@
 pub use crate::formats::Form;
 use crate::{
     Workspace,
+    flow::led,
     formats::{self, Format, Wide},
     texts::Language,
 };
@@ -73,7 +74,7 @@ impl Clock {
     }
     /// A date in one of the forms there are.
     pub fn say(&self, date: Date, form: Form) -> String {
-        self.format().date(date, form)
+        led(self.format().date(date, form))
     }
     /// A form of a date, or the other one where its year is not this one.
     fn say_with_year(&self, date: Date, form: Form, with_year: Form) -> String {
@@ -93,7 +94,7 @@ impl Clock {
     /// time at another's place so.
     pub fn told(&self, time: &ZonedDateTime) -> String {
         let format = self.format();
-        format.even_time(time.time(), format.twelve)
+        led(format.even_time(time.time(), format.twelve))
     }
 
     /// `Dec 23, 2026`, with its year whichever it is.
@@ -183,24 +184,24 @@ impl Clock {
 
     /// A time of the day where no date is meant: `9:30 AM`, or `9:30`.
     pub fn time_as(&self, time: Time) -> String {
-        self.format().time(time, self.twelve_hours)
+        led(self.format().time(time, self.twelve_hours))
     }
     /// The same with two figures for every hour of a day of 24.
     pub fn even_time(&self, time: Time) -> String {
-        self.format().even_time(time, self.twelve_hours)
+        led(self.format().even_time(time, self.twelve_hours))
     }
     /// `9:30 – 10:30 AM`, `09:30 – 10:30`. The page's format writes both hours of a day of 24 with two figures in a
     /// span, and an hour alone as it is said.
     pub fn times(&self, start: Time, end: Time) -> String {
-        self.format().times(start, end, self.twelve_hours)
+        led(self.format().times(start, end, self.twelve_hours))
     }
     /// An hour beside a day's grid: `9 AM`, `09:00`.
     pub fn hour(&self, hour: i8) -> String {
-        self.format().hour(hour, self.twelve_hours)
+        led(self.format().hour(hour, self.twelve_hours))
     }
     /// A date and a time that are written already, beside each other: `Dec 23, 9:46 PM`.
     pub fn beside(&self, date: &str, time: &str) -> String {
-        self.format().beside(date, time)
+        led(self.format().beside(date, time))
     }
 
     /// When something is, in one line: its day and its times, or both days where it ends on another.
@@ -240,7 +241,7 @@ impl Clock {
     pub fn exact(&self, ms: i64) -> String {
         let time = self.at(ms);
         let said = self.format().exact_time(time.time(), self.twelve_hours);
-        self.beside(&self.dated(time.date()), &said)
+        self.beside(&self.dated(time.date()), &led(said))
     }
 }
 

@@ -16,7 +16,7 @@ use gpui::{
 };
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Loaded, Paints, Route, Words,
+    Calls, Loaded, Paints, Route, Sides, Words,
     money::money,
     open, open_link,
     palette::Paint,
@@ -554,9 +554,9 @@ fn draw_asked(item: &HubItem, cx: &App) -> Div {
                 .child(
                     div()
                         .font_weight(gpui::FontWeight::BOLD)
-                        .child(item.title_in(cx)),
+                        .says(item.title_in(cx)),
                 )
-                .child(div().child(facts))
+                .child(div().says(facts))
                 .children(step.map(|step| quiet(step, cx).text_size(px(12.)))),
         )
 }

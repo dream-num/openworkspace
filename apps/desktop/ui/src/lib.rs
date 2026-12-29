@@ -51,6 +51,7 @@ pub mod pick;
 pub mod picture;
 pub mod pieces;
 pub mod place;
+pub mod places;
 pub mod program;
 pub mod prose;
 pub mod quiet;

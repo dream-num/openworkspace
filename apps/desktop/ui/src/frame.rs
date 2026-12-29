@@ -3,9 +3,10 @@
 //! client draws them at the right and the system presses them, and on Linux they stand where the desktop is set to have
 //! them. There the client closes the window itself, and nothing asks it first unless `on_close` was told.
 
+use crate::parts::row;
 use gpui::{
-    App, Bounds, Global, Hsla, Pixels, Styled, Window, WindowDecorations, WindowId, WindowOptions,
-    point, px, size,
+    AnyElement, App, Bounds, Global, Hsla, IntoElement, ParentElement, Pixels, RenderOnce,
+    StyleRefinement, Styled, Window, WindowDecorations, WindowId, WindowOptions, point, px, size,
 };
 use gpui_component::{TitleBar, window_paddings};
 use std::{
@@ -41,7 +42,7 @@ pub fn window_options() -> WindowOptions {
 /// `.occlude()`**: otherwise the press is the bar's too. On Windows the system then takes it to move the window, and the
 /// button hears nothing; everywhere a double click on a button would make the window larger. A tour says where it is
 /// missing.
-pub fn window_bar(height: f32, ground: Hsla, ink: Hsla) -> TitleBar {
+pub fn window_bar(height: f32, ground: Hsla, ink: Hsla) -> WindowBar {
     let bar = TitleBar::new()
         .on_close_window(|_, window, cx| close(window, cx))
         .h(px(height))
@@ -52,7 +53,32 @@ pub fn window_bar(height: f32, ground: Hsla, ink: Hsla) -> TitleBar {
     let bar = gpui::ParentElement::child(bar, crate::tour::handle());
     #[cfg(not(target_os = "macos"))]
     let bar = gpui::ParentElement::child(bar, buttons::Reached);
-    bar
+    let parts = vec![];
+    WindowBar { bar, parts }
+}
+
+/// What stands on it begins where a line of the person's language does. The bar of the components would have its first
+/// part at the left in every language, and in Arabic the name of a file behind its buttons.
+#[derive(IntoElement)]
+pub struct WindowBar {
+    bar: TitleBar,
+    parts: Vec<AnyElement>,
+}
+impl Styled for WindowBar {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.bar.style()
+    }
+}
+impl ParentElement for WindowBar {
+    fn extend(&mut self, parts: impl IntoIterator<Item = AnyElement>) {
+        self.parts.extend(parts);
+    }
+}
+impl RenderOnce for WindowBar {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.bar
+            .child(row().flex_1().min_w_0().h_full().children(self.parts))
+    }
 }
 
 /// The window's buttons once more, over whatever lies on the window. The search and every dialog cover the bar with

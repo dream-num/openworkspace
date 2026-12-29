@@ -155,7 +155,7 @@ impl Render for Parts {
                                     .min_w_0()
                                     .truncate()
                                     .font_weight(gpui::FontWeight::MEDIUM)
-                                    .child(named),
+                                    .says(named),
                             )
                             .child(self.draw_state(at, state, cx)),
                     )

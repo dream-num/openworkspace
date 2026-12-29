@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Div, Img, InteractiveElement, IntoElement, ParentElement, SharedString,
     Stateful, StatefulInteractiveElement, Styled, Window, div, px,
 };
-use ows_ui::picture::picture;
+use ows_ui::{Sides, picture::picture};
 use std::{ops::Range, sync::OnceLock};
 
 pub struct Sticker {
@@ -161,7 +161,7 @@ pub fn emoji(value: &str, size: f32, when: When, window: &mut Window, cx: &mut A
         }
         None => {
             let glyph = SharedString::from(value.to_owned());
-            place.text_size(px(size)).child(glyph).into_any_element()
+            place.text_size(px(size)).says(glyph).into_any_element()
         }
     }
 }

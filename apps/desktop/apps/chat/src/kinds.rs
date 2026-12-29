@@ -209,7 +209,7 @@ pub fn call(post: &Post, notice: &Notice, layout: &Layout, cx: &App) -> AnyEleme
                 .text_size(px(12.))
                 .line_height(px(16.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(caller),
+                .says(caller),
         )
         .child(small(cx.clock().time(post.sent_at).into()))
         .children(lasted.map(small));

@@ -222,7 +222,7 @@ impl Month {
                 .when(day == today, |day| {
                     day.bg(paint.primary).text_color(paint.on_primary)
                 })
-                .child(day.day().to_string());
+                .says(day.day().to_string());
             let due = (deadline == Some(day)).then(|| {
                 let words = cx.text("projects.detail.deadline");
                 let sign = div()
@@ -479,7 +479,7 @@ impl Render for Month {
                         after,
                         cx,
                     ))
-                    .child(div().text_size(px(16.)).font_weight(MEDIUM).child(month))
+                    .child(div().text_size(px(16.)).font_weight(MEDIUM).says(month))
                     .child(div().flex_1())
                     .children(calendar),
             )

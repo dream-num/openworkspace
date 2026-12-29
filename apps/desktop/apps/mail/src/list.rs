@@ -236,7 +236,7 @@ impl Mail {
                     .mx(px(8.))
                     .text_size(px(12.))
                     .text_color(paint.on_surface_muted)
-                    .child(range)
+                    .says(range)
                     .named("range")
             }))
             .child(turn(

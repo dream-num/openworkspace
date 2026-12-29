@@ -212,7 +212,7 @@ impl Speech {
                                 row()
                                     .flex_wrap()
                                     .gap(px(8.))
-                                    .child(div().font_weight(ows_ui::MEDIUM).child(speaker))
+                                    .child(div().font_weight(ows_ui::MEDIUM).says(speaker))
                                     .child(quiet(clock_of(segment.start_ms), cx))
                                     .children(marks),
                             )

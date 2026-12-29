@@ -128,7 +128,7 @@ impl Tasks {
                         div()
                             .flex_none()
                             .text_color(tints.soft)
-                            .child(left.to_string()),
+                            .says(left.to_string()),
                     )
                 })
                 .child(

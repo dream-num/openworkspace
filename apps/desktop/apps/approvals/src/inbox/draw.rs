@@ -195,7 +195,7 @@ impl Inbox {
                 .flex_none()
                 .gap(px(8.))
                 .child(before)
-                .child(number)
+                .says(number)
                 .child(after),
         )
     }
@@ -399,7 +399,7 @@ impl Inbox {
                 .child(
                     div()
                         .font_weight(gpui::FontWeight::BOLD)
-                        .child(format!("{} \u{b7} {number}", item.title)),
+                        .says(format!("{} \u{b7} {number}", item.title)),
                 )
                 .child(stages(progress, true, cx).py(px(8.)))
                 .child(quiet(cx.text("approvals.progress.private"), cx).text_size(px(12.)))
@@ -422,7 +422,7 @@ impl Inbox {
             .line_height(px(22.))
             .font_weight(ows_ui::MEDIUM)
             .hover(|title| title.text_color(paint.primary).underline())
-            .child(div().min_w_0().child(item.title_in(cx)))
+            .child(div().min_w_0().says(item.title_in(cx)))
             .children(elsewhere.map(|sign| sign.flex_none()));
         let what = row()
             .flex_1()

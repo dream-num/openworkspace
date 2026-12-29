@@ -361,14 +361,14 @@ impl Proofread {
                 div()
                     .line_through()
                     .text_color(paint.error)
-                    .child(SharedString::from(&one.original)),
+                    .says(SharedString::from(&one.original)),
             )
             .child("→")
             .child(
                 div()
                     .font_weight(MEDIUM)
                     .text_color(paint.primary)
-                    .child(SharedString::from(&one.replacement)),
+                    .says(SharedString::from(&one.replacement)),
             );
         column()
             .w_full()

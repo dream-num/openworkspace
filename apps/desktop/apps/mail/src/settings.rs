@@ -260,7 +260,7 @@ impl Mail {
                             .text_color(paint.on_surface)
                             .says(address.clone()),
                     )
-                    .child(stands.clone())
+                    .says(stands.clone())
                     .children(last.clone())
                     .named("outside")
             })
@@ -354,7 +354,7 @@ impl Render for UndoTime {
                     let reason = [("reason", reason.into())];
                     column()
                         .gap(px(8.))
-                        .child(inherit)
+                        .says(inherit)
                         .says(cx.text_with("mail.undo.locked", &reason))
                         .into_any_element()
                 } else {

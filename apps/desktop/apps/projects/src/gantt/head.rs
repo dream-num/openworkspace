@@ -57,7 +57,7 @@ impl Gantt {
             .py(px(1.))
             .rounded(px(10.))
             .bg(paint.surface_tonal)
-            .child(self.lines.len().to_string());
+            .says(self.lines.len().to_string());
         let line = || {
             row()
                 .w_full()
@@ -125,7 +125,7 @@ impl Gantt {
                 .when(at == axis.today, |day| {
                     day.bg(paint.primary).text_color(paint.on_primary)
                 })
-                .child(day.day().to_string());
+                .says(day.day().to_string());
             let (line, color) = if begins {
                 (paint.primary, paint.primary)
             } else {
@@ -161,7 +161,7 @@ impl Gantt {
                         .line_height(px(16.))
                         .whitespace_nowrap()
                         .text_color(color)
-                        .child(over),
+                        .says(over),
                 )
                 .child(number);
             let date = short(day, cx);
@@ -420,7 +420,7 @@ impl Gantt {
             "projects.plan.collapse",
             cx,
         );
-        let month = div().text_size(px(16.)).font_weight(MEDIUM).child(month);
+        let month = div().text_size(px(16.)).font_weight(MEDIUM).says(month);
         row()
             .flex_wrap()
             .justify_between()

@@ -178,7 +178,7 @@ impl Sheet for Profile {
                     div()
                         .text_size(px(20.))
                         .line_height(px(28.))
-                        .child(whose(agent, cx)),
+                        .says(whose(agent, cx)),
                 )
                 .child(quiet(cx.text("copilot.agent.intro"), cx)),
         );

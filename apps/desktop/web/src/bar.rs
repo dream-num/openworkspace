@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_component::{
     Sizable,
-    input::{Input, InputEvent, InputState},
+    input::{InputEvent, InputState},
 };
 use ows_ui::{Named, Paints, Sides, Words, parts};
 use std::time::Duration;
@@ -130,7 +130,7 @@ impl Render for Find {
                 div()
                     .relative()
                     .w(px(220.))
-                    .child(Input::new(&self.text).appearance(false).small())
+                    .child(parts::bare_input(&self.text, cx).appearance(false).small())
                     .named("find-text"),
             )
             .children(self.missing.then(|| {

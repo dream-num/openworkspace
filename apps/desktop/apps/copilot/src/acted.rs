@@ -313,7 +313,7 @@ impl Talk {
                     .flex_none()
                     .max_w(relative(0.5))
                     .text_color(ink)
-                    .child(word),
+                    .says(word),
             );
         Some(line.into_any_element())
     }

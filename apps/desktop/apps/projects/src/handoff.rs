@@ -185,7 +185,7 @@ impl Handoff {
                 .flex_wrap()
                 .gap(px(4.))
                 .child(label(words_of(reason)?, cx))
-                .children(bold.then(|| div().font_weight(FontWeight::BOLD).child(named.clone())));
+                .children(bold.then(|| div().font_weight(FontWeight::BOLD).says(named.clone())));
             Some(line.into_any_element())
         });
         let blocking = found.blocking.iter().filter_map(|id| {

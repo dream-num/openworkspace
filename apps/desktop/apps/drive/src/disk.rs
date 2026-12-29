@@ -303,7 +303,7 @@ impl Drive {
                 column()
                     .gap(px(12.))
                     .says(lead.clone())
-                    .child(div().line_height(px(22.)).child(names.clone()))
+                    .child(div().line_height(px(22.)).says(names.clone()))
                     .child(
                         row()
                             .gap(px(8.))

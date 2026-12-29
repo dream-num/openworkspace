@@ -281,7 +281,7 @@ impl Render for Asking {
             .relative()
             .gap(px(12.))
             .children(lead.map(|lead| div().says(lead)))
-            .children(focus.map(|focus| div().child(focus)))
+            .children(focus.map(|focus| div().says(focus)))
             .children(resume.map(|resume| row().child(resume)))
             .child(
                 RadioGroup::vertical("lengths")

@@ -496,7 +496,7 @@ impl Connections {
             } else {
                 names.join(", ")
             };
-            part("flows.connectors.usedBy").child(names)
+            part("flows.connectors.usedBy").says(names)
         });
         framed(cx)
             .child(head)
@@ -508,7 +508,7 @@ impl Connections {
             .when(!shared.is_empty(), |card| {
                 let given = [("names", shared.join(", ").into())];
                 let names = cx.text_with("flows.connectors.organizationToo", &given);
-                card.child(band(cx).child(names))
+                card.child(band(cx).says(names))
             })
             .children(
                 self.checked

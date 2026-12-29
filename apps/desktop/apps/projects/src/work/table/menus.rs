@@ -34,7 +34,7 @@ fn keyed(
                 div()
                     .text_size(px(12.))
                     .text_color(cx.paint().on_surface_variant)
-                    .child(key),
+                    .says(key),
             )
             .named(name)
     })

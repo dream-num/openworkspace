@@ -171,7 +171,7 @@ fn shown(answer: &MailAnswerOutput, cx: &App) -> gpui::AnyElement {
         .ps(px(12.))
         .border_s(px(2.))
         .border_color(cx.paint().primary)
-        .child(SharedString::from(words));
+        .says(SharedString::from(words));
     card(cx)
         .relative()
         .p(px(14.))

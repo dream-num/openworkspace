@@ -211,7 +211,7 @@ impl Render for NetworkCheck {
                     .children(says.map(|says| {
                         div()
                             .text_color(paint.on_surface_variant)
-                            .child(says)
+                            .says(says)
                             .named("network runs")
                     })),
             )

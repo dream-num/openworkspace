@@ -207,8 +207,8 @@ impl Discover {
                 .items_start()
                 .gap(px(4.))
                 .ps(px(4.))
-                .child(format!("{}.", at + 1))
-                .child(div().flex_1().min_w_0().child(step.clone()))
+                .says(format!("{}.", at + 1))
+                .child(div().flex_1().min_w_0().says(step.clone()))
         });
         let steps = open.then(|| {
             column()
@@ -326,9 +326,9 @@ impl Discover {
                     div()
                         .pt(px(8.))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(topic_name(topic, cx)),
+                        .says(topic_name(topic, cx)),
                 )
-                .child(div().grid().grid_cols(across).gap(px(16.)).children(cards))
+                .child(div().tiles(across, cards).gap(px(16.)))
         };
         let mut shown: Vec<_> = groups
             .iter()

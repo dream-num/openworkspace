@@ -10,7 +10,7 @@ use gpui_component::{
 };
 use ows_api::Capability;
 use ows_ui::{
-    Calls, Named, Off, Paints, Route, Words,
+    Calls, Named, Off, Paints, Route, Sides, Words,
     checkbox::Checkbox,
     open,
     parts::{Ask, banner, column, field, input, pointed, row, toast_problem},
@@ -217,7 +217,7 @@ impl Definition {
         if !means.fits() {
             let paint = cx.paint();
             let invalid = cx.text("approvals.definition.invalid");
-            return Some(div().text_color(paint.error).child(invalid).into_any());
+            return Some(div().text_color(paint.error).says(invalid).into_any());
         }
         let ticks = means.states.iter().map(|state| {
             let word = state.clone();

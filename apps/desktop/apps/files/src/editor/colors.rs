@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides,
     parts::{column, row},
     sides,
     tip::Tip,
@@ -184,7 +184,7 @@ impl Render for Colors {
                 .px(px(8.))
                 .rounded(px(4.))
                 .hover(|line| line.bg(paint.state_hover))
-                .child(reset)
+                .says(reset)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(Took::Reset)))
                 .named("color-reset")
         });
@@ -193,7 +193,7 @@ impl Render for Colors {
             .text_size(px(11.))
             .font_weight(FontWeight::BOLD)
             .text_color(paint.on_surface_variant)
-            .child(SharedString::from(self.custom.to_uppercase()));
+            .says(SharedString::from(self.custom.to_uppercase()));
         let field = bare(&self.typed, 13., 20.).aria_label(self.custom.clone());
         let custom = row()
             .h(px(31.))

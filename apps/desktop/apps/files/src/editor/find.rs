@@ -153,7 +153,7 @@ impl Find {
                     .ps(px(20.))
                     .text_size(px(12.))
                     .text_color(end)
-                    .child(path)
+                    .says(path)
             }))
             .when_some(off, |line, why| line.tip(why))
             .on_hover(cx.listener(move |this, over: &bool, _, cx| {

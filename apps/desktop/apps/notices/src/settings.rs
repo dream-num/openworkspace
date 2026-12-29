@@ -479,8 +479,8 @@ impl Settings {
             .named("find-kind")
             .into_any_element();
         let none = none.map(IntoElement::into_any_element);
-        let boxes = div().grid().grid_cols(3).gap_x(px(16.)).gap_y(px(12.));
-        let boxes = boxes.children(boxes_of).into_any_element();
+        let boxes = div().tiles(3, boxes_of).gap_x(px(16.)).gap_y(px(12.));
+        let boxes = boxes.into_any_element();
         part_of(
             "notices.attention.desktopKinds",
             Some("notices.settings.browserHint"),

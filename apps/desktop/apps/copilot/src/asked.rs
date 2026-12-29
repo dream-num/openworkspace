@@ -340,7 +340,7 @@ pub fn words(prompt: &str, run: Option<&Run>, cx: &App) -> AnyElement {
     let paint = cx.paint();
     let names = run.map_or(vec![], |run| names(run, cx));
     let text = match names.is_empty() {
-        true => div().child(prompt.to_owned()),
+        true => div().says(prompt.to_owned()),
         false => told(prompt, &names, cx),
     };
     let spoken = run.is_some_and(|run| run.input.as_deref() == Some("voice"));

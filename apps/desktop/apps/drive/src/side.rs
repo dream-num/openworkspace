@@ -240,7 +240,7 @@ impl Drive {
                                 .bg(if part > 90. { cx.paint().warning } else { ink }),
                         ),
                 )
-                .child(row().text_size(px(12.)).opacity(0.8).child(used))
+                .child(row().text_size(px(12.)).opacity(0.8).says(used))
                 .on_click(cx.listener(|_, _, window, cx| go(&Place::Storage, window, cx)))
                 .named("storage-used")
                 .into_any_element(),

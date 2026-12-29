@@ -136,7 +136,7 @@ impl Chooser {
             .cursor_pointer()
             .hover(move |choice| choice.bg(hover))
             .pressed(paint.focus_ring)
-            .child(div().font_weight(ows_ui::MEDIUM).child(name.clone()))
+            .child(div().font_weight(ows_ui::MEDIUM).says(name.clone()))
             .child(
                 quiet(template.about(cx), cx)
                     .text_size(px(13.))
@@ -204,10 +204,8 @@ impl Chooser {
                 // Fewer than there is room for share the whole width.
                 .child(
                     div()
-                        .grid()
-                        .grid_cols(beside.min(templates.len() as u16))
-                        .gap(px(GAP))
-                        .children(cards),
+                        .tiles(beside.min(templates.len() as u16), cards)
+                        .gap(px(GAP)),
                 )
         });
         let groups: Vec<_> = groups.collect();

@@ -480,7 +480,7 @@ impl Editor {
                     .w(px(44.))
                     .justify_center()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(format!("{zoom}%"))
+                    .says(format!("{zoom}%"))
                     .named("zoom"),
             )
             .child(into.disabled(zoom >= 150).named("zoom-in"))

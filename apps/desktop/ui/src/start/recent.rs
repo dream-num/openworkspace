@@ -333,7 +333,7 @@ pub fn draw_title(
                 .w(px(COLUMN))
                 .font_weight(crate::MEDIUM)
                 .text_color(paint.on_surface_variant)
-                .child(by)
+                .says(by)
         }))
         .child(row().flex_none().gap(px(4.)).children(tools))
 }

@@ -1,11 +1,11 @@
 //! Text others wrote, such as a message's: each part of it may look different, it can be selected across the pieces it
 //! is drawn in, and what it links to can be clicked.
 
-use crate::{Paints, flow::Rich};
+use crate::{Paints, flow::Rich, places::Places};
 use gpui::{
     App, Bounds, CursorStyle, DispatchPhase, Element, ElementId, GlobalElementId, HighlightStyle,
     Hitbox, HitboxBehavior, InspectorElementId, LayoutId, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, SharedString, Subscription, TextLayout, Window, fill,
+    MouseUpEvent, Pixels, Point, SharedString, Subscription, TextAlign, TextLayout, Window, fill,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
 use std::{cell::Cell, ops::Range, rc::Rc};
@@ -148,31 +148,49 @@ impl Element for Prose {
         let run = TextSelectionRun::new(self.text.clone(), layout.clone(), bounds);
         let selected = kept.selection.update_runs(&[run], cx);
         let color = cx.paint().primary.opacity(0.22);
+        let begins_left = window.text_style().text_align == TextAlign::Left;
+        let has_links = !self.links.is_empty();
+        let places = (has_links || !begins_left).then(|| Places::of(&self.styled, window));
         for place in selected.ranges().iter().flatten() {
-            for lit in lines(place, &layout, bounds) {
+            let lit = match &places {
+                Some(places) if !begins_left => places.rows(&self.text, place.clone()),
+                _ => lines(place, &layout, bounds),
+            };
+            for lit in lit {
                 window.paint_quad(fill(lit, color));
             }
         }
         self.styled
             .paint(None, inspector, bounds, &mut (), &mut (), window, cx);
-        #[cfg(feature = "testing")]
-        for (place, _) in self.links.iter() {
-            if let Some(first) = lines(place, &layout, bounds).into_iter().next() {
-                crate::tour::stands(format!("link {}", &self.text[place.clone()]), first, window);
+        if let Some(places) = places.filter(|_| has_links) {
+            let links = self.links.iter();
+            let rows = links.map(|(place, _)| places.rows(&self.text, place.clone()));
+            let rows: Vec<_> = rows.collect();
+            #[cfg(feature = "testing")]
+            for ((place, _), rows) in self.links.iter().zip(&rows) {
+                if let Some(first) = rows.first() {
+                    let name = format!("link {}", &self.text[place.clone()]);
+                    crate::tour::stands(name, *first, window);
+                }
             }
-        }
-        if !self.links.is_empty() {
-            self.listen(layout, kept, hitbox, window);
+            self.listen(rows, kept, hitbox, window);
         }
     }
 }
 
 impl Prose {
-    fn listen(&self, layout: TextLayout, kept: &Kept, hitbox: &Hitbox, window: &mut Window) {
-        let (links, area) = (self.links.clone(), hitbox.clone());
+    /// `rows` are where each link stands.
+    fn listen(
+        &self,
+        rows: Vec<Vec<Bounds<Pixels>>>,
+        kept: &Kept,
+        hitbox: &Hitbox,
+        window: &mut Window,
+    ) {
+        let area = hitbox.clone();
         let link_at = Rc::new(move |position: Point<Pixels>, window: &Window| {
-            let at = layout.index_for_position(position).ok()?;
-            let found = links.iter().position(|(place, _)| place.contains(&at));
+            let is_on = |rows: &Vec<Bounds<Pixels>>| rows.iter().any(|row| row.contains(&position));
+            let found = rows.iter().position(is_on);
             found.filter(|_| area.is_hovered(window))
         });
         if link_at(window.mouse_position(), window).is_some() {

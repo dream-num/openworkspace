@@ -21,7 +21,7 @@ use hayro::{
 };
 use image::{Frame, RgbaImage};
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, icon_button, measured, quiet, row},
 };
 use std::{
@@ -353,7 +353,7 @@ impl Render for Pages {
                     .child(
                         div()
                             .relative()
-                            .child(format!("{page} / {count}"))
+                            .says(format!("{page} / {count}"))
                             .named("page"),
                     )
                     .child(

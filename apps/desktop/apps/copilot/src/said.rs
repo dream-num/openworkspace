@@ -161,7 +161,7 @@ impl Talk {
                 (_, Some(value)) => {
                     let value = ("value", shown(value, cx).into());
                     let read = cx.text_with("copilot.time.read", &[words, value]);
-                    Some(column().child(read))
+                    Some(column().says(read))
                 }
                 _ => None,
             }
@@ -320,7 +320,7 @@ impl Talk {
                     .border_color(paint.outline_variant)
                     .text_color(paint.on_surface)
                     .children(author)
-                    .child(div().min_w_0().child(format!("{before}{text}{after}")))
+                    .child(div().min_w_0().says(format!("{before}{text}{after}")))
             });
             let quotes: Vec<_> = quotes.collect();
             column()
@@ -455,7 +455,7 @@ fn found(passage: &Passage, cx: &App) -> AnyElement {
             .ms_auto()
             .text_size(px(12.))
             .text_color(paint.on_surface_variant)
-            .child(dated(&date.to_string(), cx))
+            .says(dated(&date.to_string(), cx))
     });
     let badge = (badge != label).then(|| {
         div()
@@ -467,7 +467,7 @@ fn found(passage: &Passage, cx: &App) -> AnyElement {
             .text_size(px(12.))
             .line_height(px(15.))
             .font_weight(MEDIUM)
-            .child(badge)
+            .says(badge)
     });
     let head = row()
         .flex_wrap()

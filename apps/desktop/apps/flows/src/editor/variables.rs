@@ -196,7 +196,7 @@ impl Render for Outputs {
                 }))
                 .gap(px(3.))
                 .child(marker(open, 14.).ms(px(-3.)))
-                .child(div().min_w_0().child(of.group.clone()))
+                .child(div().min_w_0().says(of.group.clone()))
                 .named(format!("source {}", of.group));
             let all = all.into_iter().filter(|_| open);
             let all: Vec<_> = all.map(|one| self.output(one, 20., cx)).collect();

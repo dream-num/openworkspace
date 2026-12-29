@@ -6,7 +6,7 @@ use crate::known::Message;
 use gpui::{AnyElement, App, Context, IntoElement, Window, div, prelude::*, px};
 use gpui_component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use ows_ui::{
-    MEDIUM, Paints, Words, Workspace,
+    MEDIUM, Paints, Sides, Words, Workspace,
     collect::collect,
     parts::{Named, column, icon_button},
 };
@@ -68,7 +68,7 @@ impl Reading {
                                 .text_size(px(12.))
                                 .font_weight(MEDIUM)
                                 .text_color(cx.paint().primary)
-                                .child(number.clone()),
+                                .says(number.clone()),
                         )
                         .child(
                             div()

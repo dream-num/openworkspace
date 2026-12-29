@@ -25,6 +25,32 @@ pub fn is_from_the_right(text: &str) -> bool {
     !text.is_ascii() && text.chars().any(is_one)
 }
 
+/// Says that what follows is read from the right.
+const FROM_THE_RIGHT: char = '\u{200f}';
+
+/// Whether a number stands before the first letter of a text that is read from the right, as in a date.
+fn begins_with_a_number(text: &str) -> bool {
+    let first = text.find(|letter: char| letter.is_alphabetic() || letter == FROM_THE_RIGHT);
+    first.is_some_and(|at| {
+        let begins = text[at..].chars().next().map(String::from);
+        text[..at].contains(char::is_numeric) && is_from_the_right(&begins.unwrap_or_default())
+    })
+}
+/// A text that the client puts together itself, such as a date. Where it begins with a number and goes on from the
+/// right, it gets the sign before it that says so: Linux would leave the number out, and Windows begin at the left.
+pub fn led(text: String) -> String {
+    match begins_with_a_number(&text) {
+        true => format!("{FROM_THE_RIGHT}{text}"),
+        false => text,
+    }
+}
+/// Whether the lines of a text are drawn as [`marked`]: in an interface from the right, and on Linux wherever a number
+/// would be left out.
+pub(crate) fn needs_marks(text: &str) -> bool {
+    is_from_the_right(text)
+        && (sides::from_the_right() || cfg!(target_os = "linux") && begins_with_a_number(text))
+}
+
 /// A line that is read from the right even where it begins with a name in Latin letters, as every line of a page in
 /// Arabic is. Windows would lay out each line from the left without it.
 pub fn marked(line: &str) -> String {
@@ -36,7 +62,7 @@ pub fn marked(line: &str) -> String {
 pub fn flow(text: impl Into<SharedString>) -> Flow {
     let text = text.into();
     Flow {
-        is_marked: sides::from_the_right() && is_from_the_right(&text),
+        is_marked: needs_marks(&text),
         text,
         drawn: None,
     }
@@ -381,6 +407,19 @@ mod tests {
         assert!(!is_from_the_right(
             "Gr\u{fc}\u{df}e, \u{4f60}\u{597d} \u{2014} 1"
         ));
+    }
+
+    #[test]
+    fn a_number_before_words_from_the_right_is_told_to_belong_to_them() {
+        let led_by_a_sign = |text: &str| led(text.to_owned()).starts_with(FROM_THE_RIGHT);
+        assert!(led_by_a_sign(&format!("28 {WORDS}")));
+        assert!(led_by_a_sign(&format!("9:00 \u{2013} 10:00 {WORDS}")));
+        assert!(led_by_a_sign("\u{669}:\u{660}\u{660} \u{635}"));
+        for whole in [WORDS, "28", "28 Dec", "Slack 28 \u{635}"] {
+            assert!(!led_by_a_sign(whole), "{whole}");
+        }
+        let once = led(format!("28 {WORDS}"));
+        assert_eq!(led(once.clone()), once);
     }
 
     /// As if every letter were as wide as another.

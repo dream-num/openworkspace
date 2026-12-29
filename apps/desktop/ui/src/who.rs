@@ -91,7 +91,7 @@ pub fn name(id: impl Into<ElementId>, card: Card, cx: &App) -> Known {
     let called = card.called(crate::Words::language(cx));
     Known {
         under: Under::Words,
-        ..known(id, card, div().min_w_0().truncate().child(called))
+        ..known(id, card, div().min_w_0().truncate().says(called))
     }
 }
 

@@ -21,7 +21,7 @@ use ows_api::calendar::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words,
     checkbox::Checkbox,
     open,
     parts::{
@@ -321,7 +321,7 @@ impl Calendar {
                     .flex_shrink_0()
                     .text_size(px(18.))
                     .line_height(px(24.))
-                    .child(self.period(cx))
+                    .says(self.period(cx))
                     .named("title"),
             )
             .children(views_only)
@@ -367,7 +367,7 @@ impl Calendar {
                 .mx(px(16.))
                 .my(px(8.))
                 .text_color(cx.paint().error)
-                .child(trouble)
+                .says(trouble)
                 .named("trouble")
                 .into_any_element();
         }

@@ -375,7 +375,7 @@ impl Suggest {
             let day = days.iter().find(|one| one.0 == self.day);
             let day = day.map(|one| one.1.clone()).unwrap_or_default();
             let hour = cx.clock().time_as(Time::constant(self.hour, 0, 0, 0));
-            when.says(day).child(hour)
+            when.says(day).says(hour)
         } else {
             when.child(day).child(hour)
         };

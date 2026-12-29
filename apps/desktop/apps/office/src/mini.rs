@@ -106,13 +106,13 @@ fn lines(words: &str, one: f32) -> Div {
             .text_size(px(4.7 * one))
             .line_height(relative(1.3))
             .font_weight(FontWeight::BOLD)
-            .child(SharedString::from(title.to_owned()))
+            .says(SharedString::from(title.to_owned()))
     });
     let rest = all.take(12).map(|line| {
         div()
             .flex_none()
             .min_h(px(1.85 * 1.35 * one))
-            .child(SharedString::from(line.trim().to_owned()))
+            .says(SharedString::from(line.trim().to_owned()))
     });
     column()
         .px(px(11.3 * one))
@@ -154,7 +154,7 @@ fn cells(words: &str, colors: Option<Colors>, one: f32) -> Div {
                     let cell = cell.bg(mark).border_color(mark).text_color(gpui::white());
                     cell.font_weight(FontWeight::BOLD)
                 })
-                .child(SharedString::from(cell))
+                .says(SharedString::from(cell))
         });
         row()
             .flex_none()

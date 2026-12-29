@@ -449,7 +449,7 @@ impl Shown {
                     let open = matches!(self.way.first(), Some(Detail::Department { .. }));
                     self.leads("department", to, open, cx)
                 }
-                None => div().child(path).into_any_element(),
+                None => div().says(path).into_any_element(),
             };
             facts.push(self.fact(named("ui.who.department", "department"), shown, cx));
         }

@@ -62,7 +62,7 @@ fn draw_face(letter: &Letter, size: f32, window: &Window, cx: &App) -> AnyElemen
         .text_size(u(11.))
         .line_height(u(11.))
         .font_weight(FontWeight::BOLD)
-        .child(first.to_uppercase().to_string())
+        .says(first.to_uppercase().to_string())
         .into_any_element()
 }
 /// Opens a mail in Mail. The samples lead nowhere.

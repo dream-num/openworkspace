@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::{
     Sizable,
-    input::{Enter, Escape, Input, InputEvent, InputState, MoveDown, MoveUp},
+    input::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp},
     spinner::Spinner,
 };
 use ows_ui::{
@@ -22,7 +22,7 @@ use ows_ui::{
     cut::cut,
     look::over,
     open,
-    parts::{column, icon_button, large, lifted, quiet, row, symbol},
+    parts::{bare_input, column, icon_button, large, lifted, quiet, row, symbol},
     tip::Tip,
 };
 use std::rc::Rc;
@@ -739,7 +739,7 @@ impl Composer {
             .named("add-find");
         let field = adds.find.as_ref().map(|field| {
             let label = cx.text(branch.finds());
-            let field = Input::new(field).appearance(false).aria_label(label);
+            let field = bare_input(field, cx).appearance(false).aria_label(label);
             div()
                 .relative()
                 .flex_1()

@@ -333,7 +333,7 @@ fn open(gallery: &Entity<Gallery>, desk: Entity<Desk>, window: &mut Window, cx: 
                             div()
                                 .flex_1()
                                 .text_color(cx.paint().on_surface_variant)
-                                .child(says)
+                                .says(says)
                                 .named("waits"),
                         )
                         .child(remove.named("take-off"))

@@ -503,10 +503,9 @@ impl FieldForm {
         let split = split.unwrap_or(found.len());
         let lines = |from: usize, to: usize| {
             let some = found[from..to].iter().enumerate();
-            div().grid().grid_cols(3).gap(px(3.)).children(
-                some.map(|(at, kind)| one(from + at, kind))
-                    .collect::<Vec<_>>(),
-            )
+            div()
+                .gap(px(3.))
+                .tiles(3, some.map(|(at, kind)| one(from + at, kind)))
         };
         let none = found.is_empty().then(|| {
             div()

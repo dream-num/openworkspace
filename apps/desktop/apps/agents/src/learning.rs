@@ -386,7 +386,7 @@ fn policy_row(policy: &Value, mine: &LearningMineOutput, narrow: bool, cx: &App)
         ];
         let what = column()
             .gap(px(2.))
-            .child(div().font_weight(MEDIUM).child(whom))
+            .child(div().font_weight(MEDIUM).says(whom))
             .child(caption(said.join(" \u{b7} "), cx));
         return vec![what.into_any_element()];
     }

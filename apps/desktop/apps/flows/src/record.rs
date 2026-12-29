@@ -378,7 +378,7 @@ impl RecordPage {
                         .child(
                             div()
                                 .font_weight(FontWeight::BOLD)
-                                .child(record.status_as_of_text.clone()),
+                                .says(record.status_as_of_text.clone()),
                         ),
                 )
                 .child(quiet(cx.text("flows.extref.noCopyNotice"), cx))

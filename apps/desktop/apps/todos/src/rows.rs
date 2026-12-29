@@ -12,10 +12,7 @@ use gpui::{
     SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
-    button::ButtonVariants,
-    input::{Escape, Input},
-    scroll::ScrollableElement,
+    Disableable, button::ButtonVariants, input::Escape, scroll::ScrollableElement,
 };
 use ows_api::todos::{
     ItemConfirm, ItemConfirmInput, ItemDismiss, ItemDismissInput, item_list::Item,
@@ -23,8 +20,8 @@ use ows_api::todos::{
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Sides, When, Words, Workspace,
     parts::{
-        Pressed, SIDE, Worded, column, empty, failed, glyph, icon_button, lifted, quiet, row,
-        small_button, symbol, waiting_rows,
+        Pressed, SIDE, Worded, bare_input, column, empty, failed, glyph, icon_button, lifted,
+        quiet, row, small_button, symbol, waiting_rows,
     },
     people::person,
     who::{self, Card},
@@ -515,7 +512,7 @@ impl Todos {
             )
             .children(steps)
             .children(new.map(|new| {
-                let field = Input::new(&new.title).appearance(false);
+                let field = bare_input(&new.title, cx).appearance(false);
                 row()
                     .relative()
                     .h(px(38.))

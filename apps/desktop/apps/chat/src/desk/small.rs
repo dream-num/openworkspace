@@ -88,7 +88,7 @@ impl Messages {
                         .text_size(u(13.))
                         .line_height(u(18.))
                         .font_weight(MEDIUM)
-                        .child(number.clone()),
+                        .says(number.clone()),
                 )
         });
         let words = (!compact).then(|| {

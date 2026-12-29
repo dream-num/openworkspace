@@ -471,7 +471,7 @@ impl Map {
             .font_weight(MEDIUM)
             .whitespace_nowrap()
             .overflow_hidden()
-            .child(short);
+            .says(short);
         (name.into_any_element(), (left, left + wide))
     }
 

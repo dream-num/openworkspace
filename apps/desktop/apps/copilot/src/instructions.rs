@@ -126,7 +126,7 @@ impl Sheet for Instructions {
         }
         let mut parts = vec![];
         if let Some(policy) = &read.profile.policy {
-            let text = div().child(SharedString::from(policy.text.clone().unwrap_or_default()));
+            let text = div().says(SharedString::from(policy.text.clone().unwrap_or_default()));
             let title = cx.text("copilot.profile.policy");
             parts.push(
                 block(title, None, vec![], cx)

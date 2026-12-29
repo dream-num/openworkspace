@@ -328,7 +328,7 @@ impl Schedule {
                             .w(px(110.))
                             .flex_none()
                             .pt(px(5.))
-                            .child(clock.date_of(day)),
+                            .says(clock.date_of(day)),
                     )
                     .child(div().flex_1().child(periods))
                     .child(

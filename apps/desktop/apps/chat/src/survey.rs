@@ -422,7 +422,7 @@ impl Render for Answers {
                 .child(
                     div()
                         .font_weight(ows_ui::MEDIUM)
-                        .child(question.prompt.clone()),
+                        .says(question.prompt.clone()),
                 )
                 .child(body)
         });
@@ -564,7 +564,7 @@ impl Timeline {
         let about = Some(about.into_any_element());
         card_of(sign, &survey.title, about, Some(state), cx)
             .children(survey.description.clone().map(|about| quiet(about, cx)))
-            .children(overview.map(|overview| div().child(overview)))
+            .children(overview.map(|overview| div().says(overview)))
             .children(results)
             .children(self.refusal(&survey.message_id, cx))
             .child(foot(
@@ -586,12 +586,12 @@ fn compiled(item: &chat::survey_get::CompiledItem, cx: &App) -> AnyElement {
     });
     let texts = item.text_answers.iter().flatten();
     let texts: Vec<_> = texts
-        .map(|text| div().ps(px(10.)).child(format!("\u{2022} {text}")))
+        .map(|text| div().ps(px(10.)).says(format!("\u{2022} {text}")))
         .collect();
     let none = item.kind == "text" && texts.is_empty();
     column()
         .gap(px(4.))
-        .child(div().font_weight(ows_ui::MEDIUM).child(item.prompt.clone()))
+        .child(div().font_weight(ows_ui::MEDIUM).says(item.prompt.clone()))
         .children(choices)
         .children(item.summary.clone().map(|summary| quiet(summary, cx)))
         .children(texts)

@@ -115,10 +115,8 @@ impl Statistics {
                 hours.child(
                     div()
                         .flex_none()
-                        .grid()
-                        .grid_cols(4)
                         .pt(u(4.))
-                        .children([0, 6, 12, 18].map(|hour| note(grouped(hour), 1, tints))),
+                        .tiles(4, [0, 6, 12, 18].map(|hour| note(grouped(hour), 1, tints))),
                 )
             })
     }

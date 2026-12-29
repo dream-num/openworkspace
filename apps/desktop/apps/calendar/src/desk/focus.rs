@@ -363,7 +363,7 @@ impl Focus {
                 .gap(u(12.))
                 .text_size(u(13.))
                 .line_height(u(18.))
-                .child(div().flex_none().w(u(36.)).child(short))
+                .child(div().flex_none().w(u(36.)).says(short))
                 .child(line)
                 .child(
                     div()

@@ -212,7 +212,7 @@ impl Talk {
         let words = div()
             .px(px(4.))
             .line_height(px(22.))
-            .child(SharedString::from(run.answer.trim()));
+            .says(SharedString::from(run.answer.trim()));
         let card = framed(cx)
             .relative()
             .gap(px(12.))

@@ -498,7 +498,7 @@ impl Suggestion {
         let days = days.filter_map(|day| day.as_str()?.get(..10)?.parse().ok());
         let days: Vec<_> = days.map(|day| cx.clock().dated(day)).collect();
         if days.is_empty() {
-            return column().child(text(one, "description").to_owned());
+            return column().says(text(one, "description").to_owned());
         }
         let days = [("days", days.join(", ").into())];
         let said = column().says(cx.text_with("agents.assets.method", &days));
@@ -960,7 +960,7 @@ fn rests_on(kind: Kind, one: &Value, files: &[Value], cx: &App) -> Parts {
         let line = row()
             .flex_wrap()
             .gap(px(4.))
-            .child(format!("{} \u{b7}", cx.text("agents.assets.depends")))
+            .says(format!("{} \u{b7}", cx.text("agents.assets.depends")))
             .child(name)
             .children(numbered.then(|| format!("\u{b7} v{version}")));
         parts.push(line.into_any_element());
@@ -973,7 +973,7 @@ fn rests_on(kind: Kind, one: &Value, files: &[Value], cx: &App) -> Parts {
     }
     let paths = draft["paths"].as_array().into_iter().flatten();
     let paths = paths.filter_map(|path| Some(path.as_str()?.to_owned()));
-    parts.extend(paths.map(|path| div().child(path).into_any_element()));
+    parts.extend(paths.map(|path| div().says(path).into_any_element()));
     parts
 }
 

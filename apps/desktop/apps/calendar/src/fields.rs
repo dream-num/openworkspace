@@ -268,7 +268,7 @@ impl Form {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(days)
+                    .says(days)
                     .child(quiet(under, cx).line_height(px(20.))),
             )
             .child(sign.size(px(16.)).mt(px(4.)).flex_none())

@@ -225,7 +225,7 @@ impl Details {
                             .relative()
                             .text_size(px(22.))
                             .line_height(px(28.))
-                            .child(title_of(it, cx))
+                            .says(title_of(it, cx))
                             .named("details-title"),
                     )
                     .child(
@@ -356,7 +356,7 @@ impl Details {
         let body = column()
             .gap(px(4.))
             .child(row().child(join))
-            .child(div().text_color(cx.paint().on_surface_variant).child(code));
+            .child(div().text_color(cx.paint().on_surface_variant).says(code));
         Some(fact("videocam", body, cx))
     }
 

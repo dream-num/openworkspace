@@ -73,13 +73,13 @@ impl Info {
                 toast(cx.text("meet.info.copied"), window, cx);
             })
             .named("copy-link");
-        let link = div().text_color(paint.primary).child(link);
+        let link = div().text_color(paint.primary).says(link);
         Some(
             column()
                 .gap(px(20.))
-                .child(field(cx.text("meet.info.host"), div().child(host), cx))
+                .child(field(cx.text("meet.info.host"), div().says(host), cx))
                 .child(field(cx.text("meet.info.link"), link, cx))
-                .child(field(cx.text("meet.info.code"), div().child(code), cx))
+                .child(field(cx.text("meet.info.code"), div().says(code), cx))
                 .children(most)
                 .child(row().child(div().relative().child(copies))),
         )

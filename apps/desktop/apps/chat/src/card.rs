@@ -259,7 +259,7 @@ fn film(
             .text_color(gpui::white())
             .text_size(px(11.))
             .line_height(px(16.))
-            .child(when::size(size as i64))
+            .says(when::size(size as i64))
     });
     let tools = row()
         .absolute()

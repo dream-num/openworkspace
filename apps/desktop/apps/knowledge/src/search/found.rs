@@ -84,7 +84,7 @@ impl Hit {
                 self.starred
                     .then(|| symbol("star-fill").size(px(16.)).flex_none()),
             )
-            .children(self.position.map(|at| small(13.).child(at)));
+            .children(self.position.map(|at| small(13.).says(at)));
         let day = (self.changed > 0).then(|| {
             let date = cx.clock().at(self.changed).date();
             SharedString::from(cx.clock().dated(date))
@@ -481,7 +481,7 @@ impl Search {
             hit.mark = div()
                 .text_size(px(13.))
                 .text_color(paint.on_surface_variant)
-                .child(format!("[{}]", at + 1))
+                .says(format!("[{}]", at + 1))
                 .into_any_element();
             let place = Place {
                 id: format!("answered {at}"),

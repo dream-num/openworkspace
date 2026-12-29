@@ -17,7 +17,7 @@ use gpui_component::{WindowExt, button::ButtonVariants};
 use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Calls, Named, Paints, When, Words, open,
+    Calls, Named, Paints, Sides, When, Words, open,
     parts::{Ask, Worded, column, row, small_button, toast_note, toast_problem},
     surface::{self, Happened, Surface, Want},
 };
@@ -288,7 +288,7 @@ pub fn say_event(item: &Item, window: &mut Window, cx: &mut App) {
             });
             row().child(there.named("open-calendar"))
         });
-        let said = (!ends.is_empty()).then(|| div().child(ends));
+        let said = (!ends.is_empty()).then(|| div().says(ends));
         column()
             .gap(px(12.))
             .children(said)

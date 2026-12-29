@@ -195,7 +195,7 @@ pub fn shown(model: &Model, item: &Item, key: &str, look: Look, cx: &App) -> Any
                 div()
                     .flex_none()
                     .whitespace_nowrap()
-                    .child(number(value, field, 2)),
+                    .says(number(value, field, 2)),
             )
             .into_any_element(),
         "currency" | "number" | "formula" | "rollup" => div()
@@ -879,7 +879,7 @@ impl Render for Due {
                 column()
                     .gap(px(6.))
                     .text_size(px(13.))
-                    .child(label_of.clone())
+                    .says(label_of.clone())
                     .child(
                         Day::new(&self.day)
                             .cleanable(true)

@@ -133,7 +133,7 @@ impl Talk {
                     .text_color(paint.on_surface)
                     .says(cx.text(title)),
             )
-            .child(div().child(advice(issue, cx)))
+            .child(div().says(advice(issue, cx)))
             .children(check.map(|check| div().mt(px(4.)).child(check)))
             .children(state)
             .named("recovery");

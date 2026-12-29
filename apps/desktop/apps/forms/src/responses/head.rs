@@ -189,7 +189,7 @@ impl Responses {
                         .min_w_0()
                         .text_size(px(13.))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(theme.theme.clone()),
+                        .says(theme.theme.clone()),
                 )
                 .child(badge(None, plain(theme.count), cx));
             let quoted = theme.examples.iter().take(2).map(|text| {
@@ -197,7 +197,7 @@ impl Responses {
                     .min_w_0()
                     .text_size(px(12.))
                     .text_color(paint.on_surface_variant)
-                    .child(format!("\u{201c}{text}\u{201d}"))
+                    .says(format!("\u{201c}{text}\u{201d}"))
             });
             column()
                 .id(("theme", at))

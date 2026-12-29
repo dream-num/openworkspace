@@ -13,14 +13,13 @@ use gpui::{
 use gpui_component::{
     ActiveTheme, WindowExt,
     button::{Button, ButtonVariants},
-    input::Input,
     scroll::ScrollableElement,
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Sides, Words, main_key,
     parts::{
-        Waits, Worded, button, column, glyph, held, icon_button, quiet, row, shade, small_button,
-        waiting,
+        Waits, Worded, bare_input, button, column, glyph, held, icon_button, quiet, row, shade,
+        small_button, waiting,
     },
     pick::{People, small_choice_button},
 };
@@ -314,7 +313,7 @@ impl Composer {
                         .rounded(px(6.))
                         .bg(cx.paint().surface_container)
                         .child(quiet(cx.text("mail.legal.noticeTitle"), cx))
-                        .child(footer)
+                        .says(footer)
                         .named("legal")
                 }),
         );
@@ -440,7 +439,7 @@ impl Composer {
         }
         let from = self.draw_from(cx);
         let recipients = self.draw_recipients(cx);
-        let subject = Input::new(&self.subject)
+        let subject = bare_input(&self.subject, cx)
             .appearance(false)
             .aria_label(cx.text("mail.compose.subject"))
             .h(px(32.))

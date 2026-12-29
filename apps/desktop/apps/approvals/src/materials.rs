@@ -406,7 +406,7 @@ impl Render for Materials {
                     .child(symbol(icon).size(px(18.)))
                     .says(cx.text_with(label, &[("count", count.into())]));
                 let beside = if roomy && !both && count > 1 { 2 } else { 1 };
-                let lines = div().grid().grid_cols(beside).gap(px(8.)).children(lines);
+                let lines = div().tiles(beside, lines).gap(px(8.));
                 column().min_w_0().gap(px(8.)).child(title).child(lines)
             })
         };
@@ -476,11 +476,12 @@ impl Render for Materials {
         ];
         let groups = (!self.is_empty()).then(|| {
             div()
-                .grid()
-                .grid_cols(if roomy && both { 2 } else { 1 })
+                .tiles(
+                    if roomy && both { 2 } else { 1 },
+                    groups.into_iter().flatten(),
+                )
                 .items_start()
                 .gap(px(14.))
-                .children(groups.into_iter().flatten())
         });
         let measured = measured(
             |this: &mut Self, room, cx| {

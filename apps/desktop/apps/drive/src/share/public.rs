@@ -221,7 +221,7 @@ impl Public {
                 .gap(px(12.))
                 .flex_wrap()
                 .mb(px(if self.url.is_empty() { 8. } else { 12. }))
-                .child(div().min_w_0().child(format!("{ends} \u{b7} {kept}")))
+                .child(div().min_w_0().says(format!("{ends} \u{b7} {kept}")))
                 .child(revoke);
             parts.push(line.relative().named("public-state").into_any_element());
         }

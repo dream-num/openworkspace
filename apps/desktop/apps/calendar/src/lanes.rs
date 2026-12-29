@@ -630,7 +630,7 @@ impl Render for Lanes {
                     .rounded(px(8.))
                     .bg(paint.primary.opacity(0.09))
                     .text_color(paint.primary)
-                    .child(period)
+                    .says(period)
             }));
         let (first, fits) = (self.first(), self.fits());
         let more = first.saturating_add(fits) < self.lanes.len();
@@ -735,7 +735,7 @@ impl Render for Lanes {
                                     .justify_center()
                                     .text_size(px(11.))
                                     .text_color(paint.on_surface_variant)
-                                    .child(zone),
+                                    .says(zone),
                             )
                             .children(people),
                     )

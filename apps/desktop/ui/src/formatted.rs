@@ -191,7 +191,7 @@ pub fn formatted(text: &str, cx: &App) -> Div {
                         .w(px(24.))
                         .justify_to_end()
                         .pe(px(8.))
-                        .child(mark.clone()),
+                        .says(mark.clone()),
                 )
                 .child(div().min_w_0().flex_1().child(words)),
         }

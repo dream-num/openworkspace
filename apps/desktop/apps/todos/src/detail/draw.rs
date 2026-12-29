@@ -11,7 +11,7 @@ use gpui_component::{
     Disableable, Sizable,
     button::{Button, ButtonVariants},
     date_picker::{DatePicker, DatePickerState},
-    input::{Enter, Escape, Input, InputState, MoveDown, MoveUp},
+    input::{Enter, Escape, InputState, MoveDown, MoveUp},
     menu::DropdownMenu,
     scroll::ScrollableElement,
 };
@@ -20,8 +20,8 @@ use ows_api::todos::ItemUpdateInput;
 use ows_ui::{
     Named, Off, Paints, Sides, Words, Workspace, open,
     parts::{
-        Worded, column, icon_button, main_head, menu_choice, menu_item, quiet, row, small_button,
-        switch, symbol,
+        Worded, bare_input, column, icon_button, main_head, menu_choice, menu_item, quiet, row,
+        small_button, switch, symbol,
     },
     pick::People,
     who::{self, Card},
@@ -178,7 +178,7 @@ fn people(field: &gpui::Entity<People>, says: SharedString, window: &Window, cx:
                         .cursor_text()
                         .text_color(paint.on_surface_variant)
                         .hover(|line| line.bg(paint.state_hover))
-                        .child(says),
+                        .says(says),
                 )
                 .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
                     window.prevent_default();
@@ -213,7 +213,7 @@ pub(super) fn added(
         })
         .child(symbol("add").size(px(18.)).text_color(paint.primary))
         .child(
-            Input::new(field)
+            bare_input(field, cx)
                 .appearance(false)
                 .small()
                 .ps(px(11.))
@@ -586,7 +586,7 @@ impl Detail {
                     })
             }
         };
-        let title = Input::new(&self.title)
+        let title = bare_input(&self.title, cx)
             .off(!edit, cx)
             .bg(clear)
             .border_color(clear)

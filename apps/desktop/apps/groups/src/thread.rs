@@ -6,7 +6,7 @@ use crate::{
 };
 use gpui::Subscription;
 use gpui_component::{
-    input::{InputEvent, Textarea, TextareaState},
+    input::{InputEvent, TextareaState},
     menu::DropdownMenu,
     scroll::ScrollableElement,
 };
@@ -18,7 +18,7 @@ use ows_api::organization::{
 use ows_ui::parts::menu_item;
 use ows_ui::{Sides, cut::cut};
 use ows_ui::{
-    parts::{Worded, glyph, small_button},
+    parts::{Worded, bare_area, glyph, small_button},
     people::person,
 };
 
@@ -191,7 +191,7 @@ impl Thread {
         let state = row()
             .gap(px(6.))
             .child(symbol(status_icon(&topic.status)).size(px(16.)))
-            .child(status_text(&topic.status, cx));
+            .says(status_text(&topic.status, cx));
         let state = if editable {
             let (view, now) = (cx.weak_entity(), topic.status.clone());
             let button =
@@ -388,7 +388,7 @@ impl Render for Thread {
                 .child(
                     div()
                         .relative()
-                        .child(Textarea::new(&self.reply).appearance(false).bordered(false))
+                        .child(bare_area(&self.reply, cx).appearance(false).bordered(false))
                         .named("reply"),
                 )
                 .child(

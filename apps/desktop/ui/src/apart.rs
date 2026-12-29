@@ -5,7 +5,7 @@
 use crate::{
     Named, Paints, Route, Words,
     beside::{self, Asked, Beside, Leaves, Now, Visited},
-    frame::{inner, on_close, window_bar, window_options},
+    frame::{WindowBar, inner, on_close, window_bar, window_options},
     parts::{HEAD, bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
     sides::Sides,
@@ -680,7 +680,7 @@ impl<T> Pressed<T> {
 }
 
 /// The bar of a window of its own, which moves it: see [`window_bar`].
-pub fn bar(cx: &App) -> TitleBar {
+pub fn bar(cx: &App) -> WindowBar {
     let paint = cx.paint();
     window_bar(HEAD, paint.surface, paint.on_surface).border_color(paint.outline_variant)
 }

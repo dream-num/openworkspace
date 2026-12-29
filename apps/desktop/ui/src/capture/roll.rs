@@ -493,7 +493,7 @@ impl Render for Bar {
                 .text_size(px(14.))
                 .on_mouse_down(MouseButton::Left, |_, window, _| window.start_window_move())
                 .child(dot)
-                .child(div().flex_1().whitespace_nowrap().child(says))
+                .child(div().flex_1().whitespace_nowrap().says(says))
                 .when(counts.is_none(), |bar| {
                     bar.child(pause.named("capture-pause"))
                 })

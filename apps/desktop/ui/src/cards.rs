@@ -229,7 +229,7 @@ pub fn facts(facts: Vec<(SharedString, SharedString)>, cx: &App) -> Div {
                     .items_start()
                     .gap(px(12.))
                     .child(quiet(name, cx).w(px(150.)).flex_none().pt(px(2.)))
-                    .child(div().flex_1().min_w_0().child(fact))
+                    .child(div().flex_1().min_w_0().says(fact))
             }),
     )
 }

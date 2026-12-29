@@ -480,7 +480,7 @@ fn hello(
                 .line_height(px(16.))
                 .font_weight(MEDIUM)
                 .text_color(cx.paint().on_surface_variant)
-                .child(whose)
+                .says(whose)
         }))
         .child(
             div()

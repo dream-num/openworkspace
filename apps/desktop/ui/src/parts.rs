@@ -299,14 +299,8 @@ impl RenderOnce for Falls {
 /// A field of one line, in the same sizes, on the surface in dark as well: the components' own ground is a pale gray
 /// there. `Input::h` is about fields of several lines, so the style's is named.
 pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
-    hint_anew(
-        state,
-        |state| state.presentation().placeholder().clone(),
-        InputState::set_placeholder,
-        cx,
-    );
     let paint = cx.paint();
-    let field = Styled::h(Input::new(state), px(36.));
+    let field = Styled::h(bare_input(state, cx), px(36.));
     field
         .py_0()
         .px(px(12.))
@@ -314,14 +308,8 @@ pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
         .border_color(paint.line())
 }
 pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
-    hint_anew(
-        state,
-        |state| state.presentation().placeholder().clone(),
-        InputState::set_placeholder,
-        cx,
-    );
     let paint = cx.paint();
-    let field = Styled::h(Input::new(state), px(28.));
+    let field = Styled::h(bare_input(state, cx), px(28.));
     field
         .py_0()
         .px(px(8.))
@@ -331,16 +319,30 @@ pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
 }
 /// A field of several lines.
 pub fn area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
+    let paint = cx.paint();
+    bare_area(state, cx)
+        .bg(paint.surface)
+        .border_color(paint.line())
+}
+/// A field of one line for a place that draws the rest of it. Its hint is in the person's language, as in the others.
+pub fn bare_input(state: &Entity<InputState>, cx: &App) -> Input {
+    hint_anew(
+        state,
+        |state| state.presentation().placeholder().clone(),
+        InputState::set_placeholder,
+        cx,
+    );
+    Input::new(state)
+}
+/// The same of several lines.
+pub fn bare_area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
     hint_anew(
         state,
         |state| state.presentation().placeholder().clone(),
         TextareaState::set_placeholder,
         cx,
     );
-    let paint = cx.paint();
     Textarea::new(state)
-        .bg(paint.surface)
-        .border_color(paint.line())
 }
 /// A field keeps the hint it was made with. Once the person has chosen another language, it gets the same one in that
 /// as soon as it is seen again.
@@ -865,7 +867,7 @@ impl Avatar {
                     .font_weight(FontWeight::SEMIBOLD)
                     .map(|circle| match (mark, letter) {
                         (Some(mark), _) => circle.child(mark),
-                        (None, Some(letter)) => circle.child(letter.to_uppercase().to_string()),
+                        (None, Some(letter)) => circle.says(letter.to_uppercase().to_string()),
                         _ => {
                             circle.child(symbol("domain").size(px((size * 0.52).round().max(14.))))
                         }
@@ -1000,7 +1002,7 @@ impl RenderOnce for Avatar {
                     .text_color(ink)
                     .text_size(px((self.size * 0.46).round()))
                     .font_weight(FontWeight::BOLD)
-                    .child(letter.unwrap_or('?').to_uppercase().to_string()),
+                    .says(letter.unwrap_or('?').to_uppercase().to_string()),
             })
             .into_any_element()
     }

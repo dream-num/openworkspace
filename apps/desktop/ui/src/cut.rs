@@ -4,7 +4,7 @@
 //! full-width comma that stands alone at half its width, so a Chinese line would end in the middle of a letter and say
 //! nothing of what is missing. These measure the lines as they are drawn.
 
-use crate::{flow, sides};
+use crate::flow;
 use gpui::{
     App, AvailableSpace, Bounds, ContentMask, Div, Element, ElementId, FontWeight, GlobalElementId,
     Hsla, InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextRun,
@@ -229,7 +229,7 @@ pub fn cut_in(text: impl Into<SharedString>, lines: usize) -> CutIn {
     let end = text.char_indices().nth(MOST_IN).map(|(end, _)| end);
     let text = end.map_or_else(|| text.clone(), |end| text[..end].to_owned().into());
     CutIn {
-        is_marked: sides::from_the_right() && flow::is_from_the_right(&text),
+        is_marked: flow::needs_marks(&text),
         is_words: false,
         text,
         lines,

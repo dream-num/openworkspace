@@ -257,7 +257,7 @@ impl Details {
         };
         let waiting = space.waiting.bytes;
         Some(
-            part.child(div().child(used))
+            part.child(div().says(used))
                 .when(!space.judged, |part| {
                     part.child(quiet(cx.text("drive.space.notJudged"), cx))
                 })

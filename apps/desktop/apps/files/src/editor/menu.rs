@@ -564,7 +564,7 @@ impl Menu {
                 .ps(px(20.))
                 .text_size(px(12.))
                 .text_color(quiet)
-                .child(path)
+                .says(path)
         }))
         .children(item.shortcut.as_deref().map(|shortcut| {
             div()
@@ -661,7 +661,7 @@ impl Menu {
                         .text_size(px(9.))
                         .line_height(px(9.))
                         .font_weight(MEDIUM)
-                        .child(mark.clone());
+                        .says(mark.clone());
                     let line = div().flex_1().h(px(2.)).rounded(px(1.));
                     row()
                         .gap(px(4.))

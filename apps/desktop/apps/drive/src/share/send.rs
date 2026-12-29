@@ -641,7 +641,7 @@ impl Render for Send {
         let some = (self.delivered > 0).then(|| {
             let count = [("count", (self.delivered as i64).into())];
             let some = cx.text_with("drive.share.send.partial", &count);
-            div().relative().my(px(14.)).child(some).named("partial")
+            div().relative().my(px(14.)).says(some).named("partial")
         });
         let failure = self
             .failure

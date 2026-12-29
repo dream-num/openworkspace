@@ -410,7 +410,7 @@ impl Render for Output {
                 .px(px(12.))
                 .pb(px(12.))
                 .text_color(paint.error)
-                .child(wrong)
+                .says(wrong)
         });
         column()
             .group("output")

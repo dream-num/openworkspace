@@ -174,13 +174,13 @@ impl Connections {
             .child(quiet(cx.text("flows.connectors.ownLead"), cx));
         framed(cx).child(head).child(
             div()
-                .grid()
-                .grid_cols(if self.tab == super::ALL { 3 } else { 4 })
+                .tiles(
+                    if self.tab == super::ALL { 3 } else { 4 },
+                    tiles.into_iter().chain([more]),
+                )
                 .gap(px(8.))
                 .px(px(24.))
-                .pb(px(16.))
-                .children(tiles)
-                .child(more),
+                .pb(px(16.)),
         )
     }
 }

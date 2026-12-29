@@ -375,7 +375,7 @@ impl Mail {
                                     .border_color(paint.outline)
                                     .child(symbol("add").size(px(18.))),
                             )
-                            .child(div().font_weight(FontWeight::BOLD).child(add.clone()))
+                            .child(div().font_weight(FontWeight::BOLD).says(add.clone()))
                             .named("add-mailbox")
                     })
                     .on_click(move |_, window, cx| {

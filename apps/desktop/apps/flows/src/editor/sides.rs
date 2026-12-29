@@ -134,7 +134,7 @@ impl Editor {
                 let words = [("count", read.into())];
                 hint(cx.text_with("flows.judgments.sources", &words), cx)
             });
-            let decision = div().font_weight(gpui::FontWeight::BOLD).child(decision);
+            let decision = div().font_weight(gpui::FontWeight::BOLD).says(decision);
             list = list.child(
                 column()
                     .gap(px(2.))
@@ -146,7 +146,7 @@ impl Editor {
                             .flex_wrap()
                             .gap(px(4.))
                             .child(decision)
-                            .child(format!("\u{b7} {at}")),
+                            .says(format!("\u{b7} {at}")),
                     )
                     .children(reasons.map(|text| hint(text.to_owned(), cx)))
                     .children(planned)

@@ -298,13 +298,13 @@ impl Activity {
                                             .aria_label(flow.clone())
                                             .pressed(cx.paint().focus_ring)
                                             .hover(|flow| flow.underline())
-                                            .child(flow)
+                                            .says(flow)
                                             .on_click(move |_, window, cx| {
                                                 open(run.clone(), window, cx);
                                             })
                                             .named("decision-run"),
                                     )
-                                    .child(format!("\u{b7} {asked}{until}")),
+                                    .says(format!("\u{b7} {asked}{until}")),
                             ),
                     )
                     .child(answers)

@@ -747,7 +747,7 @@ impl Composer {
         let left = LIMIT as i64 - units(self.source()) as i64;
         let paint = cx.paint();
         let left = (left < 200).then(|| {
-            let count = div().text_size(px(12.)).child(left.to_string());
+            let count = div().text_size(px(12.)).says(left.to_string());
             count.when(left < 0, |count| count.text_color(paint.error))
         });
         // It takes its color only once there is something to send.

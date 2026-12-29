@@ -284,7 +284,7 @@ impl Player {
                     .flex_none()
                     .text_size(px(12.))
                     .text_color(cx.paint().on_surface_variant)
-                    .child(clock),
+                    .says(clock),
             )
     }
 }

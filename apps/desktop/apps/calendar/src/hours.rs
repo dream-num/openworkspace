@@ -145,7 +145,7 @@ impl Calendar {
                                     date.hover(|date| date.bg(paint.state_hover))
                                 }
                             })
-                            .child(day.day().to_string())
+                            .says(day.day().to_string())
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.turn(layout::View::Day, day, window, cx);
                             }))
@@ -166,7 +166,7 @@ impl Calendar {
                     .pb(px(4.))
                     .text_size(px(11.))
                     .text_color(paint.on_surface_variant)
-                    .child(zone)
+                    .says(zone)
                     .relative()
                     .named("zone"),
             )

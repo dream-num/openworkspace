@@ -440,7 +440,7 @@ impl Editor {
                 chip(label, ground, ink)
             });
             let own = own.map(|own| {
-                let own = div().text_size(px(11.)).child(format!("\u{b7} {own}"));
+                let own = div().text_size(px(11.)).says(format!("\u{b7} {own}"));
                 own.font_weight(ows_ui::MEDIUM)
                     .text_color(paint.on_surface_variant)
             });

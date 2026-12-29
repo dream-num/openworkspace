@@ -97,7 +97,7 @@ pub fn keys(
                                 .line_height(px(12.))
                                 .font_weight(ows_ui::MEDIUM)
                                 .text_color(paint.on_surface_variant)
-                                .child(letters),
+                                .says(letters),
                         )
                     }),
             );

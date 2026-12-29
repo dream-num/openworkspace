@@ -471,7 +471,7 @@ pub fn compact(card: &Card, of: &str, window: &mut Window, cx: &mut App) -> AnyE
     let away = symbol("open_in_new").size(px(16.)).flex_none();
     let opened = card.clone();
     frame(id, true, cx)
-        .flex_row()
+        .along()
         .items_center()
         .gap(px(8.))
         .px(px(10.))

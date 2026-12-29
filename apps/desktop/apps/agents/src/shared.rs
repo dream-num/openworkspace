@@ -448,7 +448,7 @@ impl Sheet for One {
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(SharedString::from(&account.purpose))
+                    .says(SharedString::from(&account.purpose))
                     .child(quiet(unit(account, cx), cx)),
             )
             .child(standing(account, cx));

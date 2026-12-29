@@ -185,7 +185,7 @@ impl Related {
             cx.notify();
         }));
         all.push(copy.named("task-link").into_any_element());
-        div().grid().grid_cols(2).gap(px(8.)).children(all)
+        div().gap(px(8.)).tiles(2, all)
     }
 
     fn draw_files(&self, goal: &Project, task: &Item, cx: &mut Context<Self>) -> Option<Div> {

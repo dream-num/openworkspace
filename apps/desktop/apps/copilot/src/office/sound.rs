@@ -261,7 +261,7 @@ impl Work for Narrate {
                 .id(("told", slide.number as usize))
                 .gap(px(12.))
                 .child(heading)
-                .child(SharedString::from(&slide.script))
+                .says(SharedString::from(&slide.script))
                 .children(player.clone())
                 .named(format!("told {}", slide.number));
             parts.push(told.into_any_element());

@@ -10,11 +10,11 @@ use gpui::{
     AnyElement, Context, Div, IntoElement, KeyDownEvent, Role, SharedString, Window, div,
     linear_color_stop, linear_gradient, prelude::*, px,
 };
-use gpui_component::{Sizable, input::Textarea};
+use gpui_component::Sizable;
 use ows_ui::{
     MEDIUM, Named, Off, Paints, Sides, Words,
     desk::{Act, Tints, act, head, note, says, title, u},
-    parts::{column, row},
+    parts::{bare_area, column, row},
     tip::Tip,
 };
 use std::rc::Rc;
@@ -186,7 +186,7 @@ impl Inbox {
             .named("mail-desk-open");
         let paragraphs = paragraphs(&words).into_iter().enumerate();
         let paragraphs = paragraphs.map(|(at, part)| {
-            let part = div().child(SharedString::from(part));
+            let part = div().says(SharedString::from(part));
             part.when(at > 0, |part| part.mt(u(7.)))
         });
         // What is cut off below goes out softly.
@@ -402,7 +402,7 @@ impl Inbox {
         let sends = self.busy == Some("send");
         let label = cx.text_with("mail.desk.to", &[("name", to.into())]);
         // The smallest has a padding of its own of 4 at both sides, and none above.
-        let text = Textarea::new(&field)
+        let text = bare_area(&field, cx)
             .xsmall()
             .appearance(false)
             .aria_label(label)

@@ -524,7 +524,7 @@ impl Designer {
             .child(
                 div()
                     .font_weight(FontWeight::BOLD)
-                    .child(SharedString::from(label.clone())),
+                    .says(SharedString::from(label.clone())),
             )
             .child(quiet(self.node_summary(node, cx), cx).text_size(px(13.)));
         let carried = Carried {

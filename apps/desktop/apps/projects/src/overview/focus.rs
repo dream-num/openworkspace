@@ -136,7 +136,7 @@ impl Overview {
                 .text_size(px(20.))
                 .line_height(px(28.))
                 .font_weight(FontWeight::BOLD)
-                .child(words)
+                .says(words)
         };
         let body = match next {
             None => {
@@ -185,7 +185,7 @@ impl Overview {
                         .line_height(px(22.))
                         .line_clamp(2)
                         .text_ellipsis()
-                        .child(notes)
+                        .says(notes)
                 });
                 let to = next.to;
                 let link = column()
@@ -223,7 +223,7 @@ impl Overview {
                     .ms(px(-2.))
                     .mt(px(6.))
                     .gap(px(8.))
-                    .children(next.step.map(|step| div().ms(px(2.)).child(step)))
+                    .children(next.step.map(|step| div().ms(px(2.)).says(step)))
                     .children(people.collect::<Vec<_>>());
                 column()
                     .child(link)

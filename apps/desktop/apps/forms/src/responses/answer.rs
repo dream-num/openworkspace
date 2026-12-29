@@ -115,10 +115,10 @@ pub fn draw(
         Shown::Money(..) => div()
             .text_size(px(15.))
             .font_weight(FontWeight::BOLD)
-            .children(line(shown, names, cx)),
+            .children(line(shown, names, cx).map(ows_ui::flow::flow)),
         Shown::Nothing => div()
             .text_color(paint.on_surface_variant)
-            .children(line(shown, names, cx)),
+            .children(line(shown, names, cx).map(ows_ui::flow::flow)),
         Shown::Files(all) => files(all, accent, cx),
         Shown::Grid(rows) => {
             let head = [
@@ -136,7 +136,7 @@ pub fn draw(
             .w_full()
             .min_w_0()
             .child(Prose::new("words", text.clone())),
-        _ => div().children(line(shown, names, cx)),
+        _ => div().children(line(shown, names, cx).map(ows_ui::flow::flow)),
     };
     div()
         .id(id)
@@ -179,7 +179,7 @@ pub fn files(all: &[File], accent: Hsla, cx: &App) -> Div {
                     .flex_none()
                     .text_size(px(11.))
                     .text_color(paint.on_surface_variant)
-                    .child(ows_ui::when::size(size))
+                    .says(ows_ui::when::size(size))
             }))
             .children(file.at.is_some().then(|| icon("open_in_new")))
             .aria_label(label.clone());

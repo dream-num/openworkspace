@@ -12,7 +12,7 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, Sizable,
-    input::{Enter, Escape, Input, InputEvent, InputState},
+    input::{Enter, Escape, InputEvent, InputState},
 };
 use ows_api::{
     chat::{RecipientSearch, RecipientSearchInput},
@@ -25,7 +25,7 @@ use ows_ui::{
     Answer, Calls, MEDIUM, Named, Paints, Sides, Words, Workspace,
     checkbox::Checkbox,
     cut::cut,
-    parts::{column, lifted, row, symbol, tiny_icon_button, waiting},
+    parts::{bare_input, column, lifted, row, symbol, tiny_icon_button, waiting},
     tip::Tip,
     who::{self, Place},
 };
@@ -716,7 +716,7 @@ impl Render for Field {
             .collect();
         let has_chips = !chips.is_empty();
         let focused = self.input.focus_handle(cx).contains_focused(window, cx);
-        let typed = Input::new(&self.input)
+        let typed = bare_input(&self.input, cx)
             .appearance(false)
             .bordered(false)
             .disabled(self.off);

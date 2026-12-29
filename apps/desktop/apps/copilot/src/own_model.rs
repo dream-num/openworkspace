@@ -141,7 +141,7 @@ impl Render for OwnModel {
                 .relative()
                 .px(px(20.))
                 .py(px(8.))
-                .children(bound(key, cx))
+                .children(bound(key, cx).map(ows_ui::flow::flow))
                 .child(quiet(reach(key, cx), cx))
                 .named("own-model")
         });
@@ -241,7 +241,7 @@ impl TextChat {
                 .rounded(px(12.))
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
-                .child(SharedString::from(&turn.prompt)),
+                .says(SharedString::from(&turn.prompt)),
         );
         let text = markdown(("own-answer", at), turn.answer.clone(), cx);
         let answer = card(cx).relative().p(px(14.)).child(text);

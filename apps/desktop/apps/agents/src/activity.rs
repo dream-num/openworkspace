@@ -427,7 +427,7 @@ fn row_of(task: &Told, first: bool, last: bool, cx: &mut Context<Board<Activity>
         .min_w_0()
         .py(px(10.))
         .gap(px(2.))
-        .child(div().font_weight(ows_ui::MEDIUM).child(what(task, cx)))
+        .child(div().font_weight(ows_ui::MEDIUM).says(what(task, cx)))
         .child(quiet(under, cx));
     let end = row()
         .flex_none()
@@ -527,7 +527,7 @@ impl Sheet for One {
         known.push((cx.text("agents.taskId"), (&task.id).into()));
         let head = column()
             .gap(px(4.))
-            .child(lead(task, cx))
+            .says(lead(task, cx))
             .child(quiet(counted(task, cx), cx));
         let last = task.steps.len().saturating_sub(1);
         let steps = task.steps.iter().enumerate();
@@ -592,7 +592,7 @@ fn done(
         body = body.says(cx.text(&format!("agents.step.why.{way}")));
     }
     if let Some(reason) = &step.reason {
-        body = body.child(SharedString::from(reason));
+        body = body.says(SharedString::from(reason));
     }
     if let (Some(code), None, None) = (&step.code, &step.resolution, &step.reason) {
         body = body.says(cx.text_with("agents.step.code", &[("code", code.into())]));

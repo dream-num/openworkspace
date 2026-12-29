@@ -50,7 +50,7 @@ pub fn letter(name: &str, cx: &App) -> Div {
         .text_color(paint.on_primary_container)
         .text_size(px(13.))
         .font_weight(FontWeight::BOLD)
-        .child(first.to_uppercase().to_string())
+        .says(first.to_uppercase().to_string())
 }
 
 pub fn title(text: SharedString) -> Div {

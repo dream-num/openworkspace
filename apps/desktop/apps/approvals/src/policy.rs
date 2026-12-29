@@ -11,7 +11,7 @@ use gpui_component::Disableable;
 use ows_api::{Value, approvals::TemplateGetInput};
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words,
+    Answer, Calls, Named, Paints, Sides, Words,
     drive::ask_files,
     parts::{button, column, field, glyph, icon_button, quiet, row, symbol, toast, toast_problem},
 };
@@ -378,7 +378,7 @@ impl Designer {
             .then(|| quiet(cx.text("approvals.routing.same"), cx));
         let changes = changes
             .into_iter()
-            .map(|words| div().child(format!("\u{2022} {words}")));
+            .map(|words| div().says(format!("\u{2022} {words}")));
         let body = column()
             .gap(px(8.))
             .child(field(cx.text("approvals.routing.compare"), choose, cx))

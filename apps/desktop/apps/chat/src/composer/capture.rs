@@ -578,5 +578,5 @@ pub fn disc(left: u8, size: f32, cx: &App) -> gpui::Div {
         .text_size(px(size / 2.))
         .line_height(px(size))
         .font_weight(ows_ui::MEDIUM)
-        .child(left.to_string())
+        .says(left.to_string())
 }

@@ -4,7 +4,7 @@ use super::{Home, list};
 use gpui::{Context, Div, FontWeight, ParentElement, Role, Styled, div, prelude::*, px};
 use jiff::{ToSpan, civil::Date, civil::Weekday};
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace, open,
+    Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{Worded, icon_button, row, small_button},
 };
 
@@ -71,7 +71,7 @@ impl Home {
                             } else {
                                 ows_ui::MEDIUM
                             })
-                            .child(day.day().to_string()),
+                            .says(day.day().to_string()),
                     )
                     .child(
                         div()

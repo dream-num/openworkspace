@@ -300,7 +300,7 @@ impl Traces {
                             cx,
                         )),
                 )
-                .child(format!(
+                .says(format!(
                     "{} \u{b7} {}",
                     cx.text(&format!("flows.driver.target.{}", driver.target_kind)),
                     driver.target_id
@@ -336,7 +336,7 @@ impl Traces {
                     .child(
                         div()
                             .font_weight(ows_ui::MEDIUM)
-                            .child(record.display_label.clone()),
+                            .says(record.display_label.clone()),
                     )
                     .child(quiet(record.status_as_of_text.clone(), cx))
                     .child(symbol("open_in_new").size(px(14.)))
@@ -511,7 +511,7 @@ fn stage(class: &str, took: Option<SharedString>, cx: &App) -> Div {
         })
         .child(div().size(px(10.)).flex_none().rounded_full().bg(color))
         .says(cx.text(&format!("flows.stages.class.{class}")))
-        .children(took.map(|took| div().font_weight(FontWeight::BOLD).child(took)))
+        .children(took.map(|took| div().font_weight(FontWeight::BOLD).says(took)))
 }
 
 impl Render for Traces {

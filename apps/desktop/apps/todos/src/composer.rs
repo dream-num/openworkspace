@@ -11,7 +11,7 @@ use gpui_component::{
     button::ButtonVariants,
     calendar::Date as Picked,
     date_picker::{DatePickerEvent, DatePickerState},
-    input::{Input, InputEvent, InputState},
+    input::{InputEvent, InputState},
 };
 use jiff::{
     ToSpan,
@@ -19,7 +19,10 @@ use jiff::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Sides, When, Words,
-    parts::{Worded, bare, column, held, icon_button, row, small_button, symbol, tiny_icon_button},
+    parts::{
+        Worded, bare, bare_input, column, held, icon_button, row, small_button, symbol,
+        tiny_icon_button,
+    },
     pick::{Day, date_field},
     pieces::pill,
 };
@@ -260,7 +263,7 @@ impl Composer {
 impl Render for Composer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let field = |state: &Entity<InputState>| Input::new(state).appearance(false);
+        let field = |state, cx: &App| bare_input(state, cx).appearance(false);
         let writes = [&self.title, &self.details];
         let writes = writes.map(|field| field.focus_handle(cx).is_focused(window));
         let line = row()
@@ -271,7 +274,7 @@ impl Render for Composer {
             .gap(px(1.))
             .child(symbol("add").size(px(20.)).text_color(paint.primary))
             .child(
-                field(&self.title)
+                field(&self.title, cx)
                     .text_size(px(14.))
                     .when(self.is_open, |field| field.font_weight(MEDIUM)),
             )
@@ -296,7 +299,7 @@ impl Render for Composer {
                         .on_click(cx.listener(|this, _, window, cx| this.add(false, window, cx)))
                         .named("add-save"),
                 );
-            let details = field(&self.details).text_size(px(13.));
+            let details = field(&self.details, cx).text_size(px(13.));
             column()
                 .pb(px(8.))
                 .child(

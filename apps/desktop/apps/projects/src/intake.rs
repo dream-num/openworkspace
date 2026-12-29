@@ -14,7 +14,7 @@ use jiff::civil::Date;
 use ows_api::{Value, projects::preferences_get::IntakeItem};
 use ows_client::api::Answer;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
     fields::hint,
     loading,
     parts::{column, failed, field, row},
@@ -304,7 +304,7 @@ impl Intake {
                 .named("triage-return");
             column()
                 .gap(px(8.))
-                .child(div().child(SharedString::from(said)))
+                .child(div().says(SharedString::from(said)))
                 .child(row().child(again))
                 .into_any_element()
         };

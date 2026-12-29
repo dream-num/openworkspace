@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use jiff::civil::Date;
 use ows_ui::{
-    Loaded, Named, Paints, When, Words,
+    Loaded, Named, Paints, Sides, When, Words,
     parts::{
         Pressed, Worded, button, column, glyph, menu_item, quiet, row, small_button, symbol,
         waiting_rows,
@@ -186,7 +186,7 @@ impl Progressing {
             row()
                 .gap(px(4.))
                 .children(share)
-                .child(format!("{done}/{count}"))
+                .says(format!("{done}/{count}"))
         });
         let told = match count {
             0 => cx.text("projects.plan.overview"),

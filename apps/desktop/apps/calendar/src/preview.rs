@@ -270,7 +270,7 @@ impl Render for Preview {
                             .text_size(px(14.))
                             .line_height(px(20.))
                             .font_weight(MEDIUM)
-                            .child(day.day().to_string()),
+                            .says(day.day().to_string()),
                     )
             })
             .collect();

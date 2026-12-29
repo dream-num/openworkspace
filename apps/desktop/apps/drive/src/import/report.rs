@@ -465,7 +465,7 @@ fn draw_item(at: usize, item: &Item, cx: &mut Context<Import>) -> impl IntoEleme
         .text_size(px(12.))
         .line_height(px(18.))
         .child(cut_in(item.source_path.clone(), 2));
-    let target = column().child(app).children(target.map(|path| {
+    let target = column().says(app).children(target.map(|path| {
         let ink = paint.on_surface_variant;
         div()
             .truncate()

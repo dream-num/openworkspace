@@ -131,7 +131,7 @@ fn said(title: &str, points: &[String], apart: f32, cx: &App) -> Option<AnyEleme
         return None;
     }
     let points = points.iter();
-    let points = points.map(|point| div().child(SharedString::from(point)).into_any_element());
+    let points = points.map(|point| div().says(SharedString::from(point)).into_any_element());
     let part = column()
         .gap(px(apart))
         .child(over(title, cx))
@@ -459,7 +459,7 @@ impl Notices {
                 .cursor_pointer()
                 .text_color(paint.primary)
                 .hover(|point| point.underline())
-                .child(SharedString::from(&point.text))
+                .says(SharedString::from(&point.text))
                 .on_click(move |_, window, cx| open_link(&to, window, cx))
                 .into_any_element()
         });
@@ -505,7 +505,7 @@ impl Notices {
             }
         };
         // A filled button stands at the end of its line, another at its beginning.
-        let line = row().when(prepared.file.is_none(), Styled::justify_end);
+        let line = row().when(prepared.file.is_none(), Sides::justify_to_end);
         column()
             .gap(px(12.))
             .child(points)
@@ -538,7 +538,7 @@ impl Notices {
             row()
                 .flex_wrap()
                 .child(link(format!("mine-{at}"), &todo.title, task(&todo.id), cx))
-                .child(div().text_size(px(12.)).child(after))
+                .child(div().text_size(px(12.)).says(after))
                 .into_any_element()
         });
         let mine: Vec<_> = mine.collect();
@@ -669,11 +669,11 @@ fn recapped(recap: &MeetingRecap, cx: &App) -> AnyElement {
         let words = match &action.todo {
             Some(id) => link(format!("action-{at}"), &action.title, task(id), cx),
             None => div()
-                .child(SharedString::from(&action.title))
+                .says(SharedString::from(&action.title))
                 .into_any_element(),
         };
         let due = action.due_date.as_ref();
-        let due = due.map(|due| div().text_size(px(12.)).child(format!(" \u{b7} {due}")));
+        let due = due.map(|due| div().text_size(px(12.)).says(format!(" \u{b7} {due}")));
         row()
             .flex_wrap()
             .child(words)

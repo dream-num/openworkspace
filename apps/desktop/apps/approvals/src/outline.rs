@@ -74,7 +74,7 @@ fn draw_steps(nodes: &[Value], form: &Value, names: &Names, inside: bool, cx: &A
             .pe(px(4.))
             .py(px(12.))
             .text_end()
-            .child(format!("{}.", at + 1));
+            .says(format!("{}.", at + 1));
         let card = column()
             .flex_1()
             .min_w_0()

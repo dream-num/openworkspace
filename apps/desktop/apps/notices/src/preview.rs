@@ -439,14 +439,14 @@ fn plan(request: &Request, cx: &App) -> Option<Div> {
                             .flex_none()
                             .w(px(22.))
                             .text_color(paint.on_surface_variant)
-                            .child(format!("{}.", at + 1)),
+                            .says(format!("{}.", at + 1)),
                     )
                     .child(
                         column()
                             .flex_1()
                             .min_w_0()
                             .gap(px(4.))
-                            .child(div().font_weight(ows_ui::MEDIUM).child(does))
+                            .child(div().font_weight(ows_ui::MEDIUM).says(does))
                             .child(quiet(act.capability.clone(), cx))
                             .children(on)
                             .child(
@@ -460,7 +460,7 @@ fn plan(request: &Request, cx: &App) -> Option<Div> {
                                         let deep = line.len() - line.trim_start().len();
                                         div()
                                             .ps(px(deep as f32 * 6.))
-                                            .child(line.trim_start().to_owned())
+                                            .says(line.trim_start().to_owned())
                                     })),
                             )
                             .children(why),

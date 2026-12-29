@@ -164,7 +164,7 @@ fn draw_step(step: &Step, last: bool, noted: bool, on_notes: OnNotes, cx: &App) 
                         .min_w_0()
                         .max_w_full()
                         .font_weight(FontWeight::BOLD)
-                        .child(format!("{}. {}", step.step_order + 1, step.label)),
+                        .says(format!("{}. {}", step.step_order + 1, step.label)),
                 )
                 .child(state),
         )

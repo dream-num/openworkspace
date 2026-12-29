@@ -372,8 +372,8 @@ impl Help {
                 .named("help-none")
                 .into_any_element()
         } else {
-            let cards = div().grid().grid_cols(columns).gap(px(16.));
-            cards.children(shown).into_any_element()
+            let cards = div().tiles(columns, shown).gap(px(16.));
+            cards.into_any_element()
         };
         column().gap(px(14.)).child(head).child(body)
     }
@@ -488,12 +488,7 @@ impl Help {
             lists.push(self.guide(Audience::Admin, &ADMIN, cx));
         }
         let beside = columns.min(lists.len().max(1) as u16);
-        let lists = div()
-            .grid()
-            .grid_cols(beside)
-            .items_start()
-            .gap(px(16.))
-            .children(lists);
+        let lists = div().tiles(beside, lists).items_start().gap(px(16.));
         column().gap(px(14.)).child(head).child(lists)
     }
 }

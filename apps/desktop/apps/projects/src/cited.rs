@@ -125,9 +125,9 @@ impl Projects {
                 .max_h(most)
                 .overflow_y_scrollbar()
                 .gap(px(14.))
-                .child(facts.clone())
+                .says(facts.clone())
                 .child(div().says(summary.clone()))
-                .child(div().child(rules.clone()))
+                .child(div().says(rules.clone()))
                 .named("policy-text");
             framed(dialog, title.clone(), 480.)
                 .child(body)

@@ -298,7 +298,7 @@ pub fn summary(
     let line = line
         .tip(cx.text_with("projects.work.groupCount", &told))
         .child(bar(share, paint.success, cx).w(px(72.)))
-        .child(format!("{done}/{}", tasks.len()))
-        .child(ows_ui::money::percent((share * 100.).into(), 0));
+        .says(format!("{done}/{}", tasks.len()))
+        .says(ows_ui::money::percent((share * 100.).into(), 0));
     Some(line)
 }

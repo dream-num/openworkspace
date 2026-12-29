@@ -32,7 +32,7 @@ use gpui_component::{
 use jiff::{ToSpan, civil::Date};
 use ows_api::meet::{MeetingGet, MeetingGetInput, meeting_get::Meeting};
 use ows_ui::{
-    CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
+    CallError, Calls, Named, Paints, Route, Sides, When, Words, Workspace, open,
     pane::{Pane, Room},
     parts::{
         Worded, banner, column, glyph, heading, main_head, menu_item, row, small_button,
@@ -374,7 +374,7 @@ impl Render for Home {
                 .py(px(8.))
                 .bg(paint.error_container)
                 .text_color(paint.on_error_container)
-                .child(div().flex_1().min_w_0().child(trouble))
+                .child(div().flex_1().min_w_0().says(trouble))
                 .named("trouble")
         });
         let over = if self.all {

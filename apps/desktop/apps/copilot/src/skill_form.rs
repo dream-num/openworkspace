@@ -213,7 +213,7 @@ pub fn flow_line(flow: &Linked, there: &[Linked], cx: &App) -> Div {
     let words = column()
         .flex_1()
         .min_w_0()
-        .child(SharedString::from(name))
+        .says(SharedString::from(name))
         .children(changed.map(|text| hint(cx.text(text), cx)));
     row()
         .w_full()

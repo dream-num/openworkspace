@@ -402,7 +402,7 @@ impl Polls {
                 row()
                     .justify_between()
                     .says(score.name.clone())
-                    .child(ows_ui::money::percent(score.score as f64, 0))
+                    .says(ows_ui::money::percent(score.score as f64, 0))
             });
             column()
                 .gap(px(4.))

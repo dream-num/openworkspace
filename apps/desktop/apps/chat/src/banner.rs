@@ -50,7 +50,7 @@ impl Chat {
                 let timers = cx.text_with("chat.ephemeral.bannerTimers", &given);
                 let rights = cx.text("chat.ephemeral.bannerEndRights");
                 column()
-                    .child(format!("{timers} {rights}"))
+                    .says(format!("{timers} {rights}"))
                     .child(quiet(cx.text("chat.ephemeral.bannerLimits"), cx))
             };
             lines.push(

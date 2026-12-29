@@ -197,7 +197,7 @@ impl Calendar {
                     date.hover(|date| date.bg(paint.state_hover))
                 }
             })
-            .child(number)
+            .says(number)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.turn(View::Day, day, window, cx);

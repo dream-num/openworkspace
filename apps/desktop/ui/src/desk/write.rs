@@ -159,6 +159,11 @@ impl Write {
 
 impl Render for Write {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        for words in [&mut self.label, &mut self.hint, &mut self.action] {
+            if let Some(now) = crate::workspace::respoken(words, cx) {
+                *words = now;
+            }
+        }
         let tints = match self.tints {
             Some(tints) => tints,
             None if self.solid => self.frame.solid(cx),

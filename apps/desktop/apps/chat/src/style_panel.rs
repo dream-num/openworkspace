@@ -79,11 +79,7 @@ impl StylePanel {
         let presets = [Preset::Google, Preset::Slack, Preset::Lark, Preset::Custom];
         let cards = presets.map(|preset| self.card(preset, view, cx));
         let narrow = self.wide > px(0.) && self.wide < NARROW;
-        div()
-            .grid()
-            .grid_cols(if narrow { 2 } else { 4 })
-            .gap(px(8.))
-            .children(cards)
+        div().tiles(if narrow { 2 } else { 4 }, cards).gap(px(8.))
     }
     fn card(&self, preset: Preset, view: &View, cx: &mut Context<Self>) -> Stateful<Div> {
         let paint = cx.paint();
@@ -477,10 +473,10 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
                 .along()
                 .flex_1()
                 .min_w_0()
-                .when(end, Styled::justify_end)
+                .when(end, Sides::justify_to_end)
                 .child(
-                    body.when(end, Styled::items_end)
-                        .when(!end, Styled::items_start),
+                    body.when(end, Sides::items_to_end)
+                        .when(!end, Sides::items_to_start),
                 ),
         )
     };
@@ -584,7 +580,7 @@ fn menu(quick: &[String], cx: &App) -> Div {
     let place = || row().size(px(28.)).justify_center();
     // A picture of the workspace's own is known by its name alone here.
     let quick = quick.iter().filter(|emoji| !emoji.is_ascii()).take(3);
-    let quick = quick.map(|emoji| place().text_size(px(14.)).child(emoji.clone()));
+    let quick = quick.map(|emoji| place().text_size(px(14.)).says(emoji.clone()));
     let quick: Vec<_> = quick.collect();
     let quick = (!quick.is_empty()).then(|| pill(cx).children(quick));
     let tools = ["add_reaction", "forum", "more_vert"].map(|icon| {

@@ -301,7 +301,7 @@ impl Render for Region {
                 .text_size(px(12.))
                 .line_height(px(16.))
                 .whitespace_nowrap()
-                .child(text)
+                .says(text)
         };
         let label = kept.map(|it| {
             let size = format!("{} × {}", it.width, it.height);
@@ -333,7 +333,7 @@ impl Render for Region {
                 .cursor_pointer()
                 .hover(|button| button.bg(rgba(0xffffff1f)))
                 .child(glyph(icon))
-                .child(label)
+                .says(label)
                 // A press on it begins no part of the screen.
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         };

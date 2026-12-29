@@ -314,7 +314,7 @@ impl Detail {
         let refused = (project.access.can_edit && !can)
             .then(|| quiet(cx.text("sites.cannotPublish"), cx).whitespace_normal());
         section(cx.text("sites.publishing"))
-            .children(release.map(|release| div().child(release)))
+            .children(release.map(|release| div().says(release)))
             .when(can, |part| {
                 part.child(row().gap(px(4.)).children(publish).children(unpublish))
             })
@@ -519,7 +519,7 @@ impl Detail {
                     .size(px(28.))
                     .rounded_full()
                     .bg(cx.paint().surface_container)
-                    .child(version.version.to_string());
+                    .says(version.version.to_string());
                 row()
                     .gap(px(8.))
                     .child(number)

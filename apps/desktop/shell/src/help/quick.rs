@@ -57,7 +57,7 @@ fn lines(cx: &App) -> impl IntoElement + use<> {
     let search = cx.text_with("shell.help.quick.searchLead", &[("key", FIND.into())]);
     column()
         .gap(px(16.))
-        .child(line("shell.help.quick.search").child(div().text_color(ink).child(search)))
+        .child(line("shell.help.quick.search").child(div().text_color(ink).says(search)))
         .child(
             line("shell.help.quick.saved").child(
                 div()

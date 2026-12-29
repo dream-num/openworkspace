@@ -276,6 +276,15 @@ fn in_every_language() {
             tour.pass(std::time::Duration::from_millis(1200));
             tour.shot(place);
         }
+        // Beside the assistant there is little room for what a setting says and its control.
+        let ask = Route::of(["copilot"]);
+        tour.update(|window, cx| ows_ui::beside::ask(ask, window, cx));
+        tour.resize(1080., 760.);
+        tour.pass(std::time::Duration::from_millis(1200));
+        tour.shot("settings-narrow");
+        tour.click("app all");
+        tour.pass(std::time::Duration::from_millis(500));
+        tour.shot("all-apps");
         let mut foreign = ows_ui::texts::foreign();
         // The words of the old templates, which a small picture of a file is drawn from, are in the client's own
         // languages alone.

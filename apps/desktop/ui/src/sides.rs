@@ -7,8 +7,9 @@
 
 use crate::flow;
 use gpui::{
-    AbsoluteLength, AlignItems, AlignSelf, App, Bounds, DefiniteLength, FlexDirection,
-    JustifyContent, Length, ParentElement, Pixels, SharedString, Styled, px,
+    AbsoluteLength, AlignItems, AlignSelf, App, Bounds, DefiniteLength, Div, FlexDirection,
+    InteractiveElement, IntoElement, JustifyContent, Length, ParentElement, Pixels, ScrollHandle,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Window, div, point, px,
 };
 use std::cell::Cell;
 
@@ -104,6 +105,41 @@ macro_rules! whole_sides {
     )*};
 }
 
+/// The tiles of a grid as it is filled, whose rows may begin at the right.
+fn in_rows<T>(
+    mut tiles: Vec<T>,
+    columns: u16,
+    from_the_right: bool,
+    nothing: impl FnMut() -> T,
+) -> Vec<T> {
+    if from_the_right {
+        let columns = usize::from(columns.max(1));
+        let whole = tiles.len().next_multiple_of(columns);
+        tiles.resize_with(whole, nothing);
+        tiles.chunks_mut(columns).for_each(<[_]>::reverse);
+    }
+    tiles
+}
+
+/// A line that scrolls across, seen from where it begins. GPUI scrolls from the left alone, so one from the right is
+/// shown from its end, and stays there when its room changes, until somebody scrolls.
+pub fn across(id: &'static str, line: Div, window: &mut Window, cx: &mut App) -> Stateful<Div> {
+    let turned = from_the_right();
+    let handle = window.use_keyed_state((id, usize::from(turned)), cx, |_, _| ScrollHandle::new());
+    let handle = handle.read(cx).clone();
+    let (at, most) = (handle.offset(), handle.max_offset());
+    if turned && at.x <= px(1.) - most.x {
+        // The framework takes the furthest there is.
+        handle.set_offset(point(Pixels::MIN, at.y));
+    }
+    div()
+        .id(id)
+        .flex()
+        .track_scroll(&handle)
+        .overflow_x_scroll()
+        .child(line.along().flex_none().min_w_full())
+}
+
 /// `s` is the side on which a line begins and `e` the one on which it ends.
 pub trait Sides: Styled + Sized {
     sides! {
@@ -165,6 +201,23 @@ pub trait Sides: Styled + Sized {
         match from_the_right() {
             false => self.flex().flex_row_reverse(),
             true => self.flex().flex_row(),
+        }
+    }
+    /// So many beside each other, row under row, and the first where a line begins: GPUI fills a grid from the left.
+    fn tiles<E: IntoElement>(self, columns: u16, tiles: impl IntoIterator<Item = E>) -> Self
+    where
+        Self: ParentElement,
+    {
+        let tiles = tiles.into_iter().map(IntoElement::into_any_element);
+        let grid = self.grid().grid_cols(columns);
+        let nothing = || div().into_any_element();
+        grid.children(in_rows(tiles.collect(), columns, from_the_right(), nothing))
+    }
+    /// Something in a column that is narrower than it stands where a line begins.
+    fn narrower(self) -> Self {
+        match from_the_right() {
+            false => self,
+            true => self.ml_auto(),
         }
     }
     fn at_start(self) -> Self {
@@ -257,6 +310,13 @@ mod tests {
             assert!(from_the_right());
             turn(false, cx);
         });
+    }
+
+    #[test]
+    fn a_grid_is_filled_from_where_the_line_begins() {
+        let filled = |right| in_rows(vec![1, 2, 3, 4, 5], 3, right, || 0);
+        assert_eq!(filled(false), [1, 2, 3, 4, 5]);
+        assert_eq!(filled(true), [3, 2, 1, 0, 5, 4]);
     }
 
     #[test]

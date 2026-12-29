@@ -294,13 +294,11 @@ impl Decisions {
                 whole.child(
                     div()
                         .flex_none()
-                        .grid()
-                        .grid_cols(columns as u16)
+                        .tiles(columns as u16, others)
                         .gap_x(u(if compact { 10. } else { 18. }))
                         .border_t_1()
                         .border_color(tints.line)
-                        .pt(u(10.))
-                        .children(others),
+                        .pt(u(10.)),
                 )
             })
             .into_any_element()

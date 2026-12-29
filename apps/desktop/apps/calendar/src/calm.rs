@@ -11,13 +11,13 @@ use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
     color_picker::{ColorPicker, ColorPickerState},
     date_picker::{DatePicker, DatePickerState},
-    input::{Input, InputState},
+    input::InputState,
     time_field::{TimeField, TimeFieldState},
 };
 use ows_ui::{
     Named, Paints, Sides,
     look::over,
-    parts::{bare, button, holds, row, symbol},
+    parts::{bare, bare_input, button, holds, row, symbol},
     pick::People,
 };
 
@@ -86,7 +86,7 @@ pub fn text(
     cx: &App,
 ) -> Div {
     let writes = state.focus_handle(cx).is_focused(window);
-    let field = Input::new(state)
+    let field = bare_input(state, cx)
         .appearance(false)
         .h(px(HIGH - 4.))
         .px(px(IN - 2.))
@@ -102,7 +102,7 @@ pub fn text(
 pub fn headline(id: &'static str, state: &Entity<InputState>, window: &Window, cx: &App) -> Div {
     let paint = cx.paint();
     let writes = state.focus_handle(cx).is_focused(window);
-    let field = Input::new(state)
+    let field = bare_input(state, cx)
         .appearance(false)
         .h(px(32.))
         .p_0()
@@ -130,7 +130,7 @@ pub fn headline(id: &'static str, state: &Entity<InputState>, window: &Window, c
 pub fn title(id: &'static str, state: &Entity<InputState>, window: &Window, cx: &App) -> Div {
     let paint = cx.paint();
     let writes = state.focus_handle(cx).is_focused(window);
-    let field = Input::new(state)
+    let field = bare_input(state, cx)
         .appearance(false)
         .h(px(32.))
         .px(px(8.))

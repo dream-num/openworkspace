@@ -158,7 +158,7 @@ impl Agenda {
                         }
                     })
                     .when(chosen, |day| day.shadow(vec![ring]))
-                    .child(words::number_of(date, cx)),
+                    .says(words::number_of(date, cx)),
             )
             .child(
                 row()

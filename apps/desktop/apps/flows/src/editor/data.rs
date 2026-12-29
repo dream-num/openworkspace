@@ -13,7 +13,7 @@ use crate::{choose::FEW, connections::data, draw::OVER, model::expression::is_ex
 use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*, px};
 use ows_api::Capability;
 use ows_ui::{
-    Calls, Named, Paints, Words,
+    Calls, Named, Paints, Sides, Words,
     parts::{column, row},
 };
 use serde_json::{Value, json};
@@ -451,7 +451,7 @@ impl Editor {
                     .child(
                         div()
                             .font_weight(gpui::FontWeight::BOLD)
-                            .child(text(node, "name").to_owned()),
+                            .says(text(node, "name").to_owned()),
                     )
                     .child(badge(format!("v{version}").into(), cx))
                     .children(label.map(|label| badge(label, cx))),

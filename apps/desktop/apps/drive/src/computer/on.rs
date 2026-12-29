@@ -237,7 +237,7 @@ impl SyncFolder {
         let some: Vec<_> = some.collect();
         card(cx)
             .relative()
-            .flex_row()
+            .along()
             .items_start()
             .gap(px(12.))
             .p(px(16.))

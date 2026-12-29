@@ -371,7 +371,7 @@ fn project_line(
             div()
                 .line_height(px(20.))
                 .font_weight(MEDIUM)
-                .child(SharedString::from(project.title.clone())),
+                .says(SharedString::from(project.title.clone())),
         )
         .child(
             div()

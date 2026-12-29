@@ -151,7 +151,7 @@ impl Links {
             move |_, cx| {
                 column()
                     .gap(px(12.))
-                    .child(div().child(from.clone()))
+                    .child(div().says(from.clone()))
                     .child(field(
                         cx.text("projects.links.copyName"),
                         written(&shown, "copy-name", false, cx),

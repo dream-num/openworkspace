@@ -13,7 +13,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::{chat, todos};
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Route, When, Words, Workspace, open,
+    Answer, Calls, Named, Paints, Route, Sides, When, Words, Workspace, open,
     parts::{Waits, Worded, icon_button, quiet, row, small_button, symbol},
     people,
     who::{self, Card},
@@ -174,7 +174,7 @@ impl Timeline {
             .font_weight(ows_ui::MEDIUM)
             .when(*asked == me, |named| named.bg(paint.secondary_container))
             .child(people::person(asked, name_of(asked), picture_of(asked), 16., cx).square())
-            .child(format!("@{}", self.room.name_of_all(asked, cx)));
+            .says(format!("@{}", self.room.name_of_all(asked, cx)));
         let other = (assignee != asked).then(|| {
             row()
                 .gap(px(4.))

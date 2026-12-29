@@ -341,6 +341,6 @@ fn draw_message(room: &str, at: usize, message: &Message, me: &str, cx: &App) ->
         .gap(px(6.))
         .child(said)
         .child(words)
-        .when(is_own, |part| part.items_end());
+        .when(is_own, |part| part.items_to_end());
     row().when(is_own, |line| line.justify_to_end()).child(part)
 }

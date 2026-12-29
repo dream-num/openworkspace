@@ -251,7 +251,7 @@ impl Preview {
         let count = slides.len();
         let slides = slides.iter().enumerate().map(|(at, slide)| {
             let points = slide.body.iter().map(|point| {
-                let words = div().flex_1().min_w_0().child(SharedString::from(point));
+                let words = div().flex_1().min_w_0().says(SharedString::from(point));
                 row()
                     .items_start()
                     .child(crate::panel::point(cx))
@@ -275,9 +275,9 @@ impl Preview {
                     div()
                         .text_size(px(12.))
                         .text_color(paint.on_surface_variant)
-                        .child(format!("{} / {count}", at + 1)),
+                        .says(format!("{} / {count}", at + 1)),
                 )
-                .child(SharedString::from(&slide.title));
+                .says(SharedString::from(&slide.title));
             column()
                 .p(px(16.))
                 .gap(px(8.))

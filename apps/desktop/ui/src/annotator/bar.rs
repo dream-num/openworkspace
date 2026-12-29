@@ -340,7 +340,7 @@ impl Annotator {
             .text_size(px(13.))
             .text_color(rgb(FAINT))
             .child(div().flex_1().min_w_0().truncate().children(hint))
-            .child(div().me(px(12.)).child(format!("{width} × {height}")))
+            .child(div().me(px(12.)).says(format!("{width} × {height}")))
             .child(zoom(
                 "ui.annotator.smaller",
                 "zoom_out",
@@ -348,7 +348,7 @@ impl Annotator {
                 0.8,
                 cx,
             ))
-            .child(div().w(px(44.)).text_center().child(percent))
+            .child(div().w(px(44.)).text_center().says(percent))
             .child(zoom("ui.annotator.larger", "zoom_in", false, 1.25, cx))
             .child(zoom(
                 "ui.annotator.fit",

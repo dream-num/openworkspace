@@ -144,7 +144,7 @@ impl Graph {
                 div()
                     .p(px(6.))
                     .text_size(px(12.))
-                    .child(format!("\u{201c}{quote}\u{201d}"))
+                    .says(format!("\u{201c}{quote}\u{201d}"))
             });
             parts.push(
                 column()

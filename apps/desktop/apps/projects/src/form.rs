@@ -539,7 +539,7 @@ fn after(missed: &groups::Failure, name: &str, window: &mut Window, cx: &mut App
                     .relative()
                     .gap(px(14.))
                     .says(cx.text("projects.form.setup"))
-                    .child(div().text_color(cx.paint().error).child(missed.clone()))
+                    .child(div().text_color(cx.paint().error).says(missed.clone()))
                     .named("project-setup")
                     .into_any_element()
             },

@@ -360,7 +360,7 @@ impl Readers {
             .text_size(px(24.))
             .line_height(px(24.))
             .font_weight(gpui::FontWeight::BOLD)
-            .child(total.clone());
+            .says(total.clone());
         tab(name, "", self.unread == unread, cx)
             .flex_1()
             .h(px(HEAD))

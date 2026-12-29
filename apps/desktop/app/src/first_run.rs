@@ -214,8 +214,9 @@ fn by_clause(title: &str) -> Div {
     row()
         .flex_wrap()
         .justify_center()
-        .gap_x(px(6.))
-        .children(clauses.map(|clause| div().max_w_full().child(clause.to_owned())))
+        // The marks of Chinese and Japanese bring their own room.
+        .when(!title.contains(['，', '。']), |row| row.gap_x(px(6.)))
+        .children(clauses.map(|clause| div().max_w_full().says(clause.to_owned())))
 }
 
 /// What an address looks like. It begins with one, in Arabic too, and is read from the right there.
@@ -1033,7 +1034,7 @@ impl FirstRun {
                 .text_size(px(13.))
                 .line_height(px(18.))
                 .text_color(muted)
-                .child(self.text_at("address.readAs", &name))
+                .says(self.text_at("address.readAs", &name))
         });
         column()
             .relative()
@@ -1041,7 +1042,7 @@ impl FirstRun {
             .child(
                 div()
                     .font_weight(ows_ui::MEDIUM)
-                    .child(self.text("address.label")),
+                    .says(self.text("address.label")),
             )
             .child(Styled::h(field, px(40.)))
             .children(read)
@@ -1117,7 +1118,7 @@ impl FirstRun {
                     .pb(px(6.))
                     .text_size(px(13.))
                     .text_color(paint.on_surface_variant)
-                    .child(self.text("none.title"))
+                    .says(self.text("none.title"))
                     .child(div().flex_1().h(px(1.)).bg(paint.divider_soft)),
             )
             .child(ask)
@@ -1162,7 +1163,7 @@ impl FirstRun {
                             .text_size(px(13.))
                             .line_height(px(18.))
                             .text_color(paint.on_surface_variant)
-                            .child(self.text(lead)),
+                            .says(self.text(lead)),
                     ),
             )
             .named(id)
@@ -1335,14 +1336,14 @@ impl FirstRun {
                 row()
                     .gap(px(10.))
                     .child(Spinner::new().color(cx.paint().primary))
-                    .child(self.text(text)),
+                    .says(self.text(text)),
             )
             .children(hint.map(|hint| {
                 div()
                     .debug_selector(|| "hint".to_owned())
                     .text_center()
                     .text_color(cx.paint().on_surface_variant)
-                    .child(self.text(hint))
+                    .says(self.text(hint))
             }))
     }
 

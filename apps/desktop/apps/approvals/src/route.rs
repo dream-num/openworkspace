@@ -243,7 +243,7 @@ impl Designer {
             let words = cx.text_with("approvals.setup.preserved", &[("count", count.into())]);
             let steps = labels.into_iter().enumerate();
             let steps =
-                steps.map(|(at, label)| div().ps(px(12.)).child(format!("{}. {label}", at + 1)));
+                steps.map(|(at, label)| div().ps(px(12.)).says(format!("{}. {label}", at + 1)));
             let steps: Vec<_> = steps.collect();
             let open = small_button("open-route")
                 .ghost()

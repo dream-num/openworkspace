@@ -442,7 +442,7 @@ fn card(
         .child(
             div()
                 .text_color(paint.on_surface_variant)
-                .child(SharedString::from(outcome)),
+                .says(SharedString::from(outcome)),
         )
         .child(div().flex_1())
         .child(row().child(customize))
@@ -659,7 +659,7 @@ fn opened(
     }
     let mut ways = vec![];
     if !skill.can_edit {
-        let applies = div().child(SharedString::from(&skill.description));
+        let applies = div().says(SharedString::from(&skill.description));
         let applies = block(cx.text("copilot.skills.line"), None, vec![], cx).child(applies);
         parts.push(applies.into_any_element());
         let (body, linked) = skill_text::read(&skill.instructions);

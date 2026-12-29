@@ -84,7 +84,7 @@ pub fn summary(goal: &Project, tasks: &[Item], edit: Option<Button>, cx: &App) -
             .text_size(px(15.))
             .line_height(px(22.))
             .font_weight(MEDIUM)
-            .child(SharedString::from(text))
+            .says(SharedString::from(text))
     };
     let title = if objective.is_some() || edit.is_some() {
         "projects.plan.objective"

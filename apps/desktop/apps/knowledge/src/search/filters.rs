@@ -640,12 +640,10 @@ impl Search {
             }))
             .child(
                 div()
-                    .grid()
-                    .grid_cols(beside.max(1.) as u16)
+                    .tiles(beside.max(1.) as u16, fields)
                     .items_end()
                     .gap_x(px(BETWEEN))
-                    .gap_y(px(14.))
-                    .children(fields),
+                    .gap_y(px(14.)),
             )
             .child(
                 row()

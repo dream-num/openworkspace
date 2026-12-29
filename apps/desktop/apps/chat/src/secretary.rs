@@ -649,7 +649,7 @@ fn choices(poll: &Choices, cx: &App) -> AnyElement {
     let kind = kind.map(|id| cx.text(id)).into_iter().chain(closes);
     let options = poll.options.iter().map(|option| {
         let point = div().w(px(18.)).flex_none().ps(px(4.)).child("\u{2022}");
-        let option = div().flex_1().min_w_0().child(option.clone());
+        let option = div().flex_1().min_w_0().says(option.clone());
         row().items_start().child(point).child(option)
     });
     column()

@@ -454,7 +454,7 @@ impl Render for AtWork {
                 .id("work-refused")
                 .role(Role::Alert)
                 .text_color(paint.error)
-                .child(refused)
+                .says(refused)
         });
         let label = match &work.device_name {
             Some(computer) => {

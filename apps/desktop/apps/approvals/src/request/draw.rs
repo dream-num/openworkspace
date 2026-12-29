@@ -120,9 +120,9 @@ impl RequestView {
             .text_color(cx.paint().on_surface_variant)
             .child(who)
             .relative()
-            .child(category)
+            .says(category)
             .children(template)
-            .child(dated(request.created_at, cx))
+            .says(dated(request.created_at, cx))
             .named("facts")
     }
 
@@ -184,7 +184,7 @@ impl RequestView {
                         .gap(px(6.))
                         .text_size(px(13.))
                         .child("\u{2022}")
-                        .child(div().min_w_0().flex_1().child(point.clone()))
+                        .child(div().min_w_0().flex_1().says(point.clone()))
                 });
                 column()
                     .gap(px(2.))

@@ -12,7 +12,10 @@ use std::{
     sync::{LazyLock, Mutex, RwLock},
 };
 
-use crate::wording::{self, Entries};
+use crate::{
+    flow::led,
+    wording::{self, Entries},
+};
 
 /// The languages of the workspace, in the order its page lists them (`interfaceLanguages` of `platform/core`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -417,6 +420,7 @@ impl Language {
         }
         match self {
             _ if self.is_chinese() && !given.is_empty() => spaced(&out).into(),
+            _ if self.is_from_the_right() => led(out).into(),
             _ => out.into(),
         }
     }

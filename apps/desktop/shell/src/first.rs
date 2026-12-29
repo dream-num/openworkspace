@@ -526,7 +526,7 @@ impl Render for First {
                 let own = symbol("corporate_fare").size(px(16.));
                 own.into_any_element()
             }))
-            .child(organization)
+            .says(organization)
             .when(self.is_guest, |whose| {
                 whose
                     .child("\u{b7}")

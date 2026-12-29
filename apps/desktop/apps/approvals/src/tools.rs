@@ -186,7 +186,7 @@ fn draw_design(
         .text_size(px(18.))
         .line_height(px(24.))
         .font_weight(FontWeight::BOLD)
-        .child(review.design.name.clone());
+        .says(review.design.name.clone());
     let form = &review.design.form_schema;
     let route = outline::draw(list(&review.design.chain_spec, "/nodes"), form, names, cx);
     let limits = draw_limits(review, names, undo, cx);
@@ -265,7 +265,7 @@ fn draw_rules(review: &Review, names: &Names, window: &mut Window, cx: &mut App)
         .text_size(px(16.))
         .line_height(px(20.))
         .child(column().ps(px(20.)).children(fields))
-        .child(div().child(late))
+        .child(div().says(late))
         .child(div().says(cx.text(away)))
         .children(others)
 }

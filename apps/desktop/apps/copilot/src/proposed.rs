@@ -196,7 +196,7 @@ impl Notices {
             div()
                 .text_size(px(12.))
                 .text_color(paint.on_surface_variant)
-                .child(SharedString::from(&project.title))
+                .says(SharedString::from(&project.title))
         });
         let words = column()
             .flex_1()

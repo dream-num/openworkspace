@@ -283,7 +283,7 @@ impl Shown {
             .justify_center()
             .text_size(px(18.))
             .font_weight(FontWeight::BOLD)
-            .child(format!("{share}%"));
+            .says(format!("{share}%"));
         row()
             .flex_wrap()
             .justify_center()
@@ -486,7 +486,7 @@ impl Shown {
                 .pt(px(4.))
                 .text_size(px(12.))
                 .child(track)
-                .child(format!("{share}%"))
+                .says(format!("{share}%"))
         });
         column()
             .flex_1()

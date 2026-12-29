@@ -24,6 +24,7 @@ use ows_ui::{
     Named, Paints, Sides, When, Words, Workspace, kind, open,
     parts::{Avatar, Pressed, column, quiet, quiet_cut, row, symbol},
     people::{Face, Owner, agent, person},
+    sides,
     tip::Tip,
     who::{self, Card},
 };
@@ -295,8 +296,8 @@ pub fn draw(
     let hung = column()
         .min_w_0()
         .max_w_full()
-        .when(end, Styled::items_end)
-        .when(!end, Styled::items_start)
+        .when(end, Sides::items_to_end)
+        .when(!end, Sides::items_to_start)
         .children(files(timeline, post, window, cx))
         .children(timeline.cards(post, window, cx));
     // Behind the words, or behind what was attached where nothing was said.
@@ -376,7 +377,7 @@ pub fn draw(
         let from = px(layout.words());
         canvas(
             move |place, _, _| {
-                let below = if end {
+                let below = if end != sides::from_the_right() {
                     point(place.size.width - px(240.), px(28.))
                 } else {
                     point(from, px(28.))
@@ -405,8 +406,8 @@ pub fn draw(
         .relative()
         .min_w_0()
         .max_w_full()
-        .when(end, Styled::items_end)
-        .when(!end, Styled::items_start)
+        .when(end, Sides::items_to_end)
+        .when(!end, Sides::items_to_start)
         .when_some(over_words, |body, over| body.on_hover(over))
         .children(head)
         .children(fades)
@@ -462,7 +463,7 @@ pub fn draw(
                         .along()
                         .flex_1()
                         .min_w_0()
-                        .when(end, Styled::justify_end)
+                        .when(end, Sides::justify_to_end)
                         // The room behind a bubble that its menu takes.
                         .when(menu == Menu::Beside, |beside| beside.pe(px(TOOLS + 8.)))
                         .child(body),
@@ -758,7 +759,7 @@ fn reactions(
                     .hover(|chip| chip.bg(paint.surface_hover)),
             })
             .map(|chip| stickers::on_button(chip, &emoji, 14., false, window, cx))
-            .child(given.count.unwrap_or(0).to_string())
+            .says(given.count.unwrap_or(0).to_string())
             .tip(names)
             .on_click(cx.listener({
                 let emoji = emoji.clone();
@@ -889,8 +890,8 @@ pub fn draw_unsent(
     let body = column()
         .min_w_0()
         .max_w_full()
-        .when(end, Styled::items_end)
-        .when(!end, Styled::items_start)
+        .when(end, Sides::items_to_end)
+        .when(!end, Sides::items_to_start)
         .children(said)
         .children(files)
         .child(state);
@@ -900,7 +901,7 @@ pub fn draw_unsent(
                 .along()
                 .flex_1()
                 .min_w_0()
-                .when(end, Styled::justify_end)
+                .when(end, Sides::justify_to_end)
                 .child(body),
         )
         .into_any_element()

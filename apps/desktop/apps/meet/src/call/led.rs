@@ -115,7 +115,7 @@ impl CallView {
                     div()
                         .flex_none()
                         .text_color(paint.on_surface_variant)
-                        .child(step),
+                        .says(step),
                 )
                 .child(
                     div()

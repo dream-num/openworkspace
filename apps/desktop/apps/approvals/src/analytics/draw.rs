@@ -150,11 +150,9 @@ impl Analytics {
                 )
         });
         div()
-            .grid()
-            .grid_cols(few)
+            .tiles(few, tiles)
             .gap(px(if narrow { 8. } else { 12. }))
             .mb(px(if narrow { 4. } else { 12. }))
-            .children(tiles)
     }
     /// What stands out: the step with the most that is late, and the template that comes back most.
     fn draw_advice(&self, report: &Report, cx: &App) -> Option<Div> {
@@ -319,7 +317,7 @@ impl Analytics {
                         line.border_t_1().border_color(paint.outline_variant)
                     })
                     .child(title)
-                    .child(said(0, total).items_end())
+                    .child(said(0, total).items_to_end())
                     .children(rest.map(|(at, text)| said(at + 1, text)));
             }
             line()

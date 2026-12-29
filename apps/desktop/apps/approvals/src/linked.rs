@@ -107,7 +107,7 @@ pub fn show(request: Request, window: &mut Window, cx: &mut App) {
                 ];
                 let steps = request.steps.iter().map(|step| {
                     let state = cx.text(&format!("approvals.stepStatus.{}", step.status));
-                    div().child(format!("{} \u{b7} {state}", step.label))
+                    div().says(format!("{} \u{b7} {state}", step.label))
                 });
                 let shown = column()
                     .id("linked-request")

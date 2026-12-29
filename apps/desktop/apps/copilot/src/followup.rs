@@ -108,7 +108,7 @@ impl Render for Reply {
             .border_color(paint.primary)
             .rounded_s(px(4.))
             .rounded_e(px(12.))
-            .child(SharedString::from(&mail.excerpt));
+            .says(SharedString::from(&mail.excerpt));
         let answers = !mail.recipients.is_empty();
         let reply = answers.then(|| {
             let given = [("recipients", mail.recipients.join(", ").into())];

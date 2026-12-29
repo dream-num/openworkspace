@@ -413,7 +413,7 @@ impl Graph {
                 .pb(px(12.))
                 .text_size(px(13.))
                 .child(turn("graph-before", "projects.graph.previous", before, cx))
-                .child(format!("{} / {pages}", page + 1))
+                .says(format!("{} / {pages}", page + 1))
                 .child(turn("graph-after", "projects.graph.next", after, cx))
         });
         let list = column().p(px(8.)).children(lines);

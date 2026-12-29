@@ -11,13 +11,14 @@ use gpui::{
 use gpui_component::{
     Disableable, Sizable,
     button::ButtonVariants,
-    input::{InputEvent, Textarea, TextareaState},
+    input::{InputEvent, TextareaState},
 };
 use ows_ui::{
     Calls, Named, Paints, Sides, Words,
     checkbox::Checkbox,
     parts::{
-        Waits, Worded, button, column, icon_button, quiet, resting, row, small_button, symbol,
+        Waits, Worded, bare_area, button, column, icon_button, quiet, resting, row, small_button,
+        symbol,
     },
     pieces::star,
 };
@@ -124,7 +125,7 @@ pub(crate) fn prompt(
         true => ("forms.ai.regenerate", "refresh"),
         false => ("forms.builder.generate", "arrow_upward"),
     };
-    let field = Textarea::new(goal)
+    let field = bare_area(goal, cx)
         .xsmall()
         .appearance(false)
         .bordered(false)

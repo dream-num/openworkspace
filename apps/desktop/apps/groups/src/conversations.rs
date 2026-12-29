@@ -10,7 +10,7 @@ use gpui_component::{
 use ows_api::organization::{
     GroupTopicCreate, GroupTopicCreateInput, GroupTopicList, GroupTopicListInput,
 };
-use ows_ui::cut::cut;
+use ows_ui::{Sides, cut::cut};
 use ows_ui::{
     pane::{Pane, Room},
     parts::tiny_icon_button,
@@ -227,7 +227,7 @@ impl Conversations {
         let state = inbox.then(|| {
             quiet_row(cx)
                 .child(symbol(status_icon(&topic.status)).size(px(14.)))
-                .child(div().flex_none().child(status_text(&topic.status, cx)))
+                .child(div().flex_none().says(status_text(&topic.status, cx)))
                 .children(assigned)
         });
         row()
@@ -276,7 +276,7 @@ impl Conversations {
                     .child(
                         quiet_row(cx)
                             .child(div().id("author").flex_1().min_w_0().child(author))
-                            .child(div().flex_none().child(posts)),
+                            .child(div().flex_none().says(posts)),
                     )
                     .children(state),
             )

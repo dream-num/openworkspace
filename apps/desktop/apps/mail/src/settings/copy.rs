@@ -409,7 +409,7 @@ impl Copies {
                 .gap(px(8.))
                 .py(px(6.))
                 .child(div().flex_1().min_w_0().child(ows_ui::cut::cut(folder)))
-                .children(cells.map(|cell| div().flex_none().w(px(60.)).text_end().child(cell)));
+                .children(cells.map(|cell| div().flex_none().w(px(60.)).text_end().says(cell)));
             match name {
                 Some(name) => line.relative().named(name),
                 None => line.items_end().text_color(paint.on_surface_variant),

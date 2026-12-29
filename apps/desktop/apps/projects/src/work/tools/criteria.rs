@@ -213,7 +213,7 @@ impl Criteria {
         let scope = row()
             .gap(px(8.))
             .text_color(paint.on_surface_variant)
-            .child(div().flex_none().child(word))
+            .child(div().flex_none().says(word))
             .child(div().flex_1().min_w_0().child(scope));
         let rules = self.rules.iter().enumerate().map(|(at, rule)| {
             let filter = &rule.filter;

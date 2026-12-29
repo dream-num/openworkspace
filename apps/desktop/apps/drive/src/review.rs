@@ -444,7 +444,7 @@ impl Review {
                         .child(
                             div()
                                 .font_weight(gpui::FontWeight::BOLD)
-                                .child(tag(number, cx)),
+                                .says(tag(number, cx)),
                         )
                         .when(current, |row| {
                             let paint = cx.paint();

@@ -6,7 +6,7 @@ mod offer;
 
 use crate::{
     look::Paints,
-    parts::{Named, row, symbol, tiny_icon_button},
+    parts::{Named, bare_input, row, symbol, tiny_icon_button},
     people::{Face, agent, person},
     sides::Sides,
     who::{self, Card, Place},
@@ -19,7 +19,7 @@ use gpui::{
 };
 use gpui_component::{
     Sizable,
-    input::{Enter, Escape, Input, InputEvent, InputState},
+    input::{Enter, Escape, InputEvent, InputState},
 };
 use offer::Offer;
 use ows_api::contacts::{
@@ -594,7 +594,9 @@ impl Render for People {
             .map(|at| self.draw_chosen(at, cx))
             .collect();
         let list = self.is_shown().then(|| self.draw_list(window, cx));
-        let typed = Input::new(&self.input).appearance(false).bordered(false);
+        let typed = bare_input(&self.input, cx)
+            .appearance(false)
+            .bordered(false);
         // Another one takes the place of who is there: a little room to type is enough.
         let room = if self.chosen.len() >= self.most {
             40.

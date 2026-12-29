@@ -440,7 +440,7 @@ impl Fill {
     fn draw_issues(&self, id: &str, title: &str, cx: &App) -> Option<Div> {
         let paint = cx.paint();
         let issues = self.issues.iter().filter(|issue| issue.question == id);
-        let issues: Vec<_> = issues.map(|issue| div().child(issue.text(cx))).collect();
+        let issues: Vec<_> = issues.map(|issue| div().says(issue.text(cx))).collect();
         (!issues.is_empty()).then(|| {
             row()
                 .relative()
@@ -481,7 +481,7 @@ impl Fill {
                         .font_weight(FontWeight::BOLD)
                         .says(cx.text("forms.runner.challengeHeading")),
                 )
-                .child(asked.prompt.clone())
+                .says(asked.prompt.clone())
                 .child(
                     div()
                         .relative()
