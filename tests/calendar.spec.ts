@@ -119,7 +119,7 @@ test("Calendar search keeps the original view, finds occurrences across years an
   }
 });
 
-test("a second grid press dismisses quick create before another slot can open it", async ({ page }) => {
+test("grid presses dismiss empty quick create but keep edited events and their selection", async ({ page }) => {
   await page.goto("/#/calendar/week/2026-11-20");
   const quick = dialog(page, "New event");
   const thursday = page.locator('.cal-column[data-day="2026-11-19"]');
@@ -130,6 +130,10 @@ test("a second grid press dismisses quick create before another slot can open it
   await quick.getByLabel("Add title").fill("Unsaved");
   await expect(page.getByTestId("cal-ghost-timed")).toContainText("Unsaved");
   await friday.click(slot);
+  await expect(quick.getByLabel("Add title")).toHaveValue("Unsaved");
+  await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-19");
+  await expect(page.getByTestId("cal-ghost-timed")).toContainText("Unsaved");
+  await page.keyboard.press("Escape");
   await expect(quick).toHaveCount(0);
   await expect(page.getByTestId("cal-ghost-timed")).toHaveCount(0);
   await friday.click(slot);
@@ -146,6 +150,9 @@ test("a second grid press dismisses quick create before another slot can open it
   await expect(page.getByTestId("cal-ghost-allday")).toHaveText("All-day review");
   await expect(quick.getByRole("tab")).toHaveCount(6);
   await allDay.click();
+  await expect(quick.getByLabel("Add title")).toHaveValue("All-day review");
+  await expect(page.getByTestId("cal-ghost-allday")).toHaveText("All-day review");
+  await quick.getByRole("button", { name: "Close", exact: true }).click();
   await expect(quick).toHaveCount(0);
   await expect(page.getByTestId("cal-ghost-allday")).toHaveCount(0);
 
@@ -156,6 +163,9 @@ test("a second grid press dismisses quick create before another slot can open it
   await quick.getByLabel("Add title").fill("Monthly planning");
   await expect(page.getByTestId("cal-ghost-month")).toHaveText("Monthly planning");
   await cell.click();
+  await expect(quick.getByLabel("Add title")).toHaveValue("Monthly planning");
+  await expect(page.getByTestId("cal-ghost-month")).toHaveText("Monthly planning");
+  await page.keyboard.press("Escape");
   await expect(quick).toHaveCount(0);
   await expect(page.getByTestId("cal-ghost-month")).toHaveCount(0);
 });
@@ -183,6 +193,7 @@ test("quick create and the full editor share single-day and cross-month date sel
   await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-20");
   await quick.getByRole("button", { name: "Choose the first day" }).click();
   await picker.locator('[data-date="2026-11-21"]').click();
+  await page.locator('.cal-column[data-day="2026-11-20"]').click({ position: { x: 20, y: 10 * 48 } });
   await expect(picker).toBeHidden();
   await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-21");
   await expect(quick.getByLabel("End date")).toHaveValue("2026-11-21");
@@ -448,13 +459,27 @@ test("drag-to-select multi-time and multi-day spans, move/resize timed events, a
 test("an event is made from the grid, opened, changed and deleted, and the dialog follows Google Calendar's", async ({
   page,
 }) => {
-  await page.goto("/#/calendar/week/2026-11-20");
-  await side(page).getByRole("button", { name: "Create", exact: true }).click();
-  await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
+  const calendars = "**/workspace-api/capabilities/calendar.calendar.list";
+  const resume = Promise.withResolvers<void>();
+  await page.route(calendars, async (route) => {
+    await resume.promise;
+    await route.continue();
+  });
   const made = dialog(page, "New event");
+  try {
+    await Promise.all([page.waitForRequest(calendars), page.goto("/#/calendar/week/2026-11-20")]);
+    await side(page).getByRole("button", { name: "Create", exact: true }).click();
+    await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
+    await made.getByLabel("Add title").fill("Design review");
+    await page.mouse.click(8, 8);
+    await expect(made.getByLabel("Add title")).toHaveValue("Design review");
+    await expect(made.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  } finally {
+    resume.resolve();
+  }
+  await expect(made.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await expect(made.locator(".cal-editor-columns")).toHaveCSS("display", "grid");
   await expect(made).toHaveCSS("border-radius", "28px");
-  await made.getByLabel("Add title").fill("Design review");
   await made.getByLabel("Repeat", { exact: true }).press("Space");
   await page.keyboard.press("Escape");
   await expect(made.getByLabel("Add title")).toHaveValue("Design review");
@@ -474,6 +499,8 @@ test("an event is made from the grid, opened, changed and deleted, and the dialo
   await details.getByRole("button", { name: "Edit event" }).click();
   const editing = dialog(page, "Edit event");
   await editing.getByLabel("Add title").fill("Design review, round two");
+  await page.mouse.click(8, 8);
+  await expect(editing.getByLabel("Add title")).toHaveValue("Design review, round two");
   await editing.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Design review, round two, / })).toBeVisible();
 
@@ -818,6 +845,7 @@ test("an event attaches Open Meet video conferencing on save, opens the meeting,
   await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
   const cancelled = dialog(page, "New event");
   await cancelled.getByRole("button", { name: "Add Open Meet video conferencing", exact: true }).click();
+  await page.mouse.click(8, 8);
   await expect(cancelled.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
   await cancelled.getByRole("button", { name: "Close", exact: true }).click();
   const afterCancel = await capability<{ meetings: { id: string }[] }>(request, "meet.meeting.list", {});

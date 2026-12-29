@@ -75,6 +75,9 @@ test("a department contributor can create and edit directly and request approval
       await expect(scope).toHaveValue("none");
       await dialog.getByLabel("Name", { exact: true }).fill(name);
       await scope.selectOption(audience);
+      await manager.mouse.click(8, 8);
+      await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue(name);
+      await expect(scope).toHaveValue(audience);
       await expect(dialog.getByLabel("Default role")).toHaveValue("viewer");
       const create = dialog.getByRole("button", { name: "Create", exact: true });
       if (audience === "departments") {

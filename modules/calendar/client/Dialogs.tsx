@@ -343,7 +343,7 @@ export function EventDetails({
   const [response, setResponse] = useState<Response | undefined>(occurrence.response);
   const [answering, setAnswering] = useState<Response>();
   const [updateText, setUpdateText] = useState("");
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [updateState, setUpdateState] = useState<"edited" | "saved">();
   const replies = usePendingAction();
   const session = useSession();
   const me = session?.principal?.user.id;
@@ -384,7 +384,7 @@ export function EventDetails({
   useEffect(() => {
     if (!floating) return;
     const onPointerDown = (ev: PointerEvent) => {
-      if (asking || answering || guestChanges) return;
+      if (asking || answering || guestChanges || updateState === "edited") return;
       if (popoverRef.current?.contains(ev.target as Node)) return;
       onClose();
     };
@@ -402,7 +402,7 @@ export function EventDetails({
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [floating, asking, answering, guestChanges, onClose]);
+  }, [floating, asking, answering, guestChanges, updateState, onClose]);
   useEffect(() => {
     void calendarApi.event(occurrence.event).then(
       (loaded) => {
@@ -456,7 +456,7 @@ export function EventDetails({
   const respond = (answer: Response, scope?: Scope, update?: string, key: string = answer) =>
     replies.run(key, async () => {
       setProblem(undefined);
-      setSavedNotice(false);
+      if (updateState === "saved") setUpdateState(undefined);
       try {
         await calendarApi.respond({
           event: occurrence.event,
@@ -467,7 +467,7 @@ export function EventDetails({
         setResponse(answer);
         const refreshed = await calendarApi.event(occurrence.event).catch(() => undefined);
         if (refreshed) setEvent(refreshed);
-        if (answer === "agent") setSavedNotice(true);
+        setUpdateState(answer === "agent" ? "saved" : undefined);
       } catch (failure) {
         setProblem(failure instanceof Error ? failure.message : String(failure));
       }
@@ -807,13 +807,13 @@ export function EventDetails({
                   placeholder={t("calendar.agent.updatePlaceholder")}
                   onChange={(change) => {
                     setUpdateText(change.target.value);
-                    setSavedNotice(false);
+                    setUpdateState("edited");
                   }}
                 />
               </label>
               <p className="cal-agent-hint">{t("calendar.agent.updateHint")}</p>
               <div className="cal-agent-update-actions">
-                {savedNotice && <output className="cal-agent-saved">{t("calendar.agent.saved")}</output>}
+                {updateState === "saved" && <output className="cal-agent-saved">{t("calendar.agent.saved")}</output>}
                 <Button type="submit" variant="filled" {...replies.button("save")}>
                   {t("calendar.agent.saveUpdate")}
                 </Button>

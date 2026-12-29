@@ -133,7 +133,7 @@ export function TodoPanel({
   const due = dueDate ? dueInput(dueDate as PlainDate, dueTime || undefined) : null;
   const savedDue = todo?.due ? dueInput(todo.due.date, todo.due.time?.slice(0, 5)) : null;
   const datesEdited =
-    due !== savedDue ||
+    due !== (todo ? savedDue : (draft?.date ?? null)) ||
     planDate !== (todo?.planned?.start.slice(0, 10) ?? "") ||
     planLast !== (todo?.planned?.end.slice(0, 10) ?? "") ||
     (!!todo?.planned && (planStart !== todo.planned.start.slice(11, 16) || planEnd !== todo.planned.end.slice(11, 16)));
@@ -204,6 +204,7 @@ export function TodoPanel({
     (id) => !related.some((person) => person.id === id) && id !== (todo?.owner.id ?? me),
   );
   const relatedIds = [...related.map((person) => person.id), ...picked];
+  const relatedEdited = relatedIds.join() !== (todo?.related.map((person) => person.id).join() ?? "");
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
@@ -247,7 +248,7 @@ export function TodoPanel({
       if (starred !== todo.starred) changes.starred = starred;
       if (managing) {
         if (list !== todo.list) changes.list = list;
-        if (relatedIds.join() !== todo.related.map((person) => person.id).join()) changes.related = relatedIds;
+        if (relatedEdited) changes.related = relatedIds;
         if (membersCanEdit !== todo.membersCanEdit) changes.membersCanEdit = membersCanEdit;
       }
       let current = todo;
@@ -330,6 +331,7 @@ export function TodoPanel({
     <Modal
       className={highlighted ? "cal-details cal-todo cal-anchor-detail" : "cal-details cal-todo"}
       labelledBy={heading}
+      hasUnsavedChanges={datesEdited || relatedEdited || (!todo && starred)}
       onClose={onClose}
     >
       <form

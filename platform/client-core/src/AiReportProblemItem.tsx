@@ -13,18 +13,21 @@ export interface AiReportProblemItemProps {
   outputId: string;
   outputKind: FeedbackOutputKind;
   onSubmitted?: () => void;
+  onDraftChange?: (edited: boolean) => void;
 }
 
 /**
  * Level 0 "Report a problem" item placed inside a "More" menu (never inline Good/Bad buttons
  * on Level 0 outputs; BP69 X.1 / X.7). Renders nothing when feedback submission is unavailable.
  */
-export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiReportProblemItemProps) {
+export function AiReportProblemItem({ outputId, outputKind, onSubmitted, onDraftChange }: AiReportProblemItemProps) {
   const t = useT();
   const ready = useFeedbackCapabilityReady(capability("copilot.feedback.submit"));
   const [open, setOpen] = useState(false);
   const [selectedReasons, setSelectedReasons] = useState<FeedbackReason[]>([]);
   const [note, setNote] = useState("");
+  const edited = open && (selectedReasons.length > 0 || note !== "");
+  useEffect(() => onDraftChange?.(edited), [edited, onDraftChange]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -200,6 +203,7 @@ export function AiReportProblemMenu({
   const ready = useFeedbackCapabilityReady(capability("copilot.feedback.submit"));
   const [open, setOpen] = useState(false);
   const [ack, setAck] = useState<string>();
+  const [edited, setEdited] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const fadeTimerRef = useRef<number | undefined>(undefined);
@@ -230,7 +234,7 @@ export function AiReportProblemMenu({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!edited && !containerRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || composing(event)) return;
@@ -246,7 +250,7 @@ export function AiReportProblemMenu({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open]);
+  }, [open, edited]);
 
   if (!ready || !outputId.trim()) return null;
 
@@ -289,7 +293,12 @@ export function AiReportProblemMenu({
           aria-modal="false"
           aria-label={t("workspace.moreOptions")}
         >
-          <AiReportProblemItem outputId={outputId} outputKind={outputKind} onSubmitted={handleSubmitted} />
+          <AiReportProblemItem
+            outputId={outputId}
+            outputKind={outputKind}
+            onSubmitted={handleSubmitted}
+            onDraftChange={setEdited}
+          />
         </div>
       )}
     </div>

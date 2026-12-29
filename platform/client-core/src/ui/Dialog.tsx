@@ -1,6 +1,7 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { ReactNode, RefObject } from "react";
 import { X } from "./icons";
+import { useDialogEdits } from "./lifecycle";
 
 export interface DialogProps {
   open: boolean;
@@ -14,7 +15,7 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-/** Shared modal dialog (U7a) built on Base UI `Dialog` with accessible title, Escape/backdrop dismiss, and focus return. */
+/** Shared modal dialog (U7a) with focus return and backdrop dismissal until the first edit. */
 export function Dialog({
   open,
   onOpenChange,
@@ -26,11 +27,12 @@ export function Dialog({
   className = "",
   children,
 }: DialogProps) {
+  const { edited, onInput } = useDialogEdits(open);
   return (
-    <BaseDialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <BaseDialog.Root open={open} disablePointerDismissal={edited} onOpenChange={(next) => onOpenChange(next)}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="ow-ui-dialog-backdrop" />
-        <BaseDialog.Popup className={`ow-ui-dialog ${className}`.trim()} initialFocus={initialFocus}>
+        <BaseDialog.Popup className={`ow-ui-dialog ${className}`.trim()} initialFocus={initialFocus} onInput={onInput}>
           {(title || closeLabel) && (
             <div className="ow-ui-dialog-head">
               {title && <BaseDialog.Title className="ow-ui-dialog-title">{title}</BaseDialog.Title>}

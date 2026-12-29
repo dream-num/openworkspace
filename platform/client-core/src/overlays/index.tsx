@@ -2,6 +2,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Popover as Base } from "@base-ui/react/popover";
 import { useLayoutEffect, Activity, Fragment, useEffect, useRef, useState } from "react";
 import type { FocusEvent, PointerEvent, ReactNode, RefObject } from "react";
+import { useDialogEdits } from "../ui/lifecycle";
 import { usePopoverPlacement } from "./placement";
 
 /*
@@ -156,6 +157,8 @@ export function PopoverMenu({
 
 export interface ModalProps {
   className?: string;
+  /** Also protect changes made without a native input event, such as choosing a date on a grid. */
+  hasUnsavedChanges?: boolean;
   /** The id of the element that names the dialog. */
   labelledBy: string;
   onClose: () => void;
@@ -166,18 +169,33 @@ export interface ModalProps {
   children: ReactNode;
 }
 
-/** A dialog over a dimmed page. Escape and a click on the dimmed part close it. */
-export function ModalDialog({ className = "", labelledBy, onClose, focus, place, children }: ModalProps) {
+/** Escape still closes an edited dialog, but an accidental press on the dimmed page does not. */
+export function ModalDialog({
+  className = "",
+  labelledBy,
+  onClose,
+  focus,
+  place,
+  children,
+  hasUnsavedChanges,
+}: ModalProps) {
+  const { edited, onInput } = useDialogEdits();
   return (
     <Dialog.Root
       open
+      disablePointerDismissal={edited || hasUnsavedChanges}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
       <Dialog.Portal container={place}>
         <Dialog.Backdrop className="app-dialog-backdrop" />
-        <Dialog.Popup className={`app-dialog ${className}`} aria-labelledby={labelledBy} initialFocus={focus}>
+        <Dialog.Popup
+          className={`app-dialog ${className}`}
+          aria-labelledby={labelledBy}
+          initialFocus={focus}
+          onInput={onInput}
+        >
           {children}
         </Dialog.Popup>
       </Dialog.Portal>

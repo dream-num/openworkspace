@@ -138,6 +138,11 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     const updateField = gracePage.getByTestId("rsvp-agent-update");
     await expect(updateField).toBeVisible();
     await updateField.fill("Q4 launch checklist is signed off.");
+    await gracePage
+      .locator(".cal-column")
+      .first()
+      .click({ position: { x: 12, y: 10 * 48 } });
+    await expect(updateField).toHaveValue("Q4 launch checklist is signed off.");
     await gracePage.getByRole("button", { name: "Save update" }).click();
     await expect(gracePage.getByText(/Your agent will attend/)).toBeVisible({ timeout: 15_000 });
 

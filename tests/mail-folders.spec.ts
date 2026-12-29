@@ -311,8 +311,13 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await expect(formatBar).toHaveCount(0);
     await written.getByRole("button", { name: "Insert link" }).click();
     const linkDialog = written.getByRole("dialog", { name: "Insert link" });
+    await expect(linkDialog.getByLabel("Web or email address")).toBeFocused();
     await linkDialog.getByLabel("Text to display").fill("Spec");
     await linkDialog.getByLabel("Web or email address").fill("https://example.com");
+    await expect(linkDialog.getByLabel("Text to display")).toHaveValue("Spec");
+    await ada.mouse.click(8, 8);
+    await expect(linkDialog.getByLabel("Text to display")).toHaveValue("Spec");
+    await expect(linkDialog.getByLabel("Web or email address")).toHaveValue("https://example.com");
     await linkDialog.getByRole("button", { name: "Apply" }).click();
     await expect(written.getByRole("status").filter({ hasText: "Draft saved" })).toBeVisible({ timeout: 15_000 });
     await written.getByRole("button", { name: "Save & close" }).click();

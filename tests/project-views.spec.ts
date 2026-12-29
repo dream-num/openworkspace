@@ -475,12 +475,16 @@ test("table context commands, pending filters and task edits preserve the curren
   await rules.last().getByText(/High/).click();
   await expect(panel.getByRole("status")).toContainText("3");
   await panel.getByLabel("Value", { exact: true }).last().selectOption("medium");
+  await page.mouse.click(8, 8);
+  await expect(panel.getByLabel("Value", { exact: true }).last()).toHaveValue("medium");
   await expect(panel.getByRole("status")).toContainText("2");
   await expect(entries).toHaveCount(3);
   await page.screenshot({ path: info.outputPath("filters.png") });
   await page.keyboard.press("Escape");
   await page.locator(".pw-commands").getByRole("button", { name: "Sort", exact: true }).click();
   await panel.getByRole("button", { name: "Add sort" }).click();
+  await page.mouse.click(8, 8);
+  await expect(panel.getByLabel("Sort direction").last()).toBeVisible();
   await page.screenshot({ path: info.outputPath("sort.png") });
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
@@ -515,6 +519,8 @@ test("table context commands, pending filters and task edits preserve the curren
   await drawer.getByRole("button", { name: "Edit", exact: true }).click();
   const title = drawer.getByLabel("Task name");
   await title.fill("Launch readiness checklist");
+  await page.mouse.click(8, 8);
+  await expect(title).toHaveValue("Launch readiness checklist");
   await page.screenshot({ path: info.outputPath("drawer-edit.png") });
   await title.press("Enter");
   await expect(drawer.locator(".pt-task-name")).toHaveText("Launch readiness checklist");
@@ -1075,6 +1081,8 @@ test("team links use the saved view and duplicating a draft starts private", asy
   const form = page.locator(".pw-dialog");
   await expect(form.getByRole("combobox")).toHaveValue("personal");
   await form.getByLabel("View name").fill("Launch tasks");
+  await page.mouse.click(8, 8);
+  await expect(form.getByLabel("View name")).toHaveValue("Launch tasks");
   await page.screenshot({ path: info.outputPath("duplicate-personal.png") });
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(active).toContainText("Launch tasks");

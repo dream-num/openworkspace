@@ -137,6 +137,8 @@ test("reloading a changed table keeps the title, search and remaining choices", 
   await page.goto(`/#/forms?baseFileId=${id}`);
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Form title").fill("Guest list");
+  await page.mouse.click(8, 8);
+  await expect(dialog.getByLabel("Form title")).toHaveValue("Guest list");
   await dialog.getByRole("checkbox", { name: /^Name / }).check();
   await dialog.getByLabel(/Contact/).check();
   await dialog.getByRole("searchbox").fill("name");
