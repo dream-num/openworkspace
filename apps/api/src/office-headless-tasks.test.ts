@@ -48,13 +48,14 @@ test(
       writer,
     );
     assert.equal(created.status, 200, JSON.stringify(created.body));
-    assert.deepEqual(probes, [true]);
-    assert.deepEqual(afterLoad, [false]);
+    // New content is computed in a child. The first read opens the host's own editor.
+    assert.deepEqual(probes, []);
     assert.equal(report.excludeNetwork, false);
     const read = await capability("office.doc.read", { id: created.body.id }, writer);
     assert.equal(read.status, 200);
     assert.match(read.body, /Ready for review\./);
     assert.deepEqual(probes, [true]);
+    assert.deepEqual(afterLoad, [false]);
   },
 );
 
@@ -291,3 +292,35 @@ for (const database of ["sqlite", "postgres"] as const) {
     assert.equal((await capability("office.tool.result", task, second.headers)).status, 404);
   });
 }
+
+test("initial smart table records and slide pages use the headless queue while empty files stay inline", async (context) => {
+  const { capability, person } = await accountsServer(context, {
+    WORKSPACE_DATABASE: "sqlite",
+    WORKSPACE_WORKER: "embedded",
+    WORKSPACE_WORKER_INTERVAL: "50",
+  });
+  const owner = await person("ada", "member");
+  const create = async (input: object) => {
+    const result = await capability("office.document.create", input, owner);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    return result.body.id;
+  };
+  await create({ name: "Blank", kind: "sheet" });
+  const base = await create({
+    name: "Supplies",
+    kind: "base",
+    base: {
+      fields: [{ name: "SKU" }, { name: "Stock", type: "number" }],
+      records: [{ values: { SKU: "0007", Stock: 0 } }],
+    },
+  });
+  const slide = await create({ name: "Brief", kind: "slide", slides: [{ title: "Inventory", body: "Reorder now" }] });
+  const completed = (await capability("workspace.task.list", { states: ["done"] }, owner)).body as TaskView[];
+  const creations = completed.filter((task) => task.kind === "office.document.create");
+  assert.equal(creations.length, 2);
+  assert.ok(creations.every((task) => task.queue === "office-headless"));
+  const table = await capability("office.base.read", { id: base }, owner);
+  assert.deepEqual(table.body.records[0].values, { SKU: "0007", Stock: 0 });
+  const slides = await capability("office.slide.read", { id: slide }, owner);
+  assert.match(JSON.stringify(slides.body.slides), /Inventory/);
+});

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { request } from "node:http";
 import { test } from "node:test";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { UNIVER_LICENSE } from "@open-workspace/core/license";
@@ -11,6 +12,71 @@ test("reports a missing render page independently of the workspace", async (cont
   const ready = await service.inject("/health/ready");
   assert.equal(ready.statusCode, 503);
   assert.deepEqual(ready.json(), { ready: false, reason: "page" });
+});
+
+test("limits concurrent bodies before parsing and releases slots on validation errors", async (context) => {
+  const service = serveCovers({ pageRoot: "/nonexistent/workspace-render-page" });
+  context.after(() => service.close());
+  const entered = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  let parsing = 0;
+  service.addHook("preParsing", async (request, _reply, payload) => {
+    if (request.method === "POST") {
+      parsing++;
+      if (parsing === 2) entered.resolve();
+      if (parsing <= 2) await release.promise;
+    }
+    return payload;
+  });
+  const post = async (url: string) =>
+    service.inject({ method: "POST", url, headers: { "content-type": "application/json" }, payload: "{" });
+  const held = Promise.all([post("/cover/sheet"), post("/cover/base")]);
+  try {
+    await entered.promise;
+    assert.equal((await service.inject("/health/live")).statusCode, 200);
+    for (const route of ["/cover/doc", "/cover/pdf", "/cover/form", "/inspect/slide", "/print/sheet"]) {
+      const busy = await post(route);
+      assert.equal(busy.statusCode, 429, route);
+      assert.equal(busy.headers["retry-after"], "1");
+    }
+    assert.equal(parsing, 2);
+  } finally {
+    release.resolve();
+  }
+  for (const response of await held) assert.equal(response.statusCode, 400);
+  assert.equal((await post("/cover/sheet")).statusCode, 400);
+});
+
+test("disconnecting during an upload frees its slot without waiting for the body timeout", async (context) => {
+  const service = serveCovers({ pageRoot: "/nonexistent/workspace-render-page" });
+  const entered = Promise.withResolvers<void>();
+  const closed = Promise.withResolvers<void>();
+  let reading = 0;
+  service.addHook("preParsing", async (_request, reply, payload) => {
+    reply.raw.once("close", () => closed.resolve());
+    if (++reading === 2) entered.resolve();
+    return payload;
+  });
+  const url = await service.listen({ host: "127.0.0.1", port: 0 });
+  const uploads = ["/cover/pdf", "/cover/pdf"].map((route) => {
+    const upload = request(url + route, {
+      method: "POST",
+      headers: { "content-type": "application/pdf", "content-length": 100 },
+    });
+    upload.on("error", () => {});
+    upload.write("%PDF-");
+    return upload;
+  });
+  context.after(async () => {
+    for (const upload of uploads) upload.destroy();
+    await service.close();
+  });
+  const check = () => service.inject({ method: "POST", url: "/inspect/slide", payload: {} });
+  await entered.promise;
+  assert.equal((await check()).statusCode, 429);
+  uploads[0].destroy();
+  await closed.promise;
+  assert.equal((await check()).statusCode, 400);
 });
 
 test("layout inspection requires a saved snapshot and a one-based page number", async (context) => {
@@ -60,6 +126,13 @@ test(
     assert.deepEqual([...image.rawPayload.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     // Sheets render at 1.5x HiDPI (~960x720) so cells stay razor sharp on Retina cards.
     assert.ok(image.rawPayload.readUInt32BE(16) >= 960 && image.rawPayload.readUInt32BE(20) >= 720);
+    const zoomed = await service.inject({
+      method: "POST",
+      url: "/cover/sheet",
+      payload: { ...book, sheets: { [sheet.id]: { ...sheet, zoomRatio: 1.4 } } },
+    });
+    assert.equal(zoomed.statusCode, 200);
+    assert.deepEqual(zoomed.rawPayload.subarray(16, 24), image.rawPayload.subarray(16, 24));
     const dashboard = {
       ...sheet,
       defaultColumnWidth: 106,

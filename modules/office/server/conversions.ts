@@ -18,6 +18,7 @@ import type {
 } from "@univerjs-pro/collaboration-exchange-service";
 import type { IUniverFileService } from "@univerjs-pro/collaboration-file-service";
 import type { CollabContext } from "@univerjs-pro/collaboration-service";
+import { checkOfficeCapacity } from "./capacity.ts";
 
 /*
  * Import and export as the workspace's tasks (W8 with W14; decision 0016). The editors ask the Exchange Service's
@@ -39,6 +40,7 @@ export interface ConversionOptions {
   concurrency: number;
   /** How often a running conversion is looked at, in milliseconds. */
   pollMs?: number;
+  availableMemory?: () => number;
   /** Additional formats executed by the same queue worker before export disclosure. */
   additionalExport?: (
     input: DocumentExportInput,
@@ -174,7 +176,11 @@ export function queuedConversions(
     queue: CONVERSIONS_QUEUE,
     maxAttempts: 2,
     description: "Converts an uploaded Office or PDF file into a document of the editors.",
-    run: (input: ImportInput, { context, signal }) => convert("import", input, context, signal),
+    run: async (input: ImportInput, { context, signal }) => {
+      signal.throwIfAborted();
+      checkOfficeCapacity("exchange", options.availableMemory);
+      return convert("import", input, context, signal);
+    },
   });
   tasks.define({
     kind: KINDS.export,
@@ -182,6 +188,8 @@ export function queuedConversions(
     maxAttempts: 2,
     description: "Converts a document of the editors into an Office or PDF file to download.",
     run: async (input: ExportInput, { context, signal }) => {
+      signal.throwIfAborted();
+      checkOfficeCapacity("exchange", options.availableMemory);
       const result = ((await options.additionalExport?.(input, context, signal)) ??
         (await convert("export", input, context, signal))) as ExportTaskResult;
       return options.postProcessExport ? await options.postProcessExport(input, result, context) : result;

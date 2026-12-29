@@ -11,7 +11,7 @@ import type { FUniver } from "@univerjs/core/facade";
 import type { Collaboration } from "../collaboration.ts";
 import { keepResources, withUnitTurn } from "./headless.ts";
 import type { HeadlessLicense } from "./headless.ts";
-import { savedResult, submitToolChange } from "./recovery.ts";
+import { officeAttemptSignal, savedResult, submitToolChange } from "./recovery.ts";
 
 /*
  * How a tool works on one file of an editor: the file is opened in a Univer without a page (headless.ts), the tool
@@ -224,6 +224,7 @@ export function unitSessions(options: {
         });
         // Keep this file ordered through commit, but release the editor before waiting for storage.
         if (!content || !capability) return { result };
+        officeAttemptSignal()?.throwIfAborted();
         const saved = await documents.save(owner, file.id, content, revision, async (entry) => {
           await savedResult(entry.id, result);
           await onSaved?.(entry);

@@ -72,6 +72,7 @@ import {
 } from "../branding.ts";
 import { COLLABORATION } from "../collaboration.ts";
 import { OFFICE_COMMENTS } from "../comments.ts";
+import { officeExecutor } from "../computation.ts";
 import { DOCUMENT_EXPORT } from "../conversions.ts";
 import { coverClient } from "../covers/client.ts";
 import { createCoverStore } from "../covers/store.ts";
@@ -150,7 +151,6 @@ import { exportTools } from "./export.tools.ts";
 import { firstDayTools } from "./first-day.ts";
 import { createOfficeFormsPort } from "./forms-port.ts";
 import { keepResources, withUniver } from "./headless.ts";
-import { initialContent } from "./initial-content.ts";
 import type { ToolKit } from "./kit.ts";
 import { mentionPreferences, quietMentions } from "./mention-preferences.ts";
 import { mentionTools } from "./mention.tools.ts";
@@ -159,7 +159,7 @@ import { minutesDocumentTool } from "./minutes-document.ts";
 import { partRequests, partTools } from "./parts.tools.ts";
 import { queuedTools } from "./queue.ts";
 import { rangeTools } from "./range.tools.ts";
-import { savedResult, submitToolChange } from "./recovery.ts";
+import { officeAttemptSignal, savedResult, submitToolChange } from "./recovery.ts";
 import { restoreSnapshotToMain } from "./restore.ts";
 import { ofUnit, onLatest, recorded, unitSessions } from "./session.ts";
 import type { UnitKind } from "./session.ts";
@@ -444,7 +444,7 @@ export const office: ServerModule = {
       },
     ],
   },
-  start({ config }, services) {
+  start({ app, config }, services) {
     const region = services.find(REGION_POLICY);
     region?.declareProviders("office", async () => [
       {
@@ -467,6 +467,7 @@ export const office: ServerModule = {
     const main = services.find(COLLABORATION);
     const embedded = services.find(EMBEDDED_FILES);
     const license = services.find(EDITOR_LICENSE) ?? config.browserLicense;
+    const prepare = officeExecutor(app).prepare(license);
     const events = services.find(EVENTS);
     // "Agent changes need review" (AP5): the setting, the worktrees, and where a held change goes. Every tool below
     // reads and submits through `collaboration`, which is the main document for a person and, for an agent's change
@@ -845,14 +846,20 @@ export const office: ServerModule = {
               savedResult(entry.id, entry),
             );
           }
-          const content = await initialContent(license, file, {
-            rows,
-            decimalPlaces,
-            text,
-            slides,
-            base,
-            brief: Boolean((brief || context.actor.agent) && !branding.enabled),
-          });
+          const signal = officeAttemptSignal();
+          const content = await prepare(
+            file,
+            {
+              rows,
+              decimalPlaces,
+              text,
+              slides,
+              base,
+              brief: Boolean((brief || context.actor.agent) && !branding.enabled),
+            },
+            signal,
+          );
+          signal?.throwIfAborted();
           const snapshot = branding.enabled
             ? kind === "doc" || kind === "smartdoc"
               ? applyBrandingToDocSnapshot(content.snapshot as IDocumentData, branding, kind === "smartdoc")
@@ -1685,7 +1692,11 @@ export const office: ServerModule = {
           documents,
           snapshots: collaboration ?? documents,
           textOf,
-          license,
+          async prepare(file, input, signal = officeAttemptSignal()) {
+            const content = await prepare(file, input, signal);
+            signal?.throwIfAborted();
+            return content;
+          },
           configuration,
           repository,
           events,
@@ -1790,12 +1801,12 @@ export const office: ServerModule = {
         : undefined;
     const samples =
       firstDay && registry && tasks
-        ? firstDayTools({ files: firstDay, registry, tasks, license, setup: () => services.find(SETUP), reopen })
+        ? firstDayTools({ files: firstDay, registry, tasks, prepare, setup: () => services.find(SETUP), reopen })
         : [];
     const minutes = services.find(MINUTES_DOCUMENTS);
     const meetingDocuments =
       minutes && registry && tasks
-        ? [minutesDocumentTool(minutes, () => services.find(MEETING_MINUTES_SOURCE), registry, tasks, license)]
+        ? [minutesDocumentTool(minutes, () => services.find(MEETING_MINUTES_SOURCE), registry, tasks, prepare)]
         : [];
     const preferences = configuration ? mentionPreferences(configuration) : [];
     const branding = brandingCapabilities({ configuration, events });

@@ -48,7 +48,9 @@ Start the workspace in another terminal with `WORKSPACE_COVERS_URL=http://127.0.
 | Queue full | 429 with `Retry-After: 1` |
 | Temporary renderer failure | 503 |
 
-The units are sheet, doc, slide, board and base. The deployment URL may end in a path prefix. The service accepts up to 64 MiB of JSON, handles one render at a time and permits one waiting render. The browser closes after 90 idle seconds. The main workspace always serves the file-kind icon while a saved file has no picture.
+The units are sheet, doc, slide, board and base. The deployment URL may end in a path prefix. The service accepts up to 64 MiB of JSON. Cover, inspection and print requests share two slots from the start of the upload through rendering. Extra requests receive 429 before parsing. Health probes and picture decoding use separate paths. The browser renders one job at a time and closes after 90 idle seconds. The main workspace serves the file-kind icon while a saved file has no picture.
+
+The Office worker reads up to 50 MiB per original for a cover. Before importing DOCX, XLSX or PPTX it checks the archive with the workspace ZIP reader and limits expanded content to 64 MiB. These limits apply only to cover generation. A full background queue defers the event delivery until a slot opens. Replaying an upload revision reuses the same task key.
 
 PDF printing shares the browser queue with covers. It allows 60 seconds for the print operation and accepts a result of up to 1,000 pages and 50 MiB. Install the fonts needed for the document languages on the renderer. Upgrade the service and rebuild the render page together. Older services without the print route can still draw covers.
 

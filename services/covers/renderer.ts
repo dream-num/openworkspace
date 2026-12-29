@@ -107,6 +107,7 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     interface Sheet {
       name?: string;
       hidden?: number;
+      zoomRatio?: number;
       rowCount?: number;
       columnCount?: number;
       defaultColumnWidth?: number;
@@ -117,7 +118,14 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     }
     const sheets = (data.sheets ?? {}) as Record<string, Sheet>;
     const order = (data.sheetOrder ?? Object.keys(sheets)) as string[];
-    const sheet = order.map((id) => sheets[id]).find((entry) => entry && !entry.hidden) ?? {};
+    const id = order.find((id) => sheets[id] && !sheets[id].hidden);
+    const sheet = id === undefined ? {} : sheets[id];
+    // The capture viewport uses unzoomed track sizes. A saved zoom above 100% can push the
+    // requested range outside the canvas. Keep the original snapshot and HiDPI scale intact.
+    const snapshot =
+      id !== undefined && (sheet.zoomRatio ?? 1) > 1
+        ? { ...data, sheets: { ...sheets, [id]: { ...sheet, zoomRatio: 1 } } }
+        : data;
     const columnWidth = (track?: Track) => track?.w ?? sheet.defaultColumnWidth ?? 88;
     const limit = Math.min(sheet.columnCount ?? 26, 26);
     let columns = span(sheet.columnData, columnWidth, FRAME.width, limit);
@@ -139,7 +147,7 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     );
     return [
       {
-        data,
+        data: snapshot,
         target: {
           kind: "sheet-range",
           range: `A1:${columnName(columns - 1)}${rows}`,

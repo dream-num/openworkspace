@@ -1,3 +1,4 @@
+import type { CanvasRowLayout } from "../generate/sheets-ai.ts";
 import { BaseError, openBase, populateBase, previewOf as basePreview, reshapeBase } from "./bases.ts";
 import type { InitialBase } from "./bases.ts";
 import { formatBriefDocument, formatBriefSheet, formatBriefSlides } from "./brief.ts";
@@ -7,7 +8,8 @@ import type { OfficeKind } from "./define.ts";
 import { documentFromMarkdown, previewOf as docPreview } from "./docs.ts";
 import { withUniver } from "./headless.ts";
 import type { HeadlessLicense } from "./headless.ts";
-import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
+import { styleCanvasSheet } from "./sheet-canvas.ts";
+import { openWorkbook, previewOf as sheetPreview, readSheet, writeRows } from "./sheets.ts";
 import { addSlides, openPresentation, previewOf as slidePreview } from "./slides.ts";
 import type { NewSlide } from "./slides.ts";
 
@@ -18,6 +20,7 @@ export function initialContent(
   input:
     | {
         rows?: unknown[][];
+        canvas?: { sheetName: string; layout: CanvasRowLayout; accent: string };
         decimalPlaces?: number;
         text?: string;
         slides?: NewSlide[];
@@ -43,6 +46,14 @@ export function initialContent(
     }
     if (file.kind === "sheet") {
       const workbook = openWorkbook(api, file.id, file.name, undefined);
+      if (!input.firstDayChecklist && input.canvas) {
+        const { sheetName, layout, accent } = input.canvas;
+        const first = workbook.getSheets()[0];
+        if (first.getSheetName() !== sheetName) first.setName(sheetName);
+        await writeRows(api, workbook, sheetName, "A1", layout.rows);
+        styleCanvasSheet(workbook, sheetName, layout, accent);
+        return { snapshot: workbook.save(), preview: sheetPreview(workbook), view: readSheet(workbook) };
+      }
       if (input.firstDayChecklist) await initializeChecklist(api, workbook, input.rows);
       else await writeRows(api, workbook, undefined, "A1", input.rows);
       const snapshot = workbook.save();

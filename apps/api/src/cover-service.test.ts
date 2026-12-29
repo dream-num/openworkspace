@@ -5,9 +5,16 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { localBlobStores } from "@open-workspace/connector-storage";
 import { COVER_CROP, COVER_REVISION, coverUnits, routes } from "@open-workspace/core/api";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import fastify from "fastify";
+import { installed } from "./modules.ts";
 import { accountsServer, suiteDirectories } from "./testing.ts";
 
 const directory = suiteDirectories("workspace-file-covers-");
@@ -360,6 +367,83 @@ test("DRV-06: an Office upload gets one background cover per byte revision witho
   assert.equal((await finish()).statusCode, 200);
   await expectCover(fileId, committed.json().savedAt, 1);
   assert.equal(renders, 3);
+});
+
+test("a full cover queue keeps upload delivery waiting and accepts the revision once space returns", async (context) => {
+  let tasks!: Tasks, events!: Events;
+  let now = Date.now();
+  const probe: ServerModule = {
+    manifest: { id: "coverprobe", version: "1", platform: 1, testing: true, requires: [TASKS, EVENTS] },
+    start(_host, services) {
+      tasks = services.get(TASKS);
+      events = services.get(EVENTS);
+      return {};
+    },
+  };
+  const site = await accountsServer(
+    context,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_MODULES: "files,drive,office,admin,organization,authorization,covers,coverprobe",
+      WORKSPACE_COVERS_URL: "http://127.0.0.1:1",
+    },
+    [...installed, probe],
+    { taskClock: () => now },
+  );
+  const owner = await site.person("owner", "owner");
+  const workspace = "default";
+  const kind = "office.cover.render";
+  const blocked: string[] = [];
+  for (let i = 0; i < 500; i++) {
+    const task = await tasks.enqueue(
+      kind,
+      { fileId: "blocked-" + i },
+      { workspace, actor: SYSTEM_ACTOR, scopes: ["read"], channel: "automation", requestId: "block-" + i },
+      { waitingFor: "Test capacity" },
+    );
+    blocked.push(task.id);
+  }
+  const pdf = Buffer.from("%PDF-1.4\n%%EOF");
+  const created = await site.call(
+    "POST",
+    routes.files,
+    { kind: "upload", name: "Report.pdf", parentId: null, mediaType: "application/pdf", size: pdf.length },
+    owner,
+  );
+  const id = created.body.id;
+  const saved = await site.server.app.inject({
+    method: "PUT",
+    url: routes.fileBytes(id),
+    headers: { ...owner, "content-type": "application/octet-stream" },
+    payload: pdf,
+  });
+  assert.equal(saved.statusCode, 200);
+  await events.dispatch();
+  const deliver = async () => {
+    now += 10_000;
+    await tasks.tick();
+    await tasks.idle();
+  };
+  await deliver();
+  const repository = site.database.work.tasks;
+  const deliveries = async () =>
+    (await repository.list({ workspace, queue: "events", limit: 100 })).filter(
+      (task) => (task.input as { subscriber?: string }).subscriber === "office.covers",
+    );
+  const waiting = await deliveries();
+  assert.ok(waiting.length > 0);
+  assert.deepEqual(
+    waiting.map((task) => task.state),
+    waiting.map(() => "waiting"),
+  );
+  await tasks.cancel(blocked[0]);
+  await deliver();
+  assert.deepEqual(
+    (await deliveries()).map((task) => task.state),
+    waiting.map(() => "done"),
+  );
+  const covers = await repository.list({ workspace, queue: "covers", limit: 1000 });
+  assert.equal(covers.filter((task) => (task.input as { fileId: string }).fileId === id).length, 1);
 });
 
 test("background cover rendering integrates with OWS TASKS covers queue and coalesces continuous saves across nodes", async (context) => {
