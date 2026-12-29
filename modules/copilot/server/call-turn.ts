@@ -19,6 +19,8 @@ export interface TurnContext {
   held: boolean;
   quiet: boolean;
   expectingReply: boolean;
+  /** This speaker is completing a request that began with a separate wake name. */
+  afterWake?: boolean;
   presenting: boolean;
   speakingShare: number;
   maxSpeakingShare: number;
@@ -52,6 +54,7 @@ export function decideTurn(input: TurnContext): TurnDecision {
   if (addressed !== undefined) {
     return { action: "speak", task: addressed || text, addressed: true };
   }
+  if (input.afterWake) return { action: "speak", task: text, addressed: true };
 
   // Quiet mode: speak only when addressed by name (AGH-125).
   if (input.quiet) return { action: "ignore", reason: "quiet" };

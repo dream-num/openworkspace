@@ -115,6 +115,7 @@ export default {
     "我在你和主持人都能讀取的資料中找不到答案。如需查詢個人檔案和郵件，請詢問自己的工作區代理程式。",
   "copilot.call.unknown": "我不知道，會議的資料中找不到答案。要把這個問題列為會議記錄中的待解決事項嗎？",
   "copilot.call.withheld": "我無法在這裡回答這個問題。",
+  "copilot.call.ready": "我在，有什麼可以幫忙的？",
   "copilot.call.failed": "這次沒有完成，請再說一次。",
   "copilot.context.unavailable": "已釘選的來源已無法使用。",
   "copilot.firstHour.name": "我和工作區代理程式的第一天",

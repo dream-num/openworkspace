@@ -136,6 +136,7 @@ export default {
   "copilot.call.unknown":
     "Não sei. Nenhuma fonte da reunião responde a essa pergunta. Quer que eu a registre como questão em aberto na ata?",
   "copilot.call.withheld": "Não posso responder a essa pergunta aqui.",
+  "copilot.call.ready": "Estou aqui. Como posso ajudar?",
   "copilot.call.failed": "Não deu certo. Diga novamente, por favor.",
   "copilot.context.unavailable": "A fonte fixada não está mais disponível.",
   "copilot.firstHour.name": "Meu primeiro dia com meu agente do espaço de trabalho",

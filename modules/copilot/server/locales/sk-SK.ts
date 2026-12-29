@@ -134,6 +134,7 @@ export default {
   "copilot.call.unknown":
     "Neviem. V podkladoch stretnutia nie je odpoveď. Mám to do zápisnice uviesť ako otvorenú otázku?",
   "copilot.call.withheld": "Na túto otázku tu nemôžem odpovedať.",
+  "copilot.call.ready": "Som tu. Ako môžem pomôcť?",
   "copilot.call.failed": "Nepodarilo sa to. Povedzte to, prosím, ešte raz.",
   "copilot.context.unavailable": "Pripnutý zdroj už nie je dostupný.",
   "copilot.firstHour.name": "Môj prvý deň s agentom pracovného priestoru",

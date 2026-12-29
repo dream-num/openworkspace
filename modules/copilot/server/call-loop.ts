@@ -31,6 +31,7 @@ import type {
   CallAttendeeNotes,
   CallPrompt,
   CallVoiceSessions,
+  CallWakeSpeech,
 } from "@open-workspace/server-core/call-agents";
 import type { CallPresentations } from "@open-workspace/server-core/call-presentations";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -39,6 +40,7 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Documents } from "@open-workspace/server-core/documents";
 import { messageLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { PlaceMemoryService } from "@open-workspace/server-core/place-memory";
 import type { ResolvedRoleSkill, Skills as SkillsPort } from "@open-workspace/server-core/skills";
@@ -55,10 +57,10 @@ import type { Work } from "./work.ts";
  * The hosting agent's conversational loop inside a call (MA3; requirements-agent-host, AGH-010 to AGH-013,
  * AGH-120 to AGH-125, AGH-300, AGH-301; docs/design/agent-host.md, sections 4, 5, 6 and 9).
  *
- * - Waits for human silence plus `copilot.callTurnPauseMs` (default 700 ms) before taking a turn (AGH-123, HAT-35).
+ * - Waits for human silence plus `copilot.callTurnPauseMs` (default 700 ms), with a shorter default for a name alone (AGH-123).
  *   Pause and recognition run concurrently from the speaker's last voice end so we never double-wait (AGH-300).
  * - Runs deterministic rules first (`decideTurn`); only asks `copilot.callTurn` when unaddressed speech is ambiguous.
- * - Executes every turn via `runs.background` with AX1 run binding (`session.started(runId)`) and AX2 `shared`
+ * - A bare name gets a fixed greeting. Requests use `runs.background` with AX1 run binding and AX2 `shared`
  *   audience safety (`instructs` is true only when the speaker's user id equals `delegation.appointedBy`).
  * - Speaks through `meet.agent.say` so synthesis, audience re-checking, voice/language settings and audit apply
  *   uniformly. Cancels in-flight generation immediately on barge-in, hold or stop.
@@ -156,11 +158,13 @@ export interface CallLoopOptions {
   registry: Pick<CapabilityRegistry, "execute">;
   models: Pick<ModelService, "available" | "generate">;
   configuration: ConfigurationService;
+  localize?: LocalizationResolver;
   documents?: Pick<Documents, "entry">;
   skills?: Pick<SkillsPort, "forRole">;
   work?: Pick<Work, "record">;
   presentations?(): CallPresentations | undefined;
   voiceSessions?(): CallVoiceSessions | undefined;
+  wakeSpeech?(): CallWakeSpeech | undefined;
   hostActs?(): HostActs | undefined;
   placeMemory?: PlaceMemoryService;
   attendeeNotes?(): CallAttendeeNotes | undefined;
@@ -207,6 +211,8 @@ const byUse = (ids: ReadonlySet<string>) => [
 /** How many items of the agenda, and how many of the last things kept on it, an agent is told of in a turn. */
 const AGENDA_ITEMS = 12;
 const AGENDA_KEPT = 8;
+/** As on the private microphone, a request can start within ten seconds of calling the name. */
+const FOLLOW_UP_MS = 10_000;
 
 function classifyAttendeeCaption(text: string, personName: string, agentName: string): AttendeeNoteKind | undefined {
   const trimmed = text.trim();
@@ -401,9 +407,11 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
       const history: Heard[] = [];
       let introduced = false;
       let expectingReply = false;
+      let wake: { participant: string; until: number; language: string } | undefined;
       /** What somebody asked while they go on speaking before the answer ended: their next words belong to it. */
       let asked: { caption: Caption; at: number } | undefined;
       let activity = 0;
+      let latestHumanStart = 0;
       let currentTurnAbort: AbortController | undefined;
       let activeTurnStart: number | undefined;
       let interruptible: { turn: AbortController; delay: number } | undefined;
@@ -425,7 +433,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         }
       }
       let pauseTimer: ReturnType<typeof setTimeout> | undefined;
-      let pending: { caption: Caption; receivedAt: number } | undefined;
+      let pending: { caption: Caption; receivedAt: number; wakeLanguage?: string } | undefined;
       const unpromptedTurns: number[] = [];
       let floodNoticedHour: number | undefined;
       let budgetStopped = false;
@@ -466,6 +474,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         const fromAgent = Boolean(past.byAgent || agentParticipants.has(past.participant));
         history.push({ by: who, text: past.text, ...(fromAgent ? { agent: true } : {}) });
         if (fromAgent && past.participant === session.participant.id) introduced = true;
+        if (!fromAgent) latestHumanStart = Math.max(latestHumanStart, past.startAt);
       }
 
       // Measure exact `turn` latency when the first audio frame of our spoken answer hits the stream (AGH-300).
@@ -722,19 +731,102 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           signal,
         )) !== true;
 
+      async function meetingLanguage(acting: ExecutionContext, signal: AbortSignal) {
+        const origin = session.call.origin;
+        if (origin?.type !== "meet.meeting") return undefined;
+        const view = (await registry
+          .execute("meet.meeting.get", { meeting: origin.id }, acting, signal)
+          .catch(() => undefined)) as
+          | { meeting?: { languages?: { caption?: string; transcription?: string } } }
+          | undefined;
+        const languages = view?.meeting?.languages;
+        return languages?.caption ?? languages?.transcription;
+      }
+
+      // The name alone carries no question for a model. Never infer the meeting language from an English "Hey".
+      async function greeting(acting: ExecutionContext, user: string, signal: AbortSignal) {
+        const [settings, meeting] = await Promise.all([appointmentSettings(acting), meetingLanguage(acting, signal)]);
+        const preferred = settings?.language ?? meeting;
+        const reader = preferred
+          ? undefined
+          : await options.localize?.({ workspace: session.workspace, user }).catch(() => undefined);
+        const localization = messageLocalization(preferred, reader ?? acting.localization);
+        const t = await copilotMessages({ localization });
+        return { call: session.call.id, text: t("copilot.call.ready"), language: localization.uiLocale };
+      }
+
+      // The first greeting includes a disclosure. Once it has played, prepare the shorter form
+      // on the next human turn. Never send the speaker's words to synthesis in anticipation.
+      const warmed = new Set<boolean>();
+      async function prepareGreeting(participant: string) {
+        const speech = options.wakeSpeech?.();
+        if (!speech || warmed.has(introduced) || budgetStopped || session.held() || !session.listening?.()) return;
+        warmed.add(introduced);
+        const [acting, roster] = await Promise.all([session.acting(), session.roster()]);
+        const speaker = roster.find((p) => p.id === participant && p.kind !== "agent" && p.admission === "admitted");
+        if (!speaker) return;
+        const input = await greeting(acting, speaker.user.id, session.signal);
+        if (!session.signal.aborted && !session.held() && session.listening?.())
+          await speech.prepare(acting, input, session.signal);
+      }
+
+      async function acknowledgeWake(
+        acting: ExecutionContext,
+        speaker: ParticipantView,
+        receivedAt: number,
+        bargeInMs: number,
+      ) {
+        wake = undefined;
+        expectingReply = false;
+        currentTurnAbort?.abort("replaced");
+        const turn = new AbortController();
+        currentTurnAbort = turn;
+        const signal = AbortSignal.any([session.signal, turn.signal]);
+        const before = activity;
+        const input = await greeting(acting, speaker.user.id, signal);
+        if (
+          signal.aborted ||
+          session.held() ||
+          activeSpeakers.size ||
+          before !== activity ||
+          session.listening?.() === false
+        )
+          return;
+        const { language } = input;
+        activeTurnStart = lastVoiceEndAt.get(speaker.id) ?? receivedAt;
+        interruptible = { turn, delay: bargeInMs };
+        try {
+          const spoken = (await registry.execute(
+            "meet.agent.say",
+            input,
+            carryAppointment(acting, { ...acting, requestId: randomUUID() }),
+            signal,
+          )) as { playedMs?: number; interrupted?: string };
+          if (signal.aborted || session.held() || spoken.interrupted || !spoken.playedMs) return;
+          introduced = true;
+          wake = { participant: speaker.id, until: now() + FOLLOW_UP_MS, language };
+        } catch (error) {
+          if (isBudgetExhausted(error)) await stopForBudget(acting);
+          else if (!signal.aborted) throw error;
+        } finally {
+          if (interruptible?.turn === turn) interruptible = undefined;
+          if (currentTurnAbort === turn) activeTurnStart = undefined;
+        }
+      }
+
       async function executeTurn(
         caption: Caption,
         receivedAt: number,
-        preloadedLimits?: Awaited<ReturnType<typeof settingsOf>>,
+        limits: Awaited<ReturnType<typeof settingsOf>>,
+        wakeLanguage?: string,
       ) {
         if (session.signal.aborted || session.held() || activeSpeakers.size > 0 || budgetStopped) return;
         // Hard invariant (AGH-027, HAT-14): an agent's caption NEVER triggers any agent turn or model call.
         if (caption.byAgent || agentParticipants.has(caption.participant)) return;
         const turnActivity = activity;
-        const [roster, acting, limits] = await Promise.all([
+        const [roster, acting] = await Promise.all([
           session.roster().catch(() => [] as ParticipantView[]),
           session.acting(),
-          preloadedLimits ? Promise.resolve(preloadedLimits) : settingsOf(),
         ]);
         for (const p of roster) {
           nameByParticipant.set(p.id, { id: p.user.id, name: p.user.name });
@@ -742,6 +834,10 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         }
         const speaker = roster.find((p) => p.id === caption.participant);
         if (!speaker || speaker.kind === "agent" || speaker.admission !== "admitted") return;
+        if (addressedHost(session.delegation.agent.name, caption.text) === "") {
+          if (turnActivity !== activity) return;
+          return acknowledgeWake(acting, speaker, receivedAt, limits.bargeInMs);
+        }
         // If the utterance is already guaranteed to speak (addressed by name or expectingReply),
         // fetch appointment settings, presentation, agenda, and default hosting skill in one roundtrip (AGH-300).
         const definitelySpeaks =
@@ -751,6 +847,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             held: session.held(),
             quiet: true,
             expectingReply,
+            afterWake: !!wakeLanguage,
             presenting: false,
             speakingShare: tracker.share(),
             maxSpeakingShare: limits.maxShare,
@@ -785,14 +882,12 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           held: session.held(),
           quiet: Boolean(appt?.quiet),
           expectingReply,
+          afterWake: !!wakeLanguage,
           presenting: agentPresenting,
           speakingShare: tracker.share(),
           maxSpeakingShare: limits.maxShare,
         });
         if (decision.action === "ignore") return;
-        // Called by name and nothing else: what the person says next is for the agent too.
-        const calledOnly =
-          decision.action === "speak" && addressedHost(session.delegation.agent.name, caption.text) === "";
         const questionText = decision.action === "speak" ? decision.task : decision.text;
         // A lecture that gave way to somebody goes on once they were answered. Its own host may as well have meant it
         // to stop there, so of them only a clear question counts.
@@ -845,7 +940,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           by: { id: speaker?.user.id ?? caption.participant, name: speaker?.user.name ?? "Participant" },
           text: caption.text,
         };
-        const chosenLanguage = appt?.language ?? caption.language;
+        const chosenLanguage = appt?.language ?? wakeLanguage ?? caption.language;
         const languageNote = chosenLanguage ? ` Respond in language ${chosenLanguage}.` : "";
         if (!definitelySpeaks) {
           [agendaView, hostingSkill] = await Promise.all([currentAgendaView(acting), resolveHostingSkill(appt?.skill)]);
@@ -913,7 +1008,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
               liveSignal,
             )) as { spokenText?: string; interrupted?: string };
             if (turnSignal.aborted || session.held() || result.interrupted) return;
-            expectingReply = calledOnly || /[?\uff1f]$/.test(result.spokenText ?? "");
+            expectingReply = /[?\uff1f]$/.test(result.spokenText ?? "");
             activeTurnStart = undefined;
             session.state("listening");
             return;
@@ -1082,7 +1177,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           offeredOpenQuestion = true;
         }
         introduced = true;
-        expectingReply = calledOnly || reply.endsWith("?") || reply.endsWith("\uff1f");
+        expectingReply = reply.endsWith("?") || reply.endsWith("\uff1f");
 
         const answerPayload = {
           question: caption.text,
@@ -1195,9 +1290,15 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         const item = pending;
         if (!item || activeSpeakers.size > 0 || session.signal.aborted || session.held()) return;
         const limits = await settingsOf();
-        const { pauseMs } = limits;
         if (pending !== item || activeSpeakers.size > 0 || session.signal.aborted) return;
         const endedAt = lastVoiceEndAt.get(item.caption.participant);
+        // Only a standalone final name with a real end-of-voice event can use the short quiet
+        // window. Keep explicit pause preferences and full questions on the ordinary path.
+        const bareName = addressedHost(session.delegation.agent.name, item.caption.text) === "";
+        const pauseMs =
+          bareName && endedAt !== undefined && limits.pauseMs === CALL_AGENT_DEFAULTS.turnPauseMs
+            ? Math.min(limits.pauseMs, limits.bargeInMs)
+            : limits.pauseMs;
         // Pause and recognition overlap from when the speaker stopped talking (AGH-300).
         const remaining = endedAt !== undefined ? Math.max(0, pauseMs - (performance.now() - endedAt)) : pauseMs;
         const run = () => {
@@ -1205,7 +1306,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           if (pending !== item || activeSpeakers.size > 0 || session.signal.aborted) return;
           pending = undefined;
           const before = currentTurnAbort;
-          answering = executeTurn(item.caption, item.receivedAt, limits)
+          answering = executeTurn(item.caption, item.receivedAt, limits, item.wakeLanguage)
             .catch((error) => {
               if (!session.signal.aborted) log(error, "Running a call agent turn failed");
             })
@@ -1228,6 +1329,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           if (agentParticipants.has(event.participant)) continue;
           if (event.speaking) {
             activity++;
+            void prepareGreeting(event.participant).catch(() => undefined);
             activeSpeakers.add(event.participant);
             voiceStartedAt.set(event.participant, performance.now());
             clearPause();
@@ -1618,13 +1720,17 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           if (!caption.final) continue;
           const named = (text: string) => addressedHost(session.delegation.agent.name, text);
           if (!caption.byAgent && !agentParticipants.has(caption.participant)) {
+            // A delayed name stays in the transcript but must never interrupt a newer turn.
+            const stale = caption.startAt < latestHumanStart || now() - caption.startAt >= FOLLOW_UP_MS;
+            latestHumanStart = Math.max(latestHumanStart, caption.startAt);
+            if (stale && named(caption.text) === "") continue;
             activity++;
           }
           const who = nameByParticipant.get(caption.participant) ?? { id: caption.participant, name: "Participant" };
           const fromAgent = Boolean(caption.byAgent || agentParticipants.has(caption.participant));
           // A pause ends a caption, not what somebody has to say. Until a turn begins, their captions are one request.
           // Somebody who calls the agent again asks something else.
-          const before = asked && performance.now() - asked.at < 10_000 && named(caption.text) === undefined;
+          const before = asked && performance.now() - asked.at < FOLLOW_UP_MS && named(caption.text) === undefined;
           const open = pending?.caption ?? (before ? asked?.caption : undefined);
           asked = undefined;
           const goesOn = open?.participant === caption.participant;
@@ -1644,17 +1750,26 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             if (caption.participant === session.participant.id) introduced = true;
             continue;
           }
+          // Compare the start of speech, not when its final transcript arrives. A bystander cannot take the turn.
+          const address = named(said.text);
+          if (wake && (session.held() || caption.startAt >= wake.until || address !== undefined)) wake = undefined;
+          let wakeLanguage = goesOn && address === undefined ? pending?.wakeLanguage : undefined;
+          if (wake?.participant === caption.participant) {
+            wakeLanguage = wake.language;
+            wake = undefined;
+          }
           // Selection belongs to the speaker's own picker. Never give the model a file request as a host act.
-          if (lectureFileTitle(named(said.text) ?? "")) {
+          if (lectureFileTitle(address ?? "")) {
             if (goesOn) pending = undefined;
             continue;
           }
           // Spoken host commands and confirmations run immediately without waiting for pause or LLM (AGH-171, AGH-175, AGH-302).
           if ((await handleSpokenHostCommand(caption)) || (goesOn && (await handleSpokenHostCommand(said)))) continue;
-          void trackOffTopic(caption).catch(() => undefined);
+          if (address !== "") void trackOffTopic(caption).catch(() => undefined);
           // A word from somebody else does not take back what the agent was asked.
-          if (!pending || goesOn || named(pending.caption.text) === undefined || named(said.text) !== undefined)
-            pending = { caption: said, receivedAt: performance.now() };
+          const pendingRequest = pending && (pending.wakeLanguage || named(pending.caption.text) !== undefined);
+          if (!pendingRequest || goesOn || address !== undefined || wakeLanguage)
+            pending = { caption: said, receivedAt: performance.now(), wakeLanguage };
           if (activeSpeakers.size === 0) void scheduleTurn();
         }
       })();

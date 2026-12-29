@@ -146,6 +146,7 @@ export default {
   "copilot.call.unknown":
     "Je ne sais pas. Aucune source de la réunion ne répond à cette question. Dois-je la noter comme question en suspens dans le compte rendu ?",
   "copilot.call.withheld": "Je ne peux pas répondre à cette question ici.",
+  "copilot.call.ready": "Je suis là. Comment puis-je vous aider ?",
   "copilot.call.failed": "Cela n’a pas abouti. Veuillez le redire.",
   "copilot.context.unavailable": "La source épinglée n’est plus disponible.",
   "copilot.firstHour.name": "Mon premier jour avec mon agent de l’espace de travail",

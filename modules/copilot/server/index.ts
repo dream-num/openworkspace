@@ -43,6 +43,7 @@ import {
   CALL_ATTENDEE_NOTES,
   CALL_MEETING_INFO,
   CALL_VOICE_SESSIONS,
+  CALL_WAKE_SPEECH,
 } from "@open-workspace/server-core/call-agents";
 import { CALL_EXITS } from "@open-workspace/server-core/call-exits";
 import { ARTIFACT_PERMISSIONS, MEETING_MINUTES_SOURCE } from "@open-workspace/server-core/call-permissions";
@@ -329,6 +330,7 @@ export const copilot: ServerModule = {
       CALL_EXITS,
       CALL_VOICE_SESSIONS,
       { ...CALL_PRESENTATIONS, lookup: "on-use" },
+      { ...CALL_WAKE_SPEECH, lookup: "on-use" },
       { ...CALL_ATTENDEE_NOTES, lookup: "on-use" },
       { ...HOST_ACTS, lookup: "on-use" },
       BLOB_STORAGE,
@@ -1198,10 +1200,12 @@ export const copilot: ServerModule = {
         registry,
         models,
         configuration,
+        localize: services.find(LOCALIZATION)?.resolve,
         documents: services.find(DOCUMENTS),
         skills: skills.port,
         work,
         voiceSessions: () => services.find(CALL_VOICE_SESSIONS),
+        wakeSpeech: () => services.find(CALL_WAKE_SPEECH),
         presentations: () => services.find(CALL_PRESENTATIONS),
         hostActs: () => services.find(HOST_ACTS),
         placeMemory: placeMemory.port,

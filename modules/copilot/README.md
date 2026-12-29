@@ -51,6 +51,8 @@ When the Mail assistant is enabled, **Ask about mail** opens the current page's 
 
 A member can submit a named request from their own published microphone in a Chat call, huddle or Meet meeting with `copilot.meeting.ask`. The private assistant receives the current call ID and, for Meet, the meeting ID. Retries of one utterance reuse its run, and a muted device or a deleted conversation rejects a late request. The speaker follows replies and decisions in their ordinary private agent conversation. A request to build a Flow in Chinese or English uses the Flow drafting tools available to the employee. The checked definition is saved as a private inactive draft and linked in the meeting and private Chat. The employee reviews its starter and steps and turns it on in Flows.
 
+When the hosting agent is listening, say “Hey Mochi” with the agent's name. The agent asks how it can help in the language chosen for the agent or meeting, falling back to your interface language. Start your request within ten seconds of the greeting, or say “Hey Mochi, summarize the discussion” in one go. The whole room hears the hosting agent.
+
 ### Searching from a conversation
 
 At review time, a lookup can use a single record code to connect two requested internal searches. An ambiguous code or a split result stops the dependent read. For a derived quantity, the correction pass can select observations or a table operation. The server computes the value before publishing it. Unsupported calculations may end without an answer.
