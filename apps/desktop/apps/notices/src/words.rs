@@ -249,7 +249,8 @@ pub fn text(language: Language, item: &Item, text: &str) -> SharedString {
             return facts_line(language, facts);
         }
     }
-    if text.starts_with("Action: ") {
+    let effect = item.effect.as_ref().and_then(|it| it.summary.as_deref());
+    if text.starts_with("Action: ") || effect == Some(text) {
         return sentence(language, text);
     }
     plain(language, text)
