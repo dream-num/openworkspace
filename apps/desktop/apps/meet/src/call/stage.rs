@@ -678,7 +678,7 @@ impl Render for Stage {
                     .flex_none()
                     .w_full()
                     .min_h(px(if marked { UNDER + MARKS } else { UNDER }))
-                    .justify_end()
+                    .justify_to_end()
                     .text_color(paint.on_surface)
                     .child(captions)
             }))
