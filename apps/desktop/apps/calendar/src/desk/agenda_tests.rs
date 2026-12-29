@@ -120,6 +120,20 @@ fn the_agenda_is_the_persons_own_events_and_their_invitations_each_once() {
 }
 
 #[test]
+fn the_ribbon_names_fewer_hours_where_a_language_takes_more_room_for_one() {
+    let hours = |first, last, name: &dyn Fn(i64) -> String| {
+        let marks = hour_marks(first, last, name).into_iter();
+        marks.map(|(hour, _)| hour).collect::<Vec<_>>()
+    };
+    assert_eq!(hours(9, 18, &|hour| hour.to_string()), [9, 12, 15, 18]);
+    let twelve = |hour| (hour + 11) % 12 + 1;
+    let short = |hour| format!("{} PM", twelve(hour));
+    assert_eq!(hours(1, 22, &short), [1, 5, 9, 13, 17, 21]);
+    let long = |hour| format!("\u{4e0a}\u{5348}{}\u{6642}", twelve(hour));
+    assert_eq!(hours(1, 22, &long), [1, 9, 17]);
+}
+
+#[test]
 fn the_ribbon_covers_the_working_day_and_stretches_for_what_is_outside_it() {
     let events = read(&[
         item("a", "2026-12-25T08:00:00Z", "2026-12-25T10:00:00Z"),

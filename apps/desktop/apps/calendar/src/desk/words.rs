@@ -27,6 +27,10 @@ pub fn when(at: i64, cx: &App) -> String {
     let between = cx.language().between_sentences();
     format!("{day}{between}{time}")
 }
+/// `29`, for a day that stands large.
+pub fn number_of(date: Date, cx: &App) -> String {
+    cx.clock().format().day(date)
+}
 /// `Tue`.
 pub fn short(date: Date, cx: &App) -> String {
     cx.clock().weekday(date.weekday(), false)

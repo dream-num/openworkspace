@@ -146,7 +146,7 @@ impl Agenda {
             .items_end()
             .gap(u(gap))
             .rounded(u(8.))
-            .child(title(day.date.day().to_string(), 1, &self.frame).flex_none())
+            .child(title(words::number_of(day.date, cx), 1, &self.frame).flex_none())
             .child(
                 says(words::short(day.date, cx), 1, 13., 18.)
                     .text_color(tints.soft)

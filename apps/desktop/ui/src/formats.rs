@@ -142,6 +142,10 @@ impl Format {
     pub fn date(&self, date: Date, form: Form) -> String {
         self.fill(&self.dates[form.name()], date, Time::midnight())
     }
+    /// The day alone, in the language's own calendar and figures.
+    pub fn day(&self, date: Date) -> String {
+        self.fill("{d}", date, Time::midnight())
+    }
     /// `9:46 PM` or `21:46`, as the person counts the hours. An hour of one figure has it alone.
     pub fn time(&self, time: Time, twelve: bool) -> String {
         if twelve {
@@ -448,6 +452,14 @@ mod tests {
         assert_eq!(english.list(&names[..1]), "A");
         assert_eq!(of("de-DE").list(&names), "A, B und C");
         assert_eq!(of("zh-CN").list(&names), "A\u{3001}B\u{548c}C");
+    }
+
+    #[test]
+    fn a_day_alone_has_the_calendar_and_the_figures_of_its_language() {
+        let day = Date::constant(2026, 12, 29);
+        assert_eq!(of("de-DE").day(day), "29");
+        assert_eq!(of("ar-SA").day(day), "\u{662}\u{669}");
+        assert_eq!(of("fa-IR").day(day), "\u{6f8}");
     }
 
     #[test]

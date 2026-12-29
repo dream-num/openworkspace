@@ -751,7 +751,7 @@ export default {
   "calendar.tasks.dueMoved": "Data límit modificada",
   "calendar.tasks.dueOn": "Data límit: {when}",
   "calendar.tasks.dueTime": "Hora límit",
-  "calendar.tasks.dueWord": "Data límit",
+  "calendar.tasks.dueWord": "Venç",
   "calendar.tasks.editInline": "Edita",
   "calendar.tasks.editTask": "Tasca",
   "calendar.tasks.empty": "Encara no hi ha tasques",

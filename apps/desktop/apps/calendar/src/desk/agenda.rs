@@ -353,6 +353,25 @@ pub fn ribbon(day: &AgendaDay, now: i64) -> Ribbon {
     }
 }
 
+/// The hours that are named under a ribbon. A name such as `\u{4e0a}\u{5348}1\u{6642}` is as wide as two others: every
+/// second one stands there then.
+pub fn hour_marks(first: i64, last: i64, name: impl Fn(i64) -> String) -> Vec<(i64, String)> {
+    let step = match last - first {
+        15.. => 4,
+        9.. => 3,
+        _ => 2,
+    };
+    let mut marks: Vec<_> = (first..=last)
+        .step_by(step)
+        .map(|hour| (hour, name(hour)))
+        .collect();
+    let wide = |letter: char| if letter > '\u{2e7f}' { 2 } else { 1 };
+    if (marks.iter()).any(|(_, name)| name.chars().map(wide).sum::<i32>() > 6) {
+        marks = marks.into_iter().step_by(2).collect();
+    }
+    marks
+}
+
 #[cfg(test)]
 #[path = "agenda_tests.rs"]
 mod tests;

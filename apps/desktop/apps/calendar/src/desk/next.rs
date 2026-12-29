@@ -2,7 +2,7 @@
 //! ribbon.
 
 use super::{
-    agenda::{AgendaDay, HOUR, ribbon},
+    agenda::{AgendaDay, HOUR, hour_marks, ribbon},
     ink::mark,
     tile::{Agenda, Scene, day_route},
     words,
@@ -62,7 +62,7 @@ impl Agenda {
                     .min_w(u(60.))
                     .child(name_of(day.date, cx))
                     .child(row().w(u(58.)).justify_center().child(figure(
-                        day.date.day().to_string(),
+                        words::number_of(day.date, cx),
                         58.,
                         &frame,
                     ))),
@@ -165,7 +165,7 @@ impl Agenda {
             .items_to_end()
             .gap(u(5.))
             .child(name_of(day.date, cx))
-            .child(figure(day.date.day().to_string(), 70., &frame))
+            .child(figure(words::number_of(day.date, cx), 70., &frame))
             .named("date");
         let top = div()
             .along()
@@ -239,18 +239,9 @@ impl Agenda {
         });
         let hour = |at: i64| (at - day.start + HOUR / 2).div_euclid(HOUR);
         let (first, last) = (hour(shown.from), hour(shown.to));
-        let step = match last - first {
-            15.. => 4,
-            9.. => 3,
-            _ => 2,
-        };
-        let marks: Vec<_> = ((first..=last).step_by(step))
-            .map(|hour| {
-                let at = (hour - first) as f32 / (last - first) as f32 * wide;
-                (at, words::hour(hour, cx))
-            })
-            .collect();
-        let marks = marks.into_iter().map(|(at, name)| {
+        let marks = hour_marks(first, last, |hour| words::hour(hour, cx));
+        let marks = marks.into_iter().map(|(hour, name)| {
+            let at = (hour - first) as f32 / (last - first) as f32 * wide;
             // A mark stands in the middle of its place, and at the ends beside it.
             let place = div().absolute().top_0().along();
             if at <= 0. {
