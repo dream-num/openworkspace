@@ -8,6 +8,7 @@ use ring::{
 };
 
 /// Stands in for Node.js and for `start.mjs`, and says what the first line of the data says it should.
+#[cfg(unix)]
 const NODE: &str = r#"#!/bin/sh
 while [ $# -gt 0 ]; do
   case "$1" in --data) data="$2" ;; --port) port="$2" ;; --sample) sample=yes ;; esac
