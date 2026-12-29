@@ -1,5 +1,14 @@
 export default {
   "meet.answer.withheld": "我无法在这里回答这个问题。",
+  "meet.assist.action": "{text}（{owner}{hasDue, select, yes {，{due} 前} other {}}）",
+  "meet.assist.noOwner": "负责人待定",
+  "meet.assist.found": "会议中与此相关的内容：",
+  "meet.assist.said": "刚才说到：",
+  "meet.assist.files": "会议文件：",
+  "meet.assist.empty": "会议里还没有人发言或发消息。",
+  "meet.assist.noActions": "会议到目前为止还没有待办事项。",
+  "meet.assist.noQuestions": "会议到目前为止没有待解答的问题。",
+  "meet.assist.unknown": "会议发言、通话消息和你能打开的会议文件里都没有答案。",
   "meet.speech.introduction": "我是{owner}的 AI 助手{name}。",
   "meet.narration.empty":
     "这是《{fileName}》的第 {number, number} {kind, select, slide {张幻灯片，共 {totalPages, number} 张} sheet {个工作表，共 {totalPages, number} 个} other {页，共 {totalPages, number} 页}}。",

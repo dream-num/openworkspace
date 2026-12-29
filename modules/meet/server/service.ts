@@ -1245,13 +1245,17 @@ export function createMeetService(options: {
             files.add(ref.id);
         }
       }
+      // An agent that is in the call writes under its own name there, as it speaks. One that is not writes for its person.
+      const agent = context.actor.agent?.id;
+      const people = agent ? await calls.participants?.(context, callId).catch(() => undefined) : undefined;
+      const own = people?.find((each) => each.kind === "agent" && each.user.id === agent)?.user;
       const message: MessageRecord = {
         id: randomUUID(),
         workspace: context.workspace,
         meeting: call.origin.type === MEETING_ORIGIN ? call.origin.id : "",
         call: callId,
-        author: context.actor.id,
-        authorName: context.actor.name,
+        author: own?.id ?? context.actor.id,
+        authorName: own?.name ?? context.actor.name,
         ...(files.size ? { files: [...files] } : {}),
         ...(namesAgent(context) || participant.kind === "agent" ? { byAgent: true } : {}),
         text: body.slice(0, 4_000),

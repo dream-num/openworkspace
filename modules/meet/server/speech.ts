@@ -306,12 +306,21 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
 
     const playback = new AbortController();
     const cancelAudio = () => playback.abort();
+    // Once it is known that the question needs more than was heard, the voice is not waited for.
+    let beyond = false;
+    void live?.beyond?.then(
+      (needs) => {
+        beyond = needs;
+        if (needs) cancelAudio();
+      },
+      () => undefined,
+    );
     const synthStart = performance.now();
     const synth = await models
       .speakStream(
         {
           use: live ? LIVE_VOICE_USE : MEET_AGENT_SPEECH_USE,
-          ...(pcm ? { liveQuestion: pcm } : {}),
+          ...(pcm ? { liveQuestion: pcm, ...(live?.heard ? { liveHeard: live.heard } : {}) } : {}),
           text: spokenText,
           ...(voice ? { voice } : {}),
           ...(language ? { language } : {}),
@@ -328,8 +337,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
       .catch((error) => {
         if (
           live &&
-          error instanceof WorkspaceError &&
-          ["unavailable", "not_enabled", "not_configured"].includes(error.code)
+          (beyond ||
+            (error instanceof WorkspaceError && ["unavailable", "not_enabled", "not_configured"].includes(error.code)))
         ) {
           throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
         }
@@ -340,6 +349,7 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     // With one synthesis ahead, allow the HTTP body to apply backpressure.
     // Never speak out of order or across a hold, interruption or lost appointment.
     try {
+      if (await live?.beyond) throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
       if (live) await authorize();
       if (prefix) {
         if (!(await prefix.completed)) throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");

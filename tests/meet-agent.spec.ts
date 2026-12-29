@@ -345,7 +345,7 @@ test("every participant sees when the agent listens and takes notes, before join
     );
     const link = new URL(meeting.link, server.origin).href;
 
-    // Host joins, appoints Mochi, enables Take notes and Let the agent hear the room in Host controls.
+    // Host joins, appoints Mochi, enables Take notes in Host controls and lets the agent hear the room beside its pill.
     await host.goto(link);
     await host.getByRole("button", { name: "Join now" }).click();
     await host.getByRole("button", { name: "Host controls" }).click();
@@ -358,13 +358,15 @@ test("every participant sees when the agent listens and takes notes, before join
     await expect(hearSwitch).toBeEnabled({ timeout: 15_000 });
     await notesSwitch.click();
     await expect(notesSwitch).toBeChecked();
-    await hearSwitch.click();
+    const letHear = host.getByRole("button", { name: "Let it hear the meeting" });
+    await letHear.click();
+    await expect(letHear).toHaveCount(0);
     await expect(hearSwitch).toBeChecked();
 
     // Host sees the listening + notes notice and the agent tile says "Listening".
     const hostNotice = host.getByTestId("listening-notice");
     await expect(hostNotice).toBeVisible({ timeout: 15_000 });
-    await expect(hostNotice).toContainText(`${agent.label} is listening · Notes are taken`);
+    await expect(hostNotice).toContainText(`${agent.label} is hosting and listening · Notes are taken`);
     await expect(hostNotice).toHaveAttribute("data-notes", "true");
     await expect(host.locator('[data-kind="agent"][data-testid="tile"]').getByRole("status")).toHaveText("Listening", {
       timeout: 15_000,
@@ -409,7 +411,7 @@ test("every participant sees when the agent listens and takes notes, before join
     await member.getByRole("button", { name: "Join now" }).click();
     const memberNotice = member.getByTestId("listening-notice");
     await expect(memberNotice).toBeVisible({ timeout: 15_000 });
-    await expect(memberNotice).toContainText(`${agent.label} is listening · Notes are taken`);
+    await expect(memberNotice).toContainText(`${agent.label} is hosting and listening · Notes are taken`);
     const phoneCallBox = await box(member, '[data-testid="listening-notice"]');
     expect(phoneCallBox.x).toBeGreaterThanOrEqual(0);
     expect(phoneCallBox.x + phoneCallBox.width).toBeLessThanOrEqual(390);
@@ -424,7 +426,7 @@ test("every participant sees when the agent listens and takes notes, before join
     await notesSwitch.click();
     await expect(notesSwitch).not.toBeChecked();
     await expect(hostNotice).toHaveAttribute("data-notes", "false", { timeout: 15_000 });
-    await expect(hostNotice).toContainText(`${agent.label} is listening`);
+    await expect(hostNotice).toContainText(`${agent.label} is hosting and listening`);
     await expect(hostNotice).not.toContainText("Notes are taken");
     await expect(memberNotice).toHaveAttribute("data-notes", "false", { timeout: 15_000 });
     await expect(memberNotice).not.toContainText("Notes are taken");

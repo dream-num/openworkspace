@@ -131,6 +131,7 @@ import { GuestLinkControls } from "./GuestLinkControls";
 import {
   ActivitiesPanel,
   BreakoutBanner,
+  useUnanswered,
   ReactionsButton,
   ReactionsOverlay,
   useCallBreakout,
@@ -146,6 +147,7 @@ import { LobbyNetworkCheck } from "./NetworkCheck";
 import { NoiseCancellation } from "./NoiseCancellation";
 import { createFileAppearance, PresentationStage, PresentFileDialog, usePresentedFile } from "./Presentation";
 import { MeetingRecordings, RecordingPanel, RecordingPill, useCallRecording } from "./Recording";
+import { saidName } from "./said-name";
 import { SourcesPanel } from "./SourcesPanel";
 
 interface Props {
@@ -404,16 +406,13 @@ function ScopedRoom({
     kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
     revision,
   );
-  const hostParticipant = hosting.agent?.participant;
   const snapshot = useMemo(() => {
-    if (!roster || !hostParticipant) return roster;
+    if (!roster) return roster;
     const participants = roster.participants.map((person) =>
-      person.id === hostParticipant.id
-        ? { ...person, user: { ...person.user, name: hostParticipant.user.name } }
-        : person,
+      person.kind === "agent" ? { ...person, user: { ...person.user, name: saidName(person.user.name, t) } } : person,
     );
     return { ...roster, participants };
-  }, [roster, hostParticipant]);
+  }, [roster, t]);
   const agendaState = useCallAgenda(
     kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
     revision,
@@ -554,6 +553,10 @@ function ScopedRoom({
   const presenting = usePresentedFile(kind === "meeting" ? activeCall : undefined, snapshot?.call.presenting);
   const fileAppearance = useMemo(() => createFileAppearance(), [activeCall]);
   const participantCountId = useId();
+  const unansweredId = useId();
+  const unanswered = useUnanswered(
+    kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? call : undefined,
+  );
   const captions = useCallCaptions(activeCall, setProblem);
   const reactions = useCallReactions(activeCall, setProblem);
   const breakout = useCallBreakout(activeCall);
@@ -914,12 +917,19 @@ function ScopedRoom({
         type="button"
         data-tooltip={hint}
         aria-label={label}
-        aria-describedby={name === "people" ? participantCountId : undefined}
+        aria-describedby={
+          name === "people" ? participantCountId : name === "activities" && unanswered.length ? unansweredId : undefined
+        }
         aria-pressed={panel === name}
         onClick={() => setPanel(panel === name ? undefined : name)}
       >
         <Icon size={name === "info" || name === "people" ? 20 : 24} filled={panel === name} />
         {name === "people" && <span id={participantCountId}>{count}</span>}
+        {name === "activities" && unanswered.length > 0 && (
+          <span id={unansweredId} className="mc-count" data-testid="unanswered">
+            {unanswered.length}
+          </span>
+        )}
       </button>
     );
   }
@@ -1086,7 +1096,7 @@ function ScopedRoom({
     : !mayPresentFile
       ? t("meet.call.publishNotAllowed")
       : presenting && !host
-        ? t("meet.present.alreadyPresenting", { name: presenting.presenter.name })
+        ? t("meet.present.alreadyPresenting", { name: saidName(presenting.presenter.name, t) })
         : undefined;
   const presentingNow = sharing || isPresentingFile;
   const whyNoScreen = sharing
@@ -1335,11 +1345,17 @@ function ScopedRoom({
           <RecordingPill recording={recording.status?.recording} />
           {own.camera === "on" && panel !== "effects" && <BackgroundStatus effects={effects} />}
           <AgendaPill view={agendaState.view} timekeeping={agendaState.timekeeping} onOpen={() => setPanel("agenda")} />
-          <ListeningPill listening={currentListening} participants={snapshot.participants} />
-          <AgentPill agent={hosting.agent} />
+          <ListeningPill listening={currentListening} participants={snapshot.participants} agent={hosting.agent} />
+          <AgentPill
+            agent={hosting.agent}
+            listening={currentListening}
+            call={snapshot.call.id}
+            me={account?.principal?.user.id}
+            onError={setProblem}
+          />
         </div>
         <PendingHostConfirmations agent={hosting.agent} refresh={refreshAll} />
-        <AgentHostActBanner activity={hosting.agent?.activity} me={account?.principal?.user.id} />
+        <AgentHostActBanner agent={hosting.agent} me={account?.principal?.user.id} />
         {listeningChange && (
           <p className="mc-banner mc-listening-change">
             <output>
@@ -1467,7 +1483,9 @@ function ScopedRoom({
                       ? {
                           appointed: true,
                           held: hosting.agent.state === "held",
-                          state: hostParticipant ? agentState(hostParticipant.id) : hosting.agent.state,
+                          state: hosting.agent.participant
+                            ? agentState(hosting.agent.participant.id)
+                            : hosting.agent.state,
                           isAppointer: hosting.agent.delegation.appointedBy === account?.principal?.user.id,
                         }
                       : undefined
@@ -1556,6 +1574,7 @@ function ScopedRoom({
                     host={host}
                     snapshot={snapshot}
                     breakout={breakout.breakout}
+                    unanswered={unanswered}
                     onBreakoutChanged={breakout.refresh}
                   />
                 )}
@@ -3051,7 +3070,7 @@ function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean })
         {messages.map((message) => (
           <li key={message.id} data-by-agent={message.byAgent ? "true" : undefined}>
             <strong>
-              {message.author.name}
+              {saidName(message.author.name, t)}
               {message.byAgent && (
                 <>
                   {" "}

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { namesAgent } from "@open-workspace/core/agent-delegation";
+import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
 import { callAgentCapabilities } from "@open-workspace/core/call-agent";
@@ -9,7 +9,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { addressedTask } from "@open-workspace/core/wake-name";
+import { addressedHost, callNames } from "@open-workspace/core/wake-name";
+import { detectLanguage } from "@open-workspace/intl/detect";
 import { appointmentMark, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
 import { readableNow } from "@open-workspace/server-core/audiences";
 import type { Audiences } from "@open-workspace/server-core/audiences";
@@ -66,6 +67,8 @@ export interface MeetAnswersOptions {
     call: string,
   ): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
   capabilities(): Pick<CapabilityRegistry, "execute"> | undefined;
+  /** Hands the hosting agent what its person wrote in the call's messages, to be done and answered there. */
+  instruct?(context: ExecutionContext, call: string, text: string): void;
   log(error: unknown, message: string): void;
   now?: () => number;
 }
@@ -81,17 +84,27 @@ export interface AskInput {
 
 /** Matches either `Mochi, ...` (via wake-name) or `@Mochi ...` in an in-call message. */
 export function addressedInMessage(agentName: string, text: string): string | undefined {
-  const direct = addressedTask(agentName, text);
+  const direct = addressedHost(agentName, text);
   if (direct !== undefined) return direct.trim();
   const trimmed = text.trim();
-  const literal = agentName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (!literal) return undefined;
+  const literal = callNames(agentName.trim())
+    .filter(Boolean)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
   const atMatch = new RegExp(
-    `^@${literal}(?:[\\s,:;.!?\\u3001\\u3002\\uff0c\\uff01\\uff1f\\uff1a\\uff1b]+(.*))?$`,
+    `^@(?:${literal})(?:[\\s,:;.!?\\u3001\\u3002\\uff0c\\uff01\\uff1f\\uff1a\\uff1b]+(.*))?$`,
     "iu",
   ).exec(trimmed);
   return atMatch ? (atMatch[1] ?? "").trim() : undefined;
 }
+
+/** Whether a message asks something, and does not tell the agent to do something. */
+const asks = (text: string) =>
+  /[?\uff1f]\s*$/u.test(text) ||
+  /\u4ec0\u4e48|\u4ec0\u9ebc|\u8c01|\u8ab0|\u54ea|\u51e0|\u5e7e|\u591a\u5c11|\u600e\u4e48|\u600e\u9ebc|\u4e3a\u4ec0|\u70ba\u4ec0|[\u5417\u55ce\u5462]\s*[\u3002.]?$|\u662f\u5426/u.test(
+    text,
+  ) ||
+  /^(?:what|who|whose|whom|when|where|why|how|which|is|are|was|were|do|does|did|has|have)\b/iu.test(text);
 
 const toAnswerView = (
   record: CallAnswerRecord,
@@ -235,12 +248,16 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     return toOpenQuestion(record);
   }
 
-  /** Asks the hosting agent a grounded question in a live call (AGH-150 to AGH-154). */
-  async function ask(
+  /**
+   * Asks the hosting agent a grounded question in a live call (AGH-150 to AGH-154). What no source answers is left to
+   * `otherwise`, where that is given.
+   */
+  async function answerOr(
     context: ExecutionContext,
     input: AskInput,
     signal?: AbortSignal,
-  ): Promise<{ answer: CallAnswerView }> {
+    otherwise?: () => void,
+  ): Promise<{ answer: CallAnswerView } | undefined> {
     const question = input.question.trim();
     if (!question) throw new WorkspaceError("invalid_input", "Enter a question for the agent.");
     const isPrivate = Boolean(input.private);
@@ -302,9 +319,18 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       repository.messages(context.workspace, input.call, 40),
     ]);
     const spoken: CallAnswerUtterance[] = [];
+    const present = rawCaptions.length
+      ? await calls.participants?.(context.workspace, input.call).catch(() => undefined)
+      : undefined;
+    const names = new Map(present?.map((each) => [each.id, each.user.name]));
     for (const cap of rawCaptions) {
       if (cap.byAgent || !cap.text.trim()) continue;
-      spoken.push({ speaker: cap.participant, text: cap.text, at: cap.startAt, kind: "transcript" });
+      spoken.push({
+        speaker: names.get(cap.participant) ?? cap.participant,
+        text: cap.text,
+        at: cap.startAt,
+        kind: "transcript",
+      });
     }
     for (const msg of rawMessages) {
       if (msg.byAgent || !msg.text.trim()) continue;
@@ -315,7 +341,12 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     spoken.sort((left, right) => left.at - right.at);
 
     const files = [...new Set([...(meeting?.files ?? []), ...(input.files ?? [])])];
-    const language = row.settings.language ?? meeting?.languages?.caption ?? meeting?.languages?.transcription;
+    // A question is answered in its own language, as a spoken one is, unless the host chose one for the agent.
+    const language =
+      row.settings.language ??
+      detectLanguage(question) ??
+      meeting?.languages?.caption ??
+      meeting?.languages?.transcription;
     const t = await texts({ localization: messageLocalization(language, context.localization) });
 
     const verify = async () => {
@@ -403,6 +434,12 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
           revision = finalCheck.revision;
         }
       }
+    }
+
+    if (status === "unknown" && otherwise) {
+      // No source answers it, and its person may have asked for something to be done.
+      otherwise();
+      return;
     }
 
     const replyIn = input.replyIn ?? "message";
@@ -544,6 +581,9 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     };
   }
 
+  const ask = async (context: ExecutionContext, input: AskInput, signal?: AbortSignal) =>
+    (await answerOr(context, input, signal))!;
+
   /**
    * Called after a person posts an in-call message (`meet.message.post`): if it addresses the active hosting agent by
    * name, answers in the in-call messages and publishes citations to Sources (AGH-150, HAT-48). Never blocks or breaks
@@ -566,11 +606,18 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       if (!question) return;
       const place = await options.agents()?.get(context.workspace, callId, current.delegation.id);
       if (!place || place.held) return;
+      // Its person may write to it what they may say to it. What is a question is looked up first.
+      const { instruct } = options;
+      const told =
+        instruct && message.author === current.delegation.appointedBy && personInPerson(context)
+          ? () => instruct(context, callId, question)
+          : undefined;
+      if (told && !asks(question)) return told();
       const answerer = options.callAnswers();
       if (!answerer) return;
       const ready = await answerer.available(context).catch(() => ({ state: "not_enabled" as const }));
       if (ready.state !== "ready") return;
-      await ask(context, { call: callId, question, replyIn: "message" });
+      await answerOr(context, { call: callId, question, replyIn: "message" }, undefined, told);
     })().catch((error) => log(error, "Answering an in-call message addressed to the hosting agent failed"));
   }
 

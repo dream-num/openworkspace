@@ -59,6 +59,7 @@ import {
   presenterSlideNumber,
 } from "./presentation-helpers";
 import { PresentationFiles } from "./PresentationFiles";
+import { saidName } from "./said-name";
 
 const capability = (id: string) => id;
 const PRESENT_NARRATE = capability("meet.present.narrate");
@@ -222,7 +223,9 @@ export function PresentFileDialog({
         <IconButton icon={X} onClick={onClose} disabled={starting} label={t("meet.close")} />
       </header>
       {presenting && host && (
-        <p className="mc-present-dialog-note">{t("meet.present.takeoverNote", { name: presenting.presenter.name })}</p>
+        <p className="mc-present-dialog-note">
+          {t("meet.present.takeoverNote", { name: saidName(presenting.presenter.name, t) })}
+        </p>
       )}
       {problem && (
         <p className="mc-present-dialog-error" role="alert">
@@ -773,7 +776,12 @@ export function PresentationStage({
     async (action: "lecture" | "pause" | "resume" | "stop") => {
       setPending(action === "stop" ? "stopNarration" : "lecture");
       try {
-        await callCapability(PRESENT_NARRATE, { call, action });
+        // A question somebody asks is answered in between: nobody has to start the lecture again after it.
+        await callCapability(PRESENT_NARRATE, {
+          call,
+          action,
+          ...(action === "lecture" && { resumeAfterQuestions: true }),
+        });
         setNarratingLocal(false);
         onChanged();
       } catch (error) {
@@ -863,10 +871,10 @@ export function PresentationStage({
   const sheetPos = fileKind === "sheet" ? presenterSheetPosition(effectiveView) : undefined;
   const detachedLabel =
     slidePos !== undefined
-      ? t("meet.present.presenterOnSlide", { name: presenting.presenter.name, n: slidePos })
+      ? t("meet.present.presenterOnSlide", { name: saidName(presenting.presenter.name, t), n: slidePos })
       : sheetPos !== undefined
-        ? t("meet.present.presenterAtCell", { name: presenting.presenter.name, cell: sheetPos.cell })
-        : t("meet.present.browsingOwn", { name: presenting.presenter.name });
+        ? t("meet.present.presenterAtCell", { name: saidName(presenting.presenter.name, t), cell: sheetPos.cell })
+        : t("meet.present.browsingOwn", { name: saidName(presenting.presenter.name, t) });
 
   const openEditorLabel =
     fileKind === "sheet"
@@ -887,7 +895,7 @@ export function PresentationStage({
       : rightsBannerReason === "organization"
         ? t("meet.present.viewOnlyOrgBanner")
         : rightsBannerReason === "presenter"
-          ? t("meet.present.viewOnlyPresenterBanner", { name: presenting.presenter.name })
+          ? t("meet.present.viewOnlyPresenterBanner", { name: saidName(presenting.presenter.name, t) })
           : undefined;
 
   const showBar = !playing || isPresenter || host;
@@ -933,7 +941,7 @@ export function PresentationStage({
                 {isPresenter
                   ? t("meet.present.youArePresenting")
                   : following
-                    ? t("meet.present.following", { name: presenting.presenter.name })
+                    ? t("meet.present.following", { name: saidName(presenting.presenter.name, t) })
                     : detachedLabel}
               </span>
             )}

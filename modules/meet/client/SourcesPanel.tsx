@@ -12,6 +12,7 @@ import type { FormEvent } from "react";
 import { AgentMark } from "./AgentTile";
 import type { HostingAgent } from "./AgentTile";
 import { MEET_EVENTS } from "./common";
+import { saidName } from "./said-name";
 
 /*
  * Sources side panel for a live call (MA6; requirements-agent-host, AGH-150 to AGH-154, AGH-010, AGH-011;
@@ -45,8 +46,9 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
   const load = useCallback(() => {
     void callCapability<SourcesResponse>("meet.sources.list", { call, includePrivate: true }).then(
       (result) => {
-        setAnswers(result.answers);
-        setPrivateAnswers(result.privateAnswers ?? []);
+        // The answer to what was just asked is the first one read.
+        setAnswers([...result.answers].reverse());
+        setPrivateAnswers([...(result.privateAnswers ?? [])].reverse());
         setOpenQuestions(result.openQuestions);
       },
       () => undefined,
@@ -128,7 +130,7 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
             {citation.title}
           </a>
         ) : (
-          <strong className="ms-title">{citation.title}</strong>
+          <strong className="ms-title">{citation.speaker ?? citation.title}</strong>
         )}
         {citation.at !== undefined && !citation.restricted && <time>{time(citation.at)}</time>}
       </div>
@@ -150,7 +152,7 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
     >
       <header className="ms-card-head">
         <span className="ms-agent-name">
-          <strong>{entry.agent.name}</strong>
+          <strong>{saidName(entry.agent.name, t)}</strong>
           <AgentMark />
         </span>
         <span className="ms-meta">

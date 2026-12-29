@@ -1029,6 +1029,7 @@ export const meet: ServerModule = {
       registry: () => services.find(CAPABILITIES),
       requests: () => services.find(REQUESTS),
       delegationPolicy: () => services.find(DELEGATION_POLICY),
+      documents: () => services.find(DOCUMENTS),
       notifications,
       calendarEvents: () => services.find(CALL_EVENTS),
       notesDelivery: () => services.find(ATTENDEE_NOTES_DELIVERY),
@@ -1229,6 +1230,7 @@ export const meet: ServerModule = {
       events: services.find(EVENTS),
       inForce: (workspace, call) => agent.activeAppointment(workspace, call),
       capabilities: () => services.find(CAPABILITIES),
+      instruct: (caller, call, text) => void agenda.instruct(caller, call, text, "message"),
       log: (error, message) => context.app.log.error(error, message),
     });
     services.provide(CALL_OPEN_QUESTIONS, answersService.openQuestionsPort);
@@ -1258,6 +1260,8 @@ export const meet: ServerModule = {
           },
           signal,
         ),
+      answers: () => services.find(CALL_AGENT_ANSWERS),
+      log: (error, message) => context.app.log.error(error, message),
       now,
     });
     return {

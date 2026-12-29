@@ -2297,6 +2297,7 @@
   justify-content: flex-end;
 }
 .mc :is(.mc-top, .mc-bar-start, .mc-bar-end) > button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 48px;
@@ -4132,6 +4133,20 @@ audio.mr-player {
   background: color-mix(in srgb, var(--ow-color-preview-focus) 14%, var(--ow-color-call-stage));
   color: var(--ow-color-preview-focus);
   font: 500 14px/20px var(--ow-font-family-body);
+}
+.mc-agent-hear {
+  height: 36px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--ow-radius-pill);
+  background: var(--ow-palette-primary-200);
+  color: var(--ow-palette-primary-800);
+  font: 500 14px/20px var(--ow-font-family-body);
+  cursor: pointer;
+}
+.mc-agent-hear:hover:not(:disabled) {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
 }
 .mc-listening-pill {
   display: inline-flex;

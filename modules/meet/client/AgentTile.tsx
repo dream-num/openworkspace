@@ -1,8 +1,9 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appById } from "@open-workspace/client-core/apps";
+import { showAttentionInline } from "@open-workspace/client-core/attention";
 import { useBrand } from "@open-workspace/client-core/brand";
-import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
+import { callCapability, capabilityAvailability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -34,12 +35,14 @@ import type {
 } from "@open-workspace/core/call-agent";
 import { PLACE_MEMORY_TEXT_MAX } from "@open-workspace/core/place-memory";
 import type { PlaceMemoryCategory, PlaceMemoryEntry } from "@open-workspace/core/place-memory";
+import { requestPage } from "@open-workspace/core/request";
 import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
 import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
 import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Avatar, MEET_EVENTS } from "./common";
 import type { MeetingView } from "./common";
+import { saidName } from "./said-name";
 
 /*
  * The agent that hosts a meeting, as the page shows it (MA1; requirements-agent-host, AGH-100 to AGH-105, AGH-175,
@@ -383,15 +386,57 @@ export function AgentPerson({
   );
 }
 
+/** The participant of the agent that hosts now: none while a person has taken over from it. */
+const hostingParticipant = (agent?: HostingAgent) =>
+  agent?.participant && agent.delegation && agent.state !== "held" ? agent.participant.id : undefined;
+
 /** That an agent hosts the call, at the top of the stage for everyone: Meet's status pills (AGH-005, AGH-102). */
-export function AgentPill({ agent }: { agent?: HostingAgent }) {
+export function AgentPill({
+  agent,
+  listening,
+  call,
+  me,
+  onError,
+}: {
+  agent?: HostingAgent;
+  listening?: readonly ListeningState[];
+  call: string;
+  me?: string;
+  onError(problem: string): void;
+}) {
   const t = useT();
-  if (!agent?.participant || !agent.delegation || agent.state === "held") return null;
+  const own = hostingParticipant(agent);
+  // Nobody can talk to an agent that hears nothing. Whoever appointed it is offered that where they notice it.
+  const mine = !!own && agent?.delegation?.appointedBy === me;
+  const [canHear, setCanHear] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (mine) void listeningAvailability().then((reason) => setCanHear(reason === undefined));
+  }, [mine]);
+  const hear = async () => {
+    setBusy(true);
+    try {
+      await callCapability("meet.listening.set", { call, on: true });
+    } catch (error) {
+      onError(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // One pill says both of the same agent: that it hosts and that it listens.
+  if (!agent?.participant || !own || listening?.some((entry) => entry.participant === own)) return null;
   return (
-    <output className="mc-agent-pill">
-      <AgentMark />
-      {t("meet.hosting.pill", { name: agent.participant.user.name })}
-    </output>
+    <>
+      <output className="mc-agent-pill">
+        <AgentMark />
+        {t("meet.hosting.pill", { name: agent.participant.user.name })}
+      </output>
+      {mine && canHear && (
+        <button type="button" className="mc-agent-hear" disabled={busy} onClick={() => void hear()}>
+          {t("meet.hosting.letHear")}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -402,9 +447,11 @@ export function AgentPill({ agent }: { agent?: HostingAgent }) {
 export function ListeningPill({
   listening,
   participants,
+  agent,
 }: {
   listening: readonly ListeningState[];
   participants: readonly ParticipantView[];
+  agent?: HostingAgent;
 }) {
   const t = useT();
   if (!listening.length) return null;
@@ -412,11 +459,14 @@ export function ListeningPill({
     <>
       {listening.map((entry) => {
         const person = participants.find((each) => each.id === entry.participant);
-        const name = person?.user.name ?? entry.name;
+        const name = saidName(person?.user.name ?? entry.name ?? "", t);
         const face = person?.agent?.face ?? entry.face;
-        const text = name
-          ? t(entry.notes ? "meet.hosting.listeningNotes" : "meet.hosting.listening", { name })
-          : t(entry.notes ? "meet.hosting.listeningNotesDefault" : "meet.hosting.listeningDefault");
+        const hosts = entry.participant === hostingParticipant(agent);
+        const text = !name
+          ? t(entry.notes ? "meet.hosting.listeningNotesDefault" : "meet.hosting.listeningDefault")
+          : hosts
+            ? t(entry.notes ? "meet.hosting.listeningHostsNotes" : "meet.hosting.listeningHosts", { name })
+            : t(entry.notes ? "meet.hosting.listeningNotes" : "meet.hosting.listening", { name });
         return (
           <output
             key={entry.participant}
@@ -446,7 +496,7 @@ export function ListeningPill({
 
 /** Formats an agent-attributed host-act notice in the reader's language (AGH-173, AGH-176). */
 export function formatHostAct(t: ReturnType<typeof useT>, act: CallHostActNotice, me?: string): string {
-  const agent = act.agent.name;
+  const agent = saidName(act.agent.name, t);
   const target = act.target?.name ?? act.target?.user ?? "";
   if (act.action === "mute" && act.recipient && act.recipient === me) {
     return act.reason
@@ -467,6 +517,27 @@ export function formatHostAct(t: ReturnType<typeof useT>, act: CallHostActNotice
   return t("meet.hosting.act.generic", { agent, capability: act.capability });
 }
 
+/** The acts a hosting agent asks about in the call, in the words of a call. */
+const askedActs: Record<string, string> = {
+  "rtc.call.end": "end",
+  "rtc.call.update": "settings",
+  "rtc.participant.remove": "remove",
+  "rtc.participant.admit": "admit",
+  "recording.recording.start": "record",
+  "recording.recording.stop": "recordStop",
+  "meet.present.start": "present",
+  "meet.poll.create": "poll",
+};
+
+function askedText(item: CallPendingConfirmation, t: ReturnType<typeof useT>): string {
+  const act = askedActs[item.capability];
+  const about = item.input && ("participant" in item.input || "file" in item.input || "question" in item.input);
+  const quiz = act === "poll" && item.input?.kind === "quiz";
+  if (act && (!about || item.target))
+    return t(`meet.hosting.ask.${quiz ? "quiz" : act}`, { target: item.target ?? "" });
+  return capabilityLabel(t, item.capability, { description: item.message });
+}
+
 /**
  * In-call confirmation banner for pending host-control acts asked by the appointed agent (MA8; AGH-171, HAT-56, HAT-58, HAT-59).
  * Only shown to the appointer who may decide the request.
@@ -476,6 +547,9 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
   const decisions = usePendingAction();
   const [problem, setProblem] = useState<string>();
   const pending = agent?.pending;
+  const asked = pending?.map((item) => item.id).join(" ");
+  // What is asked here is not told in a card over the call as well.
+  useEffect(() => (asked ? showAttentionInline(new Set(asked.split(" ").map(requestPage))) : undefined), [asked]);
   if (!pending?.length) return null;
   const decide = async (id: string, decision: "approve" | "decline") => {
     setProblem(undefined);
@@ -496,7 +570,7 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
               {t("meet.hosting.confirmTitle", { name: agent?.participant?.user.name ?? t("meet.hosting.mark") })}
             </strong>
           </div>
-          <p className="mc-confirm-body">{item.message}</p>
+          <p className="mc-confirm-body">{askedText(item, t)}</p>
           <div className="mc-confirm-actions">
             <button
               type="button"
@@ -524,15 +598,29 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
   );
 }
 
+/** How long the news of an act stays in sight. The panel keeps the list. */
+const ACT_NEWS_MS = 12_000;
+
 /**
  * Live toast banner for agent-attributed host acts (AGH-173, AGH-176, HAT-57, HAT-60).
- * Shows the most recent notice not dismissed by this user.
+ * Shows the most recent act since this person came, until they put it away or it has been in sight for a while.
  */
-export function AgentHostActBanner({ activity, me }: { activity?: readonly CallHostActNotice[]; me?: string }) {
+export function AgentHostActBanner({ agent, me }: { agent?: HostingAgent; me?: string }) {
   const t = useT();
+  const [known, setKnown] = useState(false);
   const [dismissed, setDismissed] = useState<string>();
-  const latest = activity?.at(-1);
-  if (!latest || latest.id === dismissed) return null;
+  const latest = agent?.activity?.at(-1);
+  const id = latest?.id;
+  if (agent && !known) {
+    setKnown(true);
+    setDismissed(id);
+  }
+  useEffect(() => {
+    if (!id || id === dismissed) return;
+    const passed = setTimeout(() => setDismissed(id), ACT_NEWS_MS);
+    return () => clearTimeout(passed);
+  }, [id, dismissed]);
+  if (!latest || !known || latest.id === dismissed) return null;
   return (
     <output className="mc-banner mc-act-notice" data-testid="agent-act-notice" data-action={latest.action}>
       <AgentMark />
@@ -1207,7 +1295,7 @@ export function LobbyListening({ agent, listening }: { agent?: HostingAgent; lis
   return (
     <>
       {activeListening.map((entry) => {
-        const name = agent?.participant?.id === entry.participant ? agent.participant.user.name : entry.name;
+        const name = saidName(entry.name ?? "", t);
         const face = agent?.participant?.id === entry.participant ? agent.participant.agent?.face : entry.face;
         const text = name
           ? t(entry.notes ? "meet.hosting.listeningNotes" : "meet.hosting.listening", { name })
@@ -1411,8 +1499,11 @@ export function LobbyAgent({
       <>
         <output className="mg-agent">
           <AgentMark />
-          <span>
-            {name ? t("meet.hosting.lobbyHosting", { name }) : t("meet.hosting.lobbyWaiting", { host: host.name })}
+          <span className="mg-agent-text">
+            <span>
+              {name ? t("meet.hosting.lobbyHosting", { name }) : t("meet.hosting.lobbyWaiting", { host: host.name })}
+            </span>
+            {agent.delegation && <small>{t("meet.hosting.lobbyCall", { name: agent.delegation.agent.name })}</small>}
           </span>
           {agent.waiting && mine && (
             <button

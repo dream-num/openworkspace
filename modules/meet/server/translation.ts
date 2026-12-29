@@ -12,6 +12,7 @@ import type { Availability } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { detectLanguage } from "@open-workspace/intl/detect";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import { LIVE_INTERPRETATION_USE } from "@open-workspace/server-core/call-agents";
 import type { LiveQuestion, CallAgents, CallCaptionTranslator } from "@open-workspace/server-core/call-agents";
@@ -92,6 +93,9 @@ export interface CallLiveTranslationOptions {
   events?: Pick<Events, "publish">;
   available?(context: ExecutionContext): Promise<Availability>;
 }
+
+/** How many captions of the past are translated when somebody chooses a language: about what a screen shows. */
+const CATCH_UP = 8;
 
 export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
   const { repository, calls, agents, translator, models, events, available } = options;
@@ -232,7 +236,9 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
   ): Promise<CaptionTranslation | undefined> {
     const canonical = parseLanguage(targetLanguage);
     if (!caption.text.trim()) return undefined;
-    const sourceLang = caption.language ? canonicalize(caption.language) : undefined;
+    // A recognizer that hears words as they come often does not say in which language they are.
+    const said = caption.language ?? detectLanguage(caption.text);
+    const sourceLang = said ? canonicalize(said) : undefined;
     if (sourceLang && baseLanguage(sourceLang) === baseLanguage(canonical)) return undefined;
 
     const port = agents();
@@ -418,17 +424,25 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     const authorize = async () => {
       await port.captionPreference!(context, call);
     };
+    // What was said a while ago stands back behind what is said now, which needs the same models: the newest are
+    // translated, one after another, and the rest are given as they were spoken unless somebody read them in this
+    // language already.
+    const recent = captions.length - CATCH_UP;
+    let before: Promise<unknown> = Promise.resolve();
+    const inTurn = <Answer>(work: () => Promise<Answer>) => {
+      const next = before.then(work);
+      before = next.catch(() => undefined);
+      return next;
+    };
     const translated = await Promise.all(
-      captions.map(async (caption) => {
+      captions.map(async (caption, at) => {
         try {
-          const translation = await translateCaption(
-            context.workspace,
-            call,
-            caption,
-            target,
-            context,
-            signal,
-            authorize,
+          if (at < recent) {
+            const known = await port.cachedCaptionTranslation?.(context.workspace, call, caption.id, target);
+            return known ? withCaptionTranslation(caption, known) : caption;
+          }
+          const translation = await inTurn(() =>
+            translateCaption(context.workspace, call, caption, target, context, signal, authorize),
           );
           return withCaptionTranslation(caption, translation);
         } catch (error) {
