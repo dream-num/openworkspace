@@ -50,7 +50,8 @@ fn the_wall_never_leaves_the_camera_while_something_stands_before_it() {
     }
     std::thread::sleep(Duration::from_secs(2));
     let all = std::mem::take(&mut *seen.lock().unwrap());
-    assert!(all.len() > 20, "it goes on: {}", all.len());
+    // A busy computer without a graphics card draws few of them, and how many is not what this is about.
+    assert!(all.len() > 5, "it goes on: {}", all.len());
     let (corner, face) = ((0.05, 0.1), (0.5, 0.345));
     for frame in &all {
         let behind = colour(frame, corner);
