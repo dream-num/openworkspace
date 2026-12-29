@@ -9,7 +9,7 @@ use crate::{
 use serde::Deserialize;
 use std::{
     fs::File,
-    io::{self, Read, Write},
+    io::{self, Read, Seek, SeekFrom, Write},
     path::Path,
 };
 use ureq::{Body, http::Response};
@@ -82,14 +82,17 @@ impl Client {
         mut progress: impl FnMut(u64) -> bool,
     ) -> Answer<bool> {
         let disk = |error: io::Error| CallError::Unreadable(error.to_string());
+        // Not opened for appending: Windows empties no file that is.
         let mut file = File::options()
             .create(true)
-            .append(true)
+            .write(true)
+            .truncate(false)
             .open(to)
             .map_err(disk)?;
-        let mut had = file.metadata().map_err(disk)?.len();
+        let begin_again = |file: &mut File| file.set_len(0).and_then(|()| file.rewind());
+        let mut had = file.seek(SeekFrom::End(0)).map_err(disk)?;
         if had > size {
-            file.set_len(0).map_err(disk)?;
+            begin_again(&mut file).map_err(disk)?;
             had = 0;
         }
         while had < size {
@@ -98,7 +101,7 @@ impl Client {
                 206 => {}
                 // It gives the whole file only.
                 200 => {
-                    file.set_len(0).map_err(disk)?;
+                    begin_again(&mut file).map_err(disk)?;
                     had = 0;
                 }
                 _ => return Err(refused(at, &response)),

@@ -933,13 +933,16 @@ impl FirstRun {
             .text_center()
             .child(icon)
             .child(heading.mt(px(20.)))
-            .children(lead.map(|lead| {
-                div()
-                    .mt(px(8.))
-                    .text_color(cx.paint().on_surface_variant)
-                    .child(lead)
-            }))
+            .children(lead.map(|lead| Self::lead(lead, cx)))
     }
+
+    fn lead(text: SharedString, cx: &App) -> Div {
+        div()
+            .mt(px(8.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(text)
+    }
+
     fn sign(&self, icon: &str, cx: &App) -> Div {
         pieces::soft_tile(icon, cx.paint().primary, 48., cx)
     }
@@ -1078,8 +1081,10 @@ impl FirstRun {
         let paint = cx.paint();
         let about = self.also("about", "welcome.more", cx).h(px(28.));
         let about = about.on_click(|_, _, cx| cx.open_url(ABOUT));
-        let lead = Some(self.text("welcome.lead"));
-        let head = self.head(parts::brand(48.), "welcome.title", lead, cx);
+        // A little wider than the fields, so that its last word does not stand alone.
+        let lead = Self::lead(self.text("welcome.lead"), cx).mx(px(-12.));
+        let head = self.head(parts::brand(48.), "welcome.title", None, cx);
+        let head = head.child(lead);
         let copies = cx.listener(|this, _, window, cx| {
             let words = this.text("none.ask.words").to_string();
             cx.write_to_clipboard(ClipboardItem::new_string(words));

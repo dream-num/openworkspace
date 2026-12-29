@@ -86,9 +86,7 @@ impl LocalPart {
     /// Takes the sample company out. What the person made themselves stays.
     fn clear(&mut self, window: &Window, cx: &mut Context<Self>) {
         for pack_id in std::mem::take(&mut self.samples) {
-            let input = StarterpackRemoveInput {
-                pack_id: pack_id.into(),
-            };
+            let input = StarterpackRemoveInput { pack_id };
             cx.call_in::<StarterpackRemove>(window, input, |this, answer, window, cx| {
                 match answer {
                     Ok(_) => toast(cx.text("shell.local.sample.done"), window, cx),
