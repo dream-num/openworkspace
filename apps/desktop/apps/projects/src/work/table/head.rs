@@ -31,7 +31,8 @@ impl WorkTable {
         let ground = over(paint.surface_tonal, 0.62, paint.surface);
         let columns = &self.columns;
         let boundary = columns.edges[columns.frozen];
-        let free = (columns.frozen..columns.keys.len())
+        let free = columns
+            .visible(left, self.room)
             .map(|column| self.draw_name(column, columns.edges[column], ground, window, cx));
         let free = free.collect::<Vec<_>>();
         let kept = (0..columns.frozen)
@@ -141,7 +142,7 @@ impl WorkTable {
         let work = self.work.read(cx);
         let own = work.model.name(&key);
         let name = match key.as_str() {
-            "due" => cx.text("projects.plan.dates"),
+            "due" if !work.model.headings.contains_key(&key) => cx.text("projects.plan.dates"),
             _ => own.clone(),
         };
         let kind = work.model.kind(&key).to_owned();
@@ -176,13 +177,16 @@ impl WorkTable {
         let field = key.clone();
         let choose = div()
             .id("choose")
+            .h_full()
+            .flex_1()
+            .pr(px(20.))
             .relative()
             .along()
             .items_center()
             .min_w_0()
             .gap(px(6.))
             .rounded(px(4.))
-            .cursor_pointer()
+            .cursor_grab()
             .role(Role::Button)
             .aria_label(name.clone())
             .pressed(paint.focus_ring)
@@ -295,6 +299,7 @@ impl WorkTable {
                 false => paint.outline_variant,
             })
             .cursor_grab()
+            .hover(|head| head.bg(over(paint.primary, 0.08, ground)))
             .on_drag(moves, |moves, _, _, cx| {
                 cx.new(|_| Ghost(moves.name.clone()))
             })
@@ -359,6 +364,13 @@ impl WorkTable {
         let (x, y) = self.inside(event.event.position);
         let (left, _) = self.scrolled();
         let is_inside = (0. ..HEAD).contains(&y) && (0. ..self.room).contains(&x);
+        if is_inside {
+            let by = crate::work::creeps(x, self.columns.boundary(), self.room);
+            if by != 0. && x >= self.columns.boundary() {
+                self.scroll_to(left + by, self.scrolled().1);
+                cx.notify();
+            }
+        }
         let column = self.columns.at(x, left).filter(|_| is_inside);
         let before = column.map(|column| {
             let begins = self.columns.left(column, left);

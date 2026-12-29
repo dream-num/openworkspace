@@ -21,8 +21,6 @@ pub const NARROW: f32 = 720.;
 const LEFT: f32 = 200.;
 /// The column that adds a field.
 pub const PLUS: f32 = 40.;
-/// More lines than these are all of one height.
-const FEW: usize = 50;
 /// A line in which a task is written.
 const MAKING: f32 = 46.;
 
@@ -53,18 +51,20 @@ impl Columns {
             true => TITLE,
             false => TITLE_WITH_TREE,
         };
-        let subject = match is_wide {
-            true => least,
-            false => (room * 0.66).clamp(216., 290.),
-        };
+        // Size against the original tracks so a wider column never borrows space from the title.
+        let natural = columns
+            .iter()
+            .map(|one| width_of(&super::model::column(&one.field), model.field(&one.field)))
+            .sum::<f32>()
+            + if can_edit { PLUS } else { 0. };
         let fields = widths.iter().sum::<f32>() + if can_edit { PLUS } else { 0. };
-        let title = subject.max(room - fields);
+        let title = least.max(room - natural.max(LEFT));
         let mut edges = vec![title];
         for width in &widths {
             edges.push(edges[edges.len() - 1] + width);
         }
         // A narrower window can let go of columns for a while, without another view for the others who read it.
-        let scrolls = subject + fields > room;
+        let scrolls = title + fields > room;
         let mut limit = if is_wide { columns.len() } else { 0 };
         while scrolls && limit > 0 && edges[limit] > room - LEFT {
             limit -= 1;
@@ -85,6 +85,14 @@ impl Columns {
             frozen,
             is_wide,
         }
+    }
+    /// Keep frozen cells mounted separately. Overscan either edge during horizontal scrolling.
+    pub fn visible(&self, left: f32, room: f32) -> std::ops::Range<usize> {
+        let start = self.edges[1..]
+            .partition_point(|edge| *edge < left + self.boundary() - 200.)
+            .max(self.frozen);
+        let end = self.edges[..self.keys.len()].partition_point(|edge| *edge <= left + room + 200.);
+        start..end.max(start)
     }
     /// The width of what stays while the rest scrolls.
     pub fn boundary(&self) -> f32 {
@@ -141,6 +149,7 @@ pub struct Line {
 pub struct Asks<'a> {
     pub model: &'a Model,
     pub items: &'a [Item],
+    pub depth: usize,
     pub by: &'a str,
     pub groups: &'a [Group],
     /// The groups that are closed, and the tasks whose own tasks are.
@@ -167,11 +176,11 @@ impl Lines {
         let mut whats = vec![];
         let mut row = 0;
         for (at, group) in asks.groups.iter().enumerate() {
-            let is_closed = !asks.by.is_empty() && asks.closed.contains(&group.id);
+            let is_closed = !asks.by.is_empty() && asks.closed.contains(&group.key);
             if !asks.by.is_empty() {
                 whats.push((at, What::Heading));
             }
-            if is_closed {
+            if is_closed || group.path.len() != asks.depth {
                 continue;
             }
             for stands in outline(asks.model, asks.items, &group.items, asks.by, asks.folded) {
@@ -188,7 +197,6 @@ impl Lines {
                 whats.push((at, What::Add));
             }
         }
-        let is_many = whats.len() > FEW;
         let usual = match (asks.is_narrow, asks.is_compact) {
             (true, _) => 44.,
             (_, true) => 34.,
@@ -197,17 +205,23 @@ impl Lines {
         let mut lines = Self::default();
         for (group, what) in whats {
             let writes =
-                matches!(asks.writes, Some(super::Spot::In(id)) if *id == asks.groups[group].id);
+                matches!(asks.writes, Some(super::Spot::In(id)) if *id == asks.groups[group].key);
             let high = match &what {
                 What::Under(_) => MAKING,
                 What::Add if writes => MAKING,
-                What::Heading if !is_many => 42.,
-                What::Add if !is_many => 36.,
+                What::Heading => 44.,
+                What::Add => 36.,
                 _ => usual,
             };
             if let What::Row { stands, .. } = &what {
                 lines.rows.push((lines.lines.len(), stands.item));
                 lines.is_tree |= stands.branch;
+            }
+            if matches!(what, What::Heading)
+                && lines.high > 0.
+                && asks.groups[group].path.len() == 1
+            {
+                lines.high += 12.;
             }
             lines.lines.push(Line {
                 group,
@@ -219,13 +233,27 @@ impl Lines {
         }
         lines
     }
+    /// A rectangular paste can grow past the last selected row. Include that
+    /// extension and every disjoint range when checking the destination group.
+    pub fn in_group(&self, areas: &[super::Area], height: usize) -> bool {
+        let group = |row: usize| self.rows.get(row).map(|(at, _)| self.lines[*at].group);
+        let Some(first) = areas.first().and_then(|area| group(area.top)) else {
+            return false;
+        };
+        areas.iter().all(|a| {
+            let last = a.bottom.max(a.top + height.saturating_sub(1));
+            group(a.top) == Some(first) && group(last).is_none_or(|id| id == first)
+        })
+    }
     /// The line at a height of the list, without the head above it.
     pub fn at(&self, y: f32) -> Option<usize> {
         if y < 0. || y >= self.high {
             return None;
         }
         let after = self.lines.partition_point(|line| line.top <= y);
-        after.checked_sub(1)
+        after
+            .checked_sub(1)
+            .filter(|&at| y < self.lines[at].top + self.lines[at].high)
     }
     pub fn row_at(&self, y: f32) -> Option<usize> {
         match &self.lines[self.at(y)?].what {

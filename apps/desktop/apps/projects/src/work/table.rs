@@ -17,7 +17,7 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Named, Paints, main_key,
+    Named, Paints, Words, main_key,
     parts::{measured, wheeled},
     sides,
 };
@@ -197,29 +197,30 @@ impl WorkTable {
         let by = work.group();
         let columns = columns_of(view, &work.model.fields);
         self.columns = Columns::new(&columns, &work.model, work.can_edit(), self.room);
-        self.groups = match by {
-            "" => vec![model::Group {
-                id: String::new(),
-                name: SharedString::default(),
-                color: "slate".into(),
-                items: (0..work.items.len()).collect(),
-            }],
-            by => {
-                let other = label("ungrouped", cx);
-                let model = &work.model;
-                model.groups(&work.items, by, &view.hidden, false, other)
-            }
-        };
-        let can_add = work.can_edit() && work.list().is_some() && by != "state";
+        self.groups =
+            work.model
+                .list_groups(&work.items, view, &work.folded, label("ungrouped", cx));
+        let can_add = work.can_edit()
+            && work.list().is_some()
+            && !work.grouped_by("state")
+            && view.scope != "event";
         let adds = |group: &model::Group| {
             can_add
-                && (!by.is_empty() || view.scope != "event")
-                && (by != "owner" || work.model.person(&group.id))
+                && group
+                    .path
+                    .iter()
+                    .all(|(field, id)| field != "owner" || work.model.person(id))
+        };
+        let by = if work.grouped_by("parentTask") {
+            "parentTask"
+        } else {
+            by
         };
         self.lines = Lines::new(&Asks {
             model: &work.model,
             items: &work.items,
             by,
+            depth: model::levels(view).len(),
             groups: &self.groups,
             closed: &work.folded,
             folded: &self.folded,
@@ -249,11 +250,7 @@ impl WorkTable {
     }
     /// How high the table is: as its lines are, up to what the window leaves of a page.
     fn high(&self) -> f32 {
-        let most = match self.columns.is_wide {
-            true => (self.window - 286.).max(320.),
-            false => (self.window * 0.64).max(240.),
-        };
-        (HEAD + self.lines.high).min(most)
+        self.window
     }
     fn scroll_to(&self, x: f32, y: f32) {
         let far = (self.columns.total - self.room).max(0.);
@@ -336,10 +333,7 @@ impl WorkTable {
                 let to = self.columns.boundary() + f32::from(event.position.x - by);
                 self.freezes = Some(self.columns.frozen_at(to));
             }
-            Hold::Widen { field, width } => {
-                let width = width + f32::from(gone.x);
-                self.widen(&field, width, cx);
-            }
+            Hold::Widen { .. } => {}
         }
         cx.notify();
     }
@@ -423,6 +417,9 @@ impl WorkTable {
             return;
         };
         match held.hold {
+            Hold::Widen { field, width } => {
+                self.widen(&field, width + f32::from(held.at.x - held.began.x), cx)
+            }
             Hold::Fill { source } => {
                 if let Some(range) = self.range.clone() {
                     self.fill(source, range.area(), window, cx);
@@ -469,6 +466,7 @@ impl WorkTable {
         if !self.folded.remove(id) {
             self.folded.insert(id.to_owned());
         }
+        self.work.update(cx, |work, cx| work.select(vec![], cx));
         self.arrange(cx);
     }
     fn fold_group(&mut self, id: &str, cx: &mut Context<Self>) {
@@ -482,7 +480,7 @@ impl WorkTable {
     }
     /// Closes all groups, or opens them if one is closed.
     fn fold_all(&mut self, cx: &mut Context<Self>) {
-        let groups = self.groups.iter().map(|group| group.id.clone());
+        let groups = self.groups.iter().map(|group| group.key.clone());
         let all = groups.collect::<HashSet<_>>();
         self.work.update(cx, |work, cx| {
             let next = match work.folded.is_empty() {
@@ -531,7 +529,12 @@ impl WorkTable {
     fn make(&mut self, spot: Spot, window: &mut Window, cx: &mut Context<Self>) {
         let place = match &spot {
             Spot::In(group) => Place {
-                group: group.clone(),
+                path: self
+                    .groups
+                    .iter()
+                    .find(|g| &g.key == group)
+                    .map(|g| g.path.clone())
+                    .unwrap_or_default(),
                 ..Place::default()
             },
             Spot::Under(parent) => {
@@ -542,9 +545,9 @@ impl WorkTable {
                     };
                     self.work.read(cx).items[stands.item].id == *parent
                 });
-                let group = line.map(|line| self.groups[line.group].id.clone());
+                let group = line.map(|line| self.groups[line.group].path.clone());
                 Place {
-                    group: group.unwrap_or_default(),
+                    path: group.unwrap_or_default(),
                     parent: Some(parent.clone()),
                     ..Place::default()
                 }
@@ -571,17 +574,31 @@ impl WorkTable {
                 .map(|item| item.id.clone()),
             _ => None,
         };
-        let (by, to) = (work.group().to_owned(), self.groups[line.group].id.clone());
-        if !work.can_edit() || work.model.option("parentTask", id).is_none() {
+        let path = &self.groups[line.group].path;
+        if !work.can_edit() || work.grouped_by("state") {
             return;
         }
-        let ids = match work.selected.iter().any(|one| one == id) && by != "owner" {
-            true => work.selected.clone(),
-            false => vec![id.to_owned()],
+        let visible: HashSet<_> = self
+            .lines
+            .rows
+            .iter()
+            .map(|(_, i)| &work.items[*i])
+            .filter(|item| item.kind == Kind::Task)
+            .map(|item| item.id.as_str())
+            .collect();
+        if !visible.contains(id) {
+            return;
+        }
+        let ids = if work.selected.iter().any(|one| one == id) && !work.grouped_by("owner") {
+            work.selected
+                .iter()
+                .filter(|task| visible.contains(task.as_str()))
+                .cloned()
+                .collect()
+        } else {
+            vec![id.to_owned()]
         };
-        let is_itself = before.as_ref().is_some_and(|before| ids.contains(before));
-        let turns = by == "parentTask" && ids.iter().any(|id| !work.model.can_parent(id, &to));
-        if is_itself || turns {
+        if before.as_ref().is_some_and(|id| ids.contains(id)) {
             return;
         }
         let put = match (work.view.sorts.is_empty(), before) {
@@ -589,9 +606,8 @@ impl WorkTable {
             (true, Some(before)) => Put::Before(before),
             (true, None) => Put::Last,
         };
-        let values = Some(to).filter(|to| !to.is_empty()).into_iter().collect();
         self.work.update(cx, |work, cx| {
-            work.change(ids, &by, values, put, None, window, cx, |_, _, _| {});
+            work.move_to_group(ids, path, put, window, cx)
         });
     }
 }
@@ -600,14 +616,56 @@ impl Render for WorkTable {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _fixed = sides::fixed();
         let paint = cx.paint();
-        self.window = f32::from(ows_ui::frame::inner(window).size.height);
+
         if !cx.has_active_drag() {
             self.over = None;
             self.before = None;
         }
         let is_empty = self.work.read(cx).items.is_empty();
         let table = cx.entity();
-        let high = self.high();
+        let (scroll, _) = self.scrolled();
+        let resizing = self
+            .held
+            .as_ref()
+            .filter(|held| held.moved)
+            .and_then(|held| {
+                let Hold::Widen { field, width } = &held.hold else {
+                    return None;
+                };
+                let index = self.columns.keys.iter().position(|key| key == field)?;
+                let width = (width + f32::from(held.at.x - held.began.x))
+                    .round()
+                    .clamp(96., 480.);
+                Some((self.columns.left(index, scroll) + width, width))
+            });
+        let edge = resizing
+            .map(|(x, _)| x)
+            .or_else(|| self.before.map(|index| self.columns.left(index, scroll)));
+        let guide = edge.map(|x| {
+            div()
+                .absolute()
+                .left(px(x - 1.))
+                .top_0()
+                .bottom_0()
+                .w(px(3.))
+                .bg(paint.primary)
+        });
+        let pixels = resizing.map(|(x, width)| {
+            div()
+                .absolute()
+                .top(px(HEAD + 4.))
+                .left(px((x - 40.).clamp(0., (self.room - 84.).max(0.))))
+                .rounded(px(6.))
+                .px(px(8.))
+                .py(px(4.))
+                .text_size(px(12.))
+                .bg(paint.primary)
+                .text_color(paint.on_primary)
+                .child(cx.text_with(
+                    "projects.work.columnPixels",
+                    &[("width", (width as i64).into())],
+                ))
+        });
         let body = match is_empty {
             true => self.draw_empty(window, cx),
             false => self.draw_rows(window, cx),
@@ -648,6 +706,8 @@ impl Render for WorkTable {
             .text_left()
             .relative()
             .w_full()
+            .flex_1()
+            .min_h_0()
             .rounded(px(10.))
             .border_1()
             .border_color(paint.outline_variant)
@@ -675,8 +735,7 @@ impl Render for WorkTable {
                 &self.scroll,
                 div()
                     .id("work-scroll")
-                    .w_full()
-                    .when(!is_empty, |scroll| scroll.h(px(high)))
+                    .size_full()
                     .overflow_scroll()
                     .track_scroll(&self.scroll)
                     .child(content),
@@ -688,11 +747,15 @@ impl Render for WorkTable {
                     .scrollbar(&self.scroll, gpui_component::scroll::ScrollbarAxis::Both),
             )
             .children(self.draw_freeze(cx))
+            .children(guide)
+            .children(pixels)
             .children(follows)
             .child(measured(
                 |this: &mut Self, size, cx| {
                     let room = f32::from(size.width);
-                    if (room - this.room).abs() > 0.5 {
+                    let height = f32::from(size.height);
+                    if (room - this.room).abs() > 0.5 || (height - this.window).abs() > 0.5 {
+                        this.window = height;
                         this.room = room;
                         this.arrange(cx);
                     }

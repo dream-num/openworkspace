@@ -32,6 +32,7 @@ pub struct Change {
 pub struct Place {
     /// The group it stands in.
     pub group: String,
+    pub path: Vec<(String, String)>,
     pub lane: Option<String>,
     pub parent: Option<String>,
     pub before: Option<String>,
@@ -336,6 +337,70 @@ impl Work {
             then(this, window, cx);
         });
     }
+    /// A move across levels is one project revision. A Tasks reassignment has its own version.
+    pub fn move_to_group(
+        &mut self,
+        ids: Vec<String>,
+        path: &[(String, String)],
+        put: Put,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.busy
+            || ids.is_empty()
+            || path.iter().any(|(field, value)| {
+                field == "state"
+                    || (field == "parentTask"
+                        && !value.is_empty()
+                        && ids.iter().any(|id| !self.model.can_parent(id, value)))
+            })
+        {
+            return;
+        }
+        let changed: Vec<_> = path
+            .iter()
+            .filter(|(field, value)| {
+                ids.iter().any(|id| {
+                    self.task(id).is_some_and(|item| {
+                        self.model
+                            .values(item, field)
+                            .first()
+                            .map_or("", String::as_str)
+                            != value
+                    })
+                })
+            })
+            .collect();
+        if changed.len() > 1 && changed.iter().any(|(field, _)| field == "owner") {
+            return self.fail(Some(label("reassignFirst", cx)), cx);
+        }
+        if changed.len() <= 1 {
+            if changed.is_empty() && put == Put::Stay {
+                return;
+            }
+            let (field, values) = changed.first().map_or(("", vec![]), |(field, value)| {
+                (
+                    field.as_str(),
+                    Some(value.clone())
+                        .filter(|v| !v.is_empty())
+                        .into_iter()
+                        .collect(),
+                )
+            });
+            return self.change(ids, field, values, put, None, window, cx, |_, _, _| {});
+        }
+        let mut next = change_rows(&self.table, &self.ordered(), &ids, "", &[], &put);
+        let order = order_of(&next);
+        for (field, value) in changed {
+            let values = Some(value.clone())
+                .filter(|v| !v.is_empty())
+                .into_iter()
+                .collect::<Vec<_>>();
+            next = change_rows(&next, &order, &ids, field, &values, &Put::Stay);
+        }
+        self.persist(next, true, window, cx, |_, _, _| {});
+    }
+
     /// Whether a task was made in the project's own list, where the project says who has it.
     pub fn is_own(&self, item: &Item) -> bool {
         item.list.is_some() && item.list.as_deref() == self.list()
@@ -377,6 +442,26 @@ impl Work {
             cx,
             move |api| api.call_value("todos.item.update", &input),
             |this, task, window, cx| {
+                this.heard(&task, cx);
+                then(this, window, cx);
+            },
+        );
+    }
+    pub fn schedule(
+        &mut self,
+        task: &Item,
+        zone: &jiff::tz::TimeZone,
+        value: Option<(jiff::civil::DateTime, jiff::civil::DateTime)>,
+        window: &Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let (act, input) = crate::details::timing::schedule_input(task, zone, value);
+        self.run(
+            window,
+            cx,
+            move |api| api.call_value(act, &input),
+            move |this, task, window, cx| {
                 this.heard(&task, cx);
                 then(this, window, cx);
             },
@@ -506,8 +591,11 @@ impl Work {
             defaults.push((field.into(), value));
         };
         let group = self.group();
-        if !group.is_empty() && group != "state" {
+        if place.path.is_empty() && !group.is_empty() && group != "state" {
             set(group, place.group);
+        }
+        for (field, value) in place.path {
+            set(&field, value);
         }
         if let Some(parent) = place.parent {
             set("parentTask", parent);

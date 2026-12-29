@@ -5,7 +5,7 @@
 mod history;
 mod properties;
 mod related;
-mod timing;
+pub(crate) mod timing;
 
 use gpui::{
     App, Context, Entity, FontWeight, IntoElement, Render, Subscription, Window, div, prelude::*,
@@ -32,7 +32,8 @@ use related::Related;
 use timing::Timing;
 pub use timing::written_time;
 
-const WIDE: f32 = 560.;
+const WIDE: f32 = 480.;
+const SPLIT: f32 = 1100.;
 
 /// The parts of the task that is shown. Another task has parts of its own.
 struct Parts {
@@ -49,6 +50,7 @@ struct Details {
     work: Entity<Work>,
     parts: Parts,
     /// It is closed once, also when the task goes while something else closes it.
+    half: bool,
     gone: bool,
     _heard: Subscription,
 }
@@ -63,13 +65,22 @@ pub fn open(work: &Entity<Work>, id: &str, window: &mut Window, cx: &mut App) {
     work.update(cx, |work, cx| work.fail(None, cx));
     let details = cx.new(|cx| Details::new(work.clone(), &task, window, cx));
     window.open_dialog(cx, move |dialog, window, cx| {
-        let head = details.update(cx, |details, cx| details.draw_head(cx).into_any_element());
+        let room = f32::from(ows_ui::frame::inner(window).size.width);
+        let split = room >= SPLIT;
+        let width = if split && details.read(cx).half {
+            room / 2.
+        } else {
+            WIDE
+        };
+        let head = details.update(cx, |details, cx| {
+            details.draw_head(split, cx).into_any_element()
+        });
         let foot = details.update(cx, |details, cx| details.draw_foot(cx));
         let id = details.read(cx).parts.id.clone();
         let asked = details.clone();
         let id = gpui::SharedString::from(format!("details of {id}"));
         let body = drawer_body(id, foot.is_some(), details.clone(), window, cx);
-        let dialog = drawer(dialog, head, WIDE, window, cx)
+        let dialog = drawer(dialog, head, width, window, cx)
             .leaves(move |_, cx| asked.update(cx, Details::may_close))
             .child(body.named("details"));
         match foot {
@@ -125,6 +136,7 @@ impl Details {
                 cx.notify();
             }),
             work,
+            half: false,
             gone: false,
         }
     }
@@ -165,7 +177,7 @@ impl Details {
         }
     }
 
-    fn draw_head(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn draw_head(&self, split: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let paint = cx.paint();
         let (properties, timing) = (&self.parts.properties, self.parts.timing.read(cx));
         // Another task would throw away what is written.
@@ -184,6 +196,19 @@ impl Details {
                 .disabled(holds || self.beside(by, cx).is_none())
                 .on_click(cx.listener(move |this, _, window, cx| this.go(by, window, cx)))
                 .named(name)
+        });
+        let expand = split.then(|| {
+            let (icon, text) = if self.half {
+                ("fullscreen_exit", "restorePanel")
+            } else {
+                ("view_column_2", "halfPanel")
+            };
+            icon_button("task-width", icon, label(text, cx))
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.half = !this.half;
+                    cx.notify();
+                }))
+                .named("task-width")
         });
         let project = self.work.read(cx).current.title.clone();
         row()
@@ -210,7 +235,13 @@ impl Details {
                     .text_size(px(13.))
                     .font_weight(FontWeight::NORMAL),
             )
-            .child(row().flex_none().gap(px(4.)).children(ways))
+            .child(
+                row()
+                    .flex_none()
+                    .gap(px(4.))
+                    .children(ways)
+                    .children(expand),
+            )
     }
     /// What saves the times, once they are others.
     fn draw_foot(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {

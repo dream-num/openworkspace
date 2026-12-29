@@ -1,6 +1,8 @@
 //! The fields of a project: which of them a view shows, how wide and in what order, and what each of them is.
 
 mod form;
+mod settings;
+pub use settings::settings;
 
 use std::collections::HashMap;
 
@@ -255,6 +257,20 @@ impl Fields {
                 ))
                 .child(step(format!("down {id}"), "arrow_downward", "down", next))
         });
+        let settings = (is_list && at.is_some()).then(|| {
+            let (state, field) = (self.work.clone(), id.to_owned());
+            icon_button(
+                SharedString::from(format!("settings {id}")),
+                "tune",
+                called(label("columnSettings", cx)),
+            )
+            .on_click(move |_, window, cx| {
+                window.close_dialog(cx);
+                let (state, field) = (state.clone(), field.clone());
+                window.defer(cx, move |window, cx| settings(&state, &field, window, cx));
+            })
+            .named(format!("settings {id}"))
+        });
         let own = work.model.field(id).filter(|_| work.can_edit()).cloned();
         let own = own.map(|field| {
             let opens = |field: Field| {
@@ -307,6 +323,7 @@ impl Fields {
             .child(named)
             .children(place)
             .children(moves)
+            .children(settings)
             .children(own)
             .children(rest)
             .into_any_element()

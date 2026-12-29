@@ -187,7 +187,7 @@ fn draws_the_fields() {
         settle(&mut tour);
         tour.shot("new");
         for kind in [
-            "cycle", "formula", "rollup", "lookup", "currency", "date", "person",
+            "checkbox", "cycle", "formula", "rollup", "lookup", "currency", "date", "person",
         ] {
             tour.click("field-kind");
             tour.wait("kinds");
@@ -501,6 +501,7 @@ fn arranges_a_view() {
         tour.click("group-work");
         settle(&mut tour);
         tour.click("group owner");
+        tour.click("close-panel");
         settle(&mut tour);
         tour.shot("grouped");
         // Nothing of this was kept: the view is as it was once it is put back.
@@ -647,5 +648,205 @@ fn a_reader_only_looks() {
         settle(&mut tour);
         tour.shot("board");
         assert!(!tour.sees("new-stage"));
+    }
+}
+
+/// Exercise the actual table, including release outside a progress bar and a
+/// nested group that keeps its own rows when another section collapses.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn edits_a_grouped_list() {
+    for (look, language) in LOOKS {
+        let name = format!("grid-{}", language.tag());
+        let Some(mut tour) = begin(&name, look, language) else {
+            return;
+        };
+        tour.resize(2060., 900.);
+        let own = Own::with_fields(
+            "Release checks",
+            json!([
+                {"id":"verified","name":"Verified","kind":"checkbox","options":[],"defaults":["1"],"required":true},
+                {"id":"progress","name":"Progress","kind":"percent","options":[],"defaults":["11"]}
+            ]),
+        );
+        go(
+            &mut tour,
+            Route::of(["projects", "p", &own.id]).with("section", "progress"),
+        );
+        tour.click("add-first");
+        for title in ["Prepare", "Review"] {
+            opens(&mut tour, "making");
+            tour.write(title);
+            tour.keys("enter");
+            tour.wait(&format!("open {title}"));
+        }
+        tour.keys("escape");
+        tour.wait_gone("making");
+        let value = |id: &str| {
+            let row = kept(&own.id, "Prepare");
+            row["values"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|cell| cell["fieldId"] == id)
+                .map(|cell| cell["values"][0].clone())
+                .unwrap_or_default()
+        };
+        tour.hover("cell owner Prepare");
+        tour.click("choose-owner Prepare");
+        opens(&mut tour, "assignee-search");
+        tour.shot("assignees");
+        tour.write("outside-this-project");
+        opens(&mut tour, "no-assignee-match");
+        tour.keys("enter");
+        assert!(tour.sees("assignee-search"));
+        tour.keys("escape");
+        tour.wait_gone("assignee-search");
+        opens(&mut tour, "toggle verified Prepare");
+        tour.click("toggle verified Prepare");
+        until(&mut tour, "an explicit unchecked value", || {
+            value("verified") == "0"
+        });
+        let bar = tour.wait("progress progress Prepare");
+        let end = gpui::point(bar.right() + gpui::px(6.), bar.center().y);
+        tour.drag_between(bar.center(), end, |tour| tour.shot("drag-progress"));
+        until(&mut tour, "the percentage", || value("progress") == "100");
+        tour.click("cell stage Prepare");
+        opens(&mut tour, "choose Made");
+        tour.click("choose Made");
+        until(&mut tour, "the selected stage", || {
+            kept(&own.id, "Prepare")["stage"] == "made"
+        });
+        tour.click("group-work");
+        opens(&mut tour, "group stage");
+        tour.click("group stage");
+        opens(&mut tour, "add-level");
+        assert!(!tour.sees("group verified"));
+        tour.click("add-level");
+        opens(&mut tour, "group verified");
+        tour.shot("add-level");
+        tour.click("group verified");
+        opens(&mut tour, "level verified");
+        tour.shot("levels");
+        tour.click("replace stage");
+        opens(&mut tour, "group owner");
+        assert!(!tour.sees("group verified"));
+        tour.click("group owner");
+        opens(&mut tour, "level owner");
+        tour.click("replace owner");
+        opens(&mut tour, "group stage");
+        tour.click("group stage");
+        opens(&mut tour, "level stage");
+        tour.click("level-up verified");
+        settle(&mut tour);
+        assert!(tour.wait("level verified").top() < tour.wait("level stage").top());
+        tour.click("close-panel");
+        opens(&mut tour, "group Made");
+        tour.shot("grouped");
+        tour.click("fold-all");
+        tour.wait_gone("open Prepare");
+        tour.click("fold-all");
+        opens(&mut tour, "open Prepare");
+        tour.right_click("column owner");
+        opens(&mut tour, "column-settings");
+        tour.click("column-settings");
+        opens(&mut tour, "heading-name");
+        tour.click("heading-name");
+        tour.keys("secondary-a");
+        tour.write("Lead");
+        tour.click("heading-width");
+        tour.keys("secondary-a");
+        tour.write("260");
+        tour.shot("settings");
+        agree(&mut tour);
+        tour.wait_gone("heading-name");
+        settle(&mut tour);
+        let width = tour.wait("column due").left() - tour.wait("column owner").left();
+        assert!((f32::from(width) - 260.).abs() < 3.);
+        let edge = tour.wait("widen owner").center();
+        tour.drag_between(edge, gpui::point(edge.x + gpui::px(50.), edge.y), |tour| {
+            tour.shot("resize")
+        });
+        settle(&mut tour);
+        let next = tour.wait("column due").left() - tour.wait("column owner").left();
+        assert!((f32::from(next - width) - 50.).abs() < 3.);
+        tour.resize(1070., 720.);
+        settle(&mut tour);
+        let left = tour.wait("column owner").left();
+        tour.scroll_across("row Prepare", 125.);
+        settle(&mut tour);
+        assert!(tour.wait("column owner").left() < left);
+        let top = tour.wait("table-head").top();
+        tour.scroll("work-table", 360.);
+        settle(&mut tour);
+        assert_eq!(tour.wait("table-head").top(), top);
+        tour.shot("scrolled");
+    }
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn changes_the_schedule_in_the_table_and_expands_task_details() {
+    for (look, language) in LOOKS {
+        let Some(mut tour) = begin("schedule-cell", look, language) else {
+            return;
+        };
+        let own = Own::with_fields("Time blocks", json!([]));
+        let goal = call("projects.project.get", &json!({"projectId":own.id}));
+        let item = call(
+            "todos.item.create",
+            &json!({
+               "title":"Book a studio","list":goal["scheduleId"],"busy":false,
+               "due":"2030-03-08","planned":{"start":"2030-03-04T10:00","end":"2030-03-07T13:00","timeZone":"Etc/UTC"}
+            }),
+        );
+        let read = || call("todos.item.get", &json!({"item":item["id"]}));
+        tour.resize(1760., 900.);
+        go(
+            &mut tour,
+            Route::of(["projects", "p", &own.id]).with("section", "progress"),
+        );
+        opens(&mut tour, "cell due Book a studio");
+        tour.click("cell due Book a studio");
+        opens(&mut tour, "schedule start day");
+        assert!(!tour.sees("details"));
+        tour.shot("schedule");
+        tour.click("schedule start time");
+        opens(&mut tour, "time 11:30");
+        tour.click("time 11:30");
+        settle(&mut tour);
+        tour.click("save");
+        tour.wait_gone("cell-form");
+        until(&mut tour, "the start time", || {
+            read()["planned"]["startAt"] != item["planned"]["startAt"]
+        });
+        let changed = read();
+        assert_eq!(changed["planned"]["timeZone"], item["planned"]["timeZone"]);
+        assert_eq!(changed["due"], item["due"]);
+        tour.click("cell due Book a studio");
+        opens(&mut tour, "clear");
+        tour.click("clear");
+        settle(&mut tour);
+        tour.click("save");
+        tour.wait_gone("cell-form");
+        until(&mut tour, "the cleared block", || {
+            read()["planned"].is_null()
+        });
+        assert_eq!(read()["due"], item["due"]);
+        tour.click("open Book a studio");
+        opens(&mut tour, "task-width");
+        let before = tour.wait("details").size.width;
+        tour.click("task-width");
+        settle(&mut tour);
+        assert!(tour.wait("details").size.width > before + gpui::px(250.));
+        tour.shot("half");
+        tour.click("task-width");
+        settle(&mut tour);
+        assert_eq!(tour.wait("details").size.width, before);
+        tour.resize(940., 720.);
+        settle(&mut tour);
+        assert!(!tour.sees("task-width"));
+        tour.keys("escape");
+        tour.wait_gone("details");
     }
 }

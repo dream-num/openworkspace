@@ -105,7 +105,7 @@ pub struct Dashboard {
     more: bool,
     /// How much room it has at the right of the list, or in a window of its own.
     pub room: Pixels,
-    _heard: [Subscription; 3],
+    _heard: [Subscription; 4],
 }
 
 impl Dashboard {
@@ -130,6 +130,7 @@ impl Dashboard {
                 }
                 goal::Said::Saved => {}
             }),
+            cx.observe(&work, |_, _, cx| cx.notify()),
             cx.observe(&prefs, |_, _, cx| cx.notify()),
         ];
         Self {
@@ -745,7 +746,12 @@ impl Render for Dashboard {
         let wide = self.wide(cx);
         let page = page.children((!apart && !wide).then(|| self.head(window, cx)));
         if let Some(published) = self.published.clone() {
-            return page.child(plain(cx).child(sheet("published", vec![], Some(published.into()))));
+            return page.child(plain(cx).child(sheet(
+                "published",
+                vec![],
+                Some(published.into()),
+                false,
+            )));
         }
         let goal = match &self.goal.read(cx).record {
             Loaded::Waiting => return page.child(waiting_rows(8)),
@@ -758,6 +764,7 @@ impl Render for Dashboard {
             Loaded::Ready(goal) => goal.clone(),
         };
         let section = self.sections.get(self.section).cloned();
+        let fit = self.section == "progress" && self.work.read(cx).view.layout == "list";
         if wide {
             let narrow = cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "escape" {
@@ -766,7 +773,7 @@ impl Render for Dashboard {
             });
             return page
                 .on_key_down(narrow)
-                .child(sheet(self.section, vec![], section));
+                .child(sheet(self.section, vec![], section, fit));
         }
         let sections = (self.room < px(ONE_LINE)).then(|| self.draw_sections(&goal, false, cx));
         let mut above: Vec<AnyElement> = vec![];
@@ -778,7 +785,7 @@ impl Render for Dashboard {
             above.push(self.draw_team_way(&goal, cx));
         }
         page.children(sections)
-            .child(plain(cx).child(sheet(self.section, above, section)))
+            .child(plain(cx).child(sheet(self.section, above, section, fit)))
     }
 }
 
@@ -788,17 +795,24 @@ fn plain(cx: &App) -> Div {
 }
 /// The section that is open, under the head: both begin at the same edge. Under its last line stays room, so that a
 /// message in the corner never lies over its buttons.
-fn sheet(name: &str, above: Vec<AnyElement>, section: Option<AnyView>) -> Div {
+fn sheet(name: &str, above: Vec<AnyElement>, section: Option<AnyView>, fit: bool) -> Div {
     // The graph goes down to the edge itself.
     let below = if name == "graph" { 16. } else { 88. };
     let page = page(f32::MAX)
         .pb(px(below))
+        .when(fit, |page| page.h_full().min_h_0().pt(px(8.)).pb(px(10.)))
         .children(above)
         .children(section);
     div()
         .relative()
         .flex_1()
         .min_h_0()
-        .child(div().size_full().overflow_y_scrollbar().child(page))
+        .map(|sheet| {
+            if fit {
+                sheet.overflow_hidden().child(page)
+            } else {
+                sheet.child(div().size_full().overflow_y_scrollbar().child(page))
+            }
+        })
         .named(format!("project {name}"))
 }

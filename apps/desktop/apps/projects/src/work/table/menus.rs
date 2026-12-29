@@ -182,10 +182,17 @@ impl WorkTable {
                 });
             }
         };
+        let settings = {
+            let (state, key) = (state.clone(), field.to_owned());
+            menu_item("column-settings", "tune", label("columnSettings", cx)).on_click(
+                move |_, window, cx| crate::work::fields::settings(&state, &key, window, cx),
+            )
+        };
         let mut menu = menu
             .check_side(Side::Right)
             .max_w(px(320.))
             .label(work.model.name(field))
+            .item(settings)
             .item(
                 menu_item("select-column", "table", label("selectColumn", cx))
                     .disabled(self.lines.rows.is_empty())
@@ -222,21 +229,25 @@ impl WorkTable {
             );
         }
         if work.model.grouped.iter().any(|one| one == field) {
-            let (is_grouped, id) = (work.group() == field, field.to_owned());
+            let is_grouped = work.grouped_by(field);
+            let mut fields = model::levels(&work.view);
+            let full = fields.len() >= model::MAX_LEVELS && !is_grouped;
+            if is_grouped {
+                fields.retain(|id| id != field);
+            } else {
+                fields.push(field.to_owned());
+            }
+            let groups = state.clone();
             let is_cut = work.view.slice_by.as_deref() == Some(field);
             let by = field.to_owned();
             menu = menu
                 .item(
                     menu_item("group-by", "toc", label("group", cx))
                         .checked(is_grouped)
-                        .on_click(view(Box::new(move |view| {
-                            view.group = if is_grouped {
-                                String::new()
-                            } else {
-                                id.clone()
-                            };
-                            view.hidden.clear();
-                        }))),
+                        .disabled(full)
+                        .on_click(move |_, _, cx| {
+                            groups.update(cx, |work, cx| work.set_groups(fields.clone(), cx))
+                        }),
                 )
                 .item(
                     menu_item("slice-by", "view_column", label("sliceBy", cx))

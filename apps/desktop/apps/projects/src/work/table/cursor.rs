@@ -14,7 +14,7 @@ use super::{CopyCells, Hold, PasteCells, WorkTable, reckon::What};
 use crate::{
     sources::Kind,
     work::{
-        cells::may_change,
+        cells::{direct, may_change},
         changes::Change,
         grid::{self, Area},
         label,
@@ -114,6 +114,7 @@ impl Field {
 }
 /// A cell that is written in.
 pub struct Writing {
+    before: Option<String>,
     at: (usize, usize),
     task: String,
     key: String,
@@ -169,6 +170,14 @@ impl WorkTable {
             return;
         }
         let areas = self.targets(range.end);
+        if !self.work.read(cx).group().is_empty() {
+            let height = grid::parse(text).map_or(1, |cells| cells.len());
+            if !self.lines.in_group(&areas, height) {
+                return self.work.update(cx, |work, cx| {
+                    work.fail(Some(label("groupBoundary", cx)), cx)
+                });
+            }
+        }
         let rows = (0..self.lines.rows.len()).filter_map(|row| self.item(row, cx).cloned());
         let rows = rows.collect::<Vec<_>>();
         let keys = self.columns.keys.clone();
@@ -188,6 +197,9 @@ impl WorkTable {
         let refuse = |words: SharedString, cx: &mut Context<Self>| {
             self.work.update(cx, |work, cx| work.fail(Some(words), cx));
         };
+        if !self.lines.in_group(&[to], 1) {
+            return refuse(label("groupBoundary", cx), cx);
+        }
         if to.high() * to.wide() - from.high() * from.wide() > grid::MOST {
             return refuse(label("rangeLimit", cx), cx);
         }
@@ -326,6 +338,22 @@ impl WorkTable {
             return;
         }
         let edge = keys.control || keys.secondary(cx);
+        if edge && (key == "z" || key == "y") {
+            let back = key == "z" && !keys.shift;
+            let work = self.work.read(cx);
+            if !work.is_busy(cx)
+                && (if back {
+                    work.can_undo()
+                } else {
+                    work.can_redo()
+                })
+            {
+                self.work
+                    .update(cx, |work, cx| work.restore(back, window, cx));
+                cx.stop_propagation();
+            }
+            return;
+        }
         let Some(range) = self.range.clone() else {
             // The first arrow begins at the first cell.
             if matches!(key, "up" | "down" | "left" | "right" | "home" | "end") && self.size().0 > 0
@@ -375,6 +403,12 @@ impl WorkTable {
             self.choose_column(&name, false, window, cx);
             return done(cx);
         }
+        if !edge && key == "space" && direct::can_toggle(work, &item, &name) {
+            self.work.update(cx, |work, cx| {
+                direct::toggle(work, &item, &name, window, cx)
+            });
+            return done(cx);
+        }
         let typed = event.keystroke.key_char.clone().filter(|typed| {
             !typed.is_empty() && !typed.chars().any(char::is_control) && !edge && !keys.alt
         });
@@ -422,11 +456,7 @@ impl WorkTable {
         };
         let key = self.columns.keys[column].clone();
         let work = self.work.read(cx);
-        if key == "due" {
-            if work.can_edit() && item.kind == Kind::Task && item.editable && !item.done() {
-                (self.opens.clone())(&item, window, cx);
-            }
-        } else if may_change(work, &item, &key) {
+        if key == "due" && self.may_write(&item, cx) || may_change(work, &item, &key) {
             let place = super::draw::place(&item, &key);
             self.cells.update(cx, |cells, cx| {
                 cells.open(place, &item, &key, window, cx);
@@ -445,6 +475,13 @@ impl WorkTable {
             return;
         };
         let (task, key) = (item.id.clone(), self.columns.keys[at.1].clone());
+        let before = self
+            .work
+            .read(cx)
+            .model
+            .values(item, &key)
+            .into_iter()
+            .next();
         let is_long = self.work.read(cx).model.kind(&key) == "longText";
         self.work.update(cx, |work, cx| work.fail(None, cx));
         let hear =
@@ -482,6 +519,7 @@ impl WorkTable {
         let focus = field.focus(cx);
         self.range = Some(Range::one(at));
         self.writing = Some(Writing {
+            before,
             at,
             task,
             key,
@@ -537,6 +575,13 @@ impl WorkTable {
         }
         let item = work.task(&writing.task);
         let before = item.and_then(|item| work.model.values(item, &writing.key).into_iter().next());
+        if item.is_none() || before != writing.before {
+            writing.is_wrong = true;
+            self.work
+                .update(cx, |work, cx| work.fail(Some(label("unsaved", cx)), cx));
+            window.focus(&focus, cx);
+            return cx.notify();
+        }
         let (at, task, key) = (writing.at, writing.task.clone(), writing.key.clone());
         let this = cx.entity().downgrade();
         let done = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {

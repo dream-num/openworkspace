@@ -248,22 +248,24 @@ impl Render for Value {
         let first = self.values.first().cloned().unwrap_or_default();
         let this = cx.entity();
         let body = match &self.holds {
-            Holds::Tick => Checkbox::new("yes")
-                .accessibility_label(self.label.clone())
-                .checked(first == "1")
-                .on_change(cx.listener(|this, on: &bool, _, cx| {
-                    let values = on.then(|| "1".to_owned());
-                    this.set(values.into_iter().collect(), cx);
-                }))
-                .into_any_element(),
             Holds::Many => self.draw_many(cx),
-            Holds::One => {
-                let none = (String::new(), cx.text("projects.work.none"), false);
-                let choices = self.options.iter().map(|option| {
-                    let name = SharedString::from(option.name.clone());
-                    (option.id.clone(), name, false)
-                });
-                let choices = std::iter::once(none).chain(choices).collect();
+            Holds::Tick | Holds::One => {
+                let choices = if matches!(self.holds, Holds::Tick) {
+                    [
+                        ("", "projects.work.notSet"),
+                        ("1", "projects.work.checked"),
+                        ("0", "projects.work.unchecked"),
+                    ]
+                    .map(|(value, id)| (value.to_owned(), cx.text(id), false))
+                    .to_vec()
+                } else {
+                    let none = (String::new(), cx.text("projects.work.none"), false);
+                    let choices = self.options.iter().map(|option| {
+                        let name = SharedString::from(option.name.clone());
+                        (option.id.clone(), name, false)
+                    });
+                    std::iter::once(none).chain(choices).collect()
+                };
                 choice_line(
                     format!("{} choice", self.name),
                     self.label.clone(),

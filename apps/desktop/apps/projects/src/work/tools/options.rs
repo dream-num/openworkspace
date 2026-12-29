@@ -321,18 +321,12 @@ impl Render for Options {
                     .named("stages");
                 row().py(px(4.)).child(button)
             });
-            let swimlane = self.draw_field(
-                "swimlane",
-                view.swimlane.as_deref(),
-                |view, field| view.swimlane = field,
-                cx,
-            );
             let name = label("columnLimit", cx);
             let limit = input(&self.limit, cx).aria_label(name.clone());
             let limit = div().relative().child(limit).named("column-limit");
             let limit = line(name, limit);
             parts.extend(stages);
-            parts.extend([swimlane, limit, note(label("limitHint", cx), cx)]);
+            parts.extend([limit, note(label("limitHint", cx), cx)]);
         }
         parts.push(self.draw_field(
             "sliceBy",

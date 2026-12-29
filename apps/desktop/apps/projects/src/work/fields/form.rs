@@ -429,10 +429,42 @@ impl FieldForm {
                     }))
             })
             .named("field-kind");
+        let copy = self.is_known.then(|| {
+            row()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .min_w_0()
+                        .flex_1()
+                        .child(note(label("copyAs", cx), cx)),
+                )
+                .child(
+                    button("copy-type")
+                        .ghost()
+                        .icon(glyph("content_copy"))
+                        .worded(label("copy", cx))
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            let mut copy = this.read(cx);
+                            copy.id = new_id();
+                            let suffix = format!(" {}", label("copy", cx));
+                            copy.name = copy
+                                .name
+                                .chars()
+                                .take(LONG.saturating_sub(suffix.chars().count()))
+                                .collect::<String>()
+                                + &suffix;
+                            let work = this.work.clone();
+                            window.close_dialog(cx);
+                            window.defer(cx, move |window, cx| open(&work, copy, window, cx));
+                        }))
+                        .named("copy-type"),
+                )
+        });
         let picker = self.draw_kinds(cx);
         column()
             .gap(px(6.))
             .child(field(words, shown, cx))
+            .children(copy)
             .children(picker)
             .into_any_element()
     }

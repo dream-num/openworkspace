@@ -441,12 +441,19 @@ impl Render for Progressing {
         };
         let cuts = slices(&self.work, cx).filter(|_| ["list", "board"].contains(&layout.as_str()));
         let sources = self.draw_sources(goal.editable(), cx);
+        let list = layout == "list";
         column()
             .gap(px(10.))
+            .when(list, |page| page.size_full().min_h_0())
             .child(self.tools.clone())
             .children(cuts)
             .children(sum.map(|sum| sum.px(px(8.))))
-            .children(self.planning.then(|| self.plan.clone()))
+            .children(self.planning.then(|| {
+                div()
+                    .id("table-plan")
+                    .when(list, |plan| plan.max_h(px(180.)).overflow_y_scroll())
+                    .child(self.plan.clone())
+            }))
             .child(body)
             .child(
                 // Beside each other, but what is unfolded has the line for itself.
@@ -454,7 +461,8 @@ impl Render for Progressing {
                     .flex_wrap()
                     .items_start()
                     .gap(px(8.))
-                    .mt(px(12.))
+                    .id("table-sources")
+                    .when(list, |footer| footer.max_h(px(160.)).overflow_y_scroll())
                     .children(sources)
                     .child(
                         div()

@@ -98,12 +98,14 @@ fn lay(items: &[Item], rows: Vec<Kept>, folded: &[&str], writes: Option<&Spot>) 
         name: "".into(),
         color: String::new(),
         items: (0..items.len()).collect(),
+        ..Group::default()
     }];
     let folded = folded.iter().map(|id| (*id).to_owned()).collect();
     Lines::new(&Asks {
         model: &model,
         items: &model.sorted(items, &empty_view("list")),
         by: "",
+        depth: 0,
         groups: &groups,
         closed: &HashSet::new(),
         folded: &folded,
@@ -136,8 +138,83 @@ fn a_line_that_is_written_in_makes_room() {
     assert_eq!(lines.lines[2].top, 40. + 46.);
 }
 #[test]
-fn many_lines_are_all_of_one_height() {
+fn large_lists_keep_the_add_row_compact() {
     let items = (0..60).map(|at| task(&format!("t{at:02}")));
     let lines = lay(&items.collect::<Vec<_>>(), vec![], &[], None);
-    assert!(lines.lines.iter().all(|line| line.high == 40.));
+    assert_eq!(lines.high, 60. * 40. + 36.);
+}
+
+#[test]
+fn a_manual_resize_moves_the_separator_even_on_a_wide_screen() {
+    let model = model(&[], vec![]);
+    let mut changed = columns(0);
+    let start = Columns::new(&changed, &model, true, 1800.);
+    changed[0].width = Some(284);
+    let wide = Columns::new(&changed, &model, true, 1800.);
+    assert_eq!(wide.edges[0], start.edges[0]);
+    assert_eq!(wide.edges[1], start.edges[1] + 100.);
+    assert_eq!(wide.total, 1900.);
+    assert!(wide.is_divided);
+}
+
+#[test]
+fn a_wide_table_paints_only_the_columns_around_the_viewport() {
+    let model = model(&[], vec![]);
+    let mut many = columns(1);
+    many.extend((0..100).map(|at| super::super::model::column(&format!("field{at}"))));
+    let wide = Columns::new(&many, &model, true, 920.);
+    let start = wide.visible(0., 920.);
+    assert_eq!(start.start, wide.frozen);
+    let end = wide.visible(wide.total - 920., 920.);
+    assert_eq!(end.end, many.len());
+    assert!(start.end < end.start && end.len() < 10);
+}
+
+#[test]
+fn nested_headings_have_no_duplicate_rows_and_paste_stays_in_one_leaf() {
+    let tasks = [task("a"), task("b"), task("c")];
+    let model = model(
+        &tasks,
+        vec![Kept {
+            task_id: "a".into(),
+            priority: Some("high".into()),
+            ..Kept::default()
+        }],
+    );
+    let mut view = empty_view("list");
+    super::super::model::set_levels(&mut view, vec!["priority".into(), "state".into()]);
+    let folded = HashSet::new();
+    let groups = model.list_groups(&tasks, &view, &folded, "none".into());
+    let build = |closed: &HashSet<String>| {
+        Lines::new(&Asks {
+            model: &model,
+            items: &tasks,
+            by: "priority",
+            depth: 2,
+            groups: &groups,
+            closed,
+            folded: &folded,
+            writes: None,
+            adds: &|_| true,
+            is_compact: false,
+            is_narrow: false,
+        })
+    };
+    let layout = build(&folded);
+    assert_eq!(layout.rows.len(), 3);
+    assert_eq!(
+        layout
+            .lines
+            .iter()
+            .filter(|line| line.what == What::Add)
+            .count(),
+        2
+    );
+    let area = super::super::Area::one((0, 0));
+    assert!(layout.in_group(&[area], 2));
+    assert!(!layout.in_group(&[area], 3));
+    assert!(!layout.in_group(&[area, super::super::Area::one((2, 0))], 1));
+    assert_eq!(layout.at(layout.lines[5].top - 1.), None);
+    let closed = build(&HashSet::from([groups[1].key.clone()]));
+    assert_eq!(closed.rows.len(), 1);
 }

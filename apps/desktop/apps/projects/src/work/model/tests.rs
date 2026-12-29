@@ -422,3 +422,66 @@ fn numbers_in_names_count() {
     assert!(in_words("b", "A").is_gt() && in_words("same", "SAME").is_eq());
     assert!(in_words("v007", "v7").is_eq() && in_words("a", "ab").is_lt());
 }
+
+#[test]
+fn list_sections_keep_the_full_path_even_with_the_same_child_value() {
+    let tasks = [task("a"), task("b"), task("c")];
+    let model = model(
+        &goal(),
+        &table(
+            vec![field("check", "checkbox")],
+            vec![
+                line("a", &[("stage", &["review"]), ("check", &["0"])]),
+                line("b", &[("check", &["0"])]),
+                line("c", &[("check", &["1"])]),
+            ],
+        ),
+        &tasks,
+    );
+    let mut view = empty_view("list");
+    set_levels(&mut view, some(&["stage", "check", "priority"]));
+    let sections =
+        |closed: &HashSet<String>| model.list_groups(&tasks, &view, closed, "missing".into());
+    let all = sections(&HashSet::new());
+    let leaves = all.iter().filter(|g| g.path.len() == 3).collect::<Vec<_>>();
+    assert_eq!(leaves.len(), 3);
+    let unchecked = all.iter().filter(|g| g.id == "0").collect::<Vec<_>>();
+    assert_eq!(unchecked.len(), 2);
+    assert_ne!(unchecked[0].key, unchecked[1].key);
+    let closed = sections(&HashSet::from([unchecked[0].key.clone()]));
+    assert_eq!(closed.len(), all.len() - 1);
+    assert!(closed.iter().any(|g| g.key == unchecked[1].key));
+    view.hidden.push("review".into());
+    let visible = model.list_groups(&tasks, &view, &HashSet::new(), "missing".into());
+    assert!(visible.iter().all(|g| !g.items.contains(&0)));
+}
+
+#[test]
+fn web_view_round_trips_and_promotes_the_next_level_when_a_field_is_removed() {
+    let mut view = empty_view("list");
+    set_levels(
+        &mut view,
+        some(&[
+            "custom",
+            "stage",
+            "priority",
+            "owner",
+            "state",
+            "parentTask",
+        ]),
+    );
+    let mut json = serde_json::to_value(&view).unwrap();
+    json["columnNames"] =
+        serde_json::json!([{"field":"custom","name":"Area"},{"field":"owner","name":"Lead"}]);
+    json["hidden"] = serde_json::json!(["x"]);
+    let from_web: View = serde_json::from_value(json.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&from_web).unwrap(), json);
+    assert_eq!(levels(&from_web).len(), MAX_LEVELS);
+    let next = without_field(&from_web, "custom");
+    assert_eq!(
+        levels(&next),
+        some(&["stage", "priority", "owner", "state"])
+    );
+    assert!(next.hidden.is_empty());
+    assert_eq!(next.column_names.unwrap()[0].name, "Lead");
+}

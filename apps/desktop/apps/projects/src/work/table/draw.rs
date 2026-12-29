@@ -105,22 +105,27 @@ impl WorkTable {
     fn draw_heading(&self, group: usize, left: f32, cx: &mut Context<Self>) -> AnyElement {
         let (paint, group) = (cx.paint(), &self.groups[group]);
         let work = self.work.read(cx);
-        let is_closed = work.folded.contains(&group.id);
-        let sums =
-            work.view.aggregate.is_some() || (work.group() == "parentTask" && !group.id.is_empty());
+        let is_closed = work.folded.contains(&group.key);
+        let indent = group.path.len().saturating_sub(1) as f32 * 20.;
+        let sums = work.view.aggregate.is_some()
+            || (group
+                .path
+                .last()
+                .is_some_and(|(field, _)| field == "parentTask")
+                && !group.id.is_empty());
         let items = group.items.iter().map(|at| &work.items[*at]);
         let items = items.collect::<Vec<_>>();
         let sum = sums.then(|| summary(work, &items, false, cx)).flatten();
-        let id = group.id.clone();
+        let id = group.key.clone();
         let hover = over(paint.primary, 0.09, paint.surface);
         div()
-            .id(SharedString::from(format!("group {}", group.id)))
+            .id(SharedString::from(format!("group {}", group.key)))
             .size_full()
             .relative()
             .cursor_pointer()
             .border_t_1()
             .border_color(paint.outline_variant)
-            .bg(paint.surface_tonal)
+            .bg(paint.surface)
             .hover(|line| line.bg(hover))
             .pressed(paint.focus_ring)
             .role(gpui::Role::Button)
@@ -130,21 +135,26 @@ impl WorkTable {
             .child(
                 row()
                     .absolute()
-                    .left(px(left))
+                    .left(px(left + indent))
                     .top_0()
                     .h_full()
-                    .max_w(px(self.room))
+                    .max_w(px((self.room - indent).max(0.)))
                     .px(px(12.))
                     .gap(px(8.))
                     .text_size(px(13.))
                     .font_weight(MEDIUM)
                     .text_color(paint.on_surface)
                     .child(chevron(!is_closed))
+                    .children(group.path.last().filter(|_| indent > 0.).map(|(field, _)| {
+                        div()
+                            .text_color(paint.on_surface_variant)
+                            .child(work.model.name(field))
+                    }))
                     .child(dot(&group.color, cx))
                     .child(
                         div()
                             .min_w_0()
-                            .max_w(px(280.))
+                            .max_w(px(520.))
                             .truncate()
                             .child(cut(group.name.clone())),
                     )
@@ -155,7 +165,7 @@ impl WorkTable {
             .into_any_element()
     }
     fn draw_add(&self, group: usize, left: f32, cx: &mut Context<Self>) -> AnyElement {
-        let (paint, id) = (cx.paint(), self.groups[group].id.clone());
+        let (paint, id) = (cx.paint(), self.groups[group].key.clone());
         if matches!(&self.making, Some((Spot::In(at), ..)) if *at == id) {
             return self.draw_making(left, cx);
         }
@@ -169,7 +179,10 @@ impl WorkTable {
             .child(
                 row()
                     .absolute()
-                    .left(px(left + 12.))
+                    .left(px(left
+                        + 12.
+                        + self.groups[group].path.len().saturating_sub(1) as f32
+                            * 20.))
                     .top_0()
                     .h_full()
                     .child(
@@ -212,7 +225,7 @@ impl WorkTable {
         let paint = cx.paint();
         let item = self.work.read(cx).items[stands.item].clone();
         let columns = &self.columns;
-        let many = columns.keys.len();
+
         let is_named = self.naming.as_ref().is_some_and(|(id, ..)| *id == item.id);
         let cell = |column: usize, cx: &mut Context<Self>| {
             self.draw_cell(&item, (at, column), window, cx)
@@ -222,7 +235,9 @@ impl WorkTable {
                 .w(px(columns.widths[column]))
                 .h_full()
         };
-        let free = (columns.frozen..many).map(|column| cell(column, cx));
+        let free = columns
+            .visible(left, self.room)
+            .map(|column| cell(column, cx));
         let free = free.collect::<Vec<_>>();
         let kept = (0..columns.frozen).map(|column| cell(column, cx));
         let kept = kept.collect::<Vec<_>>();
@@ -439,7 +454,7 @@ impl WorkTable {
         let can_move = is_task
             && is_wide
             && work.can_edit()
-            && work.group() != "state"
+            && !work.grouped_by("state")
             && (work.view.sorts.is_empty() || !work.group().is_empty());
         let handle = can_move.then(|| {
             use ows_ui::tip::Tip;
@@ -528,33 +543,61 @@ impl WorkTable {
         let inner = if key == "due" {
             let words = dates(item, cx);
             if self.may_write(item, cx) {
-                let (opens, shown) = (self.opens.clone(), item.clone());
+                let at = place(item, key);
+                let (state, shown, here) = (self.cells.clone(), item.clone(), at.clone());
                 let tint = match item.start {
                     None => paint.primary,
                     Some(_) => paint.on_surface_variant,
                 };
-                row()
+                let trigger = row()
                     .id("dates")
                     .role(gpui::Role::Button)
                     .aria_label(words.clone())
                     .min_w_0()
-                    .max_w_full()
+                    .w_full()
                     .h(px(28.))
                     .mx(px(-4.))
-                    .px(px(4.))
                     .rounded(px(6.))
                     .cursor_pointer()
                     .text_color(tint)
-                    .when(item.start.is_none(), |press| press.bg(paint.surface_tonal))
                     .hover(|press| press.bg(paint.surface_tonal).text_color(paint.primary))
-                    .child(div().min_w_0().truncate().child(cut(words)))
+                    .child(
+                        div()
+                            .min_w_0()
+                            .max_w_full()
+                            .truncate()
+                            .rounded(px(7.))
+                            .px(px(5.))
+                            .py(px(4.))
+                            .when(item.start.is_none(), |label| label.bg(paint.surface_tonal))
+                            .child(cut(words)),
+                    )
                     .on_click(move |event, window, cx| {
                         let keys = event.modifiers();
                         if !keys.shift && !keys.secondary(cx) {
-                            opens(&shown, window, cx);
+                            state.update(cx, |cells, cx| {
+                                cells.open(here.clone(), &shown, "due", window, cx)
+                            });
                         }
-                    })
+                    });
+                let editor = self.cells.read(cx).editor(&at);
+                let cells = self.cells.clone();
+                let close = move |window: &mut Window, cx: &mut App| {
+                    cells.update(cx, |cells, cx| cells.close(window, cx))
+                };
+                let control = crate::work::popup::popup(
+                    at,
+                    trigger,
+                    editor,
+                    (gpui::Anchor::TopLeft, 396.),
+                    close,
+                    cx,
+                );
+                div()
                     .relative()
+                    .min_w_0()
+                    .w_full()
+                    .child(control)
                     .named(format!("cell due {}", item.title))
                     .into_any_element()
             } else {

@@ -3,6 +3,7 @@
 
 pub mod batch;
 pub mod criteria;
+mod grouping;
 pub mod options;
 pub mod search;
 pub mod tabs;
@@ -11,20 +12,17 @@ use gpui::{
     Anchor, AnyElement, App, Context, DismissEvent, Entity, Focusable, IntoElement, Render,
     SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
     MEDIUM, Named, Paints, Sides, Words,
     cut::cut,
-    parts::{
-        Worded, column, icon_button, measured, menu_choice, row, small_button, symbol,
-        tiny_icon_button,
-    },
-    tip::Tip,
+    parts::{Worded, column, icon_button, measured, row, small_button, symbol, tiny_icon_button},
 };
 
 use super::{Filters, Opens, Work, is_grid, label, popup::popup};
 use crate::sources::{Item, Kind};
 use criteria::{Criteria, is_unary};
+use grouping::Groups;
 use options::Options;
 use search::Search;
 use tabs::tool;
@@ -34,6 +32,7 @@ enum Panel {
     Filters(Entity<Criteria>),
     Sorts(Entity<Criteria>),
     Options(Entity<Options>),
+    Groups(Entity<Groups>),
 }
 pub struct Tools {
     work: Entity<Work>,
@@ -208,7 +207,37 @@ impl Tools {
         };
         let sort = popup("sorts", sort, shown, wide, closed.clone(), cx);
         tools.push(share(sort));
-        tools.push(share(self.draw_group(cx)));
+        let depth = if view.layout == "board" {
+            1 + usize::from(view.swimlane.is_some())
+        } else {
+            super::model::levels(view).len()
+        };
+        let group = self
+            .draw_tool(
+                "group-work",
+                "flip_to_front",
+                label("groupTool", cx),
+                depth,
+                cx,
+            )
+            .on_click(cx.listener(|this, _, window, cx| {
+                let panel = cx.new(|cx| Groups::new(this.work.clone(), window, cx));
+                this.show(Panel::Groups(panel.clone()), &panel, window, cx);
+            }))
+            .named("group-work");
+        let shown = match &self.panel {
+            Some((Panel::Groups(shown), _)) => Some(shown),
+            _ => None,
+        };
+        let size = (Anchor::TopRight, 360_f32.min(self.room.max(280.)));
+        tools.push(share(popup(
+            "grouping",
+            group,
+            shown,
+            size,
+            closed.clone(),
+            cx,
+        )));
         let fields = {
             let work = self.work.clone();
             self.draw_tool("fields", "tune", label("fields", cx), 0, cx)
@@ -234,60 +263,6 @@ impl Tools {
         let wide = (Anchor::TopRight, 340_f32.min(self.room.max(280.)));
         tools.push(popup("options", more, shown, wide, closed, cx));
         line.children(tools).into_any_element()
-    }
-    fn draw_group(&self, cx: &App) -> AnyElement {
-        let work = self.work.read(cx);
-        let group = work.group().to_owned();
-        let name = match group.is_empty() {
-            true => label("group", cx),
-            false => work.model.name(&group),
-        };
-        let is_on = usize::from(!group.is_empty());
-        let paint = cx.paint();
-        let state = self.work.clone();
-        let button = self
-            .draw_tool("group-work", "flip_to_front", label("groupTool", cx), 0, cx)
-            .when(is_on > 0, |tool| {
-                tool.bg(paint.primary_container)
-                    .text_color(paint.on_primary_container)
-            })
-            .dropdown_menu(move |menu, _, cx| {
-                let work = state.read(cx);
-                let none = (work.view.layout == "list").then(|| (String::new(), label("none", cx)));
-                let fields = work.model.grouped.iter();
-                let fields = fields.map(|id| (id.clone(), work.model.name(id)));
-                let all = none.into_iter().chain(fields).collect::<Vec<_>>();
-                all.into_iter().fold(
-                    menu.label(label("group", cx))
-                        .scrollable(true)
-                        .max_h(px(420.)),
-                    |menu, (id, name)| {
-                        let state = state.clone();
-                        let is_on = id == group;
-                        menu.item(menu_choice(format!("group {id}"), name, is_on).on_click(
-                            move |_, _, cx| {
-                                state.update(cx, |work, cx| {
-                                    work.update(
-                                        |view| {
-                                            view.group = id.clone();
-                                            view.hidden.clear();
-                                        },
-                                        cx,
-                                    );
-                                });
-                            },
-                        ))
-                    },
-                )
-            });
-        column()
-            .id("group")
-            .relative()
-            .flex_none()
-            .tip(name)
-            .child(button)
-            .named("group-work")
-            .into_any_element()
     }
 
     /// What is looked for, and each condition and sort with a way to take it away.
@@ -413,9 +388,9 @@ impl Tools {
         let is_chosen = |item: &&Item| item.kind == Kind::Task && work.selected.contains(&item.id);
         let chosen = work.items.iter().filter(is_chosen).filter(|_| grid);
         let chosen = chosen.map(|item| item.id.clone()).collect::<Vec<_>>();
-        let hides = grid && !work.view.hidden.is_empty();
+
         let (undo, redo, busy) = (work.can_undo(), work.can_redo(), work.is_busy(cx));
-        if !undo && !redo && work.told.is_none() && chosen.is_empty() && !hides {
+        if !undo && !redo && work.told.is_none() && chosen.is_empty() {
             return None;
         }
         let quiet_tool = |id: &'static str| tool(id).text_color(paint.on_surface_variant);
@@ -434,17 +409,6 @@ impl Tools {
                 .on_click(move |_, _, cx| work.update(cx, |work, cx| work.select(vec![], cx)))
                 .named("clear-chosen");
             row().gap(px(4.)).child(batch).child(clear)
-        });
-        let show = hides.then(|| {
-            let work = state.clone();
-            quiet_tool("show-hidden")
-                .worded(label("showAll", cx))
-                .on_click(move |_, _, cx| {
-                    work.update(cx, |work, cx| {
-                        work.update(|view| view.hidden.clear(), cx);
-                    });
-                })
-                .named("show-hidden")
         });
         let told = work.told.clone();
         let made = told.as_ref().and_then(|told| told.task.as_ref());
@@ -503,7 +467,6 @@ impl Tools {
                     line.ps(px(10.)).pe(px(4.)).bg(paint.surface_container_low)
                 })
                 .children(batch)
-                .children(show)
                 .children(said)
                 .children(open)
                 .children(undo.then(|| back("undo", "undo", true)))

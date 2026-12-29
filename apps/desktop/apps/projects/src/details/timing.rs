@@ -47,7 +47,7 @@ pub fn written_time(at: DateTime) -> String {
     at.strftime("%Y-%m-%dT%H:%M").to_string()
 }
 /// When a task is worked on, in one zone. One without an end has only a day it is due.
-fn times(task: &Item, zone: &TimeZone) -> Option<(DateTime, DateTime)> {
+pub(crate) fn times(task: &Item, zone: &TimeZone) -> Option<(DateTime, DateTime)> {
     let local = |at: i64| {
         let at = Timestamp::from_millisecond(at).ok()?;
         Some(at.to_zoned_datetime(zone.clone()).datetime())
@@ -66,6 +66,28 @@ impl From<CallError> for Failure {
         Self::Call(error)
     }
 }
+pub(crate) fn task_zone(task: &Item, cx: &App) -> TimeZone {
+    task.zone
+        .as_ref()
+        .and_then(|zone| TimeZone::get(zone).ok())
+        .unwrap_or_else(|| cx.clock().zone.clone())
+}
+
+pub(crate) fn schedule_input(
+    task: &Item,
+    zone: &TimeZone,
+    value: Option<(DateTime, DateTime)>,
+) -> (&'static str, serde_json::Value) {
+    let mut input = json!({ "item": task.id, "expectedVersion": task.version });
+    let Some((start, end)) = value else {
+        return ("todos.item.unschedule", input);
+    };
+    input["start"] = written_time(start).into();
+    input["end"] = written_time(end).into();
+    input["timeZone"] = zone.iana_name().map(str::to_owned).into();
+    ("todos.item.schedule", input)
+}
+
 impl Timing {
     pub fn new(
         work: Entity<Work>,
@@ -73,8 +95,7 @@ impl Timing {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let own = task.zone.as_ref().and_then(|zone| TimeZone::get(zone).ok());
-        let zone = own.unwrap_or_else(|| cx.clock().zone.clone());
+        let zone = task_zone(task, cx);
         let original = times(task, &zone);
         let span = cx.new(|cx| Span::new("task", original, 1, window, cx));
         let (record, tasks) = {
@@ -154,12 +175,7 @@ impl Timing {
         }
         let value = self.span.read(cx).value(cx);
         let moved = value != self.original;
-        let mut input = json!({ "item": task.id, "expectedVersion": task.version });
-        if let Some((start, end)) = value {
-            input["start"] = written_time(start).into();
-            input["end"] = written_time(end).into();
-            input["timeZone"] = self.zone.iana_name().map(str::to_owned).into();
-        }
+        let (act, input) = schedule_input(task, &self.zone, value);
         let extras = self.extras.read(cx);
         let place = (extras.is_changed() && !self.placed)
             .then(|| (extras.original().clone(), extras.value().clone()));
@@ -178,10 +194,6 @@ impl Timing {
                     placed = true;
                 }
                 if moved {
-                    let act = match value {
-                        Some(_) => "todos.item.schedule",
-                        None => "todos.item.unschedule",
-                    };
                     api.call_value(act, &input)?;
                 }
                 Ok(())

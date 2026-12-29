@@ -16,6 +16,9 @@ pub use ows_api::projects::project_get::{
 
 use crate::sources::{Item, Kind};
 
+mod grouping;
+pub use grouping::{MAX_LEVELS, levels, set_levels};
+
 /// The tones a stage or an option can have, in the order they are given out.
 pub const COLORS: [&str; 9] = [
     "slate", "blue", "teal", "green", "yellow", "orange", "red", "pink", "purple",
@@ -118,9 +121,13 @@ pub fn empty_view(layout: &str) -> View {
 /// The view once a field is gone.
 pub fn without_field(view: &View, id: &str) -> View {
     let mut view = view.clone();
-    if view.group == id {
-        view.group.clear();
-        view.hidden.clear();
+    let mut fields = levels(&view);
+    if fields.iter().any(|field| field == id) {
+        fields.retain(|field| field != id);
+        set_levels(&mut view, fields);
+    }
+    if let Some(names) = &mut view.column_names {
+        names.retain(|name| name.field != id);
     }
     for own in [&mut view.color_by, &mut view.slice_by, &mut view.swimlane] {
         if own.as_deref() == Some(id) {
@@ -289,8 +296,11 @@ pub fn stored(line: Option<&Line>, field: &str) -> Vec<String> {
 }
 
 /// One group of tasks: of the list, a column of the board or a lane across it.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Group {
+    /// A list heading is identified by all its ancestors, even if several values are empty.
+    pub path: Vec<(String, String)>,
+    pub key: String,
     pub id: String,
     pub name: SharedString,
     pub color: String,
@@ -311,6 +321,7 @@ pub struct Model {
     pub fields: Vec<Field>,
     /// The columns there are, with what each is called.
     pub names: Vec<(String, SharedString)>,
+    pub headings: HashMap<String, SharedString>,
     /// What tasks can be grouped by.
     pub grouped: Vec<String>,
     options: HashMap<String, Vec<Choice>>,
@@ -545,6 +556,9 @@ impl Model {
         self.field(id).map_or(id, |field| field.kind.as_str())
     }
     pub fn name(&self, id: &str) -> SharedString {
+        if let Some(heading) = self.headings.get(id) {
+            return heading.clone();
+        }
         let name = self.names.iter().find(|(one, _)| one == id);
         name.map(|(_, name)| name.clone()).unwrap_or_default()
     }
@@ -564,7 +578,7 @@ impl Model {
     pub fn filterable(&self) -> Vec<(String, SharedString)> {
         let fits = |id: &str| id != "parentTask" && !["file", "relation"].contains(&self.kind(id));
         let names = self.names.iter().filter(|(id, _)| fits(id));
-        names.cloned().collect()
+        names.map(|(id, _)| (id.clone(), self.name(id))).collect()
     }
 
     fn raw(&self, id: &str, key: &str) -> &[String] {
@@ -864,19 +878,24 @@ impl Model {
             id: one.id.clone(),
             name: one.name.clone().into(),
             color: one.color.clone(),
-            items: vec![],
+            ..Group::default()
         };
         let other = Group {
             id: String::new(),
             name: ungrouped,
             color: "slate".into(),
-            items: vec![],
+            ..Group::default()
         };
         let mut groups = vec![other];
         groups.extend(self.options(by).unwrap_or_default().iter().map(group));
+        let indices: HashMap<_, _> = groups
+            .iter()
+            .enumerate()
+            .map(|(i, g)| (g.id.clone(), i))
+            .collect();
         for (at, item) in items.iter().enumerate() {
             let value = self.values(item, by).into_iter().next();
-            let own = value.and_then(|value| groups.iter().position(|one| one.id == value));
+            let own = value.and_then(|value| indices.get(&value).copied());
             groups[own.unwrap_or(0)].items.push(at);
         }
         let near = self.relative.get(by);

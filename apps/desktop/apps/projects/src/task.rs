@@ -4,15 +4,14 @@
 use std::sync::Arc;
 
 use gpui::{
-    App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    Anchor, App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
     date_picker::DatePickerState,
     input::{InputEvent, InputState},
-    menu::DropdownMenu,
 };
 use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
@@ -21,7 +20,7 @@ use ows_ui::{
     Calls, Named, Paints, Sides, When, Words, Workspace,
     checkbox::Checkbox,
     parts::{
-        Waits, Worded, button, column, field, framed, menu_choice, pointed, quiet_cut, row, symbol,
+        Waits, Worded, button, column, field, framed, pointed, quiet_cut, row, symbol,
         tiny_icon_button, toast,
     },
     pick::{Day, date_field},
@@ -39,7 +38,12 @@ use crate::{
     goal::{Goal, bound, me, role_text, zone_name},
     sources::{Kind, PROJECT},
     span::{Moved, Span},
-    work::{Work, model::people},
+    work::{
+        Work,
+        assignees::{Assignees, Picked},
+        model::people,
+        popup::popup,
+    },
 };
 
 const WIDE: f32 = 560.;
@@ -63,6 +67,7 @@ struct Compose {
     extras: Entity<Extras>,
     due: Entity<DatePickerState>,
     owner: String,
+    picker: Option<(Entity<Assignees>, Subscription)>,
     occupied: bool,
     /// The task that was made, when only its place in the plan is missing.
     made: Option<String>,
@@ -124,6 +129,7 @@ fn compose(
             extras,
             due: date_field(None, window, cx),
             owner: me(cx),
+            picker: None,
             occupied: false,
             made: None,
             busy: false,
@@ -265,22 +271,34 @@ impl Compose {
         let owner = all.iter().find(|(id, _)| *id == self.owner);
         let (id, name) = owner.unwrap_or(&all[0]).clone();
         let shown = whose("new owner", (&id, &name), None, 22., cx);
-        let this = cx.entity().downgrade();
         let caret = tiny_icon_button("task-owner", "keyboard_arrow_down", role_text("owner", cx))
             .disabled(is_off)
-            .dropdown_menu(move |menu, _, _| {
-                let menu = menu.max_h(px(320.)).scrollable(true);
-                all.iter().fold(menu, |menu, (one, name)| {
-                    let (this, chosen) = (this.clone(), one.clone());
-                    let line = menu_choice(format!("owner {name}"), name.clone(), *one == id);
-                    menu.item(line.on_click(move |_, _, cx| {
-                        let _ = this.update(cx, |this, cx| {
-                            this.owner.clone_from(&chosen);
-                            cx.notify();
-                        });
-                    }))
-                })
-            });
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let people = cx.new(|cx| {
+                    Assignees::new(&this.record, all.clone(), this.owner.clone(), window, cx)
+                });
+                let heard = cx.subscribe(&people, |this, _, picked: &Picked, cx| {
+                    this.owner.clone_from(&picked.0);
+                    this.picker = None;
+                    cx.notify();
+                });
+                this.picker = Some((people, heard));
+                cx.notify();
+            }));
+        let this = cx.weak_entity();
+        let caret = popup(
+            "task-assignees",
+            caret,
+            self.picker.as_ref().map(|(people, _)| people),
+            (Anchor::TopLeft, 320.),
+            move |_, cx| {
+                let _ = this.update(cx, |this, cx| {
+                    this.picker = None;
+                    cx.notify();
+                });
+            },
+            cx,
+        );
         row()
             .h(px(36.))
             .gap(px(4.))

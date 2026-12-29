@@ -350,6 +350,12 @@ pub struct Own {
 }
 impl Own {
     pub fn new(words: &str) -> Self {
+        Self::with_fields(
+            words,
+            json!([{ "id": "size", "name": "Size", "kind": "number", "options": [], "required": true, "defaults": ["3"] }]),
+        )
+    }
+    pub fn with_fields(words: &str, fields: Value) -> Self {
         let title = of_now(words);
         let made = call("projects.project.create", &json!({ "title": title }));
         let id = made["id"].as_str().expect("a project").to_owned();
@@ -365,7 +371,7 @@ impl Own {
             ],
             "work": {
                 "stages": [stage("todo", "To do", "slate"), stage("made", "Made", "green")],
-                "fields": [{ "id": "size", "name": "Size", "kind": "number", "options": [], "required": true, "defaults": ["3"] }],
+                "fields": fields,
                 "rows": [], "views": [],
             },
         });

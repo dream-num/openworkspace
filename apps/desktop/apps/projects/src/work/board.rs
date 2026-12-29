@@ -576,6 +576,7 @@ impl Board {
             let before = first.and_then(|board| board.read(cx).first(&place, cx));
             super::changes::Place {
                 group: place.column.clone(),
+                path: vec![],
                 lane: Some(place.lane.clone()).filter(|lane| !lane.is_empty()),
                 parent: None,
                 before,

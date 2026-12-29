@@ -1,6 +1,7 @@
 //! The tasks and events of a project as a team works with them: which view is open, what was changed in it and not
 //! saved, what is chosen, and every change of a cell. What is drawn asks this; the page's side is `use-work.ts`.
 
+pub mod assignees;
 pub mod board;
 pub mod cells;
 pub mod changes;
@@ -204,6 +205,16 @@ impl Work {
         self.saved = found.map(|(view, _)| view);
         let draft = self.drafts.get(&self.key()).map(|(_, now)| now.clone());
         self.view = self.known(draft.unwrap_or_else(|| self.base()));
+        let headings = self
+            .view
+            .column_names
+            .iter()
+            .flatten()
+            .map(|name| (name.field.clone(), SharedString::from(name.name.clone())))
+            .collect();
+        if self.model.headings != headings {
+            Arc::make_mut(&mut self.model).headings = headings;
+        }
         let after = self.asks();
         if before.0 != after.0 {
             self.slice = None;
@@ -233,7 +244,8 @@ impl Work {
             query,
             ..
         } = &self.view;
-        let group = grouping(&self.view).to_owned();
+        let group = serde_json::to_string(&model::levels(&self.view))
+            .expect("field identifiers are strings");
         let view = [group, layout.clone(), scope.clone(), query.clone()];
         (
             self.key(),
@@ -316,6 +328,8 @@ impl Work {
             .chain(view.filters.iter().map(|one| &one.field))
             .chain(view.sorts.iter().map(|one| &one.field))
             .chain([&view.group])
+            .chain(view.subgroups.iter().flatten())
+            .chain(view.column_names.iter().flatten().map(|name| &name.field))
             .chain(own.into_iter().flatten());
         let gone = named
             .filter(|field| !field.is_empty() && !self.model.has(field))
@@ -326,6 +340,31 @@ impl Work {
     }
     pub fn key(&self) -> String {
         key(self.saved.as_ref(), self.team)
+    }
+    pub fn grouped_by(&self, key: &str) -> bool {
+        self.group() == key
+            || (self.view.layout == "list"
+                && self
+                    .view
+                    .subgroups
+                    .iter()
+                    .flatten()
+                    .any(|field| field == key))
+    }
+    pub fn set_groups(&mut self, fields: Vec<String>, cx: &mut Context<Self>) {
+        self.update(
+            |view| {
+                if view.layout == "list"
+                    && view.group.is_empty()
+                    && !fields.is_empty()
+                    && view.aggregate.is_none()
+                {
+                    view.aggregate = Some("completion".into());
+                }
+                model::set_levels(view, fields);
+            },
+            cx,
+        );
     }
     pub fn group(&self) -> &str {
         grouping(&self.view)
@@ -441,6 +480,9 @@ impl Work {
         cx.notify();
     }
     pub fn fold(&mut self, groups: HashSet<String>, cx: &mut Context<Self>) {
+        if groups.len() > self.folded.len() {
+            self.selected.clear();
+        }
         self.folded = groups;
         cx.notify();
     }
