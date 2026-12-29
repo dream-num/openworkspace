@@ -73,6 +73,8 @@ jobs:
         shell: bash
     env:
       CARGO_TERM_COLOR: always
+      # Git Bash can mistake a base64 public key beginning with / for a Unix path.
+      MSYS2_ENV_CONV_EXCL: OWS_RELEASE_KEY
       VERSION: ${{ needs.key.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -112,6 +114,7 @@ jobs:
       - name: Make a key for this run
         if: ${{ !inputs.signed }}
         run: |
+          OWS_RELEASE_KEY=/probe node -e 'require("node:assert/strict").equal(process.env.OWS_RELEASE_KEY, "/probe")'
           node scripts/desktop-package.ts keys "$RUNNER_TEMP/release.key" | tail -1 > "$RUNNER_TEMP/release.pub"
           echo "OWS_RELEASE_KEY=$(cat "$RUNNER_TEMP/release.pub")" >> "$GITHUB_ENV"
       - name: Take the project's identity for macOS
