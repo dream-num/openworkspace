@@ -219,7 +219,8 @@ fn a_program_gets_little_of_this_computer_and_is_held_to_reading() {
             prompt.starts_with('<') && prompt.contains("A plan."),
             "{prompt}"
         );
-        assert!(prompt.ends_with("</material>\n\n/help me"), "{prompt}");
+        let asked = "</material>\n\n<request>\n/help me\n</request>";
+        assert!(prompt.ends_with(asked), "{prompt}");
         // What others wrote is in the person's part, once, and does not end its own block.
         assert_eq!(answer.matches("Ship it").count(), 1);
         assert_eq!(prompt.matches("</material>").count(), 1);

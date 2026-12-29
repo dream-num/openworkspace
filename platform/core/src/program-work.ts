@@ -56,6 +56,11 @@ export interface ProgramWork extends Omit<ProgramWorkPlace, "app" | "place"> {
   deviceName?: string;
   /** `waiting`: for its person's answer to `ask`. */
   state: "running" | "waiting" | "done" | "failed" | "cancelled";
+  /**
+   * What of the place it was given beside the words, as the ids of messages, oldest first. The app draws them itself, so
+   * that one which is gone by now is not read here.
+   */
+  given?: string[];
   /** The last ones, oldest first, and how many there were. */
   steps: ProgramWorkStep[];
   stepCount: number;

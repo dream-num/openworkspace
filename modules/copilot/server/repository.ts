@@ -397,7 +397,7 @@ export interface StoredDeviceTask {
   answer?: string;
   error?: string;
   /** The place in another app that it was asked for in. Without a run it could not begin. */
-  from?: ProgramWorkPlace & { run?: string; session?: string };
+  from?: ProgramWorkPlace & { run?: string; session?: string; given?: string[] };
 }
 export type DeviceSide = "said" | "told";
 export interface StoredDeviceMessage {

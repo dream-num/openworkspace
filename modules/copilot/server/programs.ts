@@ -7,7 +7,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { PROGRAM_WORK_LIST } from "@open-workspace/core/program-work";
 import type { ProgramWork, ProgramWorkAsk, ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { OwnPrograms } from "@open-workspace/server-core/own-programs";
+import type { OwnProgramMaterial, OwnPrograms } from "@open-workspace/server-core/own-programs";
 import type { Devices, DeviceTurn } from "./devices.ts";
 import { programIn } from "./program-names.ts";
 import type { CopilotRepository, StoredDevice, StoredDeviceTask } from "./repository.ts";
@@ -26,9 +26,20 @@ import { themself } from "./turns.ts";
 const LOOKED = 100,
   SHOWN = 10,
   STEPS = 6;
-const MATERIAL = 24_000;
+/** How much of what stands around the words a program is given, in characters. */
+export const MATERIAL = 24_000;
 /** How much of what a call would write the window shows, in characters. */
 const WRITTEN = 2_000;
+
+/** What a program is given of it, with the items that are in it. Of too much the oldest goes, and first what the words do not point to. */
+export function materialOf(material: OwnProgramMaterial, most = MATERIAL): { text: string; items: string[] } {
+  const pointed = [...material.pointed],
+    around = [...material.around];
+  const written = () => JSON.stringify({ ...material, pointed, around });
+  while (written().length > most && (around.length || pointed.length)) (around.length ? around : pointed).shift();
+  const items = [...pointed, ...around].sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
+  return { text: written(), items: items.map(({ id }) => id) };
+}
 
 type Runs = Pick<ReturnType<typeof createRuns>, "start" | "read">;
 
@@ -84,7 +95,14 @@ export function createOwnPrograms({
       // In a thread the work goes on with the program that did it, unless the words name another.
       const earlier = spoken ? undefined : (await before(context, from))?.device;
       const found = spoken ?? all.find((device) => device.id === earlier);
-      return found && { id: found.id, name: found.name, deviceName: found.deviceName };
+      if (!found) return;
+      const allowed = await devices.allowance(context.workspace, context.actor.id);
+      return {
+        id: found.id,
+        name: found.name,
+        deviceName: found.deviceName,
+        readsAround: !!allowed && allowed.reach !== "text",
+      };
     },
 
     async start(context, program, { prompt, material, from }) {
@@ -100,7 +118,7 @@ export function createOwnPrograms({
         const input: DeviceStart = { device: program.id, prompt: words };
         const turn: DeviceTurn = await devices.turn(input, own, {
           from,
-          ...(material && { material: material.slice(0, MATERIAL) }),
+          ...(material && { material: materialOf(material) }),
         });
         await runs.start(
           { prompt: words, ...(kept?.user === actor.id && { session: kept.id }) },
@@ -159,7 +177,7 @@ export function createOwnPrograms({
       return Promise.all(
         tasks.map(async (task): Promise<ProgramWork> => {
           const device = own.get(task.device)!;
-          const { run, session, item, thread } = task.from!;
+          const { run, session, item, thread, given } = task.from!;
           const view: RunView | undefined = run ? await runs.read(run, context).catch(() => undefined) : undefined;
           const ask = view?.state === "waiting" ? asked(view) : undefined;
           const state = view
@@ -178,6 +196,7 @@ export function createOwnPrograms({
             name: device.name,
             deviceName: device.deviceName,
             state: state as ProgramWork["state"],
+            ...(given?.length && { given }),
             steps: (view?.steps ?? []).slice(-STEPS).map((step) => ({
               id: step.call,
               capability: step.capability,
@@ -271,6 +290,7 @@ const definition: CapabilityDefinition = {
             name: word,
             deviceName: word,
             state: { enum: ["running", "waiting", "done", "failed", "cancelled"] },
+            given: { type: "array", items: word },
             steps: {
               type: "array",
               items: object({ id: word, capability: word, title: word, outcome: word }, [

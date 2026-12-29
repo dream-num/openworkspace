@@ -771,7 +771,12 @@ test("work is handed over only where it may begin elsewhere, and the assistant h
     /No agent on one of your computers/,
   );
   // The person's own words go, and what the others wrote stays.
-  const run = (await s.devices.turn({ device: s.device.id, prompt: "Hello" }, grace, { from, material: "[]" })).start(
+  const handed = await s.devices.turn({ device: s.device.id, prompt: "Hello" }, grace, {
+    from,
+    material: { text: "{}", items: ["theirs"] },
+  });
+  assert.doesNotMatch(handed.asked!, /Beside it stands material/);
+  const run = handed.start(
     {
       run: "two",
       session: "session-2",
@@ -785,6 +790,8 @@ test("work is handed over only where it may begin elsewhere, and the assistant h
     { tools: [], act: {} as never, hooks: {} as never },
   );
   assert.equal((await s.claim()).work.material, undefined);
+  const [task] = await s.repository.recentDeviceTasks("test", s.device.id, 1);
+  assert.deepEqual([task.from?.run, task.from?.given], ["two", undefined]);
   run.abort();
   await run.done;
 });

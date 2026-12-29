@@ -14,13 +14,14 @@ import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AssistantTurn, AssistantTurns } from "@open-workspace/server-core/assistant-turns";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { ModelService } from "@open-workspace/server-core/models";
-import type { OwnPrograms } from "@open-workspace/server-core/own-programs";
+import type { OwnProgramMaterial, OwnPrograms } from "@open-workspace/server-core/own-programs";
 import type { Requests } from "@open-workspace/server-core/requests";
 import { audienceReading } from "./everyone.ts";
 import { markdownToChat } from "./markdown.ts";
 import { mayAddressSecretary } from "./mentions.ts";
 import type { SpacePolls } from "./polls.ts";
 import type { StoredConversation } from "./repository.ts";
+import { AROUND, chosenOf, CHOOSING, choosing, itemOf, recentOf, says } from "./secretary-material.ts";
 import { parsePost, postInstruction, wantsPost } from "./secretary-post.ts";
 import type { Chat } from "./service.ts";
 import { chatMessages } from "./summary-messages.ts";
@@ -199,14 +200,79 @@ export function personalSecretaries(deps: {
       audience.revision,
       destination,
     ]);
-    return { agent, revision, destination, prompt, history, focus, thread: source.thread, audience };
+    return { agent, revision, destination, prompt, history, focus, thread: source.thread, audience, source, readable };
+  }
+
+  /**
+   * What an agent program on the owner's computer is given beside their words. In a thread that is the thread. Elsewhere
+   * their assistant chooses it, and where it cannot, the latest messages go.
+   */
+  async function material(
+    context: ExecutionContext,
+    task: SecretaryTask,
+    { agent, prompt, destination, source, readable }: Awaited<ReturnType<typeof snapshot>>,
+    signal: AbortSignal,
+  ): Promise<OwnProgramMaterial> {
+    const { workspace } = context;
+    const { conversation, thread, position } = source;
+    const read = { conversation, ...(thread && { thread }), before: position };
+    const { messages } = await chat.messages(context, {
+      ...read,
+      limit: AROUND.offered,
+      forAssistant: true,
+      deferCards: true,
+    });
+    const quoted = source.quote?.state === "available" ? source.quote.message : undefined;
+    const pointed: ChatMessage[] = [];
+    for (const id of new Set([thread, quoted]))
+      if (id)
+        pointed.push(
+          messages.find((row) => row.id === id) ??
+            (await chat.message(context, { conversation, message: id, forAssistant: true })),
+        );
+    const around = messages.filter((row) => row.position < position && !pointed.some(({ id }) => id === row.id));
+    const given = [...pointed, ...around].filter(says);
+    const open = await readable(given.map(({ id }) => ({ workspace, type: MESSAGE, id })));
+    const items = given.filter((_, at) => open[at]).map((row) => itemOf(row, task.owner));
+    const first = items.filter(({ id }) => pointed.some((row) => row.id === id));
+    const rest = items.filter((item) => !first.includes(item));
+    /** A thread is about one matter, so all of it goes as long as it is not long. */
+    const all = rest.length <= (thread ? AROUND.recent : AROUND.few);
+    const choice = async () => {
+      if (!models) return;
+      const acting = { ...context, actor: { ...context.actor, agent: { id: agent.id, name: agent.name } } };
+      try {
+        const { text } = await models.generate(
+          {
+            use,
+            signal: AbortSignal.any([signal, AbortSignal.timeout(AROUND.choosingMs)]),
+            priority: "interactive",
+            temperature: 0,
+            messages: [
+              { role: "system", content: CHOOSING },
+              { role: "user", content: choosing(prompt, first, rest) },
+            ],
+          },
+          acting,
+        );
+        return chosenOf(text, rest);
+      } catch (error) {
+        if (signal.aborted) throw error;
+      }
+    };
+    return {
+      place: destination,
+      pointed: first,
+      around: all ? rest : ((await choice()) ?? recentOf(rest, source.sentAt)),
+      more: { tool: "chat_message_list", input: read },
+    };
   }
 
   async function prepare(workspace: string, task: SecretaryTask, signal: AbortSignal) {
     if (!deps.requests() || !models) throw stale();
     const context = await owner(workspace, task.owner, task.message);
     const place = await snapshot(context, task);
-    const { agent, prompt, history, focus, thread } = place;
+    const { agent, prompt, thread } = place;
     await chat.secretaryState(workspace, task.message, "working");
     let handed = false;
     try {
@@ -218,7 +284,7 @@ export function personalSecretaries(deps: {
         handed = await programs!.start(context, program, {
           prompt,
           from,
-          ...(history.length && { material: JSON.stringify({ focus, history }) }),
+          ...(program.readsAround && { material: await material(context, task, place, signal) }),
         });
         return { prepared: true };
       }

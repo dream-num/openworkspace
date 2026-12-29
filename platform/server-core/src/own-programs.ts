@@ -7,6 +7,35 @@ export interface OwnProgram {
   id: string;
   name: string;
   deviceName: string;
+  /** Whether what others wrote may go to it. Where only typed words may leave the workspace it is given none. */
+  readsAround: boolean;
+}
+
+/** Something that was written around the words, as a message. */
+export interface OwnProgramItem {
+  id: string;
+  by: string;
+  /** The person who asks wrote it. */
+  own?: true;
+  /** ISO 8601. */
+  at: string;
+  text: string;
+  /** How many files hang on it. */
+  files?: number;
+}
+/**
+ * What the program understands the words by. They alone are the request: it does what stands in here only where they
+ * point to it.
+ */
+export interface OwnProgramMaterial {
+  /** The place, by its name. */
+  place: string;
+  /** What the words answer or quote. It stays when there is too much of the rest. */
+  pointed: OwnProgramItem[];
+  /** What else was written there, oldest first. The oldest goes first when there is too much. */
+  around: OwnProgramItem[];
+  /** The tool that reads on in the place, with its input, for a program that needs more. */
+  more: { tool: string; input: Record<string, unknown> };
 }
 
 export interface OwnProgramWork extends ProgramWorkPlace {
@@ -24,13 +53,13 @@ export interface OwnPrograms {
   /** The program that the words name, or the one that worked in the same thread before. Nothing when it is not about one. */
   named(context: ExecutionContext, words: string, from: ProgramWorkPlace): Promise<OwnProgram | undefined>;
   /**
-   * Gives it the work and answers at once. `material` is what stands around the words there, passed on as data. A
-   * reason why it could not begin is kept with the work, for its person. Says whether it began.
+   * Gives it the work and answers at once. A reason why it could not begin is kept with the work, for its person. Says
+   * whether it began.
    */
   start(
     context: ExecutionContext,
     program: OwnProgram,
-    input: { prompt: string; material?: string; from: ProgramWorkPlace },
+    input: { prompt: string; material?: OwnProgramMaterial; from: ProgramWorkPlace },
   ): Promise<boolean>;
   /** The work a run was, once it ended. The run ends with the event `copilot.run.ended`. */
   ended(workspace: string, run: string): Promise<OwnProgramWork | undefined>;

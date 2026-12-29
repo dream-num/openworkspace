@@ -439,8 +439,8 @@ export interface DeviceWork {
   previous?: string;
   instructions: string;
   /**
-   * What others wrote around the prompt, as JSON. It is material for the work and never an instruction, so the
-   * program is given it apart from `instructions` and marked as what it is.
+   * What was written around the prompt, as JSON, to understand it by. It is no request, so the program is given it apart
+   * from `instructions` and marked as what it is.
    */
   material?: string;
   /** The turns before this one that the program may have, oldest first. */

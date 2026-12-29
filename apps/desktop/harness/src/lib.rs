@@ -115,7 +115,7 @@ pub struct Task {
     pub folder: Option<PathBuf>,
     pub instructions: String,
     pub prompt: String,
-    /// What others wrote around the prompt, as JSON: something to work with, and never an instruction.
+    /// What was written around the prompt, as JSON: something to understand it by, and no request itself.
     pub material: Option<String>,
     /// What was said before, for a conversation of which the program keeps no thread: what was asked and answered.
     pub history: Vec<(String, String)>,
