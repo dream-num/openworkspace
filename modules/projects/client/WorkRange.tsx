@@ -80,13 +80,16 @@ export function useRange(
 ) {
   const t = useT();
   const [range, set] = useState<Area>();
-  const [draft, edit] = useState<Point & { initial: string }>();
+  const [editing, edit] = useState<Point & { initial: string }>();
   const cancel = useRef<() => void>(undefined);
   const dragged = useRef(false);
   const saving = useRef(false);
   const layout = useMemo(() => JSON.stringify(rows.map((item) => [item.kind, item.id, item.start])), [rows]);
   const columns = JSON.stringify(fields);
-  if (useInputsChanged(layout, columns)) {
+  const changed = useInputsChanged(layout, columns);
+  // The old coordinates can already refer to a different field during this render.
+  const draft = changed ? undefined : editing;
+  if (changed) {
     set(undefined);
     edit(undefined);
   }

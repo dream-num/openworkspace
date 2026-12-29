@@ -317,6 +317,27 @@ test("every writable field saves and clears and calculated fields follow their s
   expect(cleared.values.flatMap((cell) => cell.values)).toEqual([]);
 });
 
+test("reordering columns never applies a pending number to a different field", async ({ projects, request, page }) => {
+  const { path } = await setup(projects, request, ["number"]);
+  await page.goto(path);
+  const fields = page.locator(".pw-tools").getByRole("button", { name: "Fields", exact: true });
+  const dialog = page.locator(".pw-dialog");
+  await fields.click();
+  await dialog.getByRole("checkbox", { name: "Stage", exact: true }).check();
+  await page.keyboard.press("Escape");
+  const hours = page.getByRole("button", { name: "Hours · Design", exact: true });
+  await expect(hours).toHaveText("6");
+  await hours.press("F2");
+  await page.locator(".pw-cell-input").fill("12");
+  await page.mouse.click(8, 8);
+  await fields.click();
+  await dialog.locator(".pw-column").filter({ hasText: "Hours" }).getByRole("button", { name: "Move down" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-position="1-1"]')).toHaveText("6");
+  await page.reload();
+  await expect(hours).toHaveText("6");
+});
+
 test("continuous editing, repeated paste, rectangular fill and validation use the same cells", async ({
   projects,
   request,
