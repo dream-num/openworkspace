@@ -24,6 +24,7 @@ export function SignInCard({
   className,
   stage = "portal",
   onSubmit,
+  foot,
   children,
 }: {
   title: string;
@@ -33,6 +34,8 @@ export function SignInCard({
   className?: string;
   stage?: HairlineVariant;
   onSubmit?: () => void;
+  /** Beside the language, below the card. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const t = useT();
@@ -94,6 +97,7 @@ export function SignInCard({
       </div>
       <footer className="sign-in-foot">
         <InterfaceLanguage />
+        {foot}
       </footer>
     </main>
   );

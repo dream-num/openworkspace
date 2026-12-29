@@ -2491,6 +2491,10 @@
     width: min(1040px, 100%);
     padding: 14px 16px 0;
   }
+  .sign-in:not(.sign-in-staged) .sign-in-foot {
+    width: min(1000px, 100%);
+    padding-inline: 0;
+  }
   .sign-in-foot .ow-ui-select {
     width: auto;
     max-width: 100%;
@@ -2542,11 +2546,6 @@
   .sign-in-ways .consent-note {
     font-size: var(--ow-font-size-12);
     line-height: var(--ow-font-line-16);
-  }
-  /* The desktop client's packages (GetDesktop.tsx): the size follows the name, quieter by its weight alone. */
-  .desktop-package-size {
-    margin-inline-start: 8px;
-    font-weight: var(--ow-font-weight-regular);
   }
   .consent-actions {
     display: flex;

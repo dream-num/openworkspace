@@ -9,12 +9,20 @@ export default {
   "workspace.desktop.get": "Pobierz aplikację na komputer",
   "workspace.desktop.getLead":
     "{product} w osobnej aplikacji: Twoje wiadomości, pliki, kalendarz i połączenia, a także nowości, nawet gdy przeglądarka jest zamknięta.",
-  "workspace.desktop.install": "Pobierz ją, otwórz plik i postępuj zgodnie z instrukcjami systemu",
-  "workspace.desktop.installed": "Jest już zainstalowana? Otwórz ją",
+  "workspace.desktop.stepInstall": "Pobierz i zainstaluj",
+  "workspace.desktop.stepOpen": "Otwórz i zaloguj się",
+  "workspace.desktop.install": "Otwórz pobrany plik i postępuj zgodnie z instrukcjami na ekranie.",
+  "workspace.desktop.openApp": "Otwórz aplikację na komputer",
+  "workspace.desktop.signsIn": "Aplikacja zaloguje się na Twoje konto używane tutaj, bez hasła.",
+  "workspace.desktop.signsInThere": "Aplikacja pokaże ten obszar roboczy. Zaloguj się w niej.",
+  "workspace.desktop.address": "Jeśli aplikacja zapyta o adres obszaru roboczego:",
+  "workspace.desktop.download": "Pobierz aplikację na komputer",
+  "workspace.desktop.offer": "Zainstaluj aplikację na komputer: powiadomienia na czas i zsynchronizowane pliki",
+  "workspace.desktop.offerYes": "Pobierz",
+  "workspace.desktop.offerNo": "Nie, dziękuję",
   "workspace.desktop.none":
     "Ten obszar roboczy nie udostępnia jeszcze aplikacji na komputer. Skontaktuj się z administratorem.",
   "workspace.desktop.others": "Na inne komputery",
-  "workspace.desktop.signsIn": "Po uruchomieniu połącz ją tutaj jednym kliknięciem",
   "workspace.desktop.asLong": "Sesja aplikacji wygaśnie razem z tą sesją",
   "workspace.desktop.asYou":
     "Może robić w Twoim imieniu wszystko, co możesz robić tutaj, i pokazuje Twoje powiadomienia",

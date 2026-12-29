@@ -9,11 +9,20 @@ export default {
   "workspace.desktop.get": "Скачать приложение для компьютера",
   "workspace.desktop.getLead":
     "{product} в отдельном приложении: ваши сообщения, файлы, календарь и звонки, а также всё новое, даже когда браузер закрыт.",
-  "workspace.desktop.install": "Скачайте приложение, откройте файл и следуйте указаниям системы",
-  "workspace.desktop.installed": "Уже установлено? Откройте приложение",
+  "workspace.desktop.stepInstall": "Скачайте и установите",
+  "workspace.desktop.stepOpen": "Откройте и войдите",
+  "workspace.desktop.install": "Откройте скачанный файл и следуйте указаниям на экране.",
+  "workspace.desktop.openApp": "Открыть приложение для компьютера",
+  "workspace.desktop.signsIn": "Приложение войдёт в ваш текущий аккаунт, пароль не нужен.",
+  "workspace.desktop.signsInThere": "Приложение покажет эту рабочую область. Войдите в ней.",
+  "workspace.desktop.address": "Если приложение спросит адрес рабочей области:",
+  "workspace.desktop.download": "Скачать приложение для компьютера",
+  "workspace.desktop.offer":
+    "Установите приложение для компьютера: уведомления приходят вовремя, а файлы синхронизируются",
+  "workspace.desktop.offerYes": "Скачать",
+  "workspace.desktop.offerNo": "Нет, спасибо",
   "workspace.desktop.none": "В этой рабочей области пока нет приложения для компьютера. Обратитесь к администратору.",
   "workspace.desktop.others": "Для других компьютеров",
-  "workspace.desktop.signsIn": "После запуска подключите его здесь в один клик",
   "workspace.desktop.asLong": "Сеанс приложения завершится одновременно с этим сеансом",
   "workspace.desktop.asYou":
     "Приложение может делать от вашего имени всё, что вы можете делать здесь, и показывает ваши уведомления",

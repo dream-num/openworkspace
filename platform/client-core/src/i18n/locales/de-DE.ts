@@ -9,13 +9,20 @@ export default {
   "workspace.desktop.get": "Desktop-App herunterladen",
   "workspace.desktop.getLead":
     "{product} als eigene App: mit Ihren Nachrichten, Dateien, Anrufen und Ihrem Kalender. Neuigkeiten erreichen Sie auch bei geschlossenem Browser.",
-  "workspace.desktop.install":
-    "Laden Sie die App herunter, öffnen Sie die Datei und folgen Sie den Anweisungen des Systems",
-  "workspace.desktop.installed": "Bereits installiert? App öffnen",
+  "workspace.desktop.stepInstall": "Herunterladen und installieren",
+  "workspace.desktop.stepOpen": "Öffnen und anmelden",
+  "workspace.desktop.install": "Öffnen Sie die heruntergeladene Datei und folgen Sie den Schritten auf dem Bildschirm.",
+  "workspace.desktop.openApp": "Desktop-App öffnen",
+  "workspace.desktop.signsIn": "Die App meldet sich mit Ihrem Konto von hier an, ohne Passwort.",
+  "workspace.desktop.signsInThere": "Die App zeigt diesen Arbeitsbereich. Melden Sie sich dort an.",
+  "workspace.desktop.address": "Falls die App nach der Adresse Ihres Arbeitsbereichs fragt:",
+  "workspace.desktop.download": "Desktop-App herunterladen",
+  "workspace.desktop.offer": "Desktop-App installieren: rechtzeitige Benachrichtigungen und synchronisierte Dateien",
+  "workspace.desktop.offerYes": "Herunterladen",
+  "workspace.desktop.offerNo": "Nein, danke",
   "workspace.desktop.none":
     "Dieser Arbeitsbereich stellt noch keine Desktop-App bereit. Wenden Sie sich an die Verwaltung.",
   "workspace.desktop.others": "Für andere Computer",
-  "workspace.desktop.signsIn": "Verbinden Sie die App nach dem Start hier mit einem Klick",
   "workspace.desktop.asLong": "Die Anmeldung der App endet gleichzeitig mit Ihrer Anmeldung hier",
   "workspace.desktop.asYou":
     "Die App kann in Ihrem Namen alles tun, was Sie hier tun können, und zeigt Ihre Benachrichtigungen an",

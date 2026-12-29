@@ -106,3 +106,14 @@ export async function thisComputer(): Promise<{ system?: DesktopSystem; arch: De
     arch: told === "arm" ? "aarch64" : told === "x86" ? "x86_64" : system === "macos" ? "aarch64" : "x86_64",
   };
 }
+
+/** What this workspace gives out, and the package for the computer the page is on where there is one. */
+export async function desktopHere(): Promise<{
+  packages: DesktopPackage[];
+  here?: DesktopPackage;
+  system?: DesktopSystem;
+}> {
+  const [packages, { system, arch }] = await Promise.all([desktopPackages(), thisComputer()]);
+  const fitting = packages.filter((entry) => entry.system === system);
+  return { packages, system, here: fitting.find((entry) => entry.arch === arch) ?? fitting[0] };
+}
