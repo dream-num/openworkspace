@@ -506,7 +506,7 @@ export function postgresNotifications(database: PostgresDatabase): Notifications
           )
         ).rows.map(attentionItemFromRow);
       },
-      listEscalationCandidates: async (on, workspace, nowMs, limit = 500) => {
+      listEscalationCandidates: async (on, workspace, nowMs, limit = 500, after) => {
         const values: unknown[] = [nowMs];
         const where = [
           "((a.level = 'P0' AND a.state IN ('new', 'presented', 'seen') AND a.escalated_count < 2 AND a.on_behalf_of_user_id IS NULL) OR (a.state = 'snoozed' AND a.snooze_until IS NOT NULL AND a.snooze_until <= $1) OR (a.state IN ('new', 'presented', 'seen', 'snoozed') AND n.expires_at IS NOT NULL AND n.expires_at <= $1))",
@@ -514,6 +514,10 @@ export function postgresNotifications(database: PostgresDatabase): Notifications
         if (workspace) {
           values.push(workspace);
           where.unshift(`a.workspace_id = $${values.length}`);
+        }
+        if (after) {
+          values.push(after.createdAt, after.id);
+          where.push(`(a.created_at, a.id COLLATE "C") > ($${values.length - 1}, $${values.length})`);
         }
         values.push(limit);
         return (

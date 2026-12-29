@@ -330,11 +330,16 @@ export function memoryNotifications(): NotificationsRepository {
       rows.sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
       return (filter.limit ? rows.slice(0, filter.limit) : rows).map(copy);
     },
-    async listEscalationCandidates(workspace, nowMs, limit = 500) {
+    async listEscalationCandidates(workspace, nowMs, limit = 500, after) {
       const notifByKey = new Map(state.notifications.map((n) => [`${n.workspace}\0${n.id}`, n]));
       return state.attentionItems
         .filter((entry) => {
           if (workspace && entry.workspaceId !== workspace) return false;
+          if (
+            after &&
+            (entry.createdAt < after.createdAt || (entry.createdAt === after.createdAt && entry.id <= after.id))
+          )
+            return false;
           const isOpenP0 =
             entry.level === "P0" &&
             (entry.state === "new" || entry.state === "presented" || entry.state === "seen") &&

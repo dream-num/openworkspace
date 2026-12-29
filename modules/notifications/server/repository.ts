@@ -427,6 +427,7 @@ export interface NotificationsRepository {
     workspace: string | undefined,
     nowMs: number,
     limit?: number,
+    after?: Pick<StoredAttentionItem, "createdAt" | "id">,
   ): Promise<StoredAttentionItem[]>;
   /** Lists undigested P3 items and collapsed-unseen items for a user. */
   listDigestCandidates(workspace: string, userId: string): Promise<StoredAttentionItem[]>;

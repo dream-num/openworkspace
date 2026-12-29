@@ -82,6 +82,44 @@ export function notificationsRepositoryContract(
   name: string,
   make: () => NotificationsRepository | Promise<NotificationsRepository>,
 ) {
+  test(`${name}: escalation pages use creation time and id even when the previous row changes state`, async () => {
+    const store = await make();
+    for (const [id, at] of [
+      ["b", 100],
+      ["a", 100],
+      ["c", 101],
+    ] as const) {
+      await store.add(notification(id, { at }));
+      await store.putAttentionItem({
+        workspaceId: "default",
+        userId: "bob",
+        id,
+        app: "todos",
+        kind: "todos.task.due",
+        level: "P0",
+        baseLevel: "P0",
+        state: "new",
+        decision: true,
+        requiresDetailReview: false,
+        actionsJson: "[]",
+        popupSuppressed: false,
+        canUndo: false,
+        escalatedCount: 0,
+        createdAt: at,
+        updatedAt: at,
+      });
+    }
+    const [first] = await store.listEscalationCandidates(undefined, 200, 1);
+    assert.equal(first.id, "a");
+    await store.putAttentionItem({ ...first, state: "decided" });
+    const rest = await store.listEscalationCandidates("default", 200, 2, first);
+    assert.deepEqual(
+      rest.map((item) => item.id),
+      ["b", "c"],
+    );
+    assert.deepEqual(await store.listEscalationCandidates(undefined, 200, 2, rest[1]), []);
+  });
+
   test(`${name}: refreshing a reminder preserves its identity and read time and claims the new key once`, async () => {
     const store = await make();
     const entry = notification("deadline");
