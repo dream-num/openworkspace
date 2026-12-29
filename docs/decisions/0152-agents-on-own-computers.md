@@ -72,9 +72,9 @@ Not chosen:
 ## Consequences
 
 - **A program whose person set it to ask nothing asks nothing here either**, also when work begins from the phone or in Chat. What others wrote in a conversation is kept apart from the person's words, and may still mislead it, since a model judges it. Then nothing stands between that and the person's files and sign-ins. The switch in Admin and the choice in Settings say that the program's own settings decide. Whoever does not want this chooses less for the program, leaves "Who can give it work" off, or has everybody asked every time.
-- A program keeps what it notes for itself as after any start in a terminal, such as that Codex trusts a folder it worked in.
+- A program keeps what it notes for itself as after any start in a terminal, such as that Codex trusts a folder it worked in. Gemini CLI is told for each run that the chosen folder is trusted, or it would leave out the workspace's tools. The settings that lie in the project count for it then.
 - Without a folder a program begins in an empty one of its own, which stays.
-- The twelve programs besides the first three are started as their makers and other clients describe it. Until somebody has used one here with their own account, only the short question before connecting says that it works.
+- The twelve programs besides the first three were each started once as their makers ship them. Nine did a small task here. Cursor, Droid and Kiro were seen up to their sign-in and no further. Until somebody has used one with their own account, the short question before connecting says whether it works. A maker who changes the words of a program may make its steps less clear until the client follows.
 - The seven capabilities a person uses are offered over HTTP alone, and the assistant's three only inside its conversation. The reasons are in the capabilities.
 - The computer has to be on, signed in and running the client. The assistant says so when it is not.
 - What a program's maker does with a turn is between the person and the maker. The setting and the client say this before anything is sent.

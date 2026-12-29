@@ -824,6 +824,7 @@ pub fn reason(words: &str) -> Reason {
 pub struct Asked {
     write: Sender<String>,
     heard: Receiver<Order>,
+    last: Receiver<String>,
     _tree: Tree,
 }
 
@@ -833,10 +834,11 @@ impl Asked {
         let mut tree = Tree::watched(command).map_err(|_| Problem::Missing)?;
         let (orders, heard) = mpsc::channel();
         let write = writer(&mut tree);
-        listen(&mut tree, orders, Limits::default());
+        let last = listen(&mut tree, orders, Limits::default());
         Ok(Self {
             write,
             heard,
+            last,
             _tree: tree,
         })
     }
@@ -851,6 +853,14 @@ impl Asked {
             match self.heard.recv_timeout(left).map_err(|_| Problem::Unfit)? {
                 Order::Line(line) if is(&line) => return Ok(line),
                 Order::Line(_) | Order::Noise => {}
+                Order::Closed => {
+                    // It may say why it leaves, beside the protocol.
+                    let last = self.last.recv_timeout(Duration::from_millis(500));
+                    return Err(match reason(&last.unwrap_or_default()) {
+                        Reason::SignedOut => Problem::SignedOut,
+                        _ => Problem::Unfit,
+                    });
+                }
                 _ => return Err(Problem::Unfit),
             }
         }

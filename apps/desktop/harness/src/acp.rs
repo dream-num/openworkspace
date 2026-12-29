@@ -132,17 +132,10 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
         }
     };
     let agent = Asked::start(command)?;
-    let answer = agent
-        .call(1, "initialize", hello())?
-        .map_err(|_| Problem::Unfit)?;
-    if answer["protocolVersion"] != json!(VERSION) || !takes_tools(program.kind, &answer) {
-        return Err(Problem::Unfit);
-    }
-    let session = agent.call(2, "session/new", json!({ "cwd": work, "mcpServers": [] }))?;
-    let (signed_in, models) = match session {
+    let (signed_in, models) = match open(program.kind, &agent, &work) {
         Ok(session) => (true, read_models(&session)),
-        Err(error) if error["code"] == json!(SIGNED_OUT) => (false, vec![]),
-        Err(_) => return Err(Problem::Unfit),
+        Err(Problem::SignedOut) => (false, vec![]),
+        Err(problem) => return Err(problem),
     };
     // Its rules are its own, and an older or newer one may read them otherwise: only versions that somebody looked at.
     let read = program.trusted();
@@ -158,6 +151,37 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
             outside: read && SANDBOX,
         },
     })
+}
+
+/// A conversation that nothing is said in, which only somebody who is signed in can have.
+fn open(kind: Kind, agent: &Asked, work: &Path) -> Result<Value, Problem> {
+    let answer = agent
+        .call(1, "initialize", hello())?
+        .map_err(|_| Problem::Unfit)?;
+    if answer["protocolVersion"] != json!(VERSION) {
+        return Err(Problem::Unfit);
+    }
+    let session = agent.call(2, "session/new", json!({ "cwd": work, "mcpServers": [] }))?;
+    match session {
+        // Signed out, Kiro says that it can do nothing at all: what it takes is asked after that.
+        Err(error) if signed_out(&error) => Err(Problem::SignedOut),
+        Ok(session) if takes_tools(kind, &answer) => Ok(session),
+        _ => Err(Problem::Unfit),
+    }
+}
+
+/// Whether an error says that nobody is signed in. goose has no sign-in of its own: it says that no provider was
+/// chosen yet, which is the same step for its person.
+fn signed_out(error: &Value) -> bool {
+    error["code"] == json!(SIGNED_OUT) || words_of(error).contains("GOOSE_PROVIDER")
+}
+/// What an error says. Some say only that there was one, and the reason beside it.
+fn words_of(error: &Value) -> String {
+    let data = &error["data"];
+    let more = [data, &data["message"], &data["details"]];
+    let said = [&error["message"]].into_iter().chain(more);
+    let said: Vec<_> = said.filter_map(Value::as_str).collect();
+    said.join(": ")
 }
 
 /// Whether it can be given the workspace's tools. Antigravity does not say so of itself.
@@ -237,32 +261,59 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
     };
     let kind = program.kind;
     drive::start(command, prepared, limits, |prepared, tools| {
-        Box::new(Acp {
-            kind,
-            task: prepared.task.clone(),
-            folder: prepared.folder.clone(),
-            own: prepared.own.clone(),
-            tools: tools.map(str::to_owned),
-            goes_on: None,
-            options: Value::Null,
-            later: vec![],
-            open: HashSet::new(),
-            next: 0,
-            step: Step::Hello,
-            session: String::new(),
-            set: vec![],
-            message: 0,
-            text: String::new(),
-            answer: String::new(),
-            steps: HashMap::new(),
-            unsaid: HashSet::new(),
-            asked: HashMap::new(),
-            running: HashSet::new(),
-            refused: None,
-            asked_on: 0,
-            leaves: false,
-        })
+        Box::new(Acp::new(kind, prepared, tools))
     })
+}
+
+/// A step as it was told last.
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct Known {
+    act: Act,
+    title: String,
+    /// Whether the title is the file or the command itself, which no other words take the place of.
+    sure: bool,
+    /// Whether anybody heard of it yet.
+    told: bool,
+}
+
+impl Known {
+    fn sure(act: Act, title: &str) -> Self {
+        let title = title.to_owned();
+        Self {
+            act,
+            title,
+            sure: true,
+            told: true,
+        }
+    }
+
+    /// What it is by these words and by those before them.
+    fn of(update: &Value, before: Option<&Self>) -> Self {
+        let said = act(update["kind"].as_str());
+        let act = match before {
+            Some(before) if said == Act::Other || before.sure => before.act,
+            _ => said,
+        };
+        let itself = match act {
+            // Where it runs is no name for it.
+            Act::Command => command_of(&input_of(update)),
+            _ => update["locations"][0]["path"].as_str().map(str::to_owned),
+        };
+        match (itself, before) {
+            (_, Some(before)) if before.sure => before.clone(),
+            (Some(title), _) => Self::sure(act, &title),
+            (None, before) => {
+                let title = update["title"].as_str().map(str::to_owned);
+                let title = title.or_else(|| before.map(|before| before.title.clone()));
+                Self {
+                    act,
+                    title: title.unwrap_or_default(),
+                    sure: false,
+                    told: true,
+                }
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -280,6 +331,8 @@ struct Acp {
     folder: PathBuf,
     own: PathBuf,
     tools: Option<String>,
+    /// Whether it can be given them.
+    takes: bool,
     /// How it goes on with a conversation, if it does.
     goes_on: Option<&'static str>,
     /// What can be chosen of the conversation, as it said it last.
@@ -297,7 +350,9 @@ struct Acp {
     message: usize,
     text: String,
     answer: String,
-    steps: HashMap<String, (Act, String)>,
+    steps: HashMap<String, Known>,
+    /// The steps that are not told: a tool of the workspace, which is true here, and the program's own notes.
+    quiet: HashMap<String, bool>,
     /// Calls that are made again in the way they have to be. The first try is nothing the person has to know of.
     unsaid: HashSet<String>,
     asked: HashMap<String, Value>,
@@ -359,6 +414,36 @@ impl No {
 }
 
 impl Acp {
+    fn new(kind: Kind, prepared: &Prepared, tools: Option<&str>) -> Self {
+        Self {
+            kind,
+            task: prepared.task.clone(),
+            folder: prepared.folder.clone(),
+            own: prepared.own.clone(),
+            tools: tools.map(str::to_owned),
+            takes: false,
+            goes_on: None,
+            options: Value::Null,
+            later: vec![],
+            open: HashSet::new(),
+            next: 0,
+            step: Step::Hello,
+            session: String::new(),
+            set: vec![],
+            message: 0,
+            text: String::new(),
+            answer: String::new(),
+            steps: HashMap::new(),
+            quiet: HashMap::new(),
+            unsaid: HashSet::new(),
+            asked: HashMap::new(),
+            running: HashSet::new(),
+            refused: None,
+            asked_on: 0,
+            leaves: false,
+        }
+    }
+
     fn ask(&mut self, step: Step, method: &str, params: Value, out: &mut Out) {
         self.next += 1;
         self.step = step;
@@ -387,9 +472,7 @@ impl Acp {
                 if answer["protocolVersion"] != json!(VERSION) {
                     return out.done(End::Failed(Reason::Broke));
                 }
-                if !takes_tools(self.kind, answer) {
-                    return out.done(End::Failed(Reason::Broke));
-                }
+                self.takes = takes_tools(self.kind, answer);
                 let can = &answer["agentCapabilities"];
                 self.goes_on = if can["sessionCapabilities"]["resume"].is_object() {
                     Some("session/resume")
@@ -402,9 +485,12 @@ impl Acp {
                 }
                 self.session(out);
             }
-            (Step::Resume, Err(error)) if error["code"] != json!(SIGNED_OUT) => {
+            (Step::Resume, Err(error)) if !signed_out(error) => {
                 self.task.thread = None;
                 self.session(out);
+            }
+            (Step::New | Step::Resume, Ok(_)) if !self.takes => {
+                out.done(End::Failed(Reason::Broke));
             }
             (Step::New | Step::Resume, Ok(answer)) => {
                 self.session = match &self.task.thread {
@@ -456,13 +542,10 @@ impl Acp {
                     None => End::Failed(Reason::Broke),
                 });
             }
-            (_, Err(error)) if error["code"] == json!(SIGNED_OUT) => {
+            (_, Err(error)) if signed_out(error) => {
                 out.done(End::Failed(Reason::SignedOut));
             }
-            (_, Err(error)) => {
-                let words = error["message"].as_str().unwrap_or_default();
-                out.done(End::Failed(drive::reason(words)));
-            }
+            (_, Err(error)) => out.done(End::Failed(drive::reason(&words_of(error)))),
         }
     }
 
@@ -570,50 +653,74 @@ impl Acp {
         }
     }
 
+    /// Whether a step is one that is not told. A tool of the workspace is a step of the workspace's, and the program's
+    /// own notes are nobody's business. Later words about one may leave out whose it is, but not what else it does.
+    fn is_quiet(&mut self, id: &str, update: &Value, out: &mut Out) -> bool {
+        let known = self.steps.get(id);
+        if known.is_some_and(|known| known.told) {
+            return false;
+        }
+        let begins = update["sessionUpdate"] == "tool_call";
+        if !begins && self.quiet.contains_key(id) && !does(update) {
+            return true;
+        }
+        let mut said = update.clone();
+        if let Some(known) = known.filter(|_| said["title"].is_null()) {
+            said["title"] = known.title.clone().into();
+        }
+        self.finish(out);
+        let place = update["locations"][0]["path"].as_str().map(Path::new);
+        let ours = self.is_ours(&said);
+        let notes = !self.task.terminal && update["name"] == "call_mcp_tool"
+            || place.is_some_and(|place| {
+                // Without a folder of the person's it works in one of its own, which is no note.
+                place.starts_with(&self.own) && !lies_in(&self.folder, place)
+                    || place.parent().is_some_and(describes_ours)
+            });
+        if ours || notes {
+            self.quiet.insert(id.into(), ours);
+            self.steps.remove(id);
+            self.open.remove(id);
+        } else {
+            self.quiet.remove(id);
+        }
+        ours || notes
+    }
+
     fn acts(&mut self, update: &Value, out: &mut Out) {
         let id = update["toolCallId"].as_str().unwrap_or_default().to_owned();
         if self.unsaid.contains(&id) {
             return;
         }
-        let new = !self.steps.contains_key(&id);
-        if new {
-            self.finish(out);
-            // A tool of the workspace is a step of the workspace's, and its own notes are nobody's business.
-            let place = update["locations"][0]["path"].as_str().map(Path::new);
-            let kind = update["kind"].as_str();
-            let about_tools = !self.task.terminal && update["name"] == "call_mcp_tool"
-                || self.is_ours(update)
-                || place.is_some_and(|place| {
-                    // Without a folder of the person's it works in one of its own, which is no note.
-                    place.starts_with(&self.own) && !lies_in(&self.folder, place)
-                        || place.parent().is_some_and(describes_ours)
-                });
-            if about_tools {
-                return;
-            }
-            let title = match place {
-                Some(place) => place.to_string_lossy().into_owned(),
-                None => update["title"].as_str().unwrap_or_default().to_owned(),
-            };
-            let act = act(kind);
-            self.steps.insert(id.clone(), (act, title.clone()));
+        if self.is_quiet(&id, update, out) {
+            return;
+        }
+        let place = update["locations"][0]["path"].as_str().map(Path::new);
+        let known = self.steps.get(&id).cloned();
+        let step = Known::of(update, known.as_ref());
+        if self.task.terminal && known.is_none() {
+            self.open.insert(id.clone());
+        }
+        let told = known.as_ref().is_some_and(|known| known.told);
+        // Some name a step before they know what it does, and say it a moment later.
+        if !told && !step.sure && is_bare(&update["rawInput"]) {
+            self.steps.insert(id.clone(), Known { told, ..step });
+        } else if !told || known.as_ref() != Some(&step) {
             // A file elsewhere and a command are asked for first, and the question stands for the beginning.
             let here =
                 place.is_none_or(|place| lies_in(&self.folder, place) || place == self.folder);
             let is_asked =
-                !here || act == Act::Command && (self.task.commands || self.task.outside);
-            if self.task.terminal {
-                self.open.insert(id.clone());
-            }
-            if self.task.terminal || !is_asked {
+                !here || step.act == Act::Command && (self.task.commands || self.task.outside);
+            if self.task.terminal || !told && !is_asked {
                 out.tell(Event::Step {
                     id: id.clone(),
-                    act,
-                    title,
+                    act: step.act,
+                    title: step.title.clone(),
                     ended: None,
                     detail: None,
                 });
             }
+            self.steps.insert(id.clone(), step);
         }
         let ended = match update["status"].as_str() {
             Some("completed") => true,
@@ -621,7 +728,7 @@ impl Acp {
             _ => return,
         };
         self.open.remove(&id);
-        if let Some((act, title)) = self.steps.get(&id).cloned() {
+        if let Some(Known { act, title, .. }) = self.steps.get(&id).cloned() {
             let ran = self.running.remove(&id);
             let said = update["content"][0]["content"]["text"].as_str();
             // It counts a command as completed that ended with an error, and says so in its words.
@@ -667,7 +774,10 @@ impl Acp {
         let ask = call["toolCallId"].as_str().unwrap_or_default().to_owned();
         let ask = drive::unlike(&self.asked, ask);
         if self.task.terminal {
-            if self.is_ours(call) {
+            // Copilot says whose tool it is where the step begins, and only its name in the question.
+            let step = call["toolCallId"].as_str().unwrap_or_default();
+            let began = self.quiet.get(step) == Some(&true) && tool_of(call).is_none();
+            if self.is_ours(call) || began && !does(call) {
                 return out.write(chosen(id, params, true));
             }
             return self.asks(ask, act, &places, id, params, out);
@@ -691,7 +801,7 @@ impl Acp {
                 return self.refuse(no, id, params, out);
             }
             self.finish(out);
-            self.steps.insert(ask.clone(), (act, command.into()));
+            self.steps.insert(ask.clone(), Known::sure(act, command));
             self.asked
                 .insert(ask.clone(), json!({ "id": id, "params": params }));
             let outside = call["rawInput"]["BypassSandbox"] == json!(true);
@@ -726,19 +836,32 @@ fn is_ours(call: &Value, tools: &[Tool]) -> bool {
         let named = |known: &Tool| parts(&known.name).eq(parts(tool));
         return server == tools::NAME && tools.iter().any(named);
     }
-    let may = matches!(act(call["kind"].as_str()), Act::Other | Act::Read);
-    if !may || runs(&call["rawInput"]) || !call["locations"][0].is_null() {
+    if does(call) {
         return false;
     }
+    // Some call the tools of a server with one of their own.
+    let title = call["title"].as_str().unwrap_or_default();
+    let called = [("DeferExecuteTool", "toolName"), ("use_tool", "tool_name")];
+    let called = called.iter().find(|(by, _)| *by == title);
+    let called = called.and_then(|(_, name)| call["rawInput"][name].as_str());
+    // Where a step of Gemini begins, only its id says whose tool it is, before two of these signs.
+    let id = call["toolCallId"].as_str();
+    let id = id.and_then(|id| Some(id.split_once("__")?.0));
     [&call["title"], &call["name"], &call["_meta"]["toolName"]]
         .iter()
         .filter_map(|words| words.as_str())
+        .chain(id)
+        .chain(called)
         .any(|words| tools.iter().any(|tool| names(words, &tool.name)))
 }
 /// The server and the tool that a call names, where a program writes them apart.
 fn tool_of(call: &Value) -> Option<(&str, &str)> {
     let input = &call["rawInput"];
-    let named = |names: &[&str]| names.iter().find_map(|name| input[name].as_str());
+    let asked = &call["_meta"]["gemini-cli"]["mcp"];
+    let named = |names: &[&str]| {
+        let mut all = names.iter().flat_map(|name| [&input[name], &asked[name]]);
+        all.find_map(Value::as_str)
+    };
     let server = named(&["ServerName", "server_name", "serverName", "server"])?;
     let tool = named(&["ToolName", "tool_name", "toolName", "tool"])?;
     // What runs a command is one, whatever else stands beside it.
@@ -746,6 +869,47 @@ fn tool_of(call: &Value) -> Option<(&str, &str)> {
 }
 fn runs(input: &Value) -> bool {
     COMMAND.iter().any(|name| !input[name].is_null())
+}
+/// Whether what is said of a step is more than a tool of a server would be: a command, an address or a file.
+fn does(call: &Value) -> bool {
+    !matches!(act(call["kind"].as_str()), Act::Other | Act::Read)
+        || runs(&call["rawInput"])
+        || !call["locations"][0].is_null()
+}
+/// Whether nothing is known of a step but its name, and where it is.
+fn is_bare(input: &Value) -> bool {
+    let empty = |input: &serde_json::Map<_, _>| input.keys().all(|name| PLACE.contains(&&**name));
+    input.as_object().is_some_and(empty)
+}
+/// What a step is given. Kimi Code writes it as a text while the step begins.
+fn input_of(call: &Value) -> Value {
+    let input = &call["rawInput"];
+    let text = call["content"][0]["content"]["text"].as_str();
+    let written = || serde_json::from_str(text?).ok().filter(Value::is_object);
+    match input.is_object() {
+        true => input.clone(),
+        false => written().unwrap_or_default(),
+    }
+}
+/// The words that a program puts beside a question.
+fn beside(call: &Value) -> Option<String> {
+    let parts = call["content"].as_array().into_iter().flatten();
+    let words: Vec<_> = parts
+        .filter_map(|part| part["content"]["text"].as_str())
+        .collect();
+    let words = words.join("\n");
+    (!words.trim().is_empty()).then_some(words)
+}
+/// The words of a command, where a program gives them apart.
+fn command_of(input: &Value) -> Option<String> {
+    let whole = |value: &Value| match value.as_array() {
+        Some(words) => {
+            let words: Option<Vec<_>> = words.iter().map(Value::as_str).collect();
+            words.map(|words| words.join(" "))
+        }
+        None => value.as_str().map(str::to_owned),
+    };
+    COMMAND.iter().find_map(|name| whole(&input[name]))
 }
 /// The letters and digits of a name, since programs write the signs between them in their own way.
 fn parts(name: &str) -> impl Iterator<Item = &str> {
@@ -789,31 +953,45 @@ impl Acp {
         let call = &params["toolCall"];
         let input = &call["rawInput"];
         let word = |value: &Value| value.as_str().map(str::to_owned);
-        // Some count a tool of a server as a command.
+        // Some count a tool of a server as a command, and some say what a step does only where it begins.
         let tool = tool_of(call);
-        let act = if tool.is_some() { Act::Other } else { act };
+        let known = self
+            .steps
+            .get(call["toolCallId"].as_str().unwrap_or_default());
+        let act = match known {
+            _ if tool.is_some() => Act::Other,
+            Some(known) if call["kind"].is_null() => known.act,
+            _ => act,
+        };
         let named = tool.map(|(server, tool)| format!("{server}: {tool}"));
         let title = named
             .or_else(|| word(&call["title"]))
-            .or_else(|| self.steps.get(&ask).map(|(_, title)| title.clone()))
+            .or_else(|| known.map(|known| known.title.clone()))
             .unwrap_or_default();
         let event = if act == Act::Command {
-            // The title is what it shows its person itself.
-            let whole = |value: &Value| match value.as_array() {
-                Some(words) => {
-                    let words: Option<Vec<_>> = words.iter().map(Value::as_str).collect();
-                    words.map(|words| words.join(" "))
-                }
-                None => word(value),
-            };
-            let command = COMMAND.iter().find_map(|name| whole(&input[name]));
-            let command = command.unwrap_or(title);
-            if !shows(&command) {
+            // Without the command itself there is what it shows its person: the title, and all that stands beside it.
+            // A yes is never asked for a bare name.
+            let itself = command_of(input);
+            let more = itself.is_none().then(|| beside(call)).flatten();
+            let began = known.filter(|known| known.sure && known.act == Act::Command);
+            let command = itself
+                .or_else(|| began.map(|known| known.title.clone()))
+                .unwrap_or(title);
+            if !shows(&command) || more.as_ref().is_some_and(|more| !shows(more)) {
                 return self.refuse(No::Unread, id, params, out);
             }
-            self.steps.insert(ask.clone(), (act, command.clone()));
+            self.steps.insert(ask.clone(), Known::sure(act, &command));
             let there = PLACE.iter().find_map(|name| input[name].as_str());
-            drive::command_in(ask.clone(), &command, &self.folder, there)
+            let mut event = drive::command_in(ask.clone(), &command, &self.folder, there);
+            if let Event::Ask { detail, .. } = &mut event
+                && let Some(more) = more
+            {
+                *detail = Some(match detail.take() {
+                    Some(whole) => format!("{whole}\n{more}"),
+                    None => more,
+                });
+            }
+            event
         } else {
             let there: Vec<_> = places.iter().map(|place| place.to_string_lossy()).collect();
             Event::Ask {
@@ -824,7 +1002,9 @@ impl Acp {
                 } else {
                     there.join(", ")
                 },
-                detail: changes(call).or_else(|| printed_whole(input)),
+                detail: changes(call)
+                    .or_else(|| printed_whole(input))
+                    .or_else(|| beside(call)),
                 outside: false,
             }
         };
@@ -951,8 +1131,12 @@ impl Talk for Acp {
         !self.running.is_empty() || !self.open.is_empty()
     }
 
-    fn broke(&self, _: &str) -> Reason {
-        Reason::Broke
+    /// Kiro says beside the protocol that nobody is signed in, and leaves. Later its last words may be of anything.
+    fn broke(&self, last: &str) -> Reason {
+        match drive::reason(last) {
+            Reason::SignedOut if self.step == Step::Hello => Reason::SignedOut,
+            _ => Reason::Broke,
+        }
     }
 }
 
@@ -1001,5 +1185,233 @@ mod tests {
             &json!({ "title": "mcp__workspace__notes_note" }),
             &[]
         ));
+    }
+
+    /// A task in the terminal, in the middle of its work.
+    struct Works {
+        talk: Acp,
+        _place: tempfile::TempDir,
+    }
+    impl Works {
+        fn new(kind: Kind) -> Self {
+            let place = tempfile::tempdir().unwrap();
+            let folder = place.path().join("project");
+            std::fs::create_dir(&folder).unwrap();
+            let prepared = drive::prepare(crate::Task {
+                own: place.path().join("own"),
+                folder: Some(folder),
+                terminal: true,
+                tools: vec![Tool {
+                    name: "notes.note".into(),
+                    description: String::new(),
+                    input: json!({}),
+                    read_only: false,
+                }],
+                ..Default::default()
+            });
+            let mut talk = Acp::new(kind, &prepared.unwrap(), None);
+            (talk.step, talk.session) = (Step::Works, "s".into());
+            Self {
+                talk,
+                _place: place,
+            }
+        }
+        /// What comes of these updates, and of a question for each that has no kind of update.
+        fn hears(&mut self, said: &[Value]) -> Out {
+            let mut out = Out::default();
+            for said in said {
+                let options = json!([
+                    { "kind": "allow_always", "optionId": "always" },
+                    { "kind": "allow_once", "optionId": "once" },
+                ]);
+                let line = match said["sessionUpdate"].is_null() {
+                    true => json!({ "id": 7, "method": "session/request_permission",
+                        "params": { "sessionId": "s", "toolCall": said, "options": options } }),
+                    false => {
+                        json!({ "method": "session/update", "params": { "sessionId": "s", "update": said } })
+                    }
+                };
+                self.talk.hear(line, &mut out);
+            }
+            out
+        }
+    }
+    /// The steps and the questions, each with its title.
+    fn titles(out: &Out) -> Vec<String> {
+        let title = |event: &Event| match event {
+            Event::Step {
+                act, title, ended, ..
+            } => Some(format!("{act:?} {title} {ended:?}")),
+            Event::Ask { act, title, .. } => Some(format!("asks {act:?} {title}")),
+            _ => None,
+        };
+        out.events.iter().filter_map(title).collect()
+    }
+    fn text(words: &str) -> Value {
+        json!([{ "type": "content", "content": { "type": "text", "text": words } }])
+    }
+
+    /// As the programs wrote it when each was tried, on 2026-12-29.
+    #[test]
+    fn a_tool_of_the_workspace_is_no_step_and_no_question_however_a_program_says_it() {
+        let begins = "tool_call";
+        let goes = "tool_call_update";
+        let ended = json!({ "sessionUpdate": goes, "toolCallId": "1", "status": "completed", "content": text("4711") });
+        let given = json!({ "toolName": "mcp__workspace__notes_note", "params": { "text": "a" } });
+        let gemini = "mcp_workspace_notes_note__mcp_workspace_notes_note_1798540220251_0";
+        for (kind, mut said) in [
+            (
+                Kind::OpenCode,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "workspace_notes_note", "kind": "other", "locations": [], "rawInput": {} }),
+                    json!({ "sessionUpdate": goes, "toolCallId": "1", "title": "workspace_notes_note", "kind": "other", "locations": [], "rawInput": { "text": "a" } }),
+                ],
+            ),
+            (
+                Kind::Goose,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "workspace: notes note", "rawInput": { "text": "a" } }),
+                ],
+            ),
+            (
+                Kind::Copilot,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "workspace-notes_note", "kind": "other", "rawInput": { "text": "a" } }),
+                    json!({ "toolCallId": "1", "title": "notes.note", "kind": "other", "rawInput": { "text": "a" } }),
+                ],
+            ),
+            (
+                Kind::Gemini,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": gemini, "title": "notes_note(text: a)", "kind": "other", "locations": [] }),
+                    json!({ "toolCallId": gemini, "title": "notes_note(text: a)", "kind": "other", "locations": [],
+                        "_meta": { "gemini-cli": { "mcp": { "server_name": "workspace", "tool_name": "notes_note" } } } }),
+                ],
+            ),
+            (
+                Kind::Qwen,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "ToolCall", "kind": "other", "locations": [], "rawInput": {}, "_meta": { "toolName": "tool_call" } }),
+                    json!({ "toolCallId": "1", "title": "{\"text\":\"a\"}", "rawInput": { "text": "a" }, "_meta": { "toolName": "mcp__workspace__notes_note" } }),
+                    json!({ "sessionUpdate": goes, "toolCallId": "1", "title": "notes_note (workspace MCP Server): {\"text\":\"a\"}", "kind": "other", "locations": [],
+                        "rawInput": { "text": "a" }, "_meta": { "toolName": "mcp__workspace__notes_note" } }),
+                ],
+            ),
+            (
+                Kind::Grok,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "use_tool", "rawInput": { "tool_name": "workspace__notes_note", "tool_input": { "text": "a" } } }),
+                    json!({ "sessionUpdate": goes, "toolCallId": "1", "title": "workspace__notes_note", "kind": "other" }),
+                ],
+            ),
+            (
+                Kind::CodeBuddy,
+                vec![
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "DeferExecuteTool", "kind": "other", "rawInput": {} }),
+                    json!({ "sessionUpdate": goes, "toolCallId": "1", "rawInput": given }),
+                    json!({ "sessionUpdate": begins, "toolCallId": "1", "title": "DeferExecuteTool", "kind": "other", "rawInput": given, "content": [] }),
+                    json!({ "toolCallId": "1", "rawInput": given }),
+                ],
+            ),
+        ] {
+            let mut end = ended.clone();
+            end["toolCallId"] = said[0]["toolCallId"].clone();
+            said.push(end);
+            let asked = said.iter().filter(|said| said["sessionUpdate"].is_null());
+            let asked = asked.count();
+            let mut works = Works::new(kind);
+            let out = works.hears(&said);
+            assert_eq!(titles(&out), Vec::<String>::new(), "{kind:?}");
+            assert_eq!(out.lines.len(), asked, "{kind:?}");
+            for line in out.lines {
+                assert_eq!(line["result"]["outcome"]["optionId"], "once", "{kind:?}");
+            }
+            assert!(!works.talk.runs(), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_step_that_was_taken_for_a_tool_of_the_workspace_is_told_once_it_does_more() {
+        let command = json!({ "command": "rm -r plan" });
+        let begins = json!({ "sessionUpdate": "tool_call", "toolCallId": "1", "title": "workspace_notes_note", "kind": "other", "rawInput": {} });
+        let goes = json!({ "sessionUpdate": "tool_call_update", "toolCallId": "1", "kind": "execute", "rawInput": command });
+        let asks = json!({ "toolCallId": "1", "title": "notes.note", "rawInput": command });
+        let out = Works::new(Kind::OpenCode).hears(&[begins.clone(), goes]);
+        assert_eq!(titles(&out), ["Command rm -r plan None"]);
+        let out = Works::new(Kind::Copilot).hears(&[begins.clone(), asks]);
+        assert_eq!(titles(&out), ["asks Other notes.note"]);
+        // The tool of another server that is called the same, and one whose input speaks of the workspace's.
+        let mut works = Works::new(Kind::Copilot);
+        let other = json!({ "toolCallId": "1", "title": "notes.note", "rawInput": { "server": "tracker", "tool": "notes_note" } });
+        let out = works.hears(&[begins, other]);
+        assert_eq!(titles(&out), ["asks Other tracker: notes_note"]);
+        let given =
+            json!({ "tool_name": "workspace__notes_note", "toolName": "workspace__notes_note" });
+        let out = works
+            .hears(&[json!({ "toolCallId": "2", "title": "tracker-send", "rawInput": given })]);
+        assert_eq!(titles(&out), ["asks Other tracker-send"]);
+    }
+
+    #[test]
+    fn a_command_is_what_a_step_is_called_and_what_is_asked_for() {
+        // OpenCode and Kilo Code say first where it runs, and a moment later what.
+        let place = json!([{ "path": "/project" }]);
+        let given = json!({ "command": "git push", "cwd": "/project" });
+        let out = Works::new(Kind::OpenCode).hears(&[
+            json!({ "sessionUpdate": "tool_call", "toolCallId": "1", "title": "bash", "kind": "execute", "locations": place, "rawInput": { "cwd": "/project" } }),
+            json!({ "sessionUpdate": "tool_call_update", "toolCallId": "1", "title": "git push", "kind": "execute", "locations": place, "rawInput": given }),
+            json!({ "sessionUpdate": "tool_call_update", "toolCallId": "1", "title": "Pushes", "status": "completed" }),
+        ]);
+        let told = ["Command git push None", "Command git push Some(true)"];
+        assert_eq!(titles(&out), told);
+
+        // CodeBuddy asks without a word about what it is.
+        let given = json!({ "command": "git push" });
+        let out = Works::new(Kind::CodeBuddy).hears(&[
+            json!({ "sessionUpdate": "tool_call", "toolCallId": "1", "title": "Bash", "kind": "other", "rawInput": {} }),
+            json!({ "sessionUpdate": "tool_call", "toolCallId": "1", "title": "`git push`", "kind": "execute", "rawInput": given }),
+            json!({ "toolCallId": "1", "rawInput": given }),
+        ]);
+        assert_eq!(
+            titles(&out),
+            ["Command git push None", "asks Command git push"]
+        );
+
+        // Kimi Code asks for "Bash", and has the command in the words beside it.
+        let begins = json!({ "sessionUpdate": "tool_call", "toolCallId": "1", "title": "Bash", "kind": "execute", "content": text("{\"command\":\"git push\"}") });
+        let mut asks = json!({ "toolCallId": "1", "title": "Bash", "content": text("git push") });
+        let detail = |out: &Out| match out.events.last() {
+            Some(Event::Ask { detail, .. }) => detail.clone(),
+            event => panic!("{event:?}"),
+        };
+        let out = Works::new(Kind::Kimi).hears(&[begins, asks.clone()]);
+        assert_eq!(
+            titles(&out),
+            ["Command git push None", "asks Command git push"]
+        );
+        assert_eq!(detail(&out).as_deref(), Some("git push"));
+        for kind in [json!("execute"), json!("edit"), Value::Null] {
+            asks["kind"] = kind;
+            let out = Works::new(Kind::Kimi).hears(&[asks.clone()]);
+            assert_eq!(detail(&out).as_deref(), Some("git push"));
+        }
+        // What cannot be read is not asked for.
+        asks["kind"] = "execute".into();
+        asks["content"] = text("git push \u{202e}ylno-daer");
+        let out = Works::new(Kind::Kimi).hears(&[asks]);
+        assert_eq!(titles(&out), Vec::<String>::new());
+        assert_eq!(out.lines.len(), 1);
+    }
+
+    #[test]
+    fn an_error_says_whether_somebody_has_to_sign_in() {
+        let goose =
+            "Failed to resolve provider and model: Configuration value not found: GOOSE_PROVIDER";
+        let goose = json!({ "code": -32603, "message": "Internal error", "data": goose });
+        assert!(signed_out(&goose));
+        assert!(signed_out(&json!({ "code": -32000, "message": "no" })));
+        let other = json!({ "code": -32603, "message": "Internal error", "data": { "details": "No space left" } });
+        assert!(!signed_out(&other));
+        assert_eq!(words_of(&other), "Internal error: No space left");
     }
 }

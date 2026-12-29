@@ -204,11 +204,17 @@ impl Agent {
     fn greet_acp(&mut self, line: &Value) {
         let (id, params) = (&line["id"], &line["params"]);
         match line["method"].as_str().unwrap_or_default() {
+            "initialize" if self.is("leaves-signed-out") => {
+                eprintln!("error: You are not logged in, please log in with kiro-cli login");
+                std::process::exit(1);
+            }
             "initialize" => {
                 let can = match self.kind.as_str() {
                     "antigravity" => json!({ "sessionCapabilities": { "resume": {} } }),
                     _ => {
-                        json!({ "loadSession": true, "mcpCapabilities": { "http": !self.is("without-tools") } })
+                        // Kiro says that it takes nothing until somebody is signed in.
+                        let out = self.kind == "kiro" && self.is("signed-out");
+                        json!({ "loadSession": true, "mcpCapabilities": { "http": !out && !self.is("without-tools") } })
                     }
                 };
                 answer(
