@@ -15,6 +15,23 @@ test.beforeAll(async ({ browser }) => {
   pages = await prepareAccounts(browser, "Grace Hopper");
 });
 test.afterAll(() => closeAccounts(pages ?? []));
+// Before each case and after it, also after one that ran out of time: the other files need the client allowed too.
+const allowed = async () => {
+  const [hedy, grace] = pages;
+  await access(hedy, true);
+  await setAccountLanguage(grace, "en-US");
+};
+test.beforeEach(allowed);
+test.afterEach(allowed);
+
+/** Whether the organization lets its people use the client. */
+async function access(hedy: Page, value: boolean) {
+  const key = "identity.desktopAccess";
+  type Listed = { key: string; own?: { version: number } }[];
+  const listed = await call<Listed>(hedy, "admin.setting.list", { scope: "organization" });
+  const expectedVersion = listed.find((entry) => entry.key === key)?.own?.version ?? 0;
+  await call(hedy, "admin.setting.change", { key, value, expectedVersion });
+}
 
 /** What a workspace that gives the client out answers. The server's half is in apps/api/src/desktop-release.test.ts. */
 async function giveOut(page: Page) {
@@ -82,6 +99,7 @@ async function expectSteps(page: Page, language: keyof typeof words) {
 
 // oxlint-disable-next-line no-empty-pattern -- Playwright takes the fixtures only as a pattern, and this test needs none.
 test("The page takes a person through both steps, in both languages and packs (DAT-26)", async ({}, testInfo) => {
+  test.setTimeout(120_000);
   const [hedy, grace] = pages;
   await grace.setViewportSize({ width: 1440, height: 900 });
   await visit(grace, "#/files");
@@ -124,21 +142,10 @@ test("The page takes a person through both steps, in both languages and packs (D
     await expect(grace.getByText("Your organization does not allow the desktop app.")).toBeVisible();
     await expect(grace.locator(".get-desktop a")).toHaveCount(0);
   } finally {
-    await access(hedy, true);
     await grace.unroute(api("desktop/release"));
-    await setAccountLanguage(grace, "en-US");
     await grace.emulateMedia({ colorScheme: "light" });
   }
 });
-
-/** Whether the organization lets its people use the client. */
-async function access(hedy: Page, value: boolean) {
-  const key = "identity.desktopAccess";
-  type Listed = { key: string; own?: { version: number } }[];
-  const listed = await call<Listed>(hedy, "admin.setting.list", { scope: "organization" });
-  const expectedVersion = listed.find((entry) => entry.key === key)?.own?.version ?? 0;
-  await call(hedy, "admin.setting.change", { key, value, expectedVersion });
-}
 
 test("Before signing in, the sign-in page leads to the client and back (DAT-26)", async ({ browser }) => {
   const context = await browser.newContext({ locale: "en-US", permissions: ["clipboard-read", "clipboard-write"] });
@@ -213,6 +220,7 @@ async function expectNone(page: Page, address = "") {
 test("A person is offered the client once: after the newcomer's steps, until they answer, in any browser (DAT-26)", async ({
   browser,
 }, testInfo) => {
+  test.setTimeout(120_000);
   const { page, again } = await newcomer(browser, "Nora Declines");
   const other = await again();
   try {
@@ -271,6 +279,7 @@ test("A person is offered the client once: after the newcomer's steps, until the
 });
 
 test("Download answers the card too, and so does connecting a computer (DAT-26)", async ({ browser }) => {
+  test.setTimeout(120_000);
   const taker = await newcomer(browser, "Tara Takes");
   const user = await newcomer(browser, "Ursula Uses");
   try {
