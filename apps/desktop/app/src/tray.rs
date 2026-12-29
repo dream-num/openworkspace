@@ -4,6 +4,7 @@ mod panel;
 #[cfg(test)]
 mod tour;
 
+use crate::home::AfterSetup;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{App, BorrowAppContext, EntityId, Global, Subscription};
@@ -195,6 +196,10 @@ fn sign_of(icon: &str, conflicts: usize) -> Sign {
 
 fn go(route: Route, cx: &mut App) {
     crate::show(cx);
+    if cx.has_global::<AfterSetup>() {
+        cx.global_mut::<AfterSetup>().0 = Some(route);
+        return;
+    }
     if let Some(window) = crate::own_window(cx) {
         let _ = window.update(cx, |_, window, cx| open(route, window, cx));
     }

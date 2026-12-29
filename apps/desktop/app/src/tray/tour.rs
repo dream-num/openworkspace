@@ -36,25 +36,26 @@ fn a_glance_leaves_the_conversation_unread_until_it_is_opened() {
             .unwrap();
         room["unread"].as_i64().unwrap_or_default() > 0
     };
-    for (look, language) in [
-        ("clear:light", Language::Chinese),
-        ("slack.plum:dark", Language::English),
-    ] {
+    for (first_run, language) in [(true, Language::Chinese), (false, Language::English)] {
         writer
             .call_value(
                 "chat.message.send",
                 &json!({"conversation":id,"text":"Review the plan"}),
             )
             .unwrap();
-        let mut tour = tour(
-            "tray",
-            look,
-            language,
-            (1040., 760.),
-            vec![ows_chat::entry()],
-        )
-        .unwrap();
-        tour.wait("app chat");
+        let mut tour = if first_run {
+            crate::home::tour::new_computer(&address, &cookie, language)
+        } else {
+            tour(
+                "tray",
+                "slack.plum:dark",
+                language,
+                (1040., 760.),
+                vec![ows_chat::entry()],
+            )
+            .unwrap()
+        };
+        tour.wait(if first_run { "setup skip" } else { "app chat" });
         tour.update(|_, cx| {
             listen(false, cx);
             assert!(chat(cx));
@@ -97,6 +98,12 @@ fn a_glance_leaves_the_conversation_unread_until_it_is_opened() {
         tour.turn_to(1);
         tour.click(&row);
         tour.turn_to(0);
+        if first_run {
+            tour.wait("setup skip");
+            tour.pass(Duration::from_millis(1200));
+            assert!(unread(), "no message can be seen behind setup");
+            tour.click("setup skip");
+        }
         tour.wait("room-title");
         tour.pass(Duration::from_millis(1200));
         assert!(!unread());

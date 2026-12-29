@@ -46,6 +46,13 @@ fn open(
     let (tour, home, _) = open_where(Allowed::Yes, name, language, vault, store);
     (tour, home)
 }
+pub(crate) fn new_computer(address: &str, cookie: &str, language: Language) -> Tour {
+    let address = Address::parse(address).unwrap().unencrypted();
+    let store = Store::in_memory();
+    let vault = signed_in(ows_client::testing::session(address, cookie), &store);
+    open("tray", language, &vault, &store).0
+}
+
 /// The same on a computer whose system stands so with the client's notifications.
 fn open_where(
     allowed: Allowed,

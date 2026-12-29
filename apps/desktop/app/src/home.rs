@@ -112,6 +112,11 @@ impl Render for Front {
     }
 }
 
+/// A tray selection waits until the workspace is visible. Opening a conversation earlier
+/// would mark it read behind the new computer setup page.
+pub(super) struct AfterSetup(pub Option<Route>);
+impl gpui::Global for AfterSetup {}
+
 pub struct Home {
     services: Services,
     store: Store,
@@ -207,9 +212,13 @@ impl Home {
                     // they sign in to.
                     let due = (!is_local).then(|| Setup::due(&this.store, cx)).flatten();
                     this.setup = due.map(|setup| {
+                        cx.set_global(AfterSetup(None));
                         let done = cx.subscribe_in(&setup, window, |this, _, done, window, cx| {
                             this.setup = None;
-                            if let (Some(route), Some((shell, _))) = (done.0.clone(), &this.shell) {
+                            let pending = cx.remove_global::<AfterSetup>().0;
+                            if let (Some(route), Some((shell, _))) =
+                                (done.0.clone().or(pending), &this.shell)
+                            {
                                 shell.update(cx, |shell, cx| shell.go(route, window, cx));
                             }
                             this.ask(window, cx);
@@ -257,6 +266,9 @@ impl Home {
     ) -> bool {
         if self.shell.take().is_none() {
             return false;
+        }
+        if self.setup.take().is_some() {
+            cx.remove_global::<AfterSetup>();
         }
         match ended {
             Some(Ended::SignOut | Ended::LocalRemoved { .. } | Ended::AllRemoved) => {
@@ -448,4 +460,4 @@ impl Render for Home {
 
 #[cfg(test)]
 #[path = "home_tour.rs"]
-mod tour;
+pub(super) mod tour;
