@@ -80,6 +80,8 @@ export default {
   "flows.actionInput.label.sorts": "Quy tắc sắp xếp",
   "flows.actionInput.label.desc": "Giảm dần",
   "flows.actionInput.label.columns": "Cột",
+  "flows.actionInput.label.subgroups": "Nhóm con",
+  "flows.actionInput.label.columnNames": "Tên cột",
   "flows.actionInput.label.defaultView": "Chế độ xem mặc định",
   "flows.actionInput.label.portfolios": "Danh mục dự án",
   "flows.actionInput.label.projects": "Dự án",

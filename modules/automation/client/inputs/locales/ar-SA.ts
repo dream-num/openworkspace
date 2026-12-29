@@ -79,6 +79,8 @@ export default {
   "flows.actionInput.label.sorts": "قواعد الفرز",
   "flows.actionInput.label.desc": "تنازلي",
   "flows.actionInput.label.columns": "الأعمدة",
+  "flows.actionInput.label.subgroups": "المجموعات الفرعية",
+  "flows.actionInput.label.columnNames": "أسماء الأعمدة",
   "flows.actionInput.label.defaultView": "طريقة العرض الافتراضية",
   "flows.actionInput.label.portfolios": "محافظ المشاريع",
   "flows.actionInput.label.projects": "المشاريع",

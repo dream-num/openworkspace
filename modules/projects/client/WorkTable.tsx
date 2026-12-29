@@ -16,16 +16,17 @@ import {
   ListTree,
   Pencil,
   Plus,
+  SlidersHorizontal,
   SquareSplitHorizontal,
   Table,
 } from "@open-workspace/client-core/ui/icons";
 import type { WorkView } from "@open-workspace/core/projects";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import type { ProjectItem } from "./project-sources";
 import { taskUrl } from "./TaskHandoff";
 import type { Work } from "./use-work";
-import { FieldsDialog, freezeThrough, moveColumn } from "./WorkFields";
+import { ColumnSettings, FieldsDialog, freezeThrough, moveColumn } from "./WorkFields";
 import type { useRange } from "./WorkRange";
 
 // Keep the sorted order of siblings. A visible child whose parent was filtered out
@@ -35,7 +36,7 @@ export function outline(w: Work, items: ProjectItem[], folded: Set<string>) {
   const children = new Map<string, ProjectItem[]>();
   const roots: ProjectItem[] = [];
   for (const item of items) {
-    const parent = item.kind === "task" && w.group !== "parentTask" && w.model.rows.get(item.id)?.parentTask;
+    const parent = item.kind === "task" && !w.levels.includes("parentTask") && w.model.rows.get(item.id)?.parentTask;
     if (parent && present.has(parent)) {
       const branch = children.get(parent) ?? [];
       branch.push(item);
@@ -125,6 +126,7 @@ function ColumnCommands({
   columns,
   limit,
   select,
+  configure,
   edit,
 }: {
   w: Work;
@@ -132,6 +134,7 @@ function ColumnCommands({
   columns: WorkView["columns"];
   limit: number;
   select?: (field: string) => void;
+  configure(): void;
   edit(): void;
 }) {
   const index = columns.findIndex((c) => c.field === field);
@@ -173,10 +176,13 @@ function ColumnCommands({
         <>
           <Action
             icon={<ListTree size={18} />}
-            checked={w.group === field}
-            run={() => update({ group: w.group === field ? "" : field, hidden: [] })}
+            checked={w.levels.includes(field)}
+            disabled={!!w.groupLimit && !w.levels.includes(field)}
+            run={() =>
+              w.setGroups(w.levels.includes(field) ? w.levels.filter((id) => id !== field) : [...w.levels, field])
+            }
           >
-            {label("group")}
+            {w.group && !w.levels.includes(field) ? (w.groupLimit ?? label("addSubgroup")) : label("group")}
           </Action>
           <Action
             icon={<Columns3 size={18} />}
@@ -188,9 +194,12 @@ function ColumnCommands({
         </>
       )}
       <Menu.Separator className="ow-ui-menu-sep" />
-      {w.canEdit && w.model.fields.has(field) && (
+      <Action icon={<SlidersHorizontal size={18} />} run={configure}>
+        {label("columnSettings")}
+      </Action>
+      {w.canEdit && (field === "stage" || w.model.fields.has(field)) && (
         <Action icon={<Pencil size={18} />} run={edit}>
-          {label("edit")}
+          {label(field === "stage" ? "stages" : "edit")}
         </Action>
       )}
       {index + 1 !== frozen && (
@@ -250,13 +259,18 @@ export function TableMenu({
   range: ReturnType<typeof useRange>;
   open(item: ProjectItem): void;
   add(id: string): void;
-  rename(id: string): void;
+  rename(item: ProjectItem): void;
 }) {
   const { anchor, close } = menu;
-  const [editing, edit] = useState<string>();
+  const inspecting = useRef(false);
+  const [editing, edit] = useState<{ field: string; column: boolean }>();
   const t = useT();
   const { model, label } = w;
-  if (editing) return <FieldsDialog initial={editing} w={w} stages={false} close={() => edit(undefined)} />;
+  if (editing?.column) return <ColumnSettings field={editing.field} w={w} close={() => edit(undefined)} />;
+  if (editing)
+    return (
+      <FieldsDialog initial={editing.field} w={w} stages={editing.field === "stage"} close={() => edit(undefined)} />
+    );
   if (!anchor) return null;
   const target = anchor.target;
   const title = "item" in target ? target.item.title : model.names.get(target.field);
@@ -269,11 +283,18 @@ export function TableMenu({
     const active = w.view.filters.find((f) => f.field === field && f.op === "is" && f.value === values[0]);
     return (
       <>
-        <Action icon={<ExternalLink size={18} />} run={() => open(item)} shortcut="↵">
+        <Action
+          icon={<ExternalLink size={18} />}
+          run={() => {
+            inspecting.current = true;
+            open(item);
+          }}
+          shortcut="↵"
+        >
           {t("projects.summary.openTask")}
         </Action>
         {w.canEdit && item.editable && item.status === "open" && (
-          <Action icon={<Pencil size={18} />} run={() => rename(item.id)} shortcut="F2">
+          <Action icon={<Pencil size={18} />} run={() => rename(item)} shortcut="F2">
             {label("edit")}
           </Action>
         )}
@@ -335,7 +356,12 @@ export function TableMenu({
           <Menu.Popup
             className="ow-ui-menu pw-menu"
             aria-label={title}
-            finalFocus={() => anchor.origin}
+            finalFocus={() => {
+              if (!inspecting.current) return anchor.origin;
+              inspecting.current = false;
+              // A modeless inspector takes focus after the row menu closes.
+              return anchor.origin.closest(".pt-schedule")?.querySelector<HTMLElement>(".pw-inspector") ?? false;
+            }}
             onContextMenu={(e) => e.preventDefault()}
           >
             <div className="pw-menu-title">
@@ -350,7 +376,8 @@ export function TableMenu({
                 columns={columns}
                 limit={limit}
                 select={range.selectColumn}
-                edit={() => edit(target.field)}
+                configure={() => edit({ field: target.field, column: true })}
+                edit={() => edit({ field: target.field, column: false })}
               />
             )}
           </Menu.Popup>

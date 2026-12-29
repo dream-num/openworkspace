@@ -76,11 +76,15 @@ export function useRange(
   w: Work,
   rows: ProjectItem[],
   fields: string[],
-  { table, reveal }: ReturnType<typeof useWorkRows>,
+  { table, reveal, groupsByRow }: ReturnType<typeof useWorkRows>,
+  revealColumn: (index: number) => void,
 ) {
   const t = useT();
   const [range, set] = useState<Area>();
-  const [editing, edit] = useState<Point & { initial: string }>();
+  const [editing, edit] = useState<Point & { original: string; task: string; field: string }>();
+  // A native input is disposable. Keep its uncommitted text outside the virtual row.
+  const buffer = useRef("");
+  const editingNode = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const cancel = useRef<() => void>(undefined);
   const dragged = useRef(false);
   const saving = useRef(false);
@@ -138,6 +142,7 @@ export function useRange(
   }
   function focus({ row, col }: Point) {
     reveal(row);
+    revealColumn(col);
     let attempts = 0;
     function find() {
       const target = table.current?.querySelector<HTMLElement>('[data-position="' + row + "-" + col + '"]');
@@ -155,6 +160,7 @@ export function useRange(
       to = bounds(destination);
     const height = from.bottom - from.top + 1,
       width = from.right - from.left + 1;
+    if (groupsByRow[to.top] !== groupsByRow[to.bottom]) return w.setError(w.label("groupBoundary"));
     const changes = [];
     if ((to.bottom - to.top + 1) * (to.right - to.left + 1) - height * width > 500)
       return w.setError(w.label("rangeLimit"));
@@ -233,7 +239,14 @@ export function useRange(
     const item = rows[row],
       key = fields[col];
     const field = w.model.fields.get(key)!;
-    const values = input.value ? [input.value] : [];
+    const raw = buffer.current;
+    const values = raw ? [raw] : [];
+    const current = w.model.values(item, key)[0] ?? "";
+    if (item.id !== draft.task || key !== draft.field || (current !== draft.original && current !== raw)) {
+      w.setError(w.label("unsaved"));
+      input.focus();
+      return;
+    }
     if (!validInput(field, values)) {
       input.setAttribute("aria-invalid", "true");
       w.setError(w.label("invalidValue"));
@@ -241,7 +254,7 @@ export function useRange(
       return;
     }
     saving.current = true;
-    const ok = input.value === (w.model.values(item, key)[0] ?? "") || (await w.change([item.id], key, values));
+    const ok = raw === current || (await w.change([item.id], key, values));
     saving.current = false;
     if (!ok) {
       input.focus();
@@ -261,15 +274,15 @@ export function useRange(
     const field = w.model.fields.get(fields[col])!;
     const props = {
       className: "pw-cell-input",
-      autoFocus: true,
       readOnly: w.busy,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        buffer.current = e.target.value;
         if (!e.target.hasAttribute("aria-invalid")) return;
         e.target.removeAttribute("aria-invalid");
         w.setError("");
       },
       "aria-label": field.name,
-      defaultValue: draft.initial,
+      defaultValue: buffer.current,
       maxLength: 4000,
       onKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         e.stopPropagation();
@@ -297,7 +310,17 @@ export function useRange(
         }
       },
     };
-    return field.kind === "longText" ? <textarea {...props} /> : <TextField {...props} />;
+    const track = (node: HTMLInputElement | HTMLTextAreaElement | null) => {
+      const previous = editingNode.current;
+      if (!node || node === previous) return;
+      editingNode.current = node;
+      if (!previous || document.activeElement === document.body) {
+        node.focus({ preventScroll: true });
+        const start = previous?.selectionStart ?? node.value.length;
+        node.setSelectionRange(start, previous?.selectionEnd ?? start);
+      }
+    };
+    return field.kind === "longText" ? <textarea {...props} ref={track} /> : <TextField {...props} inputRef={track} />;
   }
   function cell(row: number, col: number) {
     const point = { row, col };
@@ -314,7 +337,10 @@ export function useRange(
     function begin(initial: string) {
       set(single(point));
       w.setError("");
-      edit({ row, col, initial });
+      if (saving.current || (draft && (row !== draft.row || col !== draft.col))) return;
+      editingNode.current = null;
+      buffer.current = initial;
+      edit({ row, col, original: w.model.values(item, key)[0] ?? "", task: item.id, field: key });
     }
     const outside = (event: React.SyntheticEvent) =>
       !event.currentTarget.contains(event.target as Node) ||
@@ -332,7 +358,7 @@ export function useRange(
       onFocus(e: React.FocusEvent<HTMLDivElement>) {
         // Only moving to a different cell accepts an edit, even after a visit to the toolbar.
         if (!draft || outside(e) || (draft.row === row && draft.col === col)) return;
-        const input = table.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(".pw-cell-input");
+        const input = editingNode.current;
         if (input) void commit(input);
       },
       onMouseDown(e: ReactMouseEvent<HTMLDivElement>) {
@@ -347,8 +373,11 @@ export function useRange(
         }
       },
       onClickCapture(e: ReactMouseEvent<HTMLDivElement>) {
-        if (e.detail && (dragged.current || e.ctrlKey || e.metaKey || (e.shiftKey && range)) && !outside(e))
+        if (e.detail && (dragged.current || e.ctrlKey || e.metaKey || (e.shiftKey && range)) && !outside(e)) {
+          // Selecting a range across a label must not activate the associated checkbox.
+          if ((e.target as Element).closest("label")) e.preventDefault();
           e.stopPropagation();
+        }
       },
       onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
         if (outside(e)) return;
@@ -378,6 +407,14 @@ export function useRange(
           selectColumn(key);
           return;
         }
+        if (e.key === " " && !edge && !e.altKey && !e.shiftKey && e.target === e.currentTarget) {
+          const checkbox = e.currentTarget.querySelector<HTMLInputElement>('input[type="checkbox"]');
+          if (checkbox) {
+            e.preventDefault();
+            if (!e.repeat) checkbox.click();
+            return;
+          }
+        }
         if (inline && !edge && !e.altKey && !w.busy && (e.key === "F2" || e.key.length === 1 || composing(e))) {
           if (!composing(e)) e.preventDefault();
           begin(e.key === "F2" ? (w.model.values(item, key)[0] ?? "") : composing(e) ? "" : e.key);
@@ -385,12 +422,12 @@ export function useRange(
         }
         if ((e.key === "Delete" || e.key === "Backspace") && w.canEdit && !w.busy && writableCell(key, field)) {
           e.preventDefault();
-          w.paste(rows, fields, "", targets(row, col));
+          w.paste(rows, fields, "", targets(row, col), groupsByRow);
           return;
         }
         if ((e.key === "Enter" || e.key === "F2") && e.target === e.currentTarget) {
           e.preventDefault();
-          e.currentTarget.querySelector("button")?.click();
+          e.currentTarget.querySelector<HTMLElement>('button, input[type="checkbox"]')?.click();
           return;
         }
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
@@ -433,7 +470,7 @@ export function useRange(
       onPaste(e: ClipboardEvent<HTMLDivElement>) {
         if (!w.canEdit || outside(e)) return;
         e.preventDefault();
-        w.paste(rows, fields, e.clipboardData.getData("text/plain"), targets(row, col));
+        w.paste(rows, fields, e.clipboardData.getData("text/plain"), targets(row, col), groupsByRow);
       },
     };
   }
@@ -468,12 +505,23 @@ export function useRange(
     if (col < 0 || !rows.length) return;
     const first = extend && range ? range.start.col : col;
     set({ start: { row: 0, col: first }, end: { row: rows.length - 1, col } });
-    requestAnimationFrame(() => focus({ row: 0, col }));
+    requestAnimationFrame(() => {
+      const host = table.current;
+      if (!host) return;
+      const top = (host.querySelector(".pw-trail > div") ?? host.querySelector(".pt-columns")!).getBoundingClientRect()
+        .bottom;
+      const firstVisible = Array.from(host.querySelectorAll<HTMLElement>('[data-position$="-' + col + '"]')).find(
+        (el) => el.getBoundingClientRect().top >= top - 1,
+      );
+      if (firstVisible) firstVisible.focus({ preventScroll: true });
+      else if (host.scrollTop === 0) focus({ row: 0, col });
+    });
   }
   const selectedColumn = (col: number) =>
     !!area && area.left <= col && col <= area.right && area.top === 0 && area.bottom === rows.length - 1;
   return {
     table,
+    editing: draft,
     cell,
     handle,
     editor,

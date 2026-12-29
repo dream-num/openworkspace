@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { projectCommunicationKinds } from "@open-workspace/client-core/project-communication";
 import { approvalRequestStatuses, approvalStepStatuses } from "@open-workspace/core/approvals";
+import { interfaceLanguages } from "@open-workspace/core/localization";
 import {
   fieldKinds,
   workArithmetic,
@@ -11,7 +12,7 @@ import {
   PROJECT_STATES,
 } from "@open-workspace/core/projects";
 import { taskStates } from "@open-workspace/core/task";
-import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
+import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 
@@ -91,5 +92,40 @@ test("project field types, calculations and built-in columns have localized disp
     const id = `projects.work.${key}` as const;
     assert.ok(english[id], id);
     assert.ok(chinese[id], id);
+  }
+});
+
+test("progress grid actions and dynamic values render in every interface language (GLB-021)", async () => {
+  await loadMessageRuntime();
+  const keys = [
+    "copyAs",
+    "groupBoundary",
+    "clearNotice",
+    "showing",
+    "resizePanel",
+    "columnSettings",
+    "columnName",
+    "reassignFirst",
+    "notSet",
+    "checked",
+    "unchecked",
+    "clearGroups",
+    "addSubgroup",
+    "groupLimit",
+    "columnPixels",
+  ] as const;
+  const ids = keys.map((key) => `projects.work.${key}` as const);
+  const source = Object.fromEntries(ids.map((id) => [id, english[id]]));
+  for (const { tag } of interfaceLanguages) {
+    const messages: Record<string, string> =
+      tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
+    const target = Object.fromEntries(ids.map((id) => [id, messages[id]]));
+    assert.deepEqual(await compareCatalogs(source, target), [], tag);
+    for (const id of ids) {
+      assert.ok(messages[id]?.trim(), tag + " " + id);
+      const text = formatMessage(tag, messages[id], { count: 5, width: 168, field: "Review", shown: 3, total: 8 });
+      assert.doesNotMatch(text, /[{}#]/, tag + " " + id);
+      if (id === "projects.work.clearNotice") assert.match(text, /Review/, tag);
+    }
   }
 });

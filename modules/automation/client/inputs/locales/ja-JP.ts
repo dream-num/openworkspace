@@ -81,6 +81,8 @@ export default {
   "flows.actionInput.label.sorts": "並び替えルール",
   "flows.actionInput.label.desc": "降順",
   "flows.actionInput.label.columns": "列",
+  "flows.actionInput.label.subgroups": "サブグループ",
+  "flows.actionInput.label.columnNames": "列名",
   "flows.actionInput.label.defaultView": "デフォルトビュー",
   "flows.actionInput.label.portfolios": "ポートフォリオ",
   "flows.actionInput.label.projects": "プロジェクト",

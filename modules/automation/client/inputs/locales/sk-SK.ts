@@ -79,6 +79,8 @@ export default {
   "flows.actionInput.label.sorts": "Pravidlá zoradenia",
   "flows.actionInput.label.desc": "Zostupne",
   "flows.actionInput.label.columns": "Stĺpce",
+  "flows.actionInput.label.subgroups": "Podskupiny",
+  "flows.actionInput.label.columnNames": "Názvy stĺpcov",
   "flows.actionInput.label.defaultView": "Predvolené zobrazenie",
   "flows.actionInput.label.portfolios": "Portfóliá",
   "flows.actionInput.label.projects": "Projekty",

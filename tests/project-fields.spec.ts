@@ -131,6 +131,64 @@ test("field type and option color changes survive an outside press without typin
   await expect(dialog).toHaveCount(0);
 });
 
+test("copying a saved field to a different type preserves its original values", async ({ page, projects, request }) => {
+  const { path, read } = await setup(projects, request, ["number"]);
+  await page.goto(path);
+  const dialog = page.locator(".pw-dialog");
+  await page.locator(".pw-column-menu").first().click();
+  await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Field type" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+  await dialog.locator('[data-kind="percent"]').click();
+  await expect(dialog.getByRole("button", { name: "Field type" })).toHaveText("Progress (%)");
+  await dialog.getByLabel("Field name").fill("Completion");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const saved = await read();
+  expect(saved.fields.map((field) => field.kind)).toEqual(["number", "percent"]);
+  expect(saved.rows.flatMap((row) => row.values)).toEqual([{ fieldId: "f-number", values: ["6"] }]);
+});
+
+test("checkbox defaults distinguish an empty value from both saved states", async ({ page, request, projects }) => {
+  const { path, read } = await setup(projects, request, ["checkbox"]);
+  await page.goto(path);
+  const dialog = page.locator(".pw-dialog");
+  const cell = page.locator('[data-position="0-0"]');
+  const edit = async (name: string) => {
+    await page.locator(".pw-column-menu").click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  await expect(cell).toHaveText("—");
+  await edit("Edit");
+  const value = dialog.getByRole("combobox", { name: "Default value" });
+  await expect(value.locator("option:checked")).toHaveText("Not set");
+  const save = dialog.getByRole("button", { name: "Save", exact: true });
+  await dialog.getByRole("checkbox", { name: /Required/ }).check();
+  await expect(save).toBeDisabled();
+  await value.selectOption({ label: "Unchecked" });
+  await save.click();
+  await expect(cell).toHaveText("No");
+  expect((await read()).fields[0]).toMatchObject({ required: true, defaults: ["0"] });
+
+  await setLanguage(request, "zh-CN");
+  await page.reload();
+  await edit("\u7f16\u8f91");
+  const translated = dialog.getByRole("combobox", { name: "\u9ed8\u8ba4\u503c" });
+  await expect(translated.locator("option:checked")).toHaveText("\u672a\u52fe\u9009");
+  await translated.selectOption({ label: "\u5df2\u52fe\u9009" });
+  const confirm = dialog.getByRole("button", { name: "\u4fdd\u5b58", exact: true });
+  await confirm.click();
+  await expect(cell).toHaveText("\u662f");
+  expect((await read()).fields[0].defaults).toEqual(["1"]);
+  await edit("\u7f16\u8f91");
+  await dialog.getByRole("checkbox").uncheck();
+  await translated.selectOption({ label: "\u672a\u8bbe\u7f6e" });
+  await confirm.click();
+  await expect(cell).toHaveText("—");
+  await page.reload();
+  await expect(cell).toHaveText("—");
+});
+
 test("field catalog creates all registered types and persists their configuration", async ({
   page,
   request,
@@ -303,7 +361,7 @@ test("every writable field saves and clears and calculated fields follow their s
     await button.click();
     await popup.getByRole("button", { name: /^(Clear|None)$/ }).click();
     await expect(popup).toHaveCount(0);
-    await expect(button).toHaveText("—");
+    await expect(kind === "checkbox" ? first.locator(".pw-boolean label") : button).toHaveText("—");
   }
   await page.reload();
   await expect(first).toContainText("Launch");
@@ -312,8 +370,10 @@ test("every writable field saves and clears and calculated fields follow their s
   // Access-filtered references are left out once there are no visible targets.
   const stored = writable.filter((kind) => kind !== "relation" && kind !== "file");
   expect(cleared.values.map((cell) => cell.fieldId).sort()).toEqual(stored.map((kind) => "f-" + kind).sort());
-  for (const kind of writable)
-    await expect(first.getByRole("button", { name: names[kind] + " · Launch", exact: true })).toHaveText("—");
+  for (const kind of writable) {
+    const button = first.getByRole("button", { name: names[kind] + " · Launch", exact: true });
+    await expect(kind === "checkbox" ? first.locator(".pw-boolean label") : button).toHaveText("—");
+  }
   expect(cleared.values.flatMap((cell) => cell.values)).toEqual([]);
 });
 
@@ -490,6 +550,316 @@ test("the field picker and range editor fit both packs at desktop and phone widt
   }
 });
 
+test("column settings persist per view and stage options remain editable from the list", async ({
+  page,
+  request,
+  projects,
+}, info) => {
+  const { path, projectId, read } = await setup(projects, request, ["checkbox"]);
+  const project = await tool(request, "projects_project_get", { projectId });
+  const work = project.plan.work;
+  const view = {
+    ...work.views[0],
+    columns: [{ field: "due" }, { field: "state" }, { field: "stage" }, { field: "f-checkbox" }],
+  };
+  await tool(request, "projects_project_update", {
+    projectId,
+    expectedVersion: project.version,
+    work: { ...work, views: [view, { ...view, id: "other", name: "Other" }] },
+  });
+  await page.goto(path);
+  const menu = page.locator(".pw-menu");
+  const dialog = page.locator(".pw-dialog");
+  const header = (name: string) => page.getByRole("button", { name: "Column options · " + name, exact: true });
+  await header("Schedule").click();
+  await expect(menu.locator(".pw-menu-title")).toHaveText("Schedule");
+  await menu.getByRole("menuitem", { name: "Column settings" }).click();
+  const name = dialog.getByLabel("Column name in this view");
+  await expect(name).toHaveValue("Schedule");
+  await name.fill("Status");
+  const apply = dialog.getByRole("button", { name: "Apply" });
+  await expect(apply).toBeDisabled();
+  await expect(dialog.getByRole("alert")).toHaveText("This name is already in use.");
+  await name.fill("Delivery");
+  const width = dialog.getByLabel("Column width");
+  await width.fill("40");
+  await expect(apply).toBeDisabled();
+  await width.fill("236");
+  await page.screenshot({ path: info.outputPath("column-settings.png") });
+  await apply.click();
+  await expect(page.getByRole("separator", { name: "Column width · Delivery" })).toHaveAttribute(
+    "aria-valuenow",
+    "236",
+  );
+  await page.locator(".pw-tools").getByRole("button", { name: "Save view" }).click();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save for team" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(header("Delivery")).toBeVisible();
+  const saved = await read();
+  expect(saved.views[0].columnNames).toEqual([{ field: "due", name: "Delivery" }]);
+  expect(saved.views[0].columns[0]).toEqual({ field: "due", width: 236 });
+  expect(saved.views[1].columnNames).toBeUndefined();
+  await header("Delivery").click();
+  await menu.getByRole("menuitem", { name: "Hide column" }).click();
+  await page.locator(".pw-tools").getByRole("button", { name: "Fields", exact: true }).click();
+  await dialog.getByRole("checkbox", { name: "Delivery", exact: true }).check();
+  await apply.click();
+  await expect(header("Delivery")).toBeVisible();
+  await header("Stage").click();
+  await menu.getByRole("menuitem", { name: "Edit stages" }).click();
+  await dialog.getByLabel("Option name").first().fill("Queued");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".pt-entry").first()).toContainText("Queued");
+  expect((await read()).stages[0]).toMatchObject({ id: "planned", name: "Queued" });
+  await page.goto(path.replace("view=list", "view=other"));
+  await expect(header("Schedule")).toBeVisible();
+  await setLanguage(request, "zh-CN");
+  await page.goto(path);
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".pw-column-menu").first().click();
+  await menu.getByRole("menuitem", { name: "\u5217\u8bbe\u7f6e" }).click();
+  await expect(dialog).toBeInViewport({ ratio: 0.99 });
+  await expect(dialog.getByRole("textbox")).toHaveValue("Delivery");
+  await dialog.getByRole("textbox").fill("");
+  await dialog.getByRole("button", { name: "\u5e94\u7528" }).click();
+  await expect(page.locator(".pw-column-head").first()).toContainText("\u6392\u671f");
+});
+
+test("status labels and column settings stay readable across themes and narrow screens", async ({
+  page,
+  projects,
+  request,
+}, info) => {
+  const project = await projects.create("Release queue");
+  await tool(request, "todos_item_create", { title: "Check accessibility", list: project.scheduleId });
+  const done = await tool(request, "todos_item_create", { title: "Test tablet layout", list: project.scheduleId });
+  await tool(request, "todos_item_complete", { item: done.id });
+  await setLanguage(request, "zh-CN");
+  for (const pack of ["google", "slack"]) {
+    await page.goto("/?pack=" + pack + "#/projects/p/" + project.id + "?section=progress");
+    const tags = page.locator(".pw-toggle .pw-tag");
+    await expect(tags).toHaveCount(2);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        }, theme);
+        const owner = page.locator(".pw-column-head").filter({ hasText: "\u8d1f\u8d23\u4eba" });
+        const label = owner.locator("button").first();
+        await center(owner);
+        await owner.hover({ position: { x: 42, y: 6 } });
+        const handle = label.locator(".pw-column-grip svg").last();
+        await expect(handle).toBeVisible();
+        await expectContrast(label.locator("bdi"));
+        await expectContrast(handle, 3);
+        await expect(owner.locator(".pw-column-menu")).toHaveCSS("opacity", "1");
+        await owner.screenshot({ path: info.outputPath(["heading", pack, theme, width].join("-") + ".png") });
+        await expect(label).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        await center(tags.first());
+        for (const tag of await tags.all()) {
+          await tag.hover();
+          await expectContrast(tag.locator("bdi"));
+        }
+        const header = page.locator(".pw-column-head").filter({ hasText: "\u72b6\u6001" });
+        await header.locator(".pw-column-menu").click();
+        const settings = page.getByRole("menuitem", { name: "\u5217\u8bbe\u7f6e" });
+        await settings.hover();
+        await expectContrast(settings.locator("span"));
+        await settings.click();
+        const dialog = page.locator(".pw-dialog");
+        await expect(dialog).toBeInViewport({ ratio: 0.99 });
+        await expect(dialog.getByRole("textbox")).toHaveValue("\u72b6\u6001");
+        await page.screenshot({
+          path: info.outputPath(["column", pack, theme, width].join("-") + ".png"),
+          animations: "disabled",
+        });
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
+      }
+    }
+  }
+});
+
+test("a failed completion restores the status and a read-only task keeps a plain badge", async ({
+  projects,
+  request,
+  page,
+}) => {
+  const goal = await projects.create("Release checks");
+  const task = await tool(request, "todos_item_create", {
+    title: "Verify build",
+    list: goal.scheduleId,
+    due: "2024-01-05",
+  });
+  await tool(request, "todos_item_create", { title: "Read only", list: goal.scheduleId });
+  await page.route("**/capabilities/projects.project.get", async (route) => {
+    const response = await route.fetch();
+    const project = await response.json();
+    for (const binding of project.bindings) {
+      if (binding.title === "Read only" && binding.taskSchedule) binding.taskSchedule.editable = false;
+    }
+    await route.fulfill({ response, json: project });
+  });
+  const release = Promise.withResolvers<void>();
+  await page.route(
+    "**/capabilities/todos.item.complete",
+    async (route) => {
+      await release.promise;
+      await route.fulfill({ status: 403, json: { code: "forbidden", message: "Task cannot be edited" } });
+    },
+    { times: 1 },
+  );
+  await page.goto("/#/projects/p/" + goal.id + "?section=progress");
+  const row = page.locator(".pt-entry").filter({ hasText: "Verify build" });
+  const other = page.locator(".pt-entry").filter({ hasText: "Read only" });
+  await expect(other).toContainText("Open");
+  await expect(other.getByRole("checkbox", { name: "Status · Read only" })).toHaveCount(0);
+  const status = row.getByRole("checkbox", { name: "Status · Verify build" });
+  await expect(row).toContainText("Overdue");
+  await status.click();
+  try {
+    await expect(status).toBeChecked();
+    await expect(status).toBeDisabled();
+  } finally {
+    release.resolve();
+  }
+  await expect(page.locator(".pw-failure")).toBeVisible();
+  await expect(status).not.toBeChecked();
+  await expect(status).toBeEnabled();
+  await expect(row).toContainText("Overdue");
+  expect((await tool(request, "todos_item_get", { item: task.id })).state).toBe("open");
+});
+
+test("task status and a custom checkbox toggle independently with a click or Space", async ({
+  page,
+  request,
+  projects,
+}, info) => {
+  const { path, projectId, ids, read } = await setup(projects, request, ["checkbox"]);
+  const project = await tool(request, "projects_project_get", { projectId });
+  const work = project.plan.work;
+  const view = { ...work.views[0], scope: "", group: "state", columns: [{ field: "state" }, { field: "f-checkbox" }] };
+  await tool(request, "projects_project_update", {
+    projectId,
+    expectedVersion: project.version,
+    work: { ...work, views: [view] },
+  });
+  await page.goto(path);
+  const row = page.locator(".pt-entry").filter({ hasText: "Launch" });
+  const status = row.getByRole("checkbox", { name: "Status · Launch" });
+  const checked = row.getByRole("checkbox", { name: "Approved · Launch" });
+  const task = () => tool(request, "todos_item_get", { item: ids[0] });
+  const values = async () => (await read()).rows.find((item) => item.taskId === ids[0])?.values;
+  await expect(status).not.toBeChecked();
+  await row.locator(".pw-boolean label").click();
+  await expect(checked).toBeChecked();
+  await expect.poll(values).toEqual([{ fieldId: "f-checkbox", values: ["1"] }]);
+  expect((await task()).state).toBe("open");
+  await row.locator(".pw-toggle .pw-tag").click();
+  await expect(status).toBeChecked();
+  await expect(row.locator(".pw-ring")).toHaveAccessibleName("Reopen · Launch");
+  await expect(page.locator(".pw-heading")).toHaveCount(2);
+  expect((await task()).state).toBe("done");
+  await page.reload();
+  await expect(status).toBeChecked();
+  await expect(checked).toBeChecked();
+  await capture(page, info, "task-status");
+  await row.locator(".pw-data").first().press("Space");
+  await expect(status).not.toBeChecked();
+  await expect(page.locator(".pw-heading")).toHaveCount(1);
+  expect((await task()).state).toBe("open");
+  await row.locator(".pw-data").last().press("Space");
+  await expect(checked).not.toBeChecked();
+  await expect.poll(values).toEqual([{ fieldId: "f-checkbox", values: ["0"] }]);
+  await status.check();
+  await expect(row.locator(".pw-ring")).toHaveAccessibleName("Reopen · Launch");
+  await row.locator(".pw-ring").click();
+  await expect(status).not.toBeChecked();
+  await expect(checked).not.toBeChecked();
+  await setLanguage(request, "zh-CN");
+  await page.reload();
+  await row.getByRole("checkbox", { name: "\u72b6\u6001 · Launch" }).check();
+  await expect(row.locator(".pw-tag")).toContainText("\u5df2\u5b8c\u6210");
+  await expect(row.locator(".pw-ring")).toBeEnabled();
+  expect((await task()).state).toBe("done");
+});
+
+test("progress previews one drag before saving and checkbox cells toggle or clear in place", async ({
+  page,
+  request,
+  projects,
+}, info) => {
+  const { path, read, ids } = await setup(projects, request, ["percent", "checkbox"]);
+  await page.goto(path);
+  const first = page.locator(".pt-entry").first();
+  const slider = first.getByRole("slider", { name: "Completion · Launch" });
+  const amount = first.getByRole("button", { name: "Completion · Launch" });
+  const stored = async () => (await read()).rows.find((row) => row.taskId === ids[0])?.values;
+  await expect(amount).toHaveText("—");
+  let track = (await slider.boundingBox())!;
+  const move = (ratio: number) =>
+    page.mouse.move(track.x + track.width * ratio, track.y + track.height / 2, { steps: 4 });
+  await move(0.2);
+  await page.mouse.down();
+  await move(0.75);
+  const preview = Number(await slider.inputValue());
+  expect(preview).toBeGreaterThan(70);
+  expect(preview).toBeLessThan(85);
+  await expect(amount).toHaveText(preview + "%");
+  expect(await stored()).toEqual([]);
+  await page.mouse.up();
+  await expect.poll(stored).toEqual([{ fieldId: "f-percent", values: [String(preview)] }]);
+  await expect(page.locator(".pw-data[data-selected=true]")).toHaveCount(0);
+  await expect(slider).toBeEnabled();
+  await capture(page, info, "slider");
+  track = (await slider.boundingBox())!;
+  await move(0.25);
+  await page.mouse.down();
+  await expect(amount).not.toHaveText(preview + "%");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(amount).toHaveText(preview + "%");
+  await expect(slider).toBeEnabled();
+  await slider.press("End");
+  await expect(amount).toHaveText("100%");
+  const checkbox = first.getByRole("checkbox", { name: "Approved · Launch" });
+  await checkbox.click();
+  await expect(checkbox).toBeChecked();
+  await first.locator(".pw-subject a").click();
+  const panel = page.locator(".pw-drawer");
+  const bar = panel.getByRole("slider", { name: "Completion · Launch" });
+  await bar.press("ArrowLeft");
+  await expect(bar).toHaveValue("99");
+  await panel.getByRole("checkbox", { name: "Approved · Launch" }).click();
+  const toggle = panel.locator(".pw-boolean label");
+  await expect(toggle).toHaveText("No");
+  // The drawer stacks form labels, but the checkbox and its value share a line.
+  const mark = (await toggle.locator(".ow-checkbox").boundingBox())!;
+  const label = (await toggle.boundingBox())!;
+  expect(Math.abs(mark.y + mark.height / 2 - label.y - label.height / 2)).toBeLessThanOrEqual(1);
+  await capture(page, info, "direct-edit");
+  await panel.getByRole("button", { name: "Approved · Launch" }).click();
+  await page.locator(".pw-value-surface").getByRole("button", { name: "None", exact: true }).click();
+  await expect(panel.locator(".pw-boolean label")).toHaveText("—");
+  await page.reload();
+  await expect(amount).toHaveText("99%");
+  const empty = page.getByRole("slider", { name: "Completion · Design" });
+  await empty.click({ position: { x: 3, y: 14 } });
+  await expect(page.getByRole("button", { name: "Completion · Design" })).toHaveText("0%");
+  await expect(empty).toBeEnabled();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Completion · Design" })).toHaveText("0%");
+  expect(await stored()).toEqual([
+    { fieldId: "f-percent", values: ["99"] },
+    { fieldId: "f-checkbox", values: [] },
+  ]);
+});
+
 test("a date and a choice stay in sync across the list, task panel and board", async ({
   projects,
   request,
@@ -550,4 +920,42 @@ test("dragging beyond the visible columns extends the range without moving froze
   expect(await grid.locator(".pw-data[data-selected=true]").count()).toBeGreaterThan(8);
   expect((await subject.boundingBox())!.x).toBe(before);
   await page.screenshot({ path: info.outputPath("cell-horizontal.png") });
+});
+
+test("progress gestures and open value editors respect live changes to the same task", async ({
+  page,
+  request,
+  projects,
+}) => {
+  const { path, projectId, read, ids } = await setup(projects, request, ["percent"]);
+  await page.goto(path);
+  const slider = page.getByRole("slider", { name: "Completion · Launch" });
+  const amount = page.getByRole("button", { name: "Completion · Launch" });
+  const stored = async () => (await read()).rows.find((row) => row.taskId === ids[0])?.values[0].values;
+  async function revise(previous: string[], value: string) {
+    await tool(request, "projects_work_change", {
+      projectId,
+      expectedVersion: (await tool(request, "projects_project_get", { projectId })).version,
+      changes: ids.slice(0, 2).map((taskId) => ({ taskId, field: "f-percent", previous, values: [value] })),
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(page.getByRole("button", { name: "Completion · Design" })).toHaveText(value + "%");
+  }
+  await expect(slider).toBeVisible();
+  const track = (await slider.boundingBox())!;
+  await page.mouse.move(track.x + track.width / 2, track.y + track.height / 2);
+  await page.mouse.down();
+  await revise([], "82");
+  await page.mouse.up();
+  await expect(page.locator(".pw-failure")).toContainText("A newer change is available");
+  await expect(amount).toHaveText("82%");
+  expect(await stored()).toEqual(["82"]);
+  await amount.click();
+  const popup = page.locator(".pw-value-surface .pw-popup");
+  await popup.locator("input").fill("53");
+  await revise(["82"], "91");
+  await popup.getByRole("button", { name: "Save" }).click();
+  await expect(popup.getByRole("alert")).toContainText("A newer change is available");
+  await expect(popup.locator("input")).toHaveValue("53");
+  expect(await stored()).toEqual(["91"]);
 });

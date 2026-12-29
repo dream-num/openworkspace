@@ -12,6 +12,15 @@ The session's live channel owns one optional resource hint. Send it separately f
 
 `@open-workspace/client-core`: `api/` (the client for capabilities), `apps/` (manifests, kinds, contribution points), `shell/`, `editor/` (the editor shell), `ui/` (components, icons, overlays), `i18n/`, `storage/`, and `text.ts`, `names.ts`, `fonts.ts` and `direction.ts` for text, the order and search of names, fonts and direction. `interface.ts`, `frames/places.ts`, `navigation.ts`, `ui/arrange.ts` and `skin.ts` are what an interface pack is built against (U2); `frames/own.tsx` are the frames without a pack, and `base.css` what every pack needs.
 
+## Table viewport
+
+The grid measures native scrolling and uses logical track offsets for the visible window, hit testing and keyboard reveal. Headers and frozen columns remain mounted. The caller owns the records, grouping criteria and edit transaction. A view can keep its scroll position in memory for the lifetime of its host.
+
+- Pass one scroll element ref to `DataGrid`, `useGridViewport` and the gesture hooks. The element owns native overflow in both directions. The CSS custom property passed to the viewport specifies the record height in pixels.
+- `rowLayout` maps records to tracks. A heading, group gap or add row consumes height without taking a record index. Use `rowWindow` to get a half-open range of tracks and leave the omitted space before and after it. `gridColumns` supplies logical edges, the permitted frozen prefix and its boundary. `columnWindow` returns the scrolling range. Keep the leading tracks, frozen fields and any active editor mounted across horizontal scrolls.
+- Put the app's cell coordinate in `data-position` to restore keyboard focus when a virtual cell returns. Use a separate memory map for each grid and a stable key per projection. Keep record identities and pending edits outside disposable DOM nodes.
+- A drag reports a preview to the caller for painting. Resize and reorder commit on release. Escape, pointer cancellation and losing window focus discard the preview. The caller decides how to save the resulting size or position.
+
 ## Contracts
 
 A caller may provide fixed side labels for a version comparison when reviewing a specific change. The provider then compares the exact pair without retargeting either side.

@@ -79,6 +79,8 @@ export default {
   "flows.actionInput.label.sorts": "Правила сортировки",
   "flows.actionInput.label.desc": "По убыванию",
   "flows.actionInput.label.columns": "Столбцы",
+  "flows.actionInput.label.subgroups": "Подгруппы",
+  "flows.actionInput.label.columnNames": "Названия столбцов",
   "flows.actionInput.label.defaultView": "Представление по умолчанию",
   "flows.actionInput.label.portfolios": "Портфели",
   "flows.actionInput.label.projects": "Проекты",

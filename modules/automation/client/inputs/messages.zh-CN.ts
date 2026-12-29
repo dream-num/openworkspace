@@ -70,6 +70,8 @@ export default {
   "flows.actionInput.label.sorts": "排序规则",
   "flows.actionInput.label.desc": "降序",
   "flows.actionInput.label.columns": "列",
+  "flows.actionInput.label.subgroups": "子分组",
+  "flows.actionInput.label.columnNames": "列名称",
   "flows.actionInput.label.defaultView": "默认视图",
   "flows.actionInput.label.portfolios": "项目组合",
   "flows.actionInput.label.projects": "项目",

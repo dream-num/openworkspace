@@ -3,8 +3,14 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import type { GridMemory } from "@open-workspace/client-core/ui/DataGrid";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
-import { defaultProjectWork, PROJECT_CAPABILITIES, storedWorkValues } from "@open-workspace/core/projects";
+import {
+  defaultProjectWork,
+  maxWorkGroupLevels,
+  PROJECT_CAPABILITIES,
+  storedWorkValues,
+} from "@open-workspace/core/projects";
 import type {
   ProjectCellChange,
   ProjectRecord,
@@ -20,7 +26,8 @@ import type { ProjectItem, Task } from "./project-sources";
 import { useCurrentProjectPreferences } from "./use-project-preferences";
 import { parseCell, parseGrid, validInput, writableCell } from "./work-grid";
 import type { GridArea } from "./work-grid";
-import { changeRows, emptyView, workModel, withoutField } from "./work-model";
+import type { GroupPath } from "./work-groups";
+import { changeRows, emptyView, groupFields, grouping, workModel, withoutField } from "./work-model";
 
 interface Preferences {
   views: WorkView[];
@@ -36,6 +43,65 @@ export function initialWork(t: ReturnType<typeof useT>): ProjectWork {
   });
 }
 
+function positionKey(view: WorkView, key: string, levels: string[], slice?: string) {
+  return JSON.stringify([key, view.scope, view.query, levels, slice, view.filters, view.sorts, view.any, view.hidden]);
+}
+
+function useWorkModel(
+  current: ProjectRecord,
+  work: ProjectWork,
+  tasks: ProjectItem[],
+  draft: WorkView,
+  me: string | undefined,
+  today: string,
+) {
+  const t = useT(),
+    locale = useLocale();
+  const { columnNames } = draft;
+  const model = useMemo(
+    () =>
+      workModel(
+        current,
+        work,
+        tasks,
+        (id) => {
+          if (id === "createdAt") return t("workspace.created");
+          if (id === "due") return t("projects.plan.dates");
+          return t(`projects.work.${id}`);
+        },
+        locale,
+        me,
+        today,
+        columnNames,
+      ),
+    [current, work, tasks, t, locale, me, today, columnNames],
+  );
+  const view = useMemo(() => {
+    let result = draft;
+    for (const { field } of [
+      ...draft.columns,
+      ...(draft.columnNames ?? []),
+      ...draft.filters,
+      ...draft.sorts,
+      ...groupFields(draft).map((field) => ({ field })),
+      { field: draft.swimlane },
+      { field: draft.sliceBy },
+      { field: draft.measure },
+      { field: draft.colorBy },
+    ]) {
+      if (field && !model.names.has(field)) result = withoutField(result, field);
+    }
+    // Personal views can outlive a field or its old type.
+    const fields = groupFields(result);
+    const valid = fields
+      .filter((field, i) => model.grouped.includes(field) && fields.indexOf(field) === i)
+      .slice(0, maxWorkGroupLevels);
+    return valid.length === fields.length ? result : { ...result, ...grouping(result, valid) };
+  }, [model, draft]);
+
+  return { model, view };
+}
+
 export function useWork(
   goal: ProjectRecord,
   tasks: ProjectItem[],
@@ -43,8 +109,7 @@ export function useWork(
   reload: () => void,
   saved: (item: ProjectItem) => void,
 ) {
-  const t = useT(),
-    locale = useLocale();
+  const t = useT();
   const session = useSession();
   const me = session?.principal?.user.id;
   const label = (id: string) => t(`projects.work.${id}`);
@@ -54,19 +119,6 @@ export function useWork(
   const current = latest && latest.version > goal.version ? latest : goal;
   const work = useMemo(() => current.plan?.work ?? initialWork(t), [current, t]);
   const today = createTimeService().today(displayTimeZone());
-  const model = useMemo(
-    () =>
-      workModel(
-        current,
-        work,
-        tasks,
-        (id) => (id === "createdAt" ? t("workspace.created") : t(`projects.work.${id}`)),
-        locale,
-        me,
-        today,
-      ),
-    [current, work, tasks, t, locale, me, today],
-  );
   const [filterField, showFilters] = useState<string>();
   const [slice, setSlice] = useState<string>();
   const [drafts, setDrafts] = useState(() => new Map<string, { base: WorkView; value: WorkView }>());
@@ -112,23 +164,16 @@ export function useWork(
     notify(undefined);
     setError("");
   }
-  const view = useMemo(() => {
-    let result = draft;
-    for (const { field } of [
-      ...draft.columns,
-      ...draft.filters,
-      ...draft.sorts,
-      { field: draft.group },
-      { field: draft.swimlane },
-      { field: draft.sliceBy },
-      { field: draft.measure },
-      { field: draft.colorBy },
-    ]) {
-      if (field && !model.names.has(field)) result = withoutField(result, field);
-    }
-    return result;
-  }, [model, draft]);
+  const { model, view } = useWorkModel(current, work, tasks, draft, me, today);
   const group = view.group || (view.layout === "board" ? "stage" : "");
+  const levels = groupFields(view);
+  function setGroups(fields: string[]) {
+    update({
+      ...grouping(view, fields),
+      ...(!view.group && fields.length && view.layout === "list" && !view.aggregate && { aggregate: "completion" }),
+      ...(!fields.length && !base.aggregate && view.aggregate === "completion" && { aggregate: undefined }),
+    });
+  }
   function update(patch: Partial<WorkView>) {
     const next = { ...view, ...patch };
     if (next.sliceBy !== view.sliceBy) setSlice(undefined);
@@ -163,15 +208,24 @@ export function useWork(
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [selected, select] = useState<string[]>([]);
-  const [collapsed, collapse] = useState<string[]>([]);
-  const canEdit = !!goal.canEdit && goal.state === "active";
-  if (useInputsChanged(key, group, view.layout, view.scope, view.query, view.filters, slice)) {
-    select([]);
-    collapse([]);
+  const [positions] = useState<GridMemory>(() => new Map());
+  const [folds, setFolds] = useState(() => new Map<string, string[]>());
+  // A temporary search should not destroy the user's outline.
+  const outlineKey = JSON.stringify([key, view.layout, levels, group, !!view.query.trim()]);
+  const collapsed = folds.get(outlineKey) ?? [];
+  function collapse(keys: string[]) {
+    setFolds((old) => new Map(old).set(outlineKey, keys));
+    if (keys.length > collapsed.length) select([]);
   }
+  const viewportKey = positionKey(view, key, levels, slice);
+  const canEdit = !!goal.canEdit && goal.state === "active";
+  if (useInputsChanged(viewportKey, view.layout, group)) select([]);
   if (useInputsChanged(key)) setSlice(undefined);
   async function run(action: () => Promise<void>) {
-    if (running.current) return false;
+    if (running.current) {
+      setError(t("projects.plan.saving"));
+      return false;
+    }
     running.current = true;
     setBusy(true);
     notify(undefined);
@@ -311,7 +365,37 @@ export function useWork(
       }
     });
   }
-  function paste(targets: ProjectItem[], fields: string[], text: string, areas: GridArea[]) {
+  function move(ids: string[], path: GroupPath, before: string | null | undefined) {
+    const parent = path.find(([field]) => field === "parentTask");
+    if (parent?.[1] && ids.some((id) => !model.canParent(id, parent[1]))) return;
+    if (path.length <= 1) {
+      const [field, value] = path[0] ?? ["", ""];
+      return change(ids, field, value ? [value] : [], before);
+    }
+    const byId = new Map(tasks.map((item) => [item.id, item]));
+    if (ids.some((id) => !byId.has(id))) return;
+    const changes = path.filter(([field, value]) =>
+      ids.some((id) => (model.values(byId.get(id)!, field)[0] ?? "") !== value),
+    );
+    // A Tasks reassignment cannot be committed atomically with project fields.
+    if (changes.some(([field]) => field === "owner")) {
+      if (changes.length > 1) return setError(label("reassignFirst"));
+      return change(ids, "owner", [changes[0][1]], before);
+    }
+    if (before === undefined && !changes.length) return;
+    let next = changeRows(work, ordered, ids, "", [], before);
+    for (const [field, value] of changes) {
+      next = changeRows(
+        next,
+        next.rows.map((row) => row.taskId),
+        ids,
+        field,
+        value ? [value] : [],
+      );
+    }
+    return write(next);
+  }
+  function paste(targets: ProjectItem[], fields: string[], text: string, areas: GridArea[], groups: readonly number[]) {
     const grid = parseGrid(text);
     if (!grid) return setError(label("rangeLimit"));
     const size = grid[0].length;
@@ -327,6 +411,8 @@ export function useWork(
       const height = Math.max(grid.length, bottom - top + 1);
       const width = Math.max(size, right - left + 1);
       if (changes.length + height * width > 500) return setError(label("rangeLimit"));
+      if (top + height <= targets.length && groups[top] !== groups[top + height - 1])
+        return setError(label("groupBoundary"));
       if (height % grid.length || width % size) return setError(label("pasteError"));
       for (let row = 0; row < height; row++) {
         const target = targets[top + row];
@@ -409,11 +495,14 @@ export function useWork(
       notify({ text: item.title, taskId: item.id });
     }
   }
-  function create(title: string, destination: string, before?: string, parent?: string, lane?: string) {
+  function create(title: string, destination: string | GroupPath, before?: string, parent?: string, lane?: string) {
     return run(async () => {
       if (!goal.scheduleId) throw new Error(label("sharedOnly"));
       const defaults = defaultsForView();
-      if (group && group !== "state") defaults.set(group, destination);
+      const path = typeof destination === "string" ? [[group, destination]] : destination;
+      for (const [field, value] of path) {
+        if (field && field !== "state") defaults.set(field, value);
+      }
       if (parent) defaults.set("parentTask", parent);
       if (lane !== undefined && view.swimlane) defaults.set(view.swimlane, lane);
       const item = await createProjectTask(title, goal.scheduleId, defaults.get("owner") ?? "", false);
@@ -445,6 +534,10 @@ export function useWork(
     model,
     view,
     group,
+    levels,
+    groupLimit:
+      levels.length >= maxWorkGroupLevels ? t("projects.work.groupLimit", { count: maxWorkGroupLevels }) : undefined,
+    setGroups,
     local,
     label,
     drafts,
@@ -467,11 +560,14 @@ export function useWork(
     select,
     collapsed,
     collapse,
+    positions,
+    viewportKey,
     update,
     setView,
     write,
     personal,
     change,
+    move,
     edit,
     create,
     paste,
