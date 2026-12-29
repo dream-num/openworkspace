@@ -121,6 +121,11 @@
     justify-self: start;
   }
 }
+.og-sample-menu-popup {
+  box-sizing: border-box;
+  max-inline-size: var(--available-width);
+  overflow-wrap: anywhere;
+}
 .og-sample-menu.ow-ui-menu-trigger {
   display: inline-flex;
   align-items: center;

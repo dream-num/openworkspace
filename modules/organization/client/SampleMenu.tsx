@@ -38,6 +38,7 @@ export default function SampleMenu({ team }: { team: StarterPackTeam }) {
   const label = t("organization.demo.explore");
   return (
     <Menu
+      className="og-sample-menu-popup"
       triggerClassName="og-sample-menu"
       triggerLabel={label}
       trigger={

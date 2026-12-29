@@ -1341,9 +1341,9 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     await page.goto(server.link);
     await makeAdministrator(page);
     await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
-    await page.getByLabel("Pack language").selectOption("fr-FR");
+    await page.getByLabel("Pack language").selectOption("pt-BR");
     const pack = STARTER_PACKS.find((item) => item.id === "small-team")!;
-    const story = starterTeamScenario(pack, await loadStarterPackLanguage("fr-FR"));
+    const story = starterTeamScenario(pack, await loadStarterPackLanguage("pt-BR"));
     await expect(page.locator(".og-team-message")).toContainText([story.question]);
     const call = capabilityCaller(page, server.origin);
     await call("admin.featureSuites.set", { suiteId: "projects.core", enabled: false });
@@ -1355,13 +1355,17 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     const { resources } = packs.find((item) => item.id === pack.id)!.applied!;
     expect(resources.team!.projectId).toBeUndefined();
     expect(resources.team!.caseSpaceIds).toHaveLength(2);
-    expect(resources.team!.locale).toBe("fr-FR");
+    expect(resources.team!.locale).toBe("pt-BR");
     expect(resources.team!.inbox?.name).toBe(story.inbox.name);
     await expect(page.locator(".ch-poll-card")).toContainText(story.poll.question);
+    const desktop = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: 844 });
     await page.getByRole("button", { name: "Explore sample" }).click();
     await expect(page.getByRole("menuitem", { name: "All projects" })).toHaveCount(0);
     await expect(page.getByRole("menuitem", { name: resources.team!.inbox!.name })).toBeVisible();
+    await expect(page.getByRole("menu")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
+    await page.setViewportSize(desktop);
     expect(resources.team!.inbox?.topics).toHaveLength(4);
     const activity = async () =>
       (
