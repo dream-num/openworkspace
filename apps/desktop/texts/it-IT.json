@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} non ha potuto rispondere: {words}",
   "copilot.computer.wrong.signedOut": "{name} è disconnesso. Prima accedi da quel computer.",
   "copilot.computer.wrong.silent": "{name} ha terminato senza rispondere, come può accadere dopo un passaggio non consentito. Ripeti la domanda o consenti il passaggio.",
+  "copilot.computer.wrong.slow": "{name} non ha ancora risposto. Il primo avvio può richiedere alcuni minuti. Riprova.",
   "copilot.computer.wrong.tooLong": "{name} ha impiegato troppo tempo ed è stato interrotto.",
   "copilot.computer.wrong.tooMuch": "La risposta di {name} era troppo lunga per essere mostrata, quindi è stato interrotto.",
   "copilot.computer.wrong.unfit": "Questa versione di {name} funziona in un modo che Open Workspace non conosce. Aggiorna entrambi, poi riprova.",

@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} は回答できませんでした：{words}",
   "copilot.computer.wrong.signedOut": "{name} からログアウトしています。先にそのパソコンでログインしてください。",
   "copilot.computer.wrong.silent": "{name} は回答せずに終了しました。許可されなかった手順があると、このようになることがあります。もう一度質問するか、その手順を許可してください。",
+  "copilot.computer.wrong.slow": "{name} からまだ応答がありません。初回の起動には数分かかることがあります。もう一度お試しください。",
   "copilot.computer.wrong.tooLong": "{name} の処理に時間がかかりすぎたため、停止しました。",
   "copilot.computer.wrong.tooMuch": "{name} の回答が表示できる長さを超えたため、停止しました。",
   "copilot.computer.wrong.unfit": "このバージョンの {name} の動作には Open Workspace が対応していません。両方を更新してから、もう一度お試しください。",

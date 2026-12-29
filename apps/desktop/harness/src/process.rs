@@ -172,6 +172,9 @@ fn quiet(command: &mut Command) {
     );
 }
 
+#[cfg(windows)]
+pub use windows::terminal_now;
+
 /// A program that runs. It and what it started end with this value.
 pub struct Tree {
     pub child: Child,
@@ -669,15 +672,62 @@ mod unix {
 
 #[cfg(windows)]
 mod windows {
-    use std::{os::windows::io::AsRawHandle, process::Child, ptr};
+    use std::{
+        ffi::OsString,
+        os::windows::{ffi::OsStringExt, io::AsRawHandle},
+        process::Child,
+        ptr, slice,
+    };
     use windows_sys::Win32::{
         Foundation::{CloseHandle, HANDLE},
-        System::JobObjects::{
-            AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-            JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
-            SetInformationJobObject, TerminateJobObject,
+        Security::{TOKEN_DUPLICATE, TOKEN_QUERY},
+        System::{
+            Environment::{CreateEnvironmentBlock, DestroyEnvironmentBlock},
+            JobObjects::{
+                AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+                JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+                SetInformationJobObject, TerminateJobObject,
+            },
+            Threading::{GetCurrentProcess, OpenProcessToken},
         },
     };
+
+    /// What the system gives to a terminal of this person that is opened now. Nothing where it does not say it.
+    pub fn terminal_now() -> Vec<(OsString, OsString)> {
+        let mut said = vec![];
+        // SAFETY: the block is read before it is given back. It is one text after the other, each with a zero at its
+        // end, and an empty one after the last.
+        unsafe {
+            let (mut person, mut block) = (ptr::null_mut(), ptr::null_mut());
+            if OpenProcessToken(
+                GetCurrentProcess(),
+                TOKEN_QUERY | TOKEN_DUPLICATE,
+                &mut person,
+            ) == 0
+            {
+                return said;
+            }
+            let is_there = CreateEnvironmentBlock(&mut block, person, 0) != 0;
+            CloseHandle(person);
+            if !is_there {
+                return said;
+            }
+            let mut at: *const u16 = block.cast();
+            while *at != 0 {
+                let long = (0..).take_while(|next| *at.add(*next) != 0).count();
+                let one = slice::from_raw_parts(at, long);
+                at = at.add(long + 1);
+                // The name of a drive's own folder begins with the sign itself.
+                let ends = one.iter().skip(1).position(|unit| *unit == u16::from(b'='));
+                if let Some(ends) = ends.filter(|_| one[0] != u16::from(b'=')) {
+                    let (name, value) = (&one[..=ends], &one[ends + 2..]);
+                    said.push((OsString::from_wide(name), OsString::from_wide(value)));
+                }
+            }
+            DestroyEnvironmentBlock(block);
+        }
+        said
+    }
 
     /// What holds a program and all it starts. Windows ends them with it, also when this client ends by force.
     pub struct Job(HANDLE);
@@ -710,6 +760,25 @@ mod windows {
         fn drop(&mut self) {
             // SAFETY: as above, and it is closed once.
             unsafe { CloseHandle(self.0) };
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::super::*;
+
+        #[test]
+        fn a_terminal_that_is_opened_now_is_known() {
+            let said = terminal_now();
+            let of = |asked: &str| {
+                let mut all = said.iter();
+                all.find_map(|(name, value)| name.eq_ignore_ascii_case(asked).then_some(value))
+            };
+            assert!(std::path::Path::new(of("USERPROFILE").unwrap()).is_dir());
+            let path: Vec<_> = std::env::split_paths(of("PATH").unwrap()).collect();
+            let system = std::env::var_os("SYSTEMROOT").unwrap();
+            assert!(path.iter().any(|place| place.starts_with(&system)));
+            assert!(said.iter().all(|(name, _)| !name.is_empty()));
         }
     }
 }

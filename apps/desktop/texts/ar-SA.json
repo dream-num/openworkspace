@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "تعذّر على {name} الإجابة: {words}",
   "copilot.computer.wrong.signedOut": "تم تسجيل الخروج من {name}. سجّل الدخول إليه على الكمبيوتر أولًا.",
   "copilot.computer.wrong.silent": "انتهى {name} دون أن يجيب، وقد يحدث ذلك بعد خطوة لم يُسمح بها. اطرح السؤال مجددًا أو اسمح بالخطوة.",
+  "copilot.computer.wrong.slow": "لم يستجب {name} بعد. قد يستغرق تشغيله لأول مرة بضع دقائق. حاوِل مجددًا.",
   "copilot.computer.wrong.tooLong": "استغرق {name} وقتًا طويلًا فتم إيقافه.",
   "copilot.computer.wrong.tooMuch": "تجاوزت إجابة {name} ما يمكن عرضه فتم إيقافه.",
   "copilot.computer.wrong.unfit": "يعمل هذا الإصدار من {name} بطريقة لا يعرفها Open Workspace. حدّث كليهما ثم حاوِل مجددًا.",

@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "Agent {name} nemohol odpovedať: {words}",
   "copilot.computer.wrong.signedOut": "Nie ste prihlásení do {name}. Najprv sa prihláste v danom počítači.",
   "copilot.computer.wrong.silent": "Agent {name} skončil bez odpovede. Môže sa to stať, ak niektorý krok nebol povolený. Opýtajte sa znova alebo krok povoľte.",
+  "copilot.computer.wrong.slow": "{name} zatiaľ neodpovedá. Prvé spustenie môže trvať niekoľko minút. Skúste to znova.",
   "copilot.computer.wrong.tooLong": "Agentovi {name} to trvalo príliš dlho, preto bol zastavený.",
   "copilot.computer.wrong.tooMuch": "Odpoveď agenta {name} je na zobrazenie príliš dlhá, preto bol zastavený.",
   "copilot.computer.wrong.unfit": "Táto verzia {name} pracuje spôsobom, ktorý Open Workspace nepozná. Aktualizujte oba programy a skúste to znova.",

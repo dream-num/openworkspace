@@ -861,6 +861,7 @@ pub fn says(kind: Kind, why: &Why, language: Language) -> SharedString {
         Why::Problem(Problem::Busy) => "busy",
         Why::Problem(Problem::Folder) => "folder",
         Why::Problem(Problem::Unfit) | Why::Reason(Reason::Unfit) => "unfit",
+        Why::Problem(Problem::Slow) => "slow",
         Why::Problem(Problem::Loose) => "loose",
         Why::Reason(Reason::Limit) => "limit",
         Why::Reason(Reason::Unreachable) => "unreachable",

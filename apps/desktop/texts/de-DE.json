@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} konnte nicht antworten: {words}",
   "copilot.computer.wrong.signedOut": "{name} ist abgemeldet. Melden Sie sich zuerst auf dem Computer an.",
   "copilot.computer.wrong.silent": "{name} hat ohne Antwort aufgehört, etwa nach einem nicht erlaubten Schritt. Fragen Sie erneut oder erlauben Sie den Schritt.",
+  "copilot.computer.wrong.slow": "{name} hat noch nicht geantwortet. Der erste Start kann einige Minuten dauern. Versuchen Sie es erneut.",
   "copilot.computer.wrong.tooLong": "{name} hat zu lange gebraucht und wurde angehalten.",
   "copilot.computer.wrong.tooMuch": "Die Antwort von {name} war zu lang für die Anzeige. Der Vorgang wurde angehalten.",
   "copilot.computer.wrong.unfit": "Diese Version von {name} arbeitet auf eine Weise, die Open Workspace nicht kennt. Aktualisieren Sie beide und versuchen Sie es dann erneut.",

@@ -194,7 +194,8 @@ impl Connect {
             if program.stopped() {
                 return Found::Barred("copilot.device.blocked.stopped", program.version);
             }
-            let is_new = !program.trusted();
+            // An old one is to be updated, and no administrator is asked for it.
+            let is_new = !program.trusted() && !program.is_old();
             let own = means.place.join("probe").join(kind.id());
             match probe(&program, &own, terminal) {
                 Ok(found) if !found.signed_in => Found::SignedOut,

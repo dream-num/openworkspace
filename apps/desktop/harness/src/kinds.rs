@@ -89,7 +89,8 @@ impl Kind {
                 "Claude Code",
                 "claude",
                 "claude auth login",
-                &[2, 1],
+                // The first that says whether somebody is signed in.
+                &[2, 1, 41],
                 &[],
             ),
             Self::Antigravity => speaks(
@@ -254,11 +255,16 @@ impl Kind {
     /// Every newer Codex counts as tried: whether its sandbox holds is tried on this very computer each time it is
     /// looked at. The rules of the other two are only known from the versions somebody looked at.
     pub(crate) fn knows(self, version: &str) -> bool {
-        match self {
-            Self::Claude => version.starts_with("2.1."),
-            Self::Antigravity => version.starts_with("1.6."),
-            _ => find::order(version).as_slice() >= self.about().since,
-        }
+        !self.is_past(version)
+            && match self {
+                Self::Claude => version.starts_with("2.1."),
+                Self::Antigravity => version.starts_with("1.6."),
+                _ => true,
+            }
+    }
+    /// Whether a version is older than the first that this client can speak with.
+    pub(crate) fn is_past(self, version: &str) -> bool {
+        find::order(version).as_slice() < self.about().since
     }
 }
 
@@ -285,5 +291,9 @@ mod tests {
         assert!(Kind::Gemini.knows("0.74.1") && !Kind::Gemini.knows("0.9.9"));
         assert!(Kind::Copilot.knows("1.0.129") && !Kind::Copilot.knows("1.0.12"));
         assert!(Kind::Cursor.knows("2026.12.23-5a1b2c3"));
+        assert!(Kind::Claude.knows("2.1.41") && !Kind::Claude.knows("2.1.22"));
+        // One that is newer than what was tried is not known either, and is not told to be updated.
+        assert!(Kind::Claude.is_past("2.1.22") && !Kind::Claude.is_past("3.0.1"));
+        assert!(!Kind::Claude.knows("3.0.1") && !Kind::Antigravity.knows("2.0.0"));
     }
 }

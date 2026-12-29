@@ -60,6 +60,7 @@
   "copilot.computer.wrong.said": "{name}无法回答：{words}",
   "copilot.computer.wrong.signedOut": "{name}没有登录，请先在那台电脑上登录。",
   "copilot.computer.wrong.silent": "{name}没有给出回答就结束了，某个步骤没有获准时可能会这样。请重新提问，或允许该步骤。",
+  "copilot.computer.wrong.slow": "{name}还没有回应。第一次启动可能需要几分钟，请重试。",
   "copilot.computer.wrong.tooLong": "{name}用时过长，已停止。",
   "copilot.computer.wrong.tooMuch": "{name}的回答超出可显示的长度，已停止。",
   "copilot.computer.wrong.unfit": "这个版本的{name}的工作方式 Open Workspace 还不支持。请更新两者后重试。",

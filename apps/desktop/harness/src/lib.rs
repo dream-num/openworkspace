@@ -57,6 +57,8 @@ pub enum Problem {
     Folder,
     /// It answered otherwise than its protocol says.
     Unfit,
+    /// It started and said nothing in time, as it may the first time after an installation.
+    Slow,
     /// It cannot be held to less than it may in the person's own terminal: its sandbox does not close other folders to
     /// it on this computer, or this client does not know how.
     Loose,

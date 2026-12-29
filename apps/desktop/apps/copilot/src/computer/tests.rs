@@ -167,6 +167,7 @@ fn every_end_is_said_in_words_of_the_person() {
         Why::Problem(Problem::Busy),
         Why::Problem(Problem::Folder),
         Why::Problem(Problem::Unfit),
+        Why::Problem(Problem::Slow),
         Why::Problem(Problem::Loose),
         Why::Reason(Reason::Limit),
         Why::Reason(Reason::Unreachable),

@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} نتوانست پاسخ دهد: {words}",
   "copilot.computer.wrong.signedOut": "{name} از حساب خارج شده است. ابتدا در همان رایانه وارد شوید.",
   "copilot.computer.wrong.silent": "{name} بدون پاسخ پایان یافت. ممکن است پس از گامی که اجازه داده نشده چنین شود. دوباره بپرسید یا آن گام را مجاز کنید.",
+  "copilot.computer.wrong.slow": "{name} هنوز پاسخی نداده است. نخستین اجرا ممکن است چند دقیقه طول بکشد. دوباره امتحان کنید.",
   "copilot.computer.wrong.tooLong": "{name} بیش از حد طول کشید و متوقف شد.",
   "copilot.computer.wrong.tooMuch": "پاسخ {name} طولانی‌تر از حد قابل نمایش بود و متوقف شد.",
   "copilot.computer.wrong.unfit": "Open Workspace با شیوهٔ کار این نسخه از {name} آشنا نیست. هر دو را به‌روز کنید و دوباره امتحان کنید.",

@@ -126,6 +126,10 @@ fn answers(line: &Value, id: &str) -> bool {
 }
 
 pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Problem> {
+    // It would take the question whether somebody is signed in for a prompt, and wait.
+    if program.is_old() {
+        return Err(Problem::Unfit);
+    }
     let own = real(own)?;
     let (mut status, talks) = match terminal {
         true => (free(program, &own), talks_free(program, &own)),
@@ -138,7 +142,7 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
         .is_some_and(|said| said["loggedIn"] == json!(true));
     let claude = Asked::start(talks)?;
     claude.write(&control("hello", json!({ "subtype": "initialize" })));
-    let answer = claude.wait(|line| answers(line, "hello"), Duration::from_secs(45))?;
+    let answer = claude.wait(|line| answers(line, "hello"), drive::START)?;
     let answer = &answer["response"];
     if answer["subtype"] != "success" {
         return Err(Problem::Unfit);

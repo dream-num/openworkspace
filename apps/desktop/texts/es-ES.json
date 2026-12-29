@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} no ha podido responder: {words}",
   "copilot.computer.wrong.signedOut": "{name} no tiene la sesión iniciada. Iníciala primero en el ordenador.",
   "copilot.computer.wrong.silent": "{name} ha terminado sin responder, algo que puede ocurrir cuando no se permite un paso. Vuelve a preguntar o permite el paso.",
+  "copilot.computer.wrong.slow": "{name} aún no ha respondido. El primer inicio puede tardar unos minutos. Vuelve a intentarlo.",
   "copilot.computer.wrong.tooLong": "{name} ha tardado demasiado y se ha detenido.",
   "copilot.computer.wrong.tooMuch": "La respuesta de {name} es demasiado larga para mostrarla, así que se ha detenido.",
   "copilot.computer.wrong.unfit": "Open Workspace no reconoce la forma de funcionar de esta versión de {name}. Actualiza ambos y vuelve a intentarlo.",

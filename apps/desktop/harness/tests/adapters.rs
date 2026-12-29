@@ -1153,7 +1153,7 @@ fn in_the_terminal_nothing_is_tried_of_what_holds_a_program() {
     for kind in Kind::ALL {
         let place = Place::new();
         // One whose sandbox leaks, and in a version that nobody tried.
-        for (manner, version) in [("leaks", "0.0.1"), ("well", "9000.1.0")] {
+        for (manner, version) in [("leaks", "9000.0.1"), ("well", "9000.1.0")] {
             let about = probe(&of_version(kind, manner, version), &place.at("own"), true).unwrap();
             assert!(about.signed_in && about.models[0].preset);
             assert_eq!(about.can, ows_harness::Can::default());
@@ -1186,6 +1186,20 @@ fn in_the_terminal_nothing_is_tried_of_what_holds_a_program() {
             let without = probe(&pretended(kind, "without-tools"), &place.at("own"), true);
             assert_eq!(without.err(), Some(Problem::Unfit));
         }
+    }
+}
+
+#[test]
+fn one_that_is_too_old_to_be_asked_is_to_be_updated() {
+    let place = Place::new();
+    for terminal in [true, false] {
+        let old = of_version(Kind::Claude, "well", "2.1.22");
+        assert!(old.is_old());
+        let said = probe(&old, &place.at("own"), terminal);
+        assert_eq!(said.err(), Some(Problem::Unfit));
+        let newer = of_version(Kind::Claude, "well", "3.0.1");
+        assert!(!newer.is_old() && !newer.trusted());
+        assert!(probe(&newer, &place.at("own"), terminal).unwrap().signed_in);
     }
 }
 

@@ -4,7 +4,7 @@
 use crate::{Kind, process, work::Ruling};
 use std::{
     collections::HashSet,
-    ffi::OsString,
+    ffi::{OsStr, OsString},
     fs,
     path::{Path, PathBuf},
     process::Command,
@@ -53,6 +53,10 @@ impl Program {
     pub fn tried(&self) -> bool {
         self.kind.knows(&self.version)
     }
+    /// Whether it has to be updated before it can work here.
+    pub fn is_old(&self) -> bool {
+        self.kind.is_past(&self.version)
+    }
     /// Under what an administrator says of versions now.
     pub fn under(mut self, rulings: &[Ruling]) -> Self {
         self.ruled = Ruling::on(rulings, self.kind, &self.version);
@@ -86,6 +90,26 @@ impl Around {
     pub fn agent(&self) -> Option<&OsString> {
         let mut said = self.said.iter();
         said.find_map(|(name, value)| (*name == AGENT).then_some(value))
+    }
+
+    /// One variable of the person's terminal.
+    fn has(&mut self, name: OsString, value: OsString) {
+        if is_named(&name, "PATH") {
+            self.path = std::env::split_paths(&value).collect();
+        }
+        if let Some(name) = ASKED.iter().find(|asked| is_named(&name, asked)) {
+            self.said.retain(|(known, _)| known != name);
+            self.said.push((name, value.clone()));
+        }
+        self.whole.push((name, value));
+    }
+}
+/// Windows writes a name as somebody once did: its own `PATH` is `Path`.
+fn is_named(name: &OsStr, asked: &str) -> bool {
+    if cfg!(windows) {
+        name.eq_ignore_ascii_case(asked)
+    } else {
+        name == asked
     }
 }
 
@@ -162,10 +186,15 @@ fn files(place: &Path, command: &str) -> Vec<PathBuf> {
         .collect()
 }
 
+/// How long a program may take to say its version. The first start after an installation is the slow one: Windows looks
+/// through a file of 300 MB for viruses, and some unpack themselves. On a busy computer goose was seen to take 10
+/// seconds, Copilot 34, Antigravity 39 and Cursor 54. One that is ended before begins again each time and is never found.
+const FIRST_START: Duration = Duration::from_secs(90);
+
 fn version(kind: Kind, path: &Path, around: &Around) -> Option<String> {
     let mut command = process::command(path, around);
     command.arg("--version");
-    let said = process::answer(command, Duration::from_secs(15))?;
+    let said = process::answer(command, FIRST_START)?;
     is_of(kind, &said).then(|| numbered(&said)).flatten()
 }
 /// Whether an answer is of this program. An older one that runs a command on many computers is called `dsh` as well, and
@@ -211,6 +240,20 @@ fn around() -> Around {
             read_shell(&said, &mut around);
         }
     }
+    #[cfg(windows)]
+    {
+        // This client has what was set when it was started, which may be days ago. A program that was installed since
+        // is only where a terminal looks that is opened now.
+        let before = std::mem::take(&mut around.path);
+        for (name, value) in process::terminal_now() {
+            around.has(name, value);
+        }
+        let more = before
+            .into_iter()
+            .filter(|place| !around.path.contains(place));
+        let more: Vec<_> = more.collect();
+        around.path.extend(more);
+    }
     around.path.retain(|place| place.is_absolute());
     around
 }
@@ -237,14 +280,7 @@ fn read_shell(said: &str, around: &mut Around) {
         if name.is_empty() || value.is_empty() || SHELLS.contains(&name) {
             continue;
         }
-        if name == "PATH" {
-            around.path = std::env::split_paths(value).collect();
-        }
-        if let Some(name) = ASKED.iter().find(|asked| **asked == name) {
-            around.said.retain(|(known, _)| known != name);
-            around.said.push((name, value.into()));
-        }
-        around.whole.push((name.into(), value.into()));
+        around.has(name.into(), value.into());
     }
 }
 
@@ -304,7 +340,13 @@ fn places(path: &[PathBuf]) -> Vec<PathBuf> {
         under(folder("APPDATA"), &["npm"]);
         under(
             folder("LOCALAPPDATA"),
-            &["pnpm", r"Microsoft\WindowsApps", r"Microsoft\WinGet\Links"],
+            &[
+                "pnpm",
+                r"Microsoft\WindowsApps",
+                r"Microsoft\WinGet\Links",
+                // The app of DeepSeek Harness brings the command along, and puts it on the PATH only when it is asked to.
+                r"Programs\DeepSeek Harness\resources\runtime\cli\bin",
+            ],
         );
         return places;
     }
@@ -324,7 +366,7 @@ fn places(path: &[PathBuf]) -> Vec<PathBuf> {
     );
     places.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
     if cfg!(target_os = "macos") {
-        // The app of DeepSeek Harness brings the command along, and puts it on the PATH only when it is asked to.
+        // As on Windows.
         let inside = "Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin";
         places.push(Path::new("/").join(inside));
         places.extend(home().map(|home| home.join(inside)));

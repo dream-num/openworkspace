@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} tidak dapat menjawab: {words}",
   "copilot.computer.wrong.signedOut": "{name} belum login. Login terlebih dahulu di komputer tersebut.",
   "copilot.computer.wrong.silent": "{name} berakhir tanpa jawaban. Ini bisa terjadi setelah ada langkah yang tidak diizinkan. Tanyakan lagi, atau izinkan langkahnya.",
+  "copilot.computer.wrong.slow": "{name} belum menjawab. Saat pertama kali dijalankan, prosesnya bisa memakan waktu beberapa menit. Coba lagi.",
   "copilot.computer.wrong.tooLong": "{name} terlalu lama, jadi dihentikan.",
   "copilot.computer.wrong.tooMuch": "Jawaban {name} terlalu panjang untuk ditampilkan, jadi dihentikan.",
   "copilot.computer.wrong.unfit": "Versi {name} ini bekerja dengan cara yang belum didukung Open Workspace. Perbarui keduanya, lalu coba lagi.",

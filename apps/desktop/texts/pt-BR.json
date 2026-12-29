@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} não conseguiu responder: {words}",
   "copilot.computer.wrong.signedOut": "{name} está sem login. Faça login primeiro no computador.",
   "copilot.computer.wrong.silent": "{name} terminou sem responder, o que pode acontecer quando uma etapa não é permitida. Pergunte de novo ou permita a etapa.",
+  "copilot.computer.wrong.slow": "{name} ainda não respondeu. A primeira inicialização pode levar alguns minutos. Tente novamente.",
   "copilot.computer.wrong.tooLong": "{name} demorou demais e foi interrompido.",
   "copilot.computer.wrong.tooMuch": "A resposta de {name} é longa demais para ser exibida e foi interrompida.",
   "copilot.computer.wrong.unfit": "O Open Workspace não reconhece o modo de funcionamento desta versão de {name}. Atualize os dois e tente novamente.",

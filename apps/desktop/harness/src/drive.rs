@@ -820,6 +820,10 @@ pub fn reason(words: &str) -> Reason {
     }
 }
 
+/// How long a program may take to answer before any task. On a busy Windows some were seen to need most of a minute for
+/// the first start after their installation.
+pub const START: Duration = Duration::from_secs(90);
+
 /// A short exchange before any task: a question and its answer, over the same kind of lines.
 pub struct Asked {
     write: Sender<String>,
@@ -850,7 +854,11 @@ impl Asked {
         let until = Instant::now() + limit;
         loop {
             let left = until.saturating_duration_since(Instant::now());
-            match self.heard.recv_timeout(left).map_err(|_| Problem::Unfit)? {
+            let order = self.heard.recv_timeout(left).map_err(|why| match why {
+                RecvTimeoutError::Timeout => Problem::Slow,
+                RecvTimeoutError::Disconnected => Problem::Unfit,
+            })?;
+            match order {
                 Order::Line(line) if is(&line) => return Ok(line),
                 Order::Line(_) | Order::Noise => {}
                 Order::Closed => {
@@ -874,7 +882,7 @@ impl Asked {
     ) -> Result<Result<Value, Value>, Problem> {
         self.write(&request(id, method, params));
         let answers = |line: &Value| line["id"] == id && line.get("method").is_none();
-        let mut answer = self.wait(answers, Duration::from_secs(45))?;
+        let mut answer = self.wait(answers, START)?;
         Ok(match answer.get_mut("error") {
             Some(error) => Err(error.take()),
             None => Ok(answer["result"].take()),
@@ -910,6 +918,27 @@ pub fn write_own(path: &std::path::Path, text: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_that_only_starts_slowly_is_not_taken_for_one_that_does_not_fit() {
+        // Both wait for a line and say nothing.
+        let (waits, given) = if cfg!(windows) {
+            ("findstr", "x")
+        } else {
+            ("cat", "-")
+        };
+        let mut command = Command::new(waits);
+        command.arg(given);
+        let asked = Asked::start(command).unwrap();
+        let said = asked.wait(|_| true, Duration::from_millis(50));
+        assert_eq!(said.err(), Some(Problem::Slow));
+
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command.arg("--list");
+        let asked = Asked::start(command).unwrap();
+        let said = asked.wait(|_| false, START);
+        assert_eq!(said.err(), Some(Problem::Unfit));
+    }
 
     #[test]
     fn a_command_in_another_folder_says_which() {

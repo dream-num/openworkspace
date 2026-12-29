@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} 無法回答：{words}",
   "copilot.computer.wrong.signedOut": "{name} 已登出。請先在該部電腦上登入。",
   "copilot.computer.wrong.silent": "{name} 沒有回答便結束了。如某個步驟未獲允許，便可能出現此情況。請重新提問，或允許該步驟。",
+  "copilot.computer.wrong.slow": "{name} 尚未回應。首次啟動可能需要幾分鐘，請再試一次。",
   "copilot.computer.wrong.tooLong": "{name} 需時過長，已停止。",
   "copilot.computer.wrong.tooMuch": "{name} 的回答超出可顯示的長度，已停止。",
   "copilot.computer.wrong.unfit": "Open Workspace 不支援此版本 {name} 的運作方式。請更新兩者，然後再試一次。",

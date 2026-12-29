@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} n’a pas pu répondre : {words}",
   "copilot.computer.wrong.signedOut": "{name} est déconnecté. Connectez-vous-y d’abord sur l’ordinateur.",
   "copilot.computer.wrong.silent": "{name} s’est arrêté sans répondre, ce qui peut arriver quand une étape n’a pas été autorisée. Reposez la question ou autorisez l’étape.",
+  "copilot.computer.wrong.slow": "{name} n’a pas encore répondu. Le premier démarrage peut prendre quelques minutes. Réessayez.",
   "copilot.computer.wrong.tooLong": "{name} a mis trop de temps et a été arrêté.",
   "copilot.computer.wrong.tooMuch": "La réponse de {name} était trop longue pour être affichée. Il a été arrêté.",
   "copilot.computer.wrong.unfit": "Cette version de {name} fonctionne d’une façon qu’Open Workspace ne connaît pas. Mettez les deux à jour, puis réessayez.",

@@ -60,6 +60,7 @@
   "copilot.computer.wrong.said": "{name} could not answer: {words}",
   "copilot.computer.wrong.signedOut": "{name} is signed out. Sign in to it on the computer first.",
   "copilot.computer.wrong.silent": "{name} ended without an answer, as it may after a step that was not allowed. Ask again, or allow the step.",
+  "copilot.computer.wrong.slow": "{name} has not answered yet. Its first start can take a few minutes. Try again.",
   "copilot.computer.wrong.tooLong": "{name} took too long, so it was stopped.",
   "copilot.computer.wrong.tooMuch": "{name} answered more than can be shown, so it was stopped.",
   "copilot.computer.wrong.unfit": "This version of {name} works in a way Open Workspace does not know. Update both, then try again.",

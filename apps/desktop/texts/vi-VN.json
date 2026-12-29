@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "{name} không trả lời được: {words}",
   "copilot.computer.wrong.signedOut": "{name} đã đăng xuất. Trước tiên, hãy đăng nhập trên máy tính đó.",
   "copilot.computer.wrong.silent": "{name} kết thúc mà không trả lời. Điều này có thể xảy ra sau một bước không được cho phép. Hãy hỏi lại hoặc cho phép bước đó.",
+  "copilot.computer.wrong.slow": "{name} chưa phản hồi. Lần khởi động đầu tiên có thể mất vài phút. Hãy thử lại.",
   "copilot.computer.wrong.tooLong": "{name} mất quá nhiều thời gian nên đã bị dừng.",
   "copilot.computer.wrong.tooMuch": "Câu trả lời của {name} dài hơn mức có thể hiển thị nên đã bị dừng.",
   "copilot.computer.wrong.unfit": "Phiên bản {name} này hoạt động theo cách Open Workspace chưa hỗ trợ. Hãy cập nhật cả hai rồi thử lại.",

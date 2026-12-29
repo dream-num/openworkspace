@@ -181,6 +181,7 @@
   "copilot.computer.wrong.said": "Агент {name} не смог ответить: {words}",
   "copilot.computer.wrong.signedOut": "Не выполнен вход в {name}. Сначала войдите на том компьютере.",
   "copilot.computer.wrong.silent": "Агент {name} завершил работу без ответа. Так бывает, если какой-то шаг не был разрешён. Спросите снова или разрешите этот шаг.",
+  "copilot.computer.wrong.slow": "{name} пока не отвечает. Первый запуск может занять несколько минут. Повторите попытку.",
   "copilot.computer.wrong.tooLong": "Агент {name} работал слишком долго и был остановлен.",
   "copilot.computer.wrong.tooMuch": "Ответ агента {name} слишком длинный для показа, поэтому агент остановлен.",
   "copilot.computer.wrong.unfit": "Эта версия {name} работает способом, который Open Workspace не поддерживает. Обновите обе программы и повторите попытку.",
