@@ -2289,6 +2289,8 @@ export default {
     "{computer} の {name} {version} は、このアプリでは未テストの新しいバージョンです。管理者がこのバージョンを許可すると回答できるようになります。",
   "copilot.device.blocked.signed_out":
     "{computer} の {name} はログアウトしています。そのパソコンでログインしてください。",
+  "copilot.device.blocked.no_key":
+    "{computer} の {name} には有効な API キーがありません。そのパソコンで追加してください。",
   "copilot.device.blocked.missing": "{name} は {computer} にインストールされていません。",
   "copilot.device.blocked.failed": "{computer} の {name} が起動しません。そのパソコンの設定で確認してください。",
   "copilot.device.blocked.organization": "組織は {name} が {computer} 本体でのみ回答することを許可しています。",

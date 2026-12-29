@@ -2344,6 +2344,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} a {computer} és una versió nova per a aquesta aplicació. Respondrà quan l’administrador permeti aquesta versió.",
   "copilot.device.blocked.signed_out": "{name} té la sessió tancada a {computer}. Inicia-la allà.",
+  "copilot.device.blocked.no_key": "{name} no té cap clau d’API vàlida a {computer}. Afegeix-n’hi una allà.",
   "copilot.device.blocked.missing": "{name} ja no està instal·lat a {computer}.",
   "copilot.device.blocked.failed": "{name} no s’inicia a {computer}. Comprova-ho allà a la configuració.",
   "copilot.device.blocked.organization": "La teva organització només permet que {name} respongui al mateix {computer}.",

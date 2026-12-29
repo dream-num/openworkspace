@@ -413,6 +413,7 @@ export default {
   "copilot.device.ask.fetch": "{name} در {device} می‌خواهد باز کند: {title}",
   "copilot.device.ask.other": "{name} در {device} از شما اجازه می‌خواهد: {title}",
   "copilot.device.problem.signed_out": "{name} در {device} از حساب خارج شده است. در همان رایانه وارد شوید.",
+  "copilot.device.problem.no_key": "{name} در {device} کلید API معتبری ندارد. ابتدا در همان رایانه یک کلید وارد کنید.",
   "copilot.device.problem.missing": "{name} دیگر در {device} نصب نیست.",
   "copilot.device.problem.failed": "{name} در {device} اجرا نمی‌شود. آن را در تنظیمات همان رایانه بررسی کنید.",
   "copilot.device.problem.stopped": "سازمان شما این نسخهٔ {name} را متوقف کرده است. آن را در {device} به‌روزرسانی کنید.",

@@ -451,6 +451,8 @@ export default {
   "copilot.device.ask.fetch": "{name} auf {device} möchte öffnen: {title}",
   "copilot.device.ask.other": "{name} auf {device} bittet um Ihre Erlaubnis: {title}",
   "copilot.device.problem.signed_out": "{name} ist auf {device} abgemeldet. Melden Sie sich dort an.",
+  "copilot.device.problem.no_key":
+    "{name} hat auf {device} keinen gültigen API-Schlüssel. Tragen Sie dort zuerst einen ein.",
   "copilot.device.problem.missing": "{name} ist auf {device} nicht mehr installiert.",
   "copilot.device.problem.failed": "{name} startet auf {device} nicht. Prüfen Sie es dort in den Einstellungen.",
   "copilot.device.problem.stopped":

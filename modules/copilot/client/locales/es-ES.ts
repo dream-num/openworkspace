@@ -2354,6 +2354,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} en {computer} es una versión nueva para esta aplicación. Responderá cuando tu administrador permita esta versión.",
   "copilot.device.blocked.signed_out": "{name} no tiene la sesión iniciada en {computer}. Iníciala allí.",
+  "copilot.device.blocked.no_key": "{name} no tiene una clave de API válida en {computer}. Añade una allí.",
   "copilot.device.blocked.missing": "{name} ya no está instalado en {computer}.",
   "copilot.device.blocked.failed": "{name} no se inicia en {computer}. Compruébalo allí en Ajustes.",
   "copilot.device.blocked.organization": "Tu organización solo permite que {name} responda en el propio {computer}.",

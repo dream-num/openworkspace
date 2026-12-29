@@ -2252,6 +2252,7 @@ export default {
   "copilot.device.blocked.untested":
     "‏{name} {version} على {computer} جديد على هذا التطبيق. سيجيب بعد أن يسمح المسؤول بهذا الإصدار.",
   "copilot.device.blocked.signed_out": "تم تسجيل الخروج من {name} على {computer}. سجّل الدخول من هناك.",
+  "copilot.device.blocked.no_key": "لا يوجد مفتاح API صالح في {name} على {computer}. أضف مفتاحًا هناك أولًا.",
   "copilot.device.blocked.missing": "لم يعد {name} مثبتًا على {computer}.",
   "copilot.device.blocked.failed": "لا يبدأ {name} على {computer}. تحقق منه في الإعدادات هناك.",
   "copilot.device.blocked.organization": "لا تسمح مؤسستك بأن يجيب {name} إلا على {computer} نفسه.",

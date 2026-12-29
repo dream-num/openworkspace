@@ -879,17 +879,20 @@ pub fn quiet_line(icon: &str, words: SharedString, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-/// How the person signs in to a program: with its own command, where this client sees nothing of it.
+/// How the person signs in to a program, or gives it their key: with its own command, where this client sees nothing of
+/// it.
 pub fn sign_in(kind: Kind, cx: &App) -> gpui::Div {
     let given = [("name", kind.name().into())];
+    let (wrong, how) = if kind.has_key() {
+        ("copilot.computer.noKey", "copilot.computer.putKey")
+    } else {
+        ("copilot.computer.signedOut", "copilot.computer.signIn")
+    };
     column()
         .w_full()
         .gap(px(8.))
-        .child(wrong_line(
-            cx.text_with("copilot.computer.signedOut", &given),
-            cx,
-        ))
-        .child(explains(cx.text_with("copilot.computer.signIn", &given), cx).text_size(px(13.)))
+        .child(wrong_line(cx.text_with(wrong, &given), cx))
+        .child(explains(cx.text_with(how, &given), cx).text_size(px(13.)))
         .child(copied("sign-in-command", kind.sign_in(), cx).max_w(px(360.)))
 }
 

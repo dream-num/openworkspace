@@ -13,6 +13,7 @@ import {
   deviceAsked,
   deviceChanged,
   heldAgents,
+  keyedAgents,
   readDeviceRule,
   ruledVersion,
   writeDeviceRule,
@@ -1077,7 +1078,10 @@ export function createDevices(options: DevicesOptions) {
       throw await refuse(context, "forbidden", "copilot.device.refused.rule");
     if (isStopped(device, allowed)) throw await refuse(context, "unavailable", "copilot.device.problem.stopped", named);
     if (!here && !online(device)) throw await refuse(context, "unavailable", "copilot.device.offline", named);
-    if (device.problem) throw await refuse(context, "unavailable", `copilot.device.problem.${device.problem}`, named);
+    if (device.problem) {
+      const problem = device.problem === "signed_out" && keyedAgents.includes(device.agent) ? "no_key" : device.problem;
+      throw await refuse(context, "unavailable", `copilot.device.problem.${problem}`, named);
+    }
     return allowed;
   }
 

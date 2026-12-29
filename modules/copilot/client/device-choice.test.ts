@@ -70,6 +70,9 @@ test("the page says first what is furthest from working", () => {
   assert.equal(obstacle({ ...device, online: false, remote: false }, allowed), "person");
   assert.equal(obstacle({ ...device, remote: false }, { ...allowed, remote: false }), "organization");
   assert.equal(obstacle({ ...device, remote: false, problem: "signed_out" }, allowed), "signed_out");
+  // One that has a key instead of a sign-in is not signed out.
+  assert.equal(obstacle({ ...device, agent: "deepseek", problem: "signed_out" }, allowed), "no_key");
+  assert.equal(obstacle({ ...device, agent: "deepseek", problem: "missing" }, allowed), "missing");
   assert.equal(obstacle({ ...device, problem: "missing", refused: true }, allowed), "refused");
   assert.equal(obstacle(device, undefined), "refused");
   assert.equal(obstacle({ ...device, stopped: true, untested: true, problem: "failed" }, allowed), "stopped");

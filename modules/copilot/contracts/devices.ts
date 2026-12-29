@@ -41,6 +41,7 @@ export const deviceAgents = [
   "droid",
   "kiro",
   "kilo",
+  "deepseek",
 ] as const;
 export type DeviceAgent = (typeof deviceAgents)[number];
 export const deviceAgentNames: Record<DeviceAgent, string> = {
@@ -59,9 +60,12 @@ export const deviceAgentNames: Record<DeviceAgent, string> = {
   droid: "Droid",
   kiro: "Kiro",
   kilo: "Kilo Code",
+  deepseek: "DeepSeek Harness",
 };
 /** The ones that can be held to reading or to one folder. Any other runs as in its person's own terminal, or not at all. */
 export const heldAgents: readonly DeviceAgent[] = ["codex", "claude", "antigravity"];
+/** The ones that have a key of the person's account instead of a sign-in. Their problem `signed_out` is a key that is missing or no longer valid. */
+export const keyedAgents: readonly DeviceAgent[] = ["deepseek"];
 
 /** The setting that opens it, for the organization. An empty list is off. */
 export const DEVICE_RULE = "copilot.devices.rule";

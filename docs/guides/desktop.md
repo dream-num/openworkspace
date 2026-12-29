@@ -72,9 +72,9 @@ Protected files never come to the folder. "This computer" has a pause, and Drive
 
 ## Agents on your computer
 
-Codex, Claude Code, Antigravity and other agent programs on your computer can work with your assistant, under your own account with their maker. The client also knows Gemini CLI, GitHub Copilot, Cursor, OpenCode, Qwen Code, Kimi Code, CodeBuddy, Grok, goose, Droid, Kiro and Kilo Code. An administrator allows it first in Admin › Apps › Copilot; it is off by default.
+Codex, Claude Code, Antigravity and other agent programs on your computer can work with your assistant, under your own account with their maker. The client also knows Gemini CLI, GitHub Copilot, Cursor, OpenCode, Qwen Code, Kimi Code, CodeBuddy, Grok, goose, Droid, Kiro, Kilo Code and DeepSeek Harness. An administrator allows it first in Admin › Apps › Copilot; it is off by default.
 
-1. Sign in to the program on your computer, as its maker describes. The client does not ask for that sign-in and never sees it.
+1. Sign in to the program on your computer, as its maker describes. The client does not ask for that sign-in and never sees it. DeepSeek Harness has an API key instead, which you add in its own settings for models.
 2. Open Settings › Model service and press "Look for agents" under "Agents on your computers". It lists the programs that are on this computer. Connect one, and choose the folder of the project it shall work in. There is nothing else to set up. The client asks it one short question before it is connected.
 3. Either make it the source of your assistant, and choose its model, effort and speed under the box you write in. Or let your assistant hand it work, by asking for it in a conversation: "Have Codex go through the tests in my project." For that your administrator allows that work is started from elsewhere, and you tick "My assistant" under "Who can give it work" at the computer.
 

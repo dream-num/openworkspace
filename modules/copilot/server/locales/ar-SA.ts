@@ -396,6 +396,7 @@ export default {
   "copilot.device.ask.fetch": "يريد {name} على {device} فتح: {title}",
   "copilot.device.ask.other": "يطلب {name} على {device} إذنك: {title}",
   "copilot.device.problem.signed_out": "تم تسجيل الخروج من {name} على {device}. سجّل الدخول من هناك.",
+  "copilot.device.problem.no_key": "لا يوجد مفتاح API صالح في {name} على {device}. أضف مفتاحًا هناك أولًا.",
   "copilot.device.problem.missing": "لم يعد {name} مثبتًا على {device}.",
   "copilot.device.problem.failed": "لا يبدأ {name} على {device}. تحقق منه في الإعدادات هناك.",
   "copilot.device.problem.stopped": "أوقفت مؤسستك هذا الإصدار من {name}. حدّثه على {device}.",

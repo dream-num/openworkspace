@@ -432,6 +432,7 @@ export default {
   "copilot.device.ask.fetch": "{name} na {device} chce otworzyć: {title}",
   "copilot.device.ask.other": "{name} na {device} prosi o Twoją zgodę: {title}",
   "copilot.device.problem.signed_out": "{name} na {device} wymaga zalogowania. Zaloguj się na tym komputerze.",
+  "copilot.device.problem.no_key": "{name} na {device} nie ma działającego klucza API. Dodaj go na tym komputerze.",
   "copilot.device.problem.missing": "{name} nie jest już zainstalowany na {device}.",
   "copilot.device.problem.failed": "{name} nie uruchamia się na {device}. Sprawdź to w ustawieniach na tym komputerze.",
   "copilot.device.problem.stopped":

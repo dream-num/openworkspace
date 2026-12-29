@@ -128,7 +128,7 @@ pub(crate) fn newest(kind: Kind, places: &[PathBuf], around: &Arc<Around>) -> Op
         .filter(|path| seen.insert(fs::canonicalize(path).unwrap_or_else(|_| path.clone())));
     let mut best: Option<Program> = None;
     for path in found {
-        let Some(version) = version(&path, around) else {
+        let Some(version) = version(kind, &path, around) else {
             continue;
         };
         if best
@@ -162,11 +162,16 @@ fn files(place: &Path, command: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-fn version(path: &Path, around: &Around) -> Option<String> {
+fn version(kind: Kind, path: &Path, around: &Around) -> Option<String> {
     let mut command = process::command(path, around);
     command.arg("--version");
     let said = process::answer(command, Duration::from_secs(15))?;
-    numbered(&said)
+    is_of(kind, &said).then(|| numbered(&said)).flatten()
+}
+/// Whether an answer is of this program. An older one that runs a command on many computers is called `dsh` as well, and
+/// says its name beside the version.
+fn is_of(kind: Kind, said: &str) -> bool {
+    kind != Kind::DeepSeek || said.split_whitespace().count() == 1
 }
 /// The version in what a program says of itself. Copilot ends a sentence with it.
 fn numbered(said: &str) -> Option<String> {
@@ -318,6 +323,12 @@ fn places(path: &[PathBuf]) -> Vec<PathBuf> {
         ],
     );
     places.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
+    if cfg!(target_os = "macos") {
+        // The app of DeepSeek Harness brings the command along, and puts it on the PATH only when it is asked to.
+        let inside = "Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin";
+        places.push(Path::new("/").join(inside));
+        places.extend(home().map(|home| home.join(inside)));
+    }
     // Homebrew on Linux, which has a user of its own.
     places.push(Path::new("/home").join("linuxbrew/.linuxbrew/bin"));
     // What manages versions of Node.js has a folder for each, and puts one on the PATH of a terminal only.
@@ -387,6 +398,16 @@ mod tests {
             assert_eq!(numbered(said).as_deref(), Some(version));
         }
         assert_eq!(numbered("no number"), None);
+    }
+
+    #[test]
+    fn another_program_of_the_same_name_is_none() {
+        assert!(is_of(Kind::DeepSeek, "0.2.2-rc.3\n"));
+        assert!(!is_of(
+            Kind::DeepSeek,
+            "Distributed Shell / Dancer's shell version 0.25.10"
+        ));
+        assert!(is_of(Kind::Codex, "codex-cli 0.172.0\n"));
     }
 
     #[test]

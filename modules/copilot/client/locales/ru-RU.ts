@@ -2338,6 +2338,8 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} на {computer} — новая для этого приложения версия. Она будет отвечать, когда администратор разрешит эту версию.",
   "copilot.device.blocked.signed_out": "В {name} на {computer} выполнен выход. Войдите на этом компьютере.",
+  "copilot.device.blocked.no_key":
+    "У {name} на {computer} нет действующего ключа API. Добавьте его на этом компьютере.",
   "copilot.device.blocked.missing": "{name} больше не установлен на {computer}.",
   "copilot.device.blocked.failed": "{name} не запускается на {computer}. Проверьте это в настройках на том компьютере.",
   "copilot.device.blocked.organization": "Ваша организация разрешает {name} отвечать только на самом {computer}.",

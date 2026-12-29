@@ -423,6 +423,7 @@ export default {
   "copilot.device.ask.fetch": "{name} на {device} хочет открыть: {title}",
   "copilot.device.ask.other": "{name} на {device} просит вашего разрешения: {title}",
   "copilot.device.problem.signed_out": "В {name} на {device} выполнен выход. Войдите на этом компьютере.",
+  "copilot.device.problem.no_key": "У {name} на {device} нет действующего ключа API. Добавьте его на этом компьютере.",
   "copilot.device.problem.missing": "{name} больше не установлен на {device}.",
   "copilot.device.problem.failed": "{name} не запускается на {device}. Проверьте это в настройках на том компьютере.",
   "copilot.device.problem.stopped": "Ваша организация заблокировала эту версию {name}. Обновите программу на {device}.",

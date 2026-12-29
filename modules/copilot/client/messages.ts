@@ -83,6 +83,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} on {computer} is new to this app. It answers once your administrator allows this version.",
   "copilot.device.blocked.signed_out": "{name} on {computer} is signed out. Sign in to it there first.",
+  "copilot.device.blocked.no_key": "{name} on {computer} has no working API key. Add one there first.",
   "copilot.device.blocked.missing": "{name} is no longer installed on {computer}.",
   "copilot.device.blocked.failed": "{name} on {computer} does not start. Check it in Settings there.",
   "copilot.device.blocked.organization": "Your organization allows {name} to answer only on {computer} itself.",

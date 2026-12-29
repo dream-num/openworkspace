@@ -23,6 +23,7 @@ pub enum Kind {
     Droid,
     Kiro,
     Kilo,
+    DeepSeek,
 }
 
 /// What this client knows of a program before it looks for it.
@@ -43,7 +44,7 @@ pub(crate) struct About {
 }
 
 impl Kind {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::Codex,
         Self::Claude,
         Self::Antigravity,
@@ -59,6 +60,7 @@ impl Kind {
         Self::Droid,
         Self::Kiro,
         Self::Kilo,
+        Self::DeepSeek,
     ];
 
     pub(crate) const fn about(self) -> About {
@@ -208,6 +210,15 @@ impl Kind {
                     &["acp"],
                 )
             },
+            // It has no sign-in: its own page, which this opens, takes the key of an account with DeepSeek.
+            Self::DeepSeek => speaks(
+                "deepseek",
+                "DeepSeek Harness",
+                "dsh",
+                "dsh web",
+                &[0, 2, 2],
+                &["--profile", "acp"],
+            ),
         }
     }
 
@@ -222,6 +233,10 @@ impl Kind {
     }
     pub fn sign_in(self) -> &'static str {
         self.about().sign_in
+    }
+    /// Whether it has a key of the person's account instead of a sign-in, which they put into its own page.
+    pub fn has_key(self) -> bool {
+        self == Self::DeepSeek
     }
     pub(crate) fn command(self) -> &'static str {
         self.about().command

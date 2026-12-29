@@ -408,6 +408,7 @@ export default {
   "copilot.device.refused.task": "This work is no longer kept.",
   "copilot.device.offline": "{device} is offline. Open Open Workspace there and try again.",
   "copilot.device.problem.signed_out": "{name} on {device} is signed out. Sign in to it there first.",
+  "copilot.device.problem.no_key": "{name} on {device} has no working API key. Add one there first.",
   "copilot.device.problem.missing": "{name} is no longer installed on {device}.",
   "copilot.device.problem.failed": "{name} on {device} does not start. Check it in Settings there.",
   "copilot.device.problem.stopped": "Your organization stopped this version of {name}. Update it on {device}.",

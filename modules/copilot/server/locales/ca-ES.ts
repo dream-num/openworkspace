@@ -430,6 +430,7 @@ export default {
   "copilot.device.ask.fetch": "{name} a {device} vol obrir: {title}",
   "copilot.device.ask.other": "{name} a {device} et demana permís: {title}",
   "copilot.device.problem.signed_out": "{name} té la sessió tancada a {device}. Inicia-la allà.",
+  "copilot.device.problem.no_key": "{name} no té cap clau d’API vàlida a {device}. Afegeix-n’hi una allà.",
   "copilot.device.problem.missing": "{name} ja no està instal·lat a {device}.",
   "copilot.device.problem.failed": "{name} no s’inicia a {device}. Comprova-ho allà a la configuració.",
   "copilot.device.problem.stopped": "La teva organització ha aturat aquesta versió de {name}. Actualitza’l a {device}.",

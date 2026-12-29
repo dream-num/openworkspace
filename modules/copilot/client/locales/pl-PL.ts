@@ -2343,6 +2343,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} na {computer} to wersja nowa dla tej aplikacji. Odpowie, gdy administrator zezwoli na tę wersję.",
   "copilot.device.blocked.signed_out": "{name} na {computer} wymaga zalogowania. Zaloguj się na tym komputerze.",
+  "copilot.device.blocked.no_key": "{name} na {computer} nie ma działającego klucza API. Dodaj go na tym komputerze.",
   "copilot.device.blocked.missing": "{name} nie jest już zainstalowany na {computer}.",
   "copilot.device.blocked.failed":
     "{name} nie uruchamia się na {computer}. Sprawdź to w ustawieniach na tym komputerze.",

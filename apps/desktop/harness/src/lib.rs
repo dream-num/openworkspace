@@ -25,6 +25,7 @@ mod acp;
 mod claude;
 mod codex;
 mod drive;
+mod dsh;
 mod find;
 mod kinds;
 mod process;

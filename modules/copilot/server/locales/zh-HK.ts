@@ -380,6 +380,7 @@ export default {
   "copilot.device.ask.fetch": "{device} 上的 {name} 想開啟：{title}",
   "copilot.device.ask.other": "{device} 上的 {name} 請你允許：{title}",
   "copilot.device.problem.signed_out": "{device} 上的 {name} 已登出，請在那部電腦上重新登入。",
+  "copilot.device.problem.no_key": "{device} 上的 {name} 沒有可用的 API 密鑰，請先在那部電腦上填寫。",
   "copilot.device.problem.missing": "{device} 上已找不到 {name}。",
   "copilot.device.problem.failed": "{device} 上的 {name} 無法啟動，請在那部電腦的設定中檢查。",
   "copilot.device.problem.stopped": "你的組織已停用 {name} 的這個版本，請在 {device} 上更新。",

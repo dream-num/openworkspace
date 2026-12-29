@@ -1,4 +1,4 @@
-import { allowsTerminal, heldAgents, ruledVersion } from "@open-workspace/copilot-contracts";
+import { allowsTerminal, heldAgents, keyedAgents, ruledVersion } from "@open-workspace/copilot-contracts";
 import type {
   DeviceAgent,
   DeviceAllowance,
@@ -18,9 +18,10 @@ import type {
 export function trouble(
   device: DeviceView,
   allowed: DeviceAllowance | undefined,
-): "refused" | "stopped" | "untested" | DeviceProblem | undefined {
+): "refused" | "stopped" | "untested" | "no_key" | DeviceProblem | undefined {
   if (!allowed || device.refused) return "refused";
   if (device.stopped) return "stopped";
+  if (device.problem === "signed_out" && keyedAgents.includes(device.agent)) return "no_key";
   // A program that cannot even be held to reading in a version nobody tried does not start with it.
   return device.problem === "failed" && device.untested ? "untested" : device.problem;
 }
@@ -106,6 +107,7 @@ export const obstacles = [
   "stopped",
   "untested",
   "signed_out",
+  "no_key",
   "missing",
   "failed",
   "organization",

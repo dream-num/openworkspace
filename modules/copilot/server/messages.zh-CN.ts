@@ -364,6 +364,7 @@ export default {
   "copilot.device.refused.task": "这项工作的记录已不再保留。",
   "copilot.device.offline": "{device} 不在线。请在那台电脑上打开 Open Workspace，然后重试。",
   "copilot.device.problem.signed_out": "{device} 上的 {name} 已退出登录，请先在那台电脑上登录。",
+  "copilot.device.problem.no_key": "{device} 上的 {name} 没有可用的 API 密钥，请先在那台电脑上填写。",
   "copilot.device.problem.missing": "{device} 上已找不到 {name}。",
   "copilot.device.problem.failed": "{device} 上的 {name} 无法启动，请在那台电脑的设置中检查。",
   "copilot.device.problem.stopped": "你的组织已停用 {name} 的这个版本，请在 {device} 上更新它。",

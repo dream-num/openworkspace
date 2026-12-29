@@ -598,6 +598,24 @@ test("a program works in its folder without a question or as in the terminal, wh
   );
   await rule([...everything, "always"]);
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].asks, "always");
+
+  // What has a key instead of a sign-in is not told to sign in.
+  await rule(["full", "everyone", "changes", "outside", "remote", "agent:deepseek"]);
+  const deep = computer(
+    await ok<DeviceBound>("copilot.device.bind", {
+      ...codex,
+      agent: "deepseek",
+      version: "0.2.2",
+      changes: true,
+      outside: true,
+    }),
+  );
+  await deep.seen({ problem: "signed_out" });
+  await refused(
+    "copilot.device.start",
+    { device: deep.id, key: deep.key, prompt: "Hello" },
+    /DeepSeek Harness on Grace's Mac has no working API key/,
+  );
 });
 
 test("the person's assistant hands work to a program that takes it, and nobody else can ask it", async (t) => {

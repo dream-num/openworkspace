@@ -2305,6 +2305,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} trên {computer} còn mới với ứng dụng này. Tác nhân sẽ trả lời khi quản trị viên cho phép phiên bản này.",
   "copilot.device.blocked.signed_out": "{name} đã đăng xuất trên {computer}. Hãy đăng nhập trên máy tính đó.",
+  "copilot.device.blocked.no_key": "{name} không có khóa API hợp lệ trên {computer}. Hãy thêm khóa trên máy tính đó.",
   "copilot.device.blocked.missing": "{name} không còn được cài đặt trên {computer}.",
   "copilot.device.blocked.failed":
     "{name} không khởi động được trên {computer}. Hãy kiểm tra trong phần cài đặt trên máy tính đó.",

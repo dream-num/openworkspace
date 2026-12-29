@@ -404,6 +404,7 @@ export default {
   "copilot.device.ask.fetch": "{device}의 {name}이(가) 열려고 합니다: {title}",
   "copilot.device.ask.other": "{device}의 {name}이(가) 허용을 요청합니다: {title}",
   "copilot.device.problem.signed_out": "{device}의 {name}이(가) 로그아웃되었습니다. 해당 컴퓨터에서 로그인하세요.",
+  "copilot.device.problem.no_key": "{device}의 {name}에 유효한 API 키가 없습니다. 해당 컴퓨터에서 추가하세요.",
   "copilot.device.problem.missing": "{name}이(가) 더 이상 {device}에 설치되어 있지 않습니다.",
   "copilot.device.problem.failed": "{device}의 {name}이(가) 시작되지 않습니다. 해당 컴퓨터의 설정에서 확인하세요.",
   "copilot.device.problem.stopped": "조직에서 {name}의 이 버전을 중지했습니다. {device}에서 업데이트하세요.",

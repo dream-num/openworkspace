@@ -18,6 +18,7 @@ const called: Record<DeviceAgent, string[]> = {
   droid: ["droid"],
   kiro: ["kiro"],
   kilo: ["kilo", "kilocode"],
+  deepseek: ["deepseek", "dsh"],
 };
 const ownComputer =
   /\bmy (?:own )?(?:computer|mac|macbook|pc|laptop)\b|\u6211\u7684\u7535\u8111|\u6211\u7684\u96fb\u8166|\u672c\u673a|\u672c\u6a5f/iu;

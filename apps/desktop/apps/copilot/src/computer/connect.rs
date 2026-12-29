@@ -508,7 +508,15 @@ impl Connect {
                     .flex_none()
                     .text_color(paint.success),
             )
-            .says(cx.text_with("copilot.computer.signedIn", &version));
+            // Whether a key is a good one shows with the question that follows.
+            .says(cx.text_with(
+                if self.kind.has_key() {
+                    "copilot.computer.version"
+                } else {
+                    "copilot.computer.signedIn"
+                },
+                &version,
+            ));
         let is_new = !program.trusted() && !self.in_terminal(cx);
         let new = is_new.then(|| {
             let given = [

@@ -419,6 +419,7 @@ export default {
   "copilot.device.ask.fetch": "{name} v počítači {device} chce otvoriť: {title}",
   "copilot.device.ask.other": "{name} v počítači {device} žiada o vaše povolenie: {title}",
   "copilot.device.problem.signed_out": "{name} je v počítači {device} odhlásený. Prihláste sa v ňom.",
+  "copilot.device.problem.no_key": "{name} nemá v počítači {device} platný kľúč API. Najprv ho tam pridajte.",
   "copilot.device.problem.missing": "{name} už nie je v počítači {device} nainštalovaný.",
   "copilot.device.problem.failed": "{name} sa v počítači {device} nespúšťa. Skontrolujte to tam v nastaveniach.",
   "copilot.device.problem.stopped":

@@ -2283,6 +2283,8 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} در {computer} برای این برنامه جدید است. پس از آنکه مدیر این نسخه را مجاز کند پاسخ می‌دهد.",
   "copilot.device.blocked.signed_out": "{name} در {computer} از حساب خارج شده است. در همان رایانه وارد شوید.",
+  "copilot.device.blocked.no_key":
+    "{name} در {computer} کلید API معتبری ندارد. ابتدا در همان رایانه یک کلید وارد کنید.",
   "copilot.device.blocked.missing": "{name} دیگر در {computer} نصب نیست.",
   "copilot.device.blocked.failed": "{name} در {computer} اجرا نمی‌شود. آن را در تنظیمات همان رایانه بررسی کنید.",
   "copilot.device.blocked.organization": "سازمان شما فقط اجازه می‌دهد {name} در خود {computer} پاسخ دهد.",

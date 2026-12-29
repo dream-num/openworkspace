@@ -2318,6 +2318,7 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} v počítači {computer} je pre túto aplikáciu nová verzia. Odpovie, keď správca túto verziu povolí.",
   "copilot.device.blocked.signed_out": "{name} je v počítači {computer} odhlásený. Prihláste sa v ňom.",
+  "copilot.device.blocked.no_key": "{name} nemá v počítači {computer} platný kľúč API. Najprv ho tam pridajte.",
   "copilot.device.blocked.missing": "{name} už nie je v počítači {computer} nainštalovaný.",
   "copilot.device.blocked.failed": "{name} sa v počítači {computer} nespúšťa. Skontrolujte to tam v nastaveniach.",
   "copilot.device.blocked.organization":

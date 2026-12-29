@@ -428,6 +428,8 @@ export default {
   "copilot.device.ask.fetch": "{name} di {device} ingin membuka: {title}",
   "copilot.device.ask.other": "{name} di {device} meminta izin Anda: {title}",
   "copilot.device.problem.signed_out": "{name} belum login di {device}. Login di komputer tersebut.",
+  "copilot.device.problem.no_key":
+    "{name} tidak memiliki kunci API yang valid di {device}. Tambahkan dulu di komputer tersebut.",
   "copilot.device.problem.missing": "{name} tidak lagi terinstal di {device}.",
   "copilot.device.problem.failed": "{name} tidak dapat dimulai di {device}. Periksa di setelan pada komputer itu.",
   "copilot.device.problem.stopped": "Organisasi Anda menghentikan versi {name} ini. Perbarui di {device}.",

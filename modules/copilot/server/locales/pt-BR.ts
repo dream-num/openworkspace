@@ -429,6 +429,7 @@ export default {
   "copilot.device.ask.fetch": "{name} em {device} quer abrir: {title}",
   "copilot.device.ask.other": "{name} em {device} pede sua permissão: {title}",
   "copilot.device.problem.signed_out": "{name} está desconectado em {device}. Faça login por lá.",
+  "copilot.device.problem.no_key": "{name} não tem uma chave de API válida em {device}. Adicione uma por lá.",
   "copilot.device.problem.missing": "{name} não está mais instalado em {device}.",
   "copilot.device.problem.failed": "{name} não inicia em {device}. Verifique nas configurações de lá.",
   "copilot.device.problem.stopped": "Sua organização bloqueou esta versão de {name}. Atualize-o em {device}.",

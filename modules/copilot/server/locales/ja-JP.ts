@@ -418,6 +418,8 @@ export default {
   "copilot.device.ask.other": "{device} の {name} が許可を求めています: {title}",
   "copilot.device.problem.signed_out":
     "{device} の {name} はログアウトしています。そのパソコンでログインしてください。",
+  "copilot.device.problem.no_key":
+    "{device} の {name} には有効な API キーがありません。そのパソコンで追加してください。",
   "copilot.device.problem.missing": "{name} は {device} にインストールされていません。",
   "copilot.device.problem.failed": "{device} の {name} が起動しません。そのパソコンの設定で確認してください。",
   "copilot.device.problem.stopped":

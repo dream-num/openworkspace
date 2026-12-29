@@ -414,6 +414,7 @@ export default {
   "copilot.device.ask.fetch": "{name} trên {device} muốn mở: {title}",
   "copilot.device.ask.other": "{name} trên {device} xin phép bạn: {title}",
   "copilot.device.problem.signed_out": "{name} đã đăng xuất trên {device}. Hãy đăng nhập trên máy tính đó.",
+  "copilot.device.problem.no_key": "{name} không có khóa API hợp lệ trên {device}. Hãy thêm khóa trên máy tính đó.",
   "copilot.device.problem.missing": "{name} không còn được cài đặt trên {device}.",
   "copilot.device.problem.failed":
     "{name} không khởi động được trên {device}. Hãy kiểm tra trong phần cài đặt trên máy tính đó.",

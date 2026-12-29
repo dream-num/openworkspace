@@ -2260,6 +2260,7 @@ export default {
   "copilot.device.blocked.untested":
     "{computer}의 {name} {version}은(는) 이 앱에서 아직 테스트되지 않은 새 버전입니다. 관리자가 이 버전을 허용하면 답변합니다.",
   "copilot.device.blocked.signed_out": "{computer}의 {name}이(가) 로그아웃되었습니다. 해당 컴퓨터에서 로그인하세요.",
+  "copilot.device.blocked.no_key": "{computer}의 {name}에 유효한 API 키가 없습니다. 해당 컴퓨터에서 추가하세요.",
   "copilot.device.blocked.missing": "{name}이(가) 더 이상 {computer}에 설치되어 있지 않습니다.",
   "copilot.device.blocked.failed": "{computer}의 {name}이(가) 시작되지 않습니다. 해당 컴퓨터의 설정에서 확인하세요.",
   "copilot.device.blocked.organization": "조직에서 {name}이(가) {computer} 자체에서만 답변하도록 허용합니다.",

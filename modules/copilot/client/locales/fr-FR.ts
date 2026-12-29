@@ -2376,6 +2376,8 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} sur {computer} est une version nouvelle pour cette application. Elle répondra dès que votre administrateur l’aura autorisée.",
   "copilot.device.blocked.signed_out": "{name} est déconnecté sur {computer}. Connectez-vous-y sur cet ordinateur.",
+  "copilot.device.blocked.no_key":
+    "{name} n’a pas de clé API valide sur {computer}. Ajoutez-en une sur cet ordinateur.",
   "copilot.device.blocked.missing": "{name} n’est plus installé sur {computer}.",
   "copilot.device.blocked.failed":
     "{name} ne démarre pas sur {computer}. Vérifiez-le dans les paramètres de cet ordinateur.",

@@ -2188,6 +2188,7 @@ export default {
   "copilot.device.blocked.untested":
     "{computer} 上的 {name} {version} 是尚未測試過的新版本。管理員允許此版本後，它才能回答。",
   "copilot.device.blocked.signed_out": "{computer} 上的 {name} 已登出，請在那部電腦上重新登入。",
+  "copilot.device.blocked.no_key": "{computer} 上的 {name} 沒有可用的 API 金鑰，請先在那部電腦上填寫。",
   "copilot.device.blocked.missing": "{computer} 上已找不到 {name}。",
   "copilot.device.blocked.failed": "{computer} 上的 {name} 無法啟動，請在那部電腦的設定中檢查。",
   "copilot.device.blocked.organization": "你的組織只允許 {name} 在 {computer} 本機上回答。",

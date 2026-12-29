@@ -847,6 +847,14 @@ pub fn folder_stands(kept: &Kept) -> bool {
 
 /// Why a program did not answer, in the person's words.
 pub fn says(kind: Kind, why: &Why, language: Language) -> SharedString {
+    let is_out = matches!(
+        why,
+        Why::Problem(Problem::SignedOut) | Why::Reason(Reason::SignedOut)
+    );
+    if is_out && kind.has_key() {
+        let given = [("name", kind.name().into())];
+        return language.text_with("copilot.computer.noKey", &given);
+    }
     let id = match why {
         Why::Problem(Problem::Missing) => "missing",
         Why::Problem(Problem::SignedOut) | Why::Reason(Reason::SignedOut) => "signedOut",

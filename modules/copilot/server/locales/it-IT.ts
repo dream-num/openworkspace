@@ -435,6 +435,7 @@ export default {
   "copilot.device.ask.fetch": "{name} su {device} vuole aprire: {title}",
   "copilot.device.ask.other": "{name} su {device} chiede la tua autorizzazione: {title}",
   "copilot.device.problem.signed_out": "{name} è disconnesso su {device}. Accedi da lì.",
+  "copilot.device.problem.no_key": "{name} non ha una chiave API valida su {device}. Aggiungine una lì.",
   "copilot.device.problem.missing": "{name} non è più installato su {device}.",
   "copilot.device.problem.failed": "{name} non si avvia su {device}. Controllalo lì nelle impostazioni.",
   "copilot.device.problem.stopped":

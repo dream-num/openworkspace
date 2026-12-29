@@ -6,6 +6,7 @@ use ows_api::copilot::{
     device_list::{Allowed, Device, Model},
     device_update::Choice,
 };
+use ows_harness::Kind;
 use ows_ui::Words;
 
 /// Why a program does not work now, wherever it is asked from.
@@ -18,6 +19,8 @@ pub enum Obstacle {
     /// Nobody tried this version, and it does not start as the ones that were tried.
     Untested,
     SignedOut,
+    /// It has a key instead of a sign-in, which is missing or no longer valid.
+    NoKey,
     Missing,
     Failed,
     /// The organization lets it answer on its own computer alone.
@@ -35,6 +38,7 @@ impl Obstacle {
             Self::Stopped => "copilot.device.blocked.stopped",
             Self::Untested => "copilot.device.blocked.untested",
             Self::SignedOut => "copilot.device.blocked.signed_out",
+            Self::NoKey => "copilot.device.blocked.no_key",
             Self::Missing => "copilot.device.blocked.missing",
             Self::Failed => "copilot.device.blocked.failed",
             Self::Organization => "copilot.device.blocked.organization",
@@ -52,6 +56,7 @@ pub fn trouble(device: &Device, allowed: Option<&Allowed>) -> Option<Obstacle> {
         return Some(Obstacle::Stopped);
     }
     Some(match device.problem.as_deref()? {
+        "signed_out" if Kind::of(&device.agent).is_some_and(Kind::has_key) => Obstacle::NoKey,
         "signed_out" => Obstacle::SignedOut,
         "missing" => Obstacle::Missing,
         _ if device.untested == Some(true) => Obstacle::Untested,
@@ -306,6 +311,8 @@ mod tests {
             obstacle(&device, Some(&open), true),
             Some(Obstacle::SignedOut)
         );
+        device.agent = "deepseek".into();
+        assert_eq!(obstacle(&device, Some(&open), true), Some(Obstacle::NoKey));
         device.refused = Some(true);
         assert_eq!(
             obstacle(&device, Some(&open), true),

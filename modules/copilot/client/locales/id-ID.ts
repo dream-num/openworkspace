@@ -2316,6 +2316,8 @@ export default {
   "copilot.device.blocked.untested":
     "{name} {version} di {computer} masih baru bagi aplikasi ini. Agen akan menjawab setelah administrator mengizinkan versi ini.",
   "copilot.device.blocked.signed_out": "{name} belum login di {computer}. Login di komputer tersebut.",
+  "copilot.device.blocked.no_key":
+    "{name} tidak memiliki kunci API yang valid di {computer}. Tambahkan dulu di komputer tersebut.",
   "copilot.device.blocked.missing": "{name} tidak lagi terinstal di {computer}.",
   "copilot.device.blocked.failed": "{name} tidak dapat dimulai di {computer}. Periksa di setelan pada komputer itu.",
   "copilot.device.blocked.organization": "Organisasi Anda hanya mengizinkan {name} menjawab langsung di {computer}.",

@@ -19,7 +19,7 @@ use crate::{
         self, Asked, Limits, Out, Prepared, Talk, answered, framed, note, printed, real, refused,
         request, shows, write_own,
     },
-    find, process, tools,
+    dsh, find, process, tools,
 };
 use serde_json::{Value, json};
 use std::{
@@ -171,9 +171,12 @@ fn open(kind: Kind, agent: &Asked, work: &Path) -> Result<Value, Problem> {
 }
 
 /// Whether an error says that nobody is signed in. goose has no sign-in of its own: it says that no provider was
-/// chosen yet, which is the same step for its person.
+/// chosen yet, which is the same step for its person. DeepSeek Harness has a key instead, and misses it at the first
+/// prompt.
 fn signed_out(error: &Value) -> bool {
-    error["code"] == json!(SIGNED_OUT) || words_of(error).contains("GOOSE_PROVIDER")
+    let words = words_of(error);
+    let misses = ["GOOSE_PROVIDER", "no API key for provider"];
+    error["code"] == json!(SIGNED_OUT) || misses.iter().any(|part| words.contains(part))
 }
 /// What an error says. Some say only that there was one, and the reason beside it.
 fn words_of(error: &Value) -> String {
@@ -333,6 +336,8 @@ struct Acp {
     tools: Option<String>,
     /// Whether it can be given them.
     takes: bool,
+    /// Whether it says of itself that it takes no pictures. With one the whole prompt would be refused.
+    is_blind: bool,
     /// How it goes on with a conversation, if it does.
     goes_on: Option<&'static str>,
     /// What can be chosen of the conversation, as it said it last.
@@ -351,6 +356,8 @@ struct Acp {
     text: String,
     answer: String,
     steps: HashMap<String, Known>,
+    /// What DeepSeek Harness said of its steps, which it leaves out of its questions.
+    dsh: Option<dsh::Steps>,
     /// The steps that are not told: a tool of the workspace, which is true here, and the program's own notes.
     quiet: HashMap<String, bool>,
     /// Calls that are made again in the way they have to be. The first try is nothing the person has to know of.
@@ -422,6 +429,7 @@ impl Acp {
             own: prepared.own.clone(),
             tools: tools.map(str::to_owned),
             takes: false,
+            is_blind: false,
             goes_on: None,
             options: Value::Null,
             later: vec![],
@@ -434,6 +442,7 @@ impl Acp {
             text: String::new(),
             answer: String::new(),
             steps: HashMap::new(),
+            dsh: (kind == Kind::DeepSeek).then(dsh::Steps::default),
             quiet: HashMap::new(),
             unsaid: HashSet::new(),
             asked: HashMap::new(),
@@ -474,6 +483,7 @@ impl Acp {
                 }
                 self.takes = takes_tools(self.kind, answer);
                 let can = &answer["agentCapabilities"];
+                self.is_blind = can["promptCapabilities"]["image"] == json!(false);
                 self.goes_on = if can["sessionCapabilities"]["resume"].is_object() {
                     Some("session/resume")
                 } else {
@@ -589,11 +599,18 @@ impl Acp {
             (false, true) => " Never ask to bypass the sandbox.".to_owned(),
             (false, false) => String::new(),
         };
-        let instructions = format!("{}\n\n{files}{outside}", self.task.instructions);
+        let unseen = match self.task.images.len() {
+            count if self.is_blind && count > 0 => format!(
+                "\n\nThe person's message has {count} attached picture(s), which cannot be shown to you. Say so where \
+                 they matter."
+            ),
+            _ => String::new(),
+        };
+        let instructions = format!("{}\n\n{files}{outside}{unseen}", self.task.instructions);
         let instructions = instructions.trim_end();
         let text = framed(Some(instructions), history, &self.task);
         let mut prompt = vec![json!({ "type": "text", "text": text })];
-        for (kind, data) in &self.task.images {
+        for (kind, data) in self.task.images.iter().filter(|_| !self.is_blind) {
             prompt.push(json!({ "type": "image", "mimeType": kind, "data": data }));
         }
         let params = json!({ "sessionId": self.session, "prompt": prompt });
@@ -634,6 +651,8 @@ impl Acp {
             return;
         }
         let update = &params["update"];
+        let filled = self.dsh.as_mut().map(|dsh| dsh.told(update, &self.folder));
+        let update = filled.as_ref().unwrap_or(update);
         match update["sessionUpdate"].as_str() {
             Some("agent_message_chunk") => {
                 if let Some(delta) = update["content"]["text"].as_str() {
@@ -763,6 +782,8 @@ impl Acp {
         if method != "session/request_permission" {
             return out.write(refused(id));
         }
+        let filled = self.dsh.as_ref().map(|dsh| dsh.asked(params));
+        let params = filled.as_ref().unwrap_or(params);
         let call = &params["toolCall"];
         let act = act(call["kind"].as_str());
         let places: Vec<&Path> = call["locations"]
@@ -972,7 +993,8 @@ impl Acp {
             // Without the command itself there is what it shows its person: the title, and all that stands beside it.
             // A yes is never asked for a bare name.
             let itself = command_of(input);
-            let more = itself.is_none().then(|| beside(call)).flatten();
+            let said = || beside(call).or_else(|| printed_whole(input));
+            let more = itself.is_none().then(said).flatten();
             let began = known.filter(|known| known.sure && known.act == Act::Command);
             let command = itself
                 .or_else(|| began.map(|known| known.title.clone()))
@@ -1403,8 +1425,110 @@ mod tests {
         assert_eq!(out.lines.len(), 1);
     }
 
+    /// DeepSeek Harness 0.2.2 and 0.4.0, as recorded on 2026-12-29.
+    #[test]
+    fn a_question_with_only_the_number_of_a_step_shows_what_the_step_is() {
+        let begins = |id: &str, tool: &str, input: Value| json!({ "sessionUpdate": "tool_call", "toolCallId": id, "title": tool, "kind": "other", "status": "in_progress", "rawInput": input });
+        let ends = |id: &str, said: &str| json!({ "sessionUpdate": "tool_call_update", "toolCallId": id, "status": "completed", "content": text(said) });
+        let detail = |out: &Out| match out.events.last() {
+            Some(Event::Ask { detail, .. } | Event::Step { detail, .. }) => detail.clone(),
+            event => panic!("{event:?}"),
+        };
+
+        let mut works = Works::new(Kind::DeepSeek);
+        let push = json!({ "description": "Push", "command": "git push", "sandbox_permissions": "danger-full-access", "justification": "It needs the network." });
+        let out = works.hears(&[begins("1", "bash", push), json!({ "toolCallId": "1" })]);
+        assert_eq!(
+            titles(&out),
+            ["Command git push None", "asks Command git push"]
+        );
+        // A command that ends with an error counts as completed, and says it in its last line.
+        for (id, said, well) in [
+            ("2", "(no output)\n[exit code: 3]", false),
+            ("3", "[exit code: 3]\nhi\n", true),
+        ] {
+            let out = works.hears(&[
+                begins(id, "bash", json!({ "command": "make" })),
+                ends(id, said),
+            ]);
+            let ended = format!("Command make Some({well})");
+            assert_eq!(titles(&out), ["Command make None", &*ended]);
+        }
+
+        let file = works.talk.folder.join("b.txt").display().to_string();
+        let given = json!({ "file_path": "b.txt", "content": "one", "sandbox_permissions": "danger-full-access" });
+        let out = works.hears(&[begins("4", "write", given), json!({ "toolCallId": "4" })]);
+        assert_eq!(
+            titles(&out),
+            [format!("Edit {file} None"), format!("asks Edit {file}")]
+        );
+        assert_eq!(detail(&out).as_deref(), Some("+one"));
+        let given = json!({ "file_path": "b.txt", "old_string": "one", "new_string": "two" });
+        let out = works.hears(&[
+            begins("5", "edit", given),
+            ends("5", "The file has been updated successfully."),
+        ]);
+        assert_eq!(detail(&out).as_deref(), Some("-one\n+two"));
+
+        for (tool, given, told) in [
+            (
+                "read",
+                json!({ "file_path": "b.txt" }),
+                format!("Read {file} None"),
+            ),
+            (
+                "grep",
+                json!({ "pattern": "two" }),
+                "Read grep two None".into(),
+            ),
+            (
+                "web_fetch",
+                json!({ "url": "https://example.com" }),
+                "Fetch https://example.com None".into(),
+            ),
+            // Another server's tool keeps its own name, whatever it is given.
+            (
+                "mcp__tracker__run",
+                json!({ "command": "ls" }),
+                "Other mcp__tracker__run None".into(),
+            ),
+        ] {
+            assert_eq!(titles(&works.hears(&[begins(tool, tool, given)])), [told]);
+        }
+        // Whatever else it asks for is shown whole, and so is a command that it words in another way.
+        for (id, tool) in [("6", "workflow"), ("7", "bash")] {
+            let given = json!({ "steps": "all of them" });
+            let out = works.hears(&[begins(id, tool, given), json!({ "toolCallId": id })]);
+            assert!(detail(&out).unwrap().contains("all of them"));
+        }
+    }
+
+    #[test]
+    fn a_picture_goes_only_to_a_program_that_may_see_it() {
+        for is_blind in [false, true] {
+            let mut works = Works::new(Kind::DeepSeek);
+            works.talk.task.images = vec![("image/png".into(), "AAAA".into())];
+            let can = json!({ "mcpCapabilities": { "http": true }, "promptCapabilities": { "image": !is_blind } });
+            let mut out = Out::default();
+            works.talk.begin(&mut out);
+            for result in [
+                json!({ "protocolVersion": 1, "agentCapabilities": can }),
+                json!({ "sessionId": "s" }),
+            ] {
+                let line = json!({ "id": works.talk.next, "result": result });
+                works.talk.hear(line, &mut out);
+            }
+            let prompt = out.lines.last().unwrap().to_string();
+            assert_eq!(prompt.contains("AAAA"), !is_blind, "{prompt}");
+            assert_eq!(prompt.contains("1 attached picture"), is_blind);
+        }
+    }
+
     #[test]
     fn an_error_says_whether_somebody_has_to_sign_in() {
+        let no_key = "Internal error: turn failed: llm-deepseek: no API key for provider route \"deepseek-official\"; \
+                      store DEEPSEEK_API_KEY through the credentials service";
+        assert!(signed_out(&json!({ "code": -32603, "message": no_key })));
         let goose =
             "Failed to resolve provider and model: Configuration value not found: GOOSE_PROVIDER";
         let goose = json!({ "code": -32603, "message": "Internal error", "data": goose });

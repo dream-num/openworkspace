@@ -181,6 +181,49 @@ fn they_work_as_in_the_terminal() {
     }
 }
 
+/// A second turn goes on with the thread of the first, with a model and an effort that were chosen, and a picture in the
+/// message does not stop a program that sees none.
+#[test]
+#[ignore = "costs a few words of the person's allowance"]
+fn they_go_on_with_a_conversation() {
+    let only = std::env::var("OWS_REAL").ok();
+    for program in look(&Kind::ALL) {
+        if only.as_ref().is_some_and(|only| only != program.kind.id()) {
+            continue;
+        }
+        let (place, _, mut task) = place();
+        let about = probe(&program, &place.path().join("probe"), true).unwrap();
+        for model in &about.models {
+            eprintln!("  {} {:?} {:?}", model.name, model.efforts, model.effort);
+        }
+        (task.terminal, task.keep) = (true, true);
+        task.prompt = "The word is quince. Reply with the single word: ready".into();
+        let run = start(&program, task.clone(), Limits::default()).unwrap();
+        let (events, end) = all(&run, false);
+        eprintln!("{}: {end:?}", program.kind.name());
+        if matches!(end, End::Failed(Reason::SignedOut | Reason::Limit)) {
+            continue;
+        }
+        let thread = events.iter().find_map(|event| match event {
+            Event::Thread(thread) => Some(thread.clone()),
+            _ => None,
+        });
+        assert!(thread.is_some());
+        let model = about.models.last().unwrap();
+        task.thread = thread.clone();
+        task.choice.model = Some(model.id.clone());
+        task.choice.effort = model.efforts.first().cloned();
+        let dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        task.images = vec![("image/png".into(), dot.into())];
+        task.prompt = "Reply with the word that I told you, and nothing else.".into();
+        let run = start(&program, task, Limits::default()).unwrap();
+        let (events, end) = all(&run, false);
+        eprintln!("{} with {}: {end:?}", program.kind.name(), model.name);
+        assert!(events.contains(&Event::Thread(thread.unwrap())));
+        assert!(matches!(end, End::Done(answer) if answer.to_lowercase().contains("quince")));
+    }
+}
+
 fn names(path: &std::path::Path) -> Vec<String> {
     let entries = fs::read_dir(path).unwrap().flatten();
     let mut names: Vec<_> = entries

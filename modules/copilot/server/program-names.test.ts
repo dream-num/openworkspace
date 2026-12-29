@@ -26,6 +26,9 @@ test("a program is found by the name people give it, in Chinese and English, and
     ["", undefined],
   ] as const)
     assert.equal(programIn(words, all), found, words);
+  const deep = { agent: "deepseek", deviceName: "Studio Mac" } as const;
+  for (const words of ["\u8ba9DeepSeek\u6539\u4e00\u4e0b", "let dsh do it"])
+    assert.equal(programIn(words, [studio, deep]), deep, words);
   assert.equal(programIn("ask Codex", [anti]), undefined);
   assert.equal(programIn("ask Codex", []), undefined);
 });
