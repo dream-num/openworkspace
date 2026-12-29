@@ -18,8 +18,10 @@ pub fn follow<T: 'static>(front: &Entity<T>, window: &mut Window, cx: &mut App) 
 fn ask<T: 'static>(cx: &mut Context<T>) {
     let less = cx.background_spawn(async { ows_computer::motion::is_less() });
     cx.spawn(async move |_, cx| {
-        let less = less.await;
-        cx.update(|cx| cx.set_reduce_motion(less));
+        // A system that does not answer now leaves it as it was.
+        if let Some(less) = less.await {
+            cx.update(|cx| cx.set_reduce_motion(less));
+        }
     })
     .detach();
 }

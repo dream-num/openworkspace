@@ -1,14 +1,16 @@
 //! Whether the person asked the system for less motion. Browsers ask the same of each system for the page.
+//! Where the system does not answer, nobody knows.
 
 /// It may wait for another program and belongs on a thread that nothing waits for.
 #[cfg(target_os = "macos")]
-pub fn is_less() -> bool {
-    objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
+pub fn is_less() -> Option<bool> {
+    let system = objc2_app_kit::NSWorkspace::sharedWorkspace();
+    Some(system.accessibilityDisplayShouldReduceMotion())
 }
 
 /// It may wait for another program and belongs on a thread that nothing waits for.
 #[cfg(windows)]
-pub fn is_less() -> bool {
+pub fn is_less() -> Option<bool> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
     };
@@ -16,7 +18,7 @@ pub fn is_less() -> bool {
     // SAFETY: The system writes one whole number, whether controls and windows move, where it is told to.
     let said =
         unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut moves).cast(), 0) };
-    said != 0 && moves == 0
+    (said != 0).then_some(moves == 0)
 }
 
 #[cfg(target_os = "linux")]
@@ -26,19 +28,24 @@ pub use linux::is_less;
 /// has for all of them.
 #[cfg(target_os = "linux")]
 mod linux {
-    use std::collections::HashMap;
-    use zbus::{Connection, OwnedVariant, Proxy, block_on};
+    use std::{collections::HashMap, time::Duration};
+    use zbus::{Connection, OwnedVariant, Proxy, block_on, connection::Builder};
 
     const PORTAL: &str = "org.freedesktop.portal.Desktop";
     const PLACE: &str = "/org/freedesktop/portal/desktop";
     const SETTINGS: &str = "org.freedesktop.portal.Settings";
     const GNOME: &str = "org.gnome.desktop.interface";
     const ALL: &str = "org.freedesktop.appearance";
+    /// A desktop may take some seconds to start its portal. One that hangs must not keep the thread for good.
+    const PATIENCE: Duration = Duration::from_secs(5);
 
     /// It may wait for another program and belongs on a thread that nothing waits for.
-    pub fn is_less() -> bool {
-        let ask = async || ask(&Connection::session().await?).await;
-        block_on(ask()).unwrap_or_default()
+    pub fn is_less() -> Option<bool> {
+        let ask = async || {
+            let bus = Builder::session().method_timeout(PATIENCE).build().await?;
+            ask(&bus).await
+        };
+        block_on(ask()).ok()
     }
 
     async fn ask(bus: &Connection) -> zbus::Result<bool> {
@@ -55,7 +62,7 @@ mod linux {
     mod tests {
         use super::*;
         use std::os::unix::net::UnixStream;
-        use zbus::{Guid, connection::Builder};
+        use zbus::Guid;
 
         /// The portal of a desktop with these two settings.
         struct Portal(Option<bool>, Option<u32>);
