@@ -2,8 +2,8 @@
 //! of sight, and for whoever asked the system for less motion.
 
 use gpui::{
-    AnyElement, Context, IntoElement, Modifiers, ParentElement, Pixels, Render, Styled,
-    TestAppContext, VisualTestContext, Window, div, point, px,
+    AnyElement, Context, IntoElement, Modifiers, MouseExitEvent, ParentElement, Pixels, Render,
+    Styled, TestAppContext, VisualTestContext, Window, div, point, px,
 };
 use ows_ui::{
     parts::{Avatar, small_button},
@@ -124,6 +124,15 @@ fn rests(face: fn() -> AnyElement, at: Pixels, cx: &mut TestAppContext) {
     assert!((50..=62).contains(&steps), "{steps}");
     // It comes to rest, and then it is quiet again.
     cx.simulate_mouse_move(point(px(300.), px(300.)), None, Modifiers::default());
+    in_seconds(1, &drawn, cx);
+    assert_eq!(in_seconds(2, &drawn, cx), 0);
+    // The pointer can also leave the window from the face, without a move to anywhere else.
+    cx.simulate_mouse_move(point(at, at), None, Modifiers::default());
+    assert!(in_seconds(1, &drawn, cx) > 0);
+    cx.simulate_event(MouseExitEvent {
+        position: point(px(-1.), at),
+        ..Default::default()
+    });
     in_seconds(1, &drawn, cx);
     assert_eq!(in_seconds(2, &drawn, cx), 0);
 }

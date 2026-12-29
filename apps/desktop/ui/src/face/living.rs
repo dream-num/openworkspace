@@ -17,8 +17,8 @@ use crate::people::Face;
 use gpui::{
     AnyElement, App, Background, Bounds, Element, ElementId, FillOptions, FillRule, Global,
     GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, IntoElement, LayoutId,
-    MouseMoveEvent, PathBuilder, PathStyle, Pixels, Rgba, SharedString, Style, Task, Window,
-    linear_color_stop, linear_gradient, point, px, relative, size,
+    MouseExitEvent, MouseMoveEvent, PathBuilder, PathStyle, Pixels, Rgba, SharedString, Style,
+    Task, Window, linear_color_stop, linear_gradient, point, px, relative, size,
 };
 use std::{
     cell::Cell,
@@ -76,8 +76,8 @@ impl Global for Began {}
 struct Kept {
     animator: Animator,
     palette: Option<(Rgb, Palette)>,
-    /// The pointer moved onto it.
-    under: Rc<Cell<bool>>,
+    /// The pointer moved onto it, and whether the window knew then that the pointer is in it.
+    under: Rc<Cell<Option<bool>>>,
     /// It is drawn, and not its picture.
     lives: bool,
     wakes: Option<(Instant, Task<()>)>,
@@ -112,7 +112,8 @@ impl Element for Drawing {
         let at_rest = matches!(self.living.state, State::Idle | State::Done);
         let lives = window.with_element_state(id.expect("it has an id"), |kept, _| {
             let mut kept: Kept = kept.unwrap_or_default();
-            let moves = self.living.moves == Moves::Always || !at_rest || kept.under.get();
+            let moves =
+                self.living.moves == Moves::Always || !at_rest || kept.under.get().is_some();
             // It comes to rest before its picture takes over.
             kept.lives = moves || (kept.lives && kept.animator.eases());
             if !kept.lives {
@@ -161,8 +162,10 @@ impl Element for Drawing {
         let seen = window.content_mask().bounds.intersects(&bounds);
         let under = window.with_element_state(id.expect("it has an id"), |kept, window| {
             let mut kept: Kept = kept.unwrap_or_default();
-            if kept.under.get() && !hitbox.is_hovered(window) {
-                kept.under.set(false);
+            // On Windows no event tells that the pointer left, only the window's state: its last place stays on the face.
+            let left = kept.under.get() == Some(true) && !window.is_window_hovered();
+            if left || !hitbox.is_hovered(window) {
+                kept.under.set(None);
             }
             if kept.lives && seen {
                 let after = self.step(&mut kept, bounds, time.as_secs_f64(), window);
@@ -174,9 +177,17 @@ impl Element for Drawing {
             picture.paint(window, cx);
         }
         let (hitbox, view) = (hitbox.clone(), window.current_view());
+        let left = under.clone();
         window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
-            let is_under = hitbox.is_hovered(window);
-            if phase.bubble() && is_under != under.replace(is_under) {
+            let now = hitbox.is_hovered(window);
+            let now = now.then(|| window.is_window_hovered());
+            if phase.bubble() && now.is_some() != under.replace(now).is_some() {
+                cx.notify(view);
+            }
+        });
+        // The pointer can leave the window from the face, and no move says so.
+        window.on_mouse_event(move |_: &MouseExitEvent, phase, _, cx| {
+            if phase.bubble() && left.take().is_some() {
                 cx.notify(view);
             }
         });
@@ -186,7 +197,7 @@ impl Element for Drawing {
 impl Drawing {
     /// Draws the face as it is at `time`, and says how long it can stay so.
     fn step(&self, kept: &mut Kept, bounds: Bounds<Pixels>, time: f64, window: &mut Window) -> f64 {
-        let under = kept.under.get();
+        let under = kept.under.get().is_some();
         // What is done rests, so that a page is quiet after an answer. The pointer has it celebrate again.
         let state = match self.living.state {
             State::Idle | State::Done if under => State::Done,
