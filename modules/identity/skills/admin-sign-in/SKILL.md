@@ -78,6 +78,7 @@ The page is Admin › Security › Session control. Both settings hold from each
 A person who is signed in on the page connects their computer there, and the client then has a session of their own: it lasts as long as the sign-in it was made from, and `capability:identity.session.list` shows it as "Open Workspace" with the computer's system.
 
 - `setting:identity.desktopAccess`: on unless changed. Off, no computer can be connected, and connected ones are refused from their next call; the page is not affected. It holds for the client the workspace gives out: it is no way of locking out a device, which is what ending the person's sessions is for. Say that connected people stop working in the client, and ask first.
+- `setting:identity.desktopOffer`: each person's own, and nothing for you to set. The page offers them the client once, and this keeps that they answered or connected one. With `setting:identity.desktopAccess` off nobody is offered it.
 
 ### Requiring a second step or a security key
 
