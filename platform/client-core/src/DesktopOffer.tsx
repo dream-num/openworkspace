@@ -2,11 +2,9 @@ import { Popover } from "@base-ui/react/popover";
 import type { Session } from "@open-workspace/core/api";
 import { desktopOfferCapabilities } from "@open-workspace/core/desktop-offer";
 import type { DesktopOffer as Offer } from "@open-workspace/core/desktop-offer";
-import { personalOnboardingCapabilities } from "@open-workspace/core/setup";
-import type { PersonalOnboardingView } from "@open-workspace/core/setup";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { sessionScope } from "./account";
-import { landingAddress, onboardingFor } from "./apps";
+import { landingAddress } from "./apps";
 import { callCapability } from "./capabilities";
 import { desktopHere } from "./desktop";
 import { useT } from "./i18n";
@@ -19,8 +17,8 @@ import "./desktop-entry.css";
 /*
  * The one time the page speaks of the desktop client by itself: a card at the account's button, on the page a person
  * starts on. The server keeps that it was answered, or that a client was connected, for the account
- * (core/desktop-offer.ts). It waits until the newcomer's own steps are done or skipped, so that nobody is asked two
- * things at once, and takes neither the focus nor the page.
+ * (core/desktop-offer.ts). A newcomer's own steps have a page to themselves, so nobody is asked two things at once. It
+ * takes neither the focus nor the page.
  */
 
 /** The session it is settled for: nothing more to ask until the page is loaded again. */
@@ -37,10 +35,6 @@ async function offeredOn(who: Session): Promise<string | undefined> {
     settled = sessionScope(who);
     return undefined;
   }
-  const newcomer = await callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.get.id, {});
-  const { visibleSteps } = onboardingFor(who, who.principal?.workspace?.role === "guest");
-  const left = newcomer.remainingSteps.some((step) => visibleSteps.includes(step));
-  if (left && newcomer.state !== "completed" && newcomer.state !== "deferred") return undefined;
   const packDefault = currentPack()?.capabilities?.defaultStartPage;
   return place(await landingAddress(who.servicesOff, { bareRoot: true, packDefault }));
 }

@@ -187,7 +187,7 @@ test("Before signing in, the sign-in page leads to the client and back (DAT-26)"
   }
 });
 
-/** A new member in a browser of their own, whose start page is Workbench and who has skipped the newcomer's steps. */
+/** A new member in a browser of their own, whose start page is Workbench. */
 async function newcomer(browser: Browser, name: string) {
   const password = `${randomBytes(18).toString("base64url")}A1!`;
   const email = `${name.split(" ")[0].toLowerCase()}.${randomBytes(6).toString("hex")}@example.com`;
@@ -217,16 +217,13 @@ async function expectNone(page: Page, address = "") {
   await expect(card(page)).toHaveCount(0);
 }
 
-test("A person is offered the client once: after the newcomer's steps, until they answer, in any browser (DAT-26)", async ({
+test("A person is offered the client once, until they answer, in any browser (DAT-26)", async ({
   browser,
 }, testInfo) => {
   test.setTimeout(120_000);
   const { page, again } = await newcomer(browser, "Nora Declines");
   const other = await again();
   try {
-    // One thing at a time: the newcomer's own steps come first.
-    await expectNone(page);
-    await call(page, "identity.onboarding.defer");
     await visit(page, "");
     await expect(card(page)).toBeVisible();
     await expect(page).toHaveURL(/#\/workbench/);
@@ -283,7 +280,6 @@ test("Download answers the card too, and so does connecting a computer (DAT-26)"
   const taker = await newcomer(browser, "Tara Takes");
   const user = await newcomer(browser, "Ursula Uses");
   try {
-    await call(taker.page, "identity.onboarding.defer");
     await visit(taker.page, "");
     await card(taker.page).getByRole("link", { name: "Download" }).click();
     await expect(taker.page).toHaveURL(`${PAGE}/#/desktop`);
@@ -291,7 +287,6 @@ test("Download answers the card too, and so does connecting a computer (DAT-26)"
     await taker.page.getByRole("link", { name: "Back to workspace" }).click();
     await expectNone(taker.page);
 
-    await call(user.page, "identity.onboarding.defer");
     await visit(user.page, "");
     await expect(card(user.page)).toBeVisible();
     const { principal } = (await (await user.page.request.get(api("session"))).json()) as {
