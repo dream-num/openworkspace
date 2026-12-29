@@ -4,6 +4,61 @@ import type { CallHearingSession } from "@open-workspace/server-core/call-agents
 import type { ModelService, StreamTranscribeInput, TranscribeInput } from "@open-workspace/server-core/models";
 import { liveRecognition } from "./live.ts";
 
+test("a stalled final retries once after the microphone stops and cannot publish a late wake", async (t) => {
+  let attempts = 0;
+  const shown: string[] = [];
+  const models = {
+    async hearing() {
+      return { streams: true };
+    },
+    async streamTranscribe(input: StreamTranscribeInput) {
+      const attempt = ++attempts;
+      async function* text() {
+        let bytes = 0;
+        for await (const frame of input.audio) bytes += frame.length;
+        assert.equal(bytes, 640);
+        if (attempt === 1) {
+          yield { text: "Hey", final: false };
+          await new Promise<void>((resolve) => {
+            const timer = setTimeout(resolve, 1800);
+            input.signal.addEventListener("abort", () => {
+              clearTimeout(timer);
+              resolve();
+            });
+          });
+          // A provider can deliver a queued final even after cancellation.
+          yield { text: "Old", final: true };
+        } else {
+          yield { text: "Hey Mochi", final: true };
+        }
+      }
+      return { text: text(), done: Promise.resolve({ text: "Hey Mochi" }) };
+    },
+  } as unknown as ModelService;
+  const errors: unknown[] = [];
+  await liveRecognition(models, (error) => errors.push(error)).run({
+    workspace: "ws",
+    call: { id: "call" } as CallHearingSession["call"],
+    fence: 1,
+    signal: t.signal,
+    canHearPcm: true,
+    async hearIn() {},
+    async *heard() {
+      const track = { track: "mic", participant: "ada" };
+      yield { ...track, type: "audio", format: "pcm16", payload: Buffer.alloc(640), timestamp: 0, voice: true };
+      yield { ...track, type: "voice", speaking: false, at: 20 };
+    },
+    async caption(caption) {
+      if (caption.final) shown.push(caption.text);
+    },
+    kept: () => undefined,
+    timed() {},
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(attempts, 2);
+  assert.deepEqual(shown, ["Hey Mochi"]);
+});
+
 test("only a single complete microphone turn under the same listening lease can accompany a caption", async (t) => {
   for (const scenario of ["single", "multi", "revoked", "whole", "noHost", "off", "retry", "late"] as const) {
     const lease = new AbortController();
