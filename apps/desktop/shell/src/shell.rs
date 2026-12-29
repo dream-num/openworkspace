@@ -1217,7 +1217,6 @@ impl Shell {
             .w(width)
             .h_full()
             .child(sheet(view.into_any_element(), cx))
-            .child(ows_ui::clear::beside())
             .child(grip);
         let covers = room - width < px(APP);
         Some(panel.when(covers, |panel| {

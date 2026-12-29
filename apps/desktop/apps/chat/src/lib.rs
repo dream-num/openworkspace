@@ -95,7 +95,6 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Sides, Words,
     apart::{Kind, Pressed, open_apart},
-    clear,
     count::{Count, count},
     edge::Limits,
     inside,
@@ -534,7 +533,6 @@ impl Chat {
                 .flex_none()
                 .border_s_1()
                 .border_color(line)
-                .child(clear::side())
         };
         let (_, limits) = self.aside;
         let moves = !shares.covers && limits.most > limits.least;
@@ -798,10 +796,7 @@ impl Render for Chat {
         let lists = !self.apart && self.with.is_none();
         let main = (!shares.covers).then(|| {
             let main = self.main(&shares, cx);
-            // An urgent notice lies over the list and not over what is read beside it.
-            let reads = lists && matches!(self.place, Place::Room(_) | Place::Agent(_));
-            let place = div().relative().flex_1().min_w_0().h_full();
-            place.children(reads.then(clear::side)).child(main)
+            div().flex_1().min_w_0().h_full().child(main)
         });
         let open = row()
             .flex_1()

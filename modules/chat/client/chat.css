@@ -4168,7 +4168,6 @@ h2.ch-section-title {
 .ch-side {
   background: var(--ow-color-page);
   container: chat-side / inline-size;
-  anchor-name: --ow-attention-panel;
 }
 .ch-thread > header,
 .ch-side > header {
@@ -4828,9 +4827,6 @@ h2.ch-section-title {
 @container chat-home (width >= 720px) {
   .ch-home-column[data-split] {
     flex: 0 0 auto;
-  }
-  .ch-content[data-home="reading"] .ch-home-divider {
-    anchor-name: --ow-attention-panel;
   }
   .ch-home-column[data-split] .ch-home {
     border-start-end-radius: 0;

@@ -1410,7 +1410,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       const survey = ada.getByRole("complementary", { name: "Create a short survey" });
       await expect(survey).toBeVisible();
       await expect(popup).toHaveCount(0);
-      // A real floating notice must clear the submit button without moving the form.
+      // A real floating notice has its one place at the lower right, over the panel, and does not move the form.
       const post = survey.getByRole("button", { name: "Post survey" });
       await post.scrollIntoViewIfNeeded();
       const position = await post.boundingBox();
@@ -1433,11 +1433,11 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
         await expect(card).toHaveCSS("position", "fixed");
         await expect
           .poll(async () => {
-            const notice = await card.boundingBox();
-            const panel = await survey.boundingBox();
-            return !!notice && !!panel && notice.x + notice.width <= panel.x;
+            const notice = (await card.boundingBox())!;
+            const { width, height } = ada.viewportSize()!;
+            return [width - notice.x - notice.width, height - notice.y - notice.height];
           })
-          .toBe(true);
+          .toEqual([16, 144]);
         expect(await post.boundingBox()).toEqual(position);
         await capture("survey-notice");
       } finally {
