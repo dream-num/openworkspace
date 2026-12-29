@@ -139,6 +139,7 @@ export default {
   "copilot.call.unknown":
     "Non lo so. Non trovo la risposta nelle fonti della riunione. Vuoi che la annoti come domanda aperta nel verbale?",
   "copilot.call.withheld": "Qui non posso rispondere a questa domanda.",
+  "copilot.call.failed": "Non ha funzionato. Ripeti, per favore.",
   "copilot.context.unavailable": "La fonte fissata non è più disponibile.",
   "copilot.firstHour.name": "Il mio primo giorno con l’agente dell’area di lavoro",
   "copilot.firstHour.partner": "Scegliamo insieme il primo passo",

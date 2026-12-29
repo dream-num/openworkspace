@@ -525,8 +525,8 @@ const askedActs: Record<string, string> = {
   "rtc.participant.admit": "admit",
   "recording.recording.start": "record",
   "recording.recording.stop": "recordStop",
-  "meet.present.start": "present",
-  "meet.poll.create": "poll",
+  [capability("meet.present.start")]: "present",
+  [capability("meet.poll.create")]: "poll",
 };
 
 function askedText(item: CallPendingConfirmation, t: ReturnType<typeof useT>): string {

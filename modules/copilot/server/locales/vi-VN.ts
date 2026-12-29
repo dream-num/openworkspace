@@ -135,6 +135,7 @@ export default {
   "copilot.call.unknown":
     "Tôi không biết. Các nguồn của cuộc họp không có câu trả lời. Bạn có muốn tôi ghi câu hỏi này vào biên bản để giải đáp sau không?",
   "copilot.call.withheld": "Tôi không thể trả lời câu hỏi đó ở đây.",
+  "copilot.call.failed": "Chưa thực hiện được. Vui lòng nói lại.",
   "copilot.context.unavailable": "Nguồn đã ghim không còn khả dụng.",
   "copilot.firstHour.name": "Ngày đầu tiên với tác nhân không gian làm việc của tôi",
   "copilot.firstHour.partner": "Cùng chọn bước đầu tiên",

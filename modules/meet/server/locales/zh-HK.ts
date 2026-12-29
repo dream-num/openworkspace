@@ -24,4 +24,13 @@ export default {
   "meet.notify.minutesReview": "「{title}」的會議紀錄已準備就緒，發佈前請先審閱",
   "meet.notify.waitingGuest": "{name} 正在等候加入會議。請審批 {agent} 的准入要求。",
   "meet.speech.introduction": "我是{owner}的 AI 助理{name}。",
+  "meet.assist.action": "{text}（{owner}{hasDue, select, yes {，{due} 前} other {}}）",
+  "meet.assist.noOwner": "負責人待定",
+  "meet.assist.found": "會議中與此相關的內容：",
+  "meet.assist.said": "剛才說到：",
+  "meet.assist.files": "會議檔案：",
+  "meet.assist.empty": "會議中還沒有人發言或傳送訊息。",
+  "meet.assist.noActions": "會議到目前為止還沒有待辦事項。",
+  "meet.assist.noQuestions": "會議到目前為止沒有待解答的問題。",
+  "meet.assist.unknown": "會議發言、通話訊息和你能開啟的會議檔案中都沒有答案。",
 };

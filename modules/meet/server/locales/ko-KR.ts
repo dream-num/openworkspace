@@ -24,4 +24,13 @@ export default {
   "meet.notify.minutesReview": "{title} 회의록이 준비되었습니다. 게시 전에 검토하세요",
   "meet.notify.waitingGuest": "{name}님이 회의 참여를 기다리고 있습니다. {agent}의 입장 허용 요청을 검토하세요.",
   "meet.speech.introduction": "저는 {owner} 님의 AI 어시스턴트 {name}입니다.",
+  "meet.assist.action": "{text}({owner}{hasDue, select, yes {, 기한 {due}} other {}})",
+  "meet.assist.noOwner": "담당자 미정",
+  "meet.assist.found": "회의에서 관련된 내용:",
+  "meet.assist.said": "최근 발언:",
+  "meet.assist.files": "이 회의의 파일:",
+  "meet.assist.empty": "이 회의에서는 아직 발언이나 메시지가 없습니다.",
+  "meet.assist.noActions": "이 회의에서는 아직 맡은 할 일이 없습니다.",
+  "meet.assist.noQuestions": "이 회의에서는 아직 답하지 않은 질문이 없습니다.",
+  "meet.assist.unknown": "발언, 메시지, 열 수 있는 회의 파일에 답이 없습니다.",
 };

@@ -25,4 +25,13 @@ export default {
   "meet.notify.minutesReview": "Biên bản cuộc họp “{title}” đã sẵn sàng để xem lại trước khi đăng",
   "meet.notify.waitingGuest": "{name} đang chờ tham gia cuộc họp. Hãy xem xét yêu cầu cho phép vào của {agent}.",
   "meet.speech.introduction": "Tôi là {name}, trợ lý AI của {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (hạn: {due})} other {}}",
+  "meet.assist.noOwner": "chưa rõ người phụ trách",
+  "meet.assist.found": "Nội dung liên quan trong cuộc họp:",
+  "meet.assist.said": "Vừa nói gần đây:",
+  "meet.assist.files": "Tệp của cuộc họp này:",
+  "meet.assist.empty": "Chưa có ai nói hoặc viết gì trong cuộc họp này.",
+  "meet.assist.noActions": "Cho đến nay chưa có ai nhận việc trong cuộc họp này.",
+  "meet.assist.noQuestions": "Cho đến nay chưa có câu hỏi nào còn bỏ ngỏ trong cuộc họp này.",
+  "meet.assist.unknown": "Những gì đã nói, tin nhắn và các tệp bạn có thể mở đều không trả lời được câu hỏi này.",
 };

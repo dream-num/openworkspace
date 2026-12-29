@@ -27,4 +27,13 @@ export default {
   "meet.notify.waitingGuest":
     "{name} espera per unir-se a la reunió. Revisa la sol·licitud de {agent} per deixar-lo entrar.",
   "meet.speech.introduction": "Soc {name}, l’assistent d’IA de {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (venciment: {due})} other {}}",
+  "meet.assist.noOwner": "responsable per confirmar",
+  "meet.assist.found": "El que hi ha a la reunió sobre això:",
+  "meet.assist.said": "L’últim que s’ha dit:",
+  "meet.assist.files": "Fitxers d’aquesta reunió:",
+  "meet.assist.empty": "Encara no s’ha dit ni escrit res en aquesta reunió.",
+  "meet.assist.noActions": "De moment ningú no ha assumit cap tasca en aquesta reunió.",
+  "meet.assist.noQuestions": "De moment no hi ha preguntes obertes en aquesta reunió.",
+  "meet.assist.unknown": "Ni el que s’ha dit, ni els missatges, ni els fitxers que pots obrir ho responen.",
 };

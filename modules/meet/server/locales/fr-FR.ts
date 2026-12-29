@@ -25,4 +25,13 @@ export default {
   "meet.notify.minutesReview": "Le compte rendu de « {title} » est prêt à être relu avant publication",
   "meet.notify.waitingGuest": "{name} attend de rejoindre la réunion. Examinez la demande d’admission de {agent}.",
   "meet.speech.introduction": "Je suis {name}, l’assistant IA qui accompagne {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (échéance : {due})} other {}}",
+  "meet.assist.noOwner": "responsable à confirmer",
+  "meet.assist.found": "Ce que la réunion contient à ce sujet :",
+  "meet.assist.said": "Dit en dernier :",
+  "meet.assist.files": "Fichiers de cette réunion :",
+  "meet.assist.empty": "Rien n’a encore été dit ni écrit dans cette réunion.",
+  "meet.assist.noActions": "Personne n’a encore pris de tâche en charge dans cette réunion.",
+  "meet.assist.noQuestions": "Il n’y a pas encore de question ouverte dans cette réunion.",
+  "meet.assist.unknown": "Ni les propos tenus, ni les messages, ni les fichiers que vous pouvez ouvrir n’y répondent.",
 };

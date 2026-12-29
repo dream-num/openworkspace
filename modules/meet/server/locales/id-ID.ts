@@ -26,4 +26,13 @@ export default {
   "meet.notify.waitingGuest":
     "{name} menunggu untuk bergabung ke rapat. Tinjau permintaan {agent} untuk mengizinkannya masuk.",
   "meet.speech.introduction": "Saya {name}, asisten AI milik {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (tenggat: {due})} other {}}",
+  "meet.assist.noOwner": "penanggung jawab belum dipastikan",
+  "meet.assist.found": "Yang ada di rapat tentang ini:",
+  "meet.assist.said": "Terakhir dikatakan:",
+  "meet.assist.files": "File rapat ini:",
+  "meet.assist.empty": "Belum ada yang dikatakan atau ditulis dalam rapat ini.",
+  "meet.assist.noActions": "Sejauh ini belum ada yang mengambil tugas dalam rapat ini.",
+  "meet.assist.noQuestions": "Sejauh ini belum ada pertanyaan terbuka dalam rapat ini.",
+  "meet.assist.unknown": "Ucapan, pesan, dan file rapat yang dapat Anda buka tidak menjawab hal itu.",
 };

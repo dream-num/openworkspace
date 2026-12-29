@@ -136,6 +136,7 @@ export default {
   "copilot.call.unknown":
     "No ho sé. Cap font de la reunió respon aquesta pregunta. Vols que l’anoti com a pendent a l’acta?",
   "copilot.call.withheld": "No puc respondre aquesta pregunta aquí.",
+  "copilot.call.failed": "No ha funcionat. Torna-ho a dir, si us plau.",
   "copilot.context.unavailable": "La font fixada ja no està disponible.",
   "copilot.firstHour.name": "El meu primer dia amb l’agent de l’espai de treball",
   "copilot.firstHour.partner": "Decidim junts el primer pas",

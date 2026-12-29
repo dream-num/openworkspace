@@ -26,4 +26,13 @@ export default {
   "meet.notify.minutesReview": "صورت‌جلسهٔ «{title}» برای بازبینی پیش از انتشار آماده است",
   "meet.notify.waitingGuest": "{name} در انتظار پیوستن به جلسه است. درخواست {agent} برای پذیرش او را بررسی کنید.",
   "meet.speech.introduction": "من {name}، دستیار هوش مصنوعی {owner} هستم.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (مهلت: {due})} other {}}",
+  "meet.assist.noOwner": "مسئول هنوز مشخص نیست",
+  "meet.assist.found": "آنچه در جلسه دربارهٔ این هست:",
+  "meet.assist.said": "آخرین گفته‌ها:",
+  "meet.assist.files": "پرونده‌های این جلسه:",
+  "meet.assist.empty": "هنوز در این جلسه چیزی گفته یا نوشته نشده است.",
+  "meet.assist.noActions": "تاکنون کسی در این جلسه کاری را بر عهده نگرفته است.",
+  "meet.assist.noQuestions": "تاکنون پرسش بازی در این جلسه نیست.",
+  "meet.assist.unknown": "نه گفته‌ها، نه پیام‌ها و نه پرونده‌هایی که می‌توانید باز کنید به این پاسخ نمی‌دهند.",
 };

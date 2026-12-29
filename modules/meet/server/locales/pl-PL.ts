@@ -26,4 +26,13 @@ export default {
   "meet.notify.waitingGuest":
     "{name} czeka na dołączenie do spotkania. Sprawdź prośbę agenta {agent} o wpuszczenie tej osoby.",
   "meet.speech.introduction": "Nazywam się {name}, jestem asystentem AI użytkownika {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (termin: {due})} other {}}",
+  "meet.assist.noOwner": "osoba odpowiedzialna do ustalenia",
+  "meet.assist.found": "Co jest na ten temat w spotkaniu:",
+  "meet.assist.said": "Ostatnio powiedziano:",
+  "meet.assist.files": "Pliki tego spotkania:",
+  "meet.assist.empty": "Na tym spotkaniu nic jeszcze nie powiedziano ani nie napisano.",
+  "meet.assist.noActions": "Na razie nikt nie podjął się żadnego zadania na tym spotkaniu.",
+  "meet.assist.noQuestions": "Na razie na tym spotkaniu nie ma otwartych pytań.",
+  "meet.assist.unknown": "Nie odpowiadają na to ani wypowiedzi, ani wiadomości, ani pliki, które możesz otworzyć.",
 };

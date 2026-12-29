@@ -137,6 +137,7 @@ export default {
   "copilot.call.unknown":
     "Nie wiem. W materiałach spotkania nie ma odpowiedzi na to pytanie. Zapisać je w protokole jako otwarte?",
   "copilot.call.withheld": "Nie mogę tutaj odpowiedzieć na to pytanie.",
+  "copilot.call.failed": "To się nie udało. Powiedz to jeszcze raz.",
   "copilot.context.unavailable": "Przypięte źródło nie jest już dostępne.",
   "copilot.firstHour.name": "Mój pierwszy dzień z agentem obszaru roboczego",
   "copilot.firstHour.partner": "Wybierzmy wspólnie pierwszy krok",

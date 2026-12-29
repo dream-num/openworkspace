@@ -147,6 +147,7 @@ export default {
   "copilot.call.unknown":
     "Das weiß ich nicht. In den Besprechungsquellen finde ich keine Antwort. Soll ich die Frage als offen ins Protokoll aufnehmen?",
   "copilot.call.withheld": "Diese Frage kann ich hier nicht beantworten.",
+  "copilot.call.failed": "Das hat nicht geklappt. Bitte sagen Sie es noch einmal.",
   "copilot.context.unavailable": "Die angeheftete Quelle ist nicht mehr verfügbar.",
   "copilot.firstHour.name": "Mein erster Tag mit meinem Arbeitsbereichsagenten",
   "copilot.firstHour.partner": "Den ersten gemeinsamen Schritt festlegen",
