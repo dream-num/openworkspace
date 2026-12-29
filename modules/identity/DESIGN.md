@@ -253,6 +253,7 @@ The desktop client is the person at their own computer, so it holds a session of
 - At the exchange the session it was made from is looked up again, with what it owes and whether it has ended. The new one copies its `created_at`, `expires_at` and `method`, so the lifetimes, the sign-in requirements and an administrator's sign-out hold as for the page.
 - `identity.desktopAccess` is asked when a code is made, when it is exchanged, when a session switches to the organization, and at each call whose `User-Agent` names the desktop. The header is its sender's text: the setting stops the client the workspace gives out and is no protection against a program that calls itself something else, which would need the person's session all the same.
 - The desktop's own session makes no more than its age allows either: a chain of hand-overs ends with the first sign-in.
+- The page offers the client to each person once (`server/desktop-offer.ts`, the contract in `platform/core/src/desktop-offer.ts`). Their answer, or the first exchange of a code, is kept as `identity.desktopOffer`, a setting of the person's own: it is the same in each of their organizations and browsers, and no table and no administrator's setting was needed. A session a client already holds counts as connected too. A connection stands when the mark cannot be written.
 
 ## The first administrator from the set-up link (FR1)
 

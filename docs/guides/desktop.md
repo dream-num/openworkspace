@@ -4,7 +4,13 @@ The desktop client is the workspace as an app of its own on macOS, Windows and L
 
 ## Getting it
 
-Open the account menu in the workspace and choose "Get the desktop app", or go to `#/desktop`. The page offers the package for the computer you are at and lists the others.
+Go to `#/desktop` in the workspace. The page has two steps: download and install the package for the computer you are at, then open the app. The packages for other computers are below. These places lead there:
+
+- "Download the desktop app" at the foot of the sign-in page, before you have signed in.
+- "Get the desktop app" in the account menu.
+- A card beside your picture on the page you start on. It comes once, after your first steps in the workspace are done or skipped. It does not come back in any browser after you have answered it or connected the app.
+
+They show only on a computer the workspace has a package for.
 
 | System | Needs | Package |
 | --- | --- | --- |
@@ -12,7 +18,7 @@ Open the account menu in the workspace and choose "Get the desktop app", or go t
 | Windows | Windows 10 version 1903 or later | `.exe`, for the signed-in user, without administrator rights |
 | Linux | glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36), a desktop with Wayland or X11, and Vulkan | `.deb`, or `.tar.gz` for other distributions |
 
-At its first start the client asks for the workspace's address: a domain or an IP address, with or without a port. It opens the browser, where one click connects it. "Open in the desktop app" in the account menu goes the other way and opens the place on the screen.
+"Open the desktop app" in the second step tells the app which workspace is yours. If you are signed in on the page, the app takes over your sign-in. If you are not, it shows the workspace and you sign in there. An app started by itself may ask for the workspace's address, a domain or an IP address with or without a port: copy it from the page. It then opens the browser, where one click connects it. "Open in the desktop app" in the account menu goes the other way and opens the place on the screen.
 
 Your sign-in is kept in your system's keychain. A Mac may ask once whether Open Workspace can read it, mostly after an update of a package that is not signed. Choose "Always Allow". The client says so if it waits for this, since the question may lie behind other windows.
 
@@ -70,9 +76,11 @@ A server release describes the client that belongs to it, and people download th
 
 A package that is not in the folder still leads to the project's address, which a network without the internet does not reach.
 
+A browser saves the Windows installer from this folder under a name that contains the workspace's address, taken from `WORKSPACE_URL`. The file itself is the same.
+
 ## Turning it off
 
-`identity.desktopAccess` in Admin decides whether an organization's people may use the client. Turned off, no computer can be connected, and connected ones stop at their next call. Admin › Security › Session control lists the computers of a member and ends their sessions.
+`identity.desktopAccess` in Admin decides whether an organization's people may use the client. Turned off, no computer can be connected, and connected ones stop at their next call. The download page then says so to people who are signed in, and nobody is shown the card. Admin › Security › Session control lists the computers of a member and ends their sessions.
 
 ## Building your own
 

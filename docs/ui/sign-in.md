@@ -24,7 +24,7 @@ Read from accounts.google.com on 2026-11-20 in a window 1440×747 CSS pixels, li
 | Account recovery | "Account recovery" and the steps Google chooses | "Account recovery": a link by mail where the workspace sends mail, otherwise the words to ask an administrator |
 | A link (K7) | Not there | The same staged card: "Join {organization}" or "Set up your account" for an invitation or set-up link, with "Your name", a passkey first and "Use a password instead"; `#/activate/<token>` or email + 8-character code for one-time bulk activation; "Get back into your account" for a recovery link, then Signing in and security; "This link doesn't work" for one used, withdrawn or ended |
 | Error | Not seen | Above the buttons in `--ow-color-error` with a 16px icon |
-| Under the card | The language menu in 12px/16px at +16 on the left; Help, Privacy and Terms as text buttons 48px high, radius 8px, padding 8px 12px, 12px/16px, on the right | The language switch in 12px/16px, radius 8px, padding 8px 16px inside `.sign-in-foot` (`min(1080px, 100%)` desktop, `min(520px, 100%)` at `<= 840px`). No Help, Privacy or Terms: a deployment has none of its own yet |
+| Under the card | The language menu in 12px/16px at +16 on the left; Help, Privacy and Terms as text buttons 48px high, radius 8px, padding 8px 12px, 12px/16px, on the right | The language switch in 12px/16px, radius 8px, padding 8px 16px inside `.sign-in-foot` (`min(1080px, 100%)` desktop, `min(520px, 100%)` at `<= 840px`). At the other end of the row, on the first step and on a computer the workspace has a package for, "Download the desktop app" in 14px/20px/500 `--ow-color-primary`. No Help, Privacy or Terms: a deployment has none of its own yet |
 | Narrow window | Not measured | Staged (`<= 840px`): single stacked column (`min(520px, 100%)`), showcase stage/pillars hidden, `28px 20px` card padding, radius `20px`. Non-staged (`<= 600px`): one column, no card radius, `24px` padding |
 | Signed in, in no organization | Not there: a Google account always has its organization | The non-staged card ([NoOrganization.tsx](../../platform/client-core/src/NoOrganization.tsx)): "You're not in an organization yet" as the heading, the account as Google's password step shows it, a chip 32px high with radius 16px, an outline and 14px/20px/500; on the right the invitations waiting, each with Decline and Join, and Sign out ([decision 0020](../decisions/0020-organizations.md)) |
 
@@ -61,6 +61,20 @@ The device and sign-in flows keep the sign-in card's measures.
 ## A computer asking to be connected
 
 "Connect this computer?" ([ConnectDesktop.tsx](../../platform/client-core/src/ConnectDesktop.tsx), DT1) is the page above with the same card, columns, account chip and buttons. Google has no page for it; what differs from the consent page is what it says: the organization and the computer as fields, then two lines on what connecting means, with 20px icons, and a note to connect only what one started oneself. It was checked at 1440px and 390px, in light and dark, in English and Chinese (`tests/desktop-connect.spec.ts`).
+
+## Getting the desktop client
+
+The page `#/desktop` ([GetDesktop.tsx](../../platform/client-core/src/GetDesktop.tsx), DT9) is the same card with and without a sign-in. Google has no page of this kind that was measured; the values are Open Workspace's own, in [desktop-entry.css](../../platform/client-core/src/desktop-entry.css), and hold in both packs.
+
+| Part | Measure |
+| --- | --- |
+| Steps | Two, 28px apart, each with its number in a 24px circle in `--ow-color-primary-container` and its text 40px in. The title is 16px/24px/500, what follows 14px/20px |
+| Buttons | The shared button: filled for the package of this computer, with its size in regular weight, and outlined for opening the client. A device the workspace has no package for gets the list instead of the filled button, and a phone no button to open |
+| Address | 13px/20px, with the shared copy button always visible |
+| Other computers | Rows at least 40px high with the download icon, the name in `--ow-color-primary` and the size at the end |
+| Under the card | "Back to sign in" with the language switch, or "Back to workspace" |
+
+The card that offers the client once ([DesktopOffer.tsx](../../platform/client-core/src/DesktopOffer.tsx)) is the shared popover, 320px wide with 16px padding, at the account button: 10px below it in the Google pack, and beside the rail in the Slack pack. It takes no focus, lies under panels and dialogs, and is hidden while a menu of the header or the rail is open. Who sees it is in the [guide](../guides/desktop.md#getting-it). `tests/desktop-entry.spec.ts` checks both at 1280px and 390px, in light and dark, in both packs, and the page in English and Chinese.
 
 ## Reviewing a workspace request
 
