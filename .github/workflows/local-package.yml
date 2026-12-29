@@ -14,6 +14,10 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
+  # Rehearse all native targets when a version change lands. Only a published release uses the project's key.
+  push:
+    branches: [main]
+    paths: ["package.json"]
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
@@ -51,6 +55,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        if: inputs.signed
+        with:
+          name: desktop-manifest
+          path: public/desktop-client
       - run: pnpm build
       - run: pnpm --filter openworkspace.io run build
       - run: tar -czf "$RUNNER_TEMP/server.tar.gz" -C apps/server dist

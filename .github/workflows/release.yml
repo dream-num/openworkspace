@@ -48,6 +48,7 @@ jobs:
 
   # The workspace the client runs on a person's own computer.
   local:
+    needs: desktop
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && vars.DESKTOP_RELEASES == 'true'
     uses: ./.github/workflows/local-package.yml
     secrets: inherit
@@ -62,6 +63,8 @@ jobs:
       !cancelled() && github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') &&
       (needs.desktop.result == 'success' || needs.desktop.result == 'skipped')
     uses: ./.github/workflows/server-install.yml
+    with:
+      desktop: ${{ needs.desktop.result == 'success' }}
 
   release-artifacts:
     needs: [engines, qualify, desktop, local]
@@ -376,9 +379,12 @@ jobs:
         with:
           name: release-artifacts
           path: dist/release
-      - name: Give the image the description of its desktop client
-        run: |
-          if [ -e dist/release/desktop.json ]; then mkdir -p public/desktop-client && cp dist/release/desktop.json* public/desktop-client/; fi
+      - name: Give the image the signed desktop manifest and offline viewer
+        if: github.event_name == 'release' && vars.DESKTOP_RELEASES == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: desktop-manifest
+          path: public/desktop-client
       - uses: sigstore/cosign-installer@v3
       - uses: docker/setup-buildx-action@v3
 

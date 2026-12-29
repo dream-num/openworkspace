@@ -13,13 +13,21 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
+  # Rehearse all native targets when a version change lands. Only a published release uses the project's key.
+  push:
+    branches: [main]
+    paths: ["package.json"]
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
       - ".github/workflows/desktop-package.yml"
-      - "apps/desktop/app/**"
-      - "apps/desktop/computer/**"
-      - "apps/desktop/package/**"
+      - "apps/desktop/**"
+      - "apps/web/local-preview/**"
+      - "modules/office/client/local/**"
+      - "scripts/desktop-preview.ts"
+      - "scripts/release-signing.ts"
+      - "package.json"
+      - "vite.local-preview.config.ts"
       - "platform/core/src/desktop.ts"
       - "scripts/desktop-package.ts"
       - "scripts/desktop-webrtc.ts"
@@ -40,11 +48,30 @@ jobs:
     outputs:
       builds: ${{ steps.choose.outputs.builds }}
       version: ${{ steps.choose.outputs.version }}
+      public: ${{ steps.verify.outputs.public }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - id: verify
+        if: inputs.signed
+        name: Verify the release signing identity
+        env:
+          OWS_RELEASE_SIGNING_KEY: ${{ secrets.DESKTOP_RELEASE_KEY }}
+        run: |
+          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import { createPublicKey } from "node:crypto";
+          import { publicOf, releaseKey } from "./scripts/release-signing.ts";
+          const signing = process.env.OWS_RELEASE_SIGNING_KEY;
+          if (!signing) throw new Error("Missing desktop signing key");
+          const key = createPublicKey(signing);
+          if (key.asymmetricKeyType !== "ed25519") throw new Error("Expected Ed25519");
+          const publicKey = publicOf(key);
+          const pinned = releaseKey();
+          if (pinned && pinned !== publicKey) throw new Error("Desktop release public key mismatch");
+          console.log("public=" + publicKey);
+          NODE
       - id: choose
         env:
           VERSION: ${{ inputs.version }}
@@ -59,9 +86,32 @@ jobs:
           echo "builds=$(jq -c "$([ "$EVERY" = true ] && echo . || echo "$one")" <<< "$every")" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION:-$(jq -r .version package.json)}" >> "$GITHUB_OUTPUT"
 
+  viewer:
+    name: Build the offline Office viewer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --max-old-space-size=6144 node_modules/vite/bin/vite.js build -c vite.local-preview.config.ts
+      # Preserve the hidden Vite manifest, which identifies the assets reachable from the entry.
+      - run: tar -czf viewer.tar.gz -C .data/local-office/viewer .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-viewer
+          path: viewer.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
   package:
     name: Package for ${{ matrix.build.system }}
-    needs: key
+    needs: [key, viewer]
     strategy:
       fail-fast: false
       matrix:
@@ -75,6 +125,7 @@ jobs:
       CARGO_TERM_COLOR: always
       # Git Bash can mistake a base64 public key beginning with / for a Unix path.
       MSYS2_ENV_CONV_EXCL: OWS_RELEASE_KEY
+      OWS_RELEASE_KEY: ${{ needs.key.outputs.public }}
       VERSION: ${{ needs.key.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -89,7 +140,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
-            libasound2-dev libfontconfig-dev libfreetype-dev libwayland-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libbz2-dev liblzma-dev libasound2-dev libfontconfig-dev libfreetype-dev libwayland-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
             libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libwebkit2gtk-4.1-dev \
             libclang-dev libdrm-dev libgbm-dev libxcomposite-dev libxdamage-dev libxext-dev libxfixes-dev libxrandr-dev \
             mesa-vulkan-drivers xvfb fonts-noto-core dpkg-dev xdg-utils desktop-file-utils
@@ -137,6 +188,16 @@ jobs:
           printf '%s' "$NOTARY" > "$RUNNER_TEMP/notary.p8"
           { echo "OWS_CODESIGN_IDENTITY=$IDENTITY"; echo "OWS_NOTARY_KEY=$RUNNER_TEMP/notary.p8"; } >> "$GITHUB_ENV"
 
+      - name: Link the standalone local Office importer
+        run: node scripts/desktop-preview.ts helper "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v4
+        if: inputs.signed
+        with:
+          name: desktop-import-${{ matrix.build.system }}
+          path: ${{ runner.temp }}/packages/import-*.br
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Make the package
         env:
           OWS_NOTARY_KEY_ID: ${{ inputs.signed && secrets.DESKTOP_NOTARY_KEY_ID || '' }}
@@ -152,6 +213,10 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then size -A -d "$program" | sort -k2 -rn | head -24; else size -m "$program" | grep -E 'Segment|Section' | sort -t: -k2 -rn | head -24; fi
           nm -S --size-sort -t d "$program" 2>/dev/null | tail -40 | cut -c1-200 || true
 
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.signed }}
+        with:
+          name: desktop-viewer
       - name: Install an older one and let it update itself
         if: ${{ !inputs.signed }}
         run: |
@@ -160,6 +225,22 @@ jobs:
           node scripts/desktop-package.ts manifest "$RUNNER_TEMP/older" --version 0.0.1
           node scripts/desktop-package.ts manifest "$RUNNER_TEMP/packages" --version "$VERSION"
           node scripts/test-desktop-package.ts "$RUNNER_TEMP/older" "$RUNNER_TEMP/packages"
+          mkdir viewer
+          tar -xzf viewer.tar.gz -C viewer
+          node scripts/desktop-preview.ts test-manifest "$RUNNER_TEMP/packages" viewer
+
+      # The test key is unique to this target. Keep its manifests and preview components together.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.signed }}
+        with:
+          name: desktop-preview-${{ matrix.build.system }}
+          path: |
+            ${{ runner.temp }}/packages/desktop.json*
+            ${{ runner.temp }}/packages/converter.json*
+            ${{ runner.temp }}/packages/import-*.br
+            ${{ runner.temp }}/packages/viewer-*.pack
+          if-no-files-found: error
+          retention-days: 3
 
       - uses: actions/upload-artifact@v4
         with:
@@ -181,15 +262,31 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v4
         with:
+          name: desktop-viewer
+      - run: mkdir viewer && tar -xzf viewer.tar.gz -C viewer
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-import-*
+          path: packages
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
           pattern: desktop-package-*
           path: packages
           merge-multiple: true
       - env:
           OWS_RELEASE_SIGNING_KEY: ${{ secrets.DESKTOP_RELEASE_KEY }}
+          OWS_RELEASE_KEY: ${{ needs.key.outputs.public }}
           VERSION: ${{ needs.key.outputs.version }}
-        run: node scripts/desktop-package.ts manifest packages --version "$VERSION"
+        run: |
+          node scripts/desktop-package.ts manifest packages --version "$VERSION"
+          node scripts/desktop-preview.ts manifest packages viewer
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-manifest
-          path: packages/desktop.json*
+          path: |
+            packages/desktop.json*
+            packages/converter.json*
+            packages/import-*.br
+            packages/viewer-*.pack
           if-no-files-found: error
