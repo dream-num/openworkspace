@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "./atmosphere";
 import type { HairlineVariant } from "./atmosphere";
 import { useBrand } from "./brand";
+import { BrandHeadline } from "./BrandHeadline";
 import { useT } from "./i18n";
 import { InterfaceLanguage } from "./InterfaceLanguage";
 import { WorkspaceMark } from "./shell";
@@ -62,6 +63,7 @@ export function SignInCard({
               {product}
             </span>
           </div>
+          <BrandHeadline className="sign-in-headline" />
           <p className="sign-in-tagline">{t("workspace.brand.positioning")}</p>
           <div className="sign-in-stage">
             <LazyHairlineStage variant={stage} />

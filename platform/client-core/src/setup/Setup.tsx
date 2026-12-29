@@ -7,6 +7,7 @@ import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../
 import type { HairlineVariant } from "../atmosphere";
 import { readCachedPack } from "../boot";
 import { useBrand } from "../brand";
+import { BrandHeadline } from "../BrandHeadline";
 import { callCapability } from "../capabilities";
 import { translateText, useT } from "../i18n";
 import { currentPack, installedPackDescriptors } from "../interface";
@@ -600,6 +601,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
               <span aria-hidden="true">·</span>
               <span>{t(activeTrackLabel)}</span>
             </p>
+            <BrandHeadline className="setup-hero-title" />
             <p className="setup-hero-lead">{t("workspace.brand.positioning")}</p>
             <div className="setup-rail-stage" aria-hidden="true">
               <LazyHairlineStage variant={stageVariant(open)} alive={alive} />
