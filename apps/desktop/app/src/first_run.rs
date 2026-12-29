@@ -1067,8 +1067,13 @@ impl FirstRun {
         if !is_new {
             let title = if adds { "add.title" } else { "known.other" };
             let lead = adds.then(|| self.text("add.lead"));
+            // The sign of what is new, as over "New" in Drive.
+            let sign = match adds {
+                true => ows_ui::start::new_mark(48.).into_any_element(),
+                false => parts::brand(48.).into_any_element(),
+            };
             return page
-                .child(self.head(self.sign("add", cx), title, lead, cx))
+                .child(self.head(sign, title, lead, cx))
                 .child(self.field(cx))
                 .children(self.problem(cx))
                 .child(self.actions(Some(go), true, cx))
