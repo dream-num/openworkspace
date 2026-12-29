@@ -8,8 +8,7 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { MinutesDocuments } from "@open-workspace/server-core/documents";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import type { HeadlessLicense } from "./headless.ts";
-import { initialContent } from "./initial-content.ts";
+import type { PrepareDocument } from "../computation.ts";
 import { waitForTask } from "./queue.ts";
 
 const name = "Meeting minutes";
@@ -18,7 +17,7 @@ export function minutesDocumentTool(
   source: () => MeetingMinutesSource | undefined,
   registry: CapabilityRegistry,
   tasks: Tasks,
-  license: HeadlessLicense,
+  prepare: PrepareDocument,
 ): Capability<MinutesDocumentRequest> {
   const { id } = minutesDocumentCommand;
   async function read(context: ExecutionContext, request: MinutesDocumentRequest, automatic = false) {
@@ -59,7 +58,7 @@ export function minutesDocumentTool(
       }
       const markdown = await verify();
       const file = { id: randomUUID(), name, kind: "smartdoc" as const };
-      const content = await initialContent(license, file, { text: markdown }).catch(() => {
+      const content = await prepare(file, { text: markdown }, run.signal).catch(() => {
         throw new WorkspaceError("unavailable", "The minutes document could not be prepared.");
       });
       const result = await files.publish(caller, request, { ...file, ...content, preview: "" }, async () => {

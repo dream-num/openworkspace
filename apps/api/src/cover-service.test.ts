@@ -5,9 +5,18 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { localBlobStores } from "@open-workspace/connector-storage";
 import { COVER_CROP, COVER_REVISION, coverUnits, routes } from "@open-workspace/core/api";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
+import type { BlobStorage } from "@open-workspace/server-core/storage";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import fastify from "fastify";
+import { installed } from "./modules.ts";
 import { accountsServer, suiteDirectories } from "./testing.ts";
 
 const directory = suiteDirectories("workspace-file-covers-");
@@ -110,14 +119,31 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
     return reply.type("image/png").header(COVER_CROP, "0,0,16,16").send(unitImage);
   });
   const address = await provider.listen({ host: "127.0.0.1", port: 0 });
-  const site = await accountsServer(context, {
-    WORKSPACE_COVERS_URL: address,
-    WORKSPACE_COVERS_DEBOUNCE_SECONDS: "60",
+  context.after(() => provider.close());
+  let cache!: BlobStorage;
+  const available = installed.map((module): ServerModule => {
+    if (module.manifest.id !== "covers") return module;
+    return {
+      ...module,
+      start(host, services) {
+        const stores = services.find(BLOB_STORAGE);
+        assert.ok(stores);
+        const area = stores.area.bind(stores);
+        cache = area("covers");
+        context.mock.method(stores, "area", (name: string) => (name === "covers" ? cache : area(name)));
+        return module.start(host, services);
+      },
+    };
   });
-  context.after(async () => {
-    await provider.close();
-  });
-
+  const site = await accountsServer(
+    context,
+    {
+      WORKSPACE_DATA: directory("cover-label-"),
+      WORKSPACE_COVERS_URL: address,
+      WORKSPACE_COVERS_DEBOUNCE_SECONDS: "60",
+    },
+    available,
+  );
   const owner = await site.person("owner", "member");
   const stranger = await site.person("stranger", "member");
 
@@ -254,9 +280,88 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
   );
   assert.equal(labelDef.status, 200, JSON.stringify(labelDef.body));
   const labelId = (labelDef.body.output ?? labelDef.body).id as string;
-  const assign = await site.capability("drive.file.label.set", { id: labeledId, labelId }, admin);
-  assert.equal(assign.status, 200, JSON.stringify(assign.body));
+  // The image may already be in transit from shared storage when a new
+  // no-download rule takes effect, before local invalidation is delivered.
+  const other = await accountsServer(context, { WORKSPACE_DATA: site.data });
+  const reading = latch();
+  const resume = latch();
+  const read = cache.read.bind(cache);
+  context.mock.method(cache, "read", async (...args: Parameters<typeof read>) => {
+    const stream = await read(...args);
+    reading.resolve();
+    await resume.promise;
+    return stream;
+  });
+  const before = unitHits;
+  const cached = site.call("GET", routes.fileCover(labeledId), undefined, admin);
+  try {
+    await Promise.race([reading.promise, cached.then(() => assert.fail("Expected a cache hit."))]);
+    const assign = await other.capability("drive.file.label.set", { id: labeledId, labelId }, admin);
+    assert.equal(assign.status, 200, JSON.stringify(assign.body));
+  } finally {
+    resume.resolve();
+  }
+  const denied = await cached;
+  assert.equal(denied.status, 403, JSON.stringify(denied.body));
+  assert.equal(unitHits, before);
   assert.equal((await site.call("GET", routes.fileCover(labeledId), undefined, admin)).status, 403);
+});
+
+function latch() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+test("a shared draw rechecks each caller after a viewer loses access", async (context) => {
+  const started = latch();
+  const release = latch();
+  const provider = fastify();
+  let draws = 0;
+  provider.post("/cover/doc", async (_request, reply) => {
+    draws++;
+    started.resolve();
+    await release.promise;
+    return reply
+      .type("image/png")
+      .send(
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      );
+  });
+  const address = await provider.listen({ host: "127.0.0.1", port: 0 });
+  context.after(() => provider.close());
+  const site = await accountsServer(context, { WORKSPACE_COVERS_URL: address });
+  const owner = await site.person("owner", "member");
+  const viewer = await site.person("viewer", "member");
+  const created = await site.call("POST", routes.files, { kind: "doc", name: "Private", parentId: null }, owner);
+  const id = created.body.id;
+  const subject = { kind: "user", id: "viewer" };
+  assert.equal((await site.capability("drive.access.grant", { id, subject, role: "viewer" }, owner)).status, 200);
+  const save = (base: number, title: string) =>
+    site.call("PUT", routes.fileContent(id), { content: { id, title }, preview: title, base }, owner);
+  const first = await save(created.body.createdAt, "Shared");
+  assert.equal(first.status, 200);
+  const waiting = site.call("GET", routes.fileCover(id), undefined, viewer);
+  try {
+    await Promise.race([started.promise, waiting.then(() => assert.fail("The viewer did not reach the renderer."))]);
+    const authorized = site.call("GET", routes.fileCover(id), undefined, owner);
+    assert.equal((await site.capability("drive.access.revoke", { id, subject }, owner)).status, 200);
+    const change = await save(first.body.savedAt, "Owner only");
+    assert.equal(change.status, 200);
+    release.resolve();
+    const result = await authorized;
+    assert.equal(result.status, 200);
+    assert.ok(Number(result.headers[COVER_REVISION.toLowerCase()]) >= change.body.savedAt);
+    assert.ok([403, 404].includes((await waiting).status));
+    assert.equal(draws, 2);
+  } finally {
+    release.resolve();
+  }
 });
 
 test("DRV-06: an Office upload gets one background cover per byte revision without opening or editing the original", async (context) => {
@@ -360,6 +465,110 @@ test("DRV-06: an Office upload gets one background cover per byte revision witho
   assert.equal((await finish()).statusCode, 200);
   await expectCover(fileId, committed.json().savedAt, 1);
   assert.equal(renders, 3);
+});
+
+test("a full cover queue keeps upload delivery waiting and accepts the revision once space returns", async (context) => {
+  const provider = fastify();
+  provider.addContentTypeParser("application/pdf", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
+  let attempts = 0;
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  provider.post("/cover/pdf", (_request, reply) => {
+    if (++attempts <= 4) return reply.code(429).header("retry-after", "1").send();
+    return reply.type("image/png").send(png);
+  });
+  const address = await provider.listen({ host: "127.0.0.1", port: 0 });
+  context.after(() => provider.close());
+  let tasks!: Tasks, events!: Events;
+  let now = Date.now();
+  const probe: ServerModule = {
+    manifest: { id: "coverprobe", version: "1", platform: 1, testing: true, requires: [TASKS, EVENTS] },
+    start(_host, services) {
+      tasks = services.get(TASKS);
+      events = services.get(EVENTS);
+      return {};
+    },
+  };
+  const site = await accountsServer(
+    context,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_MODULES: "files,drive,office,admin,organization,authorization,covers,coverprobe",
+      WORKSPACE_COVERS_URL: address,
+    },
+    [...installed, probe],
+    { taskClock: () => now },
+  );
+  const owner = await site.person("owner", "owner");
+  const workspace = "default";
+  const kind = "office.cover.render";
+  const blocked: string[] = [];
+  for (let i = 0; i < 500; i++) {
+    const task = await tasks.enqueue(
+      kind,
+      { fileId: "blocked-" + i },
+      { workspace, actor: SYSTEM_ACTOR, scopes: ["read"], channel: "automation", requestId: "block-" + i },
+      { waitingFor: "Test capacity" },
+    );
+    blocked.push(task.id);
+  }
+  const pdf = Buffer.from("%PDF-1.4\n%%EOF");
+  const created = await site.call(
+    "POST",
+    routes.files,
+    { kind: "upload", name: "Report.pdf", parentId: null, mediaType: "application/pdf", size: pdf.length },
+    owner,
+  );
+  const id = created.body.id;
+  const saved = await site.server.app.inject({
+    method: "PUT",
+    url: routes.fileBytes(id),
+    headers: { ...owner, "content-type": "application/octet-stream" },
+    payload: pdf,
+  });
+  assert.equal(saved.statusCode, 200);
+  await events.dispatch();
+  const deliver = async () => {
+    now += 10_000;
+    await tasks.tick();
+    await tasks.idle();
+  };
+  await deliver();
+  const repository = site.database.work.tasks;
+  const deliveries = async () =>
+    (await repository.list({ workspace, queue: "events", limit: 100 })).filter(
+      (task) => (task.input as { subscriber?: string }).subscriber === "office.covers",
+    );
+  const waiting = await deliveries();
+  assert.ok(waiting.length > 0);
+  assert.deepEqual(
+    waiting.map((task) => task.state),
+    waiting.map(() => "waiting"),
+  );
+  await tasks.cancel(blocked[0]);
+  await deliver();
+  assert.deepEqual(
+    (await deliveries()).map((task) => task.state),
+    waiting.map(() => "done"),
+  );
+  const covers = await repository.list({ workspace, queue: "covers", limit: 1000 });
+  assert.equal(covers.filter((task) => (task.input as { fileId: string }).fileId === id).length, 1);
+  // More refusals than the ordinary failure budget must not drop this upload.
+  for (let tick = 0; tick < 6; tick++) await deliver();
+  const finished = (await repository.list({ workspace, queue: "covers", limit: 1000 })).filter(
+    (task) => (task.input as { fileId: string }).fileId === id,
+  );
+  assert.deepEqual(
+    finished.map((task) => task.state),
+    ["done"],
+  );
+  assert.equal(attempts, 5);
+  const cached = await site.server.app.inject({ url: routes.fileCover(id), headers: owner });
+  assert.equal(cached.statusCode, 200);
+  assert.deepEqual(cached.rawPayload, png);
+  assert.equal(attempts, 5);
 });
 
 test("background cover rendering integrates with OWS TASKS covers queue and coalesces continuous saves across nodes", async (context) => {

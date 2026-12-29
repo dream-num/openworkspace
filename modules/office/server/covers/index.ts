@@ -18,13 +18,15 @@ import { WHOLE_FILE } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
+import { checkOfficeCapacity } from "../capacity.ts";
+import { COVER_CONVERSION, officeExecutor } from "../computation.ts";
 import { WORKTREE_COVERS } from "../review/service.ts";
 import { texts } from "../texts.ts";
 import type { Text } from "../texts.ts";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { renderCoverFromSource } from "./source.ts";
-import { createCoverStore } from "./store.ts";
+import { createCoverStore, hashOf } from "./store.ts";
 import type { StoredCover } from "./store.ts";
 
 /** OWS worker queue name for distributed background cover rendering (N5, DS2). */
@@ -65,6 +67,7 @@ export const covers: ServerModule = {
     platform: 1,
     optional: [
       DOCUMENTS,
+      COVER_CONVERSION,
       EDITOR_SNAPSHOTS,
       BLOB_STORAGE,
       EVENTS,
@@ -76,6 +79,7 @@ export const covers: ServerModule = {
   },
   start({ app, config, allow }, services) {
     const renderer = coverClient(config.coversUrl);
+    const convert = services.find(COVER_CONVERSION) ?? officeExecutor(app).converter(() => config.serverLicense);
     const documents = services.find(DOCUMENTS);
     const editorSnapshots = services.find(EDITOR_SNAPSHOTS);
     const blobs = services.find(BLOB_STORAGE);
@@ -103,18 +107,21 @@ export const covers: ServerModule = {
       store,
       debounceMs,
       loadSource,
-      renderSource: async (source, workspace) => {
+      renderSource: async (source, workspace, signal, stage) => {
+        checkOfficeCapacity("cover");
         if (source.kind === "site" || source.kind === "form") {
+          stage("read");
           const page = await pagesFor(source.kind)?.snapshot(workspace, source.id, source.revision);
           if (!page) throw new WorkspaceError("not_found", "The cover revision is unavailable.");
-          return renderer.render(source.kind, page);
+          stage("render");
+          return renderer.render(source.kind, page, signal);
         }
         return renderCoverFromSource(source, {
           renderer,
           uploads: uploadsArea,
-          // Only configure exchange-node with the startup license when the exchange module is not active;
-          // otherwise exchange owns the live / Admin-configured license.
-          ...(editorSnapshots ? {} : { serverLicense: config.serverLicense }),
+          convert,
+          signal,
+          stage,
         });
       },
       log: (message) => app.log.debug(message),
@@ -223,7 +230,19 @@ export const covers: ServerModule = {
           resolved = { ...resolved, snapshot: live.snapshot, revision: Math.max(resolved.revision, live.revision) };
         }
       }
-      return queue.getOrRender(caller.workspace, id, resolved);
+      const image = await queue.getOrRender(caller.workspace, id, resolved);
+      // A shared draw may have followed a later save. Each waiter needs their
+      // own current grant, even when the image was served from the cache.
+      const current = await documents.find(caller, id);
+      if (!current || current.trashedAt) throw new WorkspaceError("not_found", "The file is unavailable.");
+      await documents.protect?.(caller, id, "preview");
+      if (
+        current.protected ||
+        !(await documents.allowed(caller, id, "read")) ||
+        (await documents.permitsCover?.(caller.workspace, id)) === false
+      )
+        throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
+      return image;
     }
 
     const statusForError = (error: unknown) => {
@@ -342,8 +361,9 @@ export const covers: ServerModule = {
         kind: COVER_RENDER_TASK,
         queue: COVERS_QUEUE,
         maxAttempts: 3,
+        waitForService: true,
         description: "Renders and persists the first-page cover of a Drive file in BLOB_STORAGE.",
-        async run({ fileId }: { fileId: string }, { context }) {
+        async run({ fileId }: { fileId: string }, { context, signal, task }) {
           if (context.actor.kind !== "system") {
             throw new WorkspaceError("forbidden", "Only the covers worker renders background file covers.");
           }
@@ -355,10 +375,22 @@ export const covers: ServerModule = {
           }
           if (source.kind !== "site" && source.kind !== "form" && !source.snapshot && !source.blobKey)
             return { skipped: "empty" };
+          const trace = {
+            sample: hashOf(context.workspace, fileId),
+            revision: source.revision,
+            attempt: task.attempts,
+            task: task.id,
+          };
+          app.log.debug(trace, "Cover attempt started");
           try {
-            const cover = await queue.getOrRender(context.workspace, fileId, source);
+            const cover = await queue.getOrRender(context.workspace, fileId, source, signal);
+            app.log.debug({ ...trace, revision: cover.revision }, "Cover attempt completed");
             return { revision: cover.revision };
           } catch (error) {
+            app.log.debug(
+              { ...trace, code: error instanceof WorkspaceError ? error.code : "unknown" },
+              "Cover attempt failed",
+            );
             if (error instanceof WorkspaceError) {
               // Unrenderable / forbidden / missing files end cleanly without retrying.
               if (
@@ -370,6 +402,8 @@ export const covers: ServerModule = {
                 return { skipped: error.code };
               }
               if (error.code === "rate_limited") {
+                // Explicitly retryable capacity refusals leave the render pending.
+                if (error.toBody().retryable) throw error;
                 const retryMs = Math.max(1_000, (error.toBody().retryAfter ?? 2) * 1_000);
                 throw new RetryLater(error.message, retryMs, { unavailable: false });
               }
@@ -384,39 +418,24 @@ export const covers: ServerModule = {
 
       const enqueueRender = async (workspace: string, fileId: string, scene: "immediate" | "save", eventId: string) => {
         if (!config.coversUrl) return;
-        const now = Date.now();
+        // Keep the delivery task waiting when covers are full. Its idempotency key makes
+        // handing it off again safe, even when creation and upload completion race.
+        const enqueue = async (key: string, runAfter?: number) => {
+          await tasks.enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
+            idempotencyKey: key,
+            waitForCapacity: true,
+            priority: "batch",
+            runAfter,
+          });
+        };
         if (scene === "immediate" || debounceMs === 0) {
-          const key = `cover:now:${workspace}:${fileId}:${eventId}`;
-          await tasks
-            .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
-              idempotencyKey: key,
-              priority: "batch",
-            })
-            .catch(() => undefined);
-          return;
+          return enqueue(`cover:now:${workspace}:${fileId}:${eventId}`);
         }
         const exists = await store.has(workspace, fileId).catch(() => false);
-        if (!exists) {
-          const key = `cover:first:${workspace}:${fileId}:${eventId}`;
-          await tasks
-            .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
-              idempotencyKey: key,
-              priority: "batch",
-            })
-            .catch(() => undefined);
-          return;
-        }
-        // Deterministic time-bucket idempotencyKey coalesces bursts across all cluster nodes into ONE delayed task.
-        const bucket = Math.floor(now / debounceMs);
-        const key = `cover:save:${workspace}:${fileId}:${bucket}`;
-        const runAfter = (bucket + 1) * debounceMs;
-        await tasks
-          .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
-            idempotencyKey: key,
-            runAfter,
-            priority: "batch",
-          })
-          .catch(() => undefined);
+        if (!exists) return enqueue(`cover:first:${workspace}:${fileId}:${eventId}`);
+        // Coalesce repeated saves across all cluster nodes into one delayed task per time bucket.
+        const bucket = Math.floor(Date.now() / debounceMs);
+        return enqueue(`cover:save:${workspace}:${fileId}:${bucket}`, (bucket + 1) * debounceMs);
       };
 
       events.subscribe({
@@ -698,6 +717,7 @@ export const covers: ServerModule = {
 
     return {
       capabilities: [render as Capability, fileCover as Capability],
+      measures: officeExecutor(app).measures,
       status: (): Promise<ModuleStatus["covers"]> => renderer.status(),
       async notes() {
         const { ready, reason } = await renderer.status();

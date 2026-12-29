@@ -55,6 +55,10 @@ export async function privateDiagnostics(run: TaskRun, file: string | undefined,
 
 const attempt = new AsyncLocalStorage<TaskRun>();
 
+export function officeAttemptSignal() {
+  return attempt.getStore()?.signal;
+}
+
 /** Called in the same workspace transaction as a catalog creation or snapshot change. */
 export async function savedResult(file: string, output: unknown) {
   const run = attempt.getStore();
@@ -74,6 +78,7 @@ export async function submitToolChange(
   output: unknown,
 ) {
   const run = attempt.getStore();
+  run?.signal.throwIfAborted();
   if (run) change = { ...change, operationId: run.task.id };
   const committed = await collaboration.submit(
     callerOf(context),
@@ -83,8 +88,9 @@ export async function submitToolChange(
     change,
     run && {
       // Persist after the route is resolved but before either SDK receives the mutations.
-      prepare: (target, base) =>
-        run.saveCheckpoint({
+      prepare: async (target, base) => {
+        run.signal.throwIfAborted();
+        await run.saveCheckpoint({
           stage: "submit",
           file,
           mutations,
@@ -92,7 +98,9 @@ export async function submitToolChange(
           change,
           output,
           target,
-        } satisfies Checkpoint),
+        } satisfies Checkpoint);
+        run.signal.throwIfAborted();
+      },
     },
   );
   await savedResult(file, output);
@@ -118,6 +126,7 @@ export async function resumeTool(
     // Old checkpoints cannot prove whether the mutations were prepared on main or on a draft.
     if (saved.target === undefined)
       throw new WorkspaceError("conflict", "The original edit destination is unknown. Read the document again.");
+    run.signal.throwIfAborted();
     await collaboration.submit(caller, saved.file, saved.mutations, saved.revision, saved.change, {
       target: saved.target,
     });

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
+import { routes } from "@open-workspace/core/api";
 import type { TaskView } from "@open-workspace/core/task";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
@@ -15,7 +16,7 @@ import { accountsServer, kindGrant } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
 test(
-  "the first Smart Doc loads the Linux formula binding without network diagnostics",
+  "the first Smart Doc edit loads the host's Linux formula binding without network diagnostics",
   {
     skip: process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined,
   },
@@ -48,13 +49,18 @@ test(
       writer,
     );
     assert.equal(created.status, 200, JSON.stringify(created.body));
-    assert.deepEqual(probes, [true]);
-    assert.deepEqual(afterLoad, [false]);
+    // Creation runs in the child. Plain text reads use the saved snapshot.
+    assert.deepEqual(probes, []);
     assert.equal(report.excludeNetwork, false);
     const read = await capability("office.doc.read", { id: created.body.id }, writer);
     assert.equal(read.status, 200);
     assert.match(read.body, /Ready for review\./);
+    assert.deepEqual(probes, []);
+    const edited = await capability("office.doc.write", { id: created.body.id, text: "Reviewed." }, writer);
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
+    assert.match(edited.body, /Reviewed\./);
     assert.deepEqual(probes, [true]);
+    assert.deepEqual(afterLoad, [false]);
   },
 );
 
@@ -291,3 +297,51 @@ for (const database of ["sqlite", "postgres"] as const) {
     assert.equal((await capability("office.tool.result", task, second.headers)).status, 404);
   });
 }
+
+test("initial smart table records and slide pages use the headless queue while empty files stay inline", async (context) => {
+  const { capability, person, database, call } = await accountsServer(context, {
+    WORKSPACE_DATABASE: "sqlite",
+    WORKSPACE_WORKER: "embedded",
+    WORKSPACE_WORKER_INTERVAL: "50",
+  });
+  const owner = await person("ada", "member");
+  const create = async (input: object) => {
+    const result = await capability("office.document.create", input, owner);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    return result.body.id;
+  };
+  await create({ name: "Blank", kind: "sheet" });
+  const base = await create({
+    name: "Supplies",
+    kind: "base",
+    base: {
+      fields: [{ name: "SKU" }, { name: "Stock", type: "number" }],
+      records: [{ values: { SKU: "0007", Stock: 0 } }],
+    },
+  });
+  const createSlide = () =>
+    capability(
+      "office.document.create",
+      { name: "Brief", kind: "slide", slides: [{ title: "Inventory", body: "Reorder now" }] },
+      { ...owner, "idempotency-key": "inventory-brief" },
+    );
+  const made = await createSlide();
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const slide = made.body.id;
+  const completed = (await capability("workspace.task.list", { states: ["done"] }, owner)).body as TaskView[];
+  const creations = completed.filter((task) => task.kind === "office.document.create");
+  assert.equal(creations.length, 2);
+  assert.ok(creations.every((task) => task.queue === "office-headless"));
+  const table = await capability("office.base.read", { id: base }, owner);
+  assert.deepEqual(table.body.records[0].values, { SKU: "0007", Stock: 0 });
+  const slides = await capability("office.slide.read", { id: slide }, owner);
+  assert.match(JSON.stringify(slides.body.slides), /Inventory/);
+  // Recreate the state of an earlier inline creation: a receipt without a task.
+  await database.work.tasks.purge(Date.now() + 1000);
+  const replay = await createSlide();
+  assert.equal(replay.status, 200, JSON.stringify(replay.body));
+  assert.equal(replay.body.id, slide);
+  assert.equal((await capability("drive.file.trash", { id: slide }, owner)).status, 200);
+  assert.equal((await call("DELETE", routes.file(slide), undefined, owner)).status, 200);
+  assert.equal((await createSlide()).status, 403);
+});

@@ -1,48 +1,24 @@
+import { addAbortSignal } from "node:stream";
 import { coverTargetFor } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CoverSource } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import type * as ExchangeNodeModule from "@univerjs-pro/exchange-node";
-import { UniverInstanceType } from "@univerjs/core";
+import { createOfficeExecutor } from "../computation.ts";
+import type { ConvertCover, CoverInput } from "../computation.ts";
 import { officeFormatFor } from "../office-format.ts";
 import type { CoverClient, RenderedCover } from "./client.ts";
-
-/*
- * Resolves a Drive file's authoritative content into a rendered PNG cover (DS2):
- *  - Native Univer snapshots (`doc`, `smartdoc`, `sheet`, `slide`, `base`, `board`): sent directly to `services/covers`.
- *  - Native Univer PDF (`pdf`): exported to PDF bytes in memory via `@univerjs-pro/exchange-node`, then rendered via `POST /cover/pdf`.
- *  - Uploaded PDFs (`.pdf`): bytes read from `BLOB_STORAGE.area("blobs")` and sent directly to `POST /cover/pdf` (no Univer conversion).
- *  - Uploaded Office originals (`.docx`, `.doc`, `.xlsx`, `.xls`, `.csv`, `.tsv`, `.pptx`, `.ppt`): imported in memory via
- *    `@univerjs-pro/exchange-node` without duplicating or modifying the original file, then rendered by `services/covers`.
- */
+import { firstSlide } from "./convert.ts";
 
 const MAX_UPLOAD_COVER_BYTES = 50 * 1024 * 1024;
 
-type ExchangeNodeModule = typeof ExchangeNodeModule;
-let exchangePromise: Promise<ExchangeNodeModule> | undefined;
-
-async function loadExchangeNode(license?: { license?: string; licenseKey?: string }): Promise<ExchangeNodeModule> {
-  if (!exchangePromise) {
-    exchangePromise = (async () => {
-      const mod = await import("@univerjs-pro/exchange-node");
-      await import("@univerjs-pro/exchange-node/pdf");
-      // Only configure when caller explicitly supplies a fallback license (standalone covers without exchange).
-      if (license?.license || license?.licenseKey) {
-        await mod
-          .configureExchange({ license: license.license, licenseKey: license.licenseKey })
-          .catch(() => mod.configureExchange({}));
-      }
-      return mod;
-    })().catch((error) => {
-      exchangePromise = undefined;
-      throw error;
-    });
-  }
-  return exchangePromise;
-}
-
-async function readBoundedBlob(area: BlobStorage, key: string, maxBytes: number): Promise<Buffer> {
+async function readBoundedBlob(
+  area: BlobStorage,
+  key: string,
+  maxBytes: number,
+  signal?: AbortSignal,
+): Promise<Buffer> {
   const stream = await area.read(key);
+  if (signal) addAbortSignal(signal, stream);
   const chunks: Buffer[] = [];
   let length = 0;
   for await (const chunk of stream) {
@@ -63,6 +39,9 @@ export async function renderCoverFromSource(
   options: {
     renderer: CoverClient;
     uploads?: BlobStorage;
+    convert?: ConvertCover;
+    signal?: AbortSignal;
+    stage?: (name: "read" | "convert" | "render") => void;
     serverLicense?: { license?: string; licenseKey?: string };
   },
 ): Promise<RenderedCover> {
@@ -73,82 +52,41 @@ export async function renderCoverFromSource(
   const target = coverTargetFor(source);
   if (!target) throw new WorkspaceError("invalid_input", "This file type does not have a rendered cover.");
 
-  // Native Univer PDF: export snapshot to PDF bytes in memory, then render page 1 via pdf.js.
-  if (source.kind === "pdf") {
-    if (source.snapshot && typeof source.snapshot === "object") {
-      const { ExchangeFormat, exportToBuffer } = await loadExchangeNode(options.serverLicense);
-      let pdfBytes: Buffer;
-      try {
-        pdfBytes = await exportToBuffer(source.snapshot as never, {
-          type: UniverInstanceType.UNIVER_PDF,
-          format: ExchangeFormat.PDF,
-        });
-      } catch (error) {
-        throw new WorkspaceError(
-          "invalid_input",
-          error instanceof Error ? error.message : "This PDF snapshot could not be rendered.",
-        );
-      }
-      return options.renderer.renderPdf(pdfBytes);
-    }
-    if (source.blobKey && options.uploads) {
-      const bytes = await readBoundedBlob(options.uploads, source.blobKey, MAX_UPLOAD_COVER_BYTES);
-      return options.renderer.renderPdf(bytes);
-    }
-    throw new WorkspaceError("not_found", "This PDF has no saved content yet.");
-  }
-
-  // Uploaded PDF or Office original.
-  if (source.kind === "upload") {
-    if (!source.blobKey || !options.uploads) {
-      throw new WorkspaceError("not_found", "This uploaded file has no stored bytes.");
-    }
-    const bytes = await readBoundedBlob(options.uploads, source.blobKey, MAX_UPLOAD_COVER_BYTES);
-    if (target.render === "pdf") {
-      return options.renderer.renderPdf(bytes);
-    }
-    const formatKey = officeFormatFor(source.name, source.mediaType);
-    if (!formatKey)
-      throw new WorkspaceError("invalid_input", "This uploaded file format cannot be rendered as a cover.");
-    const { ExchangeFormat, importBuffer } = await loadExchangeNode(options.serverLicense);
-    let snapshot: Record<string, unknown>;
+  const convert = async (input: CoverInput) => {
+    options.stage?.("convert");
+    if (options.convert) return options.convert(input, options.signal);
+    // Standalone template callers have no long-lived server executor.
+    const executor = createOfficeExecutor();
     try {
-      if (target.render === "sheet") {
-        const format =
-          formatKey === "xls"
-            ? ExchangeFormat.XLS
-            : formatKey === "csv"
-              ? ExchangeFormat.CSV
-              : formatKey === "tsv"
-                ? ExchangeFormat.TSV
-                : ExchangeFormat.XLSX;
-        snapshot = (await importBuffer(bytes, {
-          type: UniverInstanceType.UNIVER_SHEET,
-          format,
-          fileName: source.name,
-        })) as unknown as Record<string, unknown>;
-      } else if (target.render === "slide") {
-        const format = formatKey === "ppt" ? ExchangeFormat.PPT : ExchangeFormat.PPTX;
-        snapshot = (await importBuffer(bytes, {
-          type: UniverInstanceType.UNIVER_SLIDE,
-          format,
-          fileName: source.name,
-        })) as unknown as Record<string, unknown>;
-      } else {
-        const format = formatKey === "doc" ? ExchangeFormat.DOC : ExchangeFormat.DOCX;
-        snapshot = (await importBuffer(bytes, {
-          type: UniverInstanceType.UNIVER_DOC,
-          format,
-          fileName: source.name,
-        })) as unknown as Record<string, unknown>;
-      }
-    } catch (error) {
-      throw new WorkspaceError(
-        "invalid_input",
-        error instanceof Error ? error.message : "This Office file could not be converted for a cover.",
-      );
+      return await executor.converter(() => options.serverLicense)(input, options.signal);
+    } finally {
+      await executor.close();
     }
-    return options.renderer.render(target.render, snapshot);
+  };
+  options.signal?.throwIfAborted();
+  if (source.kind === "pdf" && source.snapshot && typeof source.snapshot === "object") {
+    const bytes = await convert({ type: "pdf", snapshot: source.snapshot });
+    options.stage?.("render");
+    return options.renderer.renderPdf(bytes, { signal: options.signal });
+  }
+  if (source.kind === "upload" || source.kind === "pdf") {
+    if (!source.blobKey || !options.uploads)
+      throw new WorkspaceError("not_found", "This uploaded file has no stored bytes.");
+    options.stage?.("read");
+    const bytes = await readBoundedBlob(options.uploads, source.blobKey, MAX_UPLOAD_COVER_BYTES, options.signal);
+    options.signal?.throwIfAborted();
+    if (target.render === "pdf") {
+      options.stage?.("render");
+      return options.renderer.renderPdf(bytes, { signal: options.signal });
+    }
+    const format = officeFormatFor(source.name, source.mediaType);
+    if (!format || (target.render !== "sheet" && target.render !== "doc" && target.render !== "slide"))
+      throw new WorkspaceError("invalid_input", "This uploaded file format cannot be rendered as a cover.");
+    const body = await convert({ type: target.render, bytes, name: source.name, format });
+    options.stage?.("render");
+    options.signal?.throwIfAborted();
+    if (options.renderer.renderJson) return options.renderer.renderJson(target.render, body, options.signal);
+    return options.renderer.render(target.render, JSON.parse(body.toString("utf8")), options.signal);
   }
 
   // Native Univer unit snapshot (`doc`, `smartdoc`, `sheet`, `slide`, `base`, `board`).
@@ -158,5 +96,11 @@ export async function renderCoverFromSource(
   if (!source.snapshot || typeof source.snapshot !== "object") {
     throw new WorkspaceError("not_found", "This file has no saved content yet.");
   }
-  return options.renderer.render(target.render, source.snapshot as Record<string, unknown>);
+  const snapshot = source.snapshot as Record<string, unknown>;
+  options.stage?.("render");
+  return options.renderer.render(
+    target.render,
+    target.render === "slide" ? firstSlide(snapshot) : snapshot,
+    options.signal,
+  );
 }

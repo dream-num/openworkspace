@@ -2,6 +2,7 @@ import type { HeadlessUniverFactory } from "@univer-cli/headless-univer";
 import { IPermissionService } from "@univerjs/core";
 import type { UniverInstanceType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
+import { checkOfficeCapacity } from "../capacity.ts";
 
 /*
  * Univer without a page: the same models and the same Facade the editors use, running in this process. It
@@ -96,6 +97,7 @@ function inEditor<T>(
   work: (api: FUniver) => T | Promise<T>,
 ): Promise<T> {
   const run = async () => {
+    checkOfficeCapacity("editor");
     const { create, facade } = await runtime(license);
     const univer = await create({ unitId: unit.id, unitType: unit.type });
     // What a program may change is the server's to decide, not this editor's (PP1, decision 0095): a protected part the
