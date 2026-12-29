@@ -115,24 +115,26 @@ export const phone = true;
 export const prepareLocale = (locale: string) => docLocales[packLanguage(locale)]();
 
 async function applyStarter(doc: IDocumentData, template: string, kind: "doc" | "smartdoc", locale: string) {
-  await prepareStarter(locale, async () => {
-    const { uiLocale } = await starterLocale(doc.id, locale);
-    const rtl = directionOf(uiLocale) === "rtl";
-    if (kind === "smartdoc") {
-      const [{ docLayout }, { startSmartDocument }, texts] = await Promise.all([
+  // Keep the lazy layouts and their photographs out of the offline viewer bundle.
+  if (import.meta.env?.MODE !== "local-preview")
+    await prepareStarter(locale, async () => {
+      const { uiLocale } = await starterLocale(doc.id, locale);
+      const rtl = directionOf(uiLocale) === "rtl";
+      if (kind === "smartdoc") {
+        const [{ docLayout }, { startSmartDocument }, texts] = await Promise.all([
+          import("./doc-layout"),
+          import("./doc-starters"),
+          loadSmartDocTexts(uiLocale),
+        ]);
+        return startSmartDocument(docLayout(doc, true, rtl), template, texts);
+      }
+      const [{ docLayout }, { startDocument }, texts] = await Promise.all([
         import("./doc-layout"),
         import("./doc-starters"),
-        loadSmartDocTexts(uiLocale),
+        loadDocTexts(uiLocale),
       ]);
-      return startSmartDocument(docLayout(doc, true, rtl), template, texts);
-    }
-    const [{ docLayout }, { startDocument }, texts] = await Promise.all([
-      import("./doc-layout"),
-      import("./doc-starters"),
-      loadDocTexts(uiLocale),
-    ]);
-    return startDocument(docLayout(doc, false, rtl), template, texts);
-  });
+      return startDocument(docLayout(doc, false, rtl), template, texts);
+    });
 }
 
 /** Auto-fit updates the host drawing, then rebuilds the inline editor with a caret at the end of its selection. */
@@ -187,7 +189,8 @@ export const createMount =
     // The content's language is the document's own, set on it, not the reader's (GLB-035).
     if (options.collaboration && !options.presentation) markContentLanguage(container, file.id);
     // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
-    const together = options.collaboration ? await import("./collaboration") : undefined;
+    const together =
+      import.meta.env?.MODE !== "local-preview" && options.collaboration ? await import("./collaboration") : undefined;
     const kind = flavor === DocumentFlavor.MODERN ? "smartdoc" : "doc";
     const joined =
       together &&

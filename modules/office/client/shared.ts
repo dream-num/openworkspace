@@ -183,6 +183,7 @@ export function fileMenu<S extends EditorSession>({
   move: includeMove = true,
   history: includeHistory = true,
 }: FileMenuOptions<S>): MenuGroup<Context<S>> {
+  if (import.meta.env?.MODE === "local-preview") return { id: "file", label: "File", entries: [] };
   const own = kindById(kind);
   const ownLabel = own?.label ?? kind;
   const tail: MenuEntry<Context<S>>[] = [
