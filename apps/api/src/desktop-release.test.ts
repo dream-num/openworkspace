@@ -12,6 +12,8 @@ import {
   desktopRoutes,
 } from "@open-workspace/core/desktop";
 import type { DesktopManifest } from "@open-workspace/core/desktop";
+import { desktopRelease } from "@open-workspace/server-core/desktop-release";
+import fastify from "fastify";
 import { accountsServerOn } from "./testing.ts";
 
 /*
@@ -68,6 +70,37 @@ test("DAT-26: a package that is not here is had where the project publishes it",
   assert.equal("signature" in release.body, false);
   const elsewhere = await call("GET", `${desktopRoutes.packages}/${name}`);
   assert.deepEqual([elsewhere.status, elsewhere.headers.location], [302, `${DESKTOP_DOWNLOADS}/v0.2.0/${name}`]);
+});
+
+test("DAT-26: the Windows installer is saved under the workspace's address, and is the same file", async (context) => {
+  const exe = "open-workspace-0.2.0-windows-x86_64.exe";
+  const packages: DesktopManifest["packages"] = [
+    described.packages[0],
+    { name: exe, system: "windows", arch: "x86_64", kind: "exe", size: 9, sha256: "b".repeat(64) },
+  ];
+  const manifest = JSON.stringify({ ...described, packages });
+  const files = await folder(context, { [DESKTOP_MANIFEST]: manifest, [name]: "package", [exe]: "installer" });
+  const { call } = await accountsServerOn(context, "sqlite", {
+    WORKSPACE_DESKTOP_PACKAGES: files,
+    WORKSPACE_URL: "https://office.example.com",
+  });
+  const taken = async (file: string, headers = {}) => {
+    const answer = await call("GET", `${desktopRoutes.packages}/${file}`, undefined, headers);
+    return [answer.status, answer.headers["content-length"], answer.body, answer.headers["content-disposition"]];
+  };
+  const installer = [200, "9", "installer", 'attachment; filename="Open-Workspace-office.example.com-setup.exe"'];
+  assert.deepEqual(await taken(exe), installer);
+  // Whoever asks cannot have another workspace written into it.
+  assert.deepEqual(await taken(exe, { host: "elsewhere.example" }), installer);
+  assert.equal((await call("GET", desktopRoutes.release)).body.manifest, manifest);
+  assert.deepEqual(await taken(name), [200, "7", "package", `attachment; filename="${name}"`]);
+
+  // An address that no file can be named after leaves the package its own name.
+  const bare = fastify();
+  context.after(() => bare.close());
+  desktopRelease(files, "http://[::1]:4999").serve(bare);
+  const numbered = await bare.inject(`${desktopRoutes.packages}/${exe}`);
+  assert.equal(numbered.headers["content-disposition"], `attachment; filename="${exe}"`);
 });
 
 test("DAT-26: a workspace without a release, or with one that is none, gives out nothing", async (context) => {

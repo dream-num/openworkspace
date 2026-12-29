@@ -1256,10 +1256,20 @@
     letter-spacing: -0.015em;
     color: var(--ow-color-on-surface);
   }
-  .sign-in-tagline {
+  .sign-in-headline {
     margin: 0;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-28)/var(--ow-font-line-36) var(--ow-font-family-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--ow-color-on-surface);
+  }
+  .sign-in-headline > span {
+    display: inline-block;
+  }
+  .sign-in-tagline {
+    margin: -8px 0 0;
     max-width: 44ch;
-    font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
     letter-spacing: -0.01em;
     color: var(--ow-color-on-surface-variant);
   }
@@ -1636,7 +1646,12 @@
     .sign-in-showcase {
       gap: 8px;
     }
+    .sign-in-headline {
+      font-size: var(--ow-font-size-20);
+      line-height: var(--ow-font-line-28);
+    }
     .sign-in-tagline {
+      margin-block-start: 0;
       font-size: var(--ow-font-size-14);
       line-height: var(--ow-font-line-20);
     }
@@ -1951,11 +1966,6 @@
   .sign-in-ways .consent-note {
     font-size: var(--ow-font-size-12);
     line-height: var(--ow-font-line-16);
-  }
-  /* The desktop client's packages (GetDesktop.tsx): the size follows the name, quieter by its weight alone. */
-  .desktop-package-size {
-    margin-inline-start: 8px;
-    font-weight: var(--ow-font-weight-regular);
   }
   .consent-actions {
     display: flex;

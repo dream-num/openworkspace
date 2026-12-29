@@ -29,6 +29,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
 import type { TransportRequest } from "@open-workspace/server-core/transport";
 import type { FastifyInstance, FastifyReply } from "fastify";
+import { desktopOffers, desktopOfferSetting } from "./desktop-offer.ts";
 import type { AccountsRepository, SessionHolder } from "./repository.ts";
 
 /*
@@ -60,6 +61,7 @@ export const desktopSettings: ConfigDefinition[] = [
     scopes: ["organization"],
     effect: "live",
   },
+  desktopOfferSetting,
 ];
 
 /** What a code stands for, kept with its hash. Nothing in it signs anybody in. */
@@ -110,6 +112,7 @@ export function desktopSessions(options: DesktopOptions) {
       return false;
     }
   }
+  const offers = desktopOffers({ repository, configuration: options.configuration, allowed });
   const refuse = (reply: FastifyReply, status: number, reason: DesktopRefusal, message: string) =>
     reply.code(status).send({
       code:
@@ -177,6 +180,8 @@ export function desktopSessions(options: DesktopOptions) {
   };
 
   return {
+    capabilities: offers.capabilities,
+
     /** Whether a request names itself as the desktop where the organization has turned it off. */
     async shut(request: IncomingMessage | undefined, organization: string | undefined) {
       return named(request) && organization !== undefined && !(await allowed(organization));
@@ -340,6 +345,7 @@ export function desktopSessions(options: DesktopOptions) {
             await store.putSession(id, memo.user, parent.createdAt, parent.expiresAt, agent, holder.method);
             await store.setSessionWorkspace(id, workspace.id);
           });
+          await offers.connected(memo.user);
           await record(actor, workspace.id, request.id, "done", { system: client.system, version: client.version });
           await events?.publish(
             {

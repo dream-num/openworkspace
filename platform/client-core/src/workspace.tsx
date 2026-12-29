@@ -523,15 +523,19 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const entryTitle = product ?? t("workspace.brand.name");
   const name = appName(app ?? homeApp());
   const appTitle = product ? `${name} - ${product}` : name;
-  const tabTitle = mustSignIn
-    ? `${t("workspace.signIn")} - ${entryTitle}`
-    : outside
-      ? `${t("workspace.noOrganization")} - ${entryTitle}`
-      : subject
-        ? `${subject} - ${appTitle}`
-        : appTitle;
+  const getDesktop = route === "/desktop" && who !== undefined;
+  const entry = getDesktop
+    ? "workspace.desktop.get"
+    : mustSignIn
+      ? "workspace.signIn"
+      : outside
+        ? "workspace.noOrganization"
+        : undefined;
+  const tabTitle = entry ? `${t(entry)} - ${entryTitle}` : subject ? `${subject} - ${appTitle}` : appTitle;
   const PageIdentity =
-    !opening && files && known && !landing && app && !turnedOff(app, servicesOff) ? app.Identity : undefined;
+    !opening && !getDesktop && files && known && !landing && app && !turnedOff(app, servicesOff)
+      ? app.Identity
+      : undefined;
   useEffect(() => {
     if (!PageIdentity) document.title = tabTitle;
   }, [PageIdentity, tabTitle]);
@@ -564,6 +568,20 @@ function WorkspacePage({ route: requested }: { route: string }) {
         ) : (
           <Recover token={link.token} />
         )}
+      </Suspense>
+    );
+  }
+  // Where the desktop client is had (DT9), also before anyone has signed in.
+  if (getDesktop) {
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <GetDesktop who={who} />
       </Suspense>
     );
   }
@@ -654,20 +672,7 @@ function WorkspacePage({ route: requested }: { route: string }) {
       </Suspense>
     );
   }
-  // Where the desktop client is had (DT9), and the client asking to be connected on this computer (DT1).
-  if (route === "/desktop" && who?.principal) {
-    return (
-      <Suspense
-        fallback={
-          <main>
-            <LoadingBar />
-          </main>
-        }
-      >
-        <GetDesktop who={who} />
-      </Suspense>
-    );
-  }
+  // The desktop client asking to be connected on this computer (DT1).
   if (/^\/desktop(\?|$)/.test(route) && who?.principal) {
     return (
       <Suspense

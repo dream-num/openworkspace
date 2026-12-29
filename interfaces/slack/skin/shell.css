@@ -2232,10 +2232,19 @@
     font: var(--ow-font-weight-bold) var(--ow-font-size-20)/var(--ow-font-line-28) var(--ow-font-family-display);
     color: var(--ow-color-on-surface);
   }
-  .sign-in-tagline {
+  .sign-in-headline {
     margin: 0;
+    font: var(--ow-font-weight-bold) var(--ow-font-size-28)/var(--ow-font-line-36) var(--ow-font-family-display);
+    text-wrap: balance;
+    color: var(--ow-color-on-surface);
+  }
+  .sign-in-headline > span {
+    display: inline-block;
+  }
+  .sign-in-tagline {
+    margin: -8px 0 0;
     max-width: 44ch;
-    font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
     color: var(--ow-color-on-surface-variant);
   }
   .sign-in-stage {
@@ -2491,6 +2500,10 @@
     width: min(1040px, 100%);
     padding: 14px 16px 0;
   }
+  .sign-in:not(.sign-in-staged) .sign-in-foot {
+    width: min(1000px, 100%);
+    padding-inline: 0;
+  }
   .sign-in-foot .ow-ui-select {
     width: auto;
     max-width: 100%;
@@ -2500,6 +2513,15 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 20px;
       width: min(480px, 100%);
+    }
+    .sign-in-headline {
+      font-size: var(--ow-font-size-20);
+      line-height: var(--ow-font-line-28);
+    }
+    .sign-in-tagline {
+      margin-block-start: 0;
+      font-size: var(--ow-font-size-14);
+      line-height: var(--ow-font-line-20);
     }
     .sign-in-stage,
     .sign-in-pillars {
@@ -2542,11 +2564,6 @@
   .sign-in-ways .consent-note {
     font-size: var(--ow-font-size-12);
     line-height: var(--ow-font-line-16);
-  }
-  /* The desktop client's packages (GetDesktop.tsx): the size follows the name, quieter by its weight alone. */
-  .desktop-package-size {
-    margin-inline-start: 8px;
-    font-weight: var(--ow-font-weight-regular);
   }
   .consent-actions {
     display: flex;

@@ -5,6 +5,7 @@ import {
   DESKTOP_DOWNLOADS,
   DESKTOP_MANIFEST,
   DESKTOP_SIGNATURE,
+  desktopInstallerName,
   desktopManifest,
   desktopRoutes,
 } from "@open-workspace/core/desktop";
@@ -21,7 +22,8 @@ import type { FastifyInstance } from "fastify";
 /** How long what was read stands, so that a release put in place shows without a restart. */
 const FRESH_MS = 60_000;
 
-export function desktopRelease(folder: string | undefined) {
+/** `origin`: the workspace's own address, which the Windows installer is named after. */
+export function desktopRelease(folder: string | undefined, origin: string) {
   let read:
     | { at: number; found: Promise<{ release: DesktopRelease; described: DesktopManifest } | undefined> }
     | undefined;
@@ -79,11 +81,14 @@ export function desktopRelease(folder: string | undefined) {
             return reply
               .header("Cache-Control", "no-cache")
               .redirect(`${DESKTOP_DOWNLOADS}/v${here.described.version}/${named.name}`, 302);
+          // The name a browser saves it under. The address, the bytes and what the manifest says of them stay as they are,
+          // since the client itself takes its updates from here.
+          const saved = (named.kind === "exe" && desktopInstallerName(origin)) || named.name;
           return reply
             .header("Cache-Control", "no-cache")
             .header("Content-Length", file.size)
             .type("application/octet-stream")
-            .header("Content-Disposition", `attachment; filename="${named.name}"`)
+            .header("Content-Disposition", `attachment; filename="${saved}"`)
             .send(createReadStream(path));
         },
       );
