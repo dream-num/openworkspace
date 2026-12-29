@@ -350,6 +350,15 @@ fn a_protected_document_is_never_written_to_the_computer() {
     let heard = json!({ "n": 1, "changes": [{ "unit": "d", "revision": 13, "change": change }] });
     say(&mut page.line(), heard);
     assert!(store.every(ACCOUNT, "document ").is_empty());
+    // A changeset may withdraw permission before the catalog hears about it.
+    store.keep(
+        ACCOUNT,
+        &documents::content("d"),
+        &json!({ "snapshot": { "rev": 1 } }),
+    );
+    assert_eq!(head(&page.get(WHOLE).1), (10, 2));
+    assert!(!gate.has("d"));
+    assert!(store.every(ACCOUNT, "document ").is_empty());
     // One that was ordinary when it was opened goes with what the catalog says next.
     store.keep(
         ACCOUNT,
@@ -363,6 +372,33 @@ fn a_protected_document_is_never_written_to_the_computer() {
         r#"{"id":"d","protected":true}"#,
     );
     assert!(!gate.has("d"));
+}
+
+#[test]
+fn a_refusal_forgets_the_document_even_if_the_snapshot_request_fails() {
+    for refusal_at_version in [true, false] {
+        let fake = Fake::new(Box::new(move |what, _| {
+            if what.contains("office.version.current") && !refusal_at_version {
+                (200, "", json!({ "nativeRevision": 12 }).to_string())
+            } else if what.contains("/rev/") {
+                (503, "", String::new())
+            } else {
+                (403, "", String::new())
+            }
+        }));
+        let store = Store::in_memory();
+        let gate = fake.gate(&store);
+        let page = page(&gate);
+        store.keep(
+            ACCOUNT,
+            &documents::content("d"),
+            &json!({ "snapshot": { "rev": 1 } }),
+        );
+        assert_eq!(page.get(WHOLE).0, 503);
+        assert!(!gate.has("d"));
+        fake.goes_away();
+        assert_eq!(page.get(WHOLE).0, 503);
+    }
 }
 
 #[test]

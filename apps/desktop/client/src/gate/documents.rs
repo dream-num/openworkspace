@@ -162,7 +162,7 @@ impl Gate {
         let there = match self.version(unit) {
             Ok(there) => there,
             // The workspace says why, in the words the editor knows. Nothing of the document stays.
-            Err(()) => return self.take_anew(asked, unit, want, None),
+            Err(()) => return self.forget_and_fetch(asked, unit, want),
         };
         match plan(kept.base, kept.head(), there, want) {
             Plan::Give => {}
@@ -177,6 +177,7 @@ impl Gate {
                         store.keep_bytes(account, &name, one.get().as_bytes());
                     }
                 }
+                Missing::Forget => return self.forget_and_fetch(asked, unit, want),
                 Missing::Lost => {}
                 Missing::Anew => return self.take_anew(asked, unit, want, Some(kept)),
             },
@@ -190,6 +191,12 @@ impl Gate {
             self.keep_document(unit, &text);
         }
         Reply::json(text)
+    }
+
+    /// Losing connectivity on the next request must never bring a refused copy back.
+    fn forget_and_fetch(&self, asked: &Question, unit: &str, want: i64) -> Reply {
+        self.0.kept.drop_content(unit);
+        self.take_anew(asked, unit, want, None)
     }
 
     /// The document as the workspace has it, and what is here where nothing answers.
@@ -254,6 +261,11 @@ impl Gate {
         let Ok(reply) = self.ask(&asked, Some(PATIENCE), true) else {
             return Missing::Lost;
         };
+        if [401, 403, 404, 410].contains(&reply.status)
+            || (reply.is_good() && !super::may_keep(&reply))
+        {
+            return Missing::Forget;
+        }
         let news: Option<News> = serde_json::from_slice(reply.whole()).ok();
         match news.filter(|_| reply.is_good()) {
             Some(news) if !news.changesets.iter().any(|one| goes_back(one)) => {
@@ -292,6 +304,8 @@ impl Gate {
 }
 
 enum Missing {
+    /// Access or permission to keep a copy has been revoked.
+    Forget,
     Changes(Vec<Box<RawValue>>),
     /// Nothing answered.
     Lost,
