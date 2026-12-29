@@ -172,6 +172,15 @@ impl Walk {
         let secretary = ask(&me, "copilot.agent.get", json!({}))["name"].clone();
         let mut tour = tour(name, look, language, (1320., 860.), apps::all())?;
         tour.wait("online");
+        // A card of something else has the place in which the work stands.
+        for _ in 0..100 {
+            let next = ask(&me, "notifications.attention.nextcard", json!({}));
+            let Some(id) = next["item"]["id"].as_str() else {
+                break;
+            };
+            ask(&me, "notifications.attention.collapse", json!({ "id": id }));
+        }
+        tour.wait_gone("card-close");
         Some(Self {
             _alone: alone,
             grace: grace.as_str().expect("a colleague").to_owned(),

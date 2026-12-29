@@ -134,6 +134,7 @@
   gap: 8px;
   padding-block-start: 10px;
   border-block-start: 1px solid var(--ow-color-outline-variant);
+  anchor-name: --ow-attention-review;
 }
 .cp-work-ask > strong {
   font-weight: var(--ow-font-weight-medium);
