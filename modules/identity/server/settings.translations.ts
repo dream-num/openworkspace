@@ -30,6 +30,11 @@ export default {
       description:
         "開啟後，已在網頁登入的成員可連結自己電腦上的電腦版應用程式，應用程式會取得其本人的工作階段。關閉後無法再連結電腦，已連結的應用程式會在下次提出要求時停止運作。",
     },
+    "identity.desktopOffer": {
+      label: "電腦版應用程式的提示",
+      description: "網頁是否還會向此人推薦電腦版應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過電腦版應用程式" },
+    },
     "identity.memberCanEditAvatar": {
       label: "允許成員變更自己的個人相片",
       description: "成員可選擇內建頭像、上傳相片（PNG、JPEG、GIF 或 WebP），或還原組織預設值。",
@@ -235,6 +240,11 @@ export default {
       label: "允許成員使用桌面應用程式",
       description:
         "開啟後，已在網頁登入的成員可連接自己電腦上的桌面應用程式，應用程式會取得其本人的工作階段。關閉後無法再連接電腦，已連接的應用程式會在下次提出要求時停止運作。",
+    },
+    "identity.desktopOffer": {
+      label: "桌面應用程式的提示",
+      description: "網頁是否仍會向此人推薦桌面應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過桌面應用程式" },
     },
     "identity.memberCanEditAvatar": {
       label: "允許成員更改自己的個人相片",
@@ -443,6 +453,12 @@ export default {
       label: "メンバーによるデスクトップ アプリの使用を許可",
       description:
         "オンにすると、ウェブでログイン中のメンバーが自分のパソコンのデスクトップ アプリを接続でき、アプリはそのメンバーのセッションを取得します。オフにすると、パソコンを接続できなくなり、接続済みのアプリも次のリクエストから利用できなくなります。",
+    },
+    "identity.desktopOffer": {
+      label: "デスクトップ アプリの案内",
+      description:
+        "このユーザーにデスクトップ アプリをまだ案内するかどうか。案内は 1 回だけで、アプリを接続したことがある人には表示されません。",
+      options: { open: "未回答", answered: "回答済み", connected: "デスクトップ アプリを接続済み" },
     },
     "identity.memberCanEditAvatar": {
       label: "メンバーによる自分のプロフィール写真の変更を許可",
@@ -659,6 +675,12 @@ export default {
       description:
         "켜면 웹에 로그인한 구성원이 자신의 컴퓨터에 있는 데스크톱 앱을 연결할 수 있고, 앱은 해당 구성원의 세션을 받습니다. 끄면 컴퓨터를 연결할 수 없으며 이미 연결된 앱은 다음 요청부터 작동하지 않습니다.",
     },
+    "identity.desktopOffer": {
+      label: "데스크톱 앱 안내",
+      description:
+        "이 사용자에게 데스크톱 앱을 계속 안내할지 여부입니다. 한 번만 묻고, 앱을 연결한 적이 있는 사용자에게는 표시하지 않습니다.",
+      options: { open: "답변 전", answered: "답변함", connected: "데스크톱 앱을 연결함" },
+    },
     "identity.memberCanEditAvatar": {
       label: "구성원이 자신의 프로필 사진을 변경하도록 허용",
       description:
@@ -867,6 +889,12 @@ export default {
       label: "Autoriser les membres à utiliser l’application de bureau",
       description:
         "Si activé, un membre connecté sur le Web peut connecter l’application de bureau de son ordinateur, qui obtient alors une session à son nom. Si désactivé, aucun ordinateur ne peut être connecté et les applications déjà connectées cessent de fonctionner à leur prochaine requête.",
+    },
+    "identity.desktopOffer": {
+      label: "Proposition de l’application de bureau",
+      description:
+        "Indique si la page propose encore l’application de bureau à cette personne. Elle ne le fait qu’une fois, et jamais à qui a déjà connecté l’application.",
+      options: { open: "Sans réponse", answered: "Réponse donnée", connected: "Application de bureau déjà connectée" },
     },
     "identity.memberCanEditAvatar": {
       label: "Autoriser les membres à modifier leur photo de profil",
@@ -1087,6 +1115,12 @@ export default {
       label: "Mitgliedern erlauben, die Desktop-App zu nutzen",
       description:
         "Ist die Option aktiv, können im Web angemeldete Mitglieder die Desktop-App auf ihrem Computer verbinden, die dann eine Sitzung in ihrem Namen erhält. Ist sie aus, kann kein Computer verbunden werden und bereits verbundene Apps funktionieren ab der nächsten Anfrage nicht mehr.",
+    },
+    "identity.desktopOffer": {
+      label: "Hinweis auf die Desktop-App",
+      description:
+        "Ob die Seite dieser Person die Desktop-App noch anbietet. Sie fragt nur einmal und niemanden, der die App schon verbunden hat.",
+      options: { open: "Nicht beantwortet", answered: "Beantwortet", connected: "Desktop-App schon verbunden" },
     },
     "identity.memberCanEditAvatar": {
       label: "Mitgliedern erlauben, ihr Profilbild zu ändern",
@@ -1309,6 +1343,12 @@ export default {
       description:
         "Si se activa, quien haya iniciado sesión en la web puede conectar la aplicación de su ordenador, que obtiene una sesión de esa persona. Si se desactiva, no se puede conectar ningún ordenador y las aplicaciones ya conectadas dejan de funcionar en su siguiente solicitud.",
     },
+    "identity.desktopOffer": {
+      label: "Aviso sobre la aplicación de escritorio",
+      description:
+        "Indica si la página sigue ofreciendo la aplicación de escritorio a esta persona. Solo pregunta una vez, y nunca a quien ya ha conectado la aplicación.",
+      options: { open: "Sin responder", answered: "Respondido", connected: "Aplicación de escritorio ya conectada" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Permitir a los miembros cambiar su foto de perfil",
       description:
@@ -1529,6 +1569,12 @@ export default {
       label: "Permet als membres utilitzar l’aplicació d’escriptori",
       description:
         "Si s’activa, qui hagi iniciat la sessió al web pot connectar l’aplicació del seu ordinador, que obté una sessió d’aquesta persona. Si es desactiva, no es pot connectar cap ordinador i les aplicacions ja connectades deixen de funcionar a la sol·licitud següent.",
+    },
+    "identity.desktopOffer": {
+      label: "Avís sobre l’aplicació d’escriptori",
+      description:
+        "Indica si la pàgina encara ofereix l’aplicació d’escriptori a aquesta persona. Només ho pregunta una vegada, i mai a qui ja ha connectat l’aplicació.",
+      options: { open: "Sense resposta", answered: "Respost", connected: "Aplicació d’escriptori ja connectada" },
     },
     "identity.memberCanEditAvatar": {
       label: "Permet als membres canviar la foto de perfil",
@@ -1751,6 +1797,12 @@ export default {
       description:
         "Se attivata, chi ha effettuato l’accesso sul Web può collegare l’app desktop del proprio computer, che ottiene una sessione a suo nome. Se disattivata, non è possibile collegare computer e le app già collegate smettono di funzionare alla richiesta successiva.",
     },
+    "identity.desktopOffer": {
+      label: "Proposta dell’app desktop",
+      description:
+        "Indica se la pagina propone ancora l’app desktop a questa persona. Lo chiede una sola volta, e mai a chi ha già collegato l’app.",
+      options: { open: "Senza risposta", answered: "Risposta data", connected: "App desktop già collegata" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Consenti ai membri di cambiare la foto del profilo",
       description:
@@ -1970,6 +2022,12 @@ export default {
       label: "Permitir que os membros usem o app para computador",
       description:
         "Se ativada, quem fez login na Web pode conectar o app do próprio computador, que recebe uma sessão dessa pessoa. Se desativada, nenhum computador pode ser conectado, e os apps já conectados param de funcionar na próxima solicitação.",
+    },
+    "identity.desktopOffer": {
+      label: "Sugestão do app para computador",
+      description:
+        "Indica se a página ainda oferece o app para computador a esta pessoa. Ela pergunta só uma vez, e nunca a quem já conectou o app.",
+      options: { open: "Sem resposta", answered: "Respondida", connected: "App para computador já conectado" },
     },
     "identity.memberCanEditAvatar": {
       label: "Permitir que os membros mudem a foto do perfil",
@@ -2191,6 +2249,12 @@ export default {
       description:
         "Если включено, участник, вошедший в веб-версии, может подключить приложение на своём компьютере, и оно получит сеанс от его имени. Если отключено, подключить компьютер нельзя, а уже подключённые приложения перестанут работать при следующем запросе.",
     },
+    "identity.desktopOffer": {
+      label: "Предложение установить приложение для компьютера",
+      description:
+        "Предлагает ли страница этому пользователю приложение для компьютера. Вопрос задаётся один раз и не показывается тем, кто уже подключал приложение.",
+      options: { open: "Нет ответа", answered: "Ответ получен", connected: "Приложение уже подключено" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Разрешить участникам менять фото профиля",
       description:
@@ -2411,6 +2475,16 @@ export default {
       description:
         "Po włączeniu osoba zalogowana w przeglądarce może połączyć aplikację na swoim komputerze, która otrzyma sesję tej osoby. Po wyłączeniu nie można połączyć żadnego komputera, a połączone aplikacje przestaną działać przy następnym żądaniu.",
     },
+    "identity.desktopOffer": {
+      label: "Propozycja aplikacji na komputer",
+      description:
+        "Czy strona nadal proponuje tej osobie aplikację na komputer. Pyta tylko raz i nigdy osób, które już połączyły aplikację.",
+      options: {
+        open: "Bez odpowiedzi",
+        answered: "Udzielono odpowiedzi",
+        connected: "Aplikacja na komputer już połączona",
+      },
+    },
     "identity.memberCanEditAvatar": {
       label: "Zezwól członkom na zmianę zdjęcia profilowego",
       description:
@@ -2630,6 +2704,12 @@ export default {
       description:
         "Po zapnutí môžu členovia prihlásení na webe pripojiť aplikáciu vo svojom počítači, ktorá získa reláciu v ich mene. Po vypnutí nemožno pripojiť žiadny počítač a pripojené aplikácie prestanú fungovať pri ďalšej požiadavke.",
     },
+    "identity.desktopOffer": {
+      label: "Ponuka aplikácie pre počítač",
+      description:
+        "Či stránka tejto osobe ešte ponúka aplikáciu pre počítač. Pýta sa iba raz a nikdy nie toho, kto už aplikáciu pripojil.",
+      options: { open: "Bez odpovede", answered: "Zodpovedané", connected: "Aplikácia pre počítač už pripojená" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Povoliť členom zmeniť si profilovú fotku",
       description:
@@ -2848,6 +2928,12 @@ export default {
       label: "Izinkan anggota menggunakan aplikasi desktop",
       description:
         "Jika aktif, anggota yang login di web dapat menghubungkan aplikasi desktop di komputernya, yang kemudian mendapat sesi atas nama anggota tersebut. Jika nonaktif, komputer tidak dapat dihubungkan dan aplikasi yang sudah terhubung berhenti berfungsi pada permintaan berikutnya.",
+    },
+    "identity.desktopOffer": {
+      label: "Tawaran aplikasi desktop",
+      description:
+        "Apakah halaman masih menawarkan aplikasi desktop kepada orang ini. Halaman hanya bertanya sekali, dan tidak kepada orang yang pernah menghubungkan aplikasi.",
+      options: { open: "Belum dijawab", answered: "Sudah dijawab", connected: "Pernah menghubungkan aplikasi desktop" },
     },
     "identity.memberCanEditAvatar": {
       label: "Izinkan anggota mengubah foto profil sendiri",
@@ -3069,6 +3155,12 @@ export default {
       description:
         "Khi bật, thành viên đã đăng nhập trên web có thể kết nối ứng dụng trên máy tính của mình và ứng dụng sẽ nhận phiên đăng nhập của chính họ. Khi tắt, không thể kết nối máy tính nào và các ứng dụng đã kết nối sẽ ngừng hoạt động ở yêu cầu tiếp theo.",
     },
+    "identity.desktopOffer": {
+      label: "Lời mời dùng ứng dụng máy tính",
+      description:
+        "Trang có còn mời người này dùng ứng dụng máy tính hay không. Trang chỉ hỏi một lần và không hỏi người đã kết nối ứng dụng.",
+      options: { open: "Chưa trả lời", answered: "Đã trả lời", connected: "Đã kết nối ứng dụng máy tính" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Cho phép thành viên thay ảnh hồ sơ của mình",
       description:
@@ -3288,6 +3380,12 @@ export default {
       description:
         "عند التفعيل، يمكن للأعضاء الذين سجّلوا الدخول على الويب ربط التطبيق على أجهزة الكمبيوتر الخاصة بهم، فيحصل على جلسة باسمهم. عند الإيقاف، لا يمكن ربط أي كمبيوتر، وتتوقف التطبيقات المرتبطة عند طلبها التالي.",
     },
+    "identity.desktopOffer": {
+      label: "عرض تطبيق الكمبيوتر",
+      description:
+        "يحدد ما إذا كانت الصفحة لا تزال تعرض تطبيق الكمبيوتر على هذا الشخص. تسأل الصفحة مرة واحدة فقط، ولا تسأل من سبق له ربط التطبيق.",
+      options: { open: "لم يُجب بعد", answered: "تمت الإجابة", connected: "سبق ربط تطبيق الكمبيوتر" },
+    },
     "identity.memberCanEditAvatar": {
       label: "السماح للأعضاء بتغيير صورة ملفهم الشخصي",
       description:
@@ -3503,6 +3601,12 @@ export default {
       label: "اجازه به اعضا برای استفاده از برنامهٔ دسکتاپ",
       description:
         "اگر روشن باشد، عضوی که در وب وارد شده است می‌تواند برنامهٔ دسکتاپ رایانهٔ خود را متصل کند و برنامه نشستی به نام او می‌گیرد. اگر خاموش باشد، هیچ رایانه‌ای متصل نمی‌شود و برنامه‌های متصل از درخواست بعدی کار نمی‌کنند.",
+    },
+    "identity.desktopOffer": {
+      label: "پیشنهاد برنامهٔ دسکتاپ",
+      description:
+        "اینکه صفحه هنوز برنامهٔ دسکتاپ را به این شخص پیشنهاد می‌کند یا نه. فقط یک بار می‌پرسد و هرگز از کسی که برنامه را متصل کرده است نمی‌پرسد.",
+      options: { open: "بدون پاسخ", answered: "پاسخ داده شده", connected: "برنامهٔ دسکتاپ قبلاً متصل شده" },
     },
     "identity.memberCanEditAvatar": {
       label: "اجازه به اعضا برای تغییر عکس نمایهٔ خود",

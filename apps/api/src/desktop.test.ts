@@ -5,6 +5,7 @@ import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import { DESKTOP_ACCESS, DESKTOP_CODE_LIFE, desktopRoutes } from "@open-workspace/core/desktop";
 import type { DesktopInfo } from "@open-workspace/core/desktop";
+import { DESKTOP_OFFER } from "@open-workspace/core/desktop-offer";
 import { LIVE_PROTOCOL } from "@open-workspace/core/live";
 import type { MemberSession } from "@open-workspace/core/session-control";
 import { accountsServerOn, PAGE } from "./testing.ts";
@@ -18,6 +19,7 @@ import type { Headers } from "./testing.ts";
  * DAT-02: a code works once, in time, and only with the secret it was bound to; everything else gets one refusal.
  * DAT-03: a hand-over keeps the sign-in's age, end and way; an administrator's sign-out and the setting end it.
  * DAT-04: the server's half: the link names the address and the account the person is on, and a place inside the page alone.
+ * Offer: the page offers the client to an account once, and never to one that has connected a client.
  */
 
 type Engine = "sqlite" | "postgres";
@@ -339,5 +341,55 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal((await link(outside)).searchParams.get("open"), null, outside);
     }
     assert.equal((await exchange({ code: codeOf(await make(ada, "ada")) })).status, 200);
+  });
+
+  test(`Offer on ${where}: a person is offered the desktop once, in every browser and organization`, async (context) => {
+    const { call, capability, person, app, organization, connect, session, database } = await on(context, engine);
+    const ada = await person("ada", "member");
+    const hedy = await person("hedy", "admin");
+    const lin = await person("lin", "member");
+    await organization("elsewhere", "Elsewhere");
+    await database.organization.putMember("elsewhere", "ada", "member", "active", "test", Date.now());
+    const offer = async (who: Headers, act: "get" | "answer" = "get") => {
+      const answer = await capability(`identity.desktop.offer.${act}`, {}, who);
+      assert.equal(answer.status, 200, JSON.stringify(answer.body));
+      return answer.body;
+    };
+
+    assert.deepEqual(await offer(ada), { allowed: true, state: "open" });
+    assert.deepEqual(await offer(ada, "answer"), { allowed: true, state: "answered" });
+    assert.deepEqual(await offer(ada, "answer"), { allowed: true, state: "answered" }, "answering twice is one answer");
+    const elsewhere = await session("ada", 1, 3);
+    await database.accounts.setSessionWorkspace(elsewhere.id, "elsewhere");
+    assert.equal((await offer(elsewhere)).state, "answered", "the answer is the account's, not a browser's");
+    assert.equal((await offer(lin)).state, "open", "and nobody else's");
+
+    // The first computer settles it for good, after an answer and without one, also once it is signed out again.
+    for (const [headers, id] of [
+      [ada, "ada"],
+      [hedy, "hedy"],
+    ] as const) {
+      const desktop = await connect(headers, id);
+      assert.equal((await offer(headers)).state, "connected");
+      assert.equal((await call("POST", routes.signOut, undefined, desktop.headers)).status, 204);
+      assert.equal((await offer(headers)).state, "connected");
+      assert.equal((await offer(headers, "answer")).state, "connected");
+    }
+    // One that was connected before this was kept is known by its session.
+    await database.accounts.putSession(hash("earlier"), "lin", Date.now(), Date.now() + HOUR, AGENT);
+    assert.equal((await offer(lin)).state, "connected");
+
+    // An app that acts for a person neither asks nor answers, and an administrator has no setting of it.
+    const helper = await app("Helper", hedy, "read write");
+    for (const act of ["get", "answer"])
+      assert.equal((await capability(`identity.desktop.offer.${act}`, {}, helper.headers)).status, 403);
+    const listed = await capability("admin.setting.list", { scope: "organization" }, hedy);
+    assert.equal(listed.status, 200);
+    assert.ok(JSON.stringify(listed.body).includes(`"${DESKTOP_ACCESS}"`));
+    assert.ok(!JSON.stringify(listed.body).includes(DESKTOP_OFFER));
+    const off = { key: DESKTOP_ACCESS, value: false, expectedVersion: 0 };
+    assert.equal((await capability("admin.setting.change", off, hedy)).status, 200);
+    assert.equal((await offer(ada)).allowed, false);
+    assert.equal((await offer(elsewhere)).allowed, true);
   });
 }

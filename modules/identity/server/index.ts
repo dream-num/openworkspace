@@ -1978,6 +1978,7 @@ export function accounts(
                   events: extra.events,
                   adminPrivileges: extra.adminPrivileges,
                 }),
+                ...desktop.capabilities,
                 ...desktopReports({ events: extra.events, log: extra.log }),
                 ...transportCapabilityList(transport),
               ]),
