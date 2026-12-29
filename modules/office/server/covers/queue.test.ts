@@ -481,6 +481,48 @@ test("cancelled cover requests release their place and cannot cancel another cal
   assert.ok(await store.read("ws", "live", 2));
 });
 
+test("a failed conversion is traceable without exposing identifiers and can be replayed once", async (context) => {
+  const store = createCoverStore(memoryArea());
+  const source = {
+    id: "private-id",
+    name: "private-name.csv",
+    kind: "upload",
+    blobKey: "private-blob",
+    revision: 7,
+    inTrash: false,
+    protected: false,
+  };
+  const messages: string[] = [];
+  let attempts = 0;
+  let clock = 0;
+  const queue = createCoverQueue({
+    store,
+    now: () => clock,
+    loadSource: async () => source,
+    log: (line) => messages.push(line),
+    renderSource: async (_item, _workspace, _signal, stage) => {
+      stage("convert");
+      clock += 17;
+      if (++attempts === 1) throw new WorkspaceError("unavailable", "private-error");
+      return { bytes: PNG_A, contentType: "image/png" };
+    },
+  });
+  context.after(() => queue.close());
+  const draw = () => queue.getOrRender("private-workspace", source.id, source);
+  await assert.rejects(draw(), { code: "unavailable" });
+  assert.equal(await store.has("private-workspace", source.id), false);
+  const replay = await Promise.all([draw(), draw(), draw()]);
+  assert.equal(attempts, 2);
+  assert.deepEqual(
+    replay.map((item) => item.revision),
+    [7, 7, 7],
+  );
+  assert.doesNotMatch(messages.join(" "), /private/);
+  const sample = messages[0].match(/sample=[0-9a-f]{24}/)?.[0];
+  assert.ok(sample && messages.every((message) => message.includes(sample)));
+  assert.match(messages[1], /revision=7 stage=convert code=unavailable waitMs=0 stageMs=17 elapsedMs=17/);
+});
+
 test("a lost lease during the final permission check prevents cache publication", async (context) => {
   const store = createCoverStore(memoryArea());
   const source = { id: "lease", kind: "doc", name: "Doc", revision: 2, inTrash: false, protected: false, snapshot: {} };

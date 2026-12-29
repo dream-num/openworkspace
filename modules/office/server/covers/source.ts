@@ -41,6 +41,7 @@ export async function renderCoverFromSource(
     uploads?: BlobStorage;
     convert?: ConvertCover;
     signal?: AbortSignal;
+    stage?: (name: "read" | "convert" | "render") => void;
     serverLicense?: { license?: string; licenseKey?: string };
   },
 ): Promise<RenderedCover> {
@@ -52,6 +53,7 @@ export async function renderCoverFromSource(
   if (!target) throw new WorkspaceError("invalid_input", "This file type does not have a rendered cover.");
 
   const convert = async (input: CoverInput) => {
+    options.stage?.("convert");
     if (options.convert) return options.convert(input, options.signal);
     // Standalone template callers have no long-lived server executor.
     const executor = createOfficeExecutor();
@@ -64,18 +66,24 @@ export async function renderCoverFromSource(
   options.signal?.throwIfAborted();
   if (source.kind === "pdf" && source.snapshot && typeof source.snapshot === "object") {
     const bytes = await convert({ type: "pdf", snapshot: source.snapshot });
+    options.stage?.("render");
     return options.renderer.renderPdf(bytes, { signal: options.signal });
   }
   if (source.kind === "upload" || source.kind === "pdf") {
     if (!source.blobKey || !options.uploads)
       throw new WorkspaceError("not_found", "This uploaded file has no stored bytes.");
+    options.stage?.("read");
     const bytes = await readBoundedBlob(options.uploads, source.blobKey, MAX_UPLOAD_COVER_BYTES, options.signal);
     options.signal?.throwIfAborted();
-    if (target.render === "pdf") return options.renderer.renderPdf(bytes, { signal: options.signal });
+    if (target.render === "pdf") {
+      options.stage?.("render");
+      return options.renderer.renderPdf(bytes, { signal: options.signal });
+    }
     const format = officeFormatFor(source.name, source.mediaType);
     if (!format || (target.render !== "sheet" && target.render !== "doc" && target.render !== "slide"))
       throw new WorkspaceError("invalid_input", "This uploaded file format cannot be rendered as a cover.");
     const body = await convert({ type: target.render, bytes, name: source.name, format });
+    options.stage?.("render");
     options.signal?.throwIfAborted();
     if (options.renderer.renderJson) return options.renderer.renderJson(target.render, body, options.signal);
     return options.renderer.render(target.render, JSON.parse(body.toString("utf8")), options.signal);
@@ -89,6 +97,7 @@ export async function renderCoverFromSource(
     throw new WorkspaceError("not_found", "This file has no saved content yet.");
   }
   const snapshot = source.snapshot as Record<string, unknown>;
+  options.stage?.("render");
   return options.renderer.render(
     target.render,
     target.render === "slide" ? firstSlide(snapshot) : snapshot,

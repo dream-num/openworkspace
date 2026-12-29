@@ -30,6 +30,12 @@ function prefersWebp(acceptHeader: string | undefined): boolean {
   return webpQ > 0 && webpQ >= (pngQ >= 0 ? pngQ : 0);
 }
 
+// Chunked JSON has no declared length. Retire conservatively rather than
+// serializing a potentially large parsed document a second time.
+function renderBytes(request: FastifyRequest) {
+  return Number(request.headers["content-length"] ?? 64 * 1024 ** 2);
+}
+
 export function serveCovers(options: { pageRoot: string; license?: string; pictures?: PictureOptions }) {
   const renderer = createCoverRenderer(options);
   const app = fastify({ bodyLimit: 64 * 1024 * 1024, requestTimeout: 32_000 });
@@ -98,7 +104,7 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       async (request, reply) => {
         start(request);
         try {
-          const image = await renderer.render(unit, request.body);
+          const image = await renderer.render(unit, request.body, renderBytes(request));
           if (image.crop) {
             const { left, top, width, height } = image.crop;
             reply.header(COVER_CROP, [left, top, width, height].join(","));
@@ -171,7 +177,7 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       async (request, reply) => {
         start(request);
         try {
-          const review = await renderer.inspect(unit, request.body.snapshot, request.body.page);
+          const review = await renderer.inspect(unit, request.body.snapshot, request.body.page, renderBytes(request));
           return reply.header("cache-control", "no-store").send(review);
         } catch (error) {
           return reply.code(isContentError(error) ? 422 : 503).send({ message: "The layout could not be inspected." });
@@ -191,7 +197,7 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       async (request, reply) => {
         start(request);
         try {
-          const bytes = await renderer.printPdf(unit, request.body);
+          const bytes = await renderer.printPdf(unit, request.body, renderBytes(request));
           return reply.type("application/pdf").header("cache-control", "no-store").send(Buffer.from(bytes));
         } catch (error) {
           return reply.code(isContentError(error) ? 422 : 503).send({ message: "The document could not be printed." });

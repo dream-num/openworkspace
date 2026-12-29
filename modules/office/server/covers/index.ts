@@ -26,7 +26,7 @@ import type { Text } from "../texts.ts";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { renderCoverFromSource } from "./source.ts";
-import { createCoverStore } from "./store.ts";
+import { createCoverStore, hashOf } from "./store.ts";
 import type { StoredCover } from "./store.ts";
 
 /** OWS worker queue name for distributed background cover rendering (N5, DS2). */
@@ -107,11 +107,13 @@ export const covers: ServerModule = {
       store,
       debounceMs,
       loadSource,
-      renderSource: async (source, workspace, signal) => {
+      renderSource: async (source, workspace, signal, stage) => {
         checkOfficeCapacity("cover");
         if (source.kind === "site" || source.kind === "form") {
+          stage("read");
           const page = await pagesFor(source.kind)?.snapshot(workspace, source.id, source.revision);
           if (!page) throw new WorkspaceError("not_found", "The cover revision is unavailable.");
+          stage("render");
           return renderer.render(source.kind, page, signal);
         }
         return renderCoverFromSource(source, {
@@ -119,6 +121,7 @@ export const covers: ServerModule = {
           uploads: uploadsArea,
           convert,
           signal,
+          stage,
         });
       },
       log: (message) => app.log.debug(message),
@@ -348,7 +351,7 @@ export const covers: ServerModule = {
         maxAttempts: 3,
         waitForService: true,
         description: "Renders and persists the first-page cover of a Drive file in BLOB_STORAGE.",
-        async run({ fileId }: { fileId: string }, { context, signal }) {
+        async run({ fileId }: { fileId: string }, { context, signal, task }) {
           if (context.actor.kind !== "system") {
             throw new WorkspaceError("forbidden", "Only the covers worker renders background file covers.");
           }
@@ -360,10 +363,22 @@ export const covers: ServerModule = {
           }
           if (source.kind !== "site" && source.kind !== "form" && !source.snapshot && !source.blobKey)
             return { skipped: "empty" };
+          const trace = {
+            sample: hashOf(context.workspace, fileId),
+            revision: source.revision,
+            attempt: task.attempts,
+            task: task.id,
+          };
+          app.log.debug(trace, "Cover attempt started");
           try {
             const cover = await queue.getOrRender(context.workspace, fileId, source, signal);
+            app.log.debug({ ...trace, revision: cover.revision }, "Cover attempt completed");
             return { revision: cover.revision };
           } catch (error) {
+            app.log.debug(
+              { ...trace, code: error instanceof WorkspaceError ? error.code : "unknown" },
+              "Cover attempt failed",
+            );
             if (error instanceof WorkspaceError) {
               // Unrenderable / forbidden / missing files end cleanly without retrying.
               if (

@@ -4,7 +4,42 @@ import { test } from "node:test";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { UNIVER_LICENSE } from "@open-workspace/core/license";
 import { defaultPictureLimits } from "./pictures.ts";
+import { createRenderQueue } from "./renderer.ts";
 import { serveCovers } from "./server.ts";
+
+test("the renderer rotates between busy jobs by payload, count and memory without losing the next job", async () => {
+  const events: string[] = [];
+  const MiB = 1024 ** 2;
+  let free = 2048 * MiB;
+  const queue = createRenderQueue(
+    async () => {
+      events.push("close");
+    },
+    () => free,
+  );
+  const submit = (bytes: number) =>
+    queue.enqueue(bytes, async () => {
+      events.push("draw");
+      return bytes;
+    });
+  try {
+    assert.deepEqual(await Promise.all([submit(9_354_333), submit(32)]), [9_354_333, 32]);
+    assert.deepEqual(events.splice(0), ["draw", "close", "draw"]);
+    await Promise.all(Array.from({ length: 63 }, () => submit(32)));
+    assert.equal(events.length, 64);
+    assert.equal(events.pop(), "close");
+    events.length = 0;
+    await Promise.all(Array.from({ length: 8 }, () => submit(4 * MiB)));
+    assert.equal(events.length, 9);
+    assert.equal(events.pop(), "close");
+    events.length = 0;
+    free = 500 * MiB;
+    await submit(32);
+    assert.deepEqual(events, ["draw", "close"]);
+  } finally {
+    await queue.close();
+  }
+});
 
 test("reports a missing render page independently of the workspace", async (context) => {
   const service = serveCovers({ pageRoot: "/nonexistent/workspace-render-page" });

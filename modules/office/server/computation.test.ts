@@ -137,6 +137,46 @@ test("capacity is reserved for creation and queued work is cancelled independent
   assert.equal(executor.measures().computation_starts, 1);
 });
 
+test("a conversion queued behind cold creation keeps its execution budget", async (context) => {
+  context.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  const executor = createOfficeExecutor({ available });
+  context.after(() => executor.close());
+  const creation = executor.prepare(license)(file, { base });
+  const pending = executor.converter(() => undefined)(csv);
+  context.mock.timers.tick(24_422);
+  await creation;
+  context.mock.timers.tick(1_250);
+  assert.ok(JSON.parse((await pending).toString()).sheetOrder.length);
+  assert.equal(executor.measures().computation_longest_wait_ms, 24_422);
+  assert.equal(executor.measures().computation_expired, 0);
+  assert.equal(executor.measures().computation_starts, 1);
+});
+
+test("a queue expiry leaves creation running and recovery waits through a second memory dip", async (context) => {
+  context.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  let free = available();
+  const executor = createOfficeExecutor({ available: () => free });
+  context.after(() => executor.close());
+  const convert = executor.converter(() => undefined);
+  const creation = executor.prepare(license)(file, { base });
+  const expired = assert.rejects(convert(csv), { code: "rate_limited" });
+  context.mock.timers.tick(25_000);
+  await expired;
+  await creation;
+  assert.equal(executor.measures().computation_queue_expired, 1);
+  const retry = convert(csv);
+  context.mock.timers.tick(250);
+  free = 334 * 1024 ** 2;
+  context.mock.timers.tick(250);
+  free = available();
+  context.mock.timers.tick(250);
+  context.mock.timers.tick(250);
+  assert.equal(executor.measures().computation_waiting, 1);
+  context.mock.timers.tick(250);
+  assert.ok(JSON.parse((await retry).toString()).sheetOrder.length);
+  assert.equal(executor.measures().computation_starts, 1);
+});
+
 test("a deadline or shutdown releases the child, its queue and all waiters", async () => {
   const executor = createOfficeExecutor({ available, timeoutMs: 1 });
   const convert = executor.converter(() => undefined);

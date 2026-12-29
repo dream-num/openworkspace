@@ -370,6 +370,19 @@ test("DRV-06: an Office upload gets one background cover per byte revision witho
 });
 
 test("a full cover queue keeps upload delivery waiting and accepts the revision once space returns", async (context) => {
+  const provider = fastify();
+  provider.addContentTypeParser("application/pdf", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
+  let attempts = 0;
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  provider.post("/cover/pdf", (_request, reply) => {
+    if (++attempts <= 4) return reply.code(429).header("retry-after", "1").send();
+    return reply.type("image/png").send(png);
+  });
+  const address = await provider.listen({ host: "127.0.0.1", port: 0 });
+  context.after(() => provider.close());
   let tasks!: Tasks, events!: Events;
   let now = Date.now();
   const probe: ServerModule = {
@@ -385,7 +398,7 @@ test("a full cover queue keeps upload delivery waiting and accepts the revision 
     {
       WORKSPACE_TESTING: "1",
       WORKSPACE_MODULES: "files,drive,office,admin,organization,authorization,covers,coverprobe",
-      WORKSPACE_COVERS_URL: "http://127.0.0.1:1",
+      WORKSPACE_COVERS_URL: address,
     },
     [...installed, probe],
     { taskClock: () => now },
@@ -444,6 +457,20 @@ test("a full cover queue keeps upload delivery waiting and accepts the revision 
   );
   const covers = await repository.list({ workspace, queue: "covers", limit: 1000 });
   assert.equal(covers.filter((task) => (task.input as { fileId: string }).fileId === id).length, 1);
+  // More refusals than the ordinary failure budget must not drop this upload.
+  for (let tick = 0; tick < 6; tick++) await deliver();
+  const finished = (await repository.list({ workspace, queue: "covers", limit: 1000 })).filter(
+    (task) => (task.input as { fileId: string }).fileId === id,
+  );
+  assert.deepEqual(
+    finished.map((task) => task.state),
+    ["done"],
+  );
+  assert.equal(attempts, 5);
+  const cached = await site.server.app.inject({ url: routes.fileCover(id), headers: owner });
+  assert.equal(cached.statusCode, 200);
+  assert.deepEqual(cached.rawPayload, png);
+  assert.equal(attempts, 5);
 });
 
 test("background cover rendering integrates with OWS TASKS covers queue and coalesces continuous saves across nodes", async (context) => {

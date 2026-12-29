@@ -8,6 +8,10 @@ export function officeBusy() {
   return new WorkspaceError("rate_limited", "Office is busy. Try again shortly.", { retryAfter: 2, retryable: true });
 }
 
+export function hasOfficeCapacity(kind: keyof typeof reserveMiB, available = process.availableMemory) {
+  return available() >= reserveMiB[kind] * 1024 ** 2;
+}
+
 export function checkOfficeCapacity(kind: keyof typeof reserveMiB, available = process.availableMemory) {
-  if (available() < reserveMiB[kind] * 1024 ** 2) throw officeBusy();
+  if (!hasOfficeCapacity(kind, available)) throw officeBusy();
 }

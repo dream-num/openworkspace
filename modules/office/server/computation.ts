@@ -4,7 +4,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ErrorBody } from "@open-workspace/core/errors";
 import { token } from "@open-workspace/server-core/module";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { checkOfficeCapacity, officeBusy } from "./capacity.ts";
+import { checkOfficeCapacity, hasOfficeCapacity, officeBusy } from "./capacity.ts";
 import type { officeFormatFor } from "./office-format.ts";
 import type { HeadlessLicense } from "./tools/headless.ts";
 import type { initialContent } from "./tools/initial-content.ts";
@@ -69,6 +69,7 @@ function startChild() {
 interface Pending {
   job: OfficeJob;
   admitted: number;
+  begin(): void;
   finish(value: OfficeResult): void;
   fail(error: unknown): void;
 }
@@ -94,11 +95,15 @@ export function createOfficeExecutor(
   let starts = 0;
   let interrupted = 0;
   let expired = 0;
+  let queueExpired = 0;
   let throttled = 0;
   let longestWait = 0;
   let foreground = 0;
   let idle: NodeJS.Timeout | undefined;
   let monitor: NodeJS.Timeout | undefined;
+  let recovering = false;
+  let stableSince: number | undefined;
+  let resume: NodeJS.Timeout | undefined;
   let exit: Promise<void> | undefined;
 
   function retire() {
@@ -139,9 +144,33 @@ export function createOfficeExecutor(
     return current;
   }
 
+  function pressure() {
+    recovering = true;
+    stableSince = undefined;
+    retire();
+  }
+
+  // After a memory refusal, resume one conversion only after several healthy
+  // observations. Keep the slot free for creation and respect each queue deadline.
+  function recoveryPending() {
+    if (!recovering) return false;
+    if (!hasOfficeCapacity("cover", available)) stableSince = undefined;
+    else {
+      stableSince ??= Date.now();
+      if (Date.now() - stableSince >= 500) {
+        recovering = false;
+        return false;
+      }
+    }
+    resume = setTimeout(drain, 250);
+    return true;
+  }
+
   function drain() {
     if (closed || stopping || active) return;
+    clearTimeout(resume);
     if (!waiting.length) {
+      stableSince = undefined;
       if (child) idle = setTimeout(retire, options.idleMs ?? 30_000).unref();
       return;
     }
@@ -149,11 +178,20 @@ export function createOfficeExecutor(
     // Leave room for interactive creation during an upload burst. After three creations,
     // give a waiting conversion a turn so a busy editor cannot starve the background queue.
     const preferred = foreground >= 3 ? "cover" : "create";
-    const index = waiting.findIndex((entry) => entry.job.kind === preferred);
-    const [next] = waiting.splice(Math.max(0, index), 1);
+    let index = Math.max(
+      0,
+      waiting.findIndex((entry) => entry.job.kind === preferred),
+    );
+    if (waiting[index].job.kind === "cover" && recoveryPending()) {
+      index = waiting.findIndex((entry) => entry.job.kind === "create");
+      if (index < 0) return;
+      clearTimeout(resume);
+    }
+    const [next] = waiting.splice(index, 1);
     foreground = next.job.kind === "create" ? foreground + 1 : 0;
     active = next;
     longestWait = Math.max(longestWait, Date.now() - next.admitted);
+    next.begin();
     // Leave room for foreground requests, including the collaboration and task lease heartbeats.
     try {
       checkOfficeCapacity(next.job.kind, available);
@@ -162,7 +200,7 @@ export function createOfficeExecutor(
         try {
           checkOfficeCapacity("editor", available);
         } catch (error) {
-          retire();
+          pressure();
           next.fail(error);
         }
       }, 250);
@@ -173,7 +211,8 @@ export function createOfficeExecutor(
         }
       });
     } catch (error) {
-      retire();
+      if (error instanceof WorkspaceError && error.code === "rate_limited") pressure();
+      else retire();
       next.fail(error instanceof WorkspaceError ? error : unavailable());
     }
   }
@@ -182,7 +221,10 @@ export function createOfficeExecutor(
     return new Promise<OfficeResult>((resolve, reject) => {
       signal?.throwIfAborted();
       if (closed) return reject(unavailable());
-      if (waiting.length >= (job.kind === "cover" ? 3 : 4)) {
+      // A cover waiting for stable memory still occupies the execution place.
+      // Count active and waiting jobs together so one place stays free for creation.
+      const occupied = waiting.length + (active || stopping ? 1 : 0);
+      if (occupied >= (job.kind === "cover" ? 4 : 5)) {
         throttled++;
         return reject(officeBusy());
       }
@@ -192,12 +234,24 @@ export function createOfficeExecutor(
         if (signal?.aborted) entry.fail(signal.reason);
         else {
           expired++;
+          if (!running) {
+            queueExpired++;
+            // A cold creation may still have the slot. Recheck pressure before
+            // dispatching the next cover without killing the foreground job.
+            if (job.kind === "cover") {
+              recovering = true;
+              stableSince = undefined;
+            }
+          }
           // A queue deadline says nothing about the file or renderer. Let background work
           // wait for capacity without tripping the renderer's outage circuit breaker.
           entry.fail(running ? unavailable() : officeBusy());
         }
       };
-      const timer = setTimeout(cancel, options.timeoutMs ?? (job.kind === "cover" ? 25_000 : 100_000));
+      // A cover can wait up to 25s and run for up to 25s. The outer task's
+      // abort signal still bounds the whole operation, including rendering.
+      const timeout = options.timeoutMs ?? (job.kind === "cover" ? 25_000 : 100_000);
+      let timer = setTimeout(cancel, timeout);
       const release = () => {
         clearTimeout(timer);
         signal?.removeEventListener("abort", cancel);
@@ -208,11 +262,22 @@ export function createOfficeExecutor(
         } else {
           const index = waiting.indexOf(entry);
           if (index >= 0) waiting.splice(index, 1);
+          if (!waiting.length) {
+            clearTimeout(resume);
+            stableSince = undefined;
+            if (!active && !closed && child && !stopping) drain();
+          }
         }
       };
       const entry: Pending = {
         job,
         admitted: Date.now(),
+        begin() {
+          if (job.kind === "cover") {
+            clearTimeout(timer);
+            timer = setTimeout(cancel, timeout);
+          }
+        },
         finish(answer) {
           release();
           if ("error" in answer) {
@@ -240,6 +305,7 @@ export function createOfficeExecutor(
       computation_starts: starts,
       computation_interrupted: interrupted,
       computation_expired: expired,
+      computation_queue_expired: queueExpired,
       computation_throttled: throttled,
       computation_longest_wait_ms: longestWait,
       computation_peak_bytes: peakBytes,
@@ -263,6 +329,7 @@ export function createOfficeExecutor(
     },
     async close() {
       closed = true;
+      clearTimeout(resume);
       retire();
       active?.fail(unavailable());
       for (const entry of waiting.splice(0)) entry.fail(unavailable());

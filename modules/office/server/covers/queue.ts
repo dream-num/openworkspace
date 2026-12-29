@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CoverSource } from "@open-workspace/server-core/documents";
 import type { RenderedCover } from "./client.ts";
+import { hashOf } from "./store.ts";
 import type { CoverStore, StoredCover } from "./store.ts";
 
 /*
@@ -19,7 +20,12 @@ export type CoverScene = "immediate" | "save";
 export interface CoverQueueOptions {
   store: CoverStore;
   loadSource(workspace: string, fileId: string): Promise<CoverSource | undefined>;
-  renderSource(source: CoverSource, workspace: string, signal?: AbortSignal): Promise<RenderedCover>;
+  renderSource(
+    source: CoverSource,
+    workspace: string,
+    signal: AbortSignal,
+    stage: (name: string) => void,
+  ): Promise<RenderedCover>;
   /** Debounce delay in ms for subsequent saves after a cover already exists (default 30_000). */
   debounceMs?: number;
   /** Maximum delay in ms before refreshing during uninterrupted continuous edits (default 300_000). */
@@ -84,11 +90,17 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
     timers.delete(key);
   }
 
-  async function renderWhenReady(source: CoverSource, workspace: string, signal?: AbortSignal) {
+  async function renderWhenReady(
+    source: CoverSource,
+    workspace: string,
+    signal: AbortSignal,
+    stage: (name: string) => void,
+  ) {
     signal?.throwIfAborted();
     if (rendering < concurrency) rendering++;
     else {
-      if (waiting.length >= 32) throw new WorkspaceError("rate_limited", "The cover queue is full.", { retryAfter: 2 });
+      if (waiting.length >= 32)
+        throw new WorkspaceError("rate_limited", "The cover queue is full.", { retryAfter: 2, retryable: true });
       await new Promise<void>((resolve, reject) => {
         const ready = () => {
           signal?.removeEventListener("abort", cancel);
@@ -106,7 +118,8 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
     try {
       if (closed) throw new WorkspaceError("unavailable", "The cover service is stopping.");
       signal?.throwIfAborted();
-      return await renderSource(source, workspace, signal);
+      stage("admission");
+      return await renderSource(source, workspace, signal, stage);
     } finally {
       const next = waiting.shift();
       if (next) next();
@@ -140,10 +153,21 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
       });
     }
 
+    const started = now();
+    const sample = hashOf(workspace, fileId);
+    let phase = "queue";
+    let phaseStart = started;
+    let waitMs = 0;
+    const stage = (name: string) => {
+      phaseStart = now();
+      if (phase === "queue") waitMs = phaseStart - started;
+      phase = name;
+    };
+    log(`cover start sample=${sample} revision=${source.revision}`);
     const work = (async (): Promise<StoredCover> => {
       let rendered: RenderedCover;
       try {
-        rendered = await renderWhenReady(source, workspace, signal);
+        rendered = await renderWhenReady(source, workspace, signal, stage);
         signal.throwIfAborted();
       } catch (error) {
         signal.throwIfAborted();
@@ -167,7 +191,8 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
       }
       // Re-verify live Drive/protection state right before writing so folder-level EN2 protection, label
       // restrictions, or cross-node deletions that landed mid-render can never resurrect a forbidden cover.
-      const current = await loadSource(workspace, fileId).catch(() => undefined);
+      stage("recheck");
+      const current = await loadSource(workspace, fileId);
       if (!current || current.inTrash || current.protected) {
         await store.remove(workspace, fileId).catch(() => undefined);
         throw new WorkspaceError(
@@ -186,12 +211,20 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
       }
       signal.throwIfAborted();
       if (epochOf(fKey) !== startEpoch) throw new WorkspaceError("unavailable", "The cover was invalidated.");
+      stage("store");
       await store.write(workspace, fileId, source.revision, rendered, source.kind);
       return { ...rendered, revision: source.revision };
     })();
     inFlight.set(rKey, work);
     try {
       return await work;
+    } catch (error) {
+      const code = signal.aborted ? "cancelled" : error instanceof WorkspaceError ? error.code : "unknown";
+      const end = now();
+      log(
+        `cover failed sample=${sample} revision=${source.revision} stage=${phase} code=${code} waitMs=${phase === "queue" ? end - started : waitMs} stageMs=${end - phaseStart} elapsedMs=${end - started}`,
+      );
+      throw error;
     } finally {
       inFlight.delete(rKey);
     }
@@ -220,7 +253,7 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
         } catch (error) {
           // Background pre-rendering is best-effort: outages or unrenderable files never crash the server.
           log(
-            `cover background render skipped for ${next.fileId}: ${error instanceof Error ? error.message : String(error)}`,
+            `cover skipped sample=${hashOf(next.workspace, next.fileId)} code=${error instanceof WorkspaceError ? error.code : "unknown"}`,
           );
         } finally {
           bgActive--;
