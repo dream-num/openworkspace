@@ -59,6 +59,14 @@ export function memoryNotifications(): NotificationsRepository {
       state.notifications.push(copy(notification));
       return true;
     },
+    async refresh(workspace, id, key, title) {
+      const entry = state.notifications.find((row) => row.workspace === workspace && row.id === id);
+      if (!entry) return;
+      if (of(workspace, entry.user).some((row) => row.id !== id && row.key === key))
+        throw new Error("Duplicate notification key");
+      entry.key = key;
+      entry.title = copy(title);
+    },
     async get(workspace, id) {
       const found = state.notifications.find((entry) => entry.workspace === workspace && entry.id === id);
       return found && copy(found);

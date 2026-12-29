@@ -314,6 +314,8 @@ export interface AttentionItemFilter {
 export interface NotificationsRepository {
   /** Keeps a notification unless its person was told under its key before; answers whether it was kept. */
   add(notification: StoredNotification): Promise<boolean>;
+  /** Advance a reminder to its next business key without changing its identity, deliveries or read time. */
+  refresh(workspace: string, id: string, key: string, title: NotificationText): Promise<void>;
   get(workspace: string, id: string): Promise<StoredNotification | undefined>;
   /** A person's notifications, newest first. */
   list(workspace: string, user: string, filter: NotificationFilter): Promise<StoredNotification[]>;

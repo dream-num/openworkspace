@@ -71,6 +71,7 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
   const add = sql(
     `INSERT INTO notifications (${notificationColumns}) VALUES (${marks(notificationColumnCount)}) ON CONFLICT (workspace_id, user_id, notification_key) DO NOTHING`,
   );
+  const refresh = sql("UPDATE notifications SET notification_key = ?, title = ? WHERE workspace_id = ? AND id = ?");
   const get = sql("SELECT * FROM notifications WHERE workspace_id = ? AND id = ?");
   const unread = sql(
     "SELECT COUNT(*) AS n FROM notifications WHERE workspace_id = ? AND user_id = ? AND read_at IS NULL AND listed = 1",
@@ -194,6 +195,7 @@ export function sqliteNotifications(database: SqliteDatabase): NotificationsRepo
     database,
     {
       add: (entry) => add.run(...notificationValues(entry)).changes === 1,
+      refresh: (workspace, id, key, title) => void refresh.run(key, JSON.stringify(title), workspace, id),
       get: (workspace, id) => {
         const row = get.get(workspace, id) as NotificationRow | undefined;
         return row && notificationRow(row);

@@ -84,6 +84,12 @@ export function postgresNotifications(database: PostgresDatabase): Notifications
             notificationValues(entry),
           )
         ).rowCount === 1,
+      async refresh(on, workspace, id, key, title) {
+        await on.query(
+          "UPDATE notifications SET notification_key = $1, title = $2 WHERE workspace_id = $3 AND id = $4",
+          [key, JSON.stringify(title), workspace, id],
+        );
+      },
       get: async (on, workspace, id) => {
         const row = (
           await on.query<NotificationRow>("SELECT * FROM notifications WHERE workspace_id = $1 AND id = $2", [
