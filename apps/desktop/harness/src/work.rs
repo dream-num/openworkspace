@@ -292,7 +292,10 @@ pub enum Told {
 pub fn told(models: &[Model]) -> Value {
     let word = |text: &str| cut(text, 200);
     let fits = |model: &&Model| !model.id.is_empty() && model.id.chars().count() <= 200;
-    let models = models.iter().filter(fits).take(MODELS).map(|model| {
+    // The one it takes by itself comes first: some have hundreds, and that one is never left out.
+    let mut models: Vec<_> = models.iter().filter(fits).collect();
+    models.sort_by_key(|model| !model.preset);
+    let models = models.into_iter().take(MODELS).map(|model| {
         let mut told = json!({ "id": model.id, "name": match model.name.trim() {
             "" => word(&model.id),
             name => word(name),
@@ -401,15 +404,16 @@ mod tests {
             efforts: vec!["low".into()],
             effort: Some("low".into()),
             speeds: vec![("fast".into(), "Fast".into())],
-            preset: id == "m0",
+            preset: id == "m66",
         };
         let many: Vec<_> = (0..70).map(|at| model(&format!("m{at}"))).collect();
         let said = told(&many);
         assert_eq!(said.as_array().unwrap().len(), 60);
         assert_eq!(
             said[0],
-            json!({ "id": "m0", "name": "m0", "efforts": ["low"], "effort": "low", "speeds": [{ "id": "fast", "name": "Fast" }], "preset": true })
+            json!({ "id": "m66", "name": "m66", "efforts": ["low"], "effort": "low", "speeds": [{ "id": "fast", "name": "Fast" }], "preset": true })
         );
+        assert_eq!(said[1]["id"], "m0");
         assert!(told(&[model("")]).as_array().unwrap().is_empty());
         assert_eq!(cut("abcd", 3), "ab\u{2026}");
         assert_eq!(cut("abc", 3), "abc");

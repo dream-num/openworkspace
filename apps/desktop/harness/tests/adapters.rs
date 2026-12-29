@@ -1170,6 +1170,17 @@ fn in_the_terminal_nothing_is_tried_of_what_holds_a_program() {
             );
             let run = start(&program, place.task(), quick());
             assert_eq!(run.err(), Some(Problem::Loose));
+            // Kiro has said it beside the protocol, and left.
+            for manner in ["signed-out", "leaves-signed-out"] {
+                let gone = pretended(kind, manner);
+                assert!(!probe(&gone, &place.at("own"), true).unwrap().signed_in);
+                let task = Task {
+                    terminal: true,
+                    ..place.task()
+                };
+                let run = start(&gone, task, quick()).unwrap();
+                assert_eq!(all(&run, |_, _| {}).1, End::Failed(Reason::SignedOut));
+            }
             // The workspace's tools are what it is there for.
             let without = probe(&pretended(kind, "without-tools"), &place.at("own"), true);
             assert_eq!(without.err(), Some(Problem::Unfit));

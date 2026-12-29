@@ -99,8 +99,12 @@ impl Kind {
                 &["acp"],
             ),
             Self::Gemini => About {
-                // Signed out, it would open a browser and wait for it.
-                set: &[("NO_BROWSER", "true")],
+                // Signed out, it would open a browser and wait for it. In a folder that it does not know it leaves out
+                // the tools of the workspace without a word: its person chose this one for it.
+                set: &[
+                    ("NO_BROWSER", "true"),
+                    ("GEMINI_CLI_TRUST_WORKSPACE", "true"),
+                ],
                 ..speaks(
                     "gemini",
                     "Gemini CLI",

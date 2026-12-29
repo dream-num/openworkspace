@@ -166,8 +166,12 @@ fn version(path: &Path, around: &Around) -> Option<String> {
     let mut command = process::command(path, around);
     command.arg("--version");
     let said = process::answer(command, Duration::from_secs(15))?;
+    numbered(&said)
+}
+/// The version in what a program says of itself. Copilot ends a sentence with it.
+fn numbered(said: &str) -> Option<String> {
     said.split_whitespace()
-        .map(|word| word.trim_start_matches('v'))
+        .map(|word| word.trim_start_matches('v').trim_end_matches(['.', ',']))
         .find(|word| word.contains('.') && word.starts_with(|first: char| first.is_ascii_digit()))
         .map(|word| word.chars().take(40).collect())
 }
@@ -368,6 +372,22 @@ fn called(name: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_version_is_the_number_and_nothing_after_it() {
+        for (said, version) in [
+            (
+                "GitHub Copilot CLI 1.0.129.\nRun 'copilot update'.",
+                "1.0.129",
+            ),
+            ("kiro-cli 3.14.0", "3.14.0"),
+            ("v2.1.337 (Claude Code)", "2.1.337"),
+            ("2026.12.23-045d656", "2026.12.23-045d656"),
+        ] {
+            assert_eq!(numbered(said).as_deref(), Some(version));
+        }
+        assert_eq!(numbered("no number"), None);
+    }
 
     #[test]
     fn a_computer_is_called_by_its_first_name() {
