@@ -93,25 +93,55 @@ pub fn addressed(name: &str, said: &str) -> Option<String> {
         return None;
     }
     let begins = |at: &usize| *at == 0 || CLAUSES.contains(&said[at - 1]);
-    let after = (0..said.len()).filter(begins).find_map(|at| {
+    (0..said.len()).filter(begins).find_map(|at| {
         let at = at + spaces(&said[at..]);
-        after_name(&name, &said, at + greeting(&said[at..]))
-            .or_else(|| after_name(&name, &said, at))
-    })?;
-    let rest = &said[after..];
+        let after = after_name(&name, &said, at + greeting(&said[at..]))
+            .or_else(|| after_name(&name, &said, at))?;
+        request(*name.last()?, &said[after..])
+    })
+}
+
+fn request(last: char, rest: &[char]) -> Option<String> {
     let mark =
         |it: &char| it.is_whitespace() || *it == ':' || *it == '\u{ff1a}' || CLAUSES.contains(it);
     let marks = rest.iter().take_while(|it| mark(it)).count();
-    // Chinese is written without a space between the name and "please" or "help me".
-    let joined = [
-        "\u{8bf7}",
-        "\u{8acb}",
-        "\u{5e2e}\u{6211}",
-        "\u{5e6b}\u{6211}",
-    ];
-    let rest: String = rest[marks..].iter().collect();
-    let asks = joined.iter().any(|word| rest.starts_with(word));
-    (marks > 0 || rest.is_empty() || asks).then(|| rest.trim().to_owned())
+    let task: String = rest[marks..].iter().collect();
+    if task.is_empty() || marks > spaces(rest) {
+        return Some(task);
+    }
+    if env!("MEET_REQUEST_STARTS")
+        .split_whitespace()
+        .any(|word| task.starts_with(word))
+    {
+        return Some(task);
+    }
+    let first = rest[marks];
+    if env!("MEET_ABOUT_STARTS").contains(first) {
+        return None;
+    }
+    if marks > 0 {
+        let lower = task.to_ascii_lowercase();
+        let mut words = lower.split_whitespace();
+        let report = match words.next() {
+            Some("said" | "says") => true,
+            Some("is" | "was") => words.next().is_some_and(|word| word.ends_with("ing")),
+            _ => false,
+        };
+        return (!report).then_some(task);
+    }
+    if last.is_ascii_alphabetic() && han(first) {
+        return Some(task);
+    }
+    let responsibility = !matches!(first, '\u{957f}' | '\u{9577}' | '\u{5904}' | '\u{8655}')
+        && rest[1..]
+            .windows(2)
+            .take_while(|pair| han(pair[0]))
+            .any(|pair| matches!(pair, ['\u{7531}', '\u{8c01}' | '\u{8ab0}']));
+    responsibility.then_some(task)
+}
+
+fn han(letter: char) -> bool {
+    matches!(letter, '\u{3400}'..='\u{4dbf}' | '\u{4e00}'..='\u{9fff}' | '\u{20000}'..='\u{323af}')
 }
 
 /// What parts of a sentence end with.
@@ -129,6 +159,9 @@ fn spaces(text: &[char]) -> usize {
 
 /// How long a "hey" is at the beginning, with what follows it.
 fn greeting(text: &[char]) -> usize {
+    if matches!(text.first(), Some('\u{563f}' | '\u{55e8}')) {
+        return 1 + spaces(&text[1..]);
+    }
     let words = ["hey", "hi", "okay", "ok"];
     let word = words.iter().find_map(|word| {
         let long = word.len();
@@ -141,7 +174,8 @@ fn greeting(text: &[char]) -> usize {
             .iter()
             .take_while(|it| it.is_whitespace() || **it == ',');
         let gap = gap.count();
-        (same && gap > 0).then_some(long + gap)
+        let joined = text.get(long).is_some_and(|next| han(*next));
+        (same && (gap > 0 || joined)).then_some(long + gap)
     });
     word.unwrap_or(0)
 }
@@ -233,5 +267,41 @@ mod tests {
             "\u{90a3}\u{662f}{name}\u{6628}\u{5929}\u{53d1}\u{7684}\u{6587}\u{4ef6}\u{3002}"
         );
         assert_eq!(addressed(name, &about), None);
+    }
+
+    #[test]
+    fn a_request_without_a_comma_uses_the_same_words_as_the_page() {
+        let name = "小宇";
+        for words in ["Hey 小宇", "Hey小宇", "嘿，小宇。", "嘿小宇", "嗨 小宇！"] {
+            assert_eq!(addressed(name, words).as_deref(), Some(""));
+        }
+        for request in [
+            "发起投票",
+            "下一个议程",
+            "公告由谁来写",
+            "整理纪要",
+            "發起投票",
+        ] {
+            let words = format!("{name}{request}");
+            assert_eq!(addressed(name, &words).as_deref(), Some(request));
+        }
+        let asked = |text| addressed("Mochi", text);
+        assert_eq!(asked("Mochi总结一下").as_deref(), Some("总结一下"));
+        assert_eq!(asked("Mochi 说一下结论").as_deref(), Some("说一下结论"));
+        assert_eq!(asked("Mochi在吗").as_deref(), Some("在吗"));
+        assert_eq!(
+            asked("Mochis are sweet. Mochi, summarize.").as_deref(),
+            Some("summarize.")
+        );
+        for report in [
+            "Mochi的笔记",
+            "Mochi 说过了",
+            "Mochi said yes",
+            "Mochi is taking notes",
+            "秘书发起投票",
+        ] {
+            assert_eq!(asked(report), None);
+        }
+        assert_eq!(addressed(name, "小宇的公告由谁来写"), None);
     }
 }
