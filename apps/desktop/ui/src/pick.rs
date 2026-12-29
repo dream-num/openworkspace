@@ -7,7 +7,7 @@ use crate::{
     cut::cut,
     formats::Form,
     look::Paints,
-    parts::{Falls, Named, button, holds, menu_choice, row, small_button},
+    parts::{Falls, Named, button, holds, long_menu, menu_choice, row, small_button},
     sides::Sides,
     when::When,
     written,
@@ -287,8 +287,14 @@ fn choice_of(id: SharedString, shape: Shape, names: Vec<Name>, chosen: Chooses) 
                     ),
                 _ => holds(button, label),
             })
-            .dropdown_menu(move |menu, _, _| {
-                let menu = menu.scrollable(true).max_h(px(320.));
+            .dropdown_menu(move |menu, window, _| {
+                // A menu begins with what is chosen. One that ends sooner than its window hides what stands before that,
+                // as English from whoever opened the languages in Chinese.
+                let menu = if names.len() < 25 {
+                    long_menu(menu, window)
+                } else {
+                    menu.scrollable(true).max_h(px(320.))
+                };
                 let choices = names.iter().enumerate();
                 choices.fold(menu, |menu, (at, name)| {
                     let (chosen, label) = (chosen.clone(), name.label.clone());
