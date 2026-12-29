@@ -18,6 +18,12 @@ export const DESKTOP_PROTOCOL = 1;
  * client shows the address and the account before it connects, and connects no other account than the one it showed.
  */
 export const DESKTOP_SCHEME = "open-workspace";
+/**
+ * The link that names a workspace and hands over nothing: the client shows its address and a button to sign in there. It
+ * is for whoever installed the client and is not signed in on the page.
+ */
+export const desktopWorkspaceLink = (origin: string) =>
+  `${DESKTOP_SCHEME}://workspace?${new URLSearchParams({ server: origin })}`;
 /** How the client begins its `User-Agent`, followed by `/` and its version. */
 export const DESKTOP_AGENT = "OpenWorkspaceDesktop";
 const PROGRAM_HAS_NONE = "Only the desktop client writes such a report, and only its person has read it.";
@@ -77,6 +83,57 @@ export type DesktopArch = (typeof desktopArchs)[number];
 /** A disk image, a Windows installer, a Debian package, and an archive for every other Linux. */
 export const desktopPackageKinds = ["dmg", "exe", "deb", "tar.gz"] as const;
 export type DesktopPackageKind = (typeof desktopPackageKinds)[number];
+
+/**
+ * What the Windows installer is called when a workspace gives it out: its name says which workspace that was, so that
+ * the client asks for no address. The file stays what was signed. A colon cannot stand in a file's name, so a port
+ * follows `_`, and so does `http` where the address has no encryption. `-setup` ends it because `….com.exe` looks like
+ * a program in disguise to whoever scans downloads. The client reads it back
+ * (apps/desktop/client/src/preset.rs), also after a browser added " (1)", and shows the address before anyone signs in.
+ * Undefined where a name cannot hold the address.
+ */
+export function desktopInstallerName(origin: string): string | undefined {
+  if (!URL.canParse(origin)) return undefined;
+  const { protocol, hostname, port } = new URL(origin);
+  if (!/^[a-z0-9](?:[a-z0-9.-]{0,118}[a-z0-9])?$/.test(hostname) || !/^https?:$/.test(protocol)) return undefined;
+  return `Open-Workspace-${hostname}${port && `_${port}`}${protocol === "http:" ? "_http" : ""}-setup.exe`;
+}
+
+/** What describes the workspace for one's own computer in a release, and its signature's file (decision 0154). */
+export const LOCAL_MANIFEST = "local.json";
+export const LOCAL_SIGNATURE = "local.json.sig";
+/**
+ * A workspace that the client runs on the person's own computer. The project publishes one archive for each system, with
+ * everything the server needs, under `DESKTOP_DOWNLOADS`. The client takes the one of its own version, and only with the
+ * signature it takes updates with. In the archive are:
+ *
+ * - `runtime/node`, or `runtime/node.exe`
+ * - `start.mjs`, which the client runs with it: `--data <folder> --port <number> --language <tag> --time-zone <zone>`,
+ *   and `--sample` for the sample company. It listens on 127.0.0.1 alone, writes one `LocalSign` in each line of its
+ *   output, and ends when its input closes, so that it never outlives the client.
+ */
+export interface LocalManifest {
+  product: "open-workspace-local";
+  version: string;
+  packages: LocalPackage[];
+}
+export interface LocalPackage {
+  /** `open-workspace-local-<version>-<system>-<arch>.tar.gz` */
+  name: string;
+  system: DesktopSystem;
+  arch: DesktopArch;
+  size: number;
+  /** What it takes on the disk once it is unpacked, in bytes. */
+  unpacked: number;
+  sha256: string;
+}
+/** What `start.mjs` says while it starts. */
+export type LocalSign =
+  /** The database is being made, the server starts, or the sample company is put in. */
+  | { step: "starting" | "sample" }
+  | { ready: { address: string; version: string } }
+  /** It could not start and ends. `port`: something else listens there. */
+  | { failed: "port" | "data" | "other"; detail?: string };
 
 /** Reads a manifest, or nothing where it is not one: it comes from a file beside the server. */
 export function desktopManifest(text: string): DesktopManifest | undefined {
