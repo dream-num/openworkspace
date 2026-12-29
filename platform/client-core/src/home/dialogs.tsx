@@ -10,17 +10,25 @@ export function Dialog({
   title,
   className,
   focus,
+  hasUnsavedChanges,
   onClose,
   children,
 }: {
   title: string;
   className?: string;
   focus?: RefObject<HTMLElement | null>;
+  hasUnsavedChanges?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   return (
-    <Modal className={className} labelledBy="ph-dialog-title" focus={focus} onClose={onClose}>
+    <Modal
+      className={className}
+      labelledBy="ph-dialog-title"
+      focus={focus}
+      hasUnsavedChanges={hasUnsavedChanges}
+      onClose={onClose}
+    >
       <h2 id="ph-dialog-title">{title}</h2>
       {children}
     </Modal>

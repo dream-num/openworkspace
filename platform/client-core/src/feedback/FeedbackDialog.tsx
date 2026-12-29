@@ -54,6 +54,8 @@ export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string
   const summaryInputRef = useRef<HTMLInputElement>(null);
 
   const screenshotEdited = annotations.length > 0;
+  const edited =
+    summary || description || screenshotEdited || category !== "bug" || !includeScreenshot || includeReporter;
   const labels = labelsForFeedbackCategory(category);
   const viewport = typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : "unknown";
   const theme = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -184,7 +186,7 @@ export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string
       className="ow-fb-backdrop"
       data-feedback-dialog="true"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && (created || !edited)) onClose();
       }}
     >
       <div

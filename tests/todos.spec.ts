@@ -50,12 +50,33 @@ test.beforeEach(async ({ request }) => {
 // Keep the draft scenarios away from overdue reminders in the shared browser workspace.
 const draftWeek = "/#/calendar/week/2037-11-26";
 
+test("the calendar date is a default for new tasks and starring is an edit", async ({ page }) => {
+  await page.goto(draftWeek);
+  const task = dialog(page, "New task");
+  const create = async () => {
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Task", exact: true }).click();
+    await expect(task.getByLabel("Due date", { exact: true })).toHaveValue("2037-11-26");
+  };
+  await create();
+  await page.mouse.click(8, 8);
+  await expect(task).toHaveCount(0);
+  await create();
+  await task.getByRole("button", { name: "Add to Starred" }).click();
+  await page.mouse.click(8, 8);
+  await expect(task.getByRole("button", { name: "Remove from Starred" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(task).toHaveCount(0);
+});
+
 test("quick creation plans a timed task without adding a deadline at its start", async ({ page }) => {
   await page.goto(draftWeek);
   await page.locator('.cal-column[data-day="2037-11-26"]').click({ position: { x: 20, y: 10 * 48 } });
   await dialog(page, "New event").getByRole("tab", { name: "Task" }).click();
   const task = dialog(page, "New task");
   await task.getByLabel("Add title").fill("Check figures");
+  await page.locator('.cal-column[data-day="2037-11-26"]').click({ position: { x: 20, y: 10 * 48 } });
+  await expect(task.getByLabel("Add title")).toHaveValue("Check figures");
   await task.getByRole("button", { name: "Save" }).click();
   await expect(block(page, "Check figures")).toBeVisible();
   await expect(dueMark(page, "Check figures")).toHaveCount(0);
@@ -604,9 +625,20 @@ test("a member creates, reorders, moves tasks across, hides, and deletes persona
   await side.getByRole("button", { name: "Create new list" }).click();
   const listInput = side.getByRole("textbox", { name: "Name of the new list" });
   await listInput.fill(listName);
+  await page.mouse.click(8, 8);
+  await expect(listInput).not.toBeFocused();
+  await expect(listInput).toHaveValue(listName);
   await listInput.press("Enter");
   const customCard = page.getByRole("region", { name: listName });
   await expect(customCard).toBeVisible();
+  await customCard.getByRole("button", { name: "List options", exact: true }).click();
+  await customCard.getByRole("menuitem", { name: "Rename list" }).click();
+  const rename = customCard.getByLabel("Rename list");
+  await rename.fill("Not ready");
+  await page.mouse.click(8, 8);
+  await expect(rename).toHaveValue("Not ready");
+  await rename.press("Escape");
+  await expect(customCard.getByRole("heading", { name: listName })).toBeVisible();
 
   // 2. Add two tasks to the new list and reorder them via keyboard (Alt+ArrowUp).
   await customCard.getByRole("button", { name: "Add a task" }).click();
@@ -637,6 +669,8 @@ test("a member creates, reorders, moves tasks across, hides, and deletes persona
   await myCard.getByRole("button", { name: "Moved to sprint", exact: true }).click();
   const panel = dialog(page, "Task");
   await panel.getByLabel("List").selectOption({ label: listName });
+  await page.mouse.click(8, 8);
+  await expect(panel.getByLabel("List").locator("option:checked")).toHaveText(listName);
   await panel.getByRole("button", { name: "Save" }).click();
   await expect(customCard.getByRole("button", { name: "Moved to sprint", exact: true })).toBeVisible();
   await expect(myCard.getByRole("button", { name: "Moved to sprint", exact: true })).toHaveCount(0);
@@ -696,13 +730,29 @@ test("Google Tasks inline editor, List options sorting/renaming, and Undo comple
 
   // Open inline editor from task options menu, add details, and save.
   const alphaRow = card.locator(".cal-todo-row", { hasText: "Alpha spec" });
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (/\/todos\.item\.(create|update)$/.test(request.url())) writes.push(request.url());
+  });
+  await alphaRow.hover();
+  await alphaRow.getByRole("button", { name: "Task options", exact: true }).click();
+  await alphaRow.getByRole("menuitem", { name: "Add a step" }).click();
+  const step = card.getByLabel("Add a step");
+  await step.fill("Check estimates");
+  await page.mouse.click(8, 8);
+  await expect(step).toHaveValue("Check estimates");
+  await step.press("Escape");
   await alphaRow.hover();
   await alphaRow.getByRole("button", { name: "Task options", exact: true }).click();
   await alphaRow.getByRole("menuitem", { name: "Edit", exact: true }).click();
   const expandedRow = card.locator(".cal-todo-row.expanded");
   await expandedRow.getByLabel("Details").fill("Drafted with API contract");
+  await page.mouse.click(8, 8);
+  await expect(expandedRow.getByLabel("Details")).toHaveValue("Drafted with API contract");
+  expect(writes).toHaveLength(0);
   await expandedRow.getByRole("button", { name: "Save", exact: true }).click();
   await expect(card.getByText("Drafted with API contract")).toBeVisible();
+  expect(writes).toHaveLength(1);
 
   // Complete task and click Undo in the snackbar.
   await card.getByRole("button", { name: "Mark completed: Alpha spec" }).click();

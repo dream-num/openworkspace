@@ -88,6 +88,26 @@ test("sizes desktop cards around the Drive side column and gives narrow screens 
   await expect(page.locator("main.dr-panel")).toHaveCSS("width", "390px");
 });
 
+test("file dialogs keep edited names on a backdrop press and reset protection when reopened", async ({ page }) => {
+  await page.goto("/#/files");
+  const create = async () => {
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    await menuItem(page, "New folder").click();
+  };
+  const name = page.getByLabel("Name", { exact: true });
+  await create();
+  await name.fill("Draft folder");
+  await page.mouse.click(8, 8);
+  await expect(name).toHaveValue("Draft folder");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(name).toHaveCount(0);
+  await create();
+  await expect(name).toBeFocused();
+  await page.mouse.click(8, 8);
+  await expect(name).toHaveCount(0);
+  await expect(cell(page, "Draft folder")).toHaveCount(0);
+});
+
 test("organizes local files across folders, search, recent, and trash", async ({ page }) => {
   await page.goto(isGooglePack ? "/" : "/#/");
   await expect(page.getByRole("heading", { name: "Welcome to Drive" })).toBeVisible();
@@ -118,6 +138,8 @@ test("organizes local files across folders, search, recent, and trash", async ({
   await actions(page, "workspace-test.txt").click();
   await menuItem(page, "Rename").click();
   await page.getByLabel("Name", { exact: true }).fill("Release notes.txt");
+  await page.mouse.click(8, 8);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Release notes.txt");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await cell(page, "Release notes.txt").click({ button: "right" });
   await menuItem(page, "Organize").hover();

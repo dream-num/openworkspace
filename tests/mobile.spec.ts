@@ -307,6 +307,8 @@ test("MW1 Drive searches, creates and opens a folder with one tap, and renames i
   await create.tap();
   await menuItem(page, "New folder").tap();
   await page.getByLabel("Name", { exact: true }).fill("Phone folder");
+  await page.touchscreen.tap(8, 8);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Phone folder");
   await page.getByRole("button", { name: "Create", exact: true }).tap();
   const folder = row(page, "Phone folder");
   await folder.tap();
