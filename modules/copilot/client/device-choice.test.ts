@@ -7,6 +7,8 @@ import {
   chosen,
   isWithin,
   levelOf,
+  levelsOf,
+  levelWord,
   obstacle,
   rightsOf,
   ruleVersion,
@@ -83,6 +85,20 @@ test("what a program may do on its computer is one choice, and each includes the
   for (const level of ["read", "changes", "outside"] as const) assert.equal(levelOf(rightsOf(level)), level);
   assert.deepEqual(rightsOf("outside"), { changes: true, outside: true });
   assert.ok(isWithin("read", "read") && isWithin("changes", "outside") && !isWithin("outside", "changes"));
+});
+
+test("the last choice is the person's own terminal, and the only one of a program that cannot be held to less", () => {
+  const rights = { changes: true, outside: true };
+  assert.equal(levelWord("outside", { outside: true, asks: "outside" }), "terminal");
+  // Where the organization has every step asked for, the program stays in its sandbox.
+  assert.equal(levelWord("outside", { outside: true, asks: "always" }), "outside");
+  assert.equal(levelWord("changes", { outside: true, asks: "outside" }), "changes");
+  assert.deepEqual(levelsOf({ agent: "codex", ...rights }, rights), ["read", "changes", "outside"]);
+  assert.deepEqual(levelsOf({ agent: "codex", changes: false, outside: false }, { changes: true, outside: false }), [
+    "read",
+    "changes",
+  ]);
+  assert.deepEqual(levelsOf({ agent: "gemini", ...rights }, rights), ["outside"]);
 });
 
 test("a new version is allowed with its series, a faulty one stopped alone, and either is taken back", () => {

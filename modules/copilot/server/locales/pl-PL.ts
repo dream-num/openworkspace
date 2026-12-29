@@ -403,6 +403,7 @@ export default {
     "Z agentów na swoich komputerach możesz korzystać tylko osobiście i tylko jako członek organizacji.",
   "copilot.device.refused.rule": "Twoja organizacja nie zezwala na tego agenta na komputerach osobistych.",
   "copilot.device.refused.permission": "Twoja organizacja nie zezwala na to uprawnienie.",
+  "copilot.device.refused.held": "{name} działa tylko tak jak we własnym terminalu. Usuń go, jeśli tego nie chcesz.",
   "copilot.device.refused.unknown": "Ten agent nie jest już połączony.",
   "copilot.device.refused.there": "Można na to zezwolić tylko na tym komputerze.",
   "copilot.device.refused.choice": "Agent nie oferuje tego modelu, poziomu rozumowania lub szybkości.",

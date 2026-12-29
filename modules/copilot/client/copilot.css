@@ -7088,6 +7088,15 @@ a.cp-turn-att-card:focus-visible {
   font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
   cursor: pointer;
 }
+.cp-device-rule-programs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px 16px;
+  width: 100%;
+  max-width: 640px;
+  padding-inline-start: 28px;
+  box-sizing: border-box;
+}
 .cp-device-rule-groups {
   display: flex;
   flex-wrap: wrap;

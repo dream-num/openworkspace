@@ -499,19 +499,18 @@ test("a turn is answered on the person's computer: with the workspace's tools, i
   assert.match((await until(bare.id, "failed")).error ?? "", /no longer connected/);
 });
 
-test("a program works in its folder without a question, one yes may hold for a conversation, and versions are the administrator's (decision 0152)", async (t) => {
+test("a program works in its folder without a question or as in the terminal, where one yes may hold for a conversation, and versions are the administrator's (decision 0152)", async (t) => {
   const { app, owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t);
   await rule(everything);
   const bound = await ok<DeviceBound>("copilot.device.bind", {
     ...codex,
     changes: true,
-    outside: true,
     asks: "outside",
   });
   assert.equal(bound.device.asks, "outside");
   const mac = computer(bound);
-  const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Fix it and push." });
-  const turn = await mac.claim();
+  const fixes = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Fix it." });
+  let turn = await mac.claim();
   assert.deepEqual(await turn.hear({ type: "ask", id: "a1", kind: "edit", title: "notes/garden.md" }), {
     type: "answer",
     id: "a1",
@@ -523,8 +522,24 @@ test("a program works in its folder without a question, one yes may hold for a c
     id: "a2",
     allow: true,
   });
-  await turn.say({ type: "step", id: "a2", kind: "command", title: "npm test", ended: "done" });
-  // Leaving the sandbox is asked, and this one yes is for the conversation.
+  await turn.say(
+    { type: "step", id: "a2", kind: "command", title: "npm test", ended: "done" },
+    { type: "done", state: "done", answer: "Fixed" },
+  );
+  // What ran without a question is told as what was asked is.
+  assert.deepEqual(
+    (await until(fixes.id, "done")).steps.map((step) => [step.title, step.outcome]),
+    [
+      ["notes/garden.md", "done"],
+      ["npm test", "done"],
+    ],
+  );
+  // As in the terminal its own settings say what it asks for, and one yes may be for the conversation.
+  const opened = await ok<DeviceView>("copilot.device.update", { id: mac.id, key: mac.key, outside: true });
+  assert.equal(opened.terminal, true);
+  const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Push it." });
+  turn = await mac.claim();
+  assert.equal(turn.work.terminal, true);
   const push = { kind: "command", title: "git push origin main", outside: true } as const;
   const asking = turn.hear({ type: "ask", id: "a3", ...push });
   const { ask } = await until(run.id, "waiting");
@@ -550,12 +565,9 @@ test("a program works in its folder without a question, one yes may hold for a c
     { type: "step", id: "a4", kind: "command", title: push.title, ended: "done" },
     { type: "done", state: "done", answer: "Pushed" },
   );
-  // What ran without a question is told as what was asked is.
   assert.deepEqual(
     (await until(run.id, "done")).steps.map((step) => [step.title, step.outcome]),
     [
-      ["notes/garden.md", "done"],
-      ["npm test", "done"],
       ["git push origin main", "done"],
       ["git push origin main", "done"],
     ],
@@ -563,6 +575,7 @@ test("a program works in its folder without a question, one yes may hold for a c
   await refused("copilot.device.hold", { run: run.id, ask: ask!.id }, /can no longer be answered/);
 
   // A new version of the program: known to the administrator by its number alone, allowed for all with one change.
+  await ok("copilot.device.update", { id: mac.id, outside: false });
   await mac.seen({ version: "0.190.2", untested: true });
   assert.deepEqual(await ok("copilot.device.versions", {}, owner), {
     versions: [{ agent: "codex", version: "0.190.2", computers: 1, untested: true }],

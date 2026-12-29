@@ -400,6 +400,8 @@ export default {
     "Hanya Anda sendiri yang dapat menggunakan agen di komputer Anda, dan hanya sebagai anggota organisasi.",
   "copilot.device.refused.rule": "Organisasi Anda tidak mengizinkan agen ini di komputer pribadi.",
   "copilot.device.refused.permission": "Organisasi Anda tidak mengizinkan izin ini.",
+  "copilot.device.refused.held":
+    "{name} hanya bekerja seperti di terminal Anda sendiri. Hapus jika Anda tidak menginginkannya.",
   "copilot.device.refused.unknown": "Agen ini tidak lagi terhubung.",
   "copilot.device.refused.there": "Izin ini hanya dapat diberikan di komputer itu sendiri.",
   "copilot.device.refused.choice": "Agen tidak menawarkan model, tingkat penalaran, atau kecepatan ini.",

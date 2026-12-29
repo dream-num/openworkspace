@@ -2244,6 +2244,7 @@ export default {
   "copilot.device.on": "{name} در {computer}",
   "copilot.device.folder": "پوشه",
   "copilot.device.folder.none": "هیچ. هیچ‌کدام از فایل‌های شما را نمی‌بیند.",
+  "copilot.device.folder.own": "هیچ. در پوشه‌ای خالی از آنِ خودش شروع می‌کند.",
   "copilot.device.online": "آنلاین",
   "copilot.device.offline": "آفلاین",
   "copilot.device.seen": "آخرین حضور: {time}",
@@ -2257,11 +2258,13 @@ export default {
   "copilot.device.level.changes": "تغییر فایل‌های پوشه‌اش",
   "copilot.device.level.outside": "همچنین استفاده از شبکه و ورودهای من",
   "copilot.device.level.outsideHint": "این دستورها مانند پایانهٔ خودتان، بیرون از محیط ایزوله اجرا می‌شوند.",
+  "copilot.device.level.terminal": "مانند پایانهٔ خودم",
+  "copilot.device.level.terminalHint":
+    "با تنظیمات، ورودها، سرورهای MCP و مهارت‌هایی کار می‌کند که در آنجا دارید. تنظیمات خودش تعیین می‌کند چه وقت از شما بپرسد.",
   "copilot.device.asks": "چه وقت از من بپرسد",
-  "copilot.device.asks.outside": "هنگام استفاده از شبکه یا ورودهای من",
+  "copilot.device.asks.beyond": "فقط بیرون از پوشه‌اش",
   "copilot.device.asks.always": "هر بار",
-  "copilot.device.asks.outsideHint":
-    "پیش از خواندن بیرون از پوشه‌اش هم می‌پرسد. فایل‌های داخل پوشه بدون پرسش تغییر می‌کنند.",
+  "copilot.device.asks.beyondHint": "فایل‌های پوشه‌اش را تغییر می‌دهد و در آن دستور اجرا می‌کند، بی‌آنکه بپرسد.",
   "copilot.device.asks.alwaysHint": "پیش از هر دستور و هر تغییر در فایل.",
   "copilot.device.asks.organization": "سازمان شما خواسته که هر بار بپرسد.",
   "copilot.device.from": "چه کسی کار بدهد",
@@ -2336,6 +2339,9 @@ export default {
   "copilot.device.rule.gone": "گروهی که دیگر وجود ندارد",
   "copilot.device.rule.departments": "بخش‌ها",
   "copilot.device.rule.programs": "کدام برنامه‌ها",
+  "copilot.device.rule.programs.all": "همهٔ برنامه‌هایی که برنامهٔ دسکتاپ با آن‌ها کار می‌کند",
+  "copilot.device.rule.programs.allHint": "{names}. هر کس فقط برنامه‌های رایانهٔ خودش را می‌بیند.",
+  "copilot.device.rule.programs.some": "برنامه‌های انتخاب‌شده",
   "copilot.device.rule.reach": "آنچه از فضای کاری دریافت می‌کنند",
   "copilot.device.rule.reach.text": "فقط آنچه فرد می‌نویسد",
   "copilot.device.rule.reach.read": "آنچه فرد می‌تواند بخواند",
@@ -2345,17 +2351,24 @@ export default {
   "copilot.device.rule.level.changes": "تغییر فایل‌ها در پوشه‌ای که فرد انتخاب کرده",
   "copilot.device.rule.level.outside": "همچنین اجرای دستورهایی که از شبکه و ورودهای فرد در آنجا استفاده می‌کنند",
   "copilot.device.rule.outsideHint": "مانند git push یا gh issue create. پیش از چنین دستوری از فرد پرسیده می‌شود.",
+  "copilot.device.rule.level.terminal": "مانند پایانهٔ خود فرد",
+  "copilot.device.rule.terminalHint":
+    "با تنظیمات، ورودها، سرورهای MCP و مهارت‌هایی که فرد در آنجا دارد. تنظیمات خود برنامه تعیین می‌کند چه وقت بپرسد.",
+  "copilot.device.rule.terminalOnly":
+    "{names} فقط مانند پایانهٔ خود فرد کار می‌کنند، پس اکنون نمی‌توان از آن‌ها استفاده کرد.",
   "copilot.device.rule.asks": "چه وقت از افراد پرسیده شود",
-  "copilot.device.rule.asks.outside": "هر فرد خودش انتخاب می‌کند. در ابتدا، پیش از استفاده از شبکه یا ورود",
+  "copilot.device.rule.asks.person": "مطابق تنظیم هر فرد و برنامه‌اش",
   "copilot.device.rule.asks.always": "هر بار، برای همه",
+  "copilot.device.rule.asks.alwaysHint":
+    "در این حالت همهٔ برنامه‌ها در محیط ایزوله اجرا می‌شوند، بدون تنظیماتی که فرد در پایانهٔ خود دارد.",
   "copilot.device.rule.remote": "از وب، تلفن، رایانه‌ای دیگر یا توسط دستیار شخص قابل اجراست",
   "copilot.device.rule.noProgram": "دست‌کم یک برنامه انتخاب کنید. هنوز چیزی تغییر نکرده است.",
   "copilot.device.rule.noOne": "دست‌کم یک گروه یا بخش انتخاب کنید. هنوز چیزی تغییر نکرده است.",
   "copilot.device.versions": "نسخه‌هایی که افراد استفاده می‌کنند",
-  "copilot.device.versions.lead":
-    "مدل‌های جدید خودکار نمایان می‌شوند. نسخهٔ جدید یک برنامه ممکن است پیش از انجام کاری بیش از خواندن، به تأیید شما نیاز داشته باشد. تغییرهای اینجا فوراً برای همه اعمال می‌شود، بدون به‌روزرسانی برنامهٔ دسکتاپ.",
+  "copilot.device.versions.about":
+    "مدل‌ها و نسخه‌های تازه خودبه‌خود ظاهر می‌شوند. جایی که برنامه‌ای به یک پوشه محدود شده است، نسخهٔ تازه تا وقتی اجازه ندهید فقط می‌خواند. آنچه اینجا تغییر می‌دهید بی‌درنگ برای همه اعمال می‌شود، بدون به‌روزرسانی برنامهٔ دسکتاپ.",
   "copilot.device.versions.tested": "آزموده‌شده",
-  "copilot.device.versions.new": "جدید: تا اجازه ندهید فقط می‌خواند",
+  "copilot.device.versions.unheld": "تازه: وقتی به یک پوشه محدود باشد، تا اجازه ندهید فقط می‌خواند",
   "copilot.device.versions.allowed": "مجاز",
   "copilot.device.versions.stopped": "متوقف‌شده",
   "copilot.device.versions.computers":

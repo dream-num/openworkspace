@@ -2278,6 +2278,7 @@ export default {
   "copilot.device.on": "{name} v počítači {computer}",
   "copilot.device.folder": "Priečinok",
   "copilot.device.folder.none": "Žiadny. Nevidí žiadne vaše súbory.",
+  "copilot.device.folder.own": "Žiadny. Začína vo vlastnom prázdnom priečinku.",
   "copilot.device.online": "Online",
   "copilot.device.offline": "Offline",
   "copilot.device.seen": "Naposledy online: {time}",
@@ -2292,11 +2293,13 @@ export default {
   "copilot.device.level.outside": "Aj sieť a prihlásenia",
   "copilot.device.level.outsideHint":
     "Takéto príkazy bežia ako vo vašom vlastnom termináli, mimo izolovaného prostredia (sandbox).",
+  "copilot.device.level.terminal": "Ako v mojom vlastnom termináli",
+  "copilot.device.level.terminalHint":
+    "Pracuje s nastaveniami, prihláseniami, servermi MCP a zručnosťami, ktoré tam máte. O tom, kedy sa vás pýta, rozhodujú jeho vlastné nastavenia.",
   "copilot.device.asks": "Kedy sa ma má pýtať",
-  "copilot.device.asks.outside": "Pri sieti či prihlásení",
+  "copilot.device.asks.beyond": "Iba mimo svojho priečinka",
   "copilot.device.asks.always": "Zakaždým",
-  "copilot.device.asks.outsideHint":
-    "Pýta sa aj predtým, než číta mimo svojho priečinka. Súbory v priečinku mení bez otázky.",
+  "copilot.device.asks.beyondHint": "Mení súbory vo svojom priečinku a spúšťa tam príkazy bez pýtania.",
   "copilot.device.asks.alwaysHint": "Pred každým príkazom a každou zmenou súboru.",
   "copilot.device.asks.organization": "Vaša organizácia vyžaduje, aby sa pýtal zakaždým.",
   "copilot.device.from": "Kto mu môže dať prácu",
@@ -2373,6 +2376,9 @@ export default {
   "copilot.device.rule.gone": "Skupina, ktorá už neexistuje",
   "copilot.device.rule.departments": "Oddelenia",
   "copilot.device.rule.programs": "Ktoré programy",
+  "copilot.device.rule.programs.all": "Všetky programy, s ktorými vie pracovať počítačová aplikácia",
+  "copilot.device.rule.programs.allHint": "{names}. Každý vidí iba tie, ktoré má vo svojom počítači.",
+  "copilot.device.rule.programs.some": "Vybrané programy",
   "copilot.device.rule.reach": "Čo dostávajú z pracovného priestoru",
   "copilot.device.rule.reach.text": "Iba to, čo osoba napíše",
   "copilot.device.rule.reach.read": "To, čo osoba môže čítať",
@@ -2383,17 +2389,24 @@ export default {
   "copilot.device.rule.level.outside": "Aj spúšťať príkazy, ktoré používajú sieť a prihlásenia osoby v danom počítači",
   "copilot.device.rule.outsideHint":
     "Napríklad git push alebo gh issue create. Pred takým príkazom sa žiada súhlas danej osoby.",
+  "copilot.device.rule.level.terminal": "Ako vo vlastnom termináli osoby",
+  "copilot.device.rule.terminalHint":
+    "S nastaveniami, prihláseniami, servermi MCP a zručnosťami, ktoré tam osoba má. O tom, kedy sa program pýta, rozhodujú jeho nastavenia.",
+  "copilot.device.rule.terminalOnly":
+    "{names} pracujú iba tak ako vo vlastnom termináli osoby, preto ich teraz nemožno používať.",
   "copilot.device.rule.asks": "Kedy sa pýtať používateľov",
-  "copilot.device.rule.asks.outside": "Každý si vyberá sám. Na začiatku pred použitím siete alebo prihlásenia",
+  "copilot.device.rule.asks.person": "Podľa nastavenia každej osoby a jej programu",
   "copilot.device.rule.asks.always": "Zakaždým, všetkých",
+  "copilot.device.rule.asks.alwaysHint":
+    "Každý program potom beží v izolovanom prostredí (sandbox), bez nastavení, ktoré má osoba vo svojom termináli.",
   "copilot.device.rule.remote": "Možno spúšťať z webu, telefónu, iného počítača alebo asistentom danej osoby",
   "copilot.device.rule.noProgram": "Vyberte aspoň jeden program. Zatiaľ sa nič nezmenilo.",
   "copilot.device.rule.noOne": "Vyberte aspoň jednu skupinu alebo oddelenie. Zatiaľ sa nič nezmenilo.",
   "copilot.device.versions": "Používané verzie",
-  "copilot.device.versions.lead":
-    "Nové modely sa zobrazia samy. Nová verzia programu môže potrebovať váš súhlas, aby mohla robiť viac než čítať. Zmeny vykonané tu platia hneď pre všetkých, bez aktualizácie aplikácie pre počítač.",
+  "copilot.device.versions.about":
+    "Nové modely a nové verzie sa zobrazia samy. Ak je program obmedzený na priečinok, nová verzia iba číta, kým ju nepovolíte. Čo tu zmeníte, platí hneď pre všetkých, bez aktualizácie počítačovej aplikácie.",
   "copilot.device.versions.tested": "Otestovaná",
-  "copilot.device.versions.new": "Nová: iba číta, kým ju nepovolíte",
+  "copilot.device.versions.unheld": "Nová: obmedzená na priečinok iba číta, kým ju nepovolíte",
   "copilot.device.versions.allowed": "Povolená",
   "copilot.device.versions.stopped": "Zablokovaná",
   "copilot.device.versions.computers":

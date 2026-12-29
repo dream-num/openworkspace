@@ -2314,6 +2314,7 @@ export default {
   "copilot.device.on": "{name} en {computer}",
   "copilot.device.folder": "Carpeta",
   "copilot.device.folder.none": "Ninguna. No ve ninguno de tus archivos.",
+  "copilot.device.folder.own": "Ninguna. Empieza en una carpeta vacía propia.",
   "copilot.device.online": "En línea",
   "copilot.device.offline": "Sin conexión",
   "copilot.device.seen": "Última conexión: {time}",
@@ -2328,11 +2329,13 @@ export default {
   "copilot.device.level.outside": "Usar también la red y mis sesiones",
   "copilot.device.level.outsideHint":
     "Estos comandos se ejecutan como en tu propio terminal, fuera del entorno aislado.",
+  "copilot.device.level.terminal": "Como en mi propio terminal",
+  "copilot.device.level.terminalHint":
+    "Trabaja con los ajustes, las sesiones, los servidores MCP y las habilidades que tienes ahí. Sus propios ajustes deciden cuándo te pregunta.",
   "copilot.device.asks": "Cuándo me pregunta",
-  "copilot.device.asks.outside": "Cuando usa la red o mis sesiones",
+  "copilot.device.asks.beyond": "Solo fuera de su carpeta",
   "copilot.device.asks.always": "Siempre",
-  "copilot.device.asks.outsideHint":
-    "También pregunta antes de leer fuera de su carpeta. Los archivos de la carpeta se modifican sin preguntar.",
+  "copilot.device.asks.beyondHint": "Modifica archivos de su carpeta y ejecuta comandos en ella sin preguntar.",
   "copilot.device.asks.alwaysHint": "Antes de cada comando y de cada cambio en un archivo.",
   "copilot.device.asks.organization": "Tu organización hace que pregunte siempre.",
   "copilot.device.from": "Quién le encarga trabajo",
@@ -2409,6 +2412,9 @@ export default {
   "copilot.device.rule.gone": "Un grupo que ya no existe",
   "copilot.device.rule.departments": "Departamentos",
   "copilot.device.rule.programs": "Qué programas",
+  "copilot.device.rule.programs.all": "Todos los programas con los que puede trabajar la aplicación de escritorio",
+  "copilot.device.rule.programs.allHint": "{names}. Cada persona ve solo los que tiene en su equipo.",
+  "copilot.device.rule.programs.some": "Programas elegidos",
   "copilot.device.rule.reach": "Qué reciben del espacio de trabajo",
   "copilot.device.rule.reach.text": "Solo lo que escribe la persona",
   "copilot.device.rule.reach.read": "Lo que la persona puede leer",
@@ -2420,18 +2426,25 @@ export default {
     "Ejecutar también comandos que usan la red y las sesiones de la persona en ese equipo",
   "copilot.device.rule.outsideHint":
     "Por ejemplo, git push o gh issue create. Antes de un comando así se pide permiso a la persona.",
+  "copilot.device.rule.level.terminal": "Como en el terminal de la persona",
+  "copilot.device.rule.terminalHint":
+    "Con los ajustes, las sesiones, los servidores MCP y las habilidades que la persona tiene ahí. Los ajustes del programa deciden cuándo pregunta.",
+  "copilot.device.rule.terminalOnly":
+    "{names} solo funcionan como en el terminal de la persona, así que ahora no se pueden usar.",
   "copilot.device.rule.asks": "Cuándo se pregunta",
-  "copilot.device.rule.asks.outside": "Cada persona elige. Al principio, antes de usar la red o una sesión",
+  "copilot.device.rule.asks.person": "Según lo tengan cada persona y su programa",
   "copilot.device.rule.asks.always": "Siempre, para todos",
+  "copilot.device.rule.asks.alwaysHint":
+    "En ese caso, todos los programas se ejecutan en un entorno aislado, sin los ajustes que la persona tiene en su terminal.",
   "copilot.device.rule.remote":
     "Se puede iniciar desde la web, un teléfono u otro ordenador, o por encargo del asistente de la persona",
   "copilot.device.rule.noProgram": "Elige al menos un programa. Aún no ha cambiado nada.",
   "copilot.device.rule.noOne": "Elige al menos un grupo o departamento. Aún no ha cambiado nada.",
   "copilot.device.versions": "Versiones en uso",
-  "copilot.device.versions.lead":
-    "Los modelos nuevos aparecen solos. Una versión nueva de un programa puede necesitar tu aprobación para hacer algo más que leer. Lo que cambies aquí se aplica a todos al instante, sin actualizar la aplicación de escritorio.",
+  "copilot.device.versions.about":
+    "Los modelos y las versiones nuevas aparecen automáticamente. Cuando un programa está limitado a una carpeta, una versión nueva solo lee hasta que la permitas. Lo que cambies aquí se aplica a todos al instante, sin actualizar la aplicación de escritorio.",
   "copilot.device.versions.tested": "Probada",
-  "copilot.device.versions.new": "Nueva: solo lee hasta que la permitas",
+  "copilot.device.versions.unheld": "Nueva: limitada a una carpeta, solo lee hasta que la permitas",
   "copilot.device.versions.allowed": "Permitida",
   "copilot.device.versions.stopped": "Bloqueada",
   "copilot.device.versions.computers":

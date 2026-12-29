@@ -5,7 +5,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   DEVICE_ACT,
   DEVICE_RULE,
+  agentsOf,
+  deviceAgents,
   deviceChanged,
+  heldAgents,
   readDeviceRule,
   ruledVersion,
 } from "@open-workspace/copilot-contracts";
@@ -40,7 +43,11 @@ const codex: DeviceBind = {
   models: [{ id: "deep-2", name: "Deep 2", preset: true }],
 };
 
-async function setup(t: TestContext, more: { place?: boolean; handoverWait?: number; asks?: "outside" } = {}) {
+/** `held` is a program that is held to its folder, and otherwise it runs as in its person's own terminal. */
+async function setup(
+  t: TestContext,
+  more: { place?: boolean; handoverWait?: number; asks?: "outside"; held?: boolean } = {},
+) {
   const repository = memoryCopilot();
   let at = 1_000_000;
   let rule = ["full", "everyone", "changes", "outside", "remote", "agent:codex"];
@@ -126,7 +133,10 @@ async function setup(t: TestContext, more: { place?: boolean; handoverWait?: num
     },
     0,
   );
-  const { device, key } = await devices.bind({ ...codex, ...(more.asks && { asks: more.asks }) }, grace);
+  const { device, key } = await devices.bind(
+    { ...codex, outside: !more.held, ...(more.asks && { asks: more.asks }) },
+    grace,
+  );
   const claim = async () => {
     let task: string | undefined;
     while (!task) {
@@ -256,8 +266,95 @@ test("the rule says which versions may be used beyond the tested ones, and the l
     assert.throws(() => normalize(["read", "everyone", "agent:codex", wrong]), /Name what a program/, wrong);
 });
 
-test("what stays in the folder runs without a question, and what leaves the sandbox or reads elsewhere is asked", async (t) => {
-  const s = await setup(t, { asks: "outside" });
+test("a rule names every program, now and later, or some of them, and one that cannot be held only where it need not be", () => {
+  const agents = (...list: string[]) => agentsOf(readDeviceRule(["read", "everyone", ...list])!);
+  assert.deepEqual(agents("agent:all", "outside"), [...deviceAgents]);
+  assert.deepEqual(agents("agent:all", "agent:codex", "outside"), [...deviceAgents]);
+  assert.deepEqual(agents("agent:gemini", "agent:claude", "outside"), ["claude", "gemini"]);
+  // Held to reading, to a folder, or asked each time: only what can be held.
+  for (const less of [[], ["changes"], ["outside", "always"]]) {
+    assert.deepEqual(agents("agent:all", ...less), [...heldAgents]);
+    assert.deepEqual(agents("agent:gemini", "agent:claude", ...less), ["claude"]);
+  }
+  const normalize = deviceSettings[0].normalize!;
+  assert.deepEqual(normalize(["agent:codex", "agent:all", "read", "everyone"].slice(1)), [
+    "read",
+    "everyone",
+    "agent:all",
+  ]);
+});
+
+test("a program runs as in its person's own terminal: its questions are the person's, and it ends once that is taken back", async (t) => {
+  const s = await setup(t);
+  assert.equal(s.device.terminal, true);
+  assert.deepEqual(await s.devices.seen({ id: s.device.id, key: s.key, version: "9.9", untested: true }, grace), {
+    tasks: [],
+    terminal: true,
+  });
+  // In what version it runs matters only where something has to hold it.
+  assert.equal((await s.devices.list(grace)).devices[0].untested, undefined);
+  const running = await s.start();
+  const turn = await s.claim();
+  assert.equal(turn.work.terminal, true);
+  const says = async (id: string, question: Omit<Extract<DeviceSaid, { type: "ask" }>, "type" | "id">) => {
+    const before = s.asked.length;
+    await turn.say({ type: "ask", id, ...question });
+    return [((await turn.hear()) as { allow: boolean }).allow, s.asked.length > before];
+  };
+  assert.deepEqual(await says("s1", { kind: "edit", title: "garden.md" }), [true, true]);
+  assert.deepEqual(await says("s2", { kind: "command", title: "npm test", outside: true }), [true, true]);
+  assert.deepEqual(await says("s3", { kind: "other", title: "tracker: close" }), [true, true]);
+  // One that said that it begins and asks only then is one step, and what it did without asking is one too.
+  await turn.say({ type: "step", id: "s4", kind: "command", title: "git push" });
+  assert.deepEqual(await says("s4", { kind: "command", title: "git push", outside: true }), [true, true]);
+  await turn.say({ type: "step", id: "s4", kind: "command", title: "git push", ended: "done" });
+  await turn.say({ type: "step", id: "s5", kind: "command", title: "ls", ended: "done" });
+  await delay(20);
+  const of = (type: string) =>
+    s.shown.filter((event) => event.type === type && "call" in event && event.call.endsWith("s4")).length;
+  assert.deepEqual([of("tool.started"), of("tool.ended")], [2, 2]);
+  // Nothing holds it, so that it does not go on where it is no longer allowed.
+  await s.devices.update({ id: s.device.id, outside: false }, grace);
+  assert.equal((await turn.say({ type: "text", message: "m", delta: "Still" })).over, true);
+  assert.equal((await running.done).state, "cancelled");
+  assert.deepEqual(await s.devices.seen({ id: s.device.id, key: s.key }, grace), { tasks: [] });
+
+  // The same by the administrator's word.
+  await s.devices.update({ id: s.device.id, outside: true, key: s.key }, grace);
+  const next = await s.start();
+  const again = await s.claim();
+  s.allow(["full", "everyone", "changes", "outside", "remote", "always", "agent:codex"]);
+  assert.equal((await again.say({ type: "text", message: "m", delta: "Still" })).over, true);
+  assert.equal((await next.done).state, "failed");
+  // It works on, held in its sandbox and asked for each step.
+  const held = await s.start();
+  const third = await s.claim();
+  assert.deepEqual([third.work.terminal, third.work.outside], [undefined, true]);
+  await third.say({ type: "done", state: "done" });
+  await held.done;
+});
+
+test("a program that cannot be held is connected as in the terminal or not at all", async (t) => {
+  const s = await setup(t);
+  s.allow(["full", "everyone", "outside", "remote", "agent:all"]);
+  const goose: DeviceBind = { ...codex, agent: "goose" };
+  await assert.rejects(s.devices.bind({ ...goose, outside: false }, grace), /goose works only as in your own terminal/);
+  const { device, key } = await s.devices.bind(goose, grace);
+  assert.deepEqual([device.name, device.terminal, device.refused], ["goose", true, undefined]);
+  for (const outside of [false, true])
+    await s.devices.update({ id: device.id, key, outside }, grace).then(
+      () => assert.ok(outside),
+      (error: Error) => assert.match(error.message, /only as in your own terminal/),
+    );
+  // The rule may become narrower. The connection stays, and says so.
+  s.allow(["full", "everyone", "changes", "remote", "agent:all"]);
+  assert.equal((await s.devices.list(grace)).devices.find((entry) => entry.id === device.id)?.refused, true);
+  await assert.rejects(s.devices.bind(goose, grace), /does not allow this agent/);
+  assert.deepEqual(await s.devices.seen({ id: device.id, key }, grace), { tasks: [], refused: true });
+});
+
+test("what stays in the folder runs without a question, and what reads elsewhere is asked", async (t) => {
+  const s = await setup(t, { asks: "outside", held: true });
   const running = await s.start();
   const turn = await s.claim();
   let numbered = 0;
@@ -270,9 +367,9 @@ test("what stays in the folder runs without a question, and what leaves the sand
   assert.deepEqual(await says({ kind: "command", title: "cargo test" }), [true, false]);
   assert.deepEqual(await says({ kind: "read", title: "/etc/hosts" }), [true, true]);
   assert.deepEqual(await says({ kind: "fetch", title: "https://example.com" }), [true, true]);
-  assert.deepEqual(await says({ kind: "command", title: "git push", outside: true }), [true, true]);
-  // Each is a step of the run, whoever said yes.
-  assert.equal(s.shown.filter((event) => event.type === "tool.started").length, 5);
+  assert.deepEqual(await says({ kind: "command", title: "git push", outside: true }), [false, false]);
+  // Each that is done is a step of the run, whoever said yes.
+  assert.equal(s.shown.filter((event) => event.type === "tool.started").length, 4);
   // A rule of the organization or the person that forbids it is not passed by.
   s.forbid(true);
   assert.deepEqual(await says({ kind: "edit", title: "garden.md" }), [false, false]);
@@ -296,7 +393,7 @@ test("what stays in the folder runs without a question, and what leaves the sand
   await running.done;
 
   // Work that goes on after the conversation has nobody to show a step to, and the same rules.
-  const alone = await setup(t, { handoverWait: 10, asks: "outside" });
+  const alone = await setup(t, { handoverWait: 10, asks: "outside", held: true });
   await alone.devices.handOver({ prompt: "Fix it" }, grace);
   const later = await alone.claim();
   await later.say({ type: "ask", id: "s1", kind: "edit", title: "garden.md" });
@@ -308,7 +405,7 @@ test("what stays in the folder runs without a question, and what leaves the sand
 });
 
 test("a yes for the conversation is for the very same command there, until what it stood on is taken back", async (t) => {
-  const s = await setup(t, { asks: "outside" });
+  const s = await setup(t);
   const begin = async (session: string) =>
     (await s.devices.turn({ device: s.device.id, key: s.key, prompt: "Hello" }, grace)).start(
       {
@@ -383,30 +480,38 @@ test("a yes for the conversation is for the very same command there, until what 
   const next = await begin("garden");
   const again = await s.claim();
   assert.equal(await wants(again, "git push origin main"), false);
-  // Once commands outside were switched off, it is forgotten.
-  await s.devices.update({ id: s.device.id, outside: false }, grace);
-  await s.devices.update({ id: s.device.id, outside: true, key: s.key }, grace);
-  assert.equal(await wants(again, "git push origin main"), true);
-  await s.devices.hold({ session: "garden", call: questions.at(-1)!.call }, grace);
   await again.say({ type: "done", state: "done" });
   await next.done;
+  // Once it was held to less, it is forgotten.
+  await s.devices.update({ id: s.device.id, outside: false }, grace);
+  await s.devices.update({ id: s.device.id, outside: true, key: s.key }, grace);
+  const after = await begin("garden");
+  const third = await s.claim();
+  assert.equal(await wants(third, "git push origin main"), true);
+  await s.devices.hold({ session: "garden", call: questions.at(-1)!.call }, grace);
+  await third.say({ type: "done", state: "done" });
+  await after.done;
   const other = await begin("shed");
   const elsewhere = await s.claim();
   assert.equal(await wants(elsewhere, "git push origin main"), true);
-  // Where each is asked every time, no yes is for more than once.
-  await s.devices.update({ id: s.device.id, asks: "always" }, grace);
-  assert.equal(await wants(elsewhere, "git push origin main"), true);
-  assert.equal(questions.at(-1)!.input.holds, undefined);
-  await assert.rejects(
-    s.devices.hold({ session: "shed", call: questions.at(-1)!.call }, grace),
-    /can no longer be answered/,
-  );
   await elsewhere.say({ type: "done", state: "done" });
   await other.done;
+  // Where the organization has each asked every time, no yes is for more than once.
+  s.allow(["full", "everyone", "outside", "remote", "always", "agent:codex"]);
+  const always = await begin("garden");
+  const last = await s.claim();
+  assert.equal(await wants(last, "git push origin main"), true);
+  assert.equal(questions.at(-1)!.input.holds, undefined);
+  await assert.rejects(
+    s.devices.hold({ session: "garden", call: questions.at(-1)!.call }, grace),
+    /can no longer be answered/,
+  );
+  await last.say({ type: "done", state: "done" });
+  await always.done;
 });
 
 test("an administrator allows a version for everybody or stops one at once, and sees which are in use without a name", async (t) => {
-  const s = await setup(t, { handoverWait: 10 });
+  const s = await setup(t, { handoverWait: 10, held: true });
   const rule = ["full", "everyone", "changes", "outside", "remote", "agent:codex"];
   assert.deepEqual(await s.devices.seen({ id: s.device.id, key: s.key, version: "0.190.2", untested: true }, grace), {
     tasks: [],
@@ -612,30 +717,30 @@ test("each question of each piece of work is asked by itself, though every progr
 });
 
 test("what is taken back while a program works is not done any more, whoever took it back", async (t) => {
-  const s = await setup(t);
+  const s = await setup(t, { held: true });
   const running = await s.start();
   const turn = await s.claim();
-  const push = async (id: string) => {
-    await turn.say({ type: "ask", id, kind: "command", title: "git push", outside: true });
+  const edits = async (id: string) => {
+    await turn.say({ type: "ask", id, kind: "edit", title: "garden.md" });
     return ((await turn.hear()) as { allow: boolean }).allow;
   };
-  assert.equal(await push("s1"), true);
-  await s.devices.update({ id: s.device.id, outside: false }, grace);
-  assert.equal(await push("s2"), false);
-  await s.devices.update({ id: s.device.id, outside: true, key: s.key }, grace);
-  assert.equal(await push("s3"), true);
-  s.allow(["full", "everyone", "changes", "remote", "agent:codex"]);
-  assert.equal(await push("s4"), false);
+  assert.equal(await edits("s1"), true);
+  await s.devices.update({ id: s.device.id, changes: false }, grace);
+  assert.equal(await edits("s2"), false);
+  await s.devices.update({ id: s.device.id, changes: true, key: s.key }, grace);
+  assert.equal(await edits("s3"), true);
+  s.allow(["full", "everyone", "remote", "agent:codex"]);
+  assert.equal(await edits("s4"), false);
   await turn.say({ type: "done", state: "done" });
   await running.done;
 
   // Also between the question and the yes.
-  const alone = await setup(t, { handoverWait: 10 });
-  await alone.devices.handOver({ prompt: "Push the fix" }, grace);
+  const alone = await setup(t, { handoverWait: 10, held: true });
+  await alone.devices.handOver({ prompt: "Write the fix" }, grace);
   const later = await alone.claim();
-  await later.say({ type: "ask", id: "s1", kind: "command", title: "git push", outside: true });
+  await later.say({ type: "ask", id: "s1", kind: "edit", title: "garden.md" });
   await delay(50);
-  await alone.devices.update({ id: alone.device.id, outside: false }, grace);
+  await alone.devices.update({ id: alone.device.id, changes: false }, grace);
   alone.decide("approved");
   assert.deepEqual(await later.hear(), { type: "answer", id: "s1", allow: false });
 });

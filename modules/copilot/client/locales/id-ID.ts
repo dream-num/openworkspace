@@ -2276,6 +2276,7 @@ export default {
   "copilot.device.on": "{name} di {computer}",
   "copilot.device.folder": "Folder",
   "copilot.device.folder.none": "Tidak ada. Agen tidak melihat file Anda sama sekali.",
+  "copilot.device.folder.own": "Tidak ada. Agen mulai di folder kosong miliknya sendiri.",
   "copilot.device.online": "Online",
   "copilot.device.offline": "Offline",
   "copilot.device.seen": "Terakhir online: {time}",
@@ -2290,11 +2291,13 @@ export default {
   "copilot.device.level.outside": "Juga pakai jaringan dan login saya",
   "copilot.device.level.outsideHint":
     "Perintah seperti itu berjalan seperti di terminal Anda sendiri, di luar sandbox.",
+  "copilot.device.level.terminal": "Seperti di terminal saya sendiri",
+  "copilot.device.level.terminalHint":
+    "Agen bekerja dengan setelan, login, server MCP, dan keahlian yang Anda miliki di sana. Setelannya sendiri menentukan kapan agen bertanya kepada Anda.",
   "copilot.device.asks": "Kapan bertanya",
-  "copilot.device.asks.outside": "Saat memakai jaringan atau login saya",
+  "copilot.device.asks.beyond": "Hanya di luar foldernya",
   "copilot.device.asks.always": "Setiap kali",
-  "copilot.device.asks.outsideHint":
-    "Juga bertanya sebelum membaca di luar foldernya. File di folder diubah tanpa bertanya.",
+  "copilot.device.asks.beyondHint": "Agen mengubah file di foldernya dan menjalankan perintah di sana tanpa bertanya.",
   "copilot.device.asks.alwaysHint": "Sebelum setiap perintah dan setiap perubahan file.",
   "copilot.device.asks.organization": "Organisasi Anda mewajibkannya bertanya setiap kali.",
   "copilot.device.from": "Pemberi tugas",
@@ -2369,6 +2372,10 @@ export default {
   "copilot.device.rule.gone": "Grup yang sudah tidak ada",
   "copilot.device.rule.departments": "Departemen",
   "copilot.device.rule.programs": "Program yang diizinkan",
+  "copilot.device.rule.programs.all": "Semua program yang didukung aplikasi desktop",
+  "copilot.device.rule.programs.allHint":
+    "{names}. Setiap orang hanya melihat program yang ada di komputernya sendiri.",
+  "copilot.device.rule.programs.some": "Program pilihan",
   "copilot.device.rule.reach": "Yang diterima dari ruang kerja",
   "copilot.device.rule.reach.text": "Hanya yang diketik orang tersebut",
   "copilot.device.rule.reach.read": "Yang dapat dibaca orang tersebut",
@@ -2379,17 +2386,24 @@ export default {
   "copilot.device.rule.level.outside": "Juga jalankan perintah yang memakai jaringan dan login orang tersebut di sana",
   "copilot.device.rule.outsideHint":
     "Misalnya git push atau gh issue create. Orang tersebut ditanya sebelum perintah semacam itu.",
+  "copilot.device.rule.level.terminal": "Seperti di terminal orang itu sendiri",
+  "copilot.device.rule.terminalHint":
+    "Dengan setelan, login, server MCP, dan keahlian yang dimiliki orang tersebut di sana. Setelan program menentukan kapan program bertanya.",
+  "copilot.device.rule.terminalOnly":
+    "{names} hanya bekerja seperti di terminal orang itu sendiri, jadi saat ini tidak dapat digunakan.",
   "copilot.device.rule.asks": "Kapan pengguna ditanya",
-  "copilot.device.rule.asks.outside": "Tiap orang memilih. Awalnya, sebelum jaringan atau login dipakai",
+  "copilot.device.rule.asks.person": "Sesuai setelan setiap orang dan programnya",
   "copilot.device.rule.asks.always": "Setiap kali, untuk semua orang",
+  "copilot.device.rule.asks.alwaysHint":
+    "Semua program lalu berjalan di sandbox, tanpa setelan yang dimiliki orang tersebut di terminalnya.",
   "copilot.device.rule.remote": "Dapat dijalankan dari web, ponsel, komputer lain, atau oleh asisten orang tersebut",
   "copilot.device.rule.noProgram": "Pilih setidaknya satu program. Belum ada yang berubah.",
   "copilot.device.rule.noOne": "Pilih setidaknya satu grup atau departemen. Belum ada yang berubah.",
   "copilot.device.versions": "Versi yang digunakan",
-  "copilot.device.versions.lead":
-    "Model baru muncul dengan sendirinya. Versi baru suatu program mungkin memerlukan persetujuan Anda sebelum bisa melakukan lebih dari membaca. Perubahan di sini langsung berlaku bagi semua orang, tanpa memperbarui aplikasi desktop.",
+  "copilot.device.versions.about":
+    "Model dan versi baru muncul dengan sendirinya. Jika program dibatasi pada satu folder, versi baru hanya membaca sampai Anda mengizinkannya. Perubahan di sini langsung berlaku untuk semua orang, tanpa pembaruan aplikasi desktop.",
   "copilot.device.versions.tested": "Sudah diuji",
-  "copilot.device.versions.new": "Baru: hanya membaca sampai Anda izinkan",
+  "copilot.device.versions.unheld": "Baru: jika dibatasi pada satu folder, hanya membaca sampai Anda mengizinkannya",
   "copilot.device.versions.allowed": "Diizinkan",
   "copilot.device.versions.stopped": "Dihentikan",
   "copilot.device.versions.computers": "{count, plural, =0 {tidak ada di komputer mana pun} other {# komputer}}",

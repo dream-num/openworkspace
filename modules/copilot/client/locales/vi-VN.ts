@@ -2265,6 +2265,7 @@ export default {
   "copilot.device.on": "{name} trên {computer}",
   "copilot.device.folder": "Thư mục",
   "copilot.device.folder.none": "Không có. Tác nhân không thấy tệp nào của bạn.",
+  "copilot.device.folder.own": "Không có. Tác nhân bắt đầu trong một thư mục trống của riêng nó.",
   "copilot.device.online": "Trực tuyến",
   "copilot.device.offline": "Ngoại tuyến",
   "copilot.device.seen": "Trực tuyến lần cuối: {time}",
@@ -2278,10 +2279,13 @@ export default {
   "copilot.device.level.changes": "Sửa tệp trong thư mục",
   "copilot.device.level.outside": "Cả dùng mạng và đăng nhập của tôi",
   "copilot.device.level.outsideHint": "Những lệnh này chạy như trong terminal của chính bạn, ngoài hộp cát.",
+  "copilot.device.level.terminal": "Như trong terminal của tôi",
+  "copilot.device.level.terminalHint":
+    "Tác nhân làm việc với cài đặt, đăng nhập, máy chủ MCP và kỹ năng bạn có ở đó. Cài đặt của chính nó quyết định khi nào hỏi bạn.",
   "copilot.device.asks": "Khi nào hỏi tôi",
-  "copilot.device.asks.outside": "Khi dùng mạng hoặc đăng nhập của tôi",
+  "copilot.device.asks.beyond": "Chỉ khi ra ngoài thư mục của nó",
   "copilot.device.asks.always": "Mọi lần",
-  "copilot.device.asks.outsideHint": "Cũng hỏi trước khi đọc ngoài thư mục. Tệp trong thư mục được sửa mà không hỏi.",
+  "copilot.device.asks.beyondHint": "Tác nhân sửa tệp và chạy lệnh trong thư mục của nó mà không hỏi.",
   "copilot.device.asks.alwaysHint": "Trước mỗi lệnh và mỗi lần sửa tệp.",
   "copilot.device.asks.organization": "Tổ chức của bạn yêu cầu hỏi mọi lần.",
   "copilot.device.from": "Ai giao được việc",
@@ -2358,6 +2362,9 @@ export default {
   "copilot.device.rule.gone": "Một nhóm không còn tồn tại",
   "copilot.device.rule.departments": "Phòng ban",
   "copilot.device.rule.programs": "Những chương trình nào",
+  "copilot.device.rule.programs.all": "Mọi chương trình mà ứng dụng máy tính hỗ trợ",
+  "copilot.device.rule.programs.allHint": "{names}. Mỗi người chỉ thấy những chương trình có trên máy của mình.",
+  "copilot.device.rule.programs.some": "Chương trình đã chọn",
   "copilot.device.rule.reach": "Nội dung nhận từ không gian làm việc",
   "copilot.device.rule.reach.text": "Chỉ những gì người dùng nhập",
   "copilot.device.rule.reach.read": "Những gì người dùng có thể đọc",
@@ -2368,18 +2375,25 @@ export default {
   "copilot.device.rule.level.outside": "Cả chạy lệnh dùng mạng và đăng nhập của người dùng trên máy đó",
   "copilot.device.rule.outsideHint":
     "Chẳng hạn như git push hoặc gh issue create. Người dùng được hỏi trước khi chạy lệnh như vậy.",
+  "copilot.device.rule.level.terminal": "Như trong terminal của chính người đó",
+  "copilot.device.rule.terminalHint":
+    "Với cài đặt, đăng nhập, máy chủ MCP và kỹ năng mà người đó có ở đó. Cài đặt của chương trình quyết định khi nào hỏi.",
+  "copilot.device.rule.terminalOnly":
+    "{names} chỉ hoạt động như trong terminal của chính người đó nên hiện không dùng được.",
   "copilot.device.rule.asks": "Khi nào hỏi người dùng",
-  "copilot.device.rule.asks.outside": "Mỗi người tự chọn. Ban đầu là trước khi dùng mạng hoặc đăng nhập",
+  "copilot.device.rule.asks.person": "Theo cài đặt của từng người và chương trình của họ",
   "copilot.device.rule.asks.always": "Mọi lần, với tất cả mọi người",
+  "copilot.device.rule.asks.alwaysHint":
+    "Khi đó mọi chương trình đều chạy trong hộp cát, không dùng cài đặt mà người dùng có trong terminal.",
   "copilot.device.rule.remote":
     "Có thể khởi động từ web, điện thoại, máy tính khác hoặc do trợ lý của người đó giao việc",
   "copilot.device.rule.noProgram": "Chọn ít nhất một chương trình. Chưa có gì thay đổi.",
   "copilot.device.rule.noOne": "Chọn ít nhất một nhóm hoặc phòng ban. Chưa có gì thay đổi.",
   "copilot.device.versions": "Phiên bản mọi người đang dùng",
-  "copilot.device.versions.lead":
-    "Mô hình mới tự xuất hiện. Phiên bản mới của một chương trình có thể cần bạn đồng ý trước khi làm nhiều hơn là đọc. Thay đổi ở đây áp dụng ngay cho mọi người, không cần cập nhật ứng dụng máy tính.",
+  "copilot.device.versions.about":
+    "Mô hình mới và phiên bản mới tự xuất hiện. Khi một chương trình bị giới hạn trong một thư mục, phiên bản mới chỉ đọc cho đến khi bạn cho phép. Thay đổi ở đây có hiệu lực ngay với mọi người, không cần cập nhật ứng dụng máy tính.",
   "copilot.device.versions.tested": "Đã kiểm thử",
-  "copilot.device.versions.new": "Mới: chỉ đọc đến khi bạn cho phép",
+  "copilot.device.versions.unheld": "Mới: khi bị giới hạn trong một thư mục, chỉ đọc cho đến khi bạn cho phép",
   "copilot.device.versions.allowed": "Đã cho phép",
   "copilot.device.versions.stopped": "Đã dừng",
   "copilot.device.versions.computers": "{count, plural, =0 {hiện không có máy tính nào} other {# máy tính}}",

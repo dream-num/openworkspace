@@ -90,7 +90,7 @@ const permissions = {
   outside: {
     type: "boolean",
     description:
-      "Whether it may ask to run a command outside its sandbox, with the network and the computer's sign-ins, as git push. Each needs its person's yes.",
+      "Whether it runs as in its person's own terminal: with its own settings, sign-ins, MCP servers and skills, the network and the computer's sign-ins. Its own settings decide what it asks for. Where the organization has it ask every time, it is held in its sandbox and asks before each command that leaves it, as git push.",
   },
   remote: { type: "boolean", description: "Whether turns may start from the web, a phone or another computer." },
   handover: { type: "boolean", description: "Whether the person's assistant may hand it work." },
@@ -99,13 +99,13 @@ const permissions = {
 const asks = {
   enum: [...deviceAsks],
   description:
-    "When its person is asked. outside: before a command outside its sandbox and before anything beyond its folder. always: before each change and each command.",
+    "When a program that is held to its folder asks its person. outside: before anything beyond the folder. always: before each change and each command. One that runs as in the terminal asks by its own settings.",
 };
 const untested = {
   type: "boolean",
   enum: [true],
   description:
-    "Its client was not tested with this version, so it only reads at the most until an administrator allows the version.",
+    "It is held to its folder and its client was not tested with this version, so it only reads at the most until an administrator allows the version.",
 };
 const versionRules: JsonSchema = {
   type: "array",
@@ -131,6 +131,7 @@ const device: JsonSchema & { type: "object" } = object(
     folder,
     ...permissions,
     asks,
+    terminal: { type: "boolean", enum: [true], description: "It runs as in its person's own terminal now." },
     models,
     choice,
     online: { type: "boolean" },
@@ -284,7 +285,7 @@ export function deviceCapabilities(devices: Devices, runs: Pick<Runs, "start" | 
         idempotent: false,
         acts: [{ act: "run_once", resource: "copilot.run", reaches: ["outside"] }],
         description:
-          "Allows the command outside its sandbox that an agent program on the caller's computer waits to run, and the very same command again in this conversation. Any other command is still asked for.",
+          "Allows the command with the network and the sign-ins that an agent program on the caller's computer waits to run, and the very same command again in this conversation. Any other command is still asked for.",
         input: object({
           run: { ...id, description: "The run that waits." },
           ask: { ...id, description: "Its question, by the id of its request." },

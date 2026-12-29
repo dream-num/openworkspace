@@ -407,6 +407,7 @@ export default {
     "Solo tu puoi usare gli agenti sui tuoi computer, e solo come membro dell’organizzazione.",
   "copilot.device.refused.rule": "La tua organizzazione non consente questo agente sui computer personali.",
   "copilot.device.refused.permission": "La tua organizzazione non consente questa autorizzazione.",
+  "copilot.device.refused.held": "{name} funziona solo come nel tuo terminale. Rimuovilo se non vuoi che sia così.",
   "copilot.device.refused.unknown": "Questo agente non è più collegato.",
   "copilot.device.refused.there": "Questa autorizzazione si può concedere solo sul computer stesso.",
   "copilot.device.refused.choice": "L’agente non offre questo modello, questo impegno o questa velocità.",

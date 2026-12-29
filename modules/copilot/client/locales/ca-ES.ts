@@ -2304,6 +2304,7 @@ export default {
   "copilot.device.on": "{name} a {computer}",
   "copilot.device.folder": "Carpeta",
   "copilot.device.folder.none": "Cap. No veu cap dels teus fitxers.",
+  "copilot.device.folder.own": "Cap. Comença en una carpeta buida pròpia.",
   "copilot.device.online": "En línia",
   "copilot.device.offline": "Sense connexió",
   "copilot.device.seen": "Última connexió: {time}",
@@ -2318,11 +2319,13 @@ export default {
   "copilot.device.level.outside": "També xarxa i sessions",
   "copilot.device.level.outsideHint":
     "Aquestes ordres s’executen com al teu propi terminal, fora de l’entorn aïllat (sandbox).",
+  "copilot.device.level.terminal": "Com al meu propi terminal",
+  "copilot.device.level.terminalHint":
+    "Treballa amb la configuració, les sessions, els servidors MCP i les habilitats que hi tens. La seva pròpia configuració decideix quan et pregunta.",
   "copilot.device.asks": "Quan m’ha de preguntar",
-  "copilot.device.asks.outside": "En usar xarxa o sessions",
+  "copilot.device.asks.beyond": "Només fora de la carpeta",
   "copilot.device.asks.always": "Cada vegada",
-  "copilot.device.asks.outsideHint":
-    "També pregunta abans de llegir fora de la seva carpeta. Els fitxers de la carpeta es modifiquen sense preguntar.",
+  "copilot.device.asks.beyondHint": "Canvia fitxers de la carpeta i hi executa ordres sense preguntar.",
   "copilot.device.asks.alwaysHint": "Abans de cada ordre i de cada canvi en un fitxer.",
   "copilot.device.asks.organization": "La teva organització fa que pregunti cada vegada.",
   "copilot.device.from": "Qui li pot donar feina",
@@ -2398,6 +2401,9 @@ export default {
   "copilot.device.rule.gone": "Un grup que ja no existeix",
   "copilot.device.rule.departments": "Departaments",
   "copilot.device.rule.programs": "Quins programes",
+  "copilot.device.rule.programs.all": "Tots els programes amb què pot treballar l’aplicació d’escriptori",
+  "copilot.device.rule.programs.allHint": "{names}. Cadascú veu només els que té al seu ordinador.",
+  "copilot.device.rule.programs.some": "Programes triats",
   "copilot.device.rule.reach": "Què reben de l’espai de treball",
   "copilot.device.rule.reach.text": "Només el que escriu la persona",
   "copilot.device.rule.reach.read": "El que la persona pot llegir",
@@ -2409,18 +2415,25 @@ export default {
     "També executar ordres que fan servir la xarxa i les sessions de la persona en aquell ordinador",
   "copilot.device.rule.outsideHint":
     "Com ara git push o gh issue create. Es demana permís a la persona abans d’una ordre així.",
+  "copilot.device.rule.level.terminal": "Com al terminal de la persona",
+  "copilot.device.rule.terminalHint":
+    "Amb la configuració, les sessions, els servidors MCP i les habilitats que la persona hi té. La configuració del programa decideix quan pregunta.",
+  "copilot.device.rule.terminalOnly":
+    "{names} només funcionen com al terminal de la persona i, per tant, ara no es poden fer servir.",
   "copilot.device.rule.asks": "Quan es pregunta a les persones",
-  "copilot.device.rule.asks.outside": "Cadascú ho tria. Al principi, abans d’usar la xarxa o una sessió",
+  "copilot.device.rule.asks.person": "Segons ho tinguin cada persona i el seu programa",
   "copilot.device.rule.asks.always": "Cada vegada, a tothom",
+  "copilot.device.rule.asks.alwaysHint":
+    "Aleshores tots els programes s’executen en un entorn aïllat (sandbox), sense la configuració que la persona té al terminal.",
   "copilot.device.rule.remote":
     "Es pot iniciar des del web, un telèfon o un altre ordinador, o per encàrrec de l’assistent de la persona",
   "copilot.device.rule.noProgram": "Tria com a mínim un programa. Encara no ha canviat res.",
   "copilot.device.rule.noOne": "Tria com a mínim un grup o departament. Encara no ha canviat res.",
   "copilot.device.versions": "Versions en ús",
-  "copilot.device.versions.lead":
-    "Els models nous apareixen sols. Una versió nova d’un programa pot necessitar el teu vistiplau per fer més que llegir. El que canvies aquí val per a tothom a l’instant, sense actualitzar l’aplicació d’escriptori.",
+  "copilot.device.versions.about":
+    "Els models i les versions noves apareixen automàticament. Quan un programa està limitat a una carpeta, una versió nova només llegeix fins que la permets. El que canvies aquí val per a tothom a l’instant, sense actualitzar l’aplicació d’escriptori.",
   "copilot.device.versions.tested": "Provada",
-  "copilot.device.versions.new": "Nova: només llegeix fins que la permetis",
+  "copilot.device.versions.unheld": "Nova: limitada a una carpeta, només llegeix fins que la permets",
   "copilot.device.versions.allowed": "Permesa",
   "copilot.device.versions.stopped": "Aturada",
   "copilot.device.versions.computers":

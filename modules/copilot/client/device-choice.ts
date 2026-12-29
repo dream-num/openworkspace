@@ -1,4 +1,4 @@
-import { ruledVersion } from "@open-workspace/copilot-contracts";
+import { allowsTerminal, heldAgents, ruledVersion } from "@open-workspace/copilot-contracts";
 import type {
   DeviceAgent,
   DeviceAllowance,
@@ -35,6 +35,19 @@ export const rightsOf = (level: DeviceLevel): Rights => ({ changes: level !== "r
 /** Whether a level is within another. */
 export const isWithin = (level: DeviceLevel, most: DeviceLevel) =>
   deviceLevels.indexOf(level) <= deviceLevels.indexOf(most);
+/** What to call a level: the last one is the person's own terminal, unless the organization has every step asked for. */
+export const levelWord = (
+  level: DeviceLevel,
+  rule: Parameters<typeof allowsTerminal>[0] | undefined,
+): DeviceLevel | "terminal" => (level === "outside" && rule && allowsTerminal(rule) ? "terminal" : level);
+/** The levels to choose from. A program that cannot be held to less has one alone. What it has now is always there. */
+export function levelsOf({ agent, ...rights }: Rights & Pick<DeviceView, "agent">, allowed: Rights | undefined) {
+  const level = levelOf(rights);
+  const most = allowed ? levelOf(allowed) : "read";
+  return deviceLevels.filter(
+    (entry) => entry === level || (isWithin(entry, most) && (entry === "outside" || heldAgents.includes(agent))),
+  );
+}
 
 /**
  * The administrator's word on one version. What is allowed is its series, as 2.2 for 2.2.5, so that a repair of the

@@ -16,7 +16,7 @@ import { deviceAsks } from "@open-workspace/copilot-contracts";
 import type { DeviceAllowance, DeviceAsks, DeviceView } from "@open-workspace/copilot-contracts";
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { choose, chosen, deviceLevels, isWithin, levelOf, obstacle, rightsOf, trouble } from "./device-choice";
+import { choose, chosen, isWithin, levelOf, levelsOf, levelWord, obstacle, rightsOf, trouble } from "./device-choice";
 import type { DeviceLevel } from "./device-choice";
 import { useNames } from "./device-names";
 import { changeDevice, removeDevice, useDevices } from "./device-store";
@@ -164,13 +164,14 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
   // The program can answer on its own computer, and the person would find out elsewhere only when they ask.
   const elsewhere = device.main && !why ? obstacle({ ...device, online: true }, allowed) : undefined;
   const level = levelOf(device);
-  const most = allowed ? levelOf(allowed) : "read";
   // The rule may have become narrower than what the person chose. It is shown as it is now.
-  const levels = deviceLevels.filter((entry) => isWithin(entry, most) || entry === level);
+  const levels = levelsOf(device, allowed);
+  // In the terminal the program's own settings say when it asks.
+  const asks = level !== "read" && !device.terminal;
   // More than it has is given at its own computer.
   const isClosed =
     levels.some((entry) => !isWithin(entry, level)) ||
-    (level !== "read" && device.asks === "always" && allowed?.asks !== "always") ||
+    (asks && device.asks === "always" && allowed?.asks !== "always") ||
     (Boolean(allowed?.remote) && !(device.handover && device.remote));
   return (
     <li className="cp-device" aria-label={t("copilot.device.on", { name, computer: deviceName })}>
@@ -244,33 +245,47 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
             </div>
           </Line>
           <Line label={t("copilot.device.folder")}>
-            {folder ? <strong dir="auto">{folder}</strong> : <span>{t("copilot.device.folder.none")}</span>}
+            {folder ? (
+              <strong dir="auto">{folder}</strong>
+            ) : (
+              <span>{t(`copilot.device.folder.${device.terminal ? "own" : "none"}`)}</span>
+            )}
           </Line>
           <Answers device={device} />
-          {levels.length > 1 && (
-            <Line label={t("copilot.device.level")} hint={level === "outside" && t("copilot.device.level.outsideHint")}>
-              <SelectControl
-                className="ow-ui-select"
-                aria-label={t("copilot.device.level")}
-                aria-describedby={isClosed ? locked : undefined}
-                value={level}
-                onChange={(event) => change({ id, ...rightsOf(event.target.value as DeviceLevel) })}
-              >
-                {levels.map((entry) => (
-                  <option key={entry} value={entry} disabled={!isWithin(entry, level)}>
-                    {t(`copilot.device.level.${entry}`)}
-                  </option>
-                ))}
-              </SelectControl>
+          {(levels.length > 1 || device.terminal) && (
+            <Line
+              label={t("copilot.device.level")}
+              hint={
+                level === "outside" &&
+                t(device.terminal ? "copilot.device.level.terminalHint" : "copilot.device.level.outsideHint")
+              }
+            >
+              {levels.length > 1 ? (
+                <SelectControl
+                  className="ow-ui-select"
+                  aria-label={t("copilot.device.level")}
+                  aria-describedby={isClosed ? locked : undefined}
+                  value={level}
+                  onChange={(event) => change({ id, ...rightsOf(event.target.value as DeviceLevel) })}
+                >
+                  {levels.map((entry) => (
+                    <option key={entry} value={entry} disabled={!isWithin(entry, level)}>
+                      {t(`copilot.device.level.${levelWord(entry, allowed)}`)}
+                    </option>
+                  ))}
+                </SelectControl>
+              ) : (
+                <span>{t(`copilot.device.level.${levelWord(level, allowed)}`)}</span>
+              )}
             </Line>
           )}
-          {level !== "read" && (
+          {asks && (
             <Line
               label={t("copilot.device.asks")}
               hint={t(
                 allowed?.asks === "always"
                   ? "copilot.device.asks.organization"
-                  : `copilot.device.asks.${device.asks}Hint`,
+                  : `copilot.device.asks.${device.asks === "always" ? "always" : "beyond"}Hint`,
               )}
             >
               <SelectControl
@@ -283,7 +298,7 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
               >
                 {deviceAsks.map((entry) => (
                   <option key={entry} value={entry} disabled={entry === "outside" && device.asks !== entry}>
-                    {t(`copilot.device.asks.${entry}`)}
+                    {t(`copilot.device.asks.${entry === "always" ? entry : "beyond"}`)}
                   </option>
                 ))}
               </SelectControl>

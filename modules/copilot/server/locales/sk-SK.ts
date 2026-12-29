@@ -390,6 +390,8 @@ export default {
   "copilot.device.refused.person": "Agentov vo svojich počítačoch môžete používať iba vy a iba ako člen organizácie.",
   "copilot.device.refused.rule": "Vaša organizácia nepovoľuje tohto agenta v osobných počítačoch.",
   "copilot.device.refused.permission": "Vaša organizácia nepovoľuje toto oprávnenie.",
+  "copilot.device.refused.held":
+    "{name} pracuje iba tak ako vo vašom vlastnom termináli. Ak to nechcete, odstráňte ho.",
   "copilot.device.refused.unknown": "Tento agent už nie je pripojený.",
   "copilot.device.refused.there": "Povoliť to možno iba priamo v danom počítači.",
   "copilot.device.refused.choice": "Agent neponúka tento model, úroveň uvažovania alebo rýchlosť.",

@@ -6,10 +6,13 @@ import {
   DEVICE_LOST_SECONDS,
   DEVICE_RULE,
   DEVICE_WAIT_SECONDS,
+  agentsOf,
+  allowsTerminal,
   deviceAgentNames,
   deviceAgents,
   deviceAsked,
   deviceChanged,
+  heldAgents,
   readDeviceRule,
   ruledVersion,
   writeDeviceRule,
@@ -236,6 +239,9 @@ const isStopped = (device: StoredDevice, allowed: DeviceAllowance | undefined) =
   ruledVersion(allowed?.versions ?? [], device.agent, device.version) === false;
 const isUsable = (device: StoredDevice, allowed: DeviceAllowance | undefined): allowed is DeviceAllowance =>
   allowed?.agents.includes(device.agent) === true && !isStopped(device, allowed);
+/** Whether it runs as in its person's own terminal now, by their word and the administrator's. */
+const inTerminal = (device: Pick<StoredDevice, "outside">, allowed: DeviceAllowance | undefined) =>
+  device.outside && allowed !== undefined && allowsTerminal(allowed);
 const ended = (task: StoredDeviceTask) => task.state !== "waiting" && task.state !== "running";
 /** What nobody listens to: the process that served it is gone. */
 export const unserved = (task: StoredDeviceTask, now: number) =>
@@ -316,7 +322,7 @@ export function createDevices(options: DevicesOptions) {
     const kept = (await configuration.value<string[]>(PRIVATE_DATA_SETTING, at)) ?? [];
     if (kept.includes("typed")) return;
     return {
-      agents: rule.agents,
+      agents: agentsOf(rule),
       reach: kept.some((kind) => kind !== "recordings") ? "text" : rule.reach,
       changes: rule.changes,
       outside: rule.outside,
@@ -340,8 +346,12 @@ export function createDevices(options: DevicesOptions) {
     } = device;
     const refused = !allowed?.agents.includes(device.agent);
     const stopped = isStopped(device, allowed);
+    const terminal = inTerminal(device, allowed);
     const isUntested =
-      untested && !stopped && ruledVersion(allowed?.versions ?? [], device.agent, device.version) === undefined;
+      untested &&
+      !stopped &&
+      !terminal &&
+      ruledVersion(allowed?.versions ?? [], device.agent, device.version) === undefined;
     return {
       ...shown,
       asks: allowed?.asks === "always" ? "always" : (device.asks ?? "always"),
@@ -350,6 +360,7 @@ export function createDevices(options: DevicesOptions) {
       remote: device.remote && allowed?.remote === true,
       handover: device.handover && allowed?.remote === true,
       online: online(device),
+      ...(terminal && { terminal }),
       ...(refused && { refused: true as const }),
       ...(stopped && { stopped }),
       ...(isUntested && { untested }),
@@ -415,6 +426,8 @@ export function createDevices(options: DevicesOptions) {
       ((input.remote || input.handover) && !allowed.remote)
     )
       throw await refuse(context, "forbidden", "copilot.device.refused.permission");
+    if (!input.outside && !heldAgents.includes(input.agent))
+      throw await refuse(context, "invalid_input", "copilot.device.refused.held", { name });
     const models = input.models ?? [];
     const choice = await checkChoice(context, { models }, input.choice ?? {});
     const key = randomBytes(32).toString("base64url");
@@ -495,11 +508,12 @@ export function createDevices(options: DevicesOptions) {
         }
         if ((main || handover) && !allowed?.agents.includes(before.agent))
           throw await refuse(context, "forbidden", "copilot.device.refused.rule");
+        if (outside === false && !heldAgents.includes(before.agent))
+          throw await refuse(context, "invalid_input", "copilot.device.refused.held", { name: before.name });
         const { folder: _folder, held, ...kept } = before;
         const folder = input.folder === undefined ? before.folder : (input.folder ?? undefined);
         // What was allowed for a conversation goes with what it stood on.
-        const isHeld =
-          held && (outside ?? before.outside) && (asks ?? before.asks) === "outside" && folder === before.folder;
+        const isHeld = held && (outside ?? before.outside) && folder === before.folder;
         const device: StoredDevice = {
           ...kept,
           ...(isHeld && { held }),
@@ -528,6 +542,8 @@ export function createDevices(options: DevicesOptions) {
             input.id,
             (task) => task.work?.purpose === "handover" || task.from !== undefined,
           );
+        // Nothing holds what runs as in the terminal, so it does not go on once that is taken back.
+        if (input.outside === false) await stopAll(context.workspace, input.id, (task) => task.work?.terminal === true);
         return shown;
       });
   }
@@ -547,14 +563,7 @@ export function createDevices(options: DevicesOptions) {
       const command = await askedAt(task, call.slice(stepOf("act", task.id, "").length));
       for (let tries = 0; command && tries < 5; tries++) {
         const device = await own(context, id);
-        if (
-          !isUsable(device, allowed) ||
-          !device.outside ||
-          !allowed.outside ||
-          device.asks !== "outside" ||
-          allowed.asks === "always"
-        )
-          break;
+        if (!isUsable(device, allowed) || !inTerminal(device, allowed)) break;
         const held = [
           ...(device.held ?? []).filter((entry) => entry.session !== session || entry.command !== command),
           { session, command },
@@ -646,7 +655,11 @@ export function createDevices(options: DevicesOptions) {
     if (differs || !online(device)) await changed(context, device.id);
     if (!allowed?.agents.includes(device.agent)) return { tasks: [], refused: true };
     const tasks = isUsable(reported, allowed) ? await repository.waitingDeviceTasks(device.workspace, device.id) : [];
-    return { tasks: tasks.map((task) => task.id), ...(allowed.versions.length && { versions: allowed.versions }) };
+    return {
+      tasks: tasks.map((task) => task.id),
+      ...(inTerminal(device, allowed) && { terminal: true as const }),
+      ...(allowed.versions.length && { versions: allowed.versions }),
+    };
   }
 
   async function exchange(
@@ -658,7 +671,8 @@ export function createDevices(options: DevicesOptions) {
     const { device, allowed } = await keyed(context, input.id, input.key);
     const task = await repository.deviceTask(context.workspace, input.task);
     if (task?.device !== device.id || ended(task) || task.attempt !== input.attempt) return over;
-    if (!isUsable(device, allowed)) {
+    const terminal = task.work?.terminal === true;
+    if (!isUsable(device, allowed) || (terminal && !inTerminal(device, allowed))) {
       const t = await copilotMessages(context);
       await end(task, "failed", {
         error: isStopped(device, allowed)
@@ -857,12 +871,14 @@ export function createDevices(options: DevicesOptions) {
 
     /**
      * What is said to a question by what is allowed at this moment, which may be less than when the turn began: no, yes,
-     * or that the person says it. `holds` is that their yes may be for the rest of the conversation.
+     * or that the person says it. `holds` is that their yes may be for the rest of the conversation. A program that runs
+     * as in the terminal asks by its own settings, and what it asks is never answered by itself.
      */
     async function standing(message: DeviceQuestion): Promise<{ says: "no" | "yes" | "ask"; holds?: true }> {
+      const terminal = work.terminal === true;
       if (
-        (message.kind === "edit" && !work.changes) ||
-        (message.outside && !(work.outside && message.kind === "command"))
+        (message.kind === "edit" && !terminal && !work.changes) ||
+        (message.outside && !((terminal || work.outside) && message.kind === "command"))
       )
         return { says: "no" };
       const [current, allowed] = await Promise.all([
@@ -870,10 +886,14 @@ export function createDevices(options: DevicesOptions) {
         allowance(workspace, context.actor.id),
       ]);
       if (!current || !isUsable(current, allowed)) return { says: "no" };
+      if (terminal && !inTerminal(current, allowed)) return { says: "no" };
       const mayChange = work.changes && current.changes && allowed.changes;
-      if ((message.kind === "edit" && !mayChange) || (message.outside && !(current.outside && allowed.outside)))
+      if (
+        (message.kind === "edit" && !terminal && !mayChange) ||
+        (message.outside && !(current.outside && allowed.outside))
+      )
         return { says: "no" };
-      if (allowed.asks === "always" || current.asks !== "outside") return { says: "ask" };
+      if (allowed.asks === "always") return { says: "ask" };
       if (message.outside) {
         const session = work.session ?? place()?.session;
         const command = heldAs(message);
@@ -881,11 +901,18 @@ export function createDevices(options: DevicesOptions) {
           return { says: "yes" };
         return { says: "ask", ...(session && { holds: true as const }) };
       }
+      if (terminal || current.asks !== "outside") return { says: "ask" };
       // A change of a file in its folder, and a command in its sandbox. Reading elsewhere or an address is the person's to allow.
       return { says: mayChange && (message.kind === "edit" || message.kind === "command") ? "yes" : "ask" };
     }
 
     async function ask(message: DeviceQuestion): Promise<boolean> {
+      // A program may say that it begins and ask only then. The question takes the place of the beginning.
+      const begun = open.get(message.id);
+      if (begun) {
+        open.delete(message.id);
+        show({ type: "tool.ended", ...begun, isError: false, text: "" });
+      }
       steps.add(message.id);
       const { says, holds } = await standing(message);
       if (says === "no") return false;
@@ -1107,6 +1134,7 @@ export function createDevices(options: DevicesOptions) {
             choice,
             changes: device.changes && allowed.changes,
             outside: device.outside && allowed.outside,
+            ...(inTerminal(device, allowed) && { terminal: true as const }),
           },
           () => place,
           undefined,
@@ -1181,6 +1209,7 @@ export function createDevices(options: DevicesOptions) {
         choice: device.choice,
         changes: device.changes && allowed.changes,
         outside: device.outside && allowed.outside,
+        ...(inTerminal(device, allowed) && { terminal: true as const }),
       },
       () => {
         const place = options.place?.(context);

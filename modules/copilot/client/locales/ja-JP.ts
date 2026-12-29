@@ -2248,6 +2248,7 @@ export default {
   "copilot.device.on": "{computer} の {name}",
   "copilot.device.folder": "フォルダ",
   "copilot.device.folder.none": "なし。あなたのファイルは一切参照できません。",
+  "copilot.device.folder.own": "なし。専用の空のフォルダで作業を始めます。",
   "copilot.device.online": "オンライン",
   "copilot.device.offline": "オフライン",
   "copilot.device.seen": "最終オンライン：{time}",
@@ -2262,11 +2263,13 @@ export default {
   "copilot.device.level.outside": "ネットワークとログイン情報も使う",
   "copilot.device.level.outsideHint":
     "このようなコマンドは、自分のターミナルと同じようにサンドボックスの外で実行されます。",
+  "copilot.device.level.terminal": "自分のターミナルと同じ",
+  "copilot.device.level.terminalHint":
+    "ターミナルにある設定、ログイン、MCP サーバー、スキルをそのまま使います。いつ確認するかは、エージェント自身の設定で決まります。",
   "copilot.device.asks": "確認するタイミング",
-  "copilot.device.asks.outside": "ネットワークやログイン情報を使うとき",
+  "copilot.device.asks.beyond": "フォルダの外を使うときだけ",
   "copilot.device.asks.always": "毎回",
-  "copilot.device.asks.outsideHint":
-    "フォルダの外を読み取る前にも確認します。フォルダ内のファイルは確認なしで変更されます。",
+  "copilot.device.asks.beyondHint": "フォルダ内のファイルの変更やコマンドの実行は、確認なしで行います。",
   "copilot.device.asks.alwaysHint": "コマンドの実行やファイルの変更のたびに、事前に確認します。",
   "copilot.device.asks.organization": "組織の設定により、毎回確認します。",
   "copilot.device.from": "作業を任せられる人",
@@ -2342,6 +2345,9 @@ export default {
   "copilot.device.rule.gone": "存在しないグループ",
   "copilot.device.rule.departments": "部門",
   "copilot.device.rule.programs": "使用できるプログラム",
+  "copilot.device.rule.programs.all": "デスクトップアプリが対応するすべてのプログラム",
+  "copilot.device.rule.programs.allHint": "{names}。各メンバーには、自分のパソコンにあるものだけが表示されます。",
+  "copilot.device.rule.programs.some": "選択したプログラム",
   "copilot.device.rule.reach": "ワークスペースから渡す内容",
   "copilot.device.rule.reach.text": "本人が入力した文字のみ",
   "copilot.device.rule.reach.read": "本人が閲覧できる内容",
@@ -2352,17 +2358,23 @@ export default {
   "copilot.device.rule.level.outside": "ネットワークと本人のログイン情報を使うコマンドも実行",
   "copilot.device.rule.outsideHint":
     "git push や gh issue create などです。このようなコマンドの前には、本人に確認します。",
+  "copilot.device.rule.level.terminal": "本人のターミナルと同じ",
+  "copilot.device.rule.terminalHint":
+    "本人がターミナルで使っている設定、ログイン、MCP サーバー、スキルを使います。いつ確認するかは、プログラム自身の設定で決まります。",
+  "copilot.device.rule.terminalOnly": "{names} は本人のターミナルと同じ状態でのみ動作するため、現在は使用できません。",
   "copilot.device.rule.asks": "本人に確認するタイミング",
-  "copilot.device.rule.asks.outside": "各自が選択。初期設定では、ネットワークやログイン情報を使う前に確認",
+  "copilot.device.rule.asks.person": "本人とプログラムの設定に従う",
   "copilot.device.rule.asks.always": "全員に毎回確認",
+  "copilot.device.rule.asks.alwaysHint":
+    "この場合、どのプログラムもサンドボックス内で動作し、本人のターミナルの設定は使われません。",
   "copilot.device.rule.remote": "ウェブ、スマートフォン、別のパソコンから、または本人のアシスタントが起動できる",
   "copilot.device.rule.noProgram": "プログラムを 1 つ以上選択してください。まだ何も変更されていません。",
   "copilot.device.rule.noOne": "グループまたは部門を 1 つ以上選択してください。まだ何も変更されていません。",
   "copilot.device.versions": "使用されているバージョン",
-  "copilot.device.versions.lead":
-    "新しいモデルは自動的に表示されます。プログラムの新しいバージョンは、読み取り以外の操作にあなたの許可が必要な場合があります。ここでの変更は、デスクトップ アプリを更新しなくても全員にすぐ適用されます。",
+  "copilot.device.versions.about":
+    "新しいモデルとバージョンは自動的に表示されます。フォルダ内に制限されているプログラムの新しいバージョンは、許可するまで読み取りだけを行います。ここでの変更は、デスクトップアプリを更新しなくても、すぐに全員に適用されます。",
   "copilot.device.versions.tested": "テスト済み",
-  "copilot.device.versions.new": "新規：許可するまで読み取りのみ",
+  "copilot.device.versions.unheld": "新規: フォルダ内に制限されている場合、許可するまで読み取りのみ",
   "copilot.device.versions.allowed": "許可済み",
   "copilot.device.versions.stopped": "停止中",
   "copilot.device.versions.computers": "{count, plural, =0 {現在使用中のパソコンはありません} other {# 台のパソコン}}",

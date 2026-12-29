@@ -2299,6 +2299,7 @@ export default {
   "copilot.device.on": "{name} на {computer}",
   "copilot.device.folder": "Папка",
   "copilot.device.folder.none": "Нет. Ваши файлы ему не видны.",
+  "copilot.device.folder.own": "Нет. Он начинает работу в собственной пустой папке.",
   "copilot.device.online": "В сети",
   "copilot.device.offline": "Не в сети",
   "copilot.device.seen": "Был в сети: {time}",
@@ -2312,11 +2313,13 @@ export default {
   "copilot.device.level.changes": "Менять файлы в папке",
   "copilot.device.level.outside": "Ещё сеть и мои входы",
   "copilot.device.level.outsideHint": "Такие команды выполняются как в вашем терминале, вне песочницы.",
+  "copilot.device.level.terminal": "Как в моём терминале",
+  "copilot.device.level.terminalHint":
+    "Работает с настройками, входами, серверами MCP и навыками, которые есть у вас в терминале. Когда спрашивать вас, решают его собственные настройки.",
   "copilot.device.asks": "Когда спрашивать меня",
-  "copilot.device.asks.outside": "При доступе к сети/входам",
+  "copilot.device.asks.beyond": "Только вне своей папки",
   "copilot.device.asks.always": "Каждый раз",
-  "copilot.device.asks.outsideHint":
-    "Он также спрашивает перед чтением вне своей папки. Файлы в папке изменяются без вопросов.",
+  "copilot.device.asks.beyondHint": "Меняет файлы в своей папке и выполняет там команды, не спрашивая.",
   "copilot.device.asks.alwaysHint": "Перед каждой командой и каждым изменением файла.",
   "copilot.device.asks.organization": "Ваша организация требует спрашивать каждый раз.",
   "copilot.device.from": "Кто даёт ему работу",
@@ -2393,6 +2396,9 @@ export default {
   "copilot.device.rule.gone": "Группа, которой больше нет",
   "copilot.device.rule.departments": "Отделы",
   "copilot.device.rule.programs": "Какие программы",
+  "copilot.device.rule.programs.all": "Все программы, с которыми работает приложение для компьютера",
+  "copilot.device.rule.programs.allHint": "{names}. Каждый видит только те, что есть на его компьютере.",
+  "copilot.device.rule.programs.some": "Выбранные программы",
   "copilot.device.rule.reach": "Что они получают из рабочей области",
   "copilot.device.rule.reach.text": "Только то, что вводит человек",
   "copilot.device.rule.reach.read": "То, что человек может читать",
@@ -2404,18 +2410,25 @@ export default {
     "Также выполнять команды, использующие сеть и учётные записи человека на этом компьютере",
   "copilot.device.rule.outsideHint":
     "Например, git push или gh issue create. Перед такой командой у человека спрашивают согласие.",
+  "copilot.device.rule.level.terminal": "Как в терминале самого человека",
+  "copilot.device.rule.terminalHint":
+    "С настройками, входами, серверами MCP и навыками, которые есть у человека в терминале. Когда спрашивать, решают настройки программы.",
+  "copilot.device.rule.terminalOnly":
+    "{names} работают только так же, как в терминале самого человека, поэтому сейчас использовать их нельзя.",
   "copilot.device.rule.asks": "Когда спрашивать людей",
-  "copilot.device.rule.asks.outside": "Каждый выбирает сам. Сначала — перед использованием сети или учётной записи",
+  "copilot.device.rule.asks.person": "Как настроено у человека и в его программе",
   "copilot.device.rule.asks.always": "Каждый раз, у всех",
+  "copilot.device.rule.asks.alwaysHint":
+    "Тогда каждая программа работает в песочнице, без настроек, которые есть у человека в терминале.",
   "copilot.device.rule.remote":
     "Можно запускать из браузера, с телефона, другого компьютера или по поручению помощника сотрудника",
   "copilot.device.rule.noProgram": "Выберите хотя бы одну программу. Пока ничего не изменилось.",
   "copilot.device.rule.noOne": "Выберите хотя бы одну группу или отдел. Пока ничего не изменилось.",
   "copilot.device.versions": "Используемые версии",
-  "copilot.device.versions.lead":
-    "Новые модели появляются сами. Новой версии программы может понадобиться ваше разрешение, чтобы делать больше, чем читать. Изменения здесь сразу действуют для всех без обновления приложения для компьютера.",
+  "copilot.device.versions.about":
+    "Новые модели и новые версии появляются сами. Если программа ограничена папкой, новая версия только читает, пока вы её не разрешите. Изменения здесь сразу действуют для всех, без обновления приложения для компьютера.",
   "copilot.device.versions.tested": "Проверена",
-  "copilot.device.versions.new": "Новая: только читает, пока не разрешите",
+  "copilot.device.versions.unheld": "Новая: если ограничена папкой, только читает, пока вы её не разрешите",
   "copilot.device.versions.allowed": "Разрешена",
   "copilot.device.versions.stopped": "Заблокирована",
   "copilot.device.versions.computers":

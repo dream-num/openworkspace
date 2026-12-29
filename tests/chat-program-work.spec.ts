@@ -150,6 +150,8 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   // Answered from the keyboard, which stays in the window.
   await question.getByRole("button", { name: "Don't allow" }).focus();
   await grace.keyboard.press("Tab");
+  await expect(question.getByRole("button", { name: "Allow in this conversation" })).toBeFocused();
+  await grace.keyboard.press("Tab");
   await expect(question.getByRole("button", { name: "Allow", exact: true })).toBeFocused();
   await grace.keyboard.press("Enter");
   expect(await turn.told("answer")).toMatchObject({ id: "a1", allow: true });
@@ -158,7 +160,6 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
 
   // What it would change in the workspace is asked in the assistant's words, with what it would write. Nothing is said of the computer.
   // The same yes may be for the conversation. The very same command is then not asked again.
-  await mac.allow({ asks: "outside" });
   const listing = "gh issue list --label bug";
   await turn.say({ type: "ask", id: "a2", kind: "command", title: listing, outside: true });
   await question.getByRole("button", { name: "Allow in this conversation" }).click();

@@ -350,6 +350,7 @@ export default {
   "copilot.device.refused.person": "只有组织成员本人才能使用自己电脑上的智能体。",
   "copilot.device.refused.rule": "你的组织不允许在个人电脑上使用这个智能体。",
   "copilot.device.refused.permission": "你的组织不允许开启这项权限。",
+  "copilot.device.refused.held": "{name} 只能以“和你自己的终端一样”的方式工作。不想这样用时，可以移除它。",
   "copilot.device.refused.unknown": "这个智能体已不再连接。",
   "copilot.device.refused.there": "这项权限只能在那台电脑上开启。",
   "copilot.device.refused.choice": "这个智能体不提供所选的模型、思考强度或速度。",

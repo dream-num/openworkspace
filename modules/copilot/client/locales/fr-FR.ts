@@ -2335,6 +2335,7 @@ export default {
   "copilot.device.on": "{name} sur {computer}",
   "copilot.device.folder": "Dossier",
   "copilot.device.folder.none": "Aucun. Il ne voit aucun de vos fichiers.",
+  "copilot.device.folder.own": "Aucun. Il démarre dans un dossier vide qui lui est propre.",
   "copilot.device.online": "En ligne",
   "copilot.device.offline": "Hors connexion",
   "copilot.device.seen": "Dernière connexion : {time}",
@@ -2349,11 +2350,13 @@ export default {
   "copilot.device.level.outside": "Utiliser aussi le réseau et mes connexions",
   "copilot.device.level.outsideHint":
     "Ces commandes s’exécutent comme dans votre propre terminal, hors du bac à sable.",
+  "copilot.device.level.terminal": "Comme dans mon propre terminal",
+  "copilot.device.level.terminalHint":
+    "Il travaille avec les réglages, les connexions, les serveurs MCP et les compétences que vous y avez. Ses propres réglages décident quand il vous demande.",
   "copilot.device.asks": "Quand il me demande",
-  "copilot.device.asks.outside": "Quand il utilise le réseau ou mes connexions",
+  "copilot.device.asks.beyond": "Seulement hors de son dossier",
   "copilot.device.asks.always": "À chaque fois",
-  "copilot.device.asks.outsideHint":
-    "Il demande aussi avant de lire hors de son dossier. Les fichiers du dossier sont modifiés sans confirmation.",
+  "copilot.device.asks.beyondHint": "Il modifie les fichiers de son dossier et y exécute des commandes sans demander.",
   "copilot.device.asks.alwaysHint": "Avant chaque commande et chaque modification de fichier.",
   "copilot.device.asks.organization": "Votre organisation lui impose de demander à chaque fois.",
   "copilot.device.from": "Qui peut le solliciter",
@@ -2431,6 +2434,9 @@ export default {
   "copilot.device.rule.gone": "Un groupe qui n’existe plus",
   "copilot.device.rule.departments": "Services",
   "copilot.device.rule.programs": "Programmes autorisés",
+  "copilot.device.rule.programs.all": "Tous les programmes pris en charge par l’application de bureau",
+  "copilot.device.rule.programs.allHint": "{names}. Chaque personne ne voit que ceux de son propre ordinateur.",
+  "copilot.device.rule.programs.some": "Programmes choisis",
   "copilot.device.rule.reach": "Ce qu’ils reçoivent de l’espace de travail",
   "copilot.device.rule.reach.text": "Uniquement ce que la personne saisit",
   "copilot.device.rule.reach.read": "Ce que la personne peut lire",
@@ -2442,18 +2448,26 @@ export default {
     "Exécuter aussi des commandes qui utilisent le réseau et les connexions de la personne sur cet ordinateur",
   "copilot.device.rule.outsideHint":
     "Par exemple git push ou gh issue create. L’accord de la personne est demandé avant une telle commande.",
+  "copilot.device.rule.level.terminal": "Comme dans le terminal de la personne",
+  "copilot.device.rule.terminalHint":
+    "Avec les réglages, les connexions, les serveurs MCP et les compétences que la personne y a. Les réglages du programme décident quand il demande.",
+  "copilot.device.rule.terminalOnly":
+    "{names} fonctionnent uniquement comme dans le terminal de la personne et ne sont donc pas utilisables pour l’instant.",
   "copilot.device.rule.asks": "Quand demander à la personne",
-  "copilot.device.rule.asks.outside": "Au choix de chacun. Au départ, avant d’utiliser le réseau ou une connexion",
+  "copilot.device.rule.asks.person": "Selon les réglages de chaque personne et de son programme",
   "copilot.device.rule.asks.always": "À chaque fois, pour tout le monde",
+  "copilot.device.rule.asks.alwaysHint":
+    "Tous les programmes s’exécutent alors dans un bac à sable, sans les réglages que la personne a dans son terminal.",
   "copilot.device.rule.remote":
     "Peut être lancé depuis le Web, un téléphone, un autre ordinateur ou par l’assistant de la personne",
   "copilot.device.rule.noProgram": "Choisissez au moins un programme. Rien n’a encore changé.",
   "copilot.device.rule.noOne": "Choisissez au moins un groupe ou un service. Rien n’a encore changé.",
   "copilot.device.versions": "Versions utilisées",
-  "copilot.device.versions.lead":
-    "Les nouveaux modèles apparaissent d’eux-mêmes. Une nouvelle version d’un programme peut nécessiter votre accord avant de pouvoir faire plus que lire. Vos changements ici s’appliquent immédiatement à tous, sans mise à jour de l’application de bureau.",
+  "copilot.device.versions.about":
+    "Les nouveaux modèles et les nouvelles versions apparaissent d’eux-mêmes. Quand un programme est limité à un dossier, une nouvelle version ne fait que lire tant que vous ne l’autorisez pas. Ce que vous changez ici vaut aussitôt pour tout le monde, sans mise à jour de l’application de bureau.",
   "copilot.device.versions.tested": "Testée",
-  "copilot.device.versions.new": "Nouvelle : lecture seule jusqu’à votre autorisation",
+  "copilot.device.versions.unheld":
+    "Nouvelle : limitée à un dossier, elle ne fait que lire tant que vous ne l’autorisez pas",
   "copilot.device.versions.allowed": "Autorisée",
   "copilot.device.versions.stopped": "Bloquée",
   "copilot.device.versions.computers":

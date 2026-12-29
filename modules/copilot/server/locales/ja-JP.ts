@@ -388,6 +388,8 @@ export default {
   "copilot.device.refused.person": "パソコン上のエージェントを使えるのは、組織のメンバーである本人だけです。",
   "copilot.device.refused.rule": "組織は、個人のパソコンでこのエージェントを使うことを許可していません。",
   "copilot.device.refused.permission": "組織はこの権限を許可していません。",
+  "copilot.device.refused.held":
+    "{name} は、あなた自身のターミナルと同じ状態でのみ動作します。望まない場合は削除してください。",
   "copilot.device.refused.unknown": "このエージェントは接続されていません。",
   "copilot.device.refused.there": "この権限は、そのパソコンでのみ許可できます。",
   "copilot.device.refused.choice": "このエージェントでは、選択したモデル、推論の強度、速度を利用できません。",

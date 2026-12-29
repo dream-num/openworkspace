@@ -1,5 +1,5 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useT } from "@open-workspace/client-core/i18n";
+import { getLocale, useT } from "@open-workspace/client-core/i18n";
 import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import type { DepartmentChoice } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
@@ -12,10 +12,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
 import {
   DEVICE_RULE,
+  allowsTerminal,
   deviceAgentNames,
   deviceAgents,
   deviceAsks,
   deviceReaches,
+  heldAgents,
   readDeviceRule,
   ruledVersion,
   writeDeviceRule,
@@ -28,25 +30,27 @@ import type {
   DeviceVersions,
 } from "@open-workspace/copilot-contracts";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { deviceLevels, levelOf, rightsOf, ruleVersion, unruleVersion } from "./device-choice";
+import { deviceLevels, levelOf, levelWord, rightsOf, ruleVersion, unruleVersion } from "./device-choice";
 import "./copilot.css";
 
 /*
  * Whether the organization's people may let an agent program on their own computer answer as their assistant (decision
- * 0152): one setting, off by default. Switching it on takes what is safe for most, and the rest is adjusted below.
+ * 0152): one setting, off by default. Switching it on lets each person use the programs they have as in their own
+ * terminal, with nothing more to decide, and the rest is adjusted below.
  * The programs change more often than the desktop app, so which of their versions may be used is said here for everybody
  * and holds at once.
  */
 
-/** Everyone, the programs the client knows, and what the person may read. No change of a file, no command outside the sandbox and no start from elsewhere. */
+/** Everyone, every program the client knows, as in the person's own terminal, and what the person may read here. No start from elsewhere. */
 export const firstDeviceRule: DeviceRule = {
   reach: "read",
   everyone: true,
   groups: [],
   departments: [],
-  agents: ["codex", "claude", "antigravity"],
-  changes: false,
-  outside: false,
+  everyAgent: true,
+  agents: [],
+  changes: true,
+  outside: true,
   remote: false,
   asks: "outside",
   versions: [],
@@ -99,24 +103,25 @@ function Versions({
   return (
     <fieldset>
       <legend>{t("copilot.device.versions")}</legend>
-      <p className="cp-device-versions-lead">{t("copilot.device.versions.lead")}</p>
+      <p className="cp-device-versions-lead">{t("copilot.device.versions.about")}</p>
       <ul className="cp-device-versions">
         {rows.map(({ agent, version, computers, untested }) => {
           const word = ruledVersion(rule.versions, agent, version);
-          const state = word === undefined ? (untested ? "new" : "tested") : word ? "allowed" : "stopped";
+          // What was tested is whether a program can be held. Of one that never is there is nothing to say.
+          const tried = !heldAgents.includes(agent) ? undefined : untested ? "unheld" : "tested";
+          const state = word === undefined ? tried : word ? "allowed" : "stopped";
           const name = `${deviceAgentNames[agent]} ${version}`;
           return (
             <li key={name} aria-label={name} data-state={state}>
               <div>
                 <strong>{name}</strong>
                 <small>
-                  {t(`copilot.device.versions.${state}`)}
-                  {" · "}
+                  {state && `${t(`copilot.device.versions.${state}`)} · `}
                   {t("copilot.device.versions.computers", { count: computers })}
                 </small>
               </div>
               <span>
-                {state === "new" && (
+                {state === "unheld" && (
                   <button
                     type="button"
                     className="ad-button"
@@ -161,6 +166,7 @@ export function DeviceRulePanel() {
   const audience = useId();
   const level = useId();
   const asks = useId();
+  const programs = useId();
   const [entry, setEntry] = useState<Entry | null>();
   const [groups, setGroups] = useState<Group[]>([]);
   const [departments, setDepartments] = useState<DepartmentChoice[]>([]);
@@ -237,7 +243,16 @@ export function DeviceRulePanel() {
     else setSaved(false);
   };
   const nobody = rule && !rule.everyone && !rule.groups.length && !rule.departments.length;
-  const nothing = rule && !rule.agents.length;
+  const nothing = rule && !rule.everyAgent && !rule.agents.length;
+  const named = (ids: readonly DeviceAgent[]) =>
+    new Intl.ListFormat(getLocale()).format(ids.map((id) => deviceAgentNames[id]));
+  // What the last level would mean, also while a lower one is chosen.
+  const whole = rule && { ...rule, ...rightsOf("outside") };
+  // They run as in the terminal or not at all, and the rule does not let them.
+  const unheld =
+    rule && !allowsTerminal(rule)
+      ? deviceAgents.filter((id) => (rule.everyAgent || rule.agents.includes(id)) && !heldAgents.includes(id))
+      : [];
   return (
     <section className="ad-section cp-device-rule" aria-labelledby={title} data-setting-key={DEVICE_RULE}>
       <h2 id={title}>{t("copilot.device.rule.title")}</h2>
@@ -329,22 +344,49 @@ export function DeviceRulePanel() {
           </fieldset>
           <fieldset>
             <legend>{t("copilot.device.rule.programs")}</legend>
-            {deviceAgents.map((id) => (
-              <label key={id} className="cp-device-rule-check">
-                <Checkbox
-                  disabled={off}
-                  checked={rule.agents.includes(id)}
-                  onChange={(event) =>
-                    change({
-                      agents: deviceAgents.filter((agent) =>
-                        agent === id ? event.target.checked : rule.agents.includes(agent),
-                      ),
-                    })
-                  }
-                />
-                {deviceAgentNames[id]}
-              </label>
-            ))}
+            <div className="cp-device-rule-choice">
+              <Radio
+                name={programs}
+                checked={rule.everyAgent}
+                disabled={off}
+                label={t("copilot.device.rule.programs.all")}
+                aria-describedby={programs + "hint"}
+                onChange={() => change({ everyAgent: true, agents: [] })}
+              />
+              <small id={programs + "hint"}>
+                {t("copilot.device.rule.programs.allHint", { names: named(deviceAgents) })}
+              </small>
+            </div>
+            <Radio
+              name={programs}
+              checked={!rule.everyAgent}
+              disabled={off}
+              label={t("copilot.device.rule.programs.some")}
+              onChange={() => change({ everyAgent: false })}
+            />
+            {!rule.everyAgent && (
+              <div className="cp-device-rule-programs">
+                {deviceAgents.map((id) => (
+                  <label key={id} className="cp-device-rule-check">
+                    <Checkbox
+                      disabled={off}
+                      checked={rule.agents.includes(id)}
+                      onChange={(event) =>
+                        change({
+                          agents: deviceAgents.filter((agent) =>
+                            agent === id ? event.target.checked : rule.agents.includes(agent),
+                          ),
+                        })
+                      }
+                    />
+                    {deviceAgentNames[id]}
+                  </label>
+                ))}
+              </div>
+            )}
+            {unheld.length > 0 && (
+              <p className="ad-hint">{t("copilot.device.rule.terminalOnly", { names: named(unheld) })}</p>
+            )}
             {nothing && (
               <p className="ad-message">
                 <output>{t("copilot.device.rule.noProgram")}</output>
@@ -374,11 +416,19 @@ export function DeviceRulePanel() {
                   name={level}
                   checked={levelOf(rule) === entry}
                   disabled={off}
-                  label={t(`copilot.device.rule.level.${entry}`)}
+                  label={t(`copilot.device.rule.level.${levelWord(entry, whole)}`)}
                   aria-describedby={entry === "outside" ? level + "hint" : undefined}
                   onChange={() => change(rightsOf(entry))}
                 />
-                {entry === "outside" && <small id={level + "hint"}>{t("copilot.device.rule.outsideHint")}</small>}
+                {entry === "outside" && (
+                  <small id={level + "hint"}>
+                    {t(
+                      levelWord(entry, whole) === "terminal"
+                        ? "copilot.device.rule.terminalHint"
+                        : "copilot.device.rule.outsideHint",
+                    )}
+                  </small>
+                )}
               </div>
             ))}
           </fieldset>
@@ -386,14 +436,17 @@ export function DeviceRulePanel() {
             <fieldset>
               <legend>{t("copilot.device.rule.asks")}</legend>
               {deviceAsks.map((entry) => (
-                <Radio
-                  key={entry}
-                  name={asks}
-                  checked={rule.asks === entry}
-                  disabled={off}
-                  label={t(`copilot.device.rule.asks.${entry}`)}
-                  onChange={() => change({ asks: entry })}
-                />
+                <div key={entry} className="cp-device-rule-choice">
+                  <Radio
+                    name={asks}
+                    checked={rule.asks === entry}
+                    disabled={off}
+                    label={t(`copilot.device.rule.asks.${entry === "always" ? entry : "person"}`)}
+                    aria-describedby={entry === "always" ? asks + "hint" : undefined}
+                    onChange={() => change({ asks: entry })}
+                  />
+                  {entry === "always" && <small id={asks + "hint"}>{t("copilot.device.rule.asks.alwaysHint")}</small>}
+                </div>
               ))}
             </fieldset>
           )}

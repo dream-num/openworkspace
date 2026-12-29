@@ -354,6 +354,7 @@ export default {
   "copilot.device.refused.person": "只有組織成員本人才能使用自己電腦上的代理程式。",
   "copilot.device.refused.rule": "你的組織不允許在個人電腦上使用這個代理程式。",
   "copilot.device.refused.permission": "你的組織不允許這項權限。",
+  "copilot.device.refused.held": "{name} 只能以「和你自己的終端機一樣」的方式工作。不想這樣用時，可以移除它。",
   "copilot.device.refused.unknown": "這個代理程式已不再連接。",
   "copilot.device.refused.there": "這項權限只能在那部電腦上開啟。",
   "copilot.device.refused.choice": "這個代理程式不提供所選的模型、思考強度或速度。",

@@ -387,6 +387,7 @@ export default {
     "Chỉ chính bạn mới dùng được tác nhân trên máy tính của mình, và chỉ khi là thành viên của tổ chức.",
   "copilot.device.refused.rule": "Tổ chức của bạn không cho phép tác nhân này trên máy tính cá nhân.",
   "copilot.device.refused.permission": "Tổ chức của bạn không cho phép quyền này.",
+  "copilot.device.refused.held": "{name} chỉ hoạt động như trong terminal của bạn. Hãy xóa nếu bạn không muốn như vậy.",
   "copilot.device.refused.unknown": "Tác nhân này không còn được kết nối.",
   "copilot.device.refused.there": "Chỉ có thể cho phép quyền này trên chính máy tính đó.",
   "copilot.device.refused.choice": "Tác nhân không cung cấp mô hình, mức suy luận hoặc tốc độ này.",

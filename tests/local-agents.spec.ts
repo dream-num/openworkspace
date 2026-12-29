@@ -98,7 +98,8 @@ const conversation = (page: Page) => page.locator(".cp-main");
 const composer = (page: Page) => conversation(page).locator(".cp-composer").getByRole("textbox").first();
 const send = (page: Page) => conversation(page).getByRole("button", { name: "Send", exact: true });
 const answerer = (page: Page) => conversation(page).getByRole("button", { name: /^Answered by: / });
-const opened = ["read", "everyone", "agent:codex", "agent:claude", "agent:antigravity"];
+/** What the first press opens: every program, as in its person's own terminal. */
+const opened = ["read", "everyone", "agent:all", "changes", "outside"];
 
 test("an administrator opens agents on people's computers, and may narrow who, which and what", async ({
   page,
@@ -141,27 +142,38 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await expect(panel.getByRole("radio", { name: "Everyone" })).toBeChecked();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(opened);
   await expect(panel.getByRole("combobox", { name: "What they get from the workspace" })).toHaveValue("read");
-  // On the computer it only reads. What reaches out of the sandbox says what that means before it is chosen.
-  await expect(panel.getByRole("radio", { name: "Only read" })).toBeChecked();
-  await expect(panel.getByRole("group", { name: "When people are asked" })).toHaveCount(0);
+  // A program works as in its person's own terminal, and whoever opens this reads what that means.
+  const terminal = panel.getByRole("radio", { name: "As in the person’s own terminal" });
+  await expect(terminal).toBeChecked();
+  await expect(terminal).toHaveAccessibleDescription(/settings, sign-ins, MCP servers and skills/);
+  const cannot = panel.getByText(
+    /^Gemini CLI.* work only as in the person’s own terminal, so people cannot use them now\.$/,
+  );
+  await expect(cannot).toHaveCount(0);
+  await expect(panel.getByRole("radio", { name: /^As each person and their program/ })).toBeChecked();
+  // Asked for everything, each program is held. What cannot be is named.
+  await panel.getByRole("radio", { name: "Every time, for everybody" }).click();
+  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "always"]);
+  await expect(cannot).toBeVisible();
   const outside = panel.getByRole("radio", { name: /^Also run commands that use the network/ });
   await expect(outside).toHaveAccessibleDescription(/git push or gh issue create.*asked before such a command/);
-  await outside.click();
-  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "changes", "outside"]);
-  await expect(panel.getByRole("radio", { name: /^Each person chooses/ })).toBeChecked();
-  await panel.getByRole("radio", { name: "Every time, for everybody" }).click();
-  await expect
-    .poll(async () => (await rule(request)).effective.value)
-    .toEqual([...opened, "changes", "outside", "always"]);
-  await panel.getByRole("radio", { name: /^Each person chooses/ }).click();
+  await panel.getByRole("radio", { name: /^As each person and their program/ }).click();
   await panel.getByRole("radio", { name: "Only read" }).click();
+  await expect.poll(async () => (await rule(request)).effective.value).toEqual(["read", "everyone", "agent:all"]);
+  await expect(panel.getByRole("group", { name: "When people are asked" })).toHaveCount(0);
+  await expect(cannot).toBeVisible();
+  await terminal.click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(opened);
+  await expect(cannot).toHaveCount(0);
   await panel.getByRole("switch", { name: /^May be started from the web/ }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "remote"]);
-  await panel.getByRole("checkbox", { name: "Antigravity" }).click();
+  await panel.getByRole("radio", { name: "Chosen programs" }).click();
+  await expect(panel.getByRole("status")).toHaveText("Choose at least one program. Nothing has changed yet.");
+  expect((await rule(request)).effective.value).toContain("agent:all");
+  await panel.getByRole("checkbox", { name: "Claude Code" }).click();
   await expect
     .poll(async () => (await rule(request)).effective.value)
-    .toEqual(["read", "everyone", "agent:codex", "agent:claude", "remote"]);
+    .toEqual(["read", "everyone", "agent:claude", "changes", "outside", "remote"]);
   // A choice that names nobody yet is not saved: it would be the same as off.
   await panel.getByRole("radio", { name: "Chosen groups and departments" }).click();
   await expect(panel.getByRole("status")).toHaveText(
@@ -178,8 +190,9 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   page,
   request,
 }) => {
-  const rights = [...opened, "changes", "outside", "remote"];
-  await setRule(request, rights);
+  // A version nobody tried says nothing to whoever runs it as in their terminal. Held to a folder it does.
+  const rights = [...opened, "remote", "always"];
+  await setRule(request, [...opened, "remote"]);
   const computer = await Computer.connect(request, undefined, {
     changes: true,
     outside: true,
@@ -189,6 +202,10 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   await computer.allow({ remote: true });
   await computer.seen();
   await page.goto("/#/agent/models");
+  await expect(program(page)).toContainText("As in my own terminal");
+  await expect(program(page).getByRole("note")).toHaveCount(0);
+  await setRule(request, rights);
+  await page.reload();
   await expect(program(page).getByRole("note")).toHaveText(
     "Codex 1.2.3 is new to this app. It only reads until your administrator allows this version.",
   );
@@ -197,7 +214,7 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   const version = rulePanel(page)
     .getByRole("group", { name: "Versions people use" })
     .getByRole("listitem", { name: "Codex 1.2.3" });
-  await expect(version).toContainText("New: only reads until you allow it · 1 computer");
+  await expect(version).toContainText("New: held to a folder, it only reads until you allow it · 1 computer");
   await version.getByRole("button", { name: "Allow" }).click();
   await expect(version).toContainText("Allowed · 1 computer");
   // The whole series is allowed, so the next repair of the program is no further decision.
@@ -214,12 +231,20 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   await version.getByRole("button", { name: "Use again" }).click();
   await expect(version).toContainText("Allowed");
   await version.getByRole("button", { name: "Take back" }).click();
-  await expect(version).toContainText("New: only reads until you allow it");
+  await expect(version).toContainText("New: held to a folder, it only reads until you allow it");
   expect((await rule(request)).effective.value).toEqual(rights);
+
+  // Of a program that is never held nobody says that it was tested. It can be stopped like any other.
+  await setRule(request, [...opened, "remote"]);
+  await Computer.connect(request, undefined, { agent: "gemini", version: "0.41.0", changes: true, outside: true });
+  await page.reload();
+  const free = rulePanel(page).getByRole("listitem", { name: "Gemini CLI 0.41.0" });
+  await expect(free.locator("small")).toHaveText("1 computer");
+  await expect(free.getByRole("button")).toHaveText(["Stop"]);
 });
 
 test("a person makes a program their assistant, takes a permission back and removes it", async ({ page, request }) => {
-  await setRule(request, [...opened, "changes", "outside", "remote"]);
+  await setRule(request, [...opened, "remote"]);
   await page.goto("/#/agent/models");
   await expect(settings(page).getByRole("button", { name: "Set up in the desktop app" })).toBeVisible();
 
@@ -258,13 +283,17 @@ test("a person makes a program their assistant, takes a permission back and remo
   await expect.poll(async () => (await connected()).handover).toBe(false);
   await expect(handover).toBeDisabled();
   expect((await capability(request, "copilot.device.update", { id: computer.id, handover: true })).status).toBe(403);
+  // As in the terminal its own settings say when it asks. Held to its folder the person does.
+  await expect(level.locator("option:checked")).toHaveText("As in my own terminal");
+  await expect(program(page)).toContainText("Its own settings decide when it asks you.");
   const asks = program(page).getByRole("combobox", { name: "When it asks me" });
+  await expect(asks).toHaveCount(0);
+  await level.selectOption("Change files in its folder");
+  await expect.poll(async () => (await connected()).outside).toBe(false);
   await expect(asks).toHaveValue("outside");
   await asks.selectOption("Every time");
   await expect.poll(async () => (await connected()).asks).toBe("always");
   expect((await capability(request, "copilot.device.update", { id: computer.id, asks: "outside" })).status).toBe(403);
-  await level.selectOption("Change files in its folder");
-  await expect.poll(async () => (await connected()).outside).toBe(false);
   expect((await capability(request, "copilot.device.update", { id: computer.id, outside: true })).status).toBe(403);
   await level.selectOption("Only read");
   await expect.poll(async () => (await connected()).changes).toBe(false);
@@ -299,7 +328,8 @@ test("a program on the person's computer answers with the chosen model, and asks
   request,
 }) => {
   test.setTimeout(120_000);
-  await setRule(request, [...opened, "changes", "outside", "remote"]);
+  // The organization has every step asked for, so the program is held.
+  await setRule(request, [...opened, "remote", "always"]);
   const computer = await Computer.connect(request);
   await page.goto("/#/copilot");
   // Until it is the person's assistant, the organization's model answers and the composer has nothing to choose.
@@ -392,6 +422,7 @@ test("a program on the person's computer answers with the chosen model, and asks
   expect((await first.told("answer")).allow).toBe(false);
 
   // Asked only where it leaves the sandbox, what stays in the folder goes on, and one yes may hold for the conversation.
+  await setRule(request, [...opened, "remote"]);
   await computer.allow({ asks: "outside" });
   await first.say({ type: "ask", id: "again", kind: "command", title: "npm test" });
   expect((await first.told("answer")).allow).toBe(true);
@@ -432,6 +463,12 @@ test("a program on the person's computer answers with the chosen model, and asks
   const second = await computer.take();
   expect(second.work.choice).toEqual({ model: "stub-small", effort: "medium" });
   expect(second.work.previous).toBe(first.work.run);
+  // From now on it runs as in the terminal: whatever its own settings have it ask, the person is asked here.
+  expect(second.work.terminal).toBe(true);
+  await second.say({ type: "ask", id: "note", kind: "edit", title: "notes.md", detail: "+ nothing" });
+  await expect(ask).toContainText("Codex wants to change files");
+  await ask.getByRole("button", { name: "Allow", exact: true }).click();
+  expect((await second.told("answer")).allow).toBe(true);
   await second.answer("Nothing changed yesterday.");
   await expect(conversation(page).locator(".cp-turn").last()).toContainText("Nothing changed yesterday.");
 

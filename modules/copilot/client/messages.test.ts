@@ -10,7 +10,6 @@ import {
   autonomyLevels,
   delegationRulings,
   deviceActs,
-  deviceAsks,
   deviceProblems,
   deviceReaches,
   failureKinds,
@@ -96,15 +95,15 @@ test("a program on a person's computer has words for every state, question and c
     ...deviceActs.map((kind) => "copilot.device.act." + kind),
     ...deviceReaches.flatMap((reach) => ["copilot.device.reach." + reach, "copilot.device.rule.reach." + reach]),
     ...knownEfforts.map((effort) => "copilot.device.effort." + effort),
-    ...deviceLevels.flatMap((level) => ["copilot.device.level." + level, "copilot.device.rule.level." + level]),
-    ...deviceAsks.flatMap((asks) => [
-      "copilot.device.asks." + asks,
-      `copilot.device.asks.${asks}Hint`,
-      "copilot.device.rule.asks." + asks,
+    ...[...deviceLevels, "terminal"].flatMap((level) => [
+      "copilot.device.level." + level,
+      "copilot.device.rule.level." + level,
     ]),
+    ...["beyond", "always"].flatMap((asks) => ["copilot.device.asks." + asks, `copilot.device.asks.${asks}Hint`]),
+    ...["person", "always"].map((asks) => "copilot.device.rule.asks." + asks),
     "copilot.device.handover",
     "copilot.device.remote",
-    ...["tested", "new", "allowed", "stopped"].map((state) => "copilot.device.versions." + state),
+    ...["tested", "unheld", "allowed", "stopped"].map((state) => "copilot.device.versions." + state),
   ];
   for (const id of ids) {
     const texts = (

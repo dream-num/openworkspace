@@ -401,6 +401,8 @@ export default {
     "Només tu pots fer servir els agents dels teus ordinadors, i únicament com a membre de l’organització.",
   "copilot.device.refused.rule": "La teva organització no permet aquest agent als ordinadors personals.",
   "copilot.device.refused.permission": "La teva organització no permet concedir aquest permís.",
+  "copilot.device.refused.held":
+    "{name} només funciona com al teu propi terminal. Suprimeix-lo si no vols que sigui així.",
   "copilot.device.refused.unknown": "Aquest agent ja no està connectat.",
   "copilot.device.refused.there": "Aquest permís només es pot concedir al mateix ordinador.",
   "copilot.device.refused.choice": "L’agent no ofereix aquest model, aquest esforç o aquesta velocitat.",

@@ -370,6 +370,7 @@ export default {
     "أنت وحدك من يمكنه استخدام الوكلاء على أجهزة الكمبيوتر لديك، وفقط بصفتك عضوًا في المؤسسة.",
   "copilot.device.refused.rule": "لا تسمح مؤسستك بهذا الوكيل على أجهزة الكمبيوتر الشخصية.",
   "copilot.device.refused.permission": "لا تسمح مؤسستك بهذا الإذن.",
+  "copilot.device.refused.held": "لا يعمل {name} إلا كما في الطرفية الخاصة بك. أزله إذا كنت لا تريد ذلك.",
   "copilot.device.refused.unknown": "لم يعد هذا الوكيل مرتبطًا.",
   "copilot.device.refused.there": "لا يمكن السماح بذلك إلا على الكمبيوتر نفسه.",
   "copilot.device.refused.choice": "لا يوفر الوكيل هذا النموذج أو مستوى الاستدلال أو السرعة.",

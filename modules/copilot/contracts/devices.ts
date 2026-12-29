@@ -21,14 +21,47 @@ import type { TimeAsk } from "./time.ts";
  *   (`DeviceVersionRule`).
  */
 
-/** The programs the client can talk to. */
-export const deviceAgents = ["codex", "claude", "antigravity"] as const;
+/**
+ * The programs the client can talk to. How each is found and started is built into the client (`Kind` of `ows-harness`,
+ * in the same order), so that nobody fills in a command. A person is offered the ones that are on their computer.
+ */
+export const deviceAgents = [
+  "codex",
+  "claude",
+  "antigravity",
+  "gemini",
+  "copilot",
+  "cursor",
+  "opencode",
+  "qwen",
+  "kimi",
+  "codebuddy",
+  "grok",
+  "goose",
+  "droid",
+  "kiro",
+  "kilo",
+] as const;
 export type DeviceAgent = (typeof deviceAgents)[number];
 export const deviceAgentNames: Record<DeviceAgent, string> = {
   codex: "Codex",
   claude: "Claude Code",
   antigravity: "Antigravity",
+  gemini: "Gemini CLI",
+  copilot: "GitHub Copilot",
+  cursor: "Cursor",
+  opencode: "OpenCode",
+  qwen: "Qwen Code",
+  kimi: "Kimi Code",
+  codebuddy: "CodeBuddy",
+  grok: "Grok",
+  goose: "goose",
+  droid: "Droid",
+  kiro: "Kiro",
+  kilo: "Kilo Code",
 };
+/** The ones that can be held to reading or to one folder. Any other runs as in its person's own terminal, or not at all. */
+export const heldAgents: readonly DeviceAgent[] = ["codex", "claude", "antigravity"];
 
 /** The setting that opens it, for the organization. An empty list is off. */
 export const DEVICE_RULE = "copilot.devices.rule";
@@ -37,16 +70,18 @@ export const deviceReaches = ["text", "read", "full"] as const;
 export type DeviceReach = (typeof deviceReaches)[number];
 
 /**
- * When the person is asked. `outside`: before a command that leaves the program's sandbox and before anything beyond its
- * folder. What stays in the folder runs without a question. `always`: before each change and each command.
+ * When the person is asked by a program that is held to its folder. `outside`: before anything beyond the folder. What
+ * stays in it runs without a question. `always`: before each change and each command. A program that runs as in its
+ * person's own terminal asks by its own settings, and not by this.
  */
 export const deviceAsks = ["outside", "always"] as const;
 export type DeviceAsks = (typeof deviceAsks)[number];
 
 /**
- * What an administrator said about versions of a program. A client knows which ones it was tested with, and holds any
- * other to reading, or does not use it where it cannot hold it to that. `allow` lets such a version do what a tested
- * one may, once the client's own look at it passes. Otherwise it is stopped, whether it was tested or not.
+ * What an administrator said about versions of a program. A client knows with which ones it can hold a program to its
+ * folder, and holds any other to reading, or does not use it where it cannot hold it to that. `allow` lets such a
+ * version do what a tested one may, once the client's own look at it passes. Otherwise it is stopped, whether it was
+ * tested or not. What runs as in its person's own terminal is not held, so it runs in every version that is not stopped.
  */
 export interface DeviceVersionRule {
   agent: DeviceAgent;
@@ -78,12 +113,17 @@ export interface DeviceRule {
   everyone: boolean;
   groups: string[];
   departments: string[];
+  /** Every program that the client can talk to, now and later. Otherwise the ones in `agents`. */
+  everyAgent: boolean;
   agents: DeviceAgent[];
   changes: boolean;
-  /** Includes `changes`: a program that may leave its sandbox may change files as well. */
+  /** As in the person's own terminal. Includes `changes`. */
   outside: boolean;
   remote: boolean;
-  /** `always` is for everybody. Otherwise each person chooses. */
+  /**
+   * `always` is for everybody: each command and each change is asked for, so every program is held in its sandbox and
+   * none runs by its own settings. Otherwise each person chooses.
+   */
   asks: DeviceAsks;
   versions: DeviceVersionRule[];
 }
@@ -98,17 +138,19 @@ export function readDeviceRule(list: readonly string[]): DeviceRule | undefined 
     ),
   ];
   const reach = deviceReaches.find((entry) => list.includes(entry));
-  const agents = deviceAgents.filter((entry) => list.includes("agent:" + entry));
+  const everyAgent = list.includes("agent:all");
+  const agents = everyAgent ? [] : deviceAgents.filter((entry) => list.includes("agent:" + entry));
   const everyone = list.includes("everyone");
   const groups = everyone ? [] : after("group:");
   const departments = everyone ? [] : after("department:");
-  if (!reach || !agents.length || (!everyone && !groups.length && !departments.length)) return;
+  if (!reach || (!everyAgent && !agents.length) || (!everyone && !groups.length && !departments.length)) return;
   const outside = list.includes("outside");
   return {
     reach,
     everyone,
     groups,
     departments,
+    everyAgent,
     agents,
     changes: outside || list.includes("changes"),
     outside,
@@ -129,13 +171,22 @@ export const writeDeviceRule = (rule: DeviceRule): string[] => [
   ...(rule.everyone
     ? ["everyone"]
     : [...rule.groups.map((id) => "group:" + id), ...rule.departments.map((id) => "department:" + id)]),
-  ...rule.agents.map((id) => "agent:" + id),
+  ...(rule.everyAgent ? ["agent:all"] : rule.agents.map((id) => "agent:" + id)),
   ...(rule.changes ? ["changes"] : []),
   ...(rule.outside ? ["outside"] : []),
   ...(rule.remote ? ["remote"] : []),
   ...(rule.asks === "always" ? ["always"] : []),
   ...rule.versions.map(({ agent, version, allow }) => `${allow ? "allowed" : "stopped"}:${agent}:${version}`),
 ];
+
+/** Whether programs may run as in their person's own terminal: allowed, and not asked for each step by the organization. */
+export const allowsTerminal = ({ outside, asks }: Pick<DeviceRule, "outside" | "asks">): boolean =>
+  outside && asks !== "always";
+/** The programs a rule allows. One that cannot be held is among them only where programs may run as in the terminal. */
+export const agentsOf = (rule: DeviceRule): DeviceAgent[] =>
+  deviceAgents.filter(
+    (id) => (rule.everyAgent || rule.agents.includes(id)) && (allowsTerminal(rule) || heldAgents.includes(id)),
+  );
 
 /** What the administrator's rule allows this person. Absent when it is off for them. */
 export interface DeviceAllowance {
@@ -144,8 +195,9 @@ export interface DeviceAllowance {
   /** Whether a program may change files in the folder its person chose. Otherwise it only reads. */
   changes: boolean;
   /**
-   * Whether a program may run a command outside its sandbox, as `git push` or `gh issue create`: with the network and
-   * what the computer is signed in to. Its person is asked, unless they allowed that very command for the conversation.
+   * Whether a program may run as in its person's own terminal: with its own settings, sign-ins, MCP servers and skills,
+   * and with the network and what the computer is signed in to. What it asks for is by its own settings. Where `asks` is
+   * `always` it is held in its sandbox instead and asks before each command that leaves it, as `git push`.
    */
   outside: boolean;
   /** Whether a person may let turns start from the web, a phone or another computer. */
@@ -198,6 +250,8 @@ export interface DeviceView {
   remote: boolean;
   handover: boolean;
   asks: DeviceAsks;
+  /** It runs as in its person's own terminal, by its own settings. `asks` says nothing then. */
+  terminal?: true;
   /** The source of the person's assistant. */
   main: boolean;
   models: DeviceModel[];
@@ -208,7 +262,7 @@ export interface DeviceView {
   refused?: true;
   /** The administrator stopped this version. It works again with another one. */
   stopped?: true;
-  /** Its client was not tested with this version and nobody allowed it, so it only reads at the most. */
+  /** It is held to its folder, its client was not tested with this version and nobody allowed it: it only reads at the most. */
   untested?: true;
   seenAt?: number;
   createdAt: number;
@@ -276,7 +330,7 @@ export interface DeviceVersion {
   agent: DeviceAgent;
   version: string;
   computers: number;
-  /** At least one of their clients was not tested with it. */
+  /** At least one of their clients does not know how to hold it to a folder. */
   untested?: true;
 }
 export interface DeviceVersions {
@@ -363,6 +417,8 @@ export interface DeviceSeenAnswer {
   /** Ids of the turns that wait for it. */
   tasks: string[];
   refused?: true;
+  /** The program runs as in its person's own terminal, so nothing has to be tried of what holds it. */
+  terminal?: true;
   /** What the administrator says about versions now. The client looks at its program again when that changed. */
   versions?: DeviceVersionRule[];
 }
@@ -398,6 +454,11 @@ export interface DeviceWork {
   changes: boolean;
   /** Whether it may ask to run a command outside its sandbox. Each is asked with `outside` in its `ask`. */
   outside: boolean;
+  /**
+   * It runs as in its person's own terminal, whatever `changes` and `outside` say. What it asks for by its own settings
+   * comes as `ask`, and a command always with `outside`, since no sandbox of the client's holds it.
+   */
+  terminal?: true;
 }
 
 /** From the computer to the server, in the order it happened. Every `id` is the client's own and names one thing. */

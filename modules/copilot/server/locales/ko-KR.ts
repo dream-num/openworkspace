@@ -377,6 +377,7 @@ export default {
   "copilot.device.refused.person": "내 컴퓨터의 에이전트는 조직의 구성원인 본인만 사용할 수 있습니다.",
   "copilot.device.refused.rule": "조직에서 개인 컴퓨터의 이 에이전트를 허용하지 않습니다.",
   "copilot.device.refused.permission": "조직에서 이 권한을 허용하지 않습니다.",
+  "copilot.device.refused.held": "{name}은(는) 내 터미널에서와 같은 방식으로만 작동합니다. 원하지 않으면 제거하세요.",
   "copilot.device.refused.unknown": "이 에이전트는 더 이상 연결되어 있지 않습니다.",
   "copilot.device.refused.there": "이 권한은 해당 컴퓨터에서만 허용할 수 있습니다.",
   "copilot.device.refused.choice": "에이전트에서 선택한 모델, 추론 강도 또는 속도를 제공하지 않습니다.",
