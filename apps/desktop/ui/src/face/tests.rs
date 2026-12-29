@@ -124,10 +124,9 @@ fn frames_are_the_pages() {
         let still = film["still"] == true;
         let mut animator = Animator::default();
         for (at, theirs) in film["shown"].as_array().unwrap().iter().enumerate() {
-            let turns = film["turns"].as_array().unwrap().iter();
+            let mut turns = film["turns"].as_array().unwrap().iter();
             let turn = turns
-                .filter(|turn| turn["from"].as_u64().unwrap() <= at as u64)
-                .next_back()
+                .rfind(|turn| turn["from"].as_u64().unwrap() <= at as u64)
                 .unwrap();
             let state = State::of(turn["state"].as_str().unwrap());
             let happy = turn["mood"] == "happy";
