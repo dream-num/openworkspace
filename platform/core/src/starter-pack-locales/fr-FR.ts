@@ -1492,14 +1492,14 @@ export default {
   "healthcare-clinic.decision.service": "Gants · Livraison d’un deuxième carton",
   "healthcare-clinic.decision.terms":
     "Le devis couvre l’envoi séparé du deuxième carton si les six boîtes ne sont pas acceptées à temps.",
-  "healthcare-clinic.portfolio.inbox": "Équipe de réception",
-  "healthcare-clinic.portfolio.blocked.title": "Aile ouest · Réservations de chambres conflictuelles",
+  "healthcare-clinic.portfolio.inbox": "Accueil des consultations",
+  "healthcare-clinic.portfolio.blocked.title": "Aile ouest · Double réservation d’une salle de consultation",
   "healthcare-clinic.portfolio.blocked.update":
-    "Deux équipes ont réservé la salle 5 pour le même matin. La salle 8 est fermée pour réparations.",
+    "Deux équipes ont réservé la salle 5 pour la même matinée. La salle 8 est fermée pour travaux.",
   "healthcare-clinic.portfolio.blocked.reply":
     "La salle 3 est libre à partir de 10 h. L’accueil peut-il confirmer les nouveaux créneaux avant l’envoi des rappels ?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Signaler la double réservation",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmez la salle de remplacement",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmer la salle de remplacement",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publier le planning révisé",
   "healthcare-clinic.portfolio.trial.title": "Accueil · Tester de nouvelles signalisations",
   "healthcare-clinic.portfolio.trial.update":
@@ -1529,13 +1529,13 @@ export default {
   "education-training.decision.terms":
     "Le tuteur du soir supervisera deux postes de travail et notera le même exercice. Annulez si les deux étudiants peuvent changer de groupe.",
   "education-training.portfolio.inbox": "Coordination pédagogique",
-  "education-training.portfolio.blocked.title": "Trimestre de printemps · Revues de projets",
+  "education-training.portfolio.blocked.title": "Promotion de printemps · Soutenances de projets",
   "education-training.portfolio.blocked.update":
-    "Nous avons 24 équipes et 20 rendez-vous de révision. Les quatre dernières équipes partagent un mentor.",
+    "Nous avons 24 équipes pour 20 créneaux de soutenance. Les quatre dernières équipes ont le même encadrant.",
   "education-training.portfolio.blocked.reply":
-    "Un deuxième jury peut débuter à deux heures. Pouvons-nous emprunter une salle avec un projecteur ?",
-  "education-training.portfolio.blocked.steps.0": "Compter les rendez-vous d'examen disponibles",
-  "education-training.portfolio.blocked.steps.1": "Réservez une deuxième chambre",
+    "Un deuxième jury est disponible à partir de 14 h. Peut-on emprunter une salle équipée d’un projecteur ?",
+  "education-training.portfolio.blocked.steps.0": "Compter les créneaux de soutenance disponibles",
+  "education-training.portfolio.blocked.steps.1": "Réserver une deuxième salle de soutenance",
   "education-training.portfolio.blocked.steps.2": "Informer les 24 équipes",
   "education-training.portfolio.trial.title": "Cours d'écriture · Feedback par les pairs",
   "education-training.portfolio.trial.update":

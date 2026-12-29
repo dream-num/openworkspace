@@ -1464,14 +1464,14 @@ export default {
   "healthcare-clinic.decision.service": "Găng tay · Giao riêng thùng thứ hai",
   "healthcare-clinic.decision.terms":
     "Báo giá gồm chi phí giao riêng thùng thứ hai nếu không thể nghiệm thu sáu hộp trước hạn.",
-  "healthcare-clinic.portfolio.inbox": "Đội ngũ lễ tân",
-  "healthcare-clinic.portfolio.blocked.title": "Cánh Tây · Xung đột đặt phòng",
+  "healthcare-clinic.portfolio.inbox": "Bộ phận tiếp đón của phòng khám",
+  "healthcare-clinic.portfolio.blocked.title": "Khu phía tây · Trùng lịch phòng khám",
   "healthcare-clinic.portfolio.blocked.update":
-    "Hai đội đặt phòng 5 trong cùng một buổi sáng. Phòng 8 đóng cửa để sửa chữa.",
+    "Hai nhóm đã đặt phòng khám số 5 vào cùng một buổi sáng. Phòng khám số 8 đang đóng cửa để sửa chữa.",
   "healthcare-clinic.portfolio.blocked.reply":
     "Phòng khám số 3 còn trống sau 10 giờ. Bộ phận tiếp đón có thể xác nhận lịch mới trước khi gửi lời nhắc không?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Gắn cờ đặt phòng đôi",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Xác nhận phòng thay thế",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Xác nhận phòng khám thay thế",
   "healthcare-clinic.portfolio.blocked.steps.2": "Công bố lịch trình sửa đổi",
   "healthcare-clinic.portfolio.trial.title": "Lễ tân · Kiểm tra bảng hiệu mới",
   "healthcare-clinic.portfolio.trial.update":
@@ -1501,13 +1501,13 @@ export default {
   "education-training.decision.terms":
     "Gia sư buổi tối sẽ giám sát hai máy trạm và chấm điểm cùng một bài tập. Hủy bỏ nếu cả hai học sinh có thể thay đổi nhóm.",
   "education-training.portfolio.inbox": "Phối hợp giảng dạy",
-  "education-training.portfolio.blocked.title": "Học kỳ mùa xuân · Đánh giá dự án",
+  "education-training.portfolio.blocked.title": "Lớp mùa xuân · Bảo vệ đồ án",
   "education-training.portfolio.blocked.update":
-    "Chúng tôi có 24 đội và 20 cuộc hẹn xem xét. Bốn đội cuối cùng có chung một cố vấn.",
+    "Có 24 nhóm nhưng chỉ có 20 khung giờ bảo vệ. Bốn nhóm cuối có cùng giảng viên hướng dẫn.",
   "education-training.portfolio.blocked.reply":
-    "Bồi thẩm đoàn thứ hai có thể bắt đầu lúc hai giờ. Chúng tôi có thể mượn một phòng có máy chiếu được không?",
-  "education-training.portfolio.blocked.steps.0": "Đếm các cuộc hẹn xem xét có sẵn",
-  "education-training.portfolio.blocked.steps.1": "Đặt phòng thứ hai",
+    "Hội đồng thứ hai có thể bắt đầu lúc 2 giờ chiều. Chúng ta có thể mượn một phòng học có máy chiếu không?",
+  "education-training.portfolio.blocked.steps.0": "Đếm số khung giờ bảo vệ còn trống",
+  "education-training.portfolio.blocked.steps.1": "Đặt thêm một phòng bảo vệ đồ án",
   "education-training.portfolio.blocked.steps.2": "Thông báo cho tất cả 24 đội",
   "education-training.portfolio.trial.title": "Khóa học viết · Phản hồi ngang hàng",
   "education-training.portfolio.trial.update":

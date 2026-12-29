@@ -1479,14 +1479,14 @@ export default {
   "healthcare-clinic.decision.service": "Handschuhe · Nachlieferung eines zweiten Kartons",
   "healthcare-clinic.decision.terms":
     "Das Angebot umfasst den separaten Versand des zweiten Kartons, falls wir die sechs Packungen nicht rechtzeitig annehmen können.",
-  "healthcare-clinic.portfolio.inbox": "Empfangsteam",
-  "healthcare-clinic.portfolio.blocked.title": "Westflügel · Widersprüchliche Zimmerbuchungen",
+  "healthcare-clinic.portfolio.inbox": "Praxisempfang",
+  "healthcare-clinic.portfolio.blocked.title": "Westflügel · Behandlungsraum doppelt belegt",
   "healthcare-clinic.portfolio.blocked.update":
-    "Zwei Teams buchten für denselben Morgen Raum 5. Raum 8 ist wegen Reparaturarbeiten geschlossen.",
+    "Zwei Teams haben Behandlungsraum 5 für denselben Vormittag gebucht. Raum 8 ist wegen Reparaturarbeiten gesperrt.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Raum 3 ist ab 10 Uhr frei. Kann der Empfang die geänderten Termine bestätigen, bevor die Erinnerungen verschickt werden?",
+    "Raum 3 ist ab 10 Uhr frei. Kann der Empfang die neuen Termine bestätigen, bevor die Erinnerungen verschickt werden?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Markieren Sie die Doppelbuchung",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Bestätigen Sie den Ersatzraum",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Ersatzraum bestätigen",
   "healthcare-clinic.portfolio.blocked.steps.2": "Veröffentlichen Sie den überarbeiteten Zeitplan",
   "healthcare-clinic.portfolio.trial.title": "Empfang · Testen neuer Schilder",
   "healthcare-clinic.portfolio.trial.update":
@@ -1516,13 +1516,13 @@ export default {
   "education-training.decision.terms":
     "Der Abendtutor betreut zwei Arbeitsplätze und benotet die gleiche Übung. Abbrechen, wenn beide Schüler die Gruppe wechseln können.",
   "education-training.portfolio.inbox": "Unterrichtskoordination",
-  "education-training.portfolio.blocked.title": "Frühjahrssemester · Projektrezensionen",
+  "education-training.portfolio.blocked.title": "Frühjahrskurs · Abschlusspräsentationen",
   "education-training.portfolio.blocked.update":
-    "Wir haben 24 Teams und 20 Review-Termine. Die letzten vier Teams teilen sich einen Mentor.",
+    "Für 24 Teams stehen 20 Präsentationstermine zur Verfügung. Die letzten vier Teams haben dieselbe Betreuungsperson.",
   "education-training.portfolio.blocked.reply":
-    "Eine zweite Jury kann um zwei beginnen. Können wir uns einen Raum mit Projektor ausleihen?",
-  "education-training.portfolio.blocked.steps.0": "Zählen Sie die verfügbaren Überprüfungstermine",
-  "education-training.portfolio.blocked.steps.1": "Reservieren Sie ein zweites Zimmer",
+    "Eine zweite Prüfungskommission kann um 14 Uhr beginnen. Können wir dafür einen Raum mit Beamer nutzen?",
+  "education-training.portfolio.blocked.steps.0": "Verfügbare Prüfungstermine zählen",
+  "education-training.portfolio.blocked.steps.1": "Einen zweiten Präsentationsraum reservieren",
   "education-training.portfolio.blocked.steps.2": "Benachrichtigen Sie alle 24 Teams",
   "education-training.portfolio.trial.title": "Schreibkurs · Peer-Feedback",
   "education-training.portfolio.trial.update":

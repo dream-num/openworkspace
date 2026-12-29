@@ -1437,14 +1437,14 @@ export default {
   "healthcare-clinic.decision.service": "دستکش · ارسال جداگانه کارتن دوم",
   "healthcare-clinic.decision.terms":
     "اگر نتوانیم شش بسته را تا مهلت تعیین‌شده بپذیریم، هزینه ارسال جداگانه کارتن دوم در پیشنهاد لحاظ شده است.",
-  "healthcare-clinic.portfolio.inbox": "تیم پذیرش",
-  "healthcare-clinic.portfolio.blocked.title": "بال غربی · رزرو اتاق های متناقض",
+  "healthcare-clinic.portfolio.inbox": "پذیرش درمانگاه",
+  "healthcare-clinic.portfolio.blocked.title": "بخش غربی · تداخل رزرو اتاق معاینه",
   "healthcare-clinic.portfolio.blocked.update":
-    "دو تیم اتاق 5 را برای همان صبح رزرو کردند. اتاق 8 برای تعمیر بسته است.",
+    "دو گروه اتاق معاینه ۵ را برای صبح یک روز رزرو کرده‌اند. اتاق معاینه ۸ به دلیل تعمیرات بسته است.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "اتاق معاینه ۳ بعد از ساعت ۱۰ در دسترس است. آیا پذیرش می‌تواند پیش از ارسال یادآوری، زمان‌های جدید را تأیید کند؟",
+    "اتاق معاینه ۳ بعد از ساعت ۱۰ آزاد است. آیا پذیرش می‌تواند پیش از ارسال یادآوری‌ها زمان‌های جدید را تأیید کند؟",
   "healthcare-clinic.portfolio.blocked.steps.0": "رزرو دوبل را علامت گذاری کنید",
-  "healthcare-clinic.portfolio.blocked.steps.1": "اتاق تعویض را تایید کنید",
+  "healthcare-clinic.portfolio.blocked.steps.1": "تأیید اتاق معاینه جایگزین",
   "healthcare-clinic.portfolio.blocked.steps.2": "برنامه زمانبندی اصلاح شده را منتشر کنید",
   "healthcare-clinic.portfolio.trial.title": "پذیرش · تست علائم جدید",
   "healthcare-clinic.portfolio.trial.update":
@@ -1474,12 +1474,13 @@ export default {
   "education-training.decision.terms":
     "معلم شبانه بر دو ایستگاه کاری نظارت خواهد کرد و همان تمرین را درجه بندی می کند. اگر هر دو دانش‌آموز بتوانند گروه را تغییر دهند لغو کنید.",
   "education-training.portfolio.inbox": "هماهنگی تدریس",
-  "education-training.portfolio.blocked.title": "ترم بهار · بررسی پروژه",
-  "education-training.portfolio.blocked.update": "ما 24 تیم و 20 انتصاب بررسی داریم. چهار تیم آخر یک مربی مشترک دارند.",
+  "education-training.portfolio.blocked.title": "دوره بهار · دفاع از پروژه‌ها",
+  "education-training.portfolio.blocked.update":
+    "برای ۲۴ گروه فقط ۲۰ نوبت دفاع داریم. چهار گروه آخر یک استاد راهنمای مشترک دارند.",
   "education-training.portfolio.blocked.reply":
-    "هیئت منصفه دوم می تواند از دو شروع شود. آیا می توانیم یک اتاق با پروژکتور قرض بگیریم؟",
-  "education-training.portfolio.blocked.steps.0": "تعداد قرارهای بازبینی موجود",
-  "education-training.portfolio.blocked.steps.1": "اتاق دوم را رزرو کنید",
+    "گروه دوم داوران می‌تواند از ساعت دو بعدازظهر شروع کند. می‌توانیم کلاسی با ویدئوپروژکتور بگیریم؟",
+  "education-training.portfolio.blocked.steps.0": "شمارش نوبت‌های آزاد دفاع",
+  "education-training.portfolio.blocked.steps.1": "رزرو دومین کلاس برای دفاع",
   "education-training.portfolio.blocked.steps.2": "به تمام 24 تیم اطلاع دهید",
   "education-training.portfolio.trial.title": "دوره نویسندگی · بازخورد همتایان",
   "education-training.portfolio.trial.update":

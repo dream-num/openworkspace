@@ -1411,14 +1411,14 @@ export default {
   "healthcare-clinic.decision.service": "手袋 · 2ケース目の追加配送",
   "healthcare-clinic.decision.terms":
     "締め切りまでに6箱を検収できなかった場合に、2ケース目を別送するための見積もりです。",
-  "healthcare-clinic.portfolio.inbox": "受付チーム",
-  "healthcare-clinic.portfolio.blocked.title": "西棟・予約が重複している部屋",
+  "healthcare-clinic.portfolio.inbox": "外来受付チーム",
+  "healthcare-clinic.portfolio.blocked.title": "西棟 · 診察室の予約重複",
   "healthcare-clinic.portfolio.blocked.update":
-    "2 つのチームが同じ午前中にルーム 5 を予約しました。 8号室は改修のため閉鎖しております。",
+    "同じ日の午前中に2チームが第5診察室を予約しています。第8診察室は修理中で使えません。",
   "healthcare-clinic.portfolio.blocked.reply":
-    "第3診察室は10時以降なら空いています。リマインダーを送る前に、受付で変更後の時間帯を確認してもらえますか？",
+    "第3診察室は10時以降なら空いています。リマインダーを送る前に、受付で変更後の時間枠を確認できますか？",
   "healthcare-clinic.portfolio.blocked.steps.0": "ダブルブッキングにフラグを立てる",
-  "healthcare-clinic.portfolio.blocked.steps.1": "代替室の確認",
+  "healthcare-clinic.portfolio.blocked.steps.1": "代わりの診察室を確定する",
   "healthcare-clinic.portfolio.blocked.steps.2": "修正後のスケジュールを公開します",
   "healthcare-clinic.portfolio.trial.title": "受付・新看板のテスト",
   "healthcare-clinic.portfolio.trial.update":
@@ -1448,13 +1448,13 @@ export default {
   "education-training.decision.terms":
     "夜の家庭教師は 2 つのワークステーションを監督し、同じ演習を採点します。両方の生徒がグループを変更できる場合はキャンセルしてください。",
   "education-training.portfolio.inbox": "指導調整",
-  "education-training.portfolio.blocked.title": "春学期・プロジェクトレビュー",
+  "education-training.portfolio.blocked.title": "春期クラス · 最終発表会",
   "education-training.portfolio.blocked.update":
-    "24 チームと 20 件のレビュー予約があります。最後の 4 チームはメンターを共有します。",
+    "24チームに対して発表枠は20枠です。残りの4チームは担当の指導教員が同じです。",
   "education-training.portfolio.blocked.reply":
-    "2 番目の陪審は 2 時に開始できます。プロジェクターのある部屋を借りられますか？",
-  "education-training.portfolio.blocked.steps.0": "利用可能なレビュー予約を数える",
-  "education-training.portfolio.blocked.steps.1": "2 番目の部屋を予約する",
+    "もう一組の審査員は午後2時から対応できます。プロジェクターのある教室を借りられますか？",
+  "education-training.portfolio.blocked.steps.0": "審査員が対応できる発表枠を数える",
+  "education-training.portfolio.blocked.steps.1": "2つ目の発表会場を予約する",
   "education-training.portfolio.blocked.steps.2": "全24チームに通知",
   "education-training.portfolio.trial.title": "ライティングコース・ピアフィードバック",
   "education-training.portfolio.trial.update":

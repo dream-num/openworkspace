@@ -1475,14 +1475,14 @@ export default {
   "healthcare-clinic.decision.service": "Перчатки · Доставка второго короба",
   "healthcare-clinic.decision.terms":
     "Цена включает отдельную доставку второго короба, если до конца срока мы не сможем принять шесть упаковок.",
-  "healthcare-clinic.portfolio.inbox": "Приемная команда",
-  "healthcare-clinic.portfolio.blocked.title": "Западное крыло · Противоречивые бронирования номеров",
+  "healthcare-clinic.portfolio.inbox": "Регистратура поликлиники",
+  "healthcare-clinic.portfolio.blocked.title": "Западное крыло · Двойное бронирование кабинета",
   "healthcare-clinic.portfolio.blocked.update":
-    "Две команды забронировали номер 5 на одно и то же утро. Комната 8 закрыта на ремонт.",
+    "Две бригады забронировали кабинет 5 на одно и то же утро. Кабинет 8 закрыт на ремонт.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Кабинет 3 свободен после 10:00. Может ли регистратура подтвердить новое расписание до отправки напоминаний?",
+    "Кабинет 3 свободен после 10 часов. Сможет ли регистратура подтвердить новое расписание до отправки напоминаний?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Пометить двойное бронирование",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Подтвердите замену комнаты",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Подтвердить замену кабинета",
   "healthcare-clinic.portfolio.blocked.steps.2": "Опубликуйте обновленное расписание",
   "healthcare-clinic.portfolio.trial.title": "Рецепция · Тестирование новых вывесок",
   "healthcare-clinic.portfolio.trial.update":
@@ -1512,13 +1512,13 @@ export default {
   "education-training.decision.terms":
     "Вечерний преподаватель будет контролировать два рабочих места и оценивать одно и то же упражнение. Отмените, если оба ученика могут менять группы.",
   "education-training.portfolio.inbox": "Координация преподавания",
-  "education-training.portfolio.blocked.title": "Весенний семестр · Обзоры проектов",
+  "education-training.portfolio.blocked.title": "Весенняя группа · Защита проектов",
   "education-training.portfolio.blocked.update":
-    "У нас 24 команды и 20 обзорных встреч. Последние четыре команды имеют одного наставника.",
+    "На 24 команды выделено только 20 интервалов для защиты. У последних четырёх команд один руководитель.",
   "education-training.portfolio.blocked.reply":
-    "Второе жюри может начаться в составе двух человек. Можем ли мы одолжить комнату с проектором?",
-  "education-training.portfolio.blocked.steps.0": "Подсчитайте доступные встречи для проверки",
-  "education-training.portfolio.blocked.steps.1": "Забронировать второй номер",
+    "Вторая комиссия может начать работу в 14:00. Можно ли взять аудиторию с проектором?",
+  "education-training.portfolio.blocked.steps.0": "Подсчитать доступные интервалы для защиты",
+  "education-training.portfolio.blocked.steps.1": "Забронировать вторую аудиторию для защиты",
   "education-training.portfolio.blocked.steps.2": "Уведомить все 24 команды",
   "education-training.portfolio.trial.title": "Курс письма · Обратная связь",
   "education-training.portfolio.trial.update":

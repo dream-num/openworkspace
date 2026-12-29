@@ -1470,14 +1470,14 @@ export default {
   "healthcare-clinic.decision.service": "Rękawiczki · Dostawa drugiego kartonu",
   "healthcare-clinic.decision.terms":
     "Wycena obejmuje oddzielną dostawę drugiego kartonu, jeśli nie zdołamy na czas przyjąć sześciu opakowań.",
-  "healthcare-clinic.portfolio.inbox": "Zespół recepcyjny",
-  "healthcare-clinic.portfolio.blocked.title": "Skrzydło zachodnie · Sprzeczne rezerwacje pokoi",
+  "healthcare-clinic.portfolio.inbox": "Rejestracja przychodni",
+  "healthcare-clinic.portfolio.blocked.title": "Skrzydło zachodnie · Podwójna rezerwacja gabinetu",
   "healthcare-clinic.portfolio.blocked.update":
-    "Dwa zespoły zarezerwowały pokój 5 tego samego ranka. Pokój nr 8 jest zamknięty z powodu remontu.",
+    "Dwa zespoły zarezerwowały gabinet nr 5 na ten sam poranek. Gabinet nr 8 jest zamknięty z powodu remontu.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Gabinet 3 jest wolny po 10:00. Czy recepcja może potwierdzić nowe terminy przed wysłaniem przypomnień?",
+    "Gabinet nr 3 jest wolny po godzinie 10. Czy rejestracja może potwierdzić nowe terminy przed wysłaniem przypomnień?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Oznacz podwójną rezerwację",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Potwierdź pokój zastępczy",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Potwierdzić gabinet zastępczy",
   "healthcare-clinic.portfolio.blocked.steps.2": "Opublikuj poprawiony harmonogram",
   "healthcare-clinic.portfolio.trial.title": "Recepcja · Testowanie nowych znaków",
   "healthcare-clinic.portfolio.trial.update":
@@ -1507,13 +1507,13 @@ export default {
   "education-training.decision.terms":
     "Opiekun wieczorowy będzie nadzorował dwa stanowiska pracy i oceniał to samo ćwiczenie. Anuluj, jeśli obaj uczniowie mogą zmienić grupę.",
   "education-training.portfolio.inbox": "Koordynacja nauczania",
-  "education-training.portfolio.blocked.title": "Semestr wiosenny · Przeglądy projektów",
+  "education-training.portfolio.blocked.title": "Grupa wiosenna · Obrony projektów",
   "education-training.portfolio.blocked.update":
-    "Mamy 24 zespoły i 20 spotkań kontrolnych. Ostatnie cztery drużyny mają wspólnego mentora.",
+    "Mamy 24 zespoły i tylko 20 terminów obrony. Ostatnie cztery zespoły mają tego samego opiekuna.",
   "education-training.portfolio.blocked.reply":
-    "Drugie posiedzenie ławy przysięgłych może rozpocząć się o drugiej. Czy możemy wypożyczyć salę z projektorem?",
-  "education-training.portfolio.blocked.steps.0": "Policz dostępne terminy przeglądu",
-  "education-training.portfolio.blocked.steps.1": "Zarezerwuj drugi pokój",
+    "Druga komisja może rozpocząć pracę o 14:00. Czy możemy skorzystać z sali z projektorem?",
+  "education-training.portfolio.blocked.steps.0": "Policzyć dostępne terminy obrony",
+  "education-training.portfolio.blocked.steps.1": "Zarezerwować drugą salę na obrony",
   "education-training.portfolio.blocked.steps.2": "Powiadom wszystkie 24 zespoły",
   "education-training.portfolio.trial.title": "Kurs pisania · Informacje zwrotne od innych",
   "education-training.portfolio.trial.update":

@@ -1272,7 +1272,7 @@ export default {
   "legal-procurement.decision.terms":
     "La cotización cubre cuatro licencias durante un mes sin renovación automática. Úselo solo si se rechaza la exención.",
   "legal-procurement.portfolio.inbox": "Equipo de revisión de proveedores",
-  "legal-procurement.portfolio.blocked.title": "Orchard · Falta anexo contrato",
+  "legal-procurement.portfolio.blocked.title": "Orchard · Falta el anexo del contrato",
   "legal-procurement.portfolio.blocked.update":
     "El transportista prometió responder en un plazo de dos horas. El contrato firmado todavía especifica cuatro horas.",
   "legal-procurement.portfolio.blocked.reply":
@@ -1487,14 +1487,14 @@ export default {
   "healthcare-clinic.decision.service": "Guantes · Envío de una segunda caja",
   "healthcare-clinic.decision.terms":
     "El presupuesto cubre el envío por separado de la segunda caja si no podemos aceptar los seis paquetes a tiempo.",
-  "healthcare-clinic.portfolio.inbox": "Equipo de recepción",
-  "healthcare-clinic.portfolio.blocked.title": "Ala oeste · Reservas de habitaciones en conflicto",
+  "healthcare-clinic.portfolio.inbox": "Recepción de consultas",
+  "healthcare-clinic.portfolio.blocked.title": "Ala oeste · Reserva duplicada de una consulta",
   "healthcare-clinic.portfolio.blocked.update":
-    "Dos equipos reservaron la Sala 5 para la misma mañana. El salón 8 está cerrado por reparaciones.",
+    "Dos equipos han reservado la consulta 5 para la misma mañana. La consulta 8 está cerrada por obras.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "La consulta 3 está libre a partir de las 10:00. ¿Puede recepción confirmar los nuevos horarios antes de enviar los recordatorios?",
+    "La consulta 3 está libre a partir de las 10. ¿Puede recepción confirmar los nuevos horarios antes de enviar los recordatorios?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Marcar la doble reserva",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmar la habitación de reemplazo",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmar la consulta alternativa",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publicar el cronograma revisado",
   "healthcare-clinic.portfolio.trial.title": "Recepción · Prueba de nuevos carteles",
   "healthcare-clinic.portfolio.trial.update":
@@ -1524,13 +1524,13 @@ export default {
   "education-training.decision.terms":
     "El tutor nocturno supervisará dos estaciones de trabajo y calificará el mismo ejercicio. Cancelar si ambos estudiantes pueden cambiar de grupo.",
   "education-training.portfolio.inbox": "Coordinación docente",
-  "education-training.portfolio.blocked.title": "Trimestre de primavera · Revisiones de proyectos",
+  "education-training.portfolio.blocked.title": "Grupo de primavera · Defensa de proyectos",
   "education-training.portfolio.blocked.update":
-    "Contamos con 24 equipos y 20 citas de revisión. Los últimos cuatro equipos comparten mentor.",
+    "Hay 24 equipos y solo 20 turnos de defensa. Los últimos cuatro equipos tienen el mismo tutor.",
   "education-training.portfolio.blocked.reply":
-    "Un segundo jurado puede comenzar con dos. ¿Podemos prestarnos una habitación con un proyector?",
-  "education-training.portfolio.blocked.steps.0": "Contar las citas de revisión disponibles",
-  "education-training.portfolio.blocked.steps.1": "Reserva una segunda habitación",
+    "Un segundo tribunal puede empezar a las 14:00. ¿Nos pueden prestar un aula con proyector?",
+  "education-training.portfolio.blocked.steps.0": "Contar los turnos de defensa disponibles",
+  "education-training.portfolio.blocked.steps.1": "Reservar una segunda aula para las defensas",
   "education-training.portfolio.blocked.steps.2": "Notificar a los 24 equipos",
   "education-training.portfolio.trial.title": "Curso de escritura · Comentarios de pares",
   "education-training.portfolio.trial.update":

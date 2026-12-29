@@ -1208,13 +1208,13 @@ export default {
   "legal-procurement.decision.terms":
     "이 견적에는 자동 갱신 없이 한 달 동안 4개의 라이선스가 포함됩니다. 면제가 거부된 경우에만 사용하세요.",
   "legal-procurement.portfolio.inbox": "공급업체 검토팀",
-  "legal-procurement.portfolio.blocked.title": "Orchard · 누락된 계약 별관",
+  "legal-procurement.portfolio.blocked.title": "Orchard · 계약 부속서 누락",
   "legal-procurement.portfolio.blocked.update":
     "운송업체는 2시간 이내에 응답하겠다고 약속했습니다. 서명된 계약에는 여전히 4시간이 명시되어 있습니다.",
   "legal-procurement.portfolio.blocked.reply":
-    "구매자는 서명이 없는 수정된 부록을 발견했습니다. 누가 양 당사자의 서명이 있는 사본을 받을 수 있나요?",
+    "구매팀이 서명되지 않은 수정 부속서를 발견했습니다. 누가 양측이 서명한 사본을 받아 주실 수 있나요?",
   "legal-procurement.portfolio.blocked.steps.0": "서비스 계약 비교",
-  "legal-procurement.portfolio.blocked.steps.1": "양 당사자가 서명한 별첨 요청",
+  "legal-procurement.portfolio.blocked.steps.1": "양측이 서명한 부속서 요청",
   "legal-procurement.portfolio.blocked.steps.2": "합의된 응답 시간을 제출하세요.",
   "legal-procurement.portfolio.trial.title": "포장·공동입찰",
   "legal-procurement.portfolio.trial.update":
@@ -1415,14 +1415,14 @@ export default {
   "healthcare-clinic.decision.steps.2": "수정된 납품서와 대조",
   "healthcare-clinic.decision.service": "장갑 · 두 번째 상자 별도 배송",
   "healthcare-clinic.decision.terms": "마감까지 6팩을 검수하지 못할 경우 두 번째 상자를 별도로 배송하는 비용입니다.",
-  "healthcare-clinic.portfolio.inbox": "리셉션 팀",
-  "healthcare-clinic.portfolio.blocked.title": "서관 · 객실 예약 충돌",
+  "healthcare-clinic.portfolio.inbox": "외래 접수팀",
+  "healthcare-clinic.portfolio.blocked.title": "서관 · 진료실 중복 예약",
   "healthcare-clinic.portfolio.blocked.update":
-    "같은 날 아침 두 팀이 Room 5를 예약했습니다. 8호실은 수리를 위해 폐쇄되었습니다.",
+    "두 팀이 같은 날 오전에 5번 진료실을 예약했습니다. 8번 진료실은 수리 중이라 사용할 수 없습니다.",
   "healthcare-clinic.portfolio.blocked.reply":
     "3번 진료실은 10시 이후에 비어 있습니다. 알림을 보내기 전에 접수팀에서 변경된 시간을 확인해 주시겠어요?",
   "healthcare-clinic.portfolio.blocked.steps.0": "이중 예약 신고",
-  "healthcare-clinic.portfolio.blocked.steps.1": "교체실 확인",
+  "healthcare-clinic.portfolio.blocked.steps.1": "대체 진료실 확정",
   "healthcare-clinic.portfolio.blocked.steps.2": "수정된 일정 공개",
   "healthcare-clinic.portfolio.trial.title": "리셉션 · 새로운 간판 테스트",
   "healthcare-clinic.portfolio.trial.update": "표지판을 이동한 이후 일일 길찾기 요청이 36건에서 14건으로 감소했습니다.",
@@ -1451,13 +1451,13 @@ export default {
   "education-training.decision.terms":
     "저녁 교사는 두 개의 워크스테이션을 감독하고 동일한 운동을 채점합니다. 두 학생 모두 그룹을 변경할 수 있으면 취소하세요.",
   "education-training.portfolio.inbox": "교육 조정",
-  "education-training.portfolio.blocked.title": "봄학기 · 프로젝트 검토",
+  "education-training.portfolio.blocked.title": "봄 학기 · 최종 프로젝트 발표 심사",
   "education-training.portfolio.blocked.update":
-    "우리는 24개 팀과 20개의 검토 약속을 갖고 있습니다. 마지막 4개 팀은 멘토를 공유합니다.",
+    "24개 팀이 발표해야 하는데 심사 시간대는 20개뿐입니다. 남은 네 팀은 지도 교수가 같습니다.",
   "education-training.portfolio.blocked.reply":
-    "두 번째 배심원은 2명부터 시작할 수 있습니다. 프로젝터가 있는 방을 빌릴 수 있나요?",
-  "education-training.portfolio.blocked.steps.0": "사용 가능한 검토 약속 수 계산",
-  "education-training.portfolio.blocked.steps.1": "두 번째 방 예약",
+    "두 번째 심사위원단은 오후 2시부터 심사를 시작할 수 있습니다. 프로젝터가 있는 강의실을 빌릴 수 있을까요?",
+  "education-training.portfolio.blocked.steps.0": "심사 가능한 시간대 수 확인",
+  "education-training.portfolio.blocked.steps.1": "두 번째 발표실 예약",
   "education-training.portfolio.blocked.steps.2": "24개 팀 모두에게 통보",
   "education-training.portfolio.trial.title": "글쓰기 강좌 · 동료 피드백",
   "education-training.portfolio.trial.update":

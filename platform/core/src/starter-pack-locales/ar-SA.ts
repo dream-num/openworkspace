@@ -1411,13 +1411,13 @@ export default {
   "healthcare-clinic.decision.service": "القفازات · تسليم صندوق ثانٍ",
   "healthcare-clinic.decision.terms":
     "يشمل العرض إرسال الصندوق الثاني على حدة إذا تعذّر قبول العبوات الست قبل الموعد المحدد.",
-  "healthcare-clinic.portfolio.inbox": "فريق الاستقبال",
-  "healthcare-clinic.portfolio.blocked.title": "الجناح الغربي · حجوزات الغرف متضاربة",
-  "healthcare-clinic.portfolio.blocked.update": "حجز فريقان الغرفة 5 في نفس الصباح. الغرفة رقم 8 مغلقة للإصلاحات.",
+  "healthcare-clinic.portfolio.inbox": "فريق استقبال العيادة",
+  "healthcare-clinic.portfolio.blocked.title": "الجناح الغربي · حجز مزدوج لغرفة الفحص",
+  "healthcare-clinic.portfolio.blocked.update": "حجز فريقان غرفة الفحص 5 في الصباح نفسه. غرفة الفحص 8 مغلقة للصيانة.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "غرفة الفحص رقم 3 متاحة بعد الساعة العاشرة. هل يمكن لفريق الاستقبال تأكيد المواعيد الجديدة قبل إرسال التذكيرات؟",
+    "غرفة الفحص 3 متاحة بعد الساعة العاشرة. هل يمكن لفريق الاستقبال تأكيد المواعيد الجديدة قبل إرسال التذكيرات؟",
   "healthcare-clinic.portfolio.blocked.steps.0": "ضع علامة على الحجز المزدوج",
-  "healthcare-clinic.portfolio.blocked.steps.1": "تأكيد غرفة الاستبدال",
+  "healthcare-clinic.portfolio.blocked.steps.1": "تأكيد غرفة الفحص البديلة",
   "healthcare-clinic.portfolio.blocked.steps.2": "نشر الجدول المعدل",
   "healthcare-clinic.portfolio.trial.title": "الاستقبال · اختبار العلامات الجديدة",
   "healthcare-clinic.portfolio.trial.update":
@@ -1447,13 +1447,13 @@ export default {
   "education-training.decision.terms":
     "سيقوم المعلم المسائي بالإشراف على محطتي عمل وتقييم نفس التمرين. قم بالإلغاء إذا كان بإمكان كلا الطالبين تغيير المجموعات.",
   "education-training.portfolio.inbox": "تنسيق التدريس",
-  "education-training.portfolio.blocked.title": "فصل الربيع · مراجعات المشروع",
+  "education-training.portfolio.blocked.title": "دفعة الربيع · مناقشة المشاريع",
   "education-training.portfolio.blocked.update":
-    "لدينا 24 فريقًا و20 موعدًا للمراجعة. تشترك الفرق الأربعة الأخيرة في مرشد.",
+    "لدينا 24 فريقًا و20 موعدًا فقط لمناقشة المشاريع. يشرف على الفرق الأربعة الأخيرة مشرف واحد.",
   "education-training.portfolio.blocked.reply":
-    "يمكن لهيئة المحلفين الثانية أن تبدأ عند اثنين. هل يمكننا استعارة غرفة بها جهاز عرض؟",
-  "education-training.portfolio.blocked.steps.0": "عد مواعيد المراجعة المتاحة",
-  "education-training.portfolio.blocked.steps.1": "حجز غرفة ثانية",
+    "يمكن للجنة المناقشة الثانية البدء في الساعة الثانية ظهرًا. هل يمكننا استخدام قاعة مزودة بجهاز عرض؟",
+  "education-training.portfolio.blocked.steps.0": "حصر مواعيد المناقشة المتاحة",
+  "education-training.portfolio.blocked.steps.1": "حجز قاعة ثانية للمناقشة",
   "education-training.portfolio.blocked.steps.2": "إخطار جميع الفرق الـ 24",
   "education-training.portfolio.trial.title": "دورة الكتابة · التغذية الراجعة للأقران",
   "education-training.portfolio.trial.update":

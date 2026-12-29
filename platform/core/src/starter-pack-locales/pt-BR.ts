@@ -1481,14 +1481,14 @@ export default {
   "healthcare-clinic.decision.service": "Luvas · Entrega de uma segunda caixa",
   "healthcare-clinic.decision.terms":
     "A cotação cobre o envio separado da segunda caixa se os seis pacotes não forem aceitos dentro do prazo.",
-  "healthcare-clinic.portfolio.inbox": "Equipe de recepção",
-  "healthcare-clinic.portfolio.blocked.title": "Ala oeste · Reservas de quartos conflitantes",
+  "healthcare-clinic.portfolio.inbox": "Recepção do ambulatório",
+  "healthcare-clinic.portfolio.blocked.title": "Ala oeste · Reserva duplicada de consultório",
   "healthcare-clinic.portfolio.blocked.update":
-    "Duas equipes reservaram a Sala 5 para a mesma manhã. A sala 8 está fechada para reparos.",
+    "Duas equipes reservaram o consultório 5 para a mesma manhã. O consultório 8 está fechado para manutenção.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "O consultório 3 está disponível depois das 10h. A recepção pode confirmar os novos horários antes de enviar os lembretes?",
+    "O consultório 3 está livre depois das 10h. A recepção pode confirmar os novos horários antes de enviar os lembretes?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Sinalizar a reserva dupla",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Confirme a sala de substituição",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmar o consultório alternativo",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publicar o cronograma revisado",
   "healthcare-clinic.portfolio.trial.title": "Recepção · Testando novas sinalizações",
   "healthcare-clinic.portfolio.trial.update":
@@ -1518,13 +1518,13 @@ export default {
   "education-training.decision.terms":
     "O tutor noturno supervisionará duas estações de trabalho e avaliará o mesmo exercício. Cancele se ambos os alunos puderem mudar de grupo.",
   "education-training.portfolio.inbox": "Coordenação de ensino",
-  "education-training.portfolio.blocked.title": "Período de primavera · Avaliações de projetos",
+  "education-training.portfolio.blocked.title": "Turma de primavera · Apresentação de projetos",
   "education-training.portfolio.blocked.update":
-    "Temos 24 equipes e 20 agendamentos de revisão. As últimas quatro equipes compartilham um mentor.",
+    "Temos 24 equipes e apenas 20 horários para apresentações. As últimas quatro equipes têm o mesmo orientador.",
   "education-training.portfolio.blocked.reply":
-    "Um segundo júri pode começar às duas. Podemos emprestar uma sala com projetor?",
-  "education-training.portfolio.blocked.steps.0": "Contar compromissos de revisão disponíveis",
-  "education-training.portfolio.blocked.steps.1": "Reserve um segundo quarto",
+    "Uma segunda banca pode começar às 14h. Podemos usar uma sala com projetor?",
+  "education-training.portfolio.blocked.steps.0": "Contar os horários disponíveis das bancas",
+  "education-training.portfolio.blocked.steps.1": "Reservar uma segunda sala de apresentações",
   "education-training.portfolio.blocked.steps.2": "Notifique todas as 24 equipes",
   "education-training.portfolio.trial.title": "Curso de redação · Feedback de colegas",
   "education-training.portfolio.trial.update":

@@ -1079,7 +1079,7 @@ export default {
   "finance.decision.terms":
     "Bank hanya membebankan biaya jika mengembalikan konfirmasi penggajian yang ditandatangani sebelum batas waktu. Salinan standar tiba besok.",
   "finance.portfolio.inbox": "Tim rekonsiliasi akun",
-  "finance.portfolio.blocked.title": "Riverside · Pembayaran yang tidak terisi",
+  "finance.portfolio.blocked.title": "Riverside · Pembayaran yang belum dialokasikan",
   "finance.portfolio.blocked.update":
     "Bank menerima 42.000 USD dari Riverside. Pemberitahuan pembayaran mereka hanya mencantumkan 36000 USD.",
   "finance.portfolio.blocked.reply":
@@ -1472,14 +1472,14 @@ export default {
   "healthcare-clinic.decision.service": "Sarung tangan · Pengiriman karton kedua",
   "healthcare-clinic.decision.terms":
     "Penawaran ini mencakup pengiriman terpisah untuk karton kedua jika enam kotak belum bisa diterima sebelum batas waktu.",
-  "healthcare-clinic.portfolio.inbox": "Tim penerima tamu",
-  "healthcare-clinic.portfolio.blocked.title": "Sayap Barat · Pemesanan kamar bentrok",
+  "healthcare-clinic.portfolio.inbox": "Tim pendaftaran klinik",
+  "healthcare-clinic.portfolio.blocked.title": "Sayap barat · Jadwal ruang periksa bentrok",
   "healthcare-clinic.portfolio.blocked.update":
-    "Dua tim memesan Kamar 5 untuk pagi yang sama. Kamar 8 ditutup untuk perbaikan.",
+    "Dua tim memesan ruang periksa 5 pada pagi yang sama. Ruang periksa 8 ditutup untuk perbaikan.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Ruang periksa 3 tersedia setelah pukul 10.00. Bisakah bagian penerimaan memastikan jadwal baru sebelum mengirim pengingat?",
+    "Ruang periksa 3 tersedia setelah pukul 10. Bisakah tim pendaftaran mengonfirmasi jadwal baru sebelum mengirim pengingat?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Tandai pemesanan ganda",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Konfirmasikan ruang pengganti",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Konfirmasi ruang periksa pengganti",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publikasikan jadwal yang direvisi",
   "healthcare-clinic.portfolio.trial.title": "Penerimaan · Menguji tanda-tanda baru",
   "healthcare-clinic.portfolio.trial.update":
@@ -1509,13 +1509,13 @@ export default {
   "education-training.decision.terms":
     "Tutor malam akan mengawasi dua tempat kerja dan menilai latihan yang sama. Batal jika kedua siswa dapat berpindah kelompok.",
   "education-training.portfolio.inbox": "Koordinasi pengajaran",
-  "education-training.portfolio.blocked.title": "Jangka musim semi · Tinjauan proyek",
+  "education-training.portfolio.blocked.title": "Kelas musim semi · Presentasi akhir proyek",
   "education-training.portfolio.blocked.update":
-    "Kami memiliki 24 tim dan 20 janji peninjauan. Empat tim terakhir berbagi mentor.",
+    "Ada 24 tim, tetapi hanya tersedia 20 sesi presentasi. Empat tim terakhir dibimbing oleh mentor yang sama.",
   "education-training.portfolio.blocked.reply":
-    "Juri kedua bisa mulai pukul dua. Bolehkah kami meminjam ruangan yang dilengkapi proyektor?",
-  "education-training.portfolio.blocked.steps.0": "Hitung janji tinjauan yang tersedia",
-  "education-training.portfolio.blocked.steps.1": "Pesan kamar kedua",
+    "Tim penguji kedua bisa mulai pukul dua siang. Bisakah kita meminjam ruang kelas dengan proyektor?",
+  "education-training.portfolio.blocked.steps.0": "Hitung sesi presentasi yang tersedia",
+  "education-training.portfolio.blocked.steps.1": "Pesan ruang presentasi kedua",
   "education-training.portfolio.blocked.steps.2": "Beritahu semua 24 tim",
   "education-training.portfolio.trial.title": "Kursus menulis · Umpan balik rekan",
   "education-training.portfolio.trial.update":

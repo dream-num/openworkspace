@@ -1455,14 +1455,14 @@ export default {
   "healthcare-clinic.decision.service": "Rukavice · Dodanie druhého kartónu",
   "healthcare-clinic.decision.terms":
     "Ponuka zahŕňa samostatné doručenie druhého kartónu, ak do uzávierky nebudeme môcť prijať šesť balení.",
-  "healthcare-clinic.portfolio.inbox": "Recepčný tím",
-  "healthcare-clinic.portfolio.blocked.title": "Západné krídlo · Konfliktné rezervácie izieb",
+  "healthcare-clinic.portfolio.inbox": "Recepcia ambulancie",
+  "healthcare-clinic.portfolio.blocked.title": "Západné krídlo · Dvojitá rezervácia ambulancie",
   "healthcare-clinic.portfolio.blocked.update":
-    "Dva tímy si rezervovali izbu 5 na to isté ráno. Miestnosť 8 je z dôvodu opravy zatvorená.",
+    "Dva tímy si rezervovali ambulanciu č. 5 na to isté dopoludnie. Ambulancia č. 8 je pre opravy zatvorená.",
   "healthcare-clinic.portfolio.blocked.reply":
     "Ambulancia č. 3 je po 10. hodine voľná. Môže recepcia potvrdiť nové termíny pred odoslaním pripomienok?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Označte dvojitú rezerváciu",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Potvrďte náhradnú miestnosť",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Potvrdiť náhradnú ambulanciu",
   "healthcare-clinic.portfolio.blocked.steps.2": "Zverejnite upravený harmonogram",
   "healthcare-clinic.portfolio.trial.title": "Recepcia · Testovanie nových znakov",
   "healthcare-clinic.portfolio.trial.update":
@@ -1492,13 +1492,13 @@ export default {
   "education-training.decision.terms":
     "Večerný lektor bude dohliadať na dve pracoviská a hodnotiť rovnaké cvičenie. Zrušte, ak obaja študenti môžu zmeniť skupiny.",
   "education-training.portfolio.inbox": "Koordinácia výučby",
-  "education-training.portfolio.blocked.title": "Jarný semester · Hodnotenie projektov",
+  "education-training.portfolio.blocked.title": "Jarný kurz · Obhajoby projektov",
   "education-training.portfolio.blocked.update":
-    "Máme 24 tímov a 20 kontrolných stretnutí. Posledné štyri tímy majú spoločného mentora.",
+    "Máme 24 tímov a iba 20 termínov na obhajobu. Posledné štyri tímy majú rovnakého mentora.",
   "education-training.portfolio.blocked.reply":
-    "Druhá porota môže začať o druhej. Môžeme si požičať izbu s projektorom?",
-  "education-training.portfolio.blocked.steps.0": "Spočítajte dostupné termíny kontroly",
-  "education-training.portfolio.blocked.steps.1": "Zarezervujte si druhú izbu",
+    "Druhá komisia môže začať o 14. hodine. Môžeme si požičať učebňu s projektorom?",
+  "education-training.portfolio.blocked.steps.0": "Spočítať dostupné termíny obhajob",
+  "education-training.portfolio.blocked.steps.1": "Rezervovať druhú učebňu na obhajoby",
   "education-training.portfolio.blocked.steps.2": "Informujte všetkých 24 tímov",
   "education-training.portfolio.trial.title": "Kurz písania · Spätná väzba od kolegov",
   "education-training.portfolio.trial.update":

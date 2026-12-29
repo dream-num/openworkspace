@@ -1482,14 +1482,14 @@ export default {
   "healthcare-clinic.decision.service": "Guants · Enviament d’una segona caixa",
   "healthcare-clinic.decision.terms":
     "El pressupost inclou l’enviament per separat de la segona caixa si no podem acceptar els sis paquets a temps.",
-  "healthcare-clinic.portfolio.inbox": "Equip de recepció",
-  "healthcare-clinic.portfolio.blocked.title": "Ala oest · Reserves d'habitacions conflictives",
+  "healthcare-clinic.portfolio.inbox": "Recepció de consultes",
+  "healthcare-clinic.portfolio.blocked.title": "Ala oest · Doble reserva d’una consulta",
   "healthcare-clinic.portfolio.blocked.update":
-    "Dos equips van reservar la sala 5 per al mateix matí. La sala 8 està tancada per reparacions.",
+    "Dos equips han reservat la consulta 5 per al mateix matí. La consulta 8 està tancada per obres.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "La consulta 3 està disponible a partir de les 10. Recepció pot confirmar els horaris nous abans d’enviar els recordatoris?",
+    "La consulta 3 està lliure a partir de les 10. Recepció pot confirmar els nous horaris abans d’enviar els recordatoris?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Marca la doble reserva",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmeu l'habitació de substitució",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confirmar la consulta alternativa",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publicar el calendari revisat",
   "healthcare-clinic.portfolio.trial.title": "Recepció · Prova de nous rètols",
   "healthcare-clinic.portfolio.trial.update":
@@ -1519,13 +1519,13 @@ export default {
   "education-training.decision.terms":
     "El tutor del vespre supervisarà dues estacions de treball i qualificarà el mateix exercici. Cancel·la si els dos estudiants poden canviar de grup.",
   "education-training.portfolio.inbox": "Coordinació docent",
-  "education-training.portfolio.blocked.title": "trimestre de primavera · Revisions de projectes",
+  "education-training.portfolio.blocked.title": "Grup de primavera · Defensa de projectes",
   "education-training.portfolio.blocked.update":
-    "Tenim 24 equips i 20 cites de revisió. Els quatre últims equips comparteixen un mentor.",
+    "Hi ha 24 equips i només 20 torns de defensa. Els quatre últims equips tenen el mateix tutor.",
   "education-training.portfolio.blocked.reply":
-    "Un segon jurat pot començar a les dues. Podem agafar en préstec una habitació amb un projector?",
-  "education-training.portfolio.blocked.steps.0": "Comptar les cites de revisió disponibles",
-  "education-training.portfolio.blocked.steps.1": "Reserva una segona habitació",
+    "Un segon tribunal pot començar a les dues de la tarda. Ens poden deixar una aula amb projector?",
+  "education-training.portfolio.blocked.steps.0": "Comptar els torns de defensa disponibles",
+  "education-training.portfolio.blocked.steps.1": "Reservar una segona aula per a les defenses",
   "education-training.portfolio.blocked.steps.2": "Aviseu als 24 equips",
   "education-training.portfolio.trial.title": "Curs d'escriptura · Feedback entre iguals",
   "education-training.portfolio.trial.update":

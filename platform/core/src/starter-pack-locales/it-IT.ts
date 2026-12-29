@@ -1487,14 +1487,14 @@ export default {
   "healthcare-clinic.decision.service": "Guanti · Consegna di un secondo cartone",
   "healthcare-clinic.decision.terms":
     "Il preventivo copre la spedizione separata del secondo cartone se non possiamo accettare le sei confezioni entro la scadenza.",
-  "healthcare-clinic.portfolio.inbox": "Squadra di accoglienza",
-  "healthcare-clinic.portfolio.blocked.title": "Ala ovest · Prenotazioni di camere in conflitto",
+  "healthcare-clinic.portfolio.inbox": "Accettazione ambulatoriale",
+  "healthcare-clinic.portfolio.blocked.title": "Ala ovest · Doppia prenotazione di un ambulatorio",
   "healthcare-clinic.portfolio.blocked.update":
-    "Due squadre hanno prenotato la stanza 5 per la stessa mattina. La stanza 8 è chiusa per riparazioni.",
+    "Due squadre hanno prenotato l’ambulatorio 5 per la stessa mattina. L’ambulatorio 8 è chiuso per lavori.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "La sala 3 è libera dalle 10. La reception può confermare i nuovi orari prima di inviare i promemoria?",
+    "L’ambulatorio 3 è libero dopo le 10. L’accettazione può confermare i nuovi orari prima di inviare i promemoria?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Segnala la doppia prenotazione",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Conferma la stanza sostitutiva",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Confermare l’ambulatorio sostitutivo",
   "healthcare-clinic.portfolio.blocked.steps.2": "Pubblicare il programma rivisto",
   "healthcare-clinic.portfolio.trial.title": "Accoglienza · Sperimentazione nuova segnaletica",
   "healthcare-clinic.portfolio.trial.update":
@@ -1524,13 +1524,13 @@ export default {
   "education-training.decision.terms":
     "Il tutor serale supervisionerà due postazioni di lavoro e valuterà lo stesso esercizio. Annulla se entrambi gli studenti possono cambiare gruppo.",
   "education-training.portfolio.inbox": "Coordinamento didattico",
-  "education-training.portfolio.blocked.title": "Semestre primaverile · Revisioni del progetto",
+  "education-training.portfolio.blocked.title": "Corso primaverile · Discussione dei progetti",
   "education-training.portfolio.blocked.update":
-    "Abbiamo 24 team e 20 appuntamenti di revisione. Le ultime quattro squadre condividono un mentore.",
+    "Abbiamo 24 gruppi e solo 20 turni per le presentazioni. Gli ultimi quattro gruppi hanno lo stesso tutor.",
   "education-training.portfolio.blocked.reply":
-    "Una seconda giuria può iniziare alle due. Possiamo prendere in prestito una stanza con un proiettore?",
-  "education-training.portfolio.blocked.steps.0": "Conta gli appuntamenti di revisione disponibili",
-  "education-training.portfolio.blocked.steps.1": "Prenota una seconda stanza",
+    "Una seconda commissione può iniziare alle 14. Possiamo usare un’aula con un proiettore?",
+  "education-training.portfolio.blocked.steps.0": "Contare i turni disponibili per le presentazioni",
+  "education-training.portfolio.blocked.steps.1": "Prenotare una seconda aula per le presentazioni",
   "education-training.portfolio.blocked.steps.2": "Avvisa tutte le 24 squadre",
   "education-training.portfolio.trial.title": "Corso di scrittura · Feedback tra pari",
   "education-training.portfolio.trial.update":
