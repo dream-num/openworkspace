@@ -78,6 +78,7 @@ export type WordedRequest = Omit<NotificationRequest, "attention"> & {
 };
 
 export interface NotificationAttentionHook {
+  hasStaleTaskAction?(item: StoredAttentionItem): boolean;
   paused?(workspace: string, user: string, at: number): Promise<boolean>;
   prepareForNotification?(
     workspace: string,
@@ -702,6 +703,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
       if (attentionHook) {
         const attn = await repository.getAttentionItem(context.workspace, stored.id);
         if (attn) {
+          if (attentionHook.hasStaleTaskAction?.(attn)) return { skipped: "The task action is no longer available." };
           payload.level = attn.level;
           try {
             const actions = JSON.parse(attn.actionsJson) as AttentionAction[];
@@ -889,64 +891,130 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
     });
   }
 
+  async function openDecisions(
+    store: NotificationsRepository,
+    workspace: string,
+    userId: string,
+    kind: string,
+    resource: { type: string; id: string },
+  ) {
+    // A decision claimed by the card or detail panel is already terminal and owns its own history.
+    const open = await store.listAttentionItems(workspace, userId, {
+      kind,
+      states: ["new", "presented", "seen", "snoozed", "dismissed"],
+    });
+    const matches: StoredAttentionItem[] = [];
+    for (const item of open) {
+      if (!item.decision) continue;
+      // Full-page reviews have no inline actions. The notification's resource identifies them.
+      if (item.actionsJson !== "[]" && !item.actionsJson.includes(JSON.stringify(resource.id))) continue;
+      const notice = await store.get(workspace, item.id);
+      if (notice?.resource?.type !== resource.type || notice.resource.id !== resource.id) continue;
+      const dismissed = item.state === "dismissed";
+      if (dismissed) {
+        const history = await store.listAttentionHistory(item.workspaceId, item.id);
+        if (history.some(({ event }) => event === "decided" || event === "expired")) continue;
+      }
+      matches.push(item);
+    }
+    return matches;
+  }
+
+  async function settleDecisions(
+    store: NotificationsRepository,
+    context: ExecutionContext,
+    userId: string,
+    items: StoredAttentionItem[],
+    action: string,
+    at: number,
+  ) {
+    const resolved: string[] = [];
+    for (const item of items) {
+      const dismissed = item.state === "dismissed";
+      const superseded = action === "superseded";
+      const state = superseded ? "expired" : "decided";
+      await store.putAttentionItem({
+        ...item,
+        state: dismissed ? "dismissed" : state,
+        updatedAt: at,
+        snoozeUntil: undefined,
+        ...(!superseded && { decidedVia: "app" as const, decidedAt: at, decidedAction: action }),
+      });
+      await store.addAttentionHistory({
+        workspaceId: context.workspace,
+        id: randomUUID(),
+        itemId: item.id,
+        at,
+        event: state,
+        via: "app",
+        actorId: context.actor.id,
+        actorName: context.actor.name,
+        detailJson: JSON.stringify({ actionId: action }),
+      });
+      resolved.push(item.id);
+      await tell(context, "notifications.attention.updated", userId, {
+        itemId: item.id,
+        state: dismissed ? "dismissed" : state,
+        level: item.level,
+        via: "app",
+        action,
+      });
+    }
+    if (!resolved.length) return;
+    const changed = await store.mark(context.workspace, userId, resolved, at);
+    if (changed.length)
+      await tell(context, "notifications.notification.read", userId, { notifications: changed, state: "read" });
+  }
+
+  // A deadline changing from due today to overdue updates the same card. Older releases
+  // sent a new one each day. Retire those copies without replaying an action or a push.
+  async function refreshOverdue(
+    store: NotificationsRepository,
+    context: ExecutionContext,
+    notice: StoredNotification,
+    attention: NotificationAttentionInput<string>,
+  ) {
+    const { workspace, user, key, resource, at } = notice;
+    if (!resource || resource.type !== "todos.item" || attention.deadlineAt === undefined) return false;
+    if (await store.told(workspace, user, key)) return true;
+    const open = await openDecisions(store, workspace, user, attention.kind, resource);
+    const same = open.filter(
+      (item) => item.app === notice.app && item.deadlineAt === attention.deadlineAt && !item.onBehalfOfUserId,
+    );
+    const keep = same.find((item) => !attentionHook?.hasStaleTaskAction?.(item)) ?? same[0];
+    if (!keep) return false;
+    await store.refresh(workspace, keep.id, key, notice.title);
+    await store.putAttentionItem({
+      ...keep,
+      levelReason: attention.levelReason,
+      accountText: attention.account,
+      updatedAt: at,
+    });
+    await settleDecisions(
+      store,
+      context,
+      user,
+      same.filter((item) => item.id !== keep.id),
+      "superseded",
+      at,
+    );
+    await tell(context, "notifications.attention.updated", user, {
+      itemId: keep.id,
+      state: keep.state,
+      level: keep.level,
+    });
+    return true;
+  }
+
   return {
     available: async (workspace) => (await options.isOn?.(workspace)) ?? true,
     attachAttention(hook) {
       attentionHook = hook;
     },
     async resolveDecision(context, userId, kind, resource, action) {
-      const at = now();
       await repository.atomically(async (store) => {
-        // A decision claimed by the card or detail panel is already terminal and owns its own history.
-        const open = await store.listAttentionItems(context.workspace, userId, {
-          kind,
-          states: ["new", "presented", "seen", "snoozed", "dismissed"],
-        });
-        const resolved: string[] = [];
-        for (const item of open) {
-          if (!item.decision) continue;
-          // Full-page reviews have no inline actions. The notification's resource identifies them.
-          if (item.actionsJson !== "[]" && !item.actionsJson.includes(JSON.stringify(resource.id))) continue;
-          const notice = await store.get(context.workspace, item.id);
-          if (notice?.resource?.type !== resource.type || notice.resource.id !== resource.id) continue;
-          const dismissed = item.state === "dismissed";
-          if (dismissed) {
-            const history = await store.listAttentionHistory(item.workspaceId, item.id);
-            if (history.some(({ event }) => event === "decided" || event === "expired")) continue;
-          }
-          const superseded = action === "superseded";
-          const state = superseded ? "expired" : "decided";
-          await store.putAttentionItem({
-            ...item,
-            state: dismissed ? "dismissed" : state,
-            updatedAt: at,
-            snoozeUntil: undefined,
-            ...(!superseded && { decidedVia: "app" as const, decidedAt: at, decidedAction: action }),
-          });
-          await store.addAttentionHistory({
-            workspaceId: context.workspace,
-            id: randomUUID(),
-            itemId: item.id,
-            at,
-            event: state,
-            via: "app",
-            actorId: context.actor.id,
-            actorName: context.actor.name,
-            detailJson: JSON.stringify({ actionId: action }),
-          });
-          resolved.push(item.id);
-          await tell(context, "notifications.attention.updated", userId, {
-            itemId: item.id,
-            state: dismissed ? "dismissed" : state,
-            level: item.level,
-            via: "app",
-            action,
-          });
-        }
-        if (!resolved.length) return;
-        const changed = await store.mark(context.workspace, userId, resolved, at);
-        if (changed.length)
-          await tell(context, "notifications.notification.read", userId, { notifications: changed, state: "read" });
+        const items = await openDecisions(store, context.workspace, userId, kind, resource);
+        await settleDecisions(store, context, userId, items, action, now());
       });
     },
     async recordAttentionReaction(workspace, userId, kind, reaction) {
@@ -1078,6 +1146,15 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
             at,
             ...(delivery.list === false ? { listed: false as const } : {}),
           };
+          const attention = attentions?.get(user);
+          if (
+            stored.app === "todos" &&
+            stored.title.id === "todos.notify.overdue" &&
+            attention?.kind === "todos.task.due" &&
+            !attention.onBehalfOfUserId &&
+            (await refreshOverdue(store, context, stored, attention))
+          )
+            continue;
           // Told under this key before: once is enough (PEO-006).
           if (!(await store.add(stored))) continue;
           delivery.stored?.(stored.id);
@@ -1088,7 +1165,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
               store,
               context,
               stored,
-              { ...request, attention: attentions?.get(user), ...(words && { words }) },
+              { ...request, attention, ...(words && { words }) },
               recipientDepartments?.get(user),
               preparedAttention,
             );

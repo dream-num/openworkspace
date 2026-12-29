@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { attentionEvents } from "@open-workspace/core/attention";
 import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
@@ -93,7 +93,7 @@ const KINDS: AttentionKindDeclaration[] = [
   { id: "notifications.digest", defaultLevel: "P3", decision: false, p0Criteria: "Never", description: "Digest" },
 ];
 
-async function setup(authorization?: Authorization) {
+async function setup(authorization?: Authorization, actionSigningKey?: () => Buffer) {
   await loadRenderer();
   // Tuesday 10:00 UTC (within default Mon–Fri 09:00–17:00 working hours).
   const clock = { now: Date.UTC(2026, 10, 24, 10, 0, 0) };
@@ -220,6 +220,7 @@ async function setup(authorization?: Authorization) {
 
   const pauses = new Map<string, number>();
   const engine = createAttentionEngine({
+    actionSigningKey,
     localization: {
       resolve: async () => deriveContext({ uiLocale: "en-US", formatLocale: "en-US", timeZone }).context,
       defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }),
@@ -338,6 +339,112 @@ test("retired project and assistant cards cannot reveal a question or run an act
   const inbox = (await service.list(ada, {})).notifications;
   assert.doesNotMatch(JSON.stringify(inbox), /private/i);
   assert.ok(inbox.some((item) => item.link === "/#/projects/p/live"));
+});
+
+test("an overdue sweep refreshes one card in place and retires legacy copies without another delivery", async () => {
+  const { service, engine, repository, clock } = await setup({
+    check: async () => undefined,
+  } as unknown as Authorization);
+  service.catalog("todos", { "en-US": { "todos.notify.dueToday": "Today", "todos.notify.overdue": "Overdue" } });
+  const ada = as("ada");
+  const deadlineAt = clock.now + 60_000;
+  const kind = "todos.task.due";
+  const send = (key: string, overdue = false, id = "review") =>
+    service.notify(as("bob"), {
+      app: "todos",
+      category: "reminder",
+      recipients: ["ada"],
+      key,
+      resource: { type: "todos.item", id },
+      link: "/#/calendar/tasks/item/" + id,
+      title: { id: overdue ? "todos.notify.overdue" : "todos.notify.dueToday" },
+      attention: {
+        kind,
+        decision: true,
+        level: "P0",
+        deadlineAt,
+        account: overdue ? "Late" : "Due",
+        actions: [
+          {
+            id: "complete",
+            label: "Complete",
+            capability: "todos.item.complete",
+            input: { item: id },
+            fingerprint: key,
+          },
+        ],
+      },
+    });
+  await send("legacy");
+  const [old] = (await engine.list(ada, { status: "todo", kind })).items;
+  clock.now += 1000;
+  await send("today");
+  await send("other", false, "other");
+  const latest = (await engine.list(ada, { status: "todo", kind })).items.find(
+    (item) => item.id !== old.id && item.resource?.id === "review",
+  )!;
+  const until = clock.now + 120_000;
+  await engine.snooze(ada, { id: latest.id, until });
+  clock.now += 65_000;
+  assert.deepEqual((await send("overdue", true)).told, []);
+  assert.deepEqual((await send("overdue", true)).told, []);
+  const { item } = await engine.get(ada, latest.id);
+  assert.equal(item.title, "Overdue");
+  assert.equal(item.account, "Late");
+  assert.equal(item.snoozeUntil, until);
+  assert.equal(item.state, "snoozed");
+  assert.deepEqual(item.actions, latest.actions);
+  assert.equal((await engine.get(ada, old.id)).item.state, "expired");
+  assert.equal((await engine.nextCard(ada)).item?.resource?.id, "other");
+  assert.equal((await repository.list("default", "ada", { limit: 10 })).length, 3);
+  await service.resolveDecision!(ada, "ada", kind, { type: "todos.item", id: "review" }, "complete");
+  assert.equal((await engine.get(ada, latest.id)).item.state, "decided");
+  assert.deepEqual(
+    (await engine.list(ada, { status: "todo", kind })).items.map((row) => row.resource?.id),
+    ["other"],
+  );
+});
+
+test("a task signed before a key change keeps its app link without offering a broken action or escalating", async () => {
+  let key = randomBytes(32);
+  const { engine, clock } = await setup(undefined, () => key);
+  const ada = as("ada");
+  const link = "/#/calendar/tasks/item/review";
+  const [original] = (
+    await engine.createItem(as("admin", "owner"), {
+      recipients: ["ada"],
+      kind: "todos.task.due",
+      title: "Review",
+      level: "P0",
+      decision: true,
+      canUndo: true,
+      actions: [
+        {
+          id: "complete",
+          label: "Complete",
+          capability: "todos.item.complete",
+          input: { item: "review" },
+          fingerprint: "task",
+        },
+      ],
+      secondLevelLinks: [{ kind: "task", label: "Open in Tasks", href: link }],
+    })
+  ).items;
+  assert.equal(original.actions.length, 1);
+  key = randomBytes(32);
+  const { item } = await engine.get(ada, original.id);
+  assert.deepEqual(item.actions, []);
+  assert.equal(item.canUndo, false);
+  assert.equal(item.secondLevelLinks[0].href, link);
+  assert.equal(item.popupSuppressed, true);
+  assert.equal((await engine.nextCard(ada)).waitingCount, 0);
+  clock.now += 31 * 60_000;
+  assert.equal((await engine.sweepEscalations("default")).repushed, 0);
+  await assert.rejects(
+    engine.act(ada, { id: item.id, actionId: "complete", via: "panel" }),
+    /integrity verification failed/,
+  );
+  assert.equal((await engine.list(ada, { status: "todo" })).items[0].id, item.id);
 });
 
 test("Revoking a task hides its decision data on every attention surface and prevents action by id", async () => {

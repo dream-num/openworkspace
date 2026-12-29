@@ -3993,6 +3993,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(p0Item, "Due-today approval MUST emit Part K attention item");
     assert.equal(p0Item.level, "P0", "Approval step due today/overdue MUST automatically elevate to P0");
+    const taskId = `approval:${urgentReq.id}:${linus.id}`;
+    const taskCards = async () => {
+      const { items } = await ok<{ items: { id: string; resource?: { id: string } }[] }>(
+        "notifications.attention.list",
+        { status: "todo", kind: "todos.task.due", limit: 100 },
+        linus.headers,
+      );
+      return items.filter((card) => card.resource?.id === taskId);
+    };
+    const [taskCard] = await taskCards();
+    assert.ok(taskCard, "The assigned approver sees the deadline in Tasks");
+    await ok("notifications.attention.snooze", { id: taskCard.id, until: Date.now() + 60_000 }, linus.headers);
+    await ok("approvals.request.decide", { id: urgentReq.id, decision: "approved" }, linus.headers);
+    assert.deepEqual(await taskCards(), []);
+    const { item } = await ok<{ item: { state: string; decidedAction: string } }>(
+      "notifications.attention.get",
+      { id: taskCard.id },
+      linus.headers,
+    );
+    assert.equal(item.state, "decided");
+    assert.equal(item.decidedAction, "complete");
 
     // -------------------------------------------------------------------------
     // Round 1 Finding #2: Multi-level DoA (`until_approval_limit` expanding `:doa:1` + `:doa:2`) AND dynamic

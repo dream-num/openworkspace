@@ -28,6 +28,7 @@ import {
   timeOf,
 } from "@open-workspace/intl/time";
 import type { ITimeService } from "@open-workspace/intl/time";
+import type { ApprovalTodosPort } from "@open-workspace/server-core/approvals";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -176,9 +177,8 @@ export interface TodoService {
   places: SharedPlaces;
   /** Sends a reminder of a to-do due at an instant, if it is still open and still due then. */
   remind(input: { item: string; at: number }, context: ExecutionContext): Promise<{ told: string[] }>;
-  /** Surfaces a task due today or overdue into the Part K Attention inbox (P1 by default; P0 for process deadlines). */
-  notifyDueAttention(context: ExecutionContext, before: TodoRecord | undefined, after: TodoRecord): Promise<boolean>;
-  /** Sweeps open tasks with due dates and surfaces any that rolled into due-today or overdue (idempotent per day). */
+  approvalTodos: ApprovalTodosPort;
+  /** Surface tasks once per deadline, including the transition to overdue. */
   sweepDueAttention(workspace?: string): Promise<{ checked: number; notified: number }>;
   /** Batch-resolves `todos.item` resource links for one caller under Todos' real access rules (LK2; CHAT-129). */
   resolveResourceLinks(
@@ -256,9 +256,13 @@ export function todoService(options: {
     return { kind: "person", id: context.actor.id, name: context.actor.name };
   }
 
-  function track(context: ExecutionContext, next: TodoRecord, fields: string[], previous?: TodoRecord) {
+  function trackDeadline(next: TodoRecord, previous?: TodoRecord) {
     if (!previous || !next.due) delete next.dueVersion;
     else if (next.state === "open" && !sameDeadline(previous, next)) next.dueVersion = next.version;
+    else if (previous.dueVersion !== undefined) next.dueVersion = previous.dueVersion;
+  }
+  function track(context: ExecutionContext, next: TodoRecord, fields: string[], previous?: TodoRecord) {
+    trackDeadline(next, previous);
     const span = (item?: TodoRecord) =>
       item?.planned ? item.planned.start + " – " + item.planned.end : item?.due?.date;
     const changed = span(previous) !== span(next) && previous;
@@ -849,6 +853,9 @@ export function todoService(options: {
       await events.publish(context, todoEvents.mentionRemoved.type, data, { subject: record.id });
     }
   }
+  function automationContext(workspace: string): ExecutionContext {
+    return { workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID() };
+  }
   // The task is already committed. Close every pending or snoozed card for its owner,
   // including reminders from earlier days, without changing decisions made on a card.
   async function closeDueAttention(context: ExecutionContext, record: TodoRecord, action: "complete" | "superseded") {
@@ -884,7 +891,7 @@ export function todoService(options: {
   ): Promise<boolean> {
     if (!notifications || after.state !== "open" || !after.due) return false;
     const owner = await ownerLocalization(context, after);
-    const zone = context.localization?.timeZone ?? owner.timeZone;
+    const zone = owner.timeZone;
     const today = time.today(zone);
     const isOverdue = overdue(after, zone);
     const isDueToday = after.due.date === today;
@@ -895,7 +902,7 @@ export function todoService(options: {
       after.source?.type === "forms.form" ||
       after.source?.type === "automation.run";
     const deadlineAt = dueAt(after.due) ?? Date.parse(`${after.due.date}T23:59:59.000Z`);
-    const keyDate = isOverdue ? today : after.due.date;
+    const phase = isOverdue ? "overdue" : "due";
     const fingerprint = createHash("sha256")
       .update(`todos.item.complete:${after.id}:${after.version}`)
       .digest("hex")
@@ -908,7 +915,7 @@ export function todoService(options: {
         includeActor: true,
         app: "todos",
         category: "reminder",
-        key: `todos:${after.id}:due:${keyDate}` + (after.dueVersion ? `:${after.dueVersion}` : ""),
+        key: `todos:${after.id}:${phase}:${after.due.date}` + (after.dueVersion ? `:${after.dueVersion}` : ""),
         link: `/#/calendar/tasks/item/${after.id}`,
         resource: { type: TODO, id: after.id },
         title: isOverdue
@@ -2487,6 +2494,11 @@ export function todoService(options: {
     async remind(input, context) {
       const record = await repository.todo(context.workspace, input.item);
       if (!record || record.state !== "open" || dueAt(record.due) !== input.at || !notifications) return { told: [] };
+      // A delayed timer must not add a second card after the overdue sweep has run.
+      if (input.at < now()) {
+        const sent = await notifyDueAttention(context, undefined, record);
+        return { told: sent ? [record.owner] : [] };
+      }
       const due = record.due as { date: PlainDate; time: string; timeZone: TimeZoneId };
       const isProcessDeadline =
         record.source?.type === "approvals.request" ||
@@ -2534,19 +2546,79 @@ export function todoService(options: {
         },
       });
     },
-    notifyDueAttention,
+    approvalTodos: {
+      async upsertApprovalTodo(context, input) {
+        const nowMs = now();
+        const listId = primaryList(input.assigneeId);
+        const todoId = `approval:${input.approvalId}:${input.assigneeId}`;
+        const { previous, saved } = await repository.atomically(async (store) => {
+          const existingList = await store.list(context.workspace, listId);
+          if (!existingList) {
+            await store.putList({
+              id: listId,
+              workspace: context.workspace,
+              owner: input.assigneeId,
+              title: PRIMARY_TITLE,
+              primary: true,
+              version: 1,
+              createdAt: nowMs,
+              updatedAt: nowMs,
+            });
+          }
+          const existing = await store.todo(context.workspace, todoId);
+          const dueDate = input.dueAt ? new Date(input.dueAt).toISOString().slice(0, 10) : undefined;
+          const next: TodoRecord = {
+            id: todoId,
+            workspace: context.workspace,
+            list: listId,
+            owner: input.assigneeId,
+            title: input.title.slice(0, 200),
+            ...(input.notes ? { notes: input.notes.slice(0, 2000) } : {}),
+            state: "open",
+            ...(dueDate ? { due: { date: dueDate as PlainDate } } : {}),
+            busy: false,
+            starred: false,
+            position: existing?.position ?? nowMs,
+            related: [],
+            membersCanEdit: false,
+            source: { type: "approvals.request", id: input.approvalId },
+            createdBy: { kind: "app", id: "approvals", name: "Approvals" },
+            version: (existing?.version ?? 0) + 1,
+            createdAt: existing?.createdAt ?? nowMs,
+            updatedAt: nowMs,
+          };
+          trackDeadline(next, existing);
+          await store.putTodo(next);
+          return { previous: existing, saved: next };
+        });
+        await remindLater(context, previous, saved).catch(() => undefined);
+        return { todoId };
+      },
+      async completeApprovalTodo(workspace, assigneeId, approvalId) {
+        const todoId = `approval:${approvalId}:${assigneeId}`;
+        const task = await repository.atomically(async (store) => {
+          const existing = await store.todo(workspace, todoId);
+          if (!existing || existing.state === "done") return existing;
+          const stamp = now();
+          await store.putTodo({
+            ...existing,
+            state: "done",
+            completedAt: stamp,
+            completedBy: assigneeId,
+            version: existing.version + 1,
+            updatedAt: stamp,
+          });
+          return existing;
+        });
+        if (task) await closeDueAttention(automationContext(workspace), task, "complete");
+      },
+    },
     async sweepDueAttention(workspace) {
       if (!notifications) return { checked: 0, notified: 0 };
       const openWithDue = await repository.listOpenWithDue(workspace, 500);
       let notified = 0;
       for (const record of openWithDue) {
-        const ctx: ExecutionContext = {
-          workspace: record.workspace,
-          actor: SYSTEM_ACTOR,
-          scopes: [],
-          channel: "automation",
-          requestId: randomUUID(),
-        };
+        const ctx = automationContext(record.workspace);
         if (await notifyDueAttention(ctx, undefined, record)) notified += 1;
       }
       return { checked: openWithDue.length, notified };

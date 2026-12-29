@@ -145,7 +145,8 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
     async withdraw() {},
   };
   const clockMs = Date.UTC(2026, 10, 24, 10, 0, 0);
-  const time = createTimeService({ clock: fixedClock(instant(clockMs)) });
+  const clock = fixedClock(instant(clockMs));
+  const time = createTimeService({ clock });
   const events = { publish: async () => undefined } as unknown as Events;
   const service = todoService({
     repository,
@@ -161,7 +162,7 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
     owner: "ada",
     title: "Due today",
     state: "open",
-    due: { date: "2026-11-24" },
+    due: { date: "2026-11-24", time: "11:00", timeZone: "UTC" },
     busy: false,
     starred: false,
     position: 0,
@@ -217,12 +218,69 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
     delivered.map((d) => ({ key: d.key, level: d.level })),
     [
       { key: "todos:t-due:due:2026-11-24", level: "P1" },
-      { key: "todos:t-approval:due:2026-11-24", level: "P0" },
+      { key: "todos:t-approval:overdue:2026-11-23", level: "P0" },
     ],
   );
   // Repeating the sweep on the same day is strictly idempotent.
   const second = await service.sweepDueAttention("default");
   assert.equal(second.notified, 0);
+  clock.advance(86_400_000);
+  assert.equal((await service.sweepDueAttention("default")).notified, 1);
+  assert.equal(delivered.at(-1)?.key, "todos:t-due:overdue:2026-11-24");
+  const late = await service.remind({ item: "t-due", at: Date.UTC(2026, 10, 24, 11) }, person("ada"));
+  assert.deepEqual(late.told, []);
+  clock.advance(4 * 86_400_000);
+  assert.equal((await service.sweepDueAttention("default")).notified, 0);
+});
+
+test("approval reminders follow a moved deadline, completion retries and reassignment to the same approver", async () => {
+  const keys = new Set<string>();
+  const closed: string[] = [];
+  const repository = memoryTodos();
+  const dueAt = Date.UTC(2026, 10, 24, 10);
+  const service = todoService({
+    repository,
+    events: { publish: async () => undefined } as unknown as Events,
+    time: createTimeService({ clock: fixedClock(instant(dueAt)) }),
+    notifications: {
+      async notify(_ctx: ExecutionContext, input: { key: string; recipients: string[] }) {
+        if (keys.has(input.key)) return { told: [] };
+        keys.add(input.key);
+        return { told: input.recipients };
+      },
+      async resolveDecision(
+        _ctx: ExecutionContext,
+        user: string,
+        kind: string,
+        resource: { id: string },
+        action: string,
+      ) {
+        closed.push([user, kind, resource.id, action].join("/"));
+      },
+    } as unknown as Notifications,
+  });
+  const { upsertApprovalTodo, completeApprovalTodo } = service.approvalTodos;
+  const assign = (date: number) =>
+    upsertApprovalTodo(person("bob"), {
+      approvalId: "review",
+      assigneeId: "ada",
+      title: "Review",
+      dueAt: date,
+    });
+  const id = "approval:review:ada";
+  await assign(dueAt);
+  await assign(dueAt - 86_400_000);
+  await assign(dueAt - 86_400_000);
+  assert.equal((await service.sweepDueAttention("default")).notified, 0);
+  assert.deepEqual(closed, [`ada/todos.task.due/${id}/superseded`]);
+  await completeApprovalTodo("default", "ada", "review");
+  const done = await repository.todo("default", id);
+  assert.equal(done?.state, "done");
+  await completeApprovalTodo("default", "ada", "review");
+  assert.deepEqual(await repository.todo("default", id), done);
+  assert.deepEqual(closed.slice(1), Array(2).fill(`ada/todos.task.due/${id}/complete`));
+  await assign(dueAt);
+  assert.equal(keys.size, 3);
 });
 
 test("a deadline's reminder and a missing to-do are told in the reader's language, and only the hint names a capability", async () => {
