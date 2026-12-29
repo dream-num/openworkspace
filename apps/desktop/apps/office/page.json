@@ -1,0 +1,36 @@
+{
+  "texts": {
+    "catalogs": ["platform/client-core/src/i18n"],
+    "families": [],
+    "texts": {
+      "workspace.actionsForName": "office.actions",
+      "workspace.fileImport.action": "office.import",
+      "workspace.fileImport.created": "office.imported",
+      "workspace.fileImport.title": "office.importInto",
+      "workspace.helpFeedback": "office.help",
+      "workspace.importing": "office.importing",
+      "workspace.mainMenu": "office.menu",
+      "workspace.movedToTrash": "office.trashed",
+      "workspace.nameSaved": "office.renamed",
+      "workspace.openAFile": "office.openFile",
+      "workspace.openFilePicker": "office.picker",
+      "workspace.picker.formats": "office.formats",
+      "workspace.picker.mine": "office.importFrom.files",
+      "workspace.picker.upload": "office.importFrom.computer",
+      "workspace.remove": "office.remove",
+      "workspace.rename": "office.rename",
+      "workspace.search": "office.search",
+      "workspace.selectABlankFileOrChoose": "office.noneLead",
+      "workspace.settings": "office.settings"
+    }
+  },
+  "kinds": {
+    "workspace.startANewKind": ["startNew", "one"],
+    "workspace.blankKind": ["blank", "one"],
+    "workspace.createNewKind": ["create", "one"],
+    "workspace.fileImport.create": ["importNew", "one"],
+    "workspace.recentKinds": ["recent", "many"],
+    "workspace.noKindsYet": ["none", "many"],
+    "workspace.noMatchingKinds": ["noneFound", "many"]
+  }
+}

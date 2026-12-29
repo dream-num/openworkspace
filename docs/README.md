@@ -217,6 +217,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0152](decisions/0152-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
 | [0153](decisions/0153-an-assistants-work-in-sight.md) | A mentioned assistant shows that it is at work, and its person opens what it does, stops it and finds it in the assistant's history |
 | [0154](decisions/0154-from-installing-to-the-first-workspace.md) | The desktop client's first window, an address that comes with its installer or from the organization, several workspaces side by side, and one on the person's own computer to try |
+| [0155](decisions/0155-the-desktop-clients-languages.md) | The desktop client's first window in all 19 languages, and the texts of 17 of them from the workspace after signing in |
 
 ## Rules
 

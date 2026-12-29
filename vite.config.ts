@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { Plugin, ViteDevServer, PreviewServer } from "vite";
+import { desktopLanguages, desktopParts, desktopTexts } from "./scripts/desktop-texts.ts";
 
 // The workspace server (pnpm serve) converts Office and PDF files. Development and preview reach it under the
 // page's own origin, so the exchange clients need no cross-origin setup.
@@ -119,6 +120,36 @@ function starterCoversPlugin(): Plugin {
 }
 
 /**
+ * Writes the desktop client's texts for each language that it does not bring along, `/desktop-texts/ja-JP.json`, and the
+ * names in flows apart, `/desktop-texts/ja-JP.names.json`. They are the page's own translations and those of
+ * `apps/desktop/texts` (`scripts/desktop-texts.ts`).
+ */
+function desktopTextsPlugin(): Plugin {
+  return {
+    name: "workspace-desktop-texts",
+    configureServer(server) {
+      server.middlewares.use("/desktop-texts", (request, response, next) => {
+        const [, tag, part = ""] = /^\/([a-zA-Z-]+)(?:\.([a-z]+))?\.json$/.exec(request.url ?? "") ?? [];
+        const file = desktopParts.find((one) => one === part);
+        if (!tag || !desktopLanguages.includes(tag) || file === undefined) return next();
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify(desktopTexts().pack(tag, file)));
+      });
+    },
+    generateBundle() {
+      const texts = desktopTexts();
+      for (const tag of desktopLanguages)
+        for (const part of desktopParts)
+          this.emitFile({
+            type: "asset",
+            fileName: `desktop-texts/${[tag, part].filter(Boolean).join(".")}.json`,
+            source: JSON.stringify(texts.pack(tag, part)),
+          });
+    },
+  };
+}
+
+/**
  * A failed import can stay in the browser's module map for the life of the page. Keep Rollup's
  * original chunk URL on first load. Only a subsequent request for a failed catalog needs a new
  * URL. The caller still controls when to retry, so a settings form can keep its unsaved fields.
@@ -167,6 +198,7 @@ export default defineConfig({
     },
     interfacePackManifestPlugin(),
     starterCoversPlugin(),
+    desktopTextsPlugin(),
     retryCatalogImports(),
   ],
   server: { proxy },

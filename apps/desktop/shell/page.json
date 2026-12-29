@@ -1,0 +1,32 @@
+{
+  "texts": {
+    "catalogs": ["platform/client-core/src/i18n", "modules/copilot/client", "modules/drive/client"],
+    "families": [
+      ["workspace.help.", "shell.help."],
+      ["workspace.onboarding.", "shell.first."]
+    ],
+    "texts": {
+      "drive.quickGuide": "shell.help.quick",
+      "workspace.search": "shell.help.quick.search",
+      "workspace.whereFilesAreSaved": "shell.help.quick.saved",
+      "workspace.place.server.note": "shell.help.quick.savedLead",
+      "workspace.editorDocumentation": "shell.help.quick.editors",
+      "workspace.oK": "shell.help.quick.close",
+      "workspace.setup.progress": "shell.help.progress",
+      "workspace.setup.state.done": "shell.first.isDone",
+      "workspace.setup.state.todo": "shell.first.isOpen",
+      "workspace.setup.later": "shell.first.later",
+      "workspace.account.enterWorkspace": "shell.first.enter",
+      "workspace.account.organizationSkills": "shell.first.organizationSkills",
+      "copilot.agent.title": "shell.first.agent",
+      "copilot.setup.preferences.proactiveTitle": "shell.first.ownWork",
+      "copilot.setup.preferences.proactiveDesc": "shell.first.ownWorkLead",
+      "copilot.setup.preferences.skills": "shell.first.skills",
+      "copilot.setup.preferences.skillsDesc": "shell.first.skillsHint",
+      "copilot.setup.agent.title": "shell.first.agentTitle",
+      "copilot.setup.agent.description": "shell.first.agentLead",
+      "copilot.setup.workSkills.title": "shell.first.skillsTitle",
+      "copilot.setup.workSkills.description": "shell.first.skillsLead"
+    }
+  }
+}
