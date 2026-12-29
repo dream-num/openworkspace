@@ -87,8 +87,11 @@ export function isNewer(a, b) {
   return left.beta.localeCompare(right.beta, "en", { numeric: true }) > 0;
 }
 
-/** Holds the folder until this process ends, however it ends: the system gives the lock back. */
-export function holdFolder(data, waitMs = 2_000) {
+/**
+ * Holds the folder until this process ends, however it ends: the system gives the lock back. A client that fell over
+ * comes back at once, while the workspace it had still ends, which takes that one up to eight seconds.
+ */
+export function holdFolder(data, waitMs = 12_000) {
   const lock = new DatabaseSync(join(data, "lock"));
   try {
     lock.exec("PRAGMA busy_timeout = " + waitMs);
