@@ -280,9 +280,9 @@ export function EventDialog({
   const [guestAbove, setGuestAbove] = useState(false);
   const [guestActive, setGuestActive] = useState(0);
   const [pendingGuest, setPendingGuest] = useState(false);
-  const [calendar, setCalendar] = useState(
-    event?.calendar ?? draft?.calendar ?? writable.find((entry) => entry.primary)?.id ?? writable[0]?.id ?? "",
-  );
+  // The editor can open before the calendar list arrives. Loading a default is not a user edit.
+  const [calendarChoice, setCalendar] = useState(event?.calendar ?? draft?.calendar);
+  const calendar = calendarChoice || writable.find((entry) => entry.primary)?.id || writable[0]?.id || "";
   const guestSearch = usePeopleSearch((guestOpen || pendingGuest) && guest.trim() ? guest.trim() : undefined, {
     sources: [
       "directory",
@@ -514,7 +514,7 @@ export function EventDialog({
     permissions,
     declineMessage,
     location,
-    calendar,
+    calendarChoice,
     guests,
     external,
     visibility,
@@ -535,12 +535,9 @@ export function EventDialog({
       .map((r) => r.id)
       .sort()
       .join(",") !== [...selectedResources].sort().join(",");
-  const onlyReminder =
-    event &&
-    reminder !== (event.reminderMinutes ?? null) &&
-    initialContent.current === content &&
-    initial.current === snapshot() &&
-    !choice;
+  const edited = initialContent.current !== content || initial.current !== snapshot() || !!choice;
+  const reminderChanged = reminder !== (event?.reminderMinutes ?? draft?.options?.reminderMinutes ?? null);
+  const onlyReminder = event && reminderChanged && !edited;
   const timeInput = (): TimeInput => {
     if (allDay) return { kind: "allDay", start: startDate, end: addDays(endDate < startDate ? startDate : endDate, 1) };
     if (
@@ -794,6 +791,7 @@ export function EventDialog({
     <Modal
       className={`cal-event-dialog cal-full-editor${fullscreen ? " cal-fullscreen" : ""}`}
       labelledBy={heading}
+      hasUnsavedChanges={edited || reminderChanged || saving}
       onClose={onClose}
       focus={titleField}
     >

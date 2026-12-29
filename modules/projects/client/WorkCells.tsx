@@ -262,6 +262,7 @@ export const Cell = memo(function Cell({
   const quick = options && !(field && ["multiple", "file", "people", "relation"].includes(field.kind));
   const invalid = !!field && !quick && !validInput(field, draft);
   const Icon = fieldIcon(field?.kind ?? id);
+  const edited = open && !quick && (draft.length !== raw.length || draft.some((value, i) => value !== raw[i]));
   async function save(values: string[]) {
     if (await w.change([item.id], id, values)) setOpen(false);
   }
@@ -269,6 +270,7 @@ export const Cell = memo(function Cell({
     <Popover
       className="pw-value-surface"
       open={open}
+      hasUnsavedChanges={edited}
       onOpenChange={(show) => {
         setOpen(show);
         setDraft(raw);

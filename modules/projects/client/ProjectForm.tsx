@@ -183,6 +183,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
     <Dialog
       title={t(project ? "projects.edit" : "projects.create")}
       className="prj-dialog"
+      hasUnsavedChanges={people.length > 0 || !!referenceId}
       onClose={() => {
         if (!busy) done();
       }}

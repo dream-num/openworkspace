@@ -28,6 +28,8 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await dialog.getByLabel("Option name").fill("Design");
   await dialog.getByRole("button", { name: "Add option" }).click();
   await dialog.getByLabel("Option name").last().fill("Product");
+  await page.mouse.click(8, 8);
+  await expect(dialog.getByLabel("Option name").last()).toHaveValue("Product");
   await page.screenshot({ path: info.outputPath("field-options.png") });
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
@@ -255,6 +257,13 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await paste("2\ninvalid");
   await expect(page.locator(".pw-tools + [role=alert]")).toContainText("row 2, column 1");
   await expect(effort).toHaveText("3");
+  await effort.click();
+  const value = page.locator(".pw-popup").getByLabel("Effort");
+  await value.fill("13");
+  await page.mouse.click(8, 8);
+  await expect(value).toHaveValue("13");
+  await page.locator(".pw-popup").getByRole("button", { name: "Save" }).click();
+  await expect(effort).toHaveText("13");
   for (const index of [0, 1]) await tasks.nth(index).getByRole("checkbox").check();
   await page.getByRole("button", { name: /Edit selected/ }).click();
   const dialog = page.locator(".pw-dialog");
@@ -267,7 +276,7 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await expect(page.locator(".pw-response output")).toContainText("Updated 2 cells across 2 tasks.");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(tasks.first()).not.toContainText("High");
-  await expect(effort).toHaveText("3");
+  await expect(effort).toHaveText("13");
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(tasks.nth(1)).toContainText("High");
   await chooseLayout(page, "Board");
@@ -353,6 +362,10 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await card.getByRole("button", { name: /^Due date ·/ }).click();
   const tomorrow = addDays(calendarDays("Asia/Shanghai").today, 1);
   const picker = page.locator(".pw-popup");
+  const due = picker.locator('input[type="date"]');
+  await due.fill("2031-04-21");
+  await page.mouse.click(8, 8);
+  await expect(due).toHaveValue("2031-04-21");
   await picker.getByRole("button", { name: "Tomorrow" }).click();
   await expect(picker).toBeHidden();
   await expect(card.getByRole("button", { name: `Due date · Review release notes · ${tomorrow}` })).toBeVisible();

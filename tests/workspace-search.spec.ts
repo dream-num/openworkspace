@@ -27,9 +27,22 @@ test("An indexed folder opens in Drive and retrying Ask keeps the same evidence"
 
   const ask = sources.getByRole("button", { name: /^Ask / });
   await expect(ask).toHaveCount(0);
-  await offerCapabilities(page, "knowledge.answer");
+  await page.route("**/workspace-api/session", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), modelsConfigured: true } });
+  });
+  await offerCapabilities(page, "knowledge.answer", "copilot.feedback.submit");
   await page.reload();
   await page.getByRole("searchbox", { name: "Search workspace content" }).fill(query);
+  const report = sources.getByTestId("ai-report-problem-menu");
+  await report.getByRole("button").click();
+  await report.getByRole("button", { name: "Report a problem" }).click();
+  const note = report.getByLabel("Optional note");
+  await note.fill("Missing source");
+  await page.mouse.click(8, 8);
+  await expect(note).toHaveValue("Missing source");
+  await page.keyboard.press("Escape");
+  await expect(note).toHaveCount(0);
   const attempts: unknown[] = [];
   await page.route("**/capabilities/knowledge.answer", (route) => {
     attempts.push(route.request().postDataJSON());

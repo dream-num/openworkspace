@@ -124,9 +124,8 @@ export function QuickCreatePopover({
   const [rule, setRule] = useState<string | null>(draft.recurrence ?? null);
   const [location, setLocation] = useState(draft.location ?? "");
   const [description, setDescription] = useState(draft.description ?? "");
-  const [calendar, setCalendar] = useState(
-    draft.calendar ?? writable.find((entry) => entry.primary)?.id ?? writable[0]?.id ?? "",
-  );
+  const [calendarChoice, setCalendar] = useState(draft.calendar);
+  const calendar = calendarChoice || writable.find((entry) => entry.primary)?.id || writable[0]?.id || "";
   const [taskList, setTaskList] = useState(
     todoLists.find((entry) => entry.id === draft.calendar && entry.access !== "read")?.id ??
       todoLists.find((entry) => entry.primary)?.id ??
@@ -165,6 +164,31 @@ export function QuickCreatePopover({
   }));
   const [files, setFiles] = useState<EventFiles>({ attachments: [], names: {} });
   const [autoDecline, setAutoDecline] = useState(true);
+  // The same draft moves between the grid, the sidebar and the phone dialog. Some edits come from
+  // buttons or a date picker, and moving the form or expanding its fields is not an edit.
+  const fields = [
+    mode,
+    eventKind,
+    title,
+    allDay,
+    startDate,
+    endDate,
+    startTime,
+    endTime,
+    timeZone,
+    rule,
+    location,
+    description,
+    calendarChoice,
+    taskList,
+    guests,
+    meetingChoice,
+    options,
+    files,
+    autoDecline,
+  ];
+  const [initial] = useState(fields);
+  const edited = saving || fields.some((value, index) => value !== initial[index]);
   const titleField = useRef<HTMLInputElement>(null);
   const [desktop, setDesktop] = useState(() => window.innerWidth >= 768);
   useEffect(() => {
@@ -245,6 +269,7 @@ export function QuickCreatePopover({
     if (!floating) return;
     const onPointerDown = (ev: PointerEvent) => {
       if (
+        edited ||
         popoverRef.current?.contains(ev.target as Node) ||
         (ev.target instanceof Element && ev.target.closest(".ow-range-popup"))
       )
@@ -263,7 +288,7 @@ export function QuickCreatePopover({
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [floating, onClose, dismiss]);
+  }, [floating, edited, onClose, dismiss]);
 
   const buildDraftForFull = (): Draft => {
     const startMin = minuteOf(startTime);
@@ -723,7 +748,13 @@ export function QuickCreatePopover({
 
   if (docked)
     return (
-      <Modal className="cal-docked" labelledBy={heading} onClose={onClose} focus={titleField}>
+      <Modal
+        className="cal-docked"
+        labelledBy={heading}
+        onClose={onClose}
+        focus={titleField}
+        hasUnsavedChanges={edited}
+      >
         <div className="cal-event-dialog cal-quick-popover">{content}</div>
         {Card ? (
           <Suspense fallback={<LoadingBar />}>
@@ -764,7 +795,13 @@ export function QuickCreatePopover({
     );
   }
   return (
-    <Modal className="cal-event-dialog cal-quick-popover" labelledBy={heading} onClose={onClose} focus={titleField}>
+    <Modal
+      className="cal-event-dialog cal-quick-popover"
+      labelledBy={heading}
+      onClose={onClose}
+      focus={titleField}
+      hasUnsavedChanges={edited}
+    >
       {content}
     </Modal>
   );
