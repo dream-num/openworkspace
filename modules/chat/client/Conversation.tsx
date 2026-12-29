@@ -2857,9 +2857,7 @@ export function Conversation({
             {ask && !view.mentionableOrganizationAgents?.some((agent) => agent.id === ask) && (
               <Dialog title={t("chat.spaceQuestion.unavailable")} onClose={() => askRoute()}>
                 <div className="dialog-actions">
-                  <button type="button" className="text-button" onClick={() => askRoute()}>
-                    {t("chat.close")}
-                  </button>
+                  <Button onClick={() => askRoute()}>{t("chat.close")}</Button>
                 </div>
               </Dialog>
             )}
@@ -2894,9 +2892,7 @@ export function Conversation({
                   {t("chat.clearHistory.action")}
                 </button>
                 <div className="dialog-actions">
-                  <button type="button" className="text-button" onClick={() => setDialog(undefined)}>
-                    {t("chat.done")}
-                  </button>
+                  <Button onClick={() => setDialog(undefined)}>{t("chat.done")}</Button>
                 </div>
               </Dialog>
             )}
@@ -2940,13 +2936,9 @@ export function Conversation({
                 </div>
                 <div className="dialog-actions">
                   {connections && !turnedOff(connections, who?.servicesOff) && (
-                    <a className="text-button" href="#/connections">
-                      {t("chat.apps.connections")}
-                    </a>
+                    <Button href="#/connections">{t("chat.apps.connections")}</Button>
                   )}
-                  <button type="button" className="text-button" onClick={() => setDialog(undefined)}>
-                    {t("chat.done")}
-                  </button>
+                  <Button onClick={() => setDialog(undefined)}>{t("chat.done")}</Button>
                 </div>
               </Dialog>
             )}
@@ -3013,9 +3005,7 @@ export function Conversation({
                   }}
                 />
                 <div className="dialog-actions">
-                  <button type="button" className="text-button" onClick={() => setDialog(undefined)}>
-                    {t("chat.done")}
-                  </button>
+                  <Button onClick={() => setDialog(undefined)}>{t("chat.done")}</Button>
                 </div>
               </Dialog>
             )}
