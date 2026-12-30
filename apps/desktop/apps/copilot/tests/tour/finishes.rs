@@ -81,7 +81,8 @@ fn finishes(look: &str, language: Language) {
     tour.pass(SOON);
     tour.shot("partly");
     assert!(!tour.sees("check-original"), "nothing is unconfirmed");
-    assert!(!tour.sees("steps"), "what went wrong stays in sight");
+    assert!(tour.sees("steps"));
+    assert!(!tour.sees("step office.document.create"));
     // The model put it right by itself.
     let right = json!({ "kind": "sheet", "name": sheet, "rows": [[1, 2, "=SUM(A1:B1)"]] });
     let told = vec![
@@ -91,8 +92,9 @@ fn finishes(look: &str, language: Language) {
         json!({ "text": "The totals are saved." }),
     ];
     ask(&mut tour, "Create the spreadsheet of the totals", told);
-    tour.wait("recovered");
+    tour.wait("steps");
     tour.wait("copy-answer");
+    assert!(!tour.sees("recovery"));
     tour.pass(SOON);
     tour.shot("recovered");
     // Nobody knows whether this one was saved. Asking changes nothing.

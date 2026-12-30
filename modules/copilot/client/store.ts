@@ -61,7 +61,10 @@ export interface Turn {
   draftTarget?: symbol;
   run: RunView;
   parts: Part[];
-  ask?: RunAsk;
+  /** A previous text block can stay on screen while the next tool or model call runs. */
+  streaming?: string;
+  /** Keep the displayed question stable when a program asks about concurrent operations. */
+  asks: RunAsk[];
   seq: number;
 }
 export interface Conversation {
@@ -96,7 +99,7 @@ export async function captureContext(
 function keptTurn(run: RunView): Turn {
   const parts: Part[] = run.steps.map((step) => ({ kind: "step", step }));
   if (run.answer) parts.push({ kind: "text", message: `${run.id}-answer`, text: run.answer });
-  return { run, parts, ...(run.ask ? { ask: run.ask } : {}), seq: 0 };
+  return { run, parts, asks: run.ask ? [run.ask] : [], seq: 0 };
 }
 
 /** Applies one of the run's events to its turn. */
@@ -109,6 +112,8 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     case "text.delta":
     case "text.done": {
+      if (event.type === "text.delta") next.streaming = event.message;
+      else if (next.streaming === event.message) delete next.streaming;
       // After tool calls the reviewed answer can arrive in a single done event without any deltas.
       const at = next.parts.findIndex((part) => part.kind === "text" && part.message === event.message);
       const previous = next.parts[at];
@@ -124,6 +129,7 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     }
     case "tool.started":
+      delete next.streaming;
       next.parts.push({
         kind: "step",
         labelKey: capabilityLabelKey(event.capability, event.input),
@@ -161,16 +167,27 @@ function apply(turn: Turn, event: RunEvent): Turn {
       );
       break;
     case "ask":
-      next.ask = event.ask;
+      if (!next.asks.some((ask) => ask.id === event.ask.id)) next.asks = [...next.asks, event.ask];
       next.parts = next.parts.map((part) =>
         part.kind === "step" && part.step.call === event.ask.call
           ? { ...part, step: { ...part.step, outcome: "waiting" } }
           : part,
       );
       break;
-    case "answered":
-      delete next.ask;
+    case "answered": {
+      const decision = next.asks.find((ask) => ask.id === event.ask);
+      if (!decision) break;
+      next.asks = next.asks.filter((ask) => ask.id !== event.ask);
+      if (event.allowed) {
+        const { call } = decision;
+        next.parts = next.parts.map((part) =>
+          part.kind === "step" && part.step.call === call && part.step.outcome === "waiting"
+            ? { ...part, step: { ...part.step, outcome: "running" } }
+            : part,
+        );
+      }
       break;
+    }
     case "state":
       next.run.state = event.state;
       break;
@@ -185,7 +202,7 @@ function apply(turn: Turn, event: RunEvent): Turn {
         next.run.context = { ...next.run.context, slideParagraphs: event.slideParagraphs };
       if (event.identityProposal && next.run.context)
         next.run.context = { ...next.run.context, identityProposal: event.identityProposal };
-      delete next.ask;
+      next.asks = [];
       break;
     default:
       break;
@@ -298,9 +315,9 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         ({ run }) => {
           if (!ended(run)) return void setTimeout(() => follow(runId), 1000);
           update(runId, (current) => {
-            const { ask: _ask, ...rest } = current;
             return {
-              ...rest,
+              ...current,
+              asks: [],
               run: {
                 ...current.run,
                 state: run.state,
@@ -474,6 +491,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
             {
               run: startedRun,
               parts: [],
+              asks: [],
               seq: 0,
               ...(draftTarget && { draftTarget }),
               ...(passage && { passage }),
@@ -495,13 +513,13 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
   }
 
   async function answer(turn: Turn, allow: boolean, holds = false) {
-    if (!turn.ask) return;
+    const [ask] = turn.asks;
+    if (!ask) return;
     try {
       // The same yes, kept for this command as long as the conversation goes on (decision 0152).
-      if (allow && holds)
-        return void (await callCapability("copilot.device.hold", { run: turn.run.id, ask: turn.ask.id }));
+      if (allow && holds) return void (await callCapability("copilot.device.hold", { run: turn.run.id, ask: ask.id }));
       // The question is a request for the confirmation of that act (AP3): it is decided as any request is, by its person.
-      await callCapability(requestOperations.decide.id, { id: turn.ask.id, decision: allow ? "approve" : "decline" });
+      await callCapability(requestOperations.decide.id, { id: ask.id, decision: allow ? "approve" : "decline" });
     } catch (error) {
       if (!(error instanceof CapabilityRefusal && error.code === "conflict"))
         set({ ...state, error: messageOf(error) });
@@ -513,10 +531,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     if (!current) return;
     try {
       const run = await callCapability<RunView>("copilot.run.cancel", { id: current.run.id });
-      update(run.id, (turn) => {
-        const { ask: _ask, ...rest } = turn;
-        return { ...rest, run: { ...turn.run, state: run.state } };
-      });
+      update(run.id, (turn) => ({ ...turn, asks: [], run: { ...turn.run, state: run.state } }));
     } catch (error) {
       set({ ...state, error: messageOf(error) });
     }
@@ -557,7 +572,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       // Reopening a run needs its earlier events, including a pending confirmation.
       following.get(turn.id)?.close();
       following.delete(turn.id);
-      return ended(turn) ? keptTurn(turn) : { run: turn, parts: [], seq: 0 };
+      return ended(turn) ? keptTurn(turn) : { run: turn, parts: [], asks: [], seq: 0 };
     });
     // A typed or spoken turn may have been accepted while the private thread was reloading.
     if (mode === "private")

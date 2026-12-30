@@ -55,7 +55,7 @@ impl Talk {
                 });
                 let files: Vec<_> = files.collect();
                 asked::pending(&pending.prompt, &files, window, cx)
-                    .child(thinking(cx))
+                    .child(activity(cx.text("copilot.activity.sending"), cx))
                     .into_any_element()
             }
             _ => div().into_any_element(),
@@ -112,8 +112,8 @@ impl Talk {
             body = body.child(note(cx.text_with("copilot.skills.used", &given), cx));
         }
         body = body.children(self.cited(at, cx));
-        if run.state == "running" {
-            body = body.child(thinking(cx));
+        if run.state == "running" && turn.ask().is_none() {
+            body = body.child(activity(progress(&turn, cx), cx));
         }
         let proposal = self.proposals.get(&run.id);
         let dropped = proposal.is_some_and(|one| one.is_dropped());
@@ -129,14 +129,14 @@ impl Talk {
                 .children(self.read_of(at, cx))
                 .children(wanted.flatten());
         }
-        if let Some(ask) = &turn.ask {
+        if let Some(ask) = turn.ask() {
             let step = run.steps.iter().find(|step| step.call == ask.call);
             let title = step.map_or("", |step| &step.title);
             body = body.child(self.ask(&run.id, ask, title, cx));
         }
         let failed = run.state == "failed" && turn.outputs().is_empty();
         let failed = failed.then(|| {
-            // Where a step failed, what went wrong stands there already, and the whole report is behind a line.
+            // Keep the technical report with the failed step.
             let told = !turn.scoped() && turn.steps().any(|step| step.outcome == "failed");
             let why = run.error.clone().filter(|_| !told).unwrap_or_default();
             let details = told.then(|| self.details(at, cx)).flatten();
@@ -539,14 +539,33 @@ impl Talk {
     }
 }
 
-/// The run can still be working after its last tool call has finished.
-fn thinking(cx: &gpui::App) -> AnyElement {
+fn progress(turn: &Turn, cx: &gpui::App) -> SharedString {
+    let mut active = turn.active();
+    if let Some((step, variant)) = active.next() {
+        let count = 1 + active.count();
+        if count == 1 && step.capability != crate::computer::ACTS[0] {
+            let action =
+                acted::step_words(&step.capability, &step.title, variant, turn.scoped(), cx);
+            return cx.text_with(
+                "copilot.activity.action",
+                &[("action", action.to_string().into())],
+            );
+        }
+        return cx.text_with("copilot.activity.working", &[("count", count.into())]);
+    }
+    if turn.streaming.is_some() {
+        return cx.text("copilot.activity.replying");
+    }
+    cx.text("copilot.thinking")
+}
+
+fn activity(label: SharedString, cx: &gpui::App) -> AnyElement {
     row()
         .relative()
         .gap(px(8.))
         .text_color(cx.paint().on_surface_variant)
         .child(Spinner::new().small())
-        .says(cx.text("copilot.thinking"))
+        .says(label)
         .named("thinking")
         .into_any_element()
 }

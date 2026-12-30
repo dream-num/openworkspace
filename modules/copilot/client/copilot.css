@@ -1384,7 +1384,6 @@
   outline: 2px solid var(--ow-color-focus-ring);
   outline-offset: -2px;
 }
-.cp-call-group > summary svg:first-child,
 .cp-step-done .cp-step-tool {
   color: var(--ow-color-success);
 }
@@ -1495,7 +1494,11 @@
   align-items: center;
   gap: 8px;
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--ow-color-on-surface-variant);
+}
+.cp-thinking > svg {
+  flex: none;
 }
 .cp-turn > .cp-thinking {
   font: var(--ow-font-size-14)/var(--ow-font-line-24) var(--ow-font-family-body);

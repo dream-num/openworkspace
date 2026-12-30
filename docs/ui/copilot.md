@@ -76,9 +76,9 @@ Charts offer a data table below the plot. Line charts display all series on the 
 
 The full-page composer offers an example as a placeholder. Press Right Arrow to insert the example for editing. Choose an installed editor with @ or Add to prompt → Apps to see an example for that file type. Editor mentions name the intended output. Selecting workspace sources limits a question to those sources. Neither choosing an editor nor accepting a suggestion sends a request.
 
-Once a response finishes, three or more consecutive successful calls share a collapsed summary showing the last action and total count. The threshold keeps a common read and write pair visible. Text separates groups, and pending or unsuccessful calls stay expanded. Completed answers with tools show elapsed time from the run timestamps, rounded up to whole seconds.
+Consecutive calls share an **Activity** disclosure from the first call, including retries and failures. Text separates groups. The summary shows an 18px list icon, a step count and a 16px chevron, with 10px vertical and 14px horizontal padding. The count includes unfinished steps. Completed answers with tools show elapsed time from the run timestamps, rounded up to whole seconds.
 
-Failed steps keep their status visible. The step disclosure places technical diagnostics below the capability name with 8px vertical and 12px horizontal padding. Long reports wrap and scroll within 14em or 35vh, whichever is smaller. Refusals, conflicts and recovery instructions for flows stay visible.
+Open Activity to see individual outcomes. The step disclosure places technical diagnostics below the capability name with 8px vertical and 12px horizontal padding. Long reports wrap and scroll within 14em or 35vh, whichever is smaller. Approvals and recovery instructions for unresolved saves or tasks stay outside the disclosure. A missed lookup on the way to an answer needs no separate notice.
 
 ## Ask Gemini in Drive
 
@@ -191,8 +191,8 @@ At 1440×900, light theme. Where a value is Gemini's, it is the measure above; w
 | What Copilot sees | The assistant follows the current page silently. Open **Tools** to check the page or selection and **Pin context** to keep a source across pages. Pinned sources and explicit selections appear inside the composer. | Chosen |
 | Greeting | 24px/32px/500 Google Sans in `#0b57d0`, then "How can I help?" 16px/24px/500 `#444746` | Gemini's greeting (24px/32px/500) |
 | Suggestions | Chips 14px/20px/500 Google Sans `#444746`, 1 px border, radius 8 px, stacked | Gemini's chips are 16px/20px/500 on its full page; 14px at the panel's width |
-| A turn | The person's words in a bubble `#e9eef6`, radius 18 px with the top right corner 4 px; the answer as Markdown 14px/20px; each call a row `#f8fafd` with its title, its capability and how it ended | Chosen |
-| Run progress (COP-12) | “Thinking…” stays at the end of the turn while the assistant works, including after a failed call and while the reply arrives. It disappears when the assistant needs a decision or the run ends. | In Chrome at 1440×900 and 390×844, the line sits 12 px below the calls. An 18 px spinner precedes the 14px/24px text by 8 px and stays still with reduced motion. The Google light theme uses the same `#444746` as Gemini’s “Collecting info…” in Docs. |
+| A turn | The person's words appear in a bubble `#e9eef6` with an 18 px radius and a 4 px top right corner. The answer uses 14px/20px Markdown. Activity groups calls on `#f8fafd`. | Chosen |
+| Run progress (COP-12) | A line at the end of the turn shows sending, thinking between calls, the current action or number of concurrent actions, and writing while reply text streams. It disappears when the assistant needs a decision or the run ends. | In Chrome at 1440×900 and 390×844, the line sits 12 px below the calls. An 18 px spinner precedes the 14px/24px text by 8 px and stays still with reduced motion. The Google light theme uses the same `#444746` as Gemini’s “Collecting info…” in Docs. |
 | A question | A card with a 1 px border, radius 12 px, "Don't allow" and "Allow" | Chosen |
 | Composer | Pill `#f0f4f9`, radius 28 px, text 16px/24px; the send button turns into stop while Copilot works | Gemini's input (16px/24px) |
 | Notice | One centred footer in muted 12px/16px regular text, 8px below the composer. When sources are selected, the notice combines search scope, access limits and the reminder to verify important details. | Shared by the panel, full page and private Chat |

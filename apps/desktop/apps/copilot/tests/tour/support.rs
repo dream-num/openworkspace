@@ -34,7 +34,7 @@ pub fn start_with(
 
 /// Lets the agent finish what an earlier tour gave it, and forgets the answers nobody asked for: each would be taken
 /// for one that is meant for this tour.
-fn rest() {
+pub fn rest() {
     if let Some(model) = model() {
         let reset = ureq::post(format!("{model}/stub/reset")).send_empty();
         reset.expect("the stand-in forgets");

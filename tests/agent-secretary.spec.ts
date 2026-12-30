@@ -386,6 +386,9 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     const turn = page.locator(".cp-turn").last();
     const step = turn.locator(".cp-step-failed");
     await expect(step.locator(".cp-step-outcome")).toHaveText("Failed", { timeout: 30_000 });
+    const history = turn.locator(".cp-call-group > summary");
+    await expect(history).toContainText("1 step");
+    await expect(step).toBeHidden();
     await expect(turn).toHaveAttribute("data-state", "running");
     await expect(turn.locator(".cp-thinking")).toHaveText("Thinking…");
     await expect(turn.locator(":scope > .cp-thinking:last-child")).toBeInViewport({ ratio: 1 });
@@ -399,6 +402,10 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     await info.attach("failed-step", { body: await turn.screenshot(), contentType: "image/png" });
     await page.setViewportSize({ width: 390, height: 844 });
     await info.attach("failed-step-mobile", { body: await turn.screenshot(), contentType: "image/png" });
+    await expect(step).toBeHidden();
+    await history.press("Enter");
+    await expect(step).toBeVisible();
+    await expect(diagnostic).toBeHidden();
     await step.locator("summary").click();
     await expect(diagnostic).toBeVisible();
     expect(await turn.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);

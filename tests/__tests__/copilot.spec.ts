@@ -325,6 +325,8 @@ test("a failed save keeps the other card and gives a localized recovery step (CO
   await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
   const turn = page.locator('.cp-turn[data-run="' + start.id + '"]');
   await expect(turn.locator(".cp-recovery")).toContainText("Some files were saved");
+  await expect(turn.locator(".cp-call-group > summary")).toBeVisible();
+  await expect(turn.locator(".cp-steps")).toBeHidden();
   await expect(turn.locator(".cp-recovery")).toContainText("The total in row 1, column 1 includes itself");
   await expect(turn.locator('.cp-output[data-kind="base"] a.cp-output-open')).toHaveAttribute(
     "href",
@@ -1438,7 +1440,7 @@ test("in a sheet Copilot sees the file and the selection, and its reads and writ
   await expect(side.locator(".cp-text strong")).toHaveText("total");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
   const calls = side.locator(".cp-call-group > summary");
-  await expect(calls).toContainText("3 tool calls completed");
+  await expect(calls).toContainText("3 steps");
   await expect(step(page, "office.sheet.write")).toBeHidden();
   await calls.press("Enter");
   await expect(step(page, "office.sheet.write")).toBeVisible();
@@ -1872,6 +1874,7 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(ask).toContainText("modelsfixture.text.summarize");
   await expect(ask).toContainText("This sends information outside the workspace.");
   await expect(step(page, "modelsfixture.text.summarize")).toContainText("Waiting for you");
+  await expect(step(page, "modelsfixture.text.summarize")).toBeHidden();
   await expect(side.locator(".cp-thinking")).toHaveCount(0);
 
   // Reopening a running conversation must restore the question even if its event stream was already open.
@@ -1903,6 +1906,7 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await composer(page).fill("Tell me a long story.");
   await composer(page).press("Enter");
   await expect(panel(page).locator(".cp-turn").last().locator(".cp-text")).toContainText("Once");
+  await expect(side.locator(".cp-thinking")).toHaveText("Writing a reply…");
   await expect(side.locator(".cp-thinking")).toBeInViewport();
   await panel(page).getByRole("button", { name: "Stop" }).click();
   await expect(panel(page).locator(".cp-turn").last()).toHaveAttribute("data-state", "cancelled");

@@ -33,10 +33,10 @@ import { Card } from "@open-workspace/client-core/ui/Card";
 import {
   ArrowUp,
   ChevronDown,
-  CircleCheck,
   Clock3,
   CloudUpload,
   FileText,
+  List,
   MessageSquare,
   Mic,
   Pencil,
@@ -477,27 +477,22 @@ function groupCalls(parts: Part[]) {
   return groups;
 }
 
-function ToolSteps({ calls, complete, scoped }: { calls: ToolPart[]; complete: boolean; scoped: boolean }) {
+function ToolSteps({ calls, scoped }: { calls: ToolPart[]; scoped: boolean }) {
   const t = useT();
-  const list = (
-    <ul className="cp-steps" aria-label={t("copilot.steps")}>
-      {calls.map(({ step, labelKey }) => (
-        <Step key={step.call} step={step} labelKey={labelKey} scoped={scoped} />
-      ))}
-    </ul>
-  );
-  // Keep short runs, pending decisions and diagnostics visible in the conversation.
-  if (!complete || calls.length < 3 || calls.some((part) => part.step.outcome !== "done")) return list;
-  const last = calls[calls.length - 1];
+  // A batch can include failed attempts and calls still in flight. Its count makes no claim about success.
   return (
     <details className="cp-call-group">
       <summary>
-        <CircleCheck size={18} aria-hidden />
-        <span className="cp-call-title">{stepWords(t, last.step, { key: last.labelKey, scoped })}</span>
-        <span className="cp-call-count">{t("copilot.steps.completed", { count: calls.length })}</span>
+        <List size={18} aria-hidden />
+        <span className="cp-call-title">{t("copilot.steps.history")}</span>
+        <span className="cp-call-count">{t("copilot.steps.count", { count: calls.length })}</span>
         <ChevronDown size={16} aria-hidden />
       </summary>
-      {list}
+      <ul className="cp-steps" aria-label={t("copilot.steps")}>
+        {calls.map(({ step, labelKey }) => (
+          <Step key={step.call} step={step} labelKey={labelKey} scoped={scoped} />
+        ))}
+      </ul>
     </details>
   );
 }
@@ -780,13 +775,11 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   const action = usePendingAction();
   const [status, setStatus] = useState<"confirmed" | "pending" | "unknown">();
   const { recovery } = delivery(run.state, steps);
-  if (!recovery)
-    return steps.some((step) => (step.retried || step.corrects) && step.outcome === "done") ? (
-      <p className="cp-note">
-        <output>{t("copilot.recovery.recovered")}</output>
-      </p>
-    ) : null;
+  if (!recovery) return null;
   const issue = recovery;
+  // A lookup can miss before the agent finds another source. Keep the trace without asking
+  // the person to check files. An unconfirmed task still needs its original receipt.
+  if (issue.writeState === "not_attempted" && !issue.task && run.state === "done" && run.answer.trim()) return null;
   const step = steps.find((entry) => entry.call === issue.call);
   if (step?.outcome === "declined" || step?.outcome === "proposed") return null;
   async function check() {
@@ -831,12 +824,23 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   );
 }
 
-function Thinking() {
+function Activity({ turn, scoped }: { turn?: Turn; scoped?: boolean }) {
   const t = useT();
+  if (turn && (turn.run.state !== "running" || turn.asks.length)) return null;
+  const active = turn?.parts.filter(
+    (part): part is ToolPart => part.kind === "step" && part.step.outcome === "running",
+  );
+  let label = t("copilot.thinking");
+  if (!turn) label = t("copilot.activity.sending");
+  else if (active?.length === 1 && active[0].step.capability !== DEVICE_ACT) {
+    const { step, labelKey } = active[0];
+    label = t("copilot.activity.action", { action: stepWords(t, step, { key: labelKey, scoped }) });
+  } else if (active?.length) label = t("copilot.activity.working", { count: active.length });
+  else if (turn.streaming !== undefined) label = t("copilot.activity.replying");
   return (
     <output className="cp-thinking">
-      <ProgressActivity size={18} className="cp-spin" />
-      {t("copilot.thinking")}
+      <ProgressActivity size={18} className="cp-spin" aria-hidden />
+      {label}
     </output>
   );
 }
@@ -858,7 +862,7 @@ function TurnView({
   const decisions = usePendingAction();
   const t = useT();
   const { run } = turn;
-  const ask = turn.ask;
+  const [ask] = turn.asks;
   const input = ask?.input;
   const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
   const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
@@ -1165,7 +1169,7 @@ function TurnView({
         ) : (
           groupCalls(turn.parts).map((part) =>
             Array.isArray(part) ? (
-              <ToolSteps key={part[0].step.call} calls={part} complete={run.state === "done"} scoped={scoped} />
+              <ToolSteps key={part[0].step.call} calls={part} scoped={scoped} />
             ) : dismissed || preview ? null : (
               <div key={part.message + part.index} className="cp-text">
                 {review ? (
@@ -1243,7 +1247,7 @@ function TurnView({
       )}
       <UsedSkills run={run} />
       <SourceCitations citations={run.sourceCitations} sources={sourceLabels} answer={run.answer} />
-      {run.state === "running" && <Thinking />}
+      <Activity turn={turn} scoped={scoped} />
       {!working && !dismissed && run.answer.trim() && (
         <>
           <div className="cp-turn-actions">
@@ -1274,8 +1278,8 @@ function TurnView({
           )}
         </>
       )}
-      {turn.ask && (
-        <Card className="cp-notice-card cp-ask" role="alertdialog" aria-label={asking}>
+      {ask && (
+        <Card key={ask.id} className="cp-notice-card cp-ask" role="alertdialog" aria-label={asking}>
           <p className="cp-notice-title">
             <ShieldCheck size={20} aria-hidden />
             {asking}
@@ -1285,9 +1289,9 @@ function TurnView({
           ) : (
             <>
               <p className="cp-ask-what">
-                {capabilityLabel(t, turn.ask.capability, {
+                {capabilityLabel(t, ask.capability, {
                   input,
-                  description: run.steps.find((step) => step.call === turn.ask?.call)?.title,
+                  description: run.steps.find((step) => step.call === ask.call)?.title,
                 })}
                 {folder && "name" in folder && typeof folder.name === "string" && (
                   <>
@@ -1296,17 +1300,17 @@ function TurnView({
                   </>
                 )}
               </p>
-              <p className="cp-ask-effect">{t(askEffect(turn.ask.capability, turn.ask.effect))}</p>
+              <p className="cp-ask-effect">{t(askEffect(ask.capability, ask.effect))}</p>
             </>
           )}
-          {turn.run.context?.providerId === SETUP_CONTEXT && turn.ask.input !== undefined && (
+          {turn.run.context?.providerId === SETUP_CONTEXT && ask.input !== undefined && (
             <div className="cp-text">
-              <CodeBlock language="json" source={JSON.stringify(turn.ask.input, null, 2)} complete />
+              <CodeBlock language="json" source={JSON.stringify(ask.input, null, 2)} complete />
             </div>
           )}
           <details className="cp-ask-details">
             <summary>{t("copilot.source.details")}</summary>
-            <code>{turn.ask.capability}</code>
+            <code>{ask.capability}</code>
           </details>
           <div className="cp-ask-actions">
             <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>
@@ -1324,7 +1328,7 @@ function TurnView({
           {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}
           <p className="cp-ask-elsewhere">
             {t("copilot.ask.elsewhere")}{" "}
-            <a href={turn.ask.link ?? `#/requests/${encodeURIComponent(turn.ask.id)}`}>{t("copilot.ask.open")}</a>
+            <a href={ask.link ?? `#/requests/${encodeURIComponent(ask.id)}`}>{t("copilot.ask.open")}</a>
           </p>
         </Card>
       )}
@@ -1830,7 +1834,7 @@ export function Conversation({
     last?.parts.length,
     last?.run.answer.length,
     last?.run.state,
-    last?.ask,
+    last?.asks[0],
     conversation.turns.length,
     conversation.pending,
     privateThread?.notices.at(-1)?.id,
@@ -3094,7 +3098,7 @@ export function Conversation({
           <article className="cp-turn" aria-busy="true">
             <TurnAttachments attachments={conversation.pending.attachments} />
             <p className="cp-prompt">{conversation.pending.prompt}</p>
-            <Thinking />
+            <Activity />
           </article>
         )}
         {conversation.turns.length > 0 &&

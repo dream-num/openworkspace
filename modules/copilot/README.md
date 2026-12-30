@@ -57,6 +57,8 @@ When the hosting agent is listening, say “Hey Mochi” with the agent's name. 
 
 In Admin, a private conversation can locate settings on other pages using the visible menu and the administrator's permitted setting definitions. A follow-up can refer to the same setting. Checking its current state requires a fresh read. Permission to connect a program on a computer is separate from whether a person has connected one.
 
+On the page and desktop, the end of a running turn shows the current action, thinking between calls or a reply arriving. Activity keeps individual attempts and diagnostics folded until opened. Approval questions and unresolved saves stay visible. A completed reply with a missed lookup no longer asks the person to check saved files.
+
 At review time, a lookup can use a single record code to connect two requested internal searches. An ambiguous code or a split result stops the dependent read. For a derived quantity, the correction pass can select observations or a table operation. The server computes the value before publishing it. Unsupported calculations may end without an answer.
 
 For evidence-backed questions (COP-03, COP-08, COP-10, COP-12, review), the model chooses a read from the admitted sources. If it stops without searching or proposes multiple directory decisions at once, a bounded second decision can select a literal topic or abstain. A previous file subject needs current access. For a calendar comparison a unique date in the requested records can supply the missing day. The runtime checks each expanded read separately. When a single point and slot can be compared, the agent reports start equality and interval coverage separately. The two clock checks describe local readings only.
