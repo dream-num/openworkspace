@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "بارگذاری قطع شد یا مهلت آن به پایان رسید. فایل را بردارید و دوباره اضافه کنید.",
   "chat.upload.save": "ذخیرهٔ {name} در درایو",
   "chat.upload.private": "{size} · فقط شما",
+  "chat.upload.viewOnSend": "پس از ارسال برای {count, number} نفر قابل مشاهده است · {size}",
   "chat.upload.restored": "{size} · برای پیش‌نمایش ذخیره کنید",
   "chat.upload.tooMany": "حداکثر تعداد فایل در هر پیام: {max}. فایلی اضافه نشد.",
   "chat.secretary.pick": "منشی من · همهٔ افراد این گفتگو درخواست را می‌بینند",

@@ -12,6 +12,8 @@ export default {
     "Nahrávanie bolo prerušené alebo vypršal časový limit. Odstráňte súbor a pridajte ho znova.",
   "chat.upload.save": "Uložiť {name} na Disk",
   "chat.upload.private": "{size} · Iba vy",
+  "chat.upload.viewOnSend":
+    "Po odoslaní {count, plural, one {uvidí # osoba} few {uvidia # osoby} other {uvidí # osôb}} · {size}",
   "chat.upload.restored": "{size} · Uložte na zobrazenie ukážky",
   "chat.upload.tooMany": "Maximálny počet súborov v správe: {max}. Neboli pridané žiadne súbory.",
   "chat.secretary.pick": "Môj asistent · Žiadosť vidia všetci v konverzácii",

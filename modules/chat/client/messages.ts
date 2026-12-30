@@ -643,6 +643,7 @@ export default {
   "chat.upload.interrupted": "Upload interrupted or expired. Remove and add the file again.",
   "chat.upload.save": "Save {name} to Drive",
   "chat.upload.private": "{size} · Only you",
+  "chat.upload.viewOnSend": "{count, plural, one {# viewer} other {# viewers}} on send · {size}",
   "chat.upload.restored": "{size} · Save to preview",
   "chat.upload.tooMany": "Attach up to {max} files per message. No files were added.",
   "chat.people": "People",

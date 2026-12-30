@@ -12,6 +12,7 @@ export default {
     "アップロードが中断されたか、期限が切れました。ファイルを削除してからもう一度追加してください。",
   "chat.upload.save": "「{name}」をドライブに保存",
   "chat.upload.private": "{size} · 自分のみ",
+  "chat.upload.viewOnSend": "送信後に {count, number} 人が閲覧可能 · {size}",
   "chat.upload.restored": "{size} · 保存してプレビュー",
   "chat.upload.tooMany": "メッセージに添付できるファイルは最大 {max} 個です。ファイルは追加されませんでした。",
   "chat.secretary.pick": "自分の秘書 · この会話の全員にリクエストが表示されます",

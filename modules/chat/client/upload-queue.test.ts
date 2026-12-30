@@ -1,14 +1,48 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { FileCheck } from "./api";
 import {
   canSendAttachments,
   createUploadRunner,
+  fileAccessAction,
   MAX_CONCURRENT_UPLOADS,
   readyAttachmentIds,
   restoreAttachments,
   savedAttachments,
 } from "./upload-queue.ts";
 import type { QueuedAttachment } from "./upload-queue.ts";
+
+test("only the checked pictures and the displayed internal audience can use the viewer grant", () => {
+  const check: FileCheck = {
+    conversation: "room",
+    external: false,
+    files: ["one", "two"].map((id) => ({
+      file: { id, state: "ok", kind: "upload", mediaType: "image/png" },
+      cannotOpen: [{ id: "grace", name: "Grace" }],
+      canShare: true,
+      grantable: ["viewer", "editor"],
+    })),
+  };
+  const files = ["one", "two"];
+  assert.equal(fileAccessAction(check, files, 1), "share");
+  assert.equal(fileAccessAction(check, files), "ask");
+  assert.equal(fileAccessAction(check, files, 2), "ask");
+  assert.equal(fileAccessAction(check, ["one", "other"], 1), "ask");
+  assert.equal(fileAccessAction({ ...check, external: true }, files, 1), "ask");
+  const [one, two] = check.files;
+  for (const change of [
+    { canShare: false },
+    { grantable: [] },
+    { grantable: undefined },
+    { cannotOpen: [] },
+    { file: { ...two.file, mediaType: "application/pdf" } },
+  ]) {
+    assert.equal(fileAccessAction({ ...check, files: [one, { ...two, ...change }] }, files, 1), "ask");
+  }
+  const open = check.files.map((entry) => ({ ...entry, cannotOpen: [] }));
+  assert.equal(fileAccessAction({ ...check, files: open }, files, 1), "send");
+  assert.equal(fileAccessAction({ ...check, files: open, external: true }, files, 1), "ask");
+});
 
 test("only draft references survive a reload and expired or interrupted uploads block sending", () => {
   const staged = { id: "session", fileId: "report", expiresAt: Date.now() + 60_000, size: 32 };

@@ -12,6 +12,7 @@ export default {
     "Der Upload wurde unterbrochen oder ist abgelaufen. Entferne die Datei und füge sie erneut hinzu.",
   "chat.upload.save": "{name} in Drive speichern",
   "chat.upload.private": "{size} · Nur für dich",
+  "chat.upload.viewOnSend": "Nach dem Senden für {count, plural, one {# Person} other {# Personen}} sichtbar · {size}",
   "chat.upload.restored": "{size} · Für Vorschau speichern",
   "chat.upload.tooMany": "Maximale Anzahl von Dateien pro Nachricht: {max}. Es wurden keine Dateien hinzugefügt.",
   "chat.secretary.pick": "Mein Sekretariat · Alle hier sehen die Anfrage",

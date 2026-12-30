@@ -134,6 +134,7 @@ export interface Draft {
   mentions?: Mention[];
   everyone?: boolean;
   files?: string[];
+  share?: SharedRole;
   links?: StoredResourceLink[];
   meeting?: MeetingCard;
   linkPreview?: OutsideLinkPreview | null;

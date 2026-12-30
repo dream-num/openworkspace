@@ -12,6 +12,8 @@ export default {
     "Przesyłanie zostało przerwane lub upłynął jego limit czasu. Usuń plik i dodaj go ponownie.",
   "chat.upload.save": "Zapisz plik „{name}” na Dysku",
   "chat.upload.private": "{size} · Tylko Ty",
+  "chat.upload.viewOnSend":
+    "Po wysłaniu {count, plural, one {zobaczy # osoba} few {zobaczą # osoby} other {zobaczy # osób}} · {size}",
   "chat.upload.restored": "{size} · Zapisz, aby wyświetlić podgląd",
   "chat.upload.tooMany": "Maksymalna liczba plików na wiadomość: {max}. Nie dodano żadnych plików.",
   "chat.secretary.pick": "Mój asystent · Wszyscy tutaj widzą prośbę",

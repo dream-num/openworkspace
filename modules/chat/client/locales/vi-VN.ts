@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "Quá trình tải lên bị gián đoạn hoặc hết hạn. Hãy xoá tệp rồi thêm lại.",
   "chat.upload.save": "Lưu {name} vào Drive",
   "chat.upload.private": "{size} · Chỉ bạn",
+  "chat.upload.viewOnSend": "{count, number} người có thể xem sau khi gửi · {size}",
   "chat.upload.restored": "{size} · Lưu để xem trước",
   "chat.upload.tooMany": "Số tệp tối đa cho mỗi tin nhắn: {max}. Chưa thêm tệp nào.",
   "chat.secretary.pick": "Thư ký của tôi · Mọi người ở đây đều thấy yêu cầu",

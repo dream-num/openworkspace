@@ -11,6 +11,8 @@ export default {
   "chat.upload.interrupted": "Загрузка прервана или время ожидания истекло. Удалите файл и добавьте его снова.",
   "chat.upload.save": "Сохранить «{name}» на Диске",
   "chat.upload.private": "{size} · Только вы",
+  "chat.upload.viewOnSend":
+    "После отправки {count, plural, one {увидит # человек} few {увидят # человека} other {увидят # человек}} · {size}",
   "chat.upload.restored": "{size} · Сохраните для предпросмотра",
   "chat.upload.tooMany": "Максимум файлов в сообщении: {max}. Файлы не добавлены.",
   "chat.secretary.pick": "Мой секретарь · Запрос видят все участники беседы",

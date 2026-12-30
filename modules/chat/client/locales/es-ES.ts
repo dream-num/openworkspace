@@ -12,6 +12,7 @@ export default {
   "chat.upload.interrupted": "La subida se ha interrumpido o ha caducado. Quita el archivo y vuelve a añadirlo.",
   "chat.upload.save": "Guardar {name} en Drive",
   "chat.upload.private": "{size} · Solo tú",
+  "chat.upload.viewOnSend": "Al enviar, {count, plural, one {# lector} other {# lectores}} · {size}",
   "chat.upload.restored": "{size} · Guarda para ver la vista previa",
   "chat.upload.tooMany": "Límite de archivos por mensaje: {max}. No se ha añadido ningún archivo.",
   "chat.secretary.pick": "Mi asistente · Todos los presentes ven la solicitud",

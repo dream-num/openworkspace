@@ -122,11 +122,11 @@ mod screenshot {
         tour.click("field");
         tour.write("Here it is");
         tour.click("send");
-        shared(&mut tour);
         let sent = arrived(&mut tour, &sample);
+        assert_eq!(sent["files"][0]["shared"], "viewer");
         let (id, sent_name) = file(&sent);
         assert_eq!(sent_name, name);
-        let picture = Picture::read(&fetched(&sample.me, &id)).expect("a picture");
+        let picture = Picture::read(&fetched(&sample.other, &id)).expect("a picture");
         let (wide, high) = (picture.width, picture.height);
         assert!(
             (300..1400).contains(&wide) && (200..1200).contains(&high),

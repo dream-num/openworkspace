@@ -21,6 +21,8 @@ pub struct Draft {
     pub picks: Vec<Pick>,
     pub quote: Option<Quoted>,
     pub files: Vec<File>,
+    /// Set only after the access check, kept with an unsent message for delivery retries.
+    pub share_pictures: bool,
     pub meeting: bool,
     /// The links that keep their cards, where the person took one away.
     pub links: Option<Vec<chat::message_edit::Link>>,
@@ -159,6 +161,7 @@ impl Draft {
             mentions: self.mentions(workspace, room),
             everyone: self.everyone(),
             files: (!files.is_empty()).then_some(files),
+            share: self.share_pictures.then(|| "viewer".into()),
             links: self.links.clone(),
             meeting: self.meeting.then(chat::message_send::Meeting::default),
             link_preview: self.preview.clone(),

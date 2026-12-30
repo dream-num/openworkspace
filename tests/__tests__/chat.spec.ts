@@ -59,6 +59,18 @@ async function send(page: Page, text: string, field = "Message") {
   await box.press("Enter");
 }
 
+async function pasteScreenshot(page: Page) {
+  await page.getByRole("textbox", { name: "Message", exact: true }).evaluate((field) => {
+    const bytes = Uint8Array.from(
+      atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
+      (char) => char.charCodeAt(0),
+    );
+    const data = new DataTransfer();
+    data.items.add(new File([bytes], "", { type: "image/png" }));
+    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+}
+
 const MENTION_DELAY = "notifications.mention.delaySeconds";
 const mentionDelayVersion = async (hedy: Page) =>
   (
@@ -2164,15 +2176,7 @@ test("CAT-15 to CAT-18: a card is restricted to who may open it, granted to the 
     .locator("input[type=file]")
     .setInputFiles({ name: `plan-${stamp}.txt`, mimeType: "text/plain", buffer: Buffer.from("the plan") });
   await expect(ada.getByText(`plan-${stamp}.txt`)).toBeVisible();
-  await ada.getByRole("textbox", { name: "Message", exact: true }).evaluate((field) => {
-    const bytes = Uint8Array.from(
-      atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
-      (char) => char.charCodeAt(0),
-    );
-    const data = new DataTransfer();
-    data.items.add(new File([bytes], "", { type: "image/png" }));
-    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  });
+  await pasteScreenshot(ada);
   await expect(ada.locator(".ch-attached")).toContainText("Pasted image");
   await expect(ada.locator(".ch-attached")).not.toContainText("Uploading");
   await send(ada, "Two more");
@@ -2393,6 +2397,12 @@ test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they
     const explained = await call<{ role: string }>(katherine, "drive.access.explain", { id: sheet });
     expect(explained.role).toBe("viewer");
     expect((await call<{ role: string }>(grace, "drive.access.explain", { id: sheet })).role).toBe("editor");
+
+    await pasteScreenshot(ada);
+    await expect(ada.locator(".ch-queue-item.ready")).toContainText("Only you");
+    await ada.getByRole("button", { name: "Send message", exact: true }).click();
+    await expect(warning.getByRole("alert")).toContainText("people outside your organization");
+    await warning.getByRole("button", { name: "Cancel" }).click();
 
     // Guests turned off: the guest loses Chat at once; the members keep the conversation (CAT-33).
     await set("chat.guests.allowed", false);

@@ -313,6 +313,7 @@ impl Composer {
                 _ => None,
             },
             clip: None,
+            share_pictures: false,
             alone: false,
             origin: self.origin.clone(),
             text,
@@ -487,11 +488,12 @@ impl Composer {
             draft.files.clear();
             return cx.emit(Written { draft, edits });
         }
-        self.save(None, window, cx, |this, window, cx| {
+        let viewers = self.picture_viewers();
+        self.save(None, window, cx, move |this, window, cx| {
             for file in &mut draft.files {
                 file.held = None;
             }
-            this.check(draft, window, cx);
+            this.check(draft, viewers, window, cx);
         });
     }
     /// Lets a message go, once nothing speaks against it, and begins the next.
