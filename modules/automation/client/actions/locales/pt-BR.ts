@@ -1600,6 +1600,8 @@ export default {
     "Encerra a chamada para todos os participantes e interrompe a transmissão de áudio e vídeo.",
   "flows.actionDescription.rtc.call.get":
     "Lê os detalhes de uma chamada da qual você participa ou para a qual recebeu convite.",
+  "flows.actionDescription.rtc.call.invite":
+    "O anfitrião ou coanfitrião liga para um membro do espaço de trabalho entrar na reunião em andamento. Se a chamada já estiver tocando, o convite será reutilizado. As regras de entrada se aplicam ao atender.",
   "flows.actionDescription.rtc.call.leave": "Sai da chamada em um ou em todos os seus dispositivos.",
   "flows.actionDescription.rtc.call.list":
     "Lista as chamadas de que você participou ou para as quais recebeu convite, da mais recente à mais antiga.",

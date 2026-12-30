@@ -800,8 +800,6 @@
   "meet.info.length": "최대 시간",
   "meet.info.link": "회의 링크",
   "meet.info.most": "{minutes, plural, other {#분}}",
-  "meet.layout.grid": "모든 사람을 같은 크기로 표시",
-  "meet.layout.speaker": "말하는 사람을 크게 표시",
   "meet.lobby.cameraStarts": "카메라를 시작하는 중",
   "meet.lobby.elsewhere": "다른 기기에서 이 통화에 참여 중입니다.",
   "meet.lobby.here": "통화 중: {names}",

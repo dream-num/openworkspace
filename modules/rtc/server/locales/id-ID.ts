@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Anda hanya dapat menelepon saat rapat berlangsung.",
+  "rtc.invite.present": "Orang ini sudah berada dalam rapat atau sedang menunggu untuk bergabung.",
   "rtc.hearing.media": "Layanan media tidak tersedia di ruang kerja ini. Audio panggilan tidak terdengar.",
   "rtc.hearing.transcription":
     "Teks langsung dan fungsi mendengarkan di ruang memerlukan modul transkripsi yang tidak berjalan di ruang kerja ini.",

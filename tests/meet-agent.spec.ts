@@ -6,7 +6,9 @@ import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
+import { offerCapabilities } from "./support/workspace";
 
 /*
  * The agent that hosts a meeting, as people see it (MA1; docs/requirements-agent-host.md: HAT-25, HAT-28; AGH-100 to
@@ -154,8 +156,15 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     const rowBox = await box(page, '.mp-person[data-kind="agent"]');
     await info.attach("hosting-agent-people", { body: await page.screenshot(), contentType: "image/png" });
 
+    const assistant = page.getByRole("button", { name: "Assistant", exact: true });
+    await assistant.click();
+    const ask = page.getByTestId("assistant-ask-form");
+    const everyone = ask.getByRole("radio", { name: "Everyone" });
+    await everyone.click();
+    await expect(everyone).toBeChecked();
+
     // Host controls: take over, resume and stop, each landing at once on the tile (AGH-175, AGH-302).
-    await page.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(page, "Host controls");
     const controls = page.locator(".mh-controls");
     await expect(controls.getByRole("heading", { name: "Hosting agent" })).toBeVisible();
     await expect(controls.getByRole("button", { name: "Take over" })).toBeInViewport();
@@ -170,8 +179,21 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     await controls.getByRole("button", { name: "Take over" }).click();
     await expect(tile.getByRole("status")).toHaveText("A host took over", { timeout: 5000 });
     await info.attach("hosting-agent-held", { body: await page.screenshot(), contentType: "image/png" });
+
+    // A draft written privately while the agent is held must stay private when it resumes.
+    await assistant.click();
+    await expect(ask.getByText("Private (only you)")).toBeVisible();
+    await expect(everyone).toHaveCount(0);
+    await ask.getByRole("textbox").fill("What have I missed?");
+    await toggleMeetingPanel(page, "Host controls");
     await controls.getByRole("button", { name: "Resume" }).click();
     await expect(tile.getByRole("status")).toHaveText("Ready", { timeout: 5000 });
+    await assistant.click();
+    await expect(ask.getByRole("radio", { name: "Private (only you)" })).toBeChecked();
+    await expect(ask.getByRole("textbox")).toHaveValue("What have I missed?");
+    await ask.getByRole("textbox").press("Enter");
+    await expect(page.getByTestId("assistant-reply").first()).toHaveAttribute("data-visibility", "private");
+    await toggleMeetingPanel(page, "Host controls");
     await controls.getByRole("button", { name: "Stop" }).click();
     await expect(tile).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator(".mc-agent-pill")).toHaveCount(0);
@@ -183,8 +205,8 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
       value: false,
       expectedVersion: 0,
     });
-    await page.getByRole("button", { name: "Host controls" }).click();
-    await page.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(page, "Host controls");
+    await toggleMeetingPanel(page, "Host controls");
     await expect(page.locator(".mh-controls").getByRole("button", { name: "Let my agent host" })).toBeDisabled();
     await expect(page.locator(".mh-why")).toHaveText(
       "Your organization doesn't let agents host meetings. An administrator can change that in Admin.",
@@ -355,6 +377,7 @@ test("every participant sees when the agent listens and takes notes, before join
     await member.getByRole("button", { name: "Create account" }).click();
     await expect(member.getByRole("heading", { name: "Welcome, Grace Hopper" })).toBeVisible({ timeout: 30_000 });
     await member.getByRole("button", { name: "Enter workspace" }).click();
+    await member.goto(server.origin + "/#/meet");
     await expect(member.getByRole("button", { name: /^Account: Grace Hopper/ })).toBeVisible({ timeout: 30_000 });
 
     const agent = await openAgent(host, server.origin, "Mochi");
@@ -367,6 +390,7 @@ test("every participant sees when the agent listens and takes notes, before join
     const link = new URL(meeting.link, server.origin).href;
 
     // The host can speak to Mochi from the start without opening Host controls or opting into notes.
+    await offerCapabilities(host, "copilot.run.start");
     await host.goto(link);
     const offer = host.locator(".mg-agent-card");
     const lobbySwitch = offer.getByRole("switch", { name: "Let the agent hear the room" });
@@ -378,8 +402,11 @@ test("every participant sees when the agent listens and takes notes, before join
     await host.getByRole("button", { name: "Join now" }).click();
     const hostNotice = host.getByTestId("listening-notice");
     await expect(hostNotice).toHaveAttribute("data-notes", "false", { timeout: 15_000 });
+    await expect(host.getByRole("button", { name: /Private agent tools|listen to my microphone/ })).toHaveCount(0);
+    await host.getByRole("button", { name: "Assistant", exact: true }).click();
+    await expect(host.getByTestId("assistant-panel")).toContainText("Everyone can hear the reply");
     await expect(host.getByRole("button", { name: "Let it hear the meeting" })).toHaveCount(0);
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await host.getByRole("button", { name: "Assistant settings" }).click();
     const controls = host.locator(".mh-controls");
     const hearSwitch = controls.getByRole("switch", { name: "Let the agent hear the room" });
     await expect(hearSwitch).toBeChecked();

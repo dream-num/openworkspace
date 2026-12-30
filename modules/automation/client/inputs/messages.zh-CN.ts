@@ -6207,6 +6207,8 @@ export default {
   "flows.actionInput.rtc.call.end.call.hint": "从通话列表、来电通知、事件或发起应用中获取通话标识。",
   "flows.actionInput.rtc.call.get.call.hint": "从通话列表、来电通知、事件或发起应用中获取通话标识。",
   "flows.actionInput.rtc.call.get.stage.hint": "已入会者可只取舞台相关成员、举手及可见入会请求，默认返回完整名单。",
+  "flows.actionInput.rtc.call.invite.call.hint": "从通话列表、来电通知、事件或发起应用中获取通话标识。",
+  "flows.actionInput.rtc.call.invite.user.hint": "要邀请的工作区成员的用户标识。",
   "flows.actionInput.rtc.call.leave.call.hint": "从通话列表、来电通知、事件或发起应用中获取通话标识。",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "指定要退出的设备，默认本人全部设备。",
   "flows.actionInput.rtc.call.leave.endpoint.label": "退出通话的设备",

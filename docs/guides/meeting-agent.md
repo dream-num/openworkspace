@@ -24,12 +24,18 @@ For a recurring organization goal, choose **Review a weekly space announcement**
 
 The same rule applies to a goal addressed to the organization agent in a shared Chat space. The reviewer sees the proposed announcement and its destination before approving. Sending mail or changing a calendar requires the workflow's service account to have access to that mailbox or calendar. A personal meeting request goes to the employee's own agent. [Chat administrator guide](../../modules/chat/skills/admin-chat/SKILL.md#approve-an-organizations-announcements)
 
-## Give the agent a task during the meeting
+## Choose who hears the reply
 
-1. Join Meet as an employee, enable your microphone, and select **Let my agent listen to my microphone**. The listening indicator shows your agent's name. While it is on, the workspace speech provider transcribes speech from that microphone.
+Open **Assistant** in the lower left. Type a question about the discussion, agenda or files, or choose a quick action. Replies are private by default. Switch panels and return to read the answer. You can also search privately with your microphone off.
+
+For a spoken reply, the host must first invite the agent in the lobby or in **People › Host controls** and allow it to hear the meeting. Check the listening notice, unmute and say its name followed by your question. Everyone hears the answer. The host can stop listening in **Host controls**. Taking notes is optional.
+
+## Give your agent a private task in a Chat call
+
+1. Join a Chat call or huddle as an employee, enable your microphone, and open your agent’s menu. Select **Let my agent listen to my microphone**. The listening indicator shows your agent's name. While it is on, the workspace speech provider transcribes speech from that microphone.
 2. Address your agent at the start of an utterance or after a pause between clauses, then say the request. For example, “Mochi, schedule a private budget review for me on Thursday from 10 to 10:30.” You can also say the name and start the instruction within ten seconds.
-3. Select **Open your private agent chat** to read the answer or decide a request. A connected Calendar or mailbox and the employee's usual permissions are required for actions in those apps. When an action asks for confirmation, check the participants or recipients and the proposed change before approving.
-4. Select **Stop my agent listening** to keep talking in Meet. Muting the meeting microphone or leaving the call also ends listening. People can each enable their own assistant. Speech from other participants' remote audio tracks does not go into your agent conversation.
+3. Select **Show private reply** to read the answer in the call. You can open the full private chat from there. Follow the review link for a pending decision. A connected Calendar or mailbox and the employee's usual permissions are required for actions in those apps. When an action asks for confirmation, check the participants or recipients and the proposed change before approving.
+4. Select **Stop my agent listening** to keep talking in the call. Muting the call microphone or leaving the call also ends listening. People can each enable their own assistant. Speech from other participants' remote audio tracks does not go into your agent conversation.
 
 To give an **organization agent** a task, open **In-call messages → Open workspace Chat**. Meet stays open in its tab. Choose the shared space, type `@` and select the **Organization’s agent** offered there. Check the space name and your instruction, then send. Only the message you compose in the space is shared. The assigned task owner or, when no one is assigned, an organization administrator reviews the proposed announcement before publication.
 

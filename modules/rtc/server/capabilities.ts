@@ -191,6 +191,31 @@ export function rtcCapabilities(service: RtcCallService): Capability[] {
     },
     run: async ({ call, ...change }, context) => ({ call: await service.update(context, call, change) }),
   };
+  const invite: Capability<{ call: string; user: string }> = {
+    definition: {
+      ...all,
+      ...command,
+      id: "rtc.call.invite",
+      version: 1,
+      module: "rtc",
+      effect: "write",
+      idempotent: false,
+      acts: [{ act: "host", resource: "rtc.call", target: "call", reaches: ["people"] }],
+      description:
+        "Rings a workspace member for the current Meet call as an admitted host or co-host. An outstanding invitation is reused. Answering follows the meeting's admission rules and leaves future occurrences unchanged.",
+      input: {
+        type: "object",
+        required: ["call", "user"],
+        additionalProperties: false,
+        properties: {
+          call: callId,
+          user: { type: "string", minLength: 1, maxLength: 256, description: "The workspace member's user id." },
+        },
+      },
+      output: one("invitation", invitationViewSchema),
+    },
+    run: async ({ call, user }, context) => ({ invitation: await service.invite(context, call, user) }),
+  };
   const hand: Capability<{ call: string; raised: boolean }> = {
     definition: {
       ...all,
@@ -309,6 +334,7 @@ export function rtcCapabilities(service: RtcCallService): Capability[] {
     get,
     list,
     ringing,
+    invite,
     join,
     answer,
     leave,

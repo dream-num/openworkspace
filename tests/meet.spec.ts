@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { api, call, closeAccounts, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 import { trackPosition } from "./support/track-position";
 import { offerCapabilities } from "./support/workspace";
 
@@ -174,7 +174,7 @@ test("a call without a media service says so and keeps the microphone, the camer
   }
 });
 
-test("RAT-33: a three-person call fills the available stage and keeps the controls centered", async ({
+test("RAT-33: an audio call groups avatars with microphones and keeps the controls centered", async ({
   browser,
 }, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -192,10 +192,10 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       await page.getByRole("button", { name: "Join now" }).click();
       await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
       await expect(tiles).toHaveCount(index + 1);
-      if (page === first) {
-        await expect(grid.locator("[data-self]")).toHaveCSS("width", "234px");
-        await expect(grid.locator("[data-self]")).toHaveCSS("height", "132px");
-      }
+      await expect(grid).toHaveAttribute("data-layout", "audio");
+      await expect(host.getByRole("button", { name: "Layout", exact: true })).toHaveCount(0);
+      await expect(tiles.getByRole("img", { name: "Microphone off" })).toHaveCount(index + 1);
+      await expect(host.getByRole("timer")).toHaveText(/^\d{2}:\d{2}$/);
     }
 
     async function layout() {
@@ -213,7 +213,14 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
               box.top >= area.top - 1 &&
               box.bottom <= area.bottom + 1,
           ),
-          coverage: boxes.reduce((sum, box) => sum + box.width * box.height, 0) / (area.width * area.height),
+          compact: boxes.every((box) => box.width <= 160 && box.height <= 160),
+          centered:
+            Math.abs(
+              Math.min(...boxes.map((box) => box.left)) +
+                Math.max(...boxes.map((box) => box.right)) -
+                area.left -
+                area.right,
+            ) < 2,
           offset: Math.abs(controls.left + controls.width / 2 - innerWidth / 2),
           overflow: bar.scrollWidth - bar.clientWidth,
         };
@@ -241,17 +248,26 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     const media = bar.locator(".mc-controls");
     await expect(media.locator(":scope > .mc-group + .mc-group")).toHaveCount(1);
     await expect(media.getByRole("button", { name: /Search privately|listen to my microphone/ })).toHaveCount(0);
-    const tools = top.getByRole("button", { name: /^Private agent tools/ });
-    await tools.click();
+    await expect(top.getByRole("button", { name: /^Private agent tools/ })).toHaveCount(0);
+    const assistant = bar.getByRole("button", { name: "Assistant", exact: true });
+    await assistant.click();
+    await expect(host.getByTestId("assistant-ask-form")).toBeVisible();
     await expect(host.getByRole("button", { name: /Search privately with/ })).toBeVisible();
-    await expect(host.getByRole("button", { name: /listen to my microphone/ })).toBeDisabled();
-    await host.keyboard.press("Escape");
-    await expect(tools).toBeFocused();
+    await expect(host.getByRole("button", { name: /listen to my microphone/ })).toHaveCount(0);
+    await info.attach("meeting-questions", { body: await host.screenshot(), contentType: "image/png" });
+    await assistant.click();
     const languages = media.getByRole("button", { name: "Captions and translation" });
     const options = host.getByTestId("caption-translation-popover");
+    await expect(languages).toHaveText("");
+    await expect(languages.locator("svg")).toBeVisible();
+    await expect(
+      bar.getByRole("button", { name: /Host controls|Activities|Backgrounds and effects|Agenda|Sources/ }),
+    ).toHaveCount(0);
     await languages.hover();
     await expect(options).toBeVisible();
+    await expect(options.getByRole("heading", { name: "Captions and translation" })).toBeVisible();
     await options.hover();
+    await info.attach("languages", { body: await host.screenshot(), contentType: "image/png" });
     await expect(options.getByRole("button", { name: "Turn on captions" })).toBeVisible();
     await expect(options.getByRole("switch", { name: "Spoken interpretation" })).toBeVisible();
     await host.mouse.move(10, 10);
@@ -263,15 +279,10 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(options).toBeHidden();
     await expect(languages).toBeFocused();
     const hints = [
-      ["Backgrounds and effects", "Backgrounds and effects"],
-      ["AI assistant", "AI assistant"],
-      ["Agenda", "Agenda"],
-      ["Sources", "Sources and open questions"],
+      ["Assistant", "Assistant"],
       ["Meeting details", "Meeting details"],
       ["People", "People"],
       ["In-call messages", "In-call messages"],
-      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"],
-      ["Host controls", "Host controls"],
       ["AI meeting notes", "AI meeting notes"],
     ] as const;
     const tip = host.getByRole("tooltip");
@@ -286,9 +297,9 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       await host.mouse.move(10, 10);
       await expect(tip).toBeHidden();
     }
-    await bar.getByRole("button", { name: "Agenda", exact: true }).focus();
+    await assistant.focus();
     await host.keyboard.press("Tab");
-    await expect(tip).toHaveText("Sources and open questions");
+    await expect(tip).toHaveText("AI meeting notes");
     await host.keyboard.press("Escape");
     await expect(tip).toBeHidden();
     await host.getByRole("button", { name: "People", exact: true }).click();
@@ -298,9 +309,19 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     const invite = people.getByTestId("external-invite-form");
     await expect(invite).toBeHidden();
     await add.click();
+    await expect(people.getByRole("button", { name: "Host controls" })).toBeVisible();
+    await info.attach("invite-methods", { body: await host.screenshot(), contentType: "image/png" });
+    await people.getByRole("button", { name: "Invite by email", exact: true }).click();
     await expect(invite).toBeVisible();
+    await info.attach("invite-email", { body: await host.screenshot(), contentType: "image/png" });
     expect(await invite.evaluate((form) => form.scrollWidth - form.clientWidth)).toBeLessThanOrEqual(1);
     await add.click();
+    const guestLink = people.locator("summary").filter({ hasText: "Guest access without sign-in" });
+    const guestMode = people.getByRole("combobox", { name: "Guest access without sign-in" });
+    await expect(guestMode).toBeHidden();
+    await guestLink.click();
+    await expect(guestMode).toBeVisible();
+    await guestLink.click();
     const search = people.getByRole("searchbox", { name: "Search for people" });
     await search.fill("ada");
     await expect(people.getByRole("listitem")).toHaveCount(1);
@@ -319,8 +340,8 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(people.getByRole("listitem")).toHaveCount(3);
     await expect(people.getByRole("menuitem")).toHaveCount(0);
     await info.attach("participants", { body: await people.screenshot(), contentType: "image/png" });
-    await expect.poll(async () => (await layout()).rows).toBe(2);
-    expect((await layout()).coverage).toBeGreaterThan(0.94);
+    await expect.poll(async () => (await layout()).rows).toBe(1);
+    expect((await layout()).centered).toBe(true);
     await host.getByRole("button", { name: "People", exact: true }).click();
 
     for (const [width, height] of [
@@ -334,20 +355,14 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       await host.setViewportSize({ width, height });
       await expect.poll(async () => (await layout()).inside).toBe(true);
       const result = await layout();
-      expect(result.coverage).toBeGreaterThan(0.94);
+      expect(result.compact).toBe(true);
+      expect(result.centered).toBe(true);
       expect(result.offset).toBeLessThan(1);
       expect(result.overflow).toBeLessThanOrEqual(1);
       if (width >= 1024) expect((await bar.boundingBox())!.height).toBe(80);
-      if (width === 900) {
-        const controls = await host.locator(".mc-controls").boundingBox();
-        for (const label of ["Sources", "Activities"]) {
-          await bar.getByRole("button", { name: label, exact: true }).hover();
-          await expect(tip).toBeVisible();
-          expect((await tip.boundingBox())!.y).toBeGreaterThanOrEqual(controls!.y + controls!.height);
-          await host.mouse.move(10, 10);
-          await expect(tip).toBeHidden();
-        }
-      }
+      await expect(languages).toBeInViewport();
+      await expect(top.getByRole("button", { name: "People", exact: true })).toBeInViewport();
+      if (width === 390) await info.attach("phone-bar", { body: await host.screenshot(), contentType: "image/png" });
     }
     const present = media.getByRole("button", { name: "Share screen or present a file" });
     await present.click();
@@ -471,7 +486,10 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(member.getByTestId("tile")).toHaveCount(2);
     await call(host, "meet.message.post", { call: first.id, text: "First in-call message" });
-    await member.getByRole("button", { name: "In-call messages" }).click();
+    const messages = member.getByRole("button", { name: "In-call messages" });
+    await expect(messages).toHaveAccessibleDescription("1");
+    await messages.click();
+    await expect(messages).toHaveAccessibleDescription("");
     await expect(member.getByText("First in-call message", { exact: true })).toBeVisible();
     await member.getByRole("textbox", { name: "Send a message" }).fill("Second in-call message");
     await member.getByRole("button", { name: "Send", exact: true }).click();
@@ -559,6 +577,49 @@ test("a member leaves a meeting for themselves and a co-host can end it for ever
       await expect(page.getByRole("heading", { name: "The call has ended" })).toBeVisible();
       await expect(page.getByTestId("tile")).toHaveCount(0);
     }
+  } finally {
+    await closeAccounts(pages);
+  }
+});
+
+test("the host can ring a member into this meeting and send its link to a conversation", async ({ browser }, info) => {
+  const pages = await prepareAccounts(browser, "Ada Lovelace");
+  const [host, member] = pages;
+  try {
+    const space = await call<{ id: string }>(host, "chat.conversation.create", {
+      kind: "space",
+      name: "Design review",
+      people: [await sessionUserId(member)],
+    });
+    const { meeting } = await call<{ meeting: { link: string; code: string } }>(host, "meet.meeting.create", {
+      title: "Design review",
+      access: "open",
+    });
+    await visit(member, "#/meet");
+    await visit(host, meeting.link);
+    await host.getByRole("button", { name: "Join now" }).click();
+    await host.getByRole("button", { name: "People", exact: true }).click();
+    await host.getByRole("button", { name: "Add people" }).click();
+    await host.getByRole("button", { name: "Call a member", exact: true }).click();
+    const invite = host.locator(".mp-invite");
+    await invite.getByRole("combobox", { name: "Search members" }).fill("Ada");
+    await host.getByRole("option").filter({ hasText: "Ada Lovelace" }).click();
+    await info.attach("ring-member", { body: await host.screenshot(), contentType: "image/png" });
+    await invite.getByRole("button", { name: "Call now" }).click();
+    await member.getByRole("alertdialog").getByRole("button", { name: "Accept" }).click();
+    await expect(host.getByTestId("tile")).toHaveCount(2);
+    await expect(member.getByTestId("tile")).toHaveCount(2);
+    await member.getByRole("button", { name: "Meeting details", exact: true }).click();
+    await expect(member.getByRole("button", { name: "Agenda", exact: true })).toBeVisible();
+    await invite.getByRole("button", { name: "Back", exact: true }).click();
+    await host.getByRole("button", { name: "Send to chat", exact: true }).click();
+    await invite.getByRole("combobox", { name: "Choose a conversation" }).selectOption(space.id);
+    await invite.getByRole("button", { name: "Send meeting link" }).click();
+    await expect(invite).toContainText("Meeting link sent.");
+    const result = await call<{ messages: { text: string }[] }>(member, "chat.message.list", {
+      conversation: space.id,
+    });
+    expect(result.messages.map((message) => message.text)).toContain(new URL(meeting.link, host.url()).href);
   } finally {
     await closeAccounts(pages);
   }

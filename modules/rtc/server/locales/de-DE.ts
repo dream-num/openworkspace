@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Anrufe sind nur in einer laufenden Besprechung möglich.",
+  "rtc.invite.present": "Diese Person nimmt bereits teil oder wartet auf Einlass.",
   "rtc.hearing.media": "In diesem Arbeitsbereich fehlt der Mediendienst. Die Anrufe sind nicht zu hören.",
   "rtc.hearing.transcription":
     "Für Liveuntertitel und das Mithören im Raum ist das Transkriptionsmodul nötig. Es läuft in diesem Arbeitsbereich nicht.",

@@ -6,6 +6,7 @@ import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
@@ -152,9 +153,9 @@ test("Sources panel displays cited public answers, open questions and requester-
     await expect(member.locator('[data-kind="agent"][data-testid="tile"]')).toBeVisible({ timeout: 30_000 });
 
     // Both open the Sources side panel.
-    await host.getByRole("button", { name: "Sources", exact: true }).click();
+    await toggleMeetingPanel(host, "Sources");
     await expect(host.getByTestId("sources-panel")).toBeVisible();
-    await member.getByRole("button", { name: "Sources", exact: true }).click();
+    await toggleMeetingPanel(member, "Sources");
     await expect(member.getByTestId("sources-panel")).toBeVisible();
 
     // 1. Public cited Q&A (HAT-47 / HAT-48): Bob asks about pricing -> both Bob and Ada see the citation with link!
@@ -233,7 +234,7 @@ test("Sources panel displays cited public answers, open questions and requester-
     await member.goto(new URL(meeting.link, server.origin).href);
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(member.locator('[data-kind="agent"][data-testid="tile"]')).toBeVisible({ timeout: 30_000 });
-    await member.getByRole("button", { name: "Sources", exact: true }).click({ timeout: 10_000 });
+    await toggleMeetingPanel(member, "Sources");
     await expect(member.getByTestId("sources-panel")).toBeVisible({ timeout: 10_000 });
     await expect(member.getByTestId("sources-public")).toContainText("29 dollars per seat", { timeout: 10_000 });
     await expect(member.getByTestId("sources-private")).toContainText("Private note from Pricing Plan", {

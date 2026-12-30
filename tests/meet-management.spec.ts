@@ -10,6 +10,7 @@ import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./su
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
 import { watchCapture } from "./support/meet-capture.ts";
 import type { Recorded } from "./support/meet-capture.ts";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { startModelStub } from "./support/model-stub.mjs";
 import { clickOnceWhilePending } from "./support/pending-action";
 
@@ -116,7 +117,7 @@ test("video calls, protected waiting room admission, host delegation, raised han
     await expect(host.getByTestId("tile")).toHaveCount(2, { timeout: 8000 });
 
     // Configurable waiting room & lock in Host controls.
-    await host.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(host, "Host controls");
     await expect(host.getByTestId("host-access-select")).toHaveValue("restricted");
     await host.getByTestId("host-access-select").selectOption("trusted");
     await expect(host.getByTestId("host-access-select")).toHaveValue("trusted");
@@ -132,10 +133,10 @@ test("video calls, protected waiting room admission, host delegation, raised han
     await host.getByRole("button", { name: "People", exact: true }).click();
     await host.getByRole("button", { name: "More actions for Ada Lovelace" }).click();
     await host.getByRole("menuitem", { name: "Make co-host" }).click();
-    await expect(member.getByRole("button", { name: "Host controls", exact: true })).toBeVisible({ timeout: 8000 });
 
     // Delegated co-host Ada opens People panel and admits Grace from the waiting room!
     await member.getByRole("button", { name: "People", exact: true }).click();
+    await expect(member.getByRole("button", { name: "Host controls", exact: true })).toBeVisible({ timeout: 8000 });
     await expect(member.getByRole("button", { name: "Admit" }).first()).toBeVisible({ timeout: 8000 });
     await member.getByRole("button", { name: "Admit" }).first().click();
     await expect(secondMember.getByRole("button", { name: "Leave call" })).toBeVisible({ timeout: 8000 });
@@ -201,6 +202,7 @@ test("external guest invitation flow honors organization trusted domains and gue
     await page.getByRole("button", { name: "People", exact: true }).click();
     const add = page.getByRole("button", { name: "Add people" });
     await add.click();
+    await page.getByRole("button", { name: "Invite by email", exact: true }).click();
     const form = page.getByTestId("external-invite-form");
     await expect(form).toBeVisible();
 
@@ -215,10 +217,11 @@ test("external guest invitation flow honors organization trusted domains and gue
     await expect(page.getByTestId("external-invite-list")).toContainText("partner@partner.example");
 
     // Turning off external guests in Host controls blocks further external invites.
-    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(page, "Host controls");
     await page.getByTestId("host-allow-guests").uncheck();
     await page.getByRole("button", { name: "People", exact: true }).click();
     await add.click();
+    await page.getByRole("button", { name: "Invite by email", exact: true }).click();
     await form.locator("#mp-external-email").fill("other@partner.example");
     await form.getByRole("button", { name: "Invite" }).click();
     await expect(page.getByRole("alert")).toContainText(/guest/i);
@@ -415,7 +418,7 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
 
     // Host controls: add video to automatic notes and select shared-screen HD quality.
-    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(page, "Host controls");
     await expect(page.getByTestId("host-autocapture")).toBeVisible();
     await expect(page.getByTestId("autocapture-recording")).toHaveCount(0);
     await expect(page.getByTestId("autocapture-quality")).toHaveCount(0);
@@ -607,7 +610,7 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await call(member, "meet.openquestion.add", { call: callId, question: "Is APAC failover tested?" });
 
     // Ada opens the in-call AI assistant panel and uses quick assistance modes + Ask about this meeting!
-    await member.getByRole("button", { name: "AI assistant", exact: true }).click();
+    await member.getByRole("button", { name: "Assistant", exact: true }).click();
     await expect(member.getByTestId("assistant-panel")).toBeVisible();
 
     await clickOnceWhilePending(member.getByTestId("assistant-mode-summary"), "meet.assistant.ask", async () => {
@@ -635,6 +638,11 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await expect(topReply).toHaveAttribute("data-mode", "ask", { timeout: 8000 });
     await expect(topReply).toContainText(/December 18|zero-downtime/i);
     await expect(topReply).not.toContainText("SECRET-CANARY-7731");
+    const assistant = member.getByRole("button", { name: "Assistant", exact: true });
+    await assistant.click();
+    await expect(topReply).toHaveCount(0);
+    await assistant.click();
+    await expect(topReply).toContainText(/December 18|zero-downtime/i);
     await info.attach("bp27-in-call-assistant", { body: await member.screenshot(), contentType: "image/png" });
   } finally {
     await closeAccounts(pages);

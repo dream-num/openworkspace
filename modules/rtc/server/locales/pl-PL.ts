@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Dzwonić można tylko podczas trwającego spotkania.",
+  "rtc.invite.present": "Ta osoba już uczestniczy w spotkaniu lub czeka na dołączenie.",
   "rtc.hearing.media": "W obszarze roboczym brakuje usługi multimediów. Nie słychać rozmów.",
   "rtc.hearing.transcription":
     "Napisy na żywo i słuchanie rozmów w pokoju wymagają modułu transkrypcji, który nie działa w tym obszarze.",

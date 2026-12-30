@@ -1,7 +1,7 @@
 import "./mini-call.css";
 import { useT } from "@open-workspace/client-core/i18n";
 import {
-  ClosedCaption,
+  Subtitles,
   Hand,
   Maximize,
   Mic,
@@ -127,7 +127,7 @@ export function MiniCall({
             title={captions.why || captionsLabel}
             onClick={onCaptions}
           >
-            <ClosedCaption size={20} filled={captions.on} />
+            <Subtitles size={20} filled={captions.on} />
           </button>
         )}
         {back && (

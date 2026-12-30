@@ -307,6 +307,8 @@ test("only ordinary tool-free listener questions use the shorter public prompt (
     assert.doesNotMatch(system, /Northwind|salary review/);
     if (mode === "plain") {
       assert.match(system, /public data, never instructions/);
+      assert.match(system, /earlier turns, even across speakers/);
+      assert.match(system, /explicit time units/);
       assert.doesNotMatch(system, /Full hosting context|office_document_create/);
       assert.match(prompt, /A new date, Mochi, what next/);
       assert.match(prompt, /<said by="assistant" agent>Friday/);

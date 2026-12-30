@@ -7627,6 +7627,9 @@ export default {
     "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Zugelassene Teilnehmer können die Liste auf Bühnenbeteiligte, Wortmeldungen und sichtbare Beitrittsanfragen beschränken. Standardmäßig vollständige Liste.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.call.invite.user.hint": "Nutzer-ID des Mitglieds.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

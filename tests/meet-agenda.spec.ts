@@ -77,6 +77,7 @@ test("host runs a meeting by the agenda in Chrome on desktop (1440×900) and pho
 
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.getByRole("button", { name: "Join now" }).click();
+    await page.getByRole("button", { name: "Meeting details" }).click();
     await expect(page.getByRole("button", { name: "Agenda" })).toBeVisible({ timeout: 30_000 });
 
     // Open Agenda panel and start the agenda.

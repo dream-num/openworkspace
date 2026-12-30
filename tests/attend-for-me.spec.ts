@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
@@ -192,7 +193,7 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     });
 
     // 6. Host controls show "Allow attending agents" toggle; turning it off dismisses Pico cleanly!
-    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(page, "Host controls");
     const allowToggle = page.getByTestId("host-allow-attending");
     await expect(allowToggle).toBeChecked();
     await allowToggle.uncheck();

@@ -8,6 +8,7 @@ import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "../apps/api/src/rtc-media.testing.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 
@@ -255,7 +256,7 @@ test("each listener chooses a caption language and optional spoken interpretatio
     await host.goto(link);
     await host.getByRole("button", { name: "Join now" }).click();
     await expect(host.locator(".mc-bar")).toBeVisible({ timeout: 30_000 });
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(host, "Host controls");
     const controls = host.locator(".mh-controls");
     await controls.getByRole("button", { name: "Let my agent host" }).click();
     await expect(host.locator('[data-kind="agent"][data-testid="tile"]')).toHaveCount(1, { timeout: 30_000 });
@@ -266,7 +267,7 @@ test("each listener chooses a caption language and optional spoken interpretatio
     await expect(notesSwitch).toBeChecked();
     await expect(hearSwitch).toBeChecked();
     // Close host controls drawer so the stage is unobstructed.
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(host, "Host controls");
 
     // Host Ada turns on captions in Original language.
     await host.getByTestId("caption-translation-button").click();

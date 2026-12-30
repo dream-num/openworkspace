@@ -68,8 +68,15 @@ pub struct Admission {
 #[serde(rename_all = "camelCase", default)]
 pub struct Entered {
     pub id: String,
+    pub origin: Origin,
     pub mode: String,
     pub media_epoch: u64,
+}
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Origin {
+    pub id: String,
+    pub r#type: String,
 }
 /// Whether the workspace has a media service for the call: `ready`, `not_configured` or `unavailable`.
 #[derive(Clone, Debug, Default, Deserialize)]

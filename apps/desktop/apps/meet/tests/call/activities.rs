@@ -5,6 +5,17 @@ use super::*;
 /// The panel by its button on the bar, or from the menu where the bar has no room for it.
 pub fn panel(tour: &mut Tour, name: &str) {
     tour.wait("leave");
+    if !tour.sees(name) {
+        let parent = match name {
+            "agenda" | "sources" => Some("info"),
+            "host" => Some("people"),
+            _ => None,
+        };
+        if let Some(parent) = parent {
+            tour.click(parent);
+            tour.wait(name);
+        }
+    }
     if tour.sees(name) {
         tour.click(name);
     } else {

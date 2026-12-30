@@ -1016,6 +1016,8 @@ export default {
   "flows.actionDescription.region.residency.check": "傳輸數據前，檢查目標區域是否符合機構的數據駐留政策。",
   "flows.actionDescription.rtc.call.end": "為所有參與者結束通話並停止傳輸音訊和視像。",
   "flows.actionDescription.rtc.call.get": "讀取你參加或受邀加入的通話詳細資料。",
+  "flows.actionDescription.rtc.call.invite":
+    "主持人或共同主持人可呼叫工作區成員加入目前的會議。如果仍在響鈴，系統會沿用原有邀請。接聽後仍須遵守會議的加入規則。",
   "flows.actionDescription.rtc.call.leave": "在你的一部或所有裝置上退出通話。",
   "flows.actionDescription.rtc.call.list": "按時間由新至舊列出你參加或受邀的通話。",
   "flows.actionDescription.rtc.call.ringing": "查詢正在響鈴且尚未過期的來電邀請。",

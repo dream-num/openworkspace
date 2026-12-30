@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "只可在進行中的會議致電成員。",
+  "rtc.invite.present": "這位成員已在會議中或正在等候加入。",
   "rtc.hearing.media": "工作區未設定媒體服務。無法聽到通話內容。",
   "rtc.hearing.transcription": "即時字幕和聆聽會議室語音需要轉錄模組，此工作區並未運行該模組。",
   "rtc.hearing.voice": "工作區未設定通話語音服務。無法聽到通話內容。請由管理員設定服務地址和密鑰。",

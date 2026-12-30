@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 
 test("the organizer tracks two people in a call and downloads its final attendance", async ({
   browser,
@@ -37,7 +38,7 @@ test("the organizer tracks two people in a call and downloads its final attendan
     const link = new URL(meeting.link, server.origin).href;
     await host.goto(link);
     await host.getByRole("button", { name: "Join now" }).click();
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(host, "Host controls");
     const tracking = host.getByRole("switch", { name: "Attendance tracking" });
     await expect(tracking).not.toBeChecked();
     await tracking.click();
@@ -45,6 +46,8 @@ test("the organizer tracks two people in a call and downloads its final attendan
     await member.goto(link);
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(host.getByTestId("tile")).toHaveCount(2);
+    await member.getByRole("button", { name: "People", exact: true }).click();
+    await expect(member.getByRole("complementary", { name: "People" })).toBeVisible();
     await expect(member.getByRole("button", { name: "Host controls" })).toHaveCount(0);
     await host.getByRole("button", { name: "Leave call" }).click();
     await host

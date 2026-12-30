@@ -1604,6 +1604,8 @@ export default {
   "flows.actionDescription.rtc.call.end":
     "Mengakhiri panggilan untuk semua peserta dan menghentikan transmisi audio dan video.",
   "flows.actionDescription.rtc.call.get": "Membaca detail panggilan yang Anda ikuti atau yang mengundang Anda.",
+  "flows.actionDescription.rtc.call.invite":
+    "Penyelenggara atau rekan penyelenggara memanggil anggota ruang kerja untuk bergabung ke rapat yang sedang berlangsung. Jika panggilan masih berdering, undangan yang sama digunakan. Aturan masuk tetap berlaku saat panggilan dijawab.",
   "flows.actionDescription.rtc.call.leave": "Keluar dari panggilan di satu atau semua perangkat Anda.",
   "flows.actionDescription.rtc.call.list":
     "Menampilkan panggilan yang Anda ikuti atau yang mengundang Anda, mulai dari yang terbaru.",

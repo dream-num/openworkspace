@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "呼び出しは会議中のみ可能です。",
+  "rtc.invite.present": "このメンバーはすでに参加中か、参加を待っています。",
   "rtc.hearing.media": "ワークスペースにメディアサービスがありません。通話の音声を聞き取れません。",
   "rtc.hearing.transcription":
     "リアルタイム字幕とルームの音声認識に必要な文字起こしモジュールがこのワークスペースでは動作していません。",

@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { fastMachine, filmed, made, shareTestTab, watchCapture, withoutH264 } from "./support/meet-capture";
 import type { Recorded, Signaled } from "./support/meet-capture";
+import { toggleMeetingPanel } from "./support/meet-panel";
 
 /*
  * Calls with real media (R3): two browser contexts, Chrome's stand-in camera and microphone, and the media service
@@ -123,6 +124,120 @@ const endpointOf = (page: Page) =>
     if (!entry) throw new Error("Missing meeting endpoint");
     return JSON.parse(entry[1]) as { call: string; endpoint: string };
   });
+
+test("RAT-33: a camera enables layouts and pinning until the last camera stops", async ({ browser }, info) => {
+  const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [host, first] = pages;
+  try {
+    await host.setViewportSize({ width: 2560, height: 1350 });
+    const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", {});
+    const grid = host.locator(".mc-grid");
+    const tiles = grid.getByTestId("tile");
+    const top = host.locator(".mc-top");
+    for (const [index, page] of pages.entries()) {
+      await visit(page, meeting.link);
+      if (page === host) await page.getByRole("button", { name: "Turn on camera" }).click();
+      await page.getByRole("button", { name: "Join now" }).click();
+      await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
+      await live(page);
+      await expect(tiles).toHaveCount(index + 1);
+      if (page === first) {
+        await expect(grid.locator("[data-self]")).toHaveCSS("width", "234px");
+        await expect(grid.locator("[data-self]")).toHaveCSS("height", "132px");
+        await grid.locator("[data-self] .mc-pin").click();
+        const main = host.locator(".mc-focused > .mc-tile");
+        await expect(main).toHaveAttribute("data-self");
+        await host.locator(".mc-strip .mc-pin").click();
+        await expect(main.locator(".mc-pin")).toHaveAccessibleName("Unpin Ada Lovelace");
+        await main.locator(".mc-pin").click();
+        await expect(grid).toBeVisible();
+        const layouts = host.getByRole("button", { name: "Layout", exact: true });
+        await layouts.click();
+        await host.getByText("Gallery", { exact: true }).click();
+        await host.keyboard.press("Escape");
+        await expect(grid).toHaveAttribute("data-layout", "grid");
+        const widths = await tiles.evaluateAll((items) => items.map((tile) => tile.getBoundingClientRect().width));
+        expect(widths[0]).toBeGreaterThan(500);
+        expect(widths[1]).toBeCloseTo(widths[0], 0);
+        await layouts.click();
+        await host.getByText("Automatic layout", { exact: true }).click();
+        await host.keyboard.press("Escape");
+        await expect(grid).toHaveAttribute("data-layout", "auto");
+      }
+    }
+    await expect(first.getByRole("button", { name: "Layout", exact: true })).toBeVisible();
+    await expect(top.locator(".mc-signal")).toHaveAttribute("data-bars", /^[123]$/);
+    await expect(top.getByRole("timer")).not.toHaveText("00:00");
+    for (const [width, height] of [
+      [2560, 1350],
+      [1440, 900],
+      [1280, 800],
+      [1024, 768],
+      [900, 768],
+      [390, 844],
+    ]) {
+      await host.setViewportSize({ width, height });
+      await expect
+        .poll(() =>
+          grid.evaluate((stage) => {
+            const area = stage.getBoundingClientRect();
+            const boxes = Array.from(stage.children, (element) => element.getBoundingClientRect());
+            return boxes.reduce((sum, box) => sum + box.width * box.height, 0) / (area.width * area.height);
+          }),
+        )
+        .toBeGreaterThan(0.94);
+    }
+    await host.setViewportSize({ width: 1360, height: 880 });
+    await top.getByRole("button", { name: "Layout", exact: true }).click();
+    await expect(host.getByRole("button", { name: "Spotlight" })).toBeVisible();
+    const menu = top.locator(".mc-layout-menu .popover-items");
+    await expect(menu).toHaveCSS("background-color", "rgb(40, 42, 44)");
+    await info.attach("layout-gallery", {
+      body: await host.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
+    await host.keyboard.press("Escape");
+    const choose = async (name: string) => {
+      await top.getByRole("button", { name: "Layout", exact: true }).click();
+      await host.getByRole("button", { name, exact: true }).click();
+    };
+    await choose("Side thumbnails");
+    const strip = host.locator(".mc-focused .mc-strip");
+    await expect(strip).toHaveCSS("flex-direction", "column");
+    await expect(strip.getByTestId("tile")).toHaveCount(2);
+    await strip.locator("[data-self] .mc-pin").click();
+    await choose("Bottom thumbnails");
+    await expect(strip).toHaveCSS("flex-direction", "row");
+    await choose("Spotlight");
+    await expect(strip).toHaveCount(0);
+    await expect(host.locator(".mc-focused > .mc-tile")).toHaveAttribute("data-self");
+    await choose("Automatic layout");
+    await expect(tiles).toHaveCount(3);
+    await host.setViewportSize({ width: 390, height: 844 });
+    const layouts = top.getByRole("button", { name: "Layout", exact: true });
+    await layouts.focus();
+    await host.keyboard.press("Enter");
+    await expect(host.getByRole("button", { name: "Automatic layout" })).toHaveAttribute("aria-pressed", "true");
+    await expect(host.getByRole("button", { name: "Spotlight" })).toBeInViewport();
+    await info.attach("layout-compact", {
+      body: await host.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
+    await host.keyboard.press("Escape");
+    await expect(layouts).toBeFocused();
+    await control(host, "Turn off camera").click();
+    for (const page of pages) {
+      await expect(page.locator(".mc-grid")).toHaveAttribute("data-layout", "audio");
+      await expect(page.getByRole("button", { name: "Layout", exact: true })).toHaveCount(0);
+    }
+    await control(first, "Turn on microphone").click();
+    await expect(tile(host, "Ada Lovelace").getByRole("img", { name: "Microphone on" })).toBeVisible();
+    await host.setViewportSize({ width: 1360, height: 880 });
+    await info.attach("audio-only", { body: await host.screenshot(), contentType: "image/png" });
+  } finally {
+    await closeAccounts(pages);
+  }
+});
 
 test(
   "two people see and hear each other, share a screen, and devices open only by their own act (RAT-33)",
@@ -270,6 +385,15 @@ test(
       await expect(screen).toContainText("Hedy Lamarr (presentation)");
       await plays(screen.locator("video"));
       await expect(member.locator(".mc-strip").getByTestId("tile")).toHaveCount(2);
+      const views = member.getByRole("button", { name: "Layout", exact: true });
+      await views.click();
+      await expect(member.getByRole("button", { name: "Gallery", exact: true })).toHaveCount(0);
+      await member.getByRole("button", { name: "Bottom thumbnails" }).click();
+      await expect(member.locator(".mc-strip")).toHaveCSS("flex-direction", "row");
+      await views.click();
+      await member.getByRole("button", { name: "Spotlight" }).click();
+      await expect(member.locator(".mc-strip")).toHaveCount(0);
+      await plays(screen.locator("video"));
       expect(await style(screen, "border-radius")).toBe("8px");
       expect(await style(control(host, "Presentation options"), "background-color")).toBe("rgb(168, 199, 250)");
       await host.locator(".mc-sharing").getByRole("button", { name: "Stop presenting" }).click();
@@ -448,7 +572,7 @@ test("what a host stopped is silent for everyone, comes back only by the person'
     expect(await open(member)).toEqual(["audio ended", "audio live"]);
 
     // The host lets only hosts turn their microphone on: the member's is closed, and its control says why it is disabled.
-    await host.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(host, "Host controls");
     await host.getByRole("switch", { name: "Turn on their microphone" }).click();
     await expect(host.locator("audio")).toHaveCount(0);
     const disabled = control(member, "Turn on microphone");
@@ -783,6 +907,10 @@ test("camera backgrounds reach the other participant and reuse one capture (RTC-
     await host.getByRole("button", { name: "Join now" }).click();
     await expect(tile(host, "Hedy Lamarr")).toBeVisible();
     await live(host);
+    await control(host, "Video settings").click();
+    await host.getByRole("menuitem", { name: "Backgrounds and effects", exact: true }).click();
+    await ready();
+    await option("Close").click();
     await control(host, "More options").click();
     await host.getByRole("button", { name: "Settings", exact: true }).click();
     const settings = host.getByRole("dialog", { name: "Settings" });

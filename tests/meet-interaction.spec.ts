@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { toggleMeetingPanel } from "./support/meet-panel";
 
 /*
  * Meet interaction in Chrome (MA7; AGH-160 to AGH-165; HAT-51, HAT-53, HAT-54, HAT-55):
@@ -60,13 +61,13 @@ test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and qui
     await expect(host.getByTestId("reactions-overlay")).toContainText("🎉", { timeout: 6000 });
 
     // Host turns reactions off in Host controls; participant's reactions button becomes disabled with reason!
-    await host.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(host, "Host controls");
     await host.getByTestId("host-reactions-toggle").click();
     await expect(member.getByTestId("reactions-button")).toBeDisabled({ timeout: 6000 });
 
     // 2. Polls (anonymous): host launches poll, member votes, host closes; ZERO voter identity shown!
-    await host.getByRole("button", { name: "Activities", exact: true }).click();
-    await member.getByRole("button", { name: "Activities", exact: true }).click();
+    await toggleMeetingPanel(host, "Activities");
+    await toggleMeetingPanel(member, "Activities");
     const activitiesBox = await host.getByRole("complementary", { name: "Activities" }).boundingBox();
     expect(activitiesBox).toBeTruthy();
     const fmt = (b: { width: number; height: number } | null) =>

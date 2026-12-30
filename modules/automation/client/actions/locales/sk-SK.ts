@@ -1459,6 +1459,8 @@ export default {
   "flows.actionDescription.rtc.call.end": "Ukončí hovor pre všetkých účastníkov a zastaví prenos zvuku a videa.",
   "flows.actionDescription.rtc.call.get":
     "Načíta podrobnosti o hovore, na ktorom sa zúčastňujete alebo na ktorý máte pozvánku.",
+  "flows.actionDescription.rtc.call.invite":
+    "Hostiteľ alebo spoluhostiteľ zavolá členovi pracovného priestoru, aby sa pripojil k prebiehajúcej schôdzi. Ak už hovor zvoní, použije sa pôvodná pozvánka. Po prijatí hovoru platia pravidlá vstupu.",
   "flows.actionDescription.rtc.call.leave": "Opustí hovor v jednom alebo vo všetkých vašich zariadeniach.",
   "flows.actionDescription.rtc.call.list":
     "Zobrazí hovory, na ktorých ste sa zúčastnili alebo na ktoré vás pozvali, od najnovšieho.",

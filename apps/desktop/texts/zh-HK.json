@@ -800,8 +800,6 @@
   "meet.info.length": "最長時間",
   "meet.info.link": "會議連結",
   "meet.info.most": "{minutes, plural, other {# 分鐘}}",
-  "meet.layout.grid": "以相同大小顯示所有人",
-  "meet.layout.speaker": "放大顯示發言者",
   "meet.lobby.cameraStarts": "正在啟動鏡頭",
   "meet.lobby.elsewhere": "你已在其他裝置上加入此通話。",
   "meet.lobby.here": "通話中：{names}",

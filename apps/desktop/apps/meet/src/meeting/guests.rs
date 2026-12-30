@@ -2,11 +2,11 @@
 
 use crate::page::parts::{copy, link, section};
 use gpui::{
-    AppContext, ClipboardItem, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, Styled, Subscription, Window, div, px,
+    AppContext, ClipboardItem, Context, Entity, EventEmitter, InteractiveElement, IntoElement,
+    ParentElement, Render, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
-    Disableable,
+    button::ButtonVariants,
     input::{InputEvent, InputState},
 };
 use ows_api::meet::{
@@ -17,7 +17,7 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Named, Paints, Sides, When, Words,
     parts::{
-        button, column, confirm, field, icon_button, input, quiet, row, symbol, toast,
+        Waits, button, column, confirm, field, icon_button, input, quiet, row, symbol, toast,
         toast_problem,
     },
     pick::choice_button,
@@ -233,6 +233,8 @@ pub struct External {
     _entered: Subscription,
 }
 
+impl EventEmitter<Meeting> for External {}
+
 impl External {
     pub fn new(meeting: &Meeting, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("meet.people.externalEmailPlaceholder");
@@ -281,6 +283,7 @@ impl External {
                     this.email
                         .update(cx, |email, cx| email.set_value("", window, cx));
                     this.take(&answer.meeting, cx);
+                    cx.emit(answer.meeting);
                 }
                 Err(error) => toast_problem(&error, window, cx),
             }
@@ -294,7 +297,10 @@ impl External {
             email,
         };
         cx.call_in::<ExternalRevoke>(window, input, |this, answer, window, cx| match answer {
-            Ok(answer) => this.take(&answer.meeting, cx),
+            Ok(answer) => {
+                this.take(&answer.meeting, cx);
+                cx.emit(answer.meeting);
+            }
             Err(error) => toast_problem(&error, window, cx),
         });
     }
@@ -345,14 +351,20 @@ impl Render for External {
                         .relative()
                         .flex_1()
                         .min_w_0()
-                        .child(input(&self.email, cx))
+                        .child(
+                            input(&self.email, cx)
+                                .rounded(px(18.))
+                                .border_color(cx.paint().soft_line()),
+                        )
                         .named("external"),
                 )
                 .child(
                     button("invite-external")
+                        .primary()
+                        .rounded_full()
                         .label(cx.text("meet.people.inviteSend"))
                         .loading(self.busy)
-                        .disabled(!valid)
+                        .waits(!valid || self.busy, cx)
                         .on_click(cx.listener(|this, _, window, cx| this.invite(window, cx)))
                         .named("invite-external"),
                 )
@@ -363,10 +375,10 @@ impl Render for External {
             "meet.guest.accountNotice"
         };
         let hint = self.allowed.then(|| quiet(cx.text(hint), cx));
-        let body = column().gap(px(8.)).children(invited).children(invites);
+        let body = column().gap(px(8.)).children(invites).children(hint);
         field(
             cx.text("meet.people.inviteExternal"),
-            body.children(hint),
+            body.children(invited),
             cx,
         )
     }
