@@ -6,6 +6,7 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   label?: string;
   hint?: string;
   error?: string;
+  errorSide?: "top" | "bottom";
   revealError?: boolean;
   textareaRef?: Ref<HTMLTextAreaElement>;
 }
@@ -15,6 +16,7 @@ export function TextArea({
   label,
   hint,
   error,
+  errorSide,
   revealError,
   id,
   className = "",
@@ -37,7 +39,7 @@ export function TextArea({
       aria-describedby={described}
     />
   );
-  const feedback = error && <FieldError fieldId={fieldId} message={error} reveal={revealError} />;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} side={errorSide} reveal={revealError} />;
   if (!label && !hint)
     return (
       <>
