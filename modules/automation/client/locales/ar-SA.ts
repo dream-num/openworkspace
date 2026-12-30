@@ -1482,7 +1482,7 @@ export default {
   "flows.event.organization.department.moved": "تم نقل قسم",
   "flows.event.organization.department.policy.changed": "تم تغيير سياسة القسم",
   "flows.event.organization.directory.attribute.changed": "تم تغيير سمة الدليل",
-  "flows.event.organization.directory.changed": "تم تغيير قائمة الأعضاء أو الدعوات",
+  "flows.event.organization.directory.changed": "تم تغيير دليل المؤسسة",
   "flows.event.organization.directory.settings.changed": "تم تغيير إعدادات الدليل",
   "flows.event.organization.group.created": "تم إنشاء مجموعة",
   "flows.event.organization.group.directory.changed": "تم تغيير دليل المجموعات",

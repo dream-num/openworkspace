@@ -1499,7 +1499,7 @@ export default {
   "flows.event.organization.department.moved": "Oddelenie sa presunulo",
   "flows.event.organization.department.policy.changed": "Zmenili sa pravidlá oddelenia",
   "flows.event.organization.directory.attribute.changed": "Zmenil sa atribút adresára",
-  "flows.event.organization.directory.changed": "Zoznam členov alebo pozvánok sa zmenil",
+  "flows.event.organization.directory.changed": "Adresár organizácie bol zmenený",
   "flows.event.organization.directory.settings.changed": "Zmenili sa nastavenia adresára",
   "flows.event.organization.group.created": "Vytvorila sa skupina",
   "flows.event.organization.group.directory.changed": "Adresár skupín sa zmenil",

@@ -1507,7 +1507,7 @@ export default {
   "flows.event.organization.department.moved": "Service déplacé",
   "flows.event.organization.department.policy.changed": "Règles du service modifiées",
   "flows.event.organization.directory.attribute.changed": "Attribut de l’annuaire modifié",
-  "flows.event.organization.directory.changed": "Liste des membres ou des invitations modifiée",
+  "flows.event.organization.directory.changed": "Annuaire de l’organisation modifié",
   "flows.event.organization.directory.settings.changed": "Paramètres de l’annuaire modifiés",
   "flows.event.organization.group.created": "Groupe créé",
   "flows.event.organization.group.directory.changed": "Annuaire des groupes modifié",

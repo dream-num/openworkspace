@@ -544,7 +544,7 @@ export default {
   "flows.event.organization.department.moved": "部门已移动",
   "flows.event.organization.department.policy.changed": "部门策略已更改",
   "flows.event.organization.directory.attribute.changed": "目录属性已更改",
-  "flows.event.organization.directory.changed": "成员或邀请列表已更改",
+  "flows.event.organization.directory.changed": "组织目录已更改",
   "flows.event.organization.directory.settings.changed": "目录设置已更改",
   "flows.event.organization.group.preference.changed": "群组偏好设置已更改",
   "flows.event.organization.group.created": "群组已创建",

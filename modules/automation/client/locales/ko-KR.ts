@@ -1471,7 +1471,7 @@ export default {
   "flows.event.organization.department.moved": "부서 이동됨",
   "flows.event.organization.department.policy.changed": "부서 정책 변경됨",
   "flows.event.organization.directory.attribute.changed": "직원 디렉터리 속성 변경됨",
-  "flows.event.organization.directory.changed": "구성원 또는 초대 목록이 변경됨",
+  "flows.event.organization.directory.changed": "조직 디렉터리가 변경됨",
   "flows.event.organization.directory.settings.changed": "직원 디렉터리 설정 변경됨",
   "flows.event.organization.group.created": "그룹 생성됨",
   "flows.event.organization.group.directory.changed": "그룹 디렉터리 변경됨",

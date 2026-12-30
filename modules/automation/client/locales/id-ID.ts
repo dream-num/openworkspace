@@ -1492,7 +1492,7 @@ export default {
   "flows.event.organization.department.moved": "Departemen dipindahkan",
   "flows.event.organization.department.policy.changed": "Kebijakan departemen diubah",
   "flows.event.organization.directory.attribute.changed": "Atribut direktori diubah",
-  "flows.event.organization.directory.changed": "Daftar anggota atau undangan berubah",
+  "flows.event.organization.directory.changed": "Direktori organisasi diubah",
   "flows.event.organization.directory.settings.changed": "Setelan direktori diubah",
   "flows.event.organization.group.created": "Grup dibuat",
   "flows.event.organization.group.directory.changed": "Direktori grup diubah",
