@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Przed podaniem liczby ponownie wykonaj wskazane kontrole tylko do odczytu dla bieżącego zakresu i okresu. Sprawdź źródło i jednostkę każdej wartości i podaj źródło. Wyjaśnij rozbieżności lub braki i oznacz wartość jako niepotwierdzoną. Nie używaj liczb z wcześniejszych odpowiedzi.",
   "copilot.notify.welcome": "{agent} planuje pierwsze sprawdzenie",
   "copilot.notify.firstCheck":
     "Zobacz termin kolejnego sprawdzenia, uprawnienia agenta i sposób wstrzymania pracy w tle.",
@@ -95,6 +97,7 @@ export default {
     "Nie udało mi się sprawdzić, czy zmiana została zapisana. Sprawdź zaznaczony fragment i spróbuj ponownie.",
   "copilot.output.reviewDraft":
     "Zmiana została zapisana w wersji roboczej. Oryginał pozostał bez zmian. Przed podjęciem decyzji porównaj wersje w sekcji „Oczekujące zmiany”.",
+  "copilot.output.preferenceUnderstood": "Rozumiem. Uwzględnię to w tej rozmowie.",
   "copilot.output.memoryNotSaved":
     "To nie zostało zapisane w mojej pamięci i nie będę się tym później kierować. Możesz to dodać w sekcji „Ustawienia”, w części „Pamięć”.",
   "copilot.output.memoryOff":

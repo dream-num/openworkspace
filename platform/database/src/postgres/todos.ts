@@ -126,17 +126,28 @@ function todos(database: PostgresDatabase, reads: string[]) {
                 [workspace, owners, to, from],
               )
             ).rows.map(todoRow),
-      listOpenWithDue: async (on, workspace, limit = 500) => {
-        const result = workspace
-          ? await on.query<TodoRow>(
-              "SELECT * FROM todos WHERE workspace_id = $1 AND state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT $2",
-              [workspace, limit],
-            )
-          : await on.query<TodoRow>(
-              "SELECT * FROM todos WHERE state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT $1",
-              [limit],
-            );
-        return result.rows.map(todoRow).filter((entry) => entry.due !== undefined);
+      listOpenWithDue: async (on, workspace, limit = 500, after, person) => {
+        const values: (string | number)[] = [after?.workspace ?? "", after?.id ?? ""];
+        // TEXT contains arbitrary JSON-escaped notes. Casting the entire
+        // record to jsonb can fail on an escaped NUL in an unrelated field.
+        const where = ["(workspace_id, id) > ($1, $2)", "state = 'open'", `data LIKE '%"due"%'`];
+        if (workspace) where.push("workspace_id = $" + values.push(workspace));
+        if (person) where.push(`(owner_id = $${values.push(person)} OR data LIKE '%"assignedTo"%')`);
+        const sql = `SELECT * FROM todos WHERE ${where.join(" AND ")} ORDER BY workspace_id, id LIMIT $${values.push(limit)}`;
+        const page: ReturnType<typeof todoRow>[] = [];
+        while (page.length < limit) {
+          const { rows } = await on.query<TodoRow>(sql, values);
+          for (const row of rows) {
+            const entry = todoRow(row);
+            if (entry.due && (!person || entry.owner === person || entry.assignedTo === person)) page.push(entry);
+            if (page.length === limit) return page;
+          }
+          if (rows.length < limit) break;
+          const last = rows.at(-1)!;
+          values[0] = last.workspace_id;
+          values[1] = last.id;
+        }
+        return page;
       },
       async putTodo(on, entry) {
         await on.query(

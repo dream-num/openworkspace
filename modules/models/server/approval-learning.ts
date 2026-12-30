@@ -24,6 +24,25 @@ const preview = "approvals.request.preview";
 const submit = "approvals.request.create";
 const day = 86_400_000;
 
+// Each combination of closed choices has its own numeric boundaries.
+// Never borrow the previous combination's upper bound.
+function lowerBound(route: Route, index: number) {
+  const previous = route.bands[index - 1];
+  if (!previous || previous.upper === Number.MAX_SAFE_INTEGER) return 0;
+  return previous.upper + 1;
+}
+
+export function approvalBand(route: Route, values: Record<string, unknown>) {
+  const value = values[route.field];
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return;
+  return route.bands.find(
+    (band, i) =>
+      value >= lowerBound(route, i) &&
+      value <= band.upper &&
+      Object.entries(band.when ?? {}).every(([key, v]) => Object.hasOwn(values, key) && values[key] === v),
+  );
+}
+
 // Only the requester can resolve names. Never put this read-time projection into
 // the stored pattern, flow definition, audit event or notification history.
 export async function rehearseRoute(registry: CapabilityRegistry, context: ExecutionContext, route: Route) {
@@ -32,13 +51,22 @@ export async function rehearseRoute(registry: CapabilityRegistry, context: Execu
   if (!definition || definition.effect !== "none" || definition.kind !== "query") return;
   if (context.actor.agent && (await registry.agentDecision(context, definition)).decision !== "allowed") return;
   for (const [index, band] of route.bands.entries()) {
-    const previous = route.bands[index - 1]?.upper;
-    const amount = band.upper < Number.MAX_SAFE_INTEGER ? band.upper : (previous ?? 0) + 1;
+    const lower = lowerBound(route, index);
+    const amount = band.upper < Number.MAX_SAFE_INTEGER ? band.upper : lower;
     const formValues = { [route.field]: amount, ...band.when };
+    if (approvalBand(route, formValues) !== band) return;
     const input = { templateId: route.templateId, formValues };
     if ((await registry.check(preview, input, context)).refusal) return;
     const result = (await registry.execute(preview, input, context)) as ApprovalRoutePreview;
     if (!matchesBand(result, route.version, band)) return;
+    // Check both edges of a middle band without doubling the visible
+    // preview. A shifted threshold can keep the same route at its top.
+    if (lower > 0 && lower < amount) {
+      const start = { templateId: route.templateId, formValues: { [route.field]: lower, ...band.when } };
+      if ((await registry.check(preview, start, context)).refusal) return;
+      const first = (await registry.execute(preview, start, context)) as ApprovalRoutePreview;
+      if (!matchesBand(first, route.version, band)) return;
+    }
     if (!context.actor.agent)
       cases.push({
         formValues,
@@ -77,6 +105,7 @@ function matchesBand(live: ApprovalRoutePreview, version: number, band: Band) {
         !step.skippedReason &&
         !step.autoPassCandidate &&
         step.approvers.length > 0 &&
+        new Set(step.approvers.map((p) => p.userId)).size === step.approvers.length &&
         step.mode === expected.mode &&
         step.target.kind === expected.target &&
         (step.mode !== "all" || step.approvers.length === expected.unanimous)
@@ -274,9 +303,11 @@ export async function approvalSuggestions(
     let matches = true;
     for (const row of current) {
       const value = row.formValues[route.field] as number;
-      const expected = route.bands.find(
-        (b) => value <= b.upper && Object.entries(b.when ?? {}).every(([key, v]) => row.formValues[key] === v),
-      )!;
+      const expected = approvalBand(route, row.formValues);
+      if (!expected) {
+        matches = false;
+        break;
+      }
       const live = await read<ApprovalRoutePreview>(preview, {
         templateId,
         formValues: { [route.field]: value, ...expected.when },
@@ -341,9 +372,8 @@ export function approvalDefinition(route: Route, document: Record<string, unknow
     const conditions = [
       "$context.route.templateVersion == " + route.version,
       "($context.route.blockingErrors | length) == 0",
-      amount + " >= 0",
+      amount + " >= " + lowerBound(route, i),
       amount + " <= " + upper,
-      ...(i && route.bands[i - 1].upper !== Number.MAX_SAFE_INTEGER ? [amount + " > " + route.bands[i - 1].upper] : []),
       ...Object.entries(when ?? {}).map(
         ([key, value]) => "$workflow.input.values." + key + " == " + JSON.stringify(value),
       ),

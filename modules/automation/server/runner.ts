@@ -2155,7 +2155,7 @@ export function startRunner(options: RunnerOptions) {
     flow: DocumentFlow,
     planned: { occurrence: string; at: string; timeZone: string; name?: string },
     runsPerDay: number,
-    suppress?: "expired",
+    suppress?: "expired" | "dependency",
   ) {
     if (flow.activeRevision === undefined || !flow.enabledBy) return "off" as const;
     const at = now();
@@ -2173,13 +2173,11 @@ export function startRunner(options: RunnerOptions) {
       ...(flow.service?.reviewActivation && { reviewActivation: flow.service.reviewActivation }),
       input: { schedule: { occurrence: planned.occurrence, at: planned.at, timeZone: planned.timeZone } },
     };
-    let reason: string | undefined = suppress;
+    let reason: "expired" | "dependency" | "limit" | "day" | undefined = suppress;
     if (!reason && (await store.documentRunsSince(flow.id, at - 60_000)) >= PER_MINUTE) reason = "limit";
     else if (!reason && (await store.documentRunsSince(flow.id, at - DAY)) >= runsPerDay) reason = "day";
     if (reason)
-      return (await store.addDocumentRun({ ...run, state: "suppressed", reason }))
-        ? (reason as "expired" | "limit" | "day")
-        : ("duplicate" as const);
+      return (await store.addDocumentRun({ ...run, state: "suppressed", reason })) ? reason : ("duplicate" as const);
     if (!(await store.addDocumentRun(run))) return "duplicate" as const;
     await queueIn(store, run, `${flow.id}:${run.event}`);
     return "started" as const;
@@ -2286,6 +2284,7 @@ export function startRunner(options: RunnerOptions) {
     end,
     starting,
     scheduled,
+    dependencyBlocked: options.dependencyBlocked,
     runContext,
     taskContext,
     waitContext,

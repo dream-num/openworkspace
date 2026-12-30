@@ -4,10 +4,11 @@
 //
 // `pnpm desktop:api` after adding an id to apps/desktop/api/used/<module>.txt or changing a capability in one;
 // `pnpm desktop:api --check` says what is out of date and writes nothing, as `pnpm check` does.
-import { glob, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { glob, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { removeTestDirectory } from "../platform/database/src/testing/directory.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const api = join(root, "apps/desktop/api");
@@ -45,7 +46,7 @@ export async function description(): Promise<Described> {
       await server.close();
     }
   } finally {
-    await rm(data, { recursive: true, force: true });
+    removeTestDirectory(data);
   }
 }
 

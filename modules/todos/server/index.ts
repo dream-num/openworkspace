@@ -370,10 +370,18 @@ export const todos: ServerModule = {
       resolve: (context, items) => service.resolveResourceLinks(context, items),
     });
     // Periodic Part T due-today/overdue sweep so tasks that roll past midnight surface in Attention automatically.
+    let sweeping = false;
     const dueSweepTimer =
       server.config.worker !== "off" && notifications
         ? setInterval(() => {
-            void service.sweepDueAttention().catch(() => undefined);
+            if (sweeping) return;
+            sweeping = true;
+            void service
+              .sweepDueAttention()
+              .catch(() => undefined)
+              .finally(() => {
+                sweeping = false;
+              });
           }, 15 * 60_000)
         : undefined;
     dueSweepTimer?.unref();

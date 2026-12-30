@@ -222,10 +222,10 @@ for (const engine of ["sqlite", "postgres"] as const)
 
     await t.test("a crowded personal graph checks recent overdue work before undated tasks", async () => {
       const work: string[] = [];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 124; i++) {
         const item = await ok<{ id: string }>("todos.item.create", {
           title: "Outstanding delivery " + i,
-          ...(i >= 11 && { due: "2020-03-01" }),
+          ...(i >= 11 && { due: i < 108 ? "2099-03-01" : "2020-03-01" }),
         });
         work.push(item.id);
       }
@@ -235,7 +235,7 @@ for (const engine of ["sqlite", "postgres"] as const)
             type: "Person",
             principal: "ada",
             relations: ["owns"],
-            limit: 50,
+            limit: 200,
           });
           const indexed = new Set(page.entities.map((entity) => entity.resource?.id));
           assert.ok(work.every((id) => indexed.has(id)));
@@ -244,10 +244,17 @@ for (const engine of ["sqlite", "postgres"] as const)
       );
       const personal = await context({});
       assert.equal(personal.sample.truncated, true);
+      const selected = personal.risks.filter((risk) => risk.reason === "overdue");
+      assert.equal(selected.length, 8);
       assert.deepEqual(
-        personal.risks.filter((risk) => risk.reason === "overdue").map((risk) => risk.resource.id),
-        work.slice(-8).toReversed(),
+        selected.slice(0, 4).map((risk) => risk.resource.id),
+        work.slice(-4).toReversed(),
       );
+      for (const risk of selected) {
+        assert.ok(work.slice(-16).includes(risk.resource.id));
+        assert.ok(personal.entities.some((entity) => entity.id === risk.entity && entity.sources.length));
+        assert.ok(personal.relations.some((edge) => edge.type === "owns" && edge.to === risk.entity));
+      }
       assert.deepEqual(
         (await context({}, bob)).risks.filter((risk) => risk.reason === "overdue"),
         [],

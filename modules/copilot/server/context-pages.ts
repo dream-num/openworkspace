@@ -1,5 +1,5 @@
-import { pageBudget, READ_CONTEXT } from "@open-workspace/server-core/agent-access";
-import type { ContextSources } from "@open-workspace/server-core/agent-access";
+import { pageBudget, READ_CONTEXT, words } from "@open-workspace/server-core/agent-access";
+import type { ContextSources, contextRecords } from "@open-workspace/server-core/agent-access";
 import { materialBudget, requestCost, textCost } from "@open-workspace/server-core/models";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 
@@ -40,6 +40,56 @@ export function wholeResult(name: string) {
   return name === "sites_file_read" || name === "office_board_add" || name === "office_slide_read";
 }
 
+// A recorded sequence finishes with a single model turn. Reserve space
+// for every authorized check, including evidence beyond the first page.
+// Keep whole records, preserve ties and never present a sample as exhaustive.
+const evidenceBudget = 3500;
+export function methodBudget(checks: number) {
+  return Math.min(pageBudget, Math.floor(evidenceBudget / checks));
+}
+
+function evidenceTerms(text: string) {
+  const terms = words(text, "exact");
+  for (const match of text.matchAll(/\b\d{2,}(?:[./-]\d+)*\b/g)) terms.add(match[0]);
+  return terms;
+}
+
+export function methodPreview(
+  records: ReturnType<typeof contextRecords>,
+  prompt: string,
+  budget: number,
+  subject?: string,
+) {
+  const terms = evidenceTerms(prompt.slice(0, 4096));
+  const label = subject?.normalize("NFKC").toLowerCase().trim();
+  const references = new Set([...terms].filter((term) => /^\d/.test(term)));
+  const rows: { text: string; score: number }[] = [];
+  let remaining = 256 * 1024;
+  for (const { text } of records) {
+    remaining -= text.length;
+    if (remaining < 0) break;
+    // A dated request may paraphrase the approved subject. Resolve the
+    // requested identifiers first, then the exact subject, then word overlap.
+    let score = label && text.normalize("NFKC").toLowerCase().includes(label) ? terms.size + 1 : 0;
+    for (const term of evidenceTerms(text)) {
+      if (references.has(term)) score += 2 * (terms.size + 1);
+      else if (terms.has(term)) score++;
+    }
+    rows.push({ text, score });
+    if (rows.length === 256) break;
+  }
+  // Leave room for the page handle, count and JSON framing.
+  let available = budget - 128;
+  const items: string[] = [];
+  for (const row of rows.sort((a, b) => b.score - a.score)) {
+    const cost = textCost(JSON.stringify(row.text)) + 1;
+    if (cost > available) break;
+    items.push(row.text);
+    available -= cost;
+  }
+  return { items, partial: items.length < records.length };
+}
+
 /** Keep the latest evidence inline. Replace heavy older results without orphaning any tool calls. */
 export function pageResults(messages: Message[], sources: ContextSources, required?: ReadonlySet<string>) {
   // A source page needs to stay together even if project metadata arrived in
@@ -49,7 +99,7 @@ export function pageResults(messages: Message[], sources: ContextSources, requir
       message.role === "tool" && message.content.some((part) => part.type === "tool-result" && wholeResult(part.name)),
   )
     ? materialBudget
-    : 3500;
+    : evidenceBudget;
   const siteCalls = new Map<string, string>();
   const updated = new Set<string>();
   for (const message of messages) {

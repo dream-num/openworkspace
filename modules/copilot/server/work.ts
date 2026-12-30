@@ -1855,6 +1855,9 @@ export function createWork(options: WorkOptions) {
       // What the wake took stays where it was: nothing is lost when the connection returns.
       throw new RetryLater(failure.message, backoff(failure.count), { unavailable: true });
     }
+    // A terminal failure (such as malformed structured output) gets no
+    // task retry. Keep the next scheduled review and the unhandled inbox.
+    await next();
     throw error;
   }
 

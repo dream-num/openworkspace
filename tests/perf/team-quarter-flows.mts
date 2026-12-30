@@ -63,3 +63,65 @@ export function approvedUses(t: TestContext, { call, team }: Awaited<ReturnType<
   }
   return { prepare, run };
 }
+
+export async function prepareTemplates(
+  w: Awaited<ReturnType<typeof teamWorkspace>>,
+  scenarios: Scenario[],
+  departments: { id: string }[],
+) {
+  const { call, names } = w;
+  const templates: string[] = [];
+  for (const d of departments.keys()) {
+    const s = scenarios.find((x) => x.department === d)!;
+    const step = (id: string, ...reviewers: number[]) => ({
+      kind: "step",
+      id,
+      label: id,
+      mode: reviewers.length > 1 ? "all" : "any_one",
+      target: { kind: "users", userIds: reviewers.map((i) => names[i]) },
+    });
+    const conditions = [
+      { kind: "leaf", field: "cost", op: "gt", value: s.threshold },
+      { kind: "leaf", field: "risk", op: "eq", value: "high" },
+    ];
+    const offset = 10 * ((d + 1) % 5);
+    const { id } = await call("approvals.template.create", {
+      name: s.policy,
+      publish: true,
+      scopeDepartmentId: departments[d].id,
+      formSchema: {
+        fields: [
+          { id: "cost", type: "number", label: "Total", required: true },
+          { id: "risk", type: "single_select", label: "Risk", required: true, options: ["normal", "high"] },
+        ],
+        amountFieldId: "cost",
+      },
+      chainSpec: {
+        nodes: [
+          step("lead", offset + 6),
+          {
+            kind: "branch",
+            id: "riskCheck",
+            branches: [
+              {
+                id: "both",
+                label: "Escalate",
+                when: { kind: "and", conditions },
+                steps: [step("joint", offset + 8, offset + 9), step("director", offset + 4)],
+              },
+              {
+                id: "one",
+                label: "Check",
+                when: { kind: "or", conditions },
+                steps: [step("pair", offset + 8, offset + 9)],
+              },
+            ],
+            defaultSteps: [],
+          },
+        ],
+      },
+    });
+    templates.push(id);
+  }
+  return templates;
+}

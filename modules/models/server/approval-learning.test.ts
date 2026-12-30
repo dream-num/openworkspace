@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ApprovalRequestDetail, ApprovalStepView } from "@open-workspace/core/approvals";
-import { approvalOutcome, observedRoute, reviewPaths } from "./approval-learning.ts";
+import { approvalBand, approvalOutcome, observedRoute, reviewPaths } from "./approval-learning.ts";
 
 function sample(cost: number, date: number, extra: boolean): ApprovalRequestDetail {
   const id = "request-" + date;
@@ -86,6 +86,18 @@ test("closed choices need complete evidence and a unanimous stage requires disti
     ],
   );
   assert.equal(infer(rows.slice(0, 4)), undefined);
+  const route = infer(rows)!;
+  assert.equal(approvalBand(route, { risk: "normal", cost: 51 }), route.bands[1]);
+  assert.equal(approvalBand(route, { risk: "high", cost: 50 }), route.bands[2]);
+  assert.equal(approvalBand(route, { risk: "high", cost: 51 }), route.bands[3]);
+  for (const values of [
+    { cost: 51 },
+    { risk: "other", cost: 51 },
+    { risk: "normal", cost: -1 },
+    { risk: "high", cost: 50.5 },
+    { risk: "high", cost: "50" },
+  ])
+    assert.equal(approvalBand(route, values), undefined);
   assert.doesNotMatch(JSON.stringify(infer(rows)), /finance|Private reason/);
   assert.deepEqual(reviewPaths(infer(rows)!).slice(-2), [
     "risk = high ∧ cost ≤ 50 → manager (2/2)",

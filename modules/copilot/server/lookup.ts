@@ -3,6 +3,7 @@ import { toolName } from "@open-workspace/core/capability";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { isInstant } from "@open-workspace/intl/time";
 import type { ITimeService } from "@open-workspace/intl/time";
+import { words } from "@open-workspace/server-core/agent-access";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
@@ -343,6 +344,7 @@ export function lookupIntent(
   calendarFollowUp = false,
   relatedSubject?: string,
   pendingDate = false,
+  methodSubject?: string,
 ) {
   const supplied =
     /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(
@@ -367,7 +369,17 @@ export function lookupIntent(
     (match) => (change && /^here /i.test(match) ? match : ""),
   );
   const chatOnly = subject !== prompt;
-  const sources = channels.filter(([, pattern]) => pattern.test(subject)).map(([source]) => source);
+  // A business label may contain calendar vocabulary. Only discount
+  // inferred timing words inside the exact reviewed title. Explicit
+  // channels, other mentions and follow-up constraints always survive.
+  const title = methodSubject?.normalize("NFKC").toLowerCase();
+  const calendarQuery =
+    title && words(title).size >= 2 && !/\bcalendar\b|\u65e5\u5386|\u65e5\u7a0b/iu.test(title)
+      ? subject.normalize("NFKC").toLowerCase().replace(title, " ")
+      : subject;
+  const sources = channels
+    .filter(([source, pattern]) => pattern.test(source === "calendar" ? calendarQuery : subject))
+    .map(([source]) => source);
   if (
     calendarFollowUp &&
     !sources.length &&
@@ -626,6 +638,29 @@ export function conditionalFile(prompt: string, result: unknown, input?: unknown
 }
 
 export type LookupIntent = ReturnType<typeof lookupIntent>;
+
+// A list read can establish context, but it can never verify a requested
+// calendar event, message or email. The source lookup must still run.
+export function methodBeforeLookup(intent: LookupIntent, prompt: string, checks: readonly string[]) {
+  if (
+    !intent.readOnly ||
+    intent.publicSources ||
+    intent.guarded ||
+    intent.related ||
+    intent.refresh ||
+    !intent.sources.length ||
+    referencesFile(prompt) ||
+    namedRecord.test(prompt)
+  )
+    return false;
+  if (
+    /\b(?:only (?:use|read|search|check|from|in)|use only|except|exclude (?:the )?(?:chat|mail|calendar)|without (?:using|reading|checking))\b|\u4ec5\u9650|\u53ea(?:\u7528|\u67e5|\u4ece|\u770b)/iu.test(
+      prompt,
+    )
+  )
+    return false;
+  return intent.sources.every((source) => checks.some((id) => id.startsWith(source + ".")));
+}
 export type Lookup = ReturnType<typeof lookupSession>;
 
 function calendarDay(date?: string): date is string {

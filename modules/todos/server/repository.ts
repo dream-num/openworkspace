@@ -175,7 +175,12 @@ export interface TodoStore {
   /** The open to-dos of these people whose planned block falls between two instants (milliseconds), in no order. */
   planned(workspace: string, owners: string[], from: number, to: number): Promise<TodoRecord[]>;
   /** Open to-dos that carry a due date, across one workspace or all workspaces, for periodic due/overdue attention sweeps. */
-  listOpenWithDue(workspace?: string, limit?: number): Promise<TodoRecord[]>;
+  listOpenWithDue(
+    workspace?: string,
+    limit?: number,
+    after?: Pick<TodoRecord, "workspace" | "id">,
+    person?: string,
+  ): Promise<TodoRecord[]>;
   /** Adds a to-do or replaces it whole, whom it involves with it. */
   putTodo(todo: TodoRecord): Promise<void>;
   /** Removes a to-do and its steps. */

@@ -303,6 +303,26 @@ test("private delivery comparison separates layout, explicit sign-off and change
   assert.equal(classifyDelivery("A B", "AB"), "edited");
 });
 
+test("a revision needs recent completed multi-action corrections on independent days", () => {
+  const correction = (days: number): Observation => ({
+    ...event(days, "completed"),
+    combinedActions: 2,
+    delivery: "business",
+  });
+  const first = correction(2);
+  assert.equal(decide([first, correction(1)])?.correctionDays, 2);
+  for (const other of [
+    { ...first, output: "retry" },
+    { ...correction(1), revision: 2 },
+    { ...correction(1), combinedActions: 1 },
+    { ...correction(1), delivery: "signature" as const },
+    { ...correction(1), delivery: "format" as const },
+    { ...correction(1), result: "failed" as const },
+    correction(31),
+  ])
+    assert.equal(decide([first, other])?.correctionDays, 1);
+});
+
 test("signatures and layout are raw edits, repeated business corrections call for review", () => {
   const uses: Observation[] = [
     { ...event(4, "completed"), delivery: "format", combinedActions: 3 },

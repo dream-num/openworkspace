@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Sebelum melaporkan angka, ulangi pemeriksaan hanya baca untuk cakupan dan periode saat ini. Periksa sumber dan satuan setiap nilai, lalu cantumkan sumbernya. Jelaskan perbedaan atau data yang hilang dan tandai nilai sebagai belum terkonfirmasi. Jangan gunakan angka dari jawaban sebelumnya.",
   "copilot.notify.welcome": "{agent} telah menjadwalkan pemeriksaan pertama",
   "copilot.notify.firstCheck":
     "Lihat waktu pemeriksaan berikutnya, izin agen, dan cara menjeda aktivitas latar belakang.",
@@ -97,6 +99,7 @@ export default {
     "Saya tidak dapat memastikan apakah perubahan sudah disimpan. Periksa bagian yang dipilih dan coba lagi.",
   "copilot.output.reviewDraft":
     "Perubahan disimpan dalam draf. Naskah asli tidak berubah. Bandingkan versi di “Perubahan tertunda” sebelum memutuskan.",
+  "copilot.output.preferenceUnderstood": "Baik. Saya akan mengikuti preferensi itu dalam percakapan ini.",
   "copilot.output.memoryNotSaved":
     "Ini tidak disimpan di memori saya, jadi tidak akan saya ikuti nanti. Anda dapat menambahkannya di “Setelan”, bagian “Memori”.",
   "copilot.output.memoryOff":
