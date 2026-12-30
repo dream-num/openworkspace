@@ -7470,6 +7470,9 @@ export default {
     "ID połączenia z listy, powiadomienia o połączeniu przychodzącym, zdarzenia lub aplikacji źródłowej.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Uczestnicy spotkania mogą pobrać tylko osoby związane ze sceną, podniesione ręce i widoczne prośby o dołączenie. Domyślnie pełna lista.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID połączenia z listy, powiadomienia o połączeniu przychodzącym, zdarzenia lub aplikacji źródłowej.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID użytkownika członka.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID połączenia z listy, powiadomienia o połączeniu przychodzącym, zdarzenia lub aplikacji źródłowej.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

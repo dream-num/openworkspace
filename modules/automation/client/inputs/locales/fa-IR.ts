@@ -7224,6 +7224,8 @@ export default {
   "flows.actionInput.rtc.call.get.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "شرکت‌کنندگان پذیرفته‌شده می‌توانند فقط افراد مرتبط با صحنه، دست‌های بالا و درخواست‌های ورود قابل‌مشاهده را بگیرند. پیش‌فرض فهرست کامل است.",
+  "flows.actionInput.rtc.call.invite.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
+  "flows.actionInput.rtc.call.invite.user.hint": "شناسهٔ کاربری عضو.",
   "flows.actionInput.rtc.call.leave.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "دستگاه برای ترک تماس. پیش‌فرض همهٔ دستگاه‌های شماست.",
   "flows.actionInput.rtc.call.leave.endpoint.label": "دستگاه برای خروج از تماس",

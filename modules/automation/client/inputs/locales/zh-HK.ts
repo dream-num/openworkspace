@@ -6272,6 +6272,8 @@ export default {
   "flows.actionInput.rtc.call.get.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
   "flows.actionInput.rtc.call.get.stage.hint":
     "已入會者可只取得與舞台相關的成員、舉手及可見的加入要求。預設傳回完整名單。",
+  "flows.actionInput.rtc.call.invite.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
+  "flows.actionInput.rtc.call.invite.user.hint": "輸入成員的用戶 ID。",
   "flows.actionInput.rtc.call.leave.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "指定要離開通話的裝置，預設為你所有的裝置。",
   "flows.actionInput.rtc.call.leave.endpoint.label": "要退出通話的裝置",

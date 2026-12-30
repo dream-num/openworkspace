@@ -1656,6 +1656,8 @@ export default {
     "Termina la chiamata per tutti i partecipanti e interrompe la trasmissione audio e video.",
   "flows.actionDescription.rtc.call.get":
     "Legge i dettagli di una chiamata a cui partecipi o per cui hai ricevuto un invito.",
+  "flows.actionDescription.rtc.call.invite":
+    "L’organizzatore o il coorganizzatore chiama un membro dello spazio di lavoro per invitarlo alla riunione in corso. Se la chiamata squilla già, viene riutilizzato lo stesso invito. Alla risposta si applicano le regole di ammissione.",
   "flows.actionDescription.rtc.call.leave": "Abbandona la chiamata su uno o su tutti i tuoi dispositivi.",
   "flows.actionDescription.rtc.call.list":
     "Elenca le chiamate a cui hai partecipato o per cui hai ricevuto un invito, dalla più recente alla meno recente.",

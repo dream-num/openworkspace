@@ -7541,6 +7541,9 @@ export default {
     "ID da chamada na lista, na notificação de chamada recebida, em um evento ou no app de origem.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Participantes admitidos podem pedir só pessoas ligadas ao palco, mãos levantadas e pedidos de entrada visíveis. Por padrão, a lista completa.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID da chamada na lista, na notificação de chamada recebida, em um evento ou no app de origem.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID de usuário do membro.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID da chamada na lista, na notificação de chamada recebida, em um evento ou no app de origem.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

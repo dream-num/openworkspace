@@ -1720,6 +1720,8 @@ export default {
     "Beendet den Anruf für alle Teilnehmenden und stoppt die Audio- und Videoübertragung.",
   "flows.actionDescription.rtc.call.get":
     "Liest die Details eines Anrufs, an dem du teilnimmst oder zu dem du eingeladen wurdest.",
+  "flows.actionDescription.rtc.call.invite":
+    "Gastgeber und Co-Hosts können ein Mitglied des Arbeitsbereichs zur laufenden Besprechung anrufen. Klingelt es bereits, gilt die bestehende Einladung. Auch nach der Annahme gelten die Beitrittsregeln.",
   "flows.actionDescription.rtc.call.leave": "Verlässt den Anruf auf einem oder allen deinen Geräten.",
   "flows.actionDescription.rtc.call.list":
     "Listet die Anrufe, an denen du teilgenommen hast oder zu denen du eingeladen warst, vom neuesten zum ältesten auf.",

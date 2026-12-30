@@ -7637,6 +7637,9 @@ export default {
     "ID de trucada de la llista, l’avís de trucada entrant, un esdeveniment o l’aplicació d’origen.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Els admesos poden demanar només participants de l’escenari, mans alçades i sol·licituds d’accés visibles. Per defecte, la llista completa.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID de trucada de la llista, l’avís de trucada entrant, un esdeveniment o l’aplicació d’origen.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID d’usuari del membre.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID de trucada de la llista, l’avís de trucada entrant, un esdeveniment o l’aplicació d’origen.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

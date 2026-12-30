@@ -1491,6 +1491,8 @@ export default {
   "flows.actionDescription.rtc.call.end":
     "Kết thúc cuộc gọi cho tất cả người tham gia và dừng truyền âm thanh, hình ảnh.",
   "flows.actionDescription.rtc.call.get": "Đọc thông tin chi tiết cuộc gọi bạn tham gia hoặc được mời.",
+  "flows.actionDescription.rtc.call.invite":
+    "Người chủ trì hoặc đồng chủ trì gọi một thành viên trong không gian làm việc tham gia cuộc họp hiện tại. Nếu cuộc gọi vẫn đang đổ chuông, lời mời cũ sẽ được dùng lại. Khi trả lời, thành viên vẫn phải tuân theo quy tắc vào họp.",
   "flows.actionDescription.rtc.call.leave": "Rời cuộc gọi trên một hoặc tất cả thiết bị của bạn.",
   "flows.actionDescription.rtc.call.list":
     "Liệt kê các cuộc gọi bạn đã tham gia hoặc được mời, từ mới nhất đến cũ nhất.",

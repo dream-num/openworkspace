@@ -1287,6 +1287,8 @@ export default {
     "데이터 전송 전에 대상 리전이 조직의 데이터 상주 정책을 준수하는지 확인합니다.",
   "flows.actionDescription.rtc.call.end": "모든 참여자의 통화를 종료하고 오디오 및 동영상 전송을 중지합니다.",
   "flows.actionDescription.rtc.call.get": "참여 중이거나 초대받은 통화의 세부정보를 읽습니다.",
+  "flows.actionDescription.rtc.call.invite":
+    "호스트 또는 공동 호스트가 워크스페이스 구성원을 현재 회의로 호출합니다. 이미 호출 중이면 기존 초대를 사용합니다. 전화를 받아도 회의 입장 규칙이 적용됩니다.",
   "flows.actionDescription.rtc.call.leave": "내 기기 한 대 또는 모든 기기에서 통화를 나갑니다.",
   "flows.actionDescription.rtc.call.list": "참여했거나 초대받은 통화를 최신순으로 표시합니다.",
   "flows.actionDescription.rtc.call.ringing": "현재 벨이 울리고 아직 만료되지 않은 통화 초대를 조회합니다.",

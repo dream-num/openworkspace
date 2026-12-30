@@ -1662,6 +1662,8 @@ export default {
     "Finalitza la trucada per a tots els participants i atura la transmissió d’àudio i vídeo.",
   "flows.actionDescription.rtc.call.get":
     "Llegeix els detalls d’una trucada en què participes o a la qual t’han convidat.",
+  "flows.actionDescription.rtc.call.invite":
+    "L’amfitrió o el coamfitrió truca a un membre de l’espai de treball perquè s’uneixi a la reunió en curs. Si ja està sonant, es reutilitza la invitació. En respondre s’apliquen les normes d’admissió.",
   "flows.actionDescription.rtc.call.leave": "Surt de la trucada en un dels teus dispositius o en tots.",
   "flows.actionDescription.rtc.call.list":
     "Enumera les trucades en què has participat o a les quals t’han convidat, de la més recent a la més antiga.",

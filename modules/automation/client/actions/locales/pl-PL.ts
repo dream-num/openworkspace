@@ -1576,6 +1576,8 @@ export default {
     "Kończy rozmowę dla wszystkich uczestników i zatrzymuje przesyłanie dźwięku i obrazu.",
   "flows.actionDescription.rtc.call.get":
     "Odczytuje szczegóły rozmowy, w której uczestniczysz lub do której Cię zaproszono.",
+  "flows.actionDescription.rtc.call.invite":
+    "Organizator lub współorganizator dzwoni do członka obszaru roboczego, aby zaprosić go na trwające spotkanie. Jeśli telefon już dzwoni, używane jest istniejące zaproszenie. Po odebraniu nadal obowiązują zasady dołączania.",
   "flows.actionDescription.rtc.call.leave": "Opuszcza rozmowę na jednym lub wszystkich Twoich urządzeniach.",
   "flows.actionDescription.rtc.call.list":
     "Wyświetla rozmowy z Twoim udziałem lub zaproszeniem, zaczynając od najnowszej.",

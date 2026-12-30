@@ -7138,6 +7138,9 @@ export default {
     "통화 목록, 수신 알림, 이벤트 또는 통화를 시작한 앱에서 통화 ID를 가져옵니다.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "참여자는 무대 관련 구성원, 손들기, 볼 수 있는 참여 요청만 가져올 수 있습니다. 기본적으로 전체 명단을 반환합니다.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "통화 목록, 수신 알림, 이벤트 또는 통화를 시작한 앱에서 통화 ID를 가져옵니다.",
+  "flows.actionInput.rtc.call.invite.user.hint": "구성원의 사용자 ID입니다.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "통화 목록, 수신 알림, 이벤트 또는 통화를 시작한 앱에서 통화 ID를 가져옵니다.",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "통화에서 나갈 기기를 지정하세요. 기본값은 내 모든 기기입니다.",

@@ -1365,6 +1365,8 @@ export default {
     "データ転送前に、宛先リージョンが組織のデータ所在地ポリシーに準拠しているか確認します。",
   "flows.actionDescription.rtc.call.end": "全員の通話を終了し、音声と映像の送信を停止します。",
   "flows.actionDescription.rtc.call.get": "自分が参加しているか招待された通話の詳細を読み取ります。",
+  "flows.actionDescription.rtc.call.invite":
+    "主催者または共同主催者がワークスペースのメンバーを進行中の会議に呼び出します。すでに呼び出し中の場合は既存の招待を使います。応答後も会議の参加ルールが適用されます。",
   "flows.actionDescription.rtc.call.leave": "自分のデバイス 1 台またはすべてのデバイスで通話から退出します。",
   "flows.actionDescription.rtc.call.list": "参加した通話や招待された通話を新しい順に表示します。",
   "flows.actionDescription.rtc.call.ringing": "現在着信中で有効期限内の通話への招待を検索します。",
