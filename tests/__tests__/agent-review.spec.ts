@@ -672,11 +672,9 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await expect(compare).toHaveAttribute("href", /\?compareChange=.+/);
       const target = await compare.getAttribute("href");
       const openReviews = async () => {
-        const result = await call<{ items: { id: string; title: string; kind: string; baseLevel: string }[] }>(
-          hedy,
-          "notifications.attention.list",
-          { status: "todo" },
-        );
+        const result = await call<{
+          items: { id: string; title: string; kind: string; baseLevel: string; level: string }[];
+        }>(hedy, "notifications.attention.list", { status: "todo" });
         return result.items.filter((item) => item.title.includes(`PartN ${stamp}`));
       };
       const pending = await openReviews();
@@ -695,12 +693,11 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await clickOnceWhilePending(confirmBtn, "copilot.pendingchange.confirm");
       await expect.poll(values, { timeout: 20_000 }).toContain("Lamp");
 
-      // A card confirmation may create a separate P2 quality sample (Part N.6).
+      // A sampled review keeps the kind's P1 default but requests P2 for this item (Part N.6).
       await expect
         .poll(async () =>
           (await openReviews()).filter(
-            (item) =>
-              item.id === pending[0].id || item.baseLevel !== "P2" || !item.title.startsWith("Sampled review: "),
+            (item) => item.id === pending[0].id || item.level !== "P2" || !item.title.startsWith("Sampled review: "),
           ),
         )
         .toEqual([]);
