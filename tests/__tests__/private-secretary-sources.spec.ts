@@ -366,8 +366,15 @@ for (const database of ["sqlite", "postgres"])
         expect(calls.every((c) => c.user === "ada" && c.tool === "get_opportunity")).toBe(true);
         await expect(answer.locator(".cp-text a, .cp-text img")).toHaveCount(0);
         await expect(answer.getByRole("region", { name: "Sources used" }).getByRole("link")).toHaveCount(0);
-        await expect(answer.getByText("Read the selected connection", { exact: true })).toBeVisible();
+        const activity = answer.locator(".cp-call-group > summary");
+        const read = answer.getByText("Read the selected connection", { exact: true });
+        await expect(activity).toContainText("Activity");
+        await expect(read).toBeHidden();
+        await activity.click();
+        await expect(read).toBeVisible();
         await expect(answer.locator("details code")).not.toBeVisible();
+        await activity.click();
+        await expect(read).toBeHidden();
         await capture("answer-with-verified-source");
 
         let protectedReads = 0;
