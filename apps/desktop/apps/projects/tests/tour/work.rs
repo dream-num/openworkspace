@@ -755,7 +755,10 @@ fn edits_a_grouped_list() {
         tour.keys("secondary-a");
         tour.write("Lead");
         tour.click("heading-width");
-        tour.keys("secondary-a");
+        let settings = tour.wait("column-settings");
+        tour.keys("secondary-a backspace");
+        settle(&mut tour);
+        assert_eq!(tour.wait("column-settings"), settings);
         tour.write("260");
         tour.shot("settings");
         agree(&mut tour);

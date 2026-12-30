@@ -22,6 +22,7 @@ import {
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { WorkLayout, WorkView } from "@open-workspace/core/projects";
 import { useState } from "react";
 import type { Work } from "./use-work";
@@ -93,15 +94,15 @@ function SaveView({ w, intent, close }: { w: Work; intent: Intent; close(): void
       >
         <label>
           {label("viewName")}
-          <input
+          <TextField
             value={name}
             maxLength={100}
-            ref={focusOnMount}
+            inputRef={focusOnMount}
+            error={repeated ? label("duplicate") : undefined}
             disabled={!!confirm}
             onChange={(e) => setName(e.target.value)}
           />
         </label>
-        {repeated && <small role="alert">{label("duplicate")}</small>}
         <label>
           {label("visibility")}
           <SelectControl
