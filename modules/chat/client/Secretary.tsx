@@ -451,9 +451,9 @@ export function SecretaryReview({ message }: { message: string }) {
         </p>
       )}
       <div className="ch-secretary-actions">
-        <button type="button" className="text-button" disabled={pending} onClick={() => void decide("decline")}>
+        <Button disabled={pending} onClick={() => void decide("decline")}>
           {t("chat.secretary.discard")}
-        </button>
+        </Button>
         <Button variant="filled" disabled={pending} onClick={() => void decide("approve")}>
           {t(
             review.survey
