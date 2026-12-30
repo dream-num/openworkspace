@@ -540,13 +540,13 @@ export function AddMailbox({
               <summary>
                 {t("mail.setup.advanced")}
                 {!(recommended && suggestion) && (
-                  <>
+                  <span className="ml-server-summary">
                     {" "}
                     ·{" "}
                     <bdi>
                       {imap.host} / {smtp.host}
                     </bdi>
-                  </>
+                  </span>
                 )}
               </summary>
               {identityFields}

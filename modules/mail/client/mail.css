@@ -1743,6 +1743,10 @@ body.panel-expanded .ml-composer {
 .ml-add-form details {
   min-inline-size: 0;
 }
+/* Expanded settings already show both hosts. Repeating them here would wrap above the active field. */
+.ml-add-form details[open] .ml-server-summary {
+  display: none;
+}
 .ml-add-form summary {
   cursor: pointer;
   overflow-wrap: anywhere;
