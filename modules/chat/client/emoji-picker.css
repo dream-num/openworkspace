@@ -70,8 +70,10 @@
 }
 .ch-emoji-head select {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  width: 48px;
+  gap: 2px;
+  width: 56px;
   padding-inline: 4px;
   font-size: var(--ow-font-size-20);
 }
@@ -92,7 +94,10 @@
   font-weight: var(--ow-font-weight-medium);
 }
 .ch-emoji-packs button {
-  padding: 0 3px;
+  display: block;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ch-emoji-packs button[aria-pressed="true"],
@@ -133,25 +138,28 @@
 .ch-emoji-categories {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  margin-top: 8px;
-  padding-bottom: 6px;
+  margin-top: 6px;
   border-bottom: 1px solid var(--ow-color-outline-variant);
+  color: var(--ow-color-on-surface-variant);
 }
 .ch-emoji-categories button {
-  font-size: var(--ow-font-size-18);
+  position: relative;
 }
 .ch-emoji-categories button[aria-pressed="true"] {
   color: var(--ow-color-primary);
-  background: var(--ow-color-primary-container);
+}
+.ch-emoji-categories button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 22px;
+  border-bottom: 3px solid currentColor;
+  border-radius: var(--ow-radius-4);
 }
 .ch-emoji-scroll {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.ch-emoji-topics {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .ch-emoji-scroll p {
   padding: 8px 6px 4px;
@@ -165,6 +173,10 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   padding-block: 6px;
 }
+.ch-emoji-topics,
+.ch-emoji-large {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 .ch-emoji-grid img {
   pointer-events: none;
 }
@@ -173,9 +185,6 @@
   font-size: 23px;
   line-height: 1;
   overflow: hidden;
-}
-.ch-emoji-large {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .ch-emoji-large button {
   height: 60px;
