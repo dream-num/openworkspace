@@ -2266,7 +2266,8 @@ export function createWork(options: WorkOptions) {
               work.nextWake > now() &&
               work.wakeSchedule?.rule === (await wakeSchedule(context))
                 ? work.nextWake
-                : await plan(context, now(), false);
+                : // A creation handled late keeps the first check, also when it is due: planning again would put it off.
+                  await plan(context, now(), false, created);
             // Creation may already have scheduled the first wake. Policy edits and
             // later checks must never send the onboarding notice again.
             if (

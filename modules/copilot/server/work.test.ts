@@ -2114,6 +2114,25 @@ test("the ten-minute default inherits saved minutes, replans live and leaves obs
   assert.equal((await w.work.status(ada)).wakeSchedule, "FREQ=MINUTELY;INTERVAL=90");
 });
 
+test("a creation handled late leaves the first check that is due in place", async () => {
+  const w = await world();
+  const first = await w.work.plan(ada);
+  assert.ok(first && first > w.now);
+  w.at(first + 60_000);
+  const subscriber = w.subscribers.find((entry) => entry.name === "copilot.scheduled-checks")!;
+  await subscriber.handle({
+    type: "copilot.agent.created",
+    workspace: "acme",
+    actorid: "ada",
+    data: { user: "ada" },
+  } as EventEnvelope);
+  assert.equal((await w.work.status(ada)).nextWake, first);
+  await w.turn();
+  const work = await w.work.status(ada);
+  assert.equal(work.lastWake, w.now, "the check ran instead of being replaced");
+  assert.ok(work.nextWake && work.nextWake > w.now);
+});
+
 test("Part K.7: 1-minute wakes, narrowing enforcement, spend preview, and zero model calls when idle", async () => {
   const w = await world();
   const place = { organization: "acme" };
