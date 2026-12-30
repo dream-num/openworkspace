@@ -125,15 +125,21 @@ impl Timeline {
         let Some(entry) = self.unsent.iter().find(|entry| entry.id == id) else {
             return;
         };
-        if entry.draft.picture_viewers.is_none() {
+        let Some(viewers) = entry.draft.picture_viewers else {
             return self.dispatch(id, vec![], false, cx);
-        }
+        };
         let input = entry.check_pictures(&self.room.id);
         cx.call_in::<chat::FileCheck>(
             window,
             input,
             move |this, answer, window, cx| match answer {
                 Ok(found) => {
+                    let Some(entry) = this.unsent.iter().find(|entry| entry.id == id) else {
+                        return;
+                    };
+                    if can_share_pictures(&found, &entry.draft.files, viewers) {
+                        return this.dispatch(id, vec![], true, cx);
+                    }
                     let room = this.room.clone();
                     access::settle(
                         found,

@@ -110,7 +110,7 @@ mod picture_retry {
         tour.click("field");
         tour.keys("secondary-a backspace");
 
-        // The first send never arrives. The next access check reports a guest in the room.
+        // Delivery fails twice. Retry with the original audience still needs no extra confirmation.
         says.answer("chat.message.send", Value::Null);
         shoot(&mut tour);
         tour.write("Picture");
@@ -118,6 +118,16 @@ mod picture_retry {
         tour.wait("send-again Picture");
         let first = &says.heard("chat.message.send")[0];
         assert_eq!(first["share"], "viewer");
+        tour.click("send-again Picture");
+        tour.until("a retry for the same audience", |_| {
+            (says.heard("chat.message.send").len() == 2).then_some(())
+        });
+        tour.wait("send-again Picture");
+        let retry = &says.heard("chat.message.send")[1];
+        assert_eq!(retry["id"], first["id"]);
+        assert_eq!(retry["share"], "viewer");
+
+        // A guest joins before reconnect. No more attempts until the sender reviews access.
         let input = json!({"conversation": sample.room, "files": first["files"]});
         let mut check = ask(&sample.me, "chat.file.check", input);
         check["external"] = true.into();
@@ -129,17 +139,18 @@ mod picture_retry {
         tour.until("the access check on reconnect", |_| {
             (!says.heard("chat.file.check").is_empty()).then_some(())
         });
-        assert_eq!(says.heard("chat.message.send").len(), 1);
+        assert_eq!(says.heard("chat.message.send").len(), 2);
         tour.click("send-again Picture");
         tour.wait("access");
         tour.click("access-none");
+        tour.wait_gone("access-role");
         tour.click("confirm");
-        tour.until("the second send", |_| {
-            (says.heard("chat.message.send").len() == 2).then_some(())
+        tour.until("the reviewed send", |_| {
+            (says.heard("chat.message.send").len() == 3).then_some(())
         });
-        let second = &says.heard("chat.message.send")[1];
-        assert_eq!(second["id"], first["id"]);
-        assert!(second["share"].is_null());
+        let reviewed = &says.heard("chat.message.send")[2];
+        assert_eq!(reviewed["id"], first["id"]);
+        assert!(reviewed["share"].is_null());
     }
 }
 
