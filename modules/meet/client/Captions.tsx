@@ -2,7 +2,7 @@ import { AiReportProblemMenu } from "@open-workspace/client-core/AiReportProblem
 import { CapabilityRefusal, callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { Globe, Subtitles, Translate, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { ClosedCaption, Globe, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ParticipantView } from "@open-workspace/core/call";
@@ -460,8 +460,7 @@ export function CaptionTranslationControl({
           onOpenChange(!open);
         }}
       >
-        <Translate size={24} filled={active} />
-        <span>{buttonLabel}</span>
+        <ClosedCaption size={24} filled={active} />
       </button>
       {visible && (
         <div
@@ -495,7 +494,7 @@ export function CaptionTranslationControl({
               close(true);
             }}
           >
-            <Subtitles size={20} filled={captions.on} />
+            <ClosedCaption size={20} filled={captions.on} />
             {toggleLabel}
           </button>
           {why && (

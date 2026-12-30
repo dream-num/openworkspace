@@ -742,16 +742,17 @@ impl CallView {
                     )
                     .named("share"),
             );
-        let language = cx.text("meet.translation.title");
         let active = captions || hears || self.card == Some(Card::Languages);
+        let caption = icon(active, "closed_caption", "closed_caption-fill");
         middle = middle.child(
-            div().relative().child(
-                self.command_button("languages", "translate", language.clone(), on(active), cx)
-                    .when(width >= LABELS, |button| {
-                        button.w_auto().px(px(12.)).label(language)
-                    })
-                    .named("choose-language"),
-            ),
+            self.command_button(
+                "languages",
+                caption,
+                cx.text("meet.translation.title"),
+                on(active),
+                cx,
+            )
+            .named("choose-language"),
         );
         if width >= MIDDLE {
             let text = cx.text(if raised {

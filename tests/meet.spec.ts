@@ -258,12 +258,14 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
     await assistant.click();
     const languages = media.getByRole("button", { name: "Captions and translation" });
     const options = host.getByTestId("caption-translation-popover");
-    await expect(languages).toHaveText("Captions and translation");
+    await expect(languages).toHaveText("");
+    await expect(languages.locator("svg")).toBeVisible();
     await expect(
       bar.getByRole("button", { name: /Host controls|Activities|Backgrounds and effects|Agenda|Sources/ }),
     ).toHaveCount(0);
     await languages.hover();
     await expect(options).toBeVisible();
+    await expect(options.getByRole("heading", { name: "Captions and translation" })).toBeVisible();
     await options.hover();
     await info.attach("languages", { body: await host.screenshot(), contentType: "image/png" });
     await expect(options.getByRole("button", { name: "Turn on captions" })).toBeVisible();

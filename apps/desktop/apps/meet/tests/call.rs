@@ -281,10 +281,11 @@ fn meet(look: &str, language: Language) {
     tour.wait(&face);
     tour.shot("camera-off");
     tour.click("camera on");
+    tour.wait("camera off");
     tour.wait("audio-only");
+    tour.wait_gone("layout");
     tour.wait("elapsed");
     tour.wait("connection");
-    assert!(!tour.sees("layout"));
     tour.shot("audio-only");
     tour.click("camera off");
     tour.wait("layout");

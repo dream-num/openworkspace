@@ -1983,22 +1983,6 @@
 .mc-hand-group .mc-reaction-trigger:hover {
   background: var(--ow-color-preview-control-hover);
 }
-.mc-translation-wrap > .mc-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: auto;
-  padding-inline: 16px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.mc-translation-wrap > .mc-button span {
-  max-width: 15em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .mc-translation-wrap {
   position: relative;
 }
@@ -3279,15 +3263,6 @@
   }
   .mc-controls {
     grid-area: 1 / 1 / 2 / -1;
-  }
-}
-@media (max-width: 749px) {
-  .mc-translation-wrap > .mc-button {
-    width: 48px;
-    padding: 0;
-  }
-  .mc-translation-wrap > .mc-button span {
-    display: none;
   }
 }
 .meet-phone .mc-bar {

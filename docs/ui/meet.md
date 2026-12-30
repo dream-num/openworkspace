@@ -129,7 +129,7 @@ On web and desktop, choosing a tile pins it locally, including one's own tile. C
 
 The bar places Assistant and Notes on the left and Chat on the right. Chat shows the unread count. Microphone and camera settings, sharing, Captions and translation, Raise hand, More options and Leave stay in the center. The arrow beside Raise hand opens reactions. The camera menu offers backgrounds and effects. More options includes Activities and shows a count for unanswered questions.
 
-On the web the bar measures 80px at 1440×900. Below 901px the panel buttons move to a second row. Below 750px the translation symbol keeps its own button with the full accessible name. The native client keeps this button even when other actions move into More options. Recording and listening status have space above the stage.
+On the web the bar measures 80px at 1440×900. Below 901px the panel buttons move to a second row. The CC button stays in the center on both clients, even when other actions move into More options. Recording and listening status have space above the stage.
 
 ### Call header and hang-up (RTC-012)
 
@@ -161,7 +161,7 @@ The band takes the Captions row recorded above. Captions and translation sits be
 
 | Part | Open Workspace | From the values above |
 | --- | --- | --- |
-| Button | Captions and translation uses the `translate` symbol and a visible label when space permits. The panel stays available when a service is missing and explains each disabled control. Choices apply only to the listener. On a 390px phone, primary controls use 44×44 targets with a 2px gap and Leave call uses 56×44. The two rows fit in 108px without horizontal overflow. | Google groups captions and translated speech under one button. The workspace [language panel](#live-caption-translation-and-spoken-interpretation) puts the caption toggle, target language and spoken interpretation together. |
+| Button | The toolbar shows only the `closed_caption` symbol (CC) in every language. The accessible name and panel heading use the localized “Captions and translation” text. The panel stays available when a service is missing and explains each disabled control. Choices apply only to the listener. On a 390px phone, primary controls use 44×44 targets with a 2px gap and Leave call uses 56×44. The two rows fit in 108px without horizontal overflow. | Google groups captions and translated speech under one button. The workspace [language panel](#live-caption-translation-and-spoken-interpretation) puts the caption toggle, target language and spoken interpretation together. |
 | Band | Above the bar, centred, at most 616px wide (the window less 32px on a phone), on `rgba(32, 33, 36, .8)` with a 12px radius and 8px 12px padding. At most three lines, the newest last; a line leaves 8 seconds after its speaker's last words. Each line: the speaker's 40px picture, the name 500 16px/24px, and the words 400 24px/32px white (18px/24px on a phone). An agent's line carries an "AI" mark, 12px on `#a8c7fa` | The width, the picture, the name and the words. The band's background, radius and the 8-second linger were not measured; the three-line limit keeps the band out of the stage on a phone |
 
 ### Presenting a workspace file (MA4)
