@@ -1,5 +1,6 @@
 import { createElement, useId } from "react";
 import type { ComponentPropsWithRef, ReactNode, Ref, SelectHTMLAttributes } from "react";
+import { FieldError } from "./FieldError";
 
 export interface SelectOption {
   value: string;
@@ -87,7 +88,14 @@ export function Select({
         : children}
     </SelectControl>
   );
-  if (!label && !hint && !error) return select;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} />;
+  if (!label && !hint)
+    return (
+      <>
+        {select}
+        {feedback}
+      </>
+    );
   return (
     <div className="ow-ui-field">
       {label && (
@@ -101,11 +109,7 @@ export function Select({
           {hint}
         </span>
       )}
-      {error && (
-        <span className="ow-ui-field-error" id={errorId} role="alert">
-          {error}
-        </span>
-      )}
+      {feedback}
     </div>
   );
 }

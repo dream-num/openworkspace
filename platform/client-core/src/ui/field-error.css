@@ -1,0 +1,28 @@
+.ow-field-error-layer {
+  z-index: 110;
+  pointer-events: none;
+}
+.ow-field-error-layer[data-anchor-hidden] {
+  visibility: hidden;
+}
+.ow-field-error-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  max-inline-size: min(320px, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-surface);
+  box-shadow: var(--ow-elevation-menu);
+  color: var(--ow-color-on-surface);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.ow-field-error-bubble > svg {
+  flex: none;
+  margin-block-start: 1px;
+  color: var(--ow-color-error);
+}

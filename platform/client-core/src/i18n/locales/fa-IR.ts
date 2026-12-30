@@ -2121,6 +2121,8 @@ export default {
   "workspace.picker.close": "بستن",
   "workspace.search.query": "جستجوی متن در منابع شما",
   "workspace.search.run": "جستجو",
+  "workspace.validation.integerMinimum": "یک عدد صحیح بزرگ‌تر یا مساوی {min} وارد کنید.",
+  "workspace.validation.integerRange": "عدد صحیحی از {min} تا {max} وارد کنید.",
   "workspace.search": "جستجو",
   "workspace.search.scope": "جستجو در",
   "workspace.search.workspace": "فضای کاری من",

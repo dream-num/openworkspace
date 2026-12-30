@@ -2149,6 +2149,8 @@ export default {
   "workspace.picker.close": "Chiudi",
   "workspace.search.query": "Cerca testo nelle tue fonti",
   "workspace.search.run": "Cerca",
+  "workspace.validation.integerMinimum": "Inserisci un numero intero maggiore o uguale a {min}.",
+  "workspace.validation.integerRange": "Inserisci un numero intero tra {min} e {max}.",
   "workspace.search": "Cerca",
   "workspace.search.scope": "Cerca in",
   "workspace.search.workspace": "La mia area di lavoro",

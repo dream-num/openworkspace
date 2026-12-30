@@ -234,6 +234,14 @@ Compared against signed-in Google Workspace (`drive.google.com` Business Plus, C
 | Checkboxes, radios & switches | 18×18px checkbox (2px radius, mask checkmark/minus, hover/active state halo), 20×20px radio (10px inner dot, hover/active state halo), 44×26px logical-RTL pill switch (`input[type="checkbox"][role="switch"]`) with elevated thumb and checkmark | Styled globally in `interfaces/google/skin/controls.css` with logical properties for RTL and full light/dark/brand-color support |
 | Header icon buttons & plain tooltips (2026-12-09) | 40×40px circular icon buttons (`border-radius: 9999px`) with 24×24px optical icons, 4px uniform spacing in header action groups, smooth `--ow-color-state-hover-variant` circular hover halo, `--ow-color-secondary-container` / `--ow-color-on-secondary-container` active state, and Material 3 plain tooltips (`inverse-surface` / `on-inverse-surface`, `Label Medium` 12/16px, 4px radius, 200ms hover delay, immediate `:focus-visible`, clamped 8px inside the viewport) | Standardized across `interfaces/google/skin/{shell,panels,home}.css`, `modules/drive/client/drive.css`, `modules/chat/client/chat.css`, `modules/notifications/client/notifications.css`, `platform/client-core/src/panels.tsx`, and global `TooltipHost` (`platform/client-core/src/TooltipHost.tsx`) |
 
+### Field validation
+
+An invalid value never adds a row or moves an action. Keep instructions and limits in place. Give the field an error outline and describe the problem through its accessible description. Show one floating explanation when the field has focus or the pointer rests on it. Correcting the value removes the error. Moving away dismisses the explanation and leaves the outline until the field is valid.
+
+On the web, pass `error` to `TextField`, `TextArea` or `Select`. Use `IntegerField` for bounded whole numbers. Keep the draft as text so that a blank is possible while editing. The explanation opens 6 px below the control with 8 px of clearance at the viewport edge. It can flip above the control. Prefer `errorSide="top"` where buttons follow the input immediately. A panel with a local palette, such as a meeting, can host the floating layer with `data-ow-field-layer`. The explanation takes no focus or pointer events. Escape dismisses it before the enclosing dialog. A 16 px error symbol accompanies the 13/18 px text. The desktop client uses `validated_input` for the same layout rule and the native tip on hover.
+
+Only disable actions that need the invalid field. A request failure affecting the whole form still belongs to the form. Do not attach it to an arbitrary input.
+
 ### Control geometry across interface packs
 
 Use the semantic dimensions in each pack's `tokens/shared.tokens.json`. Regenerate the skin with `node interfaces/tools/tokens.mjs --write`. Choose one density for a row and let the active pack supply its measurements.

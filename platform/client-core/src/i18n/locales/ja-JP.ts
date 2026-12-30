@@ -2125,6 +2125,8 @@ export default {
   "workspace.picker.close": "閉じる",
   "workspace.search.query": "ソース内のテキストを検索",
   "workspace.search.run": "検索",
+  "workspace.validation.integerMinimum": "{min} 以上の整数を入力してください。",
+  "workspace.validation.integerRange": "{min} から {max} までの整数を入力してください。",
   "workspace.search": "検索",
   "workspace.search.scope": "検索範囲",
   "workspace.search.workspace": "マイ ワークスペース",

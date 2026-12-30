@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Ref, TextareaHTMLAttributes } from "react";
+import { FieldError } from "./FieldError";
 
 export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -34,7 +35,14 @@ export function TextArea({
       aria-describedby={described}
     />
   );
-  if (!label && !hint && !error) return area;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} />;
+  if (!label && !hint)
+    return (
+      <>
+        {area}
+        {feedback}
+      </>
+    );
   return (
     <div className="ow-ui-field">
       {label && (
@@ -48,11 +56,7 @@ export function TextArea({
           {hint}
         </span>
       )}
-      {error && (
-        <span className="ow-ui-field-error" id={errorId} role="alert">
-          {error}
-        </span>
-      )}
+      {feedback}
     </div>
   );
 }

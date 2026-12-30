@@ -2120,6 +2120,8 @@ export default {
   "workspace.picker.close": "إغلاق",
   "workspace.search.query": "البحث عن نص في مصادرك",
   "workspace.search.run": "بحث",
+  "workspace.validation.integerMinimum": "أدخِل عددًا صحيحًا لا يقل عن {min}.",
+  "workspace.validation.integerRange": "أدخِل عددًا صحيحًا من {min} إلى {max}.",
   "workspace.search": "بحث",
   "workspace.search.scope": "البحث في",
   "workspace.search.workspace": "مساحة عملي",

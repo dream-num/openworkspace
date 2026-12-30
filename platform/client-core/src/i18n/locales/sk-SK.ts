@@ -2123,6 +2123,8 @@ export default {
   "workspace.picker.close": "Zavrieť",
   "workspace.search.query": "Hľadať text v zdrojoch",
   "workspace.search.run": "Hľadať",
+  "workspace.validation.integerMinimum": "Zadajte celé číslo väčšie alebo rovné {min}.",
+  "workspace.validation.integerRange": "Zadajte celé číslo od {min} do {max}.",
   "workspace.search": "Hľadať",
   "workspace.search.scope": "Hľadať v",
   "workspace.search.workspace": "Môj pracovný priestor",

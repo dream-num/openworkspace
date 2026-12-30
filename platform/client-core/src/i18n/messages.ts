@@ -896,6 +896,8 @@ export default {
   "workspace.coversUnavailable": "The cover service is unavailable. File icons are shown until it returns.",
   "workspace.runPnpmBuildRenderOnceAnd": "The cover service needs its render page. Build it with pnpm build:render.",
   "workspace.saving": "Saving…",
+  "workspace.validation.integerMinimum": "Enter a whole number of {min} or more.",
+  "workspace.validation.integerRange": "Enter a whole number from {min} to {max}.",
   "workspace.search": "Search",
   "workspace.searchResults": "Search results",
   "workspace.searchShortcut": "Press / or {key} to search the files on this page.",
