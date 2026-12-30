@@ -374,6 +374,7 @@ test("BP23: Member self-service mail import respects org policy and imports pers
     const port = personalSection.getByLabel("IMAP port");
     await port.fill("65536");
     await expect(port).toHaveAccessibleDescription(/1.*65535/);
+    await expect(dialog.getByRole("alert").filter({ hasText: /1.*65535/ })).toBeInViewport();
     await expect(personalSection.getByRole("button", { name: "Start import" })).toBeDisabled();
     await port.fill(String(imap.port));
     await personalSection.getByRole("button", { name: "Start import" }).click();

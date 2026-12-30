@@ -449,10 +449,10 @@ export function AddMailbox({
       )}
       {kind === "imap" && (
         <form className="ml-add-form" onSubmit={addImap} aria-label={t("mail.add.imap")}>
-          {recommended && (
+          {guided && (
             <div className="ml-detected-provider">
-              {mark}
-              <span>{name}</span>
+              {recommended ? mark : <Mail size={20} aria-hidden="true" />}
+              <span>{recommended ? name : t("mail.setup.imapSettings")}</span>
             </div>
           )}
           {guided && <p className="ml-why">{t(method === "oauth" ? "mail.setup.login" : "mail.setup.code")}</p>}

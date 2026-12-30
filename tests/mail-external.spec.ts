@@ -271,9 +271,17 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     );
     const outgoing = dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port");
     await expect(outgoing).toHaveValue("587");
+    const addMailbox = dialog.getByRole("button", { name: "Add mailbox" });
+    const actions = await addMailbox.boundingBox();
     await outgoing.fill("65536");
     await expect(outgoing).toHaveAccessibleDescription(/1.*65535/);
-    await expect(dialog.getByRole("button", { name: "Add mailbox" })).toBeDisabled();
+    const feedback = dialog.getByRole("alert").filter({ hasText: /1.*65535/ });
+    await expect(feedback).toBeInViewport();
+    await expect(addMailbox).toBeDisabled();
+    expect(await addMailbox.boundingBox()).toEqual(actions);
+    await outgoing.press("Escape");
+    await expect(feedback).toBeHidden();
+    await expect(outgoing).toBeFocused();
     await outgoing.fill("587");
     await dialog.getByRole("button", { name: "Back", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Research mail" })).toBeVisible();
