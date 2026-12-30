@@ -2,6 +2,8 @@
 
 Administration as an API, with an interface on top that can be replaced. Modules contribute their settings, actions and pages.
 
+The console shares visible menu paths and setting locations with the assistant. The assistant can use these to point to a setting from another page. Current values come from authorized Admin reads.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

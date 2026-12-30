@@ -17,7 +17,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { RequestState } from "@open-workspace/core/request";
 import type { AgentHooks, AgentTool } from "./agent.ts";
-import { createDevices, deviceSettings } from "./devices.ts";
+import { createDevices, describeDeviceRule, deviceSettings } from "./devices.ts";
 import type { DevicePlace } from "./devices.ts";
 import { memoryCopilot } from "./memory.ts";
 import type { DeviceActInput } from "./runs.ts";
@@ -264,6 +264,20 @@ test("the rule says which versions may be used beyond the tested ones, and the l
   assert.equal(ruledVersion(rule.versions, "codex", "2.2.4"), undefined);
   for (const wrong of ["allowed:claude", "allowed:unheard:1.0", "stopped:codex:../x", "stopped:codex:latest"])
     assert.throws(() => normalize(["read", "everyone", "agent:codex", wrong]), /Name what a program/, wrong);
+});
+
+test("a rule explanation keeps local execution separate from workspace changes", () => {
+  assert.deepEqual(describeDeviceRule([]), { enabled: false });
+  assert.equal(describeDeviceRule(["everyone"]), undefined);
+  assert.equal(describeDeviceRule(["read", 1]), undefined);
+  assert.deepEqual(describeDeviceRule(["full", "agent:codex", "department:one", "remote"]), {
+    enabled: true,
+    everyone: false,
+    supportedProgramsAllowedByRule: ["Codex"],
+    workspace: { reach: "full", changes: true },
+    computer: { changes: false, terminalAccess: false },
+    remoteStart: true,
+  });
 });
 
 test("a rule names every program, now and later, or some of them, and one that cannot be held only where it need not be", () => {

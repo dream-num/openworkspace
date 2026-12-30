@@ -85,7 +85,7 @@ export const deviceSettings: ServerConfigDefinition[] = [
     effect: "live",
     label: "Agents on people's own computers",
     description:
-      "Who may connect an agent program on their own computer, such as Codex or Claude Code, to their assistant, which programs, and what of the workspace it may be given. The program runs under the person's own account with its maker. Empty turns it off.",
+      "Organization settings control who may connect a local agent such as Codex or Claude Code, which programs are allowed and what workspace content they receive. In the desktop client, open Settings › Model service › Agents on your computers. The program runs under the person's own account with its maker. Empty turns it off.",
     normalize(value: ConfigValue) {
       const entries = [...new Set(value as string[])];
       if (!entries.length) return [];
@@ -103,6 +103,22 @@ export const deviceSettings: ServerConfigDefinition[] = [
     },
   },
 ];
+
+/** Describe the organization's rule only. Personal eligibility and connected devices require separate checks. */
+export function describeDeviceRule(value: unknown) {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) return;
+  if (!value.length) return { enabled: false };
+  const rule = readDeviceRule(value);
+  if (!rule) return;
+  return {
+    enabled: true,
+    everyone: rule.everyone,
+    supportedProgramsAllowedByRule: agentsOf(rule).map((id) => deviceAgentNames[id]),
+    workspace: { reach: rule.reach, changes: rule.reach === "full" },
+    computer: { changes: rule.changes, terminalAccess: allowsTerminal(rule) },
+    remoteStart: rule.remote,
+  };
+}
 
 export const deviceEvents: EventDefinition[] = [
   {

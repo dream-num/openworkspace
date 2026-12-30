@@ -119,6 +119,7 @@ export function instructions(
   setup = false,
   purpose:
     | "general"
+    | "admin"
     | "evidence"
     | "lookup"
     | "recap"
