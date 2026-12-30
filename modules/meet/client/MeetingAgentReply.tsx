@@ -168,7 +168,7 @@ export function MeetingAgentReply({
           {t("workspace.tryAgain")}
         </button>
       )}
-      {(open || ownerDocument === document) && (
+      {open && (
         <a href="#/chat/agent" target="_blank" rel="noopener noreferrer">
           {t("meet.agent.privateReply")}
         </a>

@@ -6,6 +6,7 @@ import { chromium, expect } from "@playwright/test";
 import type { WebSocketRoute } from "@playwright/test";
 import { createServer } from "vite";
 import { accountsServer, turnOnWithDefaults } from "../../../apps/api/src/testing.ts";
+import { KEY, startHomeserver } from "../../../modules/chat/server/testing-setup.ts";
 import { createMediasoupEngine } from "../../../services/media/mediasoup.ts";
 import { createMediaService } from "../../../services/media/registry.ts";
 import { serveMedia } from "../../../services/media/server.ts";
@@ -15,7 +16,7 @@ import { startModelStub } from "../../support/model-stub.mjs";
 
 // The standalone drill needs Chrome and services/media's pinned native worker. All model traffic stays on loopback.
 test(
-  "only an addressed final from the employee's meeting microphone creates a private calendar task",
+  "only an addressed final from the employee's Chat call microphone creates a private calendar task",
   { timeout: 150_000 },
   async (t) => {
     const port = await freePort();
@@ -26,7 +27,11 @@ test(
     const mediaPort = await media.listen(0, "127.0.0.1");
     t.after(() => media.close());
     const webRoot = process.env.WORKSPACE_WEB_ROOT;
+    const matrix = await startHomeserver();
+    t.after(() => matrix.stop());
     const app = await accountsServer(t, {
+      WORKSPACE_CHAT_MATRIX_URL: matrix.url,
+      WORKSPACE_CHAT_MATRIX_JWT_KEY: KEY,
       WORKSPACE_URL: pageUrl,
       WORKSPACE_WORKER: "embedded",
       WORKSPACE_WORKER_INTERVAL: "150",
@@ -94,7 +99,13 @@ test(
     ]);
     const connection = await call(
       "models.connection.create",
-      { name: "Local rehearsal", preset: "openai-compatible", address: stub.url, key: stub.key },
+      {
+        name: "Local rehearsal",
+        limits: { concurrency: 1, timeoutMs: 30_000 },
+        preset: "openai-compatible",
+        address: stub.url,
+        key: stub.key,
+      },
       owner,
     );
     assert.equal((await call("models.connection.test", { id: connection.id }, owner)).ok, true);
@@ -113,7 +124,8 @@ test(
     await call("copilot.agent.update", { name: "Robin", expectedVersion: profile.version });
     await call("copilot.policy.update", { key: "copilot.agentWriteActions", value: "ask", expectedVersion: 0 });
     const { session } = await call("copilot.agent.conversation.get", { includeNotices: false });
-    const { meeting } = await call("meet.meeting.create");
+    const space = await call("chat.conversation.create", { kind: "space", name: "Standup", people: ["owner"] });
+    const active = await call("chat.call.start", { conversation: space.id, huddle: true });
     process.env.WORKSPACE_SERVER = await app.server.app.listen({ host: "127.0.0.1", port: webRoot ? port : 0 });
     const client = webRoot
       ? undefined
@@ -140,8 +152,7 @@ test(
         socket.connectToServer();
       });
       const microphone = await synthesizedMicrophone(page, pageUrl, true);
-      await page.goto(pageUrl + "/#/meet/" + meeting.code);
-      await page.getByRole("button", { name: "Join now", exact: true }).click();
+      await page.goto(pageUrl + "/#/meet/call/" + active.call.id);
       const tools = page.getByRole("button", { name: /^Private agent tools/ });
       await tools.click();
       const enable = page.getByRole("button", { name: "Let Robin listen to my microphone", exact: true });
@@ -150,7 +161,7 @@ test(
       await page.getByRole("button", { name: "Turn on microphone", exact: true }).click();
       await expect(page.getByRole("button", { name: "Turn off microphone", exact: true })).toBeEnabled();
       await tools.click();
-      await expect(enable).toHaveAccessibleDescription(/workspace speech provider transcribes your meeting microphone/);
+      await expect(enable).toHaveAccessibleDescription(/workspace speech service transcribes your microphone/);
       await enable.click();
       const original = page.getByText("Your microphone · Say “Robin” followed by your request.");
       await expect(original).toBeVisible();
@@ -182,7 +193,7 @@ test(
       const run = await submitted.json();
       assert.equal(run.session, session);
       assert.equal(run.prompt, "add a calendar event for the follow-up.");
-      await expect(page.getByRole("link", { name: "Open your private agent chat" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Open your private agent chat" })).toBeHidden();
       const show = page.getByRole("button", { name: "Show private reply" });
       const reply = page.getByRole("region", { name: "Private agent reply" });
       const occurrences = async () =>
@@ -205,7 +216,6 @@ test(
       await page.bringToFront();
       await expect(reply).toHaveText("I created your private follow-up.");
       assert.equal(await occurrences(), 1);
-      const { meeting: active } = await call("meet.meeting.get", { code: meeting.code });
       assert.deepEqual((await call("meet.message.list", { call: active.call.id })).messages, []);
       assert.equal((await app.capability("copilot.run.read", { id: run.id }, owner)).status, 404);
       const speechRequests = await (await fetch("http://127.0.0.1:" + stub.port + "/stub/requests")).json();
