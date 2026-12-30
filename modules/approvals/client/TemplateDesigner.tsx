@@ -84,6 +84,7 @@ const designerSections = ["basics", "fields", "chain", "specialCases", "reportin
 function LevelSelect({ value, onChange }: { value: number; onChange(value: number): void }) {
   return (
     <SelectControl value={value} onChange={(event) => onChange(Number(event.target.value))}>
+      {value > 10 && <option value={value}>{value}</option>}
       {Array.from({ length: 10 }, (_, i) => (
         <option key={i} value={i + 1}>
           {i + 1}
@@ -289,8 +290,11 @@ export function TemplateDesigner({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => createEmptyDraft(t));
   const { remindAfterHours, escalateAfterHours } = draft.specialCases.timeouts;
-  const validReminder = Number.isSafeInteger(remindAfterHours) && remindAfterHours > 0;
-  const validEscalation = Number.isSafeInteger(escalateAfterHours) && escalateAfterHours > remindAfterHours;
+  const validReminder = Number.isFinite(remindAfterHours) && remindAfterHours > 0;
+  const validEscalation =
+    Number.isFinite(escalateAfterHours) &&
+    escalateAfterHours > 0 &&
+    (!validReminder || escalateAfterHours > remindAfterHours);
   const validTiming = validReminder && validEscalation;
   const [release, setRelease] = useState<ApprovalTemplateView>();
   const [tool, setTool] = useState<Tool>();
@@ -2158,8 +2162,9 @@ export function TemplateDesigner({
                       </span>
                       <TextField
                         type="number"
-                        inputMode="numeric"
-                        min={1}
+                        inputMode="decimal"
+                        step="any"
+                        min={0}
                         required
                         aria-invalid={key === "remindAfterHours" ? !validReminder : !validEscalation}
                         error={
@@ -2167,10 +2172,12 @@ export function TemplateDesigner({
                             ? undefined
                             : t("approvals.author.timing")
                         }
-                        value={draft.specialCases.timeouts[key] || ""}
+                        value={
+                          Number.isFinite(draft.specialCases.timeouts[key]) ? draft.specialCases.timeouts[key] : ""
+                        }
                         onChange={(event) =>
                           updateSpecialCases({
-                            timeouts: { ...draft.specialCases.timeouts, [key]: Number(event.target.value) },
+                            timeouts: { ...draft.specialCases.timeouts, [key]: event.target.valueAsNumber },
                           })
                         }
                       />

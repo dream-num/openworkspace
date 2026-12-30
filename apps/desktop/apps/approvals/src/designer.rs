@@ -425,9 +425,9 @@ impl Designer {
 
     pub fn valid_timing(&self) -> bool {
         let hours = &self.design["specialCases"]["timeouts"];
-        let reminder = hours["remindAfterHours"].as_i64();
-        let escalation = hours["escalateAfterHours"].as_i64();
-        matches!((reminder, escalation), (Some(first), Some(last)) if first > 0 && last > first)
+        let reminder = hours["remindAfterHours"].as_f64();
+        let escalation = hours["escalateAfterHours"].as_f64();
+        matches!((reminder, escalation), (Some(first), Some(last)) if first > 0. && last > first)
     }
 
     pub fn save(&mut self, publish: bool, window: &mut Window, cx: &mut Context<Self>) {

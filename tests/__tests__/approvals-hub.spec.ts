@@ -1092,6 +1092,14 @@ test("Quick templates, formatted proposals, staged department review and approve
     await reminder.fill("");
     await expect(reminder).toHaveValue("");
     await expect(designer.getByRole("button", { name: "Save draft" })).toBeDisabled();
+    await reminder.fill("0");
+    await expect(reminder).toHaveValue("0");
+    await expect(reminder).toHaveAttribute("aria-invalid", "true");
+    // A one-hour deadline created through the API defaults to a twenty-minute reminder.
+    await reminder.fill(String(1 / 3));
+    await escalation.fill("1");
+    await expect(reminder).toHaveAttribute("aria-invalid", "false");
+    await expect(designer.getByRole("button", { name: "Save draft" })).toBeEnabled();
     await reminder.fill("24");
     await escalation.fill("24");
     await expect(escalation).toHaveAttribute("aria-invalid", "true");

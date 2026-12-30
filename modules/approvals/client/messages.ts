@@ -68,7 +68,7 @@ export default {
   "approvals.author.toManager": "Escalate to manager",
   "approvals.author.toAdmins": "Reassign to template managers",
   "approvals.author.expire": "Expire the request",
-  "approvals.author.timing": "Enter whole hours starting at 1. The timeout must be later than the reminder.",
+  "approvals.author.timing": "Enter a number of hours greater than 0. The timeout must be later than the reminder.",
   "approvals.author.openRoute": "Edit these steps in advanced setup",
   "approvals.author.insights": "Suggestions for the selected period",
   "approvals.author.backlog":

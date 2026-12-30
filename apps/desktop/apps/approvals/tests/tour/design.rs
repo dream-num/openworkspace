@@ -116,7 +116,10 @@ fn validates_timeout_without_moving_the_form() {
         settle(&mut tour);
         assert!(!tour.sees("review"));
         tour.click(timeout);
-        tour.write("72");
+        tour.write("1");
+        tour.click("at /specialCases/timeouts/remindAfterHours");
+        tour.keys("secondary-a");
+        tour.write("0.3333333333333333");
         tour.click("publish");
         opens(&mut tour, "review");
     }

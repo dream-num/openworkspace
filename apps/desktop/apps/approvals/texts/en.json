@@ -113,7 +113,7 @@
   "approvals.author.start": "Submit request",
   "approvals.author.testHelp": "Use current organization data and delegates. No requests, tasks or notifications will be created.",
   "approvals.author.timeoutAction": "When time runs out",
-  "approvals.author.timing": "Enter whole hours starting at 1. The timeout must be later than the reminder.",
+  "approvals.author.timing": "Enter a number of hours greater than 0. The timeout must be later than the reminder.",
   "approvals.author.title": "Job title contains",
   "approvals.author.toAdmins": "Reassign to template managers",
   "approvals.author.toManager": "Escalate to manager",

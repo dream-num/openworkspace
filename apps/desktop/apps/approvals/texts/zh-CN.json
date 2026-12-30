@@ -113,7 +113,7 @@
   "approvals.author.start": "提交申请",
   "approvals.author.testHelp": "根据当前组织架构和代理规则模拟。不会创建申请、待办或通知。",
   "approvals.author.timeoutAction": "超时后",
-  "approvals.author.timing": "请输入大于 0 的整数小时，超时处理时间须晚于提醒时间。",
+  "approvals.author.timing": "请输入大于 0 的小时数，超时处理时间须晚于提醒时间。",
   "approvals.author.title": "职级名称包含",
   "approvals.author.toAdmins": "转交模板管理员",
   "approvals.author.toManager": "转交上级",
