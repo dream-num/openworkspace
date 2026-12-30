@@ -294,6 +294,9 @@ impl Gate {
             .and_then(|reply| keep.readable(reply))
         {
             Ok(reply) => {
+                if reply.status == 503 && asked.method == "GET" && asked.plain() == "/" {
+                    self.0.reach.missed_entry(&asked.path);
+                }
                 self.keep_reply(&keep, &reply);
                 self.dressed(&keep, reply)
             }

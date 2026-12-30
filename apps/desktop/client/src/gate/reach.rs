@@ -26,6 +26,9 @@ pub(super) struct Reach {
     slow: AtomicBool,
     /// Something did not come through: `watch` finds out whether the workspace is there at all.
     doubt: AtomicBool,
+    /// An HTTP 503 on the entry can outlast an outage of the API. Probe it
+    /// only while a cached preview is waiting for the page to return.
+    entry: Mutex<Option<MissingEntry>>,
     /// How often it came back.
     returns: AtomicU64,
     /// When bytes last went one way or the other, in milliseconds from the beginning.
@@ -35,12 +38,18 @@ pub(super) struct Reach {
     agent: Mutex<Agent>,
 }
 
+struct MissingEntry {
+    path: String,
+    wanted: bool,
+}
+
 impl Reach {
     pub fn new() -> Self {
         Self {
             there: AtomicBool::new(true),
             slow: AtomicBool::new(false),
             doubt: AtomicBool::new(false),
+            entry: Mutex::default(),
             returns: AtomicU64::new(0),
             moved: AtomicU64::new(0),
             began: Instant::now(),
@@ -59,6 +68,17 @@ impl Reach {
     }
     pub fn doubts(&self) {
         self.doubt.store(true, SeqCst);
+    }
+    pub fn missed_entry(&self, path: &str) {
+        *lock(&self.entry) = Some(MissingEntry {
+            path: path.to_owned(),
+            wanted: false,
+        });
+    }
+    fn wanted_entry(&self) -> Option<String> {
+        let mut missing = lock(&self.entry);
+        let entry = missing.as_mut()?;
+        std::mem::take(&mut entry.wanted).then(|| entry.path.clone())
     }
     pub fn agent(&self) -> Agent {
         lock(&self.agent).clone()
@@ -84,12 +104,20 @@ fn agent() -> Agent {
 }
 
 impl Gate {
+    /// All open previews share a single check. Closing the last one stops further checks.
+    pub fn wait_for_entry(&self) {
+        if let Some(entry) = lock(&self.0.reach.entry).as_mut() {
+            entry.wanted = true;
+        }
+    }
+
     /// While the workspace is out of reach, asks whether it is back, and never gives up. While it is there, looks after
     /// the sockets: one that is silent though the page said something, or that is from before a sleep, is ended, so that
     /// the page connects anew instead of waiting for its own time to run out.
     pub(super) fn watch(self) {
         let reach = &self.0.reach;
         let (mut last, mut asked) = (SystemTime::now(), Instant::now());
+        let mut checked_entry = Instant::now();
         while !self.is_shut() {
             let away = !reach.is_there();
             let rests = !away && self.0.relays.is_empty();
@@ -113,6 +141,20 @@ impl Gate {
                     reach.returns.fetch_add(1, SeqCst);
                 } else if !there && reach.is_there() {
                     self.lose();
+                }
+            }
+            if reach.is_there()
+                && checked_entry.elapsed() > AGAIN
+                && let Some(path) = reach.wanted_entry()
+            {
+                let api = &self.0.api;
+                let request =
+                    Request::get(api.address().at(&path)).header("accept-encoding", "identity");
+                let answer = api.pass_on(&agent(), request, SendBody::none(), Some(SILENCE));
+                checked_entry = Instant::now();
+                if answer.is_ok_and(|reply| reply.status() == 200) {
+                    *lock(&reach.entry) = None;
+                    reach.returns.fetch_add(1, SeqCst);
                 }
             }
             last = SystemTime::now();

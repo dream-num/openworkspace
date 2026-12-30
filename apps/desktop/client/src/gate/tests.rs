@@ -391,6 +391,84 @@ fn a_compressed_catalog_entry_can_revoke_a_cached_original() {
 }
 
 #[test]
+fn drive_rechecks_download_rights_for_kept_uploads() {
+    let fake = Fake::binary(|what, _| match what {
+        "GET /workspace-api/files/d/content" => (200, "X-Content-May-Keep: 1\r\n", vec![1, 2]),
+        "GET /workspace-api/files/d" => (
+            200,
+            "",
+            br#"{"id":"d","kind":"upload","source":{},"capabilities":{"canDownload":false}}"#
+                .to_vec(),
+        ),
+        "GET /workspace-api/files" => (
+            200,
+            "",
+            br#"[{"id":"d","kind":"upload","capabilities":{"canDownload": false}}]"#.to_vec(),
+        ),
+        _ => (404, "", vec![]),
+    });
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    let original = gate.original("d").unwrap();
+    assert_eq!(one.get("/workspace-api/files/d").0, 200);
+    assert!(original.available());
+    gate.0.api.get::<Value>("/workspace-api/files").unwrap();
+    assert!(!original.available());
+    gate.close();
+}
+
+#[test]
+fn refusing_file_metadata_also_discards_the_original() {
+    for status in [403, 404, 410] {
+        let fake = Fake::binary(move |what, _| match what {
+            "GET /workspace-api/files/d/content" => (200, "X-Content-May-Keep: 1\r\n", vec![1, 2]),
+            _ => (status, "", vec![]),
+        });
+        let gate = fake.gate(&Store::in_memory());
+        let one = page(&gate);
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+        let original = gate.original("d").unwrap();
+        assert_eq!(one.get("/workspace-api/files/d").0, status);
+        assert!(!original.available());
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+        assert!(original.available());
+        assert!(gate.0.api.get::<Value>("/workspace-api/files/d").is_err());
+        assert!(!original.available());
+        gate.close();
+    }
+}
+
+#[test]
+fn a_cached_preview_waits_for_the_entry_even_when_the_api_is_up() {
+    let ready = Arc::new(AtomicBool::new(false));
+    let there = ready.clone();
+    let fake = Fake::new(Box::new(move |_, _| {
+        if there.load(SeqCst) {
+            (200, "", "<head></head>".into())
+        } else {
+            (503, "", "busy".into())
+        }
+    }));
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    let before = gate.returns();
+    assert_eq!(one.get("/?client=one").0, 0);
+    assert_eq!(fake.asked(), ["GET /?client=one"]);
+    gate.wait_for_entry();
+    until("the entry is probed", || {
+        fake.asked() == ["GET /?client=one"]
+    });
+    assert!(gate.is_there());
+    assert_eq!(gate.returns(), before);
+    ready.store(true, SeqCst);
+    gate.wait_for_entry();
+    until("the entry is back", || gate.returns() > before);
+    assert_eq!(one.get("/?client=one").0, 200);
+    gate.close();
+}
+
+#[test]
 fn a_compressed_sheet_snapshot_can_be_read_without_the_workspace() {
     let fake = Fake::binary(|what, _| {
         let text = match what {

@@ -60,7 +60,10 @@ impl crate::File {
         let language = cx.language().tag().to_owned();
         let ready = work::preview(move || importer.prepare_offline(&language, &|_| true));
         cx.spawn_in(window, async move |this, cx| {
-            if !matches!(ready.await, Ok(Ok(()) | Err(Stage::Stopped))) {
+            if !matches!(
+                ready.await,
+                Ok(Ok(()) | Err(Stage::Stopped | Stage::Unsupported))
+            ) {
                 let _ = this.update_in(cx, |file, window, cx| {
                     if file.seen && file.offline.is_none() {
                         toast_note(cx.text("files.local.prepareFailed"), window, cx);
@@ -107,6 +110,9 @@ impl crate::File {
         // reconnection, or discard the preview when its original is no longer kept.
         let watch = cx.spawn_in(window, async move |this, cx| {
             loop {
+                if failed {
+                    gate.wait_for_entry();
+                }
                 cx.background_executor().timer(Duration::from_secs(1)).await;
                 if !original.available() || (gate.is_there() && gate.returns() != before) {
                     let _ = this.update_in(cx, |file, window, cx| {

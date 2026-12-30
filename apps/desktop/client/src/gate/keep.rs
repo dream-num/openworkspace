@@ -219,6 +219,9 @@ impl Gate {
         };
         let store = self.0.kept.store();
         if [403, 404, 410].contains(&reply.status) {
+            if matches!(keep, Keep::Read(..)) {
+                return self.0.kept.refused(name);
+            }
             return store.drop_answer(&account, name);
         }
         // A new original can be too large to keep, or no longer available in full.
