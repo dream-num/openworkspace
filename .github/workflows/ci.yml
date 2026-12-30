@@ -721,7 +721,8 @@ jobs:
           tags: open-workspace
           load: true
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # A failed cache upload must still let us start and verify the image that BuildKit loaded.
+          cache-to: type=gha,mode=max,timeout=3m,ignore-error=true
       - run: docker run -d --init --name workspace -p 127.0.0.1:3010:3010 open-workspace
       - name: The server is ready and hands out the page
         run: |
@@ -773,7 +774,10 @@ jobs:
           JS
           test -z "$(docker port "$("${compose[@]}" ps -q chat)")"
       - if: failure()
-        run: docker logs workspace
+        run: |
+          if docker container inspect workspace >/dev/null 2>&1; then
+            docker logs workspace
+          fi
       - name: Save the checked image for an offline installation
         if: github.event_name == 'workflow_dispatch' && inputs.private_image && github.event.repository.private
         run: |
