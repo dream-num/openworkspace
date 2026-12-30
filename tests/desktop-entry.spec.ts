@@ -10,6 +10,7 @@ import { expectContrast } from "./support/contrast";
  * stood in for here; the server's half is in apps/api/src/desktop-release.test.ts and desktop.test.ts.
  */
 
+const release = api("desktop/release?optional=1");
 let pages: Page[];
 test.beforeAll(async ({ browser }) => {
   pages = await prepareAccounts(browser, "Grace Hopper");
@@ -54,7 +55,7 @@ async function giveOut(page: Page) {
       entry("linux", "x86_64", "tar.gz"),
     ],
   });
-  await page.route(api("desktop/release"), (route) => route.fulfill({ json: { manifest } }));
+  await page.route(release, (route) => route.fulfill({ json: { manifest } }));
 }
 const words = {
   "en-US": {
@@ -142,7 +143,7 @@ test("The page takes a person through both steps, in both languages and packs (D
     await expect(grace.getByText("Your organization does not allow the desktop app.")).toBeVisible();
     await expect(grace.locator(".get-desktop a")).toHaveCount(0);
   } finally {
-    await grace.unroute(api("desktop/release"));
+    await grace.unroute(release);
     await grace.emulateMedia({ colorScheme: "light" });
   }
 });
@@ -152,9 +153,9 @@ test("Before signing in, the sign-in page leads to the client and back (DAT-26)"
   const page = await context.newPage();
   const link = page.getByRole("link", { name: "Download the desktop app" });
   try {
-    const asked = page.waitForResponse(api("desktop/release"));
+    const asked = page.waitForResponse(release);
     await visit(page, "");
-    await asked;
+    expect((await asked).status()).toBe(204);
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     await expect(link).toHaveCount(0);
 

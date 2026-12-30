@@ -51,6 +51,8 @@ test("DAT-26: a workspace gives out the release as it was signed, and its packag
 
   const release = await call("GET", desktopRoutes.release);
   assert.deepEqual([release.status, release.body], [200, { manifest, signature: "c2lnbmVk" }]);
+  const optional = await call("GET", desktopRoutes.availableRelease);
+  assert.deepEqual([optional.status, optional.body], [200, release.body]);
   const taken = await call("GET", `${desktopRoutes.packages}/${name}`);
   assert.deepEqual(
     [taken.status, taken.headers["content-length"], taken.headers["content-disposition"]],
@@ -114,6 +116,7 @@ test("DAT-26: a workspace without a release, or with one that is none, gives out
     const files = await folder(context, text === undefined ? {} : { [DESKTOP_MANIFEST]: text });
     const { call } = await accountsServerOn(context, "sqlite", { WORKSPACE_DESKTOP_PACKAGES: files });
     assert.equal((await call("GET", desktopRoutes.release)).status, 404, text);
+    assert.equal((await call("GET", desktopRoutes.availableRelease)).status, 204, text);
     assert.equal((await call("GET", `${desktopRoutes.packages}/${name}`)).status, 404, text);
   }
 });

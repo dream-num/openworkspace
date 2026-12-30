@@ -44,21 +44,22 @@ export function desktopRelease(folder: string | undefined, origin: string) {
   return {
     serve(app: FastifyInstance) {
       servePreview(app, folder);
-      app.get(
+      app.get<{ Querystring: { optional?: string } }>(
         desktopRoutes.release,
         {
           schema: {
             summary: "The desktop client this workspace gives out",
             tags: ["server"],
-            description: "The signed description of the client's packages, or 404 where this workspace gives none.",
+            description:
+              "The signed desktop release. When absent, optional=1 returns 204 and other requests return 404.",
           },
         },
-        async (_request, reply) => {
+        async (request, reply) => {
           const here = await found(Date.now());
           reply.header("Cache-Control", "no-cache");
-          return here
-            ? reply.send(here.release)
-            : reply.code(404).send({ code: "not_found", message: "This workspace gives out no desktop client." });
+          if (here) return reply.send(here.release);
+          if (request.query.optional === "1") return reply.code(204).send();
+          return reply.code(404).send({ code: "not_found", message: "This workspace gives out no desktop client." });
         },
       );
 

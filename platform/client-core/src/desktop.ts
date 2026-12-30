@@ -76,8 +76,8 @@ export async function desktopAddress(
 
 /** The packages of the client this workspace gives out, or none (DT9). */
 export async function desktopPackages(): Promise<DesktopPackage[]> {
-  const answer = await fetch(window.location.origin + desktopRoutes.release).catch(() => undefined);
-  if (!answer?.ok) return [];
+  const answer = await fetch(window.location.origin + desktopRoutes.availableRelease).catch(() => undefined);
+  if (!answer?.ok || answer.status === 204) return [];
   const release = (await answer.json().catch(() => undefined)) as DesktopRelease | undefined;
   return (release && desktopManifest(release.manifest)?.packages) || [];
 }

@@ -39,8 +39,9 @@ export const desktopRoutes = {
   code: `${API}/desktop/code`,
   /** POST a `DesktopExchange`, by the desktop: starts its session, as a cookie, and answers a `DesktopConnection`. */
   session: `${API}/desktop/session`,
-  /** GET, without signing in: the client this workspace gives out, as a `DesktopRelease`; 404 where it gives none. */
+  /** GET a public `DesktopRelease`. No release gives 404, or 204 for the page's optional discovery request. */
   release: `${API}/desktop/release`,
+  availableRelease: `${API}/desktop/release?optional=1`,
   /** The signed local viewer and import helpers. Assets are served here even on isolated networks. */
   converter: `${API}/desktop/converter`,
   /** GET, without signing in, followed by `/` and a package's name: the package, or where it is published. */
