@@ -455,8 +455,11 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page.getByLabel("API key, if it needs one")).toHaveCount(0);
     await page.getByRole("button", { name: "Confirm the main model" }).click();
 
-    // Speech is left for later; features are confirmed as proposed; Clean Slate finishes organization setup.
+    // Preset-only options stay available without displacing the provider's actual speech models.
     await expect(page.getByRole("heading", { name: "Speech-to-text model" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Speech-to-text model", exact: true })).toHaveValue(/\/whisper-1$/);
+    await expect(page.getByRole("combobox", { name: "Reading-aloud model", exact: true })).toHaveValue(/\/tts-1$/);
+    // Speech is left for later; features are confirmed as proposed; Clean Slate finishes organization setup.
     await page.getByRole("button", { name: "Later" }).click();
     await expect(page.getByRole("heading", { name: "Features, the few that matter" })).toBeVisible();
     const copilotFeature = page.getByRole("checkbox", { name: "Copilot", exact: true });

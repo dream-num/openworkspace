@@ -3,6 +3,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { clearAttention, SERVER } from "./support/workspace";
 
 /*
@@ -150,7 +151,7 @@ async function connect(page: Page) {
   const testHint = page.getByText("Test the connection to load its models.", { exact: false });
   await expect(testHint).toBeVisible();
   await page.getByRole("button", { name: "Test Stand-in" }).click();
-  await expect(row).toContainText("Working · 6 models");
+  await expect(row).toContainText("Working · 12 models");
   await expect(testHint).toBeHidden();
   await expect(row).toContainText(/Direct connection · model list in [\d,]+ ms/);
   return row;
@@ -162,6 +163,83 @@ const fixtureRow = (page: Page, name: string) =>
     .getByRole("table", { name: "AI features of modelsfixture" })
     .locator("tbody tr[data-feature]")
     .filter({ hasText: name });
+
+test("refresh adds omitted Bailian speech models and a failed retry preserves the catalog", async ({
+  page,
+  request,
+}) => {
+  const provider = await startModelStub();
+  try {
+    const made = await capability(request, "models.connection.create", {
+      name: "Bailian",
+      preset: "qwen",
+      address: provider.url,
+      key: STUB_KEY,
+    });
+    expect(made.status).toBe(200);
+    const connection = made.body.id;
+    await page.goto("/#/admin/p/models.ai/connections");
+    const row = page.getByRole("row").filter({ hasText: "Bailian" });
+    async function expectAlignedActions() {
+      const buttons = row.getByRole("button");
+      await expect(buttons).toHaveCount(4);
+      const positions = await buttons.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { top, bottom } = element.getBoundingClientRect();
+          return [top, bottom];
+        }),
+      );
+      for (const position of positions) expect(position).toEqual(positions[0]);
+    }
+    const refresh = row.getByRole("button", { name: /Refresh model list/ });
+    await clickOnceWhilePending(refresh, "models.connection.test", async () => {
+      await expect(row.getByRole("button", { name: "Test Bailian" })).toBeDisabled();
+    });
+    const catalog = async () => (await capability(request, "models.model.list", { connection })).body;
+    await expect(page.getByText("Refreshed the model list for Bailian (14 total).")).toBeVisible();
+    await expect(row).toContainText("Working · 14 models");
+    await expect(row).toContainText("Last refreshed");
+    await expect(page.locator("body")).not.toContainText(STUB_KEY);
+    const entries = await catalog();
+    expect(entries).toHaveLength(14);
+    await expectAlignedActions();
+    await test.info().attach("catalog-refresh", { body: await page.screenshot(), contentType: "image/png" });
+
+    await tab(page, "Roles").click();
+    for (const [role, id] of [
+      ["Voice input", "qwen-audio-3.1-asr-flash-streaming"],
+      ["Reading aloud", "qwen-audio-3.1-tts-flash"],
+    ]) {
+      await page.getByRole("button", { name: "Change " + role, exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Change " + role });
+      await dialog.getByLabel("Primary model").selectOption(connection + "/" + id);
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    }
+    await setLanguage(request, "zh-CN");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/?pack=slack#/admin/p/models.ai/connections");
+    const retry = row.getByRole("button", { name: /刷新模型列表/ });
+    await retry.click();
+    await expect(page.getByText("已刷新“Bailian”的模型列表，共 14 个模型。")).toBeVisible();
+    const time = row.getByText(/上次刷新时间/);
+    await expect(time).toBeVisible();
+    const last = await time.innerText();
+    await row.scrollIntoViewIfNeeded();
+    await expectAlignedActions();
+    await test.info().attach("catalog-refresh-zh", { body: await page.screenshot(), contentType: "image/png" });
+    await provider.close();
+    await retry.click();
+    await expect(page.getByText("“Bailian”刷新失败，已保留原有的 14 个模型。")).toBeVisible();
+    await expect(time).toHaveText(last);
+    await expect(row).toContainText("无法获取模型列表，请检查服务地址和网络连接。");
+    await row.scrollIntoViewIfNeeded();
+    expect(await catalog()).toEqual(entries);
+    await test.info().attach("catalog-failed-zh", { body: await page.screenshot(), contentType: "image/png" });
+  } finally {
+    await provider.close();
+    await resetPreferences({ request });
+  }
+});
 
 test("one connection is added and tested and the defaults are chosen: nothing is on until the quick set-up turns on what it proposes; the key is never shown again (AI-01)", async ({
   page,

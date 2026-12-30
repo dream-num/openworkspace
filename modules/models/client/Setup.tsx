@@ -52,6 +52,7 @@ interface Model {
   model: string;
   name: string;
   capabilities: string[];
+  presetOnly?: boolean;
   enabled: boolean;
 }
 interface Connected {
@@ -210,7 +211,7 @@ export function Connection({ done, later, alive }: SetupStepProps) {
       const suggestions: Partial<Record<ExtraRole, string>> = {};
       for (const role of extraRoles) {
         if (assigned(role)) continue;
-        const candidates = available.filter((entry) => matchesRole(entry, role));
+        const candidates = available.filter((entry) => !entry.presetOnly && matchesRole(entry, role));
         if (role === "translation") {
           const dedicated = candidates.filter((entry) => entry.capabilities.includes("translation"));
           if (dedicated.length === 1) suggestions.translation = key(dedicated[0]);
@@ -460,7 +461,9 @@ export function Speech({ done, later }: SetupStepProps) {
     const speaking = list.filter((entry) => entry.enabled && entry.capabilities.includes("speech"));
     setModels(hearing);
     setTtsModels(speaking);
-    setChosen((current) => current || (hearing[0] ? key(hearing[0]) : ""));
+    const suggested = hearing.find((entry) => !entry.presetOnly);
+    if (suggested) setChosen((current) => current || key(suggested));
+    return hearing;
   }, []);
 
   useEffect(() => {
@@ -470,20 +473,18 @@ export function Speech({ done, later }: SetupStepProps) {
       callCapability<{ roles: RoleSummary[] }>("models.role.list").catch(() => undefined),
     ]).then(
       ([list, allPresets, current]) => {
-        syncModels(list);
+        const recognizers = syncModels(list);
         const bound = (role: string) => current?.roles.find((item) => item.role === role)?.model;
         const speakers = list.filter((entry) => entry.enabled && entry.capabilities.includes("speech"));
         const saved = bound("speech");
         if (saved && speakers.some((entry) => key(entry) === key(saved))) setTtsChoice(key(saved));
-        else if (current && !saved && speakers.length === 1) setTtsChoice(key(speakers[0]));
+        else if (current && !saved) {
+          const listed = speakers.filter((entry) => !entry.presetOnly);
+          if (listed.length === 1) setTtsChoice(key(listed[0]));
+        }
         const hearing = bound("transcription");
-        if (
-          hearing &&
-          list.some(
-            (entry) => entry.enabled && entry.capabilities.includes("transcription") && key(entry) === key(hearing),
-          )
-        )
-          setChosen(key(hearing));
+        if (hearing && recognizers.some((entry) => key(entry) === key(hearing))) setChosen(key(hearing));
+        else if (recognizers.every((entry) => entry.presetOnly)) setDedicated(true);
         const compatibleStt = allPresets.filter(
           (entry) => Boolean(entry.speechModels?.length) || SPEECH_PRESET_IDS.has(entry.id),
         );
@@ -976,7 +977,7 @@ export function Speech({ done, later }: SetupStepProps) {
                 <SearchableSelect
                   label={t("models.setup.speech.model")}
                   value={chosen}
-                  options={modelOptions(models)}
+                  options={[{ value: "", label: t("models.features.choose") }, ...modelOptions(models)]}
                   onChange={setChosen}
                 />
               </label>

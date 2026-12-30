@@ -109,7 +109,7 @@ test("self-hosted services/llm connection discovers models, runs fast and privat
   await expect(row).toContainText("Not tested");
 
   await page.getByRole("button", { name: "Test Local LLM" }).click();
-  await expect(row).toContainText("Working · 2 models");
+  await expect(row).toContainText("Working · 10 models");
 
   // Models tab lists both catalog models as staying in the company with inferred capabilities.
   await tab(page, "Models").click();

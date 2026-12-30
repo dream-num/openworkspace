@@ -11,6 +11,7 @@ import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
 import type { AdminMeResult } from "@open-workspace/core/admin-roles";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
@@ -64,7 +65,7 @@ interface Connection {
   private: boolean;
   limits: Limits;
   enabled: boolean;
-  health?: { at: number; ok: boolean; message?: string; models?: number };
+  health?: { at: number; refreshedAt?: number; status?: number; ok: boolean; message?: string; models?: number };
   version: number;
   models: number;
 }
@@ -1230,7 +1231,8 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
   const [editingId, setEditing] = useState<string>();
   const editing = connections.answer?.find(({ id }) => id === editingId);
   const [removing, setRemoving] = useState<Connection>();
-  const [testing, setTesting] = useState<string>();
+  const actions = usePendingAction();
+  const [refreshResult, setRefreshResult] = useState<Connection>();
   const routeLabel = useRouteLabel();
   const [timings, setTimings] = useState<Record<string, Record<string, number>>>({});
   const [failure, setFailure] = useState("");
@@ -1238,11 +1240,17 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
     const preset = presets.answer?.find((item) => item.id === id);
     return preset ? presetText(preset, "name") : id;
   };
+  function problem(health: NonNullable<Connection["health"]>) {
+    if (health.status === 401 || health.status === 403) return t("models.connections.checkKey");
+    if (health.status) return t("models.connections.httpError", { status: String(health.status) });
+    return t("models.connections.checkAddress");
+  }
   const when = (at: number) => displayDate(at, locale, { dateStyle: "medium", timeStyle: "short" });
   const firstConnection = connections.answer?.length === 0;
   const needsTest =
     deployment && connections.answer?.length === 1 && connections.answer[0].enabled && !connections.answer[0].health;
   const reloadConnections = () => {
+    setRefreshResult(undefined);
     connections.reload();
     void refreshSession();
   };
@@ -1250,16 +1258,18 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
     presets.reload();
     setAdding(mode);
   }
-  async function test(connection: Connection) {
+  async function sync(connection: Connection, action: "test" | "refresh") {
     // Stay on the result when the first successful test makes Roles the default tab.
     location.hash = "#/admin/p/models.ai/connections";
-    setTesting(connection.id);
+    setRefreshResult(undefined);
     setFailure("");
     try {
       const result = await capability<{ ok: boolean; elapsedMs?: number; connection: Connection }>(
         "models.connection.test",
         { id: connection.id },
       );
+      reloadConnections();
+      if (action === "refresh") setRefreshResult(result.connection);
       const ms = result.elapsedMs;
       if (result.ok && ms !== undefined) {
         const target = JSON.stringify([connection.id, result.connection.address]);
@@ -1270,9 +1280,8 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
       }
     } catch (error) {
       setFailure(refusal(error));
+      reloadConnections();
     }
-    setTesting(undefined);
-    reloadConnections();
   }
   return (
     <section aria-labelledby="md-connections">
@@ -1294,6 +1303,15 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
         )}
       </div>
       <Failure text={connections.failure || presets.failure || failure} />
+      {refreshResult && (
+        <p className={refreshResult.health?.ok ? "md-notice" : "ad-error"}>
+          <output>
+            {refreshResult.health?.ok
+              ? t("models.connections.refreshed", { name: refreshResult.name, count: refreshResult.models })
+              : t("models.connections.refreshFailed", { name: refreshResult.name, count: refreshResult.models })}
+          </output>
+        </p>
+      )}
       {needsTest && (
         <p className="md-notice">
           <output>{t("models.connections.testHint")}</output>
@@ -1374,12 +1392,17 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
                         <span className="ad-status not_loaded">{t("models.connections.untested")}</span>
                       ) : connection.health.ok ? (
                         <span className="ad-status" title={when(connection.health.at)}>
-                          {t("models.connections.working", { count: connection.health.models ?? connection.models })}
+                          {t("models.connections.working", { count: connection.models })}
                         </span>
                       ) : (
                         <span className="md-problem">
                           <span className="ad-status refused">{t("models.connections.failing")}</span>
-                          {connection.health.message}
+                          {problem(connection.health)}
+                        </span>
+                      )}
+                      {connection.health?.refreshedAt !== undefined && (
+                        <span className="md-sub">
+                          {t("models.connections.lastRefresh", { time: when(connection.health.refreshedAt) })}
                         </span>
                       )}
                     </td>
@@ -1387,12 +1410,21 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
                       <button
                         type="button"
                         className={needsTest ? "ad-button primary md-icon-button" : "ad-button md-icon-button"}
-                        disabled={!deployment || testing !== undefined}
-                        onClick={() => void test(connection)}
+                        {...actions.button("test:" + connection.id, !deployment, t("models.connections.testing"))}
+                        onClick={() => void actions.run("test:" + connection.id, () => sync(connection, "test"))}
                         aria-label={t("models.connections.testName", { name: connection.name })}
                       >
+                        {t("models.connections.test")}
+                      </button>
+                      <button
+                        type="button"
+                        className="ad-button md-icon-button md-refresh"
+                        {...actions.button("refresh:" + connection.id, !deployment, t("models.connections.refreshing"))}
+                        onClick={() => void actions.run("refresh:" + connection.id, () => sync(connection, "refresh"))}
+                      >
                         <RefreshCw size={16} />
-                        {testing === connection.id ? t("models.connections.testing") : t("models.connections.test")}
+                        {t("models.connections.refresh")}
+                        <span className="ad-hidden">{connection.name}</span>
                       </button>
                       <button
                         type="button"
