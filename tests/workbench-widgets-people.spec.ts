@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
+import { addDays, calendarDays } from "../platform/intl/src/time";
 import {
   call,
   closeAccounts,
@@ -204,8 +205,13 @@ test("marking a space as read is undone when its unread part begins with a notic
 test("an invitation is accepted with the stronger of its two buttons", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
+  // The large widget shows the selected day only. Keep the invitation and the clock on the same local day.
+  const { context } = await call<{ context: { timeZone: string } }>(ada, "localization.preferences.get");
+  const day = calendarDays(context.timeZone);
+  const now = day.start(addDays(day.today, 1)) + 12 * 60 * 60_000;
+  await ada.clock.setFixedTime(now);
   const title = "Board preview " + Date.now(),
-    start = Date.now() + 30 * 60_000;
+    start = now + 30 * 60_000;
   const at = (time: number) => new Date(time).toISOString();
   const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
     title,

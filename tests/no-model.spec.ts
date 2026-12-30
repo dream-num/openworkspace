@@ -245,6 +245,11 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     if (existingNotifs.notifications.length > 0) {
       await call(hedy, "notifications.notification.remove", { ids: existingNotifs.notifications.map((n) => n.id) });
     }
+    // Approval priority uses the UTC day of the deadline. An hour from now can already be tomorrow.
+    const hour = 3_600_000;
+    const now = Date.now();
+    const untilMidnight = 24 * hour - (now % (24 * hour));
+    const escalateAfterHours = Math.min(1, Math.ceil(untilMidnight / 2) / hour);
     const tpl = await call<{ id: string }>(hedy, "approvals.template.create", {
       name: `Urgent Sign-off ${stamp}`,
       category: "finance",
@@ -260,7 +265,7 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
           },
         ],
       },
-      specialCases: { timeouts: { escalateAfterHours: 1 } },
+      specialCases: { timeouts: { escalateAfterHours } },
       publish: true,
     });
     const approvalTitle = `Budget Due Today ${stamp}`;
