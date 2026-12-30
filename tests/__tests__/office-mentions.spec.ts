@@ -70,10 +70,10 @@ async function followMention(page: Page, id: string) {
   const [entry] = await officeMentions(page, id);
   await page.bringToFront();
   await visit(page, entry.link!.slice(1));
-  await expect(page.getByRole("status").filter({ hasText: "Opened the location of the mention." })).toBeVisible({
-    timeout: 35_000,
-  });
+  const located = page.getByRole("status").filter({ hasText: "Opened the location of the mention." });
+  await expect(located).toBeVisible({ timeout: 35_000 });
   await saved(page, 60_000);
+  return located;
 }
 
 async function clear(page: Page) {
@@ -202,9 +202,9 @@ test("Docs: @ opens the workspace's panel, the pick is a field with the person's
       ?.filter((range) => range.rangeType === 1)
       .map((range) => range.properties?.instruction);
   expect(field(await downloadSnapshot(ada))).toEqual([`APP_MENTION "${encodeURIComponent(grace)}"`]);
-  await followMention(gracePage, doc.id);
-  // Locating a mention can precede the first document canvas. Mounting it moves focus
-  // to the selection and closes a menu opened on the empty editor.
+  const located = await followMention(gracePage, doc.id);
+  // Both focusing the mention and mounting the canvas can dismiss an open download menu.
+  await expect(located).toBeHidden();
   await stageOf(gracePage);
   expect(field(await downloadSnapshot(gracePage))).toEqual([`APP_MENTION "${encodeURIComponent(grace)}"`]);
   await clear(gracePage);

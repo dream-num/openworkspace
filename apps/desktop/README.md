@@ -54,7 +54,7 @@ Each release also has the archives of [the workspace on a person's own computer]
 
 ## Releases
 
-Merging a root package change into `main` starts Desktop packages and Local workspace packages for all supported targets. A manual run repeats the rehearsal. These builds use temporary keys and never publish. Pair a `desktop-package-<target>` installer with its `desktop-preview-<target>` files from the same run if testing the preview server. Do not distribute rehearsal builds as updates.
+Merging a change to the root `package.json` or either packaging workflow into `main` starts Desktop packages and Local workspace packages for all supported targets. A manual run repeats the rehearsal. These builds use temporary keys and never publish. Pair a `desktop-package-<target>` installer with its `desktop-preview-<target>` files from the same run if testing the preview server. Do not distribute rehearsal builds as updates.
 
 For a published release the installer, the separately downloaded native importers and the compressed viewer must use the same signing identity. The desktop job signs the six converters and one viewer in `converter.json`. The server and local workspace take this manifest and its files from `desktop-manifest` before building. A previous compatible cached viewer and importer remain usable when the new manifest is unsupported.
 
