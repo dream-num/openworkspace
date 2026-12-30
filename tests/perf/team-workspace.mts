@@ -7,10 +7,16 @@ import type { TestContext } from "node:test";
 import { installed } from "../../apps/api/src/modules.ts";
 import { accountsServer } from "../../apps/api/src/testing.ts";
 import type { Headers } from "../../apps/api/src/testing.ts";
+import { LEARNING_REPOSITORY } from "../../modules/models/server/learning-repository.ts";
+import type { LearningRepository } from "../../modules/models/server/learning-repository.ts";
+import { PROCESS_OPS_REPOSITORY } from "../../modules/models/server/process-ops-repository.ts";
+import type { ProcessOpsRepository } from "../../modules/models/server/process-ops-repository.ts";
 import { createTimeService, instant } from "../../platform/intl/src/time.ts";
 import { MODELS } from "../../platform/server-core/src/models.ts";
 import type { ModelService } from "../../platform/server-core/src/models.ts";
 import type { ServerModule } from "../../platform/server-core/src/module.ts";
+import { SKILLS } from "../../platform/server-core/src/skills.ts";
+import type { Skills } from "../../platform/server-core/src/skills.ts";
 import { TIME } from "../../platform/server-core/src/time.ts";
 
 async function mailServer(t: TestContext, secret: string) {
@@ -36,13 +42,14 @@ export async function teamWorkspace(
   clock?: () => number,
   exercise?: "quarter" | "compare" | "half" | "century" | "decisions" | "votes",
   snapshot?: { data: string; restore?: boolean },
+  trial?: "A" | "B" | "C" | "D",
 ) {
   const century = exercise === "century";
   const offline = exercise === "decisions";
   const half = exercise === "half" || century || offline || exercise === "votes";
   const quarter = exercise === "quarter" || half;
   const localKey = !offline && process.env.EVAL_LOCAL_KEY?.trim();
-  const bailianKey = !offline && process.env.EVAL_MODEL_KEY?.trim();
+  const bailianKey = !offline && !trial && process.env.EVAL_MODEL_KEY?.trim();
   delete process.env.EVAL_MODEL_KEY;
   delete process.env.EVAL_LOCAL_KEY;
   assert.ok(exercise === "compare" || !(localKey && bailianKey), "Supply only one evaluation credential");
@@ -52,10 +59,24 @@ export async function teamWorkspace(
   const url = offline || exercise === "votes" ? undefined : await mailServer(t, secret);
   // Keep the synthetic reviewer outside people's conversations and learning history.
   let models!: ModelService;
+  let skills: Skills | undefined;
+  let history: { learning: LearningRepository; processOps: ProcessOpsRepository } | undefined;
   const reviewerModule: ServerModule = {
-    manifest: { id: "teamreviewfixture", version: "1.0.0", platform: 1, testing: true, requires: [MODELS] },
+    manifest: {
+      id: "teamreviewfixture",
+      version: "1.0.0",
+      platform: 1,
+      testing: true,
+      requires: trial ? [MODELS, SKILLS, LEARNING_REPOSITORY, PROCESS_OPS_REPOSITORY] : [MODELS],
+    },
     start(_host, services) {
       models = services.get(MODELS);
+      if (trial) {
+        skills = services.get(SKILLS);
+        // The inspection database in accountsServer is a separate connection.
+        // Scope only the repository instances used by the embedded secretary.
+        history = { learning: services.get(LEARNING_REPOSITORY), processOps: services.get(PROCESS_OPS_REPOSITORY) };
+      }
       return {};
     },
   };
@@ -70,7 +91,7 @@ export async function teamWorkspace(
   };
   // The schedules used to detect duplicate work during collection must
   // agree with the task clock as well, even before the first replay.
-  const timed = clock && (snapshot?.restore || (offline && process.env.EVAL_YIELD === "1"));
+  const timed = clock && (trial || snapshot?.restore || (offline && process.env.EVAL_YIELD === "1"));
   const api = await accountsServer(
     t,
     {
@@ -82,7 +103,8 @@ export async function teamWorkspace(
       WORKSPACE_SEARCH_ENGINE: "database",
       WORKSPACE_RTC_MEETING_PARTICIPANTS: century ? "100" : half ? "50" : "20",
       WORKSPACE_MODULES:
-        "organization,authorization,localization,admin,files,drive,office,exchange,models,copilot,automation,knowledge,rtc,meet,chat,mail,projects,calendar,todos,notifications,teamreviewfixture" +
+        "organization,authorization,localization,admin,files,drive,office,exchange,models,copilot,automation,rtc,meet,chat,mail,projects,calendar,todos,notifications,teamreviewfixture" +
+        (trial === "A" ? "" : ",knowledge") +
         (quarter ? ",approvals" : "") +
         (timed ? ",teamclock" : ""),
     },
@@ -189,13 +211,12 @@ export async function teamWorkspace(
   assert.ok(baseline);
   const candidate = offline ? baseline : (local ?? { connection: baseline.connection, model: "qwen-plus" });
   for (const role of ["chat", "fast"]) await call("models.role.update", { role, model: baseline });
-  if (!snapshot?.restore) await setting("knowledge.privateExtraction", false);
+  if (!snapshot?.restore && trial !== "A") await setting("knowledge.privateExtraction", false);
   if (!snapshot?.restore)
     for (const feature of [
       "copilot.assistant",
       "copilot.agentWork",
-      "knowledge.answers",
-      "knowledge.meetingFacts",
+      ...(trial === "A" ? [] : ["knowledge.answers", "knowledge.meetingFacts"]),
       "automation.flowDrafts",
     ])
       await call("models.feature.enable", { feature, expectedVersion: 0 });
@@ -218,7 +239,7 @@ export async function teamWorkspace(
       {
         use: "copilot.chat",
         temperature: 0,
-        maxOutputTokens: 256,
+        maxOutputTokens: trial ? 512 : 256,
         output: { type: "object", additionalProperties: false, required: Object.keys(choices), properties },
         messages: [{ role: "user", content: prompt }],
       },
@@ -263,6 +284,7 @@ export async function teamWorkspace(
   }
   return {
     api,
+    history,
     names,
     team,
     owner,
@@ -276,6 +298,7 @@ export async function teamWorkspace(
     secret,
     voteAs,
     voteBatch,
+    applySkill: (user: number, id: string) => skills?.applicable(reviewerContext(user), [id]),
     replay,
     requests,
   };

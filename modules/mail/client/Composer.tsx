@@ -728,7 +728,7 @@ export function Composer({
   function onRichKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
     const key = event.key.toLowerCase();
-    if (key === "k") {
+    if (key === "k" && !event.shiftKey && window.getSelection()?.isCollapsed === false) {
       event.preventDefault();
       openLinkPopover();
     }

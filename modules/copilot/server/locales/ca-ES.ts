@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Abans de donar una xifra, repeteix les comprovacions de només lectura per a l’àmbit i el període actuals. Verifica la font i la unitat de cada valor i cita la font. Explica les discrepàncies o dades que falten i deixa la xifra sense confirmar. No reutilitzis xifres de respostes anteriors.",
   "copilot.notify.welcome": "{agent} ha programat la primera comprovació",
   "copilot.notify.firstCheck":
     "Consulta quan serà la comprovació següent, què pot fer l’agent i com posar en pausa la feina en segon pla.",
@@ -94,6 +96,7 @@ export default {
     "No he pogut comprovar si s’ha desat el canvi. Reviseu el fragment seleccionat i torneu-ho a provar.",
   "copilot.output.reviewDraft":
     "El canvi s’ha desat en un esborrany. L’original es manté intacte. Compareu les versions a «Canvis pendents» abans de decidir.",
+  "copilot.output.preferenceUnderstood": "Entesos. Ho tindré en compte en aquesta conversa.",
   "copilot.output.memoryNotSaved":
     "Això no s’ha desat a la meva memòria i no ho seguiré més endavant. Ho podeu afegir a «Configuració», a l’apartat «Memòria».",
   "copilot.output.memoryOff":

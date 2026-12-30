@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Before reporting a figure, repeat the listed read-only checks with the current scope and period. Match each value to its source and unit. Cite the source. If results disagree or a value is missing, report the discrepancy and leave the figure unconfirmed. Never carry a value over from an earlier answer.",
   "copilot.notify.learning.assets": "A source changed or expired. Review the affected work.",
   "copilot.starter.tasks": "Open task",
   "copilot.starter.calendar": "Calendar",
@@ -93,6 +95,7 @@ export default {
   "copilot.source.forecast": "The outcome is still uncertain. The estimate needs confirmation.",
   "copilot.source.delta": " The projected difference is {delta}.",
   "copilot.source.unverified": "I could not verify the answer against the selected sources. See the excerpts below.",
+  "copilot.output.preferenceUnderstood": "Understood. I’ll use that in this conversation.",
   "copilot.output.memoryNotSaved":
     "This is not saved in my memory, so I will not follow it later. You can add it in Settings, under Memory.",
   "copilot.output.memoryOff":

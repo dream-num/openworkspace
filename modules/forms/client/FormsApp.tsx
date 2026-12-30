@@ -491,6 +491,13 @@ export function FormWorkspace({
     if (!saveRef.current || (await saveRef.current())) action();
   };
 
+  const search = () => {
+    const here = location.hash;
+    void afterSave(() => {
+      if (location.hash === here) location.hash = "#/search";
+    });
+  };
+
   const followLink = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!saveState.dirty && !saveState.saving) return;
     const hash = event.currentTarget.hash;
@@ -515,7 +522,13 @@ export function FormWorkspace({
         : t("forms.status.draft");
 
   return (
-    <PageSurface mode="file" app={appById("forms")} title={liveTitle ?? form.title} chrome={{ bar: false }}>
+    <PageSurface
+      mode="file"
+      app={appById("forms")}
+      title={liveTitle ?? form.title}
+      chrome={{ bar: false }}
+      onSearchShortcut={tab === "questions" ? search : undefined}
+    >
       <div className={`fm-shell${fontClass}`} style={style}>
         <header className="fm-topbar">
           <div className="fm-topbar-row">

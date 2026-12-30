@@ -554,6 +554,7 @@ export const models: ServerModule = {
       ...(now ? { now } : {}),
     });
     services.provide(LEARNING_CAPTURE, {
+      suggestedSkillIds: (context, ids) => learningLoop.suggestedSkillIds(context, ids),
       async methodRefs(context) {
         const accepted = await processOpsRepo.listProposals(context.workspace, {
           targetScope: "personal",
@@ -617,6 +618,7 @@ export const models: ServerModule = {
       ...(now ? { now } : {}),
     });
     const learningLoop = createLearningLoopService({
+      tasks,
       orgRoles: () => services.find(ORGANIZATION_ROLES),
       skills: () => services.find(SKILLS),
       processOpsRepository: processOpsRepo,
@@ -746,22 +748,24 @@ export const models: ServerModule = {
       memberChat: member.chat,
       registerSetupCheck: features.registerSetupCheck,
     });
-    // Periodic Part M.5 automated guardrail evaluator (skipped when worker is off or Emergency Stop is active).
-    let guardrailRunning = false;
-    const guardrailTimer =
-      config.worker !== "off"
-        ? setInterval(() => {
-            if (guardrailRunning) return;
-            guardrailRunning = true;
-            void processOps
-              .checkAllActiveRollouts()
-              .catch(() => undefined)
-              .finally(() => {
-                guardrailRunning = false;
-              });
-          }, 60_000)
-        : undefined;
-    guardrailTimer?.unref();
+    // A long guardrail evaluation must not block reconciliation, or vice versa.
+    function everyMinute(check: () => Promise<unknown>) {
+      if (config.worker === "off") return;
+      let busy = false;
+      const timer = setInterval(() => {
+        if (busy) return;
+        busy = true;
+        void check()
+          .catch(() => undefined)
+          .finally(() => {
+            busy = false;
+          });
+      }, 60_000);
+      timer.unref();
+      return timer;
+    }
+    const guardrailTimer = everyMinute(() => processOps.checkAllActiveRollouts());
+    const reconciliationTimer = everyMinute(learningLoop.reconcileDecisions);
     services.provide(AIOPS_MODELS_HEALTH_PORT, {
       async health(workspace: string, nowMs: number) {
         const month = monthStart(nowMs);
@@ -845,6 +849,7 @@ export const models: ServerModule = {
       ],
       close: () => {
         if (guardrailTimer) clearInterval(guardrailTimer);
+        if (reconciliationTimer) clearInterval(reconciliationTimer);
         voice.close();
         return network.close();
       },

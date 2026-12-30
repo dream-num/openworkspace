@@ -20,7 +20,6 @@ use gpui_component::{
 use ows_ui::{
     MEDIUM, Named, Paints, Sides, Words,
     look::{over, pale},
-    main_key,
     parts::{Ask, column, icon_button, input, row, symbol},
 };
 use std::{
@@ -37,10 +36,18 @@ const STEPS: usize = 100;
 
 pub fn keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new(main_key!("b"), Bold, Some(CONTEXT)),
-        KeyBinding::new(main_key!("i"), Italic, Some(CONTEXT)),
-        KeyBinding::new(main_key!("u"), Underline, Some(CONTEXT)),
-        KeyBinding::new(main_key!("k"), Link, Some(CONTEXT)),
+        KeyBinding::new(ows_ui::shortcuts::Key::Bold.binding(), Bold, Some(CONTEXT)),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Italic.binding(),
+            Italic,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Underline.binding(),
+            Underline,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(ows_ui::shortcuts::Key::Link.binding(), Link, Some(CONTEXT)),
     ]);
 }
 
@@ -552,7 +559,13 @@ impl Render for Written {
             .on_action(cx.listener(|this, _: &Underline, window, cx| {
                 this.turn(|look| &mut look.underline, window, cx);
             }))
-            .on_action(cx.listener(|this, _: &Link, window, cx| this.ask_link(window, cx)))
+            .on_action(cx.listener(|this, _: &Link, window, cx| {
+                if this.field.read(cx).selected_range().is_empty() {
+                    window.dispatch_action(Box::new(ows_ui::shortcuts::Key::Search), cx);
+                } else {
+                    this.ask_link(window, cx);
+                }
+            }))
             .child(frame.child(area).named(self.name.to_string()))
             .children(shows_tools.then(|| self.draw_tools(accent, cx)))
     }

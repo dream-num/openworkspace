@@ -323,13 +323,19 @@ impl Book {
     }
     /// The one of them that follows the open conversation in the order of the lists, and the first one after the last.
     pub fn next_waiting(&self, open: Option<&str>) -> Option<&str> {
+        self.neighbor(open, false, true)
+    }
+    pub fn neighbor(&self, open: Option<&str>, previous: bool, unread: bool) -> Option<&str> {
         let mut rooms: Vec<_> = self.all().iter().collect();
         rooms.sort_by_key(|room| std::cmp::Reverse((room.pinned_at.is_some(), room.last_at())));
+        if previous {
+            rooms.reverse();
+        }
         let after = rooms.iter().position(|room| Some(&*room.id) == open);
         rooms.rotate_left(after.map_or(0, |at| at + 1));
-        let mut waiting = rooms
-            .into_iter()
-            .filter(|room| Some(&*room.id) != open && !room.muted() && room.is_unread());
+        let mut waiting = rooms.into_iter().filter(|room| {
+            Some(&*room.id) != open && (!unread || (!room.muted() && room.is_unread()))
+        });
         waiting.next().map(|room| &*room.id)
     }
     pub fn mentions(&self) -> usize {

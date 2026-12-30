@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Atajos de teclado",
+  "workspace.shortcuts.assistant": "Asistente",
+  "workspace.shortcuts.previous": "Conversación anterior",
+  "workspace.shortcuts.next": "Conversación siguiente",
+  "workspace.shortcuts.previousUnread": "Conversación anterior sin leer",
+  "workspace.shortcuts.nextUnread": "Siguiente conversación sin leer",
+  "workspace.shortcuts.last": "Editar tu último mensaje con el campo vacío",
+  "workspace.shortcuts.break": "Salto de línea",
   "workspace.capability.identity.desktop.offer.answer":
     "Guardar la respuesta a la sugerencia de instalar la aplicación de escritorio",
   "workspace.capability.identity.desktop.offer.get": "Comprobar si se debe sugerir la aplicación de escritorio",

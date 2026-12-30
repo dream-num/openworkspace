@@ -111,6 +111,13 @@ impl Call {
         let _ = self.commands.unbounded_send(Box::new(hear));
     }
 
+    /// Dropping the sender releases the microphone even if the view disappears.
+    pub fn talk(&self) -> oneshot::Sender<()> {
+        let (held, released) = oneshot::channel();
+        self.act(move |local| async move { local.talk(released).await });
+        held
+    }
+
     pub fn toggle(&self, control: Control) {
         self.act(move |local| async move { local.toggle(control).await });
     }

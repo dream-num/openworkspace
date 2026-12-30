@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "수치를 보고하기 전에 현재 범위와 기간에 맞게 나열된 읽기 전용 검사를 다시 실행하세요. 각 값의 출처와 단위를 확인하고 출처를 명시하세요. 값이 다르거나 누락된 경우 이유를 설명하고 미확인으로 표시하세요. 이전 답변의 수치를 그대로 사용하지 마세요.",
   "copilot.notify.welcome": "{agent} 에이전트가 첫 확인 일정을 잡았습니다",
   "copilot.notify.firstCheck": "다음 확인 시간과 에이전트 권한, 백그라운드 작업 일시중지 방법을 확인하세요.",
   "copilot.output.statement": "원문",
@@ -89,6 +91,7 @@ export default {
     "수정 사항이 저장되었는지 확인할 수 없었습니다. 선택한 부분을 확인하고 다시 시도하세요.",
   "copilot.output.reviewDraft":
     "수정 사항을 초안에 저장했습니다. 원문은 그대로입니다. ‘대기 중인 변경 사항’에서 버전을 비교한 후 적용 여부를 결정하세요.",
+  "copilot.output.preferenceUnderstood": "알겠습니다. 이번 대화에서는 해당 선호 사항을 반영하겠습니다.",
   "copilot.output.memoryNotSaved":
     "이 내용은 메모리에 저장되지 않아 이후에 따르지 않습니다. ‘설정’의 ‘메모리’에서 추가할 수 있습니다.",
   "copilot.output.memoryOff":

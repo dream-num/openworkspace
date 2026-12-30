@@ -241,7 +241,11 @@ impl Mail {
         let write = why(
             "compose",
             write,
-            read_only.then(|| cx.text("mail.web.readOnly")),
+            if read_only {
+                Some(cx.text("mail.web.readOnly"))
+            } else {
+                writes.then(|| ows_ui::shortcuts::Key::Compose.tip(&cx.text("mail.web.compose")))
+            },
         );
         let actions = row()
             .flex_none()

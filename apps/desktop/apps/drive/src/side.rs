@@ -17,18 +17,32 @@ use ows_ui::{
         column, glyph, row, side, side_button, side_head, side_main, side_row, side_row_button,
         symbol,
     },
+    shortcuts::Key,
+    tip::Tip,
     when,
 };
 
 impl Drive {
     pub fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         let view = cx.entity();
-        let new = div().relative().named("new").child(
-            side_main("new", cx)
-                .icon(glyph("add").size(px(18.)))
-                .label(cx.text("drive.new"))
-                .dropdown_menu(move |menu, window, cx| menus::new_files(menu, &view, window, cx)),
+        let button = self.new_button.clone();
+        let place = gpui::canvas(
+            move |bounds, _, _| button.set(Some(bounds)),
+            |_, (), _, _| {},
         );
+        let new = div()
+            .relative()
+            .named("new")
+            .tip(Key::New.tip(&cx.text("drive.new")))
+            .child(place.absolute().inset_0())
+            .child(
+                side_main("new", cx)
+                    .icon(glyph("add").size(px(18.)))
+                    .label(cx.text("drive.new"))
+                    .dropdown_menu(move |menu, window, cx| {
+                        menus::new_files(menu, &view, window, cx)
+                    }),
+            );
         let mut entries: Vec<AnyElement> = vec![];
         let places = PLACES.into_iter().enumerate().flat_map(|(group, places)| {
             let places = places.iter().enumerate();

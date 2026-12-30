@@ -385,6 +385,18 @@ impl Room {
     }
     /// Why a control cannot be used now. What a host stopped is not among it: turning it on again is the person's to
     /// try, and the server's to allow.
+    pub fn talk(&self) -> Option<futures_channel::oneshot::Sender<()>> {
+        let mic = Control::Microphone;
+        if self.stand != Stand::In
+            || self.why_not(mic).is_some()
+            || self.own.microphone == ows_calls::local::Held::On
+            || self.own.busy.contains(&mic)
+        {
+            return None;
+        }
+        Some(self.call.as_ref()?.talk())
+    }
+
     pub fn why_not(&self, control: Control) -> Option<&'static str> {
         let source = match control {
             Control::Microphone => Source::Microphone,

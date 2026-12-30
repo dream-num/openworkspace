@@ -388,6 +388,40 @@ export function postgresProcessOps(database: PostgresDatabase): ProcessOpsReposi
       );
       return (result.rowCount ?? 0) > 0;
     },
+    updateClaim: async (on, proposal, previousTime) => {
+      const result = await on.query(
+        `UPDATE models_learning_proposals SET draft_payload_json = $1, status = $2, decided_at = $3
+         WHERE workspace_id = $4 AND id = $5 AND status = 'proposed' AND decided_by = $6
+           AND decided_at IS NOT DISTINCT FROM $7`,
+        [
+          JSON.stringify(proposal.draftPayload),
+          proposal.status,
+          proposal.decidedAt,
+          proposal.workspace,
+          proposal.id,
+          proposal.decidedBy,
+          previousTime ?? null,
+        ],
+      );
+      return (result.rowCount ?? 0) > 0;
+    },
+    pendingClaims: async (on, limit, after) =>
+      (
+        await on.query<LearningProposalRow>(
+          `SELECT * FROM models_learning_proposals WHERE status = 'proposed' AND decided_by IS NOT NULL
+       AND decided_at IS NOT NULL AND (workspace_id,id) > ($1,$2) ORDER BY workspace_id,id LIMIT $3`,
+          [after?.workspace ?? "", after?.id ?? "", limit],
+        )
+      ).rows.map(learningProposalFromRow),
+    purgePendingSkills: async (on, workspace, userId, before, ids) => {
+      await on.query(
+        `DELETE FROM models_learning_proposals
+         WHERE workspace_id = $1 AND target_user_id = $2 AND target_scope = 'personal'
+           AND kind = 'skill' AND status = 'proposed' AND decided_by IS NULL AND created_at < $3
+           AND id = ANY($4::text[]) AND draft_payload_json::jsonb->'discovered' = 'true'::jsonb`,
+        [workspace, userId, before, ids],
+      );
+    },
     purgePendingFlows: async (on, workspace, userId, before) => {
       await on.query(
         `DELETE FROM models_learning_proposals

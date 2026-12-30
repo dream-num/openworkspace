@@ -149,12 +149,6 @@ impl Mail {
             .flex_1()
             .min_h_0()
             .w_full()
-            .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                if this.key(&event.keystroke, window, cx) {
-                    cx.stop_propagation();
-                }
-            }))
             .child(list)
             .vertical_scrollbar(&self.scroll)
             .into_any_element()

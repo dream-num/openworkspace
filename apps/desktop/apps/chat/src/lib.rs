@@ -86,6 +86,7 @@ use columns::{Columns, LEAST, PANE, Taken};
 use feeds::{Counts, Feed};
 use forwarding::Rules;
 use found::{Found, Of};
+use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
     Pixels, Render, SharedString, Styled, Subscription, Window, canvas, div, px,
@@ -197,6 +198,7 @@ pub struct Chat {
     room_for: Rc<Cell<Pixels>>,
     /// The groups lie over the list, where there is no room for them.
     over: bool,
+    focus: gpui::FocusHandle,
     _follows: Vec<Subscription>,
     /// What a link led to that is not there any more, in words.
     gone: Option<SharedString>,
@@ -215,6 +217,53 @@ impl Chat {
     /// `apart` is one conversation in a window of its own, without the lists around it.
     fn make(apart: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         format::keys(cx);
+        // The input component otherwise consumes indent and extra-cursor shortcuts before
+        // the conversation can receive them. Only take these keys in this Chat view.
+        use ows_ui::shortcuts::Key;
+        let focus = cx.focus_handle();
+        let inside = focus.clone();
+        let view = cx.weak_entity();
+        let navigation = [
+            Key::Previous,
+            Key::Next,
+            Key::PreviousUnread,
+            Key::NextUnread,
+            Key::Back,
+            Key::Forward,
+        ]
+        .map(|key| {
+            (
+                key,
+                gpui::Keystroke::parse(key.binding()).expect("chat shortcut"),
+            )
+        });
+        let keys = cx.intercept_keystrokes(move |event, window, cx| {
+            if !inside.contains_focused(window, cx) {
+                return;
+            }
+            let Some(&(key, _)) = navigation.iter().find(|(_, stroke)| {
+                stroke.key == event.keystroke.key && stroke.modifiers == event.keystroke.modifiers
+            }) else {
+                return;
+            };
+            if matches!(key, Key::Back | Key::Forward) {
+                window.dispatch_action(Box::new(key), cx);
+            } else {
+                let _ = view.update(cx, |chat, cx| {
+                    let from = match &chat.place {
+                        Place::Room(place) => Some(place.room.as_str()),
+                        _ => None,
+                    };
+                    let previous = matches!(key, Key::Previous | Key::PreviousUnread);
+                    let unread = matches!(key, Key::PreviousUnread | Key::NextUnread);
+                    if let Some(id) = chat.book.read(cx).neighbor(from, previous, unread) {
+                        open(RoomPlace::of(id).route(), window, cx);
+                    }
+                });
+            }
+            window.prevent_default();
+            cx.stop_propagation();
+        });
         let book = Book::shared(cx);
         let home = cx.new(|cx| Home::new(book.clone(), !apart, cx));
         let follows = cx.observe(&book, Self::keep_group);
@@ -258,7 +307,8 @@ impl Chat {
             aside: columns.pane(px(0.)),
             room_for: Rc::default(),
             over: false,
-            _follows: vec![follows, did, counted],
+            focus,
+            _follows: vec![follows, did, counted, keys],
             gone: None,
             rules: None,
             _kept_up: None,
@@ -655,6 +705,10 @@ struct Shares {
 }
 
 impl Page for Chat {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.new_conversation(window, cx);
+    }
+
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         match route.get("create") {
             Some("conversation") => self.new_conversation(window, cx),
@@ -759,6 +813,9 @@ impl Page for Chat {
         Some(place.route())
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if shown && !self.focus.contains_focused(window, cx) {
+            self.focus.focus(window, cx);
+        }
         if let (Place::Agent(_), Some(own)) = (&self.place, &self.own) {
             own.shown(shown, window, cx);
         }
@@ -826,6 +883,19 @@ impl Render for Chat {
             |_, _, _, _| {},
         );
         Self::with_grips(row(), cx)
+            .key_context("Chat")
+            .track_focus(&self.focus)
+            .when(
+                self.shown_room(cx)
+                    .is_some_and(|room| room.kind() != "ephemeral"),
+                |chat| {
+                    chat.on_action(cx.listener(
+                        |this, _: &ows_ui::shortcuts::FindText, window, cx| {
+                            this.search_room(window, cx)
+                        },
+                    ))
+                },
+            )
             .relative()
             .capture_any_mouse_down(cx.listener(|this, press, window, cx| {
                 if let Some(room) = Pressed::again(&mut this.pressed, press) {

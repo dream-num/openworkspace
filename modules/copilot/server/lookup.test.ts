@@ -13,6 +13,7 @@ import {
   eventTimes,
   lookupIntent,
   lookupRows,
+  methodBeforeLookup,
   lookupSession,
   matchesProposal,
   proposedScalar,
@@ -22,6 +23,16 @@ import {
 } from "./lookup.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { frameOf, readTimes } from "./time.ts";
+
+test("only a method covering every requested channel may precede its independent lookup", () => {
+  const checks = ["chat.conversation.list", "calendar.calendar.list"];
+  const fits = (prompt: string) => methodBeforeLookup(lookupIntent(prompt), prompt, checks);
+  assert.ok(fits("Cross-check the calendar with the chat. Use read-only checks."));
+  assert.ok(!fits("Cross-check the calendar with the inbox. Use read-only checks."));
+  assert.ok(!fits("Only use the calendar to check the meeting."));
+  assert.ok(!fits("Check the calendar and the signed contract."));
+  assert.ok(!fits("Check the calendar and then send a message."));
+});
 
 test("a partial lookup cannot clear every risk, invoice or approval", () => {
   for (const claim of [

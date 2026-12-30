@@ -84,6 +84,7 @@ import { Avatar, External } from "./Message";
 import { MessageStyleContext, messageStyleData, useMessageStyle } from "./message-style";
 import { SecretaryInbox, SecretaryMarker } from "./Secretary";
 import { ChatSettings } from "./Settings";
+import { formatting } from "./shortcuts";
 import { taskPlace, TaskView } from "./Task";
 import { ThreadBranch, ThreadBrowser } from "./ThreadNavigation";
 import { useBeforeDeadline } from "./useNotificationPause";
@@ -587,6 +588,20 @@ export default function Chat({ app, route, files }: AppPageProps) {
         <Menu size={24} />
       </button>
     ),
+    shortcuts: ready
+      ? [
+          { label: t("workspace.shortcuts.previous"), keys: "Alt+↑" },
+          { label: t("workspace.shortcuts.next"), keys: "Alt+↓" },
+          { label: t("workspace.shortcuts.previousUnread"), keys: "Alt+Shift+↑" },
+          { label: t("workspace.shortcuts.nextUnread"), keys: "Alt+Shift+↓" },
+          { label: t("chat.searchConversation"), keys: "Mod+F" },
+          { label: t("workspace.shortcuts.last"), keys: "↑" },
+          { label: t("chat.send"), keys: "Enter" },
+          { label: t("workspace.shortcuts.break"), keys: "Shift+Enter" },
+          { label: t("chat.send"), keys: "Mod+Enter" },
+          ...Object.entries(formatting).map(([id, action]) => ({ label: t("chat." + id), keys: "Mod+" + action.key })),
+        ]
+      : undefined,
     barSearch: ready ? (
       <ChatSearch
         key={JSON.stringify([storage?.scope, route])}

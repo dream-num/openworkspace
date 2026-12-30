@@ -109,7 +109,7 @@ import { ConversationAvatar } from "./GroupAvatar";
 import { conversationHref, searchHref, useHomePane } from "./home-pane";
 import { messageId } from "./local";
 import type { ChatStorage, Pending } from "./local";
-import { AuthorName, Avatar, Card, External, MessageView, removedNoticeText } from "./Message";
+import { AuthorName, Avatar, Card, External, MessageView, lastEditable, removedNoticeText } from "./Message";
 import type { DisplayMessage, MessageActions, Translation } from "./Message";
 import { PanelEdge } from "./PanelEdge";
 import { VisibleReceipts } from "./Receipts";
@@ -2539,6 +2539,7 @@ export function Conversation({
                     onSend={(draft) => send(draft)}
                     onVoice={(clip) => sendVoice(clip)}
                     onEdit={edit}
+                    onEditLast={() => setEditing(lastEditable(view, messages, me))}
                     onCancelEdit={() => setEditing(undefined)}
                     onNotice={showToast}
                     label={t("chat.messageField")}
@@ -2753,6 +2754,7 @@ export function Conversation({
                       onSend={(draft) => send(draft, openThread)}
                       onVoice={(clip) => sendVoice(clip, openThread)}
                       onEdit={edit}
+                      onEditLast={() => setThreadEditing(lastEditable(view, replies, me))}
                       onCancelEdit={() => setThreadEditing(undefined)}
                       onNotice={showToast}
                       label={t("chat.replyField")}

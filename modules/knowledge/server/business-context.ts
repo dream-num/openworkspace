@@ -28,35 +28,69 @@ function named(text: string) {
 const personalLimit = 12;
 const taskLimit = 8;
 
-interface TaskStatus {
+interface Priority {
   id: string;
-  state: string;
-  overdue: boolean;
   updatedAt: string;
 }
 
+/** Preserve the most recent changes and give the rest of a stable backlog a turn on later days. */
+export function reviewOrder(items: Priority[], now: number) {
+  const ranked = items.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+  if (ranked.length <= taskLimit) return ranked;
+  const seats = taskLimit / 2;
+  const waiting = ranked.slice(seats).toReversed();
+  const start = (Math.floor(now / 86_400_000) * seats) % waiting.length;
+  return [...ranked.slice(0, seats), ...waiting.slice(start), ...waiting.slice(0, start)];
+}
+
 /** Relation IDs provide a stable cursor, but have no bearing on which work needs attention. */
-async function personalWork(page: EntityNeighbourhood, read: <T>(id: string, args: object) => Promise<T>) {
+async function personalWork(
+  page: EntityNeighbourhood,
+  read: <T>(id: string, args: object) => Promise<T>,
+  context: ExecutionContext,
+  priorities: ((context: ExecutionContext) => Promise<Priority[] | undefined>) | undefined,
+  now: number,
+) {
   const tasks = new Map<string, KnowledgeEntity>();
   for (const entity of page.entities) {
     if (entity.resource?.type === "todos.item") tasks.set(entity.resource.id, entity);
   }
   const ordered = new Map<string, KnowledgeEntity>();
-  if (tasks.size > 1) {
-    // Only rank visible neighbours. A caller with individual reads but no list permission keeps the graph order.
-    const batch = await read<{ items: TaskStatus[] }>("todos.item.list", { ids: [...tasks.keys()] }).catch(
-      () => undefined,
-    );
-    const urgent = batch?.items.filter((item) => item.state === "open" && item.overdue) ?? [];
-    for (const item of urgent.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))) {
-      const entity = tasks.get(item.id);
-      if (entity) ordered.set(entity.id, entity);
+  const edges = new Map(page.relations.map((edge) => [edge.id, edge]));
+  // Only the overflowing case needs a separate walk of the source's current due dates.
+  let urgent = page.nextCursor && priorities ? await priorities(context) : undefined;
+  if (!urgent && tasks.size > 1) {
+    const batch = await read<{ items: (Priority & { state: string; overdue: boolean })[] }>("todos.item.list", {
+      ids: [...tasks.keys()],
+    }).catch(() => undefined);
+    urgent = batch?.items.filter((item) => item.state === "open" && item.overdue);
+  }
+  for (const item of reviewOrder(urgent ?? [], now).slice(0, taskLimit)) {
+    const existing = tasks.get(item.id);
+    if (existing) {
+      ordered.set(existing.id, existing);
+      continue;
+    }
+    // A live deadline is a candidate only. Require a current graph witness to this particular person.
+    const other = await read<EntityNeighbourhood>(operations.related.id, {
+      type: "Todo",
+      resource: { workspace: context.workspace, type: "todos.item", id: item.id },
+      relations: ["owns", "assignedTo"],
+      limit: 2,
+    }).catch((error) => {
+      if (error?.code !== "not_found") throw error;
+    });
+    if (!other) continue;
+    for (const edge of other.relations) {
+      if (edge.from !== page.entity.id && edge.to !== page.entity.id) continue;
+      ordered.set(other.entity.id, other.entity);
+      edges.set(edge.id, edge);
     }
   }
   for (const entity of page.entities) ordered.set(entity.id, entity);
   const entities = [...ordered.values()].slice(0, personalLimit);
   const kept = new Set([page.entity.id, ...entities.map((entity) => entity.id)]);
-  const relations = page.relations.filter((edge) => kept.has(edge.from) && kept.has(edge.to));
+  const relations = [...edges.values()].filter((edge) => kept.has(edge.from) && kept.has(edge.to));
   return { ...page, entities, relations };
 }
 
@@ -70,6 +104,8 @@ export async function businessContext(
     decisions: KnowledgeEntity[],
     includeWatched: boolean,
   ) => Promise<Pick<GraphContext, "entities" | "relations"> & { truncated: boolean }>,
+  priorities: ((context: ExecutionContext) => Promise<Priority[] | undefined>) | undefined,
+  now: number,
 ): Promise<GraphContext> {
   const context = { ...caller, idempotencyKey: undefined };
   const read = <T>(id: string, args: object) => registry.execute(id, args, context) as Promise<T>;
@@ -131,7 +167,7 @@ export async function businessContext(
     });
     if (page) {
       if (page.entities.length > personalLimit) truncated = true;
-      add(await personalWork(page, read));
+      add(await personalWork(page, read, context, priorities, now));
     }
   }
   const decisions = [...entities.values()].filter((entity) => entity.resource?.type === "projects.decision");

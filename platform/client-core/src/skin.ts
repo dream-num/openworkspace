@@ -590,6 +590,7 @@ export const skinClasses: readonly string[] = [
   "ow-search",
   "ow-search-path",
   "ow-search-results",
+  "ow-shortcuts",
   "ow-sidebar-list",
   "ow-slack-app",
   "ow-slack-bar",

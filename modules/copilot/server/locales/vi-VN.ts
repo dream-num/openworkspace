@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Trước khi báo cáo số liệu, hãy chạy lại các bước kiểm tra chỉ đọc theo phạm vi và kỳ hiện tại. Đối chiếu nguồn và đơn vị của từng giá trị rồi trích dẫn nguồn. Giải thích mọi chênh lệch hoặc dữ liệu còn thiếu và đánh dấu giá trị là chưa xác nhận. Không dùng lại số liệu từ câu trả lời trước.",
   "copilot.notify.welcome": "{agent} đã lên lịch kiểm tra lần đầu",
   "copilot.notify.firstCheck":
     "Xem thời điểm kiểm tra tiếp theo, quyền của trợ lý và cách tạm dừng công việc chạy nền.",
@@ -94,6 +96,7 @@ export default {
     "Tôi không thể xác minh nội dung chỉnh sửa đã được lưu hay chưa. Hãy kiểm tra đoạn đã chọn rồi thử lại.",
   "copilot.output.reviewDraft":
     "Nội dung chỉnh sửa đã được lưu vào bản nháp. Bản gốc không thay đổi. Hãy so sánh các phiên bản trong mục “Thay đổi đang chờ xử lý” trước khi quyết định.",
+  "copilot.output.preferenceUnderstood": "Tôi hiểu rồi. Tôi sẽ làm theo lựa chọn đó trong cuộc trò chuyện này.",
   "copilot.output.memoryNotSaved":
     "Nội dung này chưa được lưu vào bộ nhớ của tôi, nên sau này tôi sẽ không làm theo. Bạn có thể thêm trong “Cài đặt”, mục “Bộ nhớ”.",
   "copilot.output.memoryOff":

@@ -187,6 +187,10 @@ impl Starts for Home {
 }
 
 impl Page for Home {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        Start::make_blank(self, window, cx);
+    }
+
     fn go(&mut self, _: &Route, _: &mut Window, cx: &mut Context<Self>) {
         cx.notify();
     }

@@ -439,6 +439,14 @@ pub(super) fn pretend_seen(page: &WKWebView) {
 /// as in the client.
 pub(super) fn draw_without_display(controller: &WKUserContentController, main: MainThreadMarker) {
     const FRAMES: &str = r#"(() => {
+  // A test can listen before the editor's own capture handlers have consumed the key.
+  window.addEventListener("keydown", (event) => {
+    if (event.metaKey && window.editorKeys) {
+      window.editorKeys.push(event.key);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   const ask = window.requestAnimationFrame.bind(window);
   const forget = window.cancelAnimationFrame.bind(window);
   const waiting = new Map();

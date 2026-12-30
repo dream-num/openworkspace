@@ -1600,9 +1600,12 @@ export function Drive({ app, route, files }: AppPageProps) {
   useEffect(() => {
     function keys(event: KeyboardEvent) {
       // Keys pressed while an input method composes are the input method's: no shortcut runs on them.
-      if (composing(event)) return;
+      if (event.defaultPrevented || composing(event)) return;
       const typing = (event.target as HTMLElement).closest?.("input, textarea, select, dialog, [contenteditable]");
-      if ((event.key === "/" && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+      if (
+        (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) ||
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")
+      ) {
         event.preventDefault();
         search.current?.focus();
       } else if (typing || menu) return;

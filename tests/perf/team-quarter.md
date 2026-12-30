@@ -5,6 +5,112 @@ BP54, BP59 L.2 and WA4. Use the flags and separate reviewer credentials in the
 `.ref/team-learning/quarterly/` directory. Use an empty directory for a new
 experiment. No employee data or production service is needed.
 
+## Current duties, attention and later work
+
+For BP54, BP59 and WA4, add `EVAL_ADAPTIVE=1` to the quality flags and select
+one local reviewer with `EVAL_REVIEWER`. Use a fresh ignored
+`.ref/team-learning/funnel/adaptive/` directory and the recovery procedure below.
+Collect the first mixed workspace with the preceding implementation and
+`EVAL_PHASE=before`. Set the phase to `after` for the current workspace,
+the three independent approval cohorts and the ballots. Collect the employee
+ballots with `team-quarter-votes.mts`. Repeat with `EVAL_EMPLOYEE=0` for
+the relaxed control. Use the same local reviewer for the separate
+`team-quarter-votes.mts --retention` task. Run `team-quarter-score.mts` once
+for each ballot mode. The relaxed control writes files prefixed `relaxed-`.
+The offline workspaces receive no credentials. Keep all generated files out of Git.
+
+The main employee sees the whole choice set with a specific upcoming job,
+limited attention, existing shortcuts, temporary coverage and setup costs.
+The employee may decline every option. No target acceptance rate is imposed.
+A commitment requires an immediate nomination, a persistent preference or
+explicit activation. A saved draft still counts against attention and accrues
+in the backlog, but earns neither adoption nor reuse. A deliberate refusal
+is different from uncertainty. The known incompatibilities include redundant
+shortcuts and reports in addition to scope exclusions. These are synthetic
+constraints, hidden from the ranker. The initial relaxed ballot and the
+employee ballot differ in both the decision contract and the evidence given to
+the judge. Compare policies only within the same ballot.
+
+Check how often the employee would take nothing from the displayed set.
+Separate the next job named in advance from other skills, including how
+often that job did not appear. The concrete need in the ballot makes these
+jobs easier to accept. As a sensitivity check, keep all exposures in the
+denominator and exclude nominations pending review and approvals needing a
+separate activation. Report the remaining commitments and two uses without
+any edits. These diagnostics never feed back into ranking.
+
+Every arm leaves empty positions in the original eight slots per employee.
+`previous` uses the preceding no-fill policy, `on` uses the new policy and
+`priorOff` and `off` omit owner feedback. `immediate` discards only prior
+months. This isolates accumulated learning from an immediate response to an
+offered method. `singlePass` omits the following daily check. `choices`
+omits past execution results. `purposeOnly` changes only weekly eligibility on
+the current evidence. Cross `previous` with `fixedAfter` on the old receipts
+and `fixedBefore` with `on` on current receipts. Every arm uses identical
+reviewer decisions and is replayed twice. Report both count and yield per 100
+actual cards. Several cards can share a single notification.
+
+Saving alone earns no use. Under the employee contract, approval trials
+require explicit intent before crediting a separate scripted activation.
+Report the stricter count with no such activation or draft edits separately. An earlier correction remains a miss
+even if Drive later records a repair. At quarter end, after all earlier
+measurements are frozen, probe earlier work in the final workspace. Check a
+third independent citation, the older preference against the requested layout,
+and the same live weekly flow in a later month. For skills, issue one new
+task per area, hide previous decisions, allow no match and include unrelated
+requests. Require both an independent correct selection and unique automatic
+selection with completed operations. A transfer ends the earlier assignment.
+The follow-up records untested jobs, unobserved approval retention and the
+immature third cohort separately. It is a common technical stress test of
+retained methods, not an independent deployment of every possible decision.
+
+## Quality and attention
+
+Add `EVAL_QUALITY=1` to the recovery flags and set `EVAL_REVIEWER` to
+the same reviewer name for voting and scoring to restrict the run to that
+reviewer. Start in an empty `.ref/team-learning/funnel/quality/` directory.
+Use the recovery procedure below for the two mixed workspaces. Freeze the
+same votes, delivery receipts within each revision and approval follow-up
+for each replay. The baseline restores the earlier component score and
+input tie order. Neither ranker receives the private veto or future edits.
+
+- `previous` and `on` fill 400 slots per month. `rankOnly` isolates the
+  new ranking without the weekly pause. `choices` removes skill delivery
+  feedback. `priorOff` and `off` remove personal history on each revision.
+- `selective` applies the notification shortlist and leaves a paused weekly
+  slot empty. `selectiveOff` uses the same gate without personal history.
+  The extra `noFill` and `noFillOff` sensitivity check also leaves every
+  other vacancy open. Only the top four skills can qualify. A memory opt-out
+  or irregular hours cannot promote a lower-ranked skill.
+  All arms retain access checks and current work evidence. Each arm and
+  round carries its own choices and results across months.
+- Count one exposed suggestion as one interruption. The page may group
+  several in one notification. Report the actual count, effective assets
+  per 100 exposures, total effective assets, acceptance per exposure,
+  effective reuse per acceptance and wrong-scope offers per exposure.
+  Skipped cards have no vote in those denominators. Review the effect of
+  weekly replacements separately.
+- The workspaces exercise real capabilities for candidate discovery,
+  activation and downstream use. The per-reviewer decisions, unedited draft
+  inventory and counterfactual rankings are simulations. Edits have a
+  deterministic exogenous component. A rise in correction frequency cannot
+  be attributed to learning without a matched comparison.
+
+## Recovery under load
+
+Add `EVAL_RECOVERY=1` to the funnel settings below. The working directory is
+`.ref/team-learning/funnel/recovery/`. Use the same driver on both revisions
+and run `team-quarter-work.mts --apply` once on each. Set `EVAL_PHASE=before`
+only on the baseline run. This writes its receipts to `before/`. Collect the
+three `--gates=N` cohorts once with the current schedule policy, including
+the manual alternative for rotating shifts. Run the two sets of ballots
+and the scoring script as below. Both revisions use the same ranker,
+schedule rules, approval proof, extended follow-up and fixed ballots.
+Discovery, delivered work, actual activation and first runs come from
+each revision's own mixed workspace. Compare `previous` with `on`, and
+`priorOff` with `off`. Report injected interruptions separately from the
+monthly measures. No fault frequency is assumed for normal work.
+
 ## From a saved draft to sustained use
 
 Set `EVAL_FUNNEL=1` for a separate experiment under
@@ -163,3 +269,163 @@ assets passing both checks. These are conditional results for a synthetic
 workload. Models rate proposals. Scripted workspace generation, human edits,
 opens and task completions exercise the actual local services. Do not infer
 human uptake, financial benefit or model training effectiveness from them.
+
+## Independent cohorts
+
+Use `tests/perf/team-isolated.mts` with one argument per process, in order
+`A`, `B`, `C`, `D`. Use the same local evaluation connection for each
+process via `EVAL_LOCAL_KEY` only, with the employee, adaptive and lifecycle
+options of the quarterly trial. This fixture uses the loopback model configured
+in `team-workspace.mts`. Run each arm separately, with a new output directory
+for a new study. `node --experimental-strip-types tests/perf/team-isolated-score.mts`
+checks isolation, completeness and individual outcomes and writes CSV data
+under `.ref/team-learning/isolated/`. A restart may reuse completed panel
+responses within the same arm for identical input, model, batch and round.
+It creates a new workspace and repeats the business operations.
+
+| Arm | Current business source | Initial private assets | New learning |
+| --- | --- | --- | --- |
+| A | Original messages, knowledge module absent | None | Off |
+| B | Indexed passages | None | Off |
+| C | Indexed passages | A checklist and two-step manual flow per person, some preferences | Off |
+| D | Indexed passages | The same starting conditions, independently created | On |
+
+Each arm gets its own database, Drive, organization, people and model connection.
+The scorer rejects repeated database, sample row, checklist or flow identities.
+No arm loads another arm's proposals, votes, history or assets. A through C
+opt out of capture and have no recommendation inbox. Only D starts the 50
+scheduled personal agents. D compares against C for the combined effect of
+proactive work and learning. This is not an ablation of ranking alone.
+
+Each 30-day period provides at most 400 opportunities across six repeated
+methods, one weekly routine and a possible private preference per employee.
+After executing the operations the fixture records grouped trajectories and
+simulates corrections. Scheduled reviews generate proposals. There is no
+manual scan or backfill. The day-23 sample covers the current workload, with
+out-of-panel items counted separately. A proposal is a potential interruption,
+not a count of push notifications. The same model judges each inbox five
+times against an employee's responsibilities, coverage, near-term needs and
+cost of setup. Three identical affirmative votes are required. A known conflict
+cannot be enacted. Drafts, skips and split decisions do not count. Wrong offers
+are known conflicts, not all refusals. The evaluation knows about shortcuts
+and coverage that need not be visible in the observed tool traces.
+
+For the attention cost, count listed recommendation notifications over the
+whole period, including reminders after the panel. Also report a count with
+asset review notices. A bundle can contain several proposals. A yield per
+100 notifications divides the panel's qualifying assets by the number of
+inbox records, without attributing the decision to a particular reminder.
+For a separate check on preferences, restrict the first round to people
+who allow a preference and can choose their own layout.
+
+All arms process the same monthly release decisions five times, in batches of
+ten, using current sources and ignoring drafts. The harness supplies the scoped
+context from each product and explicitly applies any starting checklist and
+preflight flow. Only round one can complete a linked task. The approval app
+checks the actual route independently. Five requests each month receive a
+scripted refusal. Report closing the task separately from matching an otherwise
+unobservable preferred format. The model may correctly choose the default when
+there is no preference on record.
+
+D also tests accepted skills through Copilot on two distinct days and next
+month with a paraphrase. Record unique automatic selection, successful checks,
+their order and a nonempty completed answer. This tests execution, not factual
+accuracy of the answer. Former assignments are negative controls. Weekly
+delivery requires a completed live run with output. Open receipts are scripted.
+Repeated votes never count as separate uses. Two-day yield counts skills
+demonstrated twice in the adoption month. The stricter retained yield additionally
+requires a successful next-month check, or consecutive months of real weekly
+deliveries or consistently applied memory. The final cohort has no follow-up
+month. None of these are measured human preferences or productivity estimates.
+
+### Checking business answers
+
+An empty catalogue can support a correct abstention without establishing
+a successful business outcome. After D finishes, run
+`node --experimental-strip-types tests/perf/team-isolated-evidence.mts`
+with the same local connection. This supplementary test reconstructs
+the jobs accepted in the first month from fresh observations in a new
+database. It reads only employee decisions and case labels from the panel.
+The next month contains new open and closed records with random codes.
+The agent sees neither the expected code nor the method ID in the request.
+Score a grounded answer only when the correct source was read, the open
+code was returned and no unrelated or closed code was reported. Separate
+that outcome from automatic skill selection, completion of all checks and
+the reassignment control. Keep these results separate from the original
+quarter. This is one execution probe per accepted job, not another vote.
+
+## Active recommendation comparison
+
+Run each arm in a fresh process with the local connection and the same settings
+as the independent cohort test. Use a clean `.ref/team-learning/ac/` directory
+for a new series. Keep only the local credential in the test process. Do not
+commit the artifacts.
+
+```sh
+node --experimental-strip-types tests/perf/team-isolated.mts A active
+node --experimental-strip-types tests/perf/team-isolated.mts C active
+node --experimental-strip-types tests/perf/team-active-score.mts
+```
+
+For a second run, append `--replay` to each command. The new workspaces
+write to `.ref/team-learning/ac-replay/`. The panel reuses a recorded ballot
+only for an exact hash match of arm, model, round, batch, reviewer, prompt
+and options. Missing or changed batches require the configured model. Never
+copy an asset, database, task outcome or a different arm's answers.
+The scheduled workers and business checks run again, including fresh model
+calls for automatic skill selection and execution.
+
+All 50 personal agents receive normal scheduled wakes in each database. The
+same enterprise policies, revisions and draft distractors are posted separately.
+Verify retrieval by every employee and compare current policy digests. Personal
+decisions never publish organization knowledge or leave the arm.
+
+A begins without personal assets and uses a monthly view of personal
+proposal and capture history for recommendations. C begins with a checklist
+and a preflight flow per employee and a subset of personal format preferences.
+The fixture uses the repositories bound to the running agent. The test
+server opens a second connection for inspection, which cannot change what
+the worker sees. Check both filtered paths on day five and again before
+the monthly audit reads any rows. Count each previous proposal once per
+person in the audit. A single roster observation preserves the transfer
+boundary. C also sees previous decisions and activity. Both retain access
+to accepted assets for execution and authorization. Current duties, existing
+schedules, followed preferences and consent apply in both arms. The contrast
+measures initial assets and cumulative history together. It cannot isolate
+the individual contribution of ranking.
+
+Each month offers at most eight slots per employee. Eligible skills, a weekly
+report and a possible preference are judged on day 23. Check for an
+inbox link before submitting a card to the panel. Skill links open the
+current list. Flow and preference links must match the specific reference.
+Report any unreachable offers separately. A temporary assignment
+can yield many observations but ends earlier than continuing duties. The
+employee panel receives competing offers together without an arm, the answer
+key, or an indication that any offer must be accepted. The same fictional
+employees are evaluated five times with the local model. Do not count repeat
+votes as independent people. The controls can have different numbers of
+offers. Do not add offers to fill empty slots.
+
+The reuse denominator counts two in-month cases per accepted skill and one
+per accepted flow or preference, including failures to activate. Each skill
+must be uniquely selected, execute the observed checks in order, read the
+correct source and return the new open reference without a decoy. A scheduled
+report must contain the current exception marker. A saved preference must
+match the format of an approved and completed handover. Measure these as
+simulated business outcomes. They cannot establish human satisfaction,
+reading time or money saved. An asset qualifies only if every in-month
+case passes. Divide the distinct qualifying assets by listed recommendation
+notifications, including reminders, and report the yield including asset
+review notifications separately. Cross-month retention additionally requires
+a successful use in the following month. Reassignments are negative controls.
+The last cohort has no subsequent observation period.
+
+Score archived provider responses against the original input positions.
+Match a separate fingerprint of the full prompt and options across the
+five repeats. Report the subset with identical batch inputs in all arms.
+Freeze one five-vote vector per identical employee, month and card and
+recompute acceptance offline to estimate sensitivity to model variation.
+The other competing offers in a batch may differ. Do not impute a different
+execution history or reuse count to the replay. Approval previews come
+from the active published template before submission. Retain raw routing
+errors even when a preview prevented incorrect handling.

@@ -211,14 +211,18 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
     updatedAt: clockMs,
   });
 
+  const future = (await repository.todo("default", "t-due"))!;
+  for (let i = 0; i < 501; i++) {
+    await repository.putTodo({ ...future, id: "ahead-" + i, due: { date: "2099-01-01" } });
+  }
   const first = await service.sweepDueAttention("default");
-  assert.equal(first.checked, 3);
+  assert.equal(first.checked, 504);
   assert.equal(first.notified, 2);
   assert.deepEqual(
     delivered.map((d) => ({ key: d.key, level: d.level })),
     [
-      { key: "todos:t-due:due:2026-11-24", level: "P1" },
       { key: "todos:t-approval:overdue:2026-11-23", level: "P0" },
+      { key: "todos:t-due:due:2026-11-24", level: "P1" },
     ],
   );
   // Repeating the sweep on the same day is strictly idempotent.
@@ -363,7 +367,7 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
       ] as const
     ).entries()) {
       await repository.putTodo({
-        id: `${owner}-${title}`,
+        id: `${owner}-${position}-${title}`,
         workspace: "default",
         list: `primary:${owner}`,
         owner,
@@ -406,7 +410,7 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
     requestId: "reminder",
   };
   for (const owner of ["ada", "lin"])
-    for (const id of [`${owner}-Today`, `${owner}-Sign-off`]) {
+    for (const id of [`${owner}-1-Today`, `${owner}-2-Sign-off`]) {
       await repository.putTodo({
         ...(await repository.todo("default", id))!,
         due: { date: "2026-11-24", time: "11:00", timeZone: "UTC" },

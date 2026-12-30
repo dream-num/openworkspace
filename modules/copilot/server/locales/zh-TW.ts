@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "報告數字前，請依目前範圍與期間重新執行所列的唯讀檢查，逐一核對資料來源與單位，並註明依據。若有矛盾或缺值，請說明並標為待確認，不要沿用先前回答的數字。",
   "copilot.notify.welcome": "{agent} 已安排首次檢查",
   "copilot.notify.firstCheck": "查看下次檢查時間、秘書的工作範圍及如何暫停背景工作。",
   "copilot.output.statement": "原文",
@@ -80,6 +82,7 @@ export default {
   "copilot.source.unverified": "我無法從所選來源核實答案。請參閱下方的原文摘錄。",
   "copilot.output.editNotSaved": "我無法確認是否已儲存修改。請檢查所選段落後再試一次。",
   "copilot.output.reviewDraft": "修改已儲存為草稿，原文未變。請在「待處理的變更」中比較版本，再決定是否採用。",
+  "copilot.output.preferenceUnderstood": "了解，這次對話中我會依照你的偏好處理。",
   "copilot.output.memoryNotSaved": "這項內容沒有儲存到我的記憶，我之後不會據此行事。你可以在「設定」的「記憶」中新增。",
   "copilot.output.memoryOff":
     "我的記憶功能已關閉，這項內容沒有儲存，我之後不會據此行事。如果機構允許，你可以在「設定」的「記憶」中開啟。",

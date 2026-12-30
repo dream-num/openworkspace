@@ -15,8 +15,8 @@ use futures_channel::{mpsc::UnboundedSender, oneshot};
 #[cfg(any(windows, target_os = "linux"))]
 use gpui::Subscription;
 use gpui::{
-    AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, IntoElement, ParentElement,
-    RenderOnce, Rgba, Styled, Window, div,
+    AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, InteractiveElement,
+    IntoElement, ParentElement, RenderOnce, Rgba, Styled, Window, div,
 };
 use gpui_webview::{WebView, WebViewHandle};
 use ows_client::api::ViewCookie;
@@ -305,10 +305,11 @@ impl Native {
         crate::windows::enters(&self.view, &self.handle.room, _window, _cx);
     }
 
-    pub fn element(&self) -> AnyElement {
+    pub fn element(&self, covered: bool) -> AnyElement {
         Drawn {
             view: self.view.clone(),
             handle: self.handle.clone(),
+            covered,
         }
         .into_any_element()
     }
@@ -331,17 +332,65 @@ impl Native {
     pub fn forget() {}
 }
 
-/// The view's own keys are the browser's here, Cut, Copy and Paste among them.
-pub(crate) fn keys(_: &mut App) {}
+// Keyboard editing stays with the browser. A choice in the client's menu
+// reaches the same editor, with the focus restored by the menu.
+fn edit(view: &wry::WebView, command: &'static str) {
+    #[cfg(target_os = "linux")]
+    {
+        use webkit2gtk::WebViewExt;
+        use wry::WebViewExtUnix;
+        view.webview().execute_editing_command(command);
+    }
+    #[cfg(windows)]
+    {
+        use webview2_com::{CallDevToolsProtocolMethodCompletedHandler, CoTaskMemPWSTR};
+        use wry::WebViewExtWindows;
+        let method = CoTaskMemPWSTR::from("Input.dispatchKeyEvent");
+        let key = serde_json::json!({"type":"rawKeyDown", "commands":[command]});
+        let key = CoTaskMemPWSTR::from(key.to_string().as_str());
+        let done = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(|_, _| Ok(())));
+        // SAFETY: The call stays on the view's thread and both strings outlive it.
+        let _ = unsafe {
+            view.webview().CallDevToolsProtocolMethod(
+                *method.as_ref().as_pcwstr(),
+                *key.as_ref().as_pcwstr(),
+                &done,
+            )
+        };
+    }
+}
 
 /// Shows the view as long as it is drawn. A child of the window would otherwise stay where it was last put.
 #[derive(IntoElement)]
 struct Drawn {
     view: Entity<WebView>,
     handle: Held,
+    covered: bool,
 }
 impl RenderOnce for Drawn {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+        let run = |command| {
+            let view = self.handle.view.clone();
+            move || edit(view.raw(), command)
+        };
+        let [cut, copy, paste] = [run("Cut"), run("Copy"), run("Paste")];
+        let [all, undo, redo] = [run("SelectAll"), run("Undo"), run("Redo")];
+        let place = div()
+            .size_full()
+            .relative()
+            .key_context("WebView")
+            .on_action(move |_: &Cut, _, _| cut())
+            .on_action(move |_: &Copy, _, _| copy())
+            .on_action(move |_: &Paste, _, _| paste())
+            .on_action(move |_: &SelectAll, _, _| all())
+            .on_action(move |_: &Undo, _, _| undo())
+            .on_action(move |_: &Redo, _, _| redo());
+        // A Linux popup hides the native surface. Its commands still target the
+        // editor's focus handle in the frame where a menu item is picked.
+        if self.covered {
+            return place.track_focus(&self.view.focus_handle(cx));
+        }
         // The state of an element goes with the first frame that is drawn without it.
         let shows = |handle: Held| {
             let this = handle.shown.get() + 1;
@@ -353,7 +402,7 @@ impl RenderOnce for Drawn {
             // It was elsewhere meanwhile.
             shown.update(cx, |shown, _| *shown = shows(self.handle.clone()));
         }
-        let place = div().size_full().relative().child(self.view);
+        let place = place.child(self.view);
         #[cfg(windows)]
         let place = place.child(self.handle.room.looks());
         place

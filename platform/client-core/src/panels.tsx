@@ -24,6 +24,7 @@ import { registerPanelOpener } from "./surface";
 import { composing } from "./text";
 import { X } from "./ui/icons";
 import { LoadingBar } from "./ui/LoadingBar";
+import { shortcutText } from "./ui/menu";
 import { Splitter } from "./ui/Splitter";
 import { withinLimits } from "./ui/splitter-width.ts";
 import type { SplitterLimits } from "./ui/splitter-width.ts";
@@ -471,7 +472,8 @@ function PanelHeaderButton({
     holdRef.current = state;
   };
 
-  const tooltip = holdHint ? `${label} · ${holdHint}` : label;
+  const name = app.id === "copilot" ? `${label} (${shortcutText("Mod+J")})` : label;
+  const tooltip = holdHint ? `${name} · ${holdHint}` : name;
 
   return (
     <button

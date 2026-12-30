@@ -386,6 +386,7 @@ impl Timeline {
     fn add(&mut self, extra: &Extra, window: &mut Window, cx: &mut Context<Self>) {
         let thread = self.thread.clone();
         match extra {
+            Extra::EditLast => self.edit_last(window, cx),
             Extra::Poll => poll::ask_poll(&self.room, thread, window, cx),
             Extra::Survey => survey::ask_survey(&self.room, thread, window, cx),
             Extra::Meeting => arrange::ask_meeting(&self.room, thread, window, cx),

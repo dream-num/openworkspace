@@ -15,6 +15,8 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 The owner's inbox tracks an open task by its deadline. The first overdue sweep updates the due-today card in place. Later days do not create additional reminders. Rescheduling or reopening starts a new deadline. Completing an approval assignment closes its task reminders, including snoozed cards.
 
+The background deadline check walks open dated tasks in pages of 500, ordered by workspace and task ID. It keeps the usual local date, recipient and notification key. An overlapping timer skips the busy check. The personal graph uses smaller, per-person pages and verifies the current listing before returning a deadline candidate.
+
 ## Shared project tasks
 
 `todos.item.update` accepts `projectAssignee` for an open task on a shared project list. An editor chooses a member of that project and supplies the task's version for conflict detection. Personal and space tasks keep their existing assignment and acceptance path. Projects stores field values and board order separately from task state and dates.

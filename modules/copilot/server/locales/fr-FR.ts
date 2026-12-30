@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Avant de communiquer un chiffre, refaites les contrôles en lecture seule pour le périmètre et la période en cours. Vérifiez chaque valeur et son unité, puis citez la source. Expliquez toute divergence ou absence de valeur et indiquez que le chiffre reste à confirmer. Ne reprenez jamais celui d’une réponse antérieure.",
   "copilot.notify.welcome": "{agent} a planifié la première vérification",
   "copilot.notify.firstCheck":
     "Consultez l’heure de la prochaine vérification, les droits de l’agent et les options de pause du travail en arrière-plan.",
@@ -105,6 +107,7 @@ export default {
     "Je n’ai pas pu vérifier si la modification a été enregistrée. Vérifiez le passage sélectionné et réessayez.",
   "copilot.output.reviewDraft":
     "La modification est enregistrée dans un brouillon. L’original est intact. Comparez les versions dans « Modifications en attente » avant de vous décider.",
+  "copilot.output.preferenceUnderstood": "Compris. J’en tiendrai compte dans cette conversation.",
   "copilot.output.memoryNotSaved":
     "Ceci n’est pas enregistré dans ma mémoire et je ne le suivrai pas par la suite. Vous pouvez l’ajouter dans « Paramètres », sous « Mémoire ».",
   "copilot.output.memoryOff":

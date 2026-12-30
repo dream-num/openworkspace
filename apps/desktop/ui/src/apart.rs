@@ -14,9 +14,9 @@ use crate::{
 };
 use gpui::{
     AnyElement, AnyView, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle,
-    Global, InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent,
-    ParentElement, Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window,
-    WindowBounds, WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
+    Global, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, ParentElement, Render,
+    SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window, WindowBounds,
+    WindowOptions, div, point, prelude::FluentBuilder, px, size,
 };
 use gpui_component::{ActiveTheme, Root, TitleBar};
 use std::{
@@ -29,7 +29,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-actions!(apart, [Close]);
 pub(crate) const CONTEXT: &str = "Apart";
 
 /// How many places that stand alone keep their page in the client's window: the one that is seen and those before it, so
@@ -131,11 +130,6 @@ pub fn alone_in(app: &'static str, but: &'static [&'static str], one: Alone) {
     }
 }
 
-/// The keys of these windows, for the client's start.
-pub fn keys(cx: &mut App) {
-    cx.bind_keys([KeyBinding::new(crate::main_key!("w"), Close, Some(CONTEXT))]);
-}
-
 struct One {
     /// What it was opened for. It stays with everything below that place.
     place: Route,
@@ -182,6 +176,19 @@ pub fn windows(cx: &App) -> Vec<(Route, AnyWindowHandle)> {
     let windows = cx.try_global::<Windows>();
     let open = windows.into_iter().flat_map(|windows| &windows.open);
     open.filter_map(|one| Some((one.place.clone(), one.window.as_ref()?.0)))
+        .collect()
+}
+
+/// The names of the open places for the Window menu.
+pub fn titles(cx: &App) -> Vec<(SharedString, AnyWindowHandle)> {
+    let windows = cx.try_global::<Windows>();
+    windows
+        .into_iter()
+        .flat_map(|windows| &windows.open)
+        .filter_map(|one| {
+            let (handle, view, _) = one.window.as_ref()?;
+            Some((view.upgrade()?.read(cx).title.clone(), *handle))
+        })
         .collect()
 }
 
@@ -468,6 +475,14 @@ pub fn is_apart(window: &Window, cx: &App) -> bool {
     one_of(window, cx).is_some()
 }
 
+/// The page and current route of this window, including a conversation or letter
+/// that has no room for a panel beside it.
+pub fn current_page(window: &Window, cx: &App) -> Option<(Route, Rc<dyn Opened>)> {
+    let (_, view, now) = one_of(window, cx)?.window.as_ref()?;
+    let page = view.upgrade()?.read(cx).page.clone();
+    Some((now.read(cx).at.clone()?, page))
+}
+
 /// Goes to a place in the window that asks for it, where that window is there for the place. Says whether it did.
 pub(crate) fn takes(route: &Route, window: &mut Window, cx: &mut App) -> bool {
     let Some(one) = one_of(window, cx).filter(|one| one.takes(route)) else {
@@ -617,11 +632,30 @@ impl Apart {
         false
     }
 
-    fn bar(&self, title: SharedString, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+    fn bar(
+        &self,
+        title: SharedString,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> (Option<crate::shortcuts::Heading>, AnyElement) {
         // Over an app stands the same bar as in the client's window, in the palette's color.
         let app = !self.what.routes.is_empty();
         let paint = cx.paint();
-        bar(cx)
+        let marks = marks(app, window, cx);
+        let mut first = None;
+        let bar = bar(cx)
+            .when(!cfg!(target_os = "macos"), |bar| {
+                let ink = if app {
+                    paint.on_chrome
+                } else {
+                    paint.on_surface
+                };
+                // Leave room for the title, the panel buttons and the window controls.
+                let room = inner(window).size.width - px(360. + 32. * marks.len() as f32);
+                let (_, heading, menus) = crate::shortcuts::menu_bar(room, ink, window, cx);
+                first = Some(heading);
+                bar.menus(menus)
+            })
             .when(app, |bar| {
                 bar.bg(paint.chrome)
                     .border_color(paint.chrome)
@@ -641,9 +675,10 @@ impl Apart {
                     .gap(px(4.))
                     .relative()
                     .occlude()
-                    .children(marks(app, window, cx)),
+                    .children(marks),
             )
-            .into_any_element()
+            .into_any_element();
+        (first, bar)
     }
 
     fn panel(&self, window: &Window, cx: &App) -> Option<AnyElement> {
@@ -774,16 +809,15 @@ impl Render for Apart {
             window.set_window_title(&title);
             self.title = title.clone();
         }
-        let bar = self.page.bar(window, cx);
-        let bar = bar.unwrap_or_else(|| self.bar(title, window, cx));
+        let (first, bar) = match self.page.bar(window, cx) {
+            Some(bar) => (None, bar),
+            None => self.bar(title, window, cx),
+        };
         summon::hears(column(), cx)
             .key_context(CONTEXT)
             .track_focus(&self.focus)
-            .on_action(cx.listener(|this, _: &Close, window, cx| {
-                if this.may_close(window, cx) {
-                    window.remove_window();
-                }
-            }))
+            .on_action(crate::shortcuts::window_keys(first))
+            .children(crate::shortcuts::layer(window, cx))
             .size_full()
             .bg(paint.surface)
             .text_color(paint.on_surface)

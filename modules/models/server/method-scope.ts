@@ -62,6 +62,7 @@ export function methodEvidence(
       c.sourceResourceType !== "copilot.skill" &&
       !c.approvals.some((step) => step.reuse && step.reuse.kind !== "knowledge") &&
       c.createdAt <= through &&
+      (typeof proposal.draftPayload.evidenceAfter !== "number" || c.createdAt > proposal.draftPayload.evidenceAfter) &&
       !c.deletedSinceCapture &&
       !c.sensitivityLabels.some(isRestrictedLabel) &&
       ["accepted", "edited", "approved"].includes(c.outcome) &&
@@ -212,7 +213,6 @@ export function methodScope(
     const methods = await repository.listProposals(workspace, {
       targetScope: "personal",
       targetUserId: person,
-      status: "accepted",
       assets,
       limit: assets.length,
     });
@@ -222,10 +222,24 @@ export function methodScope(
       reviewRoutes && methods.some((m) => m.kind === "skill")
         ? await learning.listCaptures(workspace, { userId: person, limit: 2000 })
         : undefined;
-    const read = scopeReader(context, department, registry(), learning, prior, orgRoles);
+    const capabilities = registry();
+    const read = scopeReader(context, department, capabilities, learning, prior, orgRoles);
+    const definitions = capabilities?.definitions() ?? [];
     for (const method of methods) {
       const id = method.draftPayload.assetId;
       if (typeof id !== "string") continue;
+      // A created file can outlive the transaction that records its
+      // acceptance. Keep the method on hold until the receipt is settled.
+      if (method.status !== "accepted") {
+        if (method.status === "proposed" && method.decidedBy)
+          statuses.set(id, {
+            origin: "unknown",
+            observedAt: method.createdAt,
+            evidenceCount: method.evidenceCount,
+            issue: "unverified",
+          });
+        continue;
+      }
       const status = await read(method);
       if (method.kind === "skill" && prior && !status.issue) {
         const history = methodEvidence(method, prior).filter((c) => c.departmentId === department);
@@ -236,28 +250,44 @@ export function methodScope(
       }
       const route = method.draftPayload.approvalRoute as Route | undefined;
       if (reviewRoutes && route) status.approvalRoute = true;
-      const revision = method.draftPayload.weeklyDraftRevision;
+      const weeklyRevision = method.draftPayload.weeklyDraftRevision;
       if (
         reviewRoutes &&
         !route &&
         !status.issue &&
         method.kind === "flow" &&
-        typeof revision === "number" &&
-        safeSequence(method, registry()?.definitions() ?? [])
+        typeof weeklyRevision === "number" &&
+        safeSequence(method, definitions)
       )
-        status.weeklyDraftRevision = revision;
+        status.weeklyDraftRevision = weeklyRevision;
       if (
-        reviewRoutes &&
         !status.issue &&
         method.kind === "skill" &&
         method.draftPayload.observedProject === null &&
-        safeSequence(method, registry()?.definitions() ?? [])
-      )
-        status.promotionCandidate = true;
+        safeSequence(method, definitions)
+      ) {
+        if (reviewRoutes) status.promotionCandidate = true;
+        const revision = method.draftPayload.learnedSkillRevision;
+        if (
+          method.decidedBy === person &&
+          !method.draftPayload.documentStamp &&
+          typeof revision === "number" &&
+          Number.isSafeInteger(revision) &&
+          revision >= 0
+        ) {
+          const types = method.draftPayload.objectTypes;
+          const subject =
+            Array.isArray(types) && types.length === 1 && typeof types[0] === "string" ? types[0] : undefined;
+          status.learnedSkill = {
+            revision,
+            checks: method.draftPayload.capabilityIds as string[],
+            ...(subject && { subject }),
+          };
+        }
+      }
       // A downstream skill or memory will not execute the flow's own guard.
       // Rehearse the policy before relying on the flow as a source.
       if (reviewRoutes && route && !status.issue) {
-        const capabilities = registry();
         if (!capabilities || !(await rehearseRoute(capabilities, context, route).catch(() => undefined)))
           status.issue = "policy";
       }

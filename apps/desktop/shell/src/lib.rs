@@ -25,13 +25,12 @@ pub mod updates;
 pub use computer::{GoesOn, keeps_running};
 pub use settings::arrived;
 pub use setup::{Offered, Setup};
-pub use shell::{Appearance, Begin, Elsewhere, Ended, Shell};
+pub use shell::{Appearance, Begin, Elsewhere, Ended, Shell, signed_out_menus};
 
 /// The keys of the shell and its search.
 pub fn keys(cx: &mut gpui::App) {
     shell::keys(cx);
     search::keys(cx);
-    ows_ui::apart::keys(cx);
 }
 
 /// Adds the shell's texts, and what it draws inside an app. Called once, before a window opens.
@@ -92,6 +91,7 @@ mod tests {
                 include_str!("shell.rs"),
                 include_str!("shell/guides.rs"),
                 include_str!("shell/links.rs"),
+                include_str!("shell/menu.rs"),
                 include_str!("shell/rail.rs"),
                 include_str!("updates.rs"),
             ],

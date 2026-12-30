@@ -122,6 +122,7 @@ import { breakLine, formatLines, lineFormat } from "./rich-lines";
 import type { LineFormat } from "./rich-lines";
 import { RichEditor, placeRange, readRange } from "./RichEditor";
 import type { EditorRange } from "./RichEditor";
+import { formatShortcut, formatting as formatKeys } from "./shortcuts";
 import {
   canSendAttachments,
   createUploadRunner,
@@ -189,6 +190,7 @@ export function Composer({
   onVoice,
   onEdit,
   onCancelEdit,
+  onEditLast,
   onNotice,
   label,
   placeholder,
@@ -214,6 +216,7 @@ export function Composer({
   onVoice(clip: VoiceDraft): Promise<void>;
   onEdit(message: ChatMessage, draft: Draft): Promise<void>;
   onCancelEdit(): void;
+  onEditLast(): void;
   /** Says something short to the person without taking the focus, as the conversation's own notices do. */
   onNotice?(text: string): void;
   label: string;
@@ -1587,7 +1590,25 @@ export function Composer({
       return;
     }
     if (event.key !== "Tab" && !["Shift", "Control", "Meta"].includes(event.key)) setShowPaste(false);
+    if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) return;
     if (completion.keyDown(event)) return;
+    if (
+      event.key === "ArrowUp" &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !mention &&
+      !editing &&
+      !text &&
+      !attached.length &&
+      !quoteId &&
+      !busy
+    ) {
+      event.preventDefault();
+      if (!event.repeat) onEditLast();
+      return;
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && (rich || redo.current.length)) {
       const from = event.shiftKey ? redo : undo;
       const to = event.shiftKey ? undo : redo;
@@ -1602,28 +1623,19 @@ export function Composer({
       }
       return;
     }
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.shiftKey &&
-      !event.altKey &&
-      (event.code === "Digit8" || event.key.toLowerCase() === "x")
-    ) {
-      event.preventDefault();
-      if (!event.repeat && currentLine !== "pre") {
-        setFormatting(true);
-        if (event.code === "Digit8") format("bullet");
-        else wrap("~");
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+      const action = formatShortcut(event);
+      if (action === formatKeys.insertLink) {
+        const { start, end } = selection();
+        if (start === end) return;
       }
-      return;
-    }
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
-      const key = event.key.toLowerCase();
-      if (key === "b" || key === "i" || key === "u" || key === "k") {
+      if (action) {
         event.preventDefault();
-        if (!event.repeat) {
+        if (!event.repeat && currentLine !== "pre") {
           setFormatting(true);
-          if (key === "k") openLink();
-          else wrap(key === "b" ? "*" : key === "i" ? "_" : "U");
+          if ("mark" in action) wrap(action.mark);
+          else if ("line" in action) format(action.line);
+          else openLink();
         }
         return;
       }

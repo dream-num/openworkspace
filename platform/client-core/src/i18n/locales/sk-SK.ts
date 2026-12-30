@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Klávesové skratky",
+  "workspace.shortcuts.assistant": "Asistent",
+  "workspace.shortcuts.previous": "Predchádzajúca konverzácia",
+  "workspace.shortcuts.next": "Ďalšia konverzácia",
+  "workspace.shortcuts.previousUnread": "Predchádzajúca neprečítaná konverzácia",
+  "workspace.shortcuts.nextUnread": "Ďalšia neprečítaná konverzácia",
+  "workspace.shortcuts.last": "Upraviť vlastnú poslednú správu v prázdnom poli",
+  "workspace.shortcuts.break": "Nový riadok",
   "workspace.capability.identity.desktop.offer.answer": "Uložiť odpoveď na návrh inštalácie počítačovej aplikácie",
   "workspace.capability.identity.desktop.offer.get": "Skontrolovať, či navrhnúť inštaláciu počítačovej aplikácie",
   "workspace.capability.identity.desktop.report": "Odoslať hlásenie aplikácie pre počítač",

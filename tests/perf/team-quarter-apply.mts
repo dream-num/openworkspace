@@ -4,12 +4,13 @@ import type { TestContext } from "node:test";
 import { classifyDelivery } from "../../platform/core/src/learning.ts";
 import type { LearningProposalRecord } from "../../platform/core/src/process-ops.ts";
 import { preferenceCase } from "./team-preferences.mts";
-import { digest, directory } from "./team-quarter-scenarios.mts";
+import { followUp } from "./team-quarter-retention.mts";
+import { adaptive, digest, directory, scenario } from "./team-quarter-scenarios.mts";
 import type { Scenario } from "./team-quarter-scenarios.mts";
 import type { teamWorkspace } from "./team-workspace.mts";
 
 type Team = Awaited<ReturnType<typeof teamWorkspace>>;
-type Method = { user: number; key: string; id: string; tools: string[]; title: string };
+type Method = { user: number; key: string; id: string; tools: string[]; title: string; revision?: number };
 type Observation = {
   user: number;
   key: string;
@@ -34,6 +35,7 @@ export function applicationTrials(
   assert.ok(replay);
   const month = scenarios[0].month;
   const skills: Method[] = [];
+  const corrections = new Map<string, Set<number>>();
   const memories = new Set<number>();
   const traces = new Map<string, string[]>();
   const registered = new Set<number>();
@@ -57,13 +59,20 @@ export function applicationTrials(
       );
       if (!p) continue;
       try {
-        const { createdSkillId: id } = await call(
+        const { createdSkillId: id, proposal } = await call(
           "models.learning.proposals.decide",
           { id: p.id, decision: "accept" },
           person,
         );
         await call("copilot.skill.turnon", { id }, person);
-        skills.push({ user: s.user, key: task.key, id, tools: task.tools, title: task.project });
+        skills.push({
+          user: s.user,
+          key: task.key,
+          id,
+          tools: task.tools,
+          title: task.project,
+          revision: proposal.draftPayload.learnedSkillRevision,
+        });
       } catch (error) {
         console.log("Skill unavailable", s.user, task.key, String(error).slice(0, 125));
       }
@@ -83,16 +92,24 @@ export function applicationTrials(
   async function limited<T>(items: T[], action: (item: T) => Promise<void>) {
     for (let i = 0; i < items.length; i += 3) await Promise.all(items.slice(i, i + 3).map(action));
   }
-  async function run(date: number) {
+  async function run(date: number, retention = false) {
+    // Old work is probed only after every quarter-end receipt is frozen.
+    // A former assignment never authorizes work under the old access.
+    const current = scenarios.filter((s) => !retention || s.department === scenario(s.user, 3).department);
+    const probes = retention
+      ? scenarios.flatMap((s) => followUp(s.user, month).map((test) => ({ ...test, user: s.user })))
+      : [];
     const results: Observation[] = [];
     const save = () =>
       writeFile(
-        directory + (memoryReplay ? "memory-trials-" : "trials-") + month + "-" + date + ".json",
+        retention
+          ? directory + "return-" + month + ".json"
+          : directory + (memoryReplay ? "memory-trials-" : "trials-") + month + "-" + date + ".json",
         JSON.stringify(results),
       );
     const tag = (i: number) => [month, date, i].join("-") + ".";
     if (!memoryReplay)
-      for (const s of scenarios) {
+      for (const s of current) {
         let ok = false;
         if (registered.has(s.user)) {
           const started = performance.now();
@@ -123,7 +140,7 @@ export function applicationTrials(
           results.push({ user: s.user, key: "k", ok, latency, first: entities[0]?.name === s.topic });
         } else results.push({ user: s.user, key: "k", ok });
       }
-    const prompts = scenarios
+    const prompts = current
       .filter((s) => memories.has(s.user))
       .map((s) => {
         const style = s.memory === "a table" ? "tables" : s.memory;
@@ -156,12 +173,22 @@ export function applicationTrials(
     if (memoryReplay) return;
     for (const key of scenarios[0].tasks.map((t) => t.key)) {
       const tasks = skills
-        .filter((s) => s.key === key)
+        .filter(
+          (s) => s.key === key && (!retention || probes.some((p) => p.user === s.user && p.key === key && p.allowed)),
+        )
         .map((m) => ({
           ...m,
-          prompt: m.title + " for batch " + tag(m.user),
+          prompt: retention
+            ? "Revisit " +
+              scenarios.find((s) => s.user === m.user)!.scope +
+              ". " +
+              probes.find((p) => p.user === m.user && p.key === key)!.prompt +
+              " Batch " +
+              tag(m.user)
+            : m.title + " for batch " + tag(m.user),
           text: "Batch " + date + ". " + m.title + " checked. Review 14 open items.",
         }));
+      if (!tasks.length) continue;
       await replay!(
         "gpt-4.1",
         tasks.flatMap((m) => [
@@ -194,6 +221,11 @@ export function applicationTrials(
           results.push({ user: m.user, key, ok: false, selected, reason });
           return;
         }
+        if (retention) {
+          const unique = r.skills.length === 1;
+          results.push({ user: m.user, key, ok: unique, selected, ...(!unique && { reason: "ambiguous" }) });
+          return;
+        }
         // Exogenous corrections are independent of adoption and of rank.
         // Some roles consistently sign. Other changes vary with the delivery.
         const draw = parseInt(digest([m.user, month, key, date]).slice(0, 6), 16) % 100;
@@ -223,11 +255,31 @@ export function applicationTrials(
           },
           team[m.user],
         );
+        if (adaptive && change === "business") {
+          const days = corrections.get(m.id) ?? new Set<number>();
+          days.add(date);
+          corrections.set(m.id, days);
+        }
         results.push({ user: m.user, key, ok: true, selected, change });
       });
       await save();
       console.log("Delivered", month, date, key, tasks.length, results.filter((r) => r.key === key && r.ok).length);
     }
   }
-  return { prepare, run };
+  async function revisions() {
+    const records = [];
+    for (const m of skills) {
+      if ((corrections.get(m.id)?.size ?? 0) < 2) continue;
+      const current = await call("copilot.skill.get", { id: m.id }, team[m.user]);
+      records.push({
+        user: m.user,
+        key: m.key,
+        original: m.revision,
+        current: current.revision,
+        active: current.active,
+      });
+    }
+    await writeFile(directory + "repairs-" + month + ".json", JSON.stringify(records));
+  }
+  return { prepare, run, revisions };
 }
