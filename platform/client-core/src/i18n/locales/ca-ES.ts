@@ -3748,6 +3748,7 @@ export default {
     "Això només canvia l’accés. Fes servir les opcions de compartició per enviar un missatge o redactar un correu.",
   "workspace.send.chat": "Envia al xat",
   "workspace.send.email": "Envia per correu",
+  "workspace.send.attachment": "Envia com a fitxer adjunt",
   "workspace.send.options": "Opcions de compartició",
   "workspace.send.chatTitle": "Envia «{name}» al xat",
   "workspace.public.enabled": "Actiu",

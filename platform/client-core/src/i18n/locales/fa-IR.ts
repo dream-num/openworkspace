@@ -3684,6 +3684,7 @@ export default {
     "این کار فقط دسترسی را تغییر می‌دهد. برای ارسال پیام یا نوشتن پیش‌نویس ایمیل از گزینه‌های هم‌رسانی استفاده کنید.",
   "workspace.send.chat": "ارسال به گپ",
   "workspace.send.email": "ارسال با ایمیل",
+  "workspace.send.attachment": "ارسال به‌عنوان پیوست ایمیل",
   "workspace.send.options": "گزینه‌های هم‌رسانی",
   "workspace.send.chatTitle": "ارسال «{name}» به گپ",
   "workspace.public.enabled": "فعال",

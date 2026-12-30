@@ -513,6 +513,7 @@ export default {
   "workspace.send.directGrant": "此处只更改权限。可从共享选项发送消息或起草邮件。",
   "workspace.send.chat": "发送到聊天",
   "workspace.send.email": "通过邮件发送",
+  "workspace.send.attachment": "作为邮件附件发送",
   "workspace.send.options": "共享选项",
   "workspace.send.chatTitle": "发送到聊天 · {name}",
   "workspace.cancel": "取消",

@@ -431,6 +431,8 @@ export interface SharedMail {
   subject: string;
   text: string;
   file?: Pick<WorkspaceFile, "id" | "name" | "kind">;
+  /** A deliberate request for a detached copy. By default the draft keeps a Drive card. */
+  asAttachment?: boolean;
 }
 
 export interface AppManifest {

@@ -3595,6 +3595,7 @@ export default {
   "workspace.send.directGrant": "這裡只會變更存取權。請使用共用選項傳送訊息或草擬電子郵件。",
   "workspace.send.chat": "傳送到即時通訊",
   "workspace.send.email": "透過電子郵件傳送",
+  "workspace.send.attachment": "以電子郵件附件傳送",
   "workspace.send.options": "共用選項",
   "workspace.send.chatTitle": "將「{name}」傳送到即時通訊",
   "workspace.public.enabled": "已啟用",

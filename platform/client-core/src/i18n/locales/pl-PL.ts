@@ -3733,6 +3733,7 @@ export default {
     "To zmienia tylko dostęp. Użyj opcji udostępniania, aby wysłać wiadomość lub utworzyć wersję roboczą e-maila.",
   "workspace.send.chat": "Wyślij na czat",
   "workspace.send.email": "Wyślij e-mailem",
+  "workspace.send.attachment": "Wyślij jako załącznik e-mail",
   "workspace.send.options": "Opcje udostępniania",
   "workspace.send.chatTitle": "Wyślij „{name}” na czat",
   "workspace.public.enabled": "Aktywny",

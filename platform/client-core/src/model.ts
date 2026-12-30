@@ -16,6 +16,9 @@ export type WorkspaceFile = Entry & Partial<FileAccess>;
 
 /** Whether the person may do something to a file, as the server worked it out. The page never works it out itself. */
 export const can = (file: WorkspaceFile, what: keyof FileCapabilities) => file.capabilities?.[what] ?? true;
+/** Only an unprotected upload has original bytes that may travel separately from its Drive link. */
+export const canAttachCopy = (file: WorkspaceFile) =>
+  file.kind === "upload" && !file.protected && !file.source && can(file, "canDownload");
 /** Whether the file is the person's own. */
 export const isMine = (file: WorkspaceFile) => file.owner?.me ?? true;
 

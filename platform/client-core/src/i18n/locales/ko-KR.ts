@@ -3670,6 +3670,7 @@ export default {
     "여기서는 액세스 권한만 변경합니다. 메시지를 보내거나 이메일 초안을 작성하려면 공유 옵션을 사용하세요.",
   "workspace.send.chat": "채팅으로 보내기",
   "workspace.send.email": "이메일로 보내기",
+  "workspace.send.attachment": "이메일에 첨부하여 보내기",
   "workspace.send.options": "공유 옵션",
   "workspace.send.chatTitle": "‘{name}’ 채팅으로 보내기",
   "workspace.public.enabled": "활성",

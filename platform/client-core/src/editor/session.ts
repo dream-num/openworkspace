@@ -295,6 +295,8 @@ export interface AppActions {
   details(): void;
   /** Opens the file's sharing dialog when the server supports sharing. */
   share?: () => void;
+  sendToChat?: () => void;
+  sendByEmail?: () => void;
   /** Puts the address of the file on the clipboard. */
   copyLink(): unknown;
   trash(): unknown;

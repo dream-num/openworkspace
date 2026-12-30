@@ -3748,6 +3748,7 @@ export default {
     "Esto solo cambia el acceso. Usa las opciones de uso compartido para enviar un mensaje o redactar un correo.",
   "workspace.send.chat": "Enviar al chat",
   "workspace.send.email": "Enviar por correo",
+  "workspace.send.attachment": "Enviar como archivo adjunto",
   "workspace.send.options": "Opciones de uso compartido",
   "workspace.send.chatTitle": "Enviar «{name}» al chat",
   "workspace.public.enabled": "Activo",

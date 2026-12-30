@@ -3693,6 +3693,7 @@ export default {
     "ここではアクセス権のみ変更します。メッセージ送信やメール下書きには共有オプションを使用してください。",
   "workspace.send.chat": "チャットに送信",
   "workspace.send.email": "メールで送信",
+  "workspace.send.attachment": "メールに添付して送信",
   "workspace.send.options": "共有オプション",
   "workspace.send.chatTitle": "「{name}」をチャットに送信",
   "workspace.public.enabled": "有効",

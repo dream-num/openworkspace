@@ -3714,6 +3714,7 @@ export default {
     "Ini hanya mengubah akses. Gunakan Opsi berbagi untuk mengirim pesan atau membuat draf email.",
   "workspace.send.chat": "Kirim ke obrolan",
   "workspace.send.email": "Kirim melalui email",
+  "workspace.send.attachment": "Kirim sebagai lampiran email",
   "workspace.send.options": "Opsi berbagi",
   "workspace.send.chatTitle": "Kirim “{name}” ke obrolan",
   "workspace.public.enabled": "Aktif",
