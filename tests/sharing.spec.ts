@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
 import { makeMinimalPdf } from "./support/pdf";
-import { menuItem, row, side, openDriveDocument } from "./support/workspace";
+import { menu, menuItem, row, side, openDriveDocument } from "./support/workspace";
 
 /*
  * Sharing in a workspace with accounts (W5; docs/design/permissions.md), on the second workspace server
@@ -312,6 +312,39 @@ test("shares a Drive document with a chat space and follows membership", async (
     await call(owner, "chat.member.remove", { conversation: room.id, user });
     expect((await read(grace)).ok()).toBe(false);
   } finally {
+    await remove(owner, id);
+  }
+});
+
+test("Drive and standalone Office open the same chat picker without granting access", async () => {
+  const [owner, recipient] = accounts;
+  const name = `Chat shortcuts ${Date.now()}`;
+  const id = await make(owner, "sheet", name);
+  const picker = owner.locator(".sh-send");
+  async function checkPicker() {
+    await expect(picker.getByRole("button", { name: "Group chat" })).toBeVisible();
+    await expect(picker.getByRole("radio", { name: "Keep existing access" })).toBeChecked();
+    await owner.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+  }
+  try {
+    await visit(owner, "#/files");
+    await owner.getByRole("gridcell", { name, exact: true }).click({ button: "right" });
+    await expect(menuItem(owner, "Send by email")).toBeVisible();
+    await menuItem(owner, "Send to chat").click();
+    await checkPicker();
+
+    await visit(owner, "#/sheet");
+    await owner.getByRole("button", { name: `Actions for ${name}` }).click();
+    await owner.getByRole("button", { name: "Send to chat" }).click();
+    await checkPicker();
+
+    await visit(owner, "#/file/" + id);
+    await menu(owner, "File", "Share", "Send to chat");
+    await checkPicker();
+    expect((await recipient.request.get(api(`files/${id}`))).ok()).toBe(false);
+  } finally {
+    await visit(owner, "#/files");
     await remove(owner, id);
   }
 });

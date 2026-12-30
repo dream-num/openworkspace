@@ -161,7 +161,7 @@ export interface FileMenuOptions<S extends EditorSession> {
   import?: boolean;
   /** Set `false` to omit Share submenu when Share is already exposed directly beside the menu trigger. */
   share?: boolean;
-  /** Set `false` to omit the disabled Email stub in compact/floating menus. */
+  /** Set `false` to omit Email in compact/floating menus. */
   email?: boolean;
   /** Set `false` to omit Rename when inline rename sits directly beside the menu trigger. */
   rename?: boolean;
@@ -186,6 +186,16 @@ export function fileMenu<S extends EditorSession>({
   if (import.meta.env?.MODE === "local-preview") return { id: "file", label: "File", entries: [] };
   const own = kindById(kind);
   const ownLabel = own?.label ?? kind;
+  const delivery = (id: string, label: string, action: "sendToChat" | "sendByEmail"): MenuAction<Context<S>> => ({
+    id,
+    label,
+    blocked: ({ session, app, server }) => {
+      if (session.agent) return "agent";
+      if (!server) return "offline";
+      return app?.[action] ? false : "organization";
+    },
+    run: ({ app }) => app[action]?.(),
+  });
   const tail: MenuEntry<Context<S>>[] = [
     ...extras,
     ...(print === false
@@ -255,6 +265,7 @@ export function fileMenu<S extends EditorSession>({
                     session.agent ? ("agent" as const) : app?.share ? (false as const) : ("offline" as const),
                   run: ({ app }: Context<S>) => app?.share?.(),
                 },
+                delivery("file.share.chat", "Send to chat", "sendToChat"),
                 // On a browser agent's page the person's own actions are left to the person (AGP-053).
                 {
                   id: "file.share.link",
@@ -266,7 +277,7 @@ export function fileMenu<S extends EditorSession>({
             },
           ]
         : []),
-      ...(includeEmail ? [unavailable<Context<S>>("file.email", "Email", "server")] : []),
+      ...(includeEmail ? [delivery("file.email", "Email", "sendByEmail")] : []),
       {
         id: "file.download",
         label: "Download",
