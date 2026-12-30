@@ -57,6 +57,7 @@ export interface DeviceProducer {
 /** A track that is received, and the way to give it up. */
 export interface DeviceConsumer {
   track: MediaStreamTrack;
+  level?(): number;
   held?(): boolean;
   close(): void;
 }
@@ -111,6 +112,7 @@ export type MediaPhase = "connecting" | "live" | "reconnecting" | "no_device" | 
 /** Why a track is not shown: this device lacks its codec, it is one video too many, or it could not be set up. */
 export type TrackProblem = "unsupported_codec" | "limit" | "failed";
 export interface RemoteTrack {
+  level?(): number;
   producer: ProducerView;
   track?: MediaStreamTrack;
   problem?: TrackProblem;
@@ -810,6 +812,7 @@ export function startCallMedia(options: CallMediaOptions): CallMedia {
             return {
               producer,
               ...(entry?.track && !entry.device?.held?.() ? { track: entry.track } : {}),
+              ...(entry?.device?.level && { level: entry.device.level }),
               ...(entry?.problem ? { problem: entry.problem } : {}),
             };
           }),

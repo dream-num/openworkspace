@@ -19,7 +19,7 @@ use ows_calls::local::{Choice, Control};
 use ows_ui::{
     Named, Paints, Route, Sides, Words, open,
     palette::Paint,
-    parts::{button, column, measured, row},
+    parts::{button, column, glyph, measured, row},
     pieces::{app_color, soft_tile},
 };
 
@@ -143,9 +143,12 @@ impl CallView {
             .detach();
             self.presented = Some(presented);
             self.panels = Some(panels);
-            let private = cx.new(|cx| Private::new(self.room.clone(), cx));
-            cx.observe(&private, |_, _, cx| cx.notify()).detach();
-            self.private = Some(private);
+            // A meeting has one text panel. Only a Chat call offers a personal microphone.
+            if !self.room.read(cx).is_meeting() {
+                let private = cx.new(|cx| Private::new(self.room.clone(), cx));
+                cx.observe(&private, |_, _, cx| cx.notify()).detach();
+                self.private = Some(private);
+            }
             window.focus(&self.focus, cx);
         }
         if matches!(stand, Stand::Over(_)) {
@@ -234,9 +237,37 @@ impl CallView {
             view.update(cx, |view, cx| view.show(panel, window, cx));
         };
         let escape = close.clone();
+        let targets: &[Panel] = match panel {
+            Panel::Info => &[Panel::Agenda, Panel::Sources],
+            Panel::People | Panel::Assistant => &[Panel::Host],
+            _ => &[],
+        };
+        let offered = panels.offered(cx);
+        let links: Vec<_> = targets
+            .iter()
+            .copied()
+            .filter(|target| offered.contains(target))
+            .map(|target| {
+                let (id, icon, label) = target.named(true);
+                let label = if panel == Panel::Assistant {
+                    "meet.bar.manageAssistant"
+                } else {
+                    label
+                };
+                button(id)
+                    .ghost()
+                    .icon(glyph(icon).size(px(18.)))
+                    .label(cx.text(label))
+                    .on_click(cx.listener(move |this, _, window, cx| this.show(target, window, cx)))
+                    .named(id)
+            })
+            .collect();
         Some(
             framed(icon, title, !over, close, cx)
-                .rounded(px(8.))
+                .rounded(px(20.))
+                .when(!links.is_empty(), |frame| {
+                    frame.child(row().px(px(12.)).gap(px(4.)).children(links))
+                })
                 .when(panel == Panel::Effects, |frame| {
                     frame.on_key_down(move |event, window, cx| {
                         if event.keystroke.key == "escape" {
@@ -273,6 +304,7 @@ impl CallView {
             .size_full()
             .bg(paint.page)
             .text_color(paint.on_surface)
+            .child(self.top(self.width, cx))
             .child(
                 row()
                     .relative()

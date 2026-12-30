@@ -26,14 +26,24 @@ fn decides(look: &str, language: Language) {
     tour.click("join");
     tour.wait(&format!("seen {}", grace.participant));
 
+    panel(&mut tour, "assistant");
+    tour.wait("the-question");
+    tour.shot("assistant");
     panel(&mut tour, "people");
     tour.click("add-people");
+    tour.wait("invite-call");
+    tour.wait("copy-link");
+    tour.shot("invite-methods");
+    tour.click("invite-call");
+    tour.click("invite-back");
+    tour.click("invite-email");
     tour.wait("invite-external");
     tour.click("external");
     tour.write("gardener@example.com");
     tour.click("invite-external");
     tour.wait("revoke gardener@example.com");
-    tour.pass(Duration::from_millis(400));
+    // The invitation must survive a timer tick and subsequent roster notifications.
+    tour.pass(Duration::from_millis(1200));
     tour.shot("invited");
     tour.click("revoke gardener@example.com");
     tour.pass(Duration::from_millis(400));
@@ -41,6 +51,8 @@ fn decides(look: &str, language: Language) {
         tour.click("confirm");
     }
     tour.wait_gone("revoke gardener@example.com");
+    tour.pass(Duration::from_millis(1200));
+    assert!(!tour.sees("revoke gardener@example.com"));
 
     // Everything is asked of the server, and what it then has is what counts.
     let reads = |tour: &mut Tour, what: &str, capability: &'static str, input: Value, to: Value| {

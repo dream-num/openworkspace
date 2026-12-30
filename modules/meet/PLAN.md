@@ -17,7 +17,7 @@ Needs: R1 (the contracts and the actions of `modules/rtc`), W4, W5; with R3 for 
 3. Hosts and co-hosts, and their controls through `rtc.participant.*`
 4. The interface that follows Google Meet, measured in [ui/meet.md](../../docs/ui/meet.md), and its phone part
 
-The [call layout test](../../tests/meet.spec.ts) covers the two-person self-view, three-person stage, People search and keyboard menu, panel hints, desktop resizing, phone controls, the participant count, private tools, the captions and translation menu, solo exit and the host's hang-up choices (RAT-33, RTC-012).
+The [media tests](../../tests/meet-media.spec.ts) cover two-person self-view, pinning, shared screens, thumbnail placement and the return to avatars when the last camera turns off. The [call layout test](../../tests/meet.spec.ts) covers the three-person audio stage, elapsed time, People search and keyboard menu, panel hints, desktop resizing, phone controls, the participant count, private tools, the captions and translation menu, solo exit and the host's hang-up choices (RAT-33, RTC-012).
 
 The phone lobby reports paused or ended preview tracks. Each device is opened independently, so switching cameras leaves the microphone alone. Browser coverage exercises ending and restarting a generated capture track, rotating a phone viewport, and returning from a frozen page to the same call endpoint. Physical device and live-media behavior remain part of RAT-34.
 
@@ -95,11 +95,11 @@ RTC stores each connected device's observed intervals in the same transaction as
 
 In People, the raised-hand queue uses one entry per admitted person. An admitted host or co-host can lower one observed hand or the displayed queue. A second device keeps the same person’s place.
 
-### Private spoken requests during a meeting
+### Meeting assistance and private requests in Chat calls
 
-Chrome passed the desktop flow with a synthetic regular employee, a real local mediasoup audio producer, Gemini transcription and DeepSeek Flash. After the employee enabled listening, naming their agent and asking for a private calendar event created one event at the requested UTC time and duration. The private agent conversation contained the spoken request and the calendar tool actions. Stopping listening kept the call microphone live. The name matcher and listening lifecycle are covered in [wake-name.test.ts](client/call/wake-name.test.ts).
+Assistant is the single in-call entry for written questions on Web and Desktop. Only an invited agent with room listening enabled takes spoken questions. In a cross-client rehearsal, Chrome and native Desktop shared one meeting, took turns asking questions and received the hosting agent’s spoken answers. See [meeting controls](../../docs/ui/meet.md#meeting-qa-and-room-listening).
 
-The repeatable [Chrome microphone drill](../../tests/verification/meet/wake-name.mts) uses the installed platform, Chrome, the pinned worker from `services/media` and a local model stand-in. From the workspace root, run `node --test tests/verification/meet/wake-name.mts` after installing the media service. It exercises an ordinary statement followed by an addressed calendar request, verifies the private thread and saved event, and checks that enabling and stopping recognition use the meeting's existing microphone. The desktop [control measurements](../../docs/ui/meet.md#personal-agent-on-the-meeting-microphone) record its size and placement.
+Chat calls retain private voice tasks. The [Chrome microphone drill](../../tests/verification/meet/wake-name.mts) uses the installed platform, the pinned worker from `services/media` and a local model stand-in. Run `node --test tests/verification/meet/wake-name.mts` after installing the media service. It checks the private thread and saved event and confirms that recognition uses the published microphone. [Wake-name tests](client/call/wake-name.test.ts) cover the name matcher and listening lifecycle.
 
 ## MA2: Hearing the room
 

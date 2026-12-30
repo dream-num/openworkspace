@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "只能在进行中的会议里呼叫成员。",
+  "rtc.invite.present": "该成员已在会中或正在等待加入。",
   "rtc.probe.invalid": "这不是 STUN 或 TURN 地址。",
   "rtc.probe.format": "请使用符合 RFC 7064/7065 的 STUN 或 TURN 地址（stun:、stuns:、turn: 或 turns:）。",
   "rtc.probe.host": "中继地址不能指向链路本地、云元数据或未指定地址。",

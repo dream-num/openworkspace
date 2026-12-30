@@ -43,6 +43,9 @@ impl CallView {
         let paint = cx.paint();
         let room = self.room.read(cx);
         let busy = room.translating;
+        let captions = room.captions_on;
+        let reason = room.captions_why.clone();
+        let disabled = reason.is_some() || room.captions_busy;
         let known = room.translation.as_ref();
         let language = known.and_then(|it| it.language.clone());
         let hears = known.is_some_and(|it| it.interpretation);
@@ -70,6 +73,18 @@ impl CallView {
         } else {
             choice_button("caption-language", &language, choices, chosen).into_any_element()
         };
+        let caption_label = cx.text(if captions {
+            "meet.captions.turnOff"
+        } else {
+            "meet.captions.turnOn"
+        });
+        let toggle = switch("captions", cx)
+            .checked(captions)
+            .disabled(disabled)
+            .accessibility_label(caption_label.clone())
+            .on_click(cx.listener(|view, _: &bool, _, cx| {
+                view.room.update(cx, super::Room::toggle_captions);
+            }));
         let name = cx.text("meet.translation.interpretation");
         let speaks = switch("interpretation", cx)
             .checked(hears)
@@ -106,6 +121,18 @@ impl CallView {
                         ),
                     ),
             )
+            .child(
+                row()
+                    .gap(px(8.))
+                    .child(symbol("closed_caption").size(px(18.)))
+                    .child(div().flex_1().says(caption_label))
+                    .child(div().relative().child(toggle).named(if captions {
+                        "captions on"
+                    } else {
+                        "captions off"
+                    })),
+            )
+            .children(reason.map(quiet))
             .child(
                 column()
                     .gap(px(6.))

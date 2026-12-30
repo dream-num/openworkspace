@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Bạn chỉ có thể gọi khi cuộc họp đang diễn ra.",
+  "rtc.invite.present": "Người này đã tham gia cuộc họp hoặc đang chờ vào.",
   "rtc.hearing.media": "Không gian làm việc này chưa có dịch vụ đa phương tiện. Không nghe được âm thanh cuộc gọi.",
   "rtc.hearing.transcription":
     "Phụ đề trực tiếp và tính năng nghe trong phòng cần mô-đun phiên âm. Không gian làm việc này chưa chạy mô-đun đó.",

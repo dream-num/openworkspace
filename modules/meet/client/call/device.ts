@@ -198,7 +198,15 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
             rtpParameters: consumer.rtpParameters as unknown as types.RtpParameters,
           });
           if (gallery && consumer.source === "screen") bufferScreen(made);
-          return { track: made.track, held: gallery?.(made, consumer.source), close: () => made.close() };
+          const receiver = made.rtpReceiver;
+          const level =
+            consumer.source === "microphone" && receiver?.getSynchronizationSources
+              ? () => {
+                  const source = receiver.getSynchronizationSources()[0];
+                  return source && performance.now() - source.timestamp < 500 ? (source.audioLevel ?? 0) : 0;
+                }
+              : undefined;
+          return { track: made.track, level, held: gallery?.(made, consumer.source), close: () => made.close() };
         },
         restartIce: restarter(transport),
         close: () => transport.close(),

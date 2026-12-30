@@ -7346,6 +7346,9 @@ export default {
     "ID cuộc gọi từ danh sách, thông báo cuộc gọi đến, sự kiện hoặc ứng dụng khởi tạo.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Người đã vào họp có thể chỉ lấy thành viên liên quan đến sân khấu, lượt giơ tay và yêu cầu tham gia có thể xem. Mặc định trả về toàn bộ danh sách.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID cuộc gọi từ danh sách, thông báo cuộc gọi đến, sự kiện hoặc ứng dụng khởi tạo.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID người dùng của thành viên.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID cuộc gọi từ danh sách, thông báo cuộc gọi đến, sự kiện hoặc ứng dụng khởi tạo.",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "Thiết bị sẽ rời cuộc gọi. Mặc định là mọi thiết bị của bạn.",

@@ -800,8 +800,6 @@
   "meet.info.length": "Durée maximale",
   "meet.info.link": "Lien de la réunion",
   "meet.info.most": "{minutes, plural, one {# minute} other {# minutes}}",
-  "meet.layout.grid": "Afficher tout le monde à la même taille",
-  "meet.layout.speaker": "Afficher en grand la personne qui parle",
   "meet.lobby.cameraStarts": "Démarrage de la caméra",
   "meet.lobby.elsewhere": "Vous participez à cet appel sur un autre appareil.",
   "meet.lobby.here": "Dans l’appel : {names}",

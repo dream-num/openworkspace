@@ -887,6 +887,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "rtc_call_get",
       "rtc_call_list",
       "rtc_call_ringing",
+      "rtc_call_invite",
       "rtc_call_join",
       "rtc_call_answer",
       "rtc_call_leave",

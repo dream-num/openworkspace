@@ -3,12 +3,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { ChevronDown, Link } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { GuestLink, GuestLinkMode } from "@open-workspace/core/call-management";
 import { useState } from "react";
 import type { MeetingView } from "./common";
 
-export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
+export function GuestLinkControls({ meeting, compact = false }: { meeting: MeetingView; compact?: boolean }) {
   const t = useT(),
     locale = useFormatLocale();
   const policy = meeting.guestLink;
@@ -73,13 +74,14 @@ export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
   }
 
   const replacing = active && active !== mode;
-  return (
+  const controls = (
     <section className="mv-link" aria-label={t("meet.visitor.title")}>
       {policy.available && (
         <>
           <label>
-            {t("meet.visitor.title")}
+            {!compact && t("meet.visitor.title")}
             <SelectControl
+              aria-label={t("meet.visitor.title")}
               value={mode}
               disabled={busy || confirming}
               onChange={(event) => {
@@ -162,5 +164,16 @@ export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
       )}
       {problem && <p role="alert">{problem}</p>}
     </section>
+  );
+  if (!compact) return controls;
+  return (
+    <details className="mp-guest-link">
+      <summary>
+        <Link size={18} />
+        {t("meet.visitor.title")}
+        <ChevronDown size={18} />
+      </summary>
+      {controls}
+    </details>
   );
 }

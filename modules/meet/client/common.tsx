@@ -83,12 +83,14 @@ export function Avatar({
   picture,
   size,
   floating,
+  showProfile = true,
 }: {
   id?: string;
   name: string;
   picture?: string;
   size: number;
   floating?: boolean;
+  showProfile?: boolean;
 }) {
   const className = floating ? "mc-float-initial" : "m-avatar";
   // A visitor's temporary seat has no directory profile. Keep the initial from their lobby preview.
@@ -108,7 +110,7 @@ export function Avatar({
       {[...name.trim()][0]?.toUpperCase() ?? "?"}
     </span>
   );
-  if (!member || floating) return avatar;
+  if (!member || floating || !showProfile) return avatar;
   return (
     <PersonName id={member} entry={{ name, picture }} label={name} defer>
       {avatar}

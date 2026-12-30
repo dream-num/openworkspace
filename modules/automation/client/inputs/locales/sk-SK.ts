@@ -7384,6 +7384,9 @@ export default {
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Prijatí účastníci môžu vyžiadať len ľudí súvisiacich s pódiom, zdvihnuté ruky a viditeľné žiadosti o vstup. Predvolene celý zoznam.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID používateľa člena.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

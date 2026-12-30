@@ -1681,6 +1681,8 @@ export default {
     "Finaliza la llamada para todos los participantes y detiene la transmisión de audio y vídeo.",
   "flows.actionDescription.rtc.call.get":
     "Lee los detalles de una llamada en la que participas o a la que te han invitado.",
+  "flows.actionDescription.rtc.call.invite":
+    "El anfitrión o coanfitrión llama a un miembro del espacio de trabajo para que se una a la reunión en curso. Si ya está sonando, se reutiliza la invitación. Al responder se aplican las reglas de admisión.",
   "flows.actionDescription.rtc.call.leave": "Sale de la llamada en uno de tus dispositivos o en todos.",
   "flows.actionDescription.rtc.call.list":
     "Enumera las llamadas en las que participaste o a las que te invitaron, de la más reciente a la más antigua.",

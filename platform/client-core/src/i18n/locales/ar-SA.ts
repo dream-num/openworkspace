@@ -1695,6 +1695,7 @@ export default {
   "workspace.capability.rtc.call.answer": "الرد على مكالمة",
   "workspace.capability.rtc.call.end": "إنهاء المكالمة",
   "workspace.capability.rtc.call.get": "عرض المكالمة",
+  "workspace.capability.rtc.call.invite": "الاتصال بعضو للانضمام إلى الاجتماع",
   "workspace.capability.rtc.call.join": "الانضمام إلى المكالمة",
   "workspace.capability.rtc.call.leave": "مغادرة المكالمة",
   "workspace.capability.rtc.call.list": "عرض قائمة المكالمات",

@@ -1013,6 +1013,8 @@ export default {
   "flows.actionDescription.region.residency.check": "在传输数据前检查目标区域是否符合组织的数据驻留政策。",
   "flows.actionDescription.rtc.call.end": "为所有参与人结束通话并停止音视频传输。",
   "flows.actionDescription.rtc.call.get": "读取本人参加或受邀加入的通话详情。",
+  "flows.actionDescription.rtc.call.invite":
+    "主持人或联席主持人可呼叫工作区成员加入当前会议。正在响铃时会沿用原邀请，接听后仍需遵守会议准入规则。",
   "flows.actionDescription.rtc.call.leave": "从一台设备或本人使用的所有设备退出通话。",
   "flows.actionDescription.rtc.call.list": "按时间从新到旧查看本人参加或收到邀请的通话。",
   "flows.actionDescription.rtc.call.ringing": "查询正在向本人响铃且尚未过期的通话邀请。",

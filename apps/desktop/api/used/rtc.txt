@@ -1,6 +1,7 @@
 rtc.call.answer
 rtc.call.end
 rtc.call.get
+rtc.call.invite
 rtc.call.join
 rtc.call.leave
 rtc.call.list

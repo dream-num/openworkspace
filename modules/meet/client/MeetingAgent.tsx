@@ -7,13 +7,12 @@ import { WorkspaceSearch } from "@open-workspace/client-core/knowledge";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ChevronDown, Mic, MicOff, Search } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
-import { listen } from "@open-workspace/client-core/voice";
-import { lectureFileTitle } from "@open-workspace/core/call-presentation";
 import { COPILOT_VOICE_USE } from "@open-workspace/core/voice";
 import type { VoiceState } from "@open-workspace/core/voice";
 import { useCallback, useLayoutEffect, useRef, useState, useId } from "react";
 import type { ComponentType } from "react";
 import { createPortal } from "react-dom";
+import { microphoneTurn } from "./call/microphone-turn";
 import { listenForWakeName } from "./call/wake-name";
 import { MeetingAgentReply } from "./MeetingAgentReply";
 import type { MeetingRun } from "./MeetingAgentReply";
@@ -25,7 +24,6 @@ interface Microphone {
   call: string;
   endpoint: string;
   track?: MediaStreamTrack;
-  onLectureFile?(title: string): void;
 }
 
 export function MeetingAgent(props: Microphone) {
@@ -42,7 +40,6 @@ function Listener({
   call,
   endpoint,
   track,
-  onLectureFile,
   identity,
   Mark,
 }: Microphone & { identity?: AppIdentity; Mark: ComponentType<AppMarkProps> }) {
@@ -59,10 +56,6 @@ function Listener({
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState<MeetingRun>();
-  const picker = useRef(onLectureFile);
-  useLayoutEffect(() => {
-    picker.current = onLectureFile;
-  });
   const latestTurn = useRef(0);
   const forget = useCallback(() => setSubmitted(undefined), []);
   const lease = useRef(0);
@@ -131,18 +124,12 @@ function Listener({
         name,
         now: Date.now,
         waiting: setWaiting,
-        capture: (events) => listen({ use: COPILOT_VOICE_USE, hints: [name] }, events, track),
+        capture: (events) => microphoneTurn(track, name, voice.maxSeconds, events),
         id: () => crypto.randomUUID(),
         async submit(utterance, prompt) {
           if (!active()) return;
           const turn = ++latestTurn.current;
           forget();
-          const title = lectureFileTitle(prompt);
-          if (title && picker.current) {
-            setSending(false);
-            picker.current(title);
-            return;
-          }
           setSending(true);
           const run = await callCapability<Pick<MeetingRun, "id" | "session">>("copilot.meeting.ask", {
             call,

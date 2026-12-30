@@ -7490,6 +7490,9 @@ export default {
     "ID звонка из списка, уведомления о входящем звонке, события или приложения, начавшего звонок.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Участники могут запросить только состав сцены, поднятые руки и видимые запросы на вход. По умолчанию возвращается полный список.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID звонка из списка, уведомления о входящем звонке, события или приложения, начавшего звонок.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID пользователя для участника.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID звонка из списка, уведомления о входящем звонке, события или приложения, начавшего звонок.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

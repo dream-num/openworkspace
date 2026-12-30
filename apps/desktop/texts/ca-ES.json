@@ -800,8 +800,6 @@
   "meet.info.length": "Durada màxima",
   "meet.info.link": "Enllaç de la reunió",
   "meet.info.most": "{minutes, plural, one {# minut} other {# minuts}}",
-  "meet.layout.grid": "Mostra tothom amb la mateixa mida",
-  "meet.layout.speaker": "Mostra en gran qui parla",
   "meet.lobby.cameraStarts": "S’està iniciant la càmera",
   "meet.lobby.elsewhere": "Ets en aquesta trucada en un altre dispositiu.",
   "meet.lobby.here": "A la trucada: {names}",

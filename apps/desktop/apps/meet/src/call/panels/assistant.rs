@@ -1,6 +1,6 @@
 //! The workspace's assistant beside the call: what was said so far in short, and answers from it.
 
-use super::{hosting::Hosting, nothing, who_reads};
+use super::{hosting::Hosting, who_reads};
 use crate::page::{cited::Cited, parts::trouble};
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement,
@@ -10,12 +10,14 @@ use gpui_component::{
     Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::meet::{AssistantAsk, AssistantAskInput, assistant_ask::Reply};
 use ows_ui::{
-    Calls, Named, Paints, Sides, When, Words,
+    Calls, Named, Paints, Route, Sides, When, Words, Workspace,
     markdown::markdown,
-    parts::{Waits, button, card, column, glyph, input, quiet, row},
+    open,
+    parts::{Waits, bare, button, card, column, glyph, icon_button, input, quiet, row, symbol},
 };
 
 /// What it does at one press. The answers are the person's alone.
@@ -31,7 +33,7 @@ const LONGEST: usize = 4000;
 pub struct Assistant {
     hosting: Entity<Hosting>,
     field: Entity<InputState>,
-    everyone: bool,
+    public_for: Option<String>,
     /// The newest first. They are kept as long as the call: nowhere else are they written down.
     replies: Vec<Reply>,
     /// What it was asked for and has not answered yet.
@@ -40,12 +42,25 @@ pub struct Assistant {
     _subscriptions: Vec<Subscription>,
 }
 
+/// A public answer is a choice for the current, uninterrupted appointment only.
+fn active_delegation(hosting: &Hosting) -> Option<&str> {
+    if !hosting.is_there() || hosting.is_held() {
+        return None;
+    }
+    Some(&hosting.delegation()?.id)
+}
+
 impl Assistant {
     pub fn new(hosting: Entity<Hosting>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("meet.assistant.askPlaceholder");
         let field = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let subscriptions = vec![
-            cx.observe(&hosting, |_, _, cx| cx.notify()),
+            cx.observe(&hosting, |this, hosting, cx| {
+                if this.public_for.as_deref() != active_delegation(hosting.read(cx)) {
+                    this.public_for = None;
+                }
+                cx.notify();
+            }),
             cx.subscribe_in(&field, window, |this, _, event, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
                     this.ask("ask", window, cx);
@@ -56,7 +71,7 @@ impl Assistant {
         Self {
             hosting,
             field,
-            everyone: false,
+            public_for: None,
             replies: vec![],
             asked: None,
             problem: None,
@@ -64,10 +79,9 @@ impl Assistant {
         }
     }
 
-    /// Whether an agent is there to say an answer to everyone.
-    fn may_tell(&self, cx: &gpui::App) -> bool {
-        let hosting = self.hosting.read(cx);
-        hosting.is_there() && !hosting.is_held()
+    fn tells_everyone(&self, cx: &gpui::App) -> bool {
+        self.public_for.is_some()
+            && self.public_for.as_deref() == active_delegation(self.hosting.read(cx))
     }
 
     fn ask(&mut self, mode: &'static str, window: &mut Window, cx: &mut Context<Self>) {
@@ -79,7 +93,7 @@ impl Assistant {
         let Some(call) = self.hosting.read(cx).call(cx) else {
             return;
         };
-        let tells = own && self.everyone && self.may_tell(cx);
+        let tells = own && self.tells_everyone(cx);
         let input = AssistantAskInput {
             call,
             mode: Some(mode.into()),
@@ -107,31 +121,51 @@ impl Assistant {
 
     fn asks(&self, cx: &mut Context<Self>) -> Div {
         let empty = self.field.read(cx).value().trim().is_empty();
-        let tells = self.may_tell(cx);
-        let why = (!tells).then(|| cx.text("meet.assistant.publicNeedsAgent"));
         let this = cx.entity();
-        let who = who_reads(
-            self.everyone && tells,
-            why.clone(),
-            move |everyone, _, cx| {
-                this.update(cx, |this, cx| {
-                    this.everyone = everyone;
-                    cx.notify();
-                });
-            },
-            cx,
-        );
-        let sends = button("ask-assistant")
-            .primary()
-            .label(cx.text("meet.sources.askSend"))
-            .loading(self.asked == Some("ask"))
-            .waits(empty || self.asked.is_some(), cx)
-            .on_click(cx.listener(|this, _, window, cx| this.ask("ask", window, cx)))
-            .named("ask-assistant");
+        let who = if let Some(id) = active_delegation(self.hosting.read(cx)) {
+            let id = id.to_owned();
+            let public = self.tells_everyone(cx);
+            who_reads(
+                public,
+                None,
+                move |everyone, _, cx| {
+                    this.update(cx, |this, cx| {
+                        this.public_for = everyone.then(|| id.clone());
+                        cx.notify();
+                    });
+                },
+                cx,
+            )
+            .named(if public {
+                "assistant-public"
+            } else {
+                "assistant-private"
+            })
+        } else {
+            row()
+                .gap(px(6.))
+                .child(symbol("lock").size(px(14.)))
+                .child(quiet(cx.text("meet.sources.scopePrivate"), cx))
+        };
+        let sends = icon_button(
+            "ask-assistant",
+            "arrow_upward",
+            cx.text("meet.sources.askSend"),
+        )
+        .primary()
+        .size(px(36.))
+        .rounded_full()
+        .loading(self.asked == Some("ask"))
+        .waits(empty || self.asked.is_some(), cx)
+        .on_click(cx.listener(|this, _, window, cx| this.ask("ask", window, cx)))
+        .named("ask-assistant");
         column()
-            .gap(px(8.))
+            .flex_none()
+            .p(px(16.))
+            .gap(px(10.))
+            .border_t_1()
+            .border_color(cx.paint().soft_line())
             .child(who)
-            .children(why.map(|why| quiet(why, cx)))
             .child(
                 row()
                     .gap(px(8.))
@@ -140,7 +174,11 @@ impl Assistant {
                             .relative()
                             .flex_1()
                             .min_w_0()
-                            .child(input(&self.field, cx))
+                            .child(
+                                input(&self.field, cx)
+                                    .rounded(px(18.))
+                                    .border_color(cx.paint().soft_line()),
+                            )
                             .named("the-question"),
                     )
                     .child(div().relative().flex_none().child(sends)),
@@ -192,9 +230,19 @@ impl Render for Assistant {
         let quick = QUICK.map(|(mode, icon)| {
             div().relative().child(
                 button(mode)
+                    .ghost()
+                    .w_full()
+                    .h(px(44.))
                     .rounded(px(12.))
+                    .justify_start()
                     .icon(glyph(icon).size(px(16.)))
                     .label(cx.text(&format!("meet.assistant.mode.{mode}")))
+                    .child(div().flex_1())
+                    .child(
+                        symbol("chevron_right")
+                            .size(px(16.))
+                            .text_color(cx.paint().on_surface_variant),
+                    )
                     .loading(self.asked == Some(mode))
                     .disabled(self.asked.is_some())
                     .on_click(cx.listener(move |this, _, window, cx| this.ask(mode, window, cx)))
@@ -202,18 +250,63 @@ impl Render for Assistant {
             )
         });
         let replies: Vec<_> = self.replies.iter().map(|it| self.draw(it, cx)).collect();
-        let none = replies
-            .is_empty()
-            .then(|| nothing(cx.text("meet.assistant.empty"), cx));
         let problem = self.problem.clone();
-        column()
-            .gap(px(16.))
-            .child(quiet(cx.text("meet.assistant.intro"), cx))
-            .child(row().flex_wrap().gap(px(8.)).children(quick))
-            .child(self.asks(cx))
+        let hosting = self.hosting.read(cx);
+        let member = hosting
+            .room
+            .read(cx)
+            .yourself()
+            .is_some_and(|own| own.role != "guest");
+        let search = (member && Workspace::of(cx).has("copilot")).then(|| {
+            bare(button("private-search"), cx)
+                .rounded_full()
+                .icon(glyph("search").size(px(18.)))
+                .label(cx.text("meet.assistant.search"))
+                .on_click(|_, window, cx| open(Route::of(["copilot", "search"]), window, cx))
+                .named("private-search")
+        });
+        let hearing = hosting
+            .delegation()
+            .filter(|_| hosting.listens() && !hosting.is_held());
+        let (icon, intro) = match hearing {
+            Some(given) => (
+                "mic",
+                cx.text_with(
+                    "meet.agent.roomActive",
+                    &[("name", (&given.agent.name).into())],
+                ),
+            ),
+            None => ("info", cx.text("meet.assistant.intro")),
+        };
+        let paint = cx.paint();
+        let hint = row()
+            .items_start()
+            .gap(px(8.))
+            .p(px(12.))
+            .rounded(px(14.))
+            .bg(paint.surface_container)
+            .child(symbol(icon).size(px(18.)).text_color(paint.primary))
+            .child(quiet(intro, cx).flex_1().min_w_0());
+        let body = column()
+            .px(px(16.))
+            .pb(px(16.))
+            .gap(px(12.))
+            .child(hint)
             .children(problem.map(|problem| trouble(problem, cx)))
-            .children(none)
             .children(replies)
-            .text_color(cx.paint().on_surface)
+            .child(column().children(quick))
+            .children(search.map(|button| {
+                row()
+                    .relative()
+                    .border_t_1()
+                    .border_color(paint.soft_line())
+                    .pt(px(8.))
+                    .child(button)
+            }));
+        column()
+            .size_full()
+            .text_color(paint.on_surface)
+            .child(div().flex_1().min_h_0().overflow_y_scrollbar().child(body))
+            .child(self.asks(cx))
     }
 }

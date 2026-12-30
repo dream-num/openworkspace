@@ -56,7 +56,7 @@ pub struct After {
 impl EventEmitter<Chosen> for After {}
 
 /// What a conversation is called. A direct one has the names of its people.
-fn name_of(conversation: &Conversation, cx: &App) -> SharedString {
+pub(crate) fn name_of(conversation: &Conversation, cx: &App) -> SharedString {
     if let Some(name) = conversation.name.as_ref().filter(|name| !name.is_empty()) {
         return name.clone().into();
     }

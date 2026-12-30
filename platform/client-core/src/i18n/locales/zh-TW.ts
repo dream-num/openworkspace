@@ -1693,6 +1693,7 @@ export default {
   "workspace.capability.rtc.call.answer": "接聽來電",
   "workspace.capability.rtc.call.end": "結束通話",
   "workspace.capability.rtc.call.get": "查看通話",
+  "workspace.capability.rtc.call.invite": "呼叫成員加入會議",
   "workspace.capability.rtc.call.join": "加入通話",
   "workspace.capability.rtc.call.leave": "離開通話",
   "workspace.capability.rtc.call.list": "列出通話",

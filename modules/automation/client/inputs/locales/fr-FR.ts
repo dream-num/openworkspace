@@ -7743,6 +7743,9 @@ export default {
     "ID de l’appel dans la liste, la notification d’appel entrant, un événement ou l’application d’origine.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Les participants admis peuvent limiter la liste aux personnes liées à la scène, aux mains levées et aux demandes d’accès visibles. Liste complète par défaut.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID de l’appel dans la liste, la notification d’appel entrant, un événement ou l’application d’origine.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID utilisateur du membre.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID de l’appel dans la liste, la notification d’appel entrant, un événement ou l’application d’origine.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

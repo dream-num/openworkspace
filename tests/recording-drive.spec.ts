@@ -72,7 +72,7 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     // Hedy starts capture. Ada joins after it starts, with an independent microphone and camera.
     await shareTestTab(host);
     await joinWithMicrophone(host, meeting.code);
-    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    await host.locator(".mc-bar-start").getByRole("button", { name: "AI meeting notes", exact: true }).click();
     const panel = host.getByRole("complementary", { name: "AI meeting notes" });
     await expect(panel).toContainText("the recording goes to the meeting organizer's Drive, in Meet Recordings");
     await panel.getByRole("button", { name: "Start AI meeting notes" }).click();
@@ -256,7 +256,7 @@ test("a recording started while its meeting's Calendar event is on is attached t
     });
 
     await joinWithMicrophone(host, meeting.code);
-    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    await host.locator(".mc-bar-start").getByRole("button", { name: "AI meeting notes", exact: true }).click();
     const panel = host.getByRole("complementary", { name: "AI meeting notes" });
     await panel.getByRole("button", { name: "Start AI meeting notes" }).click();
     await host

@@ -1695,6 +1695,7 @@ export default {
   "workspace.capability.rtc.call.answer": "전화 받기",
   "workspace.capability.rtc.call.end": "통화 종료",
   "workspace.capability.rtc.call.get": "통화 보기",
+  "workspace.capability.rtc.call.invite": "구성원을 회의로 호출",
   "workspace.capability.rtc.call.join": "통화 참여",
   "workspace.capability.rtc.call.leave": "통화 나가기",
   "workspace.capability.rtc.call.list": "통화 목록 보기",

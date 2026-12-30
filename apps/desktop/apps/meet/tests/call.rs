@@ -195,6 +195,8 @@ fn meet(look: &str, language: Language) {
     tour.pass(Duration::from_millis(1200));
     assert_eq!(heard(), []);
 
+    tour.click("people");
+    tour.wait("host");
     tour.click("host");
     tour.click("lock off");
     tour.wait("lock on");
@@ -211,6 +213,16 @@ fn meet(look: &str, language: Language) {
     tour.wait(&format!("screen {}", grace.participant));
     tour.pass(Duration::from_millis(2500));
     tour.shot("screen");
+    tour.click("layout");
+    tour.wait("layout-spotlight");
+    assert!(!tour.sees("layout-grid"));
+    tour.click("layout-spotlight");
+    tour.wait_gone(&seen);
+    tour.shot("screen-only");
+    tour.click("layout");
+    tour.click("layout-filmstrip");
+    tour.wait(&seen);
+    tour.shot("screen-strip");
     grace.call.stop_sharing();
     tour.wait_gone(&format!("screen {}", grace.participant));
 
@@ -244,15 +256,39 @@ fn meet(look: &str, language: Language) {
     tour.pass(Duration::from_millis(300));
     tour.shot("more-silent");
     tour.click("more sounds");
-    tour.click("more");
-    tour.click("more layout");
+    tour.click("layout");
+    tour.wait("layout-speaker");
+    tour.shot("layouts");
+    tour.click("layout-speaker");
     tour.pass(Duration::from_millis(600));
     tour.shot("speaker");
+    tour.click(&seen);
+    tour.shot("pinned");
+    tour.click("layout");
+    tour.click("layout-grid");
+    tour.shot("two-equal-tiles");
+    tour.click("layout");
+    tour.click("layout-filmstrip");
+    tour.shot("filmstrip");
+    tour.click("layout");
+    tour.click("layout-spotlight");
+    tour.shot("spotlight");
+    tour.click("layout");
+    tour.click("layout-auto");
 
     // Whoever has no camera on is a face.
     grace.call.toggle(Control::Camera);
     tour.wait(&face);
     tour.shot("camera-off");
+    tour.click("camera on");
+    tour.wait("camera off");
+    tour.wait("audio-only");
+    tour.wait_gone("layout");
+    tour.wait("elapsed");
+    tour.wait("connection");
+    tour.shot("audio-only");
+    tour.click("camera off");
+    tour.wait("layout");
     grace.call.toggle(Control::Camera);
     tour.wait(&seen);
 
@@ -577,6 +613,35 @@ fn end_for_all(tour: &mut Tour) {
     tour.click("end-for-all");
 }
 
+/// A ringing invitation to an existing meeting keeps its participants and meeting controls.
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn answering_a_meeting_invitation() {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let grace = place.api("grace");
+    let (code, _) = meeting(&grace, "Weekly review", "open");
+    let host = Other::joins(grace, &code, &[Control::Camera], false);
+    let session: Value = place.api("ada").get("/workspace-api/session").unwrap();
+    let mut tour = place.tour(
+        "meeting-invitation",
+        "google:light",
+        Language::Chinese,
+        SIZE,
+    );
+    host.asks(
+        "rtc.call.invite",
+        json!({ "call": host.id, "user": session["principal"]["user"]["id"] }),
+    );
+    tour.click("accept");
+    tour.wait(&format!("seen {}", host.participant));
+    activities::panel(&mut tour, "agenda");
+    tour.shot("answered");
+    host.asks("rtc.call.end", json!({ "call": host.id }));
+    tour.wait("over meet.ended.ended");
+}
+
 /// Somebody rings while the person works on something else.
 #[test]
 #[ignore = "needs a workspace with a media service"]
@@ -746,10 +811,19 @@ fn a_narrow_window() {
     tour.wait(&format!("seen {}", grace.participant));
     tour.pass(Duration::from_millis(900));
     tour.shot("call");
+    tour.click("choose-language");
+    tour.wait("languages");
+    tour.shot("languages");
+    tour.click("close-languages");
+    tour.click("layout");
+    tour.wait("layout-grid");
+    tour.shot("layouts");
+    tour.click("layout-grid");
     tour.click("more");
     tour.pass(Duration::from_millis(300));
     tour.shot("more");
-    tour.click("more people");
+    tour.keys("escape");
+    tour.click("people");
     tour.wait("close-panel");
     tour.shot("people");
     tour.click("close-panel");

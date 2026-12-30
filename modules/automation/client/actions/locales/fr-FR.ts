@@ -1701,6 +1701,8 @@ export default {
   "flows.actionDescription.rtc.call.end":
     "Met fin à l’appel pour tous les participants et arrête la transmission audio et vidéo.",
   "flows.actionDescription.rtc.call.get": "Lit les détails d’un appel auquel vous participez ou avez été invité.",
+  "flows.actionDescription.rtc.call.invite":
+    "L’hôte ou le co-hôte appelle un membre de l’espace de travail pour rejoindre la réunion en cours. Si le téléphone sonne déjà, l’invitation existante est réutilisée. Les règles d’admission restent en vigueur.",
   "flows.actionDescription.rtc.call.leave": "Quitte l’appel sur un seul de vos appareils ou sur tous.",
   "flows.actionDescription.rtc.call.list":
     "Liste les appels auxquels vous avez participé ou été invité, du plus récent au plus ancien.",

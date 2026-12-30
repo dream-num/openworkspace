@@ -8,6 +8,7 @@ import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator, skipStarterPack, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
@@ -429,7 +430,7 @@ test("the host can cancel scheduled capture when the notes services are unavaila
       meeting: meeting.id,
       autoCapture: { notes: true, notesAudio: true },
     });
-    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(page, "Host controls");
     await expect(page.getByText("Audio recording is scheduled. AI meeting notes are unavailable.")).toBeVisible();
     await expect(page.getByTestId("autocapture-notes")).toHaveCount(0);
     await cancel.click();

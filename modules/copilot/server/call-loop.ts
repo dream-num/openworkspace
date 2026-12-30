@@ -49,6 +49,7 @@ import { decideTurn, lectureQuestion, parseSpokenHostCommand, SpeakingTracker } 
 import { roleSkillBlock } from "./prompt.ts";
 import { copilotMessages } from "./run-messages.ts";
 import type { createRuns } from "./runs.ts";
+import { spokenAnswer } from "./shared-place.ts";
 import type { CallPerson, Heard } from "./shared-place.ts";
 import { spokenReplyStream } from "./spoken-reply.ts";
 import type { Work } from "./work.ts";
@@ -1089,7 +1090,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
                 : {}),
               systemExtra: [
                 spokenReply,
-                "Answer the current speaker's last question directly. Use earlier turns only as context. For a simple question, give one short sentence, then stop.",
+                spokenAnswer,
                 "When answering from a source returned by the sources tool, briefly name its title in a few words.",
                 "Never fabricate any organization figure, date or decision from general knowledge; when no source answers, say you do not know and offer to note the question as open for the minutes.",
                 GENERAL_KNOWLEDGE,

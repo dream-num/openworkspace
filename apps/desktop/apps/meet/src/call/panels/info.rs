@@ -3,7 +3,7 @@
 use super::super::Room;
 use crate::page::files::FileCards;
 use gpui::{
-    AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement, Render,
+    App, AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement, Render,
     SharedString, Styled, Subscription, Window, div, px,
 };
 use ows_api::meet::{FileList, FileListInput};
@@ -50,12 +50,7 @@ impl Info {
         let room = self.room.read(cx);
         let paint = cx.paint();
         let meeting = room.meeting.ready()?;
-        // A workspace that was not told its own address answers with the part after it.
-        let link = if meeting.link.contains("://") {
-            meeting.link.clone()
-        } else {
-            format!("{}/{}", Workspace::of(cx).api.address(), meeting.link)
-        };
+        let link = meeting_link(&meeting.link, cx);
         let host: SharedString = meeting.host.name.clone().unwrap_or_default().into();
         let code = meeting.code.clone();
         let call = room.roster.as_ref().map(|it| &it.call);
@@ -64,15 +59,7 @@ impl Info {
             let text = cx.text_with("meet.info.most", &[("minutes", most.into())]);
             field(cx.text("meet.info.length"), div().says(text), cx)
         });
-        let copied = link.clone();
-        let copies = button("copy-link")
-            .icon(glyph("content_copy").size(px(18.)))
-            .label(cx.text("meet.info.copy"))
-            .on_click(move |_, window, cx| {
-                cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
-                toast(cx.text("meet.info.copied"), window, cx);
-            })
-            .named("copy-link");
+        let copies = copy_link(link.clone(), cx);
         let link = div().text_color(paint.primary).says(link);
         Some(
             column()
@@ -96,4 +83,24 @@ impl Render for Info {
             .children(plain.then(|| quiet(cx.text("meet.info.call"), cx)))
             .child(self.files.clone())
     }
+}
+
+/// The configured workspace may return a relative meeting link.
+pub(super) fn meeting_link(link: &str, cx: &App) -> String {
+    if link.contains("://") {
+        link.to_owned()
+    } else {
+        format!("{}/{}", Workspace::of(cx).api.address(), link)
+    }
+}
+
+pub(super) fn copy_link(copied: String, cx: &App) -> gpui_component::button::Button {
+    button("copy-link")
+        .icon(glyph("content_copy").size(px(18.)))
+        .label(cx.text("meet.info.copy"))
+        .on_click(move |_, window, cx| {
+            cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
+            toast(cx.text("meet.info.copied"), window, cx);
+        })
+        .named("copy-link")
 }

@@ -1699,6 +1699,7 @@ export default {
   "workspace.capability.rtc.call.answer": "着信に応答",
   "workspace.capability.rtc.call.end": "通話を終了",
   "workspace.capability.rtc.call.get": "通話を表示",
+  "workspace.capability.rtc.call.invite": "メンバーを会議に呼び出す",
   "workspace.capability.rtc.call.join": "通話に参加",
   "workspace.capability.rtc.call.leave": "通話から退出",
   "workspace.capability.rtc.call.list": "通話を一覧表示",

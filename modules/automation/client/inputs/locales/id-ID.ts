@@ -7437,6 +7437,9 @@ export default {
     "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "Peserta yang sudah masuk dapat meminta hanya anggota terkait panggung, angkat tangan, dan permintaan masuk yang terlihat. Defaultnya daftar lengkap.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID pengguna anggota.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

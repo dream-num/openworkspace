@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 
 /*
  * Host controls by the appointed agent in the browser UI (MA8; docs/requirements-agent-host.md: AGH-170 to AGH-176,
@@ -107,7 +108,7 @@ test("agent host controls UI: guest waiting-room confirmation, attribution notic
     // Host joins and appoints Mochi in Host controls.
     await host.goto(meetingUrl);
     await host.getByRole("button", { name: "Join now" }).click();
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(host, "Host controls");
     const controls = host.locator(".mh-controls");
     await controls.getByRole("button", { name: "Let my agent host" }).click();
     const tile = host.locator('[data-kind="agent"][data-testid="tile"]');
@@ -127,8 +128,8 @@ test("agent host controls UI: guest waiting-room confirmation, attribution notic
       value: "never",
       expectedVersion: 0,
     });
-    await host.getByRole("button", { name: "Host controls" }).click();
-    await host.getByRole("button", { name: "Host controls" }).click();
+    await toggleMeetingPanel(host, "Host controls");
+    await toggleMeetingPanel(host, "Host controls");
     await expect(controls.getByLabel("Remove a participant")).toBeDisabled({ timeout: 10_000 });
     await expect(controls.getByLabel("Remove a participant")).toHaveValue("never");
 

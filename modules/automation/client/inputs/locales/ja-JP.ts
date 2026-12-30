@@ -7193,6 +7193,8 @@ export default {
   "flows.actionInput.rtc.call.get.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.call.get.stage.hint":
     "参加者はステージ関連のメンバー、挙手、閲覧可能な参加リクエストだけを取得できます。既定は全員の一覧です。",
+  "flows.actionInput.rtc.call.invite.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
+  "flows.actionInput.rtc.call.invite.user.hint": "メンバーのユーザー ID。",
   "flows.actionInput.rtc.call.leave.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "通話から退出する端末。既定は自分の全端末です。",
   "flows.actionInput.rtc.call.leave.endpoint.label": "通話から退出するデバイス",

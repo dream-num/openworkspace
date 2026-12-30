@@ -800,8 +800,6 @@
   "meet.info.length": "أقصى مدة",
   "meet.info.link": "رابط الاجتماع",
   "meet.info.most": "{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
-  "meet.layout.grid": "عرض الجميع بالحجم نفسه",
-  "meet.layout.speaker": "عرض المتحدّث بحجم كبير",
   "meet.lobby.cameraStarts": "جارٍ تشغيل الكاميرا",
   "meet.lobby.elsewhere": "أنت في هذه المكالمة على جهاز آخر.",
   "meet.lobby.here": "في المكالمة: {names}",

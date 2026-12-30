@@ -11,6 +11,7 @@ mod files;
 mod host;
 mod hosting;
 mod info;
+mod invite;
 mod memory;
 mod people;
 mod polls;
@@ -34,12 +35,13 @@ use gpui::{
     AnyElement, AnyView, App, AppContext, Context, Div, Entity, Focusable, SharedString,
     Subscription, Task, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
+use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Sides, Words,
     parts::{
         HEAD, Worded, chip, column, glyph, heading, icon_button, large, quiet, row, small_button,
+        tonal,
     },
     tip::Tip,
 };
@@ -65,11 +67,6 @@ pub enum Panel {
 }
 
 impl Panel {
-    /// Whether it is about the meeting rather than about its people. The two stand at the two ends of the bar.
-    pub fn helps(self) -> bool {
-        matches!(self, Self::Assistant | Self::Agenda | Self::Sources)
-    }
-
     /// Its name in menus and for a tour, its icon, and its title.
     pub fn named(self, meeting: bool) -> (&'static str, &'static str, &'static str) {
         match self {
@@ -170,14 +167,14 @@ impl Panels {
             .update(cx, |chat, cx| chat.open(reads, window, cx));
     }
 
-    /// What the open panel shows. The messages and the people keep their place by themselves, and all else scrolls.
+    /// What the open panel shows. Some panels manage their own scrolling so their controls stay put.
     pub fn body(&self) -> Option<AnyElement> {
         let (panel, view) = self.open.as_ref()?;
         // Every panel is a place of its own: one does not open as far down as the last one was scrolled.
         let place = div().id(("panel", *panel as usize)).size_full();
         let body = div().size_full();
         Some(match panel {
-            Panel::Chat | Panel::People | Panel::Effects => {
+            Panel::Assistant | Panel::Chat | Panel::People | Panel::Effects => {
                 place.child(view.clone()).into_any_element()
             }
             _ => {
@@ -225,11 +222,11 @@ pub fn framed(
         .pe(px(12.))
         .justify_between()
         .border_b_1()
-        .border_color(paint.outline_variant)
+        .border_color(paint.soft_line())
         .child(
             row()
                 .gap(px(8.))
-                .child(large(icon).size(px(22.)))
+                .child(large(icon).size(px(20.)).text_color(paint.primary))
                 .child(heading(cx.text(title))),
         )
         .child(div().relative().child(close));
@@ -244,7 +241,7 @@ pub fn framed(
             }
         })
         .overflow_hidden()
-        .bg(paint.card)
+        .bg(paint.surface)
         .text_color(paint.on_surface)
         .child(head)
 }
@@ -322,22 +319,33 @@ fn who_reads(
     cx: &App,
 ) -> Div {
     let choices = [
-        (true, "group", "meet.sources.scopePublic", "to-everyone"),
         (false, "lock", "meet.sources.scopePrivate", "to-me"),
+        (true, "group", "meet.sources.scopePublic", "to-everyone"),
     ];
     let choices = choices.map(|(to, icon, text, id)| {
         let chosen = chosen.clone();
-        let button = small_button(id)
+        let button = if everyone == to {
+            tonal(small_button(id), cx)
+        } else {
+            small_button(id).ghost()
+        };
+        let button = button
+            .w_full()
+            .rounded_full()
+            .px(px(6.))
             .icon(glyph(icon).size(px(16.)))
             .worded(cx.text(text))
-            .selected(everyone == to)
             .disabled(to && why.is_some())
             .on_click(move |_, window, cx| chosen(to, window, cx));
         let button = match why.clone().filter(|_| to) {
             Some(why) => button.tip(why),
             None => button,
         };
-        div().relative().child(button.named(id))
+        div().relative().flex_1().min_w_0().child(button.named(id))
     });
-    row().flex_wrap().gap(px(8.)).children(choices)
+    row()
+        .p(px(3.))
+        .rounded_full()
+        .bg(cx.paint().surface_container)
+        .children(choices)
 }

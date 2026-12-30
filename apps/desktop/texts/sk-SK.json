@@ -800,8 +800,6 @@
   "meet.info.length": "Najdlhšie trvanie",
   "meet.info.link": "Odkaz na stretnutie",
   "meet.info.most": "{minutes, plural, one {# minúta} few {# minúty} other {# minút}}",
-  "meet.layout.grid": "Zobraziť všetkých v rovnakej veľkosti",
-  "meet.layout.speaker": "Zobraziť hovoriacu osobu vo veľkom",
   "meet.lobby.cameraStarts": "Kamera sa spúšťa",
   "meet.lobby.elsewhere": "V tomto hovore ste v inom zariadení.",
   "meet.lobby.here": "V hovore: {names}",

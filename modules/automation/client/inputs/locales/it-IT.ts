@@ -7714,6 +7714,9 @@ export default {
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.call.get.stage.hint":
     "I partecipanti ammessi possono richiedere solo persone legate al palco, mani alzate e richieste di accesso visibili. Di norma l’elenco è completo.",
+  "flows.actionInput.rtc.call.invite.call.hint":
+    "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID utente del membro.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":

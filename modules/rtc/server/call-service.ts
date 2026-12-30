@@ -33,6 +33,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { MemberDisplayInfo, Memberships } from "@open-workspace/server-core/memberships";
 import { putTimedEndpoint } from "./attendance.ts";
 import type { CallRecord, EndpointRecord, InvitationRecord, ParticipantRecord, RtcRepository } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 const hidden = () => new WorkspaceError("not_found", "This call is unavailable to you.");
 const conflict = (message: string) => new WorkspaceError("conflict", message);
@@ -213,6 +214,7 @@ export interface RtcCallService extends Calls {
   snapshot(ctx: ExecutionContext, id: string, stage?: boolean): Promise<Omit<CallSnapshot, "producers">>;
   leave(ctx: ExecutionContext, id: string, endpoint?: string): Promise<CallView>;
   end(ctx: ExecutionContext, id: string): Promise<CallView>;
+  invite(ctx: ExecutionContext, id: string, user: string): Promise<InvitationView>;
   hand(ctx: ExecutionContext, id: string, raised: boolean): Promise<ParticipantView>;
   lowerHands(ctx: ExecutionContext, id: string, hands: RaisedHand[]): Promise<{ lowered: number }>;
   admit(ctx: ExecutionContext, id: string, participant: string, admit: boolean): Promise<ParticipantView>;
@@ -540,36 +542,52 @@ export function createCallService(
           revision: 1,
         });
       }
-      for (const user of ids) {
-        const expiresAt = at + CALL_DEFAULTS.ringSeconds * 1000;
-        await store.putInvitation({
-          workspace: ctx.workspace,
-          call: id,
-          invitee: user,
-          inviteeName: people.get(user)!,
-          invitedBy: ctx.actor.id,
-          state: "offered",
-          offeredAt: at,
-          expiresAt,
-          revision: 1,
-        });
-        await store.putParticipant({
-          id: randomUUID(),
-          workspace: ctx.workspace,
-          call: id,
-          user,
-          name: people.get(user)!,
-          role: "participant",
-          admission: "invited",
-          source: "call.invitation",
-          reason: "Invited to the call",
-          stopped: stopped(),
-          revision: 1,
-        });
-        await emit(ctx, "rtc.invitation.offered", id, { invitee: user, expiresAt });
-      }
+      for (const user of ids) await offer(store, ctx, id, user, people.get(user)!, at);
       return callView(candidate);
     });
+  }
+
+  async function offer(
+    store: RtcRepository,
+    ctx: ExecutionContext,
+    call: string,
+    user: string,
+    name: string,
+    at: number,
+    previous?: InvitationRecord,
+    seat?: ParticipantRecord,
+  ) {
+    const expiresAt = at + CALL_DEFAULTS.ringSeconds * 1000;
+    const invitation: InvitationRecord = {
+      workspace: ctx.workspace,
+      call,
+      invitee: user,
+      inviteeName: name,
+      invitedBy: ctx.actor.id,
+      state: "offered",
+      offeredAt: at,
+      expiresAt,
+      revision: (previous?.revision ?? 0) + 1,
+    };
+    await store.putInvitation(invitation);
+    // Keep an existing seat's moderation history and restrictions. Admission is checked again on answer.
+    if (!seat) {
+      await store.putParticipant({
+        id: randomUUID(),
+        workspace: ctx.workspace,
+        call,
+        user,
+        name,
+        role: "participant",
+        admission: "invited",
+        source: "call.invitation",
+        reason: "Invited to the call",
+        stopped: stopped(),
+        revision: 1,
+      });
+    }
+    await emit(ctx, "rtc.invitation.offered", call, { invitee: user, expiresAt });
+    return invitationView(invitation);
   }
 
   async function checkMeetingCapacity(
@@ -677,7 +695,10 @@ export function createCallService(
       old?.admission === "removed" ||
       old?.admission === "denied" ||
       (decision.outcome === "wait" && old?.admission !== "admitted") ||
-      (c.policy.locked && !hosts(role) && old?.admission !== "admitted" && old?.admission !== "invited");
+      (c.policy.locked &&
+        !hosts(role) &&
+        old?.admission !== "admitted" &&
+        (c.mode === "meeting" || old?.admission !== "invited"));
     const at = now(),
       admission = waiting ? "waiting" : "admitted";
     const p: ParticipantRecord = {
@@ -697,8 +718,8 @@ export function createCallService(
     };
     await store.putParticipant(p);
     const endpoint = waiting ? undefined : await takeSeat(store, ctx, c, p, options);
-    if (endpoint && invite?.state === "offered" && invite.expiresAt > at)
-      await closeInvitation(store, ctx, invite, "accepted", endpoint.id);
+    if ((endpoint || (waiting && c.mode === "meeting")) && invite?.state === "offered" && invite.expiresAt > at)
+      await closeInvitation(store, ctx, invite, "accepted", endpoint?.id);
     if (old?.admission !== admission)
       await emit(ctx, waiting ? "rtc.participant.waiting" : "rtc.participant.admitted", c.id, {
         participant: p.id,
@@ -944,6 +965,37 @@ export function createCallService(
         await store.putCall(changed);
         await emit(ctx, "rtc.call.changed", id, { policyRevision: changed.policyRevision });
       }),
+    invite: async (ctx, id, user) => {
+      const t = await texts(ctx);
+      return repository.atomically(ctx.workspace, async (store) => {
+        const c = await host(store, ctx, id);
+        if (c.mode !== "meeting" || c.originType !== "meet.meeting" || c.state !== "active")
+          throw conflict(t("rtc.invite.meeting"));
+        const seat = await store.participantOf(ctx.workspace, id, user);
+        if (seat?.kind === "agent" || seat?.admission === "denied" || seat?.admission === "removed") throw hidden();
+        if (seat?.admission === "admitted" || seat?.admission === "waiting") throw conflict(t("rtc.invite.present"));
+        const member = await store.readRules(async () =>
+          (await directory.of(user)).find((w) => w.id === ctx.workspace),
+        );
+        if (!member) throw hidden();
+        const [person] = await store.readRules(() => directory.people(ctx.workspace, [user]));
+        if (!person) throw hidden();
+        const target: ExecutionContext = {
+          workspace: ctx.workspace,
+          actor: { id: user, name: person.name, kind: "person" },
+          role: member.role,
+          requestId: ctx.requestId,
+          channel: "page",
+          scopes: [],
+        };
+        if ((await decide(store, target, c, seat?.admission ?? "invited")).outcome === "deny") throw hidden();
+        const previous = (await store.invitations(ctx.workspace, id)).find((item) => item.invitee === user);
+        const at = now();
+        if (previous?.state === "offered" && previous.expiresAt > at) return invitationView(previous);
+        await store.putCall({ ...c, revision: c.revision + 1 });
+        return offer(store, ctx, id, user, person.name, at, previous, seat);
+      });
+    },
     hand: (ctx, id, raised) =>
       repository.atomically(ctx.workspace, async (store) => {
         const { c, p } = await current(store, ctx, id);
