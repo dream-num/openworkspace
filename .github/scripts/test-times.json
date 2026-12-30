@@ -529,6 +529,7 @@
     "tests/__tests__/workbench-desk.spec.ts": 67,
     "tests/__tests__/workbench-widgets.spec.ts": 24,
     "tests/__tests__/workspace-navigation.spec.ts": 21,
+    "tests/__tests__/workspace-search.spec.ts": 25,
     "tests/accessibility.spec.ts": 75,
     "tests/account-pill.spec.ts": 19,
     "tests/accounts.spec.ts": 10,
@@ -838,7 +839,6 @@
     "tests/workspace-address.spec.ts": 11,
     "tests/workspace-agent.spec.ts": 10,
     "tests/workspace-mail.spec.ts": 12,
-    "tests/workspace-search.spec.ts": 25,
     "tests/worktree.spec.ts": 7
   }
 }

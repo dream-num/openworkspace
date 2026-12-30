@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { offerCapabilities, startEmpty, tool } from "./support/workspace";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { offerCapabilities, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -43,6 +43,12 @@ test("An indexed folder opens in Drive and retrying Ask keeps the same evidence"
   await expect(note).toHaveValue("Missing source");
   await page.keyboard.press("Escape");
   await expect(note).toHaveCount(0);
+  // Dismissing the draft must leave a fresh, unedited menu dismissible by an outside click.
+  await report.getByRole("button").click();
+  const problem = report.getByRole("button", { name: "Report a problem" });
+  await expect(problem).toBeVisible();
+  await page.mouse.click(8, 8);
+  await expect(problem).toHaveCount(0);
   const attempts: unknown[] = [];
   await page.route("**/capabilities/knowledge.answer", (route) => {
     attempts.push(route.request().postDataJSON());
@@ -57,6 +63,8 @@ test("An indexed folder opens in Drive and retrying Ask keeps the same evidence"
     evidence: [{ id: expect.any(String), revision: expect.any(String) }],
   });
   expect(attempts[1]).toEqual(attempts[0]);
+  // Drive checks the same capabilities on entry. Finish the search handlers before leaving.
+  await page.unrouteAll({ behavior: "wait" });
   await recording.click();
   await expect(page).toHaveURL(new RegExp("#/folder/" + folder.id + "$"));
   await expect(page.getByText("Friday", { exact: true }).first()).toBeVisible();
