@@ -1054,7 +1054,7 @@ impl Render for WebPage {
                 page.flex().flex_col().child(
                     parts::row()
                         .flex_none()
-                        .justify_end()
+                        .justify_to_end()
                         .py(px(8.))
                         .pe(px(16.))
                         .children(find.cloned()),
