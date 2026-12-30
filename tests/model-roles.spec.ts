@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
+import { expectContrast } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SERVER } from "./support/workspace";
@@ -98,6 +99,145 @@ async function addStubConnection(request: APIRequestContext) {
 }
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+
+test("a single eligible connection needs no source filter, even with a long model list", async ({ page, request }) => {
+  const created = await capability(request, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+    models: ["text-embedding-3-small", ...Array.from({ length: 12 }, (_, i) => `vendor/chat-${i}`)],
+  });
+  expect(created.status).toBe(200);
+  await page.goto("/#/admin/p/models.ai/roles");
+  await page.getByRole("button", { name: "Change Embeddings", exact: true }).click();
+  const primary = page.getByRole("combobox", { name: "Primary model" });
+  // The unset option and one compatible model stay in the native select.
+  await expect(primary.locator("option")).toHaveCount(2);
+  await primary.selectOption(`${created.body.id}/text-embedding-3-small`);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await page.getByRole("button", { name: "Change Main model" }).click();
+  await primary.click();
+  const picker = page.getByRole("dialog", { name: "Primary model" });
+  await picker.getByPlaceholder("Search", { exact: true }).fill("chat-11");
+  await expect(picker.getByRole("group", { name: "Search in" })).toHaveCount(0);
+  await expect(picker.getByRole("option")).toHaveText(["vendor/chat-11"]);
+});
+
+test("model searches stay inside the chosen connection until a choice is made", async ({ page, request }) => {
+  const first = await addStubConnection(request);
+  const created = await capability(request, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Research",
+    address: stub.url,
+    key: STUB_KEY,
+    models: ["gpt-4.1", ...Array.from({ length: 80 }, (_, i) => `vendor/gpt-4.1-${i}`)],
+  });
+  expect(created.status).toBe(200);
+  const second = created.body.id;
+  const renamed = { connection: second, model: "vendor/gpt-4.1-79" };
+  expect((await capability(request, "models.model.update", { ...renamed, name: "Document reader" })).status).toBe(200);
+  const primary = { connection: first, model: "gpt-4.1" };
+  expect((await capability(request, "models.role.update", { role: "chat", model: primary })).status).toBe(200);
+
+  await page.goto("/#/admin/p/models.ai/roles");
+  await page.getByRole("button", { name: "Change Main model" }).click();
+  const dialog = page.getByRole("dialog", { name: "Change Main model" });
+  const field = dialog.getByRole("combobox", { name: "Primary model" });
+  const sources = page.getByRole("group", { name: "Search in" });
+  const picker = page.getByRole("dialog", { name: "Primary model" });
+  const search = picker.getByPlaceholder("Search", { exact: true });
+  const options = picker.getByRole("listbox", { name: "Primary model" }).getByRole("option");
+  await field.click();
+  await expect(sources.getByRole("button", { name: "Stand-in" })).toHaveAttribute("aria-pressed", "true");
+  await expect(search).toBeFocused();
+  await search.fill("  VENDOR/GPT-4.1-79 ");
+  await expect(page.getByText("No matches. Try a different search.")).toBeVisible();
+  await sources.getByRole("button", { name: "Research" }).click();
+  await expect(options).toHaveCount(1);
+  await expect(options).toContainText("Document reader");
+  await search.press("Escape");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText("gpt-4.1 · Stand-in");
+  await page.mouse.click(8, 8);
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole("button", { name: "Change Main model" }).click();
+  await field.click();
+  await expect(search).toHaveValue("");
+  await sources.getByRole("button", { name: "All sources" }).click();
+  await search.fill("document READER");
+  await expect(options).toContainText("vendor/gpt-4.1-79");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
+  await sources.getByRole("button", { name: "Research" }).click();
+  await search.fill("Document reader");
+  await test.info().attach("model-search", { body: await page.screenshot(), contentType: "image/png" });
+  await search.press("Enter");
+  await expect(field).toHaveText("Document reader · Research");
+  await page.mouse.click(8, 8);
+  await expect(field).toHaveText("Document reader · Research");
+  await dialog.getByLabel("Fallback model (optional)").click();
+  await sources.getByRole("button", { name: "Stand-in" }).click();
+  await page.getByRole("option", { name: "gpt-4.1", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save immediately" }).click();
+  await expect(dialog).toBeHidden();
+  const { roles } = (await capability(request, "models.role.list")).body;
+  expect(roles.find((item: { role: string }) => item.role === "chat")).toMatchObject({
+    model: renamed,
+    fallback: primary,
+  });
+
+  await setLanguage(request, "zh-CN");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?pack=slack#/admin/p/models.ai/roles");
+  await page.getByRole("button", { name: "更改主模型" }).click();
+  await page.getByLabel("主用模型").click();
+  const selected = page.getByRole("button", { name: "Research", pressed: true });
+  const option = page.getByRole("option", { name: /Document reader/ });
+  const zhSearch = page.getByPlaceholder("搜索", { exact: true });
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((palette) => {
+      document.documentElement.dataset.theme = palette;
+    }, theme);
+    await selected.hover();
+    await expectContrast(selected);
+    await expectContrast(zhSearch, 4.5, "::placeholder");
+    await option.hover();
+    await expectContrast(option);
+    await expectContrast(option.getByText(renamed.model));
+    await test
+      .info()
+      .attach(`model-search-phone-${theme}`, { body: await page.screenshot(), contentType: "image/png" });
+  }
+  await zhSearch.fill("不存在的模型");
+  await expect(page.getByText("未找到匹配项，请尝试其他关键词。")).toBeInViewport();
+});
+
+test("Copilot distinguishes identical model and connection names and can return to the organization default", async ({
+  page,
+  request,
+}) => {
+  const first = await addStubConnection(request);
+  const second = await addStubConnection(request);
+  await page.goto("/#/agent/models");
+  const field = page.getByRole("combobox", { name: "Workspace model" });
+  await field.click();
+  const scope = page.getByRole("group", { name: "Search in" });
+  await expect(scope.getByRole("button", { name: `Stand-in · ${first}` })).toBeVisible();
+  await scope.getByRole("button", { name: `Stand-in · ${second}` }).click();
+  await page.getByRole("option", { name: "gpt-4.1", exact: true }).click();
+  await expect(field).toContainText(second);
+  expect((await capability(request, "models.personal.get")).body.model).toEqual({
+    connection: second,
+    model: "gpt-4.1",
+  });
+  await field.click();
+  await page.getByRole("option", { name: "Organization default" }).click();
+  await expect(field).toHaveText("Organization default");
+  expect((await capability(request, "models.personal.get")).body.model).toBeUndefined();
+});
 
 test("direct visits show the active Admin tab on a phone before other modules load", async ({ page, request }) => {
   await capability(request, "admin.featureSuites.set", { suiteId: "ai.operations", enabled: true });

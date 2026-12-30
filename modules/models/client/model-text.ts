@@ -1,6 +1,22 @@
 import { getLocale, translateText } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 
+interface ModelRef {
+  connection: string;
+  model: string;
+}
+
+export const keyOf = (ref: ModelRef) => `${ref.connection}/${ref.model}`;
+
+export function modelOptions(models: (ModelRef & { connectionName: string; name: string })[], showConnection = true) {
+  return models.map((entry) => ({
+    value: keyOf(entry),
+    label: entry.name,
+    detail: entry.name !== entry.model ? entry.model : undefined,
+    source: showConnection ? { id: entry.connection, name: entry.connectionName } : undefined,
+  }));
+}
+
 // Only registry entries have derived message IDs. Connection names, model IDs and override reasons belong to the user.
 export function presetText<Field extends "name" | "description">(
   preset: { id: string } & Record<Field, string>,

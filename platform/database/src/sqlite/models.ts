@@ -81,9 +81,10 @@ export function sqliteModels(database: SqliteDatabase): ModelsRepository {
     "SELECT 1 FROM models_models m JOIN models_connections c ON c.id = m.connection_id WHERE c.enabled = 1 AND m.enabled = 1 LIMIT 1",
   );
   const putModel =
-    sql(`INSERT INTO models_models (connection_id, model, name, capabilities, corrected, context_length, price, enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    sql(`INSERT INTO models_models (connection_id, model, name, capabilities, corrected, context_length, price, enabled, preset_only, provider_context) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (connection_id, model) DO UPDATE SET name = excluded.name, capabilities = excluded.capabilities, corrected = excluded.corrected,
-      context_length = excluded.context_length, price = excluded.price, enabled = excluded.enabled`);
+      context_length = excluded.context_length, price = excluded.price, enabled = excluded.enabled,
+      preset_only = excluded.preset_only, provider_context = excluded.provider_context`);
   const rest = sql(
     "UPDATE models_models SET retry_at = MAX(COALESCE(retry_at, 0), ?) WHERE connection_id = ? AND model = ?",
   );

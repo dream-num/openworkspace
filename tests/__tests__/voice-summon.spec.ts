@@ -348,7 +348,9 @@ test("Admin can enable and revoke the star shortcut while the workspace stays op
   await openAdminPage(page, "Apps", "AI & knowledge", "AI models and policies");
   await page.getByRole("button", { name: "Change Voice input", exact: true }).click();
   const role = page.getByRole("dialog", { name: "Change Voice input" });
-  await role.getByLabel("Primary model").selectOption({ label: "gpt-realtime-whisper · Quick voice speech stand-in" });
+  await role.getByLabel("Primary model").click();
+  await page.getByRole("button", { name: "Quick voice speech stand-in" }).click();
+  await page.getByRole("option", { name: "gpt-realtime-whisper" }).click();
   await role.getByRole("button", { name: "Save immediately" }).click();
   await expect(role).toBeHidden();
   await page.getByRole("tab", { name: "Features", exact: true }).click();

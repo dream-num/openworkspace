@@ -27,6 +27,8 @@ Migration 868 adds `office_template_types` and an optional foreign key on `offic
 - The contract test harness that runs one set of tests against both
 - The command that moves an installation from SQLite to PostgreSQL
 
+Migration 893 records which models came only from a provider preset and which context windows a provider can update. Both flags default to false on SQLite and PostgreSQL. Existing models remain eligible for recommendations and their saved context windows stay in place.
+
 Migration 881 adds `copilot_review_references` to the pending changes tables on both engines.
 Each private link stores the workspace, reviewer, link, project and two binding IDs.
 Projects resolve the current sources. See [decision 0136](../../docs/decisions/0136-private-review-references.md).
