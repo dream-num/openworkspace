@@ -40,7 +40,13 @@ cd apps/desktop && cargo run -p ows-desktop
 
 After signing in, use **Open local file** on the Sheets, Docs or Slides home, drop a file there, or choose Open Workspace in the system's **Open with** menu. The client can read `.xlsx`, `.docx` and `.pptx` files. It leaves the default app and original untouched. Only **Upload to Drive and open** sends the original to the workspace, creating a separate online file.
 
-The first preview needs access to a workspace serving a signed preview release. Once both components are cached, the same account can preview offline even with offline document editing off. Clearing the ordinary cache keeps offline previews available. Clear **Offline Office previews** separately to remove the components until the next preview. Multiple files open two conversions at a time. Opening the same path brings its existing window forward. If the original changes before upload, preview it again to confirm what will be shared. For deployment and the tests with a signed build see [local preview](DESIGN.md#local-office-preview).
+The first local preview automatically downloads the signed importer and viewer from the desktop publisher. No workspace setup is required. The file window shows progress and offers **Try again** if downloading or displaying the file fails. A retry checks the local cache first.
+
+Once both components are cached, the same account can preview offline even with offline document editing off. Clearing the ordinary cache keeps offline previews available. Clear **Offline Office previews** separately to remove the components until the next preview. Multiple files open two conversions at a time. Opening the same path brings its existing window forward. If the original changes before upload, preview it again to confirm what will be shared. For deployment and the tests with a signed build see [local preview](DESIGN.md#local-office-preview).
+
+### Cached Office files in Drive
+
+With **Edit documents without a network** enabled, open an uploaded Office file online first. If the workspace allows a local copy, the desktop client caches the original and prepares the same preview components in the background. You can then open that copy read-only without a connection. The Drive preview returns when the workspace is back. Disabling offline editing removes these cached originals. Files opened directly from disk remain available.
 
 ## Packages
 
@@ -62,7 +68,7 @@ Each release also has the archives of [the workspace on a person's own computer]
 
 Merging a change to the root `package.json` or either packaging workflow into `main` starts Desktop packages and Local workspace packages for all supported targets. A manual run repeats the rehearsal. These builds use temporary keys and never publish. Pair a `desktop-package-<target>` installer with its `desktop-preview-<target>` files from the same run if testing the preview server. Do not distribute rehearsal builds as updates.
 
-For a published release the installer, the separately downloaded native importers and the compressed viewer must use the same signing identity. The desktop job signs the six converters and one viewer in `converter.json`. The server and local workspace take this manifest and its files from `desktop-manifest` before building. A previous compatible cached viewer and importer remain usable when the new manifest is unsupported.
+For a published release the installer, the separately downloaded native importers and the compressed viewer must use the same signing identity. The desktop job signs the six converters and one viewer in `converter.json`. The release workflow publishes the manifest, signature, importers and viewer packs from `desktop-manifest` beside the installers. The workspace packages still include the components for older clients. A previous compatible cached viewer and importer remain usable when the new manifest is unsupported.
 
 A client takes only updates signed with the key it was built with. Whoever publishes packages, the project or a company with a build of its own, makes that key once:
 

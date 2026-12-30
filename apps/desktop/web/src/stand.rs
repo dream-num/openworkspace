@@ -200,7 +200,12 @@ impl<K: Stands> Stand<K> {
                 Happened::Moved(route) => this.route = route.clone(),
                 // The next one will not wait for what these are made of.
                 Happened::Drawn => Self::make_ready(window, cx),
-                Happened::Titled(_) | Happened::Sent(_) | Happened::Framed | Happened::Rename => {}
+                Happened::Titled(_)
+                | Happened::Sent(_)
+                | Happened::Framed
+                | Happened::Rename
+                | Happened::PreviewStarted
+                | Happened::PreviewOffline => {}
             }
             cx.notify();
         });

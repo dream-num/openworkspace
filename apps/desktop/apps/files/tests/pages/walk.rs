@@ -34,10 +34,12 @@ pub(crate) fn make(api: &Api, kind: &str) -> (String, String) {
 pub(crate) fn upload(api: &Api) -> (String, String) {
     const PDF: &[u8] = include_bytes!("../page.pdf");
     const SUM: &str = "728124d9f6225e10b7b849df14e41c58a167ef896ede097959c87c6984241a9f";
+    upload_bytes(api, "pdf", "application/pdf", PDF, SUM)
+}
+fn upload_bytes(api: &Api, ext: &str, media: &str, bytes: &[u8], sum: &str) -> (String, String) {
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
-    let name = format!("Files pdf {}.pdf", now.as_millis());
-    let input =
-        json!({ "name": name, "mediaType": "application/pdf", "size": PDF.len(), "sha256": SUM });
+    let name = format!("Files {ext} {}.{ext}", now.as_millis());
+    let input = json!({ "name": name, "mediaType": media, "size": bytes.len(), "sha256": sum });
     let begun = call(api, "drive.upload.start", input);
     let address = api.address().to_string();
     let host = address.trim_start_matches("http://");
@@ -49,10 +51,10 @@ pub(crate) fn upload(api: &Api) -> (String, String) {
         "PATCH {path} HTTP/1.1\r\nHost: {host}\r\nOrigin: {address}\r\nCookie: {}\r\nConnection: close\r\n\
          Upload-Offset: 0\r\nContent-Type: application/offset+octet-stream\r\nContent-Length: {}\r\n\r\n",
         cookie.trim(),
-        PDF.len()
+        bytes.len()
     );
     wire.write_all(head.as_bytes()).unwrap();
-    wire.write_all(PDF).unwrap();
+    wire.write_all(bytes).unwrap();
     let mut answer = String::new();
     wire.read_to_string(&mut answer).unwrap();
     let input = json!({ "upload": begun["id"] });
@@ -245,6 +247,38 @@ async fn kinds(stages: &Stages) {
     client.close();
 }
 
+/// An original workbook in Drive uses the editor page, even though it opens read-only.
+/// Open it twice through the door, then directly after turning off offline editing.
+async fn xlsx(stages: &Stages) {
+    let client = at(stages, "google:light", language()).await;
+    let api = api(&client);
+    let media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    let bytes = include_bytes!("../../../../../../tests/fixtures/prices.xlsx");
+    let sum = "86e51180ae45b130b89549b1d8f0e04349beab4113530289d940140bca94585d";
+    let (id, _) = upload_bytes(&api, "xlsx", media, bytes, sum);
+    for keeps in [true, true, false] {
+        client.update(|_, cx| {
+            let here = Workspace::of(cx);
+            ows_client::gate::keep_documents(keeps, &here.store, &here.account());
+        });
+        let stage = file(&client, &id).await;
+        // Reconnecting may replace the page while the conversion is in flight.
+        let ready = r#"return document.querySelector(
+            '[data-testid=drive-office-preview-host][data-readonly=true][data-state=ready] canvas'
+        ) ? location.origin : ''"#;
+        let from = stage
+            .until("the original workbook", async || {
+                let from = stage.page().await.run(ready).await;
+                (!from.is_empty()).then_some(from)
+            })
+            .await;
+        assert_eq!(from != api.address().to_string(), keeps);
+        stage.close();
+    }
+    trash(&api, &id);
+    client.close();
+}
+
 /// Each kind of file in the client's own window, which has one head: the client's, or that of the page where the page
 /// draws one. Then into a window of its own and back.
 async fn inside(stages: &Stages) {
@@ -410,7 +444,7 @@ pub fn main() {
                 }
             )*};
         }
-        run!(windows kinds inside evidence recording);
+        run!(windows kinds xlsx inside evidence recording);
         use super::frame::{cells, kept, others, timed, turns, words};
         run!(words cells others turns timed kept);
         use super::bars::bars;

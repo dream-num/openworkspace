@@ -212,7 +212,10 @@ jobs:
             cp "$RUNNER_TEMP/qualified/cli-install/openworkspace.io-cli-${RELEASE_TAG#v}.tgz" dist/release/
             (cd dist/release && for archive in openworkspace.io-*.tgz; do sha256sum "$archive" > "$archive.sha256"; done)
           fi
-          if [ -d "$RUNNER_TEMP/desktop" ]; then cp "$RUNNER_TEMP"/desktop/{open-workspace-*,local.json*} public/desktop-client/desktop.json* dist/release/; fi
+          if [ -d "$RUNNER_TEMP/desktop" ]; then
+            cp "$RUNNER_TEMP"/desktop/{open-workspace-*,local.json*} public/desktop-client/desktop.json* dist/release/
+            cp public/desktop-client/{converter.json,converter.json.sig,import-*.br,viewer-*.pack} dist/release/
+          fi
           tar \
             --sort=name \
             --mtime="@${SOURCE_DATE_EPOCH}" \
@@ -227,7 +230,7 @@ jobs:
             shopt -s nullglob
             cd dist/release
             sha256sum "open-workspace-${RELEASE_TAG}.tar.gz" open-workspace.sbom.cdx.json third-party-licenses.txt openapi.json open-workspace-mail-* *.tgz *.node \
-              open-workspace-*-{macos,windows,linux}-* {desktop,local}.json* > SHA256SUMS
+              open-workspace-*-{macos,windows,linux}-* {desktop,local,converter}.json* import-*.br viewer-*.pack > SHA256SUMS
             sha256sum --check SHA256SUMS
           )
 

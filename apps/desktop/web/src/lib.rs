@@ -47,6 +47,12 @@ pub use text::{Pictures, WebText};
 use gpui::{App, Global};
 use ows_ui::Workspace;
 
+/// Use the same account, cache setting and reachability as the upload's web view.
+pub fn file_gate(route: &ows_ui::Route, cx: &mut App) -> Option<ows_client::gate::Gate> {
+    get_ready(cx);
+    gate::open(route, &[], cx)
+}
+
 fn edit_keys(cx: &mut App) {
     use gpui::KeyBinding;
     use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};

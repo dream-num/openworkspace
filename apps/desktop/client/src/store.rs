@@ -210,7 +210,7 @@ impl Store {
         }
     }
     /// Whether there is one, without reading it or counting that as a look.
-    pub(crate) fn has(&self, account: &str, name: &str) -> bool {
+    pub fn has(&self, account: &str, name: &str) -> bool {
         let found = self.with_answers(|file| {
             file.prepare_cached("SELECT 1 FROM answers WHERE account = ?1 AND name = ?2")?
                 .exists([account, name])

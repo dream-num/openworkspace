@@ -1,7 +1,7 @@
 use super::*;
 use crate::testing::Folder;
 use base64::{Engine, engine::general_purpose::STANDARD};
-use ows_client::{Address, Client};
+use ows_client::{Address, Api, Client};
 use ring::signature::{Ed25519KeyPair, KeyPair};
 use std::env;
 
@@ -75,17 +75,18 @@ fn clearing_answers_preserves_offline_viewers_and_sign_out_removes_them() {
 }
 
 #[test]
-#[ignore = "requires a signed workspace at OWS_TOUR and a local OWS_PREVIEW_SAMPLE"]
+#[ignore = "requires a signed release under OWS_TOUR/v<desktop-version> and OWS_PREVIEW_SAMPLE"]
 fn signed_preview_cold_offline_and_tampered() {
     let folder = Folder::new("local-office");
     let store = Store::open(&folder.0).unwrap();
     let client = Client::default();
     let workspace = Address::parse(&env::var("OWS_TOUR").unwrap()).unwrap();
-    let api = Api::new(&client, workspace, None, "en-US");
+    let api = Api::new(&client, workspace.clone(), None, "en-US");
     let sample = env::var("OWS_PREVIEW_SAMPLE").unwrap();
     let path = Path::new(&sample);
     let account = "office grace";
-    let cold = Library::for_account(api.clone(), store.clone(), account.into());
+    let cold =
+        Library::for_account(store.clone(), account.into()).with_downloads(workspace.to_string());
     let downloaded = AtomicBool::new(false);
     let report = |stage| {
         if let Stage::Download(done, total) = stage {
@@ -106,7 +107,7 @@ fn signed_preview_cold_offline_and_tampered() {
             .1;
         assert!(frame.starts_with(b"UWIR"));
         assert!(gate.bytes("/client/local/unknown", 100).is_err());
-        assert!(gate.bytes(local::MANIFEST, 100).is_err());
+        assert!(gate.bytes("/workspace-api/desktop/converter", 100).is_err());
         assert!(
             gate.bytes(&format!("/{}/index.html", preview.id), 1 << 20)
                 .is_ok()
@@ -114,7 +115,7 @@ fn signed_preview_cold_offline_and_tampered() {
     };
     read(&preview);
     drop(preview);
-    let cached = Library::for_account(api.left(), store.clone(), account.into());
+    let cached = Library::for_account(store.clone(), account.into()).with_downloads(String::new());
     let offline = cached
         .open(path, "en-US", &|stage| stage == Stage::Reading)
         .unwrap();
@@ -172,7 +173,7 @@ fn signed_preview_cold_offline_and_tampered() {
         Err(Stage::Invalid)
     ));
     assert!(!exe.exists());
-    cold.warm().unwrap();
+    drop(cold.open(path, "en-US", &|_| true).unwrap());
     assert!(
         cached
             .open(path, "en-US", &|stage| stage == Stage::Reading)
@@ -192,6 +193,87 @@ fn signed_preview_cold_offline_and_tampered() {
     clear(&store);
     assert_eq!(held(&store), 0);
     assert!(!exe.exists());
-    cached.warm().unwrap();
+    assert!(matches!(
+        cached.open(path, "en-US", &|_| true),
+        Err(Stage::Unsupported)
+    ));
     assert_eq!(held(&store), 0);
+}
+
+#[test]
+fn the_publisher_is_contacted_only_on_demand_and_a_failed_download_can_be_retried() {
+    use ows_client::testing::{answer, workspace};
+    let (release, key) = signed("1.7.0", "1.7.0", 1);
+    let (address, asked) = workspace(vec![
+        answer("404 Not Found", "", ""),
+        answer("200 OK", "", &release.manifest),
+        answer("200 OK", "", "bad-signature"),
+    ]);
+    let folder = Folder::new("missing-release");
+    let store = Store::open(&folder.0).unwrap();
+    let library = Library::for_account(store.clone(), "private-account".into())
+        .with_downloads(address.to_string());
+    assert!(matches!(
+        library.prepare(&key, "en-US", &|_| false),
+        Err(Stage::Stopped)
+    ));
+    assert!(asked.try_recv().is_err());
+    assert!(matches!(
+        library.prepare(&key, "en-US", &|_| true),
+        Err(Stage::DownloadFailed)
+    ));
+    assert!(matches!(
+        library.prepare(&key, "en-US", &|_| true),
+        Err(Stage::Invalid)
+    ));
+    for name in ["converter.json", "converter.json", "converter.json.sig"] {
+        let request = asked.recv().unwrap();
+        assert!(request.starts_with(&format!("GET /v{}/{name} ", ows_client::VERSION)));
+        assert!(!request.to_lowercase().contains("cookie:"));
+        assert!(!request.to_lowercase().contains("authorization:"));
+        assert!(!request.contains("private-account"));
+    }
+    assert!(store.answer::<Release>("private-account", PAIR).is_none());
+}
+
+#[test]
+fn a_published_component_must_have_the_exact_signed_size_and_can_be_cancelled() {
+    use ows_client::testing::{answer, workspace};
+    let (address, asked) = workspace(vec![answer("200 OK", "", "test"); 4]);
+    let client = Client::default();
+    let url = address.at("/viewer.pack");
+    assert_eq!(
+        client.published_preview(&url, 4, |_| true).unwrap(),
+        b"test"
+    );
+    assert!(matches!(
+        client.published_preview(&url, 5, |_| true),
+        Err(CallError::Offline)
+    ));
+    assert!(matches!(
+        client.published_preview(&url, 3, |_| true),
+        Err(CallError::Unreadable(_))
+    ));
+    assert!(matches!(
+        client.published_preview(&url, 4, |_| false),
+        Err(CallError::SignedOut)
+    ));
+    assert_eq!(asked.iter().count(), 4);
+}
+
+#[test]
+#[ignore = "requires a signed release under OWS_TOUR/v<desktop-version> and OWS_PREVIEW_SAMPLE"]
+fn signed_publisher_download_works_with_the_workspace_offline() {
+    let folder = Folder::new("publisher");
+    let store = Store::open(&folder.0).unwrap();
+    let library = Library::for_account(store.clone(), "test reader".into())
+        .with_downloads(env::var("OWS_TOUR").unwrap());
+    let sample = env::var("OWS_PREVIEW_SAMPLE").unwrap();
+    let path = Path::new(&sample);
+    let preview = library.open(path, "en-US", &|_| true).unwrap();
+    let offline = Library::for_account(store, "test reader".into())
+        .with_downloads(String::new())
+        .open(path, "en-US", &|stage| stage == Stage::Reading)
+        .unwrap();
+    assert_eq!(offline.digest, preview.digest);
 }

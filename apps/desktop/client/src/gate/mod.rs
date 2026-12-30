@@ -98,6 +98,10 @@ impl Guest {
     pub fn missed(&self) -> bool {
         lock(&self.0.0.missed).remove(&self.1)
     }
+    /// Looking for a failed preview must not consume the editor's reconnect signal.
+    pub fn has_missed(&self) -> bool {
+        lock(&self.0.0.missed).contains(&self.1)
+    }
 }
 impl Drop for Guest {
     fn drop(&mut self) {
@@ -285,7 +289,10 @@ impl Gate {
             return kept;
         }
         let patience = self.is_kept(&keep).then_some(PATIENCE);
-        match self.ask(asked, patience, true) {
+        match self
+            .ask(asked, patience, true)
+            .and_then(|reply| keep.readable(reply))
+        {
             Ok(reply) => {
                 self.keep_reply(&keep, &reply);
                 self.dressed(&keep, reply)
@@ -325,6 +332,16 @@ impl Gate {
             .uri(self.0.api.address().at(&asked.path));
         for (key, value) in asked.headers.iter().filter(|(key, _)| keep::goes_on(key)) {
             request = request.header(key, value);
+        }
+        // The gate inserts the workspace address in the entry page. Keep the web view's
+        // compression negotiation for the large scripts, styles and other opaque resources.
+        if asked.plain() == "/"
+            && let Some(headers) = request.headers_mut()
+        {
+            headers.insert(
+                "accept-encoding",
+                ureq::http::HeaderValue::from_static("identity"),
+            );
         }
         let sends = !matches!(asked.method.as_str(), "GET" | "HEAD" | "OPTIONS");
         if sends {

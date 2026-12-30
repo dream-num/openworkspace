@@ -198,7 +198,7 @@ fn main() {
         let links = links.clone();
         first.listen(move |words| {
             if let Some(link) = Arriving::read(&words) {
-                let _ = links.unbounded_send(link);
+                return links.unbounded_send(link).is_ok();
             }
             asked.unbounded_send(()).is_ok()
         });

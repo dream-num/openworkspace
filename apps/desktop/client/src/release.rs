@@ -133,7 +133,7 @@ impl Client {
     }
 
     /// Asks for a file from its byte `from` on, and follows it to where it is kept.
-    fn follow_from(&self, at: &str, from: u64) -> Answer<Response<Body>> {
+    pub(crate) fn follow_from(&self, at: &str, from: u64) -> Answer<Response<Body>> {
         let mut at = at.to_owned();
         for _ in 0..=REDIRECTS {
             let response = self.get(&at, from)?;
