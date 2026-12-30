@@ -13,10 +13,7 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
-  # Rehearse all native targets when a version change lands. Only a published release uses the project's key.
-  push:
-    branches: [main]
-    paths: ["package.json"]
+  # Verify calls this workflow on main when the root package changes, including in large merges.
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
