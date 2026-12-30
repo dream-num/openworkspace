@@ -14,7 +14,7 @@ Proves: AT-08, AT-09.
 
 1. `--roles collab`: the one entry, refusing what is not collaboration's; routed by unit at the gateway: done in `apps/api` and `platform/server-core`
 
-Proves: the refusals in `../api/src/roles.test.ts`; the routing by unit in `platform/server-core/src/cluster/gateway.test.ts`.
+Proves: the refusals in `../api/src/__tests__/roles.spec.ts`; the routing by unit in `platform/server-core/src/cluster/__tests__/gateway.spec.ts`.
 
 ## N4: Several collab processes
 

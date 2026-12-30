@@ -93,7 +93,7 @@ Needs: W6, W14, N1; N0 for the published package. Design: [docs/design/cluster.m
 8. The roster's changes told on the bus (`noticeTopics.roster`, `Cluster.watch` and `changes`): a member hears its own removal at once and stops; the control listener answers `/cluster/changes` when the roster changed, which an agent follows to refuse a removed caller at once and a gateway to read its routes again (`watchRoster`, `GatewayOptions.watch`); `openworkspace lb --watch` follows it on the bus: done
 9. `workspace.cluster.enable` and `openworkspace cluster enable` (`apps/api/src/enable.ts`): a one-machine installation moved to PostgreSQL, an object store and the bus, and made the roster's first: done
 
-Proves: CL-02, CL-03, CL-08 in `cluster/service.test.ts` and `apps/api/src/cluster.test.ts`; CL-03's call and CL-04 over TLS in `cluster/control.test.ts`, with the bus too; CL-04 and the roster side of CL-12 in `apps/api/src/cluster.test.ts` on PostgreSQL, the removed machine stopping at once on a shared bus; CL-04's tasks taken by another worker in `tasks/testing.ts` on memory, SQLite and PostgreSQL; the gateway reading the roster as it is told in `cluster/gateway.test.ts` and `apps/api/src/roles.test.ts`; CL-13's share (one machine becomes the first, a second joins) in `apps/api/src/enable.test.ts`.
+Proves: CL-02, CL-03, CL-08 in `cluster/service.test.ts` and `apps/api/src/cluster.test.ts`; CL-03's call and CL-04 over TLS in `cluster/control.test.ts`, with the bus too; CL-04 and the roster side of CL-12 in `apps/api/src/cluster.test.ts` on PostgreSQL, the removed machine stopping at once on a shared bus; CL-04's tasks taken by another worker in `tasks/testing.ts` on memory, SQLite and PostgreSQL; the gateway reading the roster as it is told in `cluster/__tests__/gateway.spec.ts` and `apps/api/src/__tests__/roles.spec.ts`; CL-13's share (one machine becomes the first, a second joins) in `apps/api/src/enable.test.ts`.
 
 Leaves to: N4 (editing one document across machines, which waits on a Univer license for several nodes), N7 (rotation of secrets).
 
@@ -120,7 +120,7 @@ Needs: N2, W14. Design: [docs/design/cluster.md](../../docs/design/cluster.md), 
 4. The gateway (`cluster/gateway.ts`) and the printed configurations (`cluster/balancers.ts`): done
 5. Dedicated queue ownership, including silent and draining members (`cluster/service.test.ts`, `tasks/queue.test.ts`): done
 
-Proves: CL-12 and CL-01's routing in `cluster/gateway.test.ts` and `apps/api/src/roles.test.ts`; CL-10's hand-back in `tasks/queue.test.ts` and `apps/api/src/worker-roles.test.ts`.
+Proves: CL-12 and CL-01's routing in `cluster/__tests__/gateway.spec.ts` and `apps/api/src/__tests__/roles.spec.ts`; CL-10's hand-back in `tasks/queue.test.ts` and `apps/api/src/worker-roles.test.ts`.
 
 Leaves to: N4 (collaboration's pub/sub, so that a unit may move between `collab` processes with its sessions), N7 (metrics as signals to scale, upgrades one machine at a time, the gateway's own pair and certificates).
 
