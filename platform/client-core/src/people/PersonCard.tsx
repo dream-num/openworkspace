@@ -847,10 +847,9 @@ function PersonTrigger({
       onActivate();
       return;
     }
-    setOpen((was) => {
-      pinned.current = !was;
-      return !was;
-    });
+    // A click on a preview keeps it open. A second click dismisses it.
+    pinned.current = !open || !pinned.current;
+    setOpen(pinned.current);
   };
   const close = (event: { key: string; stopPropagation(): void }) => {
     if (event.key !== "Escape" || !open) return;

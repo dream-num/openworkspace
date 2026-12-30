@@ -11,7 +11,7 @@ import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, RefObject } from "react";
 import { openedPartnerPlace, session as whoIsHere, useSession } from "../account";
-import { AccountMenu, Avatar } from "../AccountMenu";
+import { AccountMenu } from "../AccountMenu";
 import { appName, appOfKind, describe, editorFor, kindById, messagesOf, returnLabel } from "../apps";
 import type { FileViewProps } from "../apps";
 import { callCapability, partsRefused } from "../capabilities";
@@ -28,7 +28,7 @@ import { chooseInterfaceLocale } from "../localization";
 import { can, formatActivity, portableSnapshot } from "../model";
 import type { Kind, WorkspaceFile } from "../model";
 import { AppPanels, PanelButtons, usePanelApps } from "../panels";
-import { PersonChip } from "../people/PersonCard";
+import { Collaborators } from "../people/Collaborators";
 import { EditorGoalSlot } from "../project-identity";
 import { behindClient, serverStatus } from "../server";
 import { ShareButton, useSharing } from "../sharing";
@@ -282,7 +282,6 @@ function Editor({
   const shell = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const roster = useRef<HTMLUListElement>(null);
   const initial = useRef(file);
   const flushRef = useRef<(options?: { allowOffline?: boolean }) => Promise<void>>(async () => {});
   const [loaded, setLoaded] = useState<Loaded>();
@@ -1497,19 +1496,12 @@ function Editor({
     </output>
   );
   const peoplePopover = people.length > 0 && !lost && (
-    <Popover
-      focus={roster}
+    <Collaborators
+      people={people}
       label={translate("workspace.editor.peopleHere", locale, { count: people.length })}
-      icon={<Avatar user={people[0]} size={32} />}
-    >
-      <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
-        {people.map((person) => (
-          <li key={person.id}>
-            <PersonChip id={person.id} name={person.name} picture={person.picture} />
-          </li>
-        ))}
-      </ul>
-    </Popover>
+      title={t("workspace.editor.otherPeople")}
+      defer
+    />
   );
   const sharePopover = (
     <ShareButton
