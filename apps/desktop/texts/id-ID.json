@@ -95,7 +95,6 @@
   "chat.file.shared": "Dibagikan",
   "chat.file.unavailable": "File yang tidak dapat Anda buka",
   "chat.goToMessage": "Buka pesan",
-  "chat.historyChoice.last": "Pesan terakhir",
   "chat.invitedCount": "{count, plural, other {# orang}} diundang",
   "chat.latest": "Buka pesan terbaru",
   "chat.link.messageGone": "Pesan yang dituju link ini telah dihapus atau tidak dapat Anda baca lagi.",

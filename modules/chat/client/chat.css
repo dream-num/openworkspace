@@ -4453,36 +4453,165 @@ h2.ch-section-title {
   gap: 4px;
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-check,
-.ch-radio {
+.ch-people-dialog > h2 {
+  margin: 0;
+}
+.ch-dialog.ch-people-dialog {
+  gap: var(--ow-control-gap-section);
+}
+.ch-people-dialog .dialog-actions {
+  margin-block-start: var(--ow-control-gap-inline);
+}
+.ch-check {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   color: var(--ow-color-on-surface);
   cursor: pointer;
 }
-.ch-check > input,
-.ch-radio > input {
-  margin-block-start: 1px;
+.ch-check > input {
+  flex: none;
+  margin-block-start: calc((var(--ow-font-line-20) - var(--ow-control-size-checkbox)) / 2);
+}
+.ch-check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ch-check:has(> input:disabled) {
+  cursor: default;
 }
 .ch-check small,
-.ch-radio small {
+.ch-choices small {
   display: block;
   color: var(--ow-color-on-surface-variant);
-  font-weight: var(--ow-font-weight-regular);
+  font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
 }
-.ch-history {
+.ch-choices {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ow-control-gap-label);
+  min-inline-size: 0;
   margin: 0;
-  padding: 12px;
-  border: 1px solid var(--ow-color-outline-variant);
-  border-radius: var(--ow-radius-8);
+  padding: 0;
+  border: 0;
 }
-.ch-history input[type="number"] {
-  width: 72px;
-  margin: 0 6px;
+.ch-choices legend {
+  max-width: 100%;
+  margin-block-end: var(--ow-control-gap-inline);
+  padding: 0;
+  overflow-wrap: anywhere;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+  color: var(--ow-color-on-surface);
+}
+.ch-history {
+  margin-block-start: var(--ow-control-gap-inline);
+}
+.ch-history legend {
+  font-size: var(--ow-font-size-16);
+  line-height: var(--ow-font-line-24);
+}
+.ch-history-row {
+  display: flex;
+  align-items: center;
+}
+.ch-choices label {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: start;
+  gap: var(--ow-control-gap-field);
+  min-width: 0;
+  min-height: var(--ow-control-height-44);
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  line-height: var(--ow-font-line-20);
+}
+.ch-history-row label {
+  min-height: var(--ow-control-height-48);
+}
+.ch-choices input[type="radio"] {
+  margin-block-start: calc((var(--ow-font-line-20) - var(--ow-control-size-radio)) / 2);
+}
+.ch-choices label:has(:disabled) {
+  cursor: default;
+}
+.ch-choices > label,
+.ch-history-row {
+  border-radius: var(--ow-radius-md);
+}
+.ch-choices > :is(label, .ch-history-row):hover:has(input:enabled) {
+  background: var(--ow-color-state-hover);
+}
+.ch-choices > :is(label, .ch-history-row):has(input:checked) {
+  background: var(--ow-color-secondary-container);
+  color: var(--ow-color-on-secondary-container);
+}
+.ch-choices label:has(> input:checked),
+.ch-choices label:has(> input:checked) small {
+  color: var(--ow-color-on-secondary-container);
+}
+.ch-history-row input[type="number"] {
+  flex: none;
+  width: 88px;
+  height: var(--ow-control-height-default);
+  margin-inline-end: var(--ow-control-gap-inline);
+  padding-inline: var(--ow-control-gap-inline);
+  border-radius: var(--ow-radius-sm);
+  background: var(--ow-color-surface);
+  color: var(--ow-color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+/* The pack already draws a focus border on fields inside the dialog. */
+.ch-people-dialog input[type="number"]:focus-visible,
+.ch-people-dialog .ch-label input:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.ch-people:has(+ .ch-timers) .ch-people-chosen input {
+  min-width: min(112px, 100%);
+}
+.ch-timers {
+  display: grid;
+  gap: var(--ow-control-gap-section);
+  padding-block: var(--ow-control-gap-inline);
+}
+.ch-timer-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: var(--ow-control-gap-field);
+}
+.ch-timer-field label {
+  font-weight: var(--ow-font-weight-medium);
+}
+.ch-timer-field small {
+  display: block;
+  margin-block-start: var(--ow-control-gap-label);
+}
+.ch-timer-field input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  height: var(--ow-control-height-default);
+  font-variant-numeric: tabular-nums;
+}
+.ch-timer-field:has(:invalid) small {
+  color: var(--ow-color-error);
+}
+@media (max-width: 380px) {
+  .ch-timer-field {
+    grid-template-columns: 1fr;
+    gap: var(--ow-control-gap-inline);
+  }
+  .ch-history-row:has(input[type="number"]) {
+    flex-direction: column;
+    align-items: stretch;
+    padding-block-end: var(--ow-control-gap-inline);
+  }
+  .ch-history-row input[type="number"] {
+    align-self: start;
+    margin-inline-start: calc(24px + var(--ow-control-size-radio));
+  }
 }
 .ch-people.pp-field {
   display: block;
@@ -4502,10 +4631,19 @@ h2.ch-section-title {
   border-color: var(--ow-color-primary);
   box-shadow: inset 0 0 0 1px var(--ow-color-primary);
 }
+.ch-people-chosen .ch-chip {
+  max-width: 100%;
+}
+.ch-people-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ch-people-chosen input {
   flex: 1;
-  min-width: 160px;
+  min-width: min(160px, 100%);
   height: var(--ow-control-height-32);
+  padding-inline: var(--ow-control-gap-label);
+  text-overflow: ellipsis;
   border: 0;
   outline: 0;
   box-shadow: none;
@@ -5518,14 +5656,6 @@ h2.ch-section-title {
   border-radius: var(--ow-radius-md);
   background: var(--ow-color-surface-container);
 }
-.ch-agent-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 8px 0;
-  padding: 0;
-  border: 0;
-}
 .ch-agent-duties,
 .ch-agent-identities {
   display: grid;
@@ -5536,8 +5666,7 @@ h2.ch-section-title {
   border: 0;
 }
 .ch-agent-duties legend,
-.ch-agent-identities legend,
-.ch-agent-choice legend {
+.ch-agent-identities legend {
   margin-block-end: 8px;
   padding: 0;
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);

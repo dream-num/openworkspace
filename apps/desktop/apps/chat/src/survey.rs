@@ -1,6 +1,7 @@
 //! Surveys: asking several questions, answering them in private, and the card in the conversation with what came of it.
 
 use crate::{
+    form::choice_row,
     frame::{card_of, fact, foot, percent, quiet_action, share},
     marks,
     timeline::Timeline,
@@ -381,13 +382,13 @@ impl Answers {
             let id = SharedString::from(format!("{} {at}", question.id));
             let choose = cx.listener(move |this, _: &bool, _, cx| this.choose(&asked, at, cx));
             let option = if question.multiple == Some(true) {
-                Checkbox::new(id)
+                choice_row(Checkbox::new(id), on, false, cx)
                     .label(words.clone())
                     .checked(on)
                     .on_click(choose)
                     .into_any_element()
             } else {
-                Radio::new(id)
+                choice_row(Radio::new(id), on, false, cx)
                     .label(words.clone())
                     .checked(on)
                     .on_click(choose)

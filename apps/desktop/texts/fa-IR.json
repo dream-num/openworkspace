@@ -95,7 +95,6 @@
   "chat.file.shared": "هم‌رسانی‌شده",
   "chat.file.unavailable": "فایلی که نمی‌توانید باز کنید",
   "chat.goToMessage": "رفتن به پیام",
-  "chat.historyChoice.last": "پیام‌های آخر",
   "chat.invitedCount": "{count, plural, one {# نفر} other {# نفر}} دعوت شد",
   "chat.latest": "رفتن به آخرین پیام",
   "chat.link.messageGone": "پیام این پیوند حذف شده است یا دیگر نمی‌توانید آن را بخوانید.",

@@ -95,7 +95,6 @@
   "chat.file.shared": "Compartit",
   "chat.file.unavailable": "Un fitxer que no pots obrir",
   "chat.goToMessage": "Ves al missatge",
-  "chat.historyChoice.last": "Els darrers missatges",
   "chat.invitedCount": "{count, plural, one {# persona convidada} other {# persones convidades}}",
   "chat.latest": "Ves al darrer missatge",
   "chat.link.messageGone": "El missatge al qual porta aquest enllaç s’ha suprimit o ja no el pots llegir.",

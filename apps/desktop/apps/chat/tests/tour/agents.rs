@@ -41,6 +41,11 @@ fn agents(look: &str, language: Language, mark: &str) {
         tour.click(&format!("duty {duty}"));
     }
     tour.click("agent-rules");
+    // Opening the section adds the rule controls below the choices.
+    tour.pass(Duration::from_millis(300));
+    if !tour.sees("add-rule") {
+        tour.scroll("agent-body", 320.);
+    }
     tour.wait("add-rule");
     tour.click("add-rule");
     tour.wait("agent-rule 1");

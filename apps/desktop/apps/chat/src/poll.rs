@@ -1,7 +1,7 @@
 //! Polls: asking one, and its card in the conversation, where people vote and see how the others did.
 
 use crate::{
-    form::Form,
+    form::{Count, CountHint, Form},
     frame::{card_of, fact, foot, percent, quiet_action, share},
     timeline::Timeline,
     wire::Room,
@@ -63,10 +63,14 @@ pub fn ask_poll(room: &Room, thread: Option<String>, window: &mut Window, cx: &m
             anonymous,
             None,
         )
-        .line(
+        .count(
             "close-in",
             cx.text("chat.poll.closeInField"),
-            "",
+            Count {
+                initial: None,
+                range: 1..=43200,
+                hint: CountHint::Text(cx.text("chat.poll.closeRange")),
+            },
             window,
             cx,
         );
@@ -76,10 +80,11 @@ pub fn ask_poll(room: &Room, thread: Option<String>, window: &mut Window, cx: &m
         cx.text("chat.poll.createSubmit"),
         move |form, window, cx| {
             let question = form.text("question", cx);
-            let options: Vec<_> = OPTIONS.iter().map(|name| form.text(name, cx)).collect();
-            let options: Vec<_> = options
-                .into_iter()
-                .filter(|words| !words.is_empty())
+            // Later options disappear as soon as a preceding row is cleared.
+            let options: Vec<_> = OPTIONS
+                .iter()
+                .map(|name| form.text(name, cx))
+                .take_while(|words| !words.is_empty())
                 .collect();
             if question.is_empty() || options.len() < 2 {
                 return form.refuse(cx.text("chat.poll.incomplete"), cx);

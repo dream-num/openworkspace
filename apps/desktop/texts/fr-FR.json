@@ -95,7 +95,6 @@
   "chat.file.shared": "Partagé",
   "chat.file.unavailable": "Fichier que vous ne pouvez pas ouvrir",
   "chat.goToMessage": "Accéder au message",
-  "chat.historyChoice.last": "Les derniers messages",
   "chat.invitedCount": "{count, plural, one {# personne invitée} other {# personnes invitées}}",
   "chat.latest": "Aller au dernier message",
   "chat.link.messageGone": "Le message associé à ce lien a été supprimé ou vous ne pouvez plus le lire.",

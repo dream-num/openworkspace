@@ -9,6 +9,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { inIntegerRange, IntegerField } from "@open-workspace/client-core/ui/TextField";
 import { chatTargetCapabilities } from "@open-workspace/core/chat-platform-targets";
 import type { AdministeredTarget } from "@open-workspace/core/chat-platform-targets";
 import type { ConfigValue, EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
@@ -124,6 +125,7 @@ export function ForwardPolicy({
   const bound = rooms.find((room) => room.id === bindingSource) ?? rooms[0];
   const targets = data?.settings.find((item) => item.key === targetsKey);
   const limit = data?.settings.find((item) => item.key === sizeKey);
+  const validSize = inIntegerRange(size, 0);
   const all = chosen.includes("*");
   const scope = data?.settings.find((item) => item.key === forwardPolicySettings.scope);
   const guests = data?.settings.find((item) => item.key === forwardPolicySettings.guests);
@@ -291,13 +293,13 @@ export function ForwardPolicy({
             className="ad-form"
             onSubmit={(event) => {
               event.preventDefault();
-              if (size !== "") void save(limit, Number(size));
+              if (validSize && !busy && !limit.effective.locked) void save(limit, Number(size));
             }}
           >
             <label>
               {t("chat.forward.policySize")}
-              <input
-                type="number"
+              <IntegerField
+                errorSide="top"
                 min={0}
                 step={1}
                 required
@@ -306,7 +308,7 @@ export function ForwardPolicy({
                 onChange={(event) => setSize(event.target.value)}
               />
             </label>
-            <button className="text-button" disabled={busy || Boolean(limit.effective.locked)}>
+            <button className="text-button" disabled={!validSize || busy || Boolean(limit.effective.locked)}>
               {t("chat.forward.saveSize")}
             </button>
           </form>

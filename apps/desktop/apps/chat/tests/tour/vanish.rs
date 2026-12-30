@@ -33,7 +33,11 @@ fn vanish(look: &str, language: Language, mark: &str) {
     tour.wait("found Grace Hopper");
     tour.click("found Grace Hopper");
     tour.click("read-seconds");
-    tour.keys("secondary-a");
+    tour.keys("secondary-a backspace");
+    tour.click("confirm");
+    tour.pass(Duration::from_millis(300));
+    assert!(tour.sees("read-seconds"));
+    tour.click("read-seconds");
     tour.write("8");
     tour.shot("new");
     tour.click("confirm");

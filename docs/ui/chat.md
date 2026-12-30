@@ -280,9 +280,19 @@ The recipient picker (`platform/client-core/src/people/RecipientPicker.tsx`) tak
 
 **Member and recipient search (CHAT-001, CHAT-004, CHAT-062, CHAT-158, BRG-011).** The suggestions use the browser's top layer so they can extend past a scrolling dialog. Search, loading and empty states leave the form and its actions in place. Escape dismisses the suggestions first. Find a chat puts Cancel next to the title so it stays available when the suggestions open on focus.
 
-In the Open Workspace Chinese fixture at 1440 × 900, Create a space stayed 560 × 466 CSS pixels with zero, one and several matches. Its suggestions matched the 512px field width on desktop and 310px at 390 × 844, with a 4px gap. The Google pack uses the 8px field radius for this popup. The list opens above a field with less than 240px below it and more space above, keeps an 8px viewport margin and scrolls independently. These placement rules are Workspace choices. [Member and recipient scenarios](../../tests/chat-recipients.spec.ts).
+In the Open Workspace Chinese fixture at 1440 × 900, Create a space measures 560 × 450 CSS pixels in the Google pack. Suggestions leave its size unchanged and match the 512px field width on desktop and 310px at 390 × 844, with a 4px gap. The Google pack uses the 8px field radius for this popup. The list opens above a field with less than 240px below it and more space above, keeps an 8px viewport margin and scrolls independently. These placement rules are Workspace choices. [Member and recipient scenarios](../../tests/chat-recipients.spec.ts).
 
 **Not compared.** Google Chat's and Slack's conversation with oneself (Slack's "you" row and its "Send to yourself"), Google Chat's "Find people, spaces and apps" and Slack's "Share message" picker were not opened or measured for BR1: the machine it was built on had no access to the products. A later reading should measure the share pickers' row heights and section headings and Slack's own-conversation header, and record them here.
+
+### Adding members and sharing history
+
+**CHAT-004, CHAT-064, CAT-26.** The history grant is specific to Open Workspace. It uses the 16px/24px question and 12px/16px supporting text measured in Google Chat's Create a space dialog above. The people picker takes focus in Add people and Start a conversation. Create a space starts at the name. Each dialog has a filled primary action and a text Cancel action.
+
+In the same fixture, Add people measures 560 × 406 CSS pixels in the Google pack and 560 × 400 in the Slack pack. Each history choice is a full-width target at least 48px high. The selected row uses the pack's secondary container and foreground colors. Only Recent messages shows the organization's limit and a separate 88px number field. At viewport widths up to 380px the field sits below the limit. The native desktop client uses its vertical radio group and a separate 96px count field below it.
+
+Changing the selection keeps the count. A count outside the allowed range blocks only Recent messages. Adding a guest switches to the guest policy and removing the last guest restores the member selection. A locked policy shows its one choice and the reason.
+
+Digest delivery and survey answers use the same row treatment with a 44px minimum on the web. [History and guest scenarios](../../tests/__tests__/chat.spec.ts), [survey scenarios](../../tests/chat-async-work.spec.ts) and [desktop guest tour](../../apps/desktop/apps/chat/tests/tour/guests.rs).
 
 ### Forwarding a single message
 
@@ -570,6 +580,12 @@ Google Chat records video messages from its message box, up to three minutes (CH
 | In the timeline | "Video message · 0:20" in 12px/16px with a 16px `videocam`, above the inline player of CHAT-152 |
 
 ## Lifecycle, inline media, controls and ephemeral chat (CL0–CL5)
+
+In Chat administration, clearing a timer leaves an empty draft. Entering zero is a separate choice for settings that allow it. Each default read and unread duration must fall between the configured minimum and maximum. A [floating field error](README.md#field-validation) explains the active range. Turning a policy off keeps the last saved duration if the draft was invalid.
+
+Starting a disappearing conversation and changing its timers use the same two rows. The label and the allowed range sit together, beside a 112 px seconds field. At 380 CSS px and below each field moves below its label. Editing can leave the field empty. The range stays visible, and only whole seconds within the organization's limits can be submitted.
+
+In the desktop poll composer, each additional option appears once all preceding options have text. Clearing an earlier option excludes every hidden row from the poll. The optional deadline accepts 1 to 43,200 minutes. An empty field leaves the poll open for manual closure.
 
 References and layout specifications for `CHAT-042`, `CHAT-043`, `CHAT-070`, `CHAT-071`, and `CHAT-150` to `CHAT-162` (measured in real Chrome at `1440 × 900` and `390 × 844`):
 

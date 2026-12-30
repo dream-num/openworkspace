@@ -95,7 +95,6 @@
   "chat.file.shared": "Đã chia sẻ",
   "chat.file.unavailable": "Tệp bạn không thể mở",
   "chat.goToMessage": "Chuyển đến tin nhắn",
-  "chat.historyChoice.last": "Các tin nhắn gần nhất",
   "chat.invitedCount": "Đã mời {count, plural, other {# người}}",
   "chat.latest": "Chuyển đến tin nhắn mới nhất",
   "chat.link.messageGone": "Tin nhắn trong đường liên kết này đã bị xóa hoặc bạn không còn đọc được.",
