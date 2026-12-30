@@ -1481,6 +1481,7 @@ export default {
   "flows.event.organization.department.moved": "بخش جابه‌جا شد",
   "flows.event.organization.department.policy.changed": "خط‌مشی بخش تغییر کرد",
   "flows.event.organization.directory.attribute.changed": "ویژگی فهرست کارکنان تغییر کرد",
+  "flows.event.organization.directory.changed": "فهرست اعضا یا دعوت‌نامه‌ها تغییر کرد",
   "flows.event.organization.directory.settings.changed": "تنظیمات فهرست کارکنان تغییر کرد",
   "flows.event.organization.group.created": "گروه ایجاد شد",
   "flows.event.organization.group.directory.changed": "فهرست گروه‌ها تغییر کرد",

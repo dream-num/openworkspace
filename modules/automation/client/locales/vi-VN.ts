@@ -1489,6 +1489,7 @@ export default {
   "flows.event.organization.department.moved": "Đã di chuyển phòng ban",
   "flows.event.organization.department.policy.changed": "Đã thay đổi chính sách phòng ban",
   "flows.event.organization.directory.attribute.changed": "Đã thay đổi thuộc tính thư mục nhân viên",
+  "flows.event.organization.directory.changed": "Danh sách thành viên hoặc lời mời đã thay đổi",
   "flows.event.organization.directory.settings.changed": "Đã thay đổi chế độ cài đặt thư mục nhân viên",
   "flows.event.organization.group.created": "Đã tạo nhóm",
   "flows.event.organization.group.directory.changed": "Đã thay đổi danh mục nhóm",

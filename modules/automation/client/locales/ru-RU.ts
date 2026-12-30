@@ -1504,6 +1504,7 @@ export default {
   "flows.event.organization.department.moved": "Отдел перемещён",
   "flows.event.organization.department.policy.changed": "Политика отдела изменена",
   "flows.event.organization.directory.attribute.changed": "Атрибут справочника изменён",
+  "flows.event.organization.directory.changed": "Список участников или приглашений изменён",
   "flows.event.organization.directory.settings.changed": "Настройки справочника изменены",
   "flows.event.organization.group.created": "Группа создана",
   "flows.event.organization.group.directory.changed": "Каталог групп изменён",
