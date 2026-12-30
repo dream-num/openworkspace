@@ -551,7 +551,7 @@
   "meet.interaction.breakoutPeopleHint": "{count, plural, one {# person in the call} other {# people in the call}}",
   "meet.interaction.breakoutRemaining": "{seconds}s left",
   "meet.interaction.breakoutRoomCount": "Number of rooms (1–100)",
-  "meet.interaction.breakoutTimerMinutes": "Timer (minutes)",
+  "meet.interaction.breakoutTimerMinutes": "Timer (1–240 minutes)",
   "meet.interaction.broadcastLabel": "Host broadcast",
   "meet.interaction.broadcastPlaceholder": "Broadcast message to all breakout rooms…",
   "meet.interaction.broadcastSend": "Send",

@@ -874,7 +874,7 @@ export default {
   "meet.interaction.qaAnswerPlaceholder": "Optional answer note",
   "meet.interaction.qaConfirmAnswer": "Save",
   "meet.interaction.breakoutRoomCount": "Number of rooms (1–100)",
-  "meet.interaction.breakoutTimerMinutes": "Timer (minutes)",
+  "meet.interaction.breakoutTimerMinutes": "Timer (1–240 minutes)",
   "meet.interaction.breakoutCreateShuffle": "Create & shuffle rooms",
   "meet.interaction.breakoutOpen": "Open rooms",
   "meet.interaction.breakoutPeopleHint": "{count, plural, one {# person in the call} other {# people in the call}}",

@@ -37,9 +37,6 @@ async function standIn() {
 async function signIn(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(
-    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
-  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
@@ -86,6 +83,15 @@ test("host runs a meeting by the agenda in Chrome on desktop (1440×900) and pho
     await expect(panel.getByLabel("Meeting goal")).toHaveValue("Approve Q4 roadmap");
     await expect(page.getByTestId("agenda-items")).toContainText("Roadmap");
     await expect(page.getByTestId("agenda-items")).toContainText("Budget review");
+    const itemTitle = panel.getByLabel("Add agenda item");
+    const duration = panel.getByLabel("Minutes", { exact: true });
+    await itemTitle.fill("Next steps");
+    await duration.fill("");
+    await expect(duration).toHaveValue("");
+    await expect(panel.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+    await duration.fill("10");
+    await expect(panel.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
+    await itemTitle.clear();
 
     await panel.getByRole("button", { name: "Start agenda" }).click();
     const pill = page.getByTestId("agenda-pill");

@@ -43,18 +43,26 @@ fn hosts(look: &str, language: Language) {
     tour.click("tab breakout");
     tour.wait("make-rooms");
     tour.shot("none");
-    // There are at most 240 minutes, and at least one.
-    tour.click("room-minutes");
-    tour.keys("cmd-a");
-    tour.write("999");
     tour.click("room-count");
+    tour.keys("secondary-a backspace");
+    tour.click("make-rooms");
     tour.pass(Duration::from_millis(300));
-    tour.shot("numbers");
+    assert!(!tour.sees("open-rooms"));
+    tour.click("room-count");
+    tour.write("2");
+    // Only opening the rooms needs a valid duration.
     tour.click("room-minutes");
-    tour.keys("cmd-a");
-    tour.write("4");
+    tour.keys("secondary-a");
+    tour.write("999");
     tour.click("make-rooms");
     tour.wait("open-rooms");
+    tour.click("open-rooms");
+    tour.pass(Duration::from_millis(300));
+    assert!(tour.sees("room-minutes"));
+    tour.shot("numbers");
+    tour.click("room-minutes");
+    tour.keys("secondary-a");
+    tour.write("4");
     tour.pass(Duration::from_millis(400));
     tour.shot("made");
     let main = grace.id.clone();

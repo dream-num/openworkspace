@@ -5,6 +5,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Check, Hand, Play } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { inIntegerRange, IntegerField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { computeTimekeeping } from "@open-workspace/core/call-agenda";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
@@ -132,6 +133,8 @@ export function AgendaPanel({
   const [goalDraft, setGoalDraft] = useState(view?.agenda.goal ?? "");
   const [itemTitle, setItemTitle] = useState("");
   const [itemMinutes, setItemMinutes] = useState("10");
+  const minutes = Number(itemMinutes);
+  const validMinutes = inIntegerRange(itemMinutes, 1, 480);
   const [parkText, setParkText] = useState("");
   const [decideKind, setDecideKind] = useState<"decision" | "action">("decision");
   const [decideText, setDecideText] = useState("");
@@ -178,8 +181,7 @@ export function AgendaPanel({
   const addItem = (event: FormEvent) => {
     event.preventDefault();
     const title = itemTitle.trim();
-    if (!title) return;
-    const minutes = Math.max(1, Math.min(480, Number.parseInt(itemMinutes, 10) || 10));
+    if (!title || !validMinutes) return;
     const items = [
       ...agenda.items.map((item) => ({
         id: item.id,
@@ -444,16 +446,17 @@ export function AgendaPanel({
               placeholder={t("meet.agenda.addItemPlaceholder")}
               aria-label={t("meet.agenda.addItemPlaceholder")}
             />
-            <input
-              type="number"
+            <IntegerField
+              errorSide="top"
               min={1}
               max={480}
               className="ma-min-input"
+              required
               value={itemMinutes}
               onChange={(event) => setItemMinutes(event.target.value)}
               aria-label={t("meet.agenda.minutesLabel")}
             />
-            <button type="submit" className="ma-btn-tonal" disabled={busy || !itemTitle.trim()}>
+            <button type="submit" className="ma-btn-tonal" disabled={busy || !itemTitle.trim() || !validMinutes}>
               {t("meet.agenda.add")}
             </button>
           </form>

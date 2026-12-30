@@ -124,8 +124,22 @@ test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and qui
     // 4. Breakout rooms: host creates & opens 2 rooms, broadcasts, member asks for help, host closes!
     await host.getByTestId("tab-breakout").click();
     await member.getByTestId("tab-breakout").click();
+    const count = host.getByRole("spinbutton", { name: /Number of rooms/ });
+    const minutes = host.getByRole("spinbutton", { name: /Timer/ });
+    await count.fill("");
+    await expect(count).toHaveValue("");
+    await expect(host.getByTestId("breakout-create-btn")).toBeDisabled();
+    await count.fill("2");
+    await minutes.fill("");
+    await expect(minutes).toHaveValue("");
     await host.getByTestId("breakout-create-btn").click();
-    await expect(host.getByTestId("breakout-open-btn")).toBeVisible();
+    await expect(host.getByTestId("breakout-open-btn")).toBeDisabled();
+    await minutes.fill("241");
+    const warning = host.getByRole("alert").filter({ hasText: "whole number" });
+    await expect(warning).toBeInViewport();
+    expect((await warning.boundingBox())!.y).toBeLessThan((await minutes.boundingBox())!.y);
+    await expect(host.getByTestId("breakout-open-btn")).toBeDisabled();
+    await minutes.fill("10");
     await host.getByTestId("breakout-open-btn").click();
     await expect(host.getByTestId("breakout-banner")).toBeVisible();
     await expect(member.getByTestId("breakout-help-btn")).toBeVisible({ timeout: 6000 });

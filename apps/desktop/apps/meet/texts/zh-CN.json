@@ -551,7 +551,7 @@
   "meet.interaction.breakoutPeopleHint": "通话中共有 {count} 人",
   "meet.interaction.breakoutRemaining": "剩余 {seconds} 秒",
   "meet.interaction.breakoutRoomCount": "分组数量（1–100）",
-  "meet.interaction.breakoutTimerMinutes": "倒计时（分钟）",
+  "meet.interaction.breakoutTimerMinutes": "倒计时（1–240 分钟）",
   "meet.interaction.broadcastLabel": "主持人广播",
   "meet.interaction.broadcastPlaceholder": "向所有分组讨论室广播消息…",
   "meet.interaction.broadcastSend": "发送",
