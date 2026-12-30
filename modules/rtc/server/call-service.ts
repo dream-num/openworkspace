@@ -161,7 +161,7 @@ export async function enrichParticipantViews(
   const userIds = [
     ...new Set(
       views.flatMap((view) => {
-        if (view.kind !== "agent") return [view.user.id];
+        if (view.kind !== "agent") return view.user.id.startsWith(meetingGuestPrefix) ? [] : [view.user.id];
         return view.agent?.of && !view.agent.organizationAgent ? [view.agent.of] : [];
       }),
     ),

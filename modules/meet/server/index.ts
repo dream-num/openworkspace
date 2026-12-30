@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { accountProfileSettings } from "@open-workspace/core/accounts";
+import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { CALL_RESOURCE } from "@open-workspace/core/call";
 import { AFTER_MEETING_DEFAULTS, callAfterMeetingEvents } from "@open-workspace/core/call-after-meeting";
 import { AGENDA_DEFAULTS, callAgendaEvents } from "@open-workspace/core/call-agenda";
@@ -620,6 +622,10 @@ export const meet: ServerModule = {
       trustedDomains: () => services.find(TRUSTED_DOMAINS),
       mail: () => services.find(OUTBOUND_MAIL),
       registry: () => services.find(CAPABILITIES),
+      avatarStyle: async (workspace) =>
+        configuration.definition(accountProfileSettings.defaultAvatarStyle)
+          ? configuration.value<AvatarStyle>(accountProfileSettings.defaultAvatarStyle, placesOf(workspace))
+          : undefined,
       linkPolicy: async (workspace) => {
         const at = placesOf(workspace);
         const available =

@@ -202,6 +202,7 @@ pub struct Badge {
 pub struct Named {
     pub id: String,
     pub name: SharedString,
+    pub picture: Option<String>,
 }
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Labeled {
@@ -509,10 +510,15 @@ mod tests {
         let mut frame = Frame::default();
         let head = r#"{"kind":"head","head":{"file":{"id":"a","name":"Plan","kind":"sheet","starred":true},
             "off":{"move":"No"},"has":{"history":true,"comments":false},"save":{"state":"saved","text":"Saved"},
-            "badges":[],"people":[{"id":"g","name":"Grace"}],"menus":[{"id":"file","label":"File"}],"actions":[]}}"#;
+            "badges":[],"people":[{"id":"g","name":"Grace","picture":"/avatars/fluent/129.webp"}],
+            "menus":[{"id":"file","label":"File"}],"actions":[]}}"#;
         assert_eq!(heard(&mut frame, head), Heard::Changed);
         let shown = frame.head.as_deref().unwrap();
         assert!(shown.file.starred && shown.has.history);
+        assert_eq!(
+            shown.people[0].picture.as_deref(),
+            Some("/avatars/fluent/129.webp")
+        );
         assert_eq!(shown.off.moves.as_deref(), Some("No"));
         assert_eq!(shown.save.as_ref().unwrap().state, Saving::Saved);
 

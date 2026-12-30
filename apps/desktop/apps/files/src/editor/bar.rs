@@ -447,7 +447,14 @@ impl Editor {
         let count = head.people.len();
         let label = cx.text_with("files.editor.people", &[("count", count.into())]);
         let open = self.is_open(&At::People);
-        let face = person(&first.id, first.name.clone(), None, 32., cx).square();
+        let face = person(
+            &first.id,
+            first.name.clone(),
+            first.picture.clone(),
+            32.,
+            cx,
+        )
+        .square();
         let shows = Face {
             open,
             ..Face::default()
@@ -474,7 +481,7 @@ impl Editor {
                 .text_size(px(13.))
                 .line_height(px(18.))
                 .font_weight(MEDIUM)
-                .child(person(&one.id, one.name.clone(), None, 24., cx).square())
+                .child(person(&one.id, one.name.clone(), one.picture.clone(), 24., cx).square())
                 .child(
                     div()
                         .min_w_0()

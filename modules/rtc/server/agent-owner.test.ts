@@ -1,9 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { meetingGuestPrefix } from "@open-workspace/core/call";
 import type { ParticipantView } from "@open-workspace/core/call";
 import { enrichParticipantViews } from "./call-service.ts";
 
 const ADA_PICTURE = "https://avatar.example.test/ada.png";
+
+test("meeting visitors keep their chosen names without a directory lookup", async () => {
+  const visitor: ParticipantView = {
+    id: "seat",
+    user: { id: meetingGuestPrefix + "seat", name: "Jordan" },
+    role: "guest",
+    admission: "admitted",
+    endpoints: [],
+    stopped: { audio: false, video: false, screen: false },
+  };
+  const lookups: string[] = [];
+  const people = await enrichParticipantViews("default", [visitor], {
+    async people(_workspace, ids) {
+      lookups.push(...ids);
+      return [];
+    },
+  });
+  assert.deepEqual(lookups, []);
+  assert.deepEqual(people, [visitor]);
+});
 
 test("enrichParticipantViews populates ownerPicture, ownerState, and fallback forName via memberDisplay and people (AGV1)", async () => {
   const base: ParticipantView[] = [

@@ -67,6 +67,7 @@ test("SUT-08: a new partner meets their own agent and opens the inviter's shared
     await introduce.check();
     await expect(introduce).toBeChecked();
     await expect(introduce).toBeEnabled();
+    const portrait = await call("identity.account.avatar.set", { portraitId: 129 });
     const doc = await call("office.document.create", { kind: "doc", name: "Partner brief" });
     await call("drive.access.grant", { id: doc.id, subject: { kind: "members" }, role: "editor" });
     const invite = await call("organization.invitation.create", {
@@ -138,10 +139,13 @@ test("SUT-08: a new partner meets their own agent and opens the inviter's shared
     await expect(page.locator("canvas:visible").first()).toBeVisible();
     const present = partner.getByRole("button", { name: "People in this file (1)" });
     await expect(present).toBeVisible({ timeout: 15_000 });
+    await expect(present.locator("img")).toHaveAttribute("src", portrait.picture);
     await present.click();
-    await expect(
-      partner.getByRole("list", { name: "Other people in this file" }).getByText("Ada Lovelace", { exact: true }),
-    ).toBeVisible();
+    const roster = partner.getByRole("list", { name: "Other people in this file" });
+    const ada = roster.getByText("Ada Lovelace", { exact: true });
+    await expect(roster.locator(".pc-trigger img")).toHaveAttribute("src", portrait.picture);
+    await ada.click();
+    await expect(roster.locator(".pc-card img.pp-avatar").first()).toHaveAttribute("src", portrait.picture);
     const alsoHere = page.getByRole("button", { name: "People in this file (1)" });
     await alsoHere.click();
     await expect(

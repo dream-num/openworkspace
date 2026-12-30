@@ -1,5 +1,6 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Phone, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -115,7 +116,19 @@ function Suggestions({ matches, choose }: { matches: Match[]; choose(number: str
   function choice(match: Match) {
     return (
       <button type="button" className="mp-match" key={match.number} onClick={() => choose(match.number)}>
-        <Avatar name={match.name} picture={match.member?.picture} size={24} />
+        {match.member ? (
+          <PersonChip
+            id={match.member.userId}
+            name={match.name}
+            picture={match.member.picture}
+            size={24}
+            avatarOnly
+            embedded
+            defer
+          />
+        ) : (
+          <Avatar name={match.name} size={24} />
+        )}
         <b>{match.name}</b>
         <bdi dir="ltr">{match.number}</bdi>
       </button>
