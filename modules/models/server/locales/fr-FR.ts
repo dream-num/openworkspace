@@ -62,6 +62,9 @@ export default {
   "models.provider.degraded.body":
     "Les fournisseurs de modèles pour {use} sont momentanément indisponibles. Les règles habituelles continuent de s’appliquer sans modèles d’IA.",
   "models.provider.degraded.title": "Modèle d’IA indisponible, seules les règles s’appliquent",
+  "models.provider.limited.body":
+    "Le fournisseur limite le débit des modèles utilisés pour {use} (429). Réessayez plus tard. Les automatisations basées sur des règles continuent de fonctionner.",
+  "models.provider.limited.title": "Débit du modèle d’IA temporairement limité",
   "models.release.guardrail.breach.body":
     "Une limite de processus ou d’attention a été franchie. Le déploiement du service a été annulé en une seule opération. Consultez l’historique des versions IA pour en savoir plus.",
   "models.release.guardrail.breach.title": "P0 : retour automatique à la version antérieure à la version IA {release}",

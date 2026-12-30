@@ -667,8 +667,8 @@ export const models: ServerModule = {
       onFallbackSucceeded: async (fallback) => {
         await processOps.handleModelFallback(fallback);
       },
-      onProviderUnavailable: async (caller, useId, reason) => {
-        await processOps.notifyProviderDegraded(caller, useId, reason);
+      onProviderUnavailable: async (caller, useId, reason, rateLimited) => {
+        await processOps.notifyProviderDegraded(caller, useId, reason, rateLimited);
       },
       onMediaGenerated: (generated) => disclosure.onModelMediaGenerated(generated),
       onTextGenerated: (generated) => disclosure.onModelTextGenerated(generated),

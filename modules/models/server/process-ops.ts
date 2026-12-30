@@ -400,6 +400,7 @@ export interface ProcessOpsService {
     context: ExecutionContext,
     useId: string,
     reason: string,
+    rateLimited?: boolean,
   ): Promise<{ notified: boolean; degradedTo: "rules_only" }>;
   resolveTaskBinding(input: {
     workspace: string;
@@ -2093,7 +2094,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
   }
 
   /** M.8: Notifies the person ONCE when all providers fail and workspace degrades to rules-only routines. */
-  async function notifyProviderDegraded(context: ExecutionContext, useId: string, reason: string) {
+  async function notifyProviderDegraded(context: ExecutionContext, useId: string, reason: string, rateLimited = false) {
     // Hard sandbox isolation (M.4): never emit production degradation notices or traces during a sandbox replay.
     if (sandboxReleaseOverride.getStore()) {
       return { notified: false, degradedTo: "rules_only" as const };
@@ -2135,8 +2136,11 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
           app: "models",
           category: "alert",
           key: `models.provider.degraded:${context.workspace}:${dayBucket}:${useId}`,
-          title: { id: "models.provider.degraded.title" },
-          body: { id: "models.provider.degraded.body", params: { use: useId } },
+          title: { id: rateLimited ? "models.provider.limited.title" : "models.provider.degraded.title" },
+          body: {
+            id: rateLimited ? "models.provider.limited.body" : "models.provider.degraded.body",
+            params: { use: useId },
+          },
           link: "/#/admin/p/models.ai/connections",
           resource: { type: "models.use", id: useId },
           actor: context.actor.id,

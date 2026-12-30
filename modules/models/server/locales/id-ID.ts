@@ -57,6 +57,9 @@ export default {
   "models.provider.degraded.body":
     "Penyedia model untuk {use} saat ini tidak tersedia. Aturan rutin tetap berjalan tanpa model AI.",
   "models.provider.degraded.title": "Model AI tidak tersedia, hanya aturan yang aktif",
+  "models.provider.limited.body":
+    "Penyedia membatasi frekuensi permintaan ke model untuk {use} (429). Coba lagi nanti. Otomatisasi berbasis aturan tetap berjalan.",
+  "models.provider.limited.title": "Frekuensi permintaan ke model AI dibatasi sementara",
   "models.release.guardrail.breach.body":
     "Batas proses atau perhatian terlampaui dan peluncuran di departemen dibatalkan sekaligus. Lihat riwayat rilis AI untuk detailnya.",
   "models.release.guardrail.breach.title": "P0: Rilis AI {release} dibatalkan secara otomatis",

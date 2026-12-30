@@ -57,6 +57,9 @@ export default {
   "models.provider.degraded.body":
     "Poskytovatelia modelov pre {use} sú momentálne nedostupní. Bežné pravidlá naďalej fungujú bez modelov AI.",
   "models.provider.degraded.title": "Model AI nie je dostupný. Aktívne sú len pravidlá",
+  "models.provider.limited.body":
+    "Poskytovateľ obmedzuje počet požiadaviek na modely pre {use} (429). Skúste to znova neskôr. Automatizácie založené na pravidlách naďalej fungujú.",
+  "models.provider.limited.title": "Počet požiadaviek na model AI je dočasne obmedzený",
   "models.release.guardrail.breach.body":
     "Bol prekročený limit procesu alebo pozornosti. Nasadenie v oddelení sa vrátilo späť v jednom kroku. Podrobnosti nájdete v histórii vydaní AI.",
   "models.release.guardrail.breach.title": "P0: Vydanie AI {release} bolo automaticky vrátené späť",

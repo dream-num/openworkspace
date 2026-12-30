@@ -43,6 +43,8 @@ export default {
     "已连续 {count} 个{weekday}检测到 {label} 的重复操作，可在“我的学习数据”中接受并生成流程草稿。",
   "models.provider.degraded.title": "AI 模型暂不可用 — 已降级为仅规则模式",
   "models.provider.degraded.body": "用途 {use} 的模型服务商暂不可用，工作区已平稳降级为仅规则例程。",
+  "models.provider.limited.title": "AI 模型暂时被限流",
+  "models.provider.limited.body": "用于 {use} 的模型正受服务商限流（429）。请稍后重试。依赖规则的自动化仍可运行。",
   "models.learning.proposal.flow.sunday": "星期日",
   "models.learning.proposal.flow.monday": "星期一",
   "models.learning.proposal.flow.tuesday": "星期二",

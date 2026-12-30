@@ -1,17 +1,79 @@
 import type { ModelUsage } from "@open-workspace/server-core/models";
 import { APICallError, JSONParseError, NoObjectGeneratedError, RetryError, TypeValidationError } from "ai";
 
+const limits = {
+  requests: "Request rate limit.",
+  burst: "Request rate increased too quickly.",
+  tokens: "Token rate limit.",
+  concurrency: "Concurrent request limit.",
+  quota: "Token or account quota exceeded.",
+  capacity: "Provider capacity exhausted.",
+  unknown: "The provider did not specify a recognized limit.",
+};
+type Limit = keyof typeof limits;
+
+// Only allow-listed categories leave the adapter. A provider can echo a prompt or a key
+// in any field of its error, including the code. AllocationQuota has several meanings.
+function limitOf(error: APICallError): Limit {
+  let data: unknown = error.data;
+  if (error.responseBody) {
+    try {
+      data = JSON.parse(error.responseBody);
+    } catch {
+      // Some gateways return plain text. Use only structured diagnostics from the SDK.
+    }
+  }
+  if (!data || typeof data !== "object") return "unknown";
+  const problem = "error" in data && data.error && typeof data.error === "object" ? data.error : data;
+  const code = "code" in problem && typeof problem.code === "string" ? problem.code.toLowerCase() : "";
+  const type = "type" in problem && typeof problem.type === "string" ? problem.type.toLowerCase() : "";
+  const message = "message" in problem && typeof problem.message === "string" ? problem.message : "";
+  for (const id of [code, type]) {
+    switch (id) {
+      case "throttling.ratequota":
+      case "limitrequests":
+      case "limit_requests":
+      case "requests":
+        return "requests";
+      case "throttling.burstrate":
+      case "limit_burst_rate":
+        return "burst";
+      case "throttling.concurrency":
+        return "concurrency";
+      case "throttling.resourceexhausted":
+      case "throttling.serviceoverloaded":
+        return "capacity";
+      case "tokens":
+      case "limit_tokens":
+        return "tokens";
+    }
+  }
+  if (/^request rate increased too quickly/i.test(message)) return "burst";
+  if (/^requests rate limit exceeded/i.test(message)) return "requests";
+  if (/^running requests reach the limit|^too many concurrent requests/i.test(message)) return "concurrency";
+  if (/\btokens? (?:per (?:minute|second)|rate limit)\b|\b(?:TPM|TPS)\b/i.test(message)) return "tokens";
+  if ([code, type].some((id) => id === "throttling.allocationquota" || id === "insufficient_quota")) return "quota";
+  return "unknown";
+}
+
 /** Why a provider did not answer. `refused` and `failed` are its answer; `rate_limited` asks to come back later. */
 export class ProviderFailure extends Error {
   readonly kind: "rate_limited" | "refused" | "failed" | "invalid_output" | "aborted";
   readonly status?: number;
   readonly temporary: boolean;
   readonly retryAfterMs?: number;
+  readonly rateLimit?: Limit;
   readonly usage?: ModelUsage;
   constructor(
     kind: ProviderFailure["kind"],
     message: string,
-    options: { status?: number; retryAfterMs?: number; temporary?: boolean; usage?: ModelUsage } = {},
+    options: {
+      status?: number;
+      retryAfterMs?: number;
+      rateLimit?: Limit;
+      temporary?: boolean;
+      usage?: ModelUsage;
+    } = {},
   ) {
     super(message);
     this.name = "ProviderFailure";
@@ -19,6 +81,7 @@ export class ProviderFailure extends Error {
     this.status = options.status;
     this.temporary = options.temporary ?? false;
     this.retryAfterMs = options.retryAfterMs;
+    this.rateLimit = options.rateLimit;
     this.usage = options.usage;
   }
 }
@@ -56,11 +119,14 @@ export function failureOf(error: unknown, signal?: AbortSignal): ProviderFailure
     return new ProviderFailure("aborted", "The call was stopped.");
   if (APICallError.isInstance(error)) {
     const status = error.statusCode;
-    if (status === 429)
-      return new ProviderFailure("rate_limited", "The provider is rate-limiting this model.", {
+    if (status === 429) {
+      const rateLimit = limitOf(error);
+      return new ProviderFailure("rate_limited", `Provider HTTP 429. ${limits[rateLimit]}`, {
         status,
+        rateLimit,
         retryAfterMs: retryAfterOf(error.responseHeaders),
       });
+    }
     if (status === 401) return new ProviderFailure("refused", "The provider refused the key (401).", { status });
     if (status === 403) return new ProviderFailure("refused", "The provider denied access (403).", { status });
     if (status !== undefined && status >= 400 && status < 500)
@@ -79,8 +145,9 @@ export function httpFailure(response: Response): ProviderFailure {
     response.headers.forEach((value, key) => {
       headers[key] = value;
     });
-    return new ProviderFailure("rate_limited", "The provider is rate-limiting this model.", {
+    return new ProviderFailure("rate_limited", `Provider HTTP 429. ${limits.unknown}`, {
       status,
+      rateLimit: "unknown",
       retryAfterMs: retryAfterOf(headers),
     });
   }

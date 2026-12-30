@@ -59,6 +59,9 @@ export default {
   "models.provider.degraded.body":
     "{use} のモデルプロバイダーを現在利用できません。通常のルールは AI モデルを使わずに引き続き実行されます。",
   "models.provider.degraded.title": "AI モデルを利用できないためルールのみのモードに切り替えました",
+  "models.provider.limited.body":
+    "{use} で使うモデルにプロバイダーのレート制限（429）が適用されています。しばらくしてからもう一度お試しください。ルールに基づく処理は引き続き実行されます。",
+  "models.provider.limited.title": "AI モデルの利用が一時的に制限されています",
   "models.release.guardrail.breach.body":
     "プロセスまたは注意管理の基準を超えたため、部門への展開を一括で取り消しました。詳細は AI リリース履歴をご確認ください。",
   "models.release.guardrail.breach.title": "P0：AI リリース {release} が自動的にロールバックされました",
