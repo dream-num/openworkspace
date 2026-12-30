@@ -59,7 +59,7 @@ The SDK's Base keeps its own docked layout: tables, views, fields, filter, group
 | More actions | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
 | More actions | Full screen | Available | Toggles full screen on the editor shell | |
 | More actions › Help | Univer documentation, Feature availability on phones | Available | Opens docs or phone limits dialog (omits the unsupported Keyboard shortcuts stub) | |
-| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/__tests__/editors.spec.ts`, `tests/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
+| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/__tests__/editors.spec.ts`, `tests/__tests__/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
 
 ## Whiteboard
 
