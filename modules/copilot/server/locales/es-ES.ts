@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Antes de dar una cifra, repite las comprobaciones de solo lectura para el ámbito y el período actuales. Verifica la fuente y la unidad de cada valor y cita la fuente. Explica cualquier discrepancia o dato ausente y deja la cifra sin confirmar. No reutilices cifras de respuestas anteriores.",
   "copilot.notify.welcome": "{agent} ha programado la primera comprobación",
   "copilot.notify.firstCheck":
     "Consulta cuándo será la próxima comprobación, qué puede hacer el agente y cómo pausar el trabajo en segundo plano.",
@@ -96,6 +98,7 @@ export default {
     "No he podido comprobar si se guardó el cambio. Revisa el fragmento seleccionado y vuelve a intentarlo.",
   "copilot.output.reviewDraft":
     "El cambio se ha guardado en un borrador. El original sigue intacto. Compara las versiones en «Cambios pendientes» antes de decidir.",
+  "copilot.output.preferenceUnderstood": "Entendido. Lo tendré en cuenta en esta conversación.",
   "copilot.output.memoryNotSaved":
     "Esto no se ha guardado en mi memoria y no lo seguiré más adelante. Puedes añadirlo en «Configuración», en el apartado «Memoria».",
   "copilot.output.memoryOff":

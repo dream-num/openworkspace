@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Führe vor der Angabe von Zahlen die aufgeführten Leseprüfungen für den aktuellen Bereich und Zeitraum erneut aus. Prüfe für jeden Wert Quelle und Einheit und gib die Quelle an. Erkläre Abweichungen oder fehlende Werte und kennzeichne die Zahl als unbestätigt. Übernimm keine Zahlen aus früheren Antworten.",
   "copilot.notify.welcome": "{agent} hat die erste Prüfung geplant",
   "copilot.notify.firstCheck":
     "Sehen Sie, wann die nächste Prüfung stattfindet, was der Agent darf und wie Sie die Hintergrundarbeit pausieren.",
@@ -104,6 +106,7 @@ export default {
     "Ich konnte nicht feststellen, ob die Änderung gespeichert wurde. Prüfen Sie die ausgewählte Textstelle und versuchen Sie es erneut.",
   "copilot.output.reviewDraft":
     "Die Änderung wurde als Entwurf gespeichert. Das Original ist unverändert. Vergleichen Sie die Versionen unter „Ausstehende Änderungen“, bevor Sie sich entscheiden.",
+  "copilot.output.preferenceUnderstood": "Verstanden. Ich berücksichtige das in diesem Gespräch.",
   "copilot.output.memoryNotSaved":
     "Das ist nicht in meinem Gedächtnis gespeichert, daher richte ich mich später nicht danach. Sie können es in den „Einstellungen“ unter „Gedächtnis“ hinzufügen.",
   "copilot.output.memoryOff":

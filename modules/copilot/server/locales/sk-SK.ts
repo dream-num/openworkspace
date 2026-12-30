@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Pred uvedením čísla zopakujte uvedené kontroly iba na čítanie pre aktuálny rozsah a obdobie. Overte zdroj a jednotku každej hodnoty a uveďte zdroj. Vysvetlite rozdiely alebo chýbajúce údaje a označte hodnotu ako nepotvrdenú. Nepreberajte čísla zo starších odpovedí.",
   "copilot.notify.welcome": "{agent} naplánoval prvú kontrolu",
   "copilot.notify.firstCheck":
     "Pozrite si termín ďalšej kontroly, oprávnenia agenta a možnosti pozastavenia práce na pozadí.",
@@ -92,6 +94,7 @@ export default {
     "Nepodarilo sa mi overiť, či sa úprava uložila. Skontrolujte vybranú pasáž a skúste to znova.",
   "copilot.output.reviewDraft":
     "Úprava sa uložila do konceptu. Originál ostal nezmenený. Pred rozhodnutím porovnajte verzie v časti „Čakajúce zmeny“.",
+  "copilot.output.preferenceUnderstood": "Rozumiem. V tomto rozhovore to zohľadním.",
   "copilot.output.memoryNotSaved":
     "Toto sa neuložilo do mojej pamäte a neskôr sa tým nebudem riadiť. Môžete to pridať v časti „Nastavenia“ v položke „Pamäť“.",
   "copilot.output.memoryOff":

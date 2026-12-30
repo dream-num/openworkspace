@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "数値を報告する前に、現在の範囲と期間で記載の読み取り専用の確認を再実行し、各値の出典と単位を照合して出典を明記してください。矛盾や欠落があれば理由を示し、未確認としてください。以前の回答の数値を流用しないでください。",
   "copilot.notify.welcome": "{agent} が初回の確認を予約しました",
   "copilot.notify.firstCheck": "次の確認日時、エージェントの権限、バックグラウンド作業の一時停止方法を確認できます。",
   "copilot.output.statement": "原文",
@@ -92,6 +94,7 @@ export default {
     "編集内容が保存されたか確認できませんでした。選択した箇所を確認して、もう一度お試しください。",
   "copilot.output.reviewDraft":
     "編集内容は下書きに保存され、原文は変更されていません。「保留中の変更」で各バージョンを比較してから、採用するかどうかを決めてください。",
+  "copilot.output.preferenceUnderstood": "わかりました。この会話ではそのご希望に沿って対応します。",
   "copilot.output.memoryNotSaved":
     "この内容はメモリに保存されていないため、今後これに従って動作することはありません。「設定」の「メモリ」で追加できます。",
   "copilot.output.memoryOff":
