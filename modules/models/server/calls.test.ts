@@ -203,6 +203,42 @@ test("a recovering model keeps answers private and a cancelled waiter never reac
   assert.deepEqual(notices, []);
 });
 
+test("only one waiter replaces a cancelled recovery call after the cooldown expires", async (t) => {
+  const sent: string[] = [];
+  const { ask, repository } = await chat(t, async (_, request, signal) => {
+    const id = String(request.messages[0].content);
+    sent.push(id);
+    if (id === "ada") await pause(5000, undefined, { signal });
+    await pause(50);
+    throw limited(60);
+  });
+  await repository.rest(ref, Date.now() + 100);
+  const first = assert.rejects(ask("ada", AbortSignal.timeout(300)), /stopped/);
+  await pause(10);
+  const others = ["grace", "lin", "sam"].map((id) => assert.rejects(ask(id), { code: "rate_limited" }));
+  await Promise.all([first, ...others]);
+  assert.equal(sent[0], "ada");
+  assert.equal(sent.length, 2);
+});
+
+test("a hold equal to the queue budget stays a provider limit without an unusable retry", async (t) => {
+  let requests = 0;
+  const { ask, notices } = await chat(t, async () => {
+    requests++;
+    throw limited(2);
+  });
+  await assert.rejects(ask("ada"), (error) => {
+    assert.ok(isWorkspaceError(error));
+    assert.equal(error.code, "rate_limited");
+    const detail = error.toBody().detail;
+    assert.ok(typeof detail === "object");
+    assert.equal(detail.providerStatus, 429);
+    return true;
+  });
+  assert.equal(requests, 1);
+  assert.deepEqual(notices, [true]);
+});
+
 test("a zero retry delay still observes a cooldown and stops after two retries", async (t) => {
   let requests = 0;
   const { ask, notices } = await chat(t, async () => {

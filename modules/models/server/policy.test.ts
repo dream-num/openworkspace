@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { memoryAudit } from "@open-workspace/server-core/audit";
 import { loadDeployment } from "@open-workspace/server-core/config/loader";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
@@ -531,6 +532,40 @@ test("Part M.4 SandboxCapabilityDispatcher intercepts side effects, serves reads
   // Network connection restriction allows only release's declared connections
   assert.doesNotThrow(() => dispatcher.assertModelConnectionAllowed("conn-release-1"));
   assert.throws(() => dispatcher.assertModelConnectionAllowed("conn-unrelated"), /blocked network access/);
+});
+
+test("a rate limit and an outage each notify the person once per use and day", async () => {
+  const { configuration, models } = setUp();
+  const keys: string[] = [];
+  const service = createProcessOpsService({
+    repository: memoryProcessOps(),
+    modelsRepository: models,
+    learningRepository: memoryLearning(),
+    configuration,
+    audit: memoryAudit(),
+    declaredUses: new Map(),
+    now: () => NOW,
+    rolesPort: {
+      registerReleaseResolver: () => () => {},
+      resolveBindingForCall: async () => ({ source: "none", roleKind: "chat", followsRole: true, fallbacks: [] }),
+      listRoles: async () => [],
+    },
+    notifications: {
+      catalog: () => {},
+      notify: async (_, request) => {
+        if (keys.includes(request.key)) return { told: [] };
+        keys.push(request.key);
+        return { told: request.recipients };
+      },
+      withdraw: async () => {},
+    },
+  });
+  const notice = async (limited: boolean) =>
+    (await service.notifyProviderDegraded(context, "copilot.chat", "test", limited)).notified;
+  assert.equal(await notice(true), true);
+  assert.equal(await notice(false), true);
+  assert.equal(await notice(true), false);
+  assert.equal(await notice(false), false);
 });
 
 test("Part M.5 automated guardrail scheduler (`checkAllActiveRollouts`) respects Emergency Stop and rolls back on breach", async () => {

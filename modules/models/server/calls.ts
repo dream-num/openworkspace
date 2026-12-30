@@ -478,7 +478,8 @@ export function createCalls(options: CallsOptions): Calls {
   const waiting = new Map<string, (signal: AbortSignal) => Promise<unknown>>();
   // After a 429, let one request test recovery. Other callers wait outside the connection queue.
   // Only completion is shared, never the request, answer or identity.
-  const recovering = new Map<string, Promise<void>>();
+  type Recovery = { checking?: Promise<void>; confirmed?: number };
+  const recoveries = new Map<string, Recovery>();
 
   function restUntil(at: number, delay?: number) {
     // A zero or missing Retry-After must not turn into an immediate retry loop.
@@ -1199,16 +1200,17 @@ export function createCalls(options: CallsOptions): Calls {
       }
     }
     const budget = waitMs[call.priority];
-    const until = await repository.resting(model);
+    let until = await repository.resting(model);
     // Left alone for longer than this use may wait: it goes on to its next model without asking.
-    if (until && until > started && (until - started > budget || call.transcribe?.file)) {
+    if (until && until > started && (until - started >= budget || call.transcribe?.file)) {
       const detail = `Not asked: the provider asked to be left alone until ${new Date(until).toISOString()}.`;
       await record(call, candidate, index, started, "rate_limited", detail);
       return { ok: false, outcome: "rate_limited", detail, retryAfterMs: until - started };
     }
+    if (!until || call.transcribe?.file) return enqueueAttempt(call, candidate, index, started, budget);
     const key = JSON.stringify([connection.id, model.model]);
-    const recovery = recovering.get(key);
-    if (recovery && !call.transcribe?.file) {
+    const recovery: Recovery = recoveries.get(key) ?? {};
+    while (recovery.checking) {
       const deadline = AbortSignal.timeout(Math.max(0, started + budget - now()));
       const signal = call.signal ? AbortSignal.any([call.signal, deadline]) : deadline;
       let stop!: () => void;
@@ -1218,7 +1220,7 @@ export function createCalls(options: CallsOptions): Calls {
         else signal.addEventListener("abort", stop, { once: true });
       });
       try {
-        await Promise.race([recovery, limit]);
+        await Promise.race([recovery.checking, limit]);
       } finally {
         signal.removeEventListener("abort", stop);
       }
@@ -1230,21 +1232,24 @@ export function createCalls(options: CallsOptions): Calls {
         await record(call, candidate, index, started, outcome, detail);
         return { ok: false, outcome, detail };
       }
-      const remaining = ((await repository.resting(model)) ?? 0) - now();
+      until = await repository.resting(model);
+      const remaining = (until ?? 0) - now();
       if (remaining > 0) {
         const detail = "Not asked: the provider extended the rate limit.";
         await record(call, candidate, index, started, "rate_limited", detail);
         return { ok: false, outcome: "rate_limited", detail, retryAfterMs: remaining };
       }
-      return enqueueAttempt(call, candidate, index, started, budget);
     }
-    if (!until || until <= started || call.transcribe?.file)
-      return enqueueAttempt(call, candidate, index, started, budget);
+    // The repository retains expired deadlines. Only a successful call confirms
+    // recovery. If a probe is cancelled or denied, one waiter takes its place.
+    if (!until || until <= (recovery.confirmed ?? 0)) return enqueueAttempt(call, candidate, index, started, budget);
     const probe = enqueueAttempt(call, candidate, index, started, budget, until);
-    const finish = () => {
-      recovering.delete(key);
+    const finish = (answer?: Attempted) => {
+      if (answer?.ok) recovery.confirmed = until;
+      delete recovery.checking;
     };
-    recovering.set(key, probe.then(finish, finish));
+    recovery.checking = probe.then(finish, () => finish());
+    recoveries.set(key, recovery);
     return probe;
   }
 
@@ -1543,7 +1548,7 @@ export function createCalls(options: CallsOptions): Calls {
         const again =
           outcome.outcome === "rate_limited" &&
           outcome.retryAfterMs !== undefined &&
-          outcome.retryAfterMs <= waitMs[current.priority] &&
+          outcome.retryAfterMs < waitMs[current.priority] &&
           waited < 2;
         if (!again) {
           if (outcome.retryAfterMs !== undefined) retryAt = Math.min(retryAt ?? Infinity, now() + outcome.retryAfterMs);
