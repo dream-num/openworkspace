@@ -25,10 +25,10 @@ import { KEPT_CONNECTIONS } from "@open-workspace/server-core/kept-connections";
 import type { KeptConnections } from "@open-workspace/server-core/kept-connections";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { mediaStandIn, signalingClient } from "./rtc-media.testing.ts";
-import { installed } from "./server.ts";
-import { accountsServer } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { mediaStandIn, signalingClient } from "../rtc-media.testing.ts";
+import { installed } from "../server.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 /*
  * The agent joins (MA1; docs/requirements-agent-host.md: HAT-25 to HAT-28 as far as calls go; AGH-100, AGH-103 to
@@ -564,11 +564,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // The worker dies having just renewed: its lease stands for its whole six seconds.
     const died = await ws.killHolder(call.id, 6000);
-    // Meanwhile the tile shows reconnecting, and the device is told that the call changed.
+    // A new holder can reconnect between two snapshots. The outbox records both transitions.
     await ws.eventually(
-      state,
-      (value) => value === "reconnecting",
-      "the endpoint shows as reconnecting once the holder's lease ran out",
+      () => ws.events("rtc.endpoint.changed"),
+      (events) => events.some(({ data }) => data.endpoint === endpoint && data.state === "reconnecting"),
+      "the endpoint entered reconnecting once the holder's lease ran out",
       9000,
     );
     await ws.eventually(state, (value) => value === "connected", "another worker took the agent over", 12_000);

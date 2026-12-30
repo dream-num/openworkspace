@@ -24,7 +24,7 @@ test.use({
  * camera, and Admin › Apps › Calls says what is missing for networks that block UDP. The second needs the media service beside the workspace, as tests/meet-media.spec.ts does, and
  * skips without it: choosing another device in the call, a device unplugged, and a person whose connection drops
  * shown as reconnecting to the other. Neither runs a TURN server or blocks a network: what a relay carries over TCP
- * or TLS is checked against stand-ins in apps/api/src/rtc-network.test.ts and modules/rtc/server/turn.test.ts.
+ * or TLS is checked against stand-ins in apps/api/src/rtc-network.test.ts and modules/rtc/server/__tests__/turn.spec.ts.
  */
 
 const control = (page: Page, name: string) => page.locator(".mc-controls").getByRole("button", { name, exact: true });

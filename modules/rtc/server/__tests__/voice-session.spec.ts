@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defaultCallPolicy } from "@open-workspace/core/call";
-import type { CallRecord, RtcRepository, VoiceSessionRecord } from "./repository.ts";
-import { createVoiceSessions, FAILING_NEEDS_MS, NEED_ANSWER_MS } from "./voice-session.ts";
+import type { CallRecord, RtcRepository, VoiceSessionRecord } from "../repository.ts";
+import { createVoiceSessions, FAILING_NEEDS_MS, NEED_ANSWER_MS } from "../voice-session.ts";
 
 /*
  * What keeps a call's voice session (MA1; the review of its first step): the needs, each within a time limit, only
  * where its module is on, failing ones for a while at most, and a sweep that no slow need holds up. The store is a
- * fake of the few rows `settle` reads; the takeover itself is tested through the server in apps/api/src/rtc-agent.test.ts.
+ * fake of the few rows `settle` reads; the takeover itself is tested through the server in apps/api/src/__tests__/rtc-agent.spec.ts.
  */
 
 function fakeStore(calls: string[]) {
