@@ -1324,6 +1324,17 @@ copilotScenario(
     assert.deepEqual(await run("Check the Harbor station equipment queue with read-only checks.", "none"), []);
     assert.deepEqual(await run("Check an unrelated project. Use read-only checks."), []);
     await ok("copilot.skill.turnoff", { id: generic.id }, ada);
+    // Same active personal method under a spelling variant. The same
+    // operation sequence for a different job must still reach the inbox.
+    for (let i = 0; i < 3; i++) {
+      await record("Harbor   station REPAIRS", true);
+      await record("Harbor station inspections", true);
+      await next();
+    }
+    const additions = await offers();
+    assert.equal(additions.length, 1);
+    assert.match(additions[0].title, /inspections/);
+    await ok("models.learning.proposals.decide", { id: additions[0].id, decision: "decline" }, ada);
     const role = await ok<{ id: string }>("organization.role.create", { name: "Billing lead" }, ada);
     await ok("organization.role.holder.assign", { roleId: role.id, userId: "ada", departmentId: null }, ada);
     assert.deepEqual(await run(question), []);
@@ -1429,6 +1440,23 @@ copilotScenario(
     assert.equal(corrected.active, true);
     assert.match(corrected.instructions, /Match each value to its source/);
     assert.doesNotMatch(corrected.instructions, /14 open items/);
+    // Do not supply either the method ID or tool calls. The exact revision
+    // installed by the repair must still perform both checks on its own.
+    await script([{ text: "Inventory checked." }]);
+    const automatic = await ok<{ id: string }>(
+      "copilot.run.start",
+      { prompt: "Check Inventory reconciliation. Use read-only checks." },
+      ada,
+    );
+    const reused = await until(
+      () => database.copilot.run("default", automatic.id),
+      (r) => r?.state === "done",
+      "the repaired skill ran automatically",
+    );
+    assert.deepEqual(
+      reused?.steps.map((step) => step.capability),
+      ["todos.list.list", "todos.item.list"],
+    );
     await run(false);
     assert.equal((await read()).revision, corrected.revision);
     await ok(
@@ -3494,6 +3522,7 @@ copilotScenario("WAT-03: a confirmed task due tomorrow reaches its owner's priva
   const today = time.today(timeZone);
   const tomorrow = time.toLocal(time.dayBounds(today, timeZone).end, timeZone).slice(0, 10);
   const create = (title: string) => ok<{ id: string }>("todos.item.create", { title, due: tomorrow }, bob);
+  await ok("todos.item.create", { title: "Other list", notes: "Escaped \u0000 separator", due: tomorrow }, ada);
   const task = await create("Weekly report for Friday");
   const done = await create("Finished report");
   await ok("todos.item.complete", { item: done.id }, bob);

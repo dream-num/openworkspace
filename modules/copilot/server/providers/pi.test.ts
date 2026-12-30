@@ -4251,6 +4251,57 @@ test("reauthorizing history keeps the verified active worksheet readback", async
   assert.ok(checked > 0);
 });
 
+test("a learned sequence precedes a named lookup without satisfying its evidence requirement", async () => {
+  const prompt = "Check the Cedar email.";
+  const tools: AgentTool[] = ["mail.folder.list", "todos.item.list", "mail.message.search"].map((capability) => ({
+    ...sheetRead,
+    capability,
+    name: capability.replaceAll(".", "_"),
+    input: { type: "object" },
+    execute: async () => ({
+      text: JSON.stringify({
+        messages: [{ preview: capability === "mail.message.search" ? "Awaiting dispatch" : "Unverified" }],
+      }),
+      isError: false,
+    }),
+  }));
+  for (const deny of [false, true]) {
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ name: "search_workspace_sources", id: "plan", input: { query: "Cedar", sources: ["mail"] } }] },
+      { text: "Awaiting dispatch" },
+    ]);
+    const { hooks, after } = recorder((tool) =>
+      deny && tool.name === "mail_message_search"
+        ? { allow: false, outcome: "refused", reason: "Revoked" }
+        : { allow: true },
+    );
+    const names = tools.slice(0, 2).map((t) => t.name);
+    let index = 0;
+    const result = await piProvider(models).start(
+      {
+        system: "S",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns: 4,
+        context,
+        initialTools: [],
+        lookup: lookupSession(lookupIntent(prompt), tools, prompt),
+        beforeLookup: { names, nextReads: () => (index < names.length ? [{ name: names[index++], input: {} }] : []) },
+      },
+      tools,
+      hooks,
+    ).done;
+    assert.deepEqual(
+      after.filter((step) => step.endsWith(":ok")),
+      ["mail.folder.list:ok", "todos.item.list:ok", ...(deny ? [] : ["mail.message.search:ok"])],
+    );
+    assert.equal(asked[0].tools?.[0].name, "search_workspace_sources");
+    assert.equal(result.state, deny ? "failed" : "done");
+    assert.equal(result.answer, deny ? "" : "Awaiting dispatch");
+  }
+});
+
 test("a typed discovery decision after a prose stop or split plan must still pass the read gate", async () => {
   const prompt = "Check the Cedar email.";
   const tool: AgentTool = {

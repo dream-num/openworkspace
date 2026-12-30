@@ -194,6 +194,8 @@ For a self-contained report in a new private chat, the final editor may choose a
 
 When no explicit choice or description fits, an enabled skill can also match a read operation by its subject and one of its filter values. The operation must be available to this caller. Two matching methods leave the choice open. A single short matching method can accompany its authorized reader in the first model call under the ordinary tool budget.
 
+During a scheduled review the secretary combines changed dependencies and approval routes into one private review notice. An interrupted delivery retries with the same identity. A dismissed skill link cannot carry a new suggestion. The existing cooldown still applies. An automatic repair retains its ordered read checks only at the revision saved by that repair. When a person requests a source covered by the skill, the assistant runs eligible checks first and independently verifies the source before answering.
+
 ## Owns
 
 Secretary conversations share an [answer format](DESIGN.md#interactive-answers-and-private-notices-cop-08-cop-11-wsa-025) for illustrated Markdown, visualizations, editable replies and sandboxed page previews. A review, a change to a document or the creation of a Sites draft still requires its own workspace action.

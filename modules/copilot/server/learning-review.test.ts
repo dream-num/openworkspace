@@ -5,7 +5,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { createRegistry } from "@open-workspace/server-core/capabilities";
 import { learningReview } from "./learning-review.ts";
 import { memoryCopilot } from "./memory.ts";
-import type { StoredWork } from "./repository.ts";
+import type { StoredNotice, StoredWork } from "./repository.ts";
 
 test("overlapping wakes resume an interrupted daily review without losing a saved recommendation", async () => {
   const context: ExecutionContext = {
@@ -150,4 +150,115 @@ test("overlapping wakes resume an interrupted daily review without losing a save
   await run(later + 18 * 86_400_000);
   assert.equal(deliveries.length, 2);
   assert.deepEqual(current.learning?.announcedSkills, ["withheld"]);
+});
+
+test("review reasons share a retryable notice and a dismissed skill link cannot hide new work", async () => {
+  const context: ExecutionContext = {
+    actor: { kind: "person", id: "ada", name: "Ada" },
+    role: "member",
+    workspace: "default",
+    scopes: ["read", "write"],
+    channel: "page",
+    requestId: "wake",
+  };
+  const repository = memoryCopilot();
+  const registry = createRegistry();
+  const at = Date.UTC(2026, 4, 1, 9);
+  const day = 86_400_000;
+  let current: StoredWork = {
+    workspace: context.workspace,
+    person: context.actor.id,
+    day: "2026-05-01",
+    calls: 0,
+    version: 0,
+  };
+  const deliveries: StoredNotice[] = [];
+  let failed = "";
+  let alert = "blocked";
+  const proposals = [{ id: "first", createdAt: at, status: "proposed", kind: "skill", draftPayload: {} }];
+  const query = {
+    version: 1,
+    input: { type: "object" as const },
+    output: { type: "object" as const },
+    channels: ["http" as const],
+    requires: { scopes: ["read" as const] },
+    execution: "inline" as const,
+    idempotent: true,
+  };
+  registry.register([
+    {
+      definition: {
+        ...query,
+        id: "models.learning.proposals.scan",
+        module: "models",
+        description: "Find proposals",
+        kind: "command",
+        effect: "write",
+        acts: [{ resource: "models.learning", act: "create" }],
+      },
+      run: async () => ({ created: proposals.slice(-1), proposals, reviewKeys: ["expired", "held", "expired"] }),
+    },
+    {
+      definition: {
+        ...query,
+        id: "notifications.attention.list",
+        module: "notifications",
+        description: "Read inbox",
+        kind: "query",
+        effect: "none",
+        acts: [{ resource: "notifications.attention", act: "read" }],
+      },
+      run: async () => ({ items: [] }),
+    },
+  ]);
+  const review = learningReview({
+    repository,
+    registry,
+    acting: async (c) => c,
+    session: () => "private",
+    memory: async () => false,
+    assets: {
+      revalidate: async () => ({ alert, idleSchedules: [] }),
+      blocked: async () => new Set<string>(),
+      suggestedSkillIds: undefined,
+    },
+    async change(_, __, fn) {
+      const changed = fn(current);
+      if (changed) {
+        current = { ...changed, version: current.version + 1 };
+        assert.ok(await repository.putWork(current, current.version - 1));
+      }
+      return current;
+    },
+    async deliver(_, notice) {
+      if (!failed) {
+        failed = notice.id;
+        throw new WorkspaceError("unavailable", "Retry delivery");
+      }
+      deliveries.push(notice);
+    },
+  });
+  const run = (time: number) => review.run(context, time, AbortSignal.timeout(10000));
+  await run(at);
+  assert.equal(current.learning?.assetDigest, undefined);
+  await run(at + 600_000);
+  assert.equal(deliveries[0].id, failed);
+  assert.deepEqual(
+    deliveries.map((item) => item.learning),
+    ["assets", "skill"],
+  );
+  proposals.push({ ...proposals[0], id: "later", createdAt: at + day });
+  await run(at + day);
+  assert.deepEqual(current.learning?.deferredSkills, ["later"]);
+  await run(at + 9 * day);
+  assert.deepEqual(
+    deliveries.map((item) => item.learning),
+    ["assets", "skill", "skill"],
+  );
+  alert = "new-policy";
+  await run(at + 10 * day);
+  assert.deepEqual(
+    deliveries.map((item) => item.learning),
+    ["assets", "skill", "skill", "assets"],
+  );
 });

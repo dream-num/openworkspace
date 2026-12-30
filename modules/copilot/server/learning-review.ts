@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { knowledgeMappingCapabilities } from "@open-workspace/core/knowledge";
@@ -38,6 +39,9 @@ export interface LearningReview {
   pending?: { id: string; since: number; until: number };
   deferredSkills?: string[];
   skillNoticeAt?: number;
+  skillNoticeId?: string;
+  assetDigest?: string;
+  repairs?: { id: string; original: number; revision: number }[];
   announcedSkills?: string[];
   preferences?: { key: string; slot?: string; observations: { day: string; at: number; run: string }[] }[];
 }
@@ -295,7 +299,7 @@ export async function currentPreference(repository: CopilotRepository, context: 
 }
 
 export function learningReview(options: {
-  assets?: Assets;
+  assets?: Pick<Assets, "revalidate" | "blocked" | "suggestedSkillIds">;
   repository: CopilotRepository;
   registry: Pick<CapabilityRegistry, "definitions" | "agentDecision" | "check" | "execute">;
   acting(context: ExecutionContext): Promise<ExecutionContext>;
@@ -341,6 +345,8 @@ export function learningReview(options: {
       const digest = {
         deferredSkills: [] as string[],
         skillNoticeAt: work.learning?.skillNoticeAt,
+        skillNoticeId: work.learning?.skillNoticeId,
+        assetDigest: work.learning?.assetDigest,
         announcedSkills: work.learning?.announcedSkills ?? [],
       };
       try {
@@ -364,6 +370,8 @@ export function learningReview(options: {
             ...learning,
             day,
             skillNoticeAt: digest.skillNoticeAt,
+            skillNoticeId: digest.skillNoticeId,
+            assetDigest: digest.assetDigest,
             announcedSkills: digest.announcedSkills.length ? digest.announcedSkills : undefined,
             deferredSkills: digest.deferredSkills.length ? digest.deferredSkills : undefined,
           },
@@ -377,7 +385,10 @@ export function learningReview(options: {
     at: number,
     signal: AbortSignal,
     work: StoredWork,
-    digest: { deferredSkills: string[]; skillNoticeAt?: number; announcedSkills: string[] },
+    digest: Pick<LearningReview, "skillNoticeAt" | "skillNoticeId" | "assetDigest"> & {
+      deferredSkills: string[];
+      announcedSkills: string[];
+    },
   ) {
     const person = context.actor.id;
     const definitions = registry.definitions();
@@ -432,10 +443,17 @@ export function learningReview(options: {
       const access = await call<{ owner: string; grants: unknown[] }>("drive.access.get", { id });
       if (access?.owner !== person || access.grants.length) return false;
       const saved = await call<SkillView>("copilot.skill.update", { id, expectedRevision: revision, instructions });
-      return saved?.id === id && saved.revision !== undefined && saved.revision > revision;
+      if (saved?.id !== id || saved.revision === undefined || saved.revision <= revision) return false;
+      // Only this successful compare-and-set can carry forward the approved
+      // sequence. A person's later edit has its own revision.
+      const receipt = { id, original: revision, revision: saved.revision };
+      await options.change(context.workspace, person, (current) => {
+        const prior = current.learning?.repairs?.filter((r) => r.id !== id) ?? [];
+        return { ...current, learning: { ...current.learning, repairs: [...prior, receipt].slice(-500) } };
+      });
+      return true;
     };
     const assessment = await options.assets?.revalidate(context, work, options.change, acting, repair);
-    if (assessment?.alert) await offer("assets", assessment.alert);
     const notes = (await options.memory(context)) ? await repository.notes(context.workspace, person) : [];
     const vetoes = notes.filter((note) => skipsSchedules([note]));
     const held = vetoes.length
@@ -454,10 +472,15 @@ export function learningReview(options: {
       ...(skipSchedules && { skipSchedules }),
       ...(!skipSchedules && assessment?.idleSchedules.length && { idleSchedules: assessment.idleSchedules }),
     });
-    if (result?.reviewKeys?.length) {
-      const key = fingerprint(result.reviewKeys.sort());
-      await offer("assets", key);
-    }
+    // Both checks open the same live review list. Commit delivery with the
+    // daily lease, independently of when revalidation put an asset on hold.
+    const reasons = [...new Set(result?.reviewKeys)].toSorted();
+    if (assessment?.alert || reasons.length) {
+      const key = fingerprint([assessment?.alert ?? "", ...reasons]);
+      if (key !== digest.assetDigest)
+        await offer("assets", fingerprint([key, String(work.learning?.pending?.since ?? at)]));
+      digest.assetDigest = key;
+    } else if (result) digest.assetDigest = undefined;
     // A proposal can be durable even when delivery failed. Only recover still-applicable
     // candidates created since this check started, and keep paired methods with their flow.
     const since = work.learning?.pending?.since ?? at;
@@ -505,13 +528,30 @@ export function learningReview(options: {
             p.decidedAt <= at &&
             p.decidedAt >= Math.max(newest, digest.skillNoticeAt ?? Infinity, at - 7 * 86_400_000),
         );
-      const covered = (existing.length > 0 || reviewed) && age < 28 * 86_400_000;
       const hold = age < 7 * 86_400_000;
+      let covered = (existing.length > 0 || reviewed) && age < 28 * 86_400_000;
+      // A dismissed card has no detail renderer. Never mark a new arrival
+      // as announced on an inaccessible link, even during the cooldown.
+      if (covered && additions.length && digest.skillNoticeId) {
+        const list = await call<{ items: { state: string; resource?: { type: string; id: string } }[] }>(
+          "notifications.attention.list",
+          { status: "all", kind: LEARNING_ATTENTION_KINDS.suggestion, limit: 100 },
+        );
+        if (list)
+          covered = list.items.some(
+            (row) =>
+              row.resource?.type === "copilot.learning.skill" &&
+              row.resource.id === digest.skillNoticeId &&
+              !["dismissed", "expired", "decided"].includes(row.state),
+          );
+      }
       digest.deferredSkills.push(...ids.filter((id) => !ready.has(id) || (!covered && hold)).slice(0, 100));
       if (additions.length && covered) {
         digest.announcedSkills = [...existing, ...additions].slice(-100);
       } else if (additions.length && !hold) {
-        await offer("skill", additions.sort().join(","));
+        const key = additions.toSorted().join(",");
+        await offer("skill", key);
+        digest.skillNoticeId = noticeId("skill", key);
         digest.announcedSkills = additions.slice(0, 100);
         digest.skillNoticeAt = at;
       }

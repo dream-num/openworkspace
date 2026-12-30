@@ -638,6 +638,29 @@ export function conditionalFile(prompt: string, result: unknown, input?: unknown
 }
 
 export type LookupIntent = ReturnType<typeof lookupIntent>;
+
+// A list read can establish context, but it can never verify a requested
+// calendar event, message or email. The source lookup must still run.
+export function methodBeforeLookup(intent: LookupIntent, prompt: string, checks: readonly string[]) {
+  if (
+    !intent.readOnly ||
+    intent.publicSources ||
+    intent.guarded ||
+    intent.related ||
+    intent.refresh ||
+    !intent.sources.length ||
+    referencesFile(prompt) ||
+    namedRecord.test(prompt)
+  )
+    return false;
+  if (
+    /\b(?:only (?:use|read|search|check|from|in)|use only|except|exclude (?:the )?(?:chat|mail|calendar)|without (?:using|reading|checking))\b|\u4ec5\u9650|\u53ea(?:\u7528|\u67e5|\u4ece|\u770b)/iu.test(
+      prompt,
+    )
+  )
+    return false;
+  return intent.sources.every((source) => checks.some((id) => id.startsWith(source + ".")));
+}
 export type Lookup = ReturnType<typeof lookupSession>;
 
 function calendarDay(date?: string): date is string {

@@ -271,9 +271,15 @@ export function createAssets(options: {
       kind === "skill" || kind === "flow" ? await options.learning?.methodStatus?.(context, ids) : undefined;
     const stale = new Set(ids.filter((id) => statuses?.get(id)?.issue));
     if (selection && kind === "skill") {
+      const repairs = new Map(work?.learning?.repairs?.map((r) => [r.id, r]));
       for (const [id, status] of statuses ?? []) {
-        if (!status.issue && status.origin === "recorded" && status.learnedSkill?.subject)
-          selection.recorded.set(id, status.learnedSkill);
+        if (status.issue || status.origin !== "recorded" || !status.learnedSkill?.subject) continue;
+        const repair = repairs.get(id);
+        const method = status.learnedSkill;
+        selection.recorded.set(
+          id,
+          repair?.original === method.revision ? { ...method, revision: repair.revision } : method,
+        );
       }
       const groups = new Map<string, Set<string>>();
       for (const { target, source, observed } of personal) {
@@ -983,7 +989,8 @@ export function createAssets(options: {
       actions.map(([id, value]) => [id, assets.get(id)?.revision, value.action]),
     ]);
     const count = blocked.size + actions.length;
-    if (status === work.assetValidation?.status && !assetUsage && !work.assetUsage) return { idleSchedules };
+    if (status === work.assetValidation?.status && !assetUsage && !work.assetUsage)
+      return { alert: count > 0 ? status : undefined, idleSchedules };
     let alert = false;
     await change(context.workspace, context.actor.id, (current) => {
       alert = false;
@@ -993,7 +1000,7 @@ export function createAssets(options: {
         digest(current.assetTerms) !== digest(work.assetTerms)
       )
         return;
-      alert = count > 0 && current.assetValidation?.status !== status;
+      alert = count > 0;
       return { ...current, assetUsage, assetValidation: { status, count } };
     });
     return { alert: alert ? status : undefined, idleSchedules };

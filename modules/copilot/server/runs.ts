@@ -209,6 +209,7 @@ import {
   currentItem,
   eventTimes,
   lookupIntent,
+  methodBeforeLookup,
   lookupRows,
   lookupSession,
   matchesProposal,
@@ -6159,8 +6160,23 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               )
             : undefined;
         live.sourceLookup = evidence;
+        const prerequisites = !!(
+          evidence &&
+          matched &&
+          intent &&
+          !resolved &&
+          !starter &&
+          !directRead &&
+          !calendarFollowUp &&
+          !reviewedAddress &&
+          !projectContext &&
+          !live.shared &&
+          chosen?.verifiedReads &&
+          methodBeforeLookup(intent, prompt, chosen.verifiedReads) &&
+          reads.every((tool) => tools.includes(tool) && !evidence.has(tool.name))
+        );
         if (evidence && !intent?.publicSources) {
-          tools = tools.filter((t) => evidence.has(t.name));
+          tools = tools.filter((t) => evidence.has(t.name) || (prerequisites && reads.includes(t)));
           initialTools = [];
         }
         if (evidence && intent?.publicSources) {
@@ -6638,12 +6654,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         // requests on their existing evidence paths. No inferred arguments.
         let method: AgentTask["starter"];
         if (
-          skillRead &&
+          (skillRead || prerequisites) &&
           live.readOnly &&
           chosen?.verifiedReads &&
           !starter &&
           !directRead &&
-          !evidence &&
+          (!evidence || prerequisites) &&
           !calendarFollowUp &&
           !reviewedAddress &&
           !projectContext &&
@@ -6679,7 +6695,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         live.agent = selectedProvider.start(
           {
             lookup: evidence,
-            ...(method && { starter: method }),
+            ...(method &&
+              (prerequisites
+                ? { beforeLookup: { names: reads.map((tool) => tool.name), nextReads: method.nextReads } }
+                : { starter: method })),
             ...(starter
               ? { starter: starter.prepare(tools) }
               : intent?.tutorial && { starter: { nextReads: () => [] } }),
