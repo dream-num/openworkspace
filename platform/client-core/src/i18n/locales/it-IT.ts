@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Abbreviazioni da tastiera",
+  "workspace.shortcuts.assistant": "Assistente",
+  "workspace.shortcuts.previous": "Conversazione precedente",
+  "workspace.shortcuts.next": "Conversazione successiva",
+  "workspace.shortcuts.previousUnread": "Conversazione non letta precedente",
+  "workspace.shortcuts.nextUnread": "Conversazione non letta successiva",
+  "workspace.shortcuts.last": "Modifica il tuo ultimo messaggio con il campo vuoto",
+  "workspace.shortcuts.break": "A capo",
   "workspace.capability.identity.desktop.offer.answer": "Registra la risposta all’invito a installare l’app desktop",
   "workspace.capability.identity.desktop.offer.get": "Verifica se suggerire l’app desktop",
   "workspace.capability.identity.desktop.report": "Invia il rapporto dell’app desktop",

@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Pintasan keyboard",
+  "workspace.shortcuts.assistant": "Asisten",
+  "workspace.shortcuts.previous": "Percakapan sebelumnya",
+  "workspace.shortcuts.next": "Percakapan berikutnya",
+  "workspace.shortcuts.previousUnread": "Percakapan belum dibaca sebelumnya",
+  "workspace.shortcuts.nextUnread": "Percakapan belum dibaca berikutnya",
+  "workspace.shortcuts.last": "Edit pesan terakhir Anda saat kolom kosong",
+  "workspace.shortcuts.break": "Baris baru",
   "workspace.capability.identity.desktop.offer.answer": "Simpan tanggapan atas saran penginstalan aplikasi desktop",
   "workspace.capability.identity.desktop.offer.get": "Periksa apakah aplikasi desktop perlu disarankan",
   "workspace.capability.identity.desktop.report": "Kirim laporan aplikasi desktop",

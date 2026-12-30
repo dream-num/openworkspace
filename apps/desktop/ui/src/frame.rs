@@ -64,6 +64,14 @@ pub struct WindowBar {
     bar: TitleBar,
     parts: Vec<AnyElement>,
 }
+impl WindowBar {
+    /// The menu supplies its own left inset, independently of the app rail
+    /// and of the direction of the search field and the other bar contents.
+    pub fn menus(mut self, menus: impl IntoElement) -> Self {
+        self.bar = self.bar.pl_0().child(menus);
+        self
+    }
+}
 impl Styled for WindowBar {
     fn style(&mut self) -> &mut StyleRefinement {
         self.bar.style()

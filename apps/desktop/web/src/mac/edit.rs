@@ -2,22 +2,10 @@
 //! keyboard alone.
 
 use super::Native;
-use gpui::{App, InteractiveElement, IntoElement, KeyBinding, ParentElement, Styled, actions, div};
+use gpui::{InteractiveElement, IntoElement, ParentElement, Styled, div};
 use objc2::{runtime::Sel, sel};
 
-actions!(web, [Cut, Copy, Paste, SelectAll, Undo, Redo]);
-const CONTEXT: &str = "WebView";
-
-pub(crate) fn keys(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new("cmd-x", Cut, Some(CONTEXT)),
-        KeyBinding::new("cmd-c", Copy, Some(CONTEXT)),
-        KeyBinding::new("cmd-v", Paste, Some(CONTEXT)),
-        KeyBinding::new("cmd-a", SelectAll, Some(CONTEXT)),
-        KeyBinding::new("cmd-z", Undo, Some(CONTEXT)),
-        KeyBinding::new("cmd-shift-z", Redo, Some(CONTEXT)),
-    ]);
-}
+use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 
 /// The view, with the keys of an Edit menu.
 pub(super) fn editable(native: &Native) -> impl IntoElement {
@@ -32,7 +20,7 @@ pub(super) fn editable(native: &Native) -> impl IntoElement {
     let [all, undo, redo] = [ask(sel!(selectAll:)), ask(sel!(undo:)), ask(sel!(redo:))];
     div()
         .size_full()
-        .key_context(CONTEXT)
+        .key_context("WebView")
         .on_action(move |_: &Cut, _, _| cut())
         .on_action(move |_: &Copy, _, _| copy())
         .on_action(move |_: &Paste, _, _| paste())

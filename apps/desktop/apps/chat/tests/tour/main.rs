@@ -324,3 +324,79 @@ fn files(mark: &str) -> Vec<std::path::PathBuf> {
     std::fs::write(&photo, include_bytes!("van.png")).unwrap();
     vec![picture, text, photo]
 }
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn shortcuts_in_a_conversation_and_its_window() {
+    use ows_ui::{Workspace, shortcuts::Key};
+    let _alone = ALONE.lock().unwrap_or_else(PoisonError::into_inner);
+    let Some(mut tour) = open("chat-keys", "clear:dark", Language::English) else {
+        return;
+    };
+    let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
+    let name = format!("Keyboard {}", std::process::id());
+    let room = ask(
+        &api,
+        "chat.conversation.create",
+        json!({"kind":"space", "name":name, "people":[]}),
+    );
+    let id = &room["id"];
+    tour.keys(Key::Settings.binding());
+    tour.wait("settings personal");
+    tour.update(|window, cx| {
+        ows_ui::open(
+            ows_ui::Route::of(["chat", "c", id.as_str().unwrap()]),
+            window,
+            cx,
+        );
+    });
+    tour.click("field");
+    tour.keys(Key::Search.binding());
+    tour.wait("search-all");
+    tour.keys("escape");
+    tour.wait_gone("search-all");
+    tour.click("field");
+    tour.keys(Key::Back.binding());
+    tour.wait("settings personal");
+    tour.keys(Key::Forward.binding());
+    tour.wait("timeline");
+    tour.click("field");
+    tour.keys(Key::FindChat.binding());
+    tour.wait("find-words");
+    tour.click("field");
+    tour.write("Hello");
+    tour.keys(Key::SelectAll.binding());
+    tour.keys(Key::Link.binding());
+    tour.wait("link-text");
+    tour.keys("escape");
+    tour.wait_gone("link-text");
+    tour.click("field");
+    tour.keys("secondary-a backspace");
+    tour.keys(Key::Shortcuts.binding());
+    tour.wait("keyboard-shortcuts");
+    tour.shot("list");
+    tour.keys("escape");
+    tour.wait_gone("keyboard-shortcuts");
+    tour.click("pop-out");
+    tour.turn_to(1);
+    tour.click("field");
+    tour.keys(Key::Search.binding());
+    tour.turn_to(0);
+    tour.wait("search-all");
+    tour.keys("escape");
+    tour.wait_gone("search-all");
+    tour.turn_to(1);
+    tour.keys(Key::Settings.binding());
+    tour.turn_to(0);
+    tour.wait("settings personal");
+    tour.turn_to(1);
+    tour.click("field");
+    tour.keys(Key::Close.binding());
+    tour.turn_to(0);
+    tour.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
+    ask(
+        &api,
+        "chat.conversation.delete",
+        json!({"conversation": id}),
+    );
+}

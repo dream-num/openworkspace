@@ -23,15 +23,17 @@ use ows_ui::{
     pieces::{app_color, soft_tile},
 };
 
-actions!(call, [Microphone, Camera, Hand]);
+use ows_ui::shortcuts::Key;
+actions!(call, [Microphone, Camera, Hand, Share]);
 const CONTEXT: &str = "Call";
 
 /// The keys of a call, which are the page's.
 pub(super) fn keys(cx: &mut App) {
     cx.bind_keys([
-        gpui::KeyBinding::new(ows_ui::main_key!("d"), Microphone, Some(CONTEXT)),
-        gpui::KeyBinding::new(ows_ui::main_key!("e"), Camera, Some(CONTEXT)),
-        gpui::KeyBinding::new(ows_ui::main_key!("shift-h"), Hand, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Microphone.binding(), Microphone, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Camera.binding(), Camera, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Share.binding(), Share, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Hand.binding(), Hand, Some(CONTEXT)),
     ]);
 }
 
@@ -58,6 +60,7 @@ pub struct CallView {
     pub(super) card: Option<Card>,
     lobby: Option<Entity<Lobby>>,
     focus: FocusHandle,
+    talking: Option<futures_channel::oneshot::Sender<()>>,
     width: f32,
     was: Stand,
 }
@@ -84,14 +87,26 @@ impl CallView {
             card: None,
             lobby: None,
             focus: cx.focus_handle(),
+            talking: None,
             width: 1200.,
         };
+        cx.observe_window_activation(window, |view, window, _| {
+            if !window.is_window_active() {
+                view.talking = None;
+            }
+        })
+        .detach();
+        cx.on_blur(&view.focus, window, |view, _, _| view.talking = None)
+            .detach();
         view.follow(window, cx);
         view
     }
 
     fn follow(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let stand = self.room.read(cx).stand;
+        if stand != Stand::In {
+            self.talking = None;
+        }
         match stand {
             Stand::Lobby | Stand::Joining | Stand::Elsewhere if self.lobby.is_none() => {
                 let room = self.room.clone();
@@ -460,7 +475,29 @@ impl Render for CallView {
             .on_action(cx.listener(|view, _: &Camera, _, cx| {
                 view.press(Control::Camera, cx);
             }))
+            .on_action(cx.listener(|view, _: &Share, window, cx| {
+                if view.room.read(cx).stand == Stand::In {
+                    view.share(window, cx);
+                }
+            }))
+            .on_key_up(cx.listener(|view, event: &gpui::KeyUpEvent, _, _| {
+                if event.keystroke.key == Key::Talk.binding() {
+                    view.talking = None;
+                }
+            }))
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
+                if event.keystroke.key == Key::Talk.binding()
+                    && !event.keystroke.modifiers.modified()
+                    && view.focus.is_focused(window)
+                    && !event.is_held
+                    && view.talking.is_none()
+                {
+                    view.talking = view.room.read(cx).talk();
+                    if view.talking.is_some() {
+                        window.prevent_default();
+                        cx.stop_propagation();
+                    }
+                }
                 if event.keystroke.key == "escape" && view.fills(window, cx) {
                     cx.stop_propagation();
                     view.shrink(window, cx);

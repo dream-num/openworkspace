@@ -319,3 +319,28 @@ fn nothing_is_captured_once_the_call_is_over() {
     second.toggle(Control::Camera);
     assert_eq!(second.engine.asked(), ["camera"]);
 }
+
+#[test]
+fn holding_the_microphone_only_unmutes_for_the_duration_of_the_press() {
+    let scene = scene(Phase::Live, &ALL);
+    let (key, released) = futures_channel::oneshot::channel();
+    drop(key);
+    scene.do_it(|local| async move { local.talk(released).await });
+    assert!(scene.engine.asked().is_empty());
+
+    for _ in 0..2 {
+        let (key, released) = futures_channel::oneshot::channel();
+        scene.do_it(|local| async move { local.talk(released).await });
+        assert_eq!(scene.local.own().microphone, Held::On);
+        drop(key);
+        scene.turns.settle();
+        assert_eq!(scene.local.own().microphone, Held::Muted);
+    }
+    assert_eq!(scene.engine.asked(), ["microphone"]);
+    scene.toggle(Control::Microphone);
+    let (key, released) = futures_channel::oneshot::channel();
+    scene.do_it(|local| async move { local.talk(released).await });
+    drop(key);
+    scene.turns.settle();
+    assert_eq!(scene.local.own().microphone, Held::On);
+}

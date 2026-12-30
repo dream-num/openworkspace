@@ -21,6 +21,7 @@ import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { useState } from "react";
 import { Dialog } from "./Dialogs";
 import type { LineFormat } from "./rich-lines";
+import { formatting } from "./shortcuts";
 
 export function Formatting({
   id,
@@ -70,9 +71,9 @@ export function Formatting({
       role="toolbar"
       aria-label={t("chat.formatting")}
     >
-      {tool(t("chat.bold"), Bold, () => wrap("*"), style.includes("*"), "B")}
-      {tool(t("chat.italic"), Italic, () => wrap("_"), style.includes("_"), "I")}
-      {tool(t("chat.underline"), Underline, () => wrap("U"), style.includes("U"), "U")}
+      {tool(t("chat.bold"), Bold, () => wrap("*"), style.includes("*"), formatting.bold.key)}
+      {tool(t("chat.italic"), Italic, () => wrap("_"), style.includes("_"), formatting.italic.key)}
+      {tool(t("chat.underline"), Underline, () => wrap("U"), style.includes("U"), formatting.underline.key)}
       <Popover className="ch-ink" label={t("chat.textColor")} icon={<Baseline size={20} />}>
         {Object.entries(textColors).map(([mark, color]) => (
           <button
@@ -88,15 +89,21 @@ export function Formatting({
           </button>
         ))}
       </Popover>
-      {tool(t("chat.strikethrough"), Strikethrough, () => wrap("~"), style.includes("~"), "Shift+X")}
+      {tool(t("chat.strikethrough"), Strikethrough, () => wrap("~"), style.includes("~"), formatting.strikethrough.key)}
       <hr />
-      {tool(t("chat.bulletedList"), List, () => format("bullet"), line === "bullet", "Shift+8")}
-      {tool(t("chat.numberedList"), ListOrdered, () => format("number"), line === "number")}
+      {tool(t("chat.bulletedList"), List, () => format("bullet"), line === "bullet", formatting.bulletedList.key)}
+      {tool(
+        t("chat.numberedList"),
+        ListOrdered,
+        () => format("number"),
+        line === "number",
+        formatting.numberedList.key,
+      )}
       <hr />
-      {tool(t("chat.blockQuote"), FormatQuote, () => format("quote"), line === "quote")}
-      {tool(t("chat.insertLink"), Link, link, undefined, "K")}
+      {tool(t("chat.blockQuote"), FormatQuote, () => format("quote"), line === "quote", formatting.blockQuote.key)}
+      {tool(t("chat.insertLink"), Link, link, undefined, formatting.insertLink.key)}
       <hr />
-      {tool(t("chat.code"), Code, () => wrap("`"), style.includes("`"))}
+      {tool(t("chat.code"), Code, () => wrap("`"), style.includes("`"), formatting.code.key)}
       {tool(t("chat.codeBlock"), FileCode, () => format("pre"), literal, undefined, false)}
     </div>
   );

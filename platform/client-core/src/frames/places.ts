@@ -120,6 +120,10 @@ export interface PageSurfaceProps {
   barLeading?: ReactNode;
   /** Page search control (in-bar in Google; lifted to the persistent topBar in Slack). */
   barSearch?: ReactNode;
+  /** A file editor can opt into workspace search after it has saved pending edits. */
+  onSearchShortcut?: () => void;
+  /** Commands on this page, shown with the common workspace shortcuts. */
+  shortcuts?: readonly { label: string; keys: string }[];
   /** Page navigation controls (e.g. Calendar date/view controls, Company nav links, Meet code form). */
   barNavigation?: ReactNode;
   /** Page-specific bar actions (e.g. Drive/Chat/Mail settings, Meet New Meeting). */

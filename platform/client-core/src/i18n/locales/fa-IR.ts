@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "میان‌برهای صفحه‌کلید",
+  "workspace.shortcuts.assistant": "دستیار",
+  "workspace.shortcuts.previous": "گفتگوی قبلی",
+  "workspace.shortcuts.next": "گفتگوی بعدی",
+  "workspace.shortcuts.previousUnread": "گفتگوی خوانده‌نشدهٔ قبلی",
+  "workspace.shortcuts.nextUnread": "گفتگوی خوانده‌نشدهٔ بعدی",
+  "workspace.shortcuts.last": "ویرایش آخرین پیام خود وقتی کادر خالی است",
+  "workspace.shortcuts.break": "خط جدید",
   "workspace.capability.identity.desktop.offer.answer": "ثبت پاسخ به پیشنهاد نصب برنامهٔ دسکتاپ",
   "workspace.capability.identity.desktop.offer.get": "بررسی اینکه آیا نصب برنامهٔ دسکتاپ پیشنهاد شود",
   "workspace.capability.identity.desktop.report": "ارسال گزارش برنامهٔ دسکتاپ",

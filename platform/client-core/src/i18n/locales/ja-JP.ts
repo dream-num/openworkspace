@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "キーボードショートカット",
+  "workspace.shortcuts.assistant": "アシスタント",
+  "workspace.shortcuts.previous": "前の会話",
+  "workspace.shortcuts.next": "次の会話",
+  "workspace.shortcuts.previousUnread": "前の未読の会話",
+  "workspace.shortcuts.nextUnread": "次の未読の会話",
+  "workspace.shortcuts.last": "入力欄が空のときに自分の直前のメッセージを編集",
+  "workspace.shortcuts.break": "改行",
   "workspace.capability.identity.desktop.offer.answer": "デスクトップ アプリのインストール案内への回答を記録",
   "workspace.capability.identity.desktop.offer.get": "デスクトップ アプリのインストールを案内するかどうかを確認",
   "workspace.capability.identity.desktop.report": "デスクトップ アプリのレポートを送信",

@@ -17,8 +17,8 @@ use first_run::Services;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
-    AnyWindowHandle, App, AppContext, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
-    WindowBounds, WindowOptions, actions, point, px,
+    AnyWindowHandle, App, AppContext, KeyBinding, TitlebarOptions, Window, WindowBounds,
+    WindowOptions, point, px,
 };
 use gpui_component::{Root, TitleBar};
 use home::Front;
@@ -29,18 +29,13 @@ use ows_ui::{
     Language, Look,
     assets::Assets,
     frame::{on_close, window_options},
+    shortcuts::{Key, Quit},
 };
 use std::{path::PathBuf, sync::Arc};
 
-actions!(open_workspace, [Quit]);
 /// The client's name for the system: its bundle, its windows and its notifications go by it.
 const ID: &str = "io.openworkspace.desktop";
 const NAME: &str = "Open Workspace";
-const QUIT: &str = if cfg!(target_os = "macos") {
-    "cmd-q"
-} else {
-    "ctrl-q"
-};
 
 /// How the client was started.
 #[derive(Default)]
@@ -184,6 +179,9 @@ fn main() {
     // The workflow's proof ends where it fails.
     let ends = if start.once { || {} } else { again::come_back };
     let _watch = reports::watch(&folder, ends);
+    // AppKit reads the menu defaults when it creates the application.
+    #[cfg(target_os = "macos")]
+    ows_computer::tray::menu_defaults();
     let application = gpui_platform::application().with_assets(Assets);
     #[cfg(target_os = "linux")]
     let application = application.with_windowing(ows_web::windowing());
@@ -231,6 +229,8 @@ fn main() {
         ows_ui::voice::summon::use_keys(ows_sound::keys(), cx);
         ows_ui::capture::use_capture(ows_capture::devices(), cx);
         ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
+        // Menu equivalents are looked up when the menu is built, before the first page opens.
+        ows_web::get_ready(cx);
         ows_shell::keys(cx);
         if ows_computer::command_line::brought().is_some() {
             ows_ui::command::brings(cx);
@@ -251,8 +251,8 @@ fn main() {
         cx.on_action(|_: &Quit, cx| quit(cx));
         ows_ui::offer::before_leaving(ows_web::leave_all, cx);
         begin(cx);
-        cx.bind_keys([KeyBinding::new(QUIT, Quit, None)]);
-        menus(language, cx);
+        cx.bind_keys([KeyBinding::new(Key::Quit.binding(), Quit, None)]);
+        ows_shell::signed_out_menus(cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -392,13 +392,6 @@ fn take_update(address: &str, folder: &std::path::Path) -> i32 {
         }
     }
     0
-}
-
-/// The client's menus, in the language of whoever reads them.
-fn menus(language: Language, cx: &mut App) {
-    let title = language.text("window.title");
-    let quit = MenuItem::action(language.text("window.quit"), Quit);
-    cx.set_menus([Menu::new(title).items([quit])]);
 }
 
 /// The client's folder, once nothing of the client is to stay on this computer: it goes last.
@@ -860,6 +853,13 @@ mod tests {
             include_str!("../../web/texts/zh-CN.json"),
         );
         let mut lost = BTreeSet::new();
+        for key in ows_ui::shortcuts::Key::ALL {
+            for language in [Language::English, Language::Chinese] {
+                if !language.has(key.label()) || language.takes_values(key.label()) {
+                    lost.insert(format!("{} for {key:?}", key.label()));
+                }
+            }
+        }
         for (path, code) in code() {
             let mut before = "";
             for (at, word) in code.split('"').enumerate() {
@@ -920,5 +920,27 @@ mod tests {
                 "working",
             ],
         );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[gpui::test]
+    fn the_application_menu_before_sign_in_in_every_language(cx: &mut gpui::TestAppContext) {
+        super::texts();
+        ows_shell::init();
+        cx.update(|cx| {
+            for language in Language::ALL {
+                ows_ui::begin_in(language, cx);
+                drop(ows_ui::texts::foreign());
+                ows_shell::signed_out_menus(cx);
+                let menus = cx.get_menus().expect("native menus");
+                assert_eq!(menus.len(), 1);
+                let Some(gpui::OwnedMenuItem::Action { name, .. }) = menus[0].items.last() else {
+                    panic!("expected Quit at the end of the application menu");
+                };
+                assert_eq!(name.as_str(), language.text("window.quit").as_ref());
+                let missing = ows_ui::texts::foreign();
+                assert!(missing.is_empty(), "{language:?} lacks {missing:?}");
+            }
+        });
     }
 }

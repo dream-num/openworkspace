@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Tastaturkurzbefehle",
+  "workspace.shortcuts.assistant": "Assistent",
+  "workspace.shortcuts.previous": "Vorherige Unterhaltung",
+  "workspace.shortcuts.next": "Nächste Unterhaltung",
+  "workspace.shortcuts.previousUnread": "Vorherige ungelesene Unterhaltung",
+  "workspace.shortcuts.nextUnread": "Nächste ungelesene Unterhaltung",
+  "workspace.shortcuts.last": "Bei leerem Eingabefeld die letzte eigene Nachricht bearbeiten",
+  "workspace.shortcuts.break": "Zeilenumbruch",
   "workspace.capability.identity.desktop.offer.answer":
     "Antwort auf den Installationshinweis für die Desktop-App speichern",
   "workspace.capability.identity.desktop.offer.get": "Prüfen, ob die Desktop-App vorgeschlagen werden soll",

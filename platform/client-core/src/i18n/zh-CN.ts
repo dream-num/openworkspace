@@ -3,6 +3,14 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.shortcuts.title": "快捷键一览",
+  "workspace.shortcuts.assistant": "秘书",
+  "workspace.shortcuts.previous": "上一个会话",
+  "workspace.shortcuts.next": "下一个会话",
+  "workspace.shortcuts.previousUnread": "上一个未读会话",
+  "workspace.shortcuts.nextUnread": "下一个未读会话",
+  "workspace.shortcuts.last": "输入框为空时编辑自己的上一条消息",
+  "workspace.shortcuts.break": "换行",
   "workspace.languageChange.loading": "正在加载{language}…",
   "workspace.languageChange.failed": "未能切换到{language}，已保留当前语言。",
   "workspace.languageChange.retry": "重试",

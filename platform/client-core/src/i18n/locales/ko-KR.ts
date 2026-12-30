@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "키보드 단축키",
+  "workspace.shortcuts.assistant": "비서",
+  "workspace.shortcuts.previous": "이전 대화",
+  "workspace.shortcuts.next": "다음 대화",
+  "workspace.shortcuts.previousUnread": "읽지 않은 이전 대화",
+  "workspace.shortcuts.nextUnread": "읽지 않은 다음 대화",
+  "workspace.shortcuts.last": "입력란이 비어 있을 때 내 마지막 메시지 수정",
+  "workspace.shortcuts.break": "줄 바꿈",
   "workspace.capability.identity.desktop.offer.answer": "데스크톱 앱 설치 안내에 대한 응답 기록",
   "workspace.capability.identity.desktop.offer.get": "데스크톱 앱 설치를 제안할지 확인",
   "workspace.capability.identity.desktop.report": "데스크톱 앱 보고서 보내기",

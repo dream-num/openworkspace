@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Skróty klawiszowe",
+  "workspace.shortcuts.assistant": "Asystent",
+  "workspace.shortcuts.previous": "Poprzednia rozmowa",
+  "workspace.shortcuts.next": "Następna rozmowa",
+  "workspace.shortcuts.previousUnread": "Poprzednia nieprzeczytana rozmowa",
+  "workspace.shortcuts.nextUnread": "Następna nieprzeczytana rozmowa",
+  "workspace.shortcuts.last": "Edytuj własną ostatnią wiadomość, gdy pole jest puste",
+  "workspace.shortcuts.break": "Nowy wiersz",
   "workspace.capability.identity.desktop.offer.answer":
     "Zapisz odpowiedź na propozycję instalacji aplikacji na komputer",
   "workspace.capability.identity.desktop.offer.get": "Sprawdź, czy zaproponować aplikację na komputer",

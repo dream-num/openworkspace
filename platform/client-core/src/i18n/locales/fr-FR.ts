@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Raccourcis clavier",
+  "workspace.shortcuts.assistant": "Assistant",
+  "workspace.shortcuts.previous": "Conversation précédente",
+  "workspace.shortcuts.next": "Conversation suivante",
+  "workspace.shortcuts.previousUnread": "Conversation non lue précédente",
+  "workspace.shortcuts.nextUnread": "Conversation non lue suivante",
+  "workspace.shortcuts.last": "Modifier son dernier message quand le champ est vide",
+  "workspace.shortcuts.break": "Saut de ligne",
   "workspace.capability.identity.desktop.offer.answer":
     "Enregistrer la réponse à la proposition d’installation de l’application de bureau",
   "workspace.capability.identity.desktop.offer.get": "Vérifier s’il faut proposer l’application de bureau",

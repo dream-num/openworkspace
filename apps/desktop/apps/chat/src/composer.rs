@@ -6,7 +6,10 @@ use crate::{
     attach::Attached,
     book::Book,
     draft::{Draft, File, Quoted},
-    format::{self, Bold, Bullets, Dictate, Italic, Link, Screenshot, Strike, Underline},
+    format::{
+        self, Bold, Bullets, Code, Dictate, Italic, Link, Numbers, Quote, Screenshot, Strike,
+        Underline,
+    },
     looks::Line,
     mention::Offers,
     picker::{Picked, Picker},
@@ -64,6 +67,7 @@ pub struct Written {
 /// Something in the plus menu that opens a dialog of its own.
 #[derive(Clone, Copy, PartialEq)]
 pub enum Extra {
+    EditLast,
     Task,
     Poll,
     Survey,
@@ -753,7 +757,7 @@ impl Composer {
         // It takes its color only once there is something to send.
         let label = cx.text(label);
         let hint = match self.goes_on() {
-            true => format!("{label} ({})", format::pressed("Enter")).into(),
+            true => format!("{label} ({})", ows_ui::shortcuts::Key::SendFormatted.hint()).into(),
             false => label.clone(),
         };
         let send = hinted_button("send", icon, label, hint)
@@ -863,7 +867,20 @@ impl Render for Composer {
         });
         frame
             .key_context(format::CONTEXT)
-            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.walk(-1, cx)))
+            .capture_action(cx.listener(|this, _: &MoveUp, window, cx| {
+                if this.offers.is_some() {
+                    this.walk(-1, cx);
+                } else if this.writes(window, cx)
+                    && !this.is_editing()
+                    && this.quote.is_none()
+                    && this.files.is_empty()
+                    && !this.meeting
+                    && this.field.read(cx).value().is_empty()
+                {
+                    cx.emit(Extra::EditLast);
+                    cx.stop_propagation();
+                }
+            }))
             .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
             .capture_action(cx.listener(|this, enter: &Enter, window, cx| {
                 // Enter goes no further: the field would hand it on, and the system write a line break of its own.
@@ -944,7 +961,24 @@ impl Render for Composer {
                 this.formats = true;
                 this.turn_lines(Line::Bullet, window, cx);
             }))
+            .on_action(cx.listener(|this, _: &Numbers, window, cx| {
+                this.formats = true;
+                this.turn_lines(Line::Number, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &Quote, window, cx| {
+                this.formats = true;
+                this.turn_lines(Line::Quote, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &Code, window, cx| {
+                this.formats = true;
+                this.mark(Mark::Code, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &Link, window, cx| {
+                this.settle(window, cx);
+                this.moved(cx);
+                if this.chosen().1.is_empty() {
+                    return window.dispatch_action(Box::new(ows_ui::shortcuts::Key::Search), cx);
+                }
                 this.formats = true;
                 this.ask_link(window, cx);
             }))

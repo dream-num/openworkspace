@@ -8,8 +8,52 @@ use objc2::{
 use objc2_app_kit::{
     NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
 };
-use objc2_foundation::{NSData, NSObject, NSObjectProtocol, NSSize, NSString};
+use objc2_foundation::{
+    NSData, NSDictionary, NSNumber, NSObject, NSObjectProtocol, NSSize, NSString, NSUserDefaults,
+};
 use std::cell::RefCell;
+
+/// The client supplies its own localized Full Screen command. Otherwise AppKit
+/// inserts a second one when it recognizes the title of the View menu.
+pub fn menu_defaults() {
+    let key = NSString::from_str("NSFullScreenMenuItemEverywhere");
+    let value = NSNumber::numberWithBool(false);
+    let defaults = NSDictionary::from_slices(&[&*key], &[&*value]);
+    // SAFETY: The dictionary maps a string to a property list value (a boolean).
+    unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(defaults.cast_unchecked()) };
+}
+
+/// Apply the native menu settings after GPUI installs a new menu bar.
+pub fn app_menus(services: &str, go: isize, windows: isize) {
+    let Some(main) = MainThreadMarker::new() else {
+        return;
+    };
+    let app = objc2_app_kit::NSApplication::sharedApplication(main);
+    let Some(bar) = app.mainMenu() else {
+        return;
+    };
+    let submenu = |index| {
+        if !(0..bar.numberOfItems()).contains(&index) {
+            return None;
+        }
+        bar.itemAtIndex(index)?.submenu()
+    };
+    if let Some(menu) = submenu(0)
+        && let Some(item) = menu.itemWithTitle(&NSString::from_str(services))
+    {
+        // AppKit supplies a gear that indents this group of commands.
+        item.setImage(None);
+    }
+    if let Some(menu) = submenu(go) {
+        // The shell knows the history. AppKit would enable Back and Forward
+        // whenever their shared action handler is present.
+        menu.setAutoenablesItems(false);
+    }
+    if let Some(menu) = submenu(windows) {
+        // AppKit maintains the list of windows, including minimized ones.
+        app.setWindowsMenu(Some(&menu));
+    }
+}
 
 /// How large the sign is, as those of the system.
 const SIZE: f64 = 18.;

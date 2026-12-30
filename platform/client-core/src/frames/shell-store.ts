@@ -6,6 +6,7 @@ import type {
   PageAssistantTool,
   PageHelpExtras,
   PageMode,
+  PageSurfaceProps,
 } from "./places.ts";
 
 /*
@@ -22,6 +23,8 @@ export interface ShellMeta {
 
 export interface ShellContributions {
   barSearch?: ReactNode;
+  onSearchShortcut?: PageSurfaceProps["onSearchShortcut"];
+  shortcuts?: PageSurfaceProps["shortcuts"];
   assistantTool?: PageAssistantTool;
   assistantStarters?: PageAssistantStarters;
   helpExtras?: PageHelpExtras;
@@ -50,6 +53,8 @@ let currentMeta: ShellMeta = DEFAULT_META;
 
 const ALL_KEYS: readonly ShellContributionKey[] = [
   "barSearch",
+  "onSearchShortcut",
+  "shortcuts",
   "assistantTool",
   "assistantStarters",
   "helpExtras",

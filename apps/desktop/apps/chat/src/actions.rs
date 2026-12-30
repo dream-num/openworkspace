@@ -106,6 +106,27 @@ impl Timeline {
         )
     }
 
+    pub fn edit_last(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let me = &Workspace::of(cx).me.user.id;
+        let Some(last) = self
+            .posts()
+            .rev()
+            .find(|post| post.is_mine(me) && post.removed.is_none())
+        else {
+            return;
+        };
+        // The same permissions, edit window and kinds as the message's menu.
+        let edit = self
+            .offers(last, cx)
+            .into_iter()
+            .flatten()
+            .any(|offer| matches!(offer.act, Act::Edit) && offer.why.is_none());
+        if edit {
+            let id = last.id.clone();
+            self.edit(&id, window, cx);
+        }
+    }
+
     fn why_no_edit(&self, post: &Post, cx: &Context<Self>) -> Option<SharedString> {
         let windows = self.room.message_windows.as_ref()?;
         if !windows.edit_enabled {

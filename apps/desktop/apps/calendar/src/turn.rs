@@ -18,17 +18,18 @@ use ows_ui::{
         Worded, check, icon_button, main_head, menu_choice, menu_item, menu_line, row,
         small_button, symbol, tiny_icon_button,
     },
+    shortcuts::Key,
 };
 
 /// The key of each view, as the page has them.
 fn key_of(view: View) -> &'static str {
     match view {
-        View::Day => "d",
-        View::Week => "w",
-        View::Month => "m",
-        View::Year => "y",
-        View::Schedule => "a",
-        View::FourDays => "x",
+        View::Day => Key::Day.binding(),
+        View::Week => Key::Week.binding(),
+        View::Month => Key::Month.binding(),
+        View::Year => Key::Year.binding(),
+        View::Schedule => Key::Schedule.binding(),
+        View::FourDays => Key::FourDays.binding(),
     }
 }
 
@@ -319,11 +320,13 @@ impl Calendar {
             return self.turn(view, self.date, window, cx);
         }
         match key.key.as_str() {
-            "/" => self.search(Asked::default(), window, cx),
-            "t" => self.today(window, cx),
-            "j" | "n" => self.step(1, window, cx),
-            "k" | "p" => self.step(-1, window, cx),
-            "c" => self.create(Kind::Event, window, cx),
+            key if key == Key::SearchCalendar.binding() => {
+                self.search(Asked::default(), window, cx)
+            }
+            key if key == Key::Today.binding() => self.today(window, cx),
+            key if key == Key::NextPeriod.binding() || key == "n" => self.step(1, window, cx),
+            key if key == Key::PreviousPeriod.binding() || key == "p" => self.step(-1, window, cx),
+            key if key == Key::NewEvent.binding() => self.create(Kind::Event, window, cx),
             _ => return,
         }
         cx.stop_propagation();

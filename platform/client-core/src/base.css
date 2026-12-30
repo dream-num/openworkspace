@@ -21,6 +21,30 @@
 }
 
 @layer ow-base {
+  .ow-shortcuts dl {
+    margin: 0;
+    overflow: auto;
+    max-block-size: min(60dvh, 540px);
+  }
+  .ow-shortcuts dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--ow-color-divider-soft);
+  }
+  .ow-shortcuts dd {
+    margin: 0;
+  }
+  .ow-shortcuts kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--ow-color-divider-soft);
+    border-radius: var(--ow-radius-4);
+    white-space: nowrap;
+  }
+
   .ow-language-progress {
     position: fixed;
     inset: 0;
