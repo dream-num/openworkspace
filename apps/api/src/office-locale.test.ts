@@ -387,7 +387,7 @@ scenario(
       ],
       ["zh-CN", "de-DE", "Asia/Tokyo", "1900", null],
     );
-    assert.deepEqual(adaContext.converter, { name: "@univerjs-pro/exchange-node", version: "1.7.0" });
+    assert.deepEqual(adaContext.converter, { name: "@univerjs-pro/exchange-node", version: "1.8.0-alpha.0" });
     assert.deepEqual(adaContext.exportedBy, { id: "ada", name: "ada" });
     assert.ok(
       typeof adaContext.revision === "number" &&

@@ -48,7 +48,7 @@ export const fileSavedEvent = {
 export type Kind = string;
 
 /** SDK version shared by portable snapshots and Office conversion records. */
-export const UNIVER_RELEASE = "1.7.0";
+export const UNIVER_RELEASE = "1.8.0-alpha.0";
 
 /** The portable Univer snapshot downloaded by the editor or shared as an explicitly authorized file copy. */
 export function portableSnapshot(kind: string, name: string, data: unknown) {
