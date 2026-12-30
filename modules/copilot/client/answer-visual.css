@@ -389,6 +389,13 @@
   overscroll-behavior: contain;
   color: var(--ow-color-on-surface-variant);
 }
+/* The words on a line stand on the card's ground, so that the line does not run through them. */
+.cp-graph svg > g > text {
+  paint-order: stroke;
+  stroke: var(--ow-color-surface);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+}
 .cp-graph svg {
   display: block;
   margin-inline: auto;

@@ -39,4 +39,5 @@ It was read the same evening: the package `open-bot-avatar` 0.3.1 from the publi
 - WSA-001 and WAT-01 change with version 1.8 of the Workspace Agent's requirements; SET-012 and SUT-05 with version 1.3 of the first run's.
 - WA1 adds `open-bot-avatar` at a released version, with its license in `docs/licenses.md`; the DiceBear packages leave the plan.
 - The agent keeps a shape's id and two colors; both pictures are drawn from them.
+- The desktop client has no canvas of a browser to give the package. It draws the same faces itself, from shapes the package worked out, and a test holds its frames to the package's ([design](../../apps/desktop/DESIGN.md#the-agents-faces)). Raising the version includes `node scripts/desktop-faces.ts` and, where the motion changed, the client's.
 - Two things the library makes possible are left open in the Workspace Agent's requirements: a face drawn from a description by the workspace's own model, and shapes an organization adds.

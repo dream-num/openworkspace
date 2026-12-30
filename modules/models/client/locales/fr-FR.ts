@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Vérifier les sources de connaissances",
   "models.assets.remember": "Enregistrer en mémoire",
   "models.assets.outdated": "Cette préférence a changé. Consultez les dernières suggestions.",
+  "models.assets.replaced": "Cette suggestion n’est plus à jour. Consultez les dernières suggestions.",
+  "models.assets.remembered": "Enregistré dans la mémoire.",
   "models.assets.expired": "Expiré",
   "models.assets.transferred": "Votre service a changé. Réapprenez cette méthode dans votre nouveau poste.",
   "models.assets.project": "Le projet initial est archivé ou indisponible. Vérifiez votre affectation.",
@@ -139,11 +141,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Whisper rapide à poids ouverts",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper haute précision à poids ouverts",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "ASR multilingue, dont le chinois",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "ASR en temps réel en chinois et en anglais",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "ASR multilingue par lots",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "ASR rapide en chinois et dans d’autres langues",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "ASR multilingue",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "ASR rapide en chinois et dans d’autres langues",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "ASR en temps réel en chinois et en anglais",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Synthèse vocale à faible latence",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Narration haute définition",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "ASR multilingue",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "TTS local compatible OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS à poids ouverts",
@@ -831,7 +835,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Brouillon désactivé enregistré dans Flux. Vérifiez-le puis activez-le quand vous le souhaitez.",
   "models.mine.lead":
-    "Votre travail ne sert jamais à vous évaluer individuellement. Vérifiez les règles de collecte de votre service, gérez vos refus et examinez les propositions de compétences ou de flux personnels.",
+    "Votre travail ne sert jamais à vous évaluer individuellement. Vérifiez les règles de collecte de votre service et gérez vos refus.",
   "models.mine.noContentApps": "La collecte du contenu est désactivée pour toutes les applications.",
   "models.mine.noModelBody":
     "Aucun modèle d’IA n’est configuré pour cet espace. La collecte de données d’apprentissage, les propositions et les commandes de retour sont donc inactives.",

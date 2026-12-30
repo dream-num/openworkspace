@@ -7,6 +7,7 @@ import {
   approvalRequestStatuses,
   approvalSubjectKinds,
   approvalsEvents,
+  approvalStepModes,
   approvalTemplateStatuses,
 } from "@open-workspace/core/approvals";
 import type {
@@ -58,7 +59,7 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { editSchema } from "./proposals.ts";
 import { APPROVALS_REPOSITORY } from "./repository.ts";
-import { createApprovalsService } from "./service.ts";
+import { createApprovalsService, HUB_REACH } from "./service.ts";
 
 /*
  * Approvals server module (BP55 Step 2; Part B.2–B.4, C.4–C.5, Part F):
@@ -86,6 +87,110 @@ const attachmentSchema = {
   required: ["fileId"],
   additionalProperties: false,
   properties: { fileId: idProp, name: { type: "string" }, versionNumber: { type: "integer", minimum: 1 } },
+};
+
+/** Who would decide, in what order and what stands in the way, as `ApprovalRoutePreview` has it. */
+const routePreviewSchema: JsonSchema = {
+  type: "object",
+  additionalProperties: true,
+  required: [
+    "templateId",
+    "templateVersion",
+    "templateName",
+    "computedValues",
+    "steps",
+    "copyTo",
+    "warnings",
+    "blockingErrors",
+  ],
+  properties: {
+    templateId: idProp,
+    templateVersion: { type: "integer", minimum: 0, description: "The template version the route was resolved from." },
+    templateName: { type: "string" },
+    appliedOverrideDepartmentId: {
+      type: "string",
+      description: "The department whose own route replaced the template's.",
+    },
+    computedValues: {
+      type: "object",
+      additionalProperties: true,
+      description: "The answers by field id, with the totals the server computed.",
+    },
+    amount: { type: "number", description: "The amount that approval limits are compared with." },
+    currency: { type: "string", description: "The amount's ISO 4217 currency." },
+    steps: {
+      type: "array",
+      description: "The approval steps in order.",
+      items: {
+        type: "object",
+        additionalProperties: true,
+        required: ["stepOrder", "stepSpecId", "label", "mode", "target", "approvers"],
+        properties: {
+          stepOrder: { type: "integer" },
+          stepSpecId: { type: "string" },
+          baseStepSpecId: { type: "string", description: "The template's step this one was expanded from." },
+          label: { type: "string" },
+          mode: {
+            type: "string",
+            enum: [...approvalStepModes],
+            description: "Whether one approver decides or all do.",
+          },
+          target: { ...anyObjectSchema, description: "Whom the template asks, by kind." },
+          approvers: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: true,
+              required: ["userId", "name"],
+              properties: {
+                userId: { type: "string" },
+                name: { type: "string" },
+                email: { type: "string" },
+                roleId: { type: "string" },
+                roleName: { type: "string" },
+                approvalLimit: {
+                  type: "object",
+                  required: ["amount", "currency"],
+                  properties: { amount: { type: "number" }, currency: { type: "string" } },
+                },
+                limitSource: { type: "string", enum: ["template", "general"] },
+                delegatedFromUserId: { type: "string", description: "The person who is away and handed this over." },
+                delegatedFromName: { type: "string" },
+              },
+            },
+          },
+          autoPassCandidate: { type: "boolean", description: "True when the step may pass without a decision." },
+          limitCovered: { type: "boolean", description: "Whether the amount is within the approvers' limits." },
+          requiresAuthority: { type: "boolean" },
+          fallback: { type: "boolean" },
+          skippedReason: { type: "string", description: "Why the step would be skipped." },
+          notes: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+    copyTo: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["userId", "name"],
+        properties: { userId: { type: "string" }, name: { type: "string" } },
+      },
+    },
+    warnings: { type: "array", items: { type: "string" } },
+    blockingErrors: {
+      type: "array",
+      items: { type: "string" },
+      description: "What has to change before the request can be submitted. Empty when it can.",
+    },
+    fieldErrors: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["fieldId", "message"],
+        properties: { fieldId: { type: "string" }, message: { type: "string" } },
+      },
+    },
+  },
 };
 
 type AccessGuard = (context: ExecutionContext) => void;
@@ -780,7 +885,9 @@ export const approvals: ServerModule = {
               offset: {
                 type: "integer",
                 minimum: 0,
-                description: "Skip this many visible records in the sorted result.",
+                maximum: HUB_REACH - 200,
+                description:
+                  "Skip this many visible records in the sorted result. What is further back is found with the filters.",
               },
               categoryId: {
                 type: "string",
@@ -812,15 +919,16 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["items"],
-            properties: { items: { type: "array", items: anyObjectSchema }, hasMore: { type: "boolean" } },
+            properties: {
+              items: { type: "array", items: anyObjectSchema },
+              hasMore: {
+                type: "boolean",
+                description: "True when another visible matching approval follows. Ask on with offset.",
+              },
+            },
           },
         },
-        async (input, context) => {
-          const result = await service.listHub(context, input);
-          return input.picker || input.records || input.categoryId !== undefined || input.departmentId !== undefined
-            ? result
-            : { items: result.items };
-        },
+        async (input, context) => service.listHub(context, input),
       ),
 
       cap<{
@@ -942,7 +1050,7 @@ export const approvals: ServerModule = {
               },
             },
           },
-          output: anyObjectSchema,
+          output: routePreviewSchema,
         },
         async (input, context) => service.previewRoute(context, { ...input, formValues: input.formValues ?? {} }),
       ),

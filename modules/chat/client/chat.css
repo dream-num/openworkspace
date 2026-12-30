@@ -1585,17 +1585,18 @@ a.ch-row:not([aria-current]):hover,
 .ch-notify-line > span {
   flex: 1;
 }
-.ch-notify .ch-notify-levels {
+.ch-notify .ch-notify-levels,
+.ch-segments {
   display: flex;
   padding: 2px;
   border-radius: var(--ow-radius-pill);
   background: var(--ow-color-surface-container);
 }
-.ch-notify-levels label {
+:is(.ch-notify-levels, .ch-segments) label {
   position: relative;
   cursor: pointer;
 }
-.ch-notify-levels input {
+:is(.ch-notify-levels, .ch-segments) input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1604,7 +1605,7 @@ a.ch-row:not([aria-current]):hover,
   opacity: 0;
   cursor: pointer;
 }
-.ch-notify-levels span {
+:is(.ch-notify-levels, .ch-segments) span {
   display: grid;
   place-items: center;
   min-height: 28px;
@@ -1614,15 +1615,15 @@ a.ch-row:not([aria-current]):hover,
   font-size: var(--ow-font-size-13);
   color: var(--ow-color-on-surface-variant);
 }
-.ch-notify-levels label:hover span {
+:is(.ch-notify-levels, .ch-segments) label:hover span {
   background: var(--ow-color-state-hover);
 }
-.ch-notify-levels input:checked + span {
+:is(.ch-notify-levels, .ch-segments) input:checked + span {
   background: var(--ow-color-secondary-container);
   color: var(--ow-color-on-secondary-container);
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-notify-levels input:focus-visible + span {
+:is(.ch-notify-levels, .ch-segments) input:focus-visible + span {
   outline: 2px solid var(--ow-color-focus-ring);
 }
 .ch-notify > small {
@@ -1656,10 +1657,11 @@ a.ch-row:not([aria-current]):hover,
   line-height: var(--ow-font-line-16);
   color: var(--ow-color-on-surface-variant);
 }
-.ch-notify-levels:has(:disabled) {
+.ch-notify-levels:has(:disabled),
+.ch-segments label:has(:disabled) {
   opacity: 0.6;
 }
-.ch-notify-levels input:disabled {
+:is(.ch-notify-levels, .ch-segments) input:disabled {
   cursor: default;
 }
 .ch-notify .ch-notify-pause button {
@@ -1887,6 +1889,10 @@ a.ch-row:not([aria-current]):hover,
   color: var(--ow-color-on-surface-variant);
   font-size: var(--ow-font-size-12);
 }
+/* The gray of a bubble. A pack whose tonal surface is too close to its dark ground names another (interfaces/slack/skin). */
+:root {
+  --ch-neutral: var(--ow-color-surface-tonal);
+}
 .ch-message {
   position: relative;
   display: grid;
@@ -1937,12 +1943,26 @@ a.ch-row:not([aria-current]):hover,
   justify-content: center;
   padding-top: 2px;
 }
+/* The time of a following message ends where a picture would and may start in the row's padding: "10:25 AM" is wider
+   than a picture, and in two lines it made the row higher for a time nobody sees yet. Level with the bubble's first line. */
+.ch-message.compact > .ch-gutter {
+  justify-content: flex-end;
+  padding-top: 9px;
+}
 .ch-hover-time {
   visibility: hidden;
   font-size: var(--ow-font-size-11);
+  line-height: 20px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--ow-color-on-surface-variant);
 }
-.ch-message:has([data-message-content]:hover) .ch-hover-time {
+.ch-message:is(
+    :has([data-message-content]:hover, .ch-actions:is(:hover, [data-menu-open="true"])),
+    :focus-within,
+    [data-pointed]
+  )
+  .ch-hover-time {
   visibility: visible;
 }
 .ch-body {
@@ -1956,18 +1976,19 @@ a.ch-row:not([aria-current]):hover,
 .ch-name {
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-message.own {
+/* `own` is who wrote a message and `end` where it stands: the reader's style decides whether both hold (CHAT-175). */
+.ch-message.end {
   grid-template-columns: minmax(0, 1fr);
 }
-.ch-message.own > .ch-gutter {
+.ch-message.end > .ch-gutter {
   display: none;
 }
-.ch-message.own > .ch-body {
+.ch-message.end > .ch-body {
   justify-self: end;
   max-width: 100%;
 }
-.ch-message.own .ch-head,
-.ch-message.own .ch-reactions {
+.ch-message.end .ch-head,
+.ch-message.end .ch-reactions {
   justify-content: flex-end;
 }
 .ch-bubble {
@@ -1976,26 +1997,28 @@ a.ch-row:not([aria-current]):hover,
   padding: 8px 12px;
   border-radius: var(--ow-radius-20);
   border-end-start-radius: var(--ow-radius-4);
-  background: var(--ow-color-surface-tonal);
+  background: var(--ch-neutral);
 }
 .ch-bubble.ch-bubble-agent {
-  background: var(--ow-color-surface-tonal);
+  background: var(--ch-neutral);
   border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 45%, transparent);
 }
 .ch-message.own .ch-bubble {
+  background: var(--ow-color-primary-container);
+}
+.ch-message.end .ch-bubble {
   margin-inline-start: auto;
   border-radius: var(--ow-radius-20);
   border-end-end-radius: var(--ow-radius-4);
-  background: var(--ow-color-primary-container);
 }
 .ch-emoji-only {
   width: fit-content;
 }
-.ch-message.own .ch-emoji-only,
-.ch-message.own > .ch-body > .ch-async-card {
+.ch-message.end .ch-emoji-only,
+.ch-message.end > .ch-body > .ch-async-card {
   margin-inline-start: auto;
 }
-.ch-message:not(.own) .ch-actions {
+.ch-message:not(.end) .ch-actions {
   inset-inline: min(76px, 12%) auto;
 }
 .ch-head time {
@@ -2084,54 +2107,131 @@ a.ch-row:not([aria-current]):hover,
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.ch-message.own .ch-recalled {
+.ch-message.end .ch-recalled {
   justify-content: flex-end;
 }
 
-/* Flat message presentation (U8-5, AC7): left-aligned rows for both own & other messages with 36px rounded-square avatars and top-right hover actions. */
-[data-presentation-message="flat"] .ch-message,
-[data-presentation-message="flat"] .ch-message.own {
+/* The reader's message style (CHAT-175; docs/ui/chat.md, "Message style"). The rules above draw the Google preset; each
+   choice changes only what is its own, so that every mix of them holds. */
+[data-own="neutral"] .ch-message.own .ch-bubble {
+  background: var(--ch-neutral);
+}
+[data-own="none"] .ch-message.own .ch-bubble,
+[data-others="none"] .ch-message:not(.own) .ch-bubble {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* What stands on a bubble needs a fill of its own without one, and what is set in as far as its text is flush. */
+[data-own="none"] .ch-message.own .ch-quote,
+[data-others="none"] .ch-message:not(.own) .ch-quote {
+  margin: 0 0 4px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ch-neutral);
+}
+[data-own="none"] .ch-message.own .ch-translation-toggle,
+[data-others="none"] .ch-message:not(.own) .ch-translation-toggle {
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+/* A receipt is higher than a line of text. It stands level with the line and does not push it down. */
+[data-own="none"] .ch-message.own .ch-receipt-line:has(> .ch-bubble) > .ch-receipt {
+  margin-block: -6px;
+}
+/* The menu keeps clear of a line of text that starts at the row's top edge. */
+[data-own="none"] .ch-message.own.compact,
+[data-others="none"] .ch-message:not(.own).compact {
+  padding-block-start: 6px;
+}
+[data-own="none"] .ch-message.own.compact > .ch-gutter,
+[data-others="none"] .ch-message:not(.own).compact > .ch-gutter {
+  padding-top: 1px;
+}
+
+[data-others="none"][data-own="none"] .ch-message {
   grid-template-columns: 36px minmax(0, 1fr);
   gap: 10px;
   padding: 6px 20px;
 }
-[data-presentation-message="flat"] .ch-message.own > .ch-gutter {
-  display: flex;
+[data-others="none"][data-own="none"] .ch-message.end {
+  grid-template-columns: minmax(0, 1fr);
 }
-[data-presentation-message="flat"] .ch-message .ch-gutter img,
-[data-presentation-message="flat"] .ch-message .ch-gutter .avatar {
-  width: 36px;
-  height: 36px;
+[data-others="none"][data-own="none"] .ch-message:not(.compact) > .ch-gutter {
+  padding-top: 0;
+}
+[data-others="none"][data-own="none"] .ch-gutter :is(img, .avatar) {
   border-radius: var(--ow-radius-sm);
 }
-[data-presentation-message="flat"] .ch-message.own > .ch-body {
-  justify-self: stretch;
-  max-width: 100%;
+
+/* At the end of the row: the whole row answers the pointer, and its fill keeps clear of the bubbles. */
+[data-menu="row"] .ch-message {
+  --ch-row-fill: color-mix(in srgb, var(--ow-color-state-hover) 50%, transparent);
+  isolation: isolate;
+  pointer-events: auto;
 }
-[data-presentation-message="flat"] .ch-message.own .ch-head,
-[data-presentation-message="flat"] .ch-message.own .ch-receipt-line,
-[data-presentation-message="flat"] .ch-message.own .ch-reactions,
-[data-presentation-message="flat"] .ch-message.own .ch-recalled,
-[data-presentation-message="flat"] .ch-message.own .ch-cards {
-  justify-content: flex-start;
+[data-menu="row"] .ch-message .ch-actions {
+  inset-inline: auto 12px;
 }
-[data-presentation-message="flat"] .ch-bubble,
-[data-presentation-message="flat"] .ch-message.own .ch-bubble {
-  width: fit-content;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  margin-inline-start: 0;
+[data-menu="row"] .ch-message::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 8px 3px;
+  border-radius: var(--ow-radius-12);
+  pointer-events: none;
 }
-[data-presentation-message="flat"] .ch-message.own .ch-emoji-only,
-[data-presentation-message="flat"] .ch-message.own > .ch-body > .ch-async-card {
-  margin-inline-start: 0;
+[data-menu="row"] .ch-message.compact::after {
+  inset-block-start: -3px;
 }
-[data-presentation-message="flat"] .ch-message .ch-actions,
-[data-presentation-message="flat"] .ch-message:not(.own) .ch-actions {
-  top: -16px;
-  inset-inline: min(76px, 12%) auto;
+[data-menu="row"][data-others="none"][data-own="none"] .ch-message::after {
+  inset-block: 0;
 }
+@media (hover: hover) {
+  [data-menu="row"] .ch-message:hover::after {
+    background: var(--ch-row-fill);
+  }
+  [data-menu="row"] .ch-message:hover .ch-hover-time {
+    visibility: visible;
+  }
+}
+[data-menu="row"]
+  .ch-message:is(:focus-visible, :has(:focus-visible, .ch-actions[data-menu-open="true"]), [data-pointed])::after {
+  background: var(--ch-row-fill);
+}
+
+/* Names where they are needed and times on hover. The line of the name has one height, with and without a name, so that
+   the picture stands level with the row's first bubble and a time that comes and goes moves nothing. */
+.ch-head:has(> .ch-row-time) {
+  height: 20px;
+  white-space: nowrap;
+}
+.ch-head:has(> .ch-row-time) > .ch-name {
+  min-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  text-overflow: ellipsis;
+}
+.ch-message:has(> .ch-body > .ch-head > .ch-row-time) > .ch-gutter {
+  height: 34px;
+  margin-top: 20px;
+}
+/* A line that says a message is gone has no bubble. Beside a picture it stands where a bubble's text would. */
+[data-names="compact"]:not([data-others="none"][data-own="none"]) .ch-message:not(.compact) > .ch-body > .ch-removed {
+  padding-block: 8px;
+}
+.ch-row-time {
+  flex: none;
+  order: 1;
+  font-size: var(--ow-font-size-12);
+  line-height: 20px;
+  color: var(--ow-color-on-surface-variant);
+}
+.ch-message.end .ch-row-time {
+  order: -1;
+}
+
+/* The look of Slack's own menu belongs to its pack, whatever the style of the messages. */
 [data-presentation-message="flat"] .ch-actions-pill {
   border-radius: var(--ow-radius-sm);
   padding: 2px;
@@ -2156,9 +2256,20 @@ a.ch-row:not([aria-current]):hover,
   gap: 2px;
   min-width: 0;
 }
-.ch-message.own .ch-receipt-line > :last-child {
+.ch-message.end .ch-receipt-line > :last-child {
   min-width: 0;
   margin-inline-start: 0;
+}
+.ch-message:not(.end) .ch-receipt-line {
+  justify-content: flex-start;
+}
+.ch-message:not(.end) .ch-receipt-line > [data-message-content] {
+  min-width: 0;
+}
+/* What stands behind pictures stands behind the pictures, not behind the column they could fill. */
+.ch-message:not(.end) .ch-receipt-line > .ch-cards:not(.ch-file-links) {
+  width: fit-content;
+  max-width: min(440px, 100%);
 }
 .ch-receipt,
 .ch-receipt button,
@@ -2447,14 +2558,72 @@ a.ch-row:not([aria-current]):hover,
   gap: 6px;
 }
 /* Keep the toolbar reachable across the gap above the bubble without laying out the timeline on each hover. */
-.ch-message:where(:hover) > .ch-actions {
+:is(.ch-message:where(:hover), :where([data-menu="beside"]) .ch-message) .ch-actions {
   transition: visibility 0s var(--ow-motion-duration-short);
 }
-.ch-message:has([data-message-content]:hover) > .ch-actions,
-.ch-message:focus-within:not(:has(.ch-secretary-review:focus-within)) > .ch-actions,
-.ch-message > .ch-actions:is(:hover, :focus-within, [data-menu-open="true"]) {
+.ch-message:has([data-message-content]:hover) .ch-actions,
+.ch-message:focus-within:not(:has(:is(.ch-secretary-review, .ch-secretary-work):focus-within)) .ch-actions,
+.ch-message .ch-actions:is(:hover, :focus-within, [data-menu-open="true"]) {
   visibility: visible;
   transition: none;
+}
+@media (hover: hover) {
+  [data-menu="row"] .ch-message:hover .ch-actions {
+    visibility: visible;
+    transition: none;
+  }
+  /* A click on a row is no request to keep its menu: with whole rows to point at, two would stand open. */
+  [data-menu="row"]
+    .ch-message:not(:hover, :focus-visible, :has(:focus-visible))
+    .ch-actions:not([data-menu-open="true"]) {
+    visibility: hidden;
+  }
+}
+@media (hover: none) {
+  /* A finger opens the sheet. Only the keyboard and what the sheet opens bring this menu. */
+  :is([data-menu="row"], [data-menu="beside"])
+    .ch-message:not(:focus-visible, :has(:focus-visible))
+    .ch-actions:not([data-menu-open="true"]) {
+    visibility: hidden;
+  }
+}
+/* Behind the bubble: in its line, which leaves room for the menu and, by the margin, never grows for it. */
+[data-menu="beside"] .ch-receipt-line > .ch-actions {
+  position: relative;
+  inset: auto;
+  flex: none;
+  align-self: flex-end;
+  height: 34px;
+  max-width: none;
+  margin-block-start: -34px;
+  margin-inline-start: 6px;
+}
+[data-menu="beside"] .ch-message:has(.ch-receipt:hover) .ch-actions {
+  visibility: visible;
+  transition: none;
+}
+/* The pointer crosses the gap without losing the menu. */
+[data-menu="beside"] .ch-receipt-line > .ch-actions::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto 100%;
+  width: 10px;
+}
+/* In a narrow column the bubbles need the width: the menu stands above, as in the default style. */
+@container message-column (width < 600px) {
+  [data-menu="beside"] .ch-receipt-line > .ch-actions {
+    position: absolute;
+    inset-block: -24px auto;
+    inset-inline: min(76px, 12%) auto;
+    align-items: center;
+    height: auto;
+    max-width: calc(100% - 16px);
+    margin: 0;
+  }
+  [data-menu="beside"] .ch-receipt-line > .ch-actions::before {
+    content: none;
+  }
 }
 .ch-actions-pill {
   display: inline-flex;
@@ -2516,9 +2685,11 @@ a.ch-row:not([aria-current]):hover,
   border: 1px solid var(--ow-color-outline-variant);
   box-shadow: var(--ow-elevation-menu);
 }
-.ch-message:not(.own) .ch-more-menu,
-[data-presentation-message="flat"] .ch-message.own .ch-more-menu {
+.ch-message:not(.end) .ch-more-menu {
   --ch-more-align: start;
+}
+[data-menu="row"] .ch-message .ch-more-menu {
+  --ch-more-align: end;
 }
 .ch-more-group {
   display: flex;
@@ -2723,10 +2894,10 @@ h2.ch-section-title {
   cursor: default;
 }
 @media (max-width: 600px) {
-  .ch-message:not(.own) .ch-actions {
+  .ch-message:not(.end, [data-menu="row"] *, .ch-style-preview *) .ch-actions {
     inset-inline: auto 8px;
   }
-  .ch-message:not(.own) .ch-more-menu {
+  .ch-message:not(.end) .ch-more-menu {
     --ch-more-align: end;
   }
 }
@@ -2789,8 +2960,88 @@ h2.ch-section-title {
   text-align: start;
   overflow-wrap: anywhere;
 }
-.ch-message.own .ch-secretary-review {
+.ch-message.end .ch-secretary-review {
   margin-inline-start: auto;
+}
+.ch-secretary-work {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  margin-block-start: 8px;
+}
+.ch-message.end .ch-secretary-work {
+  margin-inline-start: auto;
+}
+/* The same width whether its words are few or many, so that it does not jump while it works. */
+.ch-message.end > .ch-body:has(> .ch-secretary-work) {
+  min-width: min(100%, 420px);
+}
+/* What of the conversation went to the program, in its window. */
+.ch-given {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.ch-given > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  margin: 0;
+  margin-inline-start: -8px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: var(--ow-radius-pill);
+  background: transparent;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-12) / var(--ow-font-line-16) var(--ow-font-family-body);
+  cursor: pointer;
+}
+.ch-given > button:hover {
+  background: var(--ow-color-state-hover);
+  color: var(--ow-color-on-surface);
+}
+.ch-given :is(button, a):focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 1px;
+}
+.ch-given-list {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-surface-container);
+}
+.ch-given-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-given-list li > * {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  border-radius: var(--ow-radius-8);
+  color: inherit;
+  text-decoration: none;
+}
+.ch-given-list a:hover {
+  background: var(--ow-color-state-hover);
+}
+.ch-given-list li > * > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-given-list b {
+  font-weight: var(--ow-font-weight-medium);
+}
+.ch-given-list time {
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
 }
 .ch-secretary-review[data-visible] {
   anchor-name: --ow-attention-review;
@@ -2824,6 +3075,7 @@ h2.ch-section-title {
   gap: 4px;
   margin-top: 4px;
 }
+.ch-secretary-dots,
 .ch-reactions button {
   display: inline-flex;
   align-items: center;
@@ -2833,6 +3085,58 @@ h2.ch-section-title {
   border: 1px solid var(--ow-color-outline-variant);
   border-radius: var(--ow-radius-12);
   background: var(--ow-color-surface);
+}
+/* The assistant is at it. Pressed by the person who asked, the dots show what it does. */
+.ch-secretary-dots {
+  box-sizing: border-box;
+  color: var(--ow-color-on-surface-variant);
+}
+.ch-secretary-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: ch-secretary-dot 1.2s ease-in-out infinite;
+}
+.ch-secretary-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.ch-secretary-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes ch-secretary-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 1.5px;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -1.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-secretary-dots i {
+    animation: none;
+  }
+}
+.ch-reactions .ch-secretary-progress {
+  color: var(--ow-color-on-surface-variant);
+}
+.ch-reactions .ch-secretary-progress .ch-secretary-dots {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.ch-reactions .ch-secretary-progress:is(:hover, [aria-expanded="true"]) {
+  background: var(--ow-color-surface-container);
+  color: var(--ow-color-on-surface);
+}
+.ch-reactions .ch-secretary-progress[data-state="failed"] {
+  color: var(--ow-color-error);
 }
 .ch-reactions button.mine {
   border-color: var(--ow-color-primary);
@@ -2947,8 +3251,10 @@ h2.ch-section-title {
   border-radius: var(--ow-radius-20);
   background: var(--ow-color-surface);
 }
-.ch-message.own .ch-meet-invite {
+.ch-message.end .ch-meet-invite {
   margin-inline-start: auto;
+}
+[data-own="accent"] .ch-message.own .ch-meet-invite {
   border-color: var(--ow-color-primary-container);
 }
 .ch-meet-invite a {
@@ -3071,9 +3377,12 @@ h2.ch-section-title {
 }
 
 /* Composer */
+.ch-main {
+  container: message-column / inline-size;
+}
 .ch-main:only-child,
 .ch-thread {
-  container: chat-column / inline-size;
+  container: chat-column message-column / inline-size;
 }
 .ch-composer {
   anchor-name: --ow-attention-dock;
@@ -3605,7 +3914,7 @@ h2.ch-section-title {
   height: var(--ow-control-height-48);
   padding: 0 12px 0 4px;
   border-radius: var(--ow-radius-24);
-  background: var(--ow-color-surface-tonal);
+  background: var(--ch-neutral);
 }
 .ch-voice-play {
   display: grid;
@@ -3833,18 +4142,32 @@ h2.ch-section-title {
 }
 
 /* A thread beside the timeline, and the panels of threads and files */
+/* Half of the conversation is the usual width, within the limits of panel-width.ts where the two have that much room. */
 .ch-thread,
 .ch-side {
-  flex: 0 0 50%;
+  flex: 0 0 var(--ch-panel-width, min(50%, 800px, max(320px, 100% - 360px)));
   min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--ow-color-surface);
 }
+/* On the panel's side of the edge, where a panel has its margin: the timeline keeps its scrollbar. */
+.ch-panel-edge {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 8px;
+  margin-inline-end: -8px;
+}
+.ch-panel-edge::after {
+  inset-inline-start: 0;
+}
+.ch-panel-edge:focus-visible {
+  outline-offset: -2px;
+}
 .ch-side {
   background: var(--ow-color-page);
   container: chat-side / inline-size;
-  anchor-name: --ow-attention-panel;
 }
 .ch-thread > header,
 .ch-side > header {
@@ -4396,7 +4719,7 @@ h2.ch-section-title {
 @media (min-width: 900px) {
   .ch-conversation.with-thread {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) var(--ch-panel-width, min(50% - 6px, 800px, max(320px, 100% - 372px)));
     grid-template-rows: auto minmax(0, 1fr);
     column-gap: 12px;
     background: transparent;
@@ -4434,6 +4757,15 @@ h2.ch-section-title {
     border-end-start-radius: var(--ow-radius-28);
     border-end-end-radius: var(--ow-radius-28);
     overflow: hidden;
+  }
+  /* In the middle of the gap between the two cards. */
+  .ch-conversation.with-thread .ch-panel-edge {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-inline: -10px 0;
+  }
+  .ch-conversation.with-thread .ch-panel-edge::after {
+    inset-inline-start: 3px;
   }
   .ch-conversation.with-thread .ch-thread {
     grid-column: 2;
@@ -4495,9 +4827,6 @@ h2.ch-section-title {
 @container chat-home (width >= 720px) {
   .ch-home-column[data-split] {
     flex: 0 0 auto;
-  }
-  .ch-content[data-home="reading"] .ch-home-divider {
-    anchor-name: --ow-attention-panel;
   }
   .ch-home-column[data-split] .ch-home {
     border-start-end-radius: 0;
@@ -4860,11 +5189,14 @@ h2.ch-section-title {
   overflow: auto;
 }
 .ch-settings-sections {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   flex: 0 0 213px;
+  align-self: flex-start;
 }
-.ch-settings-sections a {
+.ch-settings-sections button {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4873,14 +5205,29 @@ h2.ch-section-title {
   padding: 0 16px;
   border-radius: 9999px;
   box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
   color: var(--ow-color-on-surface-variant);
+  font-family: inherit;
   font-size: 14px;
   font-weight: var(--ow-font-weight-medium);
   line-height: 20px;
-  text-decoration: none;
 }
-.ch-settings-sections a[aria-current="page"] {
+.ch-settings-sections button > svg {
+  flex: none;
+}
+.ch-settings-sections button:hover {
+  background: var(--ow-color-state-hover);
+}
+.ch-settings-sections button[data-active] {
   background: var(--ow-color-secondary-container);
+  color: var(--ow-color-on-secondary-container);
+}
+.ch-settings-sections button:focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: -2px;
 }
 .ch-settings-card {
   flex: 0 1 527px;
@@ -4889,6 +5236,16 @@ h2.ch-section-title {
   border-radius: 28px;
   background: var(--ow-color-surface);
   box-sizing: border-box;
+}
+.ch-settings-card:focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: -2px;
+}
+.app-dialog.ch-settings .ch-settings-lead {
+  margin: 0 0 12px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
 }
 .ch-settings-card h3 {
   margin: 0 0 4px;
@@ -4975,10 +5332,16 @@ h2.ch-section-title {
     flex-direction: column;
   }
   .ch-settings-sections {
+    position: static;
     flex: 0 0 auto;
+    flex-direction: row;
+    align-self: stretch;
+    gap: 8px;
   }
-  .ch-settings-sections a {
+  .ch-settings-sections button {
+    flex: 1 1 0;
     width: auto;
+    min-width: 0;
   }
 }
 /* Find opens with its suggestions visible. Keep Cancel reachable above them. */
@@ -5000,7 +5363,8 @@ h2.ch-section-title {
 .ch-quote {
   position: relative;
   margin: 2px;
-  padding: 10px 10px 10px 30px;
+  padding: 10px;
+  padding-inline-start: 30px;
   border-radius: 18px 18px 8px 8px;
   background: var(--ow-color-surface);
   font-size: var(--ow-font-size-14);
@@ -6533,6 +6897,14 @@ h2.ch-section-title {
   margin-inline-start: 6px;
   font-size: var(--ow-font-size-12);
 }
+/* Beside a wide thread the title has little room: the state ends in an ellipsis rather than in half a letter. */
+.ch-conversation-title .ch-history-state {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ch-chip.ch-history-state.on {
   height: var(--ow-control-height-20);
   padding: 0 6px;
@@ -7407,7 +7779,7 @@ h2.ch-section-title {
   color: var(--ow-color-primary);
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-message.own .ch-ephemeral-countdown {
+.ch-message.end .ch-ephemeral-countdown {
   justify-content: flex-end;
 }
 @media (max-width: 600px) {
@@ -7429,7 +7801,7 @@ h2.ch-section-title {
   margin-top: 6px;
   max-width: 100%;
 }
-.ch-message.own .ch-cards {
+.ch-message.end .ch-cards {
   align-items: flex-end;
 }
 .ch-file-links .ow-rc[data-kind="sheet"] .ow-rc-cover-img {
@@ -7437,7 +7809,7 @@ h2.ch-section-title {
   object-position: center;
 }
 @container chat-column (min-width: 780px) {
-  .ch-message.own > .ch-body:has(.ch-file-links) {
+  .ch-message.end > .ch-body:has(.ch-file-links) {
     width: min(100%, 896px);
   }
   .ch-cards.ch-file-links {

@@ -1,0 +1,119 @@
+# Desktop client
+
+The desktop client is the workspace as an app of its own on macOS, Windows and Linux. A person who uses it is signed in as themselves: every permission, notification and sign-in rule that holds for them in the browser holds there.
+
+## Getting it
+
+Go to `#/desktop` in the workspace. The page has two steps: download and install the package for the computer you are at, then open the app. The packages for other computers are below. These places lead there:
+
+- "Download the desktop app" at the foot of the sign-in page, before you have signed in.
+- "Get the desktop app" in the account menu.
+- A card beside your picture on the page you start on. It comes once and does not come back in any browser after you have answered it or connected the app.
+
+They show only on a computer the workspace has a package for.
+
+| System | Needs | Package |
+| --- | --- | --- |
+| macOS | 13 Ventura or later, Apple silicon or Intel | `.dmg` |
+| Windows | Windows 10 version 1903 or later | `.exe`, for the signed-in user, without administrator rights |
+| Linux | glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36), a desktop with Wayland or X11, and Vulkan | `.deb`, or `.tar.gz` for other distributions |
+
+"Open the desktop app" in the second step tells the app which workspace is yours. If you are signed in on the page, the app takes over your sign-in. If you are not, it shows the workspace and you sign in there. An app started by itself may ask for the workspace's address, a domain or an IP address with or without a port: copy it from the page. It then opens the browser, where one click connects it. "Open in the desktop app" in the account menu goes the other way and opens the place on the screen.
+
+Your sign-in is kept in your system's keychain. A Mac may ask once whether Open Workspace can read it, mostly after an update of a package that is not signed. Choose "Always Allow". The client says so if it waits for this, since the question may lie behind other windows.
+
+Windows may ask at your first call whether networks can reach Open Workspace. Calls work whichever you choose, and while the question is still open, because the client itself opens the connection.
+
+## Several workspaces
+
+The menu under your picture lists the workspaces this computer knows and adds another. You stay signed in to each, and go from one to the other without signing in again. Only the workspace that is open notifies you, rings and keeps its sync folder up to date. Signing out ends the open one and leaves the others.
+
+## A workspace on your own computer
+
+You can try Open Workspace without a server and without an account. Choose **Try it on this computer first** on the client's first page, or **Add a workspace** later. The client shows how much it downloads and how much room it takes, and does the rest: when it is ready, it opens with a sample company.
+
+- It is for you alone. It answers this computer only, and whoever uses this computer under your login can open it, as with your files.
+- It runs while it is open in the client.
+- **Settings › This computer** says how much it holds, updates it, takes the sample company away so that you can go on with content of your own, and deletes it. Deleting keeps your content on the computer unless you choose otherwise.
+- To work with others, [install a workspace](installation.md) that they can reach.
+
+## On an organization's computers
+
+Install the ordinary package and say which workspace it is for. The client then begins with that address and one button to sign in. People can still enter another address, and nobody is signed in by it.
+
+| System | Where the address stands |
+| --- | --- |
+| Windows, by policy | The text value `WorkspaceAddress` in `HKLM\Software\Policies\Open Workspace` or the same place under `HKCU` |
+| Windows, with the installer | `Open-Workspace-setup.exe /S /WORKSPACE=https://work.example.com` |
+| macOS | `WorkspaceAddress` in a configuration profile for `io.openworkspace.desktop` |
+| Linux | A line `WorkspaceAddress=https://work.example.com` in `/etc/open-workspace/desktop.conf` |
+
+Whoever downloads the client for Windows from the workspace's own server needs none of this: the server puts its address into the file's name, and the client reads it there.
+
+## Removing it
+
+On Windows, use the system's list of apps. It removes what the client keeps and asks about the content of a workspace on your own computer. On macOS and Linux, first choose **Settings › This computer › Remove everything**, then delete the app. The files of your sync folder stay on the computer.
+
+## The command line
+
+The client brings the `ows` command with it. In the client, Settings › This computer puts it where the terminal finds it. Sign it in with `ows login`: a program keeps a sign-in of its own, with the access you choose for it ([MCP and programs](mcp.md)).
+
+## Drive in a folder of your computer
+
+The client keeps the Drive folders you choose as ordinary files on your computer. You are offered it when you set the client up, and find it later in Drive under "This computer". It says how many files and how much room your choice takes before you press "Start syncing". In Drive's lists a sign at each file says whether it is on this computer, and the file's menu changes that.
+
+While a folder is synced, the client shows a small sign beside the system's clock: whether all is up to date, something is on its way, or something needs you. From there you open the folder, pause, or quit. On Windows and Linux the client then goes on when you close its window, so that your files stay in step. Settings › This computer turns that off.
+
+- **When files are downloaded** is asked once: now, so that they open without a connection, or when you open them, which saves space. You can change it for each file and folder. On Windows such files stand in Explorer like any other, with "Always keep on this device" and "Free up space" in its menu. A large one opens once all of it is here. On macOS and Linux a small file, such as `Report.pdf.indrive`, stands for one that is only in Drive: open it, and the file comes and opens.
+- **When both sides change a file** you keep both. Drive's version has the name, yours is a copy beside it, and "This computer" lists what you can do. Files that you delete go to Drive's trash, and many at once are asked about first. What stands for a file, as `Report.pdf.indrive`, takes the file along only when it went to your computer's own trash. A file that a newer version replaced stays on your computer for 30 days, as long as all of them together take less than 2 GB.
+- **From nearby computers**: turn on "Get files from nearby computers", and large files also come from colleagues in the same network whose computers have them, only those you both may open. An administrator can forbid this in Admin › Apps › Drive.
+
+Protected files never come to the folder. "This computer" has a pause, and Drive's settings have the limits for downloads and uploads and the names that are left out. How files from nearby computers are kept safe: [decision 0151](../decisions/0151-files-from-nearby-computers.md).
+
+## Agents on your computer
+
+Codex, Claude Code, Antigravity and other agent programs on your computer can work with your assistant, under your own account with their maker. The client also knows Gemini CLI, GitHub Copilot, Cursor, OpenCode, Qwen Code, Kimi Code, CodeBuddy, Grok, goose, Droid, Kiro, Kilo Code and DeepSeek Harness. An administrator allows it first in Admin › Apps › Copilot; it is off by default.
+
+1. Sign in to the program on your computer, as its maker describes. The client does not ask for that sign-in and never sees it. DeepSeek Harness has an API key instead, which you add in its own settings for models.
+2. Open Settings › Model service and press "Look for agents" under "Agents on your computers". It lists the programs that are on this computer. Connect one, and choose the folder of the project it shall work in. There is nothing else to set up. The client asks it one short question before it is connected.
+3. Either make it the source of your assistant, and choose its model, effort and speed under the box you write in. Or let your assistant hand it work, by asking for it in a conversation: "Have Codex go through the tests in my project." For that your administrator allows that work is started from elsewhere, and you tick "My assistant" under "Who can give it work" at the computer.
+
+It works as in your own terminal: with the settings, the sign-ins, the MCP servers and the skills you have there. `git push` and `gh issue create` work as they do for you. Its own settings decide when it asks you, and a program that you set to ask nothing asks nothing here either, also when you give it work from your phone. Questions come in the conversation or among your requests.
+
+If you want less, choose it under "What it may do": only read, or change files in its folder. Codex, Claude Code and Antigravity can be held to that; the client tries it on your computer and says so where it cannot. "When it asks me" then says whether it asks every time or only for what is outside its folder. Your administrator can have everybody asked every time. From the web or your phone you can use it while the computer is on and the client runs, where you and your administrator allowed that. You can take a permission back or remove a program from every device, also while it works. Letting it do more is possible at the computer alone.
+
+In Chat you hand it work where you talk about it. Write `@` with your assistant's name and say who shall do it: "@Atlas have Codex find out why the export drops a cent, mend it and run the tests." Under your message you see what it does, answer what it asks and can stop it. The others see your message alone. What it found waits there as a draft, and is posted when you send it. Your words are what it does. It gets the messages they are about as well, so "do it as Lee says" works, and what others ask for on their own it does not do. Your assistant picks these messages, and the program reads on when it needs more. "Based on 8 messages" shows them to you. In a thread you go on without naming the program again. Without a program's name your assistant prepares the reply itself. Three dots beside its face say that it is at work, and open what it does. Your assistant has to be allowed in the conversation: in a group or a space its manager turns on "Let members @ their own secretary".
+
+A command that the program asks about is shown to you in full and runs after your yes. "Allow in this conversation" lets that same command run again there without a question.
+
+New models and new versions of a program appear in the client by themselves. Where you or your administrator chose less than your terminal, a new version of Claude Code or Antigravity may only read until your administrator allows it in Admin › Apps › Copilot, under "Versions people use". There they can also stop a version that has a fault. Both hold for everybody at once, without an update of the client.
+
+How it works and what goes where: [decision 0152](../decisions/0152-agents-on-own-computers.md).
+
+## Updates
+
+The client asks the workspace it is connected to which version belongs to it, downloads that version and offers to restart. It takes an update only when it carries the signature of whoever built the client. A workspace can therefore offer an update and cannot make one.
+
+## When the client ends unexpectedly
+
+It writes a report on the computer and shows it at the next start. Nothing is sent before the person has seen it and chosen to. A report that is sent goes to the workspace's own server log and to the event `identity.desktop.ended`, which a flow or a subscribed address can take further.
+
+## A workspace without the internet
+
+A server release describes the client that belongs to it, and people download the packages where the project publishes them. To give them out from the workspace instead:
+
+1. On a computer with the internet, download from the project's release `desktop.json`, `desktop.json.sig` and the packages your people need.
+2. Put them in one folder on the server, with their names unchanged.
+3. Set `WORKSPACE_DESKTOP_PACKAGES` to that folder. The server takes new files up within a minute.
+
+A package that is not in the folder still leads to the project's address, which a network without the internet does not reach.
+
+A browser saves the Windows installer from this folder under a name that contains the workspace's address, taken from `WORKSPACE_URL`. The file itself is the same.
+
+## Turning it off
+
+`identity.desktopAccess` in Admin decides whether an organization's people may use the client. Turned off, no computer can be connected, and connected ones stop at their next call. The download page then says so to people who are signed in, and nobody is shown the card. Admin › Security › Session control lists the computers of a member and ends their sessions.
+
+## Building your own
+
+`pnpm desktop:package` builds the package for the system it runs on. A build of your own needs a key of your own for its updates: [apps/desktop](../../apps/desktop/README.md) says how.

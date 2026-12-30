@@ -209,6 +209,19 @@ export function lanes<T extends Pick<AgendaEvent, "start" | "end">>(
   return placed;
 }
 
+/** The hours that are named under a ribbon. A name such as `\u4e0a\u53481\u6642` is as wide as two others: every second one stands there then. */
+export function hourMarks(first: number, last: number, name: (hour: number) => string) {
+  const hours = last - first;
+  const step = hours > 14 ? 4 : hours > 8 ? 3 : 2;
+  const marks = Array.from({ length: Math.floor(hours / step) + 1 }, (_, index) => {
+    const hour = first + index * step;
+    return { hour, name: name(hour) };
+  });
+  const isLong = ({ name }: { name: string }) =>
+    [...name].reduce((sum, letter) => sum + (letter > "\u2e7f" ? 2 : 1), 0) > 6;
+  return marks.some(isLong) ? marks.filter((_, index) => index % 2 === 0) : marks;
+}
+
 /** A day as a ribbon over the working hours, longer when something is earlier or later. Positions are shares of its length. */
 export function ribbon({ start, end, events }: AgendaDay, now: number) {
   const timed = events.filter(({ allDay }) => !allDay);

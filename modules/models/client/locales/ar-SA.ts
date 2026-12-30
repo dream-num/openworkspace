@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "مراجعة مصادر المعرفة",
   "models.assets.remember": "حفظ في الذاكرة",
   "models.assets.outdated": "تغير هذا التفضيل. راجع أحدث الاقتراحات.",
+  "models.assets.replaced": "لم يعد هذا الاقتراح حديثًا. راجع أحدث الاقتراحات.",
+  "models.assets.remembered": "تم الحفظ في الذاكرة.",
   "models.assets.expired": "منتهي الصلاحية",
   "models.assets.transferred": "تغير قسمك. أعد تعلم الطريقة في دورك الجديد.",
   "models.assets.project": "المشروع الأصلي مؤرشف أو غير متاح. تحقق من تكليفك.",
@@ -132,11 +134,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper عالي الدقة بأوزان مفتوحة",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
     "التعرّف على الكلام (ASR) بالصينية ولغات أخرى",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "التعرّف الفوري على الكلام (ASR) بالصينية والإنجليزية",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "التعرّف على الكلام (ASR) بلغات متعددة على دفعات",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "التعرّف السريع على الكلام (ASR) بالصينية ولغات أخرى",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "التعرّف على الكلام (ASR) بلغات متعددة",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "التعرّف السريع على الكلام (ASR) بالصينية ولغات أخرى",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "التعرّف الفوري على الكلام (ASR) بالصينية والإنجليزية",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "تحويل النص إلى كلام بزمن استجابة قصير",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "سرد عالي الوضوح",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "التعرّف على الكلام (ASR) بلغات متعددة",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "تحويل نص إلى كلام (TTS) محلي متوافق مع OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS بأوزان مفتوحة",
@@ -802,8 +806,7 @@ export default {
     "يؤدي إيقاف طلبات الملاحظات إلى إيقاف التنبيهات الموجّهة. يظل زرا «جيد» و«سيئ» متاحين على مخرجات الذكاء الاصطناعي دون تنبيهات.",
   "models.mine.feedbackRequestsToggle": "السماح بطلبات الملاحظات الموجّهة",
   "models.mine.flowDisabledNote": "حُفظت مسودة معطّلة في «مسارات العمل». راجعها وفعّلها عندما تصبح جاهزة.",
-  "models.mine.lead":
-    "لا يُستخدم عملك أبدًا لتقييمك فرديًا. راجع إعدادات الجمع المطبّقة على قسمك وأدر خيارات رفض الجمع وراجع مقترحات المهارات أو التدفقات الشخصية.",
+  "models.mine.lead": "لا يُستخدم عملك أبدًا لتقييمك فرديًا. راجع إعدادات الجمع المطبّقة على قسمك وأدر خيارات رفض الجمع.",
   "models.mine.noContentApps": "جمع المحتوى معطّل في كل التطبيقات.",
   "models.mine.noModelBody":
     "لم يُضبط نموذج ذكاء اصطناعي لمساحة العمل هذه، لذا فإن جمع بيانات التعلّم والمقترحات وعناصر التحكّم بالملاحظات غير نشطة.",

@@ -155,6 +155,7 @@ interface QueuedPrompt {
   prompt: string;
   kind: "agenda" | "instruct";
   instructs: boolean;
+  replyIn?: "message";
 }
 
 const meetingScope = (meetingId: string) => `meeting:${meetingId}`;
@@ -512,8 +513,15 @@ export function meetAgenda(options: MeetAgendaOptions) {
         const byId = new Map(current.items.map((item) => [item.id, item]));
         const ownerIds = input.items.map((item) => item.owner).filter((id): id is string => Boolean(id));
         const names = await resolveNames(context.workspace, ownerIds);
+        // An agent hears titles and is told no ids: an item under the title of one there is that one.
+        const taken = new Set(input.items.map((item) => item.id));
+        const byTitle = (title: string) => {
+          const found = current.items.find((item) => !taken.has(item.id) && item.title.trim() === title.trim());
+          if (found) taken.add(found.id);
+          return found;
+        };
         next.items = input.items.slice(0, AGENDA_DEFAULTS.maxItems).map((item) => {
-          const prev = item.id ? byId.get(item.id) : undefined;
+          const prev = item.id ? byId.get(item.id) : byTitle(item.title);
           const minutes = Math.max(
             1,
             Math.min(480, Math.round(item.minutes ?? prev?.minutes ?? AGENDA_DEFAULTS.defaultItemMinutes)),
@@ -550,6 +558,13 @@ export function meetAgenda(options: MeetAgendaOptions) {
             actions: prev?.actions ?? [],
           };
         });
+        // What was decided stays: an agent that writes the agenda anew takes no item away that holds a decision or a to-do.
+        if (namesAgent(context)) {
+          const kept = new Set(next.items.map((item) => item.id));
+          next.items.unshift(
+            ...current.items.filter((item) => !kept.has(item.id) && (item.decisions.length || item.actions.length)),
+          );
+        }
         if (next.currentItemId && !next.items.some((item) => item.id === next.currentItemId)) {
           delete next.currentItemId;
         }
@@ -756,11 +771,23 @@ export function meetAgenda(options: MeetAgendaOptions) {
         next.currentItemId ??
         [...next.items].reverse().find((item) => item.status === "done")?.id ??
         next.items[0]?.id;
-      const item = next.items.find((entry) => entry.id === targetId);
+      const at = now();
+      // Most meetings have no agenda. What is decided in one is kept under the meeting's own title, as a point that is
+      // done, so that no time is kept for it.
+      if (!next.items.length && call && !input.itemId && !input.entryId)
+        next.items.push({
+          id: randomUUID(),
+          title: meeting.title ?? meeting.code,
+          minutes: AGENDA_DEFAULTS.defaultItemMinutes,
+          status: "done",
+          endedAt: at,
+          decisions: [],
+          actions: [],
+        });
+      const item = next.items.find((entry) => entry.id === (targetId ?? next.items[0]?.id));
       if (!item)
         throw new WorkspaceError("not_found", "No agenda item exists to attach this decision or action item to.");
 
-      const at = now();
       let resultEntry: AgendaDecision | AgendaActionItem;
       let corrected = false;
 
@@ -927,7 +954,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
               interrupt: true,
               ...(item.materials?.length ? { sources: item.materials } : {}),
             },
-            carryAppointment(context, { ...context, requestId: randomUUID() }),
+            within(context),
           )) as { utterance?: string };
           announced = res?.utterance;
         }
@@ -936,6 +963,11 @@ export function meetAgenda(options: MeetAgendaOptions) {
       return { kind: input.kind, entry: resultEntry, agenda: saved, ...(announced ? { announced } : {}) };
     },
   };
+
+  /** For an act this one makes on its way. The key names the act that was asked for: under it another is refused. */
+  function within(context: ExecutionContext) {
+    return carryAppointment(context, { ...context, requestId: randomUUID(), idempotencyKey: undefined });
+  }
 
   const handNextCap: Capability<{ call: string }, { called?: RaisedHandEntry; remaining: RaisedHandEntry[] }> = {
     definition: callAgendaCapabilities.handNext,
@@ -955,7 +987,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
           call: call.id,
           hands: [{ user: called.user.id, revision: called.handRevision }],
         },
-        carryAppointment(context, { ...context, requestId: randomUUID() }),
+        within(context),
       );
       const remaining = queue.slice(1).map((entry, index) => ({ ...entry, position: index + 1 }));
       await events?.publish(
@@ -999,16 +1031,22 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
       const text = input.instruction.trim();
       if (!text) throw new WorkspaceError("invalid_input", "Enter an instruction for the hosting agent.");
-      const instructionId = randomUUID();
-      enqueue(context.workspace, call.id, {
-        id: instructionId,
-        prompt: `Host instruction from ${context.actor.name}: ${text}`,
-        kind: "instruct",
-        instructs: true,
-      });
-      return { accepted: true, instructionId };
+      return { accepted: true, instructionId: instruct(context, call.id, text) };
     },
   };
+
+  /** Hands the agent what a host wrote to it. Who may is checked by the caller. */
+  function instruct(context: ExecutionContext, callId: string, text: string, replyIn?: "message") {
+    const id = randomUUID();
+    enqueue(context.workspace, callId, {
+      id,
+      prompt: `Host instruction from ${context.actor.name}: ${text}`,
+      kind: "instruct",
+      instructs: true,
+      ...(replyIn && { replyIn }),
+    });
+    return id;
+  }
 
   /* ---- Prompt source registered with CALL_VOICE_SESSIONS (AGH-140 to AGH-147) ---- */
 
@@ -1037,7 +1075,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
     if (
       next.phase === "planned" &&
       !openedNotified.value &&
-      (next.items.length > 0 || next.goal || next.previousOpen)
+      (next.items.some((item) => item.status !== "done") || next.goal || next.previousOpen)
     ) {
       openedNotified.value = true;
       if (!persisted) {
@@ -1298,5 +1336,6 @@ export function meetAgenda(options: MeetAgendaOptions) {
     promptSource,
     notes,
     wake,
+    instruct,
   };
 }

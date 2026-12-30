@@ -58,6 +58,36 @@ async function release(
   return { project, a, b, read, path: "/#/projects/p/" + project.id + "?section=" };
 }
 
+test("unassigned tasks stay visible in the team list and workload without an empty owner ID", async ({
+  request,
+  page,
+  projects,
+}) => {
+  const project = await projects.create("Intake");
+  const list = project.scheduleId;
+  const task = await tool(request, "todos_item_create", { list, title: "Review requests", projectAssignee: "" });
+  await tool(request, "todos_item_create", { list, title: "Prepare the agenda" });
+
+  const projectIds = [project.id];
+  const result = await tool(request, "projects_work_query", { projectIds, filters: [{ field: "owner", value: "" }] });
+  expect(result.items).toMatchObject([{ taskId: task.id }]);
+  expect(result.workload).toMatchObject([{ count: 1, unscheduled: 1 }]);
+  for (const entry of [result.items[0], result.workload[0]]) {
+    expect(entry).not.toHaveProperty("ownerId");
+    expect(entry).not.toHaveProperty("owner");
+  }
+
+  await page.goto("/#/projects/team/" + project.id);
+  await expect(page.locator(".pr-focus-row")).toHaveCount(2);
+  await expect(page.locator(".pr-focus-row").filter({ hasText: task.title })).toContainText("Unassigned");
+  await page
+    .locator(".pr-focus-tools")
+    .getByRole("button", { name: /Workload/ })
+    .click();
+  await expect(page.locator(".pr-load-row")).toHaveCount(2);
+  await expect(page.locator(".pr-load-row").filter({ hasText: "Unassigned" })).toHaveCount(1);
+});
+
 test("team load and blocking reasons open the same task and preserve a reply", async ({
   request,
   page,

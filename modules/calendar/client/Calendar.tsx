@@ -1132,24 +1132,29 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       <h1 className="cal-period">{title}</h1>
       {!inline && (
         <>
-          {projectId && (
-            <a className="cal-text-button" href={"#/projects/p/" + encodeURIComponent(projectId) + "?section=progress"}>
-              {t("calendar.tasks.openProject")}
-              <ExternalLink size={16} />
-            </a>
-          )}
           {projectCalendar && (
-            <button
-              className="cal-project-filter"
-              type="button"
-              onClick={() => {
-                location.hash = calendarHref;
-              }}
-              title={t("calendar.project.all")}
-            >
-              <bdi>{projectCalendar.name}</bdi>
-              <X size={16} />
-            </button>
+            <div className="cal-project-scope">
+              <button
+                className="cal-project-filter"
+                type="button"
+                onClick={() => {
+                  location.hash = calendarHref;
+                }}
+                title={t("calendar.project.all")}
+              >
+                <bdi>{projectCalendar.name}</bdi>
+                <X size={16} />
+              </button>
+              {projectId && (
+                <a
+                  className="cal-text-button"
+                  href={"#/projects/p/" + encodeURIComponent(projectId) + "?section=progress"}
+                >
+                  {t("calendar.tasks.openProject")}
+                  <ExternalLink size={16} />
+                </a>
+              )}
+            </div>
           )}
           <button
             ref={findButton}

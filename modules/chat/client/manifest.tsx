@@ -7,7 +7,7 @@ import {
   registerPersonAction,
   registerPersonSection,
 } from "@open-workspace/client-core/people/actions";
-import { MessagesSquare } from "@open-workspace/client-core/ui/icons";
+import { MessageSquareText, MessagesSquare } from "@open-workspace/client-core/ui/icons";
 import { lazy } from "react";
 import { changeTimelineScope } from "./timeline-session";
 
@@ -116,6 +116,23 @@ async function chatOffered() {
   return (await capabilityAvailability(UNREAD_CAPABILITY))?.state === "ready";
 }
 
+/** The page of personal settings where a person chooses how messages look (CHAT-175). Chat's own settings have it as well. */
+export const messageStyle: AppManifest = {
+  id: "message-style",
+  name: "Message style",
+  messages: "chat",
+  service: "chat",
+  color: "#188038",
+  icon: MessageSquareText,
+  offered: chatOffered,
+  account: () => true,
+  accountPages: [
+    { path: "/message-style", label: "chat.style.title", group: "account", order: 2.5, icon: MessageSquareText },
+  ],
+  Page: lazy(() => import("./MessageStylePage")),
+  title: (_route, _files, t) => t("chat.style.title"),
+};
+
 /**
  * Chat: direct messages, group conversations and spaces, laid out as Google Chat (docs/ui/chat.md). The page and
  * everything it needs load when Chat is opened (CHAT-123); the launcher's count asks the server on its own.
@@ -160,6 +177,16 @@ export const chat: AppManifest = {
     } catch {
       return 0;
     }
+  },
+  // The first of them in the order of the list.
+  nextWaiting: async () => {
+    const [{ callCapability }, { conversationRoute }] = await Promise.all([
+      import("@open-workspace/client-core/capabilities"),
+      import("@open-workspace/core/navigation"),
+    ]);
+    const unread = await callCapability<{ id: string; muted?: boolean }[]>("chat.conversation.list", { unread: true });
+    const first = unread.find((view) => !view.muted);
+    return first && `#${conversationRoute(first.id)}`;
   },
   resourceLinks: [
     {

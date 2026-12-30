@@ -36,6 +36,7 @@ import { overlap } from "./booking-overlap";
 import { projectApi } from "./project-api";
 import { projectPaths, relations } from "./project-relations";
 import type { Category, Connection, Path } from "./project-relations";
+import { useDay } from "./use-day";
 import "./project-graph.css";
 
 const LargeProjectGraph = lazy(() => import("./LargeProjectGraph"));
@@ -119,6 +120,7 @@ function Evidence({
   const crossing = item.category === "booking" && group.shared ? overlap(group.rows, shift) : undefined;
   const Icon = icons[item.category];
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium", timeStyle: "short" });
+  const day = useDay();
   return (
     <aside className="pg-evidence" aria-label={t("projects.graph.record")} aria-live="polite">
       <div className="pg-kind">
@@ -205,7 +207,7 @@ function Evidence({
           {row.category === "file" && (
             <span>{row.version ? t("projects.graph.pin", { revision: row.version }) : t("projects.graph.latest")}</span>
           )}
-          {row.note && <p>{row.note}</p>}
+          {row.note && <p>{row.category === "milestone" ? day(row.note) : row.note}</p>}
           {row.start !== undefined && (
             <span>
               {date(row.start)}

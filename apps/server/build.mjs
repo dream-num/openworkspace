@@ -29,6 +29,7 @@ const compiled = new Set();
 const builtins = new Set(builtinModules);
 const unix = (path) => path.split(sep).join("/");
 const asJavaScript = (path) => path.replace(/\.ts$/, ".js");
+const workerFiles = /new Worker\(new URL\("(\.\/[^"]+)\.ts"/gu;
 
 for (const dir of workspacePackages(root)) {
   const part = readManifest(root, dir);
@@ -106,7 +107,9 @@ async function compile(path) {
     code = code.slice(0, imported.getStart(sourceFile)) + JSON.stringify(replacement) + code.slice(imported.end);
     await compile(target);
   }
-  await writeFile(destination, code);
+  // A worker is named by its file, which the package has as JavaScript.
+  for (const [, file] of code.matchAll(workerFiles)) await compile(resolve(dirname(path), file + ".ts"));
+  await writeFile(destination, code.replace(workerFiles, 'new Worker(new URL("$1.js"'));
 }
 
 try {
@@ -139,6 +142,7 @@ try {
     "modules/automation/server/schema",
     "modules/office/cli-guides",
     "modules/office/server/manifest.txt",
+    "modules/sites/server/starter-art",
   ]) {
     await cp(join(root, asset), join(temp, "runtime", asset), { recursive: true });
   }

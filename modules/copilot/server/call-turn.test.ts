@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { setImmediate } from "node:timers/promises";
 import type { Caption } from "@open-workspace/core/call-agent";
 import { lecturePhrases } from "@open-workspace/core/call-presentation";
 import { interfaceLanguages } from "@open-workspace/core/localization";
+import { messageLocalization } from "@open-workspace/server-core/localization";
 import { callAgentLoop } from "./call-loop.ts";
 import { decideTurn, lectureQuestion, parseSpokenHostCommand, SpeakingTracker, splitSentences } from "./call-turn.ts";
 
@@ -159,6 +161,55 @@ describe("call turn-taking rules", () => {
     // Ordinary speech is not matched
     assert.equal(parseSpokenHostCommand("Let's review the Q3 roadmap.", "Mochi"), undefined);
     assert.equal(parseSpokenHostCommand("Mochi, summarize the notes so far.", "Mochi"), undefined);
+  });
+
+  it("uses the caller's locale when no language was chosen and expires the wake after ten seconds", async (t) => {
+    const greetings: unknown[] = [];
+    const errors: unknown[] = [];
+    const loop = callAgentLoop({
+      now: () => 1000,
+      localize: async ({ user }) => messageLocalization(user === "bob" ? "ja-JP" : "en-US"),
+      configuration: { value: async (key: string) => (key === "copilot.callTurnPauseMs" ? 0 : undefined) } as any,
+      registry: {
+        execute: async (id: string, input: unknown) => {
+          if (id === "meet.agent.get") return { settings: { quiet: true } };
+          if (id === "meet.agent.say") {
+            greetings.push(input);
+            return { playedMs: 100 };
+          }
+          return {};
+        },
+      } as any,
+      runs: { background: async () => assert.fail("The expired wake must not start a host task") },
+      models: {} as any,
+      log: (error) => errors.push(error),
+    });
+    await loop.run({
+      workspace: "default",
+      call: { id: "call", origin: { type: "meet.meeting", id: "meeting" } },
+      participant: { id: "agent" },
+      delegation: { id: "dlg", appointedBy: "ada", agent: { id: "mochi", name: "Mochi" } },
+      signal: AbortSignal.timeout(3000),
+      held: () => false,
+      listening: () => true,
+      acting: async () => ({ workspace: "default", actor: { id: "ada", kind: "person" } }),
+      roster: async () => [{ id: "p-bob", user: { id: "bob", name: "Bob" }, admission: "admitted" }],
+      state() {},
+      timed() {},
+      async *voices() {},
+      async *spoken() {},
+      captionsAfter: async () => [],
+      async *captions() {
+        yield caption({ text: "Hey, Mochi.", language: "en" });
+        await t.waitFor(() => assert.equal(greetings.length, 1));
+        yield caption({ id: "next", text: "This is for my colleagues.", startAt: 11_000 });
+        await setImmediate();
+        yield caption({ id: "late", text: "Hey Mochi.", startAt: 2000 });
+        await setImmediate();
+      },
+    } as any);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(greetings, [{ call: "call", language: "ja-JP", text: "はい、何をお手伝いしましょうか？" }]);
   });
 
   it("returns to a lecture only after an audible answer with an uninterrupted quiet window", async () => {
@@ -334,7 +385,11 @@ describe("call turn-taking rules", () => {
       { capability: "workspace.request.decide", input: { id: "req-1", decision: "approve" }, actorId: "ada" },
       { capability: "meet.agent.hold", input: { call: "call-1" }, actorId: "bob" },
       { capability: "meet.agent.resume", input: { call: "call-1" }, actorId: "ada" },
-      { capability: "meet.present.narrate", input: { call: "call-1", action: "lecture" }, actorId: "ada" },
+      {
+        capability: "meet.present.narrate",
+        input: { call: "call-1", action: "lecture", resumeAfterQuestions: true },
+        actorId: "ada",
+      },
       { capability: "meet.present.narrate", input: { call: "call-1", action: "resume" }, actorId: "ada" },
       { capability: "meet.agent.stop", input: { call: "call-1" }, actorId: "ada" },
     ]);
@@ -405,4 +460,16 @@ describe("call turn-taking rules", () => {
     );
     assert.deepEqual(commands, [], "neither non-admitted co-hosts nor ambiguous multi-pending approvals execute");
   });
+});
+
+it("a question asked of a lecture is known in Chinese without its mark", () => {
+  for (const words of [
+    "\u8fd9\u4e2a\u7248\u672c\u54ea\u5929\u53d1\u5e03",
+    "\u516c\u544a\u7531\u8c01\u6765\u5199\u3002",
+    "\u4eca\u5929\u80fd\u53d1\u5417",
+    "Why Friday",
+  ])
+    assert.equal(lectureQuestion(words), true, words);
+  for (const words of ["\u597d\u7684", "\u8fd9\u4e00\u9875\u5f88\u6e05\u695a\u3002", "Go on."])
+    assert.equal(lectureQuestion(words), false, words);
 });

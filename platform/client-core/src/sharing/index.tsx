@@ -5,6 +5,7 @@ import { appById, kindById, turnedOff } from "../apps";
 import type { DeliveryItem } from "../apps";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
+import { workspaceLink } from "../server";
 import { errorText, Popover } from "../shell";
 import { sharingHere } from "../storage";
 import { ChevronDown, Link, Mail, MessageSquareText, UserPlus } from "../ui/icons";
@@ -85,9 +86,9 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         setNotice(t("workspace.send.unpublished"));
         return;
       }
-      const link = publication?.reply && location.origin + "/" + publication.reply;
+      const link = publication?.reply && workspaceLink("/" + publication.reply);
       if (action === "copy") {
-        const url = link || (file && location.origin + "/d/" + file.id);
+        const url = link || (file && workspaceLink("/d/" + file.id));
         if (!url) return;
         await navigator.clipboard.writeText(url);
         setNotice(t("workspace.share.linkCopied"));

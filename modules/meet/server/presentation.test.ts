@@ -298,6 +298,28 @@ test("narration localizes the fallback and preserves slide content and supplied 
   ]);
 });
 
+test("a page nobody chose a language for is explained in the one it is written in", async () => {
+  const spoken: string[] = [];
+  const h = harness(undefined, async (text) => {
+    spoken.push(text);
+    return { utterance: "spoken" };
+  });
+  const host = h.ctx("ada");
+  const page = {
+    id: "p1",
+    number: 1,
+    title: "",
+    text: "\u53d1\u5e03\u8ba1\u5212\uff1a\u5468\u4e94\u53d1\u5e03\u65b0\u7248\u672c\u3002",
+  };
+  h.collab.readPages = async (_caller, fileId) => ({ fileId, name: "Plan", kind: "slide", pages: [page] });
+  await h.service.start(host, { call: "call-1", file: "deck-1" });
+  await h.service.narrate(host, { call: "call-1" });
+  page.text = "The new version is released on Friday.";
+  await h.service.narrate(host, { call: "call-1" });
+  assert.match(spoken[0]!, /^\p{Script=Han}/u);
+  assert.match(spoken[1]!, /^Slide 1/u);
+});
+
 test(
   "a lecture survives client disconnect, pauses on a voice and resumes at the unfinished sentence",
   { timeout: 3000 },

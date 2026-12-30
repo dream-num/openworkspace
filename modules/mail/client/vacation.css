@@ -98,3 +98,30 @@
 .ml-vacation button:disabled {
   opacity: 0.5;
 }
+.ml-access-app-form {
+  display: grid;
+  gap: 6px;
+}
+.ml-access-app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* What is written or copied takes the row. The button beside it wraps once less than this is left. */
+.ml-access-app-row > :is(input, code) {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ml-access-app-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ml-access-app-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

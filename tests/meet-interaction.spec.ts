@@ -95,9 +95,12 @@ test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and qui
     await expect(host.getByTestId("poll-card")).toContainText("Preferred launch day?");
 
     await expect(member.getByTestId("poll-card")).toContainText("Preferred launch day?", { timeout: 6000 });
+    // Whoever has not answered yet is told so on the button, with the panel open or not.
+    await expect(member.getByTestId("unanswered")).toHaveText("1");
     await member.getByTestId("poll-card").getByLabel("Thursday").check();
     await member.getByTestId("poll-card").getByRole("button", { name: "Vote" }).click();
     await expect(member.getByTestId("poll-card")).toContainText("Voted");
+    await expect(member.getByTestId("unanswered")).toHaveCount(0);
 
     await host.getByTestId("poll-card").getByRole("button", { name: "End poll" }).click();
     await expect(host.getByTestId("poll-card")).toContainText("Ended");

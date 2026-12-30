@@ -42,6 +42,9 @@ const ruleMessages = [
 function forReader(row: StoredGoalAdvisorFinding, t: Awaited<ReturnType<typeof messages>>) {
   const finding = materializeGoalFinding(row);
   if (finding.sourcePath !== "rule") return finding;
+  // Earlier reminders were stored in the language of whoever set them. They all say the same.
+  if (finding.kind === "watch_triggered")
+    return { ...finding, title: t("projects.watch.due"), summary: t("projects.watch.summary") };
   for (const [title, summary] of ruleMessages) {
     if (finding.title === english[title] && finding.summary === english[summary]) {
       return { ...finding, title: t(title), summary: t(summary) };

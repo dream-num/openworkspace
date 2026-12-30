@@ -1094,10 +1094,16 @@ export function createCallVoice(options: CallVoiceOptions) {
                 handle.held
               )
                 continue;
+              // The same person's captions a moment apart are one question to the live model.
+              const last = handle.question;
+              const goesOn =
+                last?.participant === caption.participant &&
+                !last.signal.aborted &&
+                last.pcm.length + pcm.length <= 960000;
               const item = {
                 id: caption.id,
                 participant: caption.participant,
-                pcm,
+                pcm: goesOn ? Buffer.concat([last.pcm, pcm]) : pcm,
                 signal: AbortSignal.any([hSignal, handle.voiceLease.signal]),
               };
               if (uses?.questions) {
@@ -1115,6 +1121,7 @@ export function createCallVoice(options: CallVoiceOptions) {
           }
           await captions.publish(workspace, call, fence, caption);
         },
+        names: () => hearing.names(workspace, call),
         kept: () => currentKept,
       };
 

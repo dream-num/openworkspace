@@ -43,6 +43,8 @@ A desk looks like nothing until there is work on it, so the [sample team](../gui
 
 ## Projects
 
+The [desktop client](../../apps/desktop/DESIGN.md#projects) draws the same sections, views and forms with these measures. What differs there on purpose is listed with its reason.
+
 The default project navigation keeps Overview, Progress and Communication visible. Pin additional sections from More for this project. My next steps and the team overview use 14 px row text and 13 px secondary labels. A count has 6 px of inline separation. Rows use 14 px vertical and 12 px horizontal padding. On narrow screens the title spans both columns and owner and date move below. The handoff panel uses 14 × 16 px padding with an 8 px gap. A single target stage is a label. Multiple targets use the shared selector. Project tasks open in the same panel from a deep link or by pressing Space on a board title.
 
 At widths of 960 px and above, the 56 px project header brings the project name, navigation, plan, creation and sharing together. Plan and Create share a 36 px button height, a 20 px line box and 18 px chevrons. The 20 px add symbol remains centered when the label collapses. Below 960 px the navigation moves to its own row, keeping the actions beside the title. Progress puts view tabs and the search, filter, sort, grouping and field controls on one line when space permits. Phones keep the current tab and move the other views into a menu. [Progress view checks](../../tests/project-views.spec.ts) exercise both packs at desktop and phone widths.

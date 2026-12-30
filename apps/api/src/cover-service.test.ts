@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { localBlobStores } from "@open-workspace/connector-storage";
-import { COVER_CROP, COVER_REVISION, coverUnits, routes } from "@open-workspace/core/api";
+import { CONTENT_MAY_KEEP, COVER_CROP, COVER_REVISION, coverUnits, routes } from "@open-workspace/core/api";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { TestPostgres } from "@open-workspace/database/testing/postgres";
@@ -170,6 +170,11 @@ test("persisted file covers serve native docs and PDF uploads over HTTP and MCP,
   assert.equal(first.headers[COVER_CROP.toLowerCase()], "0,0,16,16");
   assert.ok(Number(first.headers[COVER_REVISION.toLowerCase()]) > 0);
   assert.equal(first.headers["cache-control"], "private, no-store");
+  assert.equal(
+    first.headers[CONTENT_MAY_KEEP.toLowerCase()],
+    "1",
+    "an app on a computer may keep the cover of an ordinary file",
+  );
   const hitsAfterFirst = unitHits;
   assert.ok(hitsAfterFirst >= 1);
 

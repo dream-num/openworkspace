@@ -54,7 +54,7 @@ Select a card's field or date to change it in place. Use the pencil or F2 to edi
 
 With a title focused, use the arrow keys to navigate. Alt with an arrow moves an editable card when its grouping allows it. A sort determines the order within a column until removed. Shift-click a title to toggle its selection. On phones, use the card menu to edit, select or move a task.
 
-Open **Group** on the **Progress** toolbar. In **List**, choose a field such as priority, then select stage under **Add subgroup** to nest stages within each priority. The menu stays open as you add up to five levels. Drag a level or use its arrows to change the order. Removing a level promotes the ones below it. Use the same menu to collapse or expand all groups or clear grouping. **Save view** keeps the new layout. In **Board**, use **Group** to choose the columns and optional swimlanes or show hidden groups.
+Open **Group** on the **Progress** toolbar. In **List**, choose a field such as priority, then open **Add subgroup** and select stage to nest stages within each priority. The menu stays open as you add up to five levels. Select a field name to replace that level without removing the others. Drag a level or use its arrows to change the order. Removing a level promotes the ones below it. Use the same menu to collapse or expand all groups or clear grouping. **Save view** keeps the new layout. In **Board**, use **Group** to choose the columns and optional swimlanes or show hidden groups.
 
 Each list heading shows the matching count and can be collapsed independently. Add a task at the bottom of a group to inherit its values, or drag a task to a group heading. Change the assignee separately when a move would also change project fields.
 
@@ -94,6 +94,8 @@ Select **Project plan** beside the task count to see objectives, milestones and 
 
 **Gantt** scrolls continuously from 90 days before the earliest scheduled date to 90 days after the latest. Project deadlines, milestones and baseline dates count toward the range. With no dates it opens around today. When a task scrolls completely out of view, a circular arrow appears on the corresponding edge of its row. Select the arrow to center the task. Use **Fit project dates** to frame the schedule within the available zoom levels or **Today** to return to today when it lies within the range.
 
+For an open task you can edit, select the **Schedule** cell to set its start and end dates and times. **Clear** followed by **Save** removes only the scheduled block and keeps the due date. The **Assignee** picker searches eligible project members by name or email. It shows the current assignee first. On wide screens, task details can expand to half the window and return to their previous width.
+
 Task dates and times align in separate start and end rows. Task schedules and baselines open the shared range picker. Choose **Single day** for a one-day task or select both dates before saving. Changing a range keeps the task's clock times. **Schedule meeting** opens Calendar with a separate 30-minute slot, even for a task spanning several days. Add stakeholders and choose **Find a time** to check availability before sending any invitation.
 
 One compact track shows appointments. Select a day with several events to choose one. Event details can promote a linked series to its own row. A video marker opens the corresponding occurrence on its task. Select a milestone diamond to edit it, or link an existing milestone in a task. Drag across dates in the header to start a new task. Expand Plan, Dependencies or Milestone as needed. Compare plan shows gray project-only dates. Dragging or resizing the colored bar changes the Calendar task, dragging the gray bar changes its baseline, and dragging a deadline diamond changes the due date. Drag a connector to a successor to add a dependency. A red arrow flags a conflict. Rescheduling leaves other tasks in place.
@@ -109,6 +111,10 @@ In an Office editor, open **Projects** in the upper-right corner to see the acti
 When a linked Office file changes, **Compare versions** opens the linked revision beside the latest version. If additional revisions are available, use **Compare with** to choose another one. The project keeps its original link. Opening and closing the comparison leaves the file unchanged.
 
 A department administrator with `projects.policies.draft` may prepare their own policy drafts for the assigned departments. The service checks the old and new scope on edits. This grant leaves other authors' drafts, Drive permissions and the separate publication check unchanged.
+
+## In the desktop client
+
+The [desktop client](../../apps/desktop/README.md) has the same sections, work views, fields, forms and permissions, drawn by itself. A saved view, a pinned section and the order on a board are shared with the page. A change to what a person sees here is made there in the same pull request. [What differs on purpose](../../apps/desktop/DESIGN.md#projects) is listed with its reason. Its walks are in `apps/desktop/apps/projects/tests/tour`.
 
 ## Ownership
 

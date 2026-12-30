@@ -25,4 +25,13 @@ export default {
   "meet.notify.waitingGuest":
     "{name} さんが会議への参加を待っています。{agent} からの入室リクエストを確認してください。",
   "meet.speech.introduction": "私は{owner}のAIアシスタント、{name}です。",
+  "meet.assist.action": "{text}（{owner}{hasDue, select, yes {、期限 {due}} other {}}）",
+  "meet.assist.noOwner": "担当者未定",
+  "meet.assist.found": "会議内の関連する内容：",
+  "meet.assist.said": "直近の発言：",
+  "meet.assist.files": "この会議のファイル：",
+  "meet.assist.empty": "この会議ではまだ発言もメッセージもありません。",
+  "meet.assist.noActions": "この会議では、まだ誰も担当するタスクがありません。",
+  "meet.assist.noQuestions": "この会議では、まだ未解決の質問はありません。",
+  "meet.assist.unknown": "発言、メッセージ、開くことのできる会議のファイルには答えがありません。",
 };

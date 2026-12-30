@@ -1,0 +1,5 @@
+workbench.activity.list
+workbench.desk.get
+workbench.desk.restore
+workbench.desk.update
+workbench.upload.prepare

@@ -201,13 +201,43 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
         params.push(filter.completedBefore);
         where.push(`completed_at < $${params.length}`);
       }
-      if (filter.after) {
-        params.push(filter.after.createdAt, filter.after.id);
-        const time = `$${params.length - 1}`;
-        where.push(`(created_at < ${time} OR (created_at = ${time} AND id COLLATE "C" > $${params.length}))`);
-      }
       const order =
-        filter.completedFrom !== undefined || filter.completedBefore !== undefined ? "completed_at" : "created_at";
+        filter.completedFrom !== undefined || filter.completedBefore !== undefined
+          ? "completed_at"
+          : filter.order === "updated"
+            ? "updated_at"
+            : "created_at";
+      if (filter.after) {
+        params.push(filter.after.at, filter.after.id);
+        const time = `$${params.length - 1}`;
+        where.push(`(${order} < ${time} OR (${order} = ${time} AND id COLLATE "C" > $${params.length}))`);
+      }
+      if (filter.involving) {
+        const { userId, part, administers = [] } = filter.involving;
+        // The columns hold JSON as text, so an id is looked for as the string it is there.
+        params.push(JSON.stringify(userId));
+        const name = `$${params.length}`;
+        const named = (columns: string[]) => columns.map((column) => `position(${name} in ${column}) > 0`).join(" OR ");
+        const inSteps = (columns: string[], state = "") =>
+          `id IN (SELECT request_id FROM approvals_steps WHERE workspace_id = $1${state} AND (${named(columns)}))`;
+        if (part === "assigned")
+          where.push("status = 'pending'", inSteps(["assigned_user_ids_json"], " AND status = 'active'"));
+        else if (part === "decided") where.push(inSteps(["decisions_json"]));
+        else if (part === "copied") where.push(named(["copy_to_user_ids_json"]));
+        else {
+          params.push(userId);
+          const parts = [
+            `requester_id = $${params.length}`,
+            named(["copy_to_user_ids_json"]),
+            inSteps(["assigned_user_ids_json", "assigned_meta_json", "decisions_json"]),
+          ];
+          if (administers.length) {
+            params.push(administers);
+            parts.push(`template_id = ANY($${params.length}::text[])`);
+          }
+          where.push(`(${parts.join(" OR ")})`);
+        }
+      }
       params.push(filter.limit ?? 200);
       return (
         await on.query<ApprovalRequestRow>(

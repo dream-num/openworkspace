@@ -3,7 +3,7 @@ import { personInPerson } from "@open-workspace/core/agent-delegation";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { formatMeetingAnnouncement } from "@open-workspace/core/ai-disclosure";
 import { CALL_RESOURCE } from "@open-workspace/core/call";
-import { callAgentCapabilities, isAttendeeSpeechAllowed } from "@open-workspace/core/call-agent";
+import { CALL_AGENT_BOUNDS, callAgentCapabilities, isAttendeeSpeechAllowed } from "@open-workspace/core/call-agent";
 import type { CallAnswerStatus, CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -20,10 +20,10 @@ import {
   liveQuestionOf,
   spokenPrefixOf,
 } from "@open-workspace/server-core/call-agents";
-import type { CallAgents } from "@open-workspace/server-core/call-agents";
+import type { CallAgents, CallWakeSpeech } from "@open-workspace/server-core/call-agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { messageLocalization } from "@open-workspace/server-core/localization";
-import type { ModelService } from "@open-workspace/server-core/models";
+import type { ModelService, SpeakStreamInput, SpokenStream } from "@open-workspace/server-core/models";
 import type { AgentAppointmentRecord, CallAnswerRecord, MeetingRecord } from "./repository.ts";
 import { texts } from "./texts.ts";
 
@@ -79,15 +79,88 @@ export interface SpeechCapabilityOptions {
   now?: () => number;
 }
 
+// Drain the provider once. A turn can begin while the introduction is still arriving.
+// Each playback starts at the first sample and can stop without cancelling the next one.
+function bufferGreeting(stream: SpokenStream, started: () => void): SpokenStream {
+  const chunks: Uint8Array[] = [];
+  const readers = new Set<() => void>();
+  let ended = false;
+  function notify() {
+    for (const resume of readers) resume();
+    readers.clear();
+  }
+  const done = (async () => {
+    try {
+      for await (const chunk of stream.audio) {
+        if (!chunks.length) started();
+        chunks.push(chunk);
+        notify();
+      }
+      return await stream.done;
+    } finally {
+      ended = true;
+      notify();
+    }
+  })();
+  return {
+    ...stream,
+    done,
+    audio: {
+      async *[Symbol.asyncIterator]() {
+        let index = 0;
+        for (;;) {
+          while (index < chunks.length) yield Uint8Array.from(chunks[index++]);
+          if (ended) {
+            await done;
+            return;
+          }
+          await new Promise<void>((resolve) => readers.add(resolve));
+        }
+      },
+    },
+  };
+}
+
 export function speechCapabilities(options: SpeechCapabilityOptions): {
   capabilities: Capability[];
+  prepare: CallWakeSpeech["prepare"];
   forgetCall(workspace: string, call: string): void;
 } {
   const now = options.now ?? Date.now;
   // Tracks which (workspace, call, delegation) voice agent has already spoken its mandatory first-speech AI self-announcement (W.1).
   const announced = new Set<string>();
+  // At most one fixed phrase per appointment, never a microphone turn, answer or meeting excerpt.
+  const greetings = new Map<string, { key: string; profile: string; clip: Promise<SpokenStream | undefined> }>();
+  async function prepareGreeting(
+    appointment: string,
+    key: string,
+    profile: string,
+    lifetime: AbortSignal,
+    render: (signal: AbortSignal) => Promise<SpokenStream>,
+  ) {
+    // A slow start should fall back to ordinary synthesis. Once the first sample arrives,
+    // give the provider its normal timeout to finish the entire AI introduction.
+    const start = new AbortController();
+    const timer = setTimeout(() => start.abort(), CALL_AGENT_BOUNDS.turnP95Ms);
+    const clip = render(AbortSignal.any([lifetime, start.signal]))
+      .then((stream) => bufferGreeting(stream, () => clearTimeout(timer)))
+      .catch(() => undefined);
+    const entry = { key, profile, clip };
+    greetings.set(appointment, entry);
+    const discard = () => {
+      if (greetings.get(appointment) === entry) greetings.delete(appointment);
+    };
+    lifetime.addEventListener("abort", discard, { once: true });
+    const stream = await clip;
+    if (!stream || !(await stream.done.catch(() => undefined))?.complete) discard();
+    clearTimeout(timer);
+  }
+
   const forgetCall = (workspace: string, call: string) => {
     const prefix = `${workspace}:${call}:`;
+    for (const key of greetings.keys()) {
+      if (key.startsWith(prefix)) greetings.delete(key);
+    }
     for (const key of announced) {
       if (key.startsWith(prefix)) announced.delete(key);
     }
@@ -108,6 +181,7 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     context: ExecutionContext,
     input: SayCapabilityInput,
     signal?: AbortSignal,
+    prepareOnly = false,
   ): Promise<{
     utterance: string;
     answerId?: string;
@@ -270,7 +344,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     // and `authorize` re-checks all three in parallel right before `models.speakStream` dispatches to the provider.
     await checkAudience();
 
-    if (!models.speakStream) {
+    const synthesize = models.speakStream?.bind(models);
+    if (!synthesize) {
       throw new WorkspaceError(
         "unsupported",
         "This workspace's speech model service does not support streaming speech synthesis.",
@@ -306,40 +381,68 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
 
     const playback = new AbortController();
     const cancelAudio = () => playback.abort();
+    // Once it is known that the question needs more than was heard, the voice is not waited for.
+    let beyond = false;
+    void live?.beyond?.then(
+      (needs) => {
+        beyond = needs;
+        if (needs) cancelAudio();
+      },
+      () => undefined,
+    );
     const synthStart = performance.now();
-    const synth = await models
-      .speakStream(
-        {
-          use: live ? LIVE_VOICE_USE : MEET_AGENT_SPEECH_USE,
-          ...(pcm ? { liveQuestion: pcm } : {}),
-          text: spokenText,
-          ...(voice ? { voice } : {}),
-          ...(language ? { language } : {}),
-          formats: ["opus", "pcm"],
-          priority: "interactive",
-          signal: signal ? AbortSignal.any([signal, playback.signal]) : playback.signal,
-          authorize: async () => {
-            await authorize();
-            if (live && !live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
-          },
-        },
-        context,
-      )
-      .catch((error) => {
+    const speech: SpeakStreamInput = {
+      use: live ? LIVE_VOICE_USE : MEET_AGENT_SPEECH_USE,
+      ...(pcm ? { liveQuestion: pcm, ...(live?.heard ? { liveHeard: live.heard } : {}) } : {}),
+      text: spokenText,
+      ...(voice ? { voice } : {}),
+      ...(language ? { language } : {}),
+      formats: ["opus", "pcm"],
+      priority: "interactive",
+      signal: signal ? AbortSignal.any([signal, playback.signal]) : playback.signal,
+      authorize: async () => {
+        await authorize();
+        if (live && !live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
+      },
+    };
+    const cached = greetings.get(announceKey);
+    let prepared: SpokenStream | undefined;
+    if ((prepareOnly || cached) && hosting && !prefix && !live && !input.answer && !input.sources?.length) {
+      const key = JSON.stringify([spokenText, language, voice]);
+      if (prepareOnly && signal) {
+        const profile = await models.speechProfile?.(speech.use, context);
+        if (profile && !signal.aborted)
+          await prepareGreeting(announceKey, key, profile, signal, (attempt) =>
+            synthesize({ ...speech, signal: attempt }, context),
+          );
+      } else if (cached?.key === key && cached.profile === (await models.speechProfile?.(speech.use, context))) {
+        const clip = await cached.clip;
+        if (clip && cached === greetings.get(announceKey)) {
+          await authorize();
+          prepared = clip;
+        }
+      }
+    }
+    if (prepareOnly) return { utterance: utteranceId };
+    signal?.throwIfAborted();
+    const synth =
+      prepared ??
+      (await synthesize(speech, context).catch((error) => {
         if (
           live &&
-          error instanceof WorkspaceError &&
-          ["unavailable", "not_enabled", "not_configured"].includes(error.code)
+          (beyond ||
+            (error instanceof WorkspaceError && ["unavailable", "not_enabled", "not_configured"].includes(error.code)))
         ) {
           throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
         }
         throw error;
-      });
+      }));
     const synthMs = Math.max(0, performance.now() - synthStart);
 
     // With one synthesis ahead, allow the HTTP body to apply backpressure.
     // Never speak out of order or across a hold, interruption or lost appointment.
     try {
+      if (await live?.beyond) throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
       if (live) await authorize();
       if (prefix) {
         if (!(await prefix.completed)) throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");
@@ -443,5 +546,11 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     run: (input, context, signal) => executeSay(context, input, signal),
   };
 
-  return { capabilities: [say as unknown as Capability], forgetCall };
+  return {
+    capabilities: [say as unknown as Capability],
+    forgetCall,
+    async prepare(context, input, lifetime) {
+      await executeSay(context, input, lifetime, true);
+    },
+  };
 }

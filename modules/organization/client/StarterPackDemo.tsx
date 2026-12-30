@@ -5,8 +5,8 @@ import { displayMoney, displayNumber } from "@open-workspace/client-core/localiz
 import { useDirectoryEntries } from "@open-workspace/client-core/people/PeoplePicker";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import {
-  ArrowRight,
   Check,
+  ChevronRight,
   FileSpreadsheet,
   FileText,
   Play,
@@ -273,7 +273,7 @@ export function ReviewFiles({
                     : t(`organization.demo.${kind}Hint`)}
               </small>
             </span>
-            <ArrowRight size={18} aria-hidden />
+            <ChevronRight size={18} aria-hidden />
           </a>
         );
       })}
@@ -494,7 +494,7 @@ export function StarterTeamPanel({
           <TeamMessages story={story} />
           <small>{t("organization.demo.teamLead", { count })}</small>
           <div className="og-demo-actions">
-            <Button variant="filled" icon={ArrowRight} disabled={busy} onClick={onStart}>
+            <Button variant="filled" icon={ChevronRight} disabled={busy} onClick={onStart}>
               {progress || t(busy ? "organization.starterPack.applying" : "organization.demo.teamStart")}
             </Button>
             {progress && (

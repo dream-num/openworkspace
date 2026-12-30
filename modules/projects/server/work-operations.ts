@@ -204,8 +204,8 @@ function collect(
       projectVersion: goal.version,
       taskId,
       title: b.title ?? taskId,
-      ownerId,
-      owner: task.assignee?.name,
+      // Keep the empty value for filtering above and omit the optional owner on unassigned rows.
+      ...(ownerId && { ownerId, owner: task.assignee?.name }),
       stage,
       state: task.state,
       due: task.due?.date,

@@ -120,6 +120,14 @@ function eventPlacement(context: ExecutionContext, event: EventRecord, role?: Ro
   };
 }
 
+/** A calendar for one person's own time. A team's or a project's holds everybody's dates, whoever made it. */
+export const ownTime = (calendar: Pick<CalendarRecord, "id" | "kind">) =>
+  calendar.kind !== "team" && !scheduleProjectId(calendar.id);
+
+/** Whoever makes an event in a shared calendar meets somebody, or only notes a date down for the others. */
+export const isMeeting = (event: Pick<EventRecord, "attendees" | "attachments">) =>
+  event.attendees.length > 0 || event.attachments.some((link) => link.type === "meet.meeting");
+
 export function scheduleCalendar(workspace: string, project: Omit<ProjectSchedule, "members">): CalendarRecord {
   return {
     id: project.id,

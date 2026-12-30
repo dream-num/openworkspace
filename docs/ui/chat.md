@@ -105,6 +105,10 @@ Drag a conversation to a section, or to the new-section target during a drag. Dr
 
 The Chat account menu opens [Do not disturb](#notifications). A filled moon on the account avatar indicates an active pause, including on Home.
 
+### The width of the panels beside a conversation
+
+A thread, the thread list, Members, Shared files, Board, Tasks and the panels that create something open at half of the conversation. The edge between the two draws them wider and narrower: 8px to take hold of, on the panel's side so that the timeline keeps its scrollbar and in the 12px gap beside a thread, with a 2px primary line under the pointer and while dragging. A panel is 320 to 800px wide, and the conversation keeps at least 360px. An arrow key moves the edge by 16px the way it points, Home and End go to the narrowest and the widest, and a double click or Enter returns to half. All panels have one width, kept in this browser for the member and workspace. In a narrower window the shown width gives way and the kept one comes back with the room. Below 680px of conversation the two share it about equally, with no edge, and there is none where the panel covers the conversation. While the edge moves, the timeline stays at the newest message, or at the first message in view. These measures are workspace choices, the same in the desktop client (CHAT-020, CHAT-031).
+
 ## Files from Drive (OD3)
 
 The title and cover of a file in Chat open a new tab. The file keeps its return link to the original message or thread. **Summarize this file** opens the assistant and sends the selected attachment immediately. The prompt and link appear while the server starts the turn. These interaction changes keep the existing card dimensions (CHAT-043, CHAT-134).
@@ -380,7 +384,7 @@ An unencrypted space with Tasks enabled shows a **Tasks** button next to Files. 
 | Element | Measured value | Notes |
 | --- | --- | --- |
 | Header toggle | 40 × 40px button with a 20px check icon | The Google reference uses pink (#ffd8ef) with dark text (#9b005c). Both light packs mix the error and tertiary palette colors for the Tasks accent. |
-| Task panel | 50% width, 16px horizontal gutters and 20px list radius | Full width on phones. The header links to Tasks and contains the private reminder preference. |
+| Task panel | 50% width until [drawn wider or narrower](#the-width-of-the-panels-beside-a-conversation), 16px horizontal gutters and 20px list radius | Full width on phones. The header links to Tasks and contains the private reminder preference. |
 | Pending proposals | 12px radius, 10px 12px padding | A commitment proposal is private to its owner. The sender can also see an outgoing assignment awaiting acceptance. |
 | Inline editor | 16px padding, 10px gap | The scope line distinguishes personal, shared and pending assignments. Date and assignee fields keep their labels above the controls. The primary action uses a filled button. |
 | Task row | 12px 16px padding, 12px gap, 20px completion ring | Below 540px of panel width the date and assignee move under the title. Hovering, focusing or selecting an assignee pill, a row in the Members panel or a person in Manage members opens the shared `PersonCard` inside the viewport (`PEO-002`). The message action sends a task card with an assignee mention and preserves the composer draft. Only the owner can delete or complete the task. |
@@ -408,7 +412,7 @@ Measured in Chrome on the production build (`tests/chat-space-management.spec.ts
 | Part | Desktop (1440 × 900) | Phone (390 × 844) | Notes |
 | --- | --- | --- | --- |
 | Pinned messages button (header) | 40 × 40 px | 40 × 40 px | Matches the other 40px header tool buttons (`Bookmark` icon), hidden in the conversation with oneself |
-| Pinned messages side panel (`.ch-side`) | 50% of the conversation | Full width | Opens when pinning a message or pressing Pinned messages; shows each pin with sender, excerpt, date, optional "Pinned by agent" mark and Unpin for managers |
+| Pinned messages side panel (`.ch-side`) | 50% of the conversation until [drawn wider or narrower](#the-width-of-the-panels-beside-a-conversation) | Full width | Opens when pinning a message or pressing Pinned messages; shows each pin with sender, excerpt, date, optional "Pinned by agent" mark and Unpin for managers |
 | Space governance actions (`.ch-governance-actions`) | 78 × 40 px (Approve button) | 78 × 48 px (Approve button) | Rendered only for space managers inside "About this agent"; uses 48px minimum touch targets below 600px |
 
 Space rules & welcome sits inside "Agent for this space" and "About this agent" as numbered rule inputs with an "Add a rule" text button, a Welcome greeting input and a Where to start textarea. Managed-mode rules lists each governed act beside a select ("Do", "Propose", "Off"); permanent `never` acts (`chat.member.remove`, `chat.conversation.update`) render disabled with "Never by agent". In Browse spaces, a discoverable space with **Require manager approval to join** shows **Request to join**, which becomes a **Request sent** chip once requested.
@@ -458,7 +462,7 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
 
 `CHAT-139` to `CHAT-146` ([requirements-chat.md](../requirements-chat.md#41-workspace-link-cards-outside-link-previews-and-the-message-toolbar-lk0lk5)). Follows Google Chat's floating hover/focus toolbar above every message (plain bubbles and messages with cards) and three-group More menu (`docs/ui/chat.md`, "A space and its threads"):
 
-- Hovering a bubble, a standalone emoji, a voice message or a file-only card reveals actions. Blank space on the row stays inactive. Keyboard focus and the open menu keep actions reachable. The flat presentation aligns the toolbar with its left-aligned content.
+- Hovering a bubble, a standalone emoji, a voice message or a file-only card reveals actions. Blank space on the row stays inactive. Keyboard focus and the open menu keep actions reachable. Where the toolbar stands follows the [message style](#message-style). What follows describes it above the bubble.
 - **Two-pill hover / keyboard-focus toolbar (`.ch-actions`)**: floats above the message (`top: -24px`), rendered as two side-by-side rounded pill groups (`border-radius: 20px`, `padding: 2px 4px`, `28 × 28px` round icon buttons, `6px` gap between pills):
   - **Quick reactions pill (`.ch-actions-reactions`)**: 3 per-person most recently used emoji buttons synced across devices via user-scoped `chat.quickReactions`. Until a person has used 3 emoji, remaining slots are filled from the defaults `["👍", "😂", "❤️"]`; adding a reaction prepends that emoji to the caller's recent-3 list.
   - **Actions pill (`.ch-actions-tools`)** places Reply in thread and Quote in reply immediately after Add reaction when available. Edit follows for eligible authors, then More (`⋮`). With both reply actions and no Edit, the two pills together measured 232 × 34px in OWS on desktop Chrome. A message shows a thread summary beneath it once it has replies.
@@ -469,6 +473,60 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
   3. `Delete` (zh `删除`) in remove mode, or `Recall` (zh `撤回`) in recall mode (shown disabled with reason when blocked by delete/recall switches or elapsed windows; omitted for readers without delete/recall rights)
 - **Phone long-press bottom sheet (`390 × 844`, `CHAT-146`)**: long-pressing a message opens `.ch-message-sheet` (`border-radius: 24px 24px 0 0`) with the 3 quick reactions + Add reaction (`48 × 48px` targets) on top, followed by Edit when available, the reply actions, and the More menu groups (`48px` minimum row height).
 - **Starred messages view**: `#/chat/starred` adds a dedicated **Starred messages** section (`chat.starred.list`, newest first) above starred conversations, each clicking through to its message and offering an inline Unstar button. Verified at `1440 × 900` and `390 × 844` in `tests/chat-toolbar.spec.ts`.
+
+## Message style
+
+`CHAT-175` ([requirements-chat.md](../requirements-chat.md)). The page and the desktop client draw messages, and the panel that sets their style, alike. What stands beside the messages differs: the client has its groups, their list and the conversation in [three columns](../../apps/desktop/DESIGN.md#the-columns-and-the-messages-of-chat), and the page keeps its sections as a tree.
+
+### The five choices
+
+| Choice | Values | Drawn as |
+| --- | --- | --- |
+| `others` | `neutral`, `none` | `surface-tonal` bubble with 8 × 12px padding, 20px corners and 4px at the bottom of the sender's side; or the text alone, with no fill and no padding. In the Slack pack's dark theme and in the client's, where `surface-tonal` can hardly be told from the background, the gray is `surface-container-highest` |
+| `own` | `accent`, `neutral`, `none` | `primary-container`, the gray of `others` or no fill. All follow the color palette, so the accent is light blue in the default one |
+| `side` | `end`, `start` | One's own messages at the end of the line without a picture; or at the start with the picture and name like everyone's |
+| `menu` | `above`, `row`, `beside` | See below |
+| `names` | `full`, `compact` | See below |
+
+`start` and `end` follow the reading direction: in Arabic and Persian one's own messages at the start stand on the right. The interface pack keeps the shape of the menu's pills, small corners in Slack's, whatever the style. A quote in a message without a bubble keeps a tonal fill of its own.
+
+| Preset | `others` | `own` | `side` | `menu` | `names` |
+| --- | --- | --- | --- | --- | --- |
+| `google` | `neutral` | `accent` | `end` | `above` | `full` |
+| `slack` | `none` | `none` | `start` | `row` | `full` |
+| `lark` | `neutral` | `accent` | `start` | `beside` | `compact` |
+
+**Without any bubble** (`others` and `own` both `none`) the rows are flat: 36px pictures with small corners and 6px above and below each message, the following ones too. With any bubble the pictures are round.
+
+**Read receipts** of one's own messages stand before the bubble with `side` `end`. With `start` they stand 2px behind it, so that all bubbles begin on one line. Behind a picture or a file the receipt follows the picture, and behind a text without a bubble it is level with the line and does not make the row higher.
+
+**The menu** is the one of "Message hover toolbar, More menu, and phone action sheet" in three places:
+
+- `above`: over the top edge of the bubble, as described there.
+- `row`: at the end of the row, over its top edge, whatever the width of the message: its top 24px above the row's and its end 12px before the row's. The whole row answers the pointer and gets a fill of half the hover color, with 12px corners and 8px in from both sides. A click on a row does not keep its menu open.
+- `beside`: 8px behind the bubble's end, or behind the receipt that follows it, level with the bubble's bottom edge. The bubble's largest width leaves room for it, so it never covers the message or leaves the conversation. Moving the pointer from the bubble to the menu keeps it open. Where the conversation's column is narrower than 600px, as in the thread pane and the pop-up, the menu stands as with `above`. So does the menu of a message that is a poll or an approval alone.
+
+Where nothing can hover, `row` and `beside` have no menu of their own: holding a message opens the action sheet as in every style.
+
+**Names and times**
+
+- `full`: the picture, the name and the time above the first of someone's messages in a row, and the time beside each following one on hover. That time stands in the 40px gutter on one line, in tabular figures, ends towards the bubble and is level with its first line. A day part that the language puts before the hour, as Chinese and Korean do, is left out there. One's own following messages at the end of the line show none.
+- `compact` in a group or a space: the first message of someone's row has the name alone above it, in a line 20px high. The picture stands level with the first bubble, not with the name. Pointing at any message of the row shows that message's time after the name, or before it for one's own at the end of the line. A screen reader reads the name, then the time, in both.
+- `compact` in a direct conversation: no name. Pointing at a message shows its time above the first bubble of the row, in a line 20px high that is always there: nothing moves. Messages of apps and agents keep their name and mark.
+- A time shown on hover is also shown on keyboard focus and while the message's actions are open, and is always part of what a screen reader reads. One's own messages at the end of the line show their time at their end.
+
+### The panel
+
+The same panel stands in Chat's settings (**Message style**), in personal settings under Account (**Message style**) and in Admin › Apps › Chat › **Message style**. From top to bottom:
+
+1. **Preview**: 12px corners, the conversation's background, 16px padding on all sides, with nothing above the first name. A group with two messages from someone and one of one's own, drawn by the same code or the same measures as a conversation, with the menu open on the second message in the chosen place at every width: with `beside` the bubble wraps where the menu needs the room, and under 420px the menu is drawn without the quick reactions. It changes with each choice at once. It is one picture to a screen reader.
+2. **Style**: four cards in a row, two by two where the panel is narrower than 440px: Google, Slack, Lark and Custom. Each has a 56px high drawing of its bubbles made of plain shapes, its name (14px, medium) and one line on it (12px). The chosen card has a 2px `primary` border and a check. The cards are one radio group. Custom cannot be chosen by itself: until a choice below differs from the presets, its radio is disabled and its drawing is pale, while its words keep their contrast.
+3. **The five choices**, one row each, at least 54px high: the label with a 12px hint under it, and at the end a segmented control with every value written out. The bubbles' values carry a 14px swatch of their color. One's own messages are Left, then Right. Next to the bubble is disabled while one's own messages are on the right, and the hint says why. Moving one's own messages to the right with that menu chosen changes the menu to above the bubble.
+4. **Whose choice it is**, 12px, with **Use the default style** beside it when there is a choice of one's own to drop.
+
+Each choice holds at once, with no Save button, and goes back with a message when the server refuses it. When people may not choose, a line at the top says that the organization sets the style, everything is disabled, and the preview shows the style in effect.
+
+In Admin the panel starts with whom it is for (the organization, a department or a group) and ends with the switch **Let people choose their own style**. Both the style and the switch say where they come from, and **Inherit** drops what is set at that level. Who administers Chat for departments alone finds this tab and no other of the Chat page, without the choice of whom it is for, and chooses among their departments.
 
 ## Capture: screenshots and screen recordings (CP1)
 
@@ -549,7 +607,7 @@ Follows Google Chat's collapsible **Agents** drawer section (between shortcuts a
 | Drawer **Agents** section (`section[data-section="agents"]`) | Same collapsible `.ch-section` rhythm as Direct messages and Spaces (`500 12px/20px` heading, `16px` fold chevron, `32px` row height, `16px` pill radius) | Placed between `Home / Mentions / Starred` and `Direct messages`; collapse state persists per account in `localStorage`; entire section is omitted when the reader has neither a personal agent identity nor any `chat.agent.home` organization agents |
 | Personal agent row (`a[data-agent="personal"]`, `#/chat/agent`) | `24 × 24 px` bare `.cp-face` inside `.ch-agent-face` (`border: 0px`, `background: transparent`, `box-shadow: none`; no `ProductIcon` grey tile) | Moved out of Direct messages into the first row of **Agents**; rendered only when the personal Workspace Agent identity exists (no blank `"Agent"` row when Copilot is unavailable) |
 | Organization agent row (`a[data-agent="organization"]`) | `24 × 24 px` composite `AgentAvatar` (`owner.kind = "organization"`) with `14 × 14 px` borderless circular badge (`border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring, face fills badge); agent name + muted `12px` space name ellipsized on one line | Lists each `(agent, space)` entry returned by `chat.agent.home` and navigates to `#/chat/c/<conversation>?ask=<address>` with the agent's space-question dialog open |
-| Composite space-message avatars (`AgentAvatar`, `32px`) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
+| Composite agent avatars (`AgentAvatar`, `32px` in a space, a call, a request and a member card) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
 | Private agent conversation header (`.cp-agent-heading .cp-face`) | `32 × 32 px` bare live face | Keeps `data-state` accurate while gating celebration ribbons (`data-ribbons`): `"off"` by default for `idle` and `done` (so ribbons do not spill over adjacent text), `"on"` while `working`, and `"on"` on non-touch pointer hover or enclosing control `:focus-visible`; always `"off"` when `still` or under `prefers-reduced-motion: reduce` |
 
 ### Sharing links and saved files
@@ -562,7 +620,7 @@ Shared cards, secretary replies and saved outputs use the same round **Copy link
 
 **Manage conversation** shows the owner and managers the personal secretary switch in **Group settings** or **Space settings**. The mention picker describes who can see the question. Only the person who selects their own secretary can see the resulting draft.
 
-- Two compact responses under the question show the secretary's still avatar and an OK hand. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
+- Once the secretary takes up the question, two compact responses under it show its still avatar and an OK hand. Beside them three dots move until it has finished ([what it does](#watching-the-secretary-prepare-a-reply)). A question it has not taken up shows none of them. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
 - The private review names its destination. Confirming posts the reply, poll or survey in the original conversation or thread. Discarding keeps the public question intact.
 - An explicit request for an invitation or rich message card can produce a title, an introduction, labeled points and workspace links. Review and delivery share one layout, up to 520 px wide. The title uses the pack's primary container color pair. A single preview uses a 3:1 banner. A site paired with a form keeps the site banner and a tonal form button. Two or three previews have labeled tiles above 310 or 440 px of available card width respectively. Narrower cards and larger collections use compact rows. Previews and links open in a new tab. A reader without access sees a count of restricted resources in place of their names and covers.
 - Each accessible resource has a round copy button on hover or keyboard focus. Touch screens keep the button visible. The button copies the same address the resource opens and briefly shows a check on success. The link itself opens a new tab.
@@ -573,6 +631,37 @@ Shared cards, secretary replies and saved outputs use the same round **Copy link
 - The drawer, conversation, thread and pop-up share one request subscription. Only pending drafts need visibility tracking.
 
 See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery rules](../../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031).
+
+### Watching the secretary prepare a reply
+
+A reply takes from a few seconds to a minute. The dots say that it is on its way, and its asker can look at what is done ([decision 0153](../decisions/0153-an-assistants-work-in-sight.md)).
+
+| Part | Here |
+| --- | --- |
+| Dots | A chip of the same height as the two beside it, with three 5px dots 4px apart. Each rises 3px in turn, 1.2 seconds a round. With reduced motion they stand still. "Nova is working on it" is its name for a screen reader |
+| For the asker | A button that opens and folds the window below. For everybody else it is a picture |
+| Window | The one [a program has](#watching-a-program-work-for-the-secretary), with the secretary's face and name at its head, the steps, then the words as they are written, up to 180px high. It keeps the end in sight until its reader scrolls back |
+| Over | The window folds and the draft takes its place. A check stands where the dots were and brings the steps back. A failure opens the window by itself, with the reason and an error sign in place of the check |
+
+All of it is also a conversation in the assistant's history, one for each mention. A thread goes on in the same one. A poll, a survey or a card shows its steps alone until it is ready.
+
+### Watching a program work for the secretary
+
+When the question names an agent program on the asker's own computer, as in "@Nova let Codex file this as an issue", that program does the work ([decision 0152](../decisions/0152-agents-on-own-computers.md)). A window under the question shows it to the asker alone. Everyone else sees the question and, once it is sent, the reply.
+
+| Part | Here |
+| --- | --- |
+| Window | Up to 420px wide and at the end of the message, the same width whatever its words, and the full column on a phone. A 1px outline, 12px corners, 10px 12px padding |
+| Head | A 32px sign of a computer, "Codex · Studio Mac", the state with the time worked, then 32px buttons for **Stop**, while it goes on, and **Open in assistant**, which opens the conversation in the side panel |
+| What it was given | "Based on 8 messages" under the head opens the list of the messages that went along, 48px each with writer, time and one line of text, up to 180px high and then scrolling. A press goes to the message. One that was taken back says that it is no longer here |
+| Steps | The window stands open from the start, and the dots fold it. The newest two while it works, one line each. "5 steps" opens the last six in full and says how many earlier ones are in the assistant. Commands and file names stand in code letters |
+| Question | The command or the change in code letters on its own ground, up to 180px high and then scrolling, with a shade while there is more below. **Don't allow** and **Allow** stand under it. A command outside the sandbox has a line in the warning color: it runs with the network and the person's sign-ins on that computer. Between the two buttons it has **Allow in this conversation**, and a sentence that says what this covers |
+| Question about the workspace | What it would change here, as a message it would send, has the assistant's title, the action, the text on a ground of its own in ordinary letters and a link to the request. Nothing is said of the computer |
+| Over | Done or stopped is one quiet line that still opens the steps. The draft to review follows it. Failed, or could not start, keeps the window and says why |
+
+The window grows without moving what the reader looks at. At the end of the conversation or thread the end stays in sight. Answering or stopping from the keyboard keeps the focus on the window. A screen reader hears its state and neither the steps nor the clock. It is read again when the program reports something, and every two seconds only while it works and the page is visible.
+
+`ProgramWork` in the Copilot manifest draws the window, so the question is the same component as in the assistant. Chat keeps only its place. While the question is in sight, the card of the notices leaves the same one out. The bell still counts it. See [the browser checks](../../tests/chat-program-work.spec.ts).
 
 ## Group & space collage avatars and custom covers
 
@@ -592,7 +681,7 @@ Refines Chat's main surfaces against Google Chat's measured Material Design 3 hi
 | Surface | Geometry & tokens | Behavior |
 | --- | --- | --- |
 | **New chat** FAB & drawer | Elevated white surface (`--ow-color-surface`, `56px` height, `16px` radius, hairline `--ow-color-outline-variant`, `--ow-elevation-control`, hover `--ow-color-surface-tonal` + `--ow-elevation-menu`); active drawer items in `--ow-font-weight-medium`; `18px` pill unread badges (`11px` medium) | Aligns the drawer trigger with Google Chat's measured white FAB while keeping active-row emphasis and smooth hover transitions |
-| Dual-card Thread split pane (`>= 900px`) | `.ch-conversation.with-thread` switches to a two-column grid (`minmax(0, 1fr) 400px`, `12px` gap) on `--ow-color-page`: left conversation card (`28px` radius) and independent right thread card (`28px` radius); both headers `64px` (`65px` for spaces) with `1px` `--ow-color-divider-subtle` divider and stacked ellipsized title/subtitle | Keeps `<header className="ch-conversation-head">` as a direct child of `.ch-conversation`, scopes conversation banners to the main column, and prevents header text collisions |
+| Dual-card Thread split pane (`>= 900px`) | `.ch-conversation.with-thread` switches to a two-column grid (two halves with a `12px` gap, until [the edge between them](#the-width-of-the-panels-beside-a-conversation) is moved) on `--ow-color-page`: left conversation card (`28px` radius) and independent right thread card (`28px` radius); both headers `64px` (`65px` for spaces) with `1px` `--ow-color-divider-subtle` divider and stacked ellipsized title/subtitle | Keeps `<header className="ch-conversation-head">` as a direct child of `.ch-conversation`, scopes conversation banners to the main column, and prevents header text collisions |
 | Thread composer & tonal `+` anchor | Thread composer uses `34px` tool targets (`--ch-tool-target: 34px`) with `4px 6px` tool padding so Send stays on a single row; `+` trigger uses Google Chat's `32px` tonal circle (`--ow-color-secondary-container`); `.ch-field:focus-within` elevates to `--ow-color-surface` with `--ow-color-outline-variant` hairline | Prevents thread toolbar wrapping on desktop while preserving `44px` mobile form-factor touch targets |
 | Conversation header & Agent bubbles | `"History is on"` chip softens to a quiet hairline caption (`transparent` fill, `--ow-color-outline-variant` border) while `"History is off"` stays prominent; personal and organization agent replies render in `.ch-bubble.ch-bubble-agent` (`--ow-color-surface-tonal`, hairline border) | Reduces header pill clutter and gives agent messages cohesive Material 3 bubble framing |
 | Cover dialog & editable avatar | Header `.ch-avatar-trigger` shows a subtle `--ow-color-primary-container` ring and hover tint; Cover dialog uses M3 tonal upload/replace, outlined restore, and filled primary **Done** pills with tightened spacing | Establishes clear primary/tonal/outlined button hierarchy and unmistakable avatar edit affordance |

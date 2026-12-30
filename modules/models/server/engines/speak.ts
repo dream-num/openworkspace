@@ -5,12 +5,13 @@ import { httpFailure } from "../providers/failures.ts";
 import { failureOf, ProviderFailure } from "../providers/index.ts";
 import type { Endpoint } from "../providers/index.ts";
 import { pcmOf, resampler, wavOf } from "./audio.ts";
+import { speakQwen } from "./qwen-speech.ts";
 
 /*
  * The engines that read text aloud (V5, MA3; docs/design/voice-input.md, sections 4 and 7; docs/design/agent-host.md,
  * section 3): speech synthesis, the other way round from index.ts. Supports OpenAI and OpenAI-compatible
  * `/audio/speech` endpoints (including OpenRouter's unified speech endpoint) as well as Google Gemini's native
- * `:generateContent` audio modality (`responseModalities: ["AUDIO"]`). A connection's key goes to its own address
+ * `:generateContent` audio modality (`responseModalities: ["AUDIO"]`) and Bailian's own services. A connection's key goes to its own address
  * and nowhere else, and never to a page; the text reaches a provider only through here. No engine keeps the text
  * or the audio.
  *
@@ -237,10 +238,11 @@ export function synthesisEngineFor(
       "refused",
       "This kind of connection offers no speech synthesis the workspace can call: use an OpenAI, Google Gemini, or OpenAI-compatible one.",
     );
+  const qwen = endpoint.preset === "qwen";
   const localVoice = (model: string) => speaks && !google && model === "sherpa-melo-tts";
   const engine: SynthesisEngine = {
     async speak(request) {
-      if (localVoice(request.model)) {
+      if (qwen || localVoice(request.model)) {
         const stream = await engine.speakStream!({ ...request, formats: ["pcm"] });
         const chunks: Uint8Array[] = [];
         for await (const chunk of stream.audio) chunks.push(chunk);
@@ -275,6 +277,7 @@ export function synthesisEngineFor(
 
     async speakStream(request) {
       if (!speaks) throw unsupported();
+      if (qwen) return speakQwen(endpoint, request, send);
       if (google) {
         if (!request.formats.includes("pcm")) {
           throw new ProviderFailure(

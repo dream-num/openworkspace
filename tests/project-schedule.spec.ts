@@ -54,6 +54,8 @@ test.describe("touch navigation in a project", () => {
     await expect(bar).toBeInViewport();
     const row = table.locator(".pt-row").filter({ hasText: title });
     await expect(row.locator(".pt-byline .pc-chip")).toBeVisible();
+    // What begins and ends on one day names it once.
+    await expect(row.locator(".pt-byline small")).toHaveText(/^\w{3} \d{1,2}$/);
     expect(
       await row.evaluate((el) => {
         const bounds = el.getBoundingClientRect();
@@ -225,7 +227,8 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   );
   const idle = schedule.locator(".pt-entry").filter({ hasText: "Pilot migration 85" });
   await idle.getByRole("button", { name: "Unscheduled" }).click();
-  await expect(page.locator(".pt-composer form > strong")).toHaveText("Pilot migration 85");
+  await expect(page.locator(".pw-schedule-editor")).toBeVisible();
+  await expect(page.locator(".pw-inspector")).toHaveCount(0);
   const tomorrow = addDays(calendarDays("UTC").today, 1);
   await page.getByLabel("Start date", { exact: true }).fill(tomorrow);
   await expect(page.getByLabel("End date", { exact: true })).toHaveValue(tomorrow);

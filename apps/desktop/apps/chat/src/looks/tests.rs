@@ -1,0 +1,181 @@
+use super::*;
+use crate::text::{Color, byte_at, units};
+use serde_json::{Value, json};
+
+const MARKS: [(&str, Mark); 11] = [
+    ("*", Mark::Bold),
+    ("_", Mark::Italic),
+    ("~", Mark::Strike),
+    ("U", Mark::Underline),
+    ("`", Mark::Code),
+    ("K", Mark::Color(Color::Black)),
+    ("R", Mark::Color(Color::Red)),
+    ("B", Mark::Color(Color::Blue)),
+    ("G", Mark::Color(Color::Green)),
+    ("Y", Mark::Color(Color::Yellow)),
+    ("S", Mark::Color(Color::Grey)),
+];
+const LINES: [(&str, Line); 4] = [
+    ("bullet", Line::Bullet),
+    ("number", Line::Number),
+    ("quote", Line::Quote),
+    ("pre", Line::Block),
+];
+
+/// How the page writes it down: with places in its own units.
+fn shown(looks: &Looks, chosen: &Range<usize>) -> Value {
+    let at = |byte: usize| units(&looks.text[..byte]);
+    let runs = looks.runs().into_iter().map(|(place, look)| {
+        let mut style = String::new();
+        for mark in look.marks() {
+            style.push_str(MARKS.iter().find(|known| known.1 == mark).unwrap().0);
+        }
+        if look.block {
+            style = "pre".into();
+        }
+        json!([at(place.start), at(place.end), style])
+    });
+    let line = looks.line(chosen.start);
+    let line = line.map(|line| LINES.iter().find(|known| known.1 == line).unwrap().0);
+    json!({
+        "sent": looks.sent().text,
+        "text": looks.text,
+        "looks": runs.collect::<Vec<_>>(),
+        "styled": looks.is_styled(),
+        "chosen": [at(chosen.start), at(chosen.end)],
+        "line": line,
+    })
+}
+
+/// The page's editor made this file (`modules/chat/client/rich-cases.test.ts`), so that the same steps leave the same
+/// message here.
+#[test]
+fn a_draft_is_edited_as_the_page_edits_it() {
+    let cases = include_str!("../../../../../../modules/chat/client/rich-cases.json");
+    let cases: Vec<Value> = serde_json::from_str(cases).unwrap();
+    assert!(cases.len() > 25);
+    for case in cases {
+        let name = &case["name"];
+        let mut looks = Looks::read(case["text"].as_str().unwrap(), &[]);
+        let end = looks.text.len();
+        assert_eq!(shown(&looks, &(end..end)), case["shown"][0], "{name}");
+        let steps = case["steps"].as_array().into_iter().flatten();
+        for (at, step) in steps.enumerate() {
+            let place = |end: &str| {
+                let units = step[end].as_u64().unwrap() as usize;
+                byte_at(&looks.text, units).unwrap()
+            };
+            let mut chosen = place("start")..place("end");
+            if let Some(mark) = step["mark"].as_str() {
+                let mark = MARKS.iter().find(|known| known.0 == mark).unwrap().1;
+                looks.turn(&chosen, mark);
+            } else if let Some(line) = step["line"].as_str() {
+                let line = LINES.iter().find(|known| known.0 == line).unwrap().1;
+                chosen = looks.turn_lines(chosen, line).0;
+            } else if let Some(how) = step["break"].as_str() {
+                let cursor = looks.break_line(chosen, how == "soft");
+                chosen = cursor..cursor;
+            } else {
+                // As it is typed: the field tells the whole text, and where the cursor stands behind it.
+                let words = step["write"].as_str().unwrap();
+                let mut now = looks.text.clone();
+                now.replace_range(chosen.clone(), words);
+                let cursor = chosen.start + words.len();
+                looks.follow(&now, cursor, None);
+                assert_eq!(looks.text, now);
+                chosen = cursor..cursor;
+            }
+            (looks, chosen, _) = looks.settled(&chosen);
+            assert_eq!(
+                shown(&looks, &chosen),
+                case["shown"][at + 1],
+                "{name}, step {at}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_sign_that_is_typed_around_words_is_gone_once_it_closes() {
+    let mut looks = Looks::default();
+    let mut cursor = 0;
+    for letter in "see *all* of it".chars() {
+        let mut now = looks.text.clone();
+        now.insert(cursor, letter);
+        cursor += letter.len_utf8();
+        looks.follow(&now, cursor, None);
+        let (next, chosen, _) = looks.settled(&(cursor..cursor));
+        (looks, cursor) = (next, chosen.start);
+    }
+    assert_eq!((looks.text.as_str(), cursor), ("see all of it", 13));
+    assert_eq!(looks.runs(), [(4..7, Look::default().with(Mark::Bold))]);
+    assert_eq!(looks.sent().text, "see *all* of it");
+}
+
+#[test]
+fn the_new_one_of_the_same_letters_is_where_the_cursor_is() {
+    let mut looks = Looks::read("*aa*aa", &[]);
+    // That is no bold: a sign closes at the end of a word alone.
+    assert_eq!(looks.text, "*aa*aa");
+    looks = Looks::read("[b]aa[/b]aa", &[]);
+    looks.follow("aaaaa", 1, None);
+    assert_eq!(looks.sent().text, "[b]aaa[/b]aa");
+    looks.follow("aaaaaa", 5, None);
+    assert_eq!(looks.sent().text, "[b]aaa[/b]aaa");
+    looks.follow("aaaaa", 0, None);
+    assert_eq!(looks.sent().text, "[b]aa[/b]aaa");
+}
+
+#[test]
+fn names_move_with_the_words_and_code_names_nobody() {
+    let name = "@\u{5f20}\u{4e09}";
+    let source = format!("*\u{8bf7}* {name} \u{770b}");
+    let start = source.find('@').unwrap();
+    let pick = Pick {
+        id: "person:zhang".into(),
+        start,
+        length: name.len(),
+    };
+    let looks = Looks::read(&source, std::slice::from_ref(&pick));
+    assert_eq!(looks.text, format!("\u{8bf7} {name} \u{770b}"));
+    assert_eq!(looks.picks[0].start, start - 2);
+    assert_eq!(looks.sent().picks, [pick]);
+
+    let place = start - 2..start - 2 + name.len();
+    let mut bold = looks.clone();
+    bold.turn(&place, Mark::Bold);
+    let sent = bold.sent();
+    assert_eq!(&sent.text[sent.picks[0].start..][..name.len()], name);
+    assert!(sent.text.contains(&format!("*{name}*")));
+
+    let mut code = looks.clone();
+    code.turn(&place, Mark::Code);
+    assert!(code.sent().picks.is_empty());
+    let (code, _, _) = code.settled(&place);
+    assert!(code.picks.is_empty());
+
+    let mut other = looks;
+    other.replace(place.start + 1..place.end, "", Look::default());
+    assert!(other.picks.is_empty());
+}
+
+#[test]
+fn what_is_drawn_stands_outside_of_code() {
+    let source =
+        "- :3d_fire: [Plan](https://example.com/a)\n> `- :3d_fire:`\n```\n- :3d_fire:\n> x\n```";
+    let looks = Looks::read(source, &[]);
+    let drawn = looks.drawn().into_iter();
+    let drawn: Vec<_> = drawn
+        .map(|(place, drawn)| (&looks.text[place], drawn))
+        .collect();
+    let link = "[Plan](https://example.com/a)";
+    let mut expected = vec![
+        ("- ", Drawn::Bullet),
+        (link, Drawn::Link),
+        ("> ", Drawn::Quote),
+    ];
+    if !crate::stickers::within(":3d_fire:").is_empty() {
+        expected.insert(1, (":3d_fire:", Drawn::Emoji));
+    }
+    assert_eq!(drawn, expected);
+}

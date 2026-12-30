@@ -9,6 +9,7 @@ import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { RecipientPicker, recipientKey } from "../people/RecipientPicker";
+import { workspaceLink } from "../server";
 import { errorText } from "../shell";
 import { filesChanged } from "../storage";
 import { Building, Users, UserPlus, X } from "../ui/icons";
@@ -69,7 +70,7 @@ export function SendPanel({
   const reply = access === "reply";
   const attached = reply ? undefined : file;
   const link = reply ? publication?.reply : publication?.manage;
-  const text = [note.trim(), link && location.origin + "/" + link].filter(Boolean).join("\n");
+  const text = [note.trim(), link && workspaceLink("/" + link)].filter(Boolean).join("\n");
   const granting = access !== "unchanged" && access !== "reply";
   const blocked =
     busy ||

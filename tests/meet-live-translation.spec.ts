@@ -264,7 +264,6 @@ test("each listener chooses a caption language and optional spoken interpretatio
     await expect(hearSwitch).toBeEnabled({ timeout: 15_000 });
     await notesSwitch.click();
     await expect(notesSwitch).toBeChecked();
-    await hearSwitch.click();
     await expect(hearSwitch).toBeChecked();
     // Close host controls drawer so the stage is unobstructed.
     await host.getByRole("button", { name: "Host controls" }).click();

@@ -343,21 +343,41 @@ export function BreakoutBanner({
 
 type ActivityTab = "polls" | "qa" | "breakout" | "quizzes";
 
+/**
+ * The polls and quizzes that are open and wait for this person's answer. Whoever opened one said so in the call at most:
+ * the button of the panel counts them, and the panel opens on them.
+ */
+export function useUnanswered(call: string | undefined): PollView[] {
+  const [open, setOpen] = useState<PollView[]>([]);
+  const load = useCallback(() => {
+    if (!call) return;
+    void callCapability<{ polls: PollView[] }>("meet.poll.get", { call }).then(
+      ({ polls }) => setOpen(polls.filter((poll) => poll.state === "open" && !poll.hasVoted)),
+      () => setOpen([]),
+    );
+  }, [call]);
+  useEffect(load, [load]);
+  useLiveEvents(["meet.poll.*"], load, load);
+  return open;
+}
+
 export function ActivitiesPanel({
   call,
   host,
   snapshot,
   breakout,
+  unanswered = [],
   onBreakoutChanged,
 }: {
   call: string;
   host: boolean;
   snapshot: CallSnapshot;
   breakout?: BreakoutSessionView;
+  unanswered?: readonly PollView[];
   onBreakoutChanged(): void;
 }) {
   const t = useT();
-  const [tab, setTab] = useState<ActivityTab>("polls");
+  const [tab, setTab] = useState<ActivityTab>(unanswered.at(-1)?.kind === "quiz" ? "quizzes" : "polls");
 
   return (
     <div className="ma" data-testid="activities-panel">

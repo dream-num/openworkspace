@@ -86,13 +86,16 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
   const { locale, formFactor } = options;
   const template = !options.collaboration && !data ? localTemplate(file.templateId, locale) : undefined;
   const starter =
-    template?.kind === "sheet" && !template.rows ? await starterFor(file.id, template.id, locale) : undefined;
+    import.meta.env?.MODE !== "local-preview" && template?.kind === "sheet" && !template.rows
+      ? await starterFor(file.id, template.id, locale)
+      : undefined;
   const placed = editorLocale(locale);
   const resolvedLicense = resolveLicense(Boolean(options.collaboration));
   // The content's language is the document's own, set on it, not the reader's (GLB-035).
   if (options.collaboration && !options.presentation) markContentLanguage(container, file.id);
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
-  const together = options.collaboration ? await import("./collaboration") : undefined;
+  const together =
+    import.meta.env?.MODE !== "local-preview" && options.collaboration ? await import("./collaboration") : undefined;
   const joined =
     together &&
     (await together.collaborationPlugins(

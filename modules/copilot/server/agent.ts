@@ -121,6 +121,8 @@ export interface AgentTask {
   officeFiles?: ReadonlyMap<string, string | null>;
   /** Initial schemas for a large interactive catalog. The rest stay available to the run by lookup. */
   initialTools?: string[];
+  /** How many tools one model call may show, where that is more than usual: a role's acts are all needed at once. */
+  toolSlots?: number;
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
   lookup?: Lookup;

@@ -252,3 +252,60 @@ test("the execution group grants reversible task access and publications have a 
     await finishProjects(accounts, owner, active);
   }
 });
+
+test("the progress assignee picker searches only the project and changes the task owner", async ({ browser }, info) => {
+  test.slow();
+  const accounts = await prepareAccounts(browser, "Grace Hopper", "Katherine Johnson");
+  const [owner, editor] = accounts;
+  const active: string[] = [];
+  try {
+    const member = await sessionUserId(editor);
+    const project = await call<{ id: string; scheduleId: string }>(owner, "projects.project.create", {
+      title: "Release checks",
+      participants: [{ userId: member, role: "contributor" }],
+    });
+    active.push(project.id);
+    const task = await call<{ id: string }>(owner, "todos.item.create", {
+      title: "Review the cover",
+      list: project.scheduleId,
+    });
+    await visit(owner, "#/projects/p/" + project.id + "?section=progress");
+    const trigger = owner.locator(".pw-scroll .pw-owner button.ow-ui-popover-trigger").first();
+    await trigger.click();
+    const panel = owner.locator(".pw-assignees");
+    const search = panel.getByRole("combobox");
+    const results = panel.getByRole("option");
+    await expect(search).toBeFocused();
+    await expect(results).toHaveCount(2);
+    await expect(results.first()).toContainText("Current assignee");
+    await expect(results.locator(".pp-avatar")).toHaveCount(2);
+    const left = (await panel.boundingBox())!;
+    const box = (await panel.locator(".pw-assignee-search").boundingBox())!;
+    expect(box.x - left.x).toBeGreaterThanOrEqual(8);
+    expect(left.x + left.width - box.x - box.width).toBeGreaterThanOrEqual(8);
+    await expect(panel.locator(".pp-end")).toBeHidden();
+    await owner.screenshot({ path: info.outputPath("project-assignees.png") });
+    await search.fill("Katherine");
+    await expect(results).toHaveCount(0);
+    await expect(panel.locator(".pp-end")).toBeVisible();
+    await search.press("Enter");
+    await panel.getByRole("button", { name: "Clear search" }).click();
+    await expect(search).toBeFocused();
+    await expect(results).toHaveCount(2);
+    await expect(panel).toBeVisible();
+    await search.press("Escape");
+    await expect(trigger).toBeFocused();
+    await trigger.press("Enter");
+    await expect(search).toHaveValue("");
+    await search.fill("HOPPER grace");
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toContainText("Grace Hopper");
+    await search.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(owner.locator(".pw-scroll .pw-owner").first()).toContainText("Grace Hopper");
+    const saved = await call<{ owner: { id: string } }>(owner, "todos.item.get", { item: task.id });
+    expect(saved.owner.id).toBe(member);
+  } finally {
+    await finishProjects(accounts, owner, active);
+  }
+});

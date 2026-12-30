@@ -34,6 +34,7 @@ import {
   CALL_MEETING_INFO,
   CALL_OPEN_QUESTIONS,
   CALL_VOICE_SESSIONS,
+  CALL_WAKE_SPEECH,
 } from "@open-workspace/server-core/call-agents";
 import type { CallVoiceSessions } from "@open-workspace/server-core/call-agents";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
@@ -315,6 +316,7 @@ export const meet: ServerModule = {
     provides: [
       APPOINTMENT_MEETINGS,
       CALL_PRESENTATIONS,
+      CALL_WAKE_SPEECH,
       CALL_AGENDA_NOTES,
       CALL_OPEN_QUESTIONS,
       MEETING_SERIES_MEMORY_POLICY,
@@ -1029,6 +1031,7 @@ export const meet: ServerModule = {
       registry: () => services.find(CAPABILITIES),
       requests: () => services.find(REQUESTS),
       delegationPolicy: () => services.find(DELEGATION_POLICY),
+      documents: () => services.find(DOCUMENTS),
       notifications,
       calendarEvents: () => services.find(CALL_EVENTS),
       notesDelivery: () => services.find(ATTENDEE_NOTES_DELIVERY),
@@ -1218,6 +1221,7 @@ export const meet: ServerModule = {
         agent.attendeeNotesPort.markSpokeUpdate(workspace, call, person, spokenText),
       recordAnswer: (caller, record) => answersService!.recordPublicAnswer(caller, record),
     });
+    services.provide(CALL_WAKE_SPEECH, speech);
     answersService = createMeetAnswers({
       repository,
       calls,
@@ -1229,6 +1233,7 @@ export const meet: ServerModule = {
       events: services.find(EVENTS),
       inForce: (workspace, call) => agent.activeAppointment(workspace, call),
       capabilities: () => services.find(CAPABILITIES),
+      instruct: (caller, call, text) => void agenda.instruct(caller, call, text, "message"),
       log: (error, message) => context.app.log.error(error, message),
     });
     services.provide(CALL_OPEN_QUESTIONS, answersService.openQuestionsPort);
@@ -1258,6 +1263,8 @@ export const meet: ServerModule = {
           },
           signal,
         ),
+      answers: () => services.find(CALL_AGENT_ANSWERS),
+      log: (error, message) => context.app.log.error(error, message),
       now,
     });
     return {

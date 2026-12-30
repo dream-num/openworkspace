@@ -134,6 +134,8 @@ export default {
   "copilot.call.unknown":
     "Neviem. V podkladoch stretnutia nie je odpoveď. Mám to do zápisnice uviesť ako otvorenú otázku?",
   "copilot.call.withheld": "Na túto otázku tu nemôžem odpovedať.",
+  "copilot.call.ready": "Som tu. Ako môžem pomôcť?",
+  "copilot.call.failed": "Nepodarilo sa to. Povedzte to, prosím, ešte raz.",
   "copilot.context.unavailable": "Pripnutý zdroj už nie je dostupný.",
   "copilot.firstHour.name": "Môj prvý deň s agentom pracovného priestoru",
   "copilot.firstHour.partner": "Vyberme spolu prvý krok",
@@ -384,4 +386,44 @@ export default {
   "copilot.notify.feedback.open": "Otvoriť spätnú väzbu k AI",
   "copilot.notify.feedback.output": "Otvoriť výstup {id}",
   "copilot.notify.feedback.resolved.reason": "Zobrazuje sa raz, pretože ste nahlásili problém s odpoveďou AI.",
+  "copilot.notify.device.done": "{name} v počítači {device} skončil",
+  "copilot.notify.device.failed": "{name} v počítači {device} nedokázal prácu dokončiť",
+  "copilot.notify.device.body": "{text}",
+  "copilot.device.refused.person": "Agentov vo svojich počítačoch môžete používať iba vy a iba ako člen organizácie.",
+  "copilot.device.refused.rule": "Vaša organizácia nepovoľuje tohto agenta v osobných počítačoch.",
+  "copilot.device.refused.permission": "Vaša organizácia nepovoľuje toto oprávnenie.",
+  "copilot.device.refused.held":
+    "{name} pracuje iba tak ako vo vašom vlastnom termináli. Ak to nechcete, odstráňte ho.",
+  "copilot.device.refused.unknown": "Tento agent už nie je pripojený.",
+  "copilot.device.refused.there": "Povoliť to možno iba priamo v danom počítači.",
+  "copilot.device.refused.choice": "Agent neponúka tento model, úroveň uvažovania alebo rýchlosť.",
+  "copilot.device.refused.many": "Ďalších agentov nemožno pripojiť. Najprv jedného odstráňte.",
+  "copilot.device.refused.remote":
+    "{name} v počítači {device} prijíma otázky iba z tohto počítača. Ak sa chcete pýtať odinakiaľ, povoľte to v jeho nastaveniach.",
+  "copilot.device.refused.attachments":
+    "Tomuto agentovi nemožno odovzdať súbory. Vaša organizácia mu povoľuje iba to, čo napíšete.",
+  "copilot.device.refused.handover":
+    "Žiadny agent vo vašich počítačoch nie je pripravený prevziať prácu od vášho asistenta.",
+  "copilot.device.refused.hold": "Na túto otázku sa už nedá odpovedať pre celú konverzáciu.",
+  "copilot.device.refused.administrator": "Používané verzie môžu vidieť iba správcovia.",
+  "copilot.device.refused.task": "Táto práca sa už neuchováva.",
+  "copilot.device.offline": "{device} je offline. Otvorte v ňom Open Workspace a skúste to znova.",
+  "copilot.device.failed": "{name} v počítači {device} nedokázal prácu dokončiť.",
+  "copilot.device.removed": "{name} v počítači {device} už nie je pripojený.",
+  "copilot.device.lost": "Počítač {device} prestal byť dostupný, preto sa {name} zastavil.",
+  "copilot.device.unserved": "Pracovný priestor sa reštartoval, preto sa {name} zastavil. Požiadaj znova.",
+  "copilot.device.ask.hand": "Odovzdať túto prácu programu {name} na {device}? {title}",
+  "copilot.device.ask.command": "{name} v počítači {device} chce spustiť: {title}",
+  "copilot.device.ask.outside":
+    "{name} v počítači {device} chce toto spustiť s prístupom k sieti a s vašimi prihláseniami v tomto počítači: {title}",
+  "copilot.device.ask.edit": "{name} v počítači {device} chce zmeniť: {title}",
+  "copilot.device.ask.read": "{name} v počítači {device} chce čítať: {title}",
+  "copilot.device.ask.fetch": "{name} v počítači {device} chce otvoriť: {title}",
+  "copilot.device.ask.other": "{name} v počítači {device} žiada o vaše povolenie: {title}",
+  "copilot.device.problem.signed_out": "{name} je v počítači {device} odhlásený. Prihláste sa v ňom.",
+  "copilot.device.problem.no_key": "{name} nemá v počítači {device} platný kľúč API. Najprv ho tam pridajte.",
+  "copilot.device.problem.missing": "{name} už nie je v počítači {device} nainštalovaný.",
+  "copilot.device.problem.failed": "{name} sa v počítači {device} nespúšťa. Skontrolujte to tam v nastaveniach.",
+  "copilot.device.problem.stopped":
+    "Vaša organizácia zablokovala túto verziu programu {name}. Aktualizujte ho v počítači {device}.",
 };

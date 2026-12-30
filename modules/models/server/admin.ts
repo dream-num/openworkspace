@@ -15,7 +15,7 @@ import type { Calls, DeclaredUse } from "./calls.ts";
 import { entryOf, liveBindingProblem, serves } from "./catalog.ts";
 import { modelNetwork } from "./network.ts";
 import type { ModelNetwork } from "./network.ts";
-import { presetOf, presets } from "./presets.ts";
+import { startingLimits, presetOf, presets } from "./presets.ts";
 import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
 import type { Endpoint, FoundModel, Provider } from "./providers/index.ts";
 import { modelCapabilities, modelMeters } from "./repository.ts";
@@ -697,7 +697,7 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
           ...(input.region?.trim() ? { region: input.region.trim() } : {}),
           private: isPrivate,
           limits: {
-            ...checkedLimits(input.limits, { concurrency: 4, timeoutMs: 120_000 }),
+            ...checkedLimits(input.limits, startingLimits(preset)),
             ...(input.route && input.route !== "default" ? { route: input.route } : {}),
           },
           enabled: true,

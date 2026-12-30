@@ -12,6 +12,7 @@ import {
   guestActions,
   FREE_BUSY,
   hidesDetails,
+  isMeeting,
   levelOfRole,
   primaryId,
   primaryOwner,
@@ -1050,9 +1051,7 @@ export function eventCapabilities(options: {
     const invited = complete && person ? await store.invitations(context.workspace, person, from, to) : [];
     // A project meeting's organizer is not an invitee and has no duplicate personal event.
     const organized = complete && person ? await store.projectEventsBy(context.workspace, person, from, to) : [];
-    const meetings = organized.filter(
-      (item) => item.attendees.length || item.attachments.some((link) => link.type === "meet.meeting"),
-    );
+    const meetings = organized.filter(isMeeting);
     const held = new Set(meetings.map((item) => item.id));
     for (const record of [
       ...hosted,

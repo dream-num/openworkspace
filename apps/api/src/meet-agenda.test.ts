@@ -339,6 +339,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await w.as("bob")("meet.session.join", { code: meeting.code })).status, 404);
   });
 
+  test(`${engine}: a meeting without an agenda keeps what is decided, and a called hand is lowered under the caller's key`, async (t) => {
+    const w = await workspace(t, engine);
+    const m = await w.meeting("ada");
+    const ada = await w.join("ada", m.code);
+    const decided = await w.as("ada")("meet.agenda.decide", {
+      call: ada.call,
+      kind: "action",
+      text: "Write the announcement",
+      owner: "bob",
+    });
+    assert.equal(decided.status, 200, JSON.stringify(decided.body));
+    const { agenda } = (await w.as("ada")("meet.agenda.get", { call: ada.call })).body as MeetingAgendaView;
+    assert.deepEqual(
+      agenda.items.map((item) => [item.title, item.status, item.actions.map((action) => action.text)]),
+      [["Q4 Planning", "done", ["Write the announcement"]]],
+    );
+    // Calling on somebody is one act and lowering their hand another: a key names the first of them only.
+    await w.join("bob", m.code);
+    assert.equal((await w.as("bob")("rtc.participant.hand", { call: ada.call, raised: true })).status, 200);
+    const keyed = { ...w.who.ada, "idempotency-key": "next-hand-once" };
+    const called = await w.app.capability("meet.hand.next", { call: ada.call }, keyed);
+    assert.equal(called.status, 200, JSON.stringify(called.body));
+    assert.equal(called.body.called.user.id, "bob");
+  });
+
   test(`${engine}: a split calendar series keeps independent rooms and retires removed links`, async (t) => {
     const w = await workspace(t, engine);
     const host = w.as("ada");

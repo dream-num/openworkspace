@@ -23,7 +23,7 @@ import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentP
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { Check, History, Pencil, Plus, RotateCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Check, History, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -397,7 +397,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
                             disabled={testingId === conn.id}
                             onClick={() => void testConn(conn)}
                           >
-                            <RotateCw size={16} />
+                            <RefreshCw size={16} />
                             {t("flows.datasync.test")}
                           </button>
                           {canManageConnections && (

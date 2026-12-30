@@ -24,4 +24,13 @@ export default {
   "meet.notify.minutesReview": "محضر اجتماع «{title}» جاهز للمراجعة قبل النشر",
   "meet.notify.waitingGuest": "ينتظر {name} الانضمام إلى الاجتماع. راجع طلب {agent} للسماح بالدخول.",
   "meet.speech.introduction": "أنا {name}، مساعد الذكاء الاصطناعي الخاص بـ{owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (الاستحقاق: {due})} other {}}",
+  "meet.assist.noOwner": "المسؤول غير محدد بعد",
+  "meet.assist.found": "ما ورد في الاجتماع عن ذلك:",
+  "meet.assist.said": "آخر ما قيل:",
+  "meet.assist.files": "ملفات هذا الاجتماع:",
+  "meet.assist.empty": "لم يُقل أو يُكتب شيء في هذا الاجتماع بعد.",
+  "meet.assist.noActions": "لم يتولَّ أحد أي مهمة في هذا الاجتماع حتى الآن.",
+  "meet.assist.noQuestions": "لا توجد أسئلة مفتوحة في هذا الاجتماع حتى الآن.",
+  "meet.assist.unknown": "لا يجيب عن ذلك ما قيل ولا الرسائل ولا ملفات الاجتماع التي يمكنك فتحها.",
 };

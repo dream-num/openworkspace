@@ -1,6 +1,7 @@
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { inCall, watchInCall } from "@open-workspace/client-core/capture/call-presence";
+import { inDesktop } from "@open-workspace/client-core/desktop";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useKept } from "@open-workspace/client-core/kept";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -56,14 +57,16 @@ function PhonePresence() {
   return null;
 }
 
+// The desktop client rings itself: a page inside it would ring a second time.
 export default function Ringer() {
   const session = useSession();
-  return session?.principal && !session.servicesOff?.includes(CALLS_SERVICE) ? (
+  if (!session?.principal || session.servicesOff?.includes(CALLS_SERVICE)) return null;
+  return (
     <>
-      <IncomingCalls />
+      {!inDesktop() && <IncomingCalls />}
       <PhonePresence key={sessionScope(session)} />
     </>
-  ) : null;
+  );
 }
 
 function IncomingCalls() {

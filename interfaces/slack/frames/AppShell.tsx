@@ -98,6 +98,15 @@ function RailItem({
       title={label}
       data-rail-app={app.id}
       onClick={onSelect}
+      // The first click opens the app, and the second goes on to what waits there.
+      onDoubleClick={() =>
+        void app.nextWaiting?.().then(
+          (address) => {
+            if (address) location.hash = address;
+          },
+          () => {},
+        )
+      }
       onMouseEnter={onHoverStart ? (event) => onHoverStart(entry, event.currentTarget) : undefined}
       onMouseLeave={onHoverEnd}
       onContextMenu={
@@ -565,6 +574,7 @@ export function AppShell({
                 const isDriveFamily = Boolean(
                   entry.app?.home &&
                   currentAppId &&
+                  !rail.activeIds.has(currentAppId) &&
                   offered.some(
                     (candidate) => candidate.app?.id === currentAppId && candidate.app?.service === "office",
                   ),
@@ -643,6 +653,7 @@ export function AppShell({
                 const isDriveFamily = Boolean(
                   entry.app?.home &&
                   currentAppId &&
+                  !rail.activeIds.has(currentAppId) &&
                   offered.some(
                     (candidate) => candidate.app?.id === currentAppId && candidate.app?.service === "office",
                   ),

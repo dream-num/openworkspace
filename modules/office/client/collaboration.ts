@@ -4,13 +4,16 @@ import type { Locale } from "@open-workspace/client-core/i18n";
 import { translateText } from "@open-workspace/client-core/i18n";
 import "@univerjs/thread-comment/facade";
 import "@univerjs/ui/facade";
+import { behindClient } from "@open-workspace/client-core/server";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import { routes } from "@open-workspace/core/api";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import type { PresentableKind } from "@open-workspace/core/call-presentation";
 import { officeReviewCapabilities } from "@open-workspace/core/office-review";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
-import { UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
+import { RevisionService, UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
+import "@univerjs-pro/collaboration-client-ui/lib/index.css";
+import "./collaboration.css";
 import {
   CollaborationController,
   CollaborationStatus,
@@ -20,8 +23,6 @@ import {
   MemberService,
   UniverCollaborationClientPlugin,
 } from "@univerjs-pro/collaboration-client";
-import "@univerjs-pro/collaboration-client-ui/lib/index.css";
-import "./collaboration.css";
 import {
   BrowserCollaborationSocketService,
   UniverCollaborationClientUIPlugin,
@@ -39,10 +40,11 @@ import type { Plugin, PluginCtor, Univer } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { UnitObject } from "@univerjs/protocol";
 import { UniverThreadCommentPlugin } from "@univerjs/thread-comment";
-import { ISidebarService } from "@univerjs/ui";
+import { IMessageService, ISidebarService } from "@univerjs/ui";
 import { catchError, distinctUntilChanged, EMPTY, from, map, of, startWith, switchMap } from "rxjs";
 import { agentApp, onAgentPage, setAgentApp, takeHeldToken } from "./agent-page";
-import { flushCollaborationCache, waitForCollaborationFlush } from "./collaboration-cache";
+import { ClientStore, quietRetries, tellClient } from "./client-store";
+import { flushCollaborationCache, leaving, waitForCollaborationFlush } from "./collaboration-cache";
 import { packLanguage, univerLocale } from "./commands";
 import type { PackLanguage } from "./commands";
 import type { OfficeKind } from "./kinds";
@@ -389,7 +391,25 @@ export async function collaborationPlugins(
     ],
     // The editor shell answers a conflict itself (ENT-001): it keeps what the person changed as a draft and offers to
     // compare, keep theirs or keep theirs as a copy, where the SDK's own notice would only offer to reload.
-    [UniverCollaborationClientUIPlugin, { enableDefaultConflictUI: false }],
+    [
+      UniverCollaborationClientUIPlugin,
+      {
+        enableDefaultConflictUI: false,
+        // The desktop client keeps what was not sent, in place of the web view.
+        override: behindClient
+          ? [
+              [
+                ILocalCacheService,
+                {
+                  useFactory: (revisions: RevisionService, people: UserManagerService) =>
+                    new ClientStore(revisions, people),
+                  deps: [RevisionService, UserManagerService],
+                },
+              ],
+            ]
+          : [],
+      },
+    ],
     [UniverThreadCommentDataSourcePlugin, undefined],
     ...(history
       ? [
@@ -622,6 +642,11 @@ export function collaborationState(
   const cache = injector.get(ILocalCacheService);
   const self = injector.get(UserManagerService).getCurrentUser()?.userID;
   const cacheKey = getLocalCacheKey(unitId, self);
+  const kept = behindClient && cache instanceof ClientStore && cache.isOn;
+  if (behindClient) {
+    tellClient(controller, unitId, kept === true);
+    quietRetries(injector.get(IMessageService), injector.get(LocaleService));
+  }
 
   const pendingCache = () => cache.saveTaskMap.has(cacheKey);
   const pending = () => controller.hasWritePending(unitId);
@@ -687,6 +712,7 @@ export function collaborationState(
     },
     pending,
     pendingCache,
+    ...(kept ? { mayLeave: leaving(() => status() === CollaborationStatus.OFFLINE) } : {}),
     // Told once a unit enters the SDK's conflict, after its offline cache was cleared: the local edits the server had not
     // acknowledged are what the shell keeps as a draft (Editor.tsx).
     conflicts(listener) {

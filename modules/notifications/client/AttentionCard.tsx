@@ -12,6 +12,7 @@ import {
   useAttentionCardHost,
   useInlineAttention,
 } from "@open-workspace/client-core/attention";
+import { inDesktop } from "@open-workspace/client-core/desktop";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { ProductIcon } from "@open-workspace/client-core/shell";
@@ -66,7 +67,12 @@ import "./notifications.css";
  * - Primary action button is OMITTED whenever `requiresDetailReview && !openedAt` (K.4 / N.4).
  */
 
+// The desktop client shows what is urgent itself: a page inside it would show the same card once more.
 export default function AttentionCard() {
+  return inDesktop() ? null : <NextCard />;
+}
+
+function NextCard() {
   const t = useT();
   const session = useSession();
   const host = useAttentionCardHost();

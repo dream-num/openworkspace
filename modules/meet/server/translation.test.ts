@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Caption } from "@open-workspace/core/call-agent";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { LIVE_INTERPRETATION_USE } from "@open-workspace/server-core/call-agents";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
@@ -64,4 +65,63 @@ test("direct interpretation is scoped to a final human turn, shared by language 
   lease.abort();
   assert.equal(await play("three"), undefined);
   assert.equal(requests.length, 4);
+});
+
+test("choosing a language translates the newest captions one after another and leaves older ones as they were said", async (t) => {
+  const ready = async () => ({ state: "ready" as const });
+  const asked: string[] = [];
+  let atOnce = 0;
+  let most = 0;
+  const service = createCallLiveTranslation({
+    repository: {} as MeetRepository,
+    calls: {
+      async get() {
+        return { state: "active" };
+      },
+      async participant() {
+        return { admission: "admitted" };
+      },
+    } as unknown as Calls,
+    agents: () =>
+      ({
+        captionPreference: async () => ({ language: "en", interpretation: false }),
+        setCaptionPreference() {},
+        admittedCaptionsAfter() {},
+        captionById() {},
+        cachedCaptionTranslation: async (_ws: string, _call: string, id: string) =>
+          id === "c1" ? { language: "en", text: "Read before" } : undefined,
+      }) as unknown as CallAgents,
+    translator: () =>
+      ({
+        available: ready,
+        async translate({ text }: { text: string }) {
+          most = Math.max(most, ++atOnce);
+          await new Promise((resolve) => setImmediate(resolve));
+          atOnce--;
+          asked.push(text);
+          return { text: `In English: ${text}` };
+        },
+      }) as unknown as TextTranslator,
+    models: () => ({ available: ready }) as unknown as ModelService,
+  });
+  t.after(service.close);
+  const captions = Array.from({ length: 11 }, (_, at): Caption => ({
+    id: `c${at}`,
+    participant: "speaker",
+    final: true,
+    text: `Bonjour ${at}`,
+    startAt: at,
+    language: "fr",
+  }));
+  const context = { workspace: "ws", actor: { id: "ada", name: "Ada", kind: "person" } } as ExecutionContext;
+  const { captions: shown } = await service.enrichForCaller(context, "room", captions);
+  assert.equal(most, 1);
+  assert.deepEqual(
+    asked,
+    captions.slice(3).map((caption) => caption.text),
+  );
+  assert.deepEqual(
+    shown.map((caption) => caption.translation?.text),
+    [undefined, "Read before", undefined, ...asked.map((text) => `In English: ${text}`)],
+  );
 });

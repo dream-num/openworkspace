@@ -4,7 +4,7 @@ import type { PassageEvidence } from "@open-workspace/core/call-artifacts";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import type { TranscriptResult } from "@open-workspace/server-core/models";
 import { experimental_streamTranscribe as streamTranscribe, transcribe } from "ai";
-import { geminiLiveTranscriber, qwenAsr, scribeRealtime } from "../catalog.ts";
+import { geminiLiveTranscriber, qwenAsr, qwenLiveAsr, scribeRealtime } from "../catalog.ts";
 import { failureOf, ProviderFailure } from "../providers/index.ts";
 import type { Endpoint } from "../providers/index.ts";
 import type { ModelEntry } from "../repository.ts";
@@ -18,6 +18,7 @@ import { transcribeQwen } from "./qwen-asr.ts";
  * service, behind one interface. With `providers/`, the only place that imports the Vercel AI SDK (decision 0018).
  *
  * - Gemini Live transcription on a direct Google connection consumes the original 16 kHz PCM.
+ * - Bailian's streaming recognition: a WebSocket task of one utterance, whose words arrive while the person speaks.
  * - OpenAI's realtime transcription: a WebSocket session with a streaming transcription model, its turn detection
  *   off, since the page decides when an utterance ends. Words arrive while the person speaks.
  * - Any OpenAI-compatible `/audio/transcriptions`: the whole audio as a WAV file, the text at the end. Groq, a
@@ -212,11 +213,13 @@ export function speechEngineFor(endpoint: Endpoint): SpeechEngine {
     );
 
   const scribe = (id: string) => endpoint.preset === "openrouter" && id === scribeRealtime;
+  const qwenLive = (id: string) => endpoint.preset === "qwen" && qwenLiveAsr.test(id);
   const engine: SpeechEngine = {
     streams: (entry) =>
       entry.capabilities.includes("streaming-transcription") &&
       (endpoint.family === "openai" ||
         scribe(entry.model) ||
+        qwenLive(entry.model) ||
         (endpoint.family === "google" && geminiLiveTranscriber.test(entry.model))),
 
     async transcribe(request) {
@@ -241,7 +244,7 @@ export function speechEngineFor(endpoint: Endpoint): SpeechEngine {
           : undefined;
       try {
         const audio = "pcm" in request ? wavOf(request.pcm, ENGINE_RATE) : request.file;
-        if (endpoint.preset === "qwen" && qwenAsr.test(request.model))
+        if (endpoint.preset === "qwen" && (qwenAsr.test(request.model) || qwenLive(request.model)))
           return await transcribeQwen(endpoint, request, audio, language);
         const answer = await transcribe({
           model: model(request.model, send),
@@ -265,6 +268,7 @@ export function speechEngineFor(endpoint: Endpoint): SpeechEngine {
 
     stream(request) {
       if (scribe(request.model)) return liveTranscription(endpoint, request, "scribe");
+      if (qwenLive(request.model)) return liveTranscription(endpoint, request, "qwen");
       if (endpoint.family === "google" && geminiLiveTranscriber.test(request.model))
         return liveTranscription(endpoint, request, "gemini");
       if (!speaks) throw refuse();

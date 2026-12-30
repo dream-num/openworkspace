@@ -160,7 +160,8 @@ To guarantee **zero unmount of persistent tools**, **zero portal flash**, and **
 - Modules declare presentation options in their client manifest (`chat.message`: `"bubble" | "flat"`, default `"bubble"`).
 - Packs supply values in `InterfacePack.presentation`; undeclared values are refused at install with the reason.
 - Components read `usePresentation("chat.message")` and expose `data-presentation-message="flat"` on their container.
-- For `chat.message: "flat"`, Chat's stylesheet removes `.ch-bubble` styling **and** resets `.ch-message.own` from Google's right-aligned/hidden-gutter layout back to a left-aligned 2-column grid with `.ch-gutter` visible (`36×36` rounded-square avatar) and the floating hover action bar anchored top-right.
+- Since CHAT-175 a person chooses how messages look, and the pack is only where the choice starts: under Slack the style is `slack` until someone sets another ([Message style](../ui/chat.md#message-style)). `chat.message` still shapes what the style leaves to the pack, the rows of Chat's home and the corners of the message menu's pills.
+- The style `slack` draws messages without bubbles, all in a left-aligned 2-column grid with `.ch-gutter` visible (`36×36` rounded-square avatar) and the menu at the end of the row.
 
 ### 4.5 Independent registration, O(1) lazy loading, zero-waterfall boot, and stability guardrails
 
@@ -241,7 +242,7 @@ Each is an additive feature that requires moving zero boundaries:
 
 | Left out | Why not now | How it is added later |
 | --- | --- | --- |
-| Organization-level presentation overrides | Only one option exists (`chat.message`) | Add `workspace.interface.presentation` setting; components already read `usePresentation` |
+| Organization-level presentation overrides | Only one option exists (`chat.message`), and the organization's message style already covers what people see of it | Add `workspace.interface.presentation` setting; components already read `usePresentation` |
 | Installation allowlist limiting which installed packs an org may pick | Deployments already select installed packs via `pnpm features` | Add `workspace.interface.packs` at installation scope |
 | Global `+` create button on the rail | Product feature rather than layout contract | Add workspace place `create` fed from navigation `create` entries |
 | User-resizable sidebar drag handle | Comfort enhancement; layout tracks already use `--ow-sidebar-width` on `.ow-app` | Add optional `resizable` flag to `<PageSurface>` with WAI-ARIA window splitter |

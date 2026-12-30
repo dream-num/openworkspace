@@ -9,14 +9,15 @@ import { errorText } from "../shell";
 import { scheduleLoad } from "../ui/lifecycle";
 import { officeImportName } from "../uploads";
 import { convertFile } from "./convert-file";
-import type { EditorSession } from "./session";
+import type { EditorSession, MountEditor } from "./session";
 
+type PreviewSession = Omit<EditorSession, "watch">;
 type PreviewState = "loading" | "ready" | "error";
 
 /** Mount original Office bytes or an existing document snapshot read-only, without creating a file in Drive. */
 export function useOfficePreview(
   file: WorkspaceFile,
-  source: Blob | { snapshot: unknown },
+  source: Blob | { snapshot: unknown; localMount?: MountEditor<PreviewSession> },
   editorKind: Kind,
   unavailable: string,
   onSnapshot?: (snapshot: unknown) => void,
@@ -24,7 +25,7 @@ export function useOfficePreview(
   review = false,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const activeViewer = useRef<EditorSession | undefined>(undefined);
+  const activeViewer = useRef<PreviewSession | undefined>(undefined);
   const [passageStatus, setPassageStatus] = useState<"focused" | "unavailable">();
   const onSnapshotRef = useRef(onSnapshot);
   useLayoutEffect(() => {
@@ -51,7 +52,7 @@ export function useOfficePreview(
     () =>
       scheduleLoad(() => {
         let alive = true;
-        let session: EditorSession | undefined;
+        let session: PreviewSession | undefined;
         const host = hostRef.current;
         let observer: ResizeObserver | undefined;
         let frame = 0;
@@ -66,17 +67,20 @@ export function useOfficePreview(
 
         void (async () => {
           try {
-            const status = await serverStatus(true);
+            // An isolated desktop viewer already has both the document and its editor.
+            const local = source instanceof Blob ? undefined : source.localMount;
+            const status = local ? undefined : await serverStatus(true);
             if (!alive) return;
-            if (!status?.ok) {
+            if (!local && !status?.ok) {
               setOffline(true);
               setState("error");
               return;
             }
 
-            const mod = await kindById(editorKind)?.editor?.();
+            const mod = local ? undefined : await kindById(editorKind)?.editor?.();
             if (!alive) return;
-            if (!mod) throw new Error(unavailable);
+            const mount = local ?? mod?.mount;
+            if (!mount) throw new Error(unavailable);
             await loadLocale();
             if (!alive) return;
 
@@ -86,6 +90,7 @@ export function useOfficePreview(
 
             let snapshot: unknown;
             if (source instanceof Blob) {
+              if (!mod) throw new Error(unavailable);
               snapshot = await convertFile(mod, previewFile, new File([source], officeImportName(file)));
               if (!alive) return;
               if (!snapshot) throw new Error(unavailable);
@@ -100,7 +105,7 @@ export function useOfficePreview(
             mountNode.className = "univer-mount";
             host.replaceChildren(mountNode);
 
-            const viewer = await mod.mount(mountNode, previewFile, snapshot, {
+            const viewer = await mount(mountNode, previewFile, snapshot, {
               locale,
               formFactor: form,
               readOnly: true,

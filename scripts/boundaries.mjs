@@ -93,7 +93,11 @@ function refusal(from, to) {
 
 function walk(directory, out = []) {
   for (const name of readdirSync(join(root, directory))) {
-    if (name === "node_modules" || (directory === "engines" && (name === "target" || name === "dist"))) continue;
+    if (
+      name === "node_modules" ||
+      (/^(engines|apps\/desktop)$/.test(directory) && (name === "target" || name === "dist"))
+    )
+      continue;
     const path = posix.join(directory, name);
     if (statSync(join(root, path)).isDirectory()) {
       if (name !== "icons") walk(path, out);

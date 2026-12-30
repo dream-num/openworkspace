@@ -146,6 +146,8 @@ export default {
   "copilot.call.unknown":
     "Je ne sais pas. Aucune source de la réunion ne répond à cette question. Dois-je la noter comme question en suspens dans le compte rendu ?",
   "copilot.call.withheld": "Je ne peux pas répondre à cette question ici.",
+  "copilot.call.ready": "Je suis là. Comment puis-je vous aider ?",
+  "copilot.call.failed": "Cela n’a pas abouti. Veuillez le redire.",
   "copilot.context.unavailable": "La source épinglée n’est plus disponible.",
   "copilot.firstHour.name": "Mon premier jour avec mon agent de l’espace de travail",
   "copilot.firstHour.partner": "Choisissons ensemble notre première étape",
@@ -407,4 +409,46 @@ export default {
   "copilot.notify.feedback.output": "Ouvrir le résultat {id}",
   "copilot.notify.feedback.resolved.reason":
     "Affiché une seule fois, car vous avez signalé un problème dans une réponse de l’IA.",
+  "copilot.notify.device.done": "{name} sur {device} a terminé",
+  "copilot.notify.device.failed": "{name} sur {device} n’a pas pu terminer",
+  "copilot.notify.device.body": "{text}",
+  "copilot.device.refused.person":
+    "Vous seul pouvez utiliser les agents sur vos ordinateurs, et uniquement en tant que membre de l’organisation.",
+  "copilot.device.refused.rule": "Votre organisation n’autorise pas cet agent sur les ordinateurs personnels.",
+  "copilot.device.refused.permission": "Votre organisation n’accorde pas cette autorisation.",
+  "copilot.device.refused.held":
+    "{name} fonctionne uniquement comme dans votre propre terminal. Retirez-le si vous ne le souhaitez pas.",
+  "copilot.device.refused.unknown": "Cet agent n’est plus connecté.",
+  "copilot.device.refused.there": "Cette autorisation ne peut être accordée que sur l’ordinateur lui-même.",
+  "copilot.device.refused.choice": "L’agent ne propose pas ce modèle, cet effort ou cette vitesse.",
+  "copilot.device.refused.many": "Vous ne pouvez pas connecter d’autres agents. Supprimez-en d’abord un.",
+  "copilot.device.refused.remote":
+    "{name} sur {device} n’accepte que les questions posées sur cet ordinateur. Pour l’interroger d’ailleurs, autorisez-le dans les paramètres de cet ordinateur.",
+  "copilot.device.refused.attachments":
+    "Impossible de confier des fichiers à cet agent. Votre organisation ne lui donne accès qu’à ce que vous saisissez.",
+  "copilot.device.refused.handover":
+    "Aucun agent sur vos ordinateurs n’est prêt à prendre en charge le travail de votre assistant.",
+  "copilot.device.refused.hold": "Il n’est plus possible de répondre à cette question pour toute la conversation.",
+  "copilot.device.refused.administrator": "Seuls les administrateurs peuvent voir les versions utilisées.",
+  "copilot.device.refused.task": "Ce travail n’est plus conservé.",
+  "copilot.device.offline": "{device} est hors connexion. Ouvrez Open Workspace sur cet ordinateur, puis réessayez.",
+  "copilot.device.failed": "{name} sur {device} n’a pas pu terminer.",
+  "copilot.device.removed": "{name} sur {device} n’est plus connecté.",
+  "copilot.device.lost": "{device} n’était plus joignable, {name} s’est donc arrêté.",
+  "copilot.device.unserved": "L’espace de travail a redémarré, {name} s’est donc arrêté. Refaites votre demande.",
+  "copilot.device.ask.hand": "Confier ce travail à {name} sur {device} ? {title}",
+  "copilot.device.ask.command": "{name} sur {device} souhaite exécuter : {title}",
+  "copilot.device.ask.outside":
+    "{name} sur {device} souhaite exécuter ceci avec un accès au réseau et vos connexions sur cet ordinateur : {title}",
+  "copilot.device.ask.edit": "{name} sur {device} souhaite modifier : {title}",
+  "copilot.device.ask.read": "{name} sur {device} souhaite lire : {title}",
+  "copilot.device.ask.fetch": "{name} sur {device} souhaite ouvrir : {title}",
+  "copilot.device.ask.other": "{name} sur {device} demande votre autorisation : {title}",
+  "copilot.device.problem.signed_out": "{name} est déconnecté sur {device}. Connectez-vous-y sur cet ordinateur.",
+  "copilot.device.problem.no_key": "{name} n’a pas de clé API valide sur {device}. Ajoutez-en une sur cet ordinateur.",
+  "copilot.device.problem.missing": "{name} n’est plus installé sur {device}.",
+  "copilot.device.problem.failed":
+    "{name} ne démarre pas sur {device}. Vérifiez-le dans les paramètres de cet ordinateur.",
+  "copilot.device.problem.stopped":
+    "Votre organisation a bloqué cette version de {name}. Mettez-le à jour sur {device}.",
 };

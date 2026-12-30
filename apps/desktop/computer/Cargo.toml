@@ -1,0 +1,116 @@
+[package]
+name = "ows-computer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A system that is pretended, for a walk through the client.
+testing = []
+
+[dependencies]
+ows-client.workspace = true
+backtrace.workspace = true
+# Also linked by the Drive viewer. Decode the signed helper with a bounded output.
+brotli-decompressor = "5"
+base64.workspace = true
+getrandom.workspace = true
+ring.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The notification center, the Dock and the menu bar, by the bindings GPUI uses there. The features leave out what needs CoreLocation.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSAccessibility",
+  "NSApplication",
+  "NSButton",
+  "NSControl",
+  "NSDockTile",
+  "NSImage",
+  "NSMenu",
+  "NSMenuItem",
+  "NSResponder",
+  "NSStatusBar",
+  "NSStatusBarButton",
+  "NSStatusItem",
+  "NSView",
+  "NSWorkspace",
+  "objc2-core-foundation",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSArray",
+  "NSBundle",
+  "NSData",
+  "NSDate",
+  "NSDictionary",
+  "NSEnumerator",
+  "NSError",
+  "NSGeometry",
+  "NSObject",
+  "NSSet",
+  "NSString",
+  "NSUserDefaults",
+] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = [
+  "std",
+  "bitflags",
+  "block2",
+  "UNNotification",
+  "UNNotificationAction",
+  "UNNotificationCategory",
+  "UNNotificationContent",
+  "UNNotificationRequest",
+  "UNNotificationResponse",
+  "UNNotificationSettings",
+  "UNNotificationSound",
+  "UNNotificationTrigger",
+  "UNUserNotificationCenter",
+] }
+
+# The desktop's notifications and its place for signs over D-Bus. The client has it for the portals already.
+[target.'cfg(target_os = "linux")'.dependencies]
+futures-util.workspace = true
+zbus = { version = "6.10", default-features = false, features = ["default-rt", "proxy", "service"] }
+
+# A service that is pretended, at the other end of a socket.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "6.10", default-features = false, features = ["p2p"] }
+
+[target.'cfg(windows)'.dependencies]
+# Toasts, the taskbar and the signs beside the clock, by the version GPUI uses.
+windows = { version = "0.62", features = [
+  "Data_Xml_Dom",
+  "Foundation_Collections",
+  "UI_Notifications",
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_LibraryLoader",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry.workspace = true
+windows-sys = { version = "0.61.2", features = [
+  "Win32_Foundation",
+  "Win32_System_JobObjects",
+  "Win32_Security",
+  "Win32_System_LibraryLoader",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+ows-client = { workspace = true, features = ["testing"] }
+sha2.workspace = true

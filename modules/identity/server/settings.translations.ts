@@ -25,6 +25,16 @@ export default {
       label: "服務帳戶憑證輪替的重疊時間",
       description: "服務帳戶取得新憑證後，舊憑證最多還能使用幾小時。每次輪替只能縮短此期限。設為 0 會立即失效。",
     },
+    "identity.desktopAccess": {
+      label: "允許成員使用電腦版應用程式",
+      description:
+        "開啟後，已在網頁登入的成員可連結自己電腦上的電腦版應用程式，應用程式會取得其本人的工作階段。關閉後無法再連結電腦，已連結的應用程式會在下次提出要求時停止運作。",
+    },
+    "identity.desktopOffer": {
+      label: "電腦版應用程式的提示",
+      description: "網頁是否還會向此人推薦電腦版應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過電腦版應用程式" },
+    },
     "identity.memberCanEditAvatar": {
       label: "允許成員變更自己的個人相片",
       description: "成員可選擇內建頭像、上傳相片（PNG、JPEG、GIF 或 WebP），或還原組織預設值。",
@@ -225,6 +235,16 @@ export default {
     "identity.credentialOverlapHours": {
       label: "服務帳戶憑證輪換的重疊時間",
       description: "服務帳戶取得新憑證後，舊憑證最多仍可使用多少小時。每次輪換只可縮短此期限。設為 0 即時失效。",
+    },
+    "identity.desktopAccess": {
+      label: "允許成員使用桌面應用程式",
+      description:
+        "開啟後，已在網頁登入的成員可連接自己電腦上的桌面應用程式，應用程式會取得其本人的工作階段。關閉後無法再連接電腦，已連接的應用程式會在下次提出要求時停止運作。",
+    },
+    "identity.desktopOffer": {
+      label: "桌面應用程式的提示",
+      description: "網頁是否仍會向此人推薦桌面應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過桌面應用程式" },
     },
     "identity.memberCanEditAvatar": {
       label: "允許成員更改自己的個人相片",
@@ -428,6 +448,17 @@ export default {
       label: "サービスアカウントの認証情報の切り替え猶予期間",
       description:
         "新しい認証情報の発行後に古い認証情報を使える最長時間です。切り替え時に短縮のみ可能です。0 で即時失効します。",
+    },
+    "identity.desktopAccess": {
+      label: "メンバーによるデスクトップ アプリの使用を許可",
+      description:
+        "オンにすると、ウェブでログイン中のメンバーが自分のパソコンのデスクトップ アプリを接続でき、アプリはそのメンバーのセッションを取得します。オフにすると、パソコンを接続できなくなり、接続済みのアプリも次のリクエストから利用できなくなります。",
+    },
+    "identity.desktopOffer": {
+      label: "デスクトップ アプリの案内",
+      description:
+        "このユーザーにデスクトップ アプリをまだ案内するかどうか。案内は 1 回だけで、アプリを接続したことがある人には表示されません。",
+      options: { open: "未回答", answered: "回答済み", connected: "デスクトップ アプリを接続済み" },
     },
     "identity.memberCanEditAvatar": {
       label: "メンバーによる自分のプロフィール写真の変更を許可",
@@ -639,6 +670,17 @@ export default {
       description:
         "서비스 계정에 새 인증 정보를 발급한 뒤 기존 정보를 쓸 수 있는 최대 시간입니다. 교체 시 더 짧게만 설정할 수 있습니다. 0이면 즉시 만료됩니다.",
     },
+    "identity.desktopAccess": {
+      label: "구성원이 데스크톱 앱을 사용하도록 허용",
+      description:
+        "켜면 웹에 로그인한 구성원이 자신의 컴퓨터에 있는 데스크톱 앱을 연결할 수 있고, 앱은 해당 구성원의 세션을 받습니다. 끄면 컴퓨터를 연결할 수 없으며 이미 연결된 앱은 다음 요청부터 작동하지 않습니다.",
+    },
+    "identity.desktopOffer": {
+      label: "데스크톱 앱 안내",
+      description:
+        "이 사용자에게 데스크톱 앱을 계속 안내할지 여부입니다. 한 번만 묻고, 앱을 연결한 적이 있는 사용자에게는 표시하지 않습니다.",
+      options: { open: "답변 전", answered: "답변함", connected: "데스크톱 앱을 연결함" },
+    },
     "identity.memberCanEditAvatar": {
       label: "구성원이 자신의 프로필 사진을 변경하도록 허용",
       description:
@@ -842,6 +884,17 @@ export default {
       label: "Chevauchement des identifiants d’un compte de service",
       description:
         "Nombre maximal d’heures de validité des anciens identifiants après émission des nouveaux. Chaque rotation peut réduire ce délai. 0 les invalide immédiatement.",
+    },
+    "identity.desktopAccess": {
+      label: "Autoriser les membres à utiliser l’application de bureau",
+      description:
+        "Si activé, un membre connecté sur le Web peut connecter l’application de bureau de son ordinateur, qui obtient alors une session à son nom. Si désactivé, aucun ordinateur ne peut être connecté et les applications déjà connectées cessent de fonctionner à leur prochaine requête.",
+    },
+    "identity.desktopOffer": {
+      label: "Proposition de l’application de bureau",
+      description:
+        "Indique si la page propose encore l’application de bureau à cette personne. Elle ne le fait qu’une fois, et jamais à qui a déjà connecté l’application.",
+      options: { open: "Sans réponse", answered: "Réponse donnée", connected: "Application de bureau déjà connectée" },
     },
     "identity.memberCanEditAvatar": {
       label: "Autoriser les membres à modifier leur photo de profil",
@@ -1057,6 +1110,17 @@ export default {
       label: "Übergangszeit beim Wechsel der Dienstkonto-Zugangsdaten",
       description:
         "Wie viele Stunden alte Zugangsdaten nach Ausgabe neuer Daten höchstens gelten. Beim Wechsel lässt sich die Frist nur verkürzen. 0 macht sie sofort ungültig.",
+    },
+    "identity.desktopAccess": {
+      label: "Mitgliedern erlauben, die Desktop-App zu nutzen",
+      description:
+        "Ist die Option aktiv, können im Web angemeldete Mitglieder die Desktop-App auf ihrem Computer verbinden, die dann eine Sitzung in ihrem Namen erhält. Ist sie aus, kann kein Computer verbunden werden und bereits verbundene Apps funktionieren ab der nächsten Anfrage nicht mehr.",
+    },
+    "identity.desktopOffer": {
+      label: "Hinweis auf die Desktop-App",
+      description:
+        "Ob die Seite dieser Person die Desktop-App noch anbietet. Sie fragt nur einmal und niemanden, der die App schon verbunden hat.",
+      options: { open: "Nicht beantwortet", answered: "Beantwortet", connected: "Desktop-App schon verbunden" },
     },
     "identity.memberCanEditAvatar": {
       label: "Mitgliedern erlauben, ihr Profilbild zu ändern",
@@ -1274,6 +1338,17 @@ export default {
       description:
         "Horas máximas de validez de las credenciales anteriores tras emitir las nuevas. Cada rotación solo puede acortar el plazo. Con 0 caducan de inmediato.",
     },
+    "identity.desktopAccess": {
+      label: "Permitir a los miembros usar la aplicación de escritorio",
+      description:
+        "Si se activa, quien haya iniciado sesión en la web puede conectar la aplicación de su ordenador, que obtiene una sesión de esa persona. Si se desactiva, no se puede conectar ningún ordenador y las aplicaciones ya conectadas dejan de funcionar en su siguiente solicitud.",
+    },
+    "identity.desktopOffer": {
+      label: "Aviso sobre la aplicación de escritorio",
+      description:
+        "Indica si la página sigue ofreciendo la aplicación de escritorio a esta persona. Solo pregunta una vez, y nunca a quien ya ha conectado la aplicación.",
+      options: { open: "Sin responder", answered: "Respondido", connected: "Aplicación de escritorio ya conectada" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Permitir a los miembros cambiar su foto de perfil",
       description:
@@ -1489,6 +1564,17 @@ export default {
       label: "Solapament en renovar les credencials d’un compte de servei",
       description:
         "Hores màximes de validesa de les credencials anteriors un cop emeses les noves. Cada renovació només pot reduir el termini. Amb 0 caduquen de seguida.",
+    },
+    "identity.desktopAccess": {
+      label: "Permet als membres utilitzar l’aplicació d’escriptori",
+      description:
+        "Si s’activa, qui hagi iniciat la sessió al web pot connectar l’aplicació del seu ordinador, que obté una sessió d’aquesta persona. Si es desactiva, no es pot connectar cap ordinador i les aplicacions ja connectades deixen de funcionar a la sol·licitud següent.",
+    },
+    "identity.desktopOffer": {
+      label: "Avís sobre l’aplicació d’escriptori",
+      description:
+        "Indica si la pàgina encara ofereix l’aplicació d’escriptori a aquesta persona. Només ho pregunta una vegada, i mai a qui ja ha connectat l’aplicació.",
+      options: { open: "Sense resposta", answered: "Respost", connected: "Aplicació d’escriptori ja connectada" },
     },
     "identity.memberCanEditAvatar": {
       label: "Permet als membres canviar la foto de perfil",
@@ -1706,6 +1792,17 @@ export default {
       description:
         "Ore massime di validità delle vecchie credenziali dopo il rilascio delle nuove. A ogni rotazione si può solo ridurre il periodo. Con 0 scadono subito.",
     },
+    "identity.desktopAccess": {
+      label: "Consenti ai membri di usare l’app desktop",
+      description:
+        "Se attivata, chi ha effettuato l’accesso sul Web può collegare l’app desktop del proprio computer, che ottiene una sessione a suo nome. Se disattivata, non è possibile collegare computer e le app già collegate smettono di funzionare alla richiesta successiva.",
+    },
+    "identity.desktopOffer": {
+      label: "Proposta dell’app desktop",
+      description:
+        "Indica se la pagina propone ancora l’app desktop a questa persona. Lo chiede una sola volta, e mai a chi ha già collegato l’app.",
+      options: { open: "Senza risposta", answered: "Risposta data", connected: "App desktop già collegata" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Consenti ai membri di cambiare la foto del profilo",
       description:
@@ -1920,6 +2017,17 @@ export default {
       label: "Sobreposição na rotação de credenciais da conta de serviço",
       description:
         "Máximo de horas de validade das credenciais antigas após a emissão das novas. A rotação só pode reduzir esse prazo. Com 0, expiram na hora.",
+    },
+    "identity.desktopAccess": {
+      label: "Permitir que os membros usem o app para computador",
+      description:
+        "Se ativada, quem fez login na Web pode conectar o app do próprio computador, que recebe uma sessão dessa pessoa. Se desativada, nenhum computador pode ser conectado, e os apps já conectados param de funcionar na próxima solicitação.",
+    },
+    "identity.desktopOffer": {
+      label: "Sugestão do app para computador",
+      description:
+        "Indica se a página ainda oferece o app para computador a esta pessoa. Ela pergunta só uma vez, e nunca a quem já conectou o app.",
+      options: { open: "Sem resposta", answered: "Respondida", connected: "App para computador já conectado" },
     },
     "identity.memberCanEditAvatar": {
       label: "Permitir que os membros mudem a foto do perfil",
@@ -2136,6 +2244,17 @@ export default {
       description:
         "Сколько часов после выдачи новых данных ещё действуют прежние. При смене срок можно только сократить. 0 сразу отменяет их действие.",
     },
+    "identity.desktopAccess": {
+      label: "Разрешить участникам использовать приложение для компьютера",
+      description:
+        "Если включено, участник, вошедший в веб-версии, может подключить приложение на своём компьютере, и оно получит сеанс от его имени. Если отключено, подключить компьютер нельзя, а уже подключённые приложения перестанут работать при следующем запросе.",
+    },
+    "identity.desktopOffer": {
+      label: "Предложение установить приложение для компьютера",
+      description:
+        "Предлагает ли страница этому пользователю приложение для компьютера. Вопрос задаётся один раз и не показывается тем, кто уже подключал приложение.",
+      options: { open: "Нет ответа", answered: "Ответ получен", connected: "Приложение уже подключено" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Разрешить участникам менять фото профиля",
       description:
@@ -2351,6 +2470,21 @@ export default {
       description:
         "Maksymalna liczba godzin ważności poprzednich danych po wydaniu nowych. Przy zmianie można tylko skrócić ten okres. 0 unieważnia je od razu.",
     },
+    "identity.desktopAccess": {
+      label: "Zezwól członkom na korzystanie z aplikacji na komputer",
+      description:
+        "Po włączeniu osoba zalogowana w przeglądarce może połączyć aplikację na swoim komputerze, która otrzyma sesję tej osoby. Po wyłączeniu nie można połączyć żadnego komputera, a połączone aplikacje przestaną działać przy następnym żądaniu.",
+    },
+    "identity.desktopOffer": {
+      label: "Propozycja aplikacji na komputer",
+      description:
+        "Czy strona nadal proponuje tej osobie aplikację na komputer. Pyta tylko raz i nigdy osób, które już połączyły aplikację.",
+      options: {
+        open: "Bez odpowiedzi",
+        answered: "Udzielono odpowiedzi",
+        connected: "Aplikacja na komputer już połączona",
+      },
+    },
     "identity.memberCanEditAvatar": {
       label: "Zezwól członkom na zmianę zdjęcia profilowego",
       description:
@@ -2565,6 +2699,17 @@ export default {
       description:
         "Koľko hodín najviac platia staré poverenia po vydaní nových. Pri výmene sa dá lehota len skrátiť. Pri 0 stratia platnosť hneď.",
     },
+    "identity.desktopAccess": {
+      label: "Povoliť členom používať aplikáciu pre počítač",
+      description:
+        "Po zapnutí môžu členovia prihlásení na webe pripojiť aplikáciu vo svojom počítači, ktorá získa reláciu v ich mene. Po vypnutí nemožno pripojiť žiadny počítač a pripojené aplikácie prestanú fungovať pri ďalšej požiadavke.",
+    },
+    "identity.desktopOffer": {
+      label: "Ponuka aplikácie pre počítač",
+      description:
+        "Či stránka tejto osobe ešte ponúka aplikáciu pre počítač. Pýta sa iba raz a nikdy nie toho, kto už aplikáciu pripojil.",
+      options: { open: "Bez odpovede", answered: "Zodpovedané", connected: "Aplikácia pre počítač už pripojená" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Povoliť členom zmeniť si profilovú fotku",
       description:
@@ -2778,6 +2923,17 @@ export default {
       label: "Masa tumpang tindih saat rotasi kredensial akun layanan",
       description:
         "Batas jam berlakunya kredensial lama setelah yang baru diterbitkan. Rotasi hanya boleh memperpendek masa ini. Nilai 0 langsung membatalkannya.",
+    },
+    "identity.desktopAccess": {
+      label: "Izinkan anggota menggunakan aplikasi desktop",
+      description:
+        "Jika aktif, anggota yang login di web dapat menghubungkan aplikasi desktop di komputernya, yang kemudian mendapat sesi atas nama anggota tersebut. Jika nonaktif, komputer tidak dapat dihubungkan dan aplikasi yang sudah terhubung berhenti berfungsi pada permintaan berikutnya.",
+    },
+    "identity.desktopOffer": {
+      label: "Tawaran aplikasi desktop",
+      description:
+        "Apakah halaman masih menawarkan aplikasi desktop kepada orang ini. Halaman hanya bertanya sekali, dan tidak kepada orang yang pernah menghubungkan aplikasi.",
+      options: { open: "Belum dijawab", answered: "Sudah dijawab", connected: "Pernah menghubungkan aplikasi desktop" },
     },
     "identity.memberCanEditAvatar": {
       label: "Izinkan anggota mengubah foto profil sendiri",
@@ -2994,6 +3150,17 @@ export default {
       description:
         "Số giờ tối đa thông tin cũ còn hiệu lực sau khi cấp thông tin mới. Mỗi lần thay chỉ có thể rút ngắn thời gian này. Đặt 0 để vô hiệu hóa ngay.",
     },
+    "identity.desktopAccess": {
+      label: "Cho phép thành viên dùng ứng dụng máy tính",
+      description:
+        "Khi bật, thành viên đã đăng nhập trên web có thể kết nối ứng dụng trên máy tính của mình và ứng dụng sẽ nhận phiên đăng nhập của chính họ. Khi tắt, không thể kết nối máy tính nào và các ứng dụng đã kết nối sẽ ngừng hoạt động ở yêu cầu tiếp theo.",
+    },
+    "identity.desktopOffer": {
+      label: "Lời mời dùng ứng dụng máy tính",
+      description:
+        "Trang có còn mời người này dùng ứng dụng máy tính hay không. Trang chỉ hỏi một lần và không hỏi người đã kết nối ứng dụng.",
+      options: { open: "Chưa trả lời", answered: "Đã trả lời", connected: "Đã kết nối ứng dụng máy tính" },
+    },
     "identity.memberCanEditAvatar": {
       label: "Cho phép thành viên thay ảnh hồ sơ của mình",
       description:
@@ -3208,6 +3375,17 @@ export default {
       description:
         "أقصى عدد للساعات التي تبقى فيها البيانات السابقة صالحة بعد إصدار الجديدة. يمكن تقصير المهلة فقط عند التدوير. تنتهي فورًا عند ضبطها على 0.",
     },
+    "identity.desktopAccess": {
+      label: "السماح للأعضاء باستخدام تطبيق الكمبيوتر",
+      description:
+        "عند التفعيل، يمكن للأعضاء الذين سجّلوا الدخول على الويب ربط التطبيق على أجهزة الكمبيوتر الخاصة بهم، فيحصل على جلسة باسمهم. عند الإيقاف، لا يمكن ربط أي كمبيوتر، وتتوقف التطبيقات المرتبطة عند طلبها التالي.",
+    },
+    "identity.desktopOffer": {
+      label: "عرض تطبيق الكمبيوتر",
+      description:
+        "يحدد ما إذا كانت الصفحة لا تزال تعرض تطبيق الكمبيوتر على هذا الشخص. تسأل الصفحة مرة واحدة فقط، ولا تسأل من سبق له ربط التطبيق.",
+      options: { open: "لم يُجب بعد", answered: "تمت الإجابة", connected: "سبق ربط تطبيق الكمبيوتر" },
+    },
     "identity.memberCanEditAvatar": {
       label: "السماح للأعضاء بتغيير صورة ملفهم الشخصي",
       description:
@@ -3418,6 +3596,17 @@ export default {
       label: "مدت هم‌پوشانی هنگام تعویض اطلاعات ورود حساب سرویس",
       description:
         "حداکثر ساعت اعتبار اطلاعات قبلی پس از صدور اطلاعات جدید. هنگام تعویض فقط می‌توان این زمان را کوتاه‌تر کرد. 0 آن‌ها را بلافاصله باطل می‌کند.",
+    },
+    "identity.desktopAccess": {
+      label: "اجازه به اعضا برای استفاده از برنامهٔ دسکتاپ",
+      description:
+        "اگر روشن باشد، عضوی که در وب وارد شده است می‌تواند برنامهٔ دسکتاپ رایانهٔ خود را متصل کند و برنامه نشستی به نام او می‌گیرد. اگر خاموش باشد، هیچ رایانه‌ای متصل نمی‌شود و برنامه‌های متصل از درخواست بعدی کار نمی‌کنند.",
+    },
+    "identity.desktopOffer": {
+      label: "پیشنهاد برنامهٔ دسکتاپ",
+      description:
+        "اینکه صفحه هنوز برنامهٔ دسکتاپ را به این شخص پیشنهاد می‌کند یا نه. فقط یک بار می‌پرسد و هرگز از کسی که برنامه را متصل کرده است نمی‌پرسد.",
+      options: { open: "بدون پاسخ", answered: "پاسخ داده شده", connected: "برنامهٔ دسکتاپ قبلاً متصل شده" },
     },
     "identity.memberCanEditAvatar": {
       label: "اجازه به اعضا برای تغییر عکس نمایهٔ خود",

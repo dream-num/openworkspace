@@ -11,6 +11,7 @@ import type { PublicSsoProvider } from "@open-workspace/core/sso";
 import { useEffect, useState } from "react";
 import { clearSignInError, readSignInError, signInAddress } from "./account";
 import { useBrand } from "./brand";
+import { DesktopLink } from "./DesktopLink";
 import { useT } from "./i18n";
 import { AccountFailure, accountStep, createPasskey, failureText, getPasskey, passkeysHere } from "./own-account";
 import { workspaceOrigin } from "./server";
@@ -242,6 +243,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
         lead={t("workspace.toContinueToOpenWorkspace", { product })}
         error={error}
         onSubmit={ssoOpen ? () => void lookupCompanySso() : undefined}
+        foot={<DesktopLink />}
       >
         {providers}
         {!ways.length && !ssoOpen && <p>{t("workspace.thisWorkspaceHasNoWayOf")}</p>}
@@ -302,6 +304,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
         lead={t("workspace.toContinueToOpenWorkspace", { product })}
         error={error}
         onSubmit={() => void next()}
+        foot={<DesktopLink />}
       >
         <SignInField
           label={t("workspace.account.email")}

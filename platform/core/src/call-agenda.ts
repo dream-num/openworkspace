@@ -918,7 +918,8 @@ export const callAgendaCapabilities = {
           type: "string",
           minLength: 1,
           maxLength: 64,
-          description: "Explicitly named owner user id for an action item; omit when nobody named one.",
+          description:
+            "Who does an action item: the name they go by in the call, or their user id. Omit when nobody was named.",
         },
         clearOwner: {
           type: "boolean",

@@ -1,0 +1,167 @@
+name: Local workspace packages
+# Makes the archive the desktop client runs a whole workspace from, on a person's own computer, and starts it on the
+# system it is for (DT9; apps/server/DESIGN.md). A pull request does so on Linux with a key made for the run, a release
+# on every system with the project's.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "The version of the client that takes them"
+        type: string
+        required: true
+      signed:
+        description: "Whether these are the project's own packages"
+        type: boolean
+        default: false
+  workflow_dispatch:
+  # Rehearse all native targets when a version change lands. Only a published release uses the project's key.
+  push:
+    branches: [main]
+    paths: ["package.json"]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - ".github/workflows/local-package.yml"
+      - "apps/api/src/door.ts"
+      - "apps/server/bin/local.mjs"
+      - "apps/server/build.mjs"
+      - "apps/server/univer.mjs"
+      - "platform/core/src/desktop.ts"
+      - "scripts/local-package.ts"
+      - "scripts/release-signing.ts"
+      - "scripts/test-local-package.ts"
+
+concurrency:
+  group: local-package-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  # The page and the server's code are the same everywhere.
+  server:
+    name: Build the page and the server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        if: inputs.signed
+        with:
+          name: desktop-manifest
+          path: public/desktop-client
+      - run: pnpm build
+      - run: pnpm --filter openworkspace.io run build
+      - run: tar -czf "$RUNNER_TEMP/server.tar.gz" -C apps/server dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-server
+          path: ${{ runner.temp }}/server.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  package:
+    name: Package for ${{ matrix.build.system }}
+    needs: server
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows on ARM runs the one made for x64, which the next job tries.
+        build: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[{"system":"linux-x86_64","os":"ubuntu-22.04"}]' || '[
+            {"system":"macos-aarch64","os":"macos-15"}, {"system":"macos-x86_64","os":"macos-15-intel"},
+            {"system":"windows","os":"windows-2025"},
+            {"system":"linux-x86_64","os":"ubuntu-22.04"}, {"system":"linux-aarch64","os":"ubuntu-22.04-arm"}]') }}
+    runs-on: ${{ matrix.build.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-server
+      - run: tar -xzf server.tar.gz -C apps/server
+      - name: Make the archive
+        run: node scripts/local-package.ts ${VERSION:+--version "$VERSION"} --out archives
+      - name: Start the workspace from it, use it and end it
+        run: node scripts/test-local-package.ts archives/open-workspace-local-*-"$([ "$RUNNER_OS" = Windows ] && echo windows-x86_64 || echo "${{ matrix.build.system }}")".tar.gz
+      - name: Describe and sign it with a key of this run
+        if: ${{ !inputs.signed }}
+        run: |
+          node scripts/desktop-package.ts keys "$RUNNER_TEMP/release.key" | tail -1 > "$RUNNER_TEMP/release.pub"
+          export OWS_RELEASE_KEY="$(cat "$RUNNER_TEMP/release.pub")" OWS_RELEASE_SIGNING_KEY="$(cat "$RUNNER_TEMP/release.key")"
+          node scripts/local-package.ts manifest archives ${VERSION:+--version "$VERSION"}
+          cat archives/local.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-package-${{ matrix.build.system }}
+          path: archives/open-workspace-local-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ inputs.signed && 14 || 3 }}
+
+  windows-aarch64:
+    name: Start it on Windows on ARM
+    if: github.event_name != 'pull_request'
+    needs: package
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-package-windows
+          path: archives
+      - run: node scripts/test-local-package.ts archives/open-workspace-local-*-windows-aarch64.tar.gz
+
+  manifest:
+    name: Describe and sign the archives
+    if: inputs.signed
+    needs: [package, windows-aarch64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: local-package-*
+          path: archives
+          merge-multiple: true
+      - env:
+          OWS_RELEASE_SIGNING_KEY: ${{ secrets.DESKTOP_RELEASE_KEY }}
+        run: |
+          test "$(ls archives/*.tar.gz | wc -l)" -eq 6
+          node scripts/local-package.ts manifest archives --version "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-manifest
+          path: archives/local.json*
+          if-no-files-found: error

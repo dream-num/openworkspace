@@ -40,6 +40,8 @@ export default {
   "models.assets.reviewKnowledge": "Проверить источники знаний",
   "models.assets.remember": "Сохранить в памяти",
   "models.assets.outdated": "Настройка изменилась. Проверьте новые рекомендации.",
+  "models.assets.replaced": "Эта рекомендация устарела. Проверьте новые рекомендации.",
+  "models.assets.remembered": "Сохранено в памяти.",
   "models.assets.expired": "Срок истёк",
   "models.assets.transferred": "Ваш отдел изменился. Освойте метод заново в новой должности.",
   "models.assets.project": "Исходный проект в архиве или недоступен. Проверьте назначение.",
@@ -139,11 +141,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Быстрый Whisper с открытыми весами",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Высокоточный Whisper с открытыми весами",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "Многоязычное ASR с поддержкой китайского",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "ASR в реальном времени на китайском и английском",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "Пакетное многоязычное ASR",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Быстрое многоязычное ASR с поддержкой китайского",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "Многоязычное ASR",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Быстрое многоязычное ASR с поддержкой китайского",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "ASR в реальном времени на китайском и английском",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Синтез речи с малой задержкой",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Озвучивание высокой чёткости",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Многоязычное ASR",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "Локальное TTS с поддержкой OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS с открытыми весами",
@@ -822,7 +826,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Сохранено в «Потоках» как отключённый черновик. Проверьте его и включите, когда будете готовы.",
   "models.mine.lead":
-    "Ваша работа никогда не используется для индивидуальной оценки. Проверьте настройки сбора в отделе, управляйте отказами от сбора и рассмотрите предложения личных навыков или потоков.",
+    "Ваша работа никогда не используется для индивидуальной оценки. Проверьте настройки сбора в отделе и управляйте отказами от сбора.",
   "models.mine.noContentApps": "Во всех приложениях сбор содержимого отключён.",
   "models.mine.noModelBody":
     "В рабочем пространстве не настроена модель ИИ, поэтому сбор данных для обучения, предложения и управление отзывами неактивны.",

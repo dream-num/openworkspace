@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Overiť zdroje znalostí",
   "models.assets.remember": "Uložiť do pamäte",
   "models.assets.outdated": "Predvoľba sa zmenila. Skontrolujte nové návrhy.",
+  "models.assets.replaced": "Tento návrh je zastaraný. Skontrolujte nové návrhy.",
+  "models.assets.remembered": "Uložené do pamäte.",
   "models.assets.expired": "Platnosť vypršala",
   "models.assets.transferred": "Vaše oddelenie sa zmenilo. Naučte sa postup znova v novej úlohe.",
   "models.assets.project": "Pôvodný projekt je archivovaný alebo nedostupný. Skontrolujte svoje poverenie.",
@@ -138,11 +140,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Rýchly Whisper s otvorenými váhami",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Vysoko presný Whisper s otvorenými váhami",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "ASR v čínštine a ďalších jazykoch",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "ASR v reálnom čase v čínštine a angličtine",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "Dávkové viacjazyčné ASR",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Rýchle ASR v čínštine a ďalších jazykoch",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "Viacjazyčné ASR",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Rýchle ASR v čínštine a ďalších jazykoch",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "ASR v reálnom čase v čínštine a angličtine",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Syntéza reči s nízkou latenciou",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Komentár vo vysokom rozlíšení",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Viacjazyčné ASR",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "Lokálne TTS kompatibilné s OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS s otvorenými váhami",
@@ -824,7 +828,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Uložené ako vypnutý koncept v aplikácii Postupy. Skontrolujte ho a zapnite, keď bude pripravený.",
   "models.mine.lead":
-    "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení, spravujte odmietnutia a prezrite si návrhy osobných zručností alebo tokov.",
+    "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení a spravujte odmietnutia.",
   "models.mine.noContentApps": "Zber obsahu je vypnutý pre všetky aplikácie.",
   "models.mine.noModelBody":
     "V tomto pracovnom priestore nie je nastavený model AI, preto sú zber tréningových údajov, návrhy a ovládanie spätnej väzby neaktívne.",

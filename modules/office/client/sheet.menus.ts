@@ -30,7 +30,7 @@ import {
   Printer,
   Rotate90Ccw,
   Rotate90Cw,
-  RotateCw,
+  TextRotationAngleUp,
   Sigma,
   Strikethrough,
   TextClip,
@@ -1008,7 +1008,7 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
       type: "menu",
       id: "tool.rotation",
       label: "Text rotation",
-      icon: RotateCw,
+      icon: TextRotationAngleUp,
       arrow: true,
       entries: rotations.map(({ id, label, angle, icon }) => ({
         id: `tool.rotation.${id}`,

@@ -6,6 +6,7 @@ import type {
   ConversationView,
   EphemeralPolicy,
 } from "@open-workspace/chat-contracts";
+import { messageStylePresets } from "@open-workspace/chat-contracts/message-style";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
@@ -80,6 +81,7 @@ import { HomeColumn } from "./HomeColumn";
 import { InboxSection, useInbox } from "./Inbox";
 import { chatStorage } from "./local";
 import { Avatar, External } from "./Message";
+import { MessageStyleContext, messageStyleData, useMessageStyle } from "./message-style";
 import { SecretaryInbox, SecretaryMarker } from "./Secretary";
 import { ChatSettings } from "./Settings";
 import { taskPlace, TaskView } from "./Task";
@@ -112,7 +114,7 @@ interface BuiltinCollapsed {
 }
 const OPEN_SECTIONS: BuiltinCollapsed = { agents: false, direct: false, spaces: false };
 
-// Presentation option declared by Chat (U8-5, AC7): default "bubble" or "flat" (flat message rows).
+// The interface pack's option (U8-5, AC7): how Home's rows look, and the messages until the person's style is known.
 registerPresentationOption(CHAT_MESSAGE_PRESENTATION, ["bubble", "flat"], "bubble");
 
 type Status =
@@ -132,12 +134,15 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const t = useT();
   const headerAction = useSidebarHeaderAction();
   const locale = useLocale();
-  const messagePresentation = usePresentation(CHAT_MESSAGE_PRESENTATION, "bubble");
+  const presentation = usePresentation(CHAT_MESSAGE_PRESENTATION, "bubble");
   const who = useSession();
   const sharedNotifications = !!notificationStream(who?.servicesOff);
   const me = who?.principal?.user.id ?? "";
   const workspace = who?.principal?.workspace?.id;
   const storage = useMemo(() => (workspace && me ? chatStorage(workspace, me) : undefined), [workspace, me]);
+  const messageStyle =
+    useMessageStyle(workspace, me).view?.style ?? messageStylePresets[presentation === "flat" ? "slack" : "google"];
+  const messageLook = { "data-presentation-message": presentation, ...messageStyleData(messageStyle) };
   useEffect(() => {
     storage?.timelines.prune();
   }, [storage]);
@@ -1426,215 +1431,217 @@ export default function Chat({ app, route, files }: AppPageProps) {
 
   return (
     <SecretaryInbox key={storage.scope} me={me} enabled={!!ready && assistant}>
-      <PageSurface
-        {...surfaceBase}
-        className={`ch ${drawer ? "drawer-open" : ""}`}
-        chrome={chatChrome}
-        sidebarAction={
-          headerAction ? (
-            <Popover label={t("chat.newChat")} align="start" icon={<MessageSquarePlus size={18} />}>
-              {newChatMenuItems}
-            </Popover>
-          ) : undefined
-        }
-        sidebar={floating ? undefined : navigation}
-        overlays={
-          <>
-            {floating && navigation}
-            {floatingRoom && popup && (
-              <section
-                className="ch-popup ch-content"
-                aria-label={t("chat.popup.title")}
-                data-presentation-message={messagePresentation}
-              >
-                {popup.minimized ? (
-                  <div className="ch-popup-bar">
-                    <button
-                      type="button"
-                      title={t("chat.popup.restore")}
-                      onClick={() => setPopup({ ...popup, minimized: false })}
-                    >
-                      <PictureInPicture size={18} />
-                      <strong>{nameOf(floatingRoom, me, t)}</strong>
-                      {unreadSummary([floatingRoom])}
-                    </button>
-                    <IconButton icon={X} label={t("chat.closeConversation")} onClick={() => setPopup(undefined)} />
-                  </div>
-                ) : (
-                  renderConversation(floatingRoom.id, true)
-                )}
-              </section>
-            )}
-            {drawerScrim}
-            {browse && (
-              <ThreadBrowser
-                blocked={browse.blockedSenders}
-                unreadFollowed={threadBrowser?.unreadFollowed}
-                inHome={inHome && !browsingFromDrawer}
-                key={JSON.stringify([scope, browse.id, membershipVersion])}
-                conversation={browse.id}
-                name={nameOf(browse, me, t)}
-                onClose={() => setThreadBrowser(undefined)}
-                onNavigate={closeNarrowDrawer}
-              />
-            )}
-            {settingsOpen && ready && (
-              <ChatSettings
-                splitPane={splitPane}
-                onSplitPane={changeSplitPane}
-                automatic={offered?.automatic}
-                onClose={() => setSettingsOpen(false)}
-                onChanged={(automatic) =>
-                  setTranslation((current) => current && { ...current, status: { ...current.status, automatic } })
-                }
-              />
-            )}
-            {directRequest && (
-              <DirectConfirmation
-                request={directRequest}
-                me={me}
-                onClose={() => setDirectRequest(undefined)}
-                onDone={() => {
-                  directChanged(directRequest.view.id, directRequest.action);
-                  setDirectRequest(undefined);
-                }}
-              />
-            )}
-            {dialog === "quiet" && "configured" in status && (
-              <DoNotDisturbDialog
-                until={paused ? pausedUntil : null}
-                durations={status.notificationPauseMinutes}
-                onClose={() => setDialog(undefined)}
-                onSaved={(until) => {
-                  setPausedUntil(until);
-                  setDialog(undefined);
-                }}
-              />
-            )}
-            {dialog === "conversation" && (
-              <NewConversationDialog
-                me={me}
-                onClose={() => setDialog(undefined)}
-                onMade={(view) => {
-                  setDialog(undefined);
-                  load();
-                  location.hash = `#${chatRoute({ conversation: view.id })}`;
-                }}
-              />
-            )}
-            {dialog === "ephemeral" && ephemeralPolicy && (
-              <NewEphemeralDialog
-                me={me}
-                policy={ephemeralPolicy}
-                initialPerson={ephemeralTarget}
-                onClose={() => {
-                  setDialog(undefined);
-                  setEphemeralTarget(undefined);
-                }}
-                onMade={(view) => {
-                  setDialog(undefined);
-                  setEphemeralTarget(undefined);
-                  load();
-                  location.hash = `#${chatRoute({ conversation: view.id })}`;
-                }}
-              />
-            )}
-            {dialog === "find" && <FindChatDialog onClose={() => setDialog(undefined)} onFound={found} />}
-            {dialog === "space" && (
-              <NewSpaceDialog
-                me={me}
-                onClose={() => setDialog(undefined)}
-                onMade={(view) => {
-                  setDialog(undefined);
-                  load();
-                  location.hash = `#${chatRoute({ conversation: view.id })}`;
-                }}
-              />
-            )}
-            {sectionDialog && (
-              <SectionDialog
-                section={sectionDialog.section}
-                assignConversation={sectionDialog.assignConversation}
-                onClose={() => setSectionDialog(undefined)}
-                onSaved={() => {
-                  setSectionDialog(undefined);
-                  load();
-                }}
-              />
-            )}
-          </>
-        }
-      >
-        <HomePane value={inHome}>
-          <div
-            className="ch-content"
-            data-presentation-message={messagePresentation}
-            data-home={showHome ? (inHome ? "reading" : "list") : undefined}
-          >
-            {!inConversation && calls.placement}
-            {showHome && (
-              <HomeColumn key={storage.scope} storage={storage} split={split}>
-                <HomeList
-                  conversations={conversations}
-                  me={me}
-                  current={place.view === "search" ? place.conversation : current}
-                  currentThread={place.view === "conversation" ? place.thread : undefined}
-                  split={split}
-                  actions={{ save: saveRow, markUnread, options: (view) => conversationOptions(view, true) }}
+      <MessageStyleContext value={messageStyle}>
+        <PageSurface
+          {...surfaceBase}
+          className={`ch ${drawer ? "drawer-open" : ""}`}
+          chrome={chatChrome}
+          sidebarAction={
+            headerAction ? (
+              <Popover label={t("chat.newChat")} align="start" icon={<MessageSquarePlus size={18} />}>
+                {newChatMenuItems}
+              </Popover>
+            ) : undefined
+          }
+          sidebar={floating ? undefined : navigation}
+          overlays={
+            <>
+              {floating && navigation}
+              {floatingRoom && popup && (
+                <section className="ch-popup ch-content" aria-label={t("chat.popup.title")} {...messageLook}>
+                  {popup.minimized ? (
+                    <div className="ch-popup-bar">
+                      <button
+                        type="button"
+                        title={t("chat.popup.restore")}
+                        onClick={() => setPopup({ ...popup, minimized: false })}
+                      >
+                        <PictureInPicture size={18} />
+                        <strong>{nameOf(floatingRoom, me, t)}</strong>
+                        {unreadSummary([floatingRoom])}
+                      </button>
+                      <IconButton icon={X} label={t("chat.closeConversation")} onClick={() => setPopup(undefined)} />
+                    </div>
+                  ) : (
+                    renderConversation(floatingRoom.id, true)
+                  )}
+                </section>
+              )}
+              {drawerScrim}
+              {browse && (
+                <ThreadBrowser
+                  blocked={browse.blockedSenders}
+                  unreadFollowed={threadBrowser?.unreadFollowed}
+                  inHome={inHome && !browsingFromDrawer}
+                  key={JSON.stringify([scope, browse.id, membershipVersion])}
+                  conversation={browse.id}
+                  name={nameOf(browse, me, t)}
+                  onClose={() => setThreadBrowser(undefined)}
+                  onNavigate={closeNarrowDrawer}
                 />
-              </HomeColumn>
-            )}
-            {place.view === "agent" ? (
-              privateConversation || <EmptyPanel text={t("chat.agentUnavailable")} />
-            ) : place.view === "task" ? (
-              <TaskView
-                key={JSON.stringify([storage.scope, place.conversation, place.id, membershipVersion])}
-                conversation={place.conversation}
-                id={place.id}
-                me={me}
-              />
-            ) : place.view === "conversation" ? (
-              renderConversation(place.conversation, false)
-            ) : place.view === "app" ? (
-              Stream && activeFeed ? (
-                <Stream key={storage.scope + activeFeed.id} title={appName(activeFeed, locale)} appId={activeFeed.id} />
+              )}
+              {settingsOpen && ready && (
+                <ChatSettings
+                  splitPane={splitPane}
+                  onSplitPane={changeSplitPane}
+                  automatic={offered?.automatic}
+                  onClose={() => setSettingsOpen(false)}
+                  onChanged={(automatic) =>
+                    setTranslation((current) => current && { ...current, status: { ...current.status, automatic } })
+                  }
+                />
+              )}
+              {directRequest && (
+                <DirectConfirmation
+                  request={directRequest}
+                  me={me}
+                  onClose={() => setDirectRequest(undefined)}
+                  onDone={() => {
+                    directChanged(directRequest.view.id, directRequest.action);
+                    setDirectRequest(undefined);
+                  }}
+                />
+              )}
+              {dialog === "quiet" && "configured" in status && (
+                <DoNotDisturbDialog
+                  until={paused ? pausedUntil : null}
+                  durations={status.notificationPauseMinutes}
+                  onClose={() => setDialog(undefined)}
+                  onSaved={(until) => {
+                    setPausedUntil(until);
+                    setDialog(undefined);
+                  }}
+                />
+              )}
+              {dialog === "conversation" && (
+                <NewConversationDialog
+                  me={me}
+                  onClose={() => setDialog(undefined)}
+                  onMade={(view) => {
+                    setDialog(undefined);
+                    load();
+                    location.hash = `#${chatRoute({ conversation: view.id })}`;
+                  }}
+                />
+              )}
+              {dialog === "ephemeral" && ephemeralPolicy && (
+                <NewEphemeralDialog
+                  me={me}
+                  policy={ephemeralPolicy}
+                  initialPerson={ephemeralTarget}
+                  onClose={() => {
+                    setDialog(undefined);
+                    setEphemeralTarget(undefined);
+                  }}
+                  onMade={(view) => {
+                    setDialog(undefined);
+                    setEphemeralTarget(undefined);
+                    load();
+                    location.hash = `#${chatRoute({ conversation: view.id })}`;
+                  }}
+                />
+              )}
+              {dialog === "find" && <FindChatDialog onClose={() => setDialog(undefined)} onFound={found} />}
+              {dialog === "space" && (
+                <NewSpaceDialog
+                  me={me}
+                  onClose={() => setDialog(undefined)}
+                  onMade={(view) => {
+                    setDialog(undefined);
+                    load();
+                    location.hash = `#${chatRoute({ conversation: view.id })}`;
+                  }}
+                />
+              )}
+              {sectionDialog && (
+                <SectionDialog
+                  section={sectionDialog.section}
+                  assignConversation={sectionDialog.assignConversation}
+                  onClose={() => setSectionDialog(undefined)}
+                  onSaved={() => {
+                    setSectionDialog(undefined);
+                    load();
+                  }}
+                />
+              )}
+            </>
+          }
+        >
+          <HomePane value={inHome}>
+            <div
+              className="ch-content"
+              {...messageLook}
+              data-home={showHome ? (inHome ? "reading" : "list") : undefined}
+            >
+              {!inConversation && calls.placement}
+              {showHome && (
+                <HomeColumn key={storage.scope} storage={storage} split={split}>
+                  <HomeList
+                    conversations={conversations}
+                    me={me}
+                    current={place.view === "search" ? place.conversation : current}
+                    currentThread={place.view === "conversation" ? place.thread : undefined}
+                    split={split}
+                    actions={{ save: saveRow, markUnread, options: (view) => conversationOptions(view, true) }}
+                  />
+                </HomeColumn>
+              )}
+              {place.view === "agent" ? (
+                privateConversation || <EmptyPanel text={t("chat.agentUnavailable")} />
+              ) : place.view === "task" ? (
+                <TaskView
+                  key={JSON.stringify([storage.scope, place.conversation, place.id, membershipVersion])}
+                  conversation={place.conversation}
+                  id={place.id}
+                  me={me}
+                />
+              ) : place.view === "conversation" ? (
+                renderConversation(place.conversation, false)
+              ) : place.view === "app" ? (
+                Stream && activeFeed ? (
+                  <Stream
+                    key={storage.scope + activeFeed.id}
+                    title={appName(activeFeed, locale)}
+                    appId={activeFeed.id}
+                  />
+                ) : (
+                  <EmptyPanel text={t("chat.feedUnavailable")} />
+                )
+              ) : place.view === "mentions" && Stream ? (
+                <Stream
+                  key={storage.scope}
+                  title={t("chat.mentions")}
+                  historyApp={app.id}
+                  mentions={history}
+                  emptyHistory={<ChatEmptyState mentions />}
+                />
+              ) : place.view === "mentions" ? (
+                <MentionsList conversations={conversations ?? []} me={me} />
+              ) : place.view === "starred" ? (
+                <StarredView conversations={conversations} me={me} refreshKey={starredVersion} />
+              ) : place.view === "browse" ? (
+                <BrowseSpaces
+                  onJoined={(id) => {
+                    load();
+                    location.hash = `#${chatRoute({ conversation: id })}`;
+                  }}
+                />
+              ) : place.view === "search" ? (
+                <SearchView
+                  key={route}
+                  inHome={inHome}
+                  place={place}
+                  conversations={conversations ?? []}
+                  me={me}
+                  people={people}
+                />
               ) : (
-                <EmptyPanel text={t("chat.feedUnavailable")} />
-              )
-            ) : place.view === "mentions" && Stream ? (
-              <Stream
-                key={storage.scope}
-                title={t("chat.mentions")}
-                historyApp={app.id}
-                mentions={history}
-                emptyHistory={<ChatEmptyState mentions />}
-              />
-            ) : place.view === "mentions" ? (
-              <MentionsList conversations={conversations ?? []} me={me} />
-            ) : place.view === "starred" ? (
-              <StarredView conversations={conversations} me={me} refreshKey={starredVersion} />
-            ) : place.view === "browse" ? (
-              <BrowseSpaces
-                onJoined={(id) => {
-                  load();
-                  location.hash = `#${chatRoute({ conversation: id })}`;
-                }}
-              />
-            ) : place.view === "search" ? (
-              <SearchView
-                key={route}
-                inHome={inHome}
-                place={place}
-                conversations={conversations ?? []}
-                me={me}
-                people={people}
-              />
-            ) : (
-              split && <HomeSelection />
-            )}
-          </div>
-        </HomePane>
-      </PageSurface>
+                split && <HomeSelection />
+              )}
+            </div>
+          </HomePane>
+        </PageSurface>
+      </MessageStyleContext>
     </SecretaryInbox>
   );
 }

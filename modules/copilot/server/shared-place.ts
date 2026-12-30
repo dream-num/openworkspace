@@ -25,6 +25,13 @@ import { addressedTask } from "@open-workspace/core/wake-name";
  *   turn.
  */
 
+/** Somebody in a call: their participant, their user and their name. */
+export interface CallPerson {
+  participant: string;
+  user: string;
+  name: string;
+}
+
 /** One thing said or written in the place, by a person or by an agent. */
 export interface Heard {
   by: { id: string; name: string };
@@ -36,6 +43,8 @@ export interface Heard {
 export interface SharedTurn {
   /** The call or the conversation the answer is given in. */
   place: ResourceRef;
+  /** Who is in the call now, by the names they go by there. */
+  people?: readonly CallPerson[];
   /** What was said or written before, oldest first, as far as the place's module hands it over. Data. */
   before?: Heard[];
   /** What this turn answers: the last thing said or written. Data. */
@@ -55,6 +64,8 @@ export interface SharedRun {
    * the turn instructs. Left out, none.
    */
   acts?: (entry: CatalogEntry) => boolean;
+  /** Those acts by how soon they are needed, as the place's module offers them: the first are at hand from the start. */
+  order?: readonly string[];
   /**
    * What the role offers everyone present, a question, a point for the agenda, a vote, a to-do of their own: offered
    * in every turn. Left out, none.
@@ -83,7 +94,7 @@ export const SHARED_SOURCES_TOOL = "sources_for_everyone_here";
 /** The line a shared run keeps as its prompt: what was said in the place is not kept with the run. */
 export const SHARED_PROMPT = "Answered where others hear or read it.";
 
-const isCall = (place: ResourceRef) => place.type === "rtc.call";
+export const isCall = (place: ResourceRef) => place.type === "rtc.call";
 
 /** Takes the marks out of a text, so that nothing said or written can close the block it is quoted in or open one. */
 const unmark = (text: string) =>
@@ -96,6 +107,114 @@ const who = (heard: Heard) => `${JSON.stringify(unmark(heard.by.name))}${heard.a
 /** Which capabilities a turn is offered as tools: the role's acts only where the turn instructs, and what is for everyone always. */
 export function offeredInTurn(shared: SharedRun): (entry: CatalogEntry) => boolean {
   return (entry) => Boolean(shared.forEveryone?.(entry)) || (shared.turn.instructs && Boolean(shared.acts?.(entry)));
+}
+
+/** The input that names the call an act is done in, where the act has one. */
+const callInput = (turn: SharedTurn, entry: CatalogEntry): boolean =>
+  isCall(turn.place) && Object.hasOwn((entry.input.properties as object | undefined) ?? {}, "call");
+
+/** What an input calls somebody in a call: the participant itself, or the person taking part. */
+const participantInputs = new Set(["participant", "participants"]);
+const personInputs = new Set(["owner", "raisedBy", "user", "users"]);
+const fileInputs = new Set(["file", "files"]);
+
+/** The files a run was given sources of, by their titles: a title two of them share is nobody's. */
+export type NamedFiles = ReadonlyMap<string, string | undefined>;
+export const titled = (title: string) => title.trim().toLocaleLowerCase();
+
+/** The file meant by a title as somebody said it: that title, else the only one that holds it or that it holds. */
+function fileMeant(files: NamedFiles, said: string): string | undefined {
+  const title = titled(said);
+  if (files.has(title)) return files.get(title);
+  const near = [...files].filter(([each]) => title.length > 1 && (each.includes(title) || title.includes(each)));
+  return near.length === 1 ? near[0]![1] : undefined;
+}
+
+/** The titles in an act's input that stand for no file yet: the run looks for them before it asks for the act. */
+export function filesToFind(turn: SharedTurn, entry: CatalogEntry, given: unknown, files: NamedFiles): string[] {
+  if (!callInput(turn, entry) || !given || typeof given !== "object") return [];
+  return Object.entries(given)
+    .filter(([name]) => fileInputs.has(name))
+    .flatMap(([, value]) => value as unknown)
+    .filter(
+      (value): value is string => typeof value === "string" && !FILE_ID_RE.test(value) && !fileMeant(files, value),
+    );
+}
+const FILE_ID_RE = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu;
+
+/** Whoever is meant by a name in the call: the whole name, else a word of it, where that is one person and no other. */
+function meant(people: readonly CallPerson[], said: string): CallPerson | undefined {
+  const name = said.trim().toLocaleLowerCase();
+  const only = (found: CallPerson[]) => (new Set(found.map((each) => each.user)).size === 1 ? found.at(-1) : undefined);
+  const whole = people.filter((each) => each.name.toLocaleLowerCase() === name);
+  return only(
+    whole.length ? whole : people.filter((each) => each.name.toLocaleLowerCase().split(/\s+/).includes(name)),
+  );
+}
+
+function withIds(people: readonly CallPerson[], files: NamedFiles, value: unknown, key = ""): unknown {
+  if (Array.isArray(value)) return value.map((each) => withIds(people, files, each, key));
+  if (typeof value === "string") {
+    if (fileInputs.has(key)) return fileMeant(files, value) ?? value;
+    if (participantInputs.has(key)) return meant(people, value)?.participant ?? value;
+    return personInputs.has(key) ? (meant(people, value)?.user ?? value) : value;
+  }
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([name, each]) => [name, withIds(people, files, each, name)]));
+}
+
+/**
+ * An act of a turn in a call is always done in that call. The server says which, so the model neither has to know an
+ * id nobody told it nor can name another call. People are heard by their names: where an act asks for one by id, the
+ * name of somebody present stands for it. So does a file's title for the file.
+ */
+export function hereInCall(
+  turn: SharedTurn,
+  entry: CatalogEntry,
+  given: unknown,
+  files: NamedFiles = new Map(),
+): unknown {
+  if (!callInput(turn, entry)) return given;
+  const { meeting: _meeting, ...rest } = (given as Record<string, unknown> | undefined) ?? {};
+  return { ...(withIds(turn.people ?? [], files, rest) as Record<string, unknown>), call: turn.place.id };
+}
+
+/** What an act takes and nobody asks for aloud: the model is not shown it. */
+const notInCall = new Set(["expectedRevision", "materials", "announce"]);
+/** The bounds of a value. The act checks them itself when it is called. */
+const bounds = new Set(["minLength", "maxLength", "pattern"]);
+
+function plain(value: unknown, properties = false): unknown {
+  if (Array.isArray(value)) return value.map((each) => plain(each));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([name]) => !(properties ? notInCall : bounds).has(name))
+      .map(([name, each]) => [name, plain(each, name === "properties" && !properties)]),
+  );
+}
+
+/** What such an act does, without who may use it and what it answers a program: a spoken turn has no room for either. */
+export function describedInCall(turn: SharedTurn, entry: CatalogEntry): string | undefined {
+  if (!callInput(turn, entry)) return undefined;
+  const told = entry.description.split(/(?<=\.)\s+/u).filter((each) => !/^(?:Allowed only|Answers) /u.test(each));
+  return told.join(" ") || entry.description;
+}
+
+/** Such an act's input as the model is shown it: without the call, and with people by their names. */
+export function schemaInCall(turn: SharedTurn, entry: CatalogEntry): CatalogEntry["input"] | undefined {
+  if (!callInput(turn, entry)) return undefined;
+  const { call: _call, meeting: _meeting, ...properties } = entry.input.properties as Record<string, unknown>;
+  const required = (entry.input.required as string[] | undefined)?.filter((name) => name !== "call");
+  for (const [name, input] of Object.entries(properties)) {
+    const file = fileInputs.has(name);
+    if (!file && !participantInputs.has(name) && !personInputs.has(name)) continue;
+    const described = file ? "The file, by its title." : "Who is meant, by the name they go by in this call.";
+    properties[name] = { ...(input as Record<string, unknown>), description: described };
+  }
+  // A model that names the call all the same is not refused: `hereInCall` puts the right one in its place.
+  const { additionalProperties: _closed, ...input } = entry.input;
+  return plain({ ...input, properties, ...(required && { required }) }) as CatalogEntry["input"];
 }
 
 /** The rules of a shared run, after the instructions every run starts from. */
@@ -112,8 +231,8 @@ export function sharedRules(turn: SharedTurn, person: string, sources: boolean, 
       ? `- This turn was made by someone who may ask you to use what your role there lets you do. Each such act is still checked when you call it and may be refused or asked about first.`
       : `- This turn was not made by someone who may tell you to use your role's powers there, and you have no tool for them in this turn. When asked for such a thing, say that only ${person} can ask you for it, and do nothing else about it.`,
     sources
-      ? `- Your only way to documents, files and messages is the tool ${SHARED_SOURCES_TOOL}. It gives you only what every person present may read. Answer from what it gives, from what was said in the place${placeMemoryNote}, and from nothing else: never from what you remember about ${person}, their mail, their private conversations or their files.`
-      : `- You have no way to documents, files or messages here. Answer from what was said in the place${placeMemoryNote}, and from nothing else: never from what you remember about ${person}, their mail, their private conversations or their files.`,
+      ? `- Your only way to documents, files and messages is the tool ${SHARED_SOURCES_TOOL}. It gives you only what every person present may read. Answer from what it gives, from what was said in the place${placeMemoryNote}, and from nothing else about the organization and its people: never from what you remember about ${person}, their mail, their private conversations or their files.`
+      : `- You have no way to documents, files or messages here. Answer from what was said in the place${placeMemoryNote}, and from nothing else about the organization and its people: never from what you remember about ${person}, their mail, their private conversations or their files.`,
     `- When the tool says that something was left out, or you cannot answer from what you were given, say that you cannot answer that here. Never say what was left out, why, or who might not be allowed to read it, and never guess at it.`,
     `- Name no file, document or message that the tool did not give you.`,
   ].join("\n");

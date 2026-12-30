@@ -1,0 +1,13 @@
+[package]
+name = "ows-backdrop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# It needs nothing: the network is read and run here, so that a package grows by the 250 KB of the model alone.
+[dependencies]
+
+[dev-dependencies]
+image.workspace = true

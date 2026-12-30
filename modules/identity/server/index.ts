@@ -71,6 +71,7 @@ import { join } from "node:path";
 import { accountCapabilities, accountEvents, OWN_ACCOUNTS } from "@open-workspace/core/accounts";
 import { routes, SIGN_IN_ERROR } from "@open-workspace/core/api";
 import type { Principal, Session, SignInError, User } from "@open-workspace/core/api";
+import { desktopEvents } from "@open-workspace/core/desktop";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { browserEvents } from "@open-workspace/core/protection";
 import { scimEvents } from "@open-workspace/core/scim";
@@ -131,6 +132,8 @@ import {
 import { privateConversationWorkers } from "./chat-private-events.ts";
 import { recordPrivatePair } from "./chat-private-pairs.ts";
 import { privateRevisionWorker } from "./chat-private-revisions.ts";
+import { desktopReports } from "./desktop-report.ts";
+import { desktopSessions, desktopSettings } from "./desktop.ts";
 import { grantStore } from "./grant-store.ts";
 import { myAgentEvents, myAgents } from "./my-agents.ts";
 import { oidcProvider } from "./oidc.ts";
@@ -292,6 +295,7 @@ export function accountModule(installation?: InstallationSessions): ServerModule
           ...profileSettings,
           ...signInServiceSettings,
           ...sessionSettings,
+          ...desktopSettings,
           ...requirementSettings,
           ...passwordPolicySettings,
           ...transportSettings,
@@ -320,6 +324,7 @@ export function accountModule(installation?: InstallationSessions): ServerModule
         ...Object.values(scimEvents),
         ...Object.values(browserEvents),
         ...Object.values(sessionEvents),
+        ...Object.values(desktopEvents),
         ...Object.values(delegationEvents),
       ],
       privileges: [
@@ -575,6 +580,7 @@ export function accountModule(installation?: InstallationSessions): ServerModule
         mentionable: () => services.find(MENTIONABLE),
         authorization: () => services.find(AUTHORIZATION),
         scimDirectory: () => services.find(SCIM_DIRECTORY),
+        log: (message, details) => context.app.log.warn(details, message),
       });
       services.provide(IDENTITY, signIn.identity);
       services.provide(TASK_CREDENTIALS, signIn.taskCredentials);
@@ -1128,6 +1134,7 @@ export function accounts(
     mentionable?: () => Mentionable | undefined;
     authorization?: () => Authorization | undefined;
     scimDirectory?: () => ScimDirectory | undefined;
+    log?: (message: string, details: Record<string, unknown>) => void;
   } = {},
 ): {
   identity: Identity;
@@ -1329,6 +1336,8 @@ export function accounts(
       if (over === true) await repository.removeSession(sessionId(token));
       holder = undefined;
     }
+    // An organization that turned the desktop client off has nobody on it (DT1); the session itself stands elsewhere.
+    if (holder && (await desktop.shut(request, active && chosen(active, holder.workspace)?.id))) holder = undefined;
     // When it was last used, for the administrator who decides which session to end; written a few times an hour at most.
     if (holder && token && now - (holder.seenAt ?? 0) > SEEN_EVERY)
       await repository.touchSession(sessionId(token), now).catch(() => undefined);
@@ -1367,6 +1376,24 @@ export function accounts(
     if (holder && temporaryMember(holder.user)) return;
     return holder && (await selfKept?.setupSession(holder)) ? undefined : holder;
   }
+  /** The desktop client's way in, with a session made from the page's (DT1, desktop.ts). */
+  const desktop = desktopSessions({
+    repository,
+    memberships,
+    configuration: extra.configuration,
+    events: extra.events,
+    audit: extra.audit,
+    cookieName: sessionCookie,
+    secure,
+    sessionId,
+    holderOf: personOf,
+    pageOrigin: access.origin,
+    inside,
+    requireEncrypted,
+    owes: async (holder, organization) => Boolean(await owedBy(holder, Date.now(), organization)),
+    outlived,
+    trustedProxies: config.trustedProxies ?? [],
+  });
   const apps =
     extra.apps &&
     appsServer({
@@ -1758,6 +1785,8 @@ export function accounts(
               message: `An administrator of ${workspace.name} signed you out of it. Sign in again to work there.`,
             });
           }
+          if (await desktop.shut(request.raw, workspace.id))
+            return reply.code(403).send({ message: `${workspace.name} does not allow the desktop client.` });
           try {
             await requireEncrypted(workspace.id, request.raw);
           } catch (error) {
@@ -1913,6 +1942,7 @@ export function accounts(
         });
       }
 
+      desktop.serve(app);
       apps?.serve(app);
       selfKept?.serve(app);
       browserSide?.serve(app);
@@ -1948,6 +1978,8 @@ export function accounts(
                   events: extra.events,
                   adminPrivileges: extra.adminPrivileges,
                 }),
+                ...desktop.capabilities,
+                ...desktopReports({ events: extra.events, log: extra.log }),
                 ...transportCapabilityList(transport),
               ]),
         ],

@@ -15,6 +15,7 @@ import type {
   TranslationLanguages,
   TranslationStatus,
 } from "@open-workspace/core/translation";
+import { baseOf, detectLanguage } from "@open-workspace/intl/detect";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -31,7 +32,6 @@ import { TASKS } from "@open-workspace/server-core/tasks";
 import { TEXT_TRANSLATOR } from "@open-workspace/server-core/translation";
 import type { TextTranslator } from "@open-workspace/server-core/translation";
 import { automaticSettings, automaticTranslations } from "./automatic.ts";
-import { baseOf, detectLanguage } from "./detect.ts";
 import featuresTranslations from "./features.translations.ts";
 import { messageTranslator } from "./messages.ts";
 import { hasWords } from "./protect.ts";

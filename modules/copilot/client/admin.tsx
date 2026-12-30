@@ -1,5 +1,6 @@
 import type { AdminPage } from "@open-workspace/client-core/admin";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { DEVICE_RULE } from "@open-workspace/copilot-contracts";
 import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { platformSteps } from "@open-workspace/core/setup";
@@ -28,6 +29,19 @@ export const copilotPages: AdminPage[] = [
     privileges: { organization: [ids.copilotAgentsManage, ids.adminSettingsManage] },
     Page: lazy(() => import("./AdminAgents")),
     setup: [{ step: platformSteps.agent, Step: lazy(() => import("./SetupAgent")) }],
+  },
+  // Drawn among the assistant's settings, which an organization without a model reaches too: it is the one that needs a
+  // person's own program most (decision 0152).
+  {
+    id: "copilot.devices",
+    section: "apps",
+    name: "Agents on people’s computers",
+    messages: "copilot",
+    order: 48,
+    unlisted: true,
+    managedSettings: [DEVICE_RULE],
+    privileges: { organization: [ids.copilotAgentsManage, ids.adminSettingsManage] },
+    Page: lazy(() => import("./DeviceRulePanel").then((module) => ({ default: module.DeviceRulePanel }))),
   },
   {
     id: "copilot.setup",

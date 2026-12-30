@@ -2,6 +2,7 @@ import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { mentionRefSchema } from "@open-workspace/core/mention";
 import type { MentionRef } from "@open-workspace/core/mention";
+import { SENTENCE_ENDS } from "@open-workspace/core/resource-links";
 
 /*
  * A message's text and how it is shown (CHAT-010, CHAT-015). The text is kept as people type it, with the marks of
@@ -62,7 +63,7 @@ export const EVERYONE = "@all";
 /** The longest message, in characters: Google Chat's limit is 4,096 (support.google.com/chat/answer/7651360). */
 export const MESSAGE_LIMIT = 4096;
 
-const LINK = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}]/g;
+const LINK = new RegExp(`\\bhttps?:\\/\\/[^\\s<>"'\`${SENTENCE_ENDS}]+[^\\s<>"'\`.,;:!?)\\]}${SENTENCE_ENDS}]`, "g");
 
 /** The same Markdown destinations recognized by the link preview. Keep labels on a single line. */
 export function namedLinks(text: string) {
@@ -295,9 +296,11 @@ function inlineText(nodes: Inline[]): string {
 
 /** The text without its marks, on one line: for a conversation's last message in a list, or a notification. */
 export function snippet(text: string, length = 140): string {
-  const source = tags.some(([, tag]) => text.includes(tag.open)) ? inlineText(inline(text, 0, [], false)) : text;
+  const read = text.includes("](") || tags.some(([, tag]) => text.includes(tag.open));
+  const source = read ? inlineText(inline(text, 0, [], false)) : text;
   const plain = source
     .replace(/```/g, "")
+    .replace(/(^|\s)\*\*(\S(?:.*?\S)?)\*\*(?=\s|$|[.,;:!?])/g, "$1$2")
     .replace(/(^|\s)[*_~`](\S(?:.*?\S)?)[*_~`](?=\s|$|[.,;:!?])/g, "$1$2")
     .replace(/\s+/g, " ")
     .trim();

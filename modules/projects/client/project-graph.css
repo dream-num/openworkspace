@@ -490,6 +490,8 @@
 }
 .pg-large {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   isolation: isolate;
@@ -501,11 +503,16 @@
   height: 100%;
   position: relative;
 }
+.pg-large .react-sigma {
+  flex: 1;
+  min-height: 0;
+}
 .pg-large .sigma-container {
   overflow: hidden;
   touch-action: none;
 }
 .pg-large > p {
+  flex: 1;
   padding: 18px;
 }
 .pg-large .pg-camera {
@@ -521,9 +528,11 @@
 .pg-large .pg-camera button {
   padding: 8px;
 }
+/* One line of it lies in the margin of the map. Any more take their room from the map, so that they hide nothing. */
 .pg-legend {
-  position: absolute;
-  inset: auto 14px 10px;
+  position: relative;
+  flex: none;
+  margin: -36px 14px 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 15px;

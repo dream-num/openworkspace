@@ -121,6 +121,37 @@ test("empty decoded XML is a provider failure", async () => {
   }
 });
 
+test("a language model's answer is read in a fence, without its object and with its only segment given apart, and quickly in a call", async () => {
+  const asked: unknown[] = [];
+  const answers = [
+    '```json\n{"translations": ["Two are fixed."]}\n```',
+    '{"translations": ["Two are fixed,", "one is open."]}',
+    '["Three are fixed."]',
+    '{"translations": ["One", "Two"]}',
+  ];
+  const provider = {
+    async generate(_model: string, request: unknown) {
+      asked.push(request);
+      return { text: answers.shift()!, usage: {} };
+    },
+  } as unknown as Provider;
+  const translate = (texts: string[], quick?: boolean) =>
+    translateWith(
+      { address: "http://127.0.0.1", family: "openai" },
+      provider,
+      "m",
+      { texts, use: "u", to: "en" },
+      new AbortController().signal,
+      quick,
+    );
+  assert.deepEqual((await translate(["a"], true)).texts, ["Two are fixed."]);
+  assert.equal((asked[0] as { preferLowLatency?: boolean }).preferLowLatency, true);
+  assert.deepEqual((await translate(["a"])).texts, ["Two are fixed, one is open."]);
+  assert.equal("preferLowLatency" in (asked[1] as object), false);
+  assert.deepEqual((await translate(["a"])).texts, ["Three are fixed."]);
+  await assert.rejects(translate(["a", "b", "c"]), /incomplete translation/u);
+});
+
 test("DeepL uses its protocol language codes while preserving regional English, Portuguese and Chinese scripts", () => {
   assert.deepEqual(
     ["fr-FR", "ja-JP", "en-GB", "en-US", "pt-PT", "pt-BR", "zh-CN", "zh-HK", "zh-TW", "zh-Hans-HK", "zh-Hant-CN"].map(

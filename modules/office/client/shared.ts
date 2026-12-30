@@ -4,6 +4,7 @@ import { localeNames, nounParams, translate, translateText } from "@open-workspa
 import { interfaceLocales } from "@open-workspace/client-core/localization";
 import { can } from "@open-workspace/client-core/model";
 import type { Kind } from "@open-workspace/client-core/model";
+import { behindClient } from "@open-workspace/client-core/server";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { sharingHere } from "@open-workspace/client-core/storage";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
@@ -141,6 +142,7 @@ function productMenuIcon(kind: Kind): ComponentType<{ size?: number }> {
   let icon = productMenuIcons.get(kind);
   if (!icon) {
     icon = ({ size = 18 }) => createElement(ProductIcon, { kind, size, menu: true });
+    icon.displayName = `kind:${kind}`;
     productMenuIcons.set(kind, icon);
   }
   return icon;
@@ -181,6 +183,7 @@ export function fileMenu<S extends EditorSession>({
   move: includeMove = true,
   history: includeHistory = true,
 }: FileMenuOptions<S>): MenuGroup<Context<S>> {
+  if (import.meta.env?.MODE === "local-preview") return { id: "file", label: "File", entries: [] };
   const own = kindById(kind);
   const ownLabel = own?.label ?? kind;
   const tail: MenuEntry<Context<S>>[] = [
@@ -302,7 +305,7 @@ export function fileMenu<S extends EditorSession>({
         id: "file.offline",
         label: "Make available offline",
         checked: ({ file, server }) => (!server ? true : Boolean(file && isFileOffline(file.id, file.protected))),
-        blocked: ({ file, server }) => (!server ? "local" : file?.protected ? "access" : false),
+        blocked: ({ file, server }) => (!server ? "local" : file?.protected ? "access" : behindClient ? "kept" : false),
         run: ({ file }) => {
           if (file) toggleFileOffline(file.id, file.protected);
         },

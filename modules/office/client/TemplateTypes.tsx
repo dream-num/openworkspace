@@ -7,7 +7,7 @@ import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentP
 import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Archive, Layers, Pencil, Plus, RotateCcw, X } from "@open-workspace/client-core/ui/icons";
+import { Archive, Layers, Pencil, Plus, Undo2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { defaultCategoryPosition, STARTER_KINDS } from "@open-workspace/core/document-management";
 import type {
@@ -258,7 +258,7 @@ function CategoryBrowser({
                 <Button variant="outlined" size="sm" icon={Pencil} onClick={() => open("edit")}>
                   {t("office.admin.library.edit")}
                 </Button>
-                <Button size="sm" icon={retired ? RotateCcw : Archive} onClick={() => open("toggle")}>
+                <Button size="sm" icon={retired ? Undo2 : Archive} onClick={() => open("toggle")}>
                   {t(retired ? "office.admin.library.restore" : "office.admin.library.retire")}
                 </Button>
               </div>

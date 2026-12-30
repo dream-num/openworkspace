@@ -456,17 +456,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(acted.find((e) => e.data.action === "remove")?.data.agent, ws.mochi.id);
     assert.equal(acted.find((e) => e.data.action === "remove")?.data.onBehalfOf, "ada");
 
-    // Locking the call (`rtc.call.update`) also asks Ada first by default.
+    // Locking the call (`rtc.call.update`) also asks Ada first by default. A turn of the agent's names each of its
+    // calls, and is over when Ada says yes.
     const lockReqId = await ws.expectConfirmation(
-      ws.registry().execute("rtc.call.update", { call, locked: true }, agent),
+      ws
+        .registry()
+        .execute("rtc.call.update", { call, locked: true }, { ...agent, idempotencyKey: "copilot.run:one:call-1" }),
       "rtc.call.update asks host first",
     );
+    const lockAgain = await ws.expectConfirmation(
+      ws
+        .registry()
+        .execute("rtc.call.update", { call, locked: true }, { ...agent, idempotencyKey: "copilot.run:two:call-1" }),
+      "a later turn asks for the same",
+    );
+    assert.equal(lockAgain, lockReqId, "what waits already is not asked twice");
     await ws.http("workspace.request.decide", { id: lockReqId, decision: "approve" }, "ada");
     await ws.eventually(
       () => ws.http<CallSnapshot>("rtc.call.get", { call }, "ada"),
       (snap) => snap.call.policy.locked === true,
       "call locked after Ada approves",
     );
+    const asked = await ws.http<AppointmentView>("meet.agent.get", { call }, "ada");
+    assert.equal(asked.pending, undefined, "Ada is not asked a second time for what was approved");
 
     // Host updates appointment to allow removal without asking (`free`).
     const lists = {

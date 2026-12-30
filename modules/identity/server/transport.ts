@@ -9,7 +9,12 @@ import {
 import type { TransportPosture } from "@open-workspace/core/transport";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { parseTrustedProxies, principalTransport, requestTransport } from "@open-workspace/server-core/transport";
+import {
+  clientIpAddress,
+  parseTrustedProxies,
+  principalTransport,
+  requestTransport,
+} from "@open-workspace/server-core/transport";
 import type { RequestTransport, TransportRequest, WithTransport } from "@open-workspace/server-core/transport";
 
 /*
@@ -45,7 +50,10 @@ export function createTransportPolicy(
 ): TransportPolicy {
   const isTrusted = parseTrustedProxies(trustedProxies);
   const proxies = [...trustedProxies];
-  const of = (request: TransportRequest | undefined) => requestTransport(request, isTrusted);
+  const of = (request: TransportRequest | undefined): RequestTransport => ({
+    ...requestTransport(request, isTrusted),
+    ...(request ? { from: clientIpAddress(request, isTrusted) } : {}),
+  });
   async function required(workspace: string): Promise<boolean> {
     if (!configuration) return false;
     try {
@@ -81,8 +89,11 @@ export function transportCapabilityList(policy: TransportPolicy): Capability[] {
           );
         }
         const required = await policy.required(context.workspace);
-        const currentRequest = (context as WithTransport)[principalTransport] ?? { encrypted: false, via: "none" };
-        return { required, currentRequest, trustedProxies: [...policy.trustedProxies] };
+        const { encrypted, via } = (context as WithTransport)[principalTransport] ?? {
+          encrypted: false,
+          via: "none" as const,
+        };
+        return { required, currentRequest: { encrypted, via }, trustedProxies: [...policy.trustedProxies] };
       },
     },
   ];

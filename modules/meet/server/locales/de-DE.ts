@@ -28,4 +28,14 @@ export default {
   "meet.notify.waitingGuest":
     "{name} wartet auf Einlass in die Besprechung. Prüfen Sie die Einlassanfrage von {agent}.",
   "meet.speech.introduction": "Ich bin {name}, die KI-Assistenz von {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (fällig: {due})} other {}}",
+  "meet.assist.noOwner": "Zuständigkeit offen",
+  "meet.assist.found": "Dazu gibt es in der Besprechung:",
+  "meet.assist.said": "Zuletzt gesagt:",
+  "meet.assist.files": "Dateien dieser Besprechung:",
+  "meet.assist.empty": "In dieser Besprechung wurde noch nichts gesagt oder geschrieben.",
+  "meet.assist.noActions": "Bisher hat in dieser Besprechung niemand eine Aufgabe übernommen.",
+  "meet.assist.noQuestions": "Bisher gibt es in dieser Besprechung keine offenen Fragen.",
+  "meet.assist.unknown":
+    "Weder das Gesagte noch die Nachrichten oder die Dateien, die Sie öffnen können, beantworten das.",
 };

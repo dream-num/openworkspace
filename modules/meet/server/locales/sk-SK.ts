@@ -26,4 +26,13 @@ export default {
   "meet.notify.minutesReview": "Zápisnica zo stretnutia „{title}“ je pripravená na kontrolu pred zverejnením",
   "meet.notify.waitingGuest": "{name} čaká na vstup na stretnutie. Skontrolujte žiadosť o prijatie od agenta {agent}.",
   "meet.speech.introduction": "Volám sa {name} a som asistent AI používateľa {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (termín: {due})} other {}}",
+  "meet.assist.noOwner": "zodpovedná osoba sa ešte určí",
+  "meet.assist.found": "Čo je o tom v stretnutí:",
+  "meet.assist.said": "Naposledy zaznelo:",
+  "meet.assist.files": "Súbory tohto stretnutia:",
+  "meet.assist.empty": "Na tomto stretnutí ešte nikto nič nepovedal ani nenapísal.",
+  "meet.assist.noActions": "Zatiaľ si na tomto stretnutí nikto nevzal žiadnu úlohu.",
+  "meet.assist.noQuestions": "Zatiaľ na tomto stretnutí nie sú otvorené otázky.",
+  "meet.assist.unknown": "Neodpovedá na to nič z toho, čo zaznelo, ani správy, ani súbory, ktoré môžete otvoriť.",
 };

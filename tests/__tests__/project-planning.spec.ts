@@ -291,12 +291,13 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await busy.uncheck();
   await expect(busy.locator("..").locator("svg")).toBeHidden();
   await dialog.locator(".pt-owner > div > button").click();
-  const owners = dialog.locator(".pt-owner-list");
+  const owners = page.locator(".pw-assignees");
+  await expect(owners.getByRole("combobox")).toBeFocused();
   await expect(owners.locator(".pc-popup")).toHaveCount(0);
   await owners.locator(".pc-trigger").first().hover();
   await expect(owners.locator(".pc-popup")).toBeInViewport();
   await page.keyboard.press("Escape");
-  await owners.locator("div > button[aria-pressed]").first().click();
+  await owners.getByRole("option").first().click();
   await expect(owners).toBeHidden();
   await expect(dialog.getByLabel("Task name")).toHaveValue("Prepare launch materials");
   await expect(dialog.getByLabel("Start date", { exact: true })).toHaveValue(from);

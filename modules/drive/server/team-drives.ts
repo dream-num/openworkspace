@@ -30,14 +30,19 @@ import type {
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Caller } from "@open-workspace/server-core/documents";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import { resolveEffectiveDriveRole } from "./access.ts";
 import type { Announce } from "./documents.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type { FilesRepository, StoredTeamDrive } from "./repository.ts";
 import { DRIVE_GOVERNANCE } from "./requests.ts";
+
+const texts = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 interface TeamDriveOptions {
   repository: FilesRepository;
@@ -433,15 +438,19 @@ export function teamDriveCapabilities({
     const normalized = normalizeTeamDriveGovernance(mergedRaw);
 
     if (memberships?.departmentExists) {
-      const departmentIds = new Set<string>();
-      if (normalized.ownerDepartmentId) departmentIds.add(normalized.ownerDepartmentId);
-      for (const deptId of normalized.defaultDepartmentIds) departmentIds.add(deptId);
-      if (normalized.accessApproval.departmentId) departmentIds.add(normalized.accessApproval.departmentId);
-      if (normalized.publishApproval.departmentId) departmentIds.add(normalized.publishApproval.departmentId);
-      for (const deptId of departmentIds) {
-        if (!(await memberships.departmentExists(context.workspace, deptId))) {
-          throw new WorkspaceError("invalid_input", `Department "${deptId}" does not exist in this organization.`);
-        }
+      // An archived department has no name left to give, so the refusal says where it was chosen.
+      const chosen: [place: string, id: string | null | undefined][] = [
+        ["owner", normalized.ownerDepartmentId],
+        ...normalized.defaultDepartmentIds.map((id): [string, string] => ["audience", id]),
+        ["access", normalized.accessApproval.departmentId],
+        ["publishing", normalized.publishApproval.departmentId],
+      ];
+      for (const [place, id] of chosen) {
+        if (id && !(await memberships.departmentExists(context.workspace, id)))
+          throw new WorkspaceError(
+            "invalid_input",
+            (await texts(context))("drive.governance.departmentGone", { place }),
+          );
       }
     }
 

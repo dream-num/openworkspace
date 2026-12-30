@@ -2,7 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { ArrowRight, ListChecks, Mail } from "@open-workspace/client-core/ui/icons";
+import { ExternalLink, ListChecks, Mail } from "@open-workspace/client-core/ui/icons";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentNotice } from "@open-workspace/copilot-contracts";
@@ -68,7 +68,7 @@ export function Followup({ notice, mail }: { notice: string; mail: NonNullable<A
         </Button>
         {mail.recipients.length > 0 &&
           (request ? (
-            <Button variant="filled" icon={ArrowRight} href={requestPage(request)}>
+            <Button variant="filled" icon={ExternalLink} href={requestPage(request)}>
               {t("copilot.work.openRequest")}
             </Button>
           ) : (

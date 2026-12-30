@@ -11,7 +11,10 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Prześlij plik",
+  "drive.nearby.off": "Twoja organizacja nie zezwala na pobieranie plików z pobliskich komputerów.",
   "drive.approvals.completed":
     "{outcome, select, approved {Zatwierdzono plik} declined {Odrzucono plik} other {Zakończono sprawdzanie pliku}}: {name} (wersja {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {Dział będący właścicielem tego dysku} audience {Dział, dla którego ten dysk jest otwarty,} access {Dział, który zatwierdza dostęp,} other {Dział, który zatwierdza publikację,}} nie jest już aktywny. Wybierz inny dział.",
   "drive.approvals.categoryUnavailable": "Kategorie biznesowe są niedostępne. Usuń kategorię i spróbuj ponownie.",
 };

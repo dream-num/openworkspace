@@ -1028,8 +1028,15 @@ test("list groups save multiple levels and distinguish equal values under differ
   const action = (name: string) => menu.getByRole("button", { name, exact: true });
   await trigger.click();
   await action("Priority").click();
-  await expect(menu).toContainText("Add subgroup");
+  await expect(menu.locator(".pw-group-choice")).toHaveCount(0);
+  await action("Add subgroup").click();
   await action("Stage").click();
+  await action("Change grouping field for Priority").click();
+  await expect(action("Stage")).toHaveCount(0);
+  await action("Assignee").click();
+  await expect(levels).toHaveText(["Assignee", "Stage"]);
+  await action("Change grouping field for Assignee").click();
+  await action("Priority").click();
   await expect(levels).toHaveText(["Priority", "Stage"]);
   await expect(trigger.locator("b")).toHaveText("2");
   await expect(page.locator(".pw-tools")).not.toContainText("Add subgroup");
@@ -1057,6 +1064,7 @@ test("list groups save multiple levels and distinguish equal values under differ
   await expect(rows).toHaveCount(4);
   await planned.first().click();
   await trigger.press("Enter");
+  await action("Add subgroup").press("Enter");
   await action("Status").press("Enter");
   await expect(levels).toHaveText(["Priority", "Stage", "Status"]);
   await page.keyboard.press("Escape");
@@ -1124,6 +1132,7 @@ test("the grouping menu searches long field lists without losing the selected le
   await search.fill("CHECK 12");
   await expect(menu.locator(".pw-group-choice")).toHaveText([fields[11].name]);
   await menu.locator(".pw-group-choice").press("Enter");
+  await menu.getByRole("button", { name: "Add subgroup" }).click();
   await expect(search).toHaveValue("");
   await search.fill("check 12");
   await expect(menu.locator(".pw-group-choice")).toHaveCount(0);
@@ -1232,6 +1241,7 @@ test("a group entry inherits its parent and cycle, then moves to the next cycle 
         await expectContrast(trigger.locator("b"));
         await trigger.click();
         await expect(grouping).toBeInViewport({ ratio: 0.99 });
+        await grouping.locator(".pw-add-group").click();
         const choice = grouping.getByRole("button", { name: "\u9636\u6bb5", exact: true });
         await choice.hover();
         await expectContrast(choice);

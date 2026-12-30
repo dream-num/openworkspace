@@ -15,7 +15,7 @@ import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { BITEMPORAL_KNOWLEDGE_PORT, PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
-import { LOCALIZATION, moduleMessages } from "@open-workspace/server-core/localization";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
@@ -98,7 +98,6 @@ export const projects: ServerModule = {
     requires: [PROJECT_RECORDS_REPOSITORY, EVENTS, PROJECT_MATERIALS, BLOB_STORAGE],
     provides: [PROJECT_IDENTITY_PORT],
     optional: [
-      LOCALIZATION,
       CONFIGURATION,
       PROJECT_GOVERNANCE_REPOSITORY,
       PROJECT_POLICIES_REPOSITORY,
@@ -498,7 +497,6 @@ export const projects: ServerModule = {
       now: server.now,
     });
     const goalWatchService = createGoalWatchService({
-      localization: services.find(LOCALIZATION),
       tasks: services.find(TASKS),
       notifications,
       enabled: isOn,

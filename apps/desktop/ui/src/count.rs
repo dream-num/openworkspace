@@ -1,0 +1,89 @@
+//! How many things wait for the person in an app that they have not opened since the client started, for its number on
+//! the rail. An open app counts for itself ([`crate::Page::waiting`]). One that shows a number says here, once, in its
+//! `entry`, how the workspace is asked for it.
+
+use crate::{Answer, Calls, Workspace};
+use gpui::{Context, Subscription};
+use ows_client::Api;
+use std::{
+    collections::BTreeMap,
+    sync::{Mutex, PoisonError},
+};
+
+#[derive(Clone, Copy)]
+pub struct Count {
+    pub app: &'static str,
+    pub ask: fn(&Api) -> Answer<usize>,
+    /// The beginnings of the kinds of the events that change it.
+    pub changes: &'static [&'static str],
+}
+static COUNTS: Mutex<Vec<Count>> = Mutex::new(Vec::new());
+
+/// Has an app counted before it is opened.
+pub fn count(app: Count) {
+    let mut all = COUNTS.lock().unwrap_or_else(PoisonError::into_inner);
+    if all.iter().all(|known| known.app != app.app) {
+        all.push(app);
+    }
+}
+
+/// The numbers of the apps, as the workspace counts them.
+pub struct Counts {
+    known: BTreeMap<&'static str, usize>,
+    /// The apps that do not count for themselves yet.
+    follows: BTreeMap<&'static str, Subscription>,
+}
+
+impl Counts {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let all = COUNTS.lock().unwrap_or_else(PoisonError::into_inner);
+        let all = all.iter().filter(|one| Workspace::of(cx).has(one.app));
+        let all: Vec<_> = all.copied().collect();
+        let mut this = Self {
+            known: BTreeMap::new(),
+            follows: BTreeMap::new(),
+        };
+        for one in all {
+            this.ask(one, cx);
+            let again = move |this: &mut Self, cx: &mut Context<Self>| this.ask(one, cx);
+            this.follows.insert(one.app, cx.follow(one.changes, again));
+        }
+        this
+    }
+    fn ask(&mut self, one: Count, cx: &mut Context<Self>) {
+        cx.work(
+            move |api| (one.ask)(&api),
+            move |this, count, _| {
+                if let Ok(count) = count {
+                    this.known.insert(one.app, count);
+                }
+            },
+        );
+    }
+
+    /// The number of an app. `own` is what its page says, once it has read what it counts.
+    pub fn of(&self, app: &str, own: Option<usize>) -> usize {
+        own.or_else(|| self.known.get(app).copied()).unwrap_or(0)
+    }
+    /// Its page follows the news from here on.
+    pub fn is_open(&mut self, app: &str) {
+        self.follows.remove(app);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_page_counts_for_itself_once_it_has_read_what_it_counts() {
+        let counts = Counts {
+            known: [("chat", 20)].into(),
+            follows: BTreeMap::new(),
+        };
+        // It is not open, or it was opened just now.
+        assert_eq!(counts.of("chat", None), 20);
+        assert_eq!(counts.of("chat", Some(0)), 0);
+        assert_eq!(counts.of("mail", None), 0);
+    }
+}

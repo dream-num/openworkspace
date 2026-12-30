@@ -293,6 +293,7 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
     await step("FileApprovals", async () => {
       await open("drive");
       await button("Actions for Review schedule").click();
+      await menu("Information & approvals").hover();
       await menu("Request approval").click();
       await dialog.locator(".dr-approval-picker select").first().selectOption("group");
       await dialog.getByLabel("Select group").selectOption(group.id);

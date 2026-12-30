@@ -11,6 +11,8 @@ import type {
   StoredActivity,
   StoredAgent,
   StoredDailyBriefing,
+  StoredDevice,
+  StoredDeviceTask,
   StoredFailure,
   StoredGem,
   StoredInboxItem,
@@ -286,6 +288,51 @@ const reconcileAgentNames = `
     AND account.id = profile.id AND account.name <> profile.name;
 `;
 
+/** The agent programs on people's computers, in the order a move copies them (schema/index.ts). */
+export const copilotDeviceTables = ["copilot_devices", "copilot_device_tasks", "copilot_device_messages"] as const;
+
+/*
+ * The agent programs people connected on their own computers (decision 0152), the turns that go to one, and what the
+ * server and the computer tell each other over a turn, so that either may be in another process. When a computer was
+ * last seen and when a turn last heard of it are columns: they change all the time and the rest does not.
+ */
+const deviceTables = (big: string) => `
+  CREATE TABLE copilot_devices (
+    workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+    id TEXT NOT NULL,
+    person_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    created_at ${big} NOT NULL,
+    seen_at ${big},
+    body TEXT NOT NULL,
+    PRIMARY KEY (workspace_id, id)
+  );
+  CREATE INDEX copilot_devices_person ON copilot_devices (workspace_id, person_id, created_at);
+  CREATE TABLE copilot_device_tasks (
+    workspace_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    state TEXT NOT NULL,
+    attempt TEXT,
+    created_at ${big} NOT NULL,
+    contact_at ${big} NOT NULL,
+    ended_at ${big},
+    body TEXT NOT NULL,
+    PRIMARY KEY (workspace_id, id),
+    FOREIGN KEY (workspace_id, device_id) REFERENCES copilot_devices (workspace_id, id) ON DELETE CASCADE
+  );
+  CREATE INDEX copilot_device_tasks_waiting ON copilot_device_tasks (workspace_id, device_id, state, created_at);
+  CREATE TABLE copilot_device_messages (
+    workspace_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    side TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (workspace_id, task_id, side, seq),
+    FOREIGN KEY (workspace_id, task_id) REFERENCES copilot_device_tasks (workspace_id, id) ON DELETE CASCADE
+  );
+`;
+
 export const copilotMigrations: Migration[] = [
   {
     id: 300,
@@ -357,6 +404,18 @@ export const copilotMigrations: Migration[] = [
     postgres: "DROP TABLE copilot_proposals;",
     // It drops the table, which this release no longer reads.
     removes: { since: "0.1.0" },
+  },
+  {
+    id: 890,
+    name: "agent programs on people's own computers and the turns they answer",
+    sqlite: deviceTables("INTEGER"),
+    postgres: deviceTables("BIGINT"),
+  },
+  {
+    id: 892,
+    name: "the turns that one provider answered for a person",
+    sqlite: "CREATE INDEX copilot_runs_provider ON copilot_runs (workspace_id, user_id, provider, started_at);",
+    postgres: "CREATE INDEX copilot_runs_provider ON copilot_runs (workspace_id, user_id, provider, started_at);",
   },
   {
     id: 405,
@@ -555,6 +614,25 @@ export const placeMemoryRow = (row: PlaceMemoryRow): StoredPlaceMemory => ({
 });
 
 const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
+
+export interface DeviceRow {
+  seen_at: number | string | null;
+  body: string;
+}
+export const deviceBody = ({ seenAt: _seen, ...entry }: StoredDevice) => JSON.stringify(entry);
+export const deviceRow = (row: DeviceRow): StoredDevice => ({
+  ...(JSON.parse(row.body) as StoredDevice),
+  ...(row.seen_at !== null ? { seenAt: Number(row.seen_at) } : {}),
+});
+export interface DeviceTaskRow {
+  contact_at: number | string;
+  body: string;
+}
+export const deviceTaskBody = ({ contactAt: _contact, ...entry }: StoredDeviceTask) => JSON.stringify(entry);
+export const deviceTaskRow = (row: DeviceTaskRow): StoredDeviceTask => ({
+  ...(JSON.parse(row.body) as StoredDeviceTask),
+  contactAt: Number(row.contact_at),
+});
 
 export interface SessionRow {
   workspace_id: string;

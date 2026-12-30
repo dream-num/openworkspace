@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
 import type { TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { writeOggOpus } from "@open-workspace/core/ogg-opus";
+import { VOICE_LIMITS } from "@open-workspace/core/voice";
+import { detectLanguage } from "@open-workspace/intl/detect";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
 import type { CallHearing, CallHearingSession, Heard } from "@open-workspace/server-core/call-agents";
 import type { ModelService, TranscriptStream } from "@open-workspace/server-core/models";
@@ -83,10 +86,14 @@ interface Utterance {
   /** The PCM of an utterance streamed. */
   stream?: ReturnType<typeof pieces>;
   reading?: Promise<void>;
+  /** What was streamed so far, and whether anything final was made of it. */
+  heard?: Uint8Array[];
+  told?: boolean;
   rawPcm?: boolean;
   lease?: AbortSignal;
   pcm?: Uint8Array[];
   ended?: boolean;
+  onEnd?: () => void;
 }
 
 /** Keeps final captions in the host's live transcript while the hosting agent takes notes (AGH-114). */
@@ -138,6 +145,13 @@ export function liveRecognition(
       const live = questions || interpret;
       await session.hearIn(how.streams || live ? "pcm16" : "opus");
       const speaking = new Map<string, Utterance>();
+      // A name in another language than the rest of a sentence is lost unless the model was told of it.
+      let hints: string[] = [];
+      const learnNames = async () => {
+        const names = (await session.names?.().catch(() => undefined)) ?? hints;
+        hints = names.slice(0, VOICE_LIMITS.hints);
+      };
+      await learnNames();
       const pending = new Set<Promise<void>>();
       const show = async (caption: Caption, track: string, pcm?: Uint8Array, lease?: AbortSignal) => {
         try {
@@ -180,6 +194,7 @@ export function liveRecognition(
             use: LIVE_USE,
             priority: "interactive",
             signal,
+            hints,
             audio: {
               bytes,
               mediaType: pcm ? "audio/L16" : "audio/ogg",
@@ -193,6 +208,7 @@ export function liveRecognition(
           context,
         );
         const text = result.text.trim();
+        const language = result.language ?? detectLanguage(text);
         if (text)
           await show(
             {
@@ -202,7 +218,7 @@ export function liveRecognition(
               final: true,
               startAt: utterance.startAt,
               endAt: now(),
-              ...(result.language ? { language: result.language } : {}),
+              ...(language ? { language } : {}),
             },
             utterance.track,
             utterance.lease && !utterance.lease.aborted ? pcm : undefined,
@@ -210,10 +226,11 @@ export function liveRecognition(
           );
       }
       /** Recognizes an utterance as it streams: partial captions of each segment, then final ones. */
-      async function streamed(utterance: Utterance, stream: TranscriptStream) {
+      async function streamed(utterance: Utterance, stream: TranscriptStream, attempt: AbortSignal) {
         const shown = new Map<number, { text: string; final: boolean }>();
         let final: Caption | undefined;
         for await (const piece of stream.text) {
+          attempt.throwIfAborted();
           const segment = piece.segment ?? 0,
             text = piece.text.trim();
           const last = shown.get(segment);
@@ -223,10 +240,12 @@ export function liveRecognition(
           // A final segment may cover only part of the microphone turn. Confirm it is the only
           // segment before attaching audio. Otherwise publish ordinary text captions throughout.
           if (final) {
+            utterance.told = true;
             await show(final, utterance.track);
             final = undefined;
             utterance.pcm = undefined;
           }
+          const language = piece.final ? detectLanguage(text) : undefined;
           const caption = {
             id: `${utterance.id}-${segment}`,
             participant: utterance.participant,
@@ -234,21 +253,28 @@ export function liveRecognition(
             final: piece.final,
             startAt: utterance.startAt,
             ...(piece.final ? { endAt: now() } : {}),
+            ...(language ? { language } : {}),
           };
           if (piece.final && utterance.ended && segment === 0 && shown.size === 1 && utterance.pcm) final = caption;
           else {
-            if (piece.final) utterance.pcm = undefined;
+            if (piece.final) {
+              utterance.pcm = undefined;
+              utterance.told = true;
+            }
             await show(caption, utterance.track);
           }
         }
         await stream.done;
-        if (final)
+        attempt.throwIfAborted();
+        if (final) {
+          utterance.told = true;
           await show(
             final,
             utterance.track,
             utterance.pcm && !utterance.lease?.aborted ? Buffer.concat(utterance.pcm) : undefined,
             utterance.lease,
           );
+        }
       }
       function begin(heard: Extract<Heard, { type: "audio" }>): Utterance {
         const utterance: Utterance = {
@@ -259,6 +285,7 @@ export function liveRecognition(
           packets: [],
         };
         speaking.set(heard.track, utterance);
+        void learnNames();
         if (heard.format === "pcm16" && live) {
           utterance.rawPcm = true;
           utterance.lease = session.liveVoice?.();
@@ -266,10 +293,36 @@ export function liveRecognition(
         }
         if (heard.format === "pcm16" && (how.streams || !live)) {
           const stream = pieces();
-          utterance.stream = stream;
-          utterance.reading = models
-            .streamTranscribe({ use: LIVE_USE, format: PCM, audio: stream.read(), signal }, context)
-            .then((text) => streamed(utterance, text))
+          const read = (audio: ReturnType<typeof pieces>, attempt: AbortSignal) => {
+            utterance.stream = audio;
+            return models
+              .streamTranscribe({ use: LIVE_USE, format: PCM, audio: audio.read(), hints, signal: attempt }, context)
+              .then((text) => streamed(utterance, text, attempt));
+          };
+          utterance.heard = [];
+          // A connection can stay open without returning a final. Count from the end of speech, never
+          // from the start of a long sentence. Reuse the disconnect retry and fence out late provider events.
+          const first = new AbortController();
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          utterance.onEnd = () => {
+            if (!utterance.told)
+              timer = setTimeout(() => {
+                if (!utterance.told) first.abort();
+              }, CALL_AGENT_BOUNDS.captionFinalMs);
+          };
+          utterance.reading = read(stream, AbortSignal.any([signal, first.signal]))
+            .finally(() => {
+              clearTimeout(timer);
+              utterance.onEnd = undefined;
+            })
+            .catch((error) => {
+              if (signal.aborted || utterance.told) throw error;
+              // The provider hung up in the middle. Nobody says it twice: it is read again from its beginning.
+              const again = pieces();
+              for (const payload of utterance.heard ?? []) again.push(payload);
+              if (utterance.ended) again.end();
+              return read(again, signal);
+            })
             .catch((error) => {
               if (!signal.aborted) log(error, "Recognizing an utterance failed");
             });
@@ -281,6 +334,7 @@ export function liveRecognition(
         if (!utterance) return;
         speaking.delete(track);
         utterance.ended = true;
+        utterance.onEnd?.();
         const work = utterance.stream
           ? (utterance.stream.end(), utterance.reading!)
           : whole(utterance).catch((error) => {
@@ -296,6 +350,7 @@ export function liveRecognition(
           if (utterance.stream) {
             if (utterance.lease?.aborted) utterance.pcm = undefined;
             utterance.pcm?.push(heard.payload.slice());
+            utterance.heard?.push(heard.payload.slice());
             utterance.stream.push(heard.payload);
           } else utterance.packets.push(heard.payload.slice());
           if (now() - utterance.startAt >= UTTERANCE_MAX_MS) end(heard.track);

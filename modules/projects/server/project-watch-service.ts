@@ -11,21 +11,15 @@ import {
 import type { GoalWatch, GoalWatchKind, GoalWatchStatus, ProjectRecord } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Events } from "@open-workspace/server-core/events";
-import { moduleMessages } from "@open-workspace/server-core/localization";
-import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
 import { materializeGoalWatch } from "./project-repository.ts";
 import type { ProjectsRepository, StoredGoalWatch } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 
-const watchMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
-
 export interface GoalWatchServiceOptions {
-  localization?: LocalizationService;
   goalsRepository: ProjectsRepository;
   goalsService: ProjectsService;
   advisorService: GoalAdvisorService;
@@ -219,17 +213,14 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     };
     await goalsRepository.updateWatch(updated);
 
-    const localization = await options.localization
-      ?.resolve({ workspace: watch.workspaceId, user: watch.createdBy })
-      .catch(() => undefined);
-    const t = await watchMessages({ localization });
+    // Kept in English like every rule's finding, and told in each reader's own language.
     await advisorService
       .recordAdvisorFinding(systemContext(watch.workspaceId), {
         projectId: watch.projectId,
         kind: "watch_triggered",
         severity: "high",
-        title: t("projects.watch.due"),
-        summary: t("projects.watch.summary"),
+        title: english["projects.watch.due"],
+        summary: english["projects.watch.summary"],
         sourcePath: "rule",
       })
       .catch(() => undefined);

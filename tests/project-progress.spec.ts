@@ -350,6 +350,7 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
   await expect(entries.first()).toBeVisible();
   expect(await entries.count()).toBeLessThan(50);
   await groupButton.click();
+  await grouping.getByRole("button", { name: "Add subgroup" }).click();
   await grouping.getByRole("button", { name: "Priority", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(group).toHaveCount(2);

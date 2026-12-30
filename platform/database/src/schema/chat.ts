@@ -834,6 +834,8 @@ const conversationOwners = `
   ) WHERE c.kind IN ('space', 'group') AND c.deleted_at IS NULL;
 `;
 
+const messageSecretary = "ALTER TABLE chat_messages ADD COLUMN secretary TEXT;";
+
 export const chatMigrations: Migration[] = [
   {
     id: 873,
@@ -1013,6 +1015,12 @@ export const chatMigrations: Migration[] = [
   { id: 857, name: "chat: active huddle on a conversation", sqlite: chatHuddle, postgres: chatHuddle },
   { id: 859, name: "chat: source-aware group membership in spaces", sqlite: spaceGroups, postgres: spaceGroups },
   {
+    id: 891,
+    name: "chat: where a mentioned assistant stands with a message",
+    sqlite: messageSecretary,
+    postgres: messageSecretary,
+  },
+  {
     id: 860,
     name: "chat: private direct conversation visibility and blocks",
     sqlite: directControls,
@@ -1191,6 +1199,7 @@ export const messageRow = (row: Row): StoredMessage => {
   if (row.notice != null) message.notice = JSON.parse(String(row.notice)) as Notice;
   if (row.voice != null) message.voice = JSON.parse(String(row.voice)) as StoredVoice;
   if (row.clip != null) message.clip = JSON.parse(String(row.clip)) as MessageClip;
+  if (row.secretary != null) message.secretary = row.secretary as StoredMessage["secretary"];
   if (row.preview_json != null) message.linkPreview = JSON.parse(String(row.preview_json)) as OutsideLinkPreview;
   return message;
 };
@@ -1575,11 +1584,11 @@ export function advancePosition(workspace: string) {
 
 export function writeMessages(entries: Positioned<StoredMessage>[]) {
   const row =
-    "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
   return q(
     `INSERT INTO chat_messages (workspace_id, id, conversation_id, event_id, position, thread_id, sender, sent_at, edited_at, edit_event, removed_at, removed_by,
         removed_kind, removed_mode, history_enabled, expires_at, unread_expires_at, read_triggered_at, has_image, has_video, has_link, has_file, classified_at,
-        mentions, everyone, files, links, shared, meeting, notice, voice, clip, app, state_sequence, preview_json)
+        mentions, everyone, files, links, shared, meeting, notice, voice, clip, app, state_sequence, preview_json, secretary)
         VALUES ${entries.map(() => row).join(", ")}
       ON CONFLICT (workspace_id, id) DO UPDATE SET conversation_id = excluded.conversation_id, event_id = excluded.event_id, position = excluded.position,
         thread_id = excluded.thread_id, sender = excluded.sender, sent_at = excluded.sent_at, edited_at = excluded.edited_at, edit_event = excluded.edit_event,
@@ -1624,6 +1633,8 @@ export function writeMessages(entries: Positioned<StoredMessage>[]) {
       json(entry.app),
       entry.stateSequence,
       json(entry.linkPreview),
+      // Written once. What came of it since is `setSecretary`'s, which an edit read before must not undo.
+      entry.secretary,
     ]),
   );
 }
@@ -3304,6 +3315,16 @@ export const chatStatements: ChatStatements = {
     yield writes.read;
     yield writes.notifications;
     return position;
+  },
+  *setSecretary(workspace, id, state) {
+    const changed = yield q(
+      "UPDATE chat_messages SET secretary = ? WHERE workspace_id = ? AND id = ? AND secretary <> ? RETURNING id",
+      state,
+      workspace,
+      id,
+      state,
+    );
+    return changed.length > 0;
   },
   *putMessage(entry) {
     yield writeMessages([entry]);

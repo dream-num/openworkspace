@@ -14,6 +14,7 @@ import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../
 import { fetchSelfProfile } from "../avatar";
 import type { ProfileState } from "../avatar";
 import { useBrand } from "../brand";
+import { BrandHeadline } from "../BrandHeadline";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { forgetCards } from "../people/directory";
@@ -649,6 +650,7 @@ export default function PersonalOnboarding({
               <span aria-hidden="true">·</span>
               <span>{t("workspace.onboarding.trackLabel")}</span>
             </p>
+            <BrandHeadline className="setup-hero-title" />
             <p className="setup-hero-lead">{t("workspace.brand.positioning")}</p>
             <div className="setup-rail-stage" aria-hidden="true">
               <LazyHairlineStage variant={activeStep} alive={modelReady} />

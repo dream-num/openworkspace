@@ -292,3 +292,9 @@ The Docs panel's Sources control includes other readable Docs and Smart Docs fil
 
 - [x] `CALL_AGENT_ANSWERS` provider (`server/call-answers.ts`, [`server/call-answers.test.ts`](server/call-answers.test.ts)): grounded public and pair-checked private answers combining Knowledge (`AUDIENCE_ANSWERS`), meeting-attached Drive files and call speech/messages, rejecting ungrounded model replies and catching mid-answer audience changes.
 - [x] Call-loop citation attachment (`server/call-loop.ts`, `server/shared-place.ts`, `server/runs.ts`) publishing structured citations with `meet.agent.say`. Verified end to end on SQLite and PostgreSQL in [`meet-agent-answers.test.ts`](../../apps/api/src/meet-agent-answers.test.ts).
+
+## DT7: Agent programs on people's own computers
+
+- [x] The administrator's rule `copilot.devices.rule`, connections (`copilot.device.*`), turns with the workspace's tools held to the rule, steps and questions in the conversation, handovers from the person's assistant (`server/devices.ts`, [`server/devices.test.ts`](server/devices.test.ts), [`devices.test.ts`](../../apps/api/src/devices.test.ts), [decision 0152](../../docs/decisions/0152-agents-on-own-computers.md)). The repository contract holds on SQLite and PostgreSQL.
+- [x] When a program asks, for each connection and for the organization, a yes for the rest of a conversation (`copilot.device.hold`), and versions that an administrator allows or stops for everybody at once (`copilot.device.versions`).
+- [x] A program works as in its person's own terminal unless they or the administrator choose less, and thirteen more programs over the Agent Client Protocol beside the first three (`contracts/devices.ts`, [`devices.test.ts`](../../apps/api/src/devices.test.ts)).

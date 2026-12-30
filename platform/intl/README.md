@@ -27,7 +27,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 ## Offers to others
 
-- `formatMessage`, `negotiate`, `fallbackChain`, the formatters
+- `formatMessage`, `negotiate`, `fallbackChain`, the formatters, and `detectLanguage` (`./detect`), which says from the letters and common words of a short text in which language it is written
 - `./currency`: `currencies`, the ISO 4217 codes in use; `currencyCode`, which checks one; `currencyOfLocale`, the currency of a tag's country
 - `./packs`: `checkEntry`, `checkEntries`, `canonicalEntries`, `coverage`, `glossaryFits`
 - `./text`: `ITextService`, `createTextService` and `text`, the service on the runtime's data; `TextProvider` and `intlTextProvider`; `Collation`, `byCodeUnit`; `baseDirection`, `hasRightToLeft`, `isolate`, `hasDirectionControls`, `withoutDirectionControls`

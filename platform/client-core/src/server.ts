@@ -1,5 +1,6 @@
 import { routes } from "@open-workspace/core/api";
 import type { ServerStatus } from "@open-workspace/core/api";
+import { CLIENT_META } from "@open-workspace/core/client-line";
 
 /*
  * The browser's view of the workspace server (apps/api/src/server.ts). The server is put together from modules:
@@ -39,9 +40,15 @@ const understood = (answer: unknown) =>
 let pending: Promise<ServerStatus | undefined> | undefined;
 let publishedOrigin: string | undefined;
 
+/** The workspace's own address where the desktop client serves the page from this computer, and `undefined` elsewhere. */
+export const behindClient: string | undefined =
+  typeof document === "undefined"
+    ? undefined
+    : document.querySelector?.<HTMLMetaElement>(`meta[name="${CLIENT_META}"]`)?.content || undefined;
+
 /** Share links and callbacks use the workspace address. API calls and browser proofs stay on the current page. */
 export function workspaceOrigin(): string {
-  return publishedOrigin ?? window.location.origin;
+  return publishedOrigin ?? behindClient ?? window.location.origin;
 }
 
 export function workspaceLink(path: string) {

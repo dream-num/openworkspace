@@ -58,6 +58,8 @@ import {
   mediaObjectRow,
   mediaObjectUpdate,
   mediaObjectValues,
+  receiverRow,
+  receiversSql,
   callAgentColumns,
   callAgentRow,
   callAgentUpdate,
@@ -75,6 +77,7 @@ import type {
   InvitationRow,
   MediaObjectRow,
   ParticipantRow,
+  ReceiverRow,
   VoiceSessionRow,
 } from "../schema/rtc.ts";
 import { repositoryOf, withTransactionReads } from "./database.ts";
@@ -150,6 +153,7 @@ export function sqliteRtc(database: SqliteDatabase): RtcRepository {
   const mediaObjectsSince = sql(
     "SELECT * FROM rtc_media_objects WHERE workspace_id = ? AND call_id = ? AND version > ? ORDER BY version, created_at, id",
   );
+  const receivers = sql(receiversSql(() => "?"));
   const mediaObjectByOperation = sql(
     "SELECT * FROM rtc_media_objects WHERE workspace_id = ? AND call_id = ? AND endpoint_id = ? AND operation_id = ?",
   );
@@ -278,6 +282,8 @@ export function sqliteRtc(database: SqliteDatabase): RtcRepository {
     },
     mediaObjectsSince: (workspace, id, version) =>
       (mediaObjectsSince.all(workspace, id, version) as MediaObjectRow[]).map(mediaObjectRow),
+    receivers: (workspace, id, mediaEpoch) =>
+      (receivers.all(workspace, id, mediaEpoch) as ReceiverRow[]).map(receiverRow),
     mediaObjectByOperation: (workspace, id, endpointId, operationId) =>
       one(mediaObjectByOperation.get(workspace, id, endpointId, operationId), mediaObjectRow),
     mediaObjectByHandle: (workspace, id, handle) => one(mediaObjectByHandle.get(workspace, id, handle), mediaObjectRow),

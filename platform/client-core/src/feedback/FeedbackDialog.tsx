@@ -12,7 +12,7 @@ import type { FormEvent, PointerEvent } from "react";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { errorText } from "../shell";
-import { CircleCheckBig, Highlighter, MessageSquarePlus, RotateCcw, ShieldCheck, Square, Undo2, X } from "../ui/icons";
+import { CircleCheckBig, Highlighter, MessageSquarePlus, ShieldCheck, Square, Trash2, Undo2, X } from "../ui/icons";
 import { SelectControl } from "../ui/Select";
 import {
   captureViewportToCanvas,
@@ -350,7 +350,7 @@ export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string
                         onClick={() => setAnnotations([])}
                         data-testid="feedback-canvas-reset"
                       >
-                        <RotateCcw size={14} />
+                        <Trash2 size={14} />
                         <span>{t("workspace.productFeedback.reset")}</span>
                       </button>
                     </div>

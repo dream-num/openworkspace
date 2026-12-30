@@ -27,4 +27,14 @@ export default {
   "meet.notify.waitingGuest":
     "{name} è in attesa di partecipare alla riunione. Esamina la richiesta di ammissione di {agent}.",
   "meet.speech.introduction": "Sono {name}, l’assistente IA di {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (scadenza: {due})} other {}}",
+  "meet.assist.noOwner": "responsabile da confermare",
+  "meet.assist.found": "Che cosa c’è nella riunione su questo:",
+  "meet.assist.said": "Detto per ultimo:",
+  "meet.assist.files": "File di questa riunione:",
+  "meet.assist.empty": "In questa riunione non è ancora stato detto o scritto nulla.",
+  "meet.assist.noActions": "Finora nessuno si è preso un’attività in questa riunione.",
+  "meet.assist.noQuestions": "Finora non ci sono domande aperte in questa riunione.",
+  "meet.assist.unknown":
+    "Né quanto è stato detto, né i messaggi, né i file che puoi aprire rispondono a questa domanda.",
 };

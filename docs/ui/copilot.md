@@ -244,6 +244,8 @@ The person's Workspace Agent (WA1): its face and label above the greeting, its s
 
 Held by `tests/workspace-agent.spec.ts`, written and not run in the batch that built it.
 
+The desktop client draws and moves the same faces with GPUI, in the same places, sizes and states ([design](../../apps/desktop/DESIGN.md#the-agents-faces)). Two things differ on purpose: the faces among the messages of a conversation move only at work and under the pointer, and an agent that cannot work keeps its face at the head of its page, where the browser shows an exclamation mark in its place.
+
 ### The Agent page and the work on its own (WA2)
 
 There is no Google page to follow for the Agent page; its lists follow Workspace Studio's Activity, as the brief says. **Not measured.** The batch that built WA2 had no browser and no access to Google's products, so neither Workspace Studio's Activity nor anything else was captured at 1440x900 or 390x844, and nothing below is a measure of Google's. Every value is the interface pack's token; a reviewer with access compares the lists with Workspace Studio's Activity and records the measures here, with the date and the window width.
@@ -437,9 +439,25 @@ The Copilot side panel uses a single-row header and a two-tier composer across a
 | Part | Copilot | Notes |
 | --- | --- | --- |
 | Panel header | 56px single row with 24px agent face, agent name, **New conversation**, **Conversations**, **Tools**, **Open full page** and **Close**. | **Tools** offers **Settings** and the current page details, with **Pin context** where available. |
-| Drag to resize | Default 360px width with a 9px resize handle, from 340 to 760px up to 72% of the viewport. Double-click resets the width. | In desktop editors the docked panel keeps its 8px side and bottom insets and 16px corners while narrowing the toolbar and canvas. |
+| Drag to resize | Default 360px width with a 9px resize handle, from 340 to 760px up to 72% of the viewport. Double-click or Enter resets the width. Arrow keys move the edge by 16px, Home and End go to the limits. | In desktop editors the docked panel keeps its 8px side and bottom insets and 16px corners while narrowing the toolbar and canvas. |
 | Settings | Tools in the side panel and the link below conversations open `#/agent/profile` in the personal settings page. | Each section has a link in the desktop rail and phone drawer. |
 | Context and composer | A 24px-radius card with a single focus outline contains pending attachments, the auto-growing field and a 32px action bar with a tonal `+` (**Add to prompt** › **Upload from computer**, **Add from Drive**, **Projects**, **Skills**, **Apps**, **Connectors**), 32×32px microphone (no inline `.ow-voice-settings` gear), and 32×32px round **Send** / **Stop** | Voice listening renders a compact capsule with a 5-bar waveform meter (3px bars in a 22px meter), elapsed timer, Cancel, Stop, and Send |
+
+### Agents on a person's own computer
+
+When a program such as Codex or Claude Code on a person's computer is set as their assistant, the composer has one button more ([decision 0152](../decisions/0152-agents-on-own-computers.md)). Which program answers is set up in Settings › Model service and is not a choice of the conversation. Without such a program nothing is added.
+
+| Part | Here | Notes |
+| --- | --- | --- |
+| Model, effort and speed | A 32px button before the microphone. Its words are measured and never cut: all of them, else the model alone, else the 32×32px icon alone | Its accessible name always says who answers and with what. While a message goes to the organization's model the button is away |
+| Its popover | 300px wide, 16px inline padding: Model, Effort and Speed, then a 12px line with the program, its computer and a link to Settings. Effort and speed are 30px pills, shown for a model that offers them | The choice is kept with the connection and holds on every device. The line also says when the program cannot answer here |
+| A program that cannot answer | A line over the composer with the reason and "Use the organization's model for this message". Send stays off and the words stay in the field | The page never changes the source by itself. Without an organization model the line says so, and the composer stays as long as the organization allows the program |
+| What it wants to do there | The usual approval card, titled "Codex wants to run a command", with the command in the monospace font on its own ground and the name of the computer | What it did shows among the steps of the answer. A command that is not held to a folder says in a line of the warning color that it runs with the network and the person's sign-ins there, and has **Allow in this conversation** between **Don't allow** and **Allow** |
+| A connection in Settings | A card up to 640px wide: the sign of a computer in 36px, program, computer and state, then one line for each setting. Names stand in a column of 152px and fields beside them, 12px apart, with a hint of 12px under the field. Under 440px the name stands over its field | In this order: use as my assistant, folder, model with effort and speed, what it may do, when it asks me, who can give it work. A program that works as in the person's terminal has no line for when it asks, and one that cannot be held to less has its one level as words. The desktop client lists only the programs that are on the computer. Model has the first line to itself where the three do not fit in one. What only that computer may allow is disabled, and a line at the end says where to do it |
+| The administrator's versions | Under the rule of Admin › Apps › Copilot, a list with the program and version, how it stands and on how many computers, and **Allow**, **Stop** or what takes them back at the end | A new version comes first. What is pressed holds at once |
+| Work asked for in Chat | A small window under the question, described in [Chat](chat.md#watching-the-secretary-prepare-a-reply), for a program and for a reply the assistant prepares itself | `ProgramWork` of this app's manifest, with the same question. All of it is a conversation in the assistant |
+
+Shortcuts of an app, such as a rewrite in Docs, use the organization's model. Covered by [local-agents.spec.ts](../../tests/local-agents.spec.ts).
 
 ### Private Agent conversation polish (M3 / Ask Gemini alignment)
 

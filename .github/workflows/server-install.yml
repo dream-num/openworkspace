@@ -1,6 +1,10 @@
 name: Install the npm server and CLI
 on:
   workflow_call:
+    inputs:
+      desktop:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       retain_native:
@@ -78,10 +82,24 @@ jobs:
           merge-multiple: true
       - name: Check the standalone Rust release contents without publishing
         run: node scripts/publish-native.ts engines "$RUNNER_TEMP/engines" "$RUNNER_TEMP/engine-release"
+      - name: Take the description of the desktop client this release comes with
+        if: inputs.desktop
+        uses: actions/download-artifact@v4
+        with:
+          name: desktop-manifest
+          path: ${{ runner.temp }}/desktop-client
       - name: Build from the committed source archive
+        env:
+          WITH_DESKTOP: ${{ inputs.desktop }}
         run: |
           mkdir "$RUNNER_TEMP/source" "$RUNNER_TEMP/server-package" "$RUNNER_TEMP/cli-package"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
+          if [ "$WITH_DESKTOP" = true ]; then
+            for file in desktop.json desktop.json.sig converter.json converter.json.sig; do
+              test -s "$RUNNER_TEMP/desktop-client/$file"
+            done
+            cp -R "$RUNNER_TEMP/desktop-client" "$RUNNER_TEMP/source/public/"
+          fi
           cd "$RUNNER_TEMP/source"
           pnpm install --frozen-lockfile
           pnpm --filter @openworkspace.io/cli run build
@@ -96,6 +114,10 @@ jobs:
           pnpm build
           pnpm --filter openworkspace.io run build
           npm pack ./apps/server/dist --pack-destination "$RUNNER_TEMP/server-package"
+          if [ "$WITH_DESKTOP" = true ]; then
+            tar -xzf "$RUNNER_TEMP"/server-package/*.tgz -C "$RUNNER_TEMP" package/web/desktop-client
+            diff -qr "$RUNNER_TEMP/desktop-client" "$RUNNER_TEMP/package/web/desktop-client"
+          fi
           for app in server cli; do
             archive=("$RUNNER_TEMP/$app-package/"*.tgz)
             test "${#archive[@]}" -eq 1
