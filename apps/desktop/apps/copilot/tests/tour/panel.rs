@@ -75,6 +75,7 @@ fn beside(look: &str, language: Language) {
     tour.pass(SOON);
     tour.shot("ask");
     tour.click("deny");
+    tour.click("steps");
     tour.wait("step todos.list.delete");
     tour.pass(SOON);
     tour.shot("denied");

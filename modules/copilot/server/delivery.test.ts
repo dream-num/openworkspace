@@ -47,6 +47,15 @@ test("failed writes, including lost acknowledgements, remain visible after a dif
   assert.equal(delivery("failed", [step()]).taskOutcome, "partial");
 });
 
+test("an unresolved write takes precedence over a lookup miss or a declined step", () => {
+  const write = step({ call: "save", outcome: "conflict", outputFile: undefined });
+  const miss = step({ call: "search", effect: "none", outcome: "failed", outputFile: undefined });
+  const declined = step({ call: "cancel", outcome: "declined", outputFile: undefined });
+  assert.equal(delivery("done", [write, miss]).recovery?.call, "save");
+  assert.equal(delivery("done", [write, declined]).recovery?.call, "save");
+  assert.equal(delivery("done", [miss]).recovery?.writeState, "not_attempted");
+});
+
 test("an empty board fails a populated checklist, an unreadable one remains unverified", () => {
   const board = { id: "board", kind: "board" };
   const steps = [step({ outputFile: board.id })];

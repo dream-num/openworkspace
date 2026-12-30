@@ -127,7 +127,16 @@ export function delivery(state: string, all: Step[], expected?: ExpectedFile[], 
   const steps = all.filter((step) => step.capability !== DEVICE_ACT);
   const resolved = resolvedInputCorrections(steps);
   const faults = steps.filter((step) => step.outcome !== "done" && !resolved.has(step.call));
-  const issue = faults.find((step) => recovery(step)?.writeState === "unknown") ?? faults.at(-1);
+  // A later lookup miss or a decision the person already made must not displace a save that still needs attention.
+  const issue =
+    faults.find((step) => recovery(step)?.writeState === "unknown") ??
+    [...faults]
+      .reverse()
+      .find(
+        (step) =>
+          step.outcome !== "declined" && step.outcome !== "proposed" && (step.effect !== "none" || step.issue?.task),
+      ) ??
+    faults.at(-1);
   const saved = steps.filter((step) => step.outcome === "done" && step.outputFile);
   const ids = new Set(saved.map((step) => step.outputFile!));
   const result: Delivery = {

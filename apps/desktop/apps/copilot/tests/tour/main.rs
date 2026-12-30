@@ -112,6 +112,7 @@ fn works(look: &str, language: Language) {
     tour.click("deny");
     tour.wait("copy-answer");
     assert!(there(&first), "a declined call does nothing");
+    tour.click("steps");
     tour.click("step todos.list.delete");
     tour.shot("denied");
     // A yes does it.

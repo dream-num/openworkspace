@@ -15,9 +15,6 @@ use ows_ui::{
 };
 use std::ops::Range;
 
-/// As many calls as are one line once all of them went well.
-const MANY: usize = 3;
-
 /// What a step does, in the words of the page.
 pub fn step_words(
     capability: &str,
@@ -117,13 +114,6 @@ pub fn report(id: impl Into<gpui::ElementId>, words: SharedString, cx: &App) -> 
         .into_any_element()
 }
 
-/// Whether calls that followed each other are one line, which opens. What was decided on the way and what went wrong
-/// stays in sight, and so does everything while the run works.
-fn folds(state: &str, calls: &[Part]) -> bool {
-    let went_well = |part: &Part| matches!(part, Part::Step { step, .. } if step.outcome == "done");
-    state == "done" && calls.len() >= MANY && calls.iter().all(went_well)
-}
-
 impl Talk {
     /// Calls that followed each other, by their places among the parts of the turn.
     pub fn steps(
@@ -134,23 +124,16 @@ impl Talk {
     ) -> Option<AnyElement> {
         let turn = &self.rows[at].turn;
         let calls = &turn.parts[places.clone()];
-        let (
-            Some(Part::Step { step: first, .. }),
-            Some(Part::Step {
-                step: last,
-                variant,
-            }),
-        ) = (calls.first(), calls.last())
-        else {
+        let Some(Part::Step { step: first, .. }) = calls.first() else {
             return None;
         };
         let paint = cx.paint();
         let key = format!("steps {}", first.call);
         let open = self.open.contains(&key);
-        let head = folds(&turn.run.state, calls).then(|| {
-            let title = step_words(&last.capability, &last.title, variant, turn.scoped(), cx);
+        let head = {
+            let title = cx.text("copilot.steps.history");
             let count = [("count", calls.len().into())];
-            let count = cx.text_with("copilot.steps.completed", &count);
+            let count = cx.text_with("copilot.steps.count", &count);
             let turned = if open { 0.5 } else { 0. };
             row()
                 .id(SharedString::from(&key))
@@ -171,10 +154,10 @@ impl Talk {
                 .hover(|head| head.bg(paint.surface_container))
                 .focus_visible(|head| head.border_color(paint.focus_ring))
                 .child(
-                    symbol("check_circle")
+                    symbol("format_list_bulleted")
                         .size(px(18.))
                         .flex_none()
-                        .text_color(paint.success),
+                        .text_color(paint.on_surface_variant),
                 )
                 .child(
                     div()
@@ -204,8 +187,8 @@ impl Talk {
                     this.grew(at, cx);
                 }))
                 .named("steps")
-        });
-        let lines = (head.is_none() || open).then(|| {
+        };
+        let lines = open.then(|| {
             let end = places.end;
             let lines = places.filter_map(|place| self.step(at, place, place + 1 == end, cx));
             let lines: Vec<_> = lines.collect();
@@ -218,7 +201,7 @@ impl Talk {
             .text_size(px(13.))
             .line_height(px(24.))
             .text_color(paint.on_surface_variant)
-            .children(head)
+            .child(head)
             .children(lines);
         Some(steps.into_any_element())
     }
@@ -316,34 +299,5 @@ impl Talk {
                     .says(word),
             );
         Some(line.into_any_element())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn calls(outcomes: &[&str]) -> Vec<Part> {
-        let calls = outcomes.iter().map(|outcome| Part::Step {
-            variant: "",
-            step: Box::new(Step {
-                outcome: (*outcome).into(),
-                ..Default::default()
-            }),
-        });
-        calls.collect()
-    }
-
-    #[test]
-    fn calls_that_all_went_well_are_one_line_once_the_run_is_done() {
-        let well = calls(&["done", "done", "done"]);
-        assert!(folds("done", &well));
-        assert!(!folds("running", &well) && !folds("failed", &well));
-        assert!(!folds("done", &well[..2]));
-        assert!(!folds("done", &calls(&["done", "failed", "done"])));
-        assert!(!folds(
-            "done",
-            &calls(&["done", "done", "done", "proposed"])
-        ));
     }
 }

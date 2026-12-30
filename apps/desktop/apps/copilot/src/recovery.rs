@@ -60,7 +60,7 @@ fn became(api: &Api, run: &str, issue: &Recovery) -> Answer<&'static str> {
 }
 
 impl Talk {
-    /// What stands after what a run did, where something is left to do or was put right on the way.
+    /// What stands after what a run did, only where something is left to do.
     pub fn recovery(&self, at: usize, cx: &mut Context<Self>) -> Option<AnyElement> {
         let turn = &self.rows[at].turn;
         let run = &turn.run;
@@ -73,27 +73,14 @@ impl Talk {
             return None;
         }
         let paint = cx.paint();
-        let said = |words: SharedString| {
-            div()
-                .text_size(px(13.))
-                .line_height(px(20.))
-                .text_color(paint.on_surface_variant)
-                .says(words)
-        };
-        let Some(issue) = &run.recovery else {
-            let mut steps = turn.steps();
-            let again = |step: &ows_api::copilot::run_read::Step| {
-                step.outcome == "done" && (step.retried == Some(true) || step.corrects.is_some())
-            };
-            return steps.any(again).then(|| {
-                said(cx.text("copilot.recovery.recovered"))
-                    .id("recovered")
-                    .role(Role::Status)
-                    .relative()
-                    .named("recovered")
-                    .into_any_element()
-            });
-        };
+        let issue = run.recovery.as_ref()?;
+        if issue.write_state == "not_attempted"
+            && issue.task.is_none()
+            && run.state == "done"
+            && !run.answer.trim().is_empty()
+        {
+            return None;
+        }
         let step = turn.steps().find(|step| step.call == issue.call);
         // What the person decided themselves, or still decides, needs no advice.
         if step.is_some_and(|step| matches!(step.outcome.as_str(), "declined" | "proposed")) {

@@ -61,6 +61,8 @@ export interface Turn {
   draftTarget?: symbol;
   run: RunView;
   parts: Part[];
+  /** A previous text block can stay on screen while the next tool or model call runs. */
+  streaming?: string;
   ask?: RunAsk;
   seq: number;
 }
@@ -109,6 +111,8 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     case "text.delta":
     case "text.done": {
+      if (event.type === "text.delta") next.streaming = event.message;
+      else if (next.streaming === event.message) delete next.streaming;
       // After tool calls the reviewed answer can arrive in a single done event without any deltas.
       const at = next.parts.findIndex((part) => part.kind === "text" && part.message === event.message);
       const previous = next.parts[at];
@@ -124,6 +128,7 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     }
     case "tool.started":
+      delete next.streaming;
       next.parts.push({
         kind: "step",
         labelKey: capabilityLabelKey(event.capability, event.input),
@@ -169,6 +174,14 @@ function apply(turn: Turn, event: RunEvent): Turn {
       );
       break;
     case "answered":
+      if (event.allowed && next.ask?.id === event.ask) {
+        const call = next.ask.call;
+        next.parts = next.parts.map((part) =>
+          part.kind === "step" && part.step.call === call && part.step.outcome === "waiting"
+            ? { ...part, step: { ...part.step, outcome: "running" } }
+            : part,
+        );
+      }
       delete next.ask;
       break;
     case "state":

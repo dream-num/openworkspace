@@ -33,10 +33,10 @@ import { Card } from "@open-workspace/client-core/ui/Card";
 import {
   ArrowUp,
   ChevronDown,
-  CircleCheck,
   Clock3,
   CloudUpload,
   FileText,
+  List,
   MessageSquare,
   Mic,
   Pencil,
@@ -477,27 +477,22 @@ function groupCalls(parts: Part[]) {
   return groups;
 }
 
-function ToolSteps({ calls, complete, scoped }: { calls: ToolPart[]; complete: boolean; scoped: boolean }) {
+function ToolSteps({ calls, scoped }: { calls: ToolPart[]; scoped: boolean }) {
   const t = useT();
-  const list = (
-    <ul className="cp-steps" aria-label={t("copilot.steps")}>
-      {calls.map(({ step, labelKey }) => (
-        <Step key={step.call} step={step} labelKey={labelKey} scoped={scoped} />
-      ))}
-    </ul>
-  );
-  // Keep short runs, pending decisions and diagnostics visible in the conversation.
-  if (!complete || calls.length < 3 || calls.some((part) => part.step.outcome !== "done")) return list;
-  const last = calls[calls.length - 1];
+  // A batch can include failed attempts and calls still in flight. Its count makes no claim about success.
   return (
     <details className="cp-call-group">
       <summary>
-        <CircleCheck size={18} aria-hidden />
-        <span className="cp-call-title">{stepWords(t, last.step, { key: last.labelKey, scoped })}</span>
-        <span className="cp-call-count">{t("copilot.steps.completed", { count: calls.length })}</span>
+        <List size={18} aria-hidden />
+        <span className="cp-call-title">{t("copilot.steps.history")}</span>
+        <span className="cp-call-count">{t("copilot.steps.count", { count: calls.length })}</span>
         <ChevronDown size={16} aria-hidden />
       </summary>
-      {list}
+      <ul className="cp-steps" aria-label={t("copilot.steps")}>
+        {calls.map(({ step, labelKey }) => (
+          <Step key={step.call} step={step} labelKey={labelKey} scoped={scoped} />
+        ))}
+      </ul>
     </details>
   );
 }
@@ -780,13 +775,11 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   const action = usePendingAction();
   const [status, setStatus] = useState<"confirmed" | "pending" | "unknown">();
   const { recovery } = delivery(run.state, steps);
-  if (!recovery)
-    return steps.some((step) => (step.retried || step.corrects) && step.outcome === "done") ? (
-      <p className="cp-note">
-        <output>{t("copilot.recovery.recovered")}</output>
-      </p>
-    ) : null;
+  if (!recovery) return null;
   const issue = recovery;
+  // A lookup can miss before the agent finds another source. Keep the trace without asking
+  // the person to check files. An unconfirmed task still needs its original receipt.
+  if (issue.writeState === "not_attempted" && !issue.task && run.state === "done" && run.answer.trim()) return null;
   const step = steps.find((entry) => entry.call === issue.call);
   if (step?.outcome === "declined" || step?.outcome === "proposed") return null;
   async function check() {
@@ -831,12 +824,23 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   );
 }
 
-function Thinking() {
+function Activity({ turn, scoped }: { turn?: Turn; scoped?: boolean }) {
   const t = useT();
+  if (turn && (turn.run.state !== "running" || turn.ask)) return null;
+  const active = turn?.parts.filter(
+    (part): part is ToolPart => part.kind === "step" && part.step.outcome === "running",
+  );
+  let label = t("copilot.thinking");
+  if (!turn) label = t("copilot.activity.sending");
+  else if (active?.length === 1 && active[0].step.capability !== DEVICE_ACT) {
+    const { step, labelKey } = active[0];
+    label = t("copilot.activity.action", { action: stepWords(t, step, { key: labelKey, scoped }) });
+  } else if (active?.length) label = t("copilot.activity.working", { count: active.length });
+  else if (turn.streaming !== undefined) label = t("copilot.activity.replying");
   return (
     <output className="cp-thinking">
-      <ProgressActivity size={18} className="cp-spin" />
-      {t("copilot.thinking")}
+      <ProgressActivity size={18} className="cp-spin" aria-hidden />
+      {label}
     </output>
   );
 }
@@ -1165,7 +1169,7 @@ function TurnView({
         ) : (
           groupCalls(turn.parts).map((part) =>
             Array.isArray(part) ? (
-              <ToolSteps key={part[0].step.call} calls={part} complete={run.state === "done"} scoped={scoped} />
+              <ToolSteps key={part[0].step.call} calls={part} scoped={scoped} />
             ) : dismissed || preview ? null : (
               <div key={part.message + part.index} className="cp-text">
                 {review ? (
@@ -1243,7 +1247,7 @@ function TurnView({
       )}
       <UsedSkills run={run} />
       <SourceCitations citations={run.sourceCitations} sources={sourceLabels} answer={run.answer} />
-      {run.state === "running" && <Thinking />}
+      <Activity turn={turn} scoped={scoped} />
       {!working && !dismissed && run.answer.trim() && (
         <>
           <div className="cp-turn-actions">
@@ -3094,7 +3098,7 @@ export function Conversation({
           <article className="cp-turn" aria-busy="true">
             <TurnAttachments attachments={conversation.pending.attachments} />
             <p className="cp-prompt">{conversation.pending.prompt}</p>
-            <Thinking />
+            <Activity />
           </article>
         )}
         {conversation.turns.length > 0 &&

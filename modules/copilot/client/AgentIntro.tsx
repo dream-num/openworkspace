@@ -43,7 +43,7 @@ export function AgentMark({
   const conversation = store.useConversation();
   if (!agent) return null;
   const turn = running(conversation) ?? conversation.turns.at(-1);
-  const state = faceState(turn?.run, Boolean(turn?.run.answer));
+  const state = faceState(turn);
   return (
     <AgentFaceView
       face={agent.face}

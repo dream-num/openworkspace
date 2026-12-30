@@ -113,10 +113,14 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     const panel = page.locator('aside.side-panel[data-panel="copilot"]');
     const field = panel.locator(".cp-composer textarea");
     const endpoint = `http://127.0.0.1:${stub.port}/stub`;
-    const ask = async (prompt: string, name: string, input: object) => {
+    const ask = async (prompt: string, name: string, input: object, firstTry?: object) => {
       await request.post(endpoint + "/reset");
+      const callsFor = (args: object) => ({ toolCalls: [{ name, arguments: args }] });
       await request.post(endpoint + "/script", {
-        data: { model: "gpt-4.1", responses: [{ toolCalls: [{ name, arguments: input }] }, { text: "Done" }] },
+        data: {
+          model: "gpt-4.1",
+          responses: [...(firstTry ? [callsFor(firstTry)] : []), callsFor(input), { text: "Done" }],
+        },
       });
       const turns = panel.locator(".cp-turn");
       const count = await turns.count();
@@ -158,10 +162,22 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     });
     expect(followUp.system).toContain(DEVICE_RULE);
     expect(followUp.system).toContain("fromPreviousQuestion");
-    const state = await ask("员工电脑上的智能体  这个有没有打开呢", "admin_context_explainSetting", {
-      key: DEVICE_RULE,
-      scope: "organization",
-    });
+    const state = await ask(
+      "员工电脑上的智能体  这个有没有打开呢",
+      "admin_context_explainSetting",
+      { key: DEVICE_RULE, scope: "organization" },
+      { key: "copilot.missing", scope: "organization" },
+    );
+    const turn = panel.locator(".cp-turn").last();
+    const history = turn.locator(".cp-call-group > summary");
+    await expect(history).toContainText("执行记录");
+    await expect(history).toContainText("2 步");
+    await expect(turn.locator(".cp-recovery")).toHaveCount(0);
+    const miss = turn.locator(".cp-step-failed, .cp-step-refused");
+    await expect(miss).toBeHidden();
+    await history.click();
+    await expect(miss).toBeVisible();
+    await expect(turn.locator(".cp-step-done")).toBeVisible();
     expect(state.system).toContain(DEVICE_RULE);
     expect(state.result).toContain("effectiveValue");
     expect(state.result).toContain("supportedScopes");
@@ -509,9 +525,13 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(ask).toContainText("Codex wants to run a command");
   await expect(ask.locator(".cp-ask-command")).toHaveText("npm test");
   await expect(ask).toContainText("This happens on Mac mini, not in the workspace.");
+  const activity = turn.locator(".cp-thinking");
+  await expect(activity).toHaveCount(0);
   await ask.getByRole("button", { name: "Allow", exact: true }).click();
   expect((await first.told("answer")).allow).toBe(true);
+  await expect(activity).toHaveText("Running an action…");
   await first.say({ type: "step", id: "tests", kind: "command", title: "Run the tests", ended: "done" });
+  await expect(activity).toHaveText("Thinking…");
   await expect(turn.locator('.cp-step[data-capability="copilot.device.act"]')).toContainText("Run the tests");
   // What a title says already is not said twice above the command: a long one ends there with an ellipsis.
   await expect(ask).toHaveCount(0);

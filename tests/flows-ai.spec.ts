@@ -821,7 +821,15 @@ test("FAT-09: in Copilot, Ada types @ and a flow's name; Copilot asks for the va
   ]);
   await composer.fill("Budget");
   await panel.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(panel.locator('.cp-step[data-capability="automation.flow.run"]')).toBeVisible({ timeout: 30_000 });
+  const step = panel.locator('.cp-step[data-capability="automation.flow.run"]');
+  await expect(step).toBeAttached({ timeout: 30_000 });
+  await expect(step).toBeHidden();
+  await panel
+    .locator(".cp-call-group")
+    .filter({ has: page.locator('[data-capability="automation.flow.run"]') })
+    .locator("> summary")
+    .click();
+  await expect(step).toBeVisible();
   await expect(panel.getByText(/The flow was queued/)).toBeVisible({ timeout: 30_000 });
   await expect
     .poll(() => chatTexts(request, "team"), { timeout: 20_000 })

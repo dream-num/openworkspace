@@ -9,10 +9,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { agentProfileChanged } from "@open-workspace/copilot-contracts";
-import type { AgentChange, AgentView, RunView } from "@open-workspace/copilot-contracts";
+import type { AgentChange, AgentView } from "@open-workspace/copilot-contracts";
 import { agentArtworkSrc } from "@open-workspace/core/agent-face";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FaceState } from "./face";
+import type { Turn } from "./store";
 
 /*
  * The person's agent as the page shows it everywhere at once (WA1): read once, by its first use, and replaced by what
@@ -114,12 +115,15 @@ export async function changeAgent(
 }
 
 /** The face's state from the run the conversation is in (decision 0061): thinking, working, waiting, blocked, done. */
-export function faceState(run: RunView | undefined, answering: boolean): FaceState {
-  if (!run) return "idle";
-  if (run.state === "waiting") return "waiting";
+export function faceState(turn: Turn | undefined): FaceState {
+  if (!turn) return "idle";
+  const { run, parts, streaming } = turn;
+  if (turn.ask || run.state === "waiting") return "waiting";
   if (run.state === "failed") return "blocked";
   if (run.state === "done") return "done";
   if (run.state === "running")
-    return run.steps.some((step) => step.outcome === "running") || answering ? "working" : "thinking";
+    return streaming !== undefined || parts.some((part) => part.kind === "step" && part.step.outcome === "running")
+      ? "working"
+      : "thinking";
   return "idle";
 }

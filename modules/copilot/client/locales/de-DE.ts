@@ -1228,7 +1228,6 @@ export default {
   "copilot.recovery.pending":
     "Die ursprüngliche Aufgabe steht noch aus. Es wurden keine Änderungen erneut übermittelt.",
   "copilot.recovery.unknown": "Das Ergebnis ist weiterhin unbestätigt. Es wurden keine Änderungen erneut übermittelt.",
-  "copilot.recovery.recovered": "Der korrigierte Schritt wurde erfolgreich ausgeführt.",
   "copilot.output.partial":
     "Vor dem Abbruch der Aufgabe gespeicherte Dateien sind möglicherweise unvollständig. Prüfen Sie den Inhalt vor der Freigabe.",
   "copilot.output.submitted": "Eingereicht · Ausstehende Änderungen ansehen",
@@ -2086,7 +2085,8 @@ export default {
   "copilot.step.writeDoc": "Dokument bearbeiten",
   "copilot.step.writeSheet": "Tabellenzellen aktualisieren",
   "copilot.steps": "Aktionen von Copilot",
-  "copilot.steps.completed": "Abgeschlossene Aufrufe: {count, number}",
+  "copilot.steps.count": "{count, plural, one {# Schritt} other {# Schritte}}",
+  "copilot.steps.history": "Aktivitätsverlauf",
   "copilot.steps.elapsed": "Dauer: {seconds, number} s",
   "copilot.composer.editors": "Datei erstellen",
   "copilot.composer.example.default": "Zeige die heutigen Termine und markiere Überschneidungen",
@@ -2135,6 +2135,11 @@ export default {
   "copilot.suggest.totalRow": "Summenzeile unter den Daten einfügen",
   "copilot.suggest.whatCanYouDo": "Was kannst du für mich tun?",
   "copilot.thinking": "Denke nach…",
+  "copilot.activity.sending": "Wird gesendet…",
+  "copilot.activity.action": "„{action}“ wird ausgeführt…",
+  "copilot.activity.working":
+    "{count, plural, one {Eine Aktion wird ausgeführt…} other {# Aktionen werden ausgeführt…}}",
+  "copilot.activity.replying": "Antwort wird verfasst…",
   "copilot.tidy.proposal": "Vor dem Senden überarbeitet. Sie sagten:",
   "copilot.tidy.title": "Überarbeitetes Transkript",
   "copilot.tidy.undo": "Meine Worte verwenden",
