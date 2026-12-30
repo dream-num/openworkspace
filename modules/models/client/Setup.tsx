@@ -654,7 +654,7 @@ export function Speech({ done, later }: SetupStepProps) {
                 <output>{t("models.setup.tts.savedDetail", { model: ttsSaved })}</output>
               </p>
             )}
-            {!ttsModels.length && ttsChoice !== CONNECT_TTS_SENTINEL && (
+            {!ttsModels.some((entry) => !entry.presetOnly) && !ttsChoice && (
               <p className="setup-note">{t("models.setup.tts.noneHint")}</p>
             )}
             {showDedicatedForm && !verified && selectedExistingTtsRef && !ttsSaved && (
@@ -839,7 +839,9 @@ export function Speech({ done, later }: SetupStepProps) {
               void connectDedicatedSpeech();
             }}
           >
-            {!hasExisting && <p className="setup-note">{t("models.setup.speech.none")}</p>}
+            {!models?.some((entry) => !entry.presetOnly) && (
+              <p className="setup-note">{t("models.setup.speech.none")}</p>
+            )}
             {hasExisting && (
               <button
                 type="button"

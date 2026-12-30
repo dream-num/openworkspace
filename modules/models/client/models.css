@@ -355,7 +355,7 @@ div.md-row-actions {
   .md-table .ad-button.md-icon {
     width: 44px;
   }
-  .md-table-connections tbody td.md-row-actions {
+  .ad-shell .ad-main .ad-records.md-table-connections tbody td.md-row-actions {
     display: flex;
     gap: 8px;
   }
