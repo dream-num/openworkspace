@@ -53,6 +53,20 @@ async function openConversation(page: Page, conversation: string, route = "") {
   await visit(page, `#/chat/c/${conversation}${route}`);
   await expect(page.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
 }
+async function expectSavedTimeline(page: Page, conversation: string) {
+  // Memory is populated before the IndexedDB commit. Only reload once this room is on disk.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ({ owner, id }) => {
+          const entries = sessionStorage.getItem("open-workspace.chat.timelines." + owner);
+          return entries && JSON.parse(entries).some(([room]: [string]) => room === id);
+        },
+        { owner: JSON.stringify(["default", ids.grace]), id: conversation },
+      ),
+    )
+    .toBe(true);
+}
 async function send(page: Page, text: string, field = "Message") {
   const box = page.getByRole("textbox", { name: field, exact: true });
   await box.fill(text);
@@ -471,24 +485,29 @@ test("CHAT-174: the open receipt card avoids a multi-line bubble on resize and c
   }
 });
 
-test("CHAT-004, CHAT-040: a long space shows text and reactions before visible cards and scrolls back one page at a time", async () => {
+test("CHAT-004, CHAT-040: a long space shows text and reactions before visible cards and scrolls back one page at a time", async ({
+  page: grace,
+}) => {
   test.setTimeout(120_000);
-  const [hedy, , grace, katherine] = accounts;
+  const [hedy, ada, , katherine] = accounts;
+  await signInAs(grace, "Grace Hopper");
+  await workIn(grace);
   const room = await call<Conversation>(katherine, "chat.conversation.create", {
     kind: "space",
     name: `Long space ${Date.now()}`,
-    people: [ids.hedy, ids.grace],
+    people: [ids.hedy, ids.ada, ids.grace],
   });
   const name = `Timeline notes ${Date.now()}`;
   const file = await make(katherine, "doc", name);
   const input = { conversation: room.id };
   await call(katherine, "chat.file.grant", { ...input, files: [file], to: "conversation", role: "viewer" });
+  // Even two complete seeds in a minute must leave room for the following conversations.
+  const writers = [hedy, ada, katherine];
   const rows: Message[] = [];
   for (let index = 0; index < 54; index++) {
     const attach = index === 4 || index === 5 || index === 52;
-    // Keep the bulk posts separate from the media and thread scenarios using the same workspace.
     rows.push(
-      await call<Message>(attach ? katherine : hedy, "chat.message.send", {
+      await call<Message>(attach ? katherine : writers[index % writers.length], "chat.message.send", {
         ...input,
         text: `Timeline row [${index}]`,
         ...(attach && { files: [file] }),
@@ -559,13 +578,19 @@ test("CHAT-004, CHAT-040: a long space shows text and reactions before visible c
     expect(pages[1].before).toBeTruthy();
     await expect(log.getByRole("button", { name: "Load earlier messages" })).toHaveCount(0);
     // Reload from IndexedDB with a new tail. The old first row falls out of the window.
+    await expectSavedTimeline(grace, room.id);
     await grace.goto("about:blank");
     const added = await call<Message>(katherine, "chat.message.send", { ...input, text: "One new entry" });
     const next = grace.waitForResponse(
       (response) => response.url() === list && response.request().postDataJSON().conversation === room.id,
     );
-    await openConversation(grace, room.id);
+    // Exercise the saved window even when a busy runner takes longer than the cache's read budget.
+    // Only the page clock stops. IndexedDB, the server check and the delta request are real.
+    await grace.clock.install();
+    await grace.clock.pauseAt((await grace.evaluate(() => Date.now())) + 1000);
+    await grace.goto(`${PAGE}/#/chat/c/${room.id}`);
     const delta = await next;
+    await grace.clock.resume();
     expect(delta.request().postDataJSON().windowToken).toHaveLength(43);
     expect(delta.request().postDataJSON().knownVersions).toBeUndefined();
     expect((await delta.json()).messages.map((entry: Message) => entry.id)).toEqual([added.id]);
@@ -694,18 +719,7 @@ test("CHAT-122: switching back and reloading reuse an authorized timeline until 
     expect(catalogs).not.toContain(api("capabilities"));
     expect(catalogs.filter((url) => url.includes("chat.summary.create"))).toHaveLength(0);
     requests.length = 0;
-    // Memory is populated before the IndexedDB commit. Only reload once this room is on disk.
-    await expect
-      .poll(() =>
-        grace.evaluate(
-          ({ owner, id }) => {
-            const entries = sessionStorage.getItem("open-workspace.chat.timelines." + owner);
-            return entries && JSON.parse(entries).some(([room]: [string]) => room === id);
-          },
-          { owner: JSON.stringify(["default", ids.grace]), id: first.id },
-        ),
-      )
-      .toBe(true);
+    await expectSavedTimeline(grace, first.id);
     // Let the shell start normally. Hold the header while a second of virtual time
     // passes, then let real IndexedDB finish without racing the runner's wall clock.
     const checks: boolean[] = [];
