@@ -15,7 +15,7 @@ test("the unit shards and dedicated drills cover exactly the pnpm test:unit file
   const drills = ["backup-restore-drill", "upgrade-drill", "univer-compat"].map(
     (name) => `apps/api/src/${name}.test.ts`,
   );
-  for (const count of [2, 6, 12]) {
+  for (const count of [2, 8, 12]) {
     const files = shards("unit", count).flatMap((shard) => shard.files);
     assert.deepEqual([...files, ...drills].toSorted(), expected.toSorted());
   }
@@ -36,7 +36,7 @@ test("every browser test file is in exactly one shard, for each number of shards
 });
 
 test("a shard that also runs drills, covers or calls gets fewer files", () => {
-  for (const [suite, counts] of Object.entries({ unit: [6, 12], browser: [10, 20] })) {
+  for (const [suite, counts] of Object.entries({ unit: [8, 12], browser: [10, 20] })) {
     for (const count of counts) {
       const loads = shards(suite, count).map((shard) => shard.load);
       const files = shards(suite, count, []).map((shard) => shard.load);

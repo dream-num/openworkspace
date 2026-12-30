@@ -63,7 +63,11 @@ if (import.meta.main) {
     writeFileSync(option, shard.files.map((file) => file.slice("tests/".length)).join("\n") + "\n");
   } else {
     // The Node CLI sorts file arguments by path. The runner API preserves the supplied order.
-    const tests = run({ files: shard.files, concurrency: Number(option) });
+    const tests = run({
+      files: shard.files,
+      concurrency: Number(option),
+      execArgv: ["--import", new URL("./unit-teardown.mjs", import.meta.url).href],
+    });
     tests.on("test:summary", (result) => {
       if (!result.success) process.exitCode = 1;
       if (result.file) console.log("File duration (ms)", relative(process.cwd(), result.file), result.duration_ms);

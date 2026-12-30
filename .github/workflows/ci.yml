@@ -116,8 +116,8 @@ jobs:
                   github.event.pull_request.head.repo.full_name == github.repository)) }}
         run: |
           # Browser tests start after the bundle and run serially on each runner.
-          # Keep the same 16 or 32 slots. Nightly runs have three independent browser profiles.
-          unit=6
+          # Eight unit shards leave room for three independent ten-shard browser profiles at night.
+          unit=8
           browser=10
           if [ "$CAN_WIDEN" = true ] && bash .github/scripts/hosted-capacity.sh; then
             unit=12
