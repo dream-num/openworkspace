@@ -77,7 +77,7 @@ Both interface packs reserve 28px for save status. While saving or reconnecting,
 | Whiteboard menu | Download › Univer snapshot (.univer.json) | Available | Downloads the portable `.univer.json` snapshot | `tests/__tests__/editors.spec.ts`, `tests/board-starters.spec.ts` |
 | Whiteboard menu | Star, Move, Move to trash, Offline, Details, Settings, Agent changes, Protected parts, Notification settings, Language, Full screen | Available | Standard workspace file actions (inline Rename sits directly in the floating capsule) | `tests/__tests__/editors.spec.ts`, `tests/protected-parts.spec.ts` |
 | Native Settings menu | Print, Save as › PNG / JPEG, Version history | Available | Handled natively by Univer's `boards-print` and `boards-history-ui` plugins inside the top-right Settings menu | |
-| Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/office-comment-navigation.spec.ts` |
+| Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/__tests__/office-comment-navigation.spec.ts` |
 
 An empty board has nothing to put out: the SDK then refuses the picture export, the PowerPoint export and printing, and the application says so.
 
