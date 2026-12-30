@@ -126,17 +126,19 @@ function todos(database: PostgresDatabase, reads: string[]) {
                 [workspace, owners, to, from],
               )
             ).rows.map(todoRow),
-      listOpenWithDue: async (on, workspace, limit = 500) => {
-        const result = workspace
-          ? await on.query<TodoRow>(
-              "SELECT * FROM todos WHERE workspace_id = $1 AND state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT $2",
-              [workspace, limit],
-            )
-          : await on.query<TodoRow>(
-              "SELECT * FROM todos WHERE state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT $1",
-              [limit],
-            );
-        return result.rows.map(todoRow).filter((entry) => entry.due !== undefined);
+      listOpenWithDue: async (on, workspace, limit = 500, after, person) => {
+        const values: (string | number)[] = [after?.workspace ?? "", after?.id ?? ""];
+        const where = ["(workspace_id, id) > ($1, $2)", "state = 'open'", "data::jsonb->'due'->>'date' IS NOT NULL"];
+        if (workspace) where.push("workspace_id = $" + values.push(workspace));
+        if (person) {
+          const bind = "$" + values.push(person);
+          where.push(`(owner_id = ${bind} OR data::jsonb->>'assignedTo' = ${bind})`);
+        }
+        const result = await on.query<TodoRow>(
+          `SELECT * FROM todos WHERE ${where.join(" AND ")} ORDER BY workspace_id, id LIMIT $${values.push(limit)}`,
+          values,
+        );
+        return result.rows.map(todoRow);
       },
       async putTodo(on, entry) {
         await on.query(

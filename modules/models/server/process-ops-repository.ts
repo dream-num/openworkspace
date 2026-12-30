@@ -103,6 +103,9 @@ export interface ProcessOpsStore {
   getProposal(workspace: string, id: string): Promise<LearningProposalRecord | undefined>;
   putProposal(proposal: LearningProposalRecord): Promise<void>;
   claimProposal(workspace: string, id: string, actor: string): Promise<boolean>;
+  /** A claimed row can advance only from the exact phase previously observed. Never recreate erased data. */
+  updateClaim(proposal: LearningProposalRecord, previousTime?: number): Promise<boolean>;
+  pendingClaims(limit: number, after?: { workspace: string; id: string }): Promise<LearningProposalRecord[]>;
   purgePendingFlows(workspace: string, userId: string, before: number): Promise<void>;
 
   // Regional duty acknowledgments (673)
@@ -325,6 +328,33 @@ export function memoryProcessOps(): ProcessOpsRepository {
       if (!item || item.status !== "proposed" || item.decidedBy) return false;
       proposals.set(k(workspace, id), { ...item, decidedBy: actor });
       return true;
+    },
+    async updateClaim(proposal, previousTime) {
+      const key = k(proposal.workspace, proposal.id);
+      const item = proposals.get(key);
+      if (
+        !item ||
+        item.status !== "proposed" ||
+        !item.decidedBy ||
+        item.decidedBy !== proposal.decidedBy ||
+        item.decidedAt !== previousTime
+      )
+        return false;
+      proposals.set(key, clone(proposal));
+      return true;
+    },
+    async pendingClaims(limit, after) {
+      return [...proposals.values()]
+        .filter(
+          (p) =>
+            p.status === "proposed" &&
+            p.decidedBy &&
+            p.decidedAt !== undefined &&
+            (!after || p.workspace > after.workspace || (p.workspace === after.workspace && p.id > after.id)),
+        )
+        .sort((a, b) => (a.workspace === b.workspace ? (a.id < b.id ? -1 : 1) : a.workspace < b.workspace ? -1 : 1))
+        .slice(0, limit)
+        .map(clone);
     },
     async purgePendingFlows(workspace, userId, before) {
       for (const [id, p] of proposals) {

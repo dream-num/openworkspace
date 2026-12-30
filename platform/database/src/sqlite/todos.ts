@@ -93,19 +93,22 @@ export function sqliteTodos(database: SqliteDatabase): TodoRepository {
       AND state = 'open' AND planned_from IS NOT NULL AND planned_from < ? AND planned_to > ?`)
                 .all(workspace, ...owners, to, from),
             ),
-      listOpenWithDue: (workspace, limit = 500) => {
-        const found = workspace
-          ? database
-              .prepare(
-                "SELECT * FROM todos WHERE workspace_id = ? AND state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT ?",
-              )
-              .all(workspace, limit)
-          : database
-              .prepare(
-                "SELECT * FROM todos WHERE state = 'open' AND data LIKE '%\"due\"%' ORDER BY updated_at ASC LIMIT ?",
-              )
-              .all(limit);
-        return rows(found).filter((entry) => entry.due !== undefined);
+      listOpenWithDue: (workspace, limit = 500, after, person) => {
+        const values: (string | number)[] = [after?.workspace ?? "", after?.id ?? ""];
+        const where = ["(workspace_id, id) > (?, ?)", "state = 'open'", "json_extract(data, '$.due.date') IS NOT NULL"];
+        if (workspace) {
+          where.push("workspace_id = ?");
+          values.push(workspace);
+        }
+        if (person) {
+          where.push("(owner_id = ? OR json_extract(data, '$.assignedTo') = ?)");
+          values.push(person, person);
+        }
+        return rows(
+          database
+            .prepare(`SELECT * FROM todos WHERE ${where.join(" AND ")} ORDER BY workspace_id, id LIMIT ?`)
+            .all(...values, limit),
+        );
       },
       putTodo: (entry) => {
         put.run(...todoValues(entry));
