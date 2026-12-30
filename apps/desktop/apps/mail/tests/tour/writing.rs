@@ -1,6 +1,8 @@
 //! Mail that is written: a new one with everything in it, answers, drafts, files, and the ways it goes out.
 
 use crate::{MINE, Walk};
+use ows_client::transfer;
+use ows_ui::Workspace;
 use ows_ui::share::{self, Action, Shared};
 use serde_json::json;
 use std::time::Duration;
@@ -331,6 +333,29 @@ impl Walk {
         self.tour.shot("card-sent");
         self.back();
         self.folder("inbox");
+    }
+
+    /// The direct Drive shortcut opens a draft with the uploaded bytes and no link.
+    pub fn attachment(&mut self) {
+        let name = format!("Prices {}.csv", self.mark);
+        let path = self.folder.join(&name);
+        std::fs::write(&path, "office,total\nBerlin,134\n").unwrap();
+        let api = self.tour.update(|_, cx| Workspace::of(cx).api.clone());
+        let to = transfer::Destination {
+            name: Some(name.clone()),
+            ..Default::default()
+        };
+        let id = transfer::upload(&api, &path, &to, |_, _| true)
+            .unwrap()
+            .unwrap();
+        let file = Shared::new(&id, "upload", &name);
+        self.tour
+            .update(move |window, cx| share::run(Action::Attachment, file, window, cx));
+        self.tour.wait(&format!("attached {name}"));
+        self.tour.wait_gone(&format!("card {name}"));
+        self.tour.shot("shared-attachment");
+        self.discard();
+        self.call("drive.file.trash", json!({ "id": id }));
     }
 
     /// A file that is shared by mail from another app: the letter waits here with its name and its card.

@@ -103,6 +103,8 @@ enum At {
 const STAR: &str = "own.star";
 /// Entries of the page's menu that the client does itself, over its own window.
 const SHARE: &str = "file.share.people";
+const CHAT: &str = "file.share.chat";
+const EMAIL: &str = "file.email";
 const LINK: &str = "file.share.link";
 /// The one that lists the protected parts of a file, and the kinds of files that have it.
 const PARTS: &str = "file.parts";
@@ -332,6 +334,8 @@ impl Editor {
     fn shares(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let way = match id {
             SHARE => Action::Manage,
+            CHAT => Action::Chat,
+            EMAIL => Action::Mail,
             LINK => Action::Copy,
             _ => return false,
         };

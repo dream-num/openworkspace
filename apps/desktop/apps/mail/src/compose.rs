@@ -259,7 +259,14 @@ impl Composer {
             Start::Shared(letter) => {
                 self.to.focus_handle(cx).focus(window, cx);
                 self.set_subject(letter.subject, window, cx);
-                self.cards.extend(letter.file.map(cards::Card::shared));
+                if let Some(file) = letter.file {
+                    let card = cards::Card::shared(file);
+                    let id = card.file.clone();
+                    self.cards.push(card);
+                    if letter.as_attachment {
+                        self.attach_copy(id, cx);
+                    }
+                }
                 text = letter.text;
             }
             Start::Draft(id) => return self.open_draft(id, window, cx),

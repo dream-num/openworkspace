@@ -257,6 +257,13 @@ fn sending(look: &str, language: Language) {
     tour.wait(&format!("file {file}"));
     choose(&mut tour, &file);
     tour.click("share-options");
+    tour.wait("share chat");
+    tour.keys("escape");
+    tour.wait_gone("share chat");
+    tour.right_click(&format!("file {file}"));
+    tour.wait("share chat");
+    tour.wait("share mail");
+    tour.shot("send-shortcuts");
     tour.click("share chat");
     tour.wait("recipients");
     tour.shot("person");
