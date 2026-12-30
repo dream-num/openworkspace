@@ -83,6 +83,11 @@ export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The Agent Skills format's limit for a description. */
 export const SKILL_DESCRIPTION_LIMIT = 1024;
 
+// Keep the read-only sequence recognizable across generation, selection
+// and revision without copying arguments or the user's business records.
+export const observedOperation = (ids: readonly string[]) =>
+  "Observed operation: " + ids.map((id) => "`capability:" + id + "`").join(" → ");
+
 /** The capabilities a skill names, by id, in the order it names them, each once. */
 export const capabilitiesNamed = (text: string) => [
   ...new Set([...text.matchAll(/`capability:([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+)`/g)].map((match) => match[1])),
