@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "You can only ring someone in an active meeting.",
+  "rtc.invite.present": "This person is already in the meeting or waiting to join.",
   "rtc.probe.invalid": "This is not a STUN or TURN address.",
   "rtc.probe.format": "Use a valid RFC 7064/7065 STUN or TURN URL (stun:, stuns:, turn:, or turns:).",
   "rtc.probe.host": "Relay addresses cannot target link-local, cloud metadata, or unspecified addresses.",

@@ -47,6 +47,57 @@ for (const engine of ["sqlite", "postgres"] as const)
   });
 
 for (const engine of ["sqlite", "postgres"] as const)
+  test(`${engine}: ringing a member keeps the active meeting and its admission rules`, async (t) => {
+    const pg = engine === "postgres" ? await startTestPostgres() : undefined;
+    const app = await accountsServer(t, {
+      WORKSPACE_MODULES: "organization,authorization,rtc,meet",
+      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+    });
+    if (pg) t.after(() => pg.stop());
+    const host = await app.person("Host", "member");
+    const member = await app.person("Member", "member");
+    const other = await app.person("Other", "member");
+    const late = await app.person("Late", "member");
+    const made = await app.capability(
+      "meet.meeting.create",
+      { access: "restricted", invitees: ["Member", "Late"] },
+      host,
+    );
+    const joined = await app.capability("meet.session.join", { code: made.body.meeting.code }, host);
+    const call = joined.body.join.call.id;
+    const invite = (user: string, who = host) => app.capability("rtc.call.invite", { call, user }, who);
+    assert.equal((await invite("Host")).status, 409);
+    assert.equal((await invite("Unknown")).status, 404);
+    const first = await invite("Member");
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(first.body.invitation.call, call);
+    const tool = await app.mcp("tools/call", { name: "rtc_call_invite", arguments: { call, user: "Member" } }, host);
+    assert.ok(!tool.body.result.isError, JSON.stringify(tool.body));
+    assert.deepEqual(JSON.parse(tool.body.result.content[0].text), first.body);
+    const ringing = async (who: Headers) => (await app.capability("rtc.call.ringing", {}, who)).body.invitations;
+    assert.equal((await ringing(member)).length, 1);
+    const accepted = await app.capability("rtc.call.answer", { call, accept: true }, member);
+    assert.equal(accepted.body.call.id, call);
+    assert.equal(accepted.body.admission.outcome, "admit");
+    assert.equal((await invite("Member")).status, 409);
+    assert.equal((await invite("Other", member)).status, 403);
+    assert.equal((await invite("Other")).status, 200);
+    assert.equal((await app.capability("rtc.call.answer", { call, accept: false }, other)).status, 200);
+    assert.deepEqual(await ringing(other), []);
+    assert.equal((await invite("Other")).status, 200);
+    const waiting = await app.capability("rtc.call.answer", { call, accept: true }, other);
+    assert.equal(waiting.body.admission.outcome, "wait");
+    assert.equal(waiting.body.endpoint, undefined);
+    assert.deepEqual(await ringing(other), []);
+    assert.equal((await invite("Other")).status, 409);
+    assert.equal((await invite("Late")).status, 200);
+    assert.equal((await app.capability("rtc.call.update", { call, locked: true }, host)).status, 200);
+    const locked = await app.capability("rtc.call.answer", { call, accept: true }, late);
+    assert.equal(locked.body.admission.outcome, "wait");
+    assert.deepEqual(await ringing(late), []);
+  });
+
+for (const engine of ["sqlite", "postgres"] as const)
   test(`${engine}: one person takes the last meeting place and another device keeps its owner's place`, async (t) => {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     const app = await accountsServer(t, {

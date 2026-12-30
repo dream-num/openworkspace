@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "진행 중인 회의에서만 전화를 걸 수 있습니다.",
+  "rtc.invite.present": "이미 회의에 참여했거나 입장을 기다리는 멤버입니다.",
   "rtc.hearing.media": "워크스페이스에 미디어 서비스가 없습니다. 통화 내용을 들을 수 없습니다.",
   "rtc.hearing.transcription":
     "실시간 자막과 회의실 음성 듣기에 필요한 텍스트 변환 모듈이 이 워크스페이스에서 실행되지 않습니다.",

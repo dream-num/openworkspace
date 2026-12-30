@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Solo puedes llamar durante una reunión en curso.",
+  "rtc.invite.present": "Esta persona ya está en la reunión o está esperando para entrar.",
   "rtc.hearing.media": "Este espacio no tiene servicio multimedia. No se oye el audio de las llamadas.",
   "rtc.hearing.transcription":
     "Los subtítulos en directo y la escucha de la sala requieren el módulo de transcripción, inactivo en este espacio.",

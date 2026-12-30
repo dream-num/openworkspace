@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Volať môžete iba počas prebiehajúceho stretnutia.",
+  "rtc.invite.present": "Táto osoba už je na stretnutí alebo čaká na vstup.",
   "rtc.hearing.media": "V pracovnom priestore chýba mediálna služba. Zvuk hovorov nepočuť.",
   "rtc.hearing.transcription":
     "Živé titulky a počúvanie v miestnosti vyžadujú modul prepisu, ktorý v tomto priestore nie je spustený.",

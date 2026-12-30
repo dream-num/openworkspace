@@ -1,4 +1,6 @@
 export default {
+  "rtc.invite.meeting": "Només pots trucar durant una reunió en curs.",
+  "rtc.invite.present": "Aquesta persona ja és a la reunió o espera per entrar.",
   "rtc.hearing.media": "Aquest espai no té servei multimèdia. No se sent l’àudio de les trucades.",
   "rtc.hearing.transcription":
     "Els subtítols en directe i l’escolta de la sala requereixen el mòdul de transcripció, inactiu en aquest espai.",

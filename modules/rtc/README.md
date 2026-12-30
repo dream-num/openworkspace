@@ -2,6 +2,8 @@
 
 Voice and video calls that Chat and Meet share: calls, their participants and devices, admission, signaling and the media service they reach.
 
+A host or co-host can ring a workspace member into an active meeting with `rtc.call.invite`. A second request during ringing returns the outstanding invitation. Answering checks admission again. A waiting participant stops ringing and needs the usual host approval.
+
 Technical design and package boundaries are in [DESIGN.md](DESIGN.md). Delivery steps are in [PLAN.md](PLAN.md).
 
 | | |
