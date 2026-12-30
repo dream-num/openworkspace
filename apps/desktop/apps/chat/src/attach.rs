@@ -546,7 +546,7 @@ impl Composer {
     }
 
     /// Show the audience while the pictures are private, before Send commits them to Drive.
-    pub fn picture_viewers(&self) -> Option<i64> {
+    pub fn picture_viewers(&self, cx: &App) -> Option<i64> {
         let members = self.room.member_count?;
         if members < 2 || self.room.external != Some(false) || self.files.is_empty() {
             return None;
@@ -558,7 +558,7 @@ impl Composer {
             .cards
             .iter()
             .any(|(url, card)| self.source().contains(url) && crate::resource::is_file(card));
-        (fresh && !linked).then_some(members - 1)
+        (fresh && !linked && self.unresolved(self.source(), cx).is_empty()).then_some(members - 1)
     }
 
     /// The files of the message, with how far each one is.
@@ -567,7 +567,7 @@ impl Composer {
             return None;
         }
         let paint = cx.paint();
-        let viewers = self.picture_viewers();
+        let viewers = self.picture_viewers(cx);
         let shown = self.files.iter().map(|file| {
             let (key, name) = (file.key, file.name.clone());
             let named = [("name", (&name).into())];
@@ -720,6 +720,45 @@ impl Composer {
     /// Asks who could not open what the message shares, and lets it go where nobody is left out.
     pub fn check(
         &mut self,
+        draft: Draft,
+        viewers: Option<i64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Enter may beat the delayed card preview. Resolve the submitted text before checking its files.
+        if !draft.files.is_empty() {
+            let urls = self.unresolved(&draft.text, cx);
+            if !urls.is_empty() {
+                self.busy = true;
+                let input = chat::LinkResolveInput {
+                    urls,
+                    conversation: Some(self.room.id.clone()),
+                };
+                return cx.call_in::<chat::LinkResolve>(
+                    window,
+                    input,
+                    move |this, answer, window, cx| {
+                        this.busy = false;
+                        match answer {
+                            Ok(found) => {
+                                for card in found.cards {
+                                    if let Some(url) = card.url.clone() {
+                                        this.cards.insert(url, card);
+                                    }
+                                }
+                                this.check_files(draft, None, window, cx);
+                            }
+                            Err(error) => toast_problem(&error, window, cx),
+                        }
+                    },
+                );
+            }
+        }
+        self.check_files(draft, viewers, window, cx);
+    }
+
+    fn check_files(
+        &mut self,
         mut draft: Draft,
         viewers: Option<i64>,
         window: &mut Window,
@@ -751,7 +790,7 @@ impl Composer {
                 Ok(found) => {
                     if viewers.is_some_and(|count| can_share_pictures(&found, &draft.files, count))
                     {
-                        draft.share_pictures = true;
+                        draft.picture_viewers = viewers;
                         return this.let_go(draft, window, cx);
                     }
                     let room = this.room.clone();
@@ -801,7 +840,7 @@ impl Composer {
 }
 
 /// The send capability shares the whole set. Any difference from the offer needs the dialog.
-fn can_share_pictures(check: &chat::FileCheckOutput, files: &[File], viewers: i64) -> bool {
+pub fn can_share_pictures(check: &chat::FileCheckOutput, files: &[File], viewers: i64) -> bool {
     viewers > 0
         && !check.external
         && !files.is_empty()

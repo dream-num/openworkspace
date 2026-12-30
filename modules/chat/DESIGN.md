@@ -244,6 +244,8 @@ The Drive draft upload port keeps new files out of file listings until Save or S
 
 For an internal conversation, the page and desktop composer show the number of other members on fresh pasted pictures and screenshots (PNG, JPEG and WebP). Send confirms viewer access for the conversation when every attachment qualifies and the message has no Drive file card from a link. After saving, `chat.file.check` must confirm the same files, audience size, internal status and permission to grant viewer access. The composer then sets `share` to `viewer` on `chat.message.send` ([decision 0157](../../docs/decisions/0157-chat-picture-access.md)). Other sends retain the normal access dialog when someone lacks access or a guest is present. This includes saved and restored files, mixed attachments and recordings.
 
+The desktop composer checks unresolved workspace links before sending attachments, even when Send beats the card preview. Both clients keep the viewer count with a queued picture and repeat the access check before granting on reconnect. A changed audience or lost grant permission pauses the retry for review. Each attempt uses the original message ID.
+
 For supported Office attachments, saving the Drive file triggers the existing background cover queue. Staging a draft never starts a render. Sending proceeds independently. Visible resource cards reserve the preview area and show the file format until the authorized cover arrives. The Drive cover cache is shared across surfaces by file and content revision. When the renderer is unconfigured the format stays visible.
 
 ### Translation for a reader

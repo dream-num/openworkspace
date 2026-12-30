@@ -61,6 +61,88 @@ fn looked_into(bytes: Vec<u8>) -> (f64, (u32, u32), Vec<String>) {
     (film.length.as_secs_f64(), size, kinds.collect())
 }
 
+mod picture_retry {
+    use super::*;
+    use crate::open_at;
+    use ows_shell::testing::{Line, Says};
+
+    tours!(retry);
+
+    fn retry(look: &str, language: Language, mark: &str) {
+        let Some(sample) = Sample::new(mark) else {
+            return;
+        };
+        let (address, cookie) = Tour::at().unwrap();
+        let says = Says::to(&address, &cookie);
+        let line = Line::to(&says.address);
+        let mut tour = open_at(&line.address, "chat-picture-retry", look, language);
+        let (computer, _moods) = pretended();
+        tour.update(|_, cx| use_capture(computer, cx));
+        tour.click(&format!("room {}", sample.name));
+        let shoot = |tour: &mut Tour| {
+            tour.click("screenshot");
+            tour.turn_to(1);
+            let screen = tour.wait("region");
+            tour.drag_between(within(screen, 0.2, 0.2), within(screen, 0.6, 0.6), |_| {});
+            tour.turn_to(0);
+            tour.click("annotator-done");
+            let name = until_first(tour, "attached ");
+            tour.click("field");
+            name
+        };
+
+        // Enter without waiting for a card preview still checks the linked document.
+        let doc = ask(
+            &sample.me,
+            "office.document.create",
+            json!({"kind":"doc", "name":sample.name}),
+        );
+        let name = shoot(&mut tour);
+        tour.write(&format!(
+            "{}/#/file/{}",
+            line.address,
+            doc["id"].as_str().unwrap()
+        ));
+        tour.keys("enter");
+        tour.wait("access");
+        tour.click("cancel");
+        tour.click(&format!("take-out {name}"));
+        tour.click("field");
+        tour.keys("secondary-a backspace");
+
+        // The first send never arrives. The next access check reports a guest in the room.
+        says.answer("chat.message.send", Value::Null);
+        shoot(&mut tour);
+        tour.write("Picture");
+        tour.keys("enter");
+        tour.wait("send-again Picture");
+        let first = &says.heard("chat.message.send")[0];
+        assert_eq!(first["share"], "viewer");
+        let input = json!({"conversation": sample.room, "files": first["files"]});
+        let mut check = ask(&sample.me, "chat.file.check", input);
+        check["external"] = true.into();
+        says.answer("chat.file.check", check);
+        line.cut();
+        tour.wait("banner-offline");
+        line.mend();
+        tour.wait_gone("banner-offline");
+        tour.until("the access check on reconnect", |_| {
+            (!says.heard("chat.file.check").is_empty()).then_some(())
+        });
+        assert_eq!(says.heard("chat.message.send").len(), 1);
+        tour.click("send-again Picture");
+        tour.wait("access");
+        tour.click("access-none");
+        tour.click("confirm");
+        tour.until("the second send", |_| {
+            (says.heard("chat.message.send").len() == 2).then_some(())
+        });
+        let second = &says.heard("chat.message.send")[1];
+        assert_eq!(second["id"], first["id"]);
+        assert!(second["share"].is_null());
+    }
+}
+
 mod screenshot {
     use super::*;
 

@@ -1532,7 +1532,7 @@ export function Composer({
           setChecking({ files: filesToCheck, draft, writing: sentText });
           return;
         }
-        if (access === "share") draft = { ...draft, share: "viewer" };
+        if (access === "share") draft = { ...draft, pictureViewers };
       } catch (failure) {
         setError(errorText(failure));
         return;

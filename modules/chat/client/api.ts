@@ -134,7 +134,8 @@ export interface Draft {
   mentions?: Mention[];
   everyone?: boolean;
   files?: string[];
-  share?: SharedRole;
+  /** Audience shown at Send. A queued draft needs a fresh check before granting access. */
+  pictureViewers?: number;
   links?: StoredResourceLink[];
   meeting?: MeetingCard;
   linkPreview?: OutsideLinkPreview | null;
@@ -527,8 +528,12 @@ export const chatApi = {
       cursor?: string;
     },
   ) => callCapability<{ results: ChatMessage[]; cursor?: string }>("chat.message.search", input),
-  send: (conversation: string, draft: Draft, expectedWorkspace: string, expectedUser: string) =>
-    callCapability<ChatMessage>("chat.message.send", { conversation, ...draft, expectedWorkspace, expectedUser }),
+  send: (
+    conversation: string,
+    draft: Omit<Draft, "pictureViewers"> & { share?: SharedRole },
+    expectedWorkspace: string,
+    expectedUser: string,
+  ) => callCapability<ChatMessage>("chat.message.send", { conversation, ...draft, expectedWorkspace, expectedUser }),
   sendVoice: (conversation: string, clip: VoiceDraft & { thread?: string; id: string }) =>
     callCapability<ChatMessage>("chat.voice.send", { conversation, ...clip }),
   voice: (conversation: string, message: string) =>

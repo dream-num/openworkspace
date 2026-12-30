@@ -346,6 +346,52 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
+  test("CHAT-041: reconnect checks for new guests before retrying a picture", async () => {
+    const [hedy, ada, grace] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Queued picture ${Date.now()}`,
+      people: [ids.hedy],
+      allowsGuests: true,
+    });
+    const url = api("capabilities/chat.message.send");
+    const requests: { id: string; files: string[]; share?: string }[] = [];
+    try {
+      await openConversation(ada, room.id);
+      const box = ada.getByRole("textbox", { name: "Message", exact: true });
+      await pasteImage(box, await createPngBytes(ada));
+      await expect(ada.locator(".ch-queue-item")).toContainText("1 viewer on send");
+      await ada.route(url, (route) => {
+        requests.push(route.request().postDataJSON());
+        return requests.length === 1 ? route.abort() : route.continue();
+      });
+      await box.press("Enter");
+      const retry = ada.getByRole("article", { name: "Not sent" }).getByRole("button", { name: "Try again" });
+      await expect(retry).toBeVisible();
+      expect(requests[0].share).toBe("viewer");
+      await call(hedy, "organization.member.update", { userId: ids.grace, role: "guest" });
+      await call(ada, "chat.member.add", { conversation: room.id, people: [ids.grace], history: { mode: "none" } });
+      const checked = ada.waitForResponse(api("capabilities/chat.file.check"));
+      await ada.evaluate(() => window.dispatchEvent(new Event("online")));
+      expect(await (await checked).json()).toMatchObject({ external: true });
+      await expect(retry).toBeVisible();
+      expect(requests).toHaveLength(1);
+      await retry.click();
+      const dialog = ada.getByRole("dialog", { name: "Sharing with people outside your organization" });
+      await dialog.getByRole("radio", { name: "Don't share" }).check();
+      await dialog.getByRole("button", { name: "Send without sharing" }).click();
+      await expect(retry).toHaveCount(0);
+      await expect.poll(() => requests.length).toBe(2);
+      expect(requests[1].id).toBe(requests[0].id);
+      expect(requests[1].share).toBeUndefined();
+      expect((await grace.request.get(api(`files/${requests[0].files[0]}/content`))).ok()).toBe(false);
+    } finally {
+      await ada.unroute(url);
+      await call(hedy, "organization.member.update", { userId: ids.grace, role: "member" });
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
   test("CHAT-041: a refused send restores the saved picture and asks before retrying", async () => {
     const [, ada] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
