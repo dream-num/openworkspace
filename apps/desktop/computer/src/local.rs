@@ -529,9 +529,10 @@ fn unpack(archive: &Path, to: &Path, mut progress: impl FnMut(u64) -> bool) -> R
         "tar".into()
     };
     let mut command = Command::new(program);
+    // Windows tar can lose non-ASCII characters in a -C argument. Let the OS set the working directory.
     command
-        .args(["-xzf", "-", "-C"])
-        .arg(to)
+        .current_dir(to)
+        .args(["-xzf", "-"])
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());

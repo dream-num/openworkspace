@@ -47,6 +47,7 @@ jobs:
       # Only a ready main PR can publish the four code contexts. PR policy owns docs.
       required: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft }}
       full: ${{ github.event_name != 'pull_request' || (github.base_ref == 'main' && !github.event.pull_request.draft) }}
+      package_version: ${{ steps.decide.outputs.package_version }}
       code: ${{ steps.decide.outputs.code }}
       pr_shards: ${{ steps.shards.outputs.matrix }}
       image: ${{ steps.decide.outputs.image }}
@@ -80,6 +81,12 @@ jobs:
           fi
           number=; head=
           if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            # A paths filter can miss package.json in a large push. Check the full range before reusing PR checks.
+            if ! git diff --quiet "$BASE" "$GITHUB_SHA" -- package.json \
+              .github/workflows/desktop-package.yml .github/workflows/local-package.yml; then
+              version=$(jq -er .version package.json)
+              echo "package_version=$version" >> "$GITHUB_OUTPUT"
+            fi
             merged=$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" --jq ".[] | select(.base.ref == \"main\" and .merged_at != null and .merge_commit_sha == \"$GITHUB_SHA\") | [.number, .head.sha] | @tsv" 2>/dev/null || true)
             read -r number head <<< "$merged"
           fi
@@ -114,6 +121,22 @@ jobs:
           else
             echo 'matrix=[1,2,3,4,5,6,7,8]' >> "$GITHUB_OUTPUT"
           fi
+
+  desktop-packages:
+    needs: changes
+    if: github.event_name == 'push' && needs.changes.outputs.package_version != ''
+    uses: ./.github/workflows/desktop-package.yml
+    with:
+      version: ${{ needs.changes.outputs.package_version }}
+      signed: false
+
+  local-packages:
+    needs: changes
+    if: github.event_name == 'push' && needs.changes.outputs.package_version != ''
+    uses: ./.github/workflows/local-package.yml
+    with:
+      version: ${{ needs.changes.outputs.package_version }}
+      signed: false
 
   # PR policy checks documentation and migration approval together, even after a label change.
   docs:
