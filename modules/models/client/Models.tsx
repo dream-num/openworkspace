@@ -9,7 +9,9 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Pencil, Plus, RefreshCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
 import type { AdminMeResult } from "@open-workspace/core/admin-roles";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
@@ -19,7 +21,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import type { FormEvent, ReactNode } from "react";
 import { AssetUsage } from "./AssetUsage";
 import LearningDataTab from "./LearningData";
-import { displayList, modelUseDescription, modelUseLabel, presetText } from "./model-text";
+import { displayList, keyOf, modelOptions, modelUseDescription, modelUseLabel, presetText } from "./model-text";
 import { RecommendedFeatures, modelSupportsReasoningEffort, useMissingNote, REASONING_EFFORT_LEVELS } from "./Setup";
 import type { ReasoningEffortLevel } from "./Setup";
 import { isFeatureReady as ready, missingSelection, setupIssues } from "./setup-selection";
@@ -63,7 +65,7 @@ interface Connection {
   private: boolean;
   limits: Limits;
   enabled: boolean;
-  health?: { at: number; ok: boolean; message?: string; models?: number };
+  health?: { at: number; refreshedAt?: number; status?: number; ok: boolean; message?: string; models?: number };
   version: number;
   models: number;
 }
@@ -278,7 +280,6 @@ const kindNeeds: Record<string, string[]> = {
 };
 const same = (left?: Ref, right?: Ref) =>
   Boolean(left && right && left.connection === right.connection && left.model === right.model);
-const keyOf = (ref: Ref) => `${ref.connection}/${ref.model}`;
 const refOf = (key: string): Ref | null => {
   const at = key.indexOf("/");
   return at < 0 ? null : { connection: key.slice(0, at), model: key.slice(at + 1) };
@@ -1018,32 +1019,24 @@ function EditRoleDialog({
         <p>{t("models.roles.editLead")}</p>
         <label className="md-field">
           {t("models.roles.selectModel")}
-          <SelectControl
+          <SearchableSelect
+            label={t("models.roles.selectModel")}
             value={modelKey}
-            onChange={(event) => {
-              const next = event.target.value;
+            options={[{ value: "", label: t("models.roles.unset") }, ...modelOptions(options)]}
+            onChange={(next) => {
               setModelKey(next);
               if (next && next === fallbackKey) setFallbackKey("");
             }}
-          >
-            <option value="">{t("models.roles.unset")}</option>
-            {options.map((entry) => (
-              <option key={keyOf(entry)} value={keyOf(entry)}>
-                {label(entry)}
-              </option>
-            ))}
-          </SelectControl>
+          />
         </label>
         <label className="md-field">
           {t("models.roles.selectFallback")}
-          <SelectControl value={fallbackKey} onChange={(event) => setFallbackKey(event.target.value)}>
-            <option value="">{t("models.roles.noFallback")}</option>
-            {fallbackOptions.map((entry) => (
-              <option key={keyOf(entry)} value={keyOf(entry)}>
-                {label(entry)}
-              </option>
-            ))}
-          </SelectControl>
+          <SearchableSelect
+            label={t("models.roles.selectFallback")}
+            value={fallbackKey}
+            options={[{ value: "", label: t("models.roles.noFallback") }, ...modelOptions(fallbackOptions)]}
+            onChange={setFallbackKey}
+          />
         </label>
         {showEffort && (
           <label className="md-field">
@@ -1238,7 +1231,8 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
   const [editingId, setEditing] = useState<string>();
   const editing = connections.answer?.find(({ id }) => id === editingId);
   const [removing, setRemoving] = useState<Connection>();
-  const [testing, setTesting] = useState<string>();
+  const actions = usePendingAction();
+  const [refreshResult, setRefreshResult] = useState<Connection>();
   const routeLabel = useRouteLabel();
   const [timings, setTimings] = useState<Record<string, Record<string, number>>>({});
   const [failure, setFailure] = useState("");
@@ -1246,11 +1240,17 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
     const preset = presets.answer?.find((item) => item.id === id);
     return preset ? presetText(preset, "name") : id;
   };
+  function problem(health: NonNullable<Connection["health"]>) {
+    if (health.status === 401 || health.status === 403) return t("models.connections.checkKey");
+    if (health.status) return t("models.connections.httpError", { status: String(health.status) });
+    return t("models.connections.checkAddress");
+  }
   const when = (at: number) => displayDate(at, locale, { dateStyle: "medium", timeStyle: "short" });
   const firstConnection = connections.answer?.length === 0;
   const needsTest =
     deployment && connections.answer?.length === 1 && connections.answer[0].enabled && !connections.answer[0].health;
   const reloadConnections = () => {
+    setRefreshResult(undefined);
     connections.reload();
     void refreshSession();
   };
@@ -1258,16 +1258,18 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
     presets.reload();
     setAdding(mode);
   }
-  async function test(connection: Connection) {
+  async function sync(connection: Connection, action: "test" | "refresh") {
     // Stay on the result when the first successful test makes Roles the default tab.
     location.hash = "#/admin/p/models.ai/connections";
-    setTesting(connection.id);
+    setRefreshResult(undefined);
     setFailure("");
     try {
       const result = await capability<{ ok: boolean; elapsedMs?: number; connection: Connection }>(
         "models.connection.test",
         { id: connection.id },
       );
+      reloadConnections();
+      if (action === "refresh") setRefreshResult(result.connection);
       const ms = result.elapsedMs;
       if (result.ok && ms !== undefined) {
         const target = JSON.stringify([connection.id, result.connection.address]);
@@ -1278,9 +1280,8 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
       }
     } catch (error) {
       setFailure(refusal(error));
+      reloadConnections();
     }
-    setTesting(undefined);
-    reloadConnections();
   }
   return (
     <section aria-labelledby="md-connections">
@@ -1302,6 +1303,15 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
         )}
       </div>
       <Failure text={connections.failure || presets.failure || failure} />
+      {refreshResult && (
+        <p className={refreshResult.health?.ok ? "md-notice" : "ad-error"}>
+          <output>
+            {refreshResult.health?.ok
+              ? t("models.connections.refreshed", { name: refreshResult.name, count: refreshResult.models })
+              : t("models.connections.refreshFailed", { name: refreshResult.name, count: refreshResult.models })}
+          </output>
+        </p>
+      )}
       {needsTest && (
         <p className="md-notice">
           <output>{t("models.connections.testHint")}</output>
@@ -1382,12 +1392,17 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
                         <span className="ad-status not_loaded">{t("models.connections.untested")}</span>
                       ) : connection.health.ok ? (
                         <span className="ad-status" title={when(connection.health.at)}>
-                          {t("models.connections.working", { count: connection.health.models ?? connection.models })}
+                          {t("models.connections.working", { count: connection.models })}
                         </span>
                       ) : (
                         <span className="md-problem">
                           <span className="ad-status refused">{t("models.connections.failing")}</span>
-                          {connection.health.message}
+                          {problem(connection.health)}
+                        </span>
+                      )}
+                      {connection.health?.refreshedAt !== undefined && (
+                        <span className="md-sub">
+                          {t("models.connections.lastRefresh", { time: when(connection.health.refreshedAt) })}
                         </span>
                       )}
                     </td>
@@ -1395,12 +1410,21 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
                       <button
                         type="button"
                         className={needsTest ? "ad-button primary md-icon-button" : "ad-button md-icon-button"}
-                        disabled={!deployment || testing !== undefined}
-                        onClick={() => void test(connection)}
+                        {...actions.button("test:" + connection.id, !deployment, t("models.connections.testing"))}
+                        onClick={() => void actions.run("test:" + connection.id, () => sync(connection, "test"))}
                         aria-label={t("models.connections.testName", { name: connection.name })}
                       >
+                        {t("models.connections.test")}
+                      </button>
+                      <button
+                        type="button"
+                        className="ad-button md-icon-button md-refresh"
+                        {...actions.button("refresh:" + connection.id, !deployment, t("models.connections.refreshing"))}
+                        onClick={() => void actions.run("refresh:" + connection.id, () => sync(connection, "refresh"))}
+                      >
                         <RefreshCw size={16} />
-                        {testing === connection.id ? t("models.connections.testing") : t("models.connections.test")}
+                        {t("models.connections.refresh")}
+                        <span className="ad-hidden">{connection.name}</span>
                       </button>
                       <button
                         type="button"
@@ -2227,24 +2251,21 @@ function FeaturesTab({
                                           <div className="md-override-form">
                                             <label className="md-field">
                                               {t("models.uses.modelOf", { use: useName })}
-                                              <SelectControl
+                                              <SearchableSelect
                                                 className="ad-input md-select"
-                                                aria-label={t("models.uses.modelOf", { use: useName })}
+                                                label={t("models.uses.modelOf", { use: useName })}
                                                 value={draft.model}
-                                                onChange={(event) =>
+                                                options={[
+                                                  { value: "", label: t("models.features.choose") },
+                                                  ...modelOptions(options),
+                                                ]}
+                                                onChange={(model) =>
                                                   setOverriding((current) => ({
                                                     ...current,
-                                                    [use.id]: { ...draft, model: event.target.value },
+                                                    [use.id]: { ...draft, model },
                                                   }))
                                                 }
-                                              >
-                                                <option value="">{t("models.features.choose")}</option>
-                                                {options.map((model) => (
-                                                  <option key={keyOf(model)} value={keyOf(model)}>
-                                                    {label(model)}
-                                                  </option>
-                                                ))}
-                                              </SelectControl>
+                                              />
                                             </label>
                                             <label className="md-field">
                                               {t("models.features.overrideReason")}
@@ -2514,23 +2535,20 @@ function TurnOn({
           <div key={use.id}>
             <label className="md-field">
               {t("models.uses.modelOf", { use: modelUseLabel(use.id, use.label) })}
-              <SelectControl
+              <SearchableSelect
+                label={t("models.uses.modelOf", { use: modelUseLabel(use.id, use.label) })}
                 value={chosen[use.id]}
-                onChange={(event) => setChosen((current) => ({ ...current, [use.id]: event.target.value }))}
-              >
-                {use.proposalFollowsRole && use.proposal ? (
-                  <option value={FOLLOW_ROLE}>
-                    {t("models.features.followOption", { role: roleName, model: label(use.proposal) })}
-                  </option>
-                ) : (
-                  <option value="">{t("models.features.choose")}</option>
-                )}
-                {usable(use.kind, use.needs).map((model) => (
-                  <option key={keyOf(model)} value={keyOf(model)}>
-                    {label(model)}
-                  </option>
-                ))}
-              </SelectControl>
+                options={[
+                  use.proposalFollowsRole && use.proposal
+                    ? {
+                        value: FOLLOW_ROLE,
+                        label: t("models.features.followOption", { role: roleName, model: label(use.proposal) }),
+                      }
+                    : { value: "", label: t("models.features.choose") },
+                  ...modelOptions(usable(use.kind, use.needs)),
+                ]}
+                onChange={(value) => setChosen((current) => ({ ...current, [use.id]: value }))}
+              />
               {use.proposal && <span className="md-sub">{t("models.features.proposalWhy")}</span>}
             </label>
             {isOverride && (
@@ -2605,19 +2623,16 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
     return (
       <label key={entry.role} className="md-field">
         {roleName}
-        <SelectControl
-          aria-label={roleName}
+        <SearchableSelect
+          label={roleName}
           value={roleDraft?.[entry.role] ?? ""}
           disabled={busy || !options.length}
-          onChange={(event) => setRoleDraft((current) => ({ ...current, [entry.role]: event.target.value }))}
-        >
-          <option value="">{t(options.length ? "models.roles.unset" : "models.setup.noCompatible")}</option>
-          {options.map((model) => (
-            <option key={keyOf(model)} value={keyOf(model)}>
-              {label(model)}
-            </option>
-          ))}
-        </SelectControl>
+          options={[
+            { value: "", label: t(options.length ? "models.roles.unset" : "models.setup.noCompatible") },
+            ...modelOptions(options),
+          ]}
+          onChange={(value) => setRoleDraft((current) => ({ ...current, [entry.role]: value }))}
+        />
       </label>
     );
   };
@@ -3044,22 +3059,16 @@ function Fallbacks({
         </ol>
       )}
       {left.length > 0 && (
-        <SelectControl
+        <SearchableSelect
           className="ad-input md-select"
-          aria-label={t("models.uses.addFallback", { use: modelUseLabel(use.id, use.label) })}
+          label={t("models.uses.addFallback", { use: modelUseLabel(use.id, use.label) })}
           value=""
-          onChange={(event) => {
-            const ref = refOf(event.target.value);
+          options={[{ value: "", label: t("models.uses.add") }, ...modelOptions(left)]}
+          onChange={(value) => {
+            const ref = refOf(value);
             if (ref) onChange([...use.fallbacks, ref]);
           }}
-        >
-          <option value="">{t("models.uses.add")}</option>
-          {left.map((model) => (
-            <option key={keyOf(model)} value={keyOf(model)}>
-              {label(model)}
-            </option>
-          ))}
-        </SelectControl>
+        />
       )}
     </div>
   );

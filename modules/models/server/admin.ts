@@ -7,11 +7,13 @@ import { administers } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import { holdToConfirmed } from "@open-workspace/server-core/capabilities";
 import type { Capability } from "@open-workspace/server-core/capabilities";
+import type { SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import { isReasoningEffort, modelAllowances, modelKinds, reasoningEfforts } from "@open-workspace/server-core/models";
 import type { ModelKind, ReasoningEffort } from "@open-workspace/server-core/models";
 import type { Calls, DeclaredUse } from "./calls.ts";
+import { catalogRefreshes, syncCatalog } from "./catalog-sync.ts";
 import { entryOf, liveBindingProblem, serves } from "./catalog.ts";
 import { modelNetwork } from "./network.ts";
 import type { ModelNetwork } from "./network.ts";
@@ -154,6 +156,8 @@ const connectionSchema: JsonSchema = {
       type: "object",
       properties: {
         at: { type: "number" },
+        status: { type: "integer", description: "HTTP status of a failed model list request." },
+        refreshedAt: { type: "number", description: "When the model list was last refreshed successfully." },
         ok: { type: "boolean" },
         message: { type: "string" },
         models: { type: "number" },
@@ -173,6 +177,7 @@ const modelSchema: JsonSchema = {
     name: { type: "string" },
     capabilities: { type: "array", items: { enum: [...modelCapabilities] } },
     corrected: { type: "boolean" },
+    presetOnly: { type: "boolean", description: "Available as a built-in option only." },
     contextLength: { type: "integer" },
     price: {
       type: "object",
@@ -353,6 +358,7 @@ function publicFailure(message: string, connectionName: string | undefined): str
 }
 
 export interface AdminOptions {
+  leases?: SharedLeases;
   network?: ModelNetwork;
   repository: ModelsRepository;
   secrets: SecretStore;
@@ -378,6 +384,7 @@ export interface AdminOptions {
 
 export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
   const { repository, secrets, events, calls, uses } = options;
+  const refresh = catalogRefreshes(options.leases);
   const network = options.network ?? modelNetwork();
   const now = options.now ?? Date.now;
   const providerFor = options.providerFor ?? sdkProvider;
@@ -445,7 +452,7 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
     return (await repository.models(connection)).map((model) => {
       const owner = connections.get(model.connection);
       const until = calls.resting(model);
-      const { restingUntil: _previous, ...catalog } = model;
+      const { restingUntil: _previous, providerContext: _origin, ...catalog } = model;
       return {
         ...catalog,
         connectionName: owner?.name ?? model.connection,
@@ -882,7 +889,7 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
           id: "models.connection.test",
           acts: [{ act: "test_connection", resource: "models.connection", reaches: ["outside"] }],
           description:
-            "Tests a connection: asks the provider for its list of models with the connection's key, keeps the models with what the module's catalog says they can do (an administrator's corrections stay), and records whether it worked. Answers ok, or why not (ADM-05). For the deployment's administrators.",
+            "Tests a connection and refreshes its model list with the saved key. Adds provider and built-in models, keeping existing models and administrator corrections. Records whether the refresh worked. Answers ok, or why not (ADM-05). For the deployment's administrators.",
           input: {
             type: "object",
             required: ["id"],
@@ -908,69 +915,58 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
           const address = connection.address ?? preset?.address;
           // Confirmed for an address and a key, the test sends that key there or nowhere (AGP-031, issue #479).
           holdToConfirmed(context, reachOf(connection));
-          let outcome: { ok: boolean; message?: string; models?: number };
-          let listed: FoundModel[] = [];
-          const started = performance.now();
-          const lengths = new Map((await repository.models(id)).map((model) => [model.model, model.contextLength]));
-          if (!preset || !address) outcome = { ok: false, message: "The connection has no address." };
-          else {
-            try {
-              const key = connection.keyRef ? await secrets.read(connection.keyRef) : undefined;
-              listed = await providerFor({
-                transport: await network.transport(connection, address),
-                preset: preset.id,
-                family: preset.family,
-                address,
-                ...(key ? { key } : {}),
-              }).listModels(AbortSignal.timeout(connection.limits.timeoutMs));
-              outcome = { ok: true, models: listed.length };
-            } catch (error) {
-              outcome = { ok: false, message: failureOf(error).message };
-            }
-          }
-          const elapsedMs = Math.round(performance.now() - started);
-          const tested = await repository.atomically(async (store) => {
-            const current = await found(id, store);
-            if (current.version !== connection.version) {
-              throw new WorkspaceError(
-                "conflict",
-                "The connection changed while its provider was being tested. Test it again.",
-              );
-            }
-            const next: ModelConnection = {
-              ...current,
-              health: {
-                at: now(),
-                ok: outcome.ok,
-                ...(outcome.message ? { message: outcome.message } : {}),
-                ...(outcome.models !== undefined ? { models: outcome.models } : {}),
-              },
-            };
-            await store.putConnection(next);
-            if (outcome.ok) {
-              // Corrections made while the provider was answering are already in this transaction's catalog.
-              const known = new Map((await store.models(id)).map((model) => [model.model, model]));
-              const keep = new Set(listed.map((model) => model.id));
-              for (const model of listed) {
-                const current = known.get(model.id);
-                // Providers can revise their context window, but a concurrent local edit wins this refresh.
-                const description =
-                  current?.contextLength === lengths.get(model.id)
-                    ? model
-                    : { ...model, contextLength: current?.contextLength };
-                await store.putModel(entryOf(id, description, current));
+          return refresh(connection, async (check) => {
+            let outcome: { ok: boolean; message?: string; models?: number; status?: number };
+            let listed: FoundModel[] = [];
+            const lengths = new Map((await repository.models(id)).map((model) => [model.model, model.contextLength]));
+            const started = performance.now();
+            if (!preset || !address) outcome = { ok: false, message: "The connection has no address." };
+            else {
+              try {
+                const key = connection.keyRef ? await secrets.read(connection.keyRef) : undefined;
+                listed = await providerFor({
+                  transport: await network.transport(connection, address),
+                  preset: preset.id,
+                  family: preset.family,
+                  address,
+                  ...(key ? { key } : {}),
+                }).listModels(AbortSignal.timeout(connection.limits.timeoutMs));
+                outcome = { ok: true };
+              } catch (error) {
+                const { message, status } = failureOf(error);
+                outcome = { ok: false, message, ...(status && { status }) };
               }
-              for (const absent of known.keys()) if (!keep.has(absent)) await store.removeModel(id, absent);
             }
-            await announce(
-              context,
-              "models.connection.changed",
-              { connection: id, change: "tested", fields: outcome.ok ? ["health", "models"] : ["health"] },
-              id,
-            );
-            return next;
+            const elapsedMs = Math.round(performance.now() - started);
+            await check();
+            const refreshed = await repository.atomically(async (store) => {
+              const current = await found(id, store);
+              // A newer refresh may have committed between checking the lease and taking the write lock.
+              if (current.version !== connection.version || current.health?.at !== connection.health?.at) {
+                throw new WorkspaceError(
+                  "conflict",
+                  "The connection changed while its provider was being tested. Test it again.",
+                );
+              }
+              const at = now();
+              const refreshedAt = outcome.ok ? at : current.health?.refreshedAt;
+              if (outcome.ok) outcome.models = await syncCatalog(store, current, listed, lengths);
+              const next: ModelConnection = {
+                ...current,
+                health: { at, ...outcome, ...(refreshedAt !== undefined && { refreshedAt }) },
+              };
+              await store.putConnection(next);
+              await announce(
+                context,
+                "models.connection.changed",
+                { connection: id, change: "tested", fields: outcome.ok ? ["health", "models"] : ["health"] },
+                id,
+              );
+              return next;
+            });
+            const { status: _status, ...result } = outcome;
+            return { ...result, elapsedMs, connection: await shownConnection(refreshed) };
           });
-          return { ...outcome, elapsedMs, connection: await shownConnection(tested) };
         },
       ),
     ),
@@ -1049,6 +1045,7 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
             else delete next.price;
           }
           if (fields.contextLength !== undefined) {
+            delete next.providerContext;
             if (fields.contextLength) next.contextLength = fields.contextLength;
             else delete next.contextLength;
           }

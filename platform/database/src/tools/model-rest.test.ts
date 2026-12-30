@@ -16,11 +16,14 @@ const before = workspaceMigrations.filter((step) => step.id < 295);
 const connection =
   "INSERT INTO models_connections (id, name, preset, private, limits, enabled, version, created_at, changed_at, changed_by) VALUES ('speech', 'Speech', 'openai-compatible', 1, '{}', 1, 1, 1, 1, 'owner')";
 const model =
-  "INSERT INTO models_models (connection_id, model, name, capabilities, corrected, enabled) VALUES ('speech', 'old', 'Old speech', '[]', 0, 1)";
+  "INSERT INTO models_models (connection_id, model, name, capabilities, corrected, enabled, context_length) VALUES ('speech', 'old', 'Old speech', '[]', 0, 1, 4096)";
 async function verify(store: ModelsRepository) {
   const ref = { connection: "speech", model: "old" };
   const [old] = await store.models("speech");
   assert.equal(old.name, "Old speech");
+  assert.equal(old.contextLength, 4096);
+  assert.equal(old.providerContext, undefined);
+  assert.equal(old.presetOnly, undefined);
   assert.equal(await store.resting(ref), undefined);
   await store.rest(ref, 3000);
   await store.rest(ref, 2000);

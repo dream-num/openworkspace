@@ -109,6 +109,7 @@
     "./ui/NavItem": "./src/ui/NavItem.tsx",
     "./ui/Popover": "./src/ui/Popover.tsx",
     "./ui/Radio": "./src/ui/Radio.tsx",
+    "./ui/SearchableSelect": "./src/ui/SearchableSelect.tsx",
     "./ui/Select": "./src/ui/Select.tsx",
     "./ui/Snackbar": "./src/ui/Snackbar.tsx",
     "./ui/Splitter": "./src/ui/Splitter.tsx",
