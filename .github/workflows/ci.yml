@@ -82,7 +82,8 @@ jobs:
           number=; head=
           if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
             # A paths filter can miss package.json in a large push. Check the full range before reusing PR checks.
-            if ! git diff --quiet "$BASE" "$GITHUB_SHA" -- package.json; then
+            if ! git diff --quiet "$BASE" "$GITHUB_SHA" -- package.json \
+              .github/workflows/desktop-package.yml .github/workflows/local-package.yml; then
               version=$(jq -er .version package.json)
               echo "package_version=$version" >> "$GITHUB_OUTPUT"
             fi

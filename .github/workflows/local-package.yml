@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
-  # Verify calls this workflow on main when the root package changes, including in large merges.
+  # Verify calls both packaging workflows on main when either workflow or the root package changes.
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
