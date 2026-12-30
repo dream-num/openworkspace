@@ -1,3 +1,7 @@
+.ow-field-error-portal {
+  /* A modal dialog owns its top layer. Its portal must not become a grid or flex item. */
+  display: contents;
+}
 .ow-field-error-layer {
   z-index: 110;
   pointer-events: none;

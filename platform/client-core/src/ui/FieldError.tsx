@@ -63,9 +63,13 @@ export function FieldError({
       </span>
       {anchor && (
         <Tooltip.Root open>
-          <Tooltip.Portal container={anchor.closest<HTMLElement>("[data-ow-field-layer]") ?? anchor.ownerDocument.body}>
+          <Tooltip.Portal
+            className="ow-field-error-portal"
+            container={anchor.closest<HTMLElement>("[data-ow-field-layer], dialog[open]") ?? anchor.ownerDocument.body}
+          >
             <Tooltip.Positioner
               anchor={anchor}
+              positionMethod="fixed"
               className="ow-field-error-layer"
               side={side}
               align="end"
