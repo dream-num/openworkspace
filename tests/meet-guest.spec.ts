@@ -167,8 +167,9 @@ test("a host shares password, approval and open guest links with just Meet and R
     await expect(page.getByTestId("tile").filter({ hasText: "Pat · Guest" })).toBeVisible();
 
     await page.getByRole("button", { name: "People", exact: true }).click();
-    await mode.selectOption("approval");
     const panel = page.getByRole("complementary", { name: "People" });
+    await panel.locator("summary").filter({ hasText: "Guest access without sign-in" }).click();
+    await mode.selectOption("approval");
     await info.attach("guest-approval", {
       body: await panel.screenshot({ path: info.outputPath("approval.png") }),
       contentType: "image/png",
