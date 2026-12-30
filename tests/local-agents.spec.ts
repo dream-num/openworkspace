@@ -109,6 +109,7 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
   try {
     await setRule(request, opened);
     await page.goto("/#/admin/p/models.ai/features");
+    await expect(page.getByRole("table", { name: "copilot 的 AI 功能" })).toBeVisible();
     await page.locator('button[data-panel="copilot"]').click();
     const panel = page.locator('aside.side-panel[data-panel="copilot"]');
     const field = panel.locator(".cp-composer textarea");
@@ -550,10 +551,18 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(ask.locator(".cp-ask-outside")).toHaveText("Runs on Mac mini with the network and your sign-ins there.");
   await expect(ask).not.toContainText("not in the workspace");
   await expectContrast(ask.locator(".cp-ask-outside"));
+  // A parallel request must not replace the question the person is about to answer.
+  await first.say({ type: "ask", id: "lint", kind: "command", title: "Check formatting", detail: "npm run lint" });
+  await expect(turn.locator(".cp-step-waiting")).toHaveCount(2);
+  await expect(ask.locator(".cp-ask-command")).toHaveText(long);
   // It asks every time here, so a yes is for this once.
   await expect(ask.getByRole("button")).toHaveText(["Don't allow", "Allow"]);
   await ask.getByRole("button", { name: "Don't allow" }).click();
-  expect((await first.told("answer")).allow).toBe(false);
+  expect(await first.told("answer")).toMatchObject({ id: "push", allow: false });
+  await expect(ask.locator(".cp-ask-command")).toHaveText("npm run lint");
+  await expect(activity).toHaveCount(0);
+  await ask.getByRole("button", { name: "Don't allow" }).click();
+  expect(await first.told("answer")).toMatchObject({ id: "lint", allow: false });
 
   // Asked only where it leaves the sandbox, what stays in the folder goes on, and one yes may hold for the conversation.
   await setRule(request, [...opened, "remote"]);

@@ -128,7 +128,7 @@ impl Talk {
             return None;
         };
         let paint = cx.paint();
-        let key = format!("steps {}", first.call);
+        let key = format!("steps {} {}", turn.run.id, first.call);
         let open = self.open.contains(&key);
         let head = {
             let title = cx.text("copilot.steps.history");
@@ -222,11 +222,11 @@ impl Talk {
         let (mark, ink) = sign(&step.outcome, cx);
         let word = cx.text(&format!("copilot.step.{}", step.outcome));
         let (reason, detail) = why(step, cx);
-        let open = self.open.contains(&step.call);
-        let call = step.call.clone();
+        let call = format!("step {} {}", turn.run.id, step.call);
+        let open = self.open.contains(&call);
         let title = step_words(&step.capability, &step.title, variant, turn.scoped(), cx);
         let head = row()
-            .id(("step", place))
+            .id(SharedString::from(&call))
             .relative()
             .role(Role::Button)
             .aria_label(title.clone())
@@ -250,7 +250,7 @@ impl Talk {
         let more = open.then(|| {
             let detail = detail.map(|words| report(("report", place), words, cx));
             column()
-                .child(code(step.capability.clone(), cx))
+                .child(code(step.capability.clone(), cx).named("step-details"))
                 .children(detail)
         });
         let words = column()

@@ -642,7 +642,7 @@ impl Render for Live {
                 .children(again)
                 .named("call-problem")
         });
-        let decides = self.turn.as_ref().is_some_and(|turn| turn.ask.is_some());
+        let decides = self.turn.as_ref().is_some_and(|turn| turn.ask().is_some());
         let decides = decides.then(|| {
             let words = div().relative().says(cx.text("copilot.call.approval"));
             words.named("call-approval")

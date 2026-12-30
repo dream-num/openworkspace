@@ -114,8 +114,10 @@ fn works(look: &str, language: Language) {
     assert!(there(&first), "a declined call does nothing");
     tour.click("steps");
     tour.click("step todos.list.delete");
+    tour.wait("step-details");
     tour.shot("denied");
-    // A yes does it.
+    // Restart the provider's call numbering. Neither disclosure carries over to the new run.
+    support::rest();
     tour.click("new");
     tour.wait("welcome");
     answers(&mark, delete(&first, "The list is gone."));
@@ -124,6 +126,10 @@ fn works(look: &str, language: Language) {
     tour.click("allow");
     tour.wait("copy-answer");
     assert!(!there(&first), "an allowed call is made");
+    assert!(!tour.sees("step todos.list.delete"));
+    tour.click("steps");
+    tour.wait("step todos.list.delete");
+    assert!(!tour.sees("step-details"));
     tour.shot("allowed");
     // Something else first: what the person says goes to the run, and the call is not made.
     tour.click("new");

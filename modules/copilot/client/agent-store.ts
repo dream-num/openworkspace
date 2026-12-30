@@ -118,7 +118,7 @@ export async function changeAgent(
 export function faceState(turn: Turn | undefined): FaceState {
   if (!turn) return "idle";
   const { run, parts, streaming } = turn;
-  if (turn.ask || run.state === "waiting") return "waiting";
+  if (turn.asks.length || run.state === "waiting") return "waiting";
   if (run.state === "failed") return "blocked";
   if (run.state === "done") return "done";
   if (run.state === "running")

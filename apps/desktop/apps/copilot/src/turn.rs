@@ -58,7 +58,7 @@ pub enum Part {
 pub struct Turn {
     pub run: Run,
     pub parts: Vec<Part>,
-    pub ask: Option<Ask>,
+    asks: Vec<Ask>,
     /// Text already displayed can belong to an earlier message in this turn.
     pub streaming: Option<String>,
     /// The number of the last event the turn has.
@@ -68,10 +68,15 @@ pub struct Turn {
 }
 
 impl Turn {
+    /// Present the oldest unanswered question even if a parallel operation also needs approval.
+    pub fn ask(&self) -> Option<&Ask> {
+        self.asks.first()
+    }
+
     /// What the agent does in it, as its face shows it.
     pub fn does(&self) -> &'static str {
         match self.run.state.as_str() {
-            "running" if self.ask.is_some() => "waiting",
+            "running" if self.ask().is_some() => "waiting",
             "waiting" => "waiting",
             "failed" => "blocked",
             "done" => "done",
@@ -91,7 +96,7 @@ impl Turn {
         Self {
             run,
             parts: vec![],
-            ask: None,
+            asks: vec![],
             streaming: None,
             seq: 0,
             searched: false,
@@ -115,7 +120,7 @@ impl Turn {
             });
         }
         Self {
-            ask: run.ask.clone(),
+            asks: run.ask.iter().cloned().collect(),
             streaming: None,
             parts,
             seq: 0,
@@ -224,20 +229,28 @@ impl Turn {
                 }
             }
             "ask" => {
-                self.ask = serde_json::from_value::<Ask>(told.ask).ok();
-                let call = self.ask.as_ref().map(|ask| ask.call.clone());
-                if let Some(step) = call.and_then(|call| self.step_of(&call)) {
-                    step.outcome = "waiting".into();
+                if let Ok(ask) = serde_json::from_value::<Ask>(told.ask)
+                    && !self.asks.iter().any(|known| known.id == ask.id)
+                {
+                    if let Some(step) = self.step_of(&ask.call) {
+                        step.outcome = "waiting".into();
+                    }
+                    self.asks.push(ask);
                 }
             }
             "answered" => {
-                if let Some(ask) = self.ask.take()
-                    && told.allowed
-                    && told.ask.as_str() == Some(&ask.id)
-                    && let Some(step) = self.step_of(&ask.call)
-                    && step.outcome == "waiting"
+                if let Some(at) = self
+                    .asks
+                    .iter()
+                    .position(|ask| told.ask.as_str() == Some(&ask.id))
                 {
-                    step.outcome = "running".into();
+                    let ask = self.asks.remove(at);
+                    if told.allowed
+                        && let Some(step) = self.step_of(&ask.call)
+                        && step.outcome == "waiting"
+                    {
+                        step.outcome = "running".into();
+                    }
                 }
             }
             "steered" => self.parts.push(Part::Said(told.text)),
@@ -249,7 +262,7 @@ impl Turn {
                 self.run.flow_draft = told.flow_draft.or(self.run.flow_draft.take());
                 self.run.admin_review = told.admin_review.or(self.run.admin_review.take());
                 self.searched |= told.search_sources;
-                self.ask = None;
+                self.asks.clear();
             }
             _ => {}
         }
@@ -261,7 +274,19 @@ impl Turn {
             *self = Self::kept(run);
             return;
         }
-        self.ask = run.ask.clone();
+        // A snapshot has just one question. Keep other waiting calls heard before reconnecting.
+        self.asks.retain(|ask| {
+            run.state == "waiting"
+                && run
+                    .steps
+                    .iter()
+                    .any(|step| step.call == ask.call && step.outcome == "waiting")
+        });
+        if let Some(ask) = &run.ask
+            && !self.asks.iter().any(|known| known.id == ask.id)
+        {
+            self.asks.push(ask.clone());
+        }
         for step in &run.steps {
             if let Some(known) = self.step_of(&step.call) {
                 *known = step.clone();
@@ -346,7 +371,7 @@ mod tests {
         }
         assert_eq!(turn.run.answer, "Let me look.");
         assert_eq!(turn.does(), "waiting");
-        assert!(turn.ask.as_ref().is_some_and(|ask| ask.id == "r"));
+        assert!(turn.ask().is_some_and(|ask| ask.id == "r"));
         assert!(
             matches!(&turn.parts[1], Part::Step { variant: ".folder", step } if step.outcome == "waiting")
         );
@@ -364,7 +389,7 @@ mod tests {
         ] {
             turn.hear(told(event));
         }
-        assert!(turn.ended() && turn.ask.is_none());
+        assert!(turn.ended() && turn.ask().is_none());
         assert_eq!(turn.run.answer, "Let me look.\n\nMade it.");
         assert_eq!(turn.outputs(), [("file".to_owned(), None)]);
         assert!(
@@ -378,6 +403,29 @@ mod tests {
             review.map(|review| review.action.as_str()),
             Some("Open trusted domains")
         );
+    }
+
+    #[test]
+    fn concurrent_questions_survive_replay_and_out_of_order_decisions() {
+        let mut turn = Turn::begun(Run {
+            state: "waiting".into(),
+            ..Default::default()
+        });
+        for (seq, id) in [(1, "first"), (3, "second")] {
+            turn.hear(told(json!({"type":"tool.started","seq":seq,"call":id})));
+            let ask = json!({"id":id,"call":id,"capability":"drive.folder.create","effect":"write","question":"Make?"});
+            turn.hear(told(json!({"type":"ask","seq":seq+1,"ask":ask})));
+        }
+        assert_eq!(turn.ask().unwrap().id, "first");
+        let decision = told(json!({"type":"answered","seq":5,"ask":"second","allowed":true}));
+        turn.hear(decision.clone());
+        turn.hear(decision);
+        assert_eq!(turn.ask().unwrap().id, "first");
+        assert_eq!(turn.active().next().unwrap().0.call, "second");
+        turn.hear(told(
+            json!({"type":"answered","seq":6,"ask":"first","allowed":false}),
+        ));
+        assert!(turn.ask().is_none());
     }
 
     #[test]

@@ -654,11 +654,11 @@ impl Talk {
         let Some(row) = self.row(id) else {
             return false;
         };
-        let asked = row.turn.ask.is_some();
+        let asked = row.turn.ask().is_some();
         for one in told {
             row.turn.hear(one);
         }
-        let asks = row.turn.ask.is_some();
+        let asks = row.turn.ask().is_some();
         if let Some(at) = self.place_of(id) {
             self.list.remeasure_items(at..at + 1);
         }

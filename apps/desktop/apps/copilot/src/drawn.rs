@@ -112,7 +112,7 @@ impl Talk {
             body = body.child(note(cx.text_with("copilot.skills.used", &given), cx));
         }
         body = body.children(self.cited(at, cx));
-        if run.state == "running" && turn.ask.is_none() {
+        if run.state == "running" && turn.ask().is_none() {
             body = body.child(activity(progress(&turn, cx), cx));
         }
         let proposal = self.proposals.get(&run.id);
@@ -129,7 +129,7 @@ impl Talk {
                 .children(self.read_of(at, cx))
                 .children(wanted.flatten());
         }
-        if let Some(ask) = &turn.ask {
+        if let Some(ask) = turn.ask() {
             let step = run.steps.iter().find(|step| step.call == ask.call);
             let title = step.map_or("", |step| &step.title);
             body = body.child(self.ask(&run.id, ask, title, cx));

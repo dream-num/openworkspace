@@ -826,7 +826,7 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
 
 function Activity({ turn, scoped }: { turn?: Turn; scoped?: boolean }) {
   const t = useT();
-  if (turn && (turn.run.state !== "running" || turn.ask)) return null;
+  if (turn && (turn.run.state !== "running" || turn.asks.length)) return null;
   const active = turn?.parts.filter(
     (part): part is ToolPart => part.kind === "step" && part.step.outcome === "running",
   );
@@ -862,7 +862,7 @@ function TurnView({
   const decisions = usePendingAction();
   const t = useT();
   const { run } = turn;
-  const ask = turn.ask;
+  const [ask] = turn.asks;
   const input = ask?.input;
   const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
   const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
@@ -1278,8 +1278,8 @@ function TurnView({
           )}
         </>
       )}
-      {turn.ask && (
-        <Card className="cp-notice-card cp-ask" role="alertdialog" aria-label={asking}>
+      {ask && (
+        <Card key={ask.id} className="cp-notice-card cp-ask" role="alertdialog" aria-label={asking}>
           <p className="cp-notice-title">
             <ShieldCheck size={20} aria-hidden />
             {asking}
@@ -1289,9 +1289,9 @@ function TurnView({
           ) : (
             <>
               <p className="cp-ask-what">
-                {capabilityLabel(t, turn.ask.capability, {
+                {capabilityLabel(t, ask.capability, {
                   input,
-                  description: run.steps.find((step) => step.call === turn.ask?.call)?.title,
+                  description: run.steps.find((step) => step.call === ask.call)?.title,
                 })}
                 {folder && "name" in folder && typeof folder.name === "string" && (
                   <>
@@ -1300,17 +1300,17 @@ function TurnView({
                   </>
                 )}
               </p>
-              <p className="cp-ask-effect">{t(askEffect(turn.ask.capability, turn.ask.effect))}</p>
+              <p className="cp-ask-effect">{t(askEffect(ask.capability, ask.effect))}</p>
             </>
           )}
-          {turn.run.context?.providerId === SETUP_CONTEXT && turn.ask.input !== undefined && (
+          {turn.run.context?.providerId === SETUP_CONTEXT && ask.input !== undefined && (
             <div className="cp-text">
-              <CodeBlock language="json" source={JSON.stringify(turn.ask.input, null, 2)} complete />
+              <CodeBlock language="json" source={JSON.stringify(ask.input, null, 2)} complete />
             </div>
           )}
           <details className="cp-ask-details">
             <summary>{t("copilot.source.details")}</summary>
-            <code>{turn.ask.capability}</code>
+            <code>{ask.capability}</code>
           </details>
           <div className="cp-ask-actions">
             <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>
@@ -1328,7 +1328,7 @@ function TurnView({
           {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}
           <p className="cp-ask-elsewhere">
             {t("copilot.ask.elsewhere")}{" "}
-            <a href={turn.ask.link ?? `#/requests/${encodeURIComponent(turn.ask.id)}`}>{t("copilot.ask.open")}</a>
+            <a href={ask.link ?? `#/requests/${encodeURIComponent(ask.id)}`}>{t("copilot.ask.open")}</a>
           </p>
         </Card>
       )}
@@ -1834,7 +1834,7 @@ export function Conversation({
     last?.parts.length,
     last?.run.answer.length,
     last?.run.state,
-    last?.ask,
+    last?.asks[0],
     conversation.turns.length,
     conversation.pending,
     privateThread?.notices.at(-1)?.id,

@@ -4,7 +4,7 @@
 use crate::{
     looks,
     seen::files,
-    support::{answers, call, finds, go, stamp, start_with, tool, until},
+    support::{answers, call, finds, go, stamp, start_with, tool, trash, until},
 };
 use ows_ui::Language;
 use serde_json::json;
@@ -20,7 +20,15 @@ fn beside(look: &str, language: Language) {
     let list = json!({ "title": format!("Errands {mark}") });
     let list = call("todos.list.create", list);
     let list = list["id"].as_str().expect("a list").to_owned();
-    go(&mut tour, "file/sample-notes");
+    // The panel only offers files the person can read in this workspace.
+    let document = |title: &str| {
+        let input = json!({ "kind": "doc", "name": format!("{title} {mark}") });
+        let made = call("office.document.create", input);
+        made["id"].as_str().expect("a document").to_owned()
+    };
+    let notes = document("Notes");
+    let brief = document("Brief");
+    go(&mut tour, &format!("file/{notes}"));
     tour.wait("a file");
     tour.click("beside copilot");
     tour.wait("welcome");
@@ -54,7 +62,7 @@ fn beside(look: &str, language: Language) {
         mine.map(|one| call("copilot.session.read", json!({ "id": one["id"] })).to_string())
     };
     until("the question names the file", || {
-        kept().is_some_and(|kept| kept.contains("sample-notes"))
+        kept().is_some_and(|kept| kept.contains(&notes))
     });
     tour.pass(SOON);
     tour.shot("answer");
@@ -75,12 +83,13 @@ fn beside(look: &str, language: Language) {
     tour.pass(SOON);
     tour.shot("ask");
     tour.click("deny");
+    tour.wait("took");
     tour.click("steps");
     tour.wait("step todos.list.delete");
     tour.pass(SOON);
     tour.shot("denied");
     // The person goes on, and the conversation stays.
-    go(&mut tour, "file/sample-brief");
+    go(&mut tour, &format!("file/{brief}"));
     tour.wait("ask-about");
     assert!(tour.sees("copy-answer"), "the conversation stays");
     tour.click("beside-history");
@@ -113,6 +122,8 @@ fn beside(look: &str, language: Language) {
     tour.wait_gone("beside-close");
     assert!(tour.sees("a file"), "the app has its room again");
     call("todos.list.delete", json!({ "list": list }));
+    trash(&notes);
+    trash(&brief);
 }
 
 looks! {
