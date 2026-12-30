@@ -94,7 +94,10 @@
   font-weight: var(--ow-font-weight-medium);
 }
 .ch-emoji-packs button {
-  padding: 0 3px;
+  display: block;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ch-emoji-packs button[aria-pressed="true"],

@@ -2,7 +2,7 @@ import type { ChatEmojiList, ConversationView } from "@open-workspace/chat-contr
 import type { ProjectIdentitySnapshot } from "@open-workspace/core/projects";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, Request } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 
 /*
@@ -829,11 +829,20 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await mobile.getByRole("button", { name: "3D", exact: true }).click();
       await mobile.getByRole("button", { name: "互动", exact: true }).click();
       await expect(mobile).toBeInViewport({ ratio: 1 });
+      await expect(mobile.locator(".ch-emoji-grid img")).toHaveCount(20);
       await expectPictureColumns(mobile);
       await mobile
         .locator(".ch-emoji-grid img")
         .evaluateAll((elements) => Promise.all(elements.map((image) => (image as HTMLImageElement).decode())));
       await test.info().attach("Phone-ZH", { body: await phone.screenshot(), contentType: "image/png" });
+
+      await setAccountLanguage(grace, "de-DE");
+      await phone.setViewportSize({ width: 320, height: 844 });
+      await visit(phone, `#/chat/c/${room.id}`);
+      await phone.getByRole("button", { name: "Emoji hinzufügen", exact: true }).click();
+      const narrow = phone.getByRole("dialog", { name: "Emoji", exact: true });
+      await expect(narrow.getByRole("button", { name: "Benutzerdefiniert" })).toBeVisible();
+      expect(await narrow.evaluate((panel) => panel.scrollWidth <= panel.clientWidth)).toBe(true);
     } finally {
       grace.off("request", trackArt);
       await context.close();

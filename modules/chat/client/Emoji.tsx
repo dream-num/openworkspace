@@ -278,6 +278,7 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
             <button
               key={id}
               type="button"
+              title={t(label)}
               aria-pressed={pack === id && !needle}
               onClick={() => {
                 setPack(id);
