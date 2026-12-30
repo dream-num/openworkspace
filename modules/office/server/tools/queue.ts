@@ -23,7 +23,7 @@ import { privateDiagnostics, resumeTool } from "./recovery.ts";
 import type { Checkpoint } from "./recovery.ts";
 import { protectedEdit, requireFileKind, visibleFile } from "./session.ts";
 
-interface Invocation {
+interface IInvocation {
   input: Record<string, unknown>;
   channel: ExecutionContext["channel"];
   flowStep?: ExecutionContext["flowStep"];
@@ -64,14 +64,17 @@ function taskGuidance(id: string) {
   };
 }
 
-export async function waitForTask(tasks: Tasks, id: string) {
+// Stop polling when the caller leaves. The queued write stays durable for the next worker.
+export async function waitForTask(tasks: Tasks, id: string, signal?: AbortSignal) {
   const deadline = Date.now() + 10 * 60_000;
   while (Date.now() < deadline) {
+    signal?.throwIfAborted();
     const task = await tasks.get(id);
+    signal?.throwIfAborted();
     if (!task) throw new WorkspaceError("not_found", "The document task no longer exists.");
     if (task.state === "done" || task.state === "failed") return task;
     if (task.state === "cancelled") throw new WorkspaceError("conflict", "The document task was cancelled.");
-    await wait(100);
+    await wait(100, undefined, { signal });
   }
   throw new WorkspaceError(
     "unavailable",
@@ -157,7 +160,7 @@ export function queuedTools(
     }
     const id = jobId(capability, input, caller);
     const previous = typeof input.id === "string" ? previousDocumentSave(caller, input.id) : undefined;
-    const invocation: Invocation = {
+    const invocation: IInvocation = {
       ...(previous && { previous }),
       input,
       channel: caller.channel,
@@ -180,7 +183,7 @@ export function queuedTools(
       queue,
       maxAttempts: 3,
       description: definition.description,
-      async run({ input, channel, flowStep, ownConversation: inConv, previous }: Invocation, run) {
+      async run({ input, channel, flowStep, ownConversation: inConv, previous }: IInvocation, run) {
         const baseCaller: ExecutionContext = { ...run.context, channel, ...(flowStep ? { flowStep } : {}) };
         const initiating = inConv ? inQueuedOwnConversation(baseCaller) : baseCaller;
         const observation =

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { cell, menu, SERVER, startEmpty, confirmEditCopy } from "./support/workspace";
+import { cell, menu, SERVER, startEmpty, confirmEditCopy } from "../support/workspace";
 
 /*
  * Image files on the server (modules/media, P1.3; decision 0103), beside the page:
@@ -117,8 +117,10 @@ test("what a program exports is what the page downloads for the same content", a
       [{ turns: 3, ratio: 1 }, 1, 0.01],
       [{ turns: 1, angle: 12.5, ratio: 1.5 }, 24, 1],
     ] as const) {
-      const state = await run<Image>(request, "media.image.transform", { id: made.id, ...change });
+      // Two back-to-back hash changes can leave the old editor mounted for the same file.
       await page.goto("/#/files");
+      await expect(page.getByTestId("image-canvas")).toHaveCount(0);
+      const state = await run<Image>(request, "media.image.transform", { id: made.id, ...change });
       await page.goto(`/#/file/${made.id}`);
       await expect(page.getByTestId("image-canvas")).toHaveAttribute("data-width", String(state.output.width), {
         timeout: 30_000,

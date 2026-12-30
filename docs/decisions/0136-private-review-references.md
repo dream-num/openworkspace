@@ -41,4 +41,4 @@ already has access to a project can still find its ordinary evidence independent
 There is no automatic promotion into shared knowledge, skills or workflows.
 
 See [Copilot](../../modules/copilot/README.md), the [server scenarios](../../apps/api/src/pending-changes-bp60.test.ts)
-and the [review screen test](../../tests/agent-review.spec.ts).
+and the [review screen test](../../tests/__tests__/agent-review.spec.ts).

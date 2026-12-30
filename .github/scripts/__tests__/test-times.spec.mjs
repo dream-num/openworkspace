@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { besideSeconds, browserSeconds, median, table, unitSeconds } from "../test-times.mjs";
+import { besideSeconds, browserSeconds, median, table, timingJobs, unitSeconds } from "../test-times.mjs";
 
 const log = (...entries) => entries.map(([time, text]) => `2026-01-01T00:${time}.0000000Z ${text}`).join("\n") + "\n";
 
@@ -47,13 +47,14 @@ test("a browser file counts its retries and the servers it starts, and only in t
   );
 });
 
+const step = (name, from, to, conclusion = "success") => ({
+  name,
+  conclusion,
+  started_at: `2026-01-01T00:${from}Z`,
+  completed_at: `2026-01-01T00:${to}Z`,
+});
+
 test("the time beside a shard is that of the steps after it", () => {
-  const step = (name, from, to, conclusion = "success") => ({
-    name,
-    conclusion,
-    started_at: `2026-01-01T00:${from}Z`,
-    completed_at: `2026-01-01T00:${to}Z`,
-  });
   assert.equal(
     besideSeconds([
       step("Run pnpm install", "00:00", "00:30"),
@@ -65,6 +66,38 @@ test("the time beside a shard is that of the steps after it", () => {
     ]),
     40,
   );
+  assert.equal(
+    besideSeconds([
+      step("Run pnpm install", "00:00", "00:30"),
+      step("Browser tests, shard 1 of 10", "00:30", "10:30"),
+      step("Cover service", "10:30", "12:00"),
+    ]),
+    90,
+  );
+  assert.throws(() => besideSeconds([step("Run pnpm install", "00:00", "00:30")]), /No successful test shard/);
+});
+
+test("extra database profiles cannot skew the local timings and incomplete runs cannot replace them", () => {
+  const jobs = [
+    "unit (2)",
+    "e2e-shard (1, local)",
+    "e2e-shard (1, postgres)",
+    "unit (1)",
+    "e2e-shard (1, s3)",
+    "e2e-shard (2, local)",
+  ].map((name) => ({ name, conclusion: "success" }));
+  const list = { jobs, total_count: jobs.length };
+  assert.deepEqual(
+    timingJobs(list)
+      .map((job) => job.name)
+      .toSorted(),
+    ["e2e-shard (1, local)", "e2e-shard (2, local)", "unit (1)", "unit (2)"],
+  );
+  assert.throws(() => timingJobs({ ...list, total_count: jobs.length + 1 }), /Incomplete job list/);
+  jobs[5].conclusion = "cancelled";
+  assert.throws(() => timingJobs(list), /Incomplete shard/);
+  jobs[5] = { name: "e2e-shard (3, local)", conclusion: "success" };
+  assert.throws(() => timingJobs(list), /full set of browser shards/);
 });
 
 test("the table holds the median of what differs from the guess for an unknown file", () => {

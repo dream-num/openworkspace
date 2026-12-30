@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { assumed, discover } from "./test-shards.mjs";
 
@@ -52,7 +53,10 @@ export function browserSeconds(log) {
 
 /** Seconds a job spends on its other steps once its shard is through, from the steps the GitHub API lists. */
 export function besideSeconds(steps) {
-  const shard = steps.findIndex((step) => /test-shards\.mjs|^Unit and API tests/.test(step.name));
+  const shard = steps.findIndex(
+    (step) => step.conclusion === "success" && /test-shards\.mjs|^(Unit and API|Browser) tests, shard /.test(step.name),
+  );
+  if (shard < 0) throw new Error("No successful test shard step found");
   return steps
     .slice(shard + 1)
     .filter((step) => !/^(Post |Complete job)/.test(step.name) && step.conclusion === "success")
@@ -76,22 +80,50 @@ export function table(measured, files) {
   );
 }
 
+// Only the local profile runs covers and calls. A partial run would bias the weights towards the fastest shards.
+export function timingJobs({ jobs, total_count }) {
+  if (jobs.length !== total_count) throw new Error("Incomplete job list");
+  const selected = jobs.flatMap((job) => {
+    const match = /^(unit|e2e-shard) \((\d+)(?:, local)?\)$/.exec(job.name);
+    if (!match) return [];
+    if (job.conclusion !== "success") throw new Error(`Incomplete shard: ${job.name}`);
+    return [{ ...job, suite: suites[match[1]], shard: Number(match[2]) }];
+  });
+  for (const suite of Object.values(suites)) {
+    const numbers = selected
+      .filter((job) => job.suite === suite)
+      .map((job) => job.shard)
+      .toSorted((a, b) => a - b);
+    if (numbers.length < 2 || numbers.some((number, i) => number !== i + 1)) {
+      throw new Error(`Expected a full set of ${suite} shards`);
+    }
+  }
+  return selected;
+}
+
+// Retry interrupted downloads without printing signed log URLs.
+async function gh(...args) {
+  let exitCode;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return (await promisify(execFile)("gh", args, { maxBuffer: 256 * 1024 * 1024 })).stdout;
+    } catch (error) {
+      exitCode = error.code;
+      if (attempt >= 3 || !/EOF|connection reset|timed? out|timeout/i.test(error.stderr ?? "")) break;
+      await delay(attempt * 1000);
+    }
+  }
+  throw new Error(`Could not read ${args.at(-1)} with gh (exit ${exitCode}).`);
+}
+
 async function measure(runs) {
-  const gh = async (...args) => (await promisify(execFile)("gh", args, { maxBuffer: 256 * 1024 * 1024 })).stdout;
   const repository =
     process.env.GITHUB_REPOSITORY ||
     (await gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")).trim();
   const listed = await Promise.all(
     runs.map((run) => gh("api", `repos/${repository}/actions/runs/${run}/jobs?per_page=100`)),
   );
-  const jobs = listed
-    .flatMap((text) => JSON.parse(text).jobs)
-    .flatMap((job) => {
-      const match = /^(unit|e2e-shard) \((\d+)/.exec(job.name);
-      return match && job.conclusion === "success"
-        ? [{ ...job, suite: suites[match[1]], shard: Number(match[2]) }]
-        : [];
-    });
+  const jobs = listed.flatMap((text) => timingJobs(JSON.parse(text)));
   const files = new Map();
   const beside = { unit: [[], []], browser: [[], []] };
   const add = (seconds, name) => {
@@ -102,7 +134,8 @@ async function measure(runs) {
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       for (let job = jobs.pop(); job; job = jobs.pop()) {
-        const log = await gh("api", `repos/${repository}/actions/jobs/${job.id}/logs`);
+        // Parse colored logs in memory. Only file paths and durations go into the table.
+        const log = await gh("api", "--allow-escape-sequences", `repos/${repository}/actions/jobs/${job.id}/logs`);
         add(job.suite === "unit" ? unitSeconds(log) : browserSeconds(log), `${job.name}, job ${job.id}`);
         beside[job.suite][job.shard - 1]?.push(besideSeconds(job.steps));
       }

@@ -93,13 +93,13 @@ Needs: the contracts of `platform/core` (`file-sending.ts`); Drive's `drive.file
 3. `files/FileAccessDialog.tsx`: who cannot open which file; share with a role within what the sender may give, go on, or cancel; `driveAccessCheck`, `shareThroughDrive` and `needsAccessDialog`. Done
 4. A side-by-side comparison with Google's file picker in the Business Plus test organization, recorded in `docs/ui/drive.md`. Planned: the comparison requires a signed-in test session.
 
-Proves: `src/files/picker-logic.test.ts`, `src/files/access-logic.test.ts`; on the page, `tests/file-picker.spec.ts` (Chat, with the keyboard, the options and a phone's width), `tests/mail.spec.ts` and `tests/mail-core.spec.ts` (Mail), `tests/__tests__/copilot.spec.ts` (Copilot).
+Proves: `src/files/picker-logic.test.ts`, `src/files/access-logic.test.ts`; on the page, `tests/file-picker.spec.ts` (Chat, with the keyboard, the options and a phone's width), `tests/__tests__/mail.spec.ts` and `tests/mail-core.spec.ts` (Mail), `tests/__tests__/copilot.spec.ts` (Copilot).
 
 Leaves for OD4: the other apps, Office's Insert › Image from Drive, and mentions in documents through the dialog.
 
 ## Every step
 
-- [x] A registered file comparison can identify an exact change with fixed side labels. See the [agent review scenarios](../../tests/agent-review.spec.ts).
+- [x] A registered file comparison can identify an exact change with fixed side labels. See the [agent review scenarios](../../tests/__tests__/agent-review.spec.ts).
 
 - Ends with `pnpm verify` passing and the handover the [repository guide](../../AGENTS.md#several-agents-at-once) asks for.
 - Sets its state in the README's plan table and corrects the "Today" line.

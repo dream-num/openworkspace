@@ -207,12 +207,17 @@ export function keptConnectionsContract(name: string, make: () => Promise<Cluste
     assert.equal(only.holds(), 2);
   });
 
-  test(`${name}: each process takes its share of new connections, and one more`, async () => {
+  test(`${name}: each process takes its share of new connections, and one more`, async (t) => {
     const { leases } = await store();
     const keys = ["a", "b", "c", "d", "e", "f"];
-    const idle = keeper(leases, "idle"),
-      one = keeper(leases, "one"),
-      two = keeper(leases, "two");
+    // Measure allocation while all participants are live. A database round can outlast the short
+    // lease used to exercise expiry and takeover above.
+    const idle = keptConnections({ leases, holder: "idle" });
+    const one = keptConnections({ leases, holder: "one" });
+    const two = keptConnections({ leases, holder: "two" });
+    t.after(async () => {
+      await Promise.all([idle.stop(), one.stop(), two.stop()]);
+    });
     idle.add(source([]).entry);
     const first = source(keys),
       second = source(keys);
@@ -223,7 +228,6 @@ export function keptConnectionsContract(name: string, make: () => Promise<Cluste
     assert.equal(one.held("test").length, 4, "two processes known: 6 / 2 + 1");
     await two.round();
     assert.equal(two.held("test").length, 2, "the rest");
-    await Promise.all([idle.stop(), one.stop(), two.stop()]);
   });
 
   test(`${name}: a connection that ends is opened again after its backoff, and says why while it waits`, async () => {

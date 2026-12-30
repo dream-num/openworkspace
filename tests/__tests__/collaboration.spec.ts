@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEmpty, tool } from "./support/workspace";
+import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "../support/accounts";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEmpty, tool } from "../support/workspace";
 
 /*
  * The editors on the collaboration service (W8; modules/office/README.md). A file opened in the workspace is the
@@ -432,7 +432,7 @@ for (const kind of ["sheet", "pdf"]) {
   test(`a ${kind} viewer cannot open insertion tools from the menu or search`, async () => {
     test.setTimeout(90_000);
     const [, owner, viewer] = accounts;
-    const id = await make(owner, kind, "View only");
+    const id = await make(owner, kind, "Insertion permissions");
     try {
       await call(owner, "drive.access.grant", {
         id,
@@ -441,6 +441,11 @@ for (const kind of ["sheet", "pdf"]) {
       });
       await visit(viewer, `#/file/${id}`);
       await saved(viewer, 30_000);
+      if (kind === "sheet") {
+        // Let the sheet claim its initial focus before testing focus transfer from Insert to Search.
+        await expect(viewer.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
+        await expect(viewer.getByText("View only", { exact: true })).toBeVisible();
+      }
       const label = kind === "sheet" ? "Drawing" : "Text box";
       await menu(viewer, "Insert");
       await expect(viewer.getByRole("menuitem", { name: label, exact: true })).toBeDisabled();

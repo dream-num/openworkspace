@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { api as accountsApi, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { offerCapabilities, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
+import { api as accountsApi, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { offerCapabilities, openProduct, SERVER, startEmpty, tool } from "../support/workspace";
 
 /*
  * Flows (F1; docs/requirements-flows.md): the app and the quick panel in Chat, the flowchart editor, its checks,
@@ -16,7 +16,7 @@ async function capability<T = unknown>(request: APIRequestContext, id: string, i
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
   return response.json() as Promise<T>;
 }
-interface Flow {
+interface IFlow {
   id: string;
   draftRevision: number;
   enabled: boolean;
@@ -103,7 +103,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("route-review", "Review routes"),
         do: [
@@ -181,7 +181,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio shows Chinese starter and action labels while keeping the published IDs", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("labels", "Localized labels"),
         do: [],
@@ -261,12 +261,12 @@ test.describe("Flows in a workspace of one's own", () => {
       await details.getByText("技术详情", { exact: true }).click();
       await expect(details.locator("code")).toHaveText("calendar.timezone.list");
       await expect
-        .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition)
+        .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition)
         .toMatchObject({
           schedule: { on: { one: { with: { type: "calendar.occurrence.due" } } } },
           do: [expect.anything()],
         });
-      const saved = await capability<Flow>(request, "automation.flow.get", { id: flow.id });
+      const saved = await capability<IFlow>(request, "automation.flow.get", { id: flow.id });
       expect(Object.values(saved.definition.do[0])).toContainEqual(
         expect.objectContaining({ call: "calendar.timezone.list:1@default" }),
       );
@@ -278,7 +278,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio offers current site templates and preserves the choice in an older flow", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("site-templates", "Site drafts"),
         do: [
@@ -300,14 +300,14 @@ test.describe("Flows in a workspace of one's own", () => {
     await search.fill("studio");
     await options.getByRole("option", { name: "studio", exact: true }).click();
     await expect
-      .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition)
+      .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition)
       .toMatchObject({
         do: [{ first: { with: { template: "project" } } }, { second: { with: { template: "studio" } } }],
       });
   });
 
   test("Studio translates action inputs and keeps the selected API value in the draft", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("inputs", "请求列表"),
         do: [{ list: { call: "workspace.request.list:1@default", with: {} } }],
@@ -328,7 +328,7 @@ test.describe("Flows in a workspace of one's own", () => {
       await states.getByRole("checkbox", { name: "等待中" }).check();
       await states.getByRole("checkbox", { name: "已批准" }).check();
       await expect
-        .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do[0])
+        .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do[0])
         .toMatchObject({ list: { with: { role: "decider", states: ["waiting", "approved"] } } });
       const line = page.locator(".fl-card-line").filter({ hasText: "待我处理" });
       await expect(line).toContainText("范围");
@@ -343,7 +343,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("field-catalog", "字段设置"),
         do: [
@@ -377,7 +377,7 @@ test.describe("Flows in a workspace of one's own", () => {
       await expect(panel).not.toContainText("What the model looks for");
       await panel.getByRole("combobox", { name: "类型", exact: true }).selectOption({ label: "日期" });
       await expect
-        .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do)
+        .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do)
         .toMatchObject([
           { group: { with: { settings: { joinPolicy: "ask" } } } },
           { delay: { with: { seconds: 20 } } },
@@ -396,7 +396,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("triage", "Export triage"),
         do: [
@@ -448,7 +448,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await panel.getByRole("button", { name: "Add a field" }).click();
     await panel.getByRole("button", { name: "Remove platform", exact: true }).click();
     await expect
-      .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do[0])
+      .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do[0])
       .toEqual({
         extract: {
           call: "automation.ai.extract:1@default",
@@ -481,7 +481,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("rename", "Rename fields"),
         input: {
@@ -508,7 +508,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await field.selectText();
     await page.keyboard.type("2026Cost");
     await field.press("Tab");
-    const saved = async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition;
+    const saved = async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition;
     await expect
       .poll(async () => (await saved()).do)
       .toEqual([{ keep: { set: { version: "v1", "2026Cost": "macOS" } } }]);
@@ -541,7 +541,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("switching from Contains back to equality preserves boolean values", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("urgent", "Review urgent work"),
         input: {
@@ -579,7 +579,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("review-amount", "Review expenses"),
         input: {
@@ -640,6 +640,8 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(branch).toContainText("Done");
     await branch.locator(".fl-card").click();
     await expect(testRun).toContainText("Took If true");
+    // Only a finished run yields to the next input preview. Its last step can finish first.
+    await expect(testRun.getByRole("status")).toContainText("Done");
     await amount.fill("2000");
     await expect(testRun.getByRole("status")).toContainText("Otherwise");
     await expect(page.locator(".fl-path-match")).toHaveCount(0);
@@ -661,7 +663,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("review-path", "Review expenses"),
         input: {
@@ -745,7 +747,7 @@ test.describe("Flows in a workspace of one's own", () => {
   }) => {
     const definition = invoices("table");
     definition.do = [definition.do[0], checkIf("condition", "${ true }", [])];
-    const flow = await capability<Flow>(request, "automation.flow.create", { definition });
+    const flow = await capability<IFlow>(request, "automation.flow.create", { definition });
     await page.goto(`/#/flows/f/${flow.id}`);
     await page.locator('[data-pointer="/do/1/condition"]').click();
     const panel = page.getByRole("complementary", { name: "Step" });
@@ -760,7 +762,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await operator.selectOption({ label: "contains" });
     await value.fill("invoice");
     await expect
-      .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do[1])
+      .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do[1])
       .toEqual(checkIf("condition", '${ ($context.read.subject | tostring | contains("invoice")) }', []));
   });
 
@@ -768,7 +770,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("recipient-guide", "转发预览"),
         do: [
@@ -819,7 +821,7 @@ test.describe("Flows in a workspace of one's own", () => {
     const flowFilter = page.getByRole("combobox", { name: "Flow" });
     await flowFilter.selectOption(draftId);
 
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("refresh", "Refresh fixture"),
         do: [{ list: { call: "flowsfixture.chat.message.list:1@default", with: { space: "finance" } } }],
@@ -878,7 +880,7 @@ test.describe("Flows in a workspace of one's own", () => {
     request,
   }) => {
     const zones = { call: "calendar.timezone.list:1@default", with: {} };
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("zones", "Check time zones"),
         do: [{ first: zones }, checkIf("condition", "${ true }", [{ nested: zones }])],
@@ -954,7 +956,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await main.locator(".fl-option").click();
     await page.getByRole("button", { name: "Create a flow with this" }).click();
     await expect(page).toHaveURL(/#\/flows\/f\//);
-    const [flow] = await capability<Flow[]>(request, "automation.flow.list", { format: "document" });
+    const [flow] = await capability<IFlow[]>(request, "automation.flow.list", { format: "document" });
     expect(flow.enabled).toBe(false);
     expect(flow.definition.schedule).toMatchObject({ on: { one: { with: { type: "calendar.occurrence.due" } } } });
     await page.locator('[data-pointer="starter"]').click();
@@ -985,7 +987,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
     await picker.locator(".fl-option").click();
     await expect
-      .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do.length)
+      .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do.length)
       .toBe(1);
     await page.goto("/#/flows/catalog");
     await main.getByRole("combobox", { name: "All items" }).selectOption("recent");
@@ -993,7 +995,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.getByRole("dialog").getByRole("link")).toHaveAttribute("href", `#/flows/f/${flow.id}`);
     await page.getByRole("button", { name: "Create a flow with this" }).click();
     await expect(page).toHaveURL(/#\/flows\/f\//);
-    const drafts = await capability<Flow[]>(request, "automation.flow.list", { format: "document" });
+    const drafts = await capability<IFlow[]>(request, "automation.flow.list", { format: "document" });
     const copy = drafts.find((item) => item.id !== flow.id)!;
     expect(copy.enabled).toBe(false);
     expect(JSON.stringify(copy.definition.do)).toContain("calendar.timezone.list:1@default");
@@ -1009,7 +1011,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.getByRole("combobox", { name: "All items" }).selectOption("common");
     await expect(page.locator(".fl-option-title").filter({ hasText: "Add a record" })).toHaveCount(0);
 
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: { document: head("review", "Expenses"), do: [] },
     });
     await page.goto(`/#/flows/f/${flow.id}`);
@@ -1027,7 +1029,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await picker.getByRole("button", { name: /^Ask for approval/ }).click();
     await expect
       .poll(async () =>
-        (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do.flatMap((step) =>
+        (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do.flatMap((step) =>
           Object.values(step).map((task) => task.call),
         ),
       )
@@ -1065,7 +1067,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio filters drafts separately from enabled and turned-off flows", async ({ page, request }) => {
-    await capability<Flow>(request, "automation.flow.create", {
+    await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("statuses", "Status changes"),
         do: [{ list: { call: "calendar.timezone.list:1@default", with: {} } }],
@@ -1092,7 +1094,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("step-icons", "Calendar and Sheets"),
         do: [
@@ -1116,7 +1118,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.locator(".fl-branch-head").getByRole("button", { name: "Manage step" }).click();
     await page.getByRole("dialog", { name: "Manage step" }).getByRole("button", { name: "Remove step" }).click();
     await expect
-      .poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do.length)
+      .poll(async () => (await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).definition.do.length)
       .toBe(1);
     await page.goto("/#/flows/mine");
     await expect(tile).toHaveAccessibleName("Started by a person · Sheets");
@@ -1130,7 +1132,7 @@ test.describe("Flows in a workspace of one's own", () => {
   }) => {
     await offerCapabilities(page, "copilot.run.start");
     const title = "Review active projects";
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: {
           ...head("review-register", title),
@@ -1176,7 +1178,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: {
           ...head("weekday-report", "Weekday report"),
@@ -1231,7 +1233,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("layout", "Review expenses"),
         do: [
@@ -1284,7 +1286,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio keeps zoom icons square and aligned as the percentage changes (FLW-011)", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("zoom", "Zoom"),
         do: Array.from({ length: 5 }, (_, index) => ({ [`pause${index}`]: { wait: { minutes: 5 } } })),
@@ -1345,7 +1347,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio keeps the flow insertion buttons round in both interface packs", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("insertion", "Request review"),
         do: [
@@ -1381,7 +1383,7 @@ test.describe("Flows in a workspace of one's own", () => {
   }) => {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 1440 ? 747 : 844 });
-      const flow = await capability<Flow>(request, "automation.flow.create", {
+      const flow = await capability<IFlow>(request, "automation.flow.create", {
         definition: { document: head("empty", "Empty flow"), do: [] },
       });
       await page.goto(`/#/flows/f/${flow.id}`);
@@ -1415,7 +1417,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }, info) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("messages", "Incoming mail"),
         schedule: { on: { one: { with: { type: "mail.message.arrived" } } } },
@@ -1445,7 +1447,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("Studio only suggests list operations where the output is in scope", async ({ page, request }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("paths", "Scoped suggestions"),
         do: [
@@ -1495,7 +1497,7 @@ test.describe("Flows in a workspace of one's own", () => {
     let steps: object[] = [{ missingSpace: { call: "flowsfixture.chat.message.list:1@default", with: {} } }];
     for (let index = 5; index > 0; index--)
       steps = [checkIf(`check${index}`, "${ true }", steps, [`Review ${index}`, "Skip"])];
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("deep-review", "Review requests"),
         do: steps,
@@ -1516,7 +1518,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }, info) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("routing", "Expense review"),
         input: {
@@ -1590,7 +1592,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: { document: head("history", "Edit history"), do: [] },
     });
     await page.goto(`/#/flows/f/${flow.id}`);
@@ -1636,7 +1638,7 @@ test.describe("Flows in a workspace of one's own", () => {
     page,
     request,
   }) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("tools", "Review expense reports for the operations department"),
         do: [{ pause: { wait: { minutes: 5 } } }],
@@ -1682,7 +1684,7 @@ test.describe("Flows in a workspace of one's own", () => {
           },
         },
       ];
-      const flow = await capability<Flow>(request, "automation.flow.create", { definition });
+      const flow = await capability<IFlow>(request, "automation.flow.create", { definition });
       await page.goto(`/#/flows/f/${flow.id}`);
       await page.locator('[data-pointer="/do/1/notify"]').click();
       const panel = page.getByRole("complementary", { name: "Step" });
@@ -1741,7 +1743,7 @@ test.describe("Flows in a workspace of one's own", () => {
       name: "Invoices",
       columns: ["From", "Amount"],
     });
-    const flow = await capability<Flow>(request, "automation.flow.create", { definition: invoices(table.id) });
+    const flow = await capability<IFlow>(request, "automation.flow.create", { definition: invoices(table.id) });
     await page.goto(`/#/flows/f/${flow.id}`);
     const chart = page.getByRole("list", { name: "Steps" });
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
@@ -1796,7 +1798,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(
       page.getByRole("complementary").getByText("Invoices has no column Amount any more", { exact: false }),
     ).toBeVisible();
-    expect((await capability<Flow>(request, "automation.flow.get", { id: flow.id })).enabled).toBe(false);
+    expect((await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).enabled).toBe(false);
   });
 
   test("a conflicting draft cannot activate or test the previous revision, and an active flow can still be turned off", async ({
@@ -1807,7 +1809,7 @@ test.describe("Flows in a workspace of one's own", () => {
       name: "Invoices",
       columns: ["From", "Amount"],
     });
-    const flow = await capability<Flow>(request, "automation.flow.create", { definition: invoices(table.id) });
+    const flow = await capability<IFlow>(request, "automation.flow.create", { definition: invoices(table.id) });
     await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
     await page.goto(`/#/flows/f/${flow.id}`);
     await expect(page.getByText("Checks pass", { exact: true })).toBeVisible();
@@ -1842,7 +1844,7 @@ test.describe("Flows in a workspace of one's own", () => {
       name: "Invoices",
       columns: ["From", "Amount"],
     });
-    const flow = await capability<Flow>(request, "automation.flow.create", { definition: invoices(table.id) });
+    const flow = await capability<IFlow>(request, "automation.flow.create", { definition: invoices(table.id) });
     await capability(request, "flowsfixture.mail.deliver", {
       from: "billing@example.com",
       subject: "Earlier invoice",
@@ -1886,7 +1888,7 @@ test.describe("Flows in a workspace of one's own", () => {
       name: "Invoices",
       columns: ["From", "Amount"],
     });
-    const flow = await capability<Flow>(request, "automation.flow.create", { definition: invoices(table.id) });
+    const flow = await capability<IFlow>(request, "automation.flow.create", { definition: invoices(table.id) });
     await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
     await capability(request, "flowsfixture.table.access.set", { table: table.id, person: "local-user", edit: false });
     await capability(request, "flowsfixture.mail.deliver", { from: "a@example.com", subject: "Invoice", text: "500" });
@@ -1936,7 +1938,7 @@ test.describe("Flows in a workspace of one's own", () => {
         text: "1",
       });
     await until("the flow to be paused", async () =>
-      Boolean((await capability<Flow>(request, "automation.flow.get", { id: flow.id })).paused),
+      Boolean((await capability<IFlow>(request, "automation.flow.get", { id: flow.id })).paused),
     );
     await page.goto("/#/flows/mine");
     const notices = page.getByRole("alert").filter({ hasText: "Invoices was paused" });
@@ -1973,7 +1975,7 @@ test.describe("Flows in a workspace of one's own", () => {
     });
     const made = (await tool(request, "automation_flow_create", {
       definition: invoices(table.id, "Invoices from the agent"),
-    })) as Flow;
+    })) as IFlow;
     expect(made.enabled).toBe(false);
     const checked = (await tool(request, "automation_flow_verify", { id: made.id, revision: made.draftRevision })) as {
       findings: { severity: string }[];
@@ -2007,7 +2009,7 @@ test.describe("Flows in a workspace of one's own", () => {
           ["Yes", "No"],
         ),
       );
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: { document: head("long", "Fifty steps"), do: steps },
     });
     await page.goto(`/#/flows/f/${flow.id}`);
@@ -2038,7 +2040,7 @@ test.describe("Flows in a workspace of one's own", () => {
       name: "Ledger",
       columns: ["Item"],
     });
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("ledger", "Add to the ledger"),
         input: {
@@ -2096,7 +2098,7 @@ test.describe("Browsing Studio on a touch screen", () => {
   test.beforeEach(startEmpty);
 
   test("a phone tap beside the plus opens the step sheet with room for results", async ({ page, request }, info) => {
-    const flow = await capability<Flow>(request, "automation.flow.create", {
+    const flow = await capability<IFlow>(request, "automation.flow.create", {
       definition: {
         document: head("phone", "Review"),
         do: [{ pause: { wait: { minutes: 5 } } }],
@@ -2159,7 +2161,7 @@ test.describe("Flows shared between people", () => {
       name: `Ada's notes ${stamp}`,
       text: "Private",
     });
-    const flow = await call<Flow>(ada, "automation.flow.create", {
+    const flow = await call<IFlow>(ada, "automation.flow.create", {
       definition: {
         document: head("notes", `Read my notes ${stamp}`),
         do: [

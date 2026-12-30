@@ -1,10 +1,19 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { api, call, closeAccounts, PAGE, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { clickOnceWhilePending } from "./support/pending-action";
-import { SERVER } from "./support/workspace";
+import {
+  api,
+  call,
+  closeAccounts,
+  PAGE,
+  prepareAccounts,
+  remove,
+  setAccountLanguage,
+  visit,
+} from "../support/accounts";
+import { turnOff, turnOnWithDefaults } from "../support/features";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { clickOnceWhilePending } from "../support/pending-action";
+import { SERVER } from "../support/workspace";
 
 /*
  * "Agent changes need review" (AP5; AGP-050 to AGP-053), on the server with accounts, as a document's owner sees it
@@ -20,11 +29,11 @@ const OFFERED = "features.worktree.enabled";
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const A3 = { x: 76, y: 81 };
-interface Listed {
+interface IListed {
   key: string;
   own?: { version: number };
 }
-interface Worktree {
+interface IWorktree {
   id: string;
   state: string;
   written: { by: { kind: string; name: string } };
@@ -57,7 +66,7 @@ async function openReview(page: Page) {
 /** Offers worktrees in the organization for the time of `work`, then puts the switch back to what it inherits. */
 async function offering(change: (id: string, input: object) => Promise<unknown>, work: () => Promise<void>) {
   const version =
-    ((await change("admin.setting.list", { scope: "organization" })) as Listed[]).find(
+    ((await change("admin.setting.list", { scope: "organization" })) as IListed[]).find(
       (setting) => setting.key === OFFERED,
     )?.own?.version ?? 0;
   await change("admin.setting.change", { key: OFFERED, value: true, expectedVersion: version });
@@ -215,7 +224,7 @@ for (const [form, size] of [
         expect((await agent.as("office.sheet.write", { id: quote, cell: "A3", rows: [["Lamp", 40]] })).ok()).toBe(true);
         await call(hedy, "office.sheet.write", { id: quote, cell: "A4", rows: [["Chair", 70]] });
         expect(await values()).not.toContain("Lamp");
-        const [worktree] = await call<Worktree[]>(hedy, "office.worktree.list", { id: quote });
+        const [worktree] = await call<IWorktree[]>(hedy, "office.worktree.list", { id: quote });
         const graceId: string = (await (await grace.request.get(api("session"))).json()).principal.user.id;
         if (form === "desktop") {
           // Grace may only read the quote: she sees that the agent is writing a worktree, not what it holds, and is
@@ -369,7 +378,7 @@ test("a browser agent's page asks for its session with the app's token: what it 
         ["Item", "Price"],
         ["Desk", 100],
       ]);
-      const listed = await call<Worktree[]>(hedy, "office.worktree.list", { id: quote });
+      const listed = await call<IWorktree[]>(hedy, "office.worktree.list", { id: quote });
       expect(listed.map((entry) => [entry.id, entry.written.by.kind, entry.state])).toEqual([
         [opened.id, "service", "written"],
       ]);
@@ -468,6 +477,15 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
         await expect(direct.getByTestId("target-workbook-diff-fx-text")).toHaveText("125");
         await direct.getByRole("button", { name: "Close", exact: true }).click();
         expect(await values()).toContain("130");
+        // Copilot guards writes with the Drive revision. The sheet already has the edit while
+        // Drive is still mirroring it, which would look like a concurrent change to the next run.
+        await expect
+          .poll(async () => {
+            const file = await request.get(`${SERVER}/workspace-api/files/${quote}`);
+            expect(file.ok()).toBe(true);
+            return (await file.json()).preview;
+          })
+          .toContain("130");
 
         await local(request, "office.review.update", { id: quote, expectedVersion: 0, enabled: true });
         await script([
@@ -480,7 +498,7 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
         ]);
         expect((await ran("Add a lamp at 40.")).steps.map((step) => step.outcome)).toEqual(["done"]);
         expect(await values()).not.toContain("Lamp");
-        const [worktree] = (await local(request, "office.worktree.list", { id: quote })) as Worktree[];
+        const [worktree] = (await local(request, "office.worktree.list", { id: quote })) as IWorktree[];
         await script([
           { toolCalls: [{ name: "office_worktree_submit", arguments: { id: quote, worktree: worktree.id } }] },
           { toolCalls: [{ name: "office_worktree_merge", arguments: { id: quote, worktree: worktree.id } }] },
@@ -538,6 +556,7 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
           .first()
           .click();
         await expect(comparison.getByTestId("target-workbook-diff-fx-text")).toContainText("=B3*2");
+        await expect(comparison.getByTestId("target-workbook-diff-fx-cell")).toHaveText("C3");
         await comparison.getByRole("button", { name: /Value.*Lamp/ }).click();
         await expect(comparison.getByTestId("target-workbook-diff-fx-text")).toHaveText("Lamp");
         await comparison.getByRole("button", { name: "Reject", exact: true }).click();
@@ -553,6 +572,8 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
           await expect(feedback).toHaveValue("Recheck the price");
           await expect(feedback).toBeFocused();
           await expect(comparison.getByRole("button", { name: /Value.*40/ })).toHaveCount(0);
+          await expect(comparison.getByTestId("base-workbook-diff-fx-cell")).toHaveText("A3");
+          await expect(comparison.getByTestId("target-workbook-diff-fx-cell")).toHaveText("A3");
           await expect(comparison.getByTestId("target-workbook-diff-fx-text")).toHaveText("Lamp");
         }
         await expect(comparison.getByRole("button", { name: "Send feedback" })).toBeEnabled();
@@ -651,11 +672,9 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await expect(compare).toHaveAttribute("href", /\?compareChange=.+/);
       const target = await compare.getAttribute("href");
       const openReviews = async () => {
-        const result = await call<{ items: { id: string; title: string; kind: string; baseLevel: string }[] }>(
-          hedy,
-          "notifications.attention.list",
-          { status: "todo" },
-        );
+        const result = await call<{
+          items: { id: string; title: string; kind: string; baseLevel: string; level: string }[];
+        }>(hedy, "notifications.attention.list", { status: "todo" });
         return result.items.filter((item) => item.title.includes(`PartN ${stamp}`));
       };
       const pending = await openReviews();
@@ -674,12 +693,11 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await clickOnceWhilePending(confirmBtn, "copilot.pendingchange.confirm");
       await expect.poll(values, { timeout: 20_000 }).toContain("Lamp");
 
-      // A card confirmation may create a separate P2 quality sample (Part N.6).
+      // A sampled review keeps the kind's P1 default but requests P2 for this item (Part N.6).
       await expect
         .poll(async () =>
           (await openReviews()).filter(
-            (item) =>
-              item.id === pending[0].id || item.baseLevel !== "P2" || !item.title.startsWith("Sampled review: "),
+            (item) => item.id === pending[0].id || item.level !== "P2" || !item.title.startsWith("Sampled review: "),
           ),
         )
         .toEqual([]);

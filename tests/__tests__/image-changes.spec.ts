@@ -1,10 +1,10 @@
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { turnOnWithDefaults } from "./support/features";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { saved, startEmpty, SERVER } from "./support/workspace";
+import { turnOnWithDefaults } from "../support/features";
+import { freshServer, makeAdministrator, WITH_AI } from "../support/first-run";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { saved, startEmpty, SERVER } from "../support/workspace";
 
 /*
  * What a model does to a picture in the image editor (modules/media, P1.4), in the browser, with the picture renderer
@@ -15,7 +15,7 @@ import { saved, startEmpty, SERVER } from "./support/workspace";
  *     pixel outside it stays. Without one the whole picture is changed. On a phone too.
  *  3. Text is replaced, removed and added by the two fields of "Text".
  * The model is the stand-in of tests/support, which answers a small picture of one colour. The drawing needs the
- * optional covers service, as tests/image-server.spec.ts does. Without a model nothing of this is in the editor.
+ * optional covers service, as tests/__tests__/image-server.spec.ts does. Without a model nothing of this is in the editor.
  */
 
 /** A PNG `width` by `height`: its left half red, its right half blue. */
@@ -44,7 +44,7 @@ function picture(width: number, height: number) {
   ]);
 }
 
-interface Asked {
+interface IAsked {
   path: string;
   prompt: string;
   size: string;
@@ -74,7 +74,7 @@ async function studio(page: Page, features: string[]) {
   await turnOnWithDefaults(call, features);
   const control = `http://127.0.0.1:${model.port}/stub/`;
   const asked = async () =>
-    ((await (await page.request.get(`${control}requests`)).json()) as Asked[]).filter(
+    ((await (await page.request.get(`${control}requests`)).json()) as IAsked[]).filter(
       (request) => request.path === "/v1/images/edits",
     );
   const script = (...responses: object[]) =>

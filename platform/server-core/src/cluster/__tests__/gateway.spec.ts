@@ -5,18 +5,18 @@ import { connect } from "node:net";
 import { Duplex } from "node:stream";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
-import { balancerConfig, haproxyConfig, nginxConfig } from "./balancers.ts";
-import { gatewayAdmission } from "./gateway-admission.ts";
-import { collaborationOf, hashRing, startGateway, stickyKey } from "./gateway.ts";
-import type { GatewayAnswer } from "./gateway.ts";
-import { liveEgress } from "./live-egress.ts";
-import type { Endpoint, Routes } from "./service.ts";
+import { balancerConfig, haproxyConfig, nginxConfig } from "../balancers.ts";
+import { gatewayAdmission } from "../gateway-admission.ts";
+import { collaborationOf, hashRing, startGateway, stickyKey } from "../gateway.ts";
+import type { GatewayAnswer } from "../gateway.ts";
+import { liveEgress } from "../live-egress.ts";
+import type { Endpoint, Routes } from "../service.ts";
 
 /*
  * The gateway on its own (N5; design, sections 9 and 10), in front of small HTTP servers standing in for the processes
  * of `api` and `collab`: round robin for the API, consistent hashing on the unit for collaboration, a new process sent
  * requests after a reload, one that stops passed over with no request failing (CL-12), WebSockets joined through, and
- * the configurations printed for nginx and HAProxy. With the composed server: apps/api/src/roles.test.ts.
+ * the configurations printed for nginx and HAProxy. With the composed server: apps/api/src/__tests__/roles.spec.ts.
  */
 
 /** A process standing in for api or collab: answers who it is, echoes a body, and upgrades to an echo. */

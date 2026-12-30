@@ -14,7 +14,7 @@ Compared with Google Sheets, whose menu structure was read from the live product
 | Import | Available (needs the workspace server) | `importSheetToSnapshotAsync` creates a new spreadsheet with at least 1000 rows and 26 columns from xlsx, xls, csv or tsv | End-to-end test: cells read back after a CSV import. An xlsx round trip keeps formulas and fill colors |
 | Share › Share with others | Available (needs the workspace server) | Opens the Share dialog ([drive.md](../drive.md#the-share-dialog)) | End-to-end test |
 | Email | Disabled | Waits for mail integration from the editor | |
-| Version history | Available (needs the workspace server) | Opens the SDK's version history panel when permitted (`canReadHistory`) | `tests/collaboration.spec.ts` |
+| Version history | Available (needs the workspace server) | Opens the SDK's version history panel when permitted (`canReadHistory`) | `tests/__tests__/collaboration.spec.ts` |
 | Share › Copy link | Available | Writes the file's address to the clipboard. Google's Publish to web is absent | The message reads "Link copied" |
 | Download › Univer snapshot | Available | Exports `.univer.json` | End-to-end test |
 | Download › Comma Separated Values (.csv) | Available | The used range of the active sheet, as displayed, quoted by the CSV rules | The download contains `"g,h"` |

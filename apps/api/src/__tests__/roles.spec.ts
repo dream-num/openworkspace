@@ -15,10 +15,10 @@ import { createBusNetwork } from "@open-workspace/server-core/bus";
 import { readConfig } from "@open-workspace/server-core/config";
 import { FileSource } from "@univerjs-pro/collaboration-file-service";
 import { UniverType } from "@univerjs/protocol";
-import { joinCluster, runCluster } from "./cluster-cli.ts";
-import { startGatewayProcess } from "./gateway.ts";
-import { accountsServer, clusterBus, PAGE, suitePostgres } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { joinCluster, runCluster } from "../cluster-cli.ts";
+import { startGatewayProcess } from "../gateway.ts";
+import { accountsServer, clusterBus, PAGE, suitePostgres } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 /*
  * Roles as processes (N5; docs/design/cluster.md, sections 3, 9 and 10), through the composed server:
@@ -31,11 +31,11 @@ import type { Headers } from "./testing.ts";
  *   every machine (CL-09's share); a machine asked to stop is not ready and leaves the roster's routes before it ends,
  *   and the machine that is left goes on answering (CL-01's share).
  *
- * The gateway's own rules, without the server, are in platform/server-core/src/cluster/gateway.test.ts.
+ * The gateway's own rules, without the server, are in platform/server-core/src/cluster/__tests__/gateway.spec.ts.
  */
 
 const MODULES = "organization,authorization,admin";
-const standInPath = fileURLToPath(new URL("../../../tests/support/s3-server.mjs", import.meta.url));
+const standInPath = fileURLToPath(new URL("../../../../tests/support/s3-server.mjs", import.meta.url));
 let standIn: { url: string; stop(): void } | undefined;
 before(async () => {
   const child = spawn(process.execPath, [standInPath], { stdio: ["ignore", "pipe", "inherit"] });
@@ -309,6 +309,28 @@ test("postgres: CL-12, CL-09 and CL-01: behind the gateway, a machine that joins
   while (!atSecond.requests && Date.now() - joinedAt < 10_000) await wait(50);
   assert.ok(atSecond.requests > 0, "the gateway sent to the new machine within ten seconds");
 
+  // Exercise the bus while the watched control listener is still serving. Removing it first can
+  // leave the gateway reconnecting its watch when the next machine joins.
+  const thirdMachine = await join_(["api"], "third");
+  const thirdPort = await freePort();
+  const third = await accountsServer(
+    t,
+    { ...common, WORKSPACE_DATA: thirdMachine.data, PORT: String(thirdPort) },
+    undefined,
+    { bus: network.connect() },
+  );
+  await third.server.app.listen({ port: thirdPort, host: "127.0.0.1" });
+  // The gateway should learn of the join before its next periodic reload.
+  const startedAt = Date.now();
+  while (gateway.gateway.current().api.length < 3 && Date.now() - startedAt < 1_500) await wait(20);
+  assert.deepEqual(
+    gateway.gateway
+      .current()
+      .api.map((entry) => entry.name)
+      .sort(),
+    ["first", "second", "third"],
+  );
+
   // CL-01's share: the first machine is removed while it works; nothing more is sent to it and nothing fails.
   await wait(500);
   via = second;
@@ -320,30 +342,14 @@ test("postgres: CL-12, CL-09 and CL-01: behind the gateway, a machine that joins
   await wait(1_500);
   assert.equal(atFirst.requests, afterRemoval, "the removed machine is sent nothing");
   assert.deepEqual(
-    gateway.gateway.current().api.map((entry) => entry.name),
-    ["second"],
-  );
-
-  // A machine asked to stop: not ready, out of the routes at once, and the gateway answers from what is left.
-  const thirdMachine = await join_(["api"], "third");
-  const thirdPort = await freePort();
-  const third = await accountsServer(
-    t,
-    { ...common, WORKSPACE_DATA: thirdMachine.data, PORT: String(thirdPort) },
-    undefined,
-    { bus: network.connect() },
-  );
-  await third.server.app.listen({ port: thirdPort, host: "127.0.0.1" });
-  // Told on the bus, through the control listener the gateway machine follows: read before its next reload is due.
-  const startedAt = Date.now();
-  while (gateway.gateway.current().api.length < 2 && Date.now() - startedAt < 1_500) await wait(20);
-  assert.deepEqual(
     gateway.gateway
       .current()
       .api.map((entry) => entry.name)
       .sort(),
     ["second", "third"],
   );
+
+  // A machine asked to stop: not ready, out of the routes at once, and the gateway answers from what is left.
   // Observe the roster through a live peer while the departing server drains and closes its own pool.
   await Promise.all([
     second.server.close(),
@@ -485,7 +491,7 @@ test("CL-10: a dedicated exchange process converts a sheet both ways and release
     await queued(taskID);
     // An identical PORT is intentional: the second process must open only its own control listener.
     const launch = async () => {
-      const processPath = fileURLToPath(new URL("./main.ts", import.meta.url));
+      const processPath = fileURLToPath(new URL("../main.ts", import.meta.url));
       const child = spawn(process.execPath, [processPath], {
         env: {
           PATH: process.env.PATH,

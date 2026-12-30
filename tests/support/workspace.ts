@@ -254,16 +254,21 @@ export const resource = (snapshot: { data: { resources?: { name: string; data: s
   snapshot.data.resources?.find((entry) => entry.name === name)?.data ?? "";
 
 export async function downloadSnapshot(page: Page) {
-  const pending = page.waitForEvent("download", { timeout: 20_000 });
   const menubar = page.locator(".editor-shell").getByRole("menubar");
   const single = page.locator(".editor-shell button.editor-more, .editor-shell button.editor-float-menu").first();
   await menubar.or(single).waitFor({ state: "visible" });
   if (await menubar.isVisible()) {
-    await menu(page, "File", "Download", "Univer snapshot (.univer.json)");
+    await menu(page, "File", "Download");
   } else {
-    await editorMenu(page, "Download", "Univer snapshot (.univer.json)");
+    await editorMenu(page, "Download");
   }
-  const download = await pending;
+  const snapshot = page
+    .getByRole("menu")
+    .locator(".ow-menu-label")
+    .getByText("Univer snapshot (.univer.json)", { exact: true })
+    .last();
+  await expect(snapshot).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20_000 }), snapshot.click()]);
   return JSON.parse(await readFile(await download.path(), "utf8"));
 }
 

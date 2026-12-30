@@ -59,7 +59,7 @@ The SDK's Base keeps its own docked layout: tables, views, fields, filter, group
 | More actions | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
 | More actions | Full screen | Available | Toggles full screen on the editor shell | |
 | More actions › Help | Univer documentation, Feature availability on phones | Available | Opens docs or phone limits dialog (omits the unsupported Keyboard shortcuts stub) | |
-| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/__tests__/editors.spec.ts`, `tests/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
+| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/__tests__/editors.spec.ts`, `tests/__tests__/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
 
 ## Whiteboard
 
@@ -77,7 +77,7 @@ Both interface packs reserve 28px for save status. While saving or reconnecting,
 | Whiteboard menu | Download › Univer snapshot (.univer.json) | Available | Downloads the portable `.univer.json` snapshot | `tests/__tests__/editors.spec.ts`, `tests/board-starters.spec.ts` |
 | Whiteboard menu | Star, Move, Move to trash, Offline, Details, Settings, Agent changes, Protected parts, Notification settings, Language, Full screen | Available | Standard workspace file actions (inline Rename sits directly in the floating capsule) | `tests/__tests__/editors.spec.ts`, `tests/protected-parts.spec.ts` |
 | Native Settings menu | Print, Save as › PNG / JPEG, Version history | Available | Handled natively by Univer's `boards-print` and `boards-history-ui` plugins inside the top-right Settings menu | |
-| Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/office-comment-navigation.spec.ts` |
+| Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/__tests__/office-comment-navigation.spec.ts` |
 
 An empty board has nothing to put out: the SDK then refuses the picture export, the PowerPoint export and printing, and the application says so.
 

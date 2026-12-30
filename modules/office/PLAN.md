@@ -53,7 +53,7 @@ Proves: AT-10, AT-47.
 
 ## AP5: Agent changes need review (in progress)
 
-- [x] AGP-052 and AGP-AT-04. Inspect a submitted Copilot edit, exclude a change and confirm the remaining proposal in Compare. Cover cancellation, feedback, read-only history and narrow screens in [agent review](../../tests/agent-review.spec.ts) and [product coverage](../../tests/office-comparison.spec.ts).
+- [x] AGP-052 and AGP-AT-04. Inspect a submitted Copilot edit, exclude a change and confirm the remaining proposal in Compare. Cover cancellation, feedback, read-only history and narrow screens in [agent review](../../tests/__tests__/agent-review.spec.ts) and [product coverage](../../tests/office-comparison.spec.ts).
 
 Needs: AP2.
 
@@ -72,7 +72,7 @@ Needs: AP2.
 13. The merge's result, in the review and from `office.worktree.preview` with `content` and the SDK's merge-preview route, only for those who may review or merge the worktree and for the agent that wrote it (agent permissions, section 11, 2026-11-28); `canPreview` on each worktree, and Review changes disabled with the reason for other readers (done)
 14. A worktree's content, on its snapshot routes, in its room and through the capabilities, only for those who may edit the document, its reviewers and the agent that wrote it (agent permissions, section 11, 2026-11-28); `canRead` on each worktree, and Open disabled with the reason for other readers (done)
 
-Proves: AGP-AT-04 in `apps/api/src/agent-review.test.ts` for each of sheet, doc, smartdoc, slide, base and board, through HTTP and MCP on SQLite and PostgreSQL, and with Copilot in `apps/api/src/agent-review-copilot.test.ts`; `tests/agent-review.spec.ts` at 1440×900 and 390×844.
+Proves: AGP-AT-04 in `apps/api/src/agent-review.test.ts` for each of sheet, doc, smartdoc, slide, base and board, through HTTP and MCP on SQLite and PostgreSQL, and with Copilot in `apps/api/src/agent-review-copilot.test.ts`; `tests/__tests__/agent-review.spec.ts` at 1440×900 and 390×844.
 
 ## MW2: Mobile Office plugins
 
@@ -104,7 +104,7 @@ Needs: N3, N5, W8.
 3. Sessions named by unit; the bus's 503 for a new session while it is down; sessions ended on stop (done)
 4. The Admin upload and SDK preflight, host precedence, encrypted pair and per-machine reports are implemented. To test live broadcast across machines, follow the [multi-node instructions](../../docs/guides/installation.md#configure-an-office-multi-node-license).
 5. Office renews the free license for deployments without a configured pair. The [renewal tests](server/automatic-license.test.ts) and [API tests](../../apps/api/src/office-license.test.ts) cover credential isolation, priority, manual checks, renewal and fallback (CFG-05, ENV-04, AT-44, prepare).
-6. A dedicated `exchange` member runs queued imports and exports. [Role tests](../../apps/api/src/roles.test.ts) exercise both directions, restart and removal (N5, CL-10).
+6. A dedicated `exchange` member runs queued imports and exports. [Role tests](../../apps/api/src/__tests__/roles.spec.ts) exercise both directions, restart and removal (N5, CL-10).
 
 Proves: CL-01 and CL-06 in `apps/api/src/collaboration-nodes.test.ts`, `server/cluster.test.ts`, `tests/collaboration-nodes.spec.ts`.
 
@@ -153,27 +153,27 @@ Needs: PE1, W8, MN1. Decision [0094](../../docs/decisions/0094-mentions-held-the
 
 | Id | Scenario | Held by |
 | --- | --- | --- |
-| MN2-1 | @ in a document's body opens the workspace's people panel; the pick is a `FIELD` with the person's id in its instruction, styled as a mention | `tests/office-mentions.spec.ts`, `client/mention-text.test.ts` |
-| MN2-2 | @ in a cell does the same in the cell's text; in a cell that is a formula the panel stays closed; a field forced into a formula is refused from a session and from a program's tool | `tests/office-mentions.spec.ts`, `apps/api/src/office-mentions.test.ts` (both databases, HTTP and MCP), `server/mentions.test.ts` |
-| MN2-3 | The author sees MN1's notice; Undo takes the mention out of the text and nobody is told | `tests/office-mentions.spec.ts` |
-| MN2-4 | Left in place, the person's bell shows it after the organization's delay | `tests/office-mentions.spec.ts`, `apps/api/src/office-mentions.test.ts` |
+| MN2-1 | @ in a document's body opens the workspace's people panel; the pick is a `FIELD` with the person's id in its instruction, styled as a mention | `tests/__tests__/office-mentions.spec.ts`, `client/mention-text.test.ts` |
+| MN2-2 | @ in a cell does the same in the cell's text; in a cell that is a formula the panel stays closed; a field forced into a formula is refused from a session and from a program's tool | `tests/__tests__/office-mentions.spec.ts`, `apps/api/src/office-mentions.test.ts` (both databases, HTTP and MCP), `server/mentions.test.ts` |
+| MN2-3 | The author sees MN1's notice; Undo takes the mention out of the text and nobody is told | `tests/__tests__/office-mentions.spec.ts` |
+| MN2-4 | Left in place, the person's bell shows it after the organization's delay | `tests/__tests__/office-mentions.spec.ts`, `apps/api/src/office-mentions.test.ts` |
 | MN2-5 | A committed mention is told once; a later commit that keeps it tells nobody again; taking it out publishes its removal, and one taken out within the delay tells nobody | `apps/api/src/office-mentions.test.ts` |
 | MN2-6 | A non-member, and a member who may not read the document, are not told | `apps/api/src/office-mentions.test.ts` |
-| MN2-7 | Text that only looks like a mention, typed without picking, is none (PAT-06) | `tests/office-mentions.spec.ts` |
+| MN2-7 | Text that only looks like a mention, typed without picking, is none (PAT-06) | `tests/__tests__/office-mentions.spec.ts` |
 | MN2-8 | Programs read each mention with the person's id and current name over HTTP and MCP; a renamed person reads right (PAT-05) | `apps/api/src/office-mentions.test.ts` |
-| MN2-9 | A mention survives reopening and is in a second person's editor | `tests/office-mentions.spec.ts` |
+| MN2-9 | A mention survives reopening and is in a second person's editor | `tests/__tests__/office-mentions.spec.ts` |
 | MN2-10 | A mention taken out right after it was written tells nobody, whichever commit's delivery reaches the outbox first (20 slips, worker at its default interval) | `apps/api/src/office-mentions.test.ts`, `modules/notifications/server/mentions.test.ts` |
 | MN2-11 | A person is told only of a mention newly picked for them: a paste within the document or from another, a removal put back, a copied document and a duplicated sheet tell nobody | `apps/api/src/office-mentions.test.ts`, `server/mentions.test.ts` |
-| MN2-12 | The panel's keys (arrows, Escape, Tab), the editor's own Undo and Redo, and a second editor receiving the field as it is written | `tests/office-mentions.spec.ts` |
-| MN2-13 | A cell whose draft became a formula while it holds a mention is not committed, with the reason | `tests/office-mentions.spec.ts` |
+| MN2-12 | The panel's keys (arrows, Escape, Tab), the editor's own Undo and Redo, and a second editor receiving the field as it is written | `tests/__tests__/office-mentions.spec.ts` |
+| MN2-13 | A cell whose draft became a formula while it holds a mention is not committed, with the reason | `tests/__tests__/office-mentions.spec.ts` |
 | MN2-14 | A mention taken out by someone who may not find its person in the directory tells nobody | `apps/api/src/office-mentions.test.ts` |
-| MN2-15 | A mention newly picked, taken out and put back within the delay (cut and paste, Undo and Redo) is held again and told once; put back after telling, it tells nobody | `apps/api/src/office-mentions.test.ts`, `tests/office-mentions.spec.ts` |
+| MN2-15 | A mention newly picked, taken out and put back within the delay (cut and paste, Undo and Redo) is held again and told once; put back after telling, it tells nobody | `apps/api/src/office-mentions.test.ts`, `tests/__tests__/office-mentions.spec.ts` |
 | MN2-16 | A field without `pickedIn` is told like a person's when a program's change commits it, and tells nobody from an editor's session | `apps/api/src/office-mentions.test.ts` |
 | MN2-17 | A removal is published whoever takes the mention out: one of a person hidden from the directory, deleted by a member who may not find them, tells nobody | `apps/api/src/office-mentions.test.ts` |
 | MN2-18 | A mention taken out by one member and put back by another within the delay stays its author's, is held again and told once | `apps/api/src/office-mentions.test.ts`, `modules/notifications/server/mentions.test.ts` |
 | MN2-19 | Restoring the version before a held mention takes it out and tells nobody | `apps/api/src/office-mentions.test.ts` |
-| MN2-20 | @ in a placeholder and a table's cell on a slide and in a shape in Docs and Sheets mentions someone; programs read it with its shape; Undo takes it out of the shape, also while its text is open | `tests/office-mentions.spec.ts`, `server/mentions.test.ts` |
-| MN2-21 | @ in the formula bar mentions someone in the cell; in a formula the panel stays closed | `tests/office-mentions.spec.ts` |
+| MN2-20 | @ in a placeholder and a table's cell on a slide and in a shape in Docs and Sheets mentions someone; programs read it with its shape; Undo takes it out of the shape, also while its text is open | `tests/__tests__/office-mentions.spec.ts`, `server/mentions.test.ts` |
+| MN2-21 | @ in the formula bar mentions someone in the cell; in a formula the panel stays closed | `tests/__tests__/office-mentions.spec.ts` |
 | MN2-22 | A program mentions a person in a document, a cell and a slide over HTTP and MCP; a person who cannot read the document is refused with `person_cannot_read` and nothing is written, unless `withoutNotifying` is set, and then nobody is told | `apps/api/src/office-mentions.test.ts` |
 | MN2-23 | A mention is its author's who first wrote its id in the document's history, whoever moves, pastes, restores or completes it, and tells only as they wrote it. An id that was something else first, that the document began with, or that another person's mention has, tells nobody | `apps/api/src/office-mentions.test.ts`, `server/mentions.test.ts` |
 | MN2-24 | A text inside a document's data is written whole: a change of some of its letters is refused | `apps/api/src/office-mentions.test.ts`, `server/mentions.test.ts` |

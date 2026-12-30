@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { PAGE, api, call, closeAccounts, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
-import { saved } from "./support/workspace";
+import { PAGE, api, call, closeAccounts, prepareAccounts, remove, sessionUserId, visit } from "../support/accounts";
+import { saved } from "../support/workspace";
 
 const documents = {
   sheet: { rows: [["Departure", "Arrival"]] },
@@ -12,11 +12,11 @@ const documents = {
 };
 
 type Kind = keyof typeof documents;
-interface Thread {
+interface IThread {
   threadId: string;
   commentId: string;
 }
-interface Listing {
+interface IListing {
   threads: { resolved: boolean; comments: { text: string; replyToCommentId?: string }[] }[];
 }
 
@@ -79,7 +79,7 @@ for (const kind of [...(Object.keys(documents) as Kind[]), "smartdoc"] as const)
       await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: person }, role: "commenter" });
       const [first, second] = await places(ada, editor, id);
       await call(ada, "office.comment.add", { id, ...first, text: "Leaving early?" });
-      const { threadId, commentId } = await call<Thread>(ada, "office.comment.add", {
+      const { threadId, commentId } = await call<IThread>(ada, "office.comment.add", {
         id,
         ...second,
         text: "Check arrival",
@@ -123,7 +123,7 @@ for (const kind of Object.keys(documents) as Kind[]) {
       });
       const [departure, arrival] = await places(ada, kind, id);
       await call(ada, "office.comment.add", { id, ...departure, text: "Leaving early?" });
-      const { threadId, commentId } = await call<Thread>(ada, "office.comment.add", {
+      const { threadId, commentId } = await call<IThread>(ada, "office.comment.add", {
         id,
         ...arrival,
         text: "When do we arrive?",
@@ -174,7 +174,7 @@ for (const kind of Object.keys(documents) as Kind[]) {
       await active(grace).locator("canvas").last().click();
       await grace.keyboard.type("Before noon");
       await active(grace).getByRole("button", { name: "Reply", exact: true }).last().click();
-      const kept = async () => (await call<Listing>(ada, "office.comment.list", { id, threadId })).threads[0];
+      const kept = async () => (await call<IListing>(ada, "office.comment.list", { id, threadId })).threads[0];
       await expect
         .poll(async () => (await kept()).comments.map((comment) => comment.text.trim()))
         .toEqual(["When do we arrive?", "Before noon"]);
@@ -205,7 +205,7 @@ test("a configured translator offers 19 targets and keeps a translation only in 
       rows: [["Site"]],
     });
     files.push(id);
-    const { commentId, threadId } = await call<Thread>(reader, "office.comment.add", {
+    const { commentId, threadId } = await call<IThread>(reader, "office.comment.add", {
       id,
       cell: "A1",
       text: "Le site est prêt.",
@@ -230,6 +230,7 @@ test("a configured translator offers 19 targets and keeps a translation only in 
     const open = async () => {
       await visit(reader, `#/file/${id}`);
       await saved(reader, 60_000);
+      await expect(reader.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
       await openComments(reader);
     };
     await open();
@@ -250,6 +251,8 @@ test("a configured translator offers 19 targets and keeps a translation only in 
     expect(requests).toHaveLength(1);
   } finally {
     try {
+      // Leave the live editor before deleting its file through the same signed-in context.
+      await reader.goto("about:blank");
       await remove(reader, ...files);
     } finally {
       await closeAccounts(accounts);

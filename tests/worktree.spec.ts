@@ -11,7 +11,7 @@ import { actions, cell, saved, SERVER, startEmpty } from "./support/workspace";
  * Worktrees are off until an organization offers them (W12, AP5; AT-10): no entry of Drive or of an editor offers a
  * branch of a document, no command finds one that is ready, and the server refuses one when asked. An administrator
  * turns the switch on and off in Admin, and it is traced (AT-47). What a document's owner sees of
- * "Agent changes need review" is in agent-review.spec.ts.
+ * "Agent changes need review" is in __tests__/agent-review.spec.ts.
  */
 
 test.beforeEach(startEmpty);

@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { routes } from "@open-workspace/core/api";
-import { le16, le32, png, renderer, workspace } from "./media-testing.ts";
+import { le16, le32, png, renderer, workspace } from "../media-testing.ts";
 
 /*
  * An image file made from a picture and written out as one, for programs (modules/media, P1.3; decision 0103), over
  * HTTP and MCP on both databases. The picture renderer is a stand-in that speaks the service's protocol and records
  * what it is sent; what the real one draws is checked beside it (services/covers/pictures.test.ts) and against the
- * page's own export in a browser (tests/image-server.spec.ts).
+ * page's own export in a browser (tests/__tests__/image-server.spec.ts).
  */
 
 /** A JPEG whose camera was held on its side: 1600 by 1000 as it is stored, 1000 by 1600 as it is shown. */

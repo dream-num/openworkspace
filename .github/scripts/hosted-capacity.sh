@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Only widen a PR when the repository has spare runners. A retry can leave a whole run active for one job.
+# Only widen a push or PR when the repository has spare runners. A retry can leave a whole run active for one job.
 set -euo pipefail
 runs="repos/$GITHUB_REPOSITORY/actions/runs"
 gh api "$runs?status=queued&per_page=1&exclude_pull_requests=true" | jq -e '.total_count == 0' >/dev/null

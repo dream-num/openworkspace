@@ -26,7 +26,7 @@ import { mailSettingsOf } from "./settings.ts";
  * a message as an .eml, attached whole and opened in place with its inline picture and its file, an Outlook .msg passed
  * on as it is and opened in place the same way, a damaged one refused with why, and a sheet card drawn for each reader with nothing of the sheet in the message (MAT-04, MAT-09); remote
  * pictures held back and fetched by the workspace on request (MAT-10); what the native mail server's queue says of a recipient
- * (MAIL-031). What a person sees is in tests/mail.spec.ts.
+ * (MAIL-031). What a person sees is in tests/__tests__/mail.spec.ts.
  */
 
 const standIn = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));

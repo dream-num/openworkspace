@@ -108,7 +108,7 @@ Use the same bar when data or code is pending inside a page, including dialogs a
 
 In [Admin](../../tests/admin.spec.ts), keep the navigation and search field available while the selected page or its data loads. Wait for a successful response before displaying an empty list. Remove the indicator when a request fails so the error and retry controls stand on their own.
 
-Keep existing content readable during refresh. Background preloads, decorative images and idle toolbar controls do not start page indicators. Buttons retain their own busy states and transfers keep measurable progress and recovery instructions. Test slow and failed requests, dismissal and focus return through the [Drive](../../tests/drive-search.spec.ts), [Chat](../../tests/chat-media.spec.ts) and [Mail](../../tests/mail.spec.ts) entry points.
+Keep existing content readable during refresh. Background preloads, decorative images and idle toolbar controls do not start page indicators. Buttons retain their own busy states and transfers keep measurable progress and recovery instructions. Test slow and failed requests, dismissal and focus return through the [Drive](../../tests/drive-search.spec.ts), [Chat](../../tests/chat-media.spec.ts) and [Mail](../../tests/__tests__/mail.spec.ts) entry points.
 
 The Apps menu keeps its artwork between openings on the same page. Closing it returns keyboard focus and suspends its subscriptions. Reopening refreshes optional entries and counts. See [the navigation tests](../../tests/__tests__/workspace-navigation.spec.ts).
 

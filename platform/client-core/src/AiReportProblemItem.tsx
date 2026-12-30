@@ -1,6 +1,6 @@
 import { FEEDBACK_NOTE_MAX_LENGTH, feedbackReasons } from "@open-workspace/core/ai-feedback";
 import type { FeedbackOutputKind, FeedbackReason } from "@open-workspace/core/ai-feedback";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { capability, notifyFeedbackSubmitted, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
 import { useT } from "./i18n";
@@ -9,7 +9,7 @@ import { composing } from "./text";
 import { EllipsisVertical, Flag } from "./ui/icons";
 import "./ai-feedback.css";
 
-export interface AiReportProblemItemProps {
+export interface IAiReportProblemItemProps {
   outputId: string;
   outputKind: FeedbackOutputKind;
   onSubmitted?: () => void;
@@ -20,14 +20,14 @@ export interface AiReportProblemItemProps {
  * Level 0 "Report a problem" item placed inside a "More" menu (never inline Good/Bad buttons
  * on Level 0 outputs; BP69 X.1 / X.7). Renders nothing when feedback submission is unavailable.
  */
-export function AiReportProblemItem({ outputId, outputKind, onSubmitted, onDraftChange }: AiReportProblemItemProps) {
+export function AiReportProblemItem({ outputId, outputKind, onSubmitted, onDraftChange }: IAiReportProblemItemProps) {
   const t = useT();
   const ready = useFeedbackCapabilityReady(capability("copilot.feedback.submit"));
   const [open, setOpen] = useState(false);
   const [selectedReasons, setSelectedReasons] = useState<FeedbackReason[]>([]);
   const [note, setNote] = useState("");
   const edited = open && (selectedReasons.length > 0 || note !== "");
-  useEffect(() => onDraftChange?.(edited), [edited, onDraftChange]);
+  useLayoutEffect(() => onDraftChange?.(edited), [edited, onDraftChange]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -155,10 +155,10 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted, onDraft
               aria-label={t("workspace.feedback.noteLabel")}
               placeholder={t("workspace.feedback.notePlaceholder")}
               onChange={(event) => setNote(event.target.value)}
-              onKeyDown={(event) => {
+              onKeyDown={async (event) => {
                 if (event.key === "Enter" && !composing(event)) {
                   event.preventDefault();
-                  void submit();
+                  await submit();
                 }
               }}
             />
@@ -167,7 +167,7 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted, onDraft
               className="ow-fb-submit"
               disabled={busy}
               data-testid="ai-report-problem-submit"
-              onClick={() => void submit()}
+              onClick={submit}
             >
               {t("workspace.feedback.submitDetails")}
             </button>
@@ -203,7 +203,9 @@ export function AiReportProblemMenu({
   const ready = useFeedbackCapabilityReady(capability("copilot.feedback.submit"));
   const [open, setOpen] = useState(false);
   const [ack, setAck] = useState<string>();
-  const [edited, setEdited] = useState(false);
+  // A pointerdown can arrive before a second render updates the document listener.
+  // Read the draft status committed with the input that the person sees.
+  const edited = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const fadeTimerRef = useRef<number | undefined>(undefined);
@@ -234,7 +236,7 @@ export function AiReportProblemMenu({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!edited && !containerRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!edited.current && !containerRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || composing(event)) return;
@@ -250,7 +252,7 @@ export function AiReportProblemMenu({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open, edited]);
+  }, [open]);
 
   if (!ready || !outputId.trim()) return null;
 
@@ -297,7 +299,9 @@ export function AiReportProblemMenu({
             outputId={outputId}
             outputKind={outputKind}
             onSubmitted={handleSubmitted}
-            onDraftChange={setEdited}
+            onDraftChange={(hasDraft) => {
+              edited.current = hasDraft;
+            }}
           />
         </div>
       )}

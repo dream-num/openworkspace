@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { createSocket } from "node:dgram";
+import dns from "node:dns/promises";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { initializeLanHttps } from "@open-workspace/server-core/tls/lan";
-import { decodeStun, encodeStun, probeIceServer, stunIntegrityHolds, stunKey, xorAddress } from "./probe.ts";
-import { texts } from "./texts.ts";
-import { turnStandIn } from "./turn.testing.ts";
+import { decodeStun, encodeStun, probeIceServer, stunIntegrityHolds, stunKey, xorAddress } from "../probe.ts";
+import { texts } from "../texts.ts";
+import { turnStandIn } from "../turn.testing.ts";
 import {
   iceServersFor,
   iceUrlSafetyProblem,
@@ -17,7 +19,7 @@ import {
   parseIceUrl,
   summarizeIceUrls,
   turnCredential,
-} from "./turn.ts";
+} from "../turn.ts";
 
 /*
  * TURN credentials and the probe of STUN and TURN servers (R4; RTC-033, RTC-050, RAT-16), against the stand-in TURN
@@ -176,12 +178,22 @@ test("the probe says which way through a TURN server is open, and where the othe
     allowLoopback: true,
   });
   assert.deepEqual([closed.ok, closed.step], [false, "connect"]);
-  const nowhere = await probeIceServer("turn:host.invalid?transport=tcp", {
-    secret: SECRET,
-    timeoutMs: 600,
-    allowLoopback: true,
+  // Some resolvers synthesize an address even for .invalid. Exercise DNS failure without dialing it.
+  const lookup = t.mock.method(dns, "lookup", async () => {
+    throw Object.assign(new Error("No such host"), { code: "ENOTFOUND" });
   });
-  assert.deepEqual([nowhere.ok, nowhere.step], [false, "address"]);
+  syncBuiltinESMExports();
+  try {
+    const nowhere = await probeIceServer("turn:host.invalid?transport=tcp", {
+      secret: SECRET,
+      timeoutMs: 600,
+      allowLoopback: true,
+    });
+    assert.deepEqual([nowhere.ok, nowhere.step], [false, "address"]);
+  } finally {
+    lookup.mock.restore();
+    syncBuiltinESMExports();
+  }
 
   // A TURN server that relays for anyone is a finding, not a success.
   const open = await turnStandIn({ secret: SECRET, open: true, udp: false });

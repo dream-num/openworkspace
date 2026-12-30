@@ -3,15 +3,15 @@ import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
-import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
-import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts.ts";
-import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
-import { watchCapture } from "./support/meet-capture.ts";
-import type { Recorded } from "./support/meet-capture.ts";
-import { startModelStub } from "./support/model-stub.mjs";
-import { clickOnceWhilePending } from "./support/pending-action";
+import { configureMinutes } from "../../apps/api/src/minutes.testing.ts";
+import { finishedRecording } from "../../apps/api/src/transcription.testing.ts";
+import { openWorkspaceDatabase } from "../../platform/database/src/open.ts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "../support/accounts.ts";
+import { CORE, freshServer, makeAdministrator, skipStarterPack } from "../support/first-run.ts";
+import { watchCapture } from "../support/meet-capture.ts";
+import type { Recorded } from "../support/meet-capture.ts";
+import { startModelStub } from "../support/model-stub.mjs";
+import { clickOnceWhilePending } from "../support/pending-action";
 
 /*
  * BP27: Meet media and meeting management in Chrome (Issue #1128; resumes R3 & R4).
@@ -29,14 +29,14 @@ import { clickOnceWhilePending } from "./support/pending-action";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 
-const recorderScript = fileURLToPath(new URL("./support/recorder.ts", import.meta.url));
+const recorderScript = fileURLToPath(new URL("../support/recorder.ts", import.meta.url));
 
-interface CaptureWindow extends Window {
+interface ICaptureWindow extends Window {
   recorded: Recorded;
 }
 async function audioTracks(page: Page) {
   return page.evaluate(() =>
-    (window as CaptureWindow).recorded
+    (window as ICaptureWindow).recorded
       .flatMap((entry) => entry.tracks)
       .filter((track) => track.kind === "audio")
       .map((track) => ({ id: track.id, state: track.readyState, noise: track.getSettings().noiseSuppression })),
@@ -485,13 +485,18 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     let recordingId = "";
     try {
       const seeded = await finishedRecording(db, server.blobs, ownerId, "default", {
-        audio: (await import("node:fs")).readFileSync(new URL("./support/silent-microphone.ogg", import.meta.url)),
+        audio: (await import("node:fs")).readFileSync(new URL("../support/silent-microphone.ogg", import.meta.url)),
         durationMs: 120,
         occurrence: { meeting: meeting.id, call: callId },
       });
       recordingId = seeded.id;
-      const rec = await db.recordings.get("default", recordingId);
-      if (rec) await db.recordings.put({ ...rec, quality: "screen_hd", revision: rec.revision + 1 }, rec.revision);
+      await db.recordings.atomically(async (store) => {
+        const recording = await store.get("default", recordingId);
+        if (!recording) throw new Error("The seeded recording is missing");
+        expect(
+          await store.put({ ...recording, quality: "screen_hd", revision: recording.revision + 1 }, recording.revision),
+        ).toBe(true);
+      });
     } finally {
       await db.close();
     }

@@ -234,7 +234,7 @@ A submitted worktree has **Review changes** in place of Merge and Ask for change
 
 The dialog is the workspace's dialog (24px padding, 28px corners, its title 24px/32px) made as large as the window allows: `min(1200px, 100vw − 32px)` by `min(840px, 100vh − 32px)`, the editor in a 1px `--ow-color-outline-variant` frame with 8px corners and 24px between it and the list. On a phone (under 600px) it takes the window less 8px on each side with 16px padding, the editor at least 280px high above the list. Merge passes the revision the review was made against; a document that moved meanwhile is reviewed again, with "The document changed while you were looking".
 
-Measured on 2026-11-27 by `tests/agent-review.spec.ts` on the production build in Chrome on macOS, light theme, a submitted worktree of a sheet (run 46003255517):
+Measured on 2026-11-27 by `tests/__tests__/agent-review.spec.ts` on the production build in Chrome on macOS, light theme, a submitted worktree of a sheet (run 46003255517):
 
 | Window | Dialog | Editor | List | Text |
 | --- | --- | --- | --- | --- |
@@ -247,7 +247,7 @@ The dialog's size includes its padding: the workspace's other dialogs leave thei
 
 `#/file/<id>/agent?token=…` opens the editor as an app (AGP-053). A line over the editor's top edge says so, "Working as Pricing: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.": 14px/20px medium on `--ow-color-inverse-surface`, 16px corners, 6px by 16px padding, 8px below the editor's top, at most 640px wide, centred. Agent changes, Settings and Copy link in the File menu are disabled with "This page works for an app. Open the document yourself to do this". Google's editors have nothing like it.
 
-Not compared yet: Google Docs' review of suggested edits was not captured for this step (the browser of the batch that built it had no access to Google's products), so its sizes are not recorded here, and the layout above follows the workspace's dialog and the 360px of the workspace's side panel beside an editor ([copilot.md](copilot.md)). The browser test `tests/agent-review.spec.ts` measures the dialog at 1440×900 and 390×844 and attaches the measures and the screen.
+Not compared yet: Google Docs' review of suggested edits was not captured for this step (the browser of the batch that built it had no access to Google's products), so its sizes are not recorded here, and the layout above follows the workspace's dialog and the 360px of the workspace's side panel beside an editor ([copilot.md](copilot.md)). The browser test `tests/__tests__/agent-review.spec.ts` measures the dialog at 1440×900 and 390×844 and attaches the measures and the screen.
 
 ## Embedded
 

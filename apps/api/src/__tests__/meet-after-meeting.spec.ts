@@ -4,13 +4,30 @@ import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, test } from "node:test";
 import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
+import { createTimeService } from "@open-workspace/automation-server/flows";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { ActionFollowupView, MeetingMinutesPostView } from "@open-workspace/core/call-after-meeting";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Instant } from "@open-workspace/core/localization";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { TIME } from "@open-workspace/server-core/time";
+import { callVoiceStandIn } from "../call-voice.testing.ts";
+import { homeserver, MATRIX_KEY } from "../chat-matrix.testing.ts";
+import { device, mediaStandIn, opus, signalingClient, track } from "../rtc-media.testing.ts";
+import { installed } from "../server.ts";
+import { accountsServer, turnOnWithDefaults } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
-interface AgentConversation {
+interface IAgentConversation {
   notices: {
     id: string;
     meetingRecap?: {
@@ -26,21 +43,6 @@ interface AgentConversation {
     };
   }[];
 }
-import { createTimeService } from "@open-workspace/automation-server/flows";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS } from "@open-workspace/server-core/events";
-import type { Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API } from "@open-workspace/server-core/module";
-import type { ServerModule } from "@open-workspace/server-core/module";
-import { TIME } from "@open-workspace/server-core/time";
-import { callVoiceStandIn } from "./call-voice.testing.ts";
-import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
-import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults } from "./testing.ts";
-import type { Headers } from "./testing.ts";
 
 /*
  * After the meeting (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-64,
@@ -52,8 +54,8 @@ let speech: { port: number; url: string; close(): Promise<void> };
 let modelStub: { port: number; url: string; close(): Promise<void> };
 
 before(async () => {
-  const { startSpeechStub } = await import(new URL("../../../tests/support/speech-stub.mjs", import.meta.url).href);
-  const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+  const { startSpeechStub } = await import(new URL("../../../../tests/support/speech-stub.mjs", import.meta.url).href);
+  const { startModelStub } = await import(new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href);
   speech = await startSpeechStub();
   modelStub = await startModelStub();
 });
@@ -90,6 +92,7 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", opts: { 
   const clock = { now: () => new Date(currentTimeMs).toISOString() as Instant };
   let registry!: CapabilityRegistry;
   let events!: Events;
+  let tasks!: Tasks;
 
   const clockFixture: ServerModule = {
     manifest: {
@@ -97,12 +100,13 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", opts: { 
       platform: PLATFORM_API,
       version: "1.0.0",
       testing: true,
-      requires: [CAPABILITIES, EVENTS],
+      requires: [CAPABILITIES, EVENTS, TASKS],
       provides: [TIME],
     },
     start(_ctx, services) {
       registry = services.get(CAPABILITIES);
       events = services.get(EVENTS);
+      tasks = services.get(TASKS);
       services.provide(TIME, createTimeService({ clock }));
       return {};
     },
@@ -293,6 +297,7 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", opts: { 
     eventually,
     getRegistry: () => registry,
     getEvents: () => events,
+    tasks,
     getNow: () => currentTimeMs,
     advanceMs: (delta: number) => {
       currentTimeMs += delta;
@@ -606,7 +611,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 6. HAT-62: Absent invitee recaps!
     // - Dana (invited, absent, in space -> has read access, active agent) gets a private recap from her own agent!
     const danaConv = await w.eventually(
-      async () => (await w.as("dana")("copilot.agent.conversation.get", {})).body as AgentConversation,
+      async () => (await w.as("dana")("copilot.agent.conversation.get", {})).body as IAgentConversation,
       (conv) => conv.notices.some((n) => n.meetingRecap?.summary === summaryId),
       "Dana receives private recap from her own agent (HAT-62)",
     );
@@ -635,7 +640,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // - Erin (invited, absent, NOT in space -> NO read access) gets NOTHING!
     await wait(300);
-    const erinConv = (await w.as("erin")("copilot.agent.conversation.get", {})).body as AgentConversation;
+    const erinConv = (await w.as("erin")("copilot.agent.conversation.get", {})).body as IAgentConversation;
     assert.equal(
       erinConv.notices.some((n) => n.meetingRecap?.summary === summaryId),
       false,
@@ -654,7 +659,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // If Dana later leaves the space and loses access, re-reading her agent conversation no longer exposes the recap!
     assert.equal((await w.as("dana")("chat.conversation.leave", { conversation: spaceId })).status, 200);
-    const danaConvAfterLeave = (await w.as("dana")("copilot.agent.conversation.get", {})).body as AgentConversation;
+    const danaConvAfterLeave = (await w.as("dana")("copilot.agent.conversation.get", {})).body as IAgentConversation;
     assert.equal(
       danaConvAfterLeave.notices.some((n) => n.meetingRecap?.summary === summaryId),
       false,
@@ -1509,7 +1514,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     ]);
     assert.equal((await w.as("ada")("minutes.summary.generate", { transcript: transcriptId })).status, 200);
 
-    // Wait for minutes to post, then give the embedded task worker plenty of time for CA6's queued MEETING_MINUTES_TASK to drain too!
+    // Both Meet and Chat can post this card. Check the count once both handlers have finished.
     await w.eventually(
       async () =>
         (
@@ -1520,7 +1525,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       (msgs) => msgs.some((m) => (m.files ?? []).length > 0),
       "minutes card posted into CA6 space thread",
     );
-    await wait(600);
+    await w.getEvents().dispatch();
+    await w.tasks.tick();
+    await w.tasks.idle();
     const threadMsgs = (
       (await w.as("ada")("chat.message.list", { conversation: space.id, thread: spaceMeeting.thread })).body as {
         messages: { id: string; files?: { id: string }[] }[];

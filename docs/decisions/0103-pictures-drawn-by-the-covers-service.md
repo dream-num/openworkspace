@@ -35,7 +35,7 @@ Libraries that read many formats bundle codecs of others, so the licenses looked
 
 ## What was measured
 
-The same pictures and contents drawn by Chrome and by the library on macOS arm64, 2026-12-11, differences in steps of 255. Without an angle PNG, JPEG in all eight orientations, WebP, AVIF and BMP are the same to the pixel, and pictures in Display P3 or gray differ by at most 1. With an angle an edge pixel differs by up to 12, 0.32 in the mean. A JPEG in CMYK differs by up to 37 and 0.44 in the mean, since the two turn its inks into colors differently. Two orientations were read differently and are set right in the service: one in a WebP, which Chrome ignores, and one in a PNG, which Chrome applies. [tests/image-server.spec.ts](../../tests/image-server.spec.ts) keeps comparing the page's download with the service's result.
+The same pictures and contents drawn by Chrome and by the library on macOS arm64, 2026-12-11, differences in steps of 255. Without an angle PNG, JPEG in all eight orientations, WebP, AVIF and BMP are the same to the pixel, and pictures in Display P3 or gray differ by at most 1. With an angle an edge pixel differs by up to 12, 0.32 in the mean. A JPEG in CMYK differs by up to 37 and 0.44 in the mean, since the two turn its inks into colors differently. Two orientations were read differently and are set right in the service: one in a WebP, which Chrome ignores, and one in a PNG, which Chrome applies. [tests/__tests__/image-server.spec.ts](../../tests/__tests__/image-server.spec.ts) keeps comparing the page's download with the service's result.
 
 ## Alternatives refused
 

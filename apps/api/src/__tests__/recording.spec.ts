@@ -23,12 +23,12 @@ import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { configureMinutes } from "./minutes.testing.ts";
-import { device, h264, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { installed } from "./server.ts";
-import { accountsServer, kindGrant } from "./testing.ts";
-import type { Headers } from "./testing.ts";
-import { configureSpeech } from "./transcription.testing.ts";
+import { configureMinutes } from "../minutes.testing.ts";
+import { device, h264, mediaStandIn, opus, signalingClient, track, vp8 } from "../rtc-media.testing.ts";
+import { installed } from "../server.ts";
+import { accountsServer, kindGrant } from "../testing.ts";
+import type { Headers } from "../testing.ts";
+import { configureSpeech } from "../transcription.testing.ts";
 
 /*
  * Recording a call through the server as it is put together (R5; docs/requirements-rtc-meet.md: RAT-19 to RAT-22, and
@@ -39,7 +39,7 @@ import { configureSpeech } from "./transcription.testing.ts";
  * plays. Drive and Office are not installed: the recording's files are delivered all the same (RAT-22).
  */
 
-const recorderScript = fileURLToPath(new URL("../../../tests/support/recorder.ts", import.meta.url));
+const recorderScript = fileURLToPath(new URL("../../../../tests/support/recorder.ts", import.meta.url));
 const context = (id: string, workspace = "default"): ExecutionContext => ({
   workspace,
   actor: { id, name: id, kind: "person" },
@@ -279,7 +279,9 @@ for (const engine of ["sqlite", "postgres"] as const)
         },
         true,
       );
-      const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+      const { startModelStub } = await import(
+        new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+      );
       const model = await startModelStub();
       t.after(() => model.close());
       const admin = await app.person("admin", "owner");
@@ -483,7 +485,9 @@ for (const video of [false, true])
           },
           true,
         );
-        const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+        const { startModelStub } = await import(
+          new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+        );
         const model = await startModelStub();
         t.after(() => model.close());
         const admin = await app.person("admin", "owner");
@@ -553,8 +557,8 @@ for (const video of [false, true])
         );
         const summary = await eventually(
           () => ok("minutes.summary.get", { summary: draft.summary }),
-          (r) => r.state === "ready",
-          "summary ready",
+          (r) => r.state === "ready" && !!r.documentRef,
+          "the organizer's minutes are ready and filed",
         );
         assert.equal(summary.structuredResult[0].evidence[0].segmentId, citation);
         const cleaned = await eventually(read, (r) => r?.objects.length === 1, "temporary objects removed");
@@ -601,7 +605,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       },
       true,
     );
-    const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+    const { startModelStub } = await import(new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href);
     const model = await startModelStub();
     t.after(() => model.close());
     const admin = await app.person("admin", "owner");
@@ -1229,7 +1233,9 @@ for (const engine of ["sqlite", "postgres"] as const)
         },
         true,
       );
-      const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+      const { startModelStub } = await import(
+        new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+      );
       const model = await startModelStub();
       t.after(() => model.close());
       const admin = await app.person("admin", "owner");
@@ -1348,7 +1354,9 @@ for (const engine of ["sqlite", "postgres"] as const)
         },
         true,
       );
-      const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+      const { startModelStub } = await import(
+        new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+      );
       const model = await startModelStub();
       t.after(() => model.close());
       const admin = await app.person("admin", "owner");
@@ -1479,7 +1487,9 @@ for (const engine of ["sqlite", "postgres"] as const)
           },
           true,
         );
-      const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+      const { startModelStub } = await import(
+        new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+      );
       const model = await startModelStub();
       t.after(() => model.close());
       const admin = await app.person("admin", "owner");
@@ -1731,7 +1741,9 @@ for (const engine of ["sqlite", "postgres"] as const)
         },
         true,
       );
-      const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+      const { startModelStub } = await import(
+        new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href
+      );
       const model = await startModelStub();
       t.after(() => model.close());
       const admin = await app.person("admin", "owner");

@@ -374,8 +374,8 @@ export function ReadonlyUniverWorkbookView(input: {
         ? activeWorkbook.getActiveSheet()
         : activeWorkbook.getSheetBySheetId(input.activeSheetId);
     if (targetSheet === null) return;
-    targetSheet.activate();
-    void comparisonHighlightRef.current?.refresh().catch((error: unknown) => {
+    if (targetSheet.getSheetId() !== activeWorkbook.getActiveSheet()?.getSheetId()) targetSheet.activate();
+    comparisonHighlightRef.current?.refresh().catch((error: unknown) => {
       console.error("Failed to refresh workbook object comparison highlight", error);
       setRenderError(error instanceof Error ? error.message : String(error));
     });
@@ -596,7 +596,8 @@ function applySelectedRange(activeWorkbook: FWorkbook | null, sheetId: string | 
     return;
   }
 
-  targetSheet.activate();
+  // setActiveSelection activates the target sheet when needed. Reactivating the current sheet first
+  // would publish its previous cell to the formula bar before the new selection is applied.
   targetSheet.setActiveSelection(readFacadeRange(targetSheet, range));
 }
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Request } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { downloadSnapshot, menu, saved } from "./support/workspace";
+import { api, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { downloadSnapshot, menu, saved } from "../support/workspace";
 
 /*
  * @ in the text of the editors (MN2, decision 0094, points 1, 2 and 4), on the server with accounts. Ada types @ in a
@@ -12,10 +12,10 @@ import { downloadSnapshot, menu, saved } from "./support/workspace";
  * Slides, Docs and Sheets take a mention the same way.
  */
 
-interface Listed {
+interface IListed {
   notifications: { title: string; app: string; category: string; link?: string }[];
 }
-interface Mentions {
+interface IMentions {
   mentions: {
     person: { id: string; name: string };
     place: string;
@@ -62,7 +62,7 @@ const version = async (hedy: Page) =>
     await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })
   ).find((setting) => setting.key === DELAY_KEY)?.own?.version ?? 0;
 const officeMentions = async (page: Page, fileId: string) =>
-  (await call<Listed>(page, "notifications.notification.list", { limit: 100 })).notifications.filter(
+  (await call<IListed>(page, "notifications.notification.list", { limit: 100 })).notifications.filter(
     (entry) => entry.app === "office" && entry.category === "mention" && entry.link?.startsWith(`/#/file/${fileId}?`),
   );
 async function followMention(page: Page, id: string) {
@@ -100,7 +100,7 @@ async function stageOf(page: Page) {
 const pastTheDelay = (page: Page) => page.waitForTimeout(DELAY_SECONDS * 1000 + 3000);
 /** The people the server reads as mentioned in a file, from its committed content. */
 const mentioned = async (page: Page, id: string) =>
-  (await call<Mentions>(page, "office.mention.list", { id })).mentions;
+  (await call<IMentions>(page, "office.mention.list", { id })).mentions;
 
 let accounts: Page[];
 let grace: string;
@@ -203,8 +203,9 @@ test("Docs: @ opens the workspace's panel, the pick is a field with the person's
       .map((range) => range.properties?.instruction);
   expect(field(await downloadSnapshot(ada))).toEqual([`APP_MENTION "${encodeURIComponent(grace)}"`]);
   const located = await followMention(gracePage, doc.id);
-  // Opening the Download submenu while the second editor is still focusing the mention can detach the entry.
+  // Both focusing the mention and mounting the canvas can dismiss an open download menu.
   await expect(located).toBeHidden();
+  await stageOf(gracePage);
   expect(field(await downloadSnapshot(gracePage))).toEqual([`APP_MENTION "${encodeURIComponent(grace)}"`]);
   await clear(gracePage);
 });

@@ -7,15 +7,15 @@ import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import { decodePngRgba } from "@open-workspace/server-core/ai-disclosure";
-import { png, renderer, workspace } from "./media-testing.ts";
-import { turnOnWithDefaults } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { png, renderer, workspace } from "../media-testing.ts";
+import { turnOnWithDefaults } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 /*
  * What a model does to an image file (modules/media, P1.4), over HTTP and MCP on both databases. The model is the
  * stand-in of tests/support, which keeps the picture and the mask it was sent, and the renderer one that keeps its
  * orders; no real provider is called. What the real renderer makes of those orders is checked beside it
- * (services/covers/pictures.test.ts), and the two together in a browser (tests/image-changes.spec.ts).
+ * (services/covers/pictures.test.ts), and the two together in a browser (tests/__tests__/image-changes.spec.ts).
  */
 
 const BACKGROUND = "media.image.background.remove",
@@ -25,7 +25,7 @@ let stub: { port: number; url: string; stop(): void };
 before(async () => {
   const child = spawn(
     process.execPath,
-    [fileURLToPath(new URL("../../../tests/support/model-stub.mjs", import.meta.url))],
+    [fileURLToPath(new URL("../../../../tests/support/model-stub.mjs", import.meta.url))],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
   const [line] = await new Promise<string[]>((resolve) =>
@@ -41,7 +41,7 @@ const script = (...responses: object[]) =>
     method: "POST",
     body: JSON.stringify({ model: "gpt-image-1", responses }),
   });
-interface Asked {
+interface IAsked {
   path: string;
   prompt: string;
   size: string;
@@ -50,7 +50,7 @@ interface Asked {
   mask?: string;
 }
 const asked = async () =>
-  ((await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as Asked[]).filter(
+  ((await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as IAsked[]).filter(
     (request) => request.path === "/v1/images/edits",
   );
 const sizeOf = (bytes: Buffer) => [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];

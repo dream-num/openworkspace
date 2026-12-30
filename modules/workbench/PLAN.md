@@ -5,7 +5,7 @@
 | An administrator chooses the organization start page. Deep links, group settings and personal preferences continue to apply. | [Start page](../../tests/start-page.spec.ts) |
 | Without workspace search, find tasks, projects and files by name, in one order, while Calendar fails. | [Workbench](../../tests/workbench.spec.ts) |
 | Search by file name and document body, exclude trashed folders and their contents, find an event years ahead, filter by app and return to the desk by clearing the field. | [Workbench](../../tests/workbench.spec.ts) |
-| Browse by file type without a keyword, refine workspace results and reach matches by keyboard from Workbench or Agent. | [Workspace search](../../tests/workspace-search.spec.ts) |
+| Browse by file type without a keyword, refine workspace results and reach matches by keyboard from Workbench or Agent. | [Workspace search](../../tests/__tests__/workspace-search.spec.ts) |
 | Two members land on their own desks. | [Start page](../../tests/start-page.spec.ts) |
 | Retain a reopened completion, exclude delegated and inaccessible records and verify HTTP and MCP agree. | [History](server/history.test.ts) and [Workbench](../../tests/workbench.spec.ts) |
 | Summarize a period by the dates of the caller's time zone, leave out what is open again, name results first, and agree over HTTP and MCP. | [History](server/history.test.ts) and [Workbench](../../tests/workbench.spec.ts) |

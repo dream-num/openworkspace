@@ -26,9 +26,9 @@ import { ShapeTypeEnum } from "@univerjs-pro/engine-shape";
 import { ExchangeFormat, exportToBuffer, importBuffer } from "@univerjs-pro/exchange-node";
 import { getSlidesEmptySnapshot, PageElementTypeEnum } from "@univerjs-pro/slides";
 import { LocaleType, UniverInstanceType } from "@univerjs/core";
-import { installed } from "./modules.ts";
-import { accountsServer } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { installed } from "../modules.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 const caller: Caller = {
   workspace: "default",
@@ -133,7 +133,7 @@ for (const engine of ["sqlite", "postgres"] as const)
     });
     await t.test(
       "a live search repairs a pre-upgrade Drive index without opening or editing the sheet again",
-      async (t) => {
+      async (scenario) => {
         const word = "Alderword";
         const { id } = await ok("office.document.create", {
           name: "Archive",
@@ -142,17 +142,28 @@ for (const engine of ["sqlite", "postgres"] as const)
         });
         const original = await find(id, word, "cell");
         await ok("office.sheet.read", { id });
+        // A live query before the first native index commits can already enqueue a repair for
+        // this revision. Wait through the repository so only the query below can trigger it.
+        const resource = fileRef(caller.workspace, id);
+        const index = site.database.knowledge;
+        await scenario.waitFor(async () => assert.ok(await index.checkpoint(resource)), { timeout: 20_000 });
         const native = await find(id, word, "cell");
         assert.notEqual(native.revision, original.revision);
-        // Reproduce the old projection, where indexing only knew the Drive version.
-        const reader = sources.canonical!("sheet")!;
-        const fallback = t.mock.method(reader, "revisions", async () => new Map<string, string>());
-        try {
-          await sources.snapshotSaved!(fileRef(caller.workspace, id), -1);
-          assert.equal((await find(id, word, "cell")).revision, original.revision);
-        } finally {
-          fallback.mock.restore();
-        }
+        // Restore the actual pre-open passage without changing the reader seen by the worker.
+        const generation = await index.begin(resource);
+        assert.ok(
+          await index.replace(resource, generation, {
+            module: "drive",
+            resource,
+            places: [],
+            revision: original.revision,
+            updatedAt: original.updatedAt,
+            passages: [{ passage: original, words: [word.toLowerCase()] }],
+          }),
+        );
+        assert.equal(await index.checkpoint(resource), undefined);
+        const indexed = await index.search({ workspace: caller.workspace, words: [word.toLowerCase()], limit: 10 });
+        assert.ok(indexed.some(({ passage }) => passage.id === original.id && passage.revision === original.revision));
         assert.deepEqual(await search(word, bob), []);
         assert.deepEqual(await search(word), []);
         const repaired = await find(id, word, "cell");
@@ -179,7 +190,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       return id;
     };
     const convert = t.mock.method(originals, "read");
-    const book = await readFile(join(import.meta.dirname, "../../../tests/fixtures/sales-chart.xlsx"));
+    const book = await readFile(join(import.meta.dirname, "../../../../tests/fixtures/sales-chart.xlsx"));
     const original = await upload("Original.XLSX", book);
     await find(original, "Revenue", "cell");
     await find(original, "Revenue", "chart");
@@ -199,7 +210,7 @@ for (const engine of ["sqlite", "postgres"] as const)
     await find(binary, "Binary", "file");
     assert.deepEqual(await search("Hiddenbinary"), []);
     const workbook = await readFile(
-      join(import.meta.dirname, "../../../modules/translation/server/fixtures/array-cache.xlsx"),
+      join(import.meta.dirname, "../../../../modules/translation/server/fixtures/array-cache.xlsx"),
     );
     const cached = await upload("Cached.xlsx", workbook);
     await find(cached, "Ocean", "cell");
@@ -222,7 +233,7 @@ for (const engine of ["sqlite", "postgres"] as const)
     assert.ok(!(await search("Blue")).some((p) => p.resource.id === stale && p.text === "Blue"));
     const letter = await upload(
       "Letter.docx",
-      await readFile(join(import.meta.dirname, "fixtures/office-picture.docx")),
+      await readFile(join(import.meta.dirname, "../fixtures/office-picture.docx")),
     );
     await find(letter, "picture", "paragraph");
     const deck = getSlidesEmptySnapshot("presentation", LocaleType.EN_US, "Notes");
@@ -467,7 +478,7 @@ async function sheetFixture(t: TestContext) {
 test("a lagging sheet reader resumes at the last saved snapshot and withdraws formula caches until the next save", async (t) => {
   const { site, ada, id, resource, reader, database, collaboration } = await sheetFixture(t);
   const bytes = await readFile(
-    join(import.meta.dirname, "../../../modules/translation/server/fixtures/array-cache.xlsx"),
+    join(import.meta.dirname, "../../../../modules/translation/server/fixtures/array-cache.xlsx"),
   );
   const initial = await importBuffer(bytes, {
     type: UniverInstanceType.UNIVER_SHEET,

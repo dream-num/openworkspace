@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { DEVICE_RULE } from "../modules/copilot/contracts/devices";
-import { PROGRAM_WORK_LIST } from "../platform/core/src/program-work";
-import type { ProgramWork } from "../platform/core/src/program-work";
-import { call, closeAccounts, PAGE, prepareAccounts, sessionUserId } from "./support/accounts";
-import { Computer } from "./support/computer";
-import { expectContrast } from "./support/contrast";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { DEVICE_RULE } from "../../modules/copilot/contracts/devices";
+import { PROGRAM_WORK_LIST } from "../../platform/core/src/program-work";
+import type { ProgramWork } from "../../platform/core/src/program-work";
+import { call, closeAccounts, PAGE, prepareAccounts, sessionUserId } from "../support/accounts";
+import { Computer } from "../support/computer";
+import { expectContrast } from "../support/contrast";
+import { turnOff, turnOnWithDefaults } from "../support/features";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
 
 /*
  * Work that a mention of the own assistant gives to a program on the person's own computer (decision 0152, AGP-031),
@@ -182,6 +182,8 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
 
   // Its window folds into the dots beside the assistant's picture, and opens by itself for the next question.
   const dots = grace.getByRole("button", { name: / is working on it$/ });
+  // Wait for Chat to return to the running work before folding it. The question can disappear first.
+  await expect(dots).toHaveAttribute("data-state", "running");
   await expect(dots).toHaveAttribute("aria-expanded", "true");
   await dots.click();
   await expect(window).toHaveCount(0);
@@ -200,6 +202,9 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
     await expectContrast(text);
   await sending.getByRole("button", { name: "Don't allow" }).click();
   expect((await turn.told("result")).isError).toBe(true);
+  // Answering returns to the folded work. Open it again to read its status.
+  await expect(dots).toHaveAttribute("aria-expanded", "false");
+  await dots.click();
   await expect(state(grace)).toContainText("Working");
   await expect(ada.getByText(early)).toHaveCount(0);
 
@@ -208,7 +213,6 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await turn.say({ type: "said", message: "m", text: written }, { type: "done", state: "done" });
   await expect(state(grace)).toContainText("Done");
   await expect(dots).toHaveCount(0);
-  await expect(ada.getByRole("img", { name: / is working on it$/ })).toHaveCount(0);
   // One quiet line, which keeps what was done.
   await expect(window.getByRole("listitem")).toHaveCount(0);
   await expect(window.getByRole("button", { name: "Stop" })).toHaveCount(0);
@@ -217,7 +221,9 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await expect(window.getByRole("listitem").last()).toContainText("Send a chat message");
   const draft = grace.locator(".ch-secretary-review");
   // A program writes Markdown. The draft shows it as the message it will be.
+  // The completion event clears the public indicator and prepares the private draft after the program ends.
   await expect(draft).toContainText(answer);
+  await expect(ada.getByRole("img", { name: / is working on it$/ })).toHaveCount(0);
   await expect(draft.locator(".ch-secretary-content strong")).toHaveText("issue 128");
   await expect(draft.locator(".ch-secretary-content code")).toHaveText("steps");
   await expect(ada.getByRole("article").filter({ hasText: answer })).toHaveCount(0);
