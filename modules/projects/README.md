@@ -12,6 +12,8 @@ A person can start with a name, collect material, work with colleagues and prepa
 
 ## Entry points
 
+The project header shows the team, including people who belong through a linked group. Inspect a picture directly, or use the arrow or the extra count to browse the team. **Manage access** opens sharing separately. The discussion header follows the same pattern for the people in the linked conversation.
+
 Open `#/projects` to search titles and summaries across the selected scope. **Show more** continues after the last readable card. Select **New project** to start from scratch or consult an archived project. You start as the owner. The people picker excludes you and anyone already selected. Each project includes a calendar. With people selected, creating a group gives them editing access through the group. Clear that option to add direct contributors. A group email address and Chat space are optional. Check every selected integration after a partial failure before retrying it.
 
 A project at `#/projects/p/<id>` has an overview, communication, stakeholders, progress, approvals, a relationship graph, related projects, review, past projects and automation. The project header and navigation stay in view while the selected section scrolls. In the progress list, the table fills the remaining space. Scroll the rows or move across columns while keeping the toolbar and column headings in view. In the overview, open a person's card from their picture or name and follow the task or request from its title.

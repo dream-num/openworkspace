@@ -15,9 +15,10 @@ use gpui_component::Disableable;
 use ows_ui::{
     MEDIUM, Named, Paints, Sides, Words, kind,
     parts::{row, wide},
-    people::person,
+    people::{Collaborators, roster},
     share::{Size, split},
     tip::Tip,
+    who::Card,
 };
 use ows_web::frame::{Command, Head, Named as Person, Saving, Tool};
 
@@ -27,8 +28,8 @@ pub(super) const ALL: &str = "all";
 const MENUS: f32 = 22.;
 /// The room between the parts at the end of the head.
 const GAP: f32 = 6.;
-/// The button with the face of whoever else is in the file. The face is 32 wide.
-const FACES: f32 = 40.;
+const FACE_SIZE: f32 = 32.;
+const MORE: f32 = 40.;
 /// Less than this for the menus and what stands beside them is little room.
 const NARROW: f32 = 560.;
 
@@ -103,7 +104,11 @@ fn acts_width(head: &Head, wide_enough: bool, cx: &App) -> f32 {
     let actions = actions.map(|tool| Editor::action_width(tool, cx) + GAP);
     let word = wide(&cx.text("ui.share"), 14., MEDIUM, cx).ceil();
     let share = Size::of_head(wide_enough).wide(word);
-    let faces = room(!head.people.is_empty(), FACES);
+    let count = head.people.len();
+    let faces = room(
+        count > 0,
+        Collaborators::width(count, FACE_SIZE, !wide_enough),
+    ) + room(count > 1, MORE);
     let rounds = room(head.has.history, 32.) + room(head.has.comments, 32.);
     faces + rounds + actions.sum::<f32>() + share + 12.
 }
@@ -235,7 +240,7 @@ impl Editor {
         let end = muted(row(), !ready)
             .flex_none()
             .gap(px(GAP))
-            .children(self.faces(head, cx))
+            .children(self.faces(head, !has_room, cx))
             .when(!is_board, |end| end.children(self.rounds(head, cx)))
             .children(actions)
             .child(self.share(head, has_room, window, cx))
@@ -441,66 +446,60 @@ impl Editor {
         )
     }
 
-    /// Who else is in the file. Their names stand under their pictures.
-    fn faces(&self, head: &Head, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let first = head.people.first()?;
+    /// A face inspects one person. Only the separate count opens the roster.
+    fn faces(&self, head: &Head, compact: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         let count = head.people.len();
+        if count == 0 {
+            return None;
+        }
+        let faces = Collaborators::new(
+            "file-faces",
+            head.people.iter().map(collaborator),
+            FACE_SIZE,
+            compact,
+        );
+        let strip = row().gap(px(GAP)).flex_none().child(faces);
+        if count == 1 {
+            return Some(strip.into_any_element());
+        }
+        let extra = count.saturating_sub(Collaborators::limit(compact));
         let label = cx.text_with("files.editor.people", &[("count", count.into())]);
         let open = self.is_open(&At::People);
-        let face = person(
-            &first.id,
-            first.name.clone(),
-            first.picture.clone(),
-            32.,
-            cx,
-        )
-        .square();
         let shows = Face {
             open,
             ..Face::default()
         };
         let button = quiet_button("people", shows, cx)
-            .size(px(FACES))
-            .rounded(px(6.))
-            .child(face);
+            .w(px(MORE))
+            .h(px(FACE_SIZE))
+            .rounded_full();
+        let button = if extra > 0 {
+            button.child(words(format!("+{extra}")))
+        } else {
+            button.child(small_caret(16.))
+        };
         let button = tipped(button, label, None, open).named("people");
         Some(
-            self.opener(At::People, button, false, cx)
+            strip
+                .child(self.opener(At::People, button, false, cx))
                 .into_any_element(),
         )
     }
 
     pub(super) fn people(&self, cx: &mut Context<Self>) -> AnyElement {
         let head = self.page.read(cx).frame().head.as_ref();
-        let one = |one: &Person| {
-            row()
-                .h(px(36.))
-                .ps(px(2.))
-                .pe(px(8.))
-                .gap(px(6.))
-                .text_size(px(13.))
-                .line_height(px(18.))
-                .font_weight(MEDIUM)
-                .child(person(&one.id, one.name.clone(), one.picture.clone(), 24., cx).square())
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(one.name.clone())),
-                )
-        };
-        let people = head.iter().flat_map(|head| &head.people).map(one);
+        let people = head.iter().flat_map(|head| &head.people).map(collaborator);
+        let count = head.map_or(0, |head| head.people.len());
+        let label = cx.text_with("files.editor.people", &[("count", count.into())]);
         popup(cx)
             .id("people-here")
-            .px(px(8.))
-            .py(px(10.))
-            .min_w(px(184.))
-            .max_w(px(300.))
-            .max_h(px(360.))
-            .overflow_y_scroll()
-            .children(people)
+            .child(roster(label, people, cx))
             .into_any_element()
     }
+}
+
+fn collaborator(one: &Person) -> Card {
+    Card::person(&one.id, one.name.to_string()).picture(one.picture.clone())
 }
 
 /// The star as it stands, and what a press on it does.

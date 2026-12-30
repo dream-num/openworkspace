@@ -217,7 +217,7 @@
   display: inline-flex;
   align-items: center;
   height: 34px;
-  padding-inline-start: 8px;
+  padding-inline-start: 12px;
   border-radius: 8px;
   border: 1px solid var(--ow-color-outline-variant);
   background: var(--ow-color-surface);
@@ -237,28 +237,6 @@
   color: var(--ow-color-on-surface);
   font-size: var(--ow-font-size-13);
   white-space: nowrap;
-}
-.dg-avatar-stack {
-  display: inline-flex;
-  align-items: center;
-}
-.dg-avatar-stack > * + * {
-  margin-inline-start: -6px;
-}
-.dg-avatar-stack .prj-avatar {
-  border: 2px solid var(--ow-color-surface);
-  border-radius: 50%;
-}
-.dg-avatar-stack .prj-avatar:is(:hover, :focus-within) {
-  z-index: 1;
-}
-.dg-avatar-more {
-  margin-inline-start: -12px;
-  padding: 4px 5px;
-  border-radius: 14px;
-  background: var(--ow-color-surface-tonal);
-  color: var(--ow-color-on-surface-variant);
-  font-size: 11px;
 }
 
 /* Unified Right Rail Sub-sections & Collapsible Advisor Disclosure */

@@ -143,6 +143,8 @@ Set a step's state here when it is merged (`planned`, `in progress`, `done`), an
 
 In a live native editor the header identifies the other people currently connected to this file. One person in several tabs appears once. Closing the last connection removes that person. The list comes from the SDK room and clears offline. The web and desktop headers and their rosters use the picture from that room and apply the organization's default avatar style when no picture is set.
 
+Hover, focus or press a picture to inspect that collaborator. When at least two others are present, use the arrow or the extra count to see everyone. The header keeps the order of people who stay connected. **Share** still controls access to the file.
+
 ## Built-in Office templates
 
 The [template library](../../docs/design/template-library.md) offers 20 workbooks. Only the curated entries appear on the product homes and in Admin. Older IDs remain readable for sample files and files that still need their initial content. [The starter registry](client/sheet-starters.ts) builds the initial worksheet on first creation only. A formula pass precedes chart creation so both calculated and entered series are present. Every conditional format and chart references the new workbook. Opening an existing file uses its saved snapshot.

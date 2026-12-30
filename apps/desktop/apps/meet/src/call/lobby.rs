@@ -32,7 +32,8 @@ use ows_calls::{
 use ows_ui::{
     Loaded, Named, Paints, Sides, Words,
     parts::{Worded, button, column, failed, row, small_button, symbol, toast_note, waiting},
-    people::{agent, person},
+    people::{Collaborators, agent},
+    who::Card,
 };
 use std::{sync::Arc, time::Duration};
 
@@ -398,10 +399,12 @@ impl Lobby {
         };
         let faces = first
             .iter()
-            .map(|it| person(&it.id, it.name.clone(), it.picture.clone(), 32., cx));
+            .map(|it| Card::person(&it.id, it.name.to_string()).picture(it.picture.clone()));
         let there = row()
             .gap(px(12.))
-            .children((!first.is_empty()).then(|| row().flex_none().gap(px(4.)).children(faces)))
+            .children(
+                (!first.is_empty()).then(|| Collaborators::new("lobby-faces", faces, 30., false)),
+            )
             .child(
                 div()
                     .min_w_0()

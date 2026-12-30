@@ -7,6 +7,64 @@ import { finishProjects } from "./support/projects";
 
 test.use({ hasTouch: true });
 
+test("the project team shows individual cards and the full roster without moving access controls", async ({
+  browser,
+}, info) => {
+  test.slow();
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
+  const [admin, ada, grace, katherine] = accounts;
+  const active: string[] = [];
+  try {
+    const participants = await Promise.all(
+      [admin, grace, katherine].map(async (page) => ({
+        userId: await sessionUserId(page),
+        role: "contributor",
+      })),
+    );
+    const project = await call<{ id: string }>(ada, "projects.project.create", {
+      title: "Team roster " + Date.now(),
+      participants,
+    });
+    active.push(project.id);
+    await visit(ada, "#/projects/p/" + project.id + "?section=overview");
+    const team = ada.getByRole("group", { name: "Project team" });
+    const more = team.getByRole("button", { name: "Project team" });
+    await expect(more).toHaveText("+1");
+    const faces = team.locator(".pc-face .pc-trigger");
+    await expect(faces).toHaveCount(3);
+    const access = ada.getByTestId("goal-share-btn");
+    const before = await access.boundingBox();
+    await faces.first().hover();
+    const card = team.getByRole("dialog");
+    await expect(card).toBeInViewport();
+    expect(await access.boundingBox()).toEqual(before);
+    await faces.first().click();
+    await ada.mouse.move(0, 0);
+    await expect(card).toBeVisible();
+    await ada.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await more.click();
+    const roster = ada.getByRole("list", { name: "Project team" });
+    await expect(roster.getByRole("listitem")).toHaveCount(4);
+    await roster.locator(".pc-trigger").last().focus();
+    await expect(roster.getByRole("dialog")).toBeInViewport();
+    await info.attach("team-roster", { body: await ada.screenshot(), contentType: "image/png" });
+    await ada.keyboard.press("Escape");
+    await expect(roster.getByRole("dialog")).toBeHidden();
+    await expect(roster).toBeVisible();
+    await ada.keyboard.press("Escape");
+    await expect(roster).toBeHidden();
+    await ada.setViewportSize({ width: 390, height: 844 });
+    await expect(faces).toHaveCount(1);
+    await expect(more).toHaveText("+3");
+    await more.tap();
+    await expect(roster).toBeInViewport();
+    await expect(roster.getByRole("listitem")).toHaveCount(4);
+  } finally {
+    await finishProjects(accounts, ada, active);
+  }
+});
+
 test("project approvals keep inspection local and require confirmation to link or unlink", async ({ browser }) => {
   test.slow();
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");

@@ -137,20 +137,14 @@ test("SUT-08: a new partner meets their own agent and opens the inviter's shared
     await expect(partner.locator("canvas:visible").first()).toBeVisible({ timeout: 60_000 });
     await expect(page).toHaveURL(address);
     await expect(page.locator("canvas:visible").first()).toBeVisible();
-    const present = partner.getByRole("button", { name: "People in this file (1)" });
+    const present = partner.getByRole("group", { name: "People in this file (1)" });
     await expect(present).toBeVisible({ timeout: 15_000 });
     await expect(present.locator("img")).toHaveAttribute("src", portrait.picture);
-    await present.click();
-    const roster = partner.getByRole("list", { name: "Other people in this file" });
-    const ada = roster.getByText("Ada Lovelace", { exact: true });
-    await expect(roster.locator(".pc-trigger img")).toHaveAttribute("src", portrait.picture);
-    await ada.click();
-    await expect(roster.locator(".pc-card img.pp-avatar").first()).toHaveAttribute("src", portrait.picture);
-    const alsoHere = page.getByRole("button", { name: "People in this file (1)" });
-    await alsoHere.click();
-    await expect(
-      page.getByRole("list", { name: "Other people in this file" }).getByText("Bob Partner", { exact: true }),
-    ).toBeVisible();
+    await present.getByRole("button", { name: "Ada Lovelace" }).click();
+    await expect(present.getByRole("dialog").locator("img.pp-avatar").first()).toHaveAttribute("src", portrait.picture);
+    const alsoHere = page.getByRole("group", { name: "People in this file (1)" });
+    await alsoHere.getByRole("button", { name: "Bob Partner" }).hover();
+    await expect(alsoHere.getByRole("dialog", { name: "Bob Partner" })).toBeVisible();
     await info.attach("collaborators-in-the-invited-document", {
       body: await page.screenshot(),
       contentType: "image/png",

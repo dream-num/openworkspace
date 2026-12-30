@@ -2658,9 +2658,6 @@ a.cal-source:focus-visible {
   color: var(--ow-color-on-surface-variant);
   font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
 }
-.cal-faces {
-  display: inline-flex;
-}
 .cal-face {
   display: inline-grid;
   place-items: center;
