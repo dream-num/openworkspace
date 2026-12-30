@@ -1056,6 +1056,7 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
     try {
       await fionaPage.goto(revokedLink, { waitUntil: "domcontentloaded" });
       await expect(fionaPage.getByRole("alert")).toBeVisible();
+      await expect(fionaRow).toContainText("Pending activation");
 
       await fionaPage.goto(fionaFreshLink, { waitUntil: "domcontentloaded" });
       await expect(fionaPage.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible({
@@ -1071,9 +1072,10 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
       await fionaCtx.close();
     }
 
-    // Reload Users: Fiona is now Active with Recovery link; George remains pending and can be batch-issued from the banner.
-    await page.reload({ waitUntil: "domcontentloaded" });
+    // The open Users page follows the successful claim. George is still waiting.
     await expect(pendingBanner).toContainText("1 member hasn't activated their account yet");
+    await expect(georgeRow).toContainText("Pending activation");
+    await expect(fionaRow).not.toContainText("Pending activation");
     await expect(fionaRow).toContainText("Active");
     await fionaRow.getByRole("button", { name: /More actions for/ }).click();
     await expect(page.getByRole("menuitem", { name: "Recovery link" })).toBeVisible();

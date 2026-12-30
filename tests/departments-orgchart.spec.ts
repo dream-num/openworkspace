@@ -153,6 +153,8 @@ test("BP51 Step C: Org chart navigation, PersonCard reporting chain, auto-synced
     await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toContainText("Account Executive");
     await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toContainText("/Sales/East");
     await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toContainText("E-102");
+    await call(hedy, "organization.member.profile.update", { userId: marcus.id, title: "Senior Account Executive" });
+    await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toContainText("Senior Account Executive");
 
     // The same reporting chain is reachable by hovering names inside the open cards.
     const marcusCard = hedy.getByRole("dialog", { name: "Marcus Chen", exact: true });

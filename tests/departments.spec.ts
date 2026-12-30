@@ -89,6 +89,20 @@ test("DAT-04: an administrator builds a 3-level department tree, assigns heads, 
 
     // Select Engineering in tree and assign Hedy as department head
     const tree = hedy.getByRole("tree", { name: "Department tree" });
+    // Writes from outside this screen update the selected path, including when the selection disappears.
+    const lab = await call<{ id: string }>(hedy, "organization.department.create", { name: "Lab" });
+    await tree.getByRole("button", { name: /^Lab\b/ }).click();
+    await expect(hedy.getByRole("heading", { name: "Lab", level: 2 })).toBeVisible();
+    const { departments } = await call<{ departments: { id: string; name: string }[] }>(
+      hedy,
+      "organization.department.list",
+    );
+    const parentId = departments.find((department) => department.name === "Sales")!.id;
+    await call(hedy, "organization.department.move", { id: lab.id, parentId });
+    await expect(hedy.getByText("/Sales/Lab")).toBeVisible();
+    await call(hedy, "organization.department.archive", { id: lab.id });
+    await expect(tree.getByRole("button", { name: /^Lab\b/ })).toHaveCount(0);
+    await expect(hedy.getByRole("heading", { name: "Lab", level: 2 })).toHaveCount(0);
     await tree.getByRole("button", { name: /^Engineering\b/ }).click();
     await expect(hedy.getByRole("heading", { name: "Engineering", level: 2 })).toBeVisible();
     await hedy.getByRole("button", { name: "Manage heads" }).click();
@@ -125,6 +139,8 @@ test("DAT-04: an administrator builds a 3-level department tree, assigns heads, 
     await expect(dialog).toBeHidden();
     await expect(graceRow).toContainText("Staff Engineer");
     await expect(graceRow).toContainText("Hedy");
+    await call(hedy, "organization.member.profile.update", { userId: grace.id, title: "Principal Engineer" });
+    await expect(graceRow).toContainText("Principal Engineer");
 
     // Verify Include sub-departments toggle on Engineering
     await tree.getByRole("button", { name: /^Engineering\b/ }).click();

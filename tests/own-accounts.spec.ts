@@ -74,12 +74,11 @@ test.describe.serial("accounts of the workspace's own", () => {
     invitationLink = await shown.getByLabel("Link").inputValue();
     expect(invitationLink).toMatch(new RegExp(`^${PAGE}/#/join/[\\w-]{43}$`));
     await shown.getByRole("button", { name: "Done" }).click();
-    await expect(
-      hedy
-        .getByRole("table", { name: "Invitations" })
-        .getByRole("row", { name: new RegExp(address.replaceAll(".", "\\.")) }),
-    ).toBeVisible();
-    await hedy.close();
+    const pending = hedy.getByRole("table", { name: "Invitations" }).getByText(address, { exact: true });
+    await expect(pending).toBeVisible();
+    await filterUsers(hedy, address);
+    const member = hedy.getByRole("table", { name: "Users" }).getByText(address, { exact: true });
+    await expect(member).toHaveCount(0);
 
     // Someone uninvited at an address of the kind links have finds no way to register.
     const outsider = await stranger(browser);
@@ -98,11 +97,17 @@ test.describe.serial("accounts of the workspace's own", () => {
     await olivia.getByLabel("Confirm").fill("password1234");
     await olivia.getByRole("button", { name: "Create account" }).click();
     await expect(olivia.getByRole("alert")).toContainText("This password is too common");
+    await expect(pending).toBeVisible();
     await olivia.getByLabel("Create a password").fill(password);
     await olivia.getByLabel("Confirm").fill(password);
     await olivia.getByRole("button", { name: "Create account" }).click();
     await expect(olivia.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
     await expect(olivia).toHaveURL(/#\/welcome\//);
+    // The administrator stays on the filtered directory while the invitee registers in a separate session.
+    await expect(pending).toHaveCount(0);
+    await expect(member).toBeVisible();
+    await expect(hedy.getByRole("searchbox", { name: "Filter users by name or email" })).toHaveValue(address);
+    await hedy.close();
     await olivia.reload();
     await expect(olivia.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
     await olivia.getByRole("button", { name: "Enter workspace" }).click();

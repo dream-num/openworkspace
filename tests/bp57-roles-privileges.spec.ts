@@ -131,6 +131,23 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     await expect(revokeDialog).toBeHidden();
     await expect(assignmentsSection).toContainText("No scoped administrator role assignments yet.");
 
+    // Another client creates and grants a role while both registers are open.
+    const reviewer = await call<{ id: string }>(hedy, "admin.role.create", {
+      name: "Finance review",
+      privileges: ["audit.read"],
+    });
+    await expect(adminRolesTable).toContainText("Finance review");
+    const grant = await call<{ id: string }>(hedy, "admin.role.assignment.assign", {
+      roleId: reviewer.id,
+      principalKind: "user",
+      principalId: alice.id,
+      scopeKind: "organization",
+    });
+    await expect(assignTable).toContainText("Alice Finance");
+    await expect(assignTable).toContainText("Finance review");
+    await call(hedy, "admin.role.assignment.revoke", { id: grant.id });
+    await expect(assignmentsSection).toContainText("No scoped administrator role assignments yet.");
+
     // =========================================================================
     // 2. Admin › Directory › Organization roles — roles, DoA limit, holders,
     //    inheritance resolution tester, and Separation of Duties (SoD)

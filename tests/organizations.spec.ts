@@ -66,6 +66,116 @@ test("Admin organization records, directory settings and access review fit the a
   await admin.setViewportSize({ width: 1440, height: 900 });
 });
 
+test("open Admin lists follow invitations and membership without resetting a seat policy draft", async ({
+  browser,
+}) => {
+  const [admin, invitee, declining] = accounts;
+  const org = await call<Summary>(admin, "organization.organization.create", { name: `Directory ${Date.now()}` });
+  const settings = await browser.newPage({ storageState: await admin.context().storageState() });
+  try {
+    await workIn(admin, org.id);
+    await visit(admin, "#/admin/p/organization.users");
+    await expect(admin.getByText("No invitations are waiting.")).toBeVisible();
+    await visit(settings, "#/admin/p/organization.account");
+    await expect(settings.getByText("0 pending seat invitations")).toBeVisible();
+    await settings.getByRole("checkbox", { name: "Set a member limit" }).check();
+    const limit = settings.getByLabel("Licensed seat limit (1–300)");
+    await limit.fill("25");
+
+    const invite = (email: string) => call<{ id: string }>(admin, "organization.invitation.create", { email });
+    const other = await invite("waiting@example.com");
+    const ada = await invite("ada@example.com");
+    const invitations = admin.getByRole("table", { name: "Invitations" });
+    await expect(invitations).toContainText("ada@example.com");
+    await expect(settings.getByText("2 pending seat invitations")).toBeVisible();
+    expect((await invitee.request.post(api(`invitations/${ada.id}`))).ok()).toBe(true);
+    await expect(invitations).not.toContainText("ada@example.com");
+    await expect(invitations).toContainText("waiting@example.com");
+    await expect(admin.getByRole("table", { name: "Users" })).toContainText("ada@example.com");
+    await expect(admin.getByRole("tab", { name: "Current members (2)" })).toBeVisible();
+    await expect(settings.getByText("1 pending seat invitations")).toBeVisible();
+    await expect(settings.getByText("2 active members · No limit")).toBeVisible();
+    const [event] = await call<{ data: unknown; subject?: string }[]>(admin, "admin.event.list", {
+      type: "organization.directory.changed",
+      limit: 1,
+    });
+    expect(event.data).toEqual({ lists: ["members", "invitations"] });
+    expect(event.subject).toBeUndefined();
+    const katherine = await invite("katherine@example.com");
+    await expect(invitations).toContainText("katherine@example.com");
+    expect((await declining.request.delete(api(`invitations/${katherine.id}`))).ok()).toBe(true);
+    await expect(invitations).not.toContainText("katherine@example.com");
+    await expect(invitations).toContainText("waiting@example.com");
+    await expect(admin.getByRole("tab", { name: "Current members (2)" })).toBeVisible();
+    await call(admin, "organization.invitation.revoke", { id: other.id });
+    await expect(admin.getByText("No invitations are waiting.")).toBeVisible();
+    await expect(settings.getByText("0 pending seat invitations")).toBeVisible();
+    await expect(limit).toHaveValue("25");
+
+    // The project audience follows role changes without resetting the unsaved scope.
+    await visit(settings, "#/admin/p/projects.settings");
+    const scoped = settings.getByTestId("goal-policy-mode-scoped");
+    await scoped.check();
+    const userId = (await session(invitee)).principal.user.id;
+    const choice = settings.getByTestId(`goal-policy-user-${userId}`);
+    await expect(choice).toBeVisible();
+    await call(admin, "organization.member.update", { userId, role: "guest" });
+    await expect(choice).toHaveCount(0);
+    await expect(scoped).toBeChecked();
+    await call(admin, "organization.member.update", { userId, role: "member" });
+    await expect(choice).toBeVisible();
+  } finally {
+    await settings.close();
+    await workIn(invitee);
+    await workIn(admin);
+    await visit(admin, "#/files");
+    await expect(account(admin, "Hedy Lamarr")).toBeVisible();
+  }
+});
+
+test("the open invitation list checks expiry without a directory event", async ({ browser }) => {
+  const [admin] = accounts;
+  const org = await call<Summary>(admin, "organization.organization.create", { name: `Expiry ${Date.now()}` });
+  const page = await browser.newPage({ storageState: await admin.context().storageState() });
+  try {
+    await workIn(admin, org.id);
+    const email = "expiring@example.com";
+    const invite = await call<{ id: string }>(admin, "organization.invitation.create", { email });
+    const seats = await call<{ nextInvitationExpiryInMs: number }>(admin, "organization.seats.get");
+    expect(seats.nextInvitationExpiryInMs).toBeGreaterThan(2_147_483_647);
+    // Simulate the final second of a 30-day link without changing the shared server's clock.
+    let checks = 0;
+    await page.route("**/capabilities/organization.seats.get", async (route) => {
+      checks++;
+      await route.fulfill({
+        json:
+          checks === 1
+            ? { ...seats, nextInvitationExpiryInMs: 1000 }
+            : {
+                ...seats,
+                nextInvitationExpiryInMs: undefined,
+                pendingInvitations: 0,
+                pendingSeatInvitations: 0,
+              },
+      });
+    });
+    let reads = 0;
+    await page.route("**/capabilities/organization.invitation.list", async (route) => {
+      if (++reads === 1) await route.continue();
+      else await route.fulfill({ json: [] });
+    });
+    await visit(page, "#/admin/p/organization.users");
+    await expect(page.getByRole("table", { name: "Invitations" })).toContainText(email);
+    await expect(page.getByText("No invitations are waiting.")).toBeVisible();
+    expect({ checks, reads }).toEqual({ checks: 2, reads: 2 });
+    await call(admin, "organization.invitation.revoke", { id: invite.id });
+  } finally {
+    await page.close();
+    await workIn(admin);
+    await visit(admin, "#/files");
+  }
+});
+
 test("a deployment's administrator makes an organization, and its owner runs it from Admin", async () => {
   test.setTimeout(180_000);
   const name = `Analytical Engines ${Date.now()}`;
@@ -260,6 +370,17 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(
       adaPage.getByRole("table", { name: "Members" }).getByRole("row", { name: /Hedy Lamarr/ }),
     ).toBeVisible();
+
+    const groups = await call<{ id: string; name: string }[]>(adaPage, "organization.group.list");
+    const groupMember = {
+      id: groups.find((group) => group.name === "Navigators")!.id,
+      kind: "user",
+      member: hedy.principal.user.id,
+    };
+    await call(adaPage, "organization.group.remove", groupMember);
+    await expect(adaPage.getByText("This group has no members yet.")).toBeVisible();
+    await call(adaPage, "organization.group.add", groupMember);
+    await expect(adaPage.getByRole("table", { name: "Members" })).toContainText("Hedy Lamarr");
 
     // Account › Account settings: the organization's name, and who joins; everyone who signs in is not hers to choose.
     await openAdminPage(adaPage, "Account", "Account settings");

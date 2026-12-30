@@ -26,12 +26,29 @@ test("large directories keep namesakes distinct, restrict candidates and search 
         ].join(","),
       );
     }
+    await visit(page, "#/admin/p/organization.users");
+    await expect(page.getByRole("tab", { name: "Current members (1)" })).toBeVisible();
+    const reads = { members: 0, seats: 0, departments: 0 };
+    page.on("request", (request) => {
+      if (request.url().endsWith("/capabilities/organization.member.list")) reads.members++;
+      if (request.url().endsWith("/capabilities/organization.seats.get")) reads.seats++;
+      if (request.url().endsWith("/capabilities/organization.department.list")) reads.departments++;
+    });
+    const changes = () =>
+      call<{ data: unknown }[]>(page, "admin.event.list", { type: "organization.directory.changed" });
+    const before = (await changes()).length;
+    await call(page, "organization.member.import.csv", { csv: csv.join("\n"), dryRun: true });
+    expect(await changes()).toHaveLength(before);
     const result = await call<{ created: number; errors: number }>(page, "organization.member.import.csv", {
       csv: csv.join("\n"),
       dryRun: false,
     });
     expect(result.errors).toBe(0);
     expect(result.created).toBe(240);
+    await expect(page.getByRole("tab", { name: "Current members (241)" })).toBeVisible();
+    expect(await changes()).toHaveLength(before + 1);
+    // Each open list reads once per import, regardless of the number of rows or group links.
+    await expect.poll(() => reads).toEqual({ members: 1, seats: 1, departments: 1 });
     await call(page, "organization.group.dynamic.create", { name: "Dynamic leads", expression: 'title == "Lead"' });
     const { departments } = await call<{ departments: { id: string; displayPath: string }[] }>(
       page,
@@ -40,7 +57,6 @@ test("large directories keep namesakes distinct, restrict candidates and search 
     const root = departments.find((item) => item.displayPath === "/Region 0")!;
     expect(departments.length).toBeGreaterThan(100);
 
-    await visit(page, "#/admin/p/organization.users");
     const rows = page.locator(".og-users-actions");
     await expect(rows).toHaveCount(20);
     await page.getByRole("button", { name: "Next page", exact: true }).first().click();
