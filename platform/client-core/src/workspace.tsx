@@ -251,7 +251,7 @@ function WorkspaceAppShell({
           <AttentionHost />
           <FeedbackHost />
           <TooltipHost />
-          {mode !== "file" && mode !== "immersive" && <WorkspaceShortcuts />}
+          {mode !== "immersive" && <WorkspaceShortcuts key={mode} file={mode === "file"} />}
         </Fragment>
       }
     >

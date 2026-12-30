@@ -1,4 +1,5 @@
 import { useT } from "@open-workspace/client-core/i18n";
+import { composing } from "@open-workspace/client-core/text";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import {
   Bold,
@@ -249,6 +250,7 @@ export function TextField({ className, label, placeholder, value, format, disabl
             (e.ctrlKey || e.metaKey) &&
             !e.altKey &&
             !e.shiftKey &&
+            !composing(e) &&
             e.key.toLowerCase() === "k" &&
             window.getSelection()?.isCollapsed === false
           ) {

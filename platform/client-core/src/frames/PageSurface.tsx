@@ -128,6 +128,7 @@ export function PageSurface(props: PageSurfaceProps) {
     },
     {
       barSearch: props.barSearch,
+      onSearchShortcut: props.onSearchShortcut,
       shortcuts: props.shortcuts,
       assistantTool: props.assistantTool,
       assistantStarters: props.assistantStarters,

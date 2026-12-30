@@ -73,6 +73,27 @@ test("Drive leaves the workspace shortcut list its modified slash", async ({ pag
   await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
 });
 
+test("Forms links selected text and saves a dirty form before workspace search", async ({ page }) => {
+  await page.goto("/#/forms");
+  await page.getByRole("button", { name: /Blank form/ }).click();
+  const title = page.getByRole("textbox", { name: "Form title", exact: true });
+  await title.fill("Team registration");
+  await title.press("ControlOrMeta+a");
+  await title.press("ControlOrMeta+k");
+  const link = page.getByRole("dialog", { name: "Insert link" });
+  await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
+  const form = page.url();
+  await title.fill("Guest registration");
+  await title.press("ArrowRight");
+  await title.press("ControlOrMeta+k");
+  await expect(page).toHaveURL(/#\/search$/);
+  await expect(page.getByRole("searchbox").first()).toBeVisible();
+  await page.goto(form);
+  await expect(title).toHaveText("Guest registration");
+});
+
 test("the embedded page hands workspace keys to the client and keeps editing keys", async ({ page, baseURL }) => {
   const script = await readFile("apps/desktop/web/src/page.js", "utf8");
   const shortcuts = ["ctrl-t", "ctrl-j", "ctrl-n", "ctrl-2", "ctrl-w", "alt-left", "alt-right", "f10", "f11", "ctrl-q"];

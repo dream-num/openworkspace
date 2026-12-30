@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useShellContribution } from "./frames/shell-store";
+import { getShellContribution, useShellContribution } from "./frames/shell-store";
 import { Dialog } from "./home/dialogs";
 import { useT } from "./i18n";
 import { togglePanel, useAssistantAvailable } from "./panels";
@@ -7,7 +7,7 @@ import { composing } from "./text";
 import { Button } from "./ui/Button";
 import { shortcutText } from "./ui/menu";
 
-export function WorkspaceShortcuts() {
+export function WorkspaceShortcuts({ file }: { file: boolean }) {
   const t = useT();
   const assistant = useAssistantAvailable();
   const [shown, setShown] = useState(false);
@@ -28,7 +28,12 @@ export function WorkspaceShortcuts() {
         return;
       }
       if (shown || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
-      if (key === "/") {
+      if (file) {
+        const search = getShellContribution("onSearchShortcut");
+        if (key !== "k" || !search) return;
+        event.preventDefault();
+        if (!event.repeat) search();
+      } else if (key === "/") {
         event.preventDefault();
         if (!event.repeat) setShown(true);
       } else if (key === "j" && assistant) {
@@ -47,7 +52,7 @@ export function WorkspaceShortcuts() {
     }
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
-  }, [shown, assistant]);
+  }, [shown, assistant, file]);
   if (!shown) return null;
   return (
     <Dialog title={t("workspace.shortcuts.title")} className="ow-shortcuts" onClose={() => setShown(false)}>
