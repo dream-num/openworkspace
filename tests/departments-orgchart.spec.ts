@@ -205,6 +205,7 @@ test("BP51 Step C: Org chart navigation, PersonCard reporting chain, auto-synced
     // Filter by department!
     await hedy.getByLabel("Filter by department").selectOption({ label: "/Sales/East" });
     await expect(hedy.getByRole("heading", { name: "Org chart", level: 1 })).toBeVisible();
+    await expect.poll(() => hedy.url()).toContain("/" + encodeURIComponent(elena.id));
 
     // 5. Mobile viewport 390×844 layout & zero horizontal overflow!
     await hedy.setViewportSize({ width: 390, height: 844 });
@@ -226,6 +227,7 @@ test("BP51 Step C: Org chart navigation, PersonCard reporting chain, auto-synced
     await hedy.reload();
     await expect(hedy.getByRole("heading", { name: "组织架构图", level: 1 })).toBeVisible();
     await expect(hedy.getByLabel("按部门筛选")).toBeVisible();
+    await expect(hedy.getByRole("article", { name: "Elena Vance" })).toBeVisible();
     await hedy
       .getByRole("article", { name: "Elena Vance" })
       .getByRole("button", { name: "Elena Vance", exact: true })

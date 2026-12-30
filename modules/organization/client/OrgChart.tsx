@@ -61,11 +61,12 @@ export default function OrgChart({ route }: AdminPageProps) {
     failure || missingPerson(answer?.focus?.userId) || missingDepartment(answer?.department?.id) ? undefined : answer;
   if (missingDepartment(departmentId)) setDepartmentId("");
   if (missingPerson(focusUserId)) setFocusUserId(undefined);
+  const invalidBookmark = missingPerson(routeUserId);
   useEffect(() => {
-    if (routeUserId && !focusUserId && location.hash === `${orgChartPath}/${encodeURIComponent(routeUserId)}`) {
+    if (routeUserId && invalidBookmark && location.hash === `${orgChartPath}/${encodeURIComponent(routeUserId)}`) {
       location.replace(orgChartPath);
     }
-  }, [focusUserId, routeUserId]);
+  }, [invalidBookmark, routeUserId]);
 
   const selectPerson = useCallback((userId: string) => {
     setFocusUserId(userId);
