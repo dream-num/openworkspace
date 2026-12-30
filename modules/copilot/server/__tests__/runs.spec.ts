@@ -32,25 +32,25 @@ import { memoryRequests } from "@open-workspace/server-core/requests/memory";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { adminHandoffs } from "./admin-handoffs.ts";
-import { adminReview, requiresAdminPage, reviewExplanation } from "./admin-review.ts";
-import type { AgentProvider, AgentRun, AgentTool } from "./agent.ts";
-import { copilotCapabilities } from "./capabilities.ts";
-import { createContexts } from "./context.ts";
-import type { Contexts } from "./context.ts";
-import { personalAgentSession } from "./conversation.ts";
-import { addressReview, cancelMailPreview } from "./mail-review.ts";
-import { memoryCopilot } from "./memory.ts";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import { createPolicy, policySettings } from "./policy.ts";
-import type { Profiles } from "./profile.ts";
-import { situation } from "./prompt.ts";
-import { piProvider } from "./providers/pi.ts";
-import type { StoredRun } from "./repository.ts";
-import { createRuns, requiredFlowInputs, talksWithItsPerson } from "./runs.ts";
-import { createReadAloud } from "./speech.ts";
-import { createAgents } from "./workspace-agent.ts";
+import { adminHandoffs } from "../admin-handoffs.ts";
+import { adminReview, requiresAdminPage, reviewExplanation } from "../admin-review.ts";
+import type { AgentProvider, AgentRun, AgentTool } from "../agent.ts";
+import { copilotCapabilities } from "../capabilities.ts";
+import { createContexts } from "../context.ts";
+import type { Contexts } from "../context.ts";
+import { personalAgentSession } from "../conversation.ts";
+import { addressReview, cancelMailPreview } from "../mail-review.ts";
+import { memoryCopilot } from "../memory.ts";
+import english from "../messages.ts";
+import chinese from "../messages.zh-CN.ts";
+import { createPolicy, policySettings } from "../policy.ts";
+import type { Profiles } from "../profile.ts";
+import { situation } from "../prompt.ts";
+import { piProvider } from "../providers/pi.ts";
+import type { StoredRun } from "../repository.ts";
+import { createRuns, requiredFlowInputs, talksWithItsPerson } from "../runs.ts";
+import { createReadAloud } from "../speech.ts";
+import { createAgents } from "../workspace-agent.ts";
 
 /*
  * Runs with a provider of the test's own: what is kept, what a stopped process leaves, a run that cannot start, and
@@ -155,6 +155,53 @@ test("a run says what it does in numbered events, is kept, and is its person's a
   await assert.rejects(runs.start({ prompt: "Mine?", session: "thread-0001" }, grace), /no such conversation/);
   await assert.rejects(runs.start({ prompt: "Bad", session: "a b" }, ada), /8 to 100 letters/);
   runs.close();
+});
+
+test("a queued progress write cannot swallow the event that delivers the finished reply to Chat", async (t) => {
+  const repository = memoryCopilot();
+  let complete!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    complete = resolve;
+  });
+  const ended: unknown[] = [];
+  const runs = createRuns({
+    repository,
+    registry: registry(),
+    contexts,
+    profiles,
+    settings,
+    provider: scripted(async (hooks) => {
+      await ready;
+      const tool: AgentTool = {
+        name: "read",
+        capability: "office.doc.read",
+        description: "Read the document.",
+        input: { type: "object" },
+        effect: "none",
+        execute: async () => ({ text: "Birch", isError: false }),
+      };
+      hooks.event({ type: "tool.started", call: "read", tool, input: { id: "file-a" } });
+      hooks.event({ type: "tool.ended", call: "read", tool, text: "Birch", isError: false });
+      return { state: "done", answer: "Birch" };
+    }),
+    events: {
+      publish: async (_context: ExecutionContext, type: string, data: { run: string; state: string }) => {
+        if (type === "copilot.run.ended") ended.push([data.run, data.state]);
+      },
+    } as unknown as Events,
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "Which tree?" }, ada);
+  // Hold the real store while the provider reports its last step and finishes in the same turn.
+  await repository.atomically(async () => {
+    complete();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  });
+  for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+    // Wait for the run and its event transaction to finish.
+  }
+  assert.equal((await repository.run(ada.workspace, run.id))?.answer, "Birch");
+  assert.deepEqual(ended, [[run.id, "done"]]);
 });
 
 test("a spoken prompt runs as a typed one and is kept as spoken; a typed one is left unmarked; speaking during a run steers it (VOI-020, VOI-021)", async () => {
@@ -1760,7 +1807,7 @@ test("a named linked Studio skill is already loaded and cannot be mistaken for a
   const skill = { id: "brief", scope: "personal" as const, name: "Prepare brief" };
   const flow = { id: "weekly", name: "Team digest", revision: 37 };
   const runbooks = serverSkills("1.0.0");
-  runbooks.add("mcp", new URL("../../../protocols/mcp/skills/", import.meta.url));
+  runbooks.add("mcp", new URL("../../../../protocols/mcp/skills/", import.meta.url));
   const offered: { system: string; tools: string[] }[] = [];
   const runs = createRuns({
     repository: memoryCopilot(),
@@ -3817,7 +3864,7 @@ test("BP25: a concurrent address edit stops the current turn before approval, th
 
 test("BP25: group mail administration discovers the authorized guide and policy reads in a crowded catalog", async (t) => {
   const skills = serverSkills("1.0.0");
-  skills.add("mail", new URL("../../mail/skills/", import.meta.url));
+  skills.add("mail", new URL("../../../mail/skills/", import.meta.url));
   const fields = { version: { type: "string" }, expectedReview: { type: "string" } };
   const entries: Partial<CatalogEntry>[] = [
     catalogTool("workspace.skills.get", "workspace"),
@@ -3901,9 +3948,9 @@ test("BP25: group mail administration discovers the authorized guide and policy 
 test("an administrator's agent is offered the runbooks for administration and reads one that fits; a member's is never told of them (X9)", async () => {
   // The server's registry with the skills its parts add, as the server makes it.
   const skills = serverSkills("1.0.0");
-  skills.add("mcp", new URL("../../../protocols/mcp/skills/", import.meta.url));
-  skills.add("slack", new URL("../../../connectors/slack/skills/", import.meta.url));
-  skills.add("models", new URL("../../models/skills/", import.meta.url));
+  skills.add("mcp", new URL("../../../../protocols/mcp/skills/", import.meta.url));
+  skills.add("slack", new URL("../../../../connectors/slack/skills/", import.meta.url));
+  skills.add("models", new URL("../../../models/skills/", import.meta.url));
   const systems: string[] = [];
   const runs = createRuns({
     repository: memoryCopilot(),
@@ -4471,7 +4518,7 @@ for (const [id, capability, page, original, paraphrase, english, unrelated] of r
   test("Admin review · " + id + " offers only a registered, authorized destination in a personal turn", async () => {
     const skills = serverSkills("1.0.0");
     for (const part of ["admin", "notifications", "knowledge", "organization", "identity"]) {
-      skills.add(part, new URL("../../" + part + "/skills/", import.meta.url));
+      skills.add(part, new URL("../../../" + part + "/skills/", import.meta.url));
     }
     const repository = memoryCopilot();
     const entries = [catalogTool(capability, capability.split(".")[0])];
@@ -4575,7 +4622,7 @@ for (const [id, capability, page, original, paraphrase, english, unrelated] of r
 
 test("Admin review · a delegated index manager can open the source controls until the grant ends", async () => {
   const skills = serverSkills("1.0.0");
-  skills.add("knowledge", new URL("../../knowledge/skills/", import.meta.url));
+  skills.add("knowledge", new URL("../../../knowledge/skills/", import.meta.url));
   const privileges = ["admin.indexing.manage"];
   const tools = registry([catalogTool("admin.indexing.get", "admin")]);
   tools.execute = async () => assert.fail("Navigation alone must not inspect or change a source.");

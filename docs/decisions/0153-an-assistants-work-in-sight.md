@@ -34,4 +34,4 @@ Not chosen:
 
 Whose work gets easier: people who ask their assistant in a group see at once that it is at work and on what, instead of asking a second time. What it leaves behind: how each reply came about is a conversation of the person's assistant, with its steps. It stays theirs, and nothing is learned from it for others.
 
-Evidence: [over HTTP and MCP](../../apps/api/src/devices.test.ts), [the runs](../../modules/copilot/server/runs.test.ts), [Chat on both databases](../../modules/chat/server/testing.ts), [on the page](../../tests/chat-secretary.spec.ts).
+Evidence: [over HTTP and MCP](../../apps/api/src/devices.test.ts), [the runs](../../modules/copilot/server/__tests__/runs.spec.ts), [Chat on both databases](../../modules/chat/server/testing.ts), [on the page](../../tests/chat-secretary.spec.ts).

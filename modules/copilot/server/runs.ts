@@ -1365,11 +1365,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     live.events.push({ ...event, seq: live.events.length + 1, run: live.record.id, at: now() } as RunEvent);
     for (const listener of live.listeners) listener();
   }
-  const save = (live: Live) =>
+  const save = (live: Live, phase: "progress" | "recovery" = "progress") =>
     repository
       .atomically(async (store) => {
         const { record } = live;
         const existing = await store.run(record.workspace, record.id);
+        // A queued progress write can see the live record change while it waits for the store.
+        // Leave the terminal state to finish so it commits together with copilot.run.ended.
+        if (phase === "progress" && endedStates.includes(record.state)) return;
         if (sameTurn(record, existing) && !endedStates.includes(existing.state)) await store.putRun(record);
       })
       .catch(() => undefined);
@@ -4195,7 +4198,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           { subject: record.session },
         );
       })
-      .catch(() => save(live));
+      .catch(() => save(live, "recovery"));
     if (live.page && finalState !== "cancelled") {
       const supported =
         live.page.numeric && !live.page.count
