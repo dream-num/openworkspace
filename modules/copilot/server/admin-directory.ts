@@ -14,10 +14,10 @@ export const adminReaders = ["admin.setting.list", "admin.context.explainSetting
 
 export const adminGuide = [
   "The Admin directory covers settings across modules. The current page and suggestions are hints, never evidence of state.",
-  "A follow-up without a new subject refers to fromPreviousQuestion. For a missing entry point give the exact menu path and control from that suggestion directly. Skip further searches when the destination is known.",
+  "Use the latest message to decide what to do. A follow-up without a new subject refers to fromPreviousQuestion. When only the location is requested and a suggestion supplies the destination, answer immediately with the linked path and next click. No tools, status checks or troubleshooting in that case.",
   "Prefer relevant matches on the open panel, then page, menu group, section and all Admin. A better match elsewhere wins. When suggestions miss, use admin_setting_list with a few relevant keywords together. For page names search read_workspace_context source admin with a literal keyword. Other controls have their own read tools. A miss cannot establish absence.",
   'For current state call admin_context_explainSetting once with key and scope. Set scope to "organization" unless another level was requested. Use effectiveValue, never infer it from related features or past answers. Only suggest supportedScopes.',
-  "Use valueDetails for structured rules. Distinguish a policy from an individual's access or activity. For missing setup steps or unexplained values read the listed guide via workspace_skills_get once. For more pages use its returned source and next offset. Stop once the question is answered.",
+  "Use valueDetails for structured rules. A setting's scope identifies where it is saved. Its audience can be narrower. A policy is not evidence of individual access or activity. Never delegate work just because a program was mentioned. For missing setup steps or unexplained values read the listed guide via workspace_skills_get once. For more pages use its returned source and next offset. Stop once the question is answered.",
   "For a setting question answer in at most three short steps unless more detail was requested. Lead with the result and clickable [menu path](href) from the destination. Give the next click. For setup include both administrator and end-user steps where applicable. Use visible labels in the user's language. Skip preambles, internal keys, raw codes and unrelated options. Clarify ambiguity or say what remains unverified.",
 ].join(" ");
 
@@ -127,18 +127,16 @@ export async function visibleDefinitions(
 }
 
 /** Common words in the directory carry less weight than terms identifying a small group of settings. */
-function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous = "", selected?: string) {
-  const question = prompt.toLowerCase();
-  const prior = previous.toLowerCase();
-  const terms = words(question);
-  const earlier = words(prior);
+function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous: string[] = [], selected?: string) {
+  const questions = [prompt, ...previous].map((text) => ({ text: text.toLowerCase(), terms: words(text) }));
+  const vocabulary = new Set(questions.flatMap(({ terms }) => [...terms]));
   const frequencies = new Map<string, number>();
   const matches = rows.map((row) => {
     const names = words([row.key?.replace(/([a-z])([A-Z])/g, "$1 $2"), row.label, row.title].join(" "));
     const body = words([row.description, row.translation].join(" "));
     const hits = new Map<string, number>();
     for (const term of [...names, ...body]) {
-      if (!terms.has(term) && !earlier.has(term)) continue;
+      if (!vocabulary.has(term)) continue;
       if (!hits.has(term)) frequencies.set(term, (frequencies.get(term) ?? 0) + 1);
       hits.set(term, names.has(term) ? 2 : 1);
     }
@@ -147,22 +145,19 @@ function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous = ""
   const weight = (count: number) => Math.log(1 + rows.length / count);
   const rare = weight(1);
   return matches.map(({ row, hits }) => {
-    let current = 0;
-    let context = 0;
-    let named = false;
-    for (const [term, boost] of hits) {
-      const value = boost * weight(frequencies.get(term)!);
-      if (terms.has(term)) {
-        current += value;
+    const key = row.key?.toLowerCase();
+    const [current, ...earlier] = questions.map(({ text, terms }) => {
+      let rank = key && text.includes(key) ? 10 * rare : 0;
+      let named = false;
+      for (const [term, boost] of hits) {
+        if (!terms.has(term)) continue;
+        rank += boost * weight(frequencies.get(term)!);
         if (boost > 1) named = true;
       }
-      if (earlier.has(term)) context += value;
-    }
-    const key = row.key?.toLowerCase();
-    if (key && question.includes(key)) current += 10 * rare;
-    if (key && prior.includes(key)) context += 10 * rare;
-    const rank = current + (selected && row.key === selected ? rare : 0);
-    return { row, rank, context, specific: named || rank >= 2 * rare };
+      return { rank, specific: named || rank >= 2 * rare };
+    });
+    if (selected && row.key === selected) current.rank += rare;
+    return { row, ...current, earlier };
   });
 }
 
@@ -175,7 +170,7 @@ export function adminDirectory(
     surface: string;
     locale: string;
     prompt: string;
-    previous?: string;
+    previous: string[];
     selected?: string;
     valueReaders?: ReadonlyMap<string, (value: unknown) => unknown>;
   },
@@ -201,8 +196,19 @@ export function adminDirectory(
   // Break ties by the shared menu path. An unrelated nearby control cannot hide a stronger global match.
   const nearby = rows.toSorted((a, b) => links.proximity(b) - links.proximity(a));
   const ranked = rankedEntries(nearby, prompt, previous, selected).toSorted((a, b) => b.rank - a.rank);
-  // A weak match in a description can distract from the subject of a follow-up. Keep the rest searchable.
-  const previousTopic = previous ? ranked.toSorted((a, b) => b.context - a.context)[0] : undefined;
+  // Scan newest first. Several short follow-ups can refer to the same subject. A new
+  // specific question supersedes it, while an incidental description match does not.
+  let previousTopic: { row: Entry; rank: number } | undefined;
+  for (const index of previous.keys()) {
+    let best: (typeof ranked)[number] | undefined;
+    for (const item of ranked) {
+      if (item.earlier[index].rank > (best?.earlier[index].rank ?? 0)) best = item;
+    }
+    if (!best) continue;
+    const { rank, specific } = best.earlier[index];
+    if (specific || rank > (previousTopic?.rank ?? 0)) previousTopic = { row: best.row, rank };
+    if (specific) break;
+  }
   const preview: Entry[] = [];
   let budget = 850;
   const append = (row: Entry) => {
@@ -210,22 +216,25 @@ export function adminDirectory(
       ...row,
       translation: undefined,
       description: row.description?.slice(0, 240),
-      ...(previousTopic?.context && row === previousTopic.row && { fromPreviousQuestion: true }),
+      ...(row === previousTopic?.row && { fromPreviousQuestion: true }),
     };
     const cost = textCost(JSON.stringify(item));
     if (cost > budget) return;
     budget -= cost;
     preview.push(item);
   };
-  if (previousTopic && previousTopic.context > ranked[0].rank && !ranked[0].specific) {
+  if (previousTopic && previousTopic.rank > ranked[0].rank && !ranked[0].specific) {
     append(previousTopic.row);
   } else {
-    const other = previousTopic?.context && !ranked.slice(0, 4).some((item) => item.rank && item === previousTopic);
+    const other =
+      previousTopic && !ranked.slice(0, 4).some((item) => item.rank && item.row === previousTopic.row)
+        ? previousTopic.row
+        : undefined;
     for (const { row, rank } of ranked) {
       if (!rank || preview.length === (other ? 3 : 4)) break;
       append(row);
     }
-    if (other) append(previousTopic.row);
+    if (other) append(other);
   }
   // A direct lookup can find a setting beyond the preview. Join navigation only after its normal read succeeds.
   const explain = (result: unknown) => {
@@ -246,9 +255,9 @@ export function adminDirectory(
     const exact = entries.filter(({ key, label, description, translation }) =>
       [key, label, description, translation].some((field) => field?.toLowerCase().includes(literal)),
     );
-    return rankedEntries(exact.length ? exact : entries, query, prompt)
+    return rankedEntries(exact.length ? exact : entries, query, [prompt])
       .filter(({ rank }) => exact.length || rank > 0)
-      .toSorted((a, b) => b.rank - a.rank || b.context - a.context)
+      .toSorted((a, b) => b.rank - a.rank || b.earlier[0].rank - a.earlier[0].rank)
       .map(({ row }) => {
         const { setting, translation: _translation, ...entry } = row;
         return Object.assign(entry, {

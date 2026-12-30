@@ -152,6 +152,12 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     const again = await ask("找不到入口设置", "workspace_skills_get", { name: "admin-copilot" });
     expect(again.system).toContain(DEVICE_RULE);
     expect(again.result).toContain("Test and connect");
+    const followUp = await ask("这个有没有打开呢", "admin_context_explainSetting", {
+      key: DEVICE_RULE,
+      scope: "organization",
+    });
+    expect(followUp.system).toContain(DEVICE_RULE);
+    expect(followUp.system).toContain("fromPreviousQuestion");
     const state = await ask("员工电脑上的智能体  这个有没有打开呢", "admin_context_explainSetting", {
       key: DEVICE_RULE,
       scope: "organization",
@@ -190,6 +196,11 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     expect(narrow.result).toContain("effective");
     expect(narrow.result).toContain("next");
     expect(narrow.result).not.toContain(DEVICE_RULE);
+    const custom = await ask("聊天已读回执在哪里设置？", "admin_context_explainSetting", {
+      key: "chat.readReceipts",
+      scope: "organization",
+    });
+    expect(JSON.parse(custom.result).destination.href).toBe("#/admin/p/chat.settings");
     await setRule(request, []);
     const off = await ask("员工能把 Codex 或 Claude Code 接到自己的助手上吗？", "admin_context_explainSetting", {
       key: DEVICE_RULE,

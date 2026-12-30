@@ -85,7 +85,7 @@ export const deviceSettings: ServerConfigDefinition[] = [
     effect: "live",
     label: "Agents on people's own computers",
     description:
-      "Organization settings control who may connect a local agent such as Codex or Claude Code, which programs are allowed and what workspace content they receive. In the desktop client, open Settings › Model service › Agents on your computers. The program runs under the person's own account with its maker. Empty turns it off.",
+      "In Organization settings, allow everyone or selected groups and departments to connect a local agent such as Codex or Claude Code. Choose the programs and workspace content they can use. In the desktop client, open Settings › Model service › Agents on your computers. The program runs under the person's own account with its maker. Empty turns it off.",
     normalize(value: ConfigValue) {
       const entries = [...new Set(value as string[])];
       if (!entries.length) return [];

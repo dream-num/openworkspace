@@ -5022,7 +5022,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         resolved,
       );
       let title = "";
-      let lastAdmin: StoredRun | undefined;
+      const adminTurns: StoredRun[] = [];
       // A source-bound turn cannot enter history. Retain a local membership
       // check for its user's literal subject, never the answer or passages.
       let citedRequest: { run: string; includes: (term: string) => boolean } | undefined;
@@ -5109,17 +5109,20 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           )
             return [last];
         }
-        // Keep the immediate Admin turn separate. A failed question has no answer to put in history.
+        // A failed question has no answer to put in history. Keep the unbroken Admin thread for topic
+        // selection only, stopping at a change of context or a source-bound message.
         if (resolved?.providerId === ADMIN_CONTEXT_PROVIDER && !sources) {
-          const previous = turns.at(-1);
-          if (
-            previous?.context &&
-            "providerId" in previous.context &&
-            previous.context.providerId === ADMIN_CONTEXT_PROVIDER &&
-            !answerSources(previous) &&
-            (previous.answer || (!previous.context.resources.length && !previous.context.attachments?.length))
-          )
-            lastAdmin = previous;
+          for (const turn of turns.slice(-HISTORY).reverse()) {
+            if (
+              !turn.context ||
+              !("providerId" in turn.context) ||
+              turn.context.providerId !== ADMIN_CONTEXT_PROVIDER ||
+              answerSources(turn) ||
+              (!turn.answer && (turn.context.resources.length || turn.context.attachments?.length))
+            )
+              break;
+            adminTurns.push(turn);
+          }
         }
         // Source-bound prose cannot enter an ordinary conversation. Keep only the reference
         // needed to re-read a file, under current access, if the next turn asks about it.
@@ -5681,10 +5684,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           (references.length === 1 || !!chosen?.verifiedReads) &&
           references.length <= CONVERSATION_TOOLS - 2 &&
           reads.length === references.length;
-        const ordinary =
+        const privateTurn =
           searchable &&
           live.conversation &&
-          !handed &&
           !live.shared &&
           !live.background &&
           !meeting &&
@@ -5715,16 +5717,19 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           );
         // A rule for later often reads like a question ("when someone...") and asks for nothing to be looked up now. What
         // stands beside it is read as ever, and a message that asks for reads alone allows no more because of a rule in it.
-        const beside = ordinary && live.memoryAsked ? besidesMemory(prompt) : prompt;
-        const intent = ordinary && beside ? read(beside) : undefined;
+        const beside = privateTurn && live.memoryAsked ? besidesMemory(prompt) : prompt;
+        // Naming a connected program can be a question about a policy. Keep its discovery
+        // alongside a possible handover, without dispatching work for a walkthrough.
         const admin =
-          ordinary &&
+          privateTurn &&
           reviewable &&
           personalReview(context) &&
           !input.starterAction &&
           resolved?.moduleId === "admin" &&
           resolved.providerId === ADMIN_CONTEXT_PROVIDER &&
           (administratorsOwnAgent(actingContext) || specialistOrgAdmin);
+        const ordinary = privateTurn && (!handed || (admin && read(beside).tutorial));
+        const intent = ordinary && beside ? read(beside) : undefined;
         const tutorialOnly = intent?.tutorial && !admin;
         if (intent?.refresh && prior && !checked.get(prior.input.id) && !resolved) {
           const answer = (await copilotMessages(context))("copilot.lookup.unverified");
@@ -5925,7 +5930,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             .filter((tool) => tool.capability === "automation.flow.get" || tool.capability === "automation.flow.run")
             .map((tool) => tool.name);
         const saver = live.memoryAsked && tools.find((tool) => tool.capability === MEMORY_SAVE);
-        if (handed && initialTools)
+        if (handed && !intent?.tutorial && initialTools)
           initialTools = [
             ...new Set([...[DEVICE_ASK, DEVICE_ANSWER, DEVICE_STOP].map(toolName), ...initialTools]),
           ].slice(0, CONVERSATION_TOOLS - 2);
@@ -6036,15 +6041,19 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             const definitions = tools.some((tool) => tool.capability === "admin.setting.list")
               ? await options.adminSettings?.(actingContext).catch(() => [])
               : undefined;
-            // A failed read can leave a follow-up without an antecedent. Use only the person's question
-            // to rank today's permitted metadata, never an earlier tool result or inaccessible file.
-            const retry = lastAdmin?.state === "failed" && !lastAdmin.answer && !dependencies(lastAdmin).length;
+            // Rank today's permitted metadata from user questions only, never from earlier tool results.
+            const questions: string[] = [];
+            for (const turn of adminTurns) {
+              const retry = turn.state === "failed" && !turn.answer && !dependencies(turn).length;
+              if (!retry && !previous.includes(turn)) break;
+              questions.push(turn.prompt);
+            }
             const directory = adminDirectory(definitions ?? [], serverSkills, {
               navigation: input.context?.extensions?.adminDirectory,
               surface: resolved.surfaceId,
               locale: context.localization?.uiLocale ?? "en-US",
               prompt,
-              previous: retry || lastAdmin === previous.at(-1) ? lastAdmin?.prompt : undefined,
+              previous: questions,
               selected: resolved.adminContext?.selectedSettingKey,
               valueReaders: options.adminValueReaders,
             });

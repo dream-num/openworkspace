@@ -3000,6 +3000,7 @@ test("Admin discovers a new setting from its registered description across pages
   });
   const catalog = registry([
     ...Array.from({ length: 40 }, (_, i) => catalogTool("projects.list" + i, "projects")),
+    catalogTool("copilot.device.ask", "copilot", "command"),
     catalogTool("workspace.skills.get", "workspace"),
     catalogTool("admin.setting.change", "admin", "command"),
     catalogTool("admin.setting.list", "admin"),
@@ -3023,6 +3024,7 @@ test("Admin discovers a new setting from its registered description across pages
     profiles,
     settings,
     adminSettings: (caller) => visibleDefinitions(caller, catalog, configuration, privileges),
+    handovers: async () => [{ id: "laptop", agent: "codex", name: "Codex", deviceName: "Laptop" }],
     provider: {
       ...provider,
       toolDiscovery: true,
@@ -3096,6 +3098,14 @@ test("Admin discovers a new setting from its registered description across pages
     "example.count297",
     "example.count296",
   ]);
+  const named = await ask("Can employees use Codex for automatic exports?");
+  assert.match(named.system, /example\.schedule/);
+  assert.ok(named.offered.includes("admin_context_explainSetting"));
+  const tutorial = await ask("How do I control automatic exports with Codex?");
+  assert.match(tutorial.system, /example\.schedule/);
+  assert.ok(!tutorial.offered.includes("copilot_device_ask"));
+  const handover = await ask("Ask Codex to review my files on my laptop");
+  assert.ok(handover.offered.includes("copilot_device_ask"));
   fail = true;
   await ask("How do I control automatic exports?", owner, "admin-retry");
   fail = false;
@@ -3107,8 +3117,12 @@ test("Admin discovers a new setting from its registered description across pages
   const followUp = await ask("I can't find the entrance.", owner, "admin-thread");
   assert.match(followUp.system, /example\.schedule/);
   assert.doesNotMatch(followUp.system, /example\.banner/);
+  const second = await ask("Is it on?", owner, "admin-thread");
+  assert.match(second.system, /example\.schedule/);
+  assert.doesNotMatch(second.system, /example\.banner/);
   const change = await ask("Show the banner", owner, "admin-thread");
   assert.match(change.system, /"suggestions":\s*\[\s*\{\s*"key":\s*"example\.banner"/);
+  assert.match((await ask("Is it on?", owner, "admin-thread")).system, /example\.banner/);
   prefixes = [];
   assert.doesNotMatch((await ask("Where is the archive interval?")).system, /example\.schedule/);
   const member = await ask("How do I control automatic exports?", ada);

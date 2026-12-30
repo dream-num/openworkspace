@@ -2298,9 +2298,16 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
         keys: contribution?.managedSettings,
       });
       for (const item of adminPanels(contribution, grants)) {
+        // Panel selectors place generated fields only. Custom controls have their own
+        // layout, so keep the owning page unless it declares a more precise destination.
         const keys = settings
           ?.filter(
-            (setting) => owners && owners.has(setting.module) && contribution?.panels?.setting(setting.key) === item.id,
+            (setting) =>
+              owners &&
+              owners.has(setting.module) &&
+              !contribution?.managedSettings?.includes(setting.key) &&
+              !minuteFallbacks.has(setting.key) &&
+              contribution?.panels?.setting(setting.key) === item.id,
           )
           .map((setting) => setting.key);
         rows.push({ path: [...path, t(item.label)], href: entry.href + "/" + item.id, keys });
