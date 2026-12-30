@@ -5,13 +5,14 @@ import { Typed } from "@open-workspace/client-core/setup";
 import type { SetupStepProps } from "@open-workspace/client-core/setup";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
 import { setupCapabilities } from "@open-workspace/core/setup";
 import { PERSONAL_SKILLS_SETTING } from "@open-workspace/core/skills";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { displayList, presetModelNote, presetText } from "./model-text";
+import { displayList, keyOf as key, modelOptions, presetModelNote, presetText } from "./model-text";
 import { isFeatureReady, missingSelection, setupIssues } from "./setup-selection";
 import type { SetupFeature } from "./setup-selection";
 import "./models.css";
@@ -51,6 +52,7 @@ interface Model {
   model: string;
   name: string;
   capabilities: string[];
+  presetOnly?: boolean;
   enabled: boolean;
 }
 interface Connected {
@@ -113,7 +115,6 @@ const BOUNDARY_KEYS = [AUTONOMY_KEY, PROACTIVE_KEY, PERSONAL_SKILLS_SETTING] as 
 const defaultPresetModel = (options?: readonly PresetModelOption[]) =>
   options?.find((entry) => entry.recommended)?.id ?? "";
 
-const key = (ref?: Ref) => (ref ? `${ref.connection}/${ref.model}` : "");
 const refOf = (value: string): Ref | undefined => {
   const at = value.indexOf("/");
   return at > 0 ? { connection: value.slice(0, at), model: value.slice(at + 1) } : undefined;
@@ -210,7 +211,7 @@ export function Connection({ done, later, alive }: SetupStepProps) {
       const suggestions: Partial<Record<ExtraRole, string>> = {};
       for (const role of extraRoles) {
         if (assigned(role)) continue;
-        const candidates = available.filter((entry) => matchesRole(entry, role));
+        const candidates = available.filter((entry) => !entry.presetOnly && matchesRole(entry, role));
         if (role === "translation") {
           const dedicated = candidates.filter((entry) => entry.capabilities.includes("translation"));
           if (dedicated.length === 1) suggestions.translation = key(dedicated[0]);
@@ -354,13 +355,12 @@ export function Connection({ done, later, alive }: SetupStepProps) {
           <p className="setup-note">{t("models.setup.mainLead", { connection: connected.connection.name })}</p>
           <label className="setup-field">
             <span>{t("models.setup.main")}</span>
-            <SelectControl value={main} onChange={(event) => setMain(event.target.value)}>
-              {models.map((entry) => (
-                <option key={key(entry)} value={key(entry)}>
-                  {entry.name}
-                </option>
-              ))}
-            </SelectControl>
+            <SearchableSelect
+              label={t("models.setup.main")}
+              value={main}
+              options={modelOptions(models, false)}
+              onChange={setMain}
+            />
           </label>
           <p className="setup-note">{t("models.setup.mainHint")}</p>
           {showEffort && (
@@ -383,14 +383,12 @@ export function Connection({ done, later, alive }: SetupStepProps) {
           )}
           <label className="setup-field">
             <span>{t("models.setup.fast")}</span>
-            <SelectControl value={fast} onChange={(event) => setFast(event.target.value)}>
-              <option value="">{t("models.setup.none")}</option>
-              {models.map((entry) => (
-                <option key={key(entry)} value={key(entry)}>
-                  {entry.name}
-                </option>
-              ))}
-            </SelectControl>
+            <SearchableSelect
+              label={t("models.setup.fast")}
+              value={fast}
+              options={[{ value: "", label: t("models.setup.none") }, ...modelOptions(models, false)]}
+              onChange={setFast}
+            />
           </label>
           <p className="setup-note">{t("models.setup.fastHint")}</p>
           {extraRoles.map((role) => {
@@ -400,19 +398,18 @@ export function Connection({ done, later, alive }: SetupStepProps) {
             return (
               <label key={role} className="setup-field">
                 <span>{t(`models.roles.${role}`)}</span>
-                <SelectControl
+                <SearchableSelect
+                  label={t(`models.roles.${role}`)}
                   value={extra[role] ?? ""}
-                  onChange={(event) => setExtra({ ...extra, [role]: event.target.value })}
-                >
-                  <option value="">
-                    {t(role === "translation" ? "models.setup.translationDefault" : "models.setup.none")}
-                  </option>
-                  {candidates.map((entry) => (
-                    <option key={key(entry)} value={key(entry)}>
-                      {entry.name}
-                    </option>
-                  ))}
-                </SelectControl>
+                  options={[
+                    {
+                      value: "",
+                      label: t(role === "translation" ? "models.setup.translationDefault" : "models.setup.none"),
+                    },
+                    ...modelOptions(candidates, false),
+                  ]}
+                  onChange={(value) => setExtra({ ...extra, [role]: value })}
+                />
                 <small>{t(`models.roles.${role}.about`)}</small>
               </label>
             );
@@ -464,7 +461,9 @@ export function Speech({ done, later }: SetupStepProps) {
     const speaking = list.filter((entry) => entry.enabled && entry.capabilities.includes("speech"));
     setModels(hearing);
     setTtsModels(speaking);
-    setChosen((current) => current || (hearing[0] ? key(hearing[0]) : ""));
+    const suggested = hearing.find((entry) => !entry.presetOnly);
+    if (suggested) setChosen((current) => current || key(suggested));
+    return hearing;
   }, []);
 
   useEffect(() => {
@@ -474,20 +473,18 @@ export function Speech({ done, later }: SetupStepProps) {
       callCapability<{ roles: RoleSummary[] }>("models.role.list").catch(() => undefined),
     ]).then(
       ([list, allPresets, current]) => {
-        syncModels(list);
+        const recognizers = syncModels(list);
         const bound = (role: string) => current?.roles.find((item) => item.role === role)?.model;
         const speakers = list.filter((entry) => entry.enabled && entry.capabilities.includes("speech"));
         const saved = bound("speech");
         if (saved && speakers.some((entry) => key(entry) === key(saved))) setTtsChoice(key(saved));
-        else if (current && !saved && speakers.length === 1) setTtsChoice(key(speakers[0]));
+        else if (current && !saved) {
+          const listed = speakers.filter((entry) => !entry.presetOnly);
+          if (listed.length === 1) setTtsChoice(key(listed[0]));
+        }
         const hearing = bound("transcription");
-        if (
-          hearing &&
-          list.some(
-            (entry) => entry.enabled && entry.capabilities.includes("transcription") && key(entry) === key(hearing),
-          )
-        )
-          setChosen(key(hearing));
+        if (hearing && recognizers.some((entry) => key(entry) === key(hearing))) setChosen(key(hearing));
+        else if (recognizers.every((entry) => entry.presetOnly)) setDedicated(true);
         const compatibleStt = allPresets.filter(
           (entry) => Boolean(entry.speechModels?.length) || SPEECH_PRESET_IDS.has(entry.id),
         );
@@ -637,27 +634,27 @@ export function Speech({ done, later }: SetupStepProps) {
           <>
             <label className="setup-field">
               <span>{t("models.setup.tts.model")}</span>
-              <SelectControl
+              <SearchableSelect
+                label={t("models.setup.tts.model")}
                 value={ttsChoice}
-                onChange={(event) => {
-                  setTtsChoice(event.target.value);
+                options={[
+                  { value: "", label: t("models.setup.tts.noneOption") },
+                  ...modelOptions(ttsModels),
+                  { value: CONNECT_TTS_SENTINEL, label: t("models.setup.tts.connectOption") },
+                ]}
+                onChange={(value) => {
+                  setTtsChoice(value);
                   setTtsSaved(undefined);
                   setTtsError("");
                 }}
-              >
-                <option value="">{t("models.setup.tts.noneOption")}</option>
-                {ttsModels.map((entry) => (
-                  <option key={key(entry)} value={key(entry)}>{`${entry.name} · ${entry.connectionName}`}</option>
-                ))}
-                <option value={CONNECT_TTS_SENTINEL}>{t("models.setup.tts.connectOption")}</option>
-              </SelectControl>
+              />
             </label>
             {ttsSaved && (
               <p className="setup-note">
                 <output>{t("models.setup.tts.savedDetail", { model: ttsSaved })}</output>
               </p>
             )}
-            {!ttsModels.length && ttsChoice !== CONNECT_TTS_SENTINEL && (
+            {!ttsModels.some((entry) => !entry.presetOnly) && !ttsChoice && (
               <p className="setup-note">{t("models.setup.tts.noneHint")}</p>
             )}
             {showDedicatedForm && !verified && selectedExistingTtsRef && !ttsSaved && (
@@ -842,7 +839,9 @@ export function Speech({ done, later }: SetupStepProps) {
               void connectDedicatedSpeech();
             }}
           >
-            {!hasExisting && <p className="setup-note">{t("models.setup.speech.none")}</p>}
+            {!models?.some((entry) => !entry.presetOnly) && (
+              <p className="setup-note">{t("models.setup.speech.none")}</p>
+            )}
             {hasExisting && (
               <button
                 type="button"
@@ -977,11 +976,12 @@ export function Speech({ done, later }: SetupStepProps) {
             <>
               <label className="setup-field">
                 <span>{t("models.setup.speech.model")}</span>
-                <SelectControl value={chosen} onChange={(event) => setChosen(event.target.value)}>
-                  {models.map((entry) => (
-                    <option key={key(entry)} value={key(entry)}>{`${entry.name} · ${entry.connectionName}`}</option>
-                  ))}
-                </SelectControl>
+                <SearchableSelect
+                  label={t("models.setup.speech.model")}
+                  value={chosen}
+                  options={[{ value: "", label: t("models.features.choose") }, ...modelOptions(models)]}
+                  onChange={setChosen}
+                />
               </label>
               <button
                 type="button"

@@ -23,6 +23,8 @@ An app can link to `#/admin/p/models.ai/features/setup/<feature-id>` to request 
 
 The **Self-hosted model server** preset (`self-hosted`) in setup and Admin marks a company's own endpoint as private for data policy and accepts an optional initial model list (`models`) for servers that do not publish `/v1/models`. The general OpenAI-compatible preset leaves the private choice to the administrator. The optional local CPU service ([`services/llm`](../../services/llm/README.md), installed with `openworkspace add llm`) runs `node-llama-cpp` behind `/v1/chat/completions`, `/v1/embeddings`, `/v1/models` and `/v1/catalog` with a commercial-use-only catalog (`Apache-2.0` / `MIT`), verified model fetching (`--catalog`, `--fetch`), and recorded provenance (`catalog-provenance.json`).
 
+At startup, the server adds missing built-in models to existing connections locally. It leaves role assignments, feature switches, prices, capability corrections and custom models in place. In **Admin → Apps → AI models and policies → Connections**, **Refresh model list** and **Test** both fetch the latest list with the saved key. The count includes retained models and built-in options. A failed request keeps the catalog and the last successful refresh time. Check provider access before choosing a built-in model that the provider did not list.
+
 For meeting captions on OpenRouter, refresh the connection in Admin and enable **Scribe v2 Realtime** only after the key's workspace has [realtime preview access](https://openrouter.ai/elevenlabs/scribe-v2-realtime) and credit. Assign it to `transcription.live` with a tested file recognizer as fallback. Keep a separate file model for recordings. The preview starts disabled. [OpenRouter support](https://openrouter.ai/support) can check access using the workspace ID without a key.
 
 For recorded meetings, the OpenRouter connection requests segment timestamps. Providers can return timed words without Whisper confidence scores or a speaker. The workspace retains the reported time bounds, numbers distinct provider speakers within their recorded microphone and leaves an unassigned speaker unnamed. Live microphone dictation still requests plain text. See [OpenRouter transcription](https://openrouter.ai/docs/guides/overview/multimodal/stt#verbose-transcripts).
@@ -160,7 +162,7 @@ Three optional exercises use disposable workspaces and a local mail server. Supp
 | Step | Delivers | State |
 | --- | --- | --- |
 | A1.1 | Contracts; `models` in the manifest, checked at start | done |
-| A1.2 | Connections from presets, sealed keys, test, model lists and capabilities; defaults by kind | done |
+| A1.2 | Connections from presets, sealed keys, connection tests, offline preset updates, model list refresh and capabilities; defaults by kind | done |
 | A1.3 | Calls through the SDK on W14's queues, fallbacks, usage records; the Admin pages (AI-01 to AI-03) | done: `apps/api/src/models.test.ts`, `tests/models.spec.ts` |
 | A2 | Policies by organization and person, where data may go, budgets and quotas (AI-04 to AI-06) | in progress: built, `apps/api/src/model-policies.test.ts` on SQLite and PostgreSQL, `modules/models/server/policy.test.ts`, `tests/models.spec.ts`; prompts kept for diagnosis not built |
 | A4 | The preset for the company's own model servers; `services/llm` and its catalog (AI-08) | done: `apps/api/src/private-models.test.ts` on SQLite and PostgreSQL over HTTP and MCP, `services/llm/service.test.ts`, `modules/models/server/catalog.test.ts`, `tests/private-models.spec.ts` |

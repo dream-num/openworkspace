@@ -469,9 +469,10 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
     // Verify Reading aloud (text-to-speech) section is clearly prompted with None (skip for now) default + curated presets & live probe.
     const ttsRegion = page.getByRole("region", { name: "Reading aloud (text-to-speech)" });
     await expect(ttsRegion).toBeVisible();
-    const ttsSelect = ttsRegion.getByLabel("Reading-aloud model");
-    await expect(ttsSelect).toHaveValue("");
-    await ttsSelect.selectOption("__connect__");
+    const ttsSelect = ttsRegion.getByRole("combobox", { name: "Reading-aloud model" });
+    await expect(ttsSelect).toHaveText("None (skip for now)");
+    await ttsSelect.click();
+    await page.getByRole("option", { name: "Connect a text-to-speech provider…" }).click();
     const ttsForm = ttsRegion.locator("form.md-tts-form");
     const ttsProvider = ttsForm.getByLabel("Text-to-speech provider");
     const ttsModelSelect = ttsForm.getByLabel("Text-to-speech model");

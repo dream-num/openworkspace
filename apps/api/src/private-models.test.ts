@@ -174,21 +174,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.deepEqual([connection.private, connection.keySet, connection.models], [true, true, 0]);
 
-    // 4. Test connection fetches both catalog models with context lengths and inferred capabilities.
+    // 4. Keep both local models and the eight built-in speech options.
     const tested = await http<{ ok: boolean; models: number; connection: { health?: { ok: boolean } } }>(
       "models.connection.test",
       { id: connection.id },
       olga,
     );
-    assert.deepEqual([tested.ok, tested.models, tested.connection.health?.ok], [true, 2, true]);
+    assert.deepEqual([tested.ok, tested.models, tested.connection.health?.ok], [true, 10, true]);
 
-    const models = await http<{ model: string; capabilities: string[]; contextLength?: number; private: boolean }[]>(
-      "models.model.list",
-      { connection: connection.id },
-      olga,
-    );
+    const models = await http<
+      { model: string; capabilities: string[]; contextLength?: number; private: boolean; presetOnly?: boolean }[]
+    >("models.model.list", { connection: connection.id }, olga);
     assert.deepEqual(
-      models.map((entry) => [entry.model, entry.capabilities, entry.contextLength, entry.private]),
+      models
+        .filter((entry) => !entry.presetOnly)
+        .map((entry) => [entry.model, entry.capabilities, entry.contextLength, entry.private]),
       [
         ["nomic-embed-text-v1.5", ["embedding"], 2048, true],
         ["qwen2.5-0.5b-instruct", ["chat", "tools", "structured-output"], 4096, true],
@@ -386,7 +386,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { preset: "self-hosted", name: "Setup Local LLM", address: llm.url, key: llm.key },
       olga,
     );
-    assert.equal(connected.connection.models, 2);
+    assert.equal(connected.connection.models, 10);
     assert.equal(connected.proposal.main?.model, "qwen2.5-0.5b-instruct");
     assert.ok(connected.greeting.length > 0);
     const setupConn = (await http<{ id: string; private: boolean }[]>("models.connection.list", {}, olga)).find(

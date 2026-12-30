@@ -6,6 +6,7 @@ import { Badge } from "@open-workspace/client-core/ui/Badge";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   LEARNING_DATASET_KINDS,
@@ -37,6 +38,7 @@ import type { FormEvent } from "react";
 import { AssetUsage } from "./AssetUsage";
 import { FeedbackDashboard } from "./FeedbackDashboard";
 import { LearningRow } from "./LearningRows.tsx";
+import { modelOptions } from "./model-text";
 
 interface DeptSummary {
   id: string;
@@ -1355,14 +1357,12 @@ export default function LearningDataTab({
             </label>
             <label className="md-field">
               <span>{t("models.learning.candidateModel")}</span>
-              <SelectControl value={evalCandidateKey} onChange={(e) => setEvalCandidateKey(e.target.value)}>
-                <option value="">{t("models.learning.selectModel")}</option>
-                {models.map((m) => (
-                  <option key={`${m.connection}/${m.model}`} value={`${m.connection}/${m.model}`}>
-                    {m.connectionName} / {m.name}
-                  </option>
-                ))}
-              </SelectControl>
+              <SearchableSelect
+                label={t("models.learning.candidateModel")}
+                value={evalCandidateKey}
+                options={[{ value: "", label: t("models.learning.selectModel") }, ...modelOptions(models)]}
+                onChange={setEvalCandidateKey}
+              />
             </label>
           </div>
           <div className="ad-actions">

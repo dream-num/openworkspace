@@ -12,6 +12,7 @@ import { isReasoningEffort } from "@open-workspace/server-core/models";
 import type { ModelKind, ReasoningEffort, TranscriptResult } from "@open-workspace/server-core/models";
 import type { SetupProbes } from "@open-workspace/server-core/setup";
 import type { Calls } from "./calls.ts";
+import { completeCatalog } from "./catalog-sync.ts";
 import { entryOf, proposalOf, serves } from "./catalog.ts";
 import { speechEngineFor as sdkSpeech } from "./engines/index.ts";
 import type { SpeechEngine } from "./engines/index.ts";
@@ -262,6 +263,7 @@ export function setupCapabilitiesOf(options: {
       }
       if (!greeting)
         throw new WorkspaceError("precondition_failed", t("models.connect.noAnswer", { model: proposal.main.model }));
+      const catalog = completeCatalog(id, preset.id, entries);
       const at = now();
       const keyRef = key ? await secrets.write(key) : undefined;
       const connection: ModelConnection = {
@@ -277,12 +279,12 @@ export function setupCapabilitiesOf(options: {
         createdAt: at,
         changedAt: at,
         changedBy: context.actor.id,
-        health: { at, ok: true, models: listed.length },
+        health: { at, refreshedAt: at, ok: true, models: catalog.length },
       };
       try {
         await repository.atomically(async (store) => {
           await store.putConnection(connection);
-          for (const entry of entries) await store.putModel(entry);
+          for (const entry of catalog) await store.putModel(entry);
           await events?.publish(
             context,
             "models.connection.changed",
@@ -303,7 +305,7 @@ export function setupCapabilitiesOf(options: {
       calls.queue(connection);
       const offered = Object.fromEntries(Object.entries(proposal).filter(([, ref]) => ref !== undefined));
       return {
-        connection: { id, name: connection.name, preset: preset.id, models: listed.length },
+        connection: { id, name: connection.name, preset: preset.id, models: catalog.length },
         greeting,
         proposal: offered,
       };
@@ -370,8 +372,10 @@ export function setupCapabilitiesOf(options: {
       );
 
     let listed: FoundModel[] = [];
+    let fetched = false;
     try {
       listed = await provider.listModels(AbortSignal.timeout(FIRST_ANSWER_MS));
+      fetched = true;
     } catch (error) {
       const failure = failureOf(error);
       if (!manualModel || failure.status === 401 || failure.status === 403) {
@@ -466,6 +470,7 @@ export function setupCapabilitiesOf(options: {
     }
 
     const at = now();
+    const catalog = completeCatalog(id, preset.id, entries);
     const keyRef = key ? await secrets.write(key) : undefined;
     const connection: ModelConnection = {
       id,
@@ -480,13 +485,13 @@ export function setupCapabilitiesOf(options: {
       createdAt: at,
       changedAt: at,
       changedBy: context.actor.id,
-      health: { at, ok: true, models: entries.length },
+      health: { at, ...(fetched && { refreshedAt: at }), ok: true, models: catalog.length },
     };
     const modelRef: ModelRef = { connection: id, model: targetModelId };
     try {
       await repository.atomically(async (store) => {
         await store.putConnection(connection);
-        for (const entry of entries) await store.putModel(entry);
+        for (const entry of catalog) await store.putModel(entry);
         await store.putDefault({ kind, model: modelRef, changedAt: at, changedBy: context.actor.id });
         const existingRole = await store.role(context.workspace, kind);
         const fallback =
@@ -527,7 +532,7 @@ export function setupCapabilitiesOf(options: {
     calls.queue(connection);
     return {
       kind,
-      connection: { id, name: connection.name, preset: preset.id, models: entries.length },
+      connection: { id, name: connection.name, preset: preset.id, models: catalog.length },
       model: modelRef,
       probe: {
         ok: true,

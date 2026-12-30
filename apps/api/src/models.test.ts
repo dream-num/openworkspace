@@ -102,21 +102,27 @@ test("OpenRouter setup and refresh find voice endpoints and offer the chat featu
   const setup = await capability("models.setup.connect", { preset: "openrouter", address: stub.url, key: KEY });
   assert.equal(setup.status, 200);
   const connection = setup.body.connection.id;
-  assert.equal(setup.body.connection.models, 5);
+  assert.equal(setup.body.connection.models, 18);
   const models = async () =>
     (await capability("models.model.list", { connection })).body as {
       model: string;
       enabled: boolean;
       capabilities: string[];
       contextLength?: number;
+      presetOnly?: boolean;
     }[];
-  assert.deepEqual(Object.fromEntries((await models()).map(({ model, capabilities }) => [model, capabilities])), {
-    "gpt-4.1": ["chat", "tools", "structured-output", "images-in"],
-    "deepseek/deepseek-v4.1-flash-1017": ["chat", "tools", "structured-output", "images-in", "reasoning"],
-    "google/gemini-3.8-flash-tts": ["speech"],
-    "google/chirp-3": ["transcription"],
-    "elevenlabs/scribe-v2-realtime": ["transcription", "streaming-transcription"],
-  });
+  assert.deepEqual(
+    Object.fromEntries(
+      (await models()).filter((entry) => !entry.presetOnly).map(({ model, capabilities }) => [model, capabilities]),
+    ),
+    {
+      "gpt-4.1": ["chat", "tools", "structured-output", "images-in"],
+      "deepseek/deepseek-v4.1-flash-1017": ["chat", "tools", "structured-output", "images-in", "reasoning"],
+      "google/gemini-3.8-flash-tts": ["speech"],
+      "google/chirp-3": ["transcription"],
+      "elevenlabs/scribe-v2-realtime": ["transcription", "streaming-transcription"],
+    },
+  );
   assert.equal((await models()).find((entry) => entry.model === "elevenlabs/scribe-v2-realtime")!.enabled, false);
   assert.equal(
     (await models()).find((entry) => entry.model === "google/gemini-3.8-flash-tts")!.contextLength,
@@ -133,7 +139,7 @@ test("OpenRouter setup and refresh find voice endpoints and offer the chat featu
     200,
   );
   const tested = (await capability("models.connection.test", { id: connection })).body;
-  assert.deepEqual([tested.ok, tested.models], [true, 5]);
+  assert.deepEqual([tested.ok, tested.models], [true, 18]);
   assert.equal((await models()).find((entry) => entry.model === "elevenlabs/scribe-v2-realtime")!.enabled, false);
   assert.deepEqual(
     (await models()).find((entry) => entry.model === "deepseek/deepseek-v4.1-flash-1017")!.capabilities,
@@ -190,7 +196,7 @@ test("one connection is added and tested, five defaults are chosen and proposed,
   assert.deepEqual([connection.keySet, connection.models, "keyRef" in connection], [true, 0, false]);
 
   const tested = (await capability("models.connection.test", { id: connection.id })).body;
-  assert.deepEqual([tested.ok, tested.models, tested.connection.health.ok], [true, 6, true]);
+  assert.deepEqual([tested.ok, tested.models, tested.connection.health.ok], [true, 12, true]);
   const models = (await capability("models.model.list")).body as { model: string; capabilities: string[] }[];
   assert.deepEqual(Object.fromEntries(models.map((model) => [model.model, model.capabilities])), {
     "gpt-4.1": ["chat", "tools", "structured-output", "images-in"],
@@ -199,6 +205,12 @@ test("one connection is added and tested, five defaults are chosen and proposed,
     "text-embedding-3-small": ["embedding"],
     "tts-1": ["speech"],
     "whisper-1": ["transcription"],
+    "whisper-large-v3": ["transcription"],
+    "whisper-large-v3-turbo": ["transcription"],
+    "FunAudioLLM/SenseVoiceSmall": ["transcription"],
+    "gpt-4o-mini-tts": ["speech"],
+    "tts-1-hd": ["speech"],
+    kokoro: ["speech"],
   });
   // An administrator corrects the catalog: the mini model reads no images here, and the next test keeps that.
   await capability("models.model.update", {

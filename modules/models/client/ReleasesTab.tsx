@@ -4,6 +4,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   AiReleaseRecord,
@@ -15,6 +16,7 @@ import type {
 } from "@open-workspace/core/process-ops";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { modelOptions } from "./model-text";
 
 interface DeptSummary {
   id: string;
@@ -477,14 +479,12 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
             </label>
             <label className="md-field">
               <span>{t("models.releases.roleOverride")}</span>
-              <SelectControl value={relChatModelKey} onChange={(e) => setRelChatModelKey(e.target.value)}>
-                <option value="">{t("models.releases.keepCurrent")}</option>
-                {models.map((m) => (
-                  <option key={`${m.connection}/${m.model}`} value={`${m.connection}/${m.model}`}>
-                    {m.connectionName} / {m.name}
-                  </option>
-                ))}
-              </SelectControl>
+              <SearchableSelect
+                label={t("models.releases.roleOverride")}
+                value={relChatModelKey}
+                options={[{ value: "", label: t("models.releases.keepCurrent") }, ...modelOptions(models)]}
+                onChange={setRelChatModelKey}
+              />
             </label>
           </div>
           <div className="md-fields">

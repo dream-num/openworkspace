@@ -2,6 +2,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useState } from "react";
 import { Conversation } from "./Conversation";
@@ -133,16 +134,25 @@ function Settings() {
         <h3>{t("copilot.keys.enterprise")}</h3>
         {choice?.allowed && choice.choices.length ? (
           <div className="cp-field">
-            <SelectControl
-              aria-label={t("copilot.keys.enterprise")}
+            <SearchableSelect
+              label={t("copilot.keys.enterprise")}
               disabled={busy}
               value={String(
                 choice.choices.findIndex(
                   (item) => item.connection === choice.model?.connection && item.model === choice.model.model,
                 ),
               )}
-              onChange={(event) => {
-                const item = choice.choices[Number(event.target.value)];
+              options={[
+                { value: "-1", label: t("copilot.keys.default") },
+                ...choice.choices.map((item, index) => ({
+                  value: String(index),
+                  label: item.name,
+                  detail: item.model !== item.name ? item.model : undefined,
+                  source: { id: item.connection, name: item.connectionName },
+                })),
+              ]}
+              onChange={(value) => {
+                const item = choice.choices[Number(value)];
                 void run(async () =>
                   setChoice(
                     await callCapability<Choice>("models.personal.set", {
@@ -152,14 +162,7 @@ function Settings() {
                   ),
                 );
               }}
-            >
-              <option value="-1">{t("copilot.keys.default")}</option>
-              {choice.choices.map((item, i) => (
-                <option key={i} value={i}>
-                  {item.connectionName} · {item.name}
-                </option>
-              ))}
-            </SelectControl>
+            />
           </div>
         ) : (
           <p className="cp-intro">{t("copilot.keys.default")}</p>
@@ -227,13 +230,13 @@ function Settings() {
               {models && models.length > 0 && (
                 <label className="cp-field">
                   {t("copilot.keys.choose")}
-                  <SelectControl value={model} disabled={busy} onChange={(event) => setModel(event.target.value)}>
-                    {models.map((id) => (
-                      <option key={id} value={id}>
-                        {id}
-                      </option>
-                    ))}
-                  </SelectControl>
+                  <SearchableSelect
+                    label={t("copilot.keys.choose")}
+                    value={model}
+                    disabled={busy}
+                    options={models.map((id) => ({ value: id, label: id }))}
+                    onChange={setModel}
+                  />
                 </label>
               )}
               {models?.length === 0 && (
