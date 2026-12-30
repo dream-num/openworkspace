@@ -308,6 +308,64 @@ pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
         .bg(paint.surface)
         .border_color(paint.line())
 }
+/// Validation belongs to the control. It must not change the height of the form.
+pub fn validated_input(
+    state: &Entity<InputState>,
+    control: Input,
+    error: Option<SharedString>,
+    cx: &App,
+) -> AnyElement {
+    ValidatedInput {
+        focus: state.read(cx).focus_handle(cx),
+        control,
+        error,
+    }
+    .into_any_element()
+}
+
+#[derive(IntoElement)]
+struct ValidatedInput {
+    focus: FocusHandle,
+    control: Input,
+    error: Option<SharedString>,
+}
+
+impl RenderOnce for ValidatedInput {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let field = div().relative();
+        let Some(message) = self.error else {
+            return field.child(self.control);
+        };
+        let paint = cx.paint();
+        let field = field.child(self.control.border_color(paint.error));
+        if !self.focus.is_focused(window) {
+            return field.tip(message);
+        }
+        let note = div()
+            .w(px(252.))
+            .px(px(12.))
+            .py(px(8.))
+            .rounded(px(8.))
+            .shadow_md()
+            .border_1()
+            .border_color(paint.error)
+            .bg(paint.raised())
+            .text_color(paint.on_surface)
+            .text_size(px(13.))
+            .line_height(px(18.))
+            .child(message);
+        let popup = gpui::anchored()
+            .anchor(gpui::Anchor::BottomCenter)
+            .offset(gpui::point(px(0.), px(-6.)))
+            .snap_to_window_with_margin(px(8.))
+            .child(note);
+        field.child(
+            gpui::deferred(div().absolute().top_0().left(relative(0.5)).child(popup))
+                .with_priority(usize::MAX / 4),
+        )
+    }
+}
+
 pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
     let paint = cx.paint();
     let field = Styled::h(bare_input(state, cx), px(28.));
