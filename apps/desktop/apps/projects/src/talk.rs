@@ -18,10 +18,12 @@ use ows_ui::{
     look::over,
     open,
     parts::{Pressed, column, icon_button, quiet, row, small_input, symbol, waiting},
+    people::Collaborators,
+    who::Card,
 };
 
 use crate::{
-    bits::{face_of, line, place, small, soft_card, when, whose},
+    bits::{line, place, small, soft_card, when, whose},
     goal::{Goal, Record, me},
     groups::fresh,
     overview::side_head,
@@ -206,11 +208,18 @@ impl Render for Talk {
                 .into_any_element();
         };
         let to = Route::of(["chat", "c", room.id.as_str()]);
-        let faces = room.people.iter().take(4).enumerate().map(|(at, one)| {
-            let who = (one.id.as_str(), one.name.as_str());
-            let face = face_of(("face", at), who, one.picture.clone(), 24., cx);
-            div().when(at > 0, |face| face.ms(px(-6.))).child(face)
-        });
+        let people = room
+            .people
+            .iter()
+            .map(|one| Card::person(&one.id, &one.name).picture(one.picture.clone()))
+            .collect();
+        let faces = Collaborators::with_list(
+            "project-chat-people",
+            people,
+            cx.text("projects.links.team"),
+            false,
+            cx,
+        );
         let name = row()
             .id("open-chat")
             .role(gpui::Role::Link)
@@ -228,11 +237,7 @@ impl Render for Talk {
             .child(symbol("chevron_right").size(px(16.)).flex_none())
             .on_click(move |_, window, cx| open(to.clone(), window, cx))
             .named("open-chat");
-        let title = row()
-            .justify_between()
-            .gap(px(8.))
-            .child(name)
-            .child(row().flex_none().children(faces.collect::<Vec<_>>()));
+        let title = row().justify_between().gap(px(8.)).child(name).child(faces);
         let mine = me(cx);
         let body = match &self.messages {
             Loaded::Waiting => div().h(px(3.)).child(waiting(cx)),

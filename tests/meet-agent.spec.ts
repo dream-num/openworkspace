@@ -117,6 +117,11 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     await expect(tile).toHaveCount(1, { timeout: 30_000 });
     await expect(tile.locator(".mc-name")).toHaveText(agent.label);
     await expect(tile.locator(".mh-mark")).toHaveText("AI");
+    const owner = page.locator('.mc-tile[data-participant="Ada Lovelace"] img.m-avatar');
+    await expect(tile.getByTestId("agent-tile-owner-avatar").locator("img")).toHaveAttribute(
+      "src",
+      (await owner.getAttribute("src"))!,
+    );
     await expect(tile.locator("video")).toHaveCount(0);
     // A worker holds it: until then it is reconnecting, then ready (AGH-104).
     await expect(tile.getByRole("status")).toHaveText("Ready", { timeout: 30_000 });

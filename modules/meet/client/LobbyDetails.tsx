@@ -24,7 +24,7 @@ export function LobbyPeople({ meeting }: { meeting: MeetingView }) {
   const list = new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
   return (
     <div className="mg-people">
-      <div className="mg-avatars" aria-hidden="true">
+      <div className="mg-avatars">
         {lobby.people.map((person) => (
           <Avatar key={person.id} {...person} size={30} />
         ))}

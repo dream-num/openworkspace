@@ -77,6 +77,7 @@
     "./people/PeoplePicker": "./src/people/PeoplePicker.tsx",
     "./people/RecipientPicker": "./src/people/RecipientPicker.tsx",
     "./people/PersonCard": "./src/people/PersonCard.tsx",
+    "./people/Collaborators": "./src/people/Collaborators.tsx",
     "./people/GroupCard": "./src/people/GroupCard.tsx",
     "./server": "./src/server.ts",
     "./sha256": "./src/sha256.ts",

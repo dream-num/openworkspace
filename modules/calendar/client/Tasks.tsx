@@ -5,6 +5,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
+import { Collaborators } from "@open-workspace/client-core/people/Collaborators";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useTaskProjectPicker } from "@open-workspace/client-core/project-communication";
 import { composing } from "@open-workspace/client-core/text";
@@ -735,11 +736,12 @@ export function TodoChips({
         </span>
       )}
       {todo.related.length > 0 && (
-        <span className="cal-faces" aria-label={t("calendar.tasks.relatedCount", { count: todo.related.length })}>
-          {todo.related.slice(0, 3).map((person) => (
-            <PersonChip key={person.id} id={person.id} name={person.name} size={20} avatarOnly />
-          ))}
-        </span>
+        <Collaborators
+          people={todo.related}
+          label={t("calendar.tasks.relatedCount", { count: todo.related.length })}
+          title={t("calendar.tasks.related")}
+          size={20}
+        />
       )}
     </span>
   );
@@ -1050,7 +1052,13 @@ function ListCard({
         }}
         onDrop={reorderable ? drop(index) : undefined}
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest("button, input, textarea, a, .cal-task-menu-wrap")) return;
+          const target = event.target as HTMLElement;
+          // A roster opens in a portal, but its clicks still bubble through the task.
+          if (
+            !event.currentTarget.contains(target) ||
+            target.closest("button, input, textarea, a, .cal-task-menu-wrap, .ow-collaborators")
+          )
+            return;
           if (!expandedId && !step && todo.access !== "read" && todo.state !== "pending") setExpandedId(todo.id);
         }}
       >

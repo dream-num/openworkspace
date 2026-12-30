@@ -49,6 +49,7 @@ import type {
   PresentationEffectiveRights,
   PresentationViewState,
 } from "@open-workspace/core/call-presentation";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 import { useLayoutEffect, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { HostingAgent } from "./AgentTile";
 import { MEET_EVENTS } from "./common";
@@ -539,7 +540,7 @@ export function PresentationStage({
   const fileName = presenting.file.name;
   const userId = account?.principal?.user.id ?? "";
   const userName = account?.principal?.user.name ?? "";
-  const userPicture = account?.principal?.user.picture;
+  const userPicture = memberPicture(userId, account?.principal?.user.picture, account?.defaultAvatarStyle);
   const latestViewRef = useRef<PresentationViewState | undefined>(presenting.view);
   useLayoutEffect(() => {
     latestViewRef.current = presenting.view;

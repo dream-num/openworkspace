@@ -72,8 +72,7 @@ export interface CallRestrictionNotice {
   byAgent?: { id: string; name: string; of: string; ofName: string; delegation?: string };
 }
 
-/** Reserved participant ids for meeting invitations. These principals have no workspace session or directory entry. */
-export const meetingGuestPrefix = "meet-visitor:";
+export { meetingGuestPrefix } from "@open-workspace/core/call";
 
 export interface Calls {
   snapshot?(context: ExecutionContext, call: string): Promise<Omit<CallSnapshot, "producers">>;

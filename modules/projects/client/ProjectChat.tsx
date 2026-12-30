@@ -3,6 +3,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { formatWhen } from "@open-workspace/client-core/model";
+import { Collaborators } from "@open-workspace/client-core/people/Collaborators";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowUp, ChevronRight, MessagesSquare } from "@open-workspace/client-core/ui/icons";
@@ -141,11 +142,7 @@ export function ProjectChat({
             <ChevronRight size={16} />
           </a>
         </h2>
-        <span className="po-chat-people">
-          {room.space.people.slice(0, 4).map((person) => (
-            <PersonChip key={person.id} id={person.id} name={person.name} picture={person.picture} avatarOnly defer />
-          ))}
-        </span>
+        <Collaborators people={room.space.people} label={t("projects.links.team")} size={24} defer />
       </div>
       {!messages ? (
         messages === null ? (

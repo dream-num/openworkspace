@@ -141,7 +141,9 @@ Set a step's state here when it is merged (`planned`, `in progress`, `done`), an
 - A menu entry is Available, Disabled with the reason, or Absent, by `docs/ui/README.md`
 - The server runs no code a client sends
 
-In a live native editor the header identifies the other people currently connected to this file. One person in several tabs appears once. Closing the last connection removes that person. The list comes from the SDK room and clears offline.
+In a live native editor the header identifies the other people currently connected to this file. One person in several tabs appears once. Closing the last connection removes that person. The list comes from the SDK room and clears offline. The web and desktop headers and their rosters use the picture from that room and apply the organization's default avatar style when no picture is set.
+
+Hover, focus or press a picture to inspect that collaborator. When at least two others are present, use the arrow or the extra count to see everyone. The header keeps the order of people who stay connected. **Share** still controls access to the file.
 
 ## Built-in Office templates
 

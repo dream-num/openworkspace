@@ -1,8 +1,7 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
+import { AgentAvatar, useAgentAvatarModel } from "@open-workspace/client-core/AgentAvatar";
 import { appById } from "@open-workspace/client-core/apps";
 import { showAttentionInline } from "@open-workspace/client-core/attention";
-import { useBrand } from "@open-workspace/client-core/brand";
 import { callCapability, capabilityAvailability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -318,21 +317,14 @@ export function AgentFaceOf({
 
 /** Circular owner/organization avatar badge overlaid on the corner of Meet's large 64px/96px stage tile face (AGV1). */
 function StageOwnerBadge({ person, phone }: { person: ParticipantView; phone: boolean }) {
-  const brand = useBrand();
-  const session = useSession();
-  const agent = person.agent;
-  if (!agent) return null;
-  const isOrg = Boolean(agent.organizationAgent);
-  const ownerState = agent.ownerState ?? "active";
-  const erased = !isOrg && ownerState === "erased";
-  const departed = !isOrg && (ownerState === "departed" || erased);
-  const ownerName = isOrg
-    ? brand?.name?.trim() || session?.principal?.workspace?.name?.trim() || undefined
-    : erased
-      ? undefined
-      : agent.forName?.trim() || undefined;
-  const ownerImage = isOrg ? brand?.mark?.url || undefined : erased ? undefined : agent.ownerPicture || undefined;
-  const initial = ownerName ? ([...ownerName][0] ?? "?").toUpperCase() : "?";
+  const { ownerKind, ownerState, ownerImage, ownerName, ownerInitial, departed, erased } = useAgentAvatarModel({
+    agentId: person.user.id,
+    agentName: person.user.name,
+    face: person.agent?.face,
+    owner: ownerBadgeOf(person),
+  });
+  if (!ownerKind) return null;
+  const isOrg = ownerKind === "organization";
   const badgeSize = phone ? 22 : 28;
   const classes = ["mc-agent-owner-badge", isOrg ? "mc-agent-owner-org" : "", departed ? "mc-agent-owner-departed" : ""]
     .filter(Boolean)
@@ -342,7 +334,7 @@ function StageOwnerBadge({ person, phone }: { person: ParticipantView; phone: bo
       className={classes}
       style={{ width: badgeSize, height: badgeSize, fontSize: Math.max(10, Math.round(badgeSize * 0.44)) }}
       data-testid="agent-tile-owner-avatar"
-      data-owner-kind={isOrg ? "organization" : "person"}
+      data-owner-kind={ownerKind}
       data-owner-state={ownerState}
       aria-hidden="true"
     >
@@ -353,7 +345,7 @@ function StageOwnerBadge({ person, phone }: { person: ParticipantView; phone: bo
       ) : isOrg && !ownerName ? (
         <Building size={Math.max(12, Math.round(badgeSize * 0.54))} />
       ) : (
-        initial
+        ownerInitial
       )}
     </span>
   );

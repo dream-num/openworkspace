@@ -1,0 +1,142 @@
+.ow-collaborators,
+.ow-faces {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.ow-collaborators {
+  gap: 9px;
+}
+.ow-faces {
+  isolation: isolate;
+  --spread: 5px;
+}
+.ow-faces:dir(rtl) {
+  --spread: -5px;
+}
+.ow-faces > .pc-face {
+  position: relative;
+  border-radius: var(--ow-radius-pill);
+}
+.ow-faces > .pc-face > .pc-trigger > .pp-avatar {
+  box-shadow: 0 0 0 2px var(--ow-color-surface);
+}
+.ow-faces > .pc-face:is(:hover, :focus-within, :has(.pc-popup)) {
+  z-index: 1;
+}
+.ow-faces > .pc-face > .pc-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) > .pp-avatar {
+  box-shadow:
+    0 0 0 2px var(--ow-color-surface),
+    0 0 0 3px var(--ow-color-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ow-faces > .pc-face + .pc-face {
+    margin-inline-start: -5px;
+  }
+}
+/* Move only the artwork. The hit targets and adjacent toolbar controls stay put. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ow-faces > .pc-face > .pc-trigger > .pp-avatar {
+    pointer-events: none;
+    transition: translate 150ms var(--ow-motion-easing);
+    translate: var(--face-x, 0) var(--face-y, 0);
+  }
+  .ow-faces:is(:hover, :focus-within) > .pc-face:first-child:not(:only-child) {
+    --face-x: calc(-1 * var(--spread));
+  }
+  .ow-faces:is(:hover, :focus-within) > .pc-face:last-child:not(:only-child) {
+    --face-x: var(--spread);
+  }
+  .ow-faces > .pc-face > .pc-trigger:hover {
+    --face-y: -2px;
+  }
+}
+.ow-collaborators .ow-roster-button,
+.ow-roster-heading button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: max(24px, var(--face-size, 32px));
+  height: max(24px, var(--face-size, 32px));
+  border: 0;
+  border-radius: var(--ow-radius-pill);
+  background: transparent;
+  color: var(--ow-color-on-surface-variant);
+  padding: 0 4px;
+  cursor: pointer;
+}
+.ow-collaborators .ow-roster-button:has(bdi) {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/1 var(--ow-font-family-body);
+  padding-inline: 6px;
+}
+.ow-collaborators .ow-roster-button:is(:hover, [aria-expanded="true"]),
+.ow-roster-heading button:hover {
+  box-shadow: inset 0 0 0 24px var(--ow-color-state-hover);
+}
+.ow-ui-popover.ow-roster {
+  box-sizing: border-box;
+  padding: 0 6px 6px;
+  width: min(304px, calc(100vw - 20px));
+  border-radius: var(--ow-radius-16);
+}
+.ow-roster-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 10px 4px;
+  font-size: var(--ow-font-size-14);
+  border-bottom: 1px solid var(--ow-color-outline-variant);
+}
+.ow-roster-heading strong {
+  font-weight: var(--ow-font-weight-medium);
+}
+.ow-roster-heading span {
+  border-radius: var(--ow-radius-pill);
+  padding: 2px 7px;
+  background: var(--ow-color-surface-container);
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
+  font-variant-numeric: tabular-nums;
+}
+.ow-roster-heading button {
+  margin-inline-start: auto;
+}
+.ow-roster > ul {
+  list-style: none;
+  padding: 4px 0 0;
+  margin: 0;
+  overflow-y: auto;
+  max-height: min(312px, 55dvh);
+  overscroll-behavior: contain;
+}
+.ow-roster > ul > li {
+  display: flex;
+}
+.ow-roster > ul > li > .pc-chip,
+.ow-roster > ul > li > .pc-chip > .pc-trigger {
+  width: 100%;
+}
+.ow-roster > ul > li > .pc-chip > .pc-trigger {
+  box-sizing: border-box;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 10px;
+  border-radius: var(--ow-radius-12);
+  font-size: var(--ow-font-size-14);
+}
+.ow-roster > ul > li > .pc-chip > .pc-trigger[aria-expanded="true"] {
+  background: var(--ow-color-state-hover);
+}
+@media (pointer: coarse) {
+  .ow-faces > .pc-face > .pc-trigger,
+  .ow-collaborators .ow-roster-button {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+}

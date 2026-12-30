@@ -31,10 +31,9 @@ use ows_calls::{
 };
 use ows_ui::{
     Loaded, Named, Paints, Sides, Words,
-    parts::{
-        Worded, avatar, button, column, failed, row, small_button, symbol, toast_note, waiting,
-    },
-    people::agent,
+    parts::{Worded, button, column, failed, row, small_button, symbol, toast_note, waiting},
+    people::{Collaborators, agent},
+    who::Card,
 };
 use std::{sync::Arc, time::Duration};
 
@@ -382,7 +381,7 @@ impl Lobby {
             started,
         } = self.room.read(cx).there()?;
         let first = &people[..people.len().min(3)];
-        let names = first.iter().map(|it| it.0.clone()).collect::<Vec<_>>();
+        let names = first.iter().map(|it| it.name.clone()).collect::<Vec<_>>();
         let names = names.join(&cx.text("meet.lobby.between"));
         let more = total.saturating_sub(first.len());
         let text = if first.is_empty() && !started {
@@ -400,10 +399,12 @@ impl Lobby {
         };
         let faces = first
             .iter()
-            .map(|it| avatar(it.0.clone(), it.1.clone(), 32.));
+            .map(|it| Card::person(&it.id, it.name.to_string()).picture(it.picture.clone()));
         let there = row()
             .gap(px(12.))
-            .children((!first.is_empty()).then(|| row().flex_none().gap(px(4.)).children(faces)))
+            .children(
+                (!first.is_empty()).then(|| Collaborators::new("lobby-faces", faces, 30., false)),
+            )
             .child(
                 div()
                     .min_w_0()

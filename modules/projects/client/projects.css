@@ -92,7 +92,7 @@
   margin-block-end: 24px;
   gap: 6px;
 }
-.prj-main button:not(:where(.primary, .pt-native *, .pc-popup *, .dg-share-pill > button)) {
+.prj-main button:not(:where(.primary, .pt-native *, .pc-popup *, .dg-share-pill > button, .ow-roster-button)) {
   border: 0;
   border-radius: var(--ow-radius-pill);
   color: var(--ow-color-primary);
@@ -104,7 +104,7 @@
 }
 .prj-main
   button:where(:enabled:hover):not(
-    :where(.pt-native *, .pc-popup *, .dg-share-pill > button, .primary, .psect-primary)
+    :where(.pt-native *, .pc-popup *, .dg-share-pill > button, .ow-roster-button, .primary, .psect-primary)
   ),
 .prj-actions button[aria-pressed="true"],
 a.prj-row:hover {
@@ -489,7 +489,7 @@ a.prj-row:hover {
     justify-content: center;
     padding: 0;
   }
-  .dg-hero-actions .dg-share-pill span,
+  .dg-hero-actions .dg-share-pill > button > span,
   .prj-main .prj-project-symbol {
     display: none;
   }
@@ -1082,13 +1082,9 @@ a.prj-row:hover {
   min-width: 0;
 }
 .po-chat h2 a,
-.po-chat-people,
 .po-chat form {
   display: flex;
   align-items: center;
-}
-.po-chat-people > * + * {
-  margin-inline-start: -6px;
 }
 .po-chat h2 svg {
   flex: none;
@@ -1263,7 +1259,7 @@ a.prj-row:hover {
   display: block;
   flex: none;
 }
-.prj-main .dg-hero:has(.prj-progress-host) .dg-share-pill button > span:last-child {
+.prj-main .dg-hero:has(.prj-progress-host) .dg-share-pill > button > span:last-child {
   display: none;
 }
 @media (min-width: 960px) {
@@ -1278,8 +1274,7 @@ a.prj-row:hover {
   .prj-main .dg-hero-main {
     max-width: 26vw;
   }
-  .prj-main .dg-hero-title-row > .dg-badge,
-  .prj-main .dg-avatar-stack {
+  .prj-main .dg-hero-title-row > .dg-badge {
     display: none;
   }
   .prj-tab-strip {
@@ -1291,7 +1286,6 @@ a.prj-row:hover {
   }
 }
 @media (max-width: 1199px) {
-  .dg-hero:has(.prj-progress-host) .dg-avatar-stack,
   .prj-progress-host .pt-meter {
     display: none;
   }

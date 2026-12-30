@@ -15,6 +15,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, Modal, Popover, ProductIcon, useOfferedApp } from "@open-workspace/client-core/shell";
 import {
@@ -92,6 +93,7 @@ import { createPortal } from "react-dom";
 import { AfterMeetingControls, MinutesPosts } from "./AfterMeeting";
 import { AgendaPanel, AgendaPill, useCallAgenda } from "./AgendaPanel";
 import {
+  AgentFaceOf,
   AgentHostActBanner,
   AgentMark,
   AgentPerson,
@@ -1235,11 +1237,15 @@ function ScopedRoom({
       ...people.map((person) => {
         const mine = person.id === snapshot.you.participant;
         const track = mine ? own.tracks.camera : cameraOf(person.id)?.track;
-        const user = person.kind === "agent" ? undefined : person.user;
         return {
           key: person.id,
           name: person.user.name,
-          user,
+          avatar:
+            person.kind === "agent" ? (
+              <AgentFaceOf person={person} size={40} still />
+            ) : (
+              <Avatar {...person.user} size={48} floating />
+            ),
           ...(track ? { track } : {}),
           ...(mine ? { mirror: true } : {}),
           speaking: speaks(person.id),
@@ -1311,7 +1317,7 @@ function ScopedRoom({
         <span className="mc-name">
           {person.user.name}
           {person.role === "guest" && ` · ${t("meet.role.guest")}`}
-          {mine ? ` · ${t("meet.call.you")}` : person.role === "guest" ? ` · ${t("meet.role.guest")}` : ""}
+          {mine && ` · ${t("meet.call.you")}`}
         </span>
         {person.hand && (
           <span className="mc-hand" aria-label={t("meet.call.handRaised")}>
@@ -1880,7 +1886,11 @@ function ScopedRoom({
                 ? t("meet.people.ringing")
                 : meeting?.title || meeting?.code || snapshot.call.title || t("meet.call.title")
             }
-            tiles={ringing ? [{ key: ringing.id, name: ringing.name, user: ringing }] : floatingTiles()}
+            tiles={
+              ringing
+                ? [{ key: ringing.id, name: ringing.name, avatar: <PersonChip {...ringing} size={48} avatarOnly /> }]
+                : floatingTiles()
+            }
             caption={(() => {
               if (!captions.on) return undefined;
               const last = captions.captions.at(-1);
@@ -2908,7 +2918,7 @@ function People({
           <ul>
             {waiting.map((entry) => (
               <li key={entry.id} className="mp-person">
-                <Avatar name={entry.user.name} picture={entry.user.picture} size={32} />
+                <Avatar {...entry.user} size={32} />
                 <span>{entry.user.name}</span>
                 <button
                   type="button"
@@ -3064,7 +3074,7 @@ function People({
           <ul>
             {invited.map((entry) => (
               <li key={entry.invitee.id} className="mp-person">
-                <Avatar id={entry.invitee.id} name={entry.invitee.name} size={32} />
+                <PersonChip {...entry.invitee} size={32} avatarOnly />
                 <span>
                   {entry.invitee.name}
                   <small>{t("meet.people.ringing")}</small>

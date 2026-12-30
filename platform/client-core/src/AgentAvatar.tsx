@@ -28,36 +28,25 @@ export interface AgentAvatarProps {
   className?: string;
 }
 
-export function AgentAvatar({
-  agentId,
-  agentName,
-  face,
-  state,
-  still,
-  size = 32,
-  owner,
-  composite,
-  className,
-}: AgentAvatarProps) {
-  const t = useT();
+/** Custom layouts such as a meeting stage use the same owner identity as the compact avatar. */
+export function useAgentAvatarModel(props: AgentAvatarProps) {
   const brand = useBrand();
   const session = useSession();
   const avatarStyle = useDefaultAvatarStyle();
-  const Face = appById("copilot")?.AgentFace;
-
-  const sessionOrgName = session?.principal?.workspace?.name;
-  const model = resolveAgentAvatarModel({
-    agentId,
-    agentName,
-    face,
-    size,
-    still,
-    owner,
+  return resolveAgentAvatarModel({
+    ...props,
+    size: props.size ?? 32,
     brandMarkUrl: brand?.mark?.url,
-    organizationName: brand?.name ?? sessionOrgName,
+    organizationName: brand?.name ?? session?.principal?.workspace?.name,
     avatarStyle,
-    composite,
   });
+}
+
+export function AgentAvatar(props: AgentAvatarProps) {
+  const { agentId, agentName, state, size = 32, className } = props;
+  const t = useT();
+  const model = useAgentAvatarModel(props);
+  const Face = appById("copilot")?.AgentFace;
 
   const label =
     model.ownerKind === "organization"

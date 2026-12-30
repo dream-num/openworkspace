@@ -7,6 +7,7 @@ import "@univerjs/ui/facade";
 import { behindClient } from "@open-workspace/client-core/server";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import { routes } from "@open-workspace/core/api";
+import type { User } from "@open-workspace/core/api";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import type { PresentableKind } from "@open-workspace/core/call-presentation";
 import { officeReviewCapabilities } from "@open-workspace/core/office-review";
@@ -655,6 +656,8 @@ export function collaborationState(
   return {
     people(listener) {
       const members = injector.get(MemberService);
+      // A reconnect or a second tab must not move a portrait under the pointer.
+      const people = new Map<string, User>();
       const room = controller
         .getCollabEntity$(unitId)
         .pipe(
@@ -672,11 +675,17 @@ export function collaborationState(
         )
         .subscribe((present) => {
           // The SDK identifies connections separately. Two tabs from one person have a single portrait in the header.
-          const people = new Map<string, { id: string; name: string }>();
+          const seen = new Set<string>();
           for (const member of present?.values() ?? []) {
-            if (member.userID && member.userID !== self && member.name)
-              people.set(member.userID, { id: member.userID, name: member.name });
+            if (!member.userID || member.userID === self || !member.name) continue;
+            people.set(member.userID, {
+              id: member.userID,
+              name: member.name,
+              picture: member.avatar || (seen.has(member.userID) ? people.get(member.userID)?.picture : undefined),
+            });
+            seen.add(member.userID);
           }
+          for (const id of people.keys()) if (!seen.has(id)) people.delete(id);
           listener([...people.values()]);
         });
       return () => room.unsubscribe();
