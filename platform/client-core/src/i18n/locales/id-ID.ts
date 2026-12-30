@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "Simpan tanggapan atas saran penginstalan aplikasi desktop",
+  "workspace.capability.identity.desktop.offer.get": "Periksa apakah aplikasi desktop perlu disarankan",
   "workspace.capability.identity.desktop.report": "Kirim laporan aplikasi desktop",
   "workspace.desktop.for.linux.archive": "Linux (arsip)",
   "workspace.desktop.for.linux.deb": "Debian atau Ubuntu",

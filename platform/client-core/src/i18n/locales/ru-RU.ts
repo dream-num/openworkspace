@@ -1,4 +1,7 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer":
+    "Сохранить ответ на предложение установить настольное приложение",
+  "workspace.capability.identity.desktop.offer.get": "Проверить, нужно ли предложить настольное приложение",
   "workspace.capability.identity.desktop.report": "Отправить отчёт приложения для компьютера",
   "workspace.desktop.for.linux.archive": "Linux (архив)",
   "workspace.desktop.for.linux.deb": "Debian или Ubuntu",

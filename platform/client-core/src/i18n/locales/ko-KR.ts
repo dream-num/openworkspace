@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "데스크톱 앱 설치 안내에 대한 응답 기록",
+  "workspace.capability.identity.desktop.offer.get": "데스크톱 앱 설치를 제안할지 확인",
   "workspace.capability.identity.desktop.report": "데스크톱 앱 보고서 보내기",
   "workspace.desktop.for.linux.archive": "Linux(압축 파일)",
   "workspace.desktop.for.linux.deb": "Debian 또는 Ubuntu",

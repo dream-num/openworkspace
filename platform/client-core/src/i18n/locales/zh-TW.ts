@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "記錄桌面應用程式安裝提示的回覆",
+  "workspace.capability.identity.desktop.offer.get": "查看是否提示安裝桌面應用程式",
   "workspace.capability.identity.desktop.report": "傳送電腦版應用程式報告",
   "workspace.desktop.for.linux.archive": "Linux（壓縮檔）",
   "workspace.desktop.for.linux.deb": "Debian 或 Ubuntu",

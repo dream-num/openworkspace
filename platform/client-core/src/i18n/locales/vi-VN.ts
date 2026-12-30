@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "Lưu phản hồi về lời nhắc cài đặt ứng dụng máy tính",
+  "workspace.capability.identity.desktop.offer.get": "Kiểm tra xem có nên đề xuất ứng dụng máy tính hay không",
   "workspace.capability.identity.desktop.report": "Gửi báo cáo của ứng dụng máy tính",
   "workspace.desktop.for.linux.archive": "Linux (tệp nén)",
   "workspace.desktop.for.linux.deb": "Debian hoặc Ubuntu",

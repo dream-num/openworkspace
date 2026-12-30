@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "ثبت پاسخ به پیشنهاد نصب برنامهٔ دسکتاپ",
+  "workspace.capability.identity.desktop.offer.get": "بررسی اینکه آیا نصب برنامهٔ دسکتاپ پیشنهاد شود",
   "workspace.capability.identity.desktop.report": "ارسال گزارش برنامهٔ دسکتاپ",
   "workspace.desktop.for.linux.archive": "Linux (فایل فشرده)",
   "workspace.desktop.for.linux.deb": "Debian یا Ubuntu",

@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "デスクトップ アプリのインストール案内への回答を記録",
+  "workspace.capability.identity.desktop.offer.get": "デスクトップ アプリのインストールを案内するかどうかを確認",
   "workspace.capability.identity.desktop.report": "デスクトップ アプリのレポートを送信",
   "workspace.desktop.for.linux.archive": "Linux（アーカイブ）",
   "workspace.desktop.for.linux.deb": "Debian または Ubuntu",

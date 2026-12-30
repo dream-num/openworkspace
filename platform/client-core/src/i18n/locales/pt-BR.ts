@@ -1,4 +1,7 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer":
+    "Registrar a resposta à sugestão de instalar o app para computador",
+  "workspace.capability.identity.desktop.offer.get": "Verificar se o app para computador deve ser sugerido",
   "workspace.capability.identity.desktop.report": "Enviar relatório do app para computador",
   "workspace.desktop.for.linux.archive": "Linux (arquivo compactado)",
   "workspace.desktop.for.linux.deb": "Debian ou Ubuntu",

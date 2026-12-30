@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer": "Uložiť odpoveď na návrh inštalácie počítačovej aplikácie",
+  "workspace.capability.identity.desktop.offer.get": "Skontrolovať, či navrhnúť inštaláciu počítačovej aplikácie",
   "workspace.capability.identity.desktop.report": "Odoslať hlásenie aplikácie pre počítač",
   "workspace.desktop.for.linux.archive": "Linux (archív)",
   "workspace.desktop.for.linux.deb": "Debian alebo Ubuntu",

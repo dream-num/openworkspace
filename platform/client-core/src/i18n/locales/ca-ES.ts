@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.identity.desktop.offer.answer":
+    "Desa la resposta al suggeriment d’instal·lar l’aplicació d’escriptori",
+  "workspace.capability.identity.desktop.offer.get":
+    "Comprova si cal suggerir la instal·lació de l’aplicació d’escriptori",
   "workspace.capability.identity.desktop.report": "Envia l’informe de l’aplicació d’escriptori",
   "workspace.desktop.for.linux.archive": "Linux (arxiu comprimit)",
   "workspace.desktop.for.linux.deb": "Debian o Ubuntu",
