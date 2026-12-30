@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
-import { desktopPublicKey, developerId } from "./desktop-signing.ts";
+import { desktopPublicKey, developerId, notaryOptions } from "./desktop-signing.ts";
 import { publicOf } from "./release-signing.ts";
 
 test("a desktop release requires the update private key and Apple notarization together", () => {
@@ -11,11 +11,30 @@ test("a desktop release requires the update private key and Apple notarization t
   assert.equal(desktopPublicKey(signing, pinned, true), pinned);
   assert.equal(desktopPublicKey(signing, undefined, true), pinned);
   assert.throws(() => desktopPublicKey("", pinned, true), /Missing desktop/);
-  assert.throws(() => desktopPublicKey(signing, pinned, false), /notary/);
+  assert.throws(() => desktopPublicKey(signing, pinned, false), /notarization/);
   assert.throws(() => desktopPublicKey(signing, "different", true), /mismatch/);
   assert.throws(() => desktopPublicKey(publicKey.export({ type: "spki", format: "pem" }), pinned, true));
   const other = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey;
   assert.throws(() => desktopPublicKey(other.export({ type: "pkcs8", format: "pem" }), undefined, true), /Ed25519/);
+});
+
+test("notarization uses the temporary profile without passing the Apple ID password to packaging", () => {
+  assert.equal(notaryOptions({}), undefined);
+  assert.deepEqual(notaryOptions({ OWS_NOTARY_KEYCHAIN: "/tmp/signing", APPLE_PASSWORD: "example" }), [
+    "--keychain-profile",
+    "ows-release",
+    "--keychain",
+    "/tmp/signing",
+  ]);
+  assert.throws(() => notaryOptions({ OWS_NOTARY_KEY: "local.p8" }), /key ID or issuer/);
+  assert.deepEqual(notaryOptions({ OWS_NOTARY_KEY: "local.p8", OWS_NOTARY_KEY_ID: "id", OWS_NOTARY_ISSUER: "team" }), [
+    "--key",
+    "local.p8",
+    "--key-id",
+    "id",
+    "--issuer",
+    "team",
+  ]);
 });
 
 test("macOS signing selects one valid Developer ID Application in the imported keychain", () => {

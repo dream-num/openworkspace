@@ -73,9 +73,10 @@ The project's release workflow does this when the repository's variable `DESKTOP
 | `GO_BUILD_CERTIFICATE_BASE64`, `GO_P12_PASSWORD` | The organization's Developer ID Application certificate as a base64-encoded `.p12` and its password |
 | `DESKTOP_MACOS_CERTIFICATE`, `DESKTOP_MACOS_CERTIFICATE_PASSWORD` | Optional pair to use instead of the shared certificate and password |
 | `DESKTOP_MACOS_IDENTITY` | Optional exact certificate name or fingerprint when the keychain contains more than one valid Developer ID Application identity |
-| `DESKTOP_NOTARY_KEY`, `DESKTOP_NOTARY_KEY_ID`, `DESKTOP_NOTARY_ISSUER` | The App Store Connect key for Apple's notary service |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | Apple ID, app-specific password and developer team for notarization |
+| `DESKTOP_NOTARY_KEY`, `DESKTOP_NOTARY_KEY_ID`, `DESKTOP_NOTARY_ISSUER` | Alternative App Store Connect key, key ID and issuer. A complete set takes precedence over the Apple ID. |
 
-A release stops if the update key or any notary credential is missing. The macOS job requires a complete certificate pair and one matching Developer ID Application identity. It removes the temporary keychain and key files after packaging. Pull requests and rehearsals on main use a temporary update key and ad hoc macOS signing.
+A release stops without the update key and a complete set of notarization credentials. The signing step validates them with Apple and stores the profile in a temporary keychain for both the app and the disk image. The macOS job requires a complete certificate pair and one matching Developer ID Application identity. It removes the temporary keychain and key files after packaging. Pull requests and rehearsals on main use a temporary update key and ad hoc macOS signing.
 
 Windows packages are signed by the command in `OWS_WINDOWS_SIGN`, which the workflow does not set yet: it depends on whether the owner takes a certificate or a signing service.
 

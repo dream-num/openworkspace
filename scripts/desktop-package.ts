@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
  *   OWS_RELEASE_KEY            the public key updates are checked with, instead of apps/desktop/release.pub
  *   OWS_RELEASE_SIGNING_KEY    the private key `manifest` signs with, as `keys` wrote it
  *   OWS_CODESIGN_IDENTITY      the Developer ID Application identity for codesign
+ *   OWS_NOTARY_KEYCHAIN      the temporary keychain containing the ows-release notary profile
  *   OWS_NOTARY_KEY, OWS_NOTARY_KEY_ID, OWS_NOTARY_ISSUER   the App Store Connect key for Apple's notary service
  *   OWS_WINDOWS_SIGN           a command that signs the file whose path follows it
  */
@@ -43,6 +44,7 @@ import type {
   DesktopSystem,
 } from "../platform/core/src/desktop.ts";
 import { keep, ofMap, ofSymbols } from "./desktop-names.ts";
+import { notaryOptions } from "./desktop-signing.ts";
 import { webrtc } from "./desktop-webrtc.ts";
 import { publicOf, releaseKey, writeSigned } from "./release-signing.ts";
 
@@ -356,6 +358,7 @@ ${entries}	<key>CFBundleLocalizations</key>
     );
   }
   const identity = process.env.OWS_CODESIGN_IDENTITY;
+  const notary = notaryOptions(process.env);
   // Without an identity the signature is the computer's own: Apple's chips run nothing that has none.
   const signing = (...more: string[]) =>
     run("codesign", [
@@ -370,10 +373,10 @@ ${entries}	<key>CFBundleLocalizations</key>
   signing("--identifier", `${ID}.ows`, join(contents, "Helpers/ows"));
   signing("--entitlements", join(client, "package/entitlements.plist"), app);
   run("codesign", ["--verify", "--strict", "--deep", app]);
-  if (process.env.OWS_NOTARY_KEY) {
+  if (notary) {
     const zip = join(work, "app.zip");
     run("ditto", ["-c", "-k", "--keepParent", app, zip]);
-    notarize(zip);
+    notarize(zip, notary);
     run("xcrun", ["stapler", "staple", app]);
   }
   symlinkSync("/Applications", join(work, "image/Applications"));
@@ -403,8 +406,8 @@ ${entries}	<key>CFBundleLocalizations</key>
     }
   }
   if (identity) run("codesign", ["--timestamp", "--sign", identity, to]);
-  if (process.env.OWS_NOTARY_KEY) {
-    notarize(to);
+  if (notary) {
+    notarize(to, notary);
     run("xcrun", ["stapler", "staple", to]);
   }
 }
@@ -421,19 +424,8 @@ const purposes: Record<"en" | "zh-Hans", Record<string, string>> = {
     NSAudioCaptureUsageDescription: "用于在你选择时，把这台电脑的声音录进录屏。",
   },
 };
-const notarize = (file: string) =>
-  run("xcrun", [
-    "notarytool",
-    "submit",
-    file,
-    "--wait",
-    "--key",
-    process.env.OWS_NOTARY_KEY!,
-    "--key-id",
-    process.env.OWS_NOTARY_KEY_ID!,
-    "--issuer",
-    process.env.OWS_NOTARY_ISSUER!,
-  ]);
+const notarize = (file: string, credentials: string[]) =>
+  run("xcrun", ["notarytool", "submit", file, "--wait", ...credentials]);
 
 function windows(work: string, program: string, ows: string, calls: string, to: string) {
   const folder = join(work, "client"),

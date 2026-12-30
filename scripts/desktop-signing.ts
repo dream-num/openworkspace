@@ -9,7 +9,7 @@ export function desktopPublicKey(signing: string | undefined, pinned: string | u
   if (key.asymmetricKeyType !== "ed25519") throw new Error("Expected Ed25519");
   const publicKey = publicOf(createPublicKey(key));
   if (pinned && pinned !== publicKey) throw new Error("Desktop release public key mismatch");
-  if (!hasNotary) throw new Error("Desktop releases require an Apple notary key, key ID and issuer");
+  if (!hasNotary) throw new Error("Desktop releases require Apple notarization credentials");
   return publicKey;
 }
 
@@ -26,6 +26,14 @@ export function developerId(identities: string, requested?: string) {
   }
   if (matches.length !== 1) throw new Error("Expected one valid Developer ID Application identity");
   return matches[0];
+}
+
+/** The hosted build receives a temporary profile. Local packaging also supports an App Store Connect key. */
+export function notaryOptions(env: NodeJS.ProcessEnv) {
+  if (env.OWS_NOTARY_KEYCHAIN) return ["--keychain-profile", "ows-release", "--keychain", env.OWS_NOTARY_KEYCHAIN];
+  if (!env.OWS_NOTARY_KEY) return undefined;
+  if (!env.OWS_NOTARY_KEY_ID || !env.OWS_NOTARY_ISSUER) throw new Error("Missing Apple key ID or issuer");
+  return ["--key", env.OWS_NOTARY_KEY, "--key-id", env.OWS_NOTARY_KEY_ID, "--issuer", env.OWS_NOTARY_ISSUER];
 }
 
 if (import.meta.main) {

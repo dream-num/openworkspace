@@ -61,7 +61,9 @@ jobs:
         name: Verify the release signing identity
         env:
           OWS_RELEASE_SIGNING_KEY: ${{ secrets.DESKTOP_RELEASE_KEY }}
-          HAS_NOTARY: ${{ secrets.DESKTOP_NOTARY_KEY != '' && secrets.DESKTOP_NOTARY_KEY_ID != '' && secrets.DESKTOP_NOTARY_ISSUER != '' }}
+          HAS_NOTARY: >-
+            ${{ (secrets.DESKTOP_NOTARY_KEY != '' && secrets.DESKTOP_NOTARY_KEY_ID != '' && secrets.DESKTOP_NOTARY_ISSUER != '') ||
+                (secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '') }}
         run: node scripts/desktop-signing.ts verify >> "$GITHUB_OUTPUT"
       - id: choose
         env:
@@ -168,6 +170,11 @@ jobs:
           SHARED_PASSWORD: ${{ secrets.GO_P12_PASSWORD }}
           IDENTITY: ${{ secrets.DESKTOP_MACOS_IDENTITY }}
           NOTARY: ${{ secrets.DESKTOP_NOTARY_KEY }}
+          NOTARY_ID: ${{ secrets.DESKTOP_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.DESKTOP_NOTARY_ISSUER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
           umask 077
@@ -176,8 +183,8 @@ jobs:
             CERTIFICATE="$SHARED_CERTIFICATE"
             PASSWORD="$SHARED_PASSWORD"
           fi
-          if [[ -z "$CERTIFICATE" || -z "$PASSWORD" || -z "$NOTARY" ]]; then
-            echo "::error::Desktop releases require a macOS certificate, its password and Apple notarization."
+          if [[ -z "$CERTIFICATE" || -z "$PASSWORD" ]]; then
+            echo "::error::Desktop releases require a macOS certificate and its password."
             exit 1
           fi
           chain="$RUNNER_TEMP/signing.keychain-db"; password="$(uuidgen)"
@@ -190,8 +197,21 @@ jobs:
           identity="$(security find-identity -v -p codesigning "$chain" | node scripts/desktop-signing.ts identity)"
           security list-keychains -d user -s "$chain" login.keychain-db
           rm "$RUNNER_TEMP/certificate.p12"
-          printf '%s' "$NOTARY" > "$RUNNER_TEMP/notary.p8"
-          { echo "OWS_CODESIGN_IDENTITY=$identity"; echo "OWS_NOTARY_KEY=$RUNNER_TEMP/notary.p8"; } >> "$GITHUB_ENV"
+          # Validate one complete credential set here. Only the temporary profile is used during the build.
+          if [[ -n "$NOTARY" && -n "$NOTARY_ID" && -n "$NOTARY_ISSUER" ]]; then
+            printf '%s' "$NOTARY" > "$RUNNER_TEMP/notary.p8"
+            auth=(--key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_ID" --issuer "$NOTARY_ISSUER")
+          elif [[ -n "$APPLE_ID" && -n "$APPLE_PASSWORD" && -n "$APPLE_TEAM_ID" ]]; then
+            auth=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          else
+            echo "::error::Missing Apple notarization credentials."
+            exit 1
+          fi
+          if ! xcrun notarytool store-credentials ows-release --keychain "$chain" --validate "${auth[@]}" >/dev/null 2>&1; then
+            echo "::error::Apple notarization credential validation failed."
+            exit 1
+          fi
+          { echo "OWS_CODESIGN_IDENTITY=$identity"; echo "OWS_NOTARY_KEYCHAIN=$chain"; } >> "$GITHUB_ENV"
 
       - name: Link the standalone local Office importer
         run: node scripts/desktop-preview.ts helper "$RUNNER_TEMP/packages"
@@ -204,9 +224,6 @@ jobs:
           retention-days: 3
 
       - name: Make the package
-        env:
-          OWS_NOTARY_KEY_ID: ${{ inputs.signed && runner.os == 'macOS' && secrets.DESKTOP_NOTARY_KEY_ID || '' }}
-          OWS_NOTARY_ISSUER: ${{ inputs.signed && runner.os == 'macOS' && secrets.DESKTOP_NOTARY_ISSUER || '' }}
         run: node scripts/desktop-package.ts --version "$VERSION" --out "$RUNNER_TEMP/packages"
 
       - name: Remove the signing keychain and temporary credentials
