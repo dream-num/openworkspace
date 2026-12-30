@@ -1,9 +1,10 @@
+import { currentSession, useSession } from "@open-workspace/client-core/account";
 import { PersonName } from "@open-workspace/client-core/people/PersonCard";
-import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
 import { meetingGuestPrefix } from "@open-workspace/core/call";
 import type { ListeningState } from "@open-workspace/core/call";
 import type { AttendeeAgentView } from "@open-workspace/core/call-agent";
 import type { GuestLinkPolicy, MeetExternalInvite, MeetingAutoCapture } from "@open-workspace/core/call-management";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 import type { CSSProperties } from "react";
 import "./avatar.css";
 
@@ -91,26 +92,26 @@ export function Avatar({
 }) {
   const className = floating ? "mc-float-initial" : "m-avatar";
   // A visitor's temporary seat has no directory profile. Keep the initial from their lobby preview.
-  if (id && !id.startsWith(meetingGuestPrefix)) {
-    const avatar = <PersonAvatar user={{ id, name, picture }} size={size} className={className} />;
-    if (floating) return avatar;
-    return (
-      <PersonName id={id} entry={{ name, picture }} label={name} defer>
-        {avatar}
-      </PersonName>
-    );
-  }
+  const member = id && !id.startsWith(meetingGuestPrefix) ? id : undefined;
+  const session = useSession(Boolean(member));
+  const portrait = member ? memberPicture(member, picture, (session ?? currentSession())?.defaultAvatarStyle) : picture;
   const style: CSSProperties = {
     width: size,
     height: size,
     fontSize: Math.round(size * 0.42),
-    background: picture ? undefined : colorOf(name),
+    background: portrait ? undefined : colorOf(name),
   };
-  return picture ? (
-    <img className={className} src={picture} alt="" style={style} referrerPolicy="no-referrer" />
+  const avatar = portrait ? (
+    <img className={className} src={portrait} alt="" style={style} referrerPolicy="no-referrer" />
   ) : (
     <span className={className} style={style} aria-hidden="true">
       {[...name.trim()][0]?.toUpperCase() ?? "?"}
     </span>
+  );
+  if (!member || floating) return avatar;
+  return (
+    <PersonName id={member} entry={{ name, picture }} label={name} defer>
+      {avatar}
+    </PersonName>
   );
 }

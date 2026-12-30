@@ -1052,7 +1052,13 @@ function ListCard({
         }}
         onDrop={reorderable ? drop(index) : undefined}
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest("button, input, textarea, a, .cal-task-menu-wrap")) return;
+          const target = event.target as HTMLElement;
+          // A roster opens in a portal, but its clicks still bubble through the task.
+          if (
+            !event.currentTarget.contains(target) ||
+            target.closest("button, input, textarea, a, .cal-task-menu-wrap, .ow-collaborators")
+          )
+            return;
           if (!expandedId && !step && todo.access !== "read" && todo.state !== "pending") setExpandedId(todo.id);
         }}
       >
