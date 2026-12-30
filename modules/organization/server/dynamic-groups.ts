@@ -29,6 +29,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { isOrgAdmin, requireOrgOrMemberAdmin } from "./admin-scopes.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import { texts } from "./texts.ts";
 
@@ -865,6 +866,7 @@ export function createDynamicGroups(options: {
             },
             { subject: groupId },
           );
+          await notifyDirectory(events, context, "groups");
           return buildDetail(store, context.workspace, groupId);
         });
         noteAudit(context, {
@@ -993,6 +995,7 @@ export function createDynamicGroups(options: {
             },
             { subject: existing.id },
           );
+          await notifyDirectory(events, context, "groups");
           return buildDetail(store, context.workspace, existing.id);
         });
         noteAudit(context, {
@@ -1056,6 +1059,7 @@ export function createDynamicGroups(options: {
               );
             }
           }
+          if (synced.some((item) => item.added || item.removed)) await notifyDirectory(events, context, "groups");
           return synced;
         });
         adminPrivileges?.invalidate(context.workspace);
@@ -1117,6 +1121,7 @@ export function createDynamicGroups(options: {
             { userId: input.userId },
             { subject: input.userId },
           );
+          await notifyDirectory(events, context, "members");
           return store.memberCustomAttributes(context.workspace, input.userId);
         });
         noteAudit(context, {

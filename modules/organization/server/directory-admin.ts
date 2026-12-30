@@ -40,6 +40,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { matchMemberAdmin } from "./admin-scopes.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import { dynamicGroupReferencedAttributes, syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import type { OrganizationRepository } from "./repository.ts";
@@ -586,6 +587,7 @@ export function createDirectoryAdmin(options: {
             { key: attrKey, action: "saved" },
             { subject: attrKey },
           );
+          await notifyDirectory(events, context, "members");
           return saved;
         });
       },
@@ -646,6 +648,7 @@ export function createDirectoryAdmin(options: {
             { key: attrKey, action: "deleted" },
             { subject: attrKey },
           );
+          await notifyDirectory(events, context, "members");
           return { key: attrKey, deleted: true };
         });
       },

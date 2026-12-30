@@ -39,6 +39,7 @@ import { isScimProvisioning } from "@open-workspace/server-core/scim";
 import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import { assertCanModifyRoleAssignedGroup } from "./admin-scopes.ts";
 import { onDepartmentRoster, syncDepartmentGroups, syncLinkedChatSpaces } from "./department-sync.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import { checkCandidateHolderSod } from "./org-roles.ts";
@@ -1147,18 +1148,28 @@ export function memberCsvImportCapabilities(options: {
                   }
                 }
                 if (!live) {
-                  await memberNews(context, "organization.member.joined", { userId, role: nextRole, source: "csv" });
+                  await memberNews(
+                    context,
+                    "organization.member.joined",
+                    { userId, role: nextRole, source: "csv" },
+                    "batch",
+                  );
                 } else if (
                   nextRole !== live.role ||
                   nextState !== live.state ||
                   item.title ||
                   item.departmentSegments
                 ) {
-                  await memberNews(context, "organization.member.changed", {
-                    userId,
-                    ...(nextRole !== live.role ? { role: nextRole } : {}),
-                    ...(nextState !== live.state ? { state: nextState } : {}),
-                  });
+                  await memberNews(
+                    context,
+                    "organization.member.changed",
+                    {
+                      userId,
+                      ...(nextRole !== live.role ? { role: nextRole } : {}),
+                      ...(nextState !== live.state ? { state: nextState } : {}),
+                    },
+                    "batch",
+                  );
                 }
               });
 
@@ -1245,6 +1256,9 @@ export function memberCsvImportCapabilities(options: {
           rows: rowResults,
         };
         if (!dryRun) {
+          if (result.created + result.updated + result.suspended + result.reactivated > 0) {
+            await notifyDirectory(events, context, "members", "departments", "groups", "roles");
+          }
           noteAudit(context, {
             service: "organization",
             resource: { workspace: context.workspace, type: "organization.member", id: "csv-import" },

@@ -42,6 +42,7 @@ import {
   privilegesOnDepartment,
 } from "./admin-scopes.ts";
 import { departmentRoster, displayPathsMap, syncDepartmentGroups, syncLinkedChatSpaces } from "./department-sync.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import type { OrganizationRepository } from "./repository.ts";
@@ -1413,13 +1414,18 @@ export async function runCsvDepartmentImport(options: {
           for (const id of [primaryDepartmentId, previousPrimary, ...secondaryDepartmentIds, ...previousSecondary]) {
             if (id) touchedDeptIds.add(id);
           }
-          await memberNews?.(context, "organization.member.changed", {
-            userId: ma.userId,
-            primaryDepartmentId,
-            previousPrimaryDepartmentId: previousPrimary,
-            secondaryDepartmentIds,
-            previousSecondaryDepartmentIds: previousSecondary,
-          });
+          await memberNews?.(
+            context,
+            "organization.member.changed",
+            {
+              userId: ma.userId,
+              primaryDepartmentId,
+              previousPrimaryDepartmentId: previousPrimary,
+              secondaryDepartmentIds,
+              previousSecondaryDepartmentIds: previousSecondary,
+            },
+            "batch",
+          );
           if (previousPrimary !== primaryDepartmentId && configuration) {
             const deptIds = new Set<string>();
             if (previousPrimary) {
@@ -1436,13 +1442,18 @@ export async function runCsvDepartmentImport(options: {
         }
         if (ma.profilePatch) {
           await store.updateMemberProfile(context.workspace, ma.userId, ma.profilePatch);
-          await memberNews?.(context, "organization.member.changed", {
-            userId: ma.userId,
-            ...("title" in ma.profilePatch ? { title: ma.profilePatch.title } : {}),
-            ...("managerId" in ma.profilePatch ? { managerId: ma.profilePatch.managerId } : {}),
-            ...("employeeId" in ma.profilePatch ? { employeeId: ma.profilePatch.employeeId } : {}),
-            ...("costCenter" in ma.profilePatch ? { costCenter: ma.profilePatch.costCenter } : {}),
-          });
+          await memberNews?.(
+            context,
+            "organization.member.changed",
+            {
+              userId: ma.userId,
+              ...("title" in ma.profilePatch ? { title: ma.profilePatch.title } : {}),
+              ...("managerId" in ma.profilePatch ? { managerId: ma.profilePatch.managerId } : {}),
+              ...("employeeId" in ma.profilePatch ? { employeeId: ma.profilePatch.employeeId } : {}),
+              ...("costCenter" in ma.profilePatch ? { costCenter: ma.profilePatch.costCenter } : {}),
+            },
+            "batch",
+          );
         }
       }
 
@@ -1450,6 +1461,12 @@ export async function runCsvDepartmentImport(options: {
         await syncDepartmentGroups(store, context.workspace, touchedDeptIds, at);
       }
       await syncDynamicGroups(store, context.workspace, at);
+      if (
+        summary.departmentsCreated + summary.departmentsUpdated + summary.departmentsMoved + summary.membersUpdated >
+        0
+      ) {
+        await notifyDirectory(events, context, "departments", "members", "groups");
+      }
       if (!orgAdmin) {
         const scopes = await activeAdminScopesFor(store, context.workspace, context.actor.id);
         const first = scopes[0];

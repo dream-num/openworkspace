@@ -8,6 +8,7 @@ import { createDepartedMembers } from "./departed.ts";
 import { createGroupsBusiness } from "./groups-business.ts";
 import { membershipsOf, organizationCapabilities } from "./index.ts";
 import { memoryOrganization } from "./memory.ts";
+import { createSeatManagement } from "./seats.ts";
 
 /*
  * Organizations as people meet them: who is let in when they sign in (ID-02, ID-03, AT-03), memberships that are each
@@ -365,6 +366,42 @@ test("groups hold members and groups, and never come to hold themselves", async 
   );
   await registry.execute("organization.group.delete", { id: everyone.id }, owner);
   assert.deepEqual(await repository.groupsOf("default", "u-grace"), [engineering.id]);
+});
+
+test("invitations and seat counts use the same expiry boundary, including guests", async (t) => {
+  const { registry, repository, memberships, as } = setup();
+  registry.register(createSeatManagement({ repository }).capabilities);
+  await admitted(memberships, "u-ada");
+  const owner = as("u-ada", "default", "owner");
+  t.mock.timers.enable({ apis: ["Date"], now: 10_000 });
+  for (const [id, remaining] of [
+    ["old", 0],
+    ["guest", 250],
+    ["later", 500],
+  ] as const) {
+    await repository.putInvitation({
+      id,
+      workspace: owner.workspace,
+      invitedBy: owner.actor.id,
+      email: id + "@example.com",
+      role: id === "guest" ? "guest" : "member",
+      createdAt: 1,
+      expiresAt: Date.now() + remaining,
+    });
+  }
+  const check = async (ids: string[], pendingSeats: number, delay?: number) => {
+    const invitations = (await registry.execute("organization.invitation.list", {}, owner)) as { id: string }[];
+    assert.deepEqual(invitations.map((item) => item.id).sort(), ids);
+    const seats = (await registry.execute("organization.seats.get", {}, owner)) as Record<string, unknown>;
+    assert.equal(seats.pendingInvitations, ids.length);
+    assert.equal(seats.pendingSeatInvitations, pendingSeats);
+    assert.equal(seats.nextInvitationExpiryInMs, delay);
+  };
+  await check(["guest", "later"], 1, 250);
+  t.mock.timers.tick(250);
+  await check(["later"], 1, 250);
+  t.mock.timers.tick(250);
+  await check([], 0);
 });
 
 test("an invitation is answered only by the person at its verified address", async () => {

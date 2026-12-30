@@ -8,7 +8,7 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { memberCsvImportedEvent } from "@open-workspace/core/csv-import";
 import { ancestorIdsOf, departmentEvents, formatDepartmentPath } from "@open-workspace/core/departments";
-import { directoryAdminEvents, seatEvents } from "@open-workspace/core/directory-admin";
+import { directoryAdminEvents, directoryChanged, seatEvents } from "@open-workspace/core/directory-admin";
 import { dynamicGroupEvents } from "@open-workspace/core/dynamic-groups";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { groupBusinessEvents, groupRoles } from "@open-workspace/core/groups";
@@ -117,6 +117,7 @@ import {
 } from "./departments.ts";
 import { invitationDestinations, partnerAccess } from "./destinations.ts";
 import { createDirectoryAdmin, directoryAdminSettings } from "./directory-admin.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import {
   assertNoGroupNestingDynamicCycle,
   createDynamicGroups,
@@ -441,6 +442,7 @@ export type MemberNews = (
   context: ExecutionContext,
   type: "organization.member.joined" | "organization.member.changed",
   data: Record<string, unknown>,
+  directory?: "batch",
 ) => Promise<void>;
 
 /** Publishes that the organization's name, who may join it or who sees a group's members changed, inside the change's transaction. */
@@ -500,6 +502,7 @@ export function membershipsOf(
   stillReads?: ReturnType<typeof partnerAccess>,
   trustedDomains?: () => TrustedDomains | undefined,
   seats?: () => SeatManagement | undefined,
+  events?: Events,
 ): Memberships {
   const pending = async (store: OrganizationRepository, user: User, emailVerified: boolean, now: number) =>
     emailVerified && user.email ? await store.invitationsFor(user.email, now) : [];
@@ -639,7 +642,7 @@ export function membershipsOf(
           for (const invitation of await store.invitationsFor(user.email, now)) {
             if (scopedWorkspace && invitation.workspace !== scopedWorkspace) continue;
             if (!allowedInvitations.has(invitation.id)) continue;
-            await join(
+            const joined = await join(
               invitation.workspace,
               invitation.role,
               "invitation",
@@ -647,6 +650,7 @@ export function membershipsOf(
               invitation.primaryDepartmentId,
             );
             await store.removeInvitation(invitation.id);
+            if (!joined) await notifyDirectory(events, own(user, invitation.workspace), "invitations");
           }
           const held = await store.domain(domainOf(user.email) ?? "");
           const holder =
@@ -688,9 +692,14 @@ export function membershipsOf(
         if (!invitation)
           throw new WorkspaceError("not_found", "That invitation is not for your verified address, or it has expired.");
         await store.removeInvitation(id);
-        if (!accept) return undefined;
+        if (!accept) {
+          await notifyDirectory(events, own(user, invitation.workspace), "invitations");
+          return undefined;
+        }
         const existing = await store.member(invitation.workspace, user.id);
-        if (!existing) {
+        if (existing) {
+          await notifyDirectory(events, own(user, invitation.workspace), "invitations");
+        } else {
           if (consumesSeat(invitation.role, "active") && seats?.()) {
             await seats()!.assertSeatAvailable(store, invitation.workspace, 1);
           }
@@ -872,7 +881,9 @@ export function membershipsOf(
       return repository.atomically(async (store) => {
         const invitation = await store.takeInvitationByLink(tokenHash, now);
         if (!invitation) return undefined;
-        if (!(await store.member(invitation.workspace, user.id))) {
+        if (await store.member(invitation.workspace, user.id)) {
+          await notifyDirectory(events, own(user, invitation.workspace), "invitations");
+        } else {
           if (consumesSeat(invitation.role, "active") && seats?.()) {
             await seats()!.assertSeatAvailable(store, invitation.workspace, 1);
           }
@@ -1495,7 +1506,8 @@ export function organizationCapabilities(
       },
       async (_input, context) => {
         check.administering(context);
-        return repository.invitations(context.workspace);
+        const now = Date.now();
+        return (await repository.invitations(context.workspace)).filter((invitation) => invitation.expiresAt > now);
       },
     ),
     capability<CreateInvitationInput>(
@@ -1577,6 +1589,7 @@ export function organizationCapabilities(
             });
           }
           await store.putInvitation(invitation, destination);
+          await notifyDirectory(options.events, context, "invitations");
         });
         if (consumesSeat(as, "active") && options.seats) {
           await options.seats.notifyThresholdIfNeeded(context, context.workspace);
@@ -1627,10 +1640,13 @@ export function organizationCapabilities(
       },
       async ({ id }, context) => {
         check.administering(context);
-        const invitation = await repository.invitation(id);
-        if (!invitation || invitation.workspace !== context.workspace)
-          throw new WorkspaceError("not_found", "There is no such invitation in this organization.");
-        await repository.removeInvitation(id);
+        await repository.atomically(async (store) => {
+          const invitation = await store.invitation(id);
+          if (!invitation || invitation.workspace !== context.workspace)
+            throw new WorkspaceError("not_found", "There is no such invitation in this organization.");
+          await store.removeInvitation(id);
+          await notifyDirectory(options.events, context, "invitations");
+        });
         return { revoked: id };
       },
     ),
@@ -1851,6 +1867,7 @@ export function organizationCapabilities(
           { groupId: saved.id },
           { subject: saved.id },
         );
+        await notifyDirectory(options.events, context, "groups");
         noteAudit(context, {
           service: "organization",
           resource: { workspace: context.workspace, type: "organization.group", id: saved.id },
@@ -1912,6 +1929,7 @@ export function organizationCapabilities(
             { groupId: id },
             { subject: id },
           );
+          await notifyDirectory(options.events, context, "groups");
           await syncDynamicGroups(store, context.workspace);
         });
         noteAudit(context, {
@@ -2058,6 +2076,7 @@ export function organizationCapabilities(
               { groupId: id, action: "added", kind, memberId: member },
               { subject: id },
             );
+            await notifyDirectory(options.events, context, "groups");
             await syncDynamicGroups(store, context.workspace);
             noteAudit(context, {
               service: "organization",
@@ -2149,6 +2168,7 @@ export function organizationCapabilities(
               { groupId: id, action: "removed", kind, memberId: member },
               { subject: id },
             );
+            await notifyDirectory(options.events, context, "groups");
             await syncDynamicGroups(store, context.workspace);
             noteAudit(context, {
               service: "organization",
@@ -2518,6 +2538,7 @@ export const organization: ServerModule = {
       ...Object.values(starterPackEvents),
       ...seatEvents,
       ...directoryAdminEvents,
+      directoryChanged,
       ...departedEvents,
       memberCsvImportedEvent,
       invitationEntered,
@@ -2614,7 +2635,7 @@ export const organization: ServerModule = {
     const page = workspacePage(context.config);
     const events = services.find(EVENTS);
     const duties: MemberDuties[] = [];
-    const news: MemberNews = async (context, type, data) => {
+    const news: MemberNews = async (context, type, data, directory) => {
       // Console, SCIM and CSV changes all publish from inside the membership transaction.
       if (type === "organization.member.changed" && typeof data.userId === "string") {
         const reason =
@@ -2622,6 +2643,13 @@ export const organization: ServerModule = {
         if (reason) for (const provider of duties) await provider.release(context, data.userId, reason);
       }
       await events?.publish(context, type, data, { subject: String(data.userId) });
+      // Importers publish a single directory update after manager links and group memberships settle.
+      if (directory === "batch") return;
+      if (type === "organization.member.joined" && data.source === "invitation") {
+        await notifyDirectory(events, context, "members", "invitations");
+      } else {
+        await notifyDirectory(events, context, "members");
+      }
     };
     const mayOpen = invitationDestinations(services.find(CAPABILITIES), () => services.find(DOCUMENTS));
     const stillReads = partnerAccess(
@@ -2656,6 +2684,7 @@ export const organization: ServerModule = {
       stillReads,
       () => trusted?.port,
       () => seatManagement,
+      events,
     );
     trusted = createTrustedDomains({ repository, configuration, memberships, events });
     const adminPrivileges = services.find(ADMIN_PRIVILEGES);
@@ -2770,6 +2799,7 @@ export const organization: ServerModule = {
             return;
           }
           await store.putMember(workspace, userId, "guest", "active", "access_request", Date.now());
+          await notifyDirectory(events, own({ id: userId, name: userId }, workspace), "members");
         });
       },
       reportIds: (workspace, manager) => repository.reportIds(workspace, manager),

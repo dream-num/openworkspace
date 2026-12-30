@@ -154,8 +154,7 @@ export interface DirectoryChange {
 export const directoryChanged: EventDefinition = {
   type: "organization.directory.changed",
   version: 1,
-  description:
-    "Organization directory lists changed. Read the affected lists with the caller's current permissions.",
+  description: "Organization directory lists changed. Read the affected lists with the caller's current permissions.",
   data: {
     type: "object",
     required: ["lists"],

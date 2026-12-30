@@ -24,6 +24,7 @@ import type {
 import type { Principal, User } from "@open-workspace/core/api";
 import type { ConfigDefinition, ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { directoryChanged } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import { administers } from "@open-workspace/core/organization";
@@ -1556,12 +1557,15 @@ export function ownAccounts(options: OwnAccountsOptions) {
           },
           activatedUser,
         );
+        const activationContext = systemContext(found.record.workspace, activatedUser);
         await events?.publish(
-          systemContext(found.record.workspace, activatedUser),
+          activationContext,
           accountEvents.activationClaimed.type,
           { account: found.record.userId, activationId: found.record.id, way: passkey ? "passkey" : "password" },
           { subject: found.record.userId },
         );
+        // Claiming a code can also change the member's display name.
+        await events?.publish(activationContext, directoryChanged.type, { lists: ["members"] });
         return { step: "done", joinedWorkspace: found.record.workspace } satisfies AccountStep;
       },
     );

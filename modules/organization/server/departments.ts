@@ -67,6 +67,7 @@ import {
   syncLinkedChatSpaces,
 } from "./department-sync.ts";
 import type { SyncedDepartmentGroup } from "./department-sync.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import { checkAllOrgRoleSod } from "./org-roles.ts";
@@ -507,6 +508,7 @@ export function createDepartments(options: {
               },
               { subject: id },
             );
+            await notifyDirectory(events, context, "departments");
             noteAudit(context, {
               service: "organization",
               resource: { workspace: context.workspace, type: "organization.department", id },
@@ -656,6 +658,7 @@ export function createDepartments(options: {
               },
               { subject: target.id },
             );
+            await notifyDirectory(events, context, "departments");
           }
 
           return {
@@ -818,6 +821,7 @@ export function createDepartments(options: {
             },
             { subject: target.id },
           );
+          await notifyDirectory(events, context, "departments");
 
           if (newPath !== target.path && configuration) {
             const ancestorDiff = [...new Set([...ancestorIdsOf(target.path), ...ancestorIdsOf(newPath)])].filter(
@@ -921,6 +925,7 @@ export function createDepartments(options: {
             },
             { subject: target.id },
           );
+          await notifyDirectory(events, context, "departments");
           return hydrateOne(store, context.workspace, target.id);
         });
       },
@@ -1609,6 +1614,7 @@ export function createDepartments(options: {
               },
               { subject: current.id },
             );
+            await notifyDirectory(events, context, "departments");
             return hydrateOne(store, context.workspace, current.id);
           });
         }
@@ -1667,6 +1673,7 @@ export function createDepartments(options: {
             },
             { subject: current.id },
           );
+          await notifyDirectory(events, context, "departments");
           return hydrateOne(store, context.workspace, current.id);
         });
       },
