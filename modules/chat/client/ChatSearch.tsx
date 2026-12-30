@@ -64,14 +64,58 @@ export function ChatSearch({
 }) {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
   const [global, setGlobal] = useState(false);
-  const room = global ? undefined : conversations?.find((view) => view.id === scope && view.kind !== "ephemeral");
+  const [local, setLocal] = useState(false);
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      const field = input.current;
+      if (
+        !field?.getClientRects().length ||
+        busy ||
+        composing(event) ||
+        event.defaultPrevented ||
+        (event.target instanceof Element && event.target.closest('dialog, [role="dialog"]'))
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (event.altKey && !event.ctrlKey && !event.metaKey && (key === "arrowup" || key === "arrowdown")) {
+        const rooms = conversations ?? [];
+        const at = rooms.findIndex((room) => room.id === current);
+        const by = key === "arrowup" ? -1 : 1;
+        const start = at < 0 && by < 0 ? 0 : at;
+        event.preventDefault();
+        for (let step = 1; step <= rooms.length; step++) {
+          const room = rooms[(start + step * by + rooms.length) % rooms.length];
+          if (room.id === current || (event.shiftKey && (room.muted || !(room.unread || room.threadUnread)))) continue;
+          onFound(room.id);
+          break;
+        }
+        return;
+      }
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      if (
+        key !== "k" &&
+        !(key === "f" && current && conversations?.some((room) => room.id === current && room.kind !== "ephemeral"))
+      )
+        return;
+      event.preventDefault();
+      setGlobal(key === "k");
+      setLocal(key === "f");
+      field.focus();
+      field.select();
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, [busy, conversations, current, onFound]);
+  const room = global
+    ? undefined
+    : conversations?.find((view) => view.id === (local ? current : scope) && view.kind !== "ephemeral");
   const name = room ? nameOf(room, me, t) : undefined;
   const list = useId();
   const [value, setValue] = useState(initial);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const query = value.trim();
   const { results, loading, failed } = useRecipientSearch(open && query ? query : undefined, {

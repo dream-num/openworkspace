@@ -1180,6 +1180,45 @@ function EphemeralCountdown({ expiresAt, readTriggeredAt }: { expiresAt: number;
   );
 }
 
+function linkedTask(conversation: ConversationView, message: ChatMessage) {
+  return conversation.kind === "space" &&
+    message.sender.kind !== "app" &&
+    !message.quote &&
+    !message.forwarded &&
+    !message.voice &&
+    !message.files.length &&
+    isTaskMention(message, message.links)
+    ? message.links?.[0]
+    : undefined;
+}
+
+export function lastEditable(conversation: ConversationView, messages: ChatMessage[], me: string) {
+  let message: ChatMessage | undefined;
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const item = messages[index];
+    if (isOwnMessageSender(item.sender, me) && !item.removed && !item.notice) {
+      message = item;
+      break;
+    }
+  }
+  if (
+    !message ||
+    !conversation.may.post.allowed ||
+    message.voice ||
+    message.unavailable ||
+    linkedTask(conversation, message)
+  )
+    return;
+  const policy = conversation.messageWindows;
+  if (
+    policy &&
+    (!policy.editEnabled ||
+      (policy.editWindowMinutes > 0 && Date.now() > message.sentAt + policy.editWindowMinutes * 60_000))
+  )
+    return;
+  return message;
+}
+
 export function MessageView(props: MessageProps) {
   const locale = useLocale();
   const { message, me } = props;
@@ -1347,16 +1386,7 @@ function MessageRow({
   // Its face says that it took the request up, not that it was asked.
   const taken = message.secretary !== "asked" && personal;
   const ownSecretary = mine && !!personal && conversation.secretary?.id === personal.ref.id;
-  const taskLink =
-    conversation.kind === "space" &&
-    !app &&
-    !message.quote &&
-    !message.forwarded &&
-    !message.voice &&
-    !message.files.length &&
-    isTaskMention(message, message.links)
-      ? message.links?.[0]
-      : undefined;
+  const taskLink = linkedTask(conversation, message);
   const readable = Boolean(
     !taskLink && message.text && !message.voice && !message.unavailable && !message.removed && !message.notice,
   );

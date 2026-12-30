@@ -265,6 +265,31 @@ test("muting pauses the microphone and keeps it open; turning the camera off clo
   assert.deepEqual([asked.map(([source]) => source), made[2].readyState], [["microphone", "camera", "camera"], "live"]);
 });
 
+test("hold to talk respects early release, repeated presses and an already live microphone", async () => {
+  const { capture, made } = browser();
+  const call = sessionOf();
+  const local = createLocalMedia({ capture });
+  local.attach(call.session);
+  local.talk()();
+  await settled();
+  assert.equal(local.state().microphone, "off");
+  assert.equal(made[0].readyState, "ended");
+  for (let i = 0; i < 2; i++) {
+    const release = local.talk();
+    await settled();
+    assert.equal(local.state().microphone, "on");
+    local.talk()();
+    assert.equal(local.state().microphone, "on");
+    release();
+    await settled();
+    assert.equal(local.state().microphone, "muted");
+  }
+  await local.toggle("microphone");
+  local.talk()();
+  await settled();
+  assert.equal(local.state().microphone, "on");
+});
+
 test("what a host stopped is closed and stays off until the person turns it on, which the server may refuse (RTC-012, RAT-07)", async () => {
   const { capture, asked, made } = browser();
   const call = sessionOf();

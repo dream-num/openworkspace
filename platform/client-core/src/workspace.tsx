@@ -61,6 +61,7 @@ import { provideSurface } from "./surface";
 import { TooltipHost } from "./TooltipHost";
 import { scheduleLoad } from "./ui/lifecycle";
 import { LoadingBar } from "./ui/LoadingBar";
+import { WorkspaceShortcuts } from "./WorkspaceShortcuts";
 
 // The editor shell loads with the first file that needs it (with the pack's editor skin), and the sign-in page only where people sign in.
 const EditorShell = lazy(() =>
@@ -250,6 +251,7 @@ function WorkspaceAppShell({
           <AttentionHost />
           <FeedbackHost />
           <TooltipHost />
+          {mode !== "file" && mode !== "immersive" && <WorkspaceShortcuts />}
         </Fragment>
       }
     >

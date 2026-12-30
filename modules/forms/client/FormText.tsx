@@ -245,7 +245,13 @@ export function TextField({ className, label, placeholder, value, format, disabl
           if ((e.target as Element).closest("a") && !disabled) e.preventDefault();
         }}
         onKeyDown={(e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          if (
+            (e.ctrlKey || e.metaKey) &&
+            !e.altKey &&
+            !e.shiftKey &&
+            e.key.toLowerCase() === "k" &&
+            window.getSelection()?.isCollapsed === false
+          ) {
             e.preventDefault();
             command("createLink");
           }

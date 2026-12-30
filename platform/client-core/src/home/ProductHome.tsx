@@ -157,9 +157,12 @@ export default function ProductHome({ app, files }: AppPageProps) {
 
   useEffect(() => {
     function keys(event: KeyboardEvent) {
-      if (composing(event)) return;
+      if (event.defaultPrevented || composing(event)) return;
       const typing = (event.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]");
-      if ((event.key === "/" && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+      if (
+        (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) ||
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")
+      ) {
         event.preventDefault();
         search.current?.focus();
       } else if (event.key === "Escape") setDrawer(false);
