@@ -391,7 +391,7 @@ test("invitations and seat counts use the same expiry boundary, including guests
   }
   const check = async (ids: string[], pendingSeats: number, delay?: number) => {
     const invitations = (await registry.execute("organization.invitation.list", {}, owner)) as { id: string }[];
-    assert.deepEqual(invitations.map((item) => item.id).sort(), ids);
+    assert.deepEqual(invitations.map((item) => item.id).toSorted(), ids);
     const seats = (await registry.execute("organization.seats.get", {}, owner)) as Record<string, unknown>;
     assert.equal(seats.pendingInvitations, ids.length);
     assert.equal(seats.pendingSeatInvitations, pendingSeats);

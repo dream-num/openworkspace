@@ -130,6 +130,9 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     await revokeDialog.getByRole("button", { name: "Revoke" }).click();
     await expect(revokeDialog).toBeHidden();
     await expect(assignmentsSection).toContainText("No scoped administrator role assignments yet.");
+    await expect(grace.page.getByText("You do not have permission to open this Admin page.")).toBeVisible({
+      timeout: 25_000,
+    });
 
     // Another client creates and grants a role while both registers are open.
     const reviewer = await call<{ id: string }>(hedy, "admin.role.create", {

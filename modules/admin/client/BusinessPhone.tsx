@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { PhoneAccess, ProviderHint, providers } from "./PhoneAccess";
 import { extensionErrors, PhoneExtensions, SetupProgress } from "./PhoneExtensions";
 import type { Assignment, SetupStep } from "./PhoneExtensions";
-import { useAdminMembers } from "./useAdminMembers";
+import { useAdminMembers } from "./useAdminDirectory";
 import "./business-phone.css";
 
 type Provider = (typeof providers)[number];

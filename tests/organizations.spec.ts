@@ -124,6 +124,13 @@ test("open Admin lists follow invitations and membership without resetting a sea
     await expect(scoped).toBeChecked();
     await call(admin, "organization.member.update", { userId, role: "member" });
     await expect(choice).toBeVisible();
+    const group = await call<{ id: string }>(admin, "organization.group.save", { name: "Project reviewers" });
+    await expect(settings.getByTestId(`goal-policy-group-${group.id}`)).toBeVisible();
+    const dept = await call<{ id: string }>(admin, "organization.department.create", { name: "Review" });
+    await expect(settings.getByTestId(`goal-policy-dept-${dept.id}`)).toBeVisible();
+    await call(admin, "organization.department.archive", { id: dept.id });
+    await expect(settings.getByTestId(`goal-policy-dept-${dept.id}`)).toHaveCount(0);
+    await expect(scoped).toBeChecked();
   } finally {
     await settings.close();
     await workIn(invitee);
@@ -144,30 +151,33 @@ test("the open invitation list checks expiry without a directory event", async (
     const seats = await call<{ nextInvitationExpiryInMs: number }>(admin, "organization.seats.get");
     expect(seats.nextInvitationExpiryInMs).toBeGreaterThan(2_147_483_647);
     // Simulate the final second of a 30-day link without changing the shared server's clock.
+    let expiresAt = Infinity;
     let checks = 0;
     await page.route("**/capabilities/organization.seats.get", async (route) => {
-      checks++;
+      const expired = Date.now() >= expiresAt;
+      if (expired) checks++;
       await route.fulfill({
-        json:
-          checks === 1
-            ? { ...seats, nextInvitationExpiryInMs: 1000 }
-            : {
-                ...seats,
-                nextInvitationExpiryInMs: undefined,
-                pendingInvitations: 0,
-                pendingSeatInvitations: 0,
-              },
+        json: !expired
+          ? { ...seats, nextInvitationExpiryInMs: 1000 }
+          : {
+              ...seats,
+              nextInvitationExpiryInMs: undefined,
+              pendingInvitations: 0,
+              pendingSeatInvitations: 0,
+            },
       });
     });
     let reads = 0;
     await page.route("**/capabilities/organization.invitation.list", async (route) => {
-      if (++reads === 1) await route.continue();
-      else await route.fulfill({ json: [] });
+      if (Date.now() < expiresAt) return route.continue();
+      reads++;
+      await route.fulfill({ json: [] });
     });
     await visit(page, "#/admin/p/organization.users");
     await expect(page.getByRole("table", { name: "Invitations" })).toContainText(email);
+    expiresAt = Date.now() + 500;
     await expect(page.getByText("No invitations are waiting.")).toBeVisible();
-    expect({ checks, reads }).toEqual({ checks: 2, reads: 2 });
+    await expect.poll(() => ({ checks, reads })).toEqual({ checks: 1, reads: 1 });
     await call(admin, "organization.invitation.revoke", { id: invite.id });
   } finally {
     await page.close();

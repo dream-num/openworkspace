@@ -100,7 +100,9 @@ test("DAT-04: an administrator builds a 3-level department tree, assigns heads, 
     const parentId = departments.find((department) => department.name === "Sales")!.id;
     await call(hedy, "organization.department.move", { id: lab.id, parentId });
     await expect(hedy.getByText("/Sales/Lab")).toBeVisible();
+    await expect.poll(() => hedy.url()).toContain("/" + lab.id);
     await call(hedy, "organization.department.archive", { id: lab.id });
+    await expect.poll(() => hedy.url()).not.toContain("/" + lab.id);
     await expect(tree.getByRole("button", { name: /^Lab\b/ })).toHaveCount(0);
     await expect(hedy.getByRole("heading", { name: "Lab", level: 2 })).toHaveCount(0);
     await tree.getByRole("button", { name: /^Engineering\b/ }).click();

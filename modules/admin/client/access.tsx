@@ -9,7 +9,7 @@ import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@op
 import { workspaceRoles } from "@open-workspace/core/organization";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useAdminMembers } from "./useAdminMembers";
+import { useAdminMembers } from "./useAdminDirectory";
 
 /*
  * Security › Why can or cannot (EN3; ENT-045): for a person and a file of the organization, whether they may open,

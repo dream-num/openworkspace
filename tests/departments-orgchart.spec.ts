@@ -66,13 +66,20 @@ test("BP51 Step C: Org chart navigation, PersonCard reporting chain, auto-synced
     await csvDialog.getByLabel("CSV content").fill(csvText);
 
     // Dry run preview first: zero writes yet!
+    const updates = () =>
+      call<{ data: unknown }[]>(hedy, "admin.event.list", { type: "organization.directory.changed" });
+    const beforeImport = (await updates()).length;
     await csvDialog.getByRole("button", { name: "Preview dry run" }).click();
     await expect(csvDialog.getByText(/Dry-run preview: 2 to create/)).toBeVisible();
     await expect(csvDialog.getByRole("table", { name: "Planned changes" })).toContainText("/Sales/East");
+    expect(await updates()).toHaveLength(beforeImport);
 
     // Apply import!
     await csvDialog.getByRole("button", { name: "Apply import" }).click();
     await expect(csvDialog.getByText(/Import applied: 2 created/)).toBeVisible();
+    const applied = await updates();
+    expect(applied).toHaveLength(beforeImport + 1);
+    expect(applied[0].data).toEqual({ lists: ["departments", "members", "groups"] });
     await csvDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(csvDialog).toBeHidden();
 
@@ -171,6 +178,15 @@ test("BP51 Step C: Org chart navigation, PersonCard reporting chain, auto-synced
     await expect(managerCard).toContainText("VP Sales");
     await hedy.mouse.move(1, 1);
     await expect(marcusCard).toBeHidden();
+
+    // A suspended focus must disappear even when the chart read fails before the roster refresh.
+    await call(hedy, "organization.member.update", { userId: marcus.id, state: "suspended" });
+    await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toHaveCount(0);
+    await expect(hedy).toHaveURL(/#\/admin\/p\/organization\.orgchart$/);
+    await expect(hedy.getByRole("article", { name: "Hedy Lamarr" })).toBeVisible();
+    await call(hedy, "organization.member.update", { userId: marcus.id, state: "active" });
+    await visit(hedy, "#/admin/p/organization.orgchart/" + marcus.id);
+    await expect(hedy.getByRole("article", { name: "Marcus Chen" })).toBeVisible();
 
     // Reporting chain shows Hedy Lamarr -> Elena Vance above Marcus; click Elena to navigate up!
     const chain = hedy.getByRole("region", { name: "Reporting chain" });

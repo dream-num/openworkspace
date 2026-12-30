@@ -6,14 +6,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
-import { departmentCapabilities } from "@open-workspace/core/departments";
-import type { Department } from "@open-workspace/core/departments";
 import { administers } from "@open-workspace/core/organization";
-import type { Group } from "@open-workspace/core/organization";
 import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
 import type { ProjectInitiationPolicy } from "@open-workspace/core/projects";
 import { useEffect, useState } from "react";
-import { useAdminMembers } from "./useAdminMembers";
+import { useAdminDepartments, useAdminGroups, useAdminMembers } from "./useAdminDirectory";
 import "./decision-rights.css";
 
 type PolicyResponse = { policy: ProjectInitiationPolicy };
@@ -44,7 +41,8 @@ export default function AdminProjectPolicy({ roleAssignments }: AdminPageProps) 
 function ProjectPolicy() {
   const t = useT();
   const [policy, setPolicy] = useState<ProjectInitiationPolicy>();
-  const [groupAudiences, setGroupAudiences] = useState<Audience[]>([]);
+  const groups = useAdminGroups();
+  const departments = useAdminDepartments();
   const people = useAdminMembers();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -59,26 +57,9 @@ function ProjectPolicy() {
         setError("");
         setPolicy(undefined);
         setSaved(false);
-        void Promise.all([
-          callCapability<PolicyResponse>(PROJECT_CAPABILITIES.policyGet, {}, { signal }),
-          callCapability<Group[]>("organization.group.list", {}, { signal }),
-          callCapability<{ departments: Department[] }>(
-            departmentCapabilities.list.id,
-            { includeArchived: false },
-            { signal },
-          ),
-        ])
-          .then(([result, groups, { departments }]) => {
+        void callCapability<PolicyResponse>(PROJECT_CAPABILITIES.policyGet, {}, { signal })
+          .then((result) => {
             if (signal.aborted) return;
-            setGroupAudiences([
-              { field: "groupIds", kind: "group", label: "admin.goalPolicy.groupsLabel", choices: groups },
-              {
-                field: "departmentIds",
-                kind: "dept",
-                label: "admin.goalPolicy.departmentsLabel",
-                choices: departments.map((d) => ({ id: d.id, name: d.displayPath || d.name })),
-              },
-            ]);
             setPolicy(result.policy);
           })
           .catch((failure) => {
@@ -118,7 +99,13 @@ function ProjectPolicy() {
   }
 
   const audiences: Audience[] = [
-    ...groupAudiences,
+    { field: "groupIds", kind: "group", label: "admin.goalPolicy.groupsLabel", choices: groups.answer ?? [] },
+    {
+      field: "departmentIds",
+      kind: "dept",
+      label: "admin.goalPolicy.departmentsLabel",
+      choices: (departments.answer?.departments ?? []).map((d) => ({ id: d.id, name: d.displayPath || d.name })),
+    },
     {
       field: "userIds",
       kind: "user",
@@ -128,7 +115,7 @@ function ProjectPolicy() {
         .map((m) => ({ id: m.userId, name: m.email ? `${m.name} (${m.email})` : m.name })),
     },
   ];
-  const failure = error || people.failure;
+  const failure = error || people.failure || groups.failure || departments.failure;
   return (
     <section className="dr-panel-card" data-testid="admin-goal-initiation-policy">
       <h2>{t("admin.goalPolicy.heading")}</h2>
@@ -142,6 +129,8 @@ function ProjectPolicy() {
             onClick={() => {
               if (error) setReload(reload + 1);
               if (people.failure) people.reload();
+              if (groups.failure) groups.reload();
+              if (departments.failure) departments.reload();
             }}
           >
             {t("admin.reload")}

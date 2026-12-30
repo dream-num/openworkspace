@@ -14,7 +14,7 @@ import type { FormEvent } from "react";
 import { ImpactDialog } from "./ImpactDialog";
 import { useNoticeDraft } from "./NoticeDraft";
 import type { Review } from "./NoticeDraft";
-import { useAdminMembers } from "./useAdminMembers";
+import { useAdminGroups, useAdminMembers } from "./useAdminDirectory";
 import "./mail.css";
 
 /*
@@ -25,10 +25,6 @@ import "./mail.css";
  * directory's.
  */
 
-interface Group {
-  id: string;
-  name: string;
-}
 const CHANNELS: NoticeChannel[] = ["bell", "push", "mail"];
 
 function matchesSubmission(notice: NoticeView, review: Review) {
@@ -47,7 +43,7 @@ export default function Notices() {
   const locale = useLocale();
   const directory = useAdminMembers();
   const members = directory.members?.filter((member) => member.state === "active") ?? [];
-  const [groups, setGroups] = useState<Group[]>([]);
+  const { answer: groups = [], reload: reloadGroups } = useAdminGroups();
   const [notices, setNotices] = useState<NoticeView[]>();
   const workspace = useSession()?.principal?.workspace;
   const {
@@ -87,7 +83,6 @@ export default function Notices() {
   );
   useEffect(() => {
     void load();
-    void capability<Group[]>("organization.group.list").then(setGroups, () => undefined);
   }, [load]);
   // A notice still being sent is looked at again until it is.
   useEffect(() => {
@@ -130,9 +125,7 @@ export default function Notices() {
       if (current?.kind !== kind || (current.kind !== "organization" && current.id !== target))
         throw new Error(t("admin.notices.uncertain"));
       const name = current.name;
-      if (current.kind === "group" && name) {
-        setGroups((list) => list.map((group) => (group.id === current.id ? { ...group, name } : group)));
-      }
+      if (current.kind === "group" && name && name !== draftRecipient) reloadGroups();
       if (current.kind === "person" && name && name !== draftRecipient) directory.reload();
       setReview({ draft, ...snapshot });
     } catch (error) {

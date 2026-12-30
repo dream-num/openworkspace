@@ -224,6 +224,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
 
   const loadTree = useCallback(async () => {
     const request = ++treeRequest.current;
+    const address = location.hash;
     const [deptRes, memberRes, assignRes] = await Promise.all([
       capability<{ departments: Department[] }>(departmentCapabilities.list.id, { includeArchived }),
       capability<Member[]>("organization.member.list", {}),
@@ -242,6 +243,14 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
     setRoleAssignments(assignRes.assignments ?? []);
     setLimitedAssignments(Boolean(assignRes.limited));
     setFailure("");
+    // The policy editor follows the route. Replace a vanished selection only if the reader stayed here.
+    if (address === location.hash && address.startsWith(unitsPath + "/")) {
+      const routed = departmentFromRoute(address.slice(unitsPath.length + 1));
+      if (routed && !deptRes.departments.some((entry) => entry.id === routed)) {
+        const next = deptRes.departments[0]?.id;
+        location.replace(next ? `${unitsPath}/${encodeURIComponent(next)}` : unitsPath);
+      }
+    }
     setSelectedId((current) => {
       if (current && deptRes.departments.some((entry) => entry.id === current)) return current;
       return deptRes.departments[0]?.id;

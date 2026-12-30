@@ -185,7 +185,7 @@ export default function Users() {
       scheduleLoad(() => {
         reloadOnboarding();
       }),
-    [reloadOnboarding, members.answer, activationRevision],
+    [reloadOnboarding, activationRevision, pendingWithoutLive],
   );
 
   const unactivatedUserIds = useMemo(() => {

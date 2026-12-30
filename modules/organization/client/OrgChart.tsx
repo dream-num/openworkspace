@@ -10,7 +10,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import type { Department, OrgChartPerson, OrgChartView } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Failure, Heading, useAnswer, useReader } from "./shared";
 
 /*
@@ -46,10 +46,26 @@ export default function OrgChart({ route }: AdminPageProps) {
   const directory = useAnswer<{ departments: Department[] }>(departmentCapabilities.list.id);
   const departments = useMemo(() => directory.answer?.departments ?? [], [directory.answer]);
   const members = useAnswer<Member[]>("organization.member.list");
-  const { answer: chart, failure } = useAnswer<OrgChartView>(departmentCapabilities.orgChart.id, {
+  const { answer, failure } = useAnswer<OrgChartView>(departmentCapabilities.orgChart.id, {
     userId: focusUserId,
     departmentId: departmentId || undefined,
   });
+  const active = useMemo(
+    () => members.answer?.filter((member) => member.state === "active" && member.role !== "guest"),
+    [members.answer],
+  );
+  const missingPerson = (id?: string) => id && active && !active.some((member) => member.userId === id);
+  const missingDepartment = (id?: string) => id && directory.answer && !departments.some((entry) => entry.id === id);
+  // A suspension or archive may invalidate both the request and the previous answer while its replacement loads.
+  const chart =
+    failure || missingPerson(answer?.focus?.userId) || missingDepartment(answer?.department?.id) ? undefined : answer;
+  if (missingDepartment(departmentId)) setDepartmentId("");
+  if (missingPerson(focusUserId)) setFocusUserId(undefined);
+  useEffect(() => {
+    if (routeUserId && !focusUserId && location.hash === `${orgChartPath}/${encodeURIComponent(routeUserId)}`) {
+      location.replace(orgChartPath);
+    }
+  }, [focusUserId, routeUserId]);
 
   const selectPerson = useCallback((userId: string) => {
     setFocusUserId(userId);
@@ -60,7 +76,7 @@ export default function OrgChart({ route }: AdminPageProps) {
 
   const visibleDeptIds = useMemo(() => new Set(departments.map((dept) => dept.id)), [departments]);
   const sortedMembers = useMemo(() => {
-    const active = (members.answer ?? []).filter((member) => member.state === "active" && member.role !== "guest");
+    if (!active) return [];
     const allowed =
       chart?.directoryRestricted && !reader.administers
         ? active.filter(
@@ -71,7 +87,7 @@ export default function OrgChart({ route }: AdminPageProps) {
           )
         : active;
     return [...allowed].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-  }, [members.answer, chart?.directoryRestricted, reader.administers, reader.id, visibleDeptIds]);
+  }, [active, chart?.directoryRestricted, reader.administers, reader.id, visibleDeptIds]);
 
   const view = JSON.stringify([departmentId, focusUserId]);
   const roots = useAdminList(chart?.roots, view);

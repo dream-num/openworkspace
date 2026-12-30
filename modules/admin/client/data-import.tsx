@@ -2,7 +2,7 @@ import ImportWizard from "@open-workspace/client-core/export-import";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useMemo } from "react";
-import { useAdminMembers } from "./useAdminMembers";
+import { useAdminMembers } from "./useAdminDirectory";
 
 /*
  * Security › Data import (BP53): organization administrators run dry-run previews and queued imports

@@ -28,17 +28,17 @@ test("large directories keep namesakes distinct, restrict candidates and search 
     }
     await visit(page, "#/admin/p/organization.users");
     await expect(page.getByRole("tab", { name: "Current members (1)" })).toBeVisible();
+    const changes = () =>
+      call<{ data: unknown }[]>(page, "admin.event.list", { type: "organization.directory.changed" });
+    const before = (await changes()).length;
+    await call(page, "organization.member.import.csv", { csv: csv.join("\n"), dryRun: true });
+    expect(await changes()).toHaveLength(before);
     const reads = { members: 0, seats: 0, departments: 0 };
     page.on("request", (request) => {
       if (request.url().endsWith("/capabilities/organization.member.list")) reads.members++;
       if (request.url().endsWith("/capabilities/organization.seats.get")) reads.seats++;
       if (request.url().endsWith("/capabilities/organization.department.list")) reads.departments++;
     });
-    const changes = () =>
-      call<{ data: unknown }[]>(page, "admin.event.list", { type: "organization.directory.changed" });
-    const before = (await changes()).length;
-    await call(page, "organization.member.import.csv", { csv: csv.join("\n"), dryRun: true });
-    expect(await changes()).toHaveLength(before);
     const result = await call<{ created: number; errors: number }>(page, "organization.member.import.csv", {
       csv: csv.join("\n"),
       dryRun: false,
