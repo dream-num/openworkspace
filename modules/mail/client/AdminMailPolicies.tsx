@@ -5,7 +5,7 @@ import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Radio } from "@open-workspace/client-core/ui/Radio";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { inIntegerRange, IntegerField, TextField } from "@open-workspace/client-core/ui/TextField";
 import type {
   MailAccessPolicy,
   MailAlias,
@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 import { mailApi } from "./api";
 import { detectMailBrand, mailBrandLabelKey } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
+import "./setup.css";
 
 /** Admin › Apps › Mail: Mailbox aliases (BP22). */
 export function AliasesAdmin({ overview }: { overview: MailOverview }) {
@@ -250,10 +251,50 @@ export function AccessPolicyAdmin() {
   );
 }
 
+function validLimit(value: number, max: number) {
+  return inIntegerRange(value, 1, max);
+}
+
+function PolicyNumber({
+  label,
+  value,
+  max,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string | number;
+  max: number;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="ad-field">
+      {label}
+      <IntegerField
+        className="ad-input"
+        min={1}
+        max={max}
+        required
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
 /** Admin › Apps › Mail: Spam filter, malware blocking, attachment limits, and mandatory legal signature (BP22). */
 export function SecurityPolicyAdmin() {
   const t = useT();
   const [policy, setPolicy] = useState<MailSecurityPolicy>();
+  const [threshold, setThreshold] = useState<string>();
+  const [outbound, setOutbound] = useState<string>();
+  const [inbound, setInbound] = useState<string>();
+  const invalid =
+    (threshold !== undefined && !validLimit(Number(threshold), 20)) ||
+    (outbound !== undefined && !validLimit(Number(outbound), 50)) ||
+    (inbound !== undefined && !validLimit(Number(inbound), 100));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -263,13 +304,21 @@ export function SecurityPolicyAdmin() {
   }, []);
 
   async function save() {
-    if (!policy || busy) return;
+    if (!policy || busy || invalid) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const saved = await mailApi.setSecurityPolicy(policy);
+      const saved = await mailApi.setSecurityPolicy({
+        ...policy,
+        ...(threshold !== undefined && { spamThreshold: Number(threshold) }),
+        ...(outbound !== undefined && { maxOutboundAttachmentBytes: Number(outbound) * 1024 * 1024 }),
+        ...(inbound !== undefined && { maxInboundAttachmentBytes: Number(inbound) * 1024 * 1024 }),
+      });
       setPolicy(saved);
+      setThreshold(undefined);
+      setOutbound(undefined);
+      setInbound(undefined);
       setNotice(t("mail.admin.saved"));
     } catch (failure) {
       setError(errorText(failure));
@@ -330,21 +379,14 @@ export function SecurityPolicyAdmin() {
           <span>{t("mail.admin.security.blockExecutables")}</span>
         </label>
       </div>
-      <div className="ad-filters ad-audit-filters">
-        <label className="ad-field">
-          {t("mail.admin.security.spamThreshold")}
-          <input
-            className="ad-input"
-            type="number"
-            min={1}
-            max={20}
-            value={policy.spamThreshold}
-            disabled={busy}
-            onChange={(event) =>
-              setPolicy({ ...policy, spamThreshold: Math.max(1, Math.min(20, Number(event.target.value) || 5)) })
-            }
-          />
-        </label>
+      <div className="ad-filters ad-audit-filters ml-policy-limits">
+        <PolicyNumber
+          label={t("mail.admin.security.spamThreshold")}
+          value={threshold ?? policy.spamThreshold}
+          max={20}
+          disabled={busy}
+          onChange={setThreshold}
+        />
         <label className="ad-field">
           {t("mail.admin.security.spamAction")}
           <SelectControl
@@ -358,40 +400,20 @@ export function SecurityPolicyAdmin() {
             <option value="reject">{t("mail.admin.security.action.reject")}</option>
           </SelectControl>
         </label>
-        <label className="ad-field">
-          {t("mail.admin.security.maxOutboundMb")}
-          <input
-            className="ad-input"
-            type="number"
-            min={1}
-            max={50}
-            value={mb(policy.maxOutboundAttachmentBytes)}
-            disabled={busy}
-            onChange={(event) =>
-              setPolicy({
-                ...policy,
-                maxOutboundAttachmentBytes: Math.max(1, Math.min(50, Number(event.target.value) || 25)) * 1024 * 1024,
-              })
-            }
-          />
-        </label>
-        <label className="ad-field">
-          {t("mail.admin.security.maxInboundMb")}
-          <input
-            className="ad-input"
-            type="number"
-            min={1}
-            max={100}
-            value={mb(policy.maxInboundAttachmentBytes)}
-            disabled={busy}
-            onChange={(event) =>
-              setPolicy({
-                ...policy,
-                maxInboundAttachmentBytes: Math.max(1, Math.min(100, Number(event.target.value) || 50)) * 1024 * 1024,
-              })
-            }
-          />
-        </label>
+        <PolicyNumber
+          label={t("mail.admin.security.maxOutboundMb")}
+          value={outbound ?? mb(policy.maxOutboundAttachmentBytes)}
+          max={50}
+          disabled={busy}
+          onChange={setOutbound}
+        />
+        <PolicyNumber
+          label={t("mail.admin.security.maxInboundMb")}
+          value={inbound ?? mb(policy.maxInboundAttachmentBytes)}
+          max={100}
+          disabled={busy}
+          onChange={setInbound}
+        />
       </div>
       <label className="ad-field">
         {t("mail.admin.security.legalSignature")}
@@ -407,7 +429,7 @@ export function SecurityPolicyAdmin() {
       </label>
       <p className="ad-hint">{t("mail.admin.security.legalHint")}</p>
       <div className="ad-actions">
-        <button type="submit" className="ad-button" disabled={busy}>
+        <button type="submit" className="ad-button" disabled={busy || invalid}>
           {t("mail.admin.security.save")}
         </button>
       </div>
@@ -670,11 +692,15 @@ export function GatewayAdmin({
 }) {
   const t = useT();
   const [config, setConfig] = useState<MailGatewayConfig>();
+  const [portDraft, setPortDraft] = useState<string>();
+  const port = portDraft === undefined ? config?.port : Number(portDraft);
+  const invalidPort = (!guide || config?.enabled) && !validLimit(Number(port), 65535);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState<MailGatewayConfig>();
   const [selectedDomain, setSelectedDomain] = useState("");
   const [sesRegion, setSesRegion] = useState("");
   function update(value: MailGatewayConfig, edited = true) {
+    if (!edited || value.port !== config?.port) setPortDraft(undefined);
     setConfig(value);
     if (!edited) setSaved(value);
     setDirty(edited);
@@ -700,7 +726,7 @@ export function GatewayAdmin({
   }, []);
 
   async function save() {
-    if (!config || busy || testing) return;
+    if (!config || busy || testing || invalidPort) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -713,7 +739,7 @@ export function GatewayAdmin({
               enabled: config.enabled,
               ...(config.relayDomains !== saved?.relayDomains && { relayDomains: config.relayDomains }),
               host: config.host ?? "",
-              port: config.port,
+              port: port ?? config.port,
               security: config.security,
               user: config.user ?? "",
               from: config.from ?? "",
@@ -764,7 +790,7 @@ export function GatewayAdmin({
   const relayed = relayDomains.includes(domain);
   const endpointChanged =
     saved?.host !== config.host ||
-    saved?.port !== config.port ||
+    saved?.port !== port ||
     saved?.security !== config.security ||
     saved?.user !== config.user;
   const gatewayBrand = detectMailBrand({ host: config.host, address: config.from });
@@ -822,7 +848,7 @@ export function GatewayAdmin({
             )}
           </span>
           {gatewayBrand && <span className="ad-hint"> · {t(mailBrandLabelKey(gatewayBrand))}</span>}
-          {config.reason && <span className="ad-hint"> · {config.reason}</span>}
+          {!dirty && config.reason && <span className="ad-hint"> · {config.reason}</span>}
         </div>
       )}
       {guide ? (
@@ -883,6 +909,7 @@ export function GatewayAdmin({
                 disabled={locked || !/^(us|ca|eu|ap|sa|me|af|il|mx)-(?:gov-)?[a-z]+-\d+$/.test(sesRegion)}
                 onClick={() => {
                   setSecret("");
+                  setPortDraft(undefined);
                   update({
                     ...config,
                     enabled: true,
@@ -983,21 +1010,19 @@ export function GatewayAdmin({
             }}
           >
             <summary>
-              {t("mail.setup.advanced")} · {config.port} · {t(`mail.add.${config.security}`)}
+              {t("mail.setup.advanced")} · {invalidPort ? "—" : port} · {t(`mail.add.${config.security}`)}
             </summary>
-            <div className={guide ? "ml-setup-pair" : "ad-filters ad-audit-filters"}>
-              <label className="ad-field">
-                {t("mail.admin.gateway.port")}
-                <TextField
-                  className="ad-input"
-                  type="number"
-                  min={1}
-                  max={65535}
-                  value={config.port}
-                  disabled={locked}
-                  onChange={(event) => update({ ...config, port: Number(event.target.value) || 587 })}
-                />
-              </label>
+            <div className={guide ? "ml-setup-pair ml-policy-limits" : "ad-filters ad-audit-filters ml-policy-limits"}>
+              <PolicyNumber
+                label={t("mail.admin.gateway.port")}
+                value={portDraft ?? config.port}
+                max={65535}
+                disabled={locked}
+                onChange={(value) => {
+                  setPortDraft(value);
+                  update(config);
+                }}
+              />
               <label className="ad-field">
                 {t("mail.admin.gateway.security")}
                 <SelectControl
@@ -1020,7 +1045,7 @@ export function GatewayAdmin({
       )}
       <div className="ad-actions">
         {(!guide || dirty) && (
-          <Button variant={guide ? "filled" : "outlined"} type="submit" disabled={locked}>
+          <Button variant={guide ? "filled" : "outlined"} type="submit" disabled={locked || invalidPort}>
             {t(!guide ? "mail.admin.gateway.save" : config.enabled ? "mail.setup.saveTest" : "mail.routing.save")}
           </Button>
         )}

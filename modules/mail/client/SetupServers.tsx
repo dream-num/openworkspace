@@ -10,6 +10,7 @@ import type { MailConnectOption, MailServerPreset } from "@open-workspace/mail-c
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { mailApi } from "./api";
+import { PortField, validPort } from "./PortField";
 import { workMailProvider } from "./provider-brands";
 import type { workMailProviders } from "./provider-brands";
 
@@ -55,6 +56,7 @@ export function SetupServers({
       smtp: { host: "", port: 587, security: "starttls" },
     };
   const changed = !!draft || (!!template && !selected);
+  const portsValid = validPort(pair.imap.port) && validPort(pair.smtp.port);
   const missing = [...new Set([pair.imap.host, pair.smtp.host].filter((host) => host && !hostAllowed(host, allowed)))];
   function change(next?: MailServerPreset) {
     setDraft(next);
@@ -122,6 +124,7 @@ export function SetupServers({
       className="ml-setup-stack"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!portsValid) return;
         void (missing.length ? allowServers() : save());
       }}
     >
@@ -185,15 +188,11 @@ export function SetupServers({
             <fieldset className="ml-setup-pair ow-group" key={key} aria-label={label}>
               <label className="ad-field">
                 {label} · {t("mail.add.port")}
-                <TextField
+                <PortField
                   className="ad-input"
-                  type="number"
-                  min={1}
-                  max={65535}
-                  required
-                  value={value.port || ""}
+                  value={value.port}
                   disabled={busy}
-                  onChange={(event) => change({ ...pair, [key]: { ...value, port: Number(event.target.value) } })}
+                  onChange={(event) => change({ ...pair, [key]: { ...value, port: event.target.valueAsNumber } })}
                 />
               </label>
               <label className="ad-field">
@@ -229,7 +228,9 @@ export function SetupServers({
           <Button
             variant="filled"
             type="submit"
-            disabled={busy || (!service && !changed) || (missing.length ? !workspace : !option?.available)}
+            disabled={
+              busy || !portsValid || (!service && !changed) || (missing.length ? !workspace : !option?.available)
+            }
           >
             {t(missing.length ? "mail.setup.allowServers" : service ? "mail.services.save" : "mail.setup.publish")}
           </Button>

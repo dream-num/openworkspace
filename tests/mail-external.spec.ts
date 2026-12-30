@@ -249,6 +249,12 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     await expect(admin.getByRole("radio", { name: "Gmail" })).toBeDisabled();
     await admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true }).fill("imap.example.test");
     await admin.getByRole("textbox", { name: "Outgoing mail (SMTP)", exact: true }).fill("smtp.example.test");
+    const port = admin.getByRole("spinbutton", { name: /Incoming mail .*Port/ });
+    await port.fill("0");
+    await expect(port).toHaveValue("0");
+    await expect(port).toHaveAccessibleDescription(/1.*65535/);
+    await expect(admin.getByRole("button", { name: "Add hosts to allowlist" })).toBeDisabled();
+    await port.fill("993");
     await admin.getByRole("button", { name: "Add hosts to allowlist" }).click();
     await expect(admin.getByText(/legacy.example.test, imap.example.test, smtp.example.test/)).toBeVisible();
     await admin.getByRole("button", { name: "Save suggested servers" }).click();
@@ -263,7 +269,12 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue(
       "imap.example.test",
     );
-    await expect(dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port")).toHaveValue("587");
+    const outgoing = dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port");
+    await expect(outgoing).toHaveValue("587");
+    await outgoing.fill("65536");
+    await expect(outgoing).toHaveAccessibleDescription(/1.*65535/);
+    await expect(dialog.getByRole("button", { name: "Add mailbox" })).toBeDisabled();
+    await outgoing.fill("587");
     await dialog.getByRole("button", { name: "Back", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Research mail" })).toBeVisible();
     await dialog.getByRole("button", { name: "Other mail (IMAP)" }).click();

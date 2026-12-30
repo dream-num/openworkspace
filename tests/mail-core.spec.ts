@@ -281,8 +281,24 @@ test("BP22: Admin provisions a domain mailbox, adds an alias, toggles POP/IMAP a
     const gwRow = hedy.getByRole("region", { name: "Outgoing mail gateway", exact: true });
     await gwRow.getByRole("switch", { name: "Route outgoing external mail through this SMTP gateway" }).check();
     await gwRow.getByRole("textbox", { name: "Gateway host" }).fill(smtp.host);
-    await gwRow.getByRole("spinbutton", { name: "Port" }).fill(String(smtp.port));
-    await gwRow.getByRole("combobox", { name: "Security" }).selectOption("none");
+    const port = gwRow.getByRole("spinbutton", { name: "Port" });
+    const security = gwRow.getByRole("combobox", { name: "Security" });
+    await port.scrollIntoViewIfNeeded();
+    await port.focus();
+    const securityBounds = await security.boundingBox();
+    await port.fill("");
+    await expect(port).toHaveValue("");
+    await expect(hedy.getByRole("alert").filter({ hasText: "whole number" })).toBeInViewport();
+    expect(await security.boundingBox()).toEqual(securityBounds);
+    await port.press("Escape");
+    await expect(hedy.getByRole("alert").filter({ hasText: "whole number" })).toBeHidden();
+    await expect(port).toBeFocused();
+    await expect(port).toHaveAccessibleDescription(/whole number/);
+    await expect(gwRow.getByRole("button", { name: "Save gateway" })).toBeDisabled();
+    await port.fill("65536");
+    await expect(port).toHaveAttribute("aria-invalid", "true");
+    await port.fill(String(smtp.port));
+    await security.selectOption("none");
     await gwRow.getByRole("button", { name: "Save gateway" }).click();
     await expect(gwRow).toContainText("Gateway ready");
     await gwRow.getByRole("button", { name: "Test gateway" }).click();
@@ -528,7 +544,20 @@ test("BP22: Admin configures spam/malware protection, 25 MB/50 MB attachment lim
     const secRow = hedy.getByRole("region", { name: "Spam, malware, attachments & legal signature" });
     await expect(secRow.getByRole("spinbutton", { name: "Max outbound attachments (MB)" })).toHaveValue("25");
     await expect(secRow.getByRole("spinbutton", { name: "Max inbound attachments (MB)" })).toHaveValue("50");
-    await secRow.getByRole("textbox", { name: "Mandatory legal signature" }).fill(legalNotice);
+    const signature = secRow.getByRole("textbox", { name: "Mandatory legal signature" });
+    for (const limit of await secRow.getByRole("spinbutton").all()) {
+      const original = await limit.inputValue();
+      await limit.focus();
+      const below = await signature.boundingBox();
+      await limit.fill("");
+      await expect(limit).toHaveValue("");
+      await expect(hedy.getByRole("alert").filter({ hasText: "whole number" })).toBeInViewport();
+      expect(await signature.boundingBox()).toEqual(below);
+      await expect(secRow.getByRole("button", { name: "Save security policy" })).toBeDisabled();
+      await limit.fill(original);
+      await expect(hedy.getByRole("alert").filter({ hasText: "whole number" })).toBeHidden();
+    }
+    await signature.fill(legalNotice);
     await secRow.getByRole("button", { name: "Save security policy" }).click();
     await expect(secRow.getByRole("status")).toContainText("Changes saved.");
 

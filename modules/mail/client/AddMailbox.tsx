@@ -15,6 +15,7 @@ import type {
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { mailApi } from "./api";
+import { PortField, validPort } from "./PortField";
 import {
   detectMailBrand,
   IMAP_PREVIEW_BRANDS,
@@ -194,12 +195,14 @@ export function AddMailbox({
       );
       location.assign(authorizationUrl);
     });
+  const portsValid = validPort(imap.port) && validPort(smtp.port);
   const servers = () => ({
     imap: { host: imap.host.trim(), port: Number(imap.port), security: imap.security },
     smtp: { host: smtp.host.trim(), port: Number(smtp.port), security: smtp.security },
   });
   const addImap = (event: FormEvent) => {
     event.preventDefault();
+    if (!portsValid || busy) return;
     if (method === "oauth") {
       void run(async () => {
         const { authorizationUrl } = await mailApi.connectImap({
@@ -250,13 +253,7 @@ export function AddMailbox({
       </label>
       <label className="ml-option">
         <span>{t("mail.add.port")}</span>
-        <input
-          required
-          inputMode="numeric"
-          pattern="[0-9]{1,5}"
-          value={value.port}
-          onChange={(event) => change({ ...value, port: event.target.value })}
-        />
+        <PortField value={value.port} onChange={(event) => change({ ...value, port: event.target.value })} />
       </label>
       <label className="ml-option">
         <span>{t("mail.add.security")}</span>
@@ -564,7 +561,7 @@ export function AddMailbox({
                 {t("mail.add.back")}
               </button>
             )}
-            <button type="submit" className="ml-filled" disabled={busy}>
+            <button type="submit" className="ml-filled" disabled={busy || !portsValid}>
               {t(
                 busy
                   ? "mail.add.checking"

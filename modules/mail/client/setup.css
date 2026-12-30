@@ -209,6 +209,13 @@
 .ml-setup-credentials {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1fr);
 }
+.ml-policy-limits.ad-filters,
+.ml-policy-limits.ml-setup-pair {
+  align-items: flex-start;
+}
+.ml-policy-limits .ad-input[aria-invalid="true"] {
+  border-color: var(--ow-color-error);
+}
 .ml-setup-options > p {
   grid-column: 1 / -1;
 }
