@@ -95,7 +95,6 @@
   "chat.file.shared": "공유됨",
   "chat.file.unavailable": "열 수 없는 파일",
   "chat.goToMessage": "메시지로 이동",
-  "chat.historyChoice.last": "최근 메시지",
   "chat.invitedCount": "{count, plural, other {#명}}을 초대했습니다",
   "chat.latest": "최신 메시지로 이동",
   "chat.link.messageGone": "이 링크의 메시지가 삭제되었거나 더 이상 읽을 수 없습니다.",

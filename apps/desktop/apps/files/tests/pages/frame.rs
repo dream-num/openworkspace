@@ -5,7 +5,7 @@ use super::{
     walk::{api, at, call, file, language, make, text_of, trash, uncovered, upload},
 };
 use ows_client::Api;
-use ows_ui::{Route, Workspace, apart, tour::Stands};
+use ows_ui::{Route, Workspace, apart, share, tour::Stands};
 use ows_web::testing::{OnPage, Stage, Stages};
 use serde_json::json;
 use std::{
@@ -167,6 +167,28 @@ pub(crate) async fn words(stages: &Stages) {
     stage.wait("share manage").await;
     stage.shot("words-share").await;
     stage.key("escape").await;
+    if stage.update(|_, cx| Workspace::of(cx).has("chat")) {
+        // This window runs Files alone. Observe what it hands to Drive at the shared dialog entry.
+        struct Picked(String, share::Action);
+        impl gpui::Global for Picked {}
+        share::draws(|file, action, _, cx| cx.set_global(Picked(file.id, action)));
+        stage.click("menu file").await;
+        stage.wait("file.email").await;
+        stage.hover("file.share").await;
+        stage.wait("file.share.chat").await;
+        stage.shot("words-chat").await;
+        stage.click("file.share.chat").await;
+        stage
+            .until("the native sharing dialog", async || {
+                stage.update(|_, cx| {
+                    let picked = cx.try_global::<Picked>()?;
+                    assert_eq!(picked.0, doc);
+                    assert_eq!(picked.1, share::Action::Chat);
+                    Some(())
+                })
+            })
+            .await;
+    }
     page.wait("!document.querySelector('[role=dialog]')").await;
     stage.click("comments").await;
     stage.pass(Duration::from_millis(900)).await;

@@ -1,7 +1,9 @@
 # The chat's own icons.
 add_reaction
 add_to_drive
+back_hand
 block
+celebration
 chat
 check_box-fill
 check_box_outline_blank
@@ -9,6 +11,8 @@ code
 code_blocks
 content_cut-upright
 explore
+favorite
+flight
 folder_open
 folder_open-fill
 folder_special
@@ -23,12 +27,16 @@ keyboard_arrow_up
 mark_chat_read
 mark_chat_unread
 move_to_inbox
+pets
 play_arrow-fill
 radio_button_checked
 reply-mirrored
+restaurant
 screen_record
 send-fill
+sentiment_dissatisfied
 sort_by_alpha
+sports_soccer
 sticky_note_2
 stop_circle
 strikethrough_s

@@ -107,6 +107,15 @@ for (const viewport of [
         .getByLabel("Option 1")
         .fill(viewport.width === 390 ? "MargheritaPizzaWithExtraMozzarella" : "Pizza");
       await pollDialog.getByLabel("Option 2").fill("Sushi");
+      const deadline = pollDialog.getByRole("spinbutton");
+      await deadline.fill("43201");
+      const post = pollDialog.getByRole("button", { name: "Post poll" });
+      await expect(post).toBeDisabled();
+      const warning = page.getByRole("alert").filter({ hasText: "43,200" });
+      await expect(warning).toBeInViewport();
+      const bounds = (await warning.boundingBox())!;
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual((await post.boundingBox())!.y);
+      await deadline.clear();
       await test.info().attach(`create-poll-${viewport.width}`, {
         body: await page.screenshot({ animations: "disabled" }),
         contentType: "image/png",
@@ -166,7 +175,11 @@ for (const viewport of [
       await surveyCard.getByRole("button", { name: "Answer privately" }).click();
       const answerDialog = page.getByRole("dialog", { name: "Sprint Pulse" });
       await expect(answerDialog).toContainText("anonymous");
-      await answerDialog.getByRole("radio", { name: "Good" }).check();
+      const good = answerDialog.getByRole("radio", { name: "Good" });
+      const answer = answerDialog.locator("label").filter({ hasText: /^Good$/ });
+      expect((await answer.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await answer.click({ position: { x: 4, y: 4 } });
+      await expect(good).toBeChecked();
       await answerDialog.getByLabel("Any suggestion?").fill("Faster test runner");
       await answerDialog.getByRole("button", { name: "Submit privately" }).click();
       await expect(answerDialog).toHaveCount(0);

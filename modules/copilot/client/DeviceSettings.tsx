@@ -347,7 +347,12 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
               value={computer}
               maxLength={80}
               error={asked}
-              onChange={(event) => setComputer(event.target.value)}
+              errorSide="top"
+              revealError
+              onChange={(event) => {
+                setComputer(event.target.value);
+                setAsked("");
+              }}
             />
             <div className="dialog-actions">
               <button type="button" className="text-button" disabled={Boolean(action.pending)} onClick={close}>

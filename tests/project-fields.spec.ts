@@ -576,13 +576,19 @@ test("column settings persist per view and stage options remain editable from th
   await menu.getByRole("menuitem", { name: "Column settings" }).click();
   const name = dialog.getByLabel("Column name in this view");
   await expect(name).toHaveValue("Schedule");
+  const width = dialog.getByLabel("Column width");
+  const position = await width.boundingBox();
   await name.fill("Status");
   const apply = dialog.getByRole("button", { name: "Apply" });
   await expect(apply).toBeDisabled();
-  await expect(dialog.getByRole("alert")).toHaveText("This name is already in use.");
+  await expect(name).toHaveAccessibleDescription("This name is already in use.");
+  await expect(page.getByRole("alert").filter({ hasText: "This name is already in use." })).toBeInViewport();
+  expect(await width.boundingBox()).toEqual(position);
   await name.fill("Delivery");
-  const width = dialog.getByLabel("Column width");
   await width.fill("40");
+  await expect(width).toHaveAccessibleDescription(/96.*480/);
+  await width.press("Escape");
+  await expect(width).toBeFocused();
   await expect(apply).toBeDisabled();
   await width.fill("236");
   await page.screenshot({ path: info.outputPath("column-settings.png") });
@@ -592,6 +598,12 @@ test("column settings persist per view and stage options remain editable from th
     "236",
   );
   await page.locator(".pw-tools").getByRole("button", { name: "Save view" }).click();
+  const viewName = dialog.getByLabel("View name");
+  const original = await viewName.inputValue();
+  await viewName.fill("Other");
+  await expect(viewName).toHaveAccessibleDescription("This name is already in use.");
+  await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await viewName.fill(original);
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await dialog.getByRole("button", { name: "Save for team" }).click();
   await expect(dialog).toHaveCount(0);

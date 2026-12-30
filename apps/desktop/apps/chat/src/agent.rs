@@ -7,7 +7,7 @@ mod notes;
 mod questions;
 mod watch;
 
-use crate::wire::Room;
+use crate::{form::choice_row, wire::Room};
 use digest::Digest;
 use draft::Draft;
 use gpui::{
@@ -27,7 +27,7 @@ use ows_ui::{
     },
     people::{self, Face, Owner},
     pieces::star,
-    radio::Radio,
+    radio::{Radio, RadioGroup},
     tip::Tip,
 };
 use questions::Questions;
@@ -515,27 +515,35 @@ impl SpaceAgent {
         if choices.is_empty() {
             return quiet(cx.text("chat.spaceAgent.noOwn"), cx).into_any_element();
         }
-        let choices = choices.into_iter().enumerate().map(|(at, choice)| {
-            let (id, icon, label, hint) = choice;
-            let on = draft.who == id;
-            let radio = Radio::new(("who", at))
-                .label(label)
-                .checked(on)
-                .on_click(cx.listener(move |this, _: &bool, _, cx| {
-                    this.change(cx, |draft| draft.who = id.clone());
-                }));
-            let radio = div().relative().child(radio);
-            let choice = column()
-                .child(radio.named(format!("agent-choice {at}")))
-                .child(quiet(cx.text(hint), cx).ps(px(24.)));
-            row()
-                .items_start()
-                .gap(px(8.))
-                .child(symbol(icon).size(px(20.)).flex_none())
-                .child(choice.flex_1().min_w_0())
-        });
-        let choices: Vec<_> = choices.collect();
-        let choices = column().gap(px(10.)).children(choices);
+        let selected = choices.iter().position(|choice| choice.0 == draft.who);
+        let options = choices
+            .iter()
+            .enumerate()
+            .map(|(at, (id, icon, label, hint))| {
+                let words = column()
+                    .flex_1()
+                    .min_w_0()
+                    .says(label.clone())
+                    .child(quiet(cx.text(hint), cx));
+                let contents = row()
+                    .items_start()
+                    .gap(px(8.))
+                    .child(symbol(icon).size(px(20.)).flex_none())
+                    .child(words);
+                let radio = Radio::new(("who", at))
+                    .accessibility_label(label.clone())
+                    .child(contents);
+                choice_row(radio, *id == draft.who, self.busy, cx)
+                    .relative()
+                    .named(format!("agent-choice {at}"))
+            });
+        let choices = RadioGroup::vertical("agent-choice")
+            .disabled(self.busy)
+            .selected_index(selected)
+            .children(options)
+            .on_click(cx.listener(move |this, at: &usize, _, cx| {
+                this.change(cx, |draft| draft.who.clone_from(&choices[*at].0));
+            }));
         field(cx.text("chat.spaceAgent.which"), choices, cx).into_any_element()
     }
     fn body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {

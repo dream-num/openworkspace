@@ -2,7 +2,7 @@
 
 use crate::{
     Chat,
-    form::Form,
+    form::{Count, CountHint, Form},
     new::{from_outside, open_room, people_field, timers},
     wire::{As, ChangeRoom, HistoryRule, Room},
 };
@@ -50,11 +50,19 @@ fn ask_history(
     let question = cx.text("chat.historyQuestion");
     let label = cx.text("chat.historyCount");
     let form = form
-        .choice(name, question, &offers.mode, choices)
+        .radios(name, question, &offers.mode, choices)
         .only_if(shown)
-        .line(count, label, &offers.count.to_string(), window, cx)
-        .only_if(last)
-        .note(most)
+        .count(
+            count,
+            label,
+            Count {
+                initial: Some(offers.count),
+                range: 1..=offers.max_count,
+                hint: CountHint::Text(most),
+            },
+            window,
+            cx,
+        )
         .only_if(last);
     if offers.locked {
         form.note(cx.text("chat.historyLocked")).only_if(shown)
@@ -72,7 +80,8 @@ pub fn ask_people(room: &Room, window: &mut Window, cx: &mut App) {
         .collect();
     let people = people_field(here, room.allows("addGuests"), window, cx);
     let mut form = Form::new()
-        .people("people", cx.text("chat.addPeople"), people)
+        .people("people", cx.text("chat.people"), people)
+        .ready(|form, cx| !form.chosen("people", cx).is_empty())
         .note(cx.text("chat.addingGuests"))
         .only_if(from_outside);
     // What members and what guests may be shown of it are rules of their own.

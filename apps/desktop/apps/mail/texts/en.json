@@ -50,6 +50,7 @@
   "mail.add.password": "Password for apps",
   "mail.add.passwordHint": "Use a password your mail service made for apps. It is kept sealed on the server and never shown again.",
   "mail.add.port": "Port",
+  "mail.add.portRange": "Enter a whole number from 1 to 65535.",
   "mail.add.presets": "Common mail providers",
   "mail.add.reconnect": "Reconnect",
   "mail.add.reconnectHint": "Sign in again for {address}.",

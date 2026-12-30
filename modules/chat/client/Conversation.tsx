@@ -93,6 +93,7 @@ import {
   AddPeopleDialog,
   ConfirmDialog,
   ConversationCoverDialog,
+  ConversationFileAccess,
   Dialog,
   EphemeralTimerDialog,
   formatEphemeralDuration,
@@ -125,6 +126,7 @@ import { FollowedStar } from "./ThreadNavigation";
 import { mergeTimeline } from "./timeline-cache";
 import { useTimelineCards } from "./timeline-cards";
 import { holdPlace } from "./timeline-place";
+import { fileAccessAction } from "./upload-queue";
 
 /*
  * An open conversation as Google Chat shows one: its name and people at the top, the main timeline grouped by day, the
@@ -517,6 +519,7 @@ export function Conversation({
   const reeditSeq = useRef(0);
   const [bridgeWarning, setBridgeWarning] = useState("");
   const [forwarding, setForwarding] = useState<ChatMessage>();
+  const [reviewRetry, setReviewRetry] = useState<Pending>();
   const projectPickerReady = useSyncExternalStore(subscribeProjectCommunicationPicker, hasProjectCommunicationPicker);
   const projectIdentity = useProjectIdentity({ type: ["chat", "conversation"].join("."), id });
   const projectsCoreEnabled =
@@ -1463,7 +1466,7 @@ export function Conversation({
   }
 
   /** Sends now, or keeps it on this device for when the connection returns (CHAT-010, CAT-04). */
-  async function send(draft: Draft, which?: string, entry?: Pending) {
+  async function send(draft: Draft, which?: string, entry?: Pending, manual = false) {
     if (view?.kind === "ephemeral") {
       // Ephemeral messages never write offline outbox entries to local storage (CHAT-161).
       const sent = await chatApi.send(id, { text: draft.text, id: messageId() }, storage.workspace, storage.user);
@@ -1485,7 +1488,19 @@ export function Conversation({
     (which ? threadPending : main).refresh();
     followSend(which);
     try {
-      const { id: _id, conversation: _conversation, at: _at, failed: _failed, ...rest } = pending;
+      const { id: _id, conversation: _conversation, at: _at, failed: _failed, pictureViewers, ...rest } = pending;
+      let share = pictureViewers !== undefined && !!rest.files?.length;
+      if (entry && share && rest.files) {
+        // A guest may have joined since the original Send. Reconnect must never accept a new audience.
+        const check = await chatApi.checkFiles(id, rest.files);
+        const action = fileAccessAction(check, rest.files, pictureViewers);
+        if (action === "ask") {
+          outbox.failed(pending.id);
+          if (manual) setReviewRetry(pending);
+          return;
+        }
+        share = action === "share";
+      }
       // Create a room for the queued message, leaving the composer free for the next draft.
       if (rest.meeting && !rest.meeting.link) {
         const {
@@ -1494,7 +1509,12 @@ export function Conversation({
         rest.meeting = { ...rest.meeting, link, code };
         outbox.put({ ...pending, meeting: rest.meeting, failed: false });
       }
-      const sent = await chatApi.send(id, { ...rest, id: pending.id }, storage.workspace, storage.user);
+      const sent = await chatApi.send(
+        id,
+        { ...rest, id: pending.id, ...(share && { share: "viewer" }) },
+        storage.workspace,
+        storage.user,
+      );
       outbox.remove(pending.id);
       applyMessage(sent, true);
       // Whoever it names is told after the organization's delay: the platform's notice offers Undo until then (MN1).
@@ -1796,7 +1816,7 @@ export function Conversation({
     );
   const formatTime = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
   const sender = people.get(me) ?? { id: me, name: t("chat.you") };
-  const retry = (entry: Pending) => void send(entry, entry.thread, entry).catch(() => {});
+  const retry = (entry: Pending) => void send(entry, entry.thread, entry, true).catch(() => {});
   const name = nameOf(view, me, t);
   const memberList = view.people;
   const huddle = initialView ? initialView.huddle : view.huddle;
@@ -2851,6 +2871,18 @@ export function Conversation({
                 />
               )}
             </div>
+            {reviewRetry?.conversation === id && reviewRetry.files && (
+              <ConversationFileAccess
+                conversation={view}
+                files={reviewRetry.files}
+                onClose={() => setReviewRetry(undefined)}
+                onSend={async () => {
+                  const approved = { ...reviewRetry, pictureViewers: undefined };
+                  setReviewRetry(undefined);
+                  await send(approved, approved.thread, approved);
+                }}
+              />
+            )}
             {forwarding?.conversation === id && (
               <ForwardDialog key={forwarding.id} message={forwarding} onClose={() => setForwarding(undefined)} />
             )}

@@ -1061,6 +1061,14 @@ function Editor({
     window.location.hash = destination;
   }
 
+  function sendFromEditor(channel: "chat" | "mail") {
+    keepFreshFile(file.id);
+    return run(async () => {
+      await flushRef.current();
+      await sharing.open(channel, file);
+    });
+  }
+
   const app: AppActions = {
     newFile: (next, options) =>
       leave(async () => {
@@ -1105,6 +1113,8 @@ function Editor({
           },
         }
       : {}),
+    sendToChat: sharing.canChat ? () => sendFromEditor("chat") : undefined,
+    sendByEmail: sharing.canMail ? () => sendFromEditor("mail") : undefined,
     copyLink: () => {
       keepFreshFile(file.id);
       return sharing.open("copy", file);

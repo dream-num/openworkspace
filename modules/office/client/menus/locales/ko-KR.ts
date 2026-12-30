@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "보호된 부분",
   "office.menu.file.rename": "이름 바꾸기",
   "office.menu.file.share": "공유",
+  "office.menu.file.share.chat": "채팅으로 보내기",
   "office.menu.file.share.link": "링크 복사",
   "office.menu.file.share.people": "다른 사용자와 공유",
   "office.menu.file.trash": "휴지통으로 이동",

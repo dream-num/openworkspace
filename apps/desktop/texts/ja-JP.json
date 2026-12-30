@@ -95,7 +95,6 @@
   "chat.file.shared": "共有しました",
   "chat.file.unavailable": "開けないファイル",
   "chat.goToMessage": "メッセージに移動",
-  "chat.historyChoice.last": "直近のメッセージ",
   "chat.invitedCount": "{count, plural, other {# 人}}を招待しました",
   "chat.latest": "最新のメッセージに移動",
   "chat.link.messageGone": "このリンクのメッセージは削除されたか、閲覧できなくなりました。",

@@ -197,13 +197,21 @@ struct Fields {
     security: &'static str,
 }
 impl Fields {
+    fn port(state: &Entity<InputState>, cx: &App) -> Option<u16> {
+        let value = written(state, cx);
+        if value.len() > 5 || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        value.parse::<u16>().ok().filter(|value| *value > 0)
+    }
     fn written(&self, cx: &App) -> Option<Server> {
         let host = written(&self.host, cx);
-        let port = written(&self.port, cx);
-        let digits = (1..=5).contains(&port.len()) && port.chars().all(|one| one.is_ascii_digit());
-        (!host.is_empty() && digits).then(|| Server {
+        if host.is_empty() {
+            return None;
+        }
+        Some(Server {
             host,
-            port: port.parse().unwrap_or_default(),
+            port: i64::from(Self::port(&self.port, cx)?),
             security: self.security,
         })
     }
@@ -845,6 +853,14 @@ impl AddMailbox {
             input.mask_toggle()
         } else {
             input
+        };
+        let input = if matches!(id, "imap-port" | "smtp-port") {
+            let error = Fields::port(state, cx)
+                .is_none()
+                .then(|| cx.text("mail.add.portRange"));
+            ows_ui::parts::validated_input(state, input, error, cx)
+        } else {
+            input.into_any_element()
         };
         let input = div().relative().child(input).named(id);
         field(cx.text(words), input, cx)

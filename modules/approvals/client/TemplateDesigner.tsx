@@ -21,6 +21,7 @@ import {
   Trash2,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { starterSchema, savedStarterText, starterChoice, starterText } from "@open-workspace/core/approval-starters";
 import {
   approvalAmountFields,
@@ -79,6 +80,19 @@ interface TemplateDesignerProps {
 }
 
 const designerSections = ["basics", "fields", "chain", "specialCases", "reporting", "versions"] as const;
+
+function LevelSelect({ value, onChange }: { value: number; onChange(value: number): void }) {
+  return (
+    <SelectControl value={value} onChange={(event) => onChange(Number(event.target.value))}>
+      {value > 10 && <option value={value}>{value}</option>}
+      {Array.from({ length: 10 }, (_, i) => (
+        <option key={i} value={i + 1}>
+          {i + 1}
+        </option>
+      ))}
+    </SelectControl>
+  );
+}
 
 function DesignerWorkspace({
   simple,
@@ -275,6 +289,13 @@ export function TemplateDesigner({
   const [advanced, setAdvanced] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => createEmptyDraft(t));
+  const { remindAfterHours, escalateAfterHours } = draft.specialCases.timeouts;
+  const validReminder = Number.isFinite(remindAfterHours) && remindAfterHours > 0;
+  const validEscalation =
+    Number.isFinite(escalateAfterHours) &&
+    escalateAfterHours > 0 &&
+    (!validReminder || escalateAfterHours > remindAfterHours);
+  const validTiming = validReminder && validEscalation;
   const [release, setRelease] = useState<ApprovalTemplateView>();
   const [tool, setTool] = useState<Tool>();
   const [beforePlan, setBeforePlan] = useState<typeof draft>();
@@ -494,6 +515,7 @@ export function TemplateDesigner({
     incompleteRoute(draft.nodes, routeFields, hasAmount) ||
     (draft.submitterAudience.kind !== "everyone" && !draft.submitterAudience.ids?.length);
   async function saveTemplate(publish: boolean) {
+    if (!validTiming) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -1066,17 +1088,9 @@ export function TemplateDesigner({
                   {advanced && selected.kind === "manager" && (
                     <label className="ap-field">
                       <span>{t("approvals.routing.level")}</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={10}
+                      <LevelSelect
                         value={selected.level ?? 1}
-                        onChange={(event) =>
-                          updateTarget(idx, {
-                            ...selected,
-                            level: Math.max(1, Math.min(10, Number(event.target.value))),
-                          })
-                        }
+                        onChange={(level) => updateTarget(idx, { ...selected, level })}
                       />
                     </label>
                   )}
@@ -1248,15 +1262,12 @@ export function TemplateDesigner({
                     {node.target.stopRule.kind === "levels" && (
                       <label className="ap-field" style={{ width: 120 }}>
                         <span>{t("approvals.designer.maxLevels")}</span>
-                        <input
-                          type="number"
-                          min={1}
-                          max={10}
+                        <LevelSelect
                           value={node.target.stopRule.maxLevels}
-                          onChange={(e) =>
+                          onChange={(maxLevels) =>
                             updateTarget(idx, {
                               kind: "manager_chain",
-                              stopRule: { kind: "levels", maxLevels: Math.max(1, Number(e.target.value) || 1) },
+                              stopRule: { kind: "levels", maxLevels },
                             })
                           }
                         />
@@ -1817,12 +1828,9 @@ export function TemplateDesigner({
                       {field.type === "rating" && (
                         <label className="ap-field" style={{ width: 120 }}>
                           <span>{t("approvals.designer.ratingMax")}</span>
-                          <input
-                            type="number"
-                            min={1}
-                            max={10}
+                          <LevelSelect
                             value={field.ratingMax ?? 5}
-                            onChange={(e) => updateField(idx, { ratingMax: Math.max(1, Number(e.target.value) || 5) })}
+                            onChange={(ratingMax) => updateField(idx, { ratingMax })}
                           />
                         </label>
                       )}
@@ -2142,40 +2150,40 @@ export function TemplateDesigner({
                   </label>
                 </div>
 
-                <div className="ap-row">
-                  <label className="ap-field" style={{ width: 160 }}>
-                    <span>{t("approvals.special.remindHours")}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      value={draft.specialCases.timeouts.remindAfterHours}
-                      onChange={(e) =>
-                        updateSpecialCases({
-                          timeouts: {
-                            ...draft.specialCases.timeouts,
-                            remindAfterHours: Math.max(1, Number(e.target.value) || 24),
-                          },
-                        })
-                      }
-                    />
-                  </label>
-                  <label className="ap-field" style={{ width: 160 }}>
-                    <span>{t("approvals.special.escalateHours")}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      value={draft.specialCases.timeouts.escalateAfterHours}
-                      onChange={(e) =>
-                        updateSpecialCases({
-                          timeouts: {
-                            ...draft.specialCases.timeouts,
-                            escalateAfterHours: Math.max(1, Number(e.target.value) || 72),
-                          },
-                        })
-                      }
-                    />
-                  </label>
-                  <label className="ap-field" style={{ flex: 1 }}>
+                <div className="ap-timeouts">
+                  {(["remindAfterHours", "escalateAfterHours"] as const).map((key) => (
+                    <label key={key} className="ap-field">
+                      <span>
+                        {t(
+                          key === "remindAfterHours"
+                            ? "approvals.special.remindHours"
+                            : "approvals.special.escalateHours",
+                        )}
+                      </span>
+                      <TextField
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min={0}
+                        required
+                        aria-invalid={key === "remindAfterHours" ? !validReminder : !validEscalation}
+                        error={
+                          (key === "remindAfterHours" ? validReminder : validEscalation)
+                            ? undefined
+                            : t("approvals.author.timing")
+                        }
+                        value={
+                          Number.isFinite(draft.specialCases.timeouts[key]) ? draft.specialCases.timeouts[key] : ""
+                        }
+                        onChange={(event) =>
+                          updateSpecialCases({
+                            timeouts: { ...draft.specialCases.timeouts, [key]: event.target.valueAsNumber },
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                  <label className="ap-field">
                     <span>{t("approvals.author.timeoutAction")}</span>
                     <SelectControl
                       value={draft.specialCases.timeouts.action}
@@ -2194,11 +2202,6 @@ export function TemplateDesigner({
                     </SelectControl>
                   </label>
                 </div>
-                {draft.specialCases.timeouts.escalateAfterHours <= draft.specialCases.timeouts.remindAfterHours && (
-                  <p role="alert" className="ap-error">
-                    {t("approvals.author.timing")}
-                  </p>
-                )}
                 <div className="ap-row">
                   <label className="ap-check">
                     <Checkbox
@@ -2308,7 +2311,7 @@ export function TemplateDesigner({
             </Button>
             <Button
               variant="outlined"
-              disabled={busy || !draft.name.trim() || needsApprovers}
+              disabled={busy || !draft.name.trim() || needsApprovers || !validTiming}
               onClick={() => saveTemplate(false)}
             >
               {t("approvals.action.saveDraft")}
@@ -2316,7 +2319,7 @@ export function TemplateDesigner({
             <Button
               variant="filled"
               icon={Check}
-              disabled={busy || !draft.name.trim() || needsApprovers}
+              disabled={busy || !draft.name.trim() || needsApprovers || !validTiming}
               onClick={() => setTool("review")}
             >
               {t("approvals.action.savePublish")}

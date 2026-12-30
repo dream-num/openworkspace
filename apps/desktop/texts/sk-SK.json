@@ -95,7 +95,6 @@
   "chat.file.shared": "Zdieľané",
   "chat.file.unavailable": "Súbor, ktorý nemôžete otvoriť",
   "chat.goToMessage": "Prejsť na správu",
-  "chat.historyChoice.last": "Posledné správy",
   "chat.invitedCount": "{count, plural, one {Pozvaná # osoba} few {Pozvané # osoby} other {Pozvaných # osôb}}",
   "chat.latest": "Prejsť na najnovšiu správu",
   "chat.link.messageGone": "Správa, na ktorú vedie tento odkaz, bola odstránená alebo ju už nemôžete čítať.",

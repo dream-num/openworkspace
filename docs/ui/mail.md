@@ -6,6 +6,10 @@ Read from Gmail on 2026-11-20 in a window 2560×1313 CSS pixels, light theme, de
 
 ## Mail setup
 
+The outgoing gateway, mailbox setup, suggested servers and IMAP imports accept ports 1–65535. An invalid port blocks both starting and queuing a migration. An archive import does not use a port. Desktop mailbox setup checks the same port bounds for incoming and outgoing servers.
+
+In the security policy the spam threshold is 1–20, the outbound attachment limit is 1–50 MB and the inbound limit is 1–100 MB. Each field keeps the value being edited, including a blank, until the administrator corrects it. A [floating field error](README.md#field-validation) explains the range and Save stays disabled.
+
 The existing mailbox review step and the Mail services tab share a collapsed Advanced sync settings disclosure. The server reads the saved values when it opens. The two selects and notification switch wrap with 12 px row and 24 px column gaps. On demand disables both dependent controls without clearing the saved choices. Members see no sync controls.
 
 MAIL-010 and MAIL-007, carry out and review. The [Admin comparison](admin.md#navigation-and-search-2026-12-12) supplies the navigation and settings measurements. The mail flow and the handoff between an administrator and a member are specific to Open Workspace. The six tabs cover setup overview, mail services, mailboxes, routing and security, migration, and delivery. The setup guide opens from the overview or service list. Each service has a 16 px inset, a 1 px outline and a 12 px radius. Search, filters and actions wrap with 8 px gaps. On small screens the name and domain share the guide's stacked field layout.

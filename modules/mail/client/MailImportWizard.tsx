@@ -15,6 +15,7 @@ import type {
 } from "@open-workspace/mail-contracts";
 import { useCallback, useEffect, useState } from "react";
 import { mailApi } from "./api";
+import { PortField, validPort } from "./PortField";
 import "./mail-import.css";
 
 interface MappingRow {
@@ -132,6 +133,7 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
   }
 
   async function startMigration(runNow: boolean) {
+    if (!canStart) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -193,6 +195,7 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
   }
 
   const readyRows = rows.filter((row) => row.sourceAddress.trim() && row.targetAddress.trim()).length;
+  const canStart = !busy && Boolean(host.trim()) && validPort(port) && readyRows > 0;
 
   return (
     <div className="mail-wizard">
@@ -255,12 +258,8 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
           </label>
           <label className="ad-field">
             {t("mail.import.port")}
-            <input
+            <PortField
               className="ad-input"
-              required
-              type="number"
-              min="1"
-              max="65535"
               readOnly={provider !== "imap"}
               value={port}
               onChange={(event) => setPort(event.target.value)}
@@ -367,15 +366,10 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
           >
             {t("mail.import.wizard.addRow")}
           </button>
-          <button type="submit" className="ad-button" disabled={busy || !host.trim() || readyRows === 0}>
+          <button type="submit" className="ad-button" disabled={!canStart}>
             {t("mail.import.wizard.start")}
           </button>
-          <button
-            type="button"
-            className="ad-button"
-            disabled={busy || !host.trim() || readyRows === 0}
-            onClick={() => void startMigration(false)}
-          >
+          <button type="button" className="ad-button" disabled={!canStart} onClick={() => void startMigration(false)}>
             {t("mail.import.wizard.queue")}
           </button>
           <button type="button" className="ad-button" disabled={busy} onClick={() => void loadJobs()}>

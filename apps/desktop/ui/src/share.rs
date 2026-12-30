@@ -40,6 +40,7 @@ pub enum Action {
     Copy,
     Chat,
     Mail,
+    Attachment,
     Manage,
 }
 
@@ -138,6 +139,8 @@ pub struct Letter {
     pub text: String,
     /// The id, the name and the kind of the file that goes along as a card.
     pub file: Option<(String, String, String)>,
+    /// The sender explicitly chose a copy rather than the ordinary Drive card.
+    pub as_attachment: bool,
 }
 struct Ready {
     key: String,
@@ -167,7 +170,7 @@ fn has(action: Action, cx: &App) -> bool {
     match action {
         Action::Copy | Action::Manage => true,
         Action::Chat => workspace.has("chat"),
-        Action::Mail => workspace.has("mail"),
+        Action::Mail | Action::Attachment => workspace.has("mail"),
     }
 }
 const ALL: [Action; 4] = [Action::Copy, Action::Chat, Action::Mail, Action::Manage];
@@ -181,10 +184,36 @@ pub fn entries(
     keeps: impl Fn(Action) -> bool,
     cx: &App,
 ) -> PopupMenu {
+    action_entries(
+        menu,
+        shared,
+        manage,
+        ALL.into_iter().filter(|a| keeps(*a)),
+        cx,
+    )
+}
+
+/// Direct file-menu shortcuts. The full Share menu always keeps the link option.
+pub fn send_entries(menu: PopupMenu, shared: &Shared, attach: bool, cx: &App) -> PopupMenu {
+    let mail = if attach {
+        Action::Attachment
+    } else {
+        Action::Mail
+    };
+    action_entries(menu, shared, None, [Action::Chat, mail], cx)
+}
+
+fn action_entries(
+    menu: PopupMenu,
+    shared: &Shared,
+    manage: Option<SharedString>,
+    actions: impl IntoIterator<Item = Action>,
+    cx: &App,
+) -> PopupMenu {
     let delivered = delivery(&shared.kind).is_some();
     let mut menu = menu;
-    for action in ALL {
-        if !keeps(action) || !has(action, cx) {
+    for action in actions {
+        if !has(action, cx) {
             continue;
         }
         let (name, icon, label) = match action {
@@ -192,6 +221,7 @@ pub fn entries(
             Action::Copy => ("share copy", "link", cx.text("ui.share.copyLink")),
             Action::Chat => ("share chat", "chat", cx.text("ui.share.chat")),
             Action::Mail => ("share mail", "mail", cx.text("ui.share.mail")),
+            Action::Attachment => ("send attachment", "mail", cx.text("ui.share.attachment")),
             Action::Manage => (
                 "share manage",
                 "person_add",
@@ -214,7 +244,8 @@ pub fn entries(
 pub fn run(action: Action, shared: Shared, window: &mut Window, cx: &mut App) {
     match action {
         Action::Copy => copy(shared, window, cx),
-        Action::Mail => mail(shared, window, cx),
+        Action::Mail => mail(shared, false, window, cx),
+        Action::Attachment => mail(shared, true, window, cx),
         Action::Chat | Action::Manage => open(shared, action, window, cx),
     }
 }
@@ -278,14 +309,19 @@ fn copy(shared: Shared, window: &mut Window, cx: &mut App) {
     });
 }
 
-fn mail(shared: Shared, window: &mut Window, cx: &mut App) {
+fn mail(shared: Shared, as_attachment: bool, window: &mut Window, cx: &mut App) {
+    let account = Workspace::of(cx).account();
     resolve(&shared.clone(), window, cx, move |delivery, window, cx| {
+        if Workspace::of(cx).account() != account {
+            return;
+        }
         let origin = Workspace::of(cx).api.address().to_string();
         let letter = match delivery {
             None => Letter {
                 subject: shared.name.clone(),
                 text: String::new(),
                 file: Some((shared.id, shared.name, shared.kind)),
+                as_attachment,
             },
             Some(delivery) => {
                 let publication = delivery.publication.unwrap_or_default();
@@ -296,6 +332,7 @@ fn mail(shared: Shared, window: &mut Window, cx: &mut App) {
                     subject: delivery.title,
                     text: format!("{origin}/{reply}"),
                     file: None,
+                    as_attachment: false,
                 }
             }
         };
@@ -304,16 +341,24 @@ fn mail(shared: Shared, window: &mut Window, cx: &mut App) {
         window
             .spawn(cx, async move |cx| {
                 let Ok(answer) = answer.await else { return };
-                let _ = cx.update(|window, cx| match answer {
-                    Ok(answer) => {
-                        let sends = answer.mailboxes.into_iter();
-                        let mut sends = sends.filter(|one| one.rights.send_as == Some(true));
-                        match sends.next() {
-                            Some(mailbox) => write(letter, mailbox.address, window, cx),
-                            None => toast_note(cx.text("ui.share.noMailbox"), window, cx),
-                        }
+                let _ = cx.update(|window, cx| {
+                    if Workspace::of(cx).account() != account {
+                        return;
                     }
-                    Err(error) => toast_problem(&error, window, cx),
+                    match answer {
+                        Ok(answer) => {
+                            let sends = answer.mailboxes.into_iter();
+                            let mut sends = sends.filter(|one| {
+                                one.rights.send_as == Some(true)
+                                    && one.state.as_deref() != Some("reconnect")
+                            });
+                            match sends.next() {
+                                Some(mailbox) => write(letter, mailbox.address, window, cx),
+                                None => toast_note(cx.text("ui.share.noMailbox"), window, cx),
+                            }
+                        }
+                        Err(error) => toast_problem(&error, window, cx),
+                    }
                 });
             })
             .detach();

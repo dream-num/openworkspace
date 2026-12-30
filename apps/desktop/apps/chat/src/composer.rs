@@ -313,6 +313,7 @@ impl Composer {
                 _ => None,
             },
             clip: None,
+            picture_viewers: None,
             alone: false,
             origin: self.origin.clone(),
             text,
@@ -418,15 +419,24 @@ impl Composer {
             .ok();
         }));
     }
+    pub fn unresolved(&self, text: &str, cx: &App) -> Vec<String> {
+        let address = Workspace::of(cx).api.address().to_string();
+        text::addresses(text)
+            .into_iter()
+            .map(|place| &text[place])
+            .filter(|url| url.starts_with(&address) && !self.cards.contains_key(*url))
+            .take(5)
+            .map(str::to_owned)
+            .collect()
+    }
+
     fn resolve(&mut self, cx: &mut Context<Self>) {
         if self.room.kind() == "ephemeral" {
             return;
         }
         let text = self.source().to_owned();
         let address = Workspace::of(cx).api.address().to_string();
-        let own = text::addresses(&text).into_iter().map(|place| &text[place]);
-        let own = own.filter(|url| url.starts_with(&address) && !self.cards.contains_key(*url));
-        let urls: Vec<_> = own.take(5).map(str::to_owned).collect();
+        let urls = self.unresolved(&text, cx);
         if !urls.is_empty() {
             let input = chat::LinkResolveInput {
                 urls: urls.clone(),
@@ -487,11 +497,12 @@ impl Composer {
             draft.files.clear();
             return cx.emit(Written { draft, edits });
         }
-        self.save(None, window, cx, |this, window, cx| {
+        let viewers = self.picture_viewers(cx);
+        self.save(None, window, cx, move |this, window, cx| {
             for file in &mut draft.files {
                 file.held = None;
             }
-            this.check(draft, window, cx);
+            this.check(draft, viewers, window, cx);
         });
     }
     /// Lets a message go, once nothing speaks against it, and begins the next.

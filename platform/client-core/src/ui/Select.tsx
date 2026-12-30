@@ -1,5 +1,6 @@
 import { createElement, useId } from "react";
 import type { ComponentPropsWithRef, ReactNode, Ref, SelectHTMLAttributes } from "react";
+import { FieldError } from "./FieldError";
 
 export interface SelectOption {
   value: string;
@@ -11,6 +12,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   hint?: string;
   error?: string;
+  revealError?: boolean;
   options?: readonly SelectOption[];
   selectRef?: Ref<HTMLSelectElement>;
   children?: ReactNode;
@@ -56,6 +58,7 @@ export function Select({
   label,
   hint,
   error,
+  revealError,
   options,
   id,
   className = "",
@@ -87,9 +90,16 @@ export function Select({
         : children}
     </SelectControl>
   );
-  if (!label && !hint && !error) return select;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} reveal={revealError} />;
+  if (!label && !hint)
+    return (
+      <>
+        {select}
+        {feedback}
+      </>
+    );
   return (
-    <div className="ow-ui-field">
+    <div className="ow-ui-field" data-ow-field-layer="">
       {label && (
         <label className="ow-ui-field-label" htmlFor={fieldId}>
           {label}
@@ -101,11 +111,7 @@ export function Select({
           {hint}
         </span>
       )}
-      {error && (
-        <span className="ow-ui-field-error" id={errorId} role="alert">
-          {error}
-        </span>
-      )}
+      {feedback}
     </div>
   );
 }

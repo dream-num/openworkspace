@@ -179,6 +179,7 @@ function AudioSettings() {
         value={selected.speaker}
         options={options(canChooseSpeaker ? devices?.speakers : undefined)}
         error={failed ? t("meet.devices.outputFailed") : undefined}
+        revealError
         disabled={changing || !canChooseSpeaker}
         onChange={(e) => void change("speaker", e.target.value)}
       />
@@ -187,6 +188,7 @@ function AudioSettings() {
         value={selected.microphone === "default" ? "" : selected.microphone}
         options={options(devices?.microphones)}
         error={problem === "mic" ? t("meet.phone.mic") : undefined}
+        revealError={!failed}
         disabled={changing || !devices?.microphones.length}
         onChange={(e) => void change("microphone", e.target.value)}
       />

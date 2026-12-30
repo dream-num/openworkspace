@@ -5,6 +5,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock, MessageCircleReply } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { Radio } from "@open-workspace/client-core/ui/Radio";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import type { Availability } from "@open-workspace/core/capability";
 import { useId, useEffect, useState } from "react";
@@ -125,23 +126,21 @@ export function DigestSection({
             </small>
           )}
           {view?.frequency && (
-            <fieldset className="ch-agent-choice">
+            <fieldset className="ch-choices">
               <legend>{t("chat.digest.delivery")}</legend>
               {digestDeliveries.map((delivery) => (
-                <label key={delivery} className="ch-check">
-                  <input
-                    type="radio"
-                    name={`ch-digest-${conversation.id}`}
-                    checked={view.delivery === delivery}
-                    disabled={busy || usable?.state !== "ready"}
-                    onChange={() =>
-                      void act(() => chatApi.setDigest(conversation.id, { frequency: view.frequency!, delivery }), {
-                        delivery,
-                      })
-                    }
-                  />
-                  <span>{t(`chat.digest.${delivery}`)}</span>
-                </label>
+                <Radio
+                  key={delivery}
+                  name={`ch-digest-${conversation.id}`}
+                  label={t(`chat.digest.${delivery}`)}
+                  checked={view.delivery === delivery}
+                  disabled={busy || usable?.state !== "ready"}
+                  onChange={() =>
+                    void act(() => chatApi.setDigest(conversation.id, { frequency: view.frequency!, delivery }), {
+                      delivery,
+                    })
+                  }
+                />
               ))}
             </fieldset>
           )}

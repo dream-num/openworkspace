@@ -2,7 +2,7 @@
 //! copied to, and what changed since a version.
 
 use crate::{
-    designer::{Designer, Kind, help, section, share, wrong},
+    designer::{Designer, Kind, help, section, share},
     edit::{self, is_on, list, text},
     model::{FileList, ReportingSync, TemplateGet},
 };
@@ -167,9 +167,6 @@ impl Designer {
                 cx,
             ),
         );
-        let number = |name: &str| self.design["specialCases"]["timeouts"][name].as_f64();
-        let early = number("escalateAfterHours") <= number("remindAfterHours");
-        let wrong = early.then(|| wrong(cx.text("approvals.author.timing"), cx));
         let ticks = [
             (
                 "/specialCases/awayDelegate/enabled",
@@ -188,7 +185,6 @@ impl Designer {
             .child(help(cx.text("approvals.author.exceptions"), cx))
             .child(line().children(choices))
             .child(line().children(hours).child(action))
-            .children(wrong)
             .child(line().min_h(px(36.)).children(ticks));
         let title = cx.text("approvals.designer.specialCasesHeading");
         section(title, vec![], body, cx)

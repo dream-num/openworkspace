@@ -1,13 +1,17 @@
 import { useId, useMemo } from "react";
 import type { InputHTMLAttributes, Ref } from "react";
 import { useLocale, useT } from "../i18n";
-import "./local-date.css";
 import { useLocalizationPreferences } from "../localization";
+import "./local-date.css";
+import { FieldError } from "./FieldError";
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   label?: string;
   hint?: string;
   error?: string;
+  revealError?: boolean;
+  /** Prefer the space above a compact field when actions sit directly below it. */
+  errorSide?: "top" | "bottom";
   inputRef?: Ref<HTMLInputElement>;
 }
 
@@ -16,6 +20,8 @@ export function TextField({
   label,
   hint,
   error,
+  revealError,
+  errorSide,
   id,
   className = "",
   inputRef,
@@ -37,9 +43,16 @@ export function TextField({
       aria-describedby={described}
     />
   );
-  if (!label && !hint && !error) return input;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} side={errorSide} reveal={revealError} />;
+  if (!label && !hint)
+    return (
+      <>
+        {input}
+        {feedback}
+      </>
+    );
   return (
-    <div className="ow-ui-field">
+    <div className="ow-ui-field" data-ow-field-layer="">
       {label && (
         <label className="ow-ui-field-label" htmlFor={fieldId}>
           {label}
@@ -51,12 +64,50 @@ export function TextField({
           {hint}
         </span>
       )}
-      {error && (
-        <span className="ow-ui-field-error" id={errorId} role="alert">
-          {error}
-        </span>
-      )}
+      {feedback}
     </div>
+  );
+}
+
+export function inIntegerRange(value: number | string, min: number, max = Number.MAX_SAFE_INTEGER) {
+  const number = Number(value);
+  return String(value).trim() !== "" && Number.isSafeInteger(number) && number >= min && number <= max;
+}
+
+/** Keep the raw draft, including a blank, until the person finishes editing. */
+export function IntegerField({
+  value,
+  min,
+  max,
+  required,
+  ...props
+}: Omit<TextFieldProps, "type" | "min" | "max" | "value"> & {
+  value: string | number;
+  min: number;
+  max?: number;
+}) {
+  const t = useT();
+  const draft = Number.isNaN(value) ? "" : value;
+  const valid = props.disabled || (!required && draft === "") || inIntegerRange(draft, min, max);
+  let error = props.error;
+  if (!valid && !error) {
+    error =
+      max === undefined
+        ? t("workspace.validation.integerMinimum", { min })
+        : t("workspace.validation.integerRange", { min, max });
+  }
+  return (
+    <TextField
+      {...props}
+      type="number"
+      inputMode="numeric"
+      required={required}
+      min={min}
+      max={max}
+      value={draft}
+      aria-invalid={Boolean(error)}
+      error={error}
+    />
   );
 }
 

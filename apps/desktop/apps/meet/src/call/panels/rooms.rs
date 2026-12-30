@@ -40,21 +40,20 @@ pub struct Rooms {
     _subscriptions: Vec<Subscription>,
 }
 
-/// A number that was written, or the nearest one there can be.
-fn number(field: &Entity<InputState>, range: RangeInclusive<i64>, cx: &App) -> i64 {
-    let written = field
+fn number(field: &Entity<InputState>, range: RangeInclusive<i64>, cx: &App) -> Option<i64> {
+    field
         .read(cx)
         .value()
         .trim()
         .parse()
-        .unwrap_or(*range.start());
-    written.clamp(*range.start(), *range.end())
+        .ok()
+        .filter(|n| range.contains(n))
 }
 
 impl Rooms {
     pub fn new(room: Entity<Room>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut subscriptions = vec![cx.observe(&room, |_, _, cx| cx.notify())];
-        let mut line = |value: &str, hint: SharedString, range: Option<RangeInclusive<i64>>| {
+        let mut line = |value: &str, hint: SharedString, send: bool| {
             let value = value.to_owned();
             let field = cx.new(|cx| {
                 InputState::new(window, cx)
@@ -64,21 +63,17 @@ impl Rooms {
             subscriptions.push(cx.subscribe_in(
                 &field,
                 window,
-                move |this: &mut Self, field, event, window, cx| match (event, &range) {
-                    (InputEvent::Blur, Some(range)) => {
-                        let number = number(field, range.clone(), cx).to_string();
-                        field.update(cx, |field, cx| field.set_value(number, window, cx));
-                    }
-                    (InputEvent::PressEnter { .. }, None) => this.tell(window, cx),
-                    (InputEvent::Change, _) => cx.notify(),
+                move |this: &mut Self, _, event, window, cx| match event {
+                    InputEvent::PressEnter { .. } if send => this.tell(window, cx),
+                    InputEvent::Change | InputEvent::Focus | InputEvent::Blur => cx.notify(),
                     _ => {}
                 },
             ));
             field
         };
-        let count = line("2", "".into(), Some(ROOMS));
-        let minutes = line("5", "".into(), Some(MINUTES));
-        let words = line("", "".into(), None);
+        let count = line("2", "".into(), false);
+        let minutes = line("5", "".into(), false);
+        let words = line("", "".into(), true);
         let hint = cx.text("meet.interaction.broadcastPlaceholder");
         words.update(cx, |field, cx| field.set_placeholder(hint, window, cx));
         room.update(cx, Room::read_rooms);
@@ -97,18 +92,24 @@ impl Rooms {
     }
 
     fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(count) = number(&self.count, ROOMS, cx) else {
+            return;
+        };
         let input = BreakoutCreateInput {
             call: self.call(cx),
-            count: Some(number(&self.count, ROOMS, cx)),
+            count: Some(count),
             shuffle: Some(true),
             ..Default::default()
         };
         self.act::<BreakoutCreate>(input, window, cx, |_, _, _| {});
     }
     fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(minutes) = number(&self.minutes, MINUTES, cx) else {
+            return;
+        };
         let input = BreakoutOpenInput {
             call: self.call(cx),
-            duration_seconds: Some(number(&self.minutes, MINUTES, cx) * 60),
+            duration_seconds: Some(minutes * 60),
             countdown_seconds: Some(COUNTDOWN),
         };
         self.act::<BreakoutOpen>(input, window, cx, |_, _, _| {});
@@ -172,13 +173,24 @@ impl Rooms {
             .people()
             .filter(|it| it.kind.as_deref() != Some("agent"))
             .count();
-        let field = |name: &'static str, text: &str, field: &Entity<InputState>, cx: &App| {
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(4.))
-                .child(quiet(cx.text(text), cx))
-                .child(div().relative().child(input(field, cx)).named(name))
+        let field = |name: &'static str,
+                     text: &str,
+                     field: &Entity<InputState>,
+                     range: RangeInclusive<i64>,
+                     cx: &App| {
+            let label = quiet(cx.text(text), cx);
+            let error = number(field, range, cx).is_none().then(|| cx.text(text));
+            column().flex_1().min_w_0().gap(px(4.)).child(label).child(
+                div()
+                    .relative()
+                    .child(ows_ui::parts::validated_input(
+                        field,
+                        input(field, cx).aria_label(cx.text(text)),
+                        error,
+                        cx,
+                    ))
+                    .named(name),
+            )
         };
         let (count, minutes) = (
             "meet.interaction.breakoutRoomCount",
@@ -192,6 +204,7 @@ impl Rooms {
                 cx,
                 Self::create,
             )
+            .disabled(self.doing.busy || number(&self.count, ROOMS, cx).is_none())
             .named("make-rooms");
         let open = ready.then(|| {
             self.button(
@@ -201,6 +214,7 @@ impl Rooms {
                 Self::open,
             )
             .primary()
+            .disabled(self.doing.busy || number(&self.minutes, MINUTES, cx).is_none())
             .named("open-rooms")
         });
         column()
@@ -209,8 +223,8 @@ impl Rooms {
                 row()
                     .items_end()
                     .gap(px(8.))
-                    .child(field("room-count", count, &self.count, cx))
-                    .child(field("room-minutes", minutes, &self.minutes, cx)),
+                    .child(field("room-count", count, &self.count, ROOMS, cx))
+                    .child(field("room-minutes", minutes, &self.minutes, MINUTES, cx)),
             )
             .child(quiet(
                 cx.text_with("meet.interaction.breakoutPeopleHint", &people),

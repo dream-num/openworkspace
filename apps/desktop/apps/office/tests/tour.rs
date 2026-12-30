@@ -58,6 +58,10 @@ fn rename(tour: &mut Tour, file: &Value, to: &str) {
     tour.wait(&format!("file {from}"));
     tour.click(&format!("more {from}"));
     tour.wait("rename");
+    for (module, action) in [("chat", "share chat"), ("mail", "share mail")] {
+        let enabled = tour.update(|_, cx| Workspace::of(cx).has(module));
+        assert_eq!(tour.sees(action), enabled);
+    }
     tour.shot("menu");
     tour.click("rename");
     dialog(tour, "confirm");

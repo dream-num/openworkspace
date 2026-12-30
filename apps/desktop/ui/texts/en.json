@@ -171,6 +171,7 @@
   "ui.search": "Search",
   "ui.searchFiles": "Search files",
   "ui.share": "Share",
+  "ui.share.attachment": "Email as attachment",
   "ui.share.chat": "Send to chat",
   "ui.share.copyLink": "Copy link",
   "ui.share.copyReply": "Copy reply link",

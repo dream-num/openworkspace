@@ -50,6 +50,7 @@
   "mail.add.password": "应用专用密码",
   "mail.add.passwordHint": "请使用邮件服务为应用生成的密码。它会加密保存在服务器上，且不会再次显示。",
   "mail.add.port": "端口",
+  "mail.add.portRange": "请输入 1 到 65535 之间的整数。",
   "mail.add.presets": "常用邮箱快速配置",
   "mail.add.reconnect": "重新连接",
   "mail.add.reconnectHint": "请为 {address} 重新登录。",

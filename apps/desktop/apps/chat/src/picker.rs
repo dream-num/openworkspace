@@ -13,7 +13,6 @@ use gpui::{
     div, prelude::*, px, uniform_list,
 };
 use gpui_component::{
-    Selectable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
@@ -21,7 +20,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Sides, Words, Workspace, files,
     parts::{
-        Parts, Pressed, Worded, column, glyph, input, quiet, row, small_button, toast_note, waiting,
+        Parts, Pressed, Worded, column, glyph, held, input, quiet, row, sized, small_button,
+        toast_note, waiting,
     },
     pick::choice_button,
     tip::Tip,
@@ -47,13 +47,13 @@ const PACKS: [(Pack, &str); 4] = [
 ];
 /// The best of all groups come first.
 const BEST: &str = "featured";
-/// The groups of the pictures, each with the character that stands for it.
+/// The groups of the pictures, with the same navigation symbols as the page.
 const TOPICS: [(&str, &str, &str); 5] = [
-    (BEST, "\u{2b50}", "chat.emoji.featured"),
-    ("faces", "\u{1f604}", "chat.emoji.smiles"),
-    ("gestures", "\u{1f44b}", "chat.emoji.gestures"),
-    ("moods", "\u{1fae0}", "chat.emoji.moods"),
-    ("party", "\u{1f389}", "chat.emoji.party"),
+    (BEST, "star", "chat.emoji.featured"),
+    ("faces", "mood", "chat.emoji.smiles"),
+    ("gestures", "back_hand", "chat.emoji.gestures"),
+    ("moods", "sentiment_dissatisfied", "chat.emoji.moods"),
+    ("party", "celebration", "chat.emoji.party"),
 ];
 /// What people use most, as the page has them.
 const POPULAR: [&str; 48] = [
@@ -106,7 +106,8 @@ const POPULAR: [&str; 48] = [
     "\u{1f308}",
     "\u{1f33b}",
 ];
-const HEIGHT: f32 = 252.;
+/// Four rows of pictures or six rows of characters.
+const HEIGHT: f32 = 240.;
 
 pub struct Picker {
     search: Entity<InputState>,
@@ -223,28 +224,29 @@ impl Picker {
     /// How many stand in a row. Pictures alone are shown larger.
     fn across(&self, cx: &gpui::App) -> usize {
         let large = matches!(self.pack, Pack::Animated | Pack::Solid) && !self.searches(cx);
-        if large { 5 } else { 9 }
+        if large { TOPICS.len() } else { 8 }
     }
 
     fn rows(&mut self, rows: Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Parts {
         let (shown, paint, across) = (self.shown(cx), cx.paint(), self.across(cx));
-        let (cell, size) = if across == 5 { (58., 36.) } else { (34., 20.) };
+        let (height, size) = if across == TOPICS.len() {
+            (60., 36.)
+        } else {
+            (40., 20.)
+        };
         let mut lines = vec![];
         for at in rows {
             let mut cells = vec![];
             for one in shown.iter().skip(at * across).take(across) {
                 let (value, name) = (one.value.clone(), one.name.clone());
-                let cell = div()
+                let cell = row()
                     .id(SharedString::from(value.clone()))
                     .relative()
-                    .flex()
-                    .items_center()
                     .justify_center()
-                    .size(px(cell))
+                    .h(px(height))
                     .rounded(px(6.))
-                    .cursor_pointer()
+                    .pressed(paint.focus_ring)
                     .hover(|cell| cell.bg(paint.surface_hover))
-                    .role(gpui::Role::Button)
                     .aria_label(name.clone())
                     .tip(name)
                     .map(|cell| stickers::on_button(cell, &value, size, false, window, cx))
@@ -255,7 +257,8 @@ impl Picker {
                     .named(format!("emoji {value}"));
                 cells.push(cell);
             }
-            let line = row().h(px(cell_height(across))).children(cells);
+            // Keep the same tracks on a short last row and when the reading direction changes.
+            let line = div().w_full().tiles(across as u16, cells);
             lines.push(line.into_any_element());
         }
         lines
@@ -268,7 +271,7 @@ impl Picker {
         cx.notify();
     }
 
-    /// The groups of the pack that is open, each by an emoji of its own.
+    /// Category buttons sit above the results and keep their selection on hover.
     fn groups(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let paint = cx.paint();
         let searching = self.searches(cx);
@@ -276,37 +279,60 @@ impl Picker {
             Pack::Own => return None,
             _ if searching => return None,
             Pack::Letters => {
-                let best = (BEST, "\u{2b50}", "chat.emoji.popular".to_owned());
+                let best = (BEST, "star", "chat.emoji.popular".to_owned());
                 let named =
-                    GROUPS.map(|(group, glyph)| (group, glyph, format!("chat.emoji.{group}")));
+                    GROUPS.map(|(group, icon)| (group, icon, format!("chat.emoji.{group}")));
                 [best].into_iter().chain(named).collect()
             }
             _ => TOPICS
-                .map(|(group, glyph, label)| (group, glyph, label.to_owned()))
+                .map(|(group, icon, label)| (group, icon, label.to_owned()))
                 .into(),
         };
-        let tabs = groups.into_iter().map(|(group, glyph, label)| {
+        let columns = groups.len() as u16;
+        let tabs = groups.into_iter().map(|(group, icon, label)| {
             let label = cx.text(&label);
-            div()
+            let active = self.group == group;
+            let ink = if active {
+                paint.primary
+            } else {
+                paint.on_surface_variant
+            };
+            row()
                 .id(group)
                 .relative()
-                .p(px(4.))
+                .justify_center()
+                .h(px(36.))
                 .rounded(px(6.))
-                .text_size(px(16.))
-                .pressed(cx.paint().focus_ring)
-                .when(self.group == group, |tab| tab.bg(paint.primary_container))
+                .pressed(paint.focus_ring)
+                .aria_toggled(active.into())
                 .hover(|tab| tab.bg(paint.surface_hover))
                 .aria_label(label.clone())
                 .tip(label)
-                .says(glyph)
+                .child(sized(icon, 20.).text_color(ink))
+                .when(active, |tab| {
+                    tab.child(
+                        div()
+                            .absolute()
+                            .bottom_0()
+                            .w(px(22.))
+                            .h(px(3.))
+                            .rounded_full()
+                            .bg(ink),
+                    )
+                })
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.group = group;
                     this.turn(window, cx);
                 }))
                 .named(format!("emoji-group {group}"))
         });
-        let tabs: Vec<_> = tabs.collect();
-        Some(row().justify_between().children(tabs).into_any_element())
+        Some(
+            div()
+                .tiles(columns, tabs)
+                .border_b_1()
+                .border_color(paint.outline_variant)
+                .into_any_element(),
+        )
     }
 
     /// Asks for a picture and a name for it, and adds it to those of the organization.
@@ -362,20 +388,18 @@ impl Picker {
     }
 }
 
-const fn cell_height(across: usize) -> f32 {
-    if across == 5 { 62. } else { 36. }
-}
-
 impl Render for Picker {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let searching = self.searches(cx);
         let (count, across) = (self.shown(cx).len(), self.across(cx));
         let packs = PACKS.map(|(pack, label)| {
-            small_button(label)
+            let button = small_button(label)
                 .ghost()
-                .worded(cx.text(label))
-                .selected(!searching && self.pack == pack)
+                .px(px(3.))
+                .w_full()
+                .worded(cx.text(label));
+            held(button, !searching && self.pack == pack, cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     (this.pack, this.group) = (pack, BEST);
                     this.turn(window, cx);
@@ -449,7 +473,7 @@ impl Render for Picker {
                     )
                     .children(tone),
             )
-            .child(row().gap(px(2.)).children(packs))
+            .child(div().tiles(4, packs).gap(px(4.)))
             .children(self.groups(cx))
             .children(upload)
             .child(list)

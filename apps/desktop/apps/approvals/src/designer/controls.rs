@@ -77,6 +77,8 @@ impl Designer {
                         if matches!(event, InputEvent::Change) {
                             let value = kind.read(&state.read(cx).value());
                             this.type_in(&to, value, cx);
+                        } else if matches!(event, InputEvent::Focus | InputEvent::Blur) {
+                            cx.notify();
                         }
                     },
                 );
@@ -84,13 +86,17 @@ impl Designer {
                 state
             }
         };
-        div()
-            .relative()
-            .child(match name {
-                Some(name) => input(&state, cx).aria_label(name),
-                None => input(&state, cx),
-            })
-            .named(format!("at {path}"))
+        let control = match name {
+            Some(name) => input(&state, cx).aria_label(name),
+            None => input(&state, cx),
+        };
+        let control = if path.starts_with("/specialCases/timeouts/") {
+            let error = (!self.valid_timing()).then(|| cx.text("approvals.author.timing"));
+            ows_ui::parts::validated_input(&state, control, error, cx)
+        } else {
+            control.into_any_element()
+        };
+        div().relative().child(control).named(format!("at {path}"))
     }
     /// What the template is for, in several lines.
     pub fn description(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {

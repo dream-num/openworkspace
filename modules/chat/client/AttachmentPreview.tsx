@@ -15,7 +15,7 @@ import {
   viewerFor,
 } from "@open-workspace/client-core/uploads";
 import { routes } from "@open-workspace/core/api";
-import { createElement, useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ImageLightbox, releaseMediaElement } from "./MediaViewer";
 import type { QueuedAttachment } from "./upload-queue";
@@ -213,13 +213,16 @@ function PreviewDialog({
 /** Drafts preview the exact local selection even while uploading. Drive bytes are requested only on open. */
 export function AttachmentButton({
   entry,
+  viewers,
   onEdit,
 }: {
   entry: QueuedAttachment;
+  viewers?: number;
   onEdit(image: HTMLImageElement): void;
 }) {
   const t = useT();
   const trigger = useRef<HTMLButtonElement>(null);
+  const statusId = useId();
   const [preview, setPreview] = useState<Preview>();
   // Escape can make a pointer-opened dialog restore :focus-visible. Keep focus without implying a selection.
   const [pointerPreview, setPointerPreview] = useState(false);
@@ -230,6 +233,10 @@ export function AttachmentButton({
   const image = viewer === "image",
     video = viewer === "video";
   const label = t(image ? "chat.media.viewImage" : video ? "chat.media.playVideo" : "chat.media.preview", { name });
+  const sharing =
+    viewers && entry.staged
+      ? t("chat.upload.viewOnSend", { size: formatBytes(entry.staged.size), count: viewers })
+      : undefined;
   const thumbnail = drive && !canPreview(drive) ? undefined : entry.preview;
   const showingImage = preview?.src && viewerFor(preview.file) === "image";
 
@@ -280,6 +287,7 @@ export function AttachmentButton({
         ref={trigger}
         className="ch-queue-open"
         aria-label={label}
+        aria-describedby={sharing ? statusId : undefined}
         aria-haspopup="dialog"
         title={label}
         disabled={!file && !drive}
@@ -316,10 +324,11 @@ export function AttachmentButton({
             </small>
           )}
           {entry.state === "ready" && (
-            <small className="ch-queue-status ready">
-              {entry.staged
-                ? t(file ? "chat.upload.private" : "chat.upload.restored", { size: formatBytes(entry.staged.size) })
-                : t("chat.upload.ready")}
+            <small className="ch-queue-status ready" id={statusId}>
+              {sharing ??
+                (entry.staged
+                  ? t(file ? "chat.upload.private" : "chat.upload.restored", { size: formatBytes(entry.staged.size) })
+                  : t("chat.upload.ready"))}
             </small>
           )}
           {entry.state === "failed" && (

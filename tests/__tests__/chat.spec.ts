@@ -17,6 +17,7 @@ import {
   workIn,
 } from "../support/accounts";
 import { loadAdminConversation } from "../support/admin";
+import { expectContrast, expectReadableHover } from "../support/contrast";
 import { clearAttention, offerCapabilities, openProduct } from "../support/workspace";
 
 /*
@@ -57,6 +58,18 @@ async function send(page: Page, text: string, field = "Message") {
   const box = page.getByRole("textbox", { name: field, exact: true });
   await box.fill(text);
   await box.press("Enter");
+}
+
+async function pasteScreenshot(page: Page) {
+  await page.getByRole("textbox", { name: "Message", exact: true }).evaluate((field) => {
+    const bytes = Uint8Array.from(
+      atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
+      (char) => char.charCodeAt(0),
+    );
+    const data = new DataTransfer();
+    data.items.add(new File([bytes], "", { type: "image/png" }));
+    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
 }
 
 const MENTION_DELAY = "notifications.mention.delaySeconds";
@@ -2164,15 +2177,7 @@ test("CAT-15 to CAT-18: a card is restricted to who may open it, granted to the 
     .locator("input[type=file]")
     .setInputFiles({ name: `plan-${stamp}.txt`, mimeType: "text/plain", buffer: Buffer.from("the plan") });
   await expect(ada.getByText(`plan-${stamp}.txt`)).toBeVisible();
-  await ada.getByRole("textbox", { name: "Message", exact: true }).evaluate((field) => {
-    const bytes = Uint8Array.from(
-      atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
-      (char) => char.charCodeAt(0),
-    );
-    const data = new DataTransfer();
-    data.items.add(new File([bytes], "", { type: "image/png" }));
-    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  });
+  await pasteScreenshot(ada);
   await expect(ada.locator(".ch-attached")).toContainText("Pasted image");
   await expect(ada.locator(".ch-attached")).not.toContainText("Uploading");
   await send(ada, "Two more");
@@ -2281,6 +2286,60 @@ test("CAT-25: a message is edited and removed in the page, and the thread under 
   await expect(message(thread(grace), "Under the draft")).toBeVisible();
 });
 
+test("CHAT-004: only the recent history option asks for a count and grants that many messages", async () => {
+  const [hedy, ada] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `History ${Date.now()}`,
+    people: [ids.grace],
+  });
+  for (const text of ["Older message", "Latest message"]) {
+    await call(ada, "chat.message.send", { conversation: room.id, text });
+  }
+  await openConversation(ada, room.id);
+  await ada.locator(".ch-conversation-head").getByRole("button", { name: "View members" }).click();
+  await ada.getByRole("button", { name: "Add people" }).click();
+  const dialog = ada.getByRole("dialog", { name: "Add people" });
+  const add = dialog.getByRole("button", { name: "Add", exact: true });
+  const field = dialog.getByRole("combobox");
+  const recent = dialog.getByRole("radio", { name: "Recent messages" });
+  const all = dialog.getByRole("radio", { name: "All earlier messages" });
+  const count = dialog.getByRole("spinbutton", { name: "Number of messages" });
+  await expect(add).toBeDisabled();
+  await expect(field).toBeFocused();
+  await expect(all).toBeChecked();
+  await expect(count).toHaveCount(0);
+  await field.fill("Hedy");
+  await dialog.getByRole("option", { name: /Hedy Lamarr/ }).click();
+  await all.press("ArrowUp");
+  await expect(recent).toBeChecked();
+  await recent.press("Tab");
+  await expect(count).toBeFocused();
+  await expect(count).toHaveAccessibleDescription(/1,?000/);
+  await count.fill("");
+  await expect(count).toHaveValue("");
+  await expect(add).toBeDisabled();
+  await expect(ada.getByRole("alert").filter({ hasText: "whole number" })).toBeInViewport();
+  await count.press("Escape");
+  await expect(ada.getByRole("alert").filter({ hasText: "whole number" })).toBeHidden();
+  await expect(count).toBeFocused();
+  await count.fill("1");
+  await all.check();
+  await expect(count).toHaveCount(0);
+  await dialog.getByText("Recent messages", { exact: true }).click();
+  await expect(count).toHaveValue("1");
+  await expectReadableHover(add);
+  await recent.hover();
+  await expectContrast(dialog.locator("label").filter({ hasText: "Recent messages" }));
+  await expectContrast(dialog.locator(".ch-history small"));
+  await add.click();
+  await expect(dialog).toHaveCount(0);
+  const { messages } = await call<{ messages: Message[] }>(hedy, "chat.message.list", { conversation: room.id });
+  const texts = messages.map((post) => post.text);
+  expect(texts).toContain("Latest message");
+  expect(texts).not.toContain("Older message");
+});
+
 test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they may not do, and guests turned off", async () => {
   test.setTimeout(300_000);
   const [hedy, ada, grace, katherine] = accounts;
@@ -2316,16 +2375,25 @@ test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they
     await members.click();
     await ada.getByRole("button", { name: "Add people" }).click();
     const add = ada.getByRole("dialog", { name: "Add people" });
+    await add.getByRole("radio", { name: "Recent messages" }).check();
+    await add.getByRole("spinbutton").fill("51");
     await add.getByRole("combobox", { name: "Add people by name or email" }).fill("Katherine");
     await add.getByRole("option", { name: /Katherine Johnson/ }).click();
     await expect(add.getByRole("radio")).toHaveCount(1);
-    await expect(add.getByText("No earlier messages")).toBeVisible();
+    await expect(add.getByRole("radio", { name: "No earlier messages" })).toBeChecked();
+    await expect(add.getByRole("radio")).toBeDisabled();
+    await expect(add.getByRole("spinbutton")).toHaveCount(0);
+    await add.getByRole("button", { name: "Remove Katherine Johnson" }).click();
+    await expect(add.getByRole("spinbutton")).toHaveValue("51");
+    await add.getByRole("combobox").fill("Katherine");
+    await add.getByRole("option", { name: /Katherine Johnson/ }).click();
     await add.getByRole("button", { name: "Add", exact: true }).click();
     await expect(add).toHaveCount(0);
     if ((await members.getAttribute("aria-pressed")) !== "true") await members.click();
     await ada.getByRole("button", { name: "Add people" }).click();
     await add.getByRole("combobox", { name: "Add people by name or email" }).fill("Hedy");
     await add.getByRole("option", { name: /Hedy Lamarr/ }).click();
+    await add.getByRole("radio", { name: "Recent messages" }).check();
     await expect(add.getByRole("spinbutton", { name: "Number of messages" })).toHaveAttribute("max", "50");
     await add.getByRole("button", { name: "Cancel" }).click();
     await members.click();
@@ -2393,6 +2461,12 @@ test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they
     const explained = await call<{ role: string }>(katherine, "drive.access.explain", { id: sheet });
     expect(explained.role).toBe("viewer");
     expect((await call<{ role: string }>(grace, "drive.access.explain", { id: sheet })).role).toBe("editor");
+
+    await pasteScreenshot(ada);
+    await expect(ada.locator(".ch-queue-item.ready")).toContainText("Only you");
+    await ada.getByRole("button", { name: "Send message", exact: true }).click();
+    await expect(warning.getByRole("alert")).toContainText("people outside your organization");
+    await warning.getByRole("button", { name: "Cancel" }).click();
 
     // Guests turned off: the guest loses Chat at once; the members keep the conversation (CAT-33).
     await set("chat.guests.allowed", false);

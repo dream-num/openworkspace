@@ -4,6 +4,7 @@ import { useSession } from "../account";
 import { appById, kindById, turnedOff } from "../apps";
 import type { DeliveryItem } from "../apps";
 import { useT } from "../i18n";
+import { canAttachCopy } from "../model";
 import type { WorkspaceFile } from "../model";
 import { workspaceLink } from "../server";
 import { errorText, Popover } from "../shell";
@@ -13,7 +14,7 @@ import "./button.css";
 
 const Dialog = lazy(() => import("./ShareDialog").then((module) => ({ default: module.DeliveryDialog })));
 
-type Action = "manage" | "copy" | "chat" | "mail";
+type Action = "manage" | "copy" | "chat" | "mail" | "attachment";
 type Target = WorkspaceFile | { resolve: () => Promise<DeliveryItem> };
 type Panel = { item: DeliveryItem; files?: WorkspaceFile[]; mode: "manage" | "chat" };
 
@@ -59,6 +60,9 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
     return app && app.state !== "planned" && !turnedOff(app, session?.servicesOff) ? app : undefined;
   }
 
+  const canChat = sharingHere() && Boolean(enabled("chat"));
+  const canMail = sharingHere() && Boolean(enabled("mail")?.composeShared);
+
   async function open(action: Action, target: Target) {
     if (pending.current) return;
     pending.current = true;
@@ -95,7 +99,7 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         return;
       }
       const compose = enabled("mail")?.composeShared;
-      if (!compose || !scope?.workspace) {
+      if (!sharingHere() || !compose || !scope?.workspace) {
         setNotice(t("workspace.send.noMailbox"));
         return;
       }
@@ -106,6 +110,7 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         subject: item.title,
         text: link || "",
         file: publication ? undefined : file,
+        ...(action === "attachment" ? { asAttachment: true } : {}),
       });
     } catch (error) {
       setNotice(action === "copy" ? t("workspace.send.copyFailed") : errorText(error));
@@ -115,22 +120,32 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
     }
   }
 
-  function actions(target: Target) {
-    const server = sharingHere();
+  function actions(target: Target, shortcuts = false) {
     const entry = (action: Action, label: string, Icon: typeof Link, disabled = false) => ({
-      id: "share." + action,
+      id: (shortcuts ? "send." : "share.") + action,
       label,
       icon: <Icon size={18} />,
       disabled: disabled || busy,
       run: () => void open(action, target),
     });
+    const send = [];
+    if (canChat) send.push(entry("chat", t("workspace.send.chat"), MessageSquareText));
+    if (canMail) {
+      if (shortcuts && "id" in target && canAttachCopy(target)) {
+        send.push(entry("attachment", t("workspace.send.attachment"), Mail));
+      } else {
+        send.push(entry("mail", t("workspace.send.email"), Mail));
+      }
+    }
+    if (shortcuts) return send;
     return [
       entry("copy", t(resolver(target) ? "workspace.send.copyReply" : "workspace.copyLink"), Link),
-      ...(server && enabled("chat") ? [entry("chat", t("workspace.send.chat"), MessageSquareText)] : []),
-      ...(server && enabled("mail")?.composeShared ? [entry("mail", t("workspace.send.email"), Mail)] : []),
-      entry("manage", t("workspace.send.manage"), UserPlus, !server),
+      ...send,
+      entry("manage", t("workspace.send.manage"), UserPlus, !sharingHere()),
     ];
   }
+
+  const sendActions = (file: WorkspaceFile) => (file.source ? [] : actions(file, true));
 
   const renderOverlay = (onParts?: () => void) => (
     <>
@@ -154,7 +169,17 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         )}
     </>
   );
-  return { actions, open, renderOverlay, overlay: renderOverlay(), busy, isOpen: Boolean(panel) };
+  return {
+    actions,
+    sendActions,
+    canChat,
+    canMail,
+    open,
+    renderOverlay,
+    overlay: renderOverlay(),
+    busy,
+    isOpen: Boolean(panel),
+  };
 }
 
 /** The primary button always opens access management. The arrow only opens shortcuts. */

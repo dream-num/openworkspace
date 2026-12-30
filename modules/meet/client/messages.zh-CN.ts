@@ -871,7 +871,7 @@ export default {
   "meet.interaction.qaAnswerPlaceholder": "补充回答内容（可选）",
   "meet.interaction.qaConfirmAnswer": "保存",
   "meet.interaction.breakoutRoomCount": "分组数量（1–100）",
-  "meet.interaction.breakoutTimerMinutes": "倒计时（分钟）",
+  "meet.interaction.breakoutTimerMinutes": "倒计时（1–240 分钟）",
   "meet.interaction.breakoutCreateShuffle": "创建并随机分组",
   "meet.interaction.breakoutOpen": "开启分组讨论室",
   "meet.interaction.breakoutPeopleHint": "通话中共有 {count} 人",

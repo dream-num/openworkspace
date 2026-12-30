@@ -7,6 +7,7 @@ import type { ImportImapProvider, MailImportView } from "@open-workspace/core/ma
 import type { MailOverview } from "@open-workspace/mail-contracts";
 import { useEffect, useRef, useState } from "react";
 import { MailMember } from "./MailMember";
+import { PortField, validPort } from "./PortField";
 import "./mail-import.css";
 import { PrivateImportLogin } from "./PrivateImportLogin.tsx";
 
@@ -37,6 +38,7 @@ export function MailImports({ overview, mailbox }: ImportProps) {
     : { host: host.trim(), security, port: Number(port) };
   const personal = mailbox !== undefined,
     separate = personal || source === "private";
+  const invalidPort = separate && !validPort(sourceServer.port);
   const authorizationIssue = /(?:[?&]import=|\/import-)(denied|failed)$/.test(location.hash);
   const target = mailbox ?? adminTarget;
   const [canStart, setCanStart] = useState(!personal);
@@ -134,7 +136,7 @@ export function MailImports({ overview, mailbox }: ImportProps) {
           className="ad-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!loaded || !canStart || (!separate && !selected) || !target.trim()) return;
+            if (!loaded || busy || !canStart || invalidPort || (!separate && !selected) || !target.trim()) return;
             const input = separate
               ? {
                   ...(personal ? {} : { sourceOwner: owner }),
@@ -215,11 +217,7 @@ export function MailImports({ overview, mailbox }: ImportProps) {
               </label>
               <label className="ad-field">
                 {t("mail.import.port")}
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  max="65535"
+                <PortField
                   readOnly={Boolean(preset)}
                   value={preset ? 993 : port}
                   onChange={(event) => setPort(event.target.value)}
@@ -253,6 +251,7 @@ export function MailImports({ overview, mailbox }: ImportProps) {
             disabled={
               !loaded ||
               busy ||
+              invalidPort ||
               !(separate ? (personal || owner) && privateAddress.trim() && sourceServer.host : selected) ||
               !target.trim()
             }

@@ -344,6 +344,10 @@ The [desktop scenario](../../tests/meet-hands.spec.ts) opens the same call as a 
 
 The participant opens **Search privately with** their secretary in **Assistant**, including when the microphone is off. **This meeting** searches the current call. **My workspace** explicitly widens the search. A citation opens in a separate tab so the participant stays in the call. In the weekly-report rehearsal Bob finds his confirmed quotation and opens the spoken commitment from his own Tasks. Withdrawing the evidence share invalidates the earlier citation. [Meeting rehearsal](../../tests/meeting-report-delivery.spec.ts)
 
+## Breakout rooms (MA7)
+
+Hosts can edit the number of rooms (1–100) and timer in minutes (1–240) independently. Both fields retain a blank or out-of-range entry on blur. Creating rooms requires a whole room count. Opening a draft requires a valid duration. Changing one field never resets the other.
+
 ## Hosting by the agenda (MA5)
 
 Google Meet does not ship a built-in live agenda sidebar with per-item time budgets, parked items and host-to-agent instructions, so Open Workspace places **Agenda** in the existing call side panel alongside People and Chat and surfaces the current item and timer as a compact stage pill.

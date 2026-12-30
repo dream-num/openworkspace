@@ -85,7 +85,7 @@ async function openConversation(page: Page, conversation: string) {
   await expect(page.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
 }
 
-/** Sends what the composer holds; the sender is told who cannot open the files and shares them with the conversation (CHAT-041). */
+/** Recordings still ask who can open the file (CHAT-041). */
 async function sendShared(page: Page) {
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   const access = page.getByRole("dialog", { name: "Some people can't open these files" });
@@ -301,10 +301,12 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       // It is sent only when the person sends, with their words.
       const text = `See the screenshot ${stamp}`;
       await ada.getByRole("textbox", { name: "Message", exact: true }).fill(text);
-      await sendShared(ada);
+      await expect(ada.locator(".ch-queue-item")).toContainText("1 viewer on send");
+      await ada.getByRole("button", { name: "Send message", exact: true }).click();
       await expect(message(ada, text)).toBeVisible({ timeout: 15_000 });
+      await expect(ada.getByRole("dialog", { name: "Some people can't open these files" })).toHaveCount(0);
       await openConversation(grace, room.id);
-      await expect(message(grace, text).locator("img").first()).toBeVisible({ timeout: 30_000 });
+      await expect(message(grace, text).getByRole("button", { name: /^View image Screenshot / })).toBeVisible();
     } finally {
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }

@@ -285,7 +285,10 @@ impl Designer {
     }
     pub(super) fn draw_foot(&self, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
-        let ready = !self.busy && self.is_whole() && !text(&self.design, "/name").trim().is_empty();
+        let ready = !self.busy
+            && self.is_whole()
+            && self.valid_timing()
+            && !text(&self.design, "/name").trim().is_empty();
         let word = if self.restored {
             "approvals.chooser.restored"
         } else {

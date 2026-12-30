@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "受保護的部分",
   "office.menu.file.rename": "重新命名",
   "office.menu.file.share": "共用",
+  "office.menu.file.share.chat": "傳送到即時通訊",
   "office.menu.file.share.link": "複製連結",
   "office.menu.file.share.people": "與他人共用",
   "office.menu.file.trash": "移至垃圾桶",

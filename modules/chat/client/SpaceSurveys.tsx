@@ -310,7 +310,7 @@ function AnswerSurveyDialog({
         )}
         {survey.description && <p className="ch-note">{survey.description}</p>}
         {survey.questions.map((question) => (
-          <fieldset key={question.id} className="ch-async-fieldset">
+          <fieldset key={question.id} className={question.kind === "choice" ? "ch-choices" : "ch-async-fieldset"}>
             <legend>{question.prompt}</legend>
             {question.kind === "choice" ? (
               (question.options ?? []).map((opt, idx) => (
