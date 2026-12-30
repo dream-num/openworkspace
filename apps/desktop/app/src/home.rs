@@ -364,7 +364,12 @@ impl Home {
     }
 
     pub fn arrive(&mut self, what: Arriving, window: &mut Window, cx: &mut Context<Self>) {
-        crate::show(cx);
+        // A deferred activation of the main window would hide the file and its recovery actions.
+        if matches!(what, Arriving::Office(_)) && self.shell.is_some() && self.setup.is_none() {
+            cx.activate(true);
+        } else {
+            crate::show(cx);
+        }
         match what {
             Arriving::Link(link) => self.open_link(link, window, cx),
             Arriving::Workspace(address) => {
@@ -387,35 +392,12 @@ impl Home {
         if !here.has("office") {
             return;
         }
-        let library = Arc::new(Library::for_account(
-            here.api.clone(),
-            self.store.clone(),
-            here.account(),
-        ));
+        let library = Arc::new(Library::for_account(self.store.clone(), here.account()));
         self.previews = Some(library.clone());
         cx.set_global(LocalFiles {
-            importer: library.clone(),
+            importer: library,
             show: ows_files::open_local,
         });
-        let library = Arc::downgrade(&library);
-        cx.spawn(async move |_, cx| {
-            let mut wait = 20;
-            loop {
-                cx.background_executor()
-                    .timer(Duration::from_secs(wait))
-                    .await;
-                let Some(service) = library.upgrade() else {
-                    break;
-                };
-                let result = work::apart(move || service.warm()).await;
-                wait = match result {
-                    Ok(Err(ows_client::gate::local::Stage::Offline)) => 30,
-                    Ok(Err(ows_client::gate::local::Stage::Stopped)) | Err(_) => break,
-                    _ => 3600,
-                };
-            }
-        })
-        .detach();
     }
 
     fn open_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {

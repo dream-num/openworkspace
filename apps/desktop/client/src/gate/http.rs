@@ -1,6 +1,7 @@
 //! What a page asks and what it is answered, as HTTP/1.1 on a line of this computer.
 
 use std::{
+    borrow::Cow,
     io::{self, BufRead, BufReader, Read, Write},
     net::TcpStream,
     sync::mpsc::Receiver,
@@ -149,6 +150,30 @@ impl Reply {
             Content::Whole(bytes) => bytes,
             Content::Comes(_) => &[],
         }
+    }
+    /// The entry page and the JSON the client reads need the content without its
+    /// HTTP encoding. Leave the wire reply alone for the web view and for downloads.
+    pub fn decoded(&self) -> Option<Cow<'_, [u8]>> {
+        let Content::Whole(body) = &self.body else {
+            return None;
+        };
+        let encoding = self.header("Content-Encoding").unwrap_or("identity");
+        let reader: Box<dyn Read + '_> = match encoding.to_ascii_lowercase().as_str() {
+            "identity" => return Some(Cow::Borrowed(body)),
+            "gzip" => Box::new(flate2::read::MultiGzDecoder::new(body.as_slice())),
+            "br" => Box::new(brotli_decompressor::Decompressor::new(
+                body.as_slice(),
+                super::PART,
+            )),
+            "deflate" => Box::new(flate2::read::ZlibDecoder::new(body.as_slice())),
+            _ => return None,
+        };
+        let mut decoded = Vec::new();
+        reader
+            .take(super::LARGE as u64 + 1)
+            .read_to_end(&mut decoded)
+            .ok()?;
+        (decoded.len() <= super::LARGE).then_some(Cow::Owned(decoded))
     }
     pub fn is_good(&self) -> bool {
         (200..300).contains(&self.status) && self.status != 206

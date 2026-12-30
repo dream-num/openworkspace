@@ -341,8 +341,32 @@ async fn opening(stages: &Stages) {
     client.close();
 }
 
-/// Pass a real Office fixture and a workspace serving a test-signed preview bundle.
-/// A second window must draw the same document with no connection to that workspace.
+/// The viewer must not inherit the workspace session or load anything from outside.
+async fn local_canvas(file: &ows_web::testing::Stage) {
+    // The old web view can still be on screen while Drive hands off to the local viewer.
+    let page = file
+        .until("local Office canvas", async || {
+            let page = file.page().await;
+            let ready = page
+                .run("return document.querySelector('main[data-state=ready] canvas') ? 'yes' : ''")
+                .await;
+            (ready == "yes").then_some(page)
+        })
+        .await;
+    assert_eq!(page.run("return location.hostname").await, "127.0.0.1");
+    assert_eq!(page.run("return document.cookie").await, "");
+    let external = page
+        .run(
+            "return performance.getEntriesByType('resource')\
+        .filter(r => r.name.startsWith('http') && new URL(r.name).origin !== location.origin)\
+        .map(r => r.name).join(',')",
+        )
+        .await;
+    assert_eq!(external, "");
+}
+
+/// The workspace need not serve preview components. Retry against a signed release,
+/// then open the same document with the publisher unavailable.
 async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
     use ows_computer::preview::Library;
     use ows_ui::files::{LocalFiles, preview};
@@ -355,14 +379,28 @@ async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
         .await;
     let folder = std::env::temp_dir().join(ows_client::new_id());
     let store = ows_client::Store::open(&folder).unwrap();
-    let api = client.update(|_, cx| Workspace::of(cx).api.clone());
-    for (step, service) in [("first", api.clone()), ("cached", api.left())] {
-        client.update(|window, cx| {
-            let library = Library::for_account(service, store.clone(), "test reader".into());
-            cx.set_global(LocalFiles {
-                importer: std::sync::Arc::new(library),
-                show: ows_files::open_local,
+    let publisher = std::env::var("OWS_PREVIEW_PUBLISHER").expect("signed preview publisher");
+    for (step, downloads) in [("first", publisher), ("cached", String::new())] {
+        let provide = |locations| {
+            let library =
+                Library::for_account(store.clone(), "test reader".into()).with_downloads(locations);
+            client.update(|_, cx| {
+                cx.set_global(LocalFiles {
+                    importer: std::sync::Arc::new(library),
+                    show: ows_files::open_local,
+                });
             });
+        };
+        let missing = if step == "first" {
+            use ows_client::testing::{answer, workspace};
+            let (address, requests) = workspace(vec![answer("404 Not Found", "", "")]);
+            provide(address.to_string());
+            Some(requests)
+        } else {
+            provide(downloads.clone());
+            None
+        };
+        client.update(|window, cx| {
             preview(sample.clone(), window, cx);
             preview(sample.clone(), window, cx);
         });
@@ -377,19 +415,15 @@ async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
         let file = client.turn_to(&route).await;
         file.wait("local-preview").await;
         assert_eq!(client.windows(), 1, "the same file reuses its window");
+        if let Some(requests) = missing {
+            file.wait("local-retry").await;
+            assert_eq!(requests.iter().count(), 1);
+            file.shot("missing").await;
+            provide(downloads);
+            file.click("local-retry").await;
+        }
+        local_canvas(&file).await;
         let page = file.page().await;
-        page.wait("document.querySelector('main[data-state=ready] canvas')")
-            .await;
-        assert_eq!(page.run("return location.hostname").await, "127.0.0.1");
-        assert_eq!(page.run("return document.cookie").await, "");
-        let external = page
-            .run(
-                "return performance.getEntriesByType('resource')\
-            .filter(r => r.name.startsWith('http') && new URL(r.name).origin !== location.origin)\
-            .map(r => r.name).join(',')",
-            )
-            .await;
-        assert_eq!(external, "");
         file.pass(Duration::from_millis(350)).await;
         file.shot(step).await;
         let pages = page
@@ -408,6 +442,17 @@ async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
                 pages
             );
         }
+        if step == "cached" {
+            page.run("document.querySelector('main').dataset.state = 'error'; return 'failed'")
+                .await;
+            file.wait("local-retry").await;
+            file.shot("viewer-error").await;
+            file.click("local-retry").await;
+            file.page()
+                .await
+                .wait("document.querySelector('main[data-state=ready] canvas')")
+                .await;
+        }
         file.press_close();
         client
             .until("the preview closed", async || {
@@ -420,10 +465,103 @@ async fn local_preview(stages: &Stages, sample: std::path::PathBuf) {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// The first online view keeps both the original and the signed components. Cutting
+/// the workspace during the next open must not leave the remote conversion error up.
+async fn cached_preview(stages: &Stages, publisher: String) {
+    use ows_computer::preview::Library;
+    use ows_shell::testing::{Line, shell_at};
+    use ows_ui::{files::LocalFiles, tour::Tour};
+
+    let (address, cookie) = Tour::at().unwrap();
+    let line = Line::to(&address);
+    let folder = std::env::temp_dir().join(ows_client::new_id());
+    let store = ows_client::Store::open(&folder).unwrap();
+    let look = "google:light";
+    let language = Language::English;
+    ows_files::offer();
+    let shell = shell_at(
+        &line.address,
+        &cookie,
+        look,
+        language,
+        vec![],
+        store.clone(),
+    );
+    let client = stages
+        .open("cached-drive", look, language, (1180., 760.), shell)
+        .await;
+    let api = client.update(|_, cx| {
+        let here = Workspace::of(cx);
+        let api = here.api.clone();
+        let library = Library::for_account(store.clone(), here.account()).with_downloads(publisher);
+        cx.set_global(LocalFiles {
+            importer: std::sync::Arc::new(library),
+            show: ows_files::open_local,
+        });
+        api
+    });
+    let sample = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tests/fixtures/prices.xlsx");
+    let to = Destination {
+        name: Some(format!("{}.xlsx", ows_client::new_id())),
+        media_type: Some(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".into(),
+        ),
+        ..Destination::default()
+    };
+    let id = upload(&api, &sample, &to, |_, _| true).unwrap().unwrap();
+    let route = Route::of(["file", &id]);
+    let ready = r#"return document.querySelector(
+        '[data-testid=drive-office-preview-host][data-readonly=true][data-state=ready] canvas'
+    ) ? 'yes' : ''"#;
+    let online = client.apart(route.clone()).await;
+    online
+        .until("Drive preview", async || {
+            (online.page().await.run(ready).await == "yes").then_some(())
+        })
+        .await;
+    client
+        .until("preview components saved", async || {
+            (!store.preview_releases().is_empty()).then_some(())
+        })
+        .await;
+    online.close();
+    line.cut();
+    for step in ["cut", "offline"] {
+        // The original and the signed viewer suffice even after eviction of the web app.
+        if step == "offline" {
+            store.drop_answers(&api.address().to_string(), "page /");
+        }
+        let file = client.apart(route.clone()).await;
+        file.wait("local-preview").await;
+        local_canvas(&file).await;
+        file.shot(step).await;
+        if step == "offline" {
+            line.mend();
+            file.until("Drive after reconnect", async || {
+                (file.page().await.run(ready).await == "yes").then_some(())
+            })
+            .await;
+        }
+        file.close();
+    }
+    api.call_value("drive.file.trash", &json!({ "id": id }))
+        .unwrap();
+    client.close();
+    drop(store);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 pub fn main() {
     let asked: Vec<_> = std::env::args().skip(1).collect();
     let asked = move |name: &str| asked.is_empty() || asked.iter().any(|one| one == name);
     play(async move |stages| {
+        if asked("cached-preview")
+            && let Ok(publisher) = std::env::var("OWS_PREVIEW_PUBLISHER")
+        {
+            cached_preview(stages, publisher).await;
+            println!("cached-preview ... ok");
+        }
         if asked("local-preview")
             && let Some(sample) = std::env::var_os("OWS_PREVIEW_SAMPLE")
         {

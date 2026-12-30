@@ -21,7 +21,7 @@ use std::{
 
 /// Where the project publishes its releases, followed by `/v<version>/<name>`; several places, apart by a space, are
 /// asked in turn. Whoever builds a client of their own names theirs with it, as they do with the key.
-const DOWNLOADS: &str = match option_env!("OWS_DOWNLOADS") {
+pub(crate) const DOWNLOADS: &str = match option_env!("OWS_DOWNLOADS") {
     Some(places) => places,
     None => "https://github.com/dream-num/openworkspace/releases/download",
 };

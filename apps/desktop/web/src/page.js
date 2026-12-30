@@ -179,7 +179,20 @@
   // The client shows what stands here until the page has drawn what it was opened for, and a head over it unless the page
   // has one of its own. A page with much to draw says that it is there a while after it has begun.
   if (given.until) {
+    // A local viewer has no network fallback. A failed entry script can leave an empty body.
+    const failed = () => say({ kind: "previewfailed" });
+    if (given.local) {
+      window.addEventListener(
+        "error",
+        (event) => {
+          if (event.target instanceof HTMLScriptElement) failed();
+        },
+        true,
+      );
+    }
     let looks = false;
+    let previewHost;
+    let previewError;
     let heads;
     let since = Date.now();
     let before = [];
@@ -195,6 +208,17 @@
     };
     const look = () => {
       looks = false;
+      if (given.local && document.querySelector("main[data-state=error]")) return failed();
+      // Drive can draw the file's header even when it could not reach Office Exchange.
+      if (given.drivePreview) {
+        // The host mounts only after Drive has the original, even on slow downloads.
+        const host = document.querySelector(".dv-office-host");
+        if (host && host !== previewHost) say({ kind: "previewstarted" });
+        previewHost = host;
+        const error = document.querySelector(".dv-office-error");
+        if (error && error !== previewError) failed();
+        previewError = error;
+      }
       // One outline gives way to the document, and not to another outline. A page that keeps its own too long shows it.
       const waits = given.waits && Date.now() - since < 5000 && document.querySelector(given.waits);
       const drawn = () =>
@@ -231,7 +255,11 @@
       looks = true;
       setTimeout(look, heads === undefined ? 20 : 250);
     });
-    seen.observe(document, { childList: true, subtree: true });
+    seen.observe(document, {
+      childList: true,
+      subtree: true,
+      ...(given.local && { attributes: true, attributeFilter: ["data-state"] }),
+    });
     if (given.waits) setTimeout(look, 5100);
     // The client shows another file in this page, where it draws the frame. What stands here is the file before.
     if (given.frame)

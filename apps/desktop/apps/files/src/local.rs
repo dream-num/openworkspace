@@ -1,11 +1,11 @@
-//! Read-only preview of an explicitly chosen local file. The path lives only in this window.
+//! Read-only preview of a chosen local file or a Drive original held on this computer.
 use gpui::{
-    AnyElement, App, Context, Entity, Render, SharedString, Subscription, Window, div, prelude::*,
-    px,
+    AnyElement, App, Context, Entity, Render, SharedString, Subscription, Task, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_client::{
-    gate::local::{Stage, kind},
+    gate::local::{Original, Stage, kind},
     transfer::{self, Destination},
 };
 use ows_ui::{
@@ -25,6 +25,113 @@ use std::{
     },
     time::{Duration, Instant},
 };
+
+pub(super) struct Offline {
+    pub view: Entity<Local>,
+    _watch: Task<()>,
+}
+
+impl crate::File {
+    /// A version or review link must never open the latest original in its place.
+    fn office_upload(&self) -> Option<&'static str> {
+        if self.kind != "upload"
+            || self.route.path.len() != 2
+            || !self.route.query.is_empty()
+            || self.route.part(1) != Some(self.id.as_str())
+        {
+            return None;
+        }
+        kind(std::path::Path::new(self.name.as_ref()))
+    }
+
+    /// Fetch only the signed code, after the server allowed this computer to keep
+    /// the original. Opening an online preview does not wait for the download.
+    pub(super) fn prepare_offline(&self, window: &Window, cx: &mut Context<Self>) {
+        if self.office_upload().is_none() || !cx.has_global::<LocalFiles>() {
+            return;
+        }
+        let Some(gate) = ows_web::file_gate(&self.route, cx) else {
+            return;
+        };
+        if !gate.is_there() || gate.original(&self.id).is_none() {
+            return;
+        }
+        let importer = cx.global::<LocalFiles>().importer.clone();
+        let language = cx.language().tag().to_owned();
+        let ready = work::preview(move || importer.prepare_offline(&language, &|_| true));
+        cx.spawn_in(window, async move |this, cx| {
+            if !matches!(
+                ready.await,
+                Ok(Ok(()) | Err(Stage::Stopped | Stage::Unsupported))
+            ) {
+                let _ = this.update_in(cx, |file, window, cx| {
+                    if file.seen && file.offline.is_none() {
+                        toast_note(cx.text("files.local.prepareFailed"), window, cx);
+                    }
+                });
+            }
+        })
+        .detach();
+    }
+
+    pub(super) fn show_cached(
+        &mut self,
+        failed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(kind) = self.office_upload() else {
+            return false;
+        };
+        if !cx.has_global::<LocalFiles>() {
+            return false;
+        }
+        let Some(gate) = ows_web::file_gate(&self.route, cx) else {
+            return false;
+        };
+        if !failed && gate.is_there() && Workspace::hub(cx).read(cx).online {
+            return false;
+        }
+        let Some(original) = gate.original(&self.id) else {
+            return false;
+        };
+        let before = gate.returns();
+        // The live channel alone may have gone away. A failed request through
+        // the gate already starts its own reachability check.
+        if !failed && gate.is_there() {
+            gate.look_again();
+        }
+        self.heard.clear();
+        self.page = None;
+        self.cover = crate::Cover::Gone;
+        let input = Input::Drive(original.clone());
+        let view = cx.new(|cx| Local::begin(input, kind, self.name.clone(), window, cx));
+        // The normal page's network watcher went with the page. Reopen Drive on
+        // reconnection, or discard the preview when its original is no longer kept.
+        let watch = cx.spawn_in(window, async move |this, cx| {
+            loop {
+                if failed {
+                    gate.wait_for_entry();
+                }
+                cx.background_executor().timer(Duration::from_secs(1)).await;
+                if !original.available() || (gate.is_there() && gate.returns() != before) {
+                    let _ = this.update_in(cx, |file, window, cx| {
+                        file.offline = None;
+                        file.show(vec![], window, cx);
+                        cx.notify();
+                    });
+                    return;
+                }
+            }
+        });
+        self.offline = Some(Offline {
+            view,
+            _watch: watch,
+        });
+        cx.notify();
+        true
+    }
+}
 
 pub fn open(path: PathBuf, window: &mut Window, cx: &mut App) {
     let Some(kind) = kind(&path) else {
@@ -46,28 +153,21 @@ pub fn open(path: PathBuf, window: &mut Window, cx: &mut App) {
         name.clone(),
         apart::Kind::FILE,
         move |window, cx| {
-            Box::new(cx.new(|cx| {
-                let mut view = Local {
-                    path,
-                    kind,
-                    name,
-                    stage: Stage::Queued,
-                    digest: None,
-                    page: None,
-                    stop: Arc::new(AtomicBool::new(false)),
-                    uploading: false,
-                };
-                view.start(window, cx);
-                view
-            }))
+            Box::new(cx.new(|cx| Local::begin(Input::Disk(path), kind, name, window, cx)))
         },
         window,
         cx,
     );
 }
 
-struct Local {
-    path: PathBuf,
+#[derive(Clone)]
+enum Input {
+    Disk(PathBuf),
+    Drive(Original),
+}
+
+pub(super) struct Local {
+    input: Input,
     name: SharedString,
     kind: &'static str,
     stage: Stage,
@@ -83,27 +183,68 @@ impl Drop for Local {
 }
 
 impl Local {
+    fn begin(
+        input: Input,
+        kind: &'static str,
+        name: SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut view = Self {
+            input,
+            kind,
+            name,
+            stage: Stage::Queued,
+            digest: None,
+            page: None,
+            stop: Arc::new(AtomicBool::new(false)),
+            uploading: false,
+        };
+        view.start(window, cx);
+        view
+    }
+
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.uploading {
+            return;
+        }
+        self.stop.store(true, Relaxed);
+        self.stop = Arc::new(AtomicBool::new(false));
+        let retry = matches!(
+            self.stage,
+            Stage::Offline | Stage::DownloadFailed | Stage::Invalid | Stage::Incompatible
+        );
         self.stage = Stage::Queued;
         self.digest = None;
         self.page = None;
         let Some(files) = cx.try_global::<LocalFiles>() else {
             self.stage = Stage::Unsupported;
+            cx.notify();
             return;
         };
         let importer = files.importer.clone();
-        let (path, stop) = (self.path.clone(), self.stop.clone());
+        let (input, kind, stop) = (self.input.clone(), self.kind, self.stop.clone());
         let progress = Arc::new(Mutex::new(Stage::Queued));
         let status = progress.clone();
         let language = cx.language().tag().to_owned();
+        let cancelled = stop.clone();
         let mut job = work::preview(move || {
             if stop.load(Relaxed) {
                 return Err(Stage::Stopped);
             }
-            importer.open(&path, &language, &|stage| {
+            let report = |stage| {
                 *status.lock().unwrap() = stage;
                 !stop.load(Relaxed)
-            })
+            };
+            match input {
+                Input::Disk(path) => importer.open(&path, &language, &report),
+                Input::Drive(original) => {
+                    if retry && original.available() {
+                        importer.prepare_offline(&language, &report)?;
+                    }
+                    importer.open_cached(&original, kind, &language, &report)
+                }
+            }
         });
         cx.spawn_in(window, async move |this, cx| {
             let mut reading = None;
@@ -111,16 +252,24 @@ impl Local {
                 cx.background_executor()
                     .timer(Duration::from_millis(80))
                     .await;
+                if cancelled.load(Relaxed) {
+                    break;
+                }
                 let stage = *progress.lock().unwrap();
                 let answer = job.try_recv();
-                let retry = matches!(answer, Ok(Some(Err(Stage::Offline))));
                 let done = this.update_in(cx, |view, window, cx| {
                     match answer {
                         Ok(Some(Ok(local))) => {
                             view.digest = Some(local.digest);
                             view.stage = Stage::Reading;
                             let page = cx.new(|cx| WebPage::local(local, window, cx));
-                            let seen = cx.observe(&page, |_, _, cx| cx.notify());
+                            let seen = cx.observe(&page, |view, page, cx| {
+                                if !page.read(cx).is_coming() {
+                                    view.page = None;
+                                    view.stage = Stage::ViewerFailed;
+                                }
+                                cx.notify();
+                            });
                             view.page = Some((page, seen));
                         }
                         Ok(Some(Err(problem))) => view.stage = problem,
@@ -144,14 +293,6 @@ impl Local {
                     cx.notify();
                     true
                 });
-                if retry && matches!(done, Ok(true)) {
-                    cx.background_executor().timer(Duration::from_secs(5)).await;
-                    let _ = this.update_in(cx, |view, window, cx| {
-                        if view.stage == Stage::Offline && !view.uploading {
-                            view.start(window, cx);
-                        }
-                    });
-                }
                 if !matches!(done, Ok(false)) {
                     break;
                 }
@@ -163,11 +304,14 @@ impl Local {
 
     /// Only this button allows the original to leave the computer.
     fn upload(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let Input::Disk(path) = &self.input else {
+            return;
+        };
         if self.uploading {
             return;
         }
         self.uploading = true;
-        let path = self.path.clone();
+        let path = path.clone();
         let target = Destination {
             name: Some(
                 path.file_stem()
@@ -218,6 +362,9 @@ impl Page for Local {
         Some(self.name.clone())
     }
     fn bar(&mut self, _: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if matches!(self.input, Input::Drive(_)) {
+            return None;
+        }
         let upload = small_button("local-upload")
             .primary()
             .worded(cx.text(if self.uploading {
@@ -228,7 +375,13 @@ impl Page for Local {
             .disabled(
                 self.uploading
                     || (self.digest.is_none()
-                        && !matches!(self.stage, Stage::Unsupported | Stage::Incompatible)),
+                        && !matches!(
+                            self.stage,
+                            Stage::Unsupported
+                                | Stage::Incompatible
+                                | Stage::DownloadFailed
+                                | Stage::Offline
+                        )),
             )
             .waits(self.uploading, cx)
             .on_click(cx.listener(|view, _, window, cx| view.upload(window, cx)));
@@ -252,24 +405,24 @@ impl Render for Local {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let waiting = matches!(
             self.stage,
-            Stage::Queued
-                | Stage::Preparing
-                | Stage::Download(..)
-                | Stage::Reading
-                | Stage::Offline
+            Stage::Queued | Stage::Preparing | Stage::Download(..) | Stage::Reading
         );
         let label = match self.stage {
             Stage::Queued => "files.local.queued",
             Stage::Incompatible => "files.local.incompatible",
             Stage::Changed => "files.local.changed",
+            Stage::Offline if matches!(self.input, Input::Drive(_)) => "files.local.needComponents",
             Stage::Offline => "files.local.offline",
+            Stage::DownloadFailed => "files.local.downloadFailed",
+            Stage::ViewerFailed => "files.local.viewerFailed",
             Stage::Unsupported => "files.local.unsupported",
             Stage::Reading => "files.local.reading",
             Stage::Invalid => "files.local.invalid",
             Stage::Password => "files.local.password",
             Stage::TooLarge => "files.local.large",
             Stage::Timeout => "files.local.timeout",
-            Stage::Preparing | Stage::Download(..) => "files.local.preparing",
+            Stage::Preparing => "files.local.preparing",
+            Stage::Download(..) => "files.local.downloading",
             _ => "files.local.failed",
         };
         let paint = cx.paint();
@@ -278,8 +431,16 @@ impl Render for Local {
             .relative()
             .size_full()
             .bg(paint.surface);
+        if matches!(self.input, Input::Drive(_)) {
+            ground = ground.child(
+                row()
+                    .px(px(12.))
+                    .py(px(6.))
+                    .child(quiet(cx.text("files.local.readOnly"), cx)),
+            );
+        }
         if let Some((page, _)) = &self.page {
-            ground = ground.child(page.clone());
+            ground = ground.child(div().flex_1().min_h_0().w_full().child(page.clone()));
             if page.read(cx).is_drawn() {
                 return ground;
             }
@@ -327,17 +488,25 @@ impl Render for Local {
                     .child(loading::Bar::on_side(false)),
             );
         } else {
-            let other = small_button("other")
-                .worded(cx.text(if cfg!(target_os = "linux") {
-                    "web.show"
-                } else {
-                    "files.local.other"
-                }))
-                .on_click(cx.listener(|view, _, _, cx| other(&view.path, cx)));
+            let mut buttons = row().gap(px(8.));
+            if let Input::Disk(path) = &self.input {
+                let path = path.clone();
+                let other = small_button("other")
+                    .worded(cx.text(if cfg!(target_os = "linux") {
+                        "web.show"
+                    } else {
+                        "files.local.other"
+                    }))
+                    .on_click(move |_, _, cx| other(&path, cx));
+                buttons = buttons.child(other);
+            }
             let retry = small_button("retry")
                 .worded(cx.text("files.local.retry"))
-                .on_click(cx.listener(|view, _, window, cx| view.start(window, cx)));
-            state = state.child(row().gap(px(8.)).child(other).child(retry));
+                .disabled(self.uploading)
+                .primary()
+                .on_click(cx.listener(|view, _, window, cx| view.start(window, cx)))
+                .named("local-retry");
+            state = state.child(buttons.child(retry));
         }
         ground.child(
             div()

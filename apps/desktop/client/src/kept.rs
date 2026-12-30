@@ -101,7 +101,7 @@ impl Kept {
             }
             // It is gone, or no longer for this person: nor is what was kept of it.
             Err(CallError::Refused(refused)) if [403, 404, 410].contains(&refused.status) => {
-                self.0.store.drop_answer(&self.0.account, name);
+                self.refused(name);
             }
             Err(_) => {}
         }
@@ -113,12 +113,23 @@ impl Kept {
         if self.is_over() {
             return;
         }
-        for file in protected(name, text) {
+        for file in restricted(name, text) {
             self.drop_content(&file);
         }
         let kept = without_what_vanishes(id, text);
         let store = &self.0.store;
         store.keep_bytes(&self.0.account, name, kept.as_bytes());
+    }
+
+    /// A refusal of the file itself also withdraws its previously cached original.
+    pub(crate) fn refused(&self, name: &str) {
+        self.0.store.drop_answer(&self.0.account, name);
+        if let Some(file) = name.strip_prefix("/workspace-api/files/")
+            && !file.is_empty()
+            && !file.contains(['/', '?'])
+        {
+            self.drop_content(file);
+        }
     }
 
     /// Throws away what a file holds and how it looks, of every version.
@@ -224,10 +235,12 @@ pub(crate) fn is_kept_route(path: &str) -> bool {
         || path.strip_prefix("files/").is_some_and(file)
 }
 
-/// The files that an answer of the catalog says are protected. One that was ordinary when it was opened may have become
-/// so since, and nothing of it stays on the computer then.
-fn protected(path: &str, text: &str) -> Vec<String> {
-    if !path.starts_with("/workspace-api/files") || !text.contains("\"protected\":true") {
+/// Drive requires download permission to preview an upload. A mounted source
+/// has its own rules and can allow a preview without allowing a download.
+fn restricted(path: &str, text: &str) -> Vec<String> {
+    if !path.starts_with("/workspace-api/files")
+        || !(text.contains("\"protected\"") || text.contains("\"canDownload\""))
+    {
         return vec![];
     }
     let answer = serde_json::from_str(text).unwrap_or_default();
@@ -235,8 +248,14 @@ fn protected(path: &str, text: &str) -> Vec<String> {
         Value::Array(files) => files,
         file => vec![file],
     };
-    let files = files.iter().filter(|file| file["protected"] == true);
     files
+        .iter()
+        .filter(|file| {
+            file["protected"] == true
+                || (file["kind"] == "upload"
+                    && file["source"].is_null()
+                    && file["capabilities"]["canDownload"] == false)
+        })
         .filter_map(|file| file["id"].as_str().map(str::to_owned))
         .collect()
 }

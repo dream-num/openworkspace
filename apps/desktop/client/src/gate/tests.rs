@@ -18,6 +18,14 @@ struct Fake {
 }
 impl Fake {
     fn new(answers: Box<Answers>) -> Self {
+        Self::binary(move |what, body| {
+            let (status, headers, text) = answers(what, body);
+            (status, headers, text.into_bytes())
+        })
+    }
+    fn binary(
+        answers: impl Fn(&str, &str) -> (u16, &'static str, Vec<u8>) + Send + Sync + 'static,
+    ) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let fake = Self {
             port: listener.local_addr().unwrap().port(),
@@ -44,7 +52,7 @@ impl Fake {
                         let what = format!("{} {}", one.method, one.path);
                         let body = String::from_utf8_lossy(&one.body).into_owned();
                         let (status, headers, body) = match one.path.as_str() {
-                            "/workspace-api/server" => (200, "", "{}".to_owned()),
+                            "/workspace-api/server" => (200, "", b"{}".to_vec()),
                             _ => {
                                 asked.lock().unwrap().push(what.clone());
                                 answers(&what, &body)
@@ -52,8 +60,10 @@ impl Fake {
                         };
                         let head = format!("HTTP/1.1 {status} x\r\n{headers}");
                         let length = body.len();
-                        let text = format!("{head}Content-Length: {length}\r\n\r\n{body}");
-                        if { &stream }.write_all(text.as_bytes()).is_err() {
+                        let mut bytes =
+                            format!("{head}Content-Length: {length}\r\n\r\n").into_bytes();
+                        bytes.extend_from_slice(&body);
+                        if { &stream }.write_all(&bytes).is_err() {
                             return;
                         }
                     }
@@ -102,7 +112,7 @@ fn echo(stream: &TcpStream, asked: &Question) {
 /// A page of the client.
 struct Page<'a>(&'a Gate, String);
 impl Page<'_> {
-    fn ask_as(&self, method: &str, path: &str, headers: &str, body: &str) -> (u16, String) {
+    fn bytes_as(&self, method: &str, path: &str, headers: &str, body: &str) -> Vec<u8> {
         let stream = TcpStream::connect(("127.0.0.1", self.0.port())).unwrap();
         let length = body.len();
         write!(
@@ -113,7 +123,11 @@ impl Page<'_> {
         let _ = stream.shutdown(Shutdown::Write);
         let mut text = Vec::new();
         let _ = { &stream }.read_to_end(&mut text);
-        let text = String::from_utf8_lossy(&text).into_owned();
+        text
+    }
+    fn ask_as(&self, method: &str, path: &str, headers: &str, body: &str) -> (u16, String) {
+        let bytes = self.bytes_as(method, path, headers, body);
+        let text = String::from_utf8_lossy(&bytes).into_owned();
         let Some((head, body)) = text.split_once("\r\n\r\n") else {
             return (0, text);
         };
@@ -195,6 +209,299 @@ fn only_a_page_of_the_client_is_let_in() {
     until("the port is free", || {
         TcpStream::connect(("127.0.0.1", port)).is_err()
     });
+}
+
+#[test]
+fn only_the_entry_page_overrides_the_web_views_accept_encoding() {
+    use crate::testing::{answer, workspace};
+    let (address, asked) = workspace(vec![
+        answer("200 OK", "", "<head>editor"),
+        answer("200 OK", "", "script"),
+        answer("200 OK", "Content-Encoding: gzip\r\n", "broken"),
+    ]);
+    let api = Api::new(&Client::default(), address, None, "en-US");
+    let kept = Kept::new(Store::in_memory(), ACCOUNT.into(), || {});
+    let gate = Gate::open(&api.keeping(kept), None).unwrap();
+    let one = page(&gate);
+    let headers = format!("{}Accept-Encoding: gzip, deflate, br\r\n", one.headers());
+    let get = |path| one.ask_as("GET", path, &headers, "");
+    let entry = get("/?pack=google&client=one");
+    assert_eq!(entry.0, 200);
+    assert!(entry.1.contains("open-workspace-client"));
+    assert_eq!(get("/assets/editor.js").1, "script");
+    // Even a proxy that ignores identity must not poison the last good copy.
+    assert_eq!(get("/?client=one"), entry);
+    for encoding in ["identity", "gzip, deflate, br", "identity"] {
+        let request = asked
+            .recv_timeout(Duration::from_secs(2))
+            .unwrap()
+            .to_lowercase();
+        assert_eq!(request.matches("accept-encoding:").count(), 1);
+        assert!(request.contains(&format!("accept-encoding: {encoding}\r\n")));
+    }
+    gate.close();
+}
+
+fn gzip(bytes: &[u8]) -> Vec<u8> {
+    use flate2::{Compression, read::GzEncoder};
+    let mut gzip = Vec::new();
+    GzEncoder::new(bytes, Compression::fast())
+        .read_to_end(&mut gzip)
+        .unwrap();
+    gzip
+}
+
+#[test]
+fn compressed_editor_pages_from_older_clients_open_offline() {
+    let fake = Fake::new(Box::new(|_, _| (503, "", String::new())));
+    let gate = fake.gate(&Store::in_memory());
+    fake.goes_away();
+    let gzip = gzip(b"<head>editor");
+    // The same small page in a Brotli stream with an uncompressed block.
+    let br = b"\x8b\x05\x80<head>editor\x03".to_vec();
+    let keep = Keep::Page("page /".into(), false);
+    for (encoding, bytes) in [("gzip", gzip), ("br", br)] {
+        gate.keep_reply(
+            &keep,
+            &Reply {
+                status: 200,
+                headers: vec![("Content-Encoding".into(), encoding.into())],
+                body: Content::Whole(bytes),
+            },
+        );
+        let reply = gate.kept_reply(&keep).unwrap();
+        assert!(reply.header("Content-Encoding").is_none());
+        let meta = format!(
+            "<head><meta name=\"open-workspace-client\" content=\"{}\">editor",
+            gate.0.api.address()
+        );
+        assert_eq!(page(&gate).get("/?client=one"), (200, meta));
+    }
+    gate.close();
+}
+
+#[test]
+fn a_drive_xlsx_reopens_offline_with_its_original_bytes() {
+    const XLSX: &[u8] = include_bytes!("../../../../../tests/fixtures/prices.xlsx");
+    const FILE: &str = "/workspace-api/files/prices";
+    const CONTENT: &str = "/workspace-api/files/prices/content";
+    const META: &str = r#"{"id":"prices","kind":"upload","name":"prices.xlsx"}"#;
+    let fake = Fake::binary(|what, _| match what {
+        "GET /?pack=google&client=one" => {
+            (200, "Content-Encoding: gzip\r\n", gzip(b"<head>editor"))
+        }
+        "GET /workspace-api/files/prices" => {
+            (200, "Content-Encoding: gzip\r\n", gzip(META.as_bytes()))
+        }
+        "GET /workspace-api/files/prices/content" => (
+            200,
+            "X-Content-Kind: bytes\r\nX-Content-May-Keep: 1\r\nContent-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n",
+            XLSX.to_vec(),
+        ),
+        _ => (404, "", vec![]),
+    });
+    let store = Store::in_memory();
+    let gate = fake.gate(&store);
+    let one = page(&gate);
+    let headers = format!("{}Accept-Encoding: gzip, deflate, br\r\n", one.headers());
+    let open = || {
+        let entry = one.ask_as("GET", "/?pack=google&client=one", &headers, "");
+        assert_eq!(entry.0, 200);
+        assert!(entry.1.contains("open-workspace-client"));
+        let bytes = one.bytes_as("GET", CONTENT, &headers, "");
+        let at = bytes.windows(4).position(|s| s == b"\r\n\r\n").unwrap();
+        let head = std::str::from_utf8(&bytes[..at]).unwrap().to_lowercase();
+        assert!(head.starts_with("http/1.1 200 "));
+        assert!(head.contains("x-content-kind: bytes"));
+        assert!(head.contains("spreadsheetml.sheet"));
+        assert_eq!(&bytes[at + 4..], XLSX);
+    };
+    assert_eq!(one.ask_as("GET", FILE, &headers, "").0, 200);
+    open();
+    assert!(gate.has("prices"));
+    let original = gate.original("prices").unwrap();
+    fake.goes_away();
+    assert_eq!(original.read().unwrap().bytes, XLSX);
+    assert_eq!(one.get(FILE), (200, META.to_owned()));
+    open();
+    // A restricted version or a byte range must never receive the whole original.
+    assert_eq!(one.get(&format!("{CONTENT}?docVersion=2")).0, 503);
+    let range = format!("{headers}Range: bytes=0-3\r\n");
+    assert_eq!(one.ask_as("GET", CONTENT, &range, "").0, 503);
+    keep_documents(false, &store, ACCOUNT);
+    assert!(!gate.has("prices"));
+    assert!(matches!(original.read(), Err(local::Stage::Offline)));
+    gate.close();
+}
+
+#[test]
+fn cached_preview_checks_the_latest_permission_and_decodes_only_http_compression() {
+    const XLSX: &[u8] = include_bytes!("../../../../../tests/fixtures/prices.xlsx");
+    let fake = Fake::binary(|_, _| {
+        (
+            200,
+            "X-Content-Kind: bytes\r\nX-Content-May-Keep: 1\r\nContent-Encoding: gzip\r\n",
+            gzip(XLSX),
+        )
+    });
+    let store = Store::in_memory();
+    let gate = fake.gate(&store);
+    let one = page(&gate);
+    assert!(gate.original("d").is_none());
+    assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    let original = gate.original("d").unwrap();
+    assert_eq!(original.read().unwrap().bytes, XLSX);
+    let key = Keep::Content(documents::whole("d"), false);
+    for header in ["Content-Range", "X-Content-Kind", "X-Content-May-Keep"] {
+        let mut reply = gate.kept_reply(&key).unwrap();
+        reply.set(header, "invalid");
+        gate.keep_reply(&key, &reply);
+        assert!(matches!(original.read(), Err(local::Stage::Offline)));
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    }
+    gate.keep_reply(&key, &Reply::only(304));
+    assert!(original.available());
+    for status in [204, 206, 403, 404, 410] {
+        gate.keep_reply(&key, &Reply::only(status));
+        assert!(!original.available());
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    }
+    gate.close();
+    assert!(!original.available());
+}
+
+#[test]
+fn a_compressed_catalog_entry_can_revoke_a_cached_original() {
+    let fake = Fake::binary(|what, _| match what {
+        "GET /workspace-api/files/d/content" => (200, "X-Content-May-Keep: 1\r\n", vec![1, 2]),
+        "GET /workspace-api/files/d" => (
+            200,
+            "Content-Encoding: gzip\r\n",
+            gzip(br#"{"id":"d","protected":true}"#),
+        ),
+        _ => (404, "", vec![]),
+    });
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    assert!(gate.has("d"));
+    assert_eq!(one.get("/workspace-api/files/d").0, 200);
+    assert!(!gate.has("d"));
+    gate.close();
+}
+
+#[test]
+fn drive_rechecks_download_rights_for_kept_uploads() {
+    let fake = Fake::binary(|what, _| match what {
+        "GET /workspace-api/files/d/content" => (200, "X-Content-May-Keep: 1\r\n", vec![1, 2]),
+        "GET /workspace-api/files/d" => (
+            200,
+            "",
+            br#"{"id":"d","kind":"upload","source":{},"capabilities":{"canDownload":false}}"#
+                .to_vec(),
+        ),
+        "GET /workspace-api/files" => (
+            200,
+            "",
+            br#"[{"id":"d","kind":"upload","capabilities":{"canDownload": false}}]"#.to_vec(),
+        ),
+        _ => (404, "", vec![]),
+    });
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+    let original = gate.original("d").unwrap();
+    assert_eq!(one.get("/workspace-api/files/d").0, 200);
+    assert!(original.available());
+    gate.0.api.get::<Value>("/workspace-api/files").unwrap();
+    assert!(!original.available());
+    gate.close();
+}
+
+#[test]
+fn refusing_file_metadata_also_discards_the_original() {
+    for status in [403, 404, 410] {
+        let fake = Fake::binary(move |what, _| match what {
+            "GET /workspace-api/files/d/content" => (200, "X-Content-May-Keep: 1\r\n", vec![1, 2]),
+            _ => (status, "", vec![]),
+        });
+        let gate = fake.gate(&Store::in_memory());
+        let one = page(&gate);
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+        let original = gate.original("d").unwrap();
+        assert_eq!(one.get("/workspace-api/files/d").0, status);
+        assert!(!original.available());
+        assert_eq!(one.get("/workspace-api/files/d/content").0, 200);
+        assert!(original.available());
+        assert!(gate.0.api.get::<Value>("/workspace-api/files/d").is_err());
+        assert!(!original.available());
+        gate.close();
+    }
+}
+
+#[test]
+fn a_cached_preview_waits_for_the_entry_even_when_the_api_is_up() {
+    let ready = Arc::new(AtomicBool::new(false));
+    let there = ready.clone();
+    let fake = Fake::new(Box::new(move |_, _| {
+        if there.load(SeqCst) {
+            (200, "", "<head></head>".into())
+        } else {
+            (503, "", "busy".into())
+        }
+    }));
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    let before = gate.returns();
+    assert_eq!(one.get("/?client=one").0, 0);
+    assert_eq!(fake.asked(), ["GET /?client=one"]);
+    gate.wait_for_entry();
+    until("the entry is probed", || {
+        fake.asked() == ["GET /?client=one"]
+    });
+    assert!(gate.is_there());
+    assert_eq!(gate.returns(), before);
+    ready.store(true, SeqCst);
+    gate.wait_for_entry();
+    until("the entry is back", || gate.returns() > before);
+    assert_eq!(one.get("/?client=one").0, 200);
+    gate.close();
+}
+
+#[test]
+fn a_compressed_sheet_snapshot_can_be_read_without_the_workspace() {
+    let fake = Fake::binary(|what, _| {
+        let text = match what {
+            "GET /universer-api/snapshot/2/unit/d/rev/0" => {
+                r#"{"snapshot":{"rev":3},"changesets":[]}"#
+            }
+            "POST /workspace-api/capabilities/office.version.current" => r#"{"nativeRevision":4}"#,
+            "GET /universer-api/snapshot/2/unit/d/fetchmissing?from=3&to=0" => {
+                r#"{"changesets":[{"revision":4}]}"#
+            }
+            _ => return (404, "", vec![]),
+        };
+        (
+            200,
+            "X-Content-May-Keep: 1\r\nContent-Encoding: gzip\r\n",
+            gzip(text.as_bytes()),
+        )
+    });
+    let gate = fake.gate(&Store::in_memory());
+    let one = page(&gate);
+    assert_eq!(one.get(WHOLE).0, 200);
+    assert_eq!(head(&one.get(WHOLE).1), (3, 1));
+    fake.asked();
+    assert_eq!(head(&one.get(WHOLE).1), (3, 1));
+    assert_eq!(
+        fake.asked(),
+        ["POST /workspace-api/capabilities/office.version.current"]
+    );
+    fake.goes_away();
+    let (status, text) = one.get(WHOLE);
+    assert_eq!(status, 200);
+    assert_eq!(head(&text), (3, 1));
+    gate.close();
 }
 
 #[test]

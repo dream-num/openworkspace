@@ -5,6 +5,7 @@ use super::{
     http::{Content, Question, Reply},
 };
 use crate::kept;
+use std::borrow::Cow;
 use ureq::http::HeaderMap;
 
 /// `CONTENT_MAY_KEEP` in `platform/core/src/api.ts`: what a protected place holds comes without it.
@@ -102,6 +103,27 @@ impl Keep {
     pub fn is_for_good(&self) -> bool {
         matches!(self, Self::Page(_, true) | Self::Content(_, true))
     }
+
+    fn is_entry(&self) -> bool {
+        matches!(self, Self::Page(name, _) if name == "page /")
+    }
+
+    /// Older caches contain the web view's negotiated response. An upstream proxy can
+    /// also compress a fresh page. Decode before storing or inserting the client meta tag.
+    pub(super) fn readable(&self, mut reply: Reply) -> Result<Reply, ()> {
+        if !self.is_entry() || reply.status != 200 {
+            return Ok(reply);
+        }
+        let decoded = reply.decoded().ok_or(())?;
+        std::str::from_utf8(&decoded).map_err(drop)?;
+        if let Cow::Owned(bytes) = decoded {
+            reply.body = Content::Whole(bytes);
+            reply
+                .headers
+                .retain(|(key, _)| !key.eq_ignore_ascii_case("content-encoding"));
+        }
+        Ok(reply)
+    }
 }
 
 /// The document that a question about rights is about: `unitID`, alone or in each of several.
@@ -188,7 +210,7 @@ impl Gate {
             headers,
             body: Content::Whole(kept),
         };
-        Some(self.dressed(keep, reply))
+        Some(self.dressed(keep, keep.readable(reply).ok()?))
     }
     /// Keeps an answer, or takes away what was kept where the person may not have it any more.
     pub(super) fn keep_reply(&self, keep: &Keep, reply: &Reply) {
@@ -197,6 +219,19 @@ impl Gate {
         };
         let store = self.0.kept.store();
         if [403, 404, 410].contains(&reply.status) {
+            if matches!(keep, Keep::Read(..)) {
+                return self.0.kept.refused(name);
+            }
+            return store.drop_answer(&account, name);
+        }
+        // A new original can be too large to keep, or no longer available in full.
+        // Do not silently preview the older copy the next time the line is down.
+        if matches!(keep, Keep::Content(..))
+            && (200..300).contains(&reply.status)
+            && (reply.status != 200
+                || matches!(reply.body, Content::Comes(_))
+                || reply.header("Content-Range").is_some())
+        {
             return store.drop_answer(&account, name);
         }
         // What is too large is handed on as it comes, and never here as a whole.
@@ -213,7 +248,9 @@ impl Gate {
             return store.drop_answer(&account, name);
         }
         if let Keep::Read(id, name) = keep {
-            if let Ok(text) = std::str::from_utf8(reply.whole()) {
+            if let Some(bytes) = reply.decoded()
+                && let Ok(text) = std::str::from_utf8(&bytes)
+            {
                 self.0.kept.heard(id, name, text);
             }
             return;
@@ -230,15 +267,17 @@ impl Gate {
         if reply.status == 200 && matches!(keep, Keep::Page(_, true)) {
             reply.set("Cache-Control", "private, max-age=604800");
         }
-        let is_page = matches!(keep, Keep::Page(name, _) if name == "page /");
         let Content::Whole(body) = &mut reply.body else {
             return reply;
         };
-        if is_page && reply.status == 200 {
+        if keep.is_entry() && reply.status == 200 {
             let there = self.0.api.address();
-            let meta = format!("<head><meta name=\"{META}\" content=\"{there}\">");
-            let page = String::from_utf8_lossy(body).replacen("<head>", &meta, 1);
-            *body = page.into_bytes();
+            let head = b"<head>";
+            if let Some(start) = body.windows(head.len()).position(|part| part == head) {
+                let at = start + head.len();
+                let meta = format!("<meta name=\"{META}\" content=\"{there}\">");
+                body.splice(at..at, meta.bytes());
+            }
             let goes = ["etag", "last-modified", "accept-ranges"];
             let goes = |name: &str| goes.iter().any(|one| name.eq_ignore_ascii_case(one));
             reply.headers.retain(|(name, _)| !goes(name));

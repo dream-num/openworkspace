@@ -3,7 +3,7 @@
 
 use super::{
     Gate, PATIENCE,
-    http::{Content, Question, Reply},
+    http::{Question, Reply},
     waited,
 };
 use crate::Store;
@@ -215,8 +215,11 @@ impl Gate {
             }
         } else if !super::may_keep(&reply) {
             self.0.kept.drop_content(unit);
-        } else if want == 0 && matches!(reply.body, Content::Whole(_)) {
-            self.keep_document(unit, reply.whole());
+        } else if want == 0
+            && keeps_documents(self.0.kept.store())
+            && let Some(bytes) = reply.decoded()
+        {
+            self.keep_document(unit, &bytes);
         }
         reply
     }
@@ -240,7 +243,9 @@ impl Gate {
         if [401, 403, 404, 410].contains(&reply.status) {
             return Err(());
         }
-        let current: Option<Current> = serde_json::from_slice(reply.whole()).ok();
+        let current: Option<Current> = reply
+            .decoded()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok());
         Ok(current.and_then(|current| current.native_revision))
     }
 
@@ -266,7 +271,9 @@ impl Gate {
         {
             return Missing::Forget;
         }
-        let news: Option<News> = serde_json::from_slice(reply.whole()).ok();
+        let news: Option<News> = reply
+            .decoded()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok());
         match news.filter(|_| reply.is_good()) {
             Some(news) if !news.changesets.iter().any(|one| goes_back(one)) => {
                 Missing::Changes(news.changesets)

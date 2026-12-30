@@ -76,6 +76,10 @@ pub(crate) enum Said {
     Shortcut { value: String },
     /// More of what the page is made of has arrived, while it has not drawn yet.
     Coming,
+    /// Drive now has the bytes for its Office preview.
+    PreviewStarted,
+    /// The local viewer or Drive's read-only Office preview failed.
+    PreviewFailed,
     /// What the page was opened for is drawn (`Part::until`), and whether a head of the page's own is over it.
     Drawn { heads: bool },
     /// What an editor has around it, for a view whose frame the client draws.

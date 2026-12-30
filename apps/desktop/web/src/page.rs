@@ -40,6 +40,8 @@ pub(crate) const NOTICES: &str = include_str!("notices.js");
 /// How long a page that has everything it asked for at first may take to draw what it was opened for, counted again
 /// whenever more of it arrives. An older page, or one that shows something else instead, says nothing of it.
 const DRAWS: Duration = Duration::from_secs(5);
+/// The local viewer has a definite ready signal. Give it the same time as the importer.
+const PREVIEW_TIMEOUT: Duration = Duration::from_secs(60);
 /// A picture of the client.
 const FIRST: Duration = Duration::from_millis(16);
 /// How often a page from the client's own door is looked after.
@@ -89,6 +91,10 @@ pub enum Happened {
     Rename,
     /// What the page was opened for is there to be seen (`Part::until`).
     Drawn,
+    /// Drive has the Office original. The page may already have drawn its header.
+    PreviewStarted,
+    /// A Drive preview could not reach the workspace.
+    PreviewOffline,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -232,7 +238,7 @@ impl WebPage {
         cx: &mut Context<Self>,
     ) -> Self {
         let part = Part {
-            until: Some("main[data-state=ready],main[data-state=error]"),
+            until: Some("main[data-state=ready]"),
             ..Part::default()
         };
         Self::make(
@@ -383,6 +389,9 @@ impl WebPage {
         }
     }
     fn waits_to_draw(&mut self, cx: &mut Context<Self>) {
+        if matches!(self.origin, Origin::Local(_)) {
+            return;
+        }
         self.draws = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DRAWS).await;
             let _ = this.update(cx, Self::draws);
@@ -503,6 +512,8 @@ impl WebPage {
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
             "until": self.part.until,
+            "local": matches!(self.origin, Origin::Local(_)),
+            "drivePreview": matches!(self.origin, Origin::Door(..)) && !self.part.framed,
             "doubts": self.part.doubts,
             "waits": self.part.waits,
             "heads": self.part.heads,
@@ -522,6 +533,8 @@ impl WebPage {
         });
     }
     fn load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.draws = None;
+        self.listens = Task::ready(());
         self.language = cx.language();
         self.dark = cx.global::<Look>().dark;
         self.accent = accent(cx);
@@ -583,6 +596,11 @@ impl WebPage {
         });
         if uses_workspace {
             self.ask_who(cx);
+        } else if matches!(self.origin, Origin::Local(_)) {
+            self.draws = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(PREVIEW_TIMEOUT).await;
+                let _ = this.update(cx, Self::preview_failed);
+            }));
         }
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(bar::PATIENCE).await;
@@ -707,9 +725,20 @@ impl WebPage {
         cx.notify();
     }
 
+    fn preview_failed(&mut self, cx: &mut Context<Self>) {
+        self.draws = None;
+        self.listens = Task::ready(());
+        self.native = None;
+        self.state = State::Other;
+        cx.notify();
+    }
+
     fn hear(&mut self, told: Told, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.origin, Origin::Local(_)) {
             match told {
+                Told::Failed(_) | Told::Said(Said::PreviewFailed) => {
+                    return self.preview_failed(cx);
+                }
                 Told::Save { reply, .. } => return reply(None),
                 Told::Window(_)
                 | Told::Browser(_)
@@ -739,6 +768,9 @@ impl WebPage {
                 self.load(window, cx);
             }
             Told::Failed(fault) => {
+                if self.state != State::Shown {
+                    self.preview_offline(cx);
+                }
                 // What is on the screen stays, when only a reload did not come through.
                 if self.state != State::Shown || fault == Fault::Ended || !STAYS {
                     self.native = None;
@@ -798,6 +830,8 @@ impl WebPage {
                     native.set_background(color.into(), cx);
                 }
             }
+            Said::PreviewStarted => cx.emit(Happened::PreviewStarted),
+            Said::PreviewFailed => self.preview_offline(cx),
             Said::Touched => self.touched = true,
             Said::Shortcut { value } => {
                 if let Some(key) = page_keys().find(|&key| key == value) {
@@ -830,6 +864,14 @@ impl WebPage {
         }
     }
 
+    fn preview_offline(&self, cx: &mut Context<Self>) {
+        if let Origin::Door(gate, guest) = &self.origin
+            && (!gate.is_there() || guest.has_missed())
+        {
+            cx.emit(Happened::PreviewOffline);
+        }
+    }
+
     fn save(&mut self, name: String, reply: Reply<Option<PathBuf>>, cx: &mut Context<Self>) {
         // The name comes from the page: it names a file, never a way through the folders.
         let name: String = name
@@ -854,6 +896,20 @@ impl WebPage {
         .detach();
     }
 
+    /// Drive keeps a hidden file's page, including its error state. When the person
+    /// returns after turning off offline editing, retry through the current route.
+    /// Never replace a live editor. Loading checks for unsent changes again.
+    pub fn resume_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.native.is_none()
+            && matches!(self.state, State::Other | State::Offline)
+            && matches!(self.origin, Origin::Door(..))
+            && !ows_client::gate::keeps_documents(&Workspace::of(cx).store)
+        {
+            self.load(window, cx);
+        }
+        self.take_keyboard(window, cx);
+    }
+
     /// Gives the keyboard to the page.
     pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
         match &self.native {
@@ -871,7 +927,12 @@ impl WebPage {
                 let _ = this.update_in(cx, |this, window, cx| {
                     this.touched = false;
                     match &this.native {
-                        Some(native) if this.state == State::Shown => native.reload(),
+                        Some(native)
+                            if this.state == State::Shown
+                                && !matches!(this.origin, Origin::Local(_)) =>
+                        {
+                            native.reload()
+                        }
                         _ => this.load(window, cx),
                     }
                 });

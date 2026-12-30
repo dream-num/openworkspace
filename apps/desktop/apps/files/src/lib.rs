@@ -120,6 +120,8 @@ pub struct File {
     kind: SharedString,
     /// None until the file is known.
     page: Option<Entity<WebPage>>,
+    /// A read-only viewer of the cached original while Drive is unreachable.
+    offline: Option<local::Offline>,
     /// The page of the app that draws such a file, in the place of the workspace's page.
     drawn: Option<(Drawn, Box<dyn Opened>)>,
     /// Its menus and tools, where the client draws them.
@@ -179,6 +181,7 @@ impl File {
             name: SharedString::default(),
             kind: SharedString::default(),
             page: None,
+            offline: None,
             drawn: None,
             editor: None,
             projects: None,
@@ -219,7 +222,7 @@ impl File {
         cx.call_in::<FileVersions>(window, input, move |this, answer, window, cx| {
             let Ok(file) = answer else {
                 // What the server does not say, the page says itself, such as why the file cannot be opened.
-                if this.page.is_none() && this.drawn.is_none() {
+                if this.page.is_none() && this.drawn.is_none() && this.offline.is_none() {
                     this.show_kind(window, cx);
                 }
                 if this.kind.is_empty() {
@@ -229,7 +232,7 @@ impl File {
             };
             store.keep(&account, &known_as, &(&file.file_name, &file.file_kind));
             this.name = file.file_name.into();
-            let none = this.page.is_none() && this.drawn.is_none();
+            let none = this.page.is_none() && this.drawn.is_none() && this.offline.is_none();
             if none || *this.kind != *file.file_kind {
                 let was_unknown = this.kind.is_empty();
                 this.kind = file.file_kind.into();
@@ -256,6 +259,10 @@ impl File {
 
     /// Opens the page, once it is known whose frames it may show.
     fn show_kind(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.offline = None;
+        if self.show_cached(false, window, cx) {
+            return;
+        }
         if let Some(drawn) = apart::drawn(&self.kind) {
             return self.draw(drawn, window, cx);
         }
@@ -363,6 +370,12 @@ impl File {
                         }
                     }
                     Happened::Drawn => {}
+                    // Drive can already be serving the original while the live channel
+                    // is still reconnecting. Do not replace a working preview then.
+                    Happened::PreviewStarted => this.prepare_offline(window, cx),
+                    Happened::PreviewOffline => {
+                        this.show_cached(true, window, cx);
+                    }
                 },
             );
         self.heard = vec![told, cx.observe(&page, Self::uncover)];
@@ -521,6 +534,9 @@ impl Page for File {
             return;
         }
         self.route = route.clone();
+        if self.offline.take().is_some() {
+            return self.show_kind(window, cx);
+        }
         if let Some((drawn, page)) = &self.drawn {
             page.go(&drawn.route(route), window, cx);
         }
@@ -542,7 +558,7 @@ impl Page for File {
             self.show_kind(window, cx);
         }
         match &self.page {
-            Some(page) => page.update(cx, |page, cx| page.take_keyboard(window, cx)),
+            Some(page) => page.update(cx, |page, cx| page.resume_file(window, cx)),
             None => self.focus.focus(window, cx),
         }
     }
@@ -607,6 +623,7 @@ impl Render for File {
                     .min_h_0()
                     .relative()
                     .children(self.page.clone())
+                    .children(self.offline.as_ref().map(|offline| offline.view.clone()))
                     .children(cover.map(|cover| {
                         let cover = div().absolute().inset_0().child(cover);
                         let fades = self.cover == Cover::Fades;

@@ -18,6 +18,8 @@ tungstenite.workspace = true
 base64.workspace = true
 # What the workspace sends compressed, as a whole language. The pictures of the client bring it along already.
 flate2 = "1.1"
+# Older editor pages in the offline store may have been negotiated as Brotli by the web view.
+brotli-decompressor = "5"
 getrandom.workspace = true
 keyring-core.workspace = true
 rustls.workspace = true

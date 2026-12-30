@@ -1,11 +1,11 @@
-//! Signed local Office releases. The last complete pair is usable throughout a background update.
+//! Local Office components are fetched from the desktop publisher on first use.
 mod run;
 #[cfg(test)]
 mod tests;
 
 use crate::update;
 use ows_client::{
-    Api, CallError, Release, SYSTEM, Store,
+    CallError, Client, Release, SYSTEM, Store,
     gate::local::{self, Importer, Preview, Stage, Viewer},
 };
 use ring::digest;
@@ -23,7 +23,6 @@ use std::{
 const PAIR: &str = "preview.release";
 const PREVIOUS: &str = "preview.previous";
 const PROTOCOL: u32 = 1;
-const CLEARED: &str = "offlinePreviewCleared";
 static INSTALL: Mutex<()> = Mutex::new(());
 const LIMIT: u64 = 64 << 20;
 
@@ -133,10 +132,40 @@ fn checked(
 
 fn problem(error: CallError) -> Stage {
     match error {
-        CallError::Refused(ref r) if r.status == 404 => Stage::Unsupported,
         CallError::SignedOut => Stage::Stopped,
         _ if error.is_out_of_reach() => Stage::Offline,
-        _ => Stage::Invalid,
+        _ => Stage::DownloadFailed,
+    }
+}
+
+/// This client has no workspace address or session. Only the signed inventory names assets.
+struct Publisher<'a> {
+    client: &'a Client,
+    place: String,
+}
+
+impl Publisher<'_> {
+    fn release(&self) -> Result<Release, Stage> {
+        let read = |name: &str| {
+            self.client
+                .published(&format!("{}/{name}", self.place))
+                .map_err(problem)?
+                .ok_or(Stage::DownloadFailed)
+        };
+        Ok(Release {
+            manifest: read("converter.json")?,
+            signature: Some(read("converter.json.sig")?),
+        })
+    }
+
+    fn download(&self, asset: &Asset, progress: impl FnMut(u64) -> bool) -> Result<Vec<u8>, Stage> {
+        self.client
+            .published_preview(
+                &format!("{}/{}", self.place, asset.name),
+                asset.size,
+                progress,
+            )
+            .map_err(problem)
     }
 }
 
@@ -148,7 +177,7 @@ struct Ready {
 }
 
 pub struct Library {
-    api: Api,
+    downloads: String,
     store: Store,
     account: String,
     closed: AtomicBool,
@@ -158,9 +187,9 @@ pub struct Library {
 type Report<'a> = dyn Fn(Stage) -> bool + Sync + 'a;
 
 impl Library {
-    pub fn for_account(api: Api, store: Store, account: String) -> Self {
+    pub fn for_account(store: Store, account: String) -> Self {
         Self {
-            api,
+            downloads: crate::local::DOWNLOADS.into(),
             store,
             account,
             closed: AtomicBool::new(false),
@@ -172,12 +201,10 @@ impl Library {
         self.closed.store(true, Relaxed);
     }
 
-    pub fn warm(&self) -> Result<(), Stage> {
-        if self.store.choice(CLEARED) == Some(true) {
-            return Ok(());
-        }
-        self.prepare(true, self.api.language(), &|_| !self.closed.load(Relaxed))
-            .map(drop)
+    #[cfg(any(test, feature = "testing"))]
+    pub fn with_downloads(mut self, downloads: String) -> Self {
+        self.downloads = downloads;
+        self
     }
 
     fn remember(&self, parts: &[Asset], viewer: Viewer) -> Arc<Viewer> {
@@ -260,46 +287,61 @@ impl Library {
         }))
     }
 
-    fn prepare(&self, warm: bool, language: &str, report: &Report<'_>) -> Result<Ready, Stage> {
-        let key = update::KEY.ok_or(Stage::Unsupported)?;
+    fn prepare(&self, key: &str, language: &str, report: &Report<'_>) -> Result<Ready, Stage> {
         if self.closed.load(Relaxed) {
             return Err(Stage::Stopped);
         }
-        if !warm && let Ok(Some(ready)) = self.cached(PAIR, key, language, false) {
+        if let Ok(Some(ready)) = self.cached(PAIR, key, language, false) {
             return Ok(ready);
         }
         if !report(Stage::Preparing) {
             return Err(Stage::Stopped);
         }
         let _guard = INSTALL.lock().unwrap();
-        if warm && self.store.choice(CLEARED) == Some(true) {
-            return Err(Stage::Unsupported);
-        }
         if self.closed.load(Relaxed) || !report(Stage::Preparing) {
             return Err(Stage::Stopped);
         }
-        if !warm && let Ok(Some(ready)) = self.cached(PAIR, key, language, false) {
+        // Another file may have finished installing the pair while this one waited.
+        if let Ok(Some(ready)) = self.cached(PAIR, key, language, false) {
             return Ok(ready);
         }
-        match self.install(key, language, report) {
-            Err(Stage::Stopped) if self.closed.load(Relaxed) || !report(Stage::Preparing) => {
-                Err(Stage::Stopped)
+        let client = Client::default();
+        let mut last = Stage::Unsupported;
+        for base in self.downloads.split_whitespace() {
+            if self.closed.load(Relaxed) || !report(Stage::Preparing) {
+                return Err(Stage::Stopped);
             }
-            Err(reason) if !warm => {
-                for slot in [PAIR, PREVIOUS] {
-                    if let Ok(Some(ready)) = self.cached(slot, key, language, true) {
-                        return Ok(ready);
-                    }
+            let publisher = Publisher {
+                client: &client,
+                place: format!("{base}/v{}", ows_client::VERSION),
+            };
+            match self.install(publisher, key, language, report) {
+                Ok(ready) => return Ok(ready),
+                Err(Stage::Stopped) => return Err(Stage::Stopped),
+                Err(reason @ (Stage::Offline | Stage::DownloadFailed)) => last = reason,
+                Err(reason) => {
+                    last = reason;
+                    break;
                 }
-                Err(reason)
             }
-            result => result,
         }
+        for slot in [PAIR, PREVIOUS] {
+            if let Ok(Some(ready)) = self.cached(slot, key, language, true) {
+                return Ok(ready);
+            }
+        }
+        Err(last)
     }
 
-    fn install(&self, key: &str, language: &str, report: &Report<'_>) -> Result<Ready, Stage> {
+    fn install(
+        &self,
+        source: Publisher<'_>,
+        key: &str,
+        language: &str,
+        report: &Report<'_>,
+    ) -> Result<Ready, Stage> {
         let root = self.store.place().ok_or(Stage::Failed)?;
-        let release: Release = self.api.fresh().get(local::MANIFEST).map_err(problem)?;
+        let release = source.release()?;
         let (version, viewers, helper) = checked(&release, key, language)?;
         let old = self.store.answer::<Release>(&self.account, PAIR);
         let active = old.as_ref().and_then(|r| checked(r, key, language).ok());
@@ -331,10 +373,7 @@ impl Library {
                 }
                 return Ok(data);
             }
-            let bytes = self
-                .api
-                .preview_download(&asset.name, asset.size, progress)
-                .map_err(problem)?;
+            let bytes = source.download(asset, progress)?;
             if !asset.matches(&bytes) {
                 return Err(Stage::Invalid);
             }
@@ -397,7 +436,6 @@ impl Library {
             self.store.keep(&self.account, PREVIOUS, old);
         }
         self.store.keep(&self.account, PAIR, &release);
-        self.store.choose(CLEARED, &false);
         self.prune(key);
         Ok(Ready {
             viewer: self.remember(&viewers, viewer),
@@ -476,7 +514,6 @@ pub fn held(store: &Store) -> u64 {
 }
 pub fn clear(store: &Store) {
     let _guard = INSTALL.lock().unwrap();
-    store.choose(CLEARED, &true);
     store.clear_previews();
     for path in executables(store) {
         let _ = std::fs::remove_file(path);
@@ -484,19 +521,73 @@ pub fn clear(store: &Store) {
 }
 
 impl Importer for Library {
+    fn prepare_offline(&self, language: &str, report: &Report<'_>) -> Result<(), Stage> {
+        let key = update::KEY.ok_or(Stage::Unsupported)?;
+        // Do not read and unpack the entire viewer on every online visit.
+        // Opening a preview still verifies the assets before using them.
+        if let Some(release) = self.store.answer::<Release>(&self.account, PAIR)
+            && let Ok((_, viewers, helper)) = checked(&release, key, language)
+            && let Some(root) = self.store.place()
+            && run::path(&root, &helper).is_file()
+            && viewers
+                .iter()
+                .all(|part| self.store.has(&self.account, &part.cache_name()))
+        {
+            return Ok(());
+        }
+        self.prepare(key, language, report).map(drop)
+    }
+
+    fn open_cached(
+        &self,
+        original: &local::Original,
+        kind: &str,
+        language: &str,
+        report: &Report<'_>,
+    ) -> Result<Preview, Stage> {
+        let key = update::KEY.ok_or(Stage::Unsupported)?;
+        // No network or publisher lookup on the offline path, even if the chosen
+        // language pack is missing. A previous signed release can still be usable.
+        let ready = [PAIR, PREVIOUS]
+            .into_iter()
+            .find_map(|slot| self.cached(slot, key, language, true).ok().flatten())
+            .ok_or(Stage::Offline)?;
+        let preview = self.convert(ready, kind, language, report, || original.read())?;
+        original
+            .available()
+            .then_some(preview)
+            .ok_or(Stage::Offline)
+    }
+
     fn open(&self, path: &Path, language: &str, report: &Report<'_>) -> Result<Preview, Stage> {
-        let extension = match local::kind(path) {
-            Some("sheet") => "xlsx",
-            Some("doc") => "docx",
-            Some("slide") => "pptx",
+        let kind = local::kind(path).ok_or(Stage::Unsupported)?;
+        let key = update::KEY.ok_or(Stage::Unsupported)?;
+        let ready = self.prepare(key, language, report)?;
+        self.convert(ready, kind, language, report, || local::Source::read(path))
+    }
+}
+
+impl Library {
+    fn convert(
+        &self,
+        ready: Ready,
+        kind: &str,
+        language: &str,
+        report: &Report<'_>,
+        read: impl FnOnce() -> Result<local::Source, Stage>,
+    ) -> Result<Preview, Stage> {
+        let extension = match kind {
+            "sheet" => "xlsx",
+            "doc" => "docx",
+            "slide" => "pptx",
             _ => return Err(Stage::Unsupported),
         };
-        let ready = self.prepare(false, language, report)?;
+        let key = update::KEY.ok_or(Stage::Unsupported)?;
         let stopped = || self.closed.load(Relaxed) || !report(Stage::Reading);
         if stopped() {
             return Err(Stage::Stopped);
         }
-        let source = local::Source::read(path)?;
+        let source = read()?;
         let import = |ready: Ready| {
             let frame = run::read(&ready.exe, &ready.helper, extension, &source.bytes, stopped)?;
             Preview::open(ready.viewer, frame, source.digest, ready.language)
@@ -504,7 +595,6 @@ impl Importer for Library {
         };
         match import(ready) {
             Err(reason @ (Stage::Invalid | Stage::Failed)) => {
-                let key = update::KEY.ok_or(Stage::Unsupported)?;
                 if let Ok(Some(previous)) = self.cached(PREVIOUS, key, language, true) {
                     import(previous)
                 } else {
