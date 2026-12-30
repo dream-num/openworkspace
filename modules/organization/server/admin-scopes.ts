@@ -23,6 +23,7 @@ import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { notifyDirectory } from "./directory-changes.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import { texts } from "./texts.ts";
 
@@ -766,6 +767,7 @@ export function createAdminScopes(options: {
             },
             { subject: id },
           );
+          await notifyDirectory(events, context, "roles");
           const saved = (await store.adminScope(context.workspace, id))!;
           adminPrivileges?.invalidate(context.workspace);
           return saved;
@@ -832,6 +834,7 @@ export function createAdminScopes(options: {
             },
             { subject: existing.id },
           );
+          await notifyDirectory(events, context, "roles");
           adminPrivileges?.invalidate(context.workspace);
           return { revoked: id };
         });

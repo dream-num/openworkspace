@@ -366,13 +366,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(!waiting.body.join.endpoint && !waiting.body.join.grant);
     const seat = { token: waiting.body.token };
     assert.equal((await post("resume", seat)).status, 403);
-    assert.equal((await post("status", seat)).body.participants.length, 1);
+    const lobby = (await post("status", seat)).body.participants;
+    assert.equal(lobby.length, 1);
+    assert.deepEqual(lobby[0].user, { name: "Lee" });
     await mcp("rtc.participant.admit", {
       call: hostJoin.call.id,
       participant: waiting.body.join.participant,
       admit: true,
     });
     assert.equal((await post("resume", seat)).body.join.admission.outcome, "admit");
+    const hostView = async () => {
+      const status = await post("status", seat);
+      assert.equal(status.status, 200);
+      return status.body.participants.find((p: { id: string }) => p.id === hostJoin.participant).user;
+    };
+    const { name, picture } = await hostView();
+    assert.match(picture, /^\/avatars\//);
+    await ok("admin.setting.change", { key: "identity.defaultAvatarStyle", value: "initials", expectedVersion: 0 });
+    assert.deepEqual(await hostView(), { name });
+    await ok("identity.account.avatar.set", { portraitId: 129 });
+    assert.deepEqual(await hostView(), { name, picture: "/avatars/fluent/129.webp" });
+    await ok("identity.account.avatar.set", {
+      mediaType: "image/png",
+      dataBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    });
+    assert.deepEqual(await hostView(), { name });
     const denied = await entry(approval.link, "Alex");
     await runCliCall(serverUrl, app.data, cli, "rtc.participant.admit", {
       call: hostJoin.call.id,

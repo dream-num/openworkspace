@@ -1515,6 +1515,7 @@ export default {
   "flows.event.organization.department.moved": "Abteilung verschoben",
   "flows.event.organization.department.policy.changed": "Abteilungsrichtlinie geändert",
   "flows.event.organization.directory.attribute.changed": "Verzeichnisattribut geändert",
+  "flows.event.organization.directory.changed": "Organisationsverzeichnis geändert",
   "flows.event.organization.directory.settings.changed": "Verzeichniseinstellungen geändert",
   "flows.event.organization.group.created": "Gruppe erstellt",
   "flows.event.organization.group.directory.changed": "Gruppenverzeichnis geändert",

@@ -22,17 +22,19 @@ use ows_ui::{
     open,
     parts::{
         Pressed, Worded, bare, base_button, column, failed, glyph, hinted_button, icon_button,
-        icon_mark, measured, menu_item, quiet, row, small_button, symbol, waiting_rows,
+        icon_mark, measured, menu_item, row, small_button, symbol, waiting_rows,
     },
+    people::Collaborators,
     pieces::{ground, page, tab, tabs},
     place::Head,
     tip::Tip,
+    who::Card,
 };
 
 use crate::{
     actions,
     approvals::Requests,
-    bits::{face_of, on_day, place, plain_chip},
+    bits::{on_day, place, plain_chip},
     communication::Communication,
     days, details, form,
     goal::{self, Goal, Record, me, people_of, role_text, state_text},
@@ -63,8 +65,6 @@ pub const MORE: [&str; 7] = [
     "review",
     "automation",
 ];
-/// How many faces stand on the button that says who may open the project.
-const FACES: usize = 3;
 /// From how much room on the sections stand beside the name, and from how much the head has everything.
 const ONE_LINE: f32 = 960.;
 pub const WHOLE: f32 = 1200.;
@@ -389,33 +389,30 @@ impl Dashboard {
             share::open(&goal_of, window, cx);
         };
         let hint = cx.text("projects.workspace.participantsHeading");
+        let people = people_of(goal)
+            .into_iter()
+            .map(|one| Card::person(one.id, one.name))
+            .collect();
+        let faces = Collaborators::with_list(
+            "project-team",
+            people,
+            cx.text("projects.head.memberList"),
+            self.room < px(WHOLE),
+            cx,
+        );
         if self.room < px(SMALL) {
             let sign = hinted_button("share-project", "share", label, hint);
-            return sign
-                .on_click(open)
-                .named("share-project")
+            return row()
+                .flex_none()
+                .gap(px(6.))
+                .child(faces)
+                .child(sign.on_click(open).named("share-project"))
                 .into_any_element();
         }
-        let people = people_of(goal);
-        let has_faces = self.room >= px(WHOLE) || (self.room < px(ONE_LINE) && !is_schedule);
-        let faces = people.iter().take(FACES).enumerate().map(|(at, one)| {
-            let face = face_of(("who", at), (&one.id, &one.name), None, 24., cx);
-            // Each lies a little over the one before, with a line of the ground between them.
-            div()
-                .when(at > 0, |face| face.ms(px(-6.)))
-                .rounded_full()
-                .border_2()
-                .border_color(paint.surface)
-                .child(face)
-        });
-        let faces = has_faces.then(|| row().children(faces.collect::<Vec<_>>()));
-        let more = people.len().saturating_sub(FACES);
-        let more = (more > 0 && has_faces).then(|| quiet(format!("+{more}"), cx));
         let button = base_button("share-project")
             .ghost()
             .h(px(32.))
             .px(px(8.))
-            .children(more)
             .child(symbol("share").size(px(14.)));
         let button = if is_schedule {
             button.accessibility_label(label)
@@ -425,11 +422,11 @@ impl Dashboard {
         row()
             .flex_none()
             .h(px(34.))
-            .ps(px(if has_faces { 6. } else { 0. }))
+            .ps(px(6.))
             .rounded(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
-            .children(faces)
+            .child(faces)
             .child(button.tip(hint).on_click(open).named("share-project"))
             .into_any_element()
     }

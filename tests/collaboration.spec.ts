@@ -142,7 +142,9 @@ test("Grace follows Ada's spreadsheet as a viewer, comments once she may, and is
   await visit(grace, `#/file/${sheet}`);
   await expect(grace.getByText("View only", { exact: true })).toBeVisible({ timeout: 60_000 });
   await saved(grace, 60_000);
-  await expect(ada.getByRole("button", { name: "People in this file (1)", exact: true })).toBeVisible();
+  await expect(
+    ada.getByRole("group", { name: "People in this file (1)" }).getByRole("button", { name: "Grace Hopper" }),
+  ).toBeVisible();
 
   // What Ada types reaches Grace while she reads.
   await typeInto(ada, A1, "Shared plan");

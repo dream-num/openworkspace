@@ -23,7 +23,7 @@ interface Status {
   call: { recording?: RecordingNotice; listening?: { participant: string; notes?: boolean }[] };
   you: Pick<CallSnapshot["you"], "participant" | "actions">;
   participants: (Pick<CallSnapshot["participants"][number], "id" | "role" | "admission"> & {
-    user: { name: string };
+    user: { name: string; picture?: string };
   })[];
 }
 
@@ -361,7 +361,7 @@ function GuestCall({
                 {track ? (
                   <Track kind="video" track={track} mirror={mine} />
                 ) : (
-                  <Avatar name={person.user.name} size={phone ? 64 : 96} />
+                  <Avatar name={person.user.name} picture={person.user.picture} size={phone ? 64 : 96} />
                 )}
                 <span className="mc-name">
                   {person.user.name}

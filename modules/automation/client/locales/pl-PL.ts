@@ -1510,6 +1510,7 @@ export default {
   "flows.event.organization.department.moved": "Przeniesiono dział",
   "flows.event.organization.department.policy.changed": "Zmieniono zasady działu",
   "flows.event.organization.directory.attribute.changed": "Zmieniono atrybut katalogu",
+  "flows.event.organization.directory.changed": "Zmieniono katalog organizacji",
   "flows.event.organization.directory.settings.changed": "Zmieniono ustawienia katalogu",
   "flows.event.organization.group.created": "Utworzono grupę",
   "flows.event.organization.group.directory.changed": "Zmieniono katalog grup",

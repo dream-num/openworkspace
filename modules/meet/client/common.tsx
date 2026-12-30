@@ -1,8 +1,10 @@
+import { currentSession, useSession } from "@open-workspace/client-core/account";
 import { PersonName } from "@open-workspace/client-core/people/PersonCard";
-import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
+import { meetingGuestPrefix } from "@open-workspace/core/call";
 import type { ListeningState } from "@open-workspace/core/call";
 import type { AttendeeAgentView } from "@open-workspace/core/call-agent";
 import type { GuestLinkPolicy, MeetExternalInvite, MeetingAutoCapture } from "@open-workspace/core/call-management";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 import type { CSSProperties } from "react";
 import "./avatar.css";
 
@@ -75,24 +77,43 @@ const colors = ["#1a73e8", "#e8710a", "#188038", "#d93025", "#9334e6", "#007b83"
 export const colorOf = (name: string) =>
   colors[[...name].reduce((sum, letter) => sum + letter.codePointAt(0)!, 0) % colors.length];
 
-export function Avatar({ id, name, picture, size }: { id?: string; name: string; picture?: string; size: number }) {
-  if (id)
-    return (
-      <PersonName id={id} entry={{ name, picture }} label={name} defer>
-        <PersonAvatar user={{ id, name, picture }} size={size} className="m-avatar" />
-      </PersonName>
-    );
+export function Avatar({
+  id,
+  name,
+  picture,
+  size,
+  floating,
+  showProfile = true,
+}: {
+  id?: string;
+  name: string;
+  picture?: string;
+  size: number;
+  floating?: boolean;
+  showProfile?: boolean;
+}) {
+  const className = floating ? "mc-float-initial" : "m-avatar";
+  // A visitor's temporary seat has no directory profile. Keep the initial from their lobby preview.
+  const member = id && !id.startsWith(meetingGuestPrefix) ? id : undefined;
+  const session = useSession(Boolean(member));
+  const portrait = member ? memberPicture(member, picture, (session ?? currentSession())?.defaultAvatarStyle) : picture;
   const style: CSSProperties = {
     width: size,
     height: size,
     fontSize: Math.round(size * 0.42),
-    background: picture ? undefined : colorOf(name),
+    background: portrait ? undefined : colorOf(name),
   };
-  return picture ? (
-    <img className="m-avatar" src={picture} alt="" style={style} referrerPolicy="no-referrer" />
+  const avatar = portrait ? (
+    <img className={className} src={portrait} alt="" style={style} referrerPolicy="no-referrer" />
   ) : (
-    <span className="m-avatar" style={style} aria-hidden="true">
+    <span className={className} style={style} aria-hidden="true">
       {[...name.trim()][0]?.toUpperCase() ?? "?"}
     </span>
+  );
+  if (!member || floating || !showProfile) return avatar;
+  return (
+    <PersonName id={member} entry={{ name, picture }} label={name} defer>
+      {avatar}
+    </PersonName>
   );
 }

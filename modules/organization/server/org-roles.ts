@@ -39,6 +39,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { notifyDirectory } from "./directory-changes.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import { normalizeDepartmentPathInput } from "./scim-directory.ts";
 import { texts } from "./texts.ts";
@@ -604,6 +605,7 @@ export function createOrganizationRoles(options: {
           },
           { subject: saved.id },
         );
+        await notifyDirectory(events, context, "roles");
         return saved;
       });
     }),
@@ -680,6 +682,7 @@ export function createOrganizationRoles(options: {
           },
           { subject: saved.id },
         );
+        await notifyDirectory(events, context, "roles");
         return saved;
       });
     }),
@@ -706,6 +709,7 @@ export function createOrganizationRoles(options: {
           },
           { subject: id },
         );
+        await notifyDirectory(events, context, "roles");
         return { deleted: id };
       });
     }),
@@ -810,6 +814,7 @@ export function createOrganizationRoles(options: {
             },
             { subject: enriched.roleId },
           );
+          await notifyDirectory(events, context, "roles");
           return enriched;
         });
       },
@@ -838,6 +843,7 @@ export function createOrganizationRoles(options: {
           },
           { subject: existing.roleId },
         );
+        await notifyDirectory(events, context, "roles");
         return { removed: id };
       });
     }),
@@ -931,6 +937,7 @@ export function createOrganizationRoles(options: {
             },
             { subject: saved.id },
           );
+          await notifyDirectory(events, context, "roles");
           return saved;
         });
       },
@@ -957,6 +964,7 @@ export function createOrganizationRoles(options: {
           },
           { subject: existing.id },
         );
+        await notifyDirectory(events, context, "roles");
         return { removed: id };
       });
     }),
@@ -1216,6 +1224,7 @@ export function createOrganizationRoles(options: {
                 { subject: saved.roleId },
               );
             }
+            await notifyDirectory(events, context, "roles");
             noteAudit(context, {
               service: "organization",
               resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: context.workspace },

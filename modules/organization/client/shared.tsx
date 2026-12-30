@@ -8,12 +8,15 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
-import { isPrebuiltAdminRoleId } from "@open-workspace/core/admin-roles";
+import { adminRoleCapabilities, isPrebuiltAdminRoleId } from "@open-workspace/core/admin-roles";
 import type { AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
+import { adminScopeCapabilities } from "@open-workspace/core/departments";
+import { orgRoleCapabilities } from "@open-workspace/core/org-roles";
 import { administers } from "@open-workspace/core/organization";
 import type { Member, WorkspaceRole } from "@open-workspace/core/organization";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import { useDirectoryRevision } from "./useDirectoryRevision";
 import "./organization.css";
 
 export { capability };
@@ -166,10 +169,42 @@ export function useRefusal() {
   );
 }
 
+// Only snapshots derived from the roster follow membership changes. Keep editable settings and previews intact.
+function directoryList(capability: string | undefined, input: object) {
+  if (capability === "organization.invitation.list") return "invitations";
+  if (capability === "organization.member.former.list") return "former";
+  if (capability === "organization.seats.get") return "seats";
+  if (capability === "organization.department.list") return "departments";
+  if (capability === "organization.directory.attribute.list") return "members";
+  if (
+    capability === adminScopeCapabilities.list.id ||
+    capability === adminRoleCapabilities.list.id ||
+    capability === adminRoleCapabilities.assignmentList.id ||
+    capability === orgRoleCapabilities.list.id ||
+    capability === orgRoleCapabilities.holderList.id ||
+    capability === orgRoleCapabilities.conflictList.id
+  )
+    return "roles";
+  if (capability === "organization.member.list" && "responsibilitiesFor" in input) return;
+  if (
+    capability === "organization.member.list" ||
+    capability === "organization.orgchart.get" ||
+    capability === "organization.organization.list"
+  )
+    return "members";
+  if (
+    capability === "organization.group.list" ||
+    capability === "organization.group.members" ||
+    capability === "organization.group.members.expanded"
+  )
+    return "groups";
+}
+
 /** A capability's answer, read when the page opens and again on `reload`. Without an id nothing is asked. */
 export function useAnswer<T>(id: string | undefined, input: object = {}, revision = 0) {
   const locale = useLocale();
   const refusal = useRefusal();
+  const directoryRevision = useDirectoryRevision(directoryList(id, input));
   const [answer, setAnswer] = useState<T>();
   const [failure, setFailure] = useState("");
   const key = JSON.stringify(input);
@@ -189,7 +224,7 @@ export function useAnswer<T>(id: string | undefined, input: object = {}, revisio
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, key, locale]);
-  useEffect(reload, [reload, revision]);
+  useEffect(reload, [reload, revision, directoryRevision]);
   return { answer, failure, reload };
 }
 

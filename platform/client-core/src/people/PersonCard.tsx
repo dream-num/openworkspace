@@ -2,7 +2,7 @@ import type { AddressBookCard } from "@open-workspace/core/address-book";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { DirectoryCard, DirectoryEntry } from "@open-workspace/core/people";
 import { createElement, lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import { currentSession, sessionScope, useSession } from "../account";
 import { AgentAvatar } from "../AgentAvatar";
 import { callCapability } from "../capabilities";
@@ -673,6 +673,8 @@ const CLOSE_AFTER = 200;
  * card is read; without it, the name is drawn from the id when read.
  */
 interface PersonNameProps {
+  /** Siblings in a strip or roster share one pinned card. */
+  pinnedCardRef?: RefObject<string | undefined>;
   /** A surrounding row owns focus and activation, for example a picker option. */
   embedded?: boolean;
   /** Keep the profile on hover and focus while the row has its own primary action. */
@@ -705,6 +707,7 @@ export function PersonName(props: PersonNameProps) {
 
 function PersonTrigger({
   id,
+  pinnedCardRef,
   entry,
   label,
   embedded,
@@ -831,10 +834,11 @@ function PersonTrigger({
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", escape, true);
     return () => {
+      if (pinnedCardRef?.current === popup) pinnedCardRef.current = undefined;
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", escape, true);
     };
-  }, [open]);
+  }, [open, pinnedCardRef, popup]);
   const later = (next: boolean, wait: number) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(next), wait);
@@ -847,10 +851,10 @@ function PersonTrigger({
       onActivate();
       return;
     }
-    setOpen((was) => {
-      pinned.current = !was;
-      return !was;
-    });
+    // Click a preview to keep it open while moving over the other faces.
+    pinned.current = !open || (Boolean(pinnedCardRef) && !pinned.current);
+    if (pinnedCardRef) pinnedCardRef.current = pinned.current ? popup : undefined;
+    setOpen(pinned.current);
   };
   const close = (event: { key: string; stopPropagation(): void }) => {
     if (event.key !== "Escape" || !open) return;
@@ -873,7 +877,7 @@ function PersonTrigger({
       className={`pc-holder${className ? ` ${className}` : ""}`}
       style={style}
       onMouseEnter={() => {
-        if (!pinned.current) later(true, OPEN_AFTER);
+        if (!pinned.current && !pinnedCardRef?.current) later(true, OPEN_AFTER);
       }}
       onMouseLeave={() => {
         if (!pinned.current) later(false, CLOSE_AFTER);
@@ -965,6 +969,7 @@ function PersonTrigger({
             // Opening a detail can move the card out from under the pointer on narrow screens.
             clearTimeout(timer.current);
             pinned.current = true;
+            if (pinnedCardRef) pinnedCardRef.current = popup;
           }}
           onClick={(event) => {
             event.stopPropagation();
@@ -992,6 +997,7 @@ function PersonTrigger({
  */
 export function PersonChip({
   id = "",
+  pinnedCardRef,
   name,
   picture,
   email,
@@ -1012,6 +1018,7 @@ export function PersonChip({
   defer?: boolean;
   embedded?: boolean;
   positionCard?: PersonNameProps["positionCard"];
+  pinnedCardRef?: PersonNameProps["pinnedCardRef"];
 }) {
   const entry = name || email ? { name: name || email!, picture, email } : undefined;
   const chipStyle = size !== 24 ? ({ "--pc-avatar-size": `${size}px` } as CSSProperties) : undefined;
@@ -1019,6 +1026,7 @@ export function PersonChip({
     <PersonName
       id={id}
       entry={entry}
+      pinnedCardRef={pinnedCardRef}
       defer={defer}
       embedded={embedded}
       positionCard={positionCard}

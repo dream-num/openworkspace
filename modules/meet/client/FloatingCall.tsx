@@ -1,6 +1,4 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { Avatar } from "@open-workspace/client-core/PersonAvatar";
-import type { ParticipantView } from "@open-workspace/core/call";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { MiniCall } from "./MiniCall";
@@ -16,7 +14,7 @@ import type { MiniCallProps } from "./MiniCall";
 export interface FloatingTile {
   key: string;
   name: string;
-  user?: ParticipantView["user"];
+  avatar?: ReactNode;
   /** A camera or a shared screen; without one the tile shows the person's avatar. */
   track?: MediaStreamTrack;
   mirror?: boolean;
@@ -76,11 +74,7 @@ export function FloatingCall({
             className={`mc-float-tile${tile.speaking ? " speaking" : ""}${tile.presenting ? " presenting" : ""}`}
             data-participant={tile.name}
           >
-            {tile.track ? (
-              <TileVideo track={tile.track} mirror={tile.mirror} />
-            ) : (
-              <Avatar user={tile.user ?? { name: tile.name }} size={48} className="mc-float-initial" />
-            )}
+            {tile.track ? <TileVideo track={tile.track} mirror={tile.mirror} /> : tile.avatar}
             <figcaption>{tile.presenting ? t("meet.float.presenting", { name: tile.name }) : tile.name}</figcaption>
           </figure>
         ))}

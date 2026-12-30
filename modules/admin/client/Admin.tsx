@@ -52,8 +52,6 @@ import type {
   SettingTranslation,
   StoredSettingState,
 } from "@open-workspace/core/configuration";
-import { departmentCapabilities } from "@open-workspace/core/departments";
-import type { Department } from "@open-workspace/core/departments";
 import { appAccessSettingKey } from "@open-workspace/core/developer";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import {
@@ -96,6 +94,7 @@ import type { OntologyFocusRequest } from "./ontology-mappings";
 import SearchBackend from "./search-backend";
 import { StartPageOptions, useSettingChoices, workspaceSettingKey } from "./setting-choices";
 import { SetupList } from "./setup-list";
+import { useAdminGroups, useAdminDepartments } from "./useAdminDirectory";
 import "./admin.css";
 
 /*
@@ -2757,21 +2756,16 @@ function DepartmentPolicy({
   const t = useT();
   const locale = useLocale();
   const [settings, setSettings] = useState<Setting[]>();
-  const [departments, setDepartments] = useState<Department[]>([]);
+  const { answer: directory } = useAdminDepartments(true);
+  const departments = directory?.departments ?? [];
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let current = true;
-    void Promise.all([
-      capability<Setting[]>("admin.setting.list", { scope: "department", departmentId }),
-      capability<{ departments: Department[] }>(departmentCapabilities.list.id, { includeArchived: true }).catch(
-        () => ({ departments: [] as Department[] }),
-      ),
-    ]).then(
-      ([result, deptAnswer]) => {
+    void capability<Setting[]>("admin.setting.list", { scope: "department", departmentId }).then(
+      (result) => {
         if (current) {
           setSettings(result);
-          setDepartments(deptAnswer.departments);
           setError("");
         }
       },
@@ -2832,19 +2826,15 @@ function GroupPolicy({ groupId, workspace }: { groupId: string; workspace?: stri
   const t = useT();
   const locale = useLocale();
   const [settings, setSettings] = useState<Setting[]>();
-  const [groups, setGroups] = useState<Group[]>([]);
+  const { answer: groups = [] } = useAdminGroups();
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let current = true;
-    void Promise.all([
-      capability<Setting[]>("admin.setting.list", { scope: "group", groupId }),
-      capability<Group[]>("organization.group.list", {}).catch(() => [] as Group[]),
-    ]).then(
-      ([result, allGroups]) => {
+    void capability<Setting[]>("admin.setting.list", { scope: "group", groupId }).then(
+      (result) => {
         if (current) {
           setSettings(result);
-          setGroups(allGroups);
           setError("");
         }
       },
@@ -3025,7 +3015,7 @@ function DelegatedConsole({
 
 /** The console of a member who was given admin roles or departments to administer, or of one who was given nothing. */
 function AssignedConsole({ identity, workspace, ...props }: AppPageProps & { identity?: string; workspace?: string }) {
-  const read = useDelegatedAdminScopes(identity, props.route);
+  const read = useDelegatedAdminScopes(identity, props.route, true);
   // The grants are read again at each address. The whole console stays as it is meanwhile, as it does for an administrator.
   const [known, setKnown] = useState<AdminGrants>();
   if (read && known !== read) setKnown(read);

@@ -44,6 +44,7 @@ test("an external calendar guest joins with a name and passcode and loses access
     })) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
+    const portrait = await call("identity.account.avatar.set", { portraitId: 129 });
     const email = "visitor@example.test";
     await page.goto(`${server.origin}/#/calendar`);
     await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -100,6 +101,10 @@ test("an external calendar guest joins with a name and passcode and loses access
     await guest.getByRole("button", { name: "Join now" }).click();
     await expect(guest.getByTestId("tile")).toHaveCount(2);
     await expect(page.getByTestId("tile").filter({ hasText: "Sam · Guest" })).toBeVisible();
+    await expect(guest.getByTestId("tile").filter({ hasText: "Ada Lovelace" }).locator("img.m-avatar")).toHaveAttribute(
+      "src",
+      portrait.picture,
+    );
     expect(privateReads).toEqual([]);
     if (process.env.WORKSPACE_TEST_EXPECT_MEDIA === "ready") {
       await guest.getByRole("button", { name: "Turn on camera", exact: true }).click();
@@ -179,6 +184,9 @@ test("a host shares password, approval and open guest links with just Meet and R
     await expect(guest.getByRole("heading", { name: "The call has ended" })).toBeVisible();
     await guest.goto(await link.inputValue());
     await guest.getByLabel("Display name").fill("Jordan");
+    const preview = guest.locator(".mg-preview .m-avatar");
+    await expect(preview).toHaveText("J");
+    const color = await preview.evaluate((element) => getComputedStyle(element).backgroundColor);
     await expect(guest.getByLabel("Meeting passcode")).toHaveCount(0);
     await guest.getByRole("button", { name: "Ask to join" }).click();
     await expect(guest.getByRole("heading", { name: "Asking to be let in…" })).toBeVisible();
@@ -187,12 +195,33 @@ test("a host shares password, approval and open guest links with just Meet and R
       contentType: "image/png",
     });
     await expect(page.getByRole("button", { name: "Admit", exact: true })).toBeVisible();
+    const visitor = panel.locator(".mp-person").filter({ hasText: "Jordan" }).locator(".m-avatar");
+    await expect(visitor).toHaveText("J");
+    await expect(visitor).toHaveCSS("background-color", color);
     await info.attach("admission", {
       body: await panel.screenshot({ path: info.outputPath("admit.png"), mask: [link] }),
       contentType: "image/png",
     });
     await page.getByRole("button", { name: "Admit", exact: true }).click();
     await expect(guest.getByTestId("tile")).toHaveCount(2);
+    for (const view of [page, guest]) {
+      const tile = view.getByTestId("tile").filter({ hasText: "Jordan" }).locator(".m-avatar");
+      await expect(tile).toHaveText("J");
+      await expect(tile).toHaveCSS("background-color", color);
+    }
+    await expect(visitor).toHaveText("J");
+    await expect(page.getByTestId("tile").filter({ hasText: "Jordan" }).locator(".mc-name")).toHaveText(
+      "Jordan · Guest",
+    );
+    const hostPicture = await page
+      .getByTestId("tile")
+      .filter({ hasText: "Ada Lovelace" })
+      .locator("img.m-avatar")
+      .getAttribute("src");
+    await expect(guest.getByTestId("tile").filter({ hasText: "Ada Lovelace" }).locator("img.m-avatar")).toHaveAttribute(
+      "src",
+      hostPicture!,
+    );
     await info.attach("guest-call", {
       body: await guest.screenshot({ path: info.outputPath("call.png") }),
       contentType: "image/png",

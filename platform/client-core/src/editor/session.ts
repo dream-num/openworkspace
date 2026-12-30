@@ -1,3 +1,4 @@
+import type { User } from "@open-workspace/core/api";
 import type { PresentationViewOperation } from "@open-workspace/core/call-presentation";
 import type { EmbedMutation } from "@open-workspace/core/embedding";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
@@ -172,7 +173,7 @@ export interface PresentationBridge {
 /** Where a collaborated document stands with the server. */
 export interface CollaborationState {
   /** Other people currently in this file, one entry per person, from the editor’s authorized live room. */
-  people?(listener: (people: { id: string; name: string }[]) => void): () => void;
+  people?(listener: (people: User[]) => void): () => void;
   /** Called whenever the state changes: `saved` once the server has every change and the local recovery state is current. */
   watch(listener: (state: "saved" | "saving" | "offline" | "conflict" | "error") => void): () => void;
   /** Waits until the server has every change made here and the browser has recorded the acknowledgement.

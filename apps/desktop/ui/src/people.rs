@@ -1,6 +1,9 @@
 //! Faces: a person's picture or portrait, and an agent's face. They are the page's, picture for picture, so that
 //! everyone looks the same everywhere (`platform/core/src/member-portraits.ts` and `agent-face.ts`).
 
+mod collaborators;
+pub use collaborators::{Collaborators, roster};
+
 use crate::{
     News, Workspace,
     face::{Living, Moves, State},
@@ -25,6 +28,11 @@ const PORTRAITS: [u32; 54] = [
     121, 122, 123, 124, 125, 126, 127, 128, 129, 130,
 ];
 
+/// A meeting visitor has a temporary seat, never a directory identity (meetingGuestPrefix in core/call).
+pub(crate) fn meeting_visitor(id: &str) -> bool {
+    id.starts_with("meet-visitor:")
+}
+
 /// Someone, as the workspace shows them: their picture, else the portrait their id leads to, else a letter. Where what
 /// names them brings no picture, the person at the computer has the one of their account, and a member the one they
 /// have in the directory, once it is known.
@@ -35,6 +43,9 @@ pub fn person(
     size: f32,
     cx: &App,
 ) -> Avatar {
+    if meeting_visitor(id) {
+        return avatar(name, None::<String>, size).meeting_visitor();
+    }
     let workspace = Workspace::try_of(cx);
     let portraits = workspace.is_some_and(|workspace| workspace.portraits);
     let chosen = || {

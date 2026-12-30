@@ -827,6 +827,35 @@ test("tasks can be starred and unstarred from rows and the detail panel, viewed 
 });
 
 test.describe("with accounts", () => {
+  test("inspecting related people leaves the task closed", async ({ browser }) => {
+    const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+    const [owner, ada, grace] = pages;
+    try {
+      const task = await call<Todo>(owner, "todos.item.create", {
+        title: "Review together " + Date.now(),
+        related: [await sessionUserId(ada), await sessionUserId(grace)],
+      });
+      try {
+        await visit(owner, "#/calendar/tasks");
+        const row = owner.locator(`[data-task-id="${task.id}"]`);
+        await row.getByRole("button", { name: "2 people" }).click();
+        const roster = owner.getByRole("dialog", { name: "2 people" });
+        await roster.getByText("People", { exact: true }).click();
+        await expect(roster.getByRole("listitem")).toHaveCount(2);
+        await roster.getByText("Grace Hopper", { exact: true }).click();
+        await expect(roster.getByRole("dialog", { name: "Grace Hopper" })).toBeVisible();
+        await owner.keyboard.press("Escape");
+        await owner.keyboard.press("Escape");
+        await expect(roster).toBeHidden();
+        await expect(row).not.toHaveClass(/expanded/);
+      } finally {
+        await call(owner, "todos.item.delete", { item: task.id });
+      }
+    } finally {
+      await closeAccounts(pages);
+    }
+  });
+
   test("a shared task retries clearing the schedule without replaying a saved title", async ({ browser }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [owner, editor] = pages;

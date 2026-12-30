@@ -243,6 +243,9 @@ impl From<PeopleItem> for Card {
 impl Card {
     /// What it is read by: who has no id is known by an address.
     pub(super) fn asks(&self) -> Option<&str> {
+        if people::meeting_visitor(&self.id) {
+            return None;
+        }
         let id = Some(self.id.as_str()).filter(|id| !id.is_empty());
         id.or(self.email.as_deref())
     }
@@ -436,6 +439,14 @@ pub(super) fn label(language: Language, id: &str, name: &str) -> SharedString {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_meeting_visitor_is_known_only_by_name() {
+        let visitor = Card::person("meet-visitor:seat", "Jordan");
+        assert_eq!(visitor.asks(), None);
+        assert_eq!(visitor.key(), Some("Jordan"));
+        assert_eq!(Card::person("member", "Jordan").asks(), Some("member"));
+    }
 
     #[test]
     fn what_they_do_is_said_once() {

@@ -1503,6 +1503,7 @@ export default {
   "flows.event.organization.department.moved": "S’ha mogut un departament",
   "flows.event.organization.department.policy.changed": "S’ha modificat la política del departament",
   "flows.event.organization.directory.attribute.changed": "S’ha modificat un atribut del directori",
+  "flows.event.organization.directory.changed": "S’ha modificat el directori de l’organització",
   "flows.event.organization.directory.settings.changed": "S’ha modificat la configuració del directori",
   "flows.event.organization.group.created": "S’ha creat un grup",
   "flows.event.organization.group.directory.changed": "S’ha modificat el directori de grups",

@@ -16,6 +16,7 @@ import type {
   IssuedActivationCode,
 } from "@open-workspace/core/accounts";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { directoryChanged } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
@@ -256,6 +257,7 @@ export function activationService(options: ActivationServiceOptions) {
             expiresAt,
           });
         }
+        await events?.publish(context, directoryChanged.type, { lists: ["activation"] });
       });
 
       noteAudit(context, {
@@ -322,6 +324,7 @@ export function activationService(options: ActivationServiceOptions) {
       const id = typeof input.id === "string" ? input.id.trim() : "";
       if (!id) throw new WorkspaceError("invalid_input", "An activation record id is required.");
       const revoked = await repository.revokeActivationCode(context.workspace, id, clock());
+      if (revoked) await events?.publish(context, directoryChanged.type, { lists: ["activation"] });
       noteAudit(context, {
         resource: { workspace: context.workspace, type: ACCOUNT_RESOURCE, id },
       });

@@ -14,6 +14,8 @@ Migration 880 adds a nullable shared link to the meeting on SQLite and PostgreSQ
 
 `POST /workspace-api/meet-guests/join` takes the code, invitation ID or shared token, display name and, for a personal or password link, the passcode. The server reads the mode from the meeting. Each shared-link visitor receives a distinct identity scoped to the current generation. Approval uses the existing RTC waiting room and a chosen display name cannot satisfy a preapproval. Open entry also requires `meet.allowOpenGuestLinks`. Shared links are disabled under trusted-domain-only rules. Attempts are limited by address and invitation. The other visitor operations (`status`, `resume`, `leave`) take a sealed token for the guest's call. These endpoints serve only the recipient's browser and have no account or program session. Hosts use the existing registered invitation and revocation capabilities. The meeting origin checks the active invitation, current organization and meeting settings, and domain policy for admission and media lease renewal. RTC moderation and the waiting room still apply. A guest receives no permission to browse the workspace or read meeting artifacts.
 
+Visitors keep the initial of their chosen name in the lobby, waiting room and call. Their temporary IDs never select member portraits or trigger directory lookups in the interface. After admission, the visitor status response may include a participant's bundled portrait, including the organization's default when applicable. A private upload or external photo falls back to the participant's initial. The response omits account IDs, profile URLs and directory details.
+
 ## Contracts
 
 A sketch of the shape, not a published interface. Names are settled when the step that builds them starts.

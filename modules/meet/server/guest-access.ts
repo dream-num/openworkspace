@@ -1,11 +1,13 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { join } from "node:path";
+import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { API } from "@open-workspace/core/api";
 import { callOver } from "@open-workspace/core/call";
 import type { CallRecordingStatus } from "@open-workspace/core/call-artifacts";
 import type { GuestLink, GuestLinkMode, GuestLinkPolicy } from "@open-workspace/core/call-management";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { memberPicture, memberPortraitIds, memberPortraitUrl } from "@open-workspace/core/member-portraits";
 import { workspaceLink } from "@open-workspace/server-core/address";
 import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
 import type { Calls } from "@open-workspace/server-core/calls";
@@ -29,6 +31,7 @@ interface GuestOptions {
   trustedDomains(): TrustedDomains | undefined;
   mail(): OutboundMail | undefined;
   registry(): CapabilityRegistry | undefined;
+  avatarStyle(workspace: string): Promise<AvatarStyle | undefined>;
   linkPolicy(workspace: string): Promise<GuestLinkPolicy>;
   enabled(workspace: string): Promise<boolean>;
 }
@@ -52,6 +55,8 @@ interface Entry {
 const day = 86_400_000;
 export const passExpiry = (invitedAt: number, end?: number) => Math.max(invitedAt, end ?? 0) + day;
 const unavailable = () => new WorkspaceError("forbidden", "This guest invitation is unavailable.");
+// Uploaded avatars require a workspace session. Only bundled portraits are safe to send to visitors.
+const publicPortraits = new Set(memberPortraitIds.map(memberPortraitUrl));
 const refused = { error: "unavailable" };
 
 /** A visitor can use one invitation and one RTC seat. No account, session cookie or workspace token is issued. */
@@ -320,9 +325,17 @@ export function guestAccess(server: ServerContext, options: GuestOptions) {
             const answer = await calls.join(context, seat.call, { clientKind: "page", endpoint: seat.endpoint });
             return { join: answer, token: sessions.seal(JSON.stringify({ ...seat, endpoint: answer.endpoint })) };
           }
+          const style = self.admission === "admitted" ? await options.avatarStyle(seat.workspace) : undefined;
           const participants = snapshot.participants
             .filter((p) => p.admission === "admitted" || p.id === self.id)
-            .map(({ id, user, role, admission }) => ({ id, user: { name: user.name }, role, admission }));
+            .map(({ id, user, kind, role, admission }) => {
+              const picture =
+                self.admission === "admitted" && kind !== "agent" && !user.id.startsWith(meetingGuestPrefix)
+                  ? memberPicture(user.id, user.picture, style)
+                  : undefined;
+              const visible = { name: user.name, ...(picture && publicPortraits.has(picture) ? { picture } : {}) };
+              return { id, user: visible, role, admission };
+            });
           const listening = snapshot.call.listening?.map(({ participant, notes }) => ({ participant, notes }));
           const recording =
             self.admission === "admitted" ? await recordingState(context, seat.call).catch(() => undefined) : undefined;

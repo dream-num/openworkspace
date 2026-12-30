@@ -12,6 +12,7 @@ import type { AdminRole, AdminRoleAssignment, AdminRoleScopeKind } from "@open-w
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AdminScopeTarget } from "@open-workspace/core/departments";
+import { directoryChanged } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
   AdminPrivilegeService,
@@ -200,6 +201,7 @@ export function adminRoleServiceCapabilities(options: {
             },
             { subject: hydrated.id },
           );
+          await events?.publish(context, directoryChanged.type, { lists: ["roles"] });
           return hydrated;
         });
         service.invalidate(context.workspace);
@@ -297,6 +299,7 @@ export function adminRoleServiceCapabilities(options: {
             },
             { subject: hydrated.id },
           );
+          await events?.publish(context, directoryChanged.type, { lists: ["roles"] });
           return hydrated;
         });
         service.invalidate(context.workspace);
@@ -341,6 +344,7 @@ export function adminRoleServiceCapabilities(options: {
             },
             { subject: id },
           );
+          await events?.publish(context, directoryChanged.type, { lists: ["roles"] });
         }
         return outcome;
       });
@@ -518,6 +522,7 @@ export function adminRoleServiceCapabilities(options: {
           },
           { subject: view.id },
         );
+        await events?.publish(context, directoryChanged.type, { lists: ["roles"] });
         return view;
       });
       service.invalidate(context.workspace);
@@ -553,6 +558,7 @@ export function adminRoleServiceCapabilities(options: {
           },
           { subject: id },
         );
+        await events?.publish(context, directoryChanged.type, { lists: ["roles"] });
       });
       service.invalidate(context.workspace);
       noteAudit(context, {

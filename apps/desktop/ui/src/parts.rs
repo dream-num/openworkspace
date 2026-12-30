@@ -803,6 +803,7 @@ pub fn card(cx: &App) -> Div {
 #[derive(IntoElement)]
 pub struct Avatar {
     name: SharedString,
+    meeting_visitor: bool,
     picture: Option<String>,
     size: f32,
     round: bool,
@@ -820,6 +821,7 @@ pub fn avatar(
 ) -> Avatar {
     Avatar {
         name: name.into(),
+        meeting_visitor: false,
         picture: picture.map(Into::into),
         size,
         round: true,
@@ -834,6 +836,11 @@ pub fn avatar(
 /// From this size on there is room for an agent's owner and its own face.
 const WITH_OWNER: f32 = 24.;
 impl Avatar {
+    pub(crate) fn meeting_visitor(mut self) -> Self {
+        self.meeting_visitor = true;
+        self
+    }
+
     /// Whose agent it is, whose picture then stands behind its face.
     pub fn owned(mut self, owner: impl Into<Option<Owner>>) -> Self {
         self.owner = owner.into().map(Box::new);
@@ -1007,15 +1014,22 @@ impl RenderOnce for Avatar {
             px((self.size / 6.).clamp(3., 12.))
         };
         let shown = self.picture.and_then(|path| picture(&path, window, cx));
-        let hash = self.name.bytes().fold(7u32, |hash, byte| {
-            hash.wrapping_mul(31).wrapping_add(byte.into())
-        });
-        let color = AVATARS[hash as usize % AVATARS.len()];
-        let (ground, ink) = if self.card.is_some() {
-            let paint = cx.paint();
-            (paint.primary_container, paint.on_primary_container)
+        let (ground, ink, letter) = if self.meeting_visitor {
+            let (letter, color) = crate::palette::meeting_initial(&self.name);
+            (color, cx.paint().on_avatar, letter)
         } else {
-            of_person(color, cx.global::<crate::Look>().dark)
+            let (ground, ink) = if self.card.is_some() {
+                let paint = cx.paint();
+                (paint.primary_container, paint.on_primary_container)
+            } else {
+                let hash = self.name.bytes().fold(7u32, |hash, byte| {
+                    hash.wrapping_mul(31).wrapping_add(byte.into())
+                });
+                let color = AVATARS[hash as usize % AVATARS.len()];
+                of_person(color, cx.global::<crate::Look>().dark)
+            };
+            let letter = self.name.chars().find(|letter| letter.is_alphanumeric());
+            (ground, ink, letter.unwrap_or('?'))
         };
         let (ground, ink) = match self.gone {
             true => (
@@ -1024,7 +1038,6 @@ impl RenderOnce for Avatar {
             ),
             false => (ground, ink),
         };
-        let letter = self.name.chars().find(|letter| letter.is_alphanumeric());
         let known = self.who.filter(|_| self.known);
         div()
             .relative()
@@ -1044,9 +1057,13 @@ impl RenderOnce for Avatar {
                     .justify_center()
                     .bg(ground)
                     .text_color(ink)
-                    .text_size(px((self.size * 0.46).round()))
-                    .font_weight(FontWeight::BOLD)
-                    .says(letter.unwrap_or('?').to_uppercase().to_string()),
+                    .text_size(px((self.size
+                        * if self.meeting_visitor { 0.42 } else { 0.46 })
+                    .round()))
+                    .when(!self.meeting_visitor, |face| {
+                        face.font_weight(FontWeight::BOLD)
+                    })
+                    .says(letter.to_uppercase().to_string()),
             })
             .into_any_element()
     }

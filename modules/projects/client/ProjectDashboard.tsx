@@ -4,7 +4,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { Collaborators } from "@open-workspace/client-core/people/Collaborators";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -364,9 +364,7 @@ export function ProjectDashboard({
   );
   const selectedFile = watchFiles.has(watchFile) ? watchFile : "";
   const { focus: focusFindings, other: otherFindings } = buildDisplayFindings(findings);
-  const collaborators = projectPeople(goal);
-  const visibleAvatars = collaborators.slice(0, 3);
-  const extraCollaborators = collaborators.length - visibleAvatars.length;
+  const collaborators = projectPeople(goal).map(({ userId, name, email }) => ({ id: userId, name, email }));
 
   const actions = (
     <>
@@ -549,17 +547,7 @@ export function ProjectDashboard({
           <div className="dg-hero-actions">
             {section === "progress" && <div className="prj-progress-host" ref={setProgressHost} />}
             <div className="dg-share-pill">
-              <span className="dg-avatar-stack">
-                {visibleAvatars.map((person) => (
-                  <PersonChip
-                    key={person.userId}
-                    id={person.userId}
-                    name={person.name ?? person.email}
-                    avatarOnly
-                    className="prj-avatar"
-                  />
-                ))}
-              </span>
+              <Collaborators people={collaborators} label={t("projects.head.memberList")} size={24} />
               <button
                 type="button"
                 data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
@@ -567,7 +555,6 @@ export function ProjectDashboard({
                 aria-label={t(canManage ? "projects.workspace.shareButton" : "projects.workspace.accessButton")}
                 title={t("projects.workspace.participantsHeading")}
               >
-                {extraCollaborators > 0 && <span className="dg-avatar-more">+{extraCollaborators}</span>}
                 <Share2 size={14} aria-hidden />
                 <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
               </button>

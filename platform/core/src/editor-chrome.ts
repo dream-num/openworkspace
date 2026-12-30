@@ -100,7 +100,7 @@ export interface ChromeHead {
   /** What has to be known about the file: that it can only be read, or that an AI wrote in it. */
   badges: { id: string; text: string; hint: string }[];
   /** Who else is in the file. */
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; picture?: string }[];
   menus: { id: string; label: string }[];
   /** The product's own prominent actions, such as starting a slideshow. */
   actions: ChromeTool[];

@@ -139,6 +139,7 @@ const seatOverviewSchema: JsonSchema = {
     guests: { type: "integer" },
     pendingInvitations: { type: "integer" },
     pendingSeatInvitations: { type: "integer" },
+    nextInvitationExpiryInMs: { type: "integer", minimum: 1 },
     roles: {
       type: "object",
       required: ["owners", "admins", "members", "guests"],
@@ -231,6 +232,7 @@ export function createSeatManagement(options: {
 
     const activeSeats = owners + admins + regularMembers;
     const activeInvitations = invitations.filter((inv) => inv.expiresAt > now);
+    const firstExpiry = activeInvitations.reduce((first, inv) => Math.min(first, inv.expiresAt), Infinity);
     const pendingSeatInvitations = activeInvitations.filter((inv) => inv.role !== "guest").length;
     const availableSeats = policy.limit ? Math.max(0, policy.limit - activeSeats) : null;
     const overLimitBy = policy.limit ? Math.max(0, activeSeats - policy.limit) : 0;
@@ -267,6 +269,7 @@ export function createSeatManagement(options: {
       guests,
       pendingInvitations: activeInvitations.length,
       pendingSeatInvitations,
+      ...(Number.isFinite(firstExpiry) ? { nextInvitationExpiryInMs: firstExpiry - now } : {}),
       roles: { owners, admins, members: regularMembers, guests },
       byDepartment,
     };

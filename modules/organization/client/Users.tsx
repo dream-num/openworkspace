@@ -58,6 +58,7 @@ import {
   useRefusal,
   useRoleName,
 } from "./shared";
+import { useDirectoryRevision, useInvitationExpiry } from "./useDirectoryRevision";
 import {
   BatchActivationDialog,
   MemberActivationDialog,
@@ -82,15 +83,32 @@ export default function Users() {
   const hasExternalProvider = Boolean(session?.methods.some((method) => Boolean(method.start)));
   const organizationName = session?.principal?.workspace?.name ?? "";
 
-  const members = useAnswer<Member[]>("organization.member.list");
-  const departments = useAnswer<{ departments: Department[] }>("organization.department.list");
-  const seats = useAnswer<SeatOverview>("organization.seats.get");
-  const customAttrs = useAnswer<DirectoryAttributeDefinition[]>("organization.directory.attribute.list");
   const invitations = useAnswer<Invitation[]>(reader.administers ? "organization.invitation.list" : undefined);
+  // Deployment administrators can manage invitations without an owner or admin membership. The live
+  // channel only sends directory changes to those two roles, so check outstanding invitations for this case.
+  const pendingWithoutLive = administers(reader.role) ? 0 : (invitations.answer?.length ?? 0);
+  const reloadInvitations = invitations.reload;
+  useEffect(() => {
+    if (!pendingWithoutLive) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) reloadInvitations();
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [pendingWithoutLive, reloadInvitations]);
+
+  const members = useAnswer<Member[]>("organization.member.list", {}, pendingWithoutLive);
+  const departments = useAnswer<{ departments: Department[] }>("organization.department.list");
+  const seats = useAnswer<SeatOverview>("organization.seats.get", {}, pendingWithoutLive);
+  useInvitationExpiry(seats.answer, seats.reload, invitations.reload);
+  const activationRevision = useDirectoryRevision(own && reader.administers ? "activation" : undefined);
+  const customAttrs = useAnswer<DirectoryAttributeDefinition[]>("organization.directory.attribute.list");
 
   const [inviting, setInviting] = useState(false);
   const [tab, setTab] = useState<"active" | "former">("active");
-  const [formerCount, setFormerCount] = useState<number>();
+  const former = useAnswer<{ total: number }>(reader.administers ? "organization.member.former.list" : undefined, {
+    limit: 1,
+  });
+  const formerCount = former.answer?.total;
   const [offboarding, setOffboarding] = useState<Member>();
   const [removing, setRemoving] = useState<Member>();
   const [reading, setReading] = useState<Member>();
@@ -129,11 +147,6 @@ export default function Users() {
   useEffect(() => {
     if (!reader.administers) return;
     let active = true;
-    capability<{ total: number }>("organization.member.former.list", { limit: 1 })
-      .then((res) => {
-        if (active) setFormerCount(res.total);
-      })
-      .catch(() => undefined);
     capability<MailSenderView>("outbound.sender.get")
       .then((view) => {
         if (active) setMailReady(view.state === "ready");
@@ -172,7 +185,7 @@ export default function Users() {
       scheduleLoad(() => {
         reloadOnboarding();
       }),
-    [reloadOnboarding, members.answer],
+    [reloadOnboarding, activationRevision, pendingWithoutLive],
   );
 
   const unactivatedUserIds = useMemo(() => {
@@ -297,7 +310,10 @@ export default function Users() {
     setFailure("");
     setNotice("");
     capability<Member>("organization.member.update", { userId: member.userId, ...patch })
-      .then(members.reload)
+      .then(() => {
+        members.reload();
+        seats.reload();
+      })
       .catch((error: unknown) => setFailure(refusal(error)));
   };
   const setInvitationBusy = (id: string, busy: boolean) => {
@@ -382,8 +398,8 @@ export default function Users() {
       )}
       {tab === "former" && reader.administers ? (
         <FormerMembersPanel
-          onCountChange={setFormerCount}
           onRestored={() => {
+            former.reload();
             members.reload();
             seats.reload();
             reloadOnboarding();
@@ -896,7 +912,7 @@ export default function Users() {
             members.reload();
             seats.reload();
             reloadOnboarding();
-            setFormerCount((prev) => (prev ?? 0) + 1);
+            former.reload();
           }}
         />
       )}

@@ -3,13 +3,15 @@
 use super::{At, Ending, Room, Stand};
 use gpui::Context;
 use ows_api::rtc::{CallGet, CallGetInput, CallGetOutput};
-use ows_ui::{Calls as _, Loaded, people::Face};
+use ows_ui::{
+    Calls as _, Loaded,
+    people::{Face, Somebody},
+};
 use std::time::Instant;
 
 /// Who is there already.
 pub struct There {
-    /// The first of them, by name and picture.
-    pub people: Vec<(String, Option<String>)>,
+    pub people: Vec<Somebody>,
     pub total: usize,
     pub started: bool,
 }
@@ -76,7 +78,12 @@ impl Room {
             return Some(There {
                 people: people
                     .iter()
-                    .map(|it| (it.name.clone(), it.picture.clone()))
+                    .map(|it| Somebody {
+                        id: it.id.clone(),
+                        name: it.name.clone(),
+                        picture: it.picture.clone(),
+                        ..Default::default()
+                    })
                     .collect(),
                 total: lobby.map_or(0, |lobby| lobby.count.max(0) as usize),
                 started: state.is_some_and(|state| !["ended", "failed"].contains(&state)),
@@ -85,7 +92,12 @@ impl Room {
         let roster = self.roster.as_ref()?;
         let people = self.people().map(|it| &it.user);
         let people: Vec<_> = people
-            .map(|user| (user.name.clone(), user.picture.clone()))
+            .map(|user| Somebody {
+                id: user.id.clone(),
+                name: user.name.clone(),
+                picture: user.picture.clone(),
+                ..Default::default()
+            })
             .collect();
         let started = roster.call.state == "active";
         // Whoever a call rings is told who is in it once they are in it too, and it is not empty until then.

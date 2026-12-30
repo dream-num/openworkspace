@@ -13,6 +13,7 @@ import type { Group } from "@open-workspace/core/organization";
 import { useEffect, useMemo, useState } from "react";
 import { visibleServices } from "./console";
 import type { Listed } from "./console";
+import { useAdminDirectoryRevision } from "./useAdminDirectory";
 
 export function workspaceSettingKey(name: "startPage" | "servicesOff") {
   return `workspace.${name}`;
@@ -180,6 +181,8 @@ export function useSettingChoices(key: string, needed: boolean, group: boolean) 
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const directory = source === "languages" || source === "creationKinds" ? undefined : source;
+  // Subscribe with the row. Opening the picker starts just one read, so a failed attempt stays visible for retry.
+  const live = useAdminDirectoryRevision(directory === "groups" || directory === "departments" ? directory : undefined);
   useEffect(
     () =>
       scheduleLoad(() => {
@@ -199,7 +202,7 @@ export function useSettingChoices(key: string, needed: boolean, group: boolean) 
         );
         return () => controller.abort();
       }),
-    [needed, directory, group, locale, revision],
+    [needed, directory, group, locale, revision, live],
   );
 
   const choices = local ?? options;

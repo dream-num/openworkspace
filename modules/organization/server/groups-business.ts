@@ -57,6 +57,7 @@ import {
   transitiveAdminAssignmentsForGroup,
 } from "./admin-scopes.ts";
 import { visibleDepartmentIdsFor } from "./departments.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import {
   assertNoGroupNestingDynamicCycle,
   findSelfJoinGroupInSubtree,
@@ -1286,6 +1287,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
             },
             { subject: id },
           );
+          await notifyDirectory(events, context, "groups");
         });
         const created = await requireGroup(repository, context, id);
         return buildDetail(repository, context, created);
@@ -1547,6 +1549,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
               { groupId: found.id, fields },
               { subject: found.id },
             );
+            await notifyDirectory(events, context, "groups");
           }
         });
         return buildDetail(repository, context, await requireGroup(repository, context, input.id, "directory"));
@@ -1688,6 +1691,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
               },
               { subject: id },
             );
+            await notifyDirectory(events, context, "groups");
             return store.groupMembers(context.workspace, id);
           })
           .then((members) => {
@@ -1772,6 +1776,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
               },
               { subject: id },
             );
+            await notifyDirectory(events, context, "groups");
             return store.groupMembers(context.workspace, id);
           })
           .then((members) => {
@@ -1839,6 +1844,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
             },
             { subject: id },
           );
+          await notifyDirectory(events, context, "groups");
           return { id, userId, role };
         });
       },
@@ -1975,6 +1981,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
                 },
                 { subject: id },
               );
+              await notifyDirectory(events, context, "groups");
             }
           });
           return { joined: true, status: "joined" as const };
@@ -2050,6 +2057,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
             },
             { subject: id },
           );
+          await notifyDirectory(events, context, "groups");
         });
         return { left: true };
       },
@@ -2165,6 +2173,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
                 },
                 { subject: groupId },
               );
+              await notifyDirectory(events, context, "groups");
             }
           }
           await events?.publish(
