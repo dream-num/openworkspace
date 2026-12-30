@@ -65,6 +65,8 @@ export interface MethodStatus {
   /** Human revisions of the same task before its method was offered. */
   priorEdits?: { tasks: number; edited: number };
   approvalRoute?: boolean;
+  /** Original unmodified personal method and the exact approved read operations. */
+  learnedSkill?: { revision: number; checks: string[]; subject?: string };
   /** Original revision of a read-only weekly flow saved without activation. */
   weeklyDraftRevision?: number;
   observedAt: number;
@@ -76,6 +78,8 @@ export interface MethodStatus {
 
 /** Provided by `modules/models` so other modules can push structure-only or opt-in learning signals. */
 export interface LearningCapturePort {
+  /** Restrict a scheduled notice to the caller's actionable skill proposals. No evidence leaves Models. */
+  suggestedSkillIds?(context: ExecutionContext, ids: readonly string[]): Promise<string[]>;
   /** Current authority for the caller's own learned methods. No source records leave Models. */
   methodRefs?(context: ExecutionContext): Promise<{ kind: "skill" | "flow"; id: string }[]>;
   methodStatus?(

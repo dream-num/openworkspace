@@ -398,6 +398,7 @@ export function streamOver(
     | "authorizeSources"
     | "authorizeHistory"
     | "lookup"
+    | "beforeLookup"
     | "maxTurns"
     | "onModelSource"
     | "officeFiles"
@@ -800,7 +801,11 @@ export function streamOver(
         const proposal = reads.length ? requestedProposal : undefined;
         const conversationSummary = source?.summarizeConversation && reads.length > 0 && !needsAttachments;
         const plan = task.searchReadback && !modelCalls ? searchPlan(tools.map((tool) => tool.name)) : undefined;
-        const lookup = task.lookup;
+        // Fixed reads go through the normal tool hooks, in order. Leave the
+        // source plan untouched until they finish. Only the plan can supply
+        // evidence for an explicitly requested search.
+        const priorChecks = task.beforeLookup?.nextReads();
+        const lookup = priorChecks?.length ? undefined : task.lookup;
         const follow = !unread ? lookup?.take() : undefined;
         const directory = lookup?.plan && !lookup.complete() ? lookup.plan : undefined;
         const savedOrRefused = task.preferenceSave && !preference;
@@ -993,7 +998,7 @@ export function streamOver(
         let answer: GenerateResult;
         const selectedRead = refresh;
         refresh = undefined;
-        const starterReads = task.starter?.nextReads();
+        const starterReads = priorChecks?.length ? priorChecks : task.starter?.nextReads();
         if (preference && offered.some((tool) => tool.name === preference?.name)) {
           answer = {
             text: "",
@@ -2127,7 +2132,8 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           const tool = byName.get(toolCall.name);
           if (tool)
             await hooks.after({ id: toolCall.id, tool, input: args }, { text: textOf(result.content), isError });
-          if (tool && !isError) task.lookup?.observe(tool.name, textOf(result.content), args);
+          if (tool && !isError && !task.beforeLookup?.names.includes(tool.name))
+            task.lookup?.observe(tool.name, textOf(result.content), args);
           if (cell && !isError && tool?.name === "office_sheet_read") {
             const value = namedCellResult(cell, args, textOf(result.content), materialBudget);
             if (value) verified.set(toolCall.id, value);
@@ -2186,7 +2192,13 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           }
           // The explicit batch of document reads requests no model turn.
           if (
-            (task.starter || task.sourceRead?.documents || task.sourceRead?.attachedDocuments) &&
+            (task.starter ||
+              task.sourceRead?.documents ||
+              task.sourceRead?.attachedDocuments ||
+              (task.beforeLookup &&
+                message.content.some(
+                  (part) => part.type === "toolCall" && task.beforeLookup!.names.includes(part.name),
+                ))) &&
             message.stopReason === "toolUse"
           )
             return undefined;

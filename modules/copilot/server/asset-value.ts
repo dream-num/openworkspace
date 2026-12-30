@@ -48,6 +48,7 @@ export interface AssetValue {
   edited?: number;
   negativeFeedback?: number;
   businessEdits?: number;
+  correctionDays?: number;
   formatEdits?: number;
   requiredSignatures?: number;
   unclassifiedEdits?: number;
@@ -292,6 +293,11 @@ export function assetValue(
       edited,
       negativeFeedback: uses.filter((o) => o.result === "corrected").length,
       businessEdits,
+      // Only independently delivered numeric corrections on successful
+      // checks may justify revising the original sequence.
+      correctionDays: negative.filter(
+        (o) => o.delivery === "business" && o.result === "completed" && (o.combinedActions ?? 0) > 1,
+      ).length,
       formatEdits,
       requiredSignatures,
       unclassifiedEdits,

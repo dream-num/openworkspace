@@ -34,6 +34,8 @@ export type LinkedSourceAllowed = (module: string, place?: ResourceRef) => Promi
 export interface IndexedSource extends PassageSource {
   /** Personal products never contribute to an answer in a shared place. */
   private?: boolean;
+  /** Current personal work for a crowded graph. Only visible resource IDs and ordering evidence leave the source. */
+  personalPriorities?(context: ExecutionContext): Promise<{ id: string; updatedAt: string }[] | undefined>;
   /** Reopen existing source links and handle any part of the product that stays federated. */
   original?: NativeKnowledgeSource;
   /** Changes when an installation must rebuild completed projections of pre-existing resources. */

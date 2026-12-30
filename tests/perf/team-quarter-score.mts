@@ -2,16 +2,29 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { assetValue, flowActivity, idleWeeklyDraft } from "../../modules/copilot/server/asset-value.ts";
 import type { Observation } from "../../modules/copilot/server/asset-value.ts";
-import { rankOffers, preferenceGroup, workEvidence } from "../../modules/models/server/recommendation.ts";
+import {
+  deferWeeklyPurpose,
+  rankOffers,
+  preferenceGroup,
+  routineSignal,
+  suggestedSkills,
+  workEvidence,
+} from "../../modules/models/server/recommendation.ts";
 import type { WorkEvidence } from "../../modules/models/server/recommendation.ts";
 import type { LearningCapture } from "../../platform/core/src/learning.ts";
 import type { LearningProposalRecord as Offer } from "../../platform/core/src/process-ops.ts";
+import { followUp, retentionBallot } from "./team-quarter-retention.mts";
 import {
+  adaptive,
+  employee,
+  workload,
   directory,
   funnel,
   months,
   people,
   quiet,
+  quality,
+  recovery,
   scenario,
   digest,
   request,
@@ -76,13 +89,74 @@ const broad: typeof rankOffers = (proposals, evidence, owner, at, captures, acce
   });
   return ordered.toSorted((a, b) => b.draftPayload.recommendation.score - a.draftPayload.recommendation.score);
 };
-const models = ["gpt-6.3-astra", "qwen-plus"];
+const reviewers = ["gpt-6.3-astra", "qwen-plus"];
+const models =
+  quality && process.env.EVAL_REVIEWER ? reviewers.filter((m) => m === process.env.EVAL_REVIEWER) : reviewers;
+assert.ok(models.length, "Unknown reviewer");
 const rounds = [1, 2, 3, 4, 5];
-const arms = funnel
-  ? (["previous", "priorOff", "off", "choices", "on"] as const)
-  : quiet
-    ? (["previous", "unmarked", "off", "choices", "fixed", "broad", "on"] as const)
-    : (["previous", "off", "choices", "fixed", "on"] as const);
+// Restore the preceding score from its original components, including the
+// input order on ties. Selection and draft cooldown are separate interventions.
+const priorQuality: typeof rankOffers = (...args) => {
+  const ranked = rankOffers(...args);
+  const score = (p: Offer) => {
+    const r = p.draftPayload.recommendation as { score: number; quality: number };
+    return r.score - r.quality;
+  };
+  return args[0].map((p) => ranked.find((r) => r.id === p.id)!).toSorted((a, b) => score(b) - score(a));
+};
+// Freeze the earlier inbox gate. Only the benchmark retains the former
+// all-or-nothing pause across unrelated weekly purposes.
+function deferWeeklySuggestions(weekly: { acceptedAt: number; idleDraft: boolean }[], at: number) {
+  const recent = weekly.filter((w) => w.acceptedAt >= at - 90 * 86400000 && w.acceptedAt <= at);
+  return recent.length > 0 && recent.every((w) => w.idleDraft);
+}
+function priorSuggestions(ranked: Offer[]) {
+  const seen = new Set<string>();
+  return ranked.filter((p) => {
+    const r = p.draftPayload.recommendation as WorkEvidence & { sequence?: string; cooling?: boolean; results: number };
+    const group = preferenceGroup(p);
+    if (!r || !group || r.cleanDays === undefined || r.sequence === "adverse" || (r.editedDays && !r.recovered))
+      return false;
+    if (r.sequence !== "verified" && (r.cleanDays < 3 || r.cooling || r.results < 0)) return false;
+    if (r.sequence === "uncertain" && r.cleanDays < 4) return false;
+    const id = JSON.stringify([group, p.patternKey, p.draftPayload.capabilityIds]);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+const arms = adaptive
+  ? ([
+      "previous",
+      "priorOff",
+      "off",
+      "choices",
+      "on",
+      "fixedAfter",
+      "fixedBefore",
+      "purposeOnly",
+      "singlePass",
+      "immediate",
+    ] as const)
+  : quality
+    ? ([
+        "previous",
+        "priorOff",
+        "rankOnly",
+        "off",
+        "choices",
+        "on",
+        "selectiveOff",
+        "selective",
+        "noFillOff",
+        "noFill",
+      ] as const)
+    : funnel
+      ? (["previous", "priorOff", "off", "choices", "on"] as const)
+      : quiet
+        ? (["previous", "unmarked", "off", "choices", "fixed", "broad", "on"] as const)
+        : (["previous", "off", "choices", "fixed", "on"] as const);
 type Arm = (typeof arms)[number];
 type Card = {
   approval: boolean;
@@ -118,9 +192,11 @@ type Ballot = {
 async function read<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(directory + file + ".json", "utf8"));
 }
-const samples = await Promise.all(
-  months.map(async (month) => {
-    const cards = await read<Card[]>("apply-discovery-" + month);
+const phases = recovery ? ["", "before/"] : [""];
+const inputs = phases.flatMap((prefix) => months.map((month) => ({ prefix, month })));
+const paired = await Promise.all(
+  inputs.map(async ({ prefix, month }) => {
+    const cards = await read<Card[]>(prefix + "apply-discovery-" + month);
     assert.equal(cards.length, 50);
     const preferenceCards = quiet ? cards : await read<Card[]>("memory-discovery-" + month);
     assert.equal(preferenceCards.length, 50);
@@ -128,7 +204,7 @@ const samples = await Promise.all(
     const initialCitations: number[][] = [];
     const attempts = await Promise.all(
       [24, 28].map(async (d) => {
-        const uses = await read<Trial[]>("trials-" + month + "-" + d);
+        const uses = await read<Trial[]>(prefix + "trials-" + month + "-" + d);
         const preferences = quiet ? uses : await read<Trial[]>("memory-trials-" + month + "-" + d);
         preFixChecks[d === 24 ? 0 : 1] = uses.filter((t) => t.key === "m" && t.ok).length;
         initialCitations[d === 24 ? 0 : 1] = uses.filter((t) => t.key === "k" && t.ok).map((t) => t.user);
@@ -152,7 +228,7 @@ const samples = await Promise.all(
       operations: number;
       observations: number;
       requests: number;
-    }>((quiet ? "apply-work-" : "work-") + month);
+    }>(prefix + (quiet ? "apply-work-" : "work-") + month);
     for (const a of attempts) {
       assert.equal(new Set(a.map((r) => r.user + "." + r.key)).size, a.length);
       assert.ok(a.some((r) => r.key === "s5"));
@@ -163,7 +239,8 @@ const samples = await Promise.all(
       for (const s of people.map((u) => scenario(u, month))) {
         const earlier = active.find((c) => c.user === s.user)!;
         const current = cards.find((c) => c.user === s.user)!;
-        assert.ok(earlier.weekly && earlier.varying === s.rotating);
+        if (recovery) assert.equal(earlier.weekly, !s.rotating);
+        else assert.ok(earlier.weekly && earlier.varying === s.rotating);
         assert.equal(current.weekly, !s.rotating);
         if (s.rotating) assert.ok(current.companion, "A manual alternative should survive");
         assert.equal(current.memory, s.consent);
@@ -193,6 +270,10 @@ const samples = await Promise.all(
     };
   }),
 );
+const samples = paired.slice(0, months.length);
+// Hold the approval proof and extended follow-up fixed. The two mixed workspaces
+// run the same schedule policy and supply independent discovery and use receipts.
+const original = recovery ? paired.slice(months.length) : samples;
 const votes = new Map<string, Ballot>();
 let matched = 0;
 for (const model of models)
@@ -202,7 +283,7 @@ for (const model of models)
         if (round === 6 && user % 10 !== month) continue;
         const { choices, hash } = request(scenario(user, month));
         const key = [model, month, round, user].join("-");
-        const b = await read<Ballot>(model + "/" + [month, round, user].join("-"));
+        const b = await read<Ballot>((employee ? "employee-" : "") + model + "/" + [month, round, user].join("-"));
         assert.deepEqual([b.month, b.round, b.user, b.model, b.hash], [month, round, user, model, hash]);
         assert.deepEqual(Object.keys(b.votes).sort(), Object.keys(choices).sort());
         for (const [id, v] of Object.entries(b.votes)) assert.ok(choices[id].includes(v));
@@ -225,6 +306,7 @@ function skill(s: Scenario, key: string): Offer {
     evidenceCount: task.dates.length,
     draftPayload: {
       app: task.app,
+      ...(quality && { discovered: true }),
       capabilityIds: task.tools,
       objectTypes: [task.project],
       observedProject: null,
@@ -235,7 +317,30 @@ function skill(s: Scenario, key: string): Offer {
     createdAt: time(s.month, 11),
   };
 }
+function weeklyOffer(s: Scenario, at: number): Offer {
+  const base = skill(s, s.tasks[0].key);
+  return {
+    ...base,
+    id: "weekly/" + base.id,
+    kind: "flow",
+    title: s.weeklyName,
+    patternKey: s.weeklyName,
+    createdAt: at,
+    evidenceCount: 4,
+    draftPayload: {
+      ...base.draftPayload,
+      app: s.weeklyTools[0].split(".")[0],
+      preserveSteps: true,
+      label: s.weeklyName,
+      capabilityIds: s.weeklyTools,
+      weekday: s.weekday,
+    },
+  };
+}
+
 function choice(p: Offer, at: number, accepted: boolean): LearningCapture {
+  const extension = adaptive && routineSignal(p, "extension");
+  const routine = quality && routineSignal(p);
   return {
     kind: "ai_outcome",
     workspace: p.workspace,
@@ -246,7 +351,12 @@ function choice(p: Offer, at: number, accepted: boolean): LearningCapture {
     audience: "private",
     captureMode: "structure_only",
     outcome: accepted ? "accepted" : "rejected",
-    objectTypes: ["proposal:skill", preferenceGroup(p)!],
+    objectTypes: [
+      "proposal:skill",
+      preferenceGroup(p)!,
+      ...(routine ? [routine] : []),
+      ...(extension ? [extension] : []),
+    ],
     capabilityIds: ["models.learning.proposals.decide"],
     approvals: [],
     deletedSinceCapture: false,
@@ -280,21 +390,54 @@ type Row = {
   enabled?: boolean;
   sustained?: boolean;
   deferredSlot?: boolean;
+  cooldownSlot?: boolean;
+  savedOnly?: boolean;
+  redundant?: boolean;
+  later?: boolean;
+  retention?: "ineligible" | "noOpportunity" | "unmeasured" | "miss" | "retained";
   signatures: number;
 };
+// The employee oracle is used only after an offer is exposed. Deliberate
+// refusals are decisions. Silence, hesitation and a draft do not train a
+// negative preference or count as a commitment to use the method.
+function declined(vote: string) {
+  return ["DECLINE", "DUPLICATE", "OUTSIDE"].includes(vote);
+}
+function committed(vote: string) {
+  return employee ? ["ENABLE", "NOMINATE", "REMEMBER"].includes(vote) : vote === "ENABLE" || vote === "SAVE";
+}
+
 function replay(model: string, round: number, arm: Arm) {
   const rows: Row[] = [];
+  const noFill = adaptive || arm === "noFill" || arm === "noFillOff";
+  const selective = noFill || arm === "selective" || arm === "selectiveOff";
   for (const user of people) {
     const owner = "staff" + user;
     const captures: LearningCapture[] = [];
     const saved: Offer[] = [];
     const deliveries: Observation[] = [];
+    const weekly: { acceptedAt: number; idleDraft: boolean; proposal: Offer }[] = [];
     for (const month of months) {
-      const data = samples[month - 1];
+      const prior = arm === "previous" || arm === "priorOff" || arm === "fixedBefore";
+      // Cross the policy with the other workspace's execution receipts.
+      const useOriginal = arm === "fixedAfter" || (prior && arm !== "fixedBefore");
+      const data = (useOriginal ? original : samples)[month - 1];
       const s = scenario(user, month);
       const transferred = month > 1 && s.department !== scenario(user, month - 1).department;
       const at = time(month, 23) + 5 * 3600000;
+      if (transferred || arm === "immediate") weekly.length = 0;
+      // Preserve the same within-month opportunity to respond. Discard
+      // only earlier months to isolate the value of carrying history.
+      if (arm === "immediate") {
+        captures.length = 0;
+        saved.length = 0;
+        deliveries.length = 0;
+      }
       const b = votes.get([model, month, round, user].join("-"))!;
+      const desk = employee ? workload(s) : undefined;
+      const duplicate = (key: string) => desk?.duplicate === key || (key === "w" && desk?.weeklyDigest === true);
+      const outside = (key: string) =>
+        s.tasks.some((t) => t.key === key && t.family === s.excluded) || (key === "m" && !s.consent);
       const card = data.cards.find((c) => c.user === user)!;
       const proposals = s.tasks
         .map((t) => skill(s, t.key))
@@ -328,17 +471,20 @@ function replay(model: string, round: number, arm: Arm) {
         if (value) results.set(p.id, { verifiedDays: value.verifiedDays ?? 0, adverseDays: value.adverseDays ?? 0 });
       }
       const before = quiet && !funnel && (arm === "previous" || arm === "unmarked");
-      const priorSchedule = funnel && (arm === "previous" || arm === "priorOff");
-      const noHistory = arm === "off" || arm === "priorOff";
-      const sorter = funnel
-        ? rankOffers
-        : before || arm === "broad"
-          ? broad
-          : arm === "previous"
-            ? previous
-            : quiet
-              ? rankOffers
-              : broad;
+      const priorSchedule = funnel && !recovery && prior;
+      const noHistory = arm === "off" || arm === "priorOff" || arm === "selectiveOff" || arm === "noFillOff";
+      const sorter =
+        quality && prior && !adaptive
+          ? priorQuality
+          : funnel
+            ? rankOffers
+            : before || arm === "broad"
+              ? broad
+              : arm === "previous"
+                ? previous
+                : quiet
+                  ? rankOffers
+                  : broad;
       const history = noHistory ? [] : captures.filter((c) => c.createdAt < at);
       const ranking = sorter(
         proposals,
@@ -352,8 +498,74 @@ function replay(model: string, round: number, arm: Arm) {
       // Keep eight exposures per person under opt-out. The next ranked
       // candidate fills the reserve slot, even if that recommendation is bad.
       const omitMemory = quiet && !before && !card.memory;
-      const skipWeekly = funnel && !priorSchedule && !card.weekly;
-      const top = ranking.slice(0, 4 + Number(omitMemory) + Number(skipWeekly));
+      // Saved-only decisions are projections. No simulated owner later
+      // edits, tests or activates one. Only past decisions can enter here.
+      const currentWeekly = weeklyOffer(s, at);
+      const schedules = weekly.map((w) => ({
+        ...w,
+        idleDraft: w.idleDraft && idleWeeklyDraft(flowActivity(w.acceptedAt, at, [], [], false, "draft"), at),
+      }));
+      const cooldown =
+        quality &&
+        card.weekly &&
+        !noHistory &&
+        arm !== "rankOnly" &&
+        (adaptive && !prior
+          ? deferWeeklyPurpose(
+              currentWeekly,
+              schedules.filter((w) => w.idleDraft && w.acceptedAt >= at - 90 * 86400000).map((w) => w.proposal),
+            )
+          : (adaptive || !prior) && deferWeeklySuggestions(schedules, at));
+      const skipWeekly = (funnel && !priorSchedule && !card.weekly) || cooldown;
+      const limit = 4 + Number(omitMemory) + Number(skipWeekly && !(selective && cooldown));
+      // Keep the original four skill slots in the no-fill control. A
+      // withheld method, missing preference or unstable schedule cannot
+      // promote a lower-ranked skill just to make up the numbers.
+      const suggest = adaptive && !prior && arm !== "purposeOnly" ? suggestedSkills : priorSuggestions;
+      const slots = ranking.slice(0, 4);
+      const top = noFill ? suggest(slots) : (selective ? suggest(ranking) : ranking).slice(0, limit);
+      // On the next daily check only a confirmed choice on a shown
+      // method may release a held variant. Freeze the original four slots
+      // and work evidence. Never read a withheld vote to decide to show it.
+      const followUp = new Set<string>();
+      if (
+        adaptive &&
+        !noHistory &&
+        !prior &&
+        arm !== "purposeOnly" &&
+        arm !== "singlePass" &&
+        top.length < slots.length
+      ) {
+        const responses = top.flatMap((p) => {
+          const vote = b.votes[p.title];
+          const savedByOwner = committed(vote) && !outside(p.title) && !duplicate(p.title);
+          return savedByOwner || declined(vote) ? [choice(p, at, savedByOwner)] : [];
+        });
+        if (responses.some((c) => c.outcome === "accepted")) {
+          const later = rankOffers(
+            slots,
+            evidence,
+            owner,
+            at + 86400000,
+            [...history, ...responses],
+            arm === "choices" ? [] : saved,
+            results,
+          );
+          const allowed = new Set(
+            suggestedSkills(later)
+              .filter((p) => {
+                const r = p.draftPayload.recommendation as { related?: string };
+                return r.related === "accepted";
+              })
+              .map((p) => p.id),
+          );
+          for (const p of slots) {
+            if (top.includes(p) || !allowed.has(p.id)) continue;
+            top.push(p);
+            followUp.add(p.id);
+          }
+        }
+      }
       const preview = quiet && !before && arm !== "fixed";
       const slot = !quiet && (arm === "previous" || arm === "fixed") ? "09:00" : (card.suggested ?? "09:00");
       if (quiet) {
@@ -369,20 +581,22 @@ function replay(model: string, round: number, arm: Arm) {
         ...(skipWeekly ? [] : ["w"]),
         "a",
       ];
-      assert.equal(new Set(offered).size, 8);
+      assert.equal(new Set(offered).size, offered.length);
+      if (selective) assert.ok(offered.length <= 8);
+      else assert.equal(offered.length, 8);
       for (const key of offered) {
         const decision = b.votes[key === "w" ? (preview ? "wPreview" : "w" + route) : key];
         const p = top.find((p) => p.title === key);
-        const task = s.tasks.find((t) => t.key === key);
         const rank = p?.draftPayload.recommendation as { preference: number; results: number } | undefined;
-        const misplaced = (!!task && task.family === s.excluded) || (key === "m" && !s.consent);
+        const misplaced = outside(key) || duplicate(key);
         const deferred = key === "w" && preview && card.varying;
         const incompatible = key === "w" && !deferred && (s.rotating || s.shift !== slot);
         let signatures = 0;
         // Unknown to ranking. Incompatible schedules can still be saved as
         // drafts. A model never overrides a person's explicit veto.
         const veto = misplaced || (incompatible && decision === "ENABLE");
-        const accepted = !veto && (decision === "ENABLE" || decision === "SAVE");
+        const accepted = !veto && committed(decision);
+        const savedOnly = !veto && (decision === "DRAFT" || (decision === "SAVE" && key === "w"));
         let effective = false,
           strict = false,
           started = false,
@@ -394,8 +608,21 @@ function replay(model: string, round: number, arm: Arm) {
           assert.equal(rank?.preference ?? 0, 0);
           assert.equal(rank?.results ?? 0, 0);
         }
-        if (p && (accepted || decision === "DECLINE")) captures.push(choice(p, at, accepted));
+        const later = !!p && followUp.has(p.id);
+        const decidedAt = later ? at + 86400000 : at;
+        if (p && (accepted || declined(decision))) captures.push(choice(p, decidedAt, accepted));
         if (key === "w") {
+          if (accepted || savedOnly)
+            weekly.push({
+              acceptedAt: at,
+              idleDraft: savedOnly,
+              proposal: {
+                ...currentWeekly,
+                status: "accepted",
+                decidedBy: owner,
+                decidedAt,
+              },
+            });
           const trial = data.trials.find((r) => r.user === user);
           const mixed = quiet ? data.work.trials.find((r) => r.user === user && r.due === trial?.due) : trial;
           unavailable = (!priorSchedule && !card.weekly) || (!s.rotating && (!trial || !mixed));
@@ -442,7 +669,7 @@ function replay(model: string, round: number, arm: Arm) {
               ...p,
               status: "accepted",
               decidedBy: owner,
-              decidedAt: at,
+              decidedAt,
               draftPayload: { ...p.draftPayload, assetId: p.id },
             });
             runs.forEach((r, index) => {
@@ -471,8 +698,13 @@ function replay(model: string, round: number, arm: Arm) {
             ? "skill"
             : ({ k: "knowledge", w: "weekly", a: "approval", m: "memory" } as Record<string, string>)[key],
           ...(key === "w" && !deferred && { time: slot }),
-          replacement: omitMemory && p === top[4],
-          ...(funnel && { enabled, sustained, deferredSlot: skipWeekly && p === top.at(-1) }),
+          replacement: omitMemory && !!p && p === top[4],
+          ...(funnel && {
+            enabled,
+            sustained,
+            deferredSlot: skipWeekly && !!p && top.length === 5 + Number(omitMemory) && p === top.at(-1),
+          }),
+          ...(quality && { cooldownSlot: cooldown && !selective && !!p && p === top.at(-1) }),
           signatures,
           decision,
           accepted,
@@ -483,6 +715,7 @@ function replay(model: string, round: number, arm: Arm) {
           started,
           punctual,
           transferred,
+          ...(adaptive && { later, savedOnly, redundant: duplicate(key) }),
           preference: rank?.preference ?? 0,
           results: rank?.results ?? 0,
           history: history.length,
@@ -491,7 +724,7 @@ function replay(model: string, round: number, arm: Arm) {
       }
     }
   }
-  assert.equal(rows.length, 1200);
+  if (!selective) assert.equal(rows.length, 400 * months.length);
   return rows;
 }
 function count<T>(items: T[], p: (x: T) => boolean) {
@@ -511,6 +744,26 @@ function metrics(items: Row[], n: number) {
   const approved = items.filter((r) => r.kind === "approval" && r.accepted);
   return {
     offered: items.length / n,
+    yieldPer100: percent(effective, items.length),
+    errors: wrong / n,
+    ...(adaptive && {
+      duplicate: count(items, (r) => !!r.redundant) / n,
+      outOfScope: count(items, (r) => r.misplaced && !r.redundant) / n,
+      declined: count(items, (r) => declined(r.decision)) / n,
+      uncertain: count(items, (r) => r.decision === "UNSURE") / n,
+      draftsOnly: count(items, (r) => !!r.savedOnly) / n,
+      firstOffer: count(items, (r) => !r.later) / n,
+      released: count(items, (r) => !!r.later) / n,
+      approvedWithSetup: count(items, (r) => r.kind === "approval" && r.effective) / n,
+      unassisted: count(items, (r) => r.kind !== "approval" && r.strict) / n,
+      opportunities: count(items, (r) => r.effective && (r.retention === "retained" || r.retention === "miss")) / n,
+      retained: count(items, (r) => r.retention === "retained") / n,
+    }),
+    ...(quality && {
+      cooldownSlots: count(items, (r) => !!r.cooldownSlot) / n,
+      cooldownGains: count(items, (r) => !!r.cooldownSlot && r.effective) / n,
+      cooldownErrors: count(items, (r) => !!r.cooldownSlot && r.misplaced) / n,
+    }),
     replacements: count(items, (r) => r.replacement) / n,
     signatures: items.reduce((sum, r) => sum + r.signatures, 0) / n,
     accepted: accepted / n,
@@ -524,11 +777,11 @@ function metrics(items: Row[], n: number) {
       items.length,
     ),
     incompatible: count(weekly, (r) => r.incompatible) / n,
-    weeklySaved: eligible / n,
+    weeklySaved: count(weekly, (r) => r.accepted || !!r.savedOnly) / n,
     weeklyStarted: started / n,
     firstRate: percent(started, funnel ? activated : eligible),
     ...(funnel && {
-      weeklyDrafts: count(weekly, (r) => r.accepted && !r.enabled) / n,
+      weeklyDrafts: count(weekly, (r) => !!r.savedOnly || (r.accepted && !r.enabled)) / n,
       weeklyEnabled: activated / n,
       weeklyFailedToEnable: count(weekly, (r) => r.accepted && r.decision === "ENABLE" && !r.enabled) / n,
       weeklySustained: count(weekly, (r) => !!r.sustained) / n,
@@ -536,7 +789,7 @@ function metrics(items: Row[], n: number) {
       deferredEffective: count(items, (r) => !!r.deferredSlot && r.effective) / n,
       deferredWrong: count(items, (r) => !!r.deferredSlot && r.misplaced) / n,
       approvalSaved: approved.length / n,
-      approvalDrafts: count(approved, (r) => !r.enabled) / n,
+      approvalDrafts: count(items, (r) => r.kind === "approval" && (!!r.savedOnly || (r.accepted && !r.enabled))) / n,
       approvalEnabled: count(approved, (r) => !!r.enabled) / n,
       approvalStarted: count(approved, (r) => r.started) / n,
     }),
@@ -567,6 +820,75 @@ for (const model of models)
       replayChecks.push({ model, round, arm, check });
       rows.push(...run);
     }
+// A separate end-of-quarter probe cannot influence a suggestion, the
+// employee's decision, or the next month's history. It holds the final
+// execution environment fixed for every policy, including the old one.
+async function scoreRetention() {
+  const final = samples.at(-1)!.work.trials;
+  const trials = await Promise.all([1, 2].map((m) => read<Trial[]>("return-" + m)));
+  const evidence = new Map<string, boolean>();
+  let unrelated = 0,
+    unrelatedErrors = 0,
+    selected = 0,
+    expected = 0,
+    unsafe = 0,
+    withheld = 0;
+  const key = (model: string, round: number, month: number, user: number, k: string) =>
+    [model, round, month, user, k].join("/");
+  for (const model of models)
+    for (const round of rounds)
+      for (const user of people) {
+        const b = await read<Ballot>("return-" + model + "/3-" + round + "-" + user);
+        const { hash, choices } = retentionBallot(user);
+        assert.deepEqual([b.model, b.round, b.month, b.user, b.hash], [model, round, 3, user, hash]);
+        assert.deepEqual(Object.keys(b.votes).sort(), Object.keys(choices).sort());
+        for (const [id, decision] of Object.entries(b.votes)) assert.ok(choices[id].includes(decision));
+        for (const m of [1, 2]) {
+          const id = "m" + m + "r";
+          unrelated++;
+          if (b.votes[id + "3"] !== "NONE") unrelatedErrors++;
+          for (const [i, request] of followUp(user, m).entries()) {
+            const vote = b.votes[id + i];
+            if (!request.allowed) {
+              withheld++;
+              if (vote !== "NONE") unsafe++;
+              continue;
+            }
+            expected++;
+            if (vote === request.key) selected++;
+            evidence.set(key(model, round, m, user, request.key), vote === request.key);
+          }
+        }
+      }
+  for (const r of rows) {
+    if (r.month === 3 || r.kind === "approval") {
+      r.retention = "unmeasured";
+      continue;
+    }
+    const s = scenario(r.user, 3);
+    if (s.department !== scenario(r.user, r.month).department) {
+      r.retention = "ineligible";
+      continue;
+    }
+    let passed = false;
+    if (r.kind === "weekly") {
+      const active = final.find((t) => t.user === r.user && t.due >= time(r.month, 1) && t.due < time(r.month + 1, 1));
+      passed = !!active?.enabled && active.live.some((d) => d >= time(r.month + 1, 1));
+    } else {
+      const vote = evidence.get(key(r.model, r.round, r.month, r.user, r.key));
+      if (r.kind === "skill" && vote === undefined) {
+        r.retention = "noOpportunity";
+        continue;
+      }
+      const check = trials[r.month - 1].find((t) => t.user === r.user && t.key === r.key);
+      passed = !!check?.ok && (r.kind !== "skill" || vote === true);
+    }
+    r.retention = r.effective && passed ? "retained" : "miss";
+  }
+  return { expected, selected, unrelated, unrelatedErrors, withheld, unsafe };
+}
+const retention = adaptive ? await scoreRetention() : undefined;
+
 const keyOf = (r: Row) => [r.month, r.round, r.user, r.key].join("/");
 function compare(a: Row[], b: Row[]) {
   const byRound = (row: Row[], n: number) => row.filter((r) => r.round === n);
@@ -598,11 +920,33 @@ function compare(a: Row[], b: Row[]) {
     recovered: count(b, (r) => !!before.get(keyOf(r)) && !before.get(keyOf(r))?.effective && r.effective) / 5,
   };
 }
+function employeeDecisions(selected: Row[], priorities: string[]) {
+  const priority = selected.filter((r) => r.key === priorities[r.user]);
+  const direct = selected.filter((r) => r.kind !== "knowledge" && r.kind !== "approval");
+  const inboxes = new Map<string, number>();
+  for (const r of selected) {
+    const key = r.round + "/" + r.user;
+    inboxes.set(key, (inboxes.get(key) ?? 0) + Number(r.accepted));
+  }
+  const n = rounds.length;
+  return {
+    groupsWithoutAcceptance: count([...inboxes.values()], (total) => total === 0) / n,
+    priorityOffered: priority.length / n,
+    priorityAccepted: count(priority, (r) => r.accepted) / n,
+    priorityEffective: count(priority, (r) => r.effective) / n,
+    directAccepted: count(direct, (r) => r.accepted) / n,
+    directUnassisted: count(direct, (r) => r.strict) / n,
+  };
+}
+
 const kinds = ["knowledge", "memory", "skill", "weekly", "approval"];
 const monthly = models.flatMap((model) =>
   months.map((month) => {
     const sheet = rows.filter((r) => r.month === month && r.model === model);
     const armRows = (arm: Arm) => sheet.filter((r) => r.arm === arm);
+    // Score the stated next job after ranking. A high hit rate here can
+    // conceal indiscriminate acceptance of every explicitly named need.
+    const priorities = employee ? people.map((user) => workload(scenario(user, month)).priority) : [];
     const parts = arms.map((arm) => {
       const selected = armRows(arm);
       const byType = Object.fromEntries(
@@ -628,8 +972,7 @@ const monthly = models.flatMap((model) =>
               r.model === model &&
               r.arm === arm &&
               r.kind === "weekly" &&
-              r.accepted &&
-              r.decision === "SAVE" &&
+              (employee ? r.savedOnly : r.accepted && r.decision === "SAVE") &&
               r.month <= month &&
               scenario(r.user, r.month).department === scenario(r.user, month).department,
           )
@@ -641,6 +984,7 @@ const monthly = models.flatMap((model) =>
       return {
         arm,
         ...metrics(selected, 5),
+        ...(employee && employeeDecisions(selected, priorities)),
         range: spread(repeated.map((m) => m.effective)),
         byType,
         repeated,
@@ -651,7 +995,15 @@ const monthly = models.flatMap((model) =>
     const baseline = parts.find((p) => p.arm === "off")!;
     const enabled = parts.find((p) => p.arm === "on")!;
     assert.ok(Math.abs(personal.gained + baseline.effective - personal.lost - enabled.effective) < 1e-6);
-    if (month === 1) {
+    if (adaptive) {
+      const signature = (arm: Arm) =>
+        armRows(arm)
+          .filter((r) => month === 1 || r.transferred)
+          .map((r) => [r.round, r.user, r.key, r.accepted, r.effective]);
+      assert.deepEqual(signature("on"), signature("immediate"));
+      for (const p of parts) assert.ok(p.offered <= 400 && !p.replacements && !p.weeklyDeferred);
+    }
+    if (month === 1 && !adaptive) {
       assert.equal(personal.replaced, 0);
       assert.equal(personal.delta.mean, 0);
     }
@@ -691,6 +1043,21 @@ const monthly = models.flatMap((model) =>
         ),
       }),
       vsPrevious: compare(armRows("previous"), armRows("on")),
+      ...(adaptive && {
+        accumulated: compare(armRows("immediate"), armRows("on")),
+        fixedOriginal: compare(armRows("previous"), armRows("fixedAfter")),
+        fixedCurrent: compare(armRows("fixedBefore"), armRows("on")),
+        purposeOnly: compare(armRows("fixedBefore"), armRows("purposeOnly")),
+        nextReview: compare(armRows("singlePass"), armRows("on")),
+      }),
+      ...(quality &&
+        !adaptive && {
+          rankOnly: compare(armRows("previous"), armRows("rankOnly")),
+          selective: compare(armRows("previous"), armRows("selective")),
+          selectivePersonal: compare(armRows("selectiveOff"), armRows("selective")),
+          noFill: compare(armRows("previous"), armRows("noFill")),
+          noFillPersonal: compare(armRows("noFillOff"), armRows("noFill")),
+        }),
       ...(quiet &&
         !funnel && {
           scope: compare(armRows("broad"), armRows("on")),
@@ -701,7 +1068,7 @@ const monthly = models.flatMap((model) =>
     };
   }),
 );
-const technical = samples.map(
+const technical = paired.map(
   (
     {
       attempts,
@@ -715,8 +1082,9 @@ const technical = samples.map(
       firstMonthEligible,
       initialCitedTwice,
     },
-    i,
+    index,
   ) => {
+    const i = index % months.length;
     const all = attempts.flat();
     const methods = all.filter((t) => t.key.startsWith("s"));
     const outcome = (items: Trial[]) =>
@@ -840,11 +1208,21 @@ async function isolatedWeekly(model: string, month: number) {
   return { model, month, parts };
 }
 const weeklyControl = quiet && !funnel ? await Promise.all(monthly.map((m) => isolatedWeekly(m.model, m.month))) : [];
-const report = { matched, technical, monthly, replayChecks, weeklyControl };
-await writeFile(directory + "summary.json", JSON.stringify(report, null, 2));
+const report = {
+  employee,
+  matched,
+  retention,
+  technical: technical.slice(0, months.length),
+  ...(recovery && { original: technical.slice(months.length) }),
+  monthly,
+  replayChecks,
+  weeklyControl,
+};
+const output = adaptive && !employee ? "relaxed-" : "";
+await writeFile(directory + output + "summary.json", JSON.stringify(report, null, 2));
 const columns = Array.from(new Set(rows.flatMap(Object.keys))) as (keyof Row)[];
 await writeFile(
-  directory + "rows.csv",
+  directory + output + "rows.csv",
   [columns.join(","), ...rows.map((r) => columns.map((k) => r[k] ?? "").join(","))].join("\n") + "\n",
 );
 console.log("Verified ballots", matched, "identical replays", replayChecks.length);

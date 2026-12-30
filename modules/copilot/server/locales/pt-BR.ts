@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "Antes de informar um número, repita as verificações de somente leitura para o escopo e o período atuais. Confira a fonte e a unidade de cada valor e cite a fonte. Explique divergências ou dados ausentes e indique que o valor não foi confirmado. Não reutilize números de respostas anteriores.",
   "copilot.notify.welcome": "{agent} agendou a primeira verificação",
   "copilot.notify.firstCheck":
     "Veja o horário da próxima verificação, o que o agente pode fazer e como pausar o trabalho em segundo plano.",
@@ -94,6 +96,7 @@ export default {
     "Não consegui verificar se a edição foi salva. Confira o trecho selecionado e tente novamente.",
   "copilot.output.reviewDraft":
     "A edição foi salva em um rascunho. O original não foi alterado. Compare as versões em “Alterações pendentes” antes de decidir.",
+  "copilot.output.preferenceUnderstood": "Entendi. Vou levar isso em conta nesta conversa.",
   "copilot.output.memoryNotSaved":
     "Isto não foi salvo na minha memória, então não vou seguir depois. Você pode adicionar em “Configurações”, na seção “Memória”.",
   "copilot.output.memoryOff":

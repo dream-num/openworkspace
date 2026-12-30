@@ -81,11 +81,17 @@ export function memoryTodos(): TodoRepository {
         )
         .map(copy);
     },
-    async listOpenWithDue(workspace, limit = 500) {
+    async listOpenWithDue(workspace, limit = 500, after, person) {
       return [...state.todos.values()]
         .filter(
-          (todo) => (!workspace || todo.workspace === workspace) && todo.state === "open" && todo.due !== undefined,
+          (todo) =>
+            (!workspace || todo.workspace === workspace) &&
+            todo.state === "open" &&
+            todo.due !== undefined &&
+            (!person || todo.owner === person || todo.assignedTo === person) &&
+            (!after || todo.workspace > after.workspace || (todo.workspace === after.workspace && todo.id > after.id)),
         )
+        .toSorted((a, b) => (a.workspace === b.workspace ? (a.id < b.id ? -1 : 1) : a.workspace < b.workspace ? -1 : 1))
         .slice(0, limit)
         .map(copy);
     },
