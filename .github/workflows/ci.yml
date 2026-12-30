@@ -595,7 +595,7 @@ jobs:
             sleep 1
           done
           curl -fsS "$WORKSPACE_COVERS_URL/health/ready"
-          pnpm test:e2e tests/covers.spec.ts tests/image-server.spec.ts tests/image-changes.spec.ts
+          pnpm test:e2e tests/covers.spec.ts tests/__tests__/image-server.spec.ts tests/__tests__/image-changes.spec.ts
       - name: Install media dependencies
         if: matrix.shard == 2 && matrix.profile == 'local'
         working-directory: services/media

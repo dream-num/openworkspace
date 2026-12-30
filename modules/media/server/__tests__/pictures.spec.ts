@@ -3,12 +3,12 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import { pictureCapabilities } from "./pictures.ts";
-import type { PicturesOptions } from "./pictures.ts";
+import { pictureCapabilities } from "../pictures.ts";
+import type { PicturesOptions } from "../pictures.ts";
 
 /*
  * What `media.image.create` does with the file it began when it cannot end, where a queue may have given the work to
- * another attempt meanwhile. The rest of it is tested over HTTP and MCP (apps/api/src/media-pictures.test.ts).
+ * another attempt meanwhile. The rest of it is tested over HTTP and MCP (apps/api/src/__tests__/media-pictures.spec.ts).
  */
 
 const be32 = (value: number) => [(value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255];
