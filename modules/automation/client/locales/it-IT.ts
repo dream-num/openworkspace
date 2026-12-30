@@ -1505,6 +1505,7 @@ export default {
   "flows.event.organization.department.moved": "Reparto spostato",
   "flows.event.organization.department.policy.changed": "Criteri del reparto modificati",
   "flows.event.organization.directory.attribute.changed": "Attributo della directory modificato",
+  "flows.event.organization.directory.changed": "Directory dell’organizzazione modificata",
   "flows.event.organization.directory.settings.changed": "Impostazioni della directory modificate",
   "flows.event.organization.group.created": "Gruppo creato",
   "flows.event.organization.group.directory.changed": "Directory dei gruppi modificata",

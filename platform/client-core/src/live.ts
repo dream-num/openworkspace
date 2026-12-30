@@ -1,5 +1,5 @@
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { useLayoutEffect, useEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useEffect, useRef, useState } from "react";
 import { session, sessionEnded, sessionScope, useSession } from "./account.ts";
 import type { LiveChannel } from "./live/channel.ts";
 
@@ -46,6 +46,40 @@ function channelFor(scope: string | undefined, workspace: string | undefined) {
 /** The page's one channel, opened when first listened to. */
 export function liveChannel() {
   return session().then((who) => channelFor(sessionScope(who), who?.principal?.workspace?.id));
+}
+
+/** Invalidate a visible snapshot at most once per frame, including the gap between reading and subscribing. */
+export function useLiveRevision(types: readonly string[], affects: (event: EventEnvelope) => boolean) {
+  const [revision, setRevision] = useState(0);
+  const frame = useRef<number>(undefined);
+  const refresh = useCallback(() => {
+    if (document.hidden || frame.current !== undefined) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined;
+      setRevision((value) => value + 1);
+    });
+  }, []);
+  useLiveEvents(
+    types,
+    (event) => {
+      if (affects(event)) refresh();
+    },
+    refresh,
+  );
+
+  const enabled = types.length > 0;
+  useEffect(() => {
+    if (!enabled) return;
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+      frame.current = undefined;
+    };
+  }, [enabled, refresh]);
+  return revision;
 }
 
 /**

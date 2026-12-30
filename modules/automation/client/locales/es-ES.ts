@@ -1506,6 +1506,7 @@ export default {
   "flows.event.organization.department.moved": "Departamento movido",
   "flows.event.organization.department.policy.changed": "Política del departamento modificada",
   "flows.event.organization.directory.attribute.changed": "Atributo del directorio modificado",
+  "flows.event.organization.directory.changed": "Se modificó el directorio de la organización",
   "flows.event.organization.directory.settings.changed": "Ajustes del directorio modificados",
   "flows.event.organization.group.created": "Grupo creado",
   "flows.event.organization.group.directory.changed": "Directorio de grupos modificado",

@@ -18,6 +18,7 @@ import type { MemberDisplayInfo, MemberDuties } from "@open-workspace/server-cor
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import { syncDepartmentGroups, syncLinkedChatSpaces } from "./departments.ts";
+import { notifyDirectory } from "./directory-changes.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberDepartureSnapshot, OrganizationRepository } from "./repository.ts";
 import { requireGroupHandover } from "./responsibilities.ts";
@@ -352,6 +353,7 @@ export function createDepartedMembers(options: DepartedMembersOptions) {
             { subject: target },
           );
 
+          await notifyDirectory(events, context, "members", "former");
           const [saved] = await store.memberSnapshots(context.workspace, [target]);
           return saved;
         });
@@ -477,6 +479,7 @@ export function createDepartedMembers(options: DepartedMembersOptions) {
             { subject: target },
           );
 
+          await notifyDirectory(events, context, "members", "former");
           return (await store.member(context.workspace, target))!;
         });
 
@@ -605,6 +608,7 @@ export function createDepartedMembers(options: DepartedMembersOptions) {
             { userId: target, erasedBy: context.actor.id, erasedAt: at },
             { subject: target },
           );
+          await notifyDirectory(events, context, "former");
           return current.departedAt;
         });
 

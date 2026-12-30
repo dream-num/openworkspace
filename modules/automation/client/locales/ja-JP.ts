@@ -1480,6 +1480,7 @@ export default {
   "flows.event.organization.department.moved": "部門が移動された",
   "flows.event.organization.department.policy.changed": "部門のポリシーが変更された",
   "flows.event.organization.directory.attribute.changed": "社員ディレクトリの属性が変更された",
+  "flows.event.organization.directory.changed": "組織のディレクトリが変更されました",
   "flows.event.organization.directory.settings.changed": "社員ディレクトリの設定が変更された",
   "flows.event.organization.group.created": "グループが作成された",
   "flows.event.organization.group.directory.changed": "グループディレクトリが変更された",

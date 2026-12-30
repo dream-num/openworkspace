@@ -9,11 +9,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { consumesSeat, isStarterTeamMember } from "@open-workspace/core/organization";
 import type { Member } from "@open-workspace/core/organization";
 import { phoneCodecs, publicNumber } from "@open-workspace/core/phone";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { PhoneAccess, ProviderHint, providers } from "./PhoneAccess";
 import { extensionErrors, PhoneExtensions, SetupProgress } from "./PhoneExtensions";
 import type { Assignment, SetupStep } from "./PhoneExtensions";
+import { useAdminMembers } from "./useAdminDirectory";
 import "./business-phone.css";
 
 type Provider = (typeof providers)[number];
@@ -215,8 +216,12 @@ export default function BusinessPhone({ network, children }: { network: boolean;
   const [step, setStep] = useState<SetupStep>(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const start = useRef<HTMLButtonElement>(null);
-  const [members, setMembers] = useState<Member[]>([]);
-  const [directory, setDirectory] = useState<"loading" | "failed" | "ready">("loading");
+  const people = useAdminMembers(Boolean(profile?.installed));
+  const directory = people.members ? "ready" : people.failure ? "failed" : "loading";
+  const members = useMemo(() => {
+    const employees = people.members?.filter((m) => consumesSeat(m.role, m.state)) ?? [];
+    return employees.sort((a, b) => Number(b.userId === profile?.self) - Number(a.userId === profile?.self));
+  }, [people.members, profile?.self]);
   const [draft, setDraft] = useState<Line>();
   const [stage, setStage] = useState(0);
   const [direction, setDirection] = useState({ incoming: true, outgoing: false });
@@ -242,25 +247,6 @@ export default function BusinessPhone({ network, children }: { network: boolean;
       mounted = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!profile?.installed || directory !== "loading") return;
-    let mounted = true;
-    void callCapability<Member[]>("organization.member.list").then(
-      (people) => {
-        if (!mounted) return;
-        const employees = people.filter((m) => consumesSeat(m.role, m.state));
-        setMembers(employees.sort((a, b) => Number(b.userId === profile.self) - Number(a.userId === profile.self)));
-        setDirectory("ready");
-      },
-      () => {
-        if (mounted) setDirectory("failed");
-      },
-    );
-    return () => {
-      mounted = false;
-    };
-  }, [profile?.installed, profile?.self, directory]);
 
   useEffect(() => {
     if (step) heading.current?.focus();
@@ -472,7 +458,7 @@ export default function BusinessPhone({ network, children }: { network: boolean;
         <p role="alert" className="ad-error">
           {t("admin.phone.rosterError")}
         </p>
-        <button className="ad-button" onClick={() => setDirectory("loading")}>
+        <button className="ad-button" onClick={people.reload}>
           {t("admin.phone.refresh")}
         </button>
       </div>

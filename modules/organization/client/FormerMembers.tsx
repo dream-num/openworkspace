@@ -9,6 +9,7 @@ import { workspaceRoles } from "@open-workspace/core/organization";
 import type { Member, WorkspaceRole } from "@open-workspace/core/organization";
 import { useId, useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { capability, Failure, FormDialog, useAnswer, useDate, useReader, useRefusal, useRoleName } from "./shared";
+import { useDirectoryRevision } from "./useDirectoryRevision";
 
 /*
  * Admin › Directory › Former members (OFF1):
@@ -226,13 +227,7 @@ function EraseDialog({
   );
 }
 
-export function FormerMembersPanel({
-  onRestored,
-  onCountChange,
-}: {
-  onRestored: () => void;
-  onCountChange?: (total: number) => void;
-}) {
+export function FormerMembersPanel({ onRestored }: { onRestored: () => void }) {
   const cellId = useId();
   const controlId = useId();
   const t = useT();
@@ -243,10 +238,8 @@ export function FormerMembersPanel({
   useLayoutEffect(() => {
     refusalRef.current = refusal;
   }, [refusal]);
-  const onCountChangeRef = useRef(onCountChange);
-  useLayoutEffect(() => {
-    onCountChangeRef.current = onCountChange;
-  }, [onCountChange]);
+  const revision = useDirectoryRevision("former");
+  const listRequest = useRef(0);
 
   const [query, setQuery] = useState("");
   const [list, setList] = useState<FormerMemberEntry[]>();
@@ -275,18 +268,19 @@ export function FormerMembersPanel({
   }, []);
 
   const loadList = useCallback(async (searchText: string) => {
+    const request = ++listRequest.current;
     setFailure("");
     try {
       const answer = await capability<FormerMembersResponse>("organization.member.former.list", {
         ...(searchText.trim() ? { query: searchText.trim() } : {}),
         limit: 200,
       });
+      if (request !== listRequest.current) return;
       setList(answer.members);
       setTotal(answer.total);
       setShowAvatar(answer.showAvatar);
-      if (!searchText.trim()) onCountChangeRef.current?.(answer.total);
     } catch (error: unknown) {
-      setFailure(refusalRef.current(error));
+      if (request === listRequest.current) setFailure(refusalRef.current(error));
     }
   }, []);
 
@@ -306,7 +300,7 @@ export function FormerMembersPanel({
       query ? 150 : 0,
     );
     return () => window.clearTimeout(timer);
-  }, [query, loadList]);
+  }, [query, loadList, revision]);
 
   const toggleShowAvatar = async (next: boolean) => {
     setPolicyBusy(true);

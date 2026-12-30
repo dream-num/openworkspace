@@ -55,6 +55,7 @@ import {
   useReader,
   useRefusal,
 } from "./shared";
+import { useDirectoryRevision } from "./useDirectoryRevision";
 
 /*
  * Directory › Departments (BP51 Step A; DEP-030): manages the organization's rooted department tree,
@@ -161,6 +162,8 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState<Map<string, boolean>>(() => new Map());
   const [roster, setRoster] = useState<{ id: string; members: DepartmentMember[] }>();
+  const revision = useDirectoryRevision("tree");
+  const treeRequest = useRef(0);
   const membersRequest = useRef(0);
   const allMembers = roster?.id === selectedId ? roster?.members : undefined;
   const deptMembers = useMemo(
@@ -220,6 +223,8 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const [spaceBusy, setSpaceBusy] = useState(false);
 
   const loadTree = useCallback(async () => {
+    const request = ++treeRequest.current;
+    const address = location.hash;
     const [deptRes, memberRes, assignRes] = await Promise.all([
       capability<{ departments: Department[] }>(departmentCapabilities.list.id, { includeArchived }),
       capability<Member[]>("organization.member.list", {}),
@@ -232,11 +237,20 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
         },
       ),
     ]);
+    if (request !== treeRequest.current) return;
     setDepartments(deptRes.departments);
     setMembers(memberRes);
     setRoleAssignments(assignRes.assignments ?? []);
     setLimitedAssignments(Boolean(assignRes.limited));
     setFailure("");
+    // The policy editor follows the route. Replace a vanished selection only if the reader stayed here.
+    if (address === location.hash && address.startsWith(unitsPath + "/")) {
+      const routed = departmentFromRoute(address.slice(unitsPath.length + 1));
+      if (routed && !deptRes.departments.some((entry) => entry.id === routed)) {
+        const next = deptRes.departments[0]?.id;
+        location.replace(next ? `${unitsPath}/${encodeURIComponent(next)}` : unitsPath);
+      }
+    }
     setSelectedId((current) => {
       if (current && deptRes.departments.some((entry) => entry.id === current)) return current;
       return deptRes.departments[0]?.id;
@@ -248,7 +262,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
       scheduleLoad(() => {
         loadTree().catch((error: unknown) => setFailure(refusalRef.current(error)));
       }),
-    [loadTree],
+    [loadTree, revision],
   );
 
   const loadMembers = useCallback(async () => {
@@ -278,7 +292,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
       scheduleLoad(() => {
         void loadMembers();
       }),
-    [loadMembers],
+    [loadMembers, revision],
   );
 
   const reloadAll = useCallback(async () => {

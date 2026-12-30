@@ -9,6 +9,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useStartPageOptions } from "./setting-choices";
+import { useAdminGroups } from "./useAdminDirectory";
 
 /*
  * Admin › Account › Start page (HP1; HOME-001 to HOME-004):
@@ -36,15 +37,10 @@ interface StartPageView {
   groupOverrides?: StartPageGroupOverride[];
 }
 
-interface GroupSummary {
-  id: string;
-  name: string;
-}
-
 export default function StartPageAdmin(_props: AdminPageProps) {
   const t = useT();
   const [view, setView] = useState<StartPageView>();
-  const [groups, setGroups] = useState<GroupSummary[]>([]);
+  const { answer: groups = [] } = useAdminGroups();
   const [orgTarget, setOrgTarget] = useState<string>("");
   const [newGroupId, setNewGroupId] = useState<string>("");
   const [newGroupTarget, setNewGroupTarget] = useState<string>("drive");
@@ -54,16 +50,12 @@ export default function StartPageAdmin(_props: AdminPageProps) {
 
   const load = useCallback(async () => {
     try {
-      const [policy, orgGroups] = await Promise.all([
-        callCapability<StartPageView>("workspace.startpage.get", {}),
-        callCapability<GroupSummary[]>("organization.group.list", {}).catch(() => [] as GroupSummary[]),
-      ]);
+      const policy = await callCapability<StartPageView>("workspace.startpage.get", {});
       setView(policy);
       setOrgTarget(
         policy.organizationDefault ||
           (policy.companyHomeAvailable && policy.startPage === "company" ? "company" : "drive"),
       );
-      setGroups(orgGroups);
       setFailure(undefined);
     } catch (refusal) {
       setFailure(

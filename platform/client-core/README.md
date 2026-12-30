@@ -21,7 +21,7 @@ Header panels and contextual actions that watch availability events also recheck
 - Contribution points: navigation, file menu, resource type, opener, context provider, side panel and the active page’s optional `PageSurface.assistantTool` and `PageSurface.assistantStarters` inside that panel
 - The shared people picker with its @ for any text input, the person card, and the notice after a mention, which every app uses instead of its own
 - The storage facade and the API client
-- The live channel in the page: `connectLive`, `liveChannel` and `useLiveEvents`
+- The live channel in the page: `connectLive`, `liveChannel`, `useLiveEvents` and `useLiveRevision` for snapshots that refresh together after live events or when a tab becomes visible
 - How the page treats text a person wrote: isolation, composition, lengths in graphemes, the order and search of names
 - The fonts behind the interface pack's own, per script, and the check that stylesheets name sides logically
 

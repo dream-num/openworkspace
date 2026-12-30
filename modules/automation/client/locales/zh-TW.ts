@@ -1440,6 +1440,7 @@ export default {
   "flows.event.organization.department.moved": "部門已移動",
   "flows.event.organization.department.policy.changed": "部門政策已變更",
   "flows.event.organization.directory.attribute.changed": "員工通訊錄屬性已變更",
+  "flows.event.organization.directory.changed": "機構目錄已變更",
   "flows.event.organization.directory.settings.changed": "員工通訊錄設定已變更",
   "flows.event.organization.group.created": "群組已建立",
   "flows.event.organization.group.directory.changed": "群組目錄已變更",

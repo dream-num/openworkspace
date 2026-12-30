@@ -16,6 +16,7 @@ import type {
 } from "@open-workspace/core/accounts";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { directoryChanged } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -482,7 +483,8 @@ test("issueActivationBatch enforces org membership & admin boundaries, stores on
   assert.equal("linkHash" in listed.activations[0], false);
 
   // Event carries metadata only (no code or link).
-  assert.equal(published.length, 1);
+  assert.equal(published.length, 2);
+  assert.deepEqual(published[1], { workspace: "org-a", type: directoryChanged.type, data: { lists: ["activation"] } });
   assert.equal(published[0].type, accountEvents.activationIssued.type);
   assert.deepEqual(published[0].data, {
     account: "u-emp",
