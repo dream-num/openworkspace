@@ -18,6 +18,7 @@ export function minutesDocumentTool(
   registry: CapabilityRegistry,
   tasks: Tasks,
   prepare: PrepareDocument,
+  shutdown: AbortSignal,
 ): Capability<MinutesDocumentRequest> {
   const { id } = minutesDocumentCommand;
   async function read(context: ExecutionContext, request: MinutesDocumentRequest, automatic = false) {
@@ -95,19 +96,22 @@ export function minutesDocumentTool(
       await read(context, request);
       return [];
     },
-    async run({ summary, expectedRevision }, context) {
+    async run({ summary, expectedRevision }, context, signal) {
+      const waiting = signal ? AbortSignal.any([signal, shutdown]) : shutdown;
+      waiting.throwIfAborted();
       const request = { summary, expectedRevision };
       await read(context, request);
       const existing = await files.find(callerOf(context), request);
       if (existing.created) return visible(context, existing.file);
       const parent = context.taskId && (await tasks.ownedTask(context.taskId, context, "write"));
       const automatic = !!parent && parent.kind === "minutes.summary.file" && parent.state === "running";
+      waiting.throwIfAborted();
       const task = await tasks.enqueue(
         id,
         { ...request, channel: context.channel, ...(automatic && { automatic: true }) },
         context,
       );
-      const ended = await waitForTask(tasks, task.id);
+      const ended = await waitForTask(tasks, task.id, waiting);
       if (ended.state === "failed")
         throw new WorkspaceError(
           errorCodes.find((code) => code === ended.error?.code) ?? "unavailable",

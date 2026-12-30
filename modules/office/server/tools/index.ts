@@ -1804,9 +1804,20 @@ export const office: ServerModule = {
         ? firstDayTools({ files: firstDay, registry, tasks, prepare, setup: () => services.find(SETUP), reopen })
         : [];
     const minutes = services.find(MINUTES_DOCUMENTS);
+    // Event deliveries can still be waiting for the Office queue when the worker hands back its leases.
+    const filing = new AbortController();
     const meetingDocuments =
       minutes && registry && tasks
-        ? [minutesDocumentTool(minutes, () => services.find(MEETING_MINUTES_SOURCE), registry, tasks, prepare)]
+        ? [
+            minutesDocumentTool(
+              minutes,
+              () => services.find(MEETING_MINUTES_SOURCE),
+              registry,
+              tasks,
+              prepare,
+              filing.signal,
+            ),
+          ]
         : [];
     const preferences = configuration ? mentionPreferences(configuration) : [];
     const branding = brandingCapabilities({ configuration, events });
@@ -1890,6 +1901,7 @@ export const office: ServerModule = {
         ...snapshots,
       ],
       close: async () => {
+        filing.abort();
         if (staleTimer) clearInterval(staleTimer);
         if (coverSweep) clearInterval(coverSweep);
       },
