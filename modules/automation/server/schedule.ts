@@ -506,6 +506,19 @@ export function startSchedules(options: ScheduleOptions) {
         expired = false;
       }
       const runsPerDay = await options.runsPerDay(context.workspace);
+      // An interval or cron timer has its own next occurrence. A completion-relative
+      // timer needs the run's end hook. Keep the per-step check in either case.
+      let suppress: "expired" | "dependency" | undefined =
+        expired && schedule.expired === "cancel" ? "expired" : undefined;
+      if (
+        !suppress &&
+        following &&
+        flow.enabledBy &&
+        (flow.enabledBy.kind ?? "person") === "person" &&
+        flow.enabledBy.id === context.actor.id &&
+        (await runner.dependencyBlocked?.(context, flow.id)?.catch(() => false))
+      )
+        suppress = "dependency";
       return repository.atomically(async (store) => {
         const latest = await store.documentFlow(context.workspace, input.flow, "update");
         if (!waiting(latest)) return { skipped: "The flow no longer waits for this occurrence." };
@@ -520,7 +533,7 @@ export function startSchedules(options: ScheduleOptions) {
             ...(schedule.cron === undefined ? { name: input.at } : {}),
           },
           runsPerDay,
-          expired && schedule.expired === "cancel" ? "expired" : undefined,
+          suppress === "dependency" && latest.enabledBy?.id !== flow.enabledBy?.id ? undefined : suppress,
         );
         const { next: _next, task: _task, ...rest } = latest.schedule;
         await wait(store, {

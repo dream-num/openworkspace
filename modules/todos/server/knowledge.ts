@@ -34,7 +34,7 @@ export function buildTaskAnchor(todo: Pick<TodoView, "id" | "list">): TaskAnchor
 export function todoKnowledge(
   registry: CapabilityRegistry,
   repository: TodoRepository,
-  service: Pick<TodoService, "readableTodo" | "indexRevisions">,
+  service: Pick<TodoService, "readableTodo" | "indexRevisions" | "isOverdue">,
   enabled: (workspace: string) => Promise<boolean>,
   authorization?: Authorization,
 ): IndexedSource {
@@ -110,6 +110,32 @@ export function todoKnowledge(
     private: true,
     original,
     projectionVersion: "graph-1",
+    async personalPriorities(context) {
+      if (context.actor.kind !== "person" || !(await enabled(context.workspace))) return;
+      const result: { id: string; updatedAt: string }[] = [];
+      let after: Pick<TodoRecord, "workspace" | "id"> | undefined;
+      const size = 100;
+      for (;;) {
+        const batch = await repository.listOpenWithDue(context.workspace, size, after, context.actor.id);
+        const ids = batch.filter((task) => service.isOverdue(context, task)).map((task) => task.id);
+        if (ids.length) {
+          // The storage predicate is only a hint. Recheck grants, list membership and current deadlines together.
+          const rows = await productRead<{ items: TodoView[] }>(registry, context, "todos.item.list", { ids });
+          if (!rows) return;
+          for (const task of rows.items) {
+            if (
+              task.state === "open" &&
+              task.overdue &&
+              (task.owner.id === context.actor.id || task.assignedTo?.id === context.actor.id)
+            ) {
+              result.push({ id: task.id, updatedAt: task.updatedAt });
+            }
+          }
+        }
+        if (batch.length < size) return result;
+        after = batch[batch.length - 1];
+      }
+    },
     events: [
       ...Object.values(todoEvents)
         .map((event) => event.type)

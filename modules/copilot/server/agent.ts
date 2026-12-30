@@ -126,6 +126,8 @@ export interface AgentTask {
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
   lookup?: Lookup;
+  /** Fixed checks on an approved method before a separate, explicitly requested source lookup. */
+  beforeLookup?: { names: string[]; nextReads: NonNullable<AgentTask["starter"]>["nextReads"] };
   /** The caller asked to stop when the file does not allow edits. */
   stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */

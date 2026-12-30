@@ -4,8 +4,18 @@ import { test } from "node:test";
 import type { LearningProposalRecord } from "../../platform/core/src/process-ops.ts";
 import { handover } from "./team-handover.mts";
 import { applicationTrials } from "./team-quarter-apply.mts";
-import { approvedUses } from "./team-quarter-flows.mts";
-import { directory, funnel, months, people, quiet, scenario, time } from "./team-quarter-scenarios.mts";
+import { approvedUses, prepareTemplates } from "./team-quarter-flows.mts";
+import {
+  adaptive,
+  directory,
+  funnel,
+  months,
+  people,
+  quiet,
+  recovery,
+  scenario,
+  time,
+} from "./team-quarter-scenarios.mts";
 import { teamWorkspace } from "./team-workspace.mts";
 
 type Run = { mode: string; state: string; at: number; actor?: { id: string } };
@@ -132,11 +142,13 @@ test(
       );
       observations++;
     }
+    const followUps: (() => Promise<void>)[] = [];
     for (const month of proof ? [proof] : months) {
       const approvalTest = approvedUses(t, workspace);
       const scenarios = people.map((i) => scenario(i, month));
       const templates: string[] = [];
       const checks = applicationTrials(t, workspace, scenarios, rooms, memoryReplay);
+      if (adaptive && mixed && month < 3) followUps.push(() => checks.run((3 - month) * 30 + 30, true));
       const receipts: { user: number; round: number; approved: boolean }[] = [];
       for (let date = 1; date <= (extended ? 57 : proof ? 36 : 30); date++) {
         if (proof && ![1, 2, 4, 6, 8, 10, 12, 14, 15, 16, 18, 20, 22, 23, 24, 28, 29, 36, 43, 50, 57].includes(date))
@@ -149,59 +161,7 @@ test(
             if (month > 1 && s.department !== scenario(s.user, proof ? 1 : month - 1).department)
               await roster.assign(s.user, s.department);
           }
-          if (!followUp || mixed)
-            for (const d of roster.departments.keys()) {
-              const s = scenarios.find((x) => x.department === d)!;
-              const step = (id: string, ...people: number[]) => ({
-                kind: "step",
-                id,
-                label: id,
-                mode: people.length > 1 ? "all" : "any_one",
-                target: { kind: "users", userIds: people.map((i) => names[i]) },
-              });
-              const conditions = [
-                { kind: "leaf", field: "cost", op: "gt", value: s.threshold },
-                { kind: "leaf", field: "risk", op: "eq", value: "high" },
-              ];
-              const offset = 10 * ((d + 1) % 5);
-              const { id } = await call("approvals.template.create", {
-                name: s.policy,
-                publish: true,
-                scopeDepartmentId: roster.departments[d].id,
-                formSchema: {
-                  fields: [
-                    { id: "cost", type: "number", label: "Total", required: true },
-                    { id: "risk", type: "single_select", label: "Risk", required: true, options: ["normal", "high"] },
-                  ],
-                  amountFieldId: "cost",
-                },
-                chainSpec: {
-                  nodes: [
-                    step("lead", offset + 6),
-                    {
-                      kind: "branch",
-                      id: "riskCheck",
-                      branches: [
-                        {
-                          id: "both",
-                          label: "Escalate",
-                          when: { kind: "and", conditions },
-                          steps: [step("joint", offset + 8, offset + 9), step("director", offset + 4)],
-                        },
-                        {
-                          id: "one",
-                          label: "Check",
-                          when: { kind: "or", conditions },
-                          steps: [step("pair", offset + 8, offset + 9)],
-                        },
-                      ],
-                      defaultSteps: [],
-                    },
-                  ],
-                },
-              });
-              templates.push(id);
-            }
+          if (!followUp || mixed) templates.push(...(await prepareTemplates(workspace, scenarios, roster.departments)));
         }
         const week = [1, 8, 15, 22].indexOf(date);
         if (!memoryReplay && week >= 0) {
@@ -333,7 +293,10 @@ test(
               await checks.prepare(s, proposals, memory, (topic?.count ?? 0) >= 3);
               if (!mixed) continue;
             }
-            if (quiet && proof && s.rotating) {
+            if (recovery && proof && s.rotating) {
+              assert.equal(weekly, undefined);
+              assert.ok(companion);
+            } else if (quiet && proof && s.rotating) {
               assert.ok(weekly?.draftPayload.timeUndetermined);
               const decision = "models.learning.proposals.decide";
               const invalid = await api.capability(decision, { id: weekly.id, decision: "enable" }, person);
@@ -427,6 +390,7 @@ test(
               .catch(() => console.log("Late", month, due, pending.size));
           }
         }
+        if (adaptive && mixed && date === 30) await checks.revisions();
         console.log(
           "Day",
           month,
@@ -466,5 +430,6 @@ test(
       );
       console.log("Completed", month, trials.filter((t) => t.live.length > 0).length);
     }
+    for (const probe of followUps) await probe();
   },
 );

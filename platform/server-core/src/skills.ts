@@ -78,6 +78,8 @@ export interface Skills {
   >;
   /** Personal methods that cannot be promoted independently of the owner's lifecycle or private sources. */
   contributionHolds?(workspace: string, owner: string): Promise<Set<string>>;
+  /** Whether this exact change is the caller's verified automatic repair of a learned skill. */
+  repairedRevision?(context: ExecutionContext, id: string, original: number, current: number): Promise<boolean>;
   /**
    * The skills among `ids` that the context's person has turned on and the organization lets them use, read now, in
    * the order given; each other one is refused with why. Nothing is applied that the person could not turn on.

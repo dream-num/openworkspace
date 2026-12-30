@@ -9,7 +9,7 @@ import { administers } from "@open-workspace/core/organization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents, EditorSnapshots } from "@open-workspace/server-core/documents";
-import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
+import type { LearningCapturePort, LearningGovernancePort, MethodStatus } from "@open-workspace/server-core/learning";
 import {
   appliedRequest,
   assetValue,
@@ -28,6 +28,13 @@ import type { AiFeedbackStore } from "./feedback-repository.ts";
 import type { CopilotRepository, StoredWork } from "./repository.ts";
 
 type Kind = "knowledge" | "memory" | "skill" | "flow";
+export interface SkillSelection {
+  prompt: string;
+  given: readonly string[];
+  attachments: ReadonlySet<string>;
+  matches: Set<string>;
+  recorded: Map<string, NonNullable<MethodStatus["learnedSkill"]>>;
+}
 export interface AssetRef {
   kind: Kind;
   id: string;
@@ -255,12 +262,7 @@ export function createAssets(options: {
     };
   }
 
-  async function blocked(
-    context: ExecutionContext,
-    kind: Kind,
-    ids: string[],
-    selection?: { prompt: string; given: readonly string[]; attachments: ReadonlySet<string>; matches: Set<string> },
-  ) {
+  async function blocked(context: ExecutionContext, kind: Kind, ids: string[], selection?: SkillSelection) {
     if (!ids.length) return new Set<string>();
     const work = await repository.work(context.workspace, context.actor.id);
     const personal = work?.assetLinks ?? [];
@@ -269,6 +271,16 @@ export function createAssets(options: {
       kind === "skill" || kind === "flow" ? await options.learning?.methodStatus?.(context, ids) : undefined;
     const stale = new Set(ids.filter((id) => statuses?.get(id)?.issue));
     if (selection && kind === "skill") {
+      const repairs = new Map(work?.learning?.repairs?.map((r) => [r.id, r]));
+      for (const [id, status] of statuses ?? []) {
+        if (status.issue || status.origin !== "recorded" || !status.learnedSkill?.subject) continue;
+        const repair = repairs.get(id);
+        const method = status.learnedSkill;
+        selection.recorded.set(
+          id,
+          repair?.original === method.revision ? { ...method, revision: repair.revision } : method,
+        );
+      }
       const groups = new Map<string, Set<string>>();
       for (const { target, source, observed } of personal) {
         if (!observed || target.kind !== kind || !ids.includes(target.id)) continue;
@@ -390,18 +402,22 @@ export function createAssets(options: {
     observations: Observation[],
     terms: AssetTerm[],
     values: Map<string, AssetValue>,
+    reader: ExecutionContext = context,
   ) {
     const flows = [...checked.assets.values()].filter(
       (item) => item.kind === "flow" && item.mine && !checked.blocked.has(key(item)),
     );
     const activity = new Map<string, ReturnType<typeof flowActivity> & { idleDraft: boolean }>();
-    if (!flows.length) return activity;
+    if (!flows.length || reader.workspace !== context.workspace || reader.actor.id !== context.actor.id)
+      return activity;
+    // A scheduled wake is not itself a flow step. Use the prepared agent
+    // for capability reads and keep private receipts on the owner context.
     async function query<T>(id: string, input: object) {
       const def = registry.definitions().find((entry) => entry.id === id);
       if (!def || def.kind !== "query" || def.effect !== "none") return;
-      if (context.actor.agent && (await registry.agentDecision(context, def)).decision !== "allowed") return;
-      if ((await registry.check(id, input, context)).refusal) return;
-      return (await registry.execute(id, input, context).catch(() => undefined)) as T | undefined;
+      if (reader.actor.agent && (await registry.agentDecision(reader, def)).decision !== "allowed") return;
+      if ((await registry.check(id, input, reader)).refusal) return;
+      return (await registry.execute(id, input, reader).catch(() => undefined)) as T | undefined;
     }
     type Run = {
       id: string;
@@ -531,13 +547,14 @@ export function createAssets(options: {
     refs: AssetRef[],
     includeTerms: boolean,
     since?: number,
+    reader?: ExecutionContext,
   ) {
     const uses = await history(context);
     // Resolve only observed assets or existing links during a scheduled review.
     const observed = since === undefined ? (uses?.filter((o) => o.kind !== "knowledge").map(refOf) ?? []) : [];
     const checked = await inspect(context, links, terms, [...refs, ...observed], includeTerms);
     const values = new Map<string, AssetValue>();
-    const activity = uses ? await flowUses(context, checked, uses, terms, values) : undefined;
+    const activity = uses ? await flowUses(context, checked, uses, terms, values, reader) : undefined;
     if (uses) {
       for (const [id, asset] of checked.assets) {
         if (checked.blocked.has(id) || (!asset.mine && asset.kind !== "knowledge")) continue;
@@ -889,13 +906,45 @@ export function createAssets(options: {
     };
   }
 
-  async function revalidate(context: ExecutionContext, work: StoredWork, change: Change) {
+  async function revalidate(
+    context: ExecutionContext,
+    work: StoredWork,
+    change: Change,
+    acting: ExecutionContext,
+    repair: (id: string, revision: number, checks: string[]) => Promise<boolean>,
+  ) {
     const shared = await sharedPolicies(context.workspace);
     const personal = work.assetLinks ?? [];
     const terms = work.assetTerms ?? [];
     const methods = (await options.learning?.methodRefs?.(context)) ?? [];
-    const assessment = await assess(context, [...personal, ...shared], terms, methods, false);
-    const { blocked, assets, actions, activity, at } = assessment;
+    const assessment = await assess(context, [...personal, ...shared], terms, methods, false, undefined, acting);
+    const { blocked, assets, activity, at } = assessment;
+    // Update once, never loop over new revisions or relax a source hold.
+    // A denied or conflicting edit leaves the normal review path intact.
+    const actions: typeof assessment.actions = [];
+    let budget = 3;
+    for (const entry of assessment.actions) {
+      const [key, value] = entry;
+      const asset = assets.get(key);
+      const original = asset && assessment.statuses?.get(asset.id)?.learnedSkill;
+      if (
+        asset?.kind === "skill" &&
+        asset.mine &&
+        original &&
+        asset.revision === String(original.revision) &&
+        !blocked.has(key) &&
+        value.action === "update" &&
+        (value.correctionDays ?? 0) >= 2 &&
+        !value.failed &&
+        !value.negativeFeedback &&
+        !assessment.links.some((link) => link.target.id === asset.id) &&
+        budget > 0
+      ) {
+        budget--;
+        if (await repair(asset.id, original.revision, original.checks).catch(() => false)) continue;
+      }
+      actions.push(entry);
+    }
     // Reuse the owner's authorized daily assessment. Never replay another
     // person's capabilities under an administrator or retain a run id here.
     let assetUsage: StoredWork["assetUsage"];
@@ -916,7 +965,22 @@ export function createAssets(options: {
         };
       }
     }
-    if (!blocked.size && !actions.length && !work.assetValidation && !assetUsage && !work.assetUsage) return;
+    // The proposal owner can compare business purpose. No title, run
+    // history, other person's identifiers or decision text crosses here.
+    const idleSchedules = [...(activity ?? [])]
+      .flatMap(([id, item]) => {
+        const status = assessment.statuses?.get(id);
+        return status &&
+          !status.issue &&
+          !status.approvalRoute &&
+          item.idleDraft &&
+          item.acceptedAt >= at - evidenceWindow
+          ? [id]
+          : [];
+      })
+      .slice(0, 200);
+    if (!blocked.size && !actions.length && !work.assetValidation && !assetUsage && !work.assetUsage)
+      return { idleSchedules };
     // Repeat only on a changed reason, not on every successful execution.
     const affected = [...personal, ...shared].filter((link) => blocked.has(key(link.target)));
     const status = digest([
@@ -925,7 +989,8 @@ export function createAssets(options: {
       actions.map(([id, value]) => [id, assets.get(id)?.revision, value.action]),
     ]);
     const count = blocked.size + actions.length;
-    if (status === work.assetValidation?.status && !assetUsage && !work.assetUsage) return;
+    if (status === work.assetValidation?.status && !assetUsage && !work.assetUsage)
+      return { alert: count > 0 ? status : undefined, idleSchedules };
     let alert = false;
     await change(context.workspace, context.actor.id, (current) => {
       alert = false;
@@ -935,10 +1000,10 @@ export function createAssets(options: {
         digest(current.assetTerms) !== digest(work.assetTerms)
       )
         return;
-      alert = count > 0 && current.assetValidation?.status !== status;
+      alert = count > 0;
       return { ...current, assetUsage, assetValidation: { status, count } };
     });
-    if (alert) return status;
+    return { alert: alert ? status : undefined, idleSchedules };
   }
 
   // Reuse the review path. It resolves current revisions and permissions,
@@ -985,7 +1050,25 @@ export function createAssets(options: {
     return held;
   }
 
-  return { list, review, blocked, reconsider, revalidate, contributionHolds, methodSource, methodResults };
+  async function repairedRevision(context: ExecutionContext, id: string, original: number, current: number) {
+    if (current <= original || context.delegation || context.actor.kind !== "person") return false;
+    const work = await repository.work(context.workspace, context.actor.id);
+    const receipt = work?.learning?.repairs?.find((repair) => repair.id === id);
+    return receipt?.original === original && receipt.revision === current;
+  }
+
+  return {
+    list,
+    review,
+    blocked,
+    reconsider,
+    revalidate,
+    contributionHolds,
+    repairedRevision,
+    methodSource,
+    methodResults,
+    suggestedSkillIds: options.learning?.suggestedSkillIds,
+  };
 }
 
 export type Assets = ReturnType<typeof createAssets>;

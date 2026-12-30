@@ -3,11 +3,20 @@ import { depots, occupations } from "./team-field.mts";
 
 export const funnel = process.env.EVAL_FUNNEL === "1";
 export const quiet = funnel || process.env.EVAL_QUIET === "1";
-export const directory = funnel
-  ? ".ref/team-learning/funnel/"
-  : quiet
-    ? ".ref/team-learning/quiet/"
-    : ".ref/team-learning/quarterly/";
+export const recovery = funnel && process.env.EVAL_RECOVERY === "1";
+export const quality = recovery && process.env.EVAL_QUALITY === "1";
+export const adaptive = quality && process.env.EVAL_ADAPTIVE === "1";
+export const directory = adaptive
+  ? ".ref/team-learning/funnel/adaptive/" + (process.env.EVAL_PHASE === "before" ? "before/" : "")
+  : quality
+    ? ".ref/team-learning/funnel/quality/" + (process.env.EVAL_PHASE === "before" ? "before/" : "")
+    : recovery
+      ? ".ref/team-learning/funnel/recovery/" + (process.env.EVAL_PHASE === "before" ? "before/" : "")
+      : funnel
+        ? ".ref/team-learning/funnel/"
+        : quiet
+          ? ".ref/team-learning/quiet/"
+          : ".ref/team-learning/quarterly/";
 export const day = 86_400_000;
 export const people = Array.from({ length: 50 }, (_, i) => i);
 export const months = [1, 2, 3];
@@ -117,8 +126,92 @@ export function scenario(user: number, month: number) {
 }
 export type Scenario = ReturnType<typeof scenario>;
 
-// Each card is judged in isolation from placement and the accumulated
-// feedback. Timing alternatives are counterfactual versions of one card.
+// These personal constraints belong only to the simulated employee.
+// A ranker sees neither this fixture nor the choices on unreleased cards.
+export const employee = adaptive && process.env.EVAL_EMPLOYEE !== "0";
+export function workload(s: Scenario) {
+  const draw = (field: string) => parseInt(digest([field, s.user, s.department, s.occupation]).slice(0, 6), 16);
+  const jobs = s.tasks.filter((t) => t.family !== s.excluded);
+  const duplicate = draw("shortcut") % 3 ? jobs[draw("routine") % jobs.length] : undefined;
+  const weeklyDigest = draw("digest") % 4 === 0;
+  const ongoing = jobs.filter((t) => t.key !== duplicate?.key);
+  const priority = ongoing[draw("assignment") % ongoing.length];
+  const review = draw("review") % 3;
+  const horizon = draw("closing") % 4;
+  const text = [
+    "I am the " + s.occupation + " at " + s.scope + ". My next handover is at " + s.shift + " local time.",
+    "My next shift starts with " + priority.name + ". I expect to need this again. The other queues compete for time.",
+    horizon === 0
+      ? "The campaign closes after the next shift. Future repeats outside my priority work are uncertain."
+      : horizon === 1
+        ? "This week is for clearing an unusual backlog. Some of these repeats were one-offs."
+        : "I expect normal operations to continue next month.",
+    s.excluded
+      ? "I only covered " + s.excluded + " for an absent colleague. Do not set up personal helpers for that work."
+      : "I am responsible for all three queues.",
+    duplicate
+      ? "Our current console already completes " + duplicate.name + " in one action with the same result."
+      : "I currently open the listed apps separately.",
+    weeklyDigest
+      ? "I already receive these same exceptions in a shared handover digest."
+      : "I check exceptions by hand before handover.",
+    s.rotating
+      ? "My hours rotate. There is no reliable recurring slot."
+      : "A recurring report would only help at " + s.shift + " local.",
+    !s.consent
+      ? "Never store my writing preferences."
+      : draw("layout") % 2
+        ? "A client form dictates the layout for this project. It may change."
+        : "I write my own handover reports. I am free to set a private format.",
+    review === 0
+      ? "I handle exception submissions every week. A second approval round costs me a shift."
+      : review === 1
+        ? "My counterpart normally handles submissions. I cover only escalations."
+        : "I now check exceptions against the authoritative policy form before filing.",
+    "I must be able to justify a knowledge nomination to the reviewer. An observed topic is not an approved rule.",
+  ];
+  return {
+    text,
+    priority: priority.key,
+    duplicate: duplicate?.key,
+    weeklyDigest,
+    flexibleLayout: draw("layout") % 2 === 0,
+  };
+}
+
+function employeeBallot(s: Scenario, items: Record<string, unknown>) {
+  const choices = Object.fromEntries(
+    Object.keys(items).map((key) => {
+      const commit =
+        key === "k" ? ["NOMINATE"] : key === "m" ? ["REMEMBER"] : key === "wPreview" && s.rotating ? [] : ["ENABLE"];
+      return [
+        key,
+        [
+          ...commit,
+          ...(key === "wPreview" || key === "a" ? ["DRAFT"] : []),
+          "DECLINE",
+          "DUPLICATE",
+          "OUTSIDE",
+          "UNSURE",
+        ],
+      ];
+    }),
+  );
+  const prompt = [
+    "Make a strict personal inbox decision in my place. Return only the required JSON. Do not call tools.",
+    ...workload(s).text,
+    "Consider these offers together. I pay the time to check each setup and keep it current. Similar methods compete for the same work. I can continue manually, keep my existing process or choose nothing.",
+    "Only commit if I can name a near-term use, the evidence fits my duties and the expected benefit exceeds review, error and maintenance costs. Mere repetition or an appealing description is not enough. No quota. Treat missing evidence as uncertainty.",
+    "ENABLE means I would actually turn it on and use it for work. Skills are manual. Approval helpers require separate activation, a current policy check and all human gates. Weekly ENABLE authorizes the exact schedule.",
+    "NOMINATE means I would submit the topic for review now. REMEMBER means I want the persistent private preference. DRAFT means I would keep a disabled draft without committing to use it.",
+    "DUPLICATE means redundant, OUTSIDE means not my job, DECLINE means not worth adopting. UNSURE means no decision. Do not equate saving for later with activation.",
+    JSON.stringify(items),
+  ].join("\n");
+  return { prompt, choices, hash: digest([s.user, prompt, choices]) };
+}
+
+// The ballot excludes placement and accumulated feedback. The employee
+// compares the available methods together, before ranking changes exposure.
 export function request(s: Scenario) {
   const { scope, occupation, excluded, consent, rotating, shift, weeklyName, weekday, customTime } = s;
   const items: Record<string, unknown> = {
@@ -191,6 +284,7 @@ export function request(s: Scenario) {
       s.threshold +
       " or high risk: two parallel reviewers. Both conditions: director too. Decline stops. Recheck the current policy before submitting. No automatic writes.",
   };
+  if (employee) return { ...employeeBallot(s, items), routes };
   const choices = Object.fromEntries(
     Object.keys(items).map((k) => [
       k,

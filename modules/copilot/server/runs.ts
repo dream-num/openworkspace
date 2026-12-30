@@ -121,7 +121,16 @@ import {
   reviewFocus,
   reviewRevision,
 } from "./admin-review.ts";
-import type { AgentHooks, AgentProvider, AgentRun, AgentTool, GateAnswer, ReadSkill, ReportFormat } from "./agent.ts";
+import type {
+  AgentHooks,
+  AgentProvider,
+  AgentRun,
+  AgentTask,
+  AgentTool,
+  GateAnswer,
+  ReadSkill,
+  ReportFormat,
+} from "./agent.ts";
 import {
   attachmentReadCapability,
   enrichRunAttachments,
@@ -176,7 +185,7 @@ import {
   webSearch,
 } from "./connections.ts";
 import type { OutsideTool } from "./connections.ts";
-import { savedSlideChange, slideOverview, wholeResult } from "./context-pages.ts";
+import { methodBudget, methodPreview, savedSlideChange, slideOverview, wholeResult } from "./context-pages.ts";
 import type { Contexts } from "./context.ts";
 import { personalAgentSession, privateChatPrefix, requirePrivateChat } from "./conversation.ts";
 import { DATA_NODE_CALLS, dataNodeTools, nodeReadback, requestedRow, requestsSum } from "./data-nodes.ts";
@@ -192,7 +201,7 @@ import { documentPurpose, operation, purposeScope } from "./document-purpose.ts"
 import { contradictedSources } from "./document-relations.ts";
 import { flowProposal, savedFlow } from "./flow-proposal.ts";
 import { dayOf } from "./hours.ts";
-import { literalPreference, reportLayout, reportRequest } from "./learning-review.ts";
+import { literalPreference, preferenceDeclaration, reportLayout, reportRequest } from "./learning-review.ts";
 import {
   appRead,
   approvalAuthoring,
@@ -200,6 +209,7 @@ import {
   currentItem,
   eventTimes,
   lookupIntent,
+  methodBeforeLookup,
   lookupRows,
   lookupSession,
   matchesProposal,
@@ -844,6 +854,7 @@ interface Live {
   remembers?: true;
   /** What its person asked to have kept, which the answer may not claim before a save succeeded. */
   memoryAsked?: MemoryRequest;
+  preferenceOnly?: true;
   /** Organization settings visible to the administrator in a setup conversation. */
   setup?: SetupSettings;
   identityVersion?: number;
@@ -855,6 +866,8 @@ interface Live {
   officeSaves?: Map<string, DocumentSave>;
   skillRevision?: number;
   observedTools?: string[];
+  methodReads?: readonly string[];
+  methodSubject?: string;
   reportUses?: { id: string; revision: number; heading?: string; format?: ReportFormat }[];
   officeReads?: Map<string, { id: string; revision?: number; text?: string }>;
   passageEdit?: string;
@@ -1577,7 +1590,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         : undefined;
     const own = (id: string) =>
       id === MEMORY_SAVE
-        ? live.remembers === true && !declinesMemory(live.record.prompt)
+        ? live.remembers === true && !live.preferenceOnly && !declinesMemory(live.record.prompt)
         : id === DEVICE_ASK || id === DEVICE_ANSWER || id === DEVICE_STOP
           ? Boolean(live.handsOver)
           : (id === "copilot.skill.create" || id === "copilot.gem.create") && drafts?.has(id);
@@ -2912,7 +2925,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             if (readback) return { text: readback, isError: false, readback };
           }
           // Keep a page being edited together, within the same material budget used by the provider.
-          const inlineBudget = wholeResult(toolName(entry.id)) ? materialBudget : pageBudget;
+          const method = live.methodReads?.includes(entry.id) ? live.methodReads : undefined;
+          const inlineBudget = method
+            ? methodBudget(method.length)
+            : wholeResult(toolName(entry.id))
+              ? materialBudget
+              : pageBudget;
           if (
             live.contextSources &&
             records &&
@@ -2922,6 +2940,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             // Compute checks on typed cells before paging. The provider still requires every page.
             if (entry.id === "office.sheet.read") live.sourceLookup?.observeSheet(material);
             live.contextSources[source] = async () => records;
+            if (method) {
+              const preview = methodPreview(records, live.record.prompt, inlineBudget, live.methodSubject);
+              return {
+                text: JSON.stringify({ source, read: READ_CONTEXT, count: records.length, ...preview }),
+                isError: false,
+              };
+            }
             const page = await readPage(live.contextSources, { source });
             if (publicRecords && as && page.next !== undefined) {
               // Retain the server-owned records, never a cursor supplied by the model or a connector.
@@ -3804,6 +3829,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         live.modelCalls = (live.modelCalls ?? 0) + 1;
       },
       async before({ id, tool, input }, _signal) {
+        // A transfer or edit can race an earlier read. Never run the
+        // remaining checks using the old skill's authorization.
+        if (live.methodReads?.includes(tool.capability)) {
+          const skill = live.record.skills?.[0]?.id;
+          const current = skill && (await options.skills?.forRun(live.base, "", [skill]));
+          if (!current || current.used[0]?.id !== skill || current.revision !== live.skillRevision)
+            return decide(id, { allow: false, outcome: "refused", reason: sourceUnavailable });
+        }
         if (
           !allowedEffect(live, tool.effect, tool.capability) ||
           (live.proposal && tool.effect === "write" && !matchesProposal(input, live.proposal))
@@ -3901,6 +3934,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           // A model may claim success before a tool has even been validated. Publish the receipt at finish.
           if (
             live.memoryAsked ||
+            live.preferenceOnly ||
             live.skillFlows?.length ||
             live.record.steps.some((step) => step.capability === "automation.flow.run")
           )
@@ -4047,6 +4081,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     const { record } = live;
     const sources = answerSources(record);
     // A provider may return a draft even after a tool signalled incomplete evidence.
+    if (live.methodReads && result.state === "done" && !live.stopping) {
+      const completed = record.steps.filter((step) => step.outcome === "done");
+      if (!live.methodReads.every((id, index) => completed[index]?.capability === id))
+        result = { state: "failed", answer: "", error: sourceUnavailable };
+    }
     if (live.incompleteRead && result.state !== "cancelled" && !live.stopping) {
       result = {
         state: "failed",
@@ -4122,6 +4161,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           result.answer = (await copilotMessages(live.base))("copilot.output.reviewDraft");
         }
       }
+      // A statement of preference is useful evidence, not permission to
+      // save a durable rule or a reason to interrupt with a write prompt.
+      if (live.preferenceOnly && result.state === "done" && claimsMemory(result.answer))
+        result.answer = (await copilotMessages(live.base))("copilot.output.preferenceUnderstood");
       // Nor is anything remembered before the save succeeded.
       if (
         live.memoryAsked &&
@@ -4138,7 +4181,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         );
       }
       if (
-        (live.memoryAsked || live.passageEdit || live.sheetEdit || live.skillFlows?.length || calls.length) &&
+        (live.memoryAsked ||
+          live.preferenceOnly ||
+          live.passageEdit ||
+          live.sheetEdit ||
+          live.skillFlows?.length ||
+          calls.length) &&
         result.answer
       )
         emit(live, { type: "text.done", message: randomUUID(), text: result.answer });
@@ -4884,6 +4932,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 skillPrompt,
                 input.skills ?? [],
                 turnAttachments?.attachments.map((file) => file.id),
+                signal,
               )
               .catch(() => undefined),
       ]);
@@ -5133,6 +5182,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         (live.conversation || mention)
       ) {
         live.memoryAsked = memoryRequest(prompt);
+        if (!live.memoryAsked && live.conversation && !resolved && !turnAttachments && preferenceDeclaration(prompt))
+          live.preferenceOnly = true;
         if (live.conversation && !meeting && (await options.agents?.remembers?.(context))) live.remembers = true;
       }
       if (
@@ -5592,9 +5643,18 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !chosen.applied[0].flows?.length
             ? chosen.applied[0]
             : undefined;
-        const references = fit ? capabilitiesNamed(fit.instructions) : [];
-        const fitTool =
-          references.length === 1 && tools.find((tool) => tool.capability === references[0] && tool.effect === "none");
+        const references = fit ? (chosen?.verifiedReads ?? capabilitiesNamed(fit.instructions)) : [];
+        // Keep every check in a recorded method together. Intersect the
+        // reviewed sequence with this turn's authorized read tools twice,
+        // including after read-only and context filtering.
+        const reads = references.flatMap((id) => {
+          const read = tools.find((tool) => tool.capability === id && tool.effect === "none");
+          return read ? [read] : [];
+        });
+        const complete =
+          (references.length === 1 || !!chosen?.verifiedReads) &&
+          references.length <= CONVERSATION_TOOLS - 2 &&
+          reads.length === references.length;
         const ordinary =
           searchable &&
           live.conversation &&
@@ -5608,7 +5668,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !previewList &&
           !discard &&
           !storedAttachments?.length &&
-          (fitTool || (!chosen?.used.length && !chosen?.applied.length)) &&
+          (complete || (!chosen?.used.length && !chosen?.applied.length)) &&
           !input.docAction &&
           !input.mailAction &&
           !live.mailReview?.hasPrevious &&
@@ -5619,7 +5679,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           ?.steps.flatMap((step) => (step.outcome === "done" && step.calendarRange ? [step.calendarRange] : []));
         const calendarFollowUp = priorRanges?.length === 1;
         const read = (text: string) =>
-          lookupIntent(text, prior, calendarFollowUp, relatedSubject, timing.time?.mentions.some(pendingTime));
+          lookupIntent(
+            text,
+            prior,
+            calendarFollowUp,
+            relatedSubject,
+            timing.time?.mentions.some(pendingTime),
+            fit && complete ? chosen?.verifiedSubject : undefined,
+          );
         // A rule for later often reads like a question ("when someone...") and asks for nothing to be looked up now. What
         // stands beside it is read as ever, and a message that asks for reads alone allows no more because of a rule in it.
         const beside = ordinary && live.memoryAsked ? besidesMemory(prompt) : prompt;
@@ -5859,13 +5926,21 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               skillsBlock([{ ...chosen.applied[0], flows: undefined }], context.actor.name)
             : "";
         const matched =
-          fit && fitTool && ordinary && !live.memoryAsked && !intent?.tutorial && tools.includes(fitTool)
+          fit &&
+          complete &&
+          ordinary &&
+          !live.memoryAsked &&
+          !intent?.tutorial &&
+          reads.every((tool) => tools.includes(tool))
             ? skillsBlock([fit], context.actor.name)
             : "";
         const shortSkill = dispatchBlock || matched;
         const inlineSkill = shortSkill && textCost(shortSkill) <= pageBudget ? shortSkill : "";
-        if (matched && initialTools && fitTool) {
-          initialTools = [...new Set([fitTool.name, ...initialTools])].slice(0, CONVERSATION_TOOLS - 2);
+        if (matched && initialTools) {
+          initialTools = [...new Set([...reads.map((tool) => tool.name), ...initialTools])].slice(
+            0,
+            CONVERSATION_TOOLS - 2,
+          );
         }
         const readSkills = new Map<string, ReadSkill>();
         const pages =
@@ -6085,8 +6160,23 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               )
             : undefined;
         live.sourceLookup = evidence;
+        const prerequisites = !!(
+          evidence &&
+          matched &&
+          intent &&
+          !resolved &&
+          !starter &&
+          !directRead &&
+          !calendarFollowUp &&
+          !reviewedAddress &&
+          !projectContext &&
+          !live.shared &&
+          chosen?.verifiedReads &&
+          methodBeforeLookup(intent, prompt, chosen.verifiedReads) &&
+          reads.every((tool) => tools.includes(tool) && !evidence.has(tool.name))
+        );
         if (evidence && !intent?.publicSources) {
-          tools = tools.filter((t) => evidence.has(t.name));
+          tools = tools.filter((t) => evidence.has(t.name) || (prerequisites && reads.includes(t)));
           initialTools = [];
         }
         if (evidence && intent?.publicSources) {
@@ -6559,9 +6649,56 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             live.reportUses.push({ id: note.id, revision: note.updatedAt, [field]: layout[field] });
           }
         }
+        // An accepted plain read sequence can supply its own initial calls.
+        // Keep scoped lookups, parameterized operations and explicit source
+        // requests on their existing evidence paths. No inferred arguments.
+        let method: AgentTask["starter"];
+        if (
+          (skillRead || prerequisites) &&
+          live.readOnly &&
+          chosen?.verifiedReads &&
+          !starter &&
+          !directRead &&
+          (!evidence || prerequisites) &&
+          !calendarFollowUp &&
+          !reviewedAddress &&
+          !projectContext &&
+          !live.shared &&
+          reads.length <= 6 &&
+          new Set(references).size === reads.length &&
+          reads.every((tool) => !tool.request && tool.name === toolName(tool.capability) && tools.includes(tool))
+        ) {
+          const admissible = await Promise.all(
+            reads.map(async (tool) => {
+              const policy = await registry.agentDecision(actingContext, { id: tool.capability, effect: tool.effect });
+              if (policy.decision === "ask" || policy.decision === "forbidden") return false;
+              return !(await registry.check(tool.capability, {}, actingContext)).refusal;
+            }),
+          );
+          if (admissible.every(Boolean)) {
+            live.methodReads = chosen.verifiedReads;
+            live.methodSubject = chosen.verifiedSubject;
+            let index = 0;
+            method = {
+              nextReads() {
+                if (
+                  index &&
+                  (record.steps[index - 1]?.capability !== reads[index - 1].capability ||
+                    record.steps[index - 1]?.outcome !== "done")
+                )
+                  throw new WorkspaceError("precondition_failed", sourceUnavailable);
+                return index < reads.length ? [{ name: reads[index++].name, input: {} }] : [];
+              },
+            };
+          }
+        }
         live.agent = selectedProvider.start(
           {
             lookup: evidence,
+            ...(method &&
+              (prerequisites
+                ? { beforeLookup: { names: reads.map((tool) => tool.name), nextReads: method.nextReads } }
+                : { starter: method })),
             ...(starter
               ? { starter: starter.prepare(tools) }
               : intent?.tutorial && { starter: { nextReads: () => [] } }),
@@ -7095,7 +7232,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         !shared &&
         !input.roleSkill &&
         !context.flowStep
-          ? await options.skills?.forRun(context, input.prompt)
+          ? await options.skills?.forRun(context, input.prompt, [], [], signal)
           : undefined;
       // What changed is given to the model and not kept: the run keeps the task's first line. What was said in a
       // shared place is not kept with the run at all.

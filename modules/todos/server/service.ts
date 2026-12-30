@@ -14,6 +14,7 @@ import { spaceIdOfTodoList, spaceTodoListId } from "@open-workspace/core/space-t
 import type { TodoListSubject } from "@open-workspace/core/space-todos";
 import { localOccurrences, parseRecurrence } from "@open-workspace/intl/recurrence";
 import {
+  addDays,
   addLocal,
   dateOf,
   daysBetween,
@@ -168,6 +169,7 @@ const listLevelOf = (role: Role | undefined): ListAccess | undefined =>
 export interface TodoService {
   capabilities: Capability[];
   readableTodo(context: ExecutionContext, id: string): Promise<TodoRecord>;
+  isOverdue(context: ExecutionContext, task: TodoRecord): boolean;
   indexRevisions(context: ExecutionContext, ids: string[]): Promise<Map<string, string | undefined>>;
   meetingTodos: ReturnType<typeof meetingTodos>;
   /** A Chat space's shared task board and commitment proposals (CA4, AGH-230 to AGH-234). */
@@ -2416,6 +2418,7 @@ export function todoService(options: {
 
   return {
     capabilities,
+    isOverdue: (context, task) => overdue(task, zoneOf(undefined, context)),
     async readableTodo(context: ExecutionContext, id: string) {
       return (await reach(context, id)).record;
     },
@@ -2636,13 +2639,23 @@ export function todoService(options: {
     },
     async sweepDueAttention(workspace) {
       if (!notifications) return { checked: 0, notified: 0 };
-      const openWithDue = await repository.listOpenWithDue(workspace, 500);
+      let after: Pick<TodoRecord, "workspace" | "id"> | undefined;
+      let checked = 0;
       let notified = 0;
-      for (const record of openWithDue) {
-        const ctx = automationContext(record.workspace);
-        if (await notifyDueAttention(ctx, undefined, record)) notified += 1;
+      const size = 500;
+      // A distant date cannot be due in any owner's time zone. Avoid a localization read per future item.
+      const tomorrow = addDays(time.today("UTC"), 1);
+      for (;;) {
+        const batch = await repository.listOpenWithDue(workspace, size, after);
+        for (const record of batch) {
+          if (!record.due || record.due.date > tomorrow) continue;
+          const ctx = automationContext(record.workspace);
+          if (await notifyDueAttention(ctx, undefined, record)) notified += 1;
+        }
+        checked += batch.length;
+        if (batch.length < size) return { checked, notified };
+        after = batch[batch.length - 1];
       }
-      return { checked: openWithDue.length, notified };
     },
     async resolveResourceLinks(context, items) {
       const restrictedOf = (item: ResourceLinkResolveItem): ResolvedCard => ({

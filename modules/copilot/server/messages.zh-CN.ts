@@ -1,4 +1,6 @@
 export default {
+  "copilot.skill.verifyFigures":
+    "报告数字前，按当前范围和期间重新执行所列的只读检查，逐项核对来源和单位并注明依据。结果冲突或缺少数值时，说明差异并将该项标为待核实，不沿用上次答案中的数字。",
   "copilot.notify.learning.assets": "有资料已变更或到期，查看受影响的工作",
   "copilot.starter.tasks": "待办",
   "copilot.starter.calendar": "日程",
@@ -75,6 +77,7 @@ export default {
   "copilot.source.forecast": "目前只能评估风险，实际结果尚未确定，需确认最新安排。",
   "copilot.source.delta": "按当前预测相差 {delta}。",
   "copilot.source.unverified": "未能从选定资料中核实结论，请查看下方原文。",
+  "copilot.output.preferenceUnderstood": "明白了，这次对话里我会按你的偏好处理。",
   "copilot.output.memoryNotSaved": "这条内容没有保存到我的记忆中，我之后不会据此行事。你可以在“设置”的“记忆”中添加。",
   "copilot.output.memoryOff":
     "我的记忆功能已关闭，这条内容没有保存，我之后不会据此行事。如果组织允许，你可以在“设置”的“记忆”中开启。",
