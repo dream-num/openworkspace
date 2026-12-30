@@ -95,7 +95,6 @@
   "chat.file.shared": "مشترَك",
   "chat.file.unavailable": "ملف لا يمكنك فتحه",
   "chat.goToMessage": "الانتقال إلى الرسالة",
-  "chat.historyChoice.last": "آخر الرسائل",
   "chat.invitedCount": "{count, plural, zero {لم تتم دعوة أحد} one {تمت دعوة شخص واحد} two {تمت دعوة شخصين} few {تمت دعوة # أشخاص} many {تمت دعوة # شخصًا} other {تمت دعوة # شخص}}",
   "chat.latest": "الانتقال إلى أحدث رسالة",
   "chat.link.messageGone": "أُزيلت الرسالة التي يؤدي إليها هذا الرابط، أو لم يعد بإمكانك قراءتها.",

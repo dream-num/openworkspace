@@ -569,11 +569,15 @@ impl Render for Saving {
                 name.clone(),
                 div()
                     .relative()
-                    .child(input(&self.name, cx).aria_label(name))
+                    .child(ows_ui::parts::validated_input(
+                        &self.name,
+                        input(&self.name, cx).aria_label(name),
+                        is_repeated.then(|| label("duplicate", cx)),
+                        cx,
+                    ))
                     .named("view-name"),
                 cx,
             ))
-            .children(is_repeated.then(|| problem(label("duplicate", cx), cx)))
             .child(field(label("visibility", cx), choice, cx))
             .child(
                 Checkbox::new("view-first")

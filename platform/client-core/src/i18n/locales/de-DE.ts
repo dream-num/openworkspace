@@ -2143,6 +2143,8 @@ export default {
   "workspace.picker.close": "Schließen",
   "workspace.search.query": "Text in Ihren Quellen suchen",
   "workspace.search.run": "Suchen",
+  "workspace.validation.integerMinimum": "Geben Sie eine ganze Zahl ab {min} ein.",
+  "workspace.validation.integerRange": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
   "workspace.search": "Suchen",
   "workspace.search.scope": "Suchen in",
   "workspace.search.workspace": "Mein Arbeitsbereich",

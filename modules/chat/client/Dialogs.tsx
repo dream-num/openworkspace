@@ -21,6 +21,8 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
+import { Radio } from "@open-workspace/client-core/ui/Radio";
+import { inIntegerRange, IntegerField } from "@open-workspace/client-core/ui/TextField";
 import type { FileAccessCheck } from "@open-workspace/core/file-sending";
 import type { Recipient } from "@open-workspace/core/recipient";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -94,12 +96,14 @@ export function PeopleField({
   exclude = [],
   label,
   allowExternal = true,
+  focus = true,
 }: {
   chosen: ChatPerson[];
   onChange: (people: ChatPerson[]) => void;
   exclude?: string[];
   label: string;
   allowExternal?: boolean;
+  focus?: boolean;
 }) {
   const t = useT();
   const listId = useId();
@@ -206,7 +210,7 @@ export function PeopleField({
         {chosen.map((person) => (
           <span key={person.id} className="ch-chip person">
             <Avatar embedded={false} person={person} size={20} />
-            {person.name}
+            <span className="ch-people-name">{person.name}</span>
             {person.external && <External />}
             <button
               type="button"
@@ -224,7 +228,7 @@ export function PeopleField({
           placeholder={label}
           value={query}
           autoComplete="off"
-          ref={focusOnMount}
+          ref={focus ? focusOnMount : undefined}
           aria-expanded={visible}
           aria-controls={visible ? listId : undefined}
           aria-autocomplete="list"
@@ -260,6 +264,26 @@ export function PeopleField({
           />
         </PeoplePopup>
       )}
+    </div>
+  );
+}
+
+function PeopleActions({
+  onClose,
+  disabled,
+  children,
+}: {
+  onClose: () => void;
+  disabled: boolean;
+  children: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <div className="dialog-actions">
+      <Button onClick={onClose}>{t("chat.cancel")}</Button>
+      <Button type="submit" variant="filled" disabled={disabled}>
+        {children}
+      </Button>
     </div>
   );
 }
@@ -306,7 +330,7 @@ export function NewConversationDialog({
     }
   }
   return (
-    <Dialog title={t("chat.startConversation")} onClose={onClose}>
+    <Dialog title={t("chat.startConversation")} onClose={onClose} className="ch-people-dialog">
       <form onSubmit={start}>
         <PeopleField
           chosen={people}
@@ -321,14 +345,9 @@ export function NewConversationDialog({
             {error}
           </p>
         )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={busy || !people.length}>
-            {t("chat.start")}
-          </button>
-        </div>
+        <PeopleActions onClose={onClose} disabled={busy || !people.length}>
+          {t("chat.start")}
+        </PeopleActions>
       </form>
     </Dialog>
   );
@@ -431,7 +450,7 @@ export function NewSpaceDialog({
     }
   }
   return (
-    <Dialog title={t("chat.createSpace")} onClose={onClose}>
+    <Dialog title={t("chat.createSpace")} onClose={onClose} className="ch-people-dialog">
       <form onSubmit={make}>
         <label className="ch-label">
           {t("chat.spaceName")}
@@ -452,6 +471,7 @@ export function NewSpaceDialog({
           onChange={setPeople}
           exclude={[me]}
           allowExternal={externalSpacesAllowed && allowsGuests}
+          focus={false}
           label={t("chat.addPeopleField")}
         />
         <label aria-labelledby={`${controlId}-guests-label`} htmlFor={`${controlId}-guests`} className="ch-check">
@@ -493,14 +513,9 @@ export function NewSpaceDialog({
             {error}
           </p>
         )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={busy || !name.trim()}>
-            {t("chat.create")}
-          </button>
-        </div>
+        <PeopleActions onClose={onClose} disabled={busy || !name.trim()}>
+          {t("chat.create")}
+        </PeopleActions>
       </form>
     </Dialog>
   );
@@ -522,17 +537,24 @@ export function AddPeopleDialog({
   const [people, setPeople] = useState<ChatPerson[]>([]);
   const guests = people.some((person) => person.external);
   const policy = guests ? conversation.history.guest : conversation.history.member;
-  const [mode, setMode] = useState<HistoryMode>(policy.mode);
-  const [count, setCount] = useState(policy.count);
+  const limitId = useId();
+  // Keep the two grants independent, even when both policies offer the same choices.
+  const memberChoice = useState<{ mode: HistoryMode; count: string }>();
+  const guestChoice = useState<{ mode: HistoryMode; count: string }>();
+  const [selection, setSelection] = guests ? guestChoice : memberChoice;
+  const mode = selection && policy.offers.includes(selection.mode) ? selection.mode : policy.mode;
+  const count = selection?.count ?? String(policy.count);
+  const validCount = mode !== "last" || inIntegerRange(count, 1, policy.maxCount);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (mode !== policy.mode && !policy.offers.includes(mode)) setMode(policy.mode);
   const blocked = guests && !conversation.may.addGuests.allowed ? conversation.may.addGuests : undefined;
   async function add(event: FormEvent) {
     event.preventDefault();
+    if (busy || !people.length || blocked || !validCount) return;
     setBusy(true);
+    setError("");
     try {
-      const history: HistoryGrant = mode === "last" ? { mode, count } : { mode };
+      const history: HistoryGrant = mode === "last" ? { mode, count: Number(count) } : { mode };
       await chatApi.addMembers(
         conversation.id,
         people.map((person) => person.id),
@@ -545,7 +567,7 @@ export function AddPeopleDialog({
     }
   }
   return (
-    <Dialog title={t("chat.addPeople")} onClose={onClose}>
+    <Dialog title={t("chat.addPeople")} onClose={onClose} className="ch-people-dialog">
       <form onSubmit={add}>
         <PeopleField
           chosen={people}
@@ -561,35 +583,42 @@ export function AddPeopleDialog({
           </p>
         )}
         {conversation.lastActivityAt > conversation.createdAt && (
-          <fieldset className="ch-history">
+          <fieldset className="ch-choices ch-history" disabled={busy}>
             <legend>{t("chat.historyQuestion")}</legend>
-            {(["none", "last", "all"] as const)
-              .filter((choice) => policy.offers.includes(choice))
-              .map((choice) => (
-                <label key={choice} className="ch-radio">
-                  <input type="radio" name="history" checked={mode === choice} onChange={() => setMode(choice)} />
-                  {choice === "last" ? (
-                    <span>
-                      {t("chat.historyLastBefore")}
-                      <input
-                        type="number"
-                        aria-label={t("chat.historyCount")}
-                        min={1}
-                        max={policy.maxCount}
-                        value={count}
-                        onChange={(event) => setCount(Number(event.target.value))}
-                      />
-                      {t("chat.historyLastAfter")}
-                    </span>
-                  ) : (
-                    <span>{t(`chat.historyChoice.${choice}`)}</span>
+            {policy.offers.map((choice) => {
+              const showCount = choice === "last" && mode === choice;
+              const label = t(`chat.historyChoice.${choice}`);
+              return (
+                <div className="ch-history-row" key={choice}>
+                  <Radio
+                    name="history"
+                    value={choice}
+                    aria-label={label}
+                    checked={mode === choice}
+                    disabled={policy.locked}
+                    onChange={() => setSelection({ mode: choice, count })}
+                    label={
+                      <>
+                        {label}
+                        {showCount && <small id={limitId}>{t("chat.historyMax", { count: policy.maxCount })}</small>}
+                      </>
+                    }
+                  />
+                  {showCount && (
+                    <IntegerField
+                      aria-label={t("chat.historyCount")}
+                      aria-describedby={limitId}
+                      min={1}
+                      max={policy.maxCount}
+                      required
+                      value={count}
+                      onChange={(event) => setSelection({ mode, count: event.target.value })}
+                    />
                   )}
-                </label>
-              ))}
+                </div>
+              );
+            })}
             {policy.locked && <p className="ch-note">{t("chat.historyLocked")}</p>}
-            {policy.offers.includes("last") && (
-              <p className="ch-note">{t("chat.historyMax", { count: policy.maxCount })}</p>
-            )}
           </fieldset>
         )}
         {error && (
@@ -597,14 +626,9 @@ export function AddPeopleDialog({
             {error}
           </p>
         )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={busy || !people.length || Boolean(blocked)}>
-            {t("chat.addButton")}
-          </button>
-        </div>
+        <PeopleActions onClose={onClose} disabled={busy || !people.length || Boolean(blocked) || !validCount}>
+          {t("chat.addButton")}
+        </PeopleActions>
       </form>
     </Dialog>
   );
@@ -1138,6 +1162,80 @@ export function formatEphemeralDuration(seconds: number, t: ReturnType<typeof us
   return t("chat.ephemeral.unitSeconds", { count: safe });
 }
 
+function TimerField({
+  label,
+  min,
+  max,
+  value,
+  onChange,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const t = useT();
+  const id = useId();
+  const seconds = Number(value);
+  const valid = inIntegerRange(value, min, max);
+  return (
+    <div className="ch-timer-field">
+      <div>
+        <label htmlFor={id}>{label}</label>
+        <small id={id + "-range"} className="ch-note">
+          {t("chat.ephemeral.rangeHint", {
+            min: formatEphemeralDuration(min, t),
+            max: formatEphemeralDuration(max, t),
+            current: valid ? formatEphemeralDuration(seconds, t) : "—",
+          })}
+        </small>
+      </div>
+      <IntegerField
+        id={id}
+        errorSide="top"
+        aria-describedby={id + "-range"}
+        min={min}
+        max={max}
+        required
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function useTimers(policy: EphemeralPolicy, initial?: ConversationView["ephemeral"]) {
+  const t = useT();
+  const [read, setRead] = useState(String(initial?.readSeconds ?? policy.defaultReadSeconds));
+  const [unread, setUnread] = useState(String(initial?.unreadSeconds ?? policy.defaultUnreadSeconds));
+  return {
+    valid:
+      inIntegerRange(read, policy.minReadSeconds, policy.maxReadSeconds) &&
+      inIntegerRange(unread, policy.minUnreadSeconds, policy.maxUnreadSeconds),
+    readSeconds: Number(read),
+    unreadSeconds: Number(unread),
+    fields: (
+      <div className="ch-timers">
+        <TimerField
+          label={t("chat.ephemeral.readTimerLabel")}
+          min={policy.minReadSeconds}
+          max={policy.maxReadSeconds}
+          value={read}
+          onChange={setRead}
+        />
+        <TimerField
+          label={t("chat.ephemeral.unreadLifetimeLabel")}
+          min={policy.minUnreadSeconds}
+          max={policy.maxUnreadSeconds}
+          value={unread}
+          onChange={setUnread}
+        />
+      </div>
+    ),
+  };
+}
+
 /** Starts a distinct 1:1 ephemeral plain-text conversation alongside any ordinary DM (CHAT-158). */
 export function NewEphemeralDialog({
   me,
@@ -1154,8 +1252,7 @@ export function NewEphemeralDialog({
 }) {
   const t = useT();
   const [people, setPeople] = useState<ChatPerson[]>(() => (initialPerson ? [initialPerson] : []));
-  const [readSeconds, setReadSeconds] = useState(policy.defaultReadSeconds);
-  const [unreadSeconds, setUnreadSeconds] = useState(policy.defaultUnreadSeconds);
+  const timers = useTimers(policy);
   const [allowExternal, setAllowExternal] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1171,15 +1268,15 @@ export function NewEphemeralDialog({
   async function start(event: FormEvent) {
     event.preventDefault();
     const target = people[0];
-    if (!target) return;
+    if (!target || !timers.valid || busy) return;
     setBusy(true);
     setError("");
     try {
       onMade(
         await chatApi.createEphemeral({
           person: target.id,
-          readSeconds: Math.round(Number(readSeconds)),
-          unreadSeconds: Math.round(Number(unreadSeconds)),
+          readSeconds: timers.readSeconds,
+          unreadSeconds: timers.unreadSeconds,
         }),
       );
     } catch (failure) {
@@ -1188,7 +1285,7 @@ export function NewEphemeralDialog({
     }
   }
   return (
-    <Dialog title={t("chat.ephemeral.dialogTitle")} onClose={onClose}>
+    <Dialog title={t("chat.ephemeral.dialogTitle")} onClose={onClose} className="ch-people-dialog">
       <form onSubmit={start}>
         <p className="ch-note">{t("chat.ephemeral.dialogLead")}</p>
         <PeopleField
@@ -1198,44 +1295,7 @@ export function NewEphemeralDialog({
           allowExternal={allowExternal}
           label={t("chat.ephemeral.personLabel")}
         />
-        <label className="ch-label">
-          {t("chat.ephemeral.readTimerLabel")}
-          <input
-            type="number"
-            min={policy.minReadSeconds}
-            max={policy.maxReadSeconds}
-            step={1}
-            value={readSeconds}
-            onChange={(event) => setReadSeconds(Number(event.target.value))}
-            required
-          />
-          <small className="ch-note">
-            {t("chat.ephemeral.rangeHint", {
-              min: formatEphemeralDuration(policy.minReadSeconds, t),
-              max: formatEphemeralDuration(policy.maxReadSeconds, t),
-              current: formatEphemeralDuration(readSeconds, t),
-            })}
-          </small>
-        </label>
-        <label className="ch-label">
-          {t("chat.ephemeral.unreadLifetimeLabel")}
-          <input
-            type="number"
-            min={policy.minUnreadSeconds}
-            max={policy.maxUnreadSeconds}
-            step={1}
-            value={unreadSeconds}
-            onChange={(event) => setUnreadSeconds(Number(event.target.value))}
-            required
-          />
-          <small className="ch-note">
-            {t("chat.ephemeral.rangeHint", {
-              min: formatEphemeralDuration(policy.minUnreadSeconds, t),
-              max: formatEphemeralDuration(policy.maxUnreadSeconds, t),
-              current: formatEphemeralDuration(unreadSeconds, t),
-            })}
-          </small>
-        </label>
+        {timers.fields}
         <p className="ch-note">
           {t("chat.ephemeral.bannerEndRights")} {t("chat.ephemeral.bannerLimits")}
         </p>
@@ -1244,14 +1304,9 @@ export function NewEphemeralDialog({
             {error}
           </p>
         )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={busy || people.length !== 1}>
-            {t("chat.start")}
-          </button>
-        </div>
+        <PeopleActions onClose={onClose} disabled={busy || people.length !== 1 || !timers.valid}>
+          {t("chat.start")}
+        </PeopleActions>
       </form>
     </Dialog>
   );
@@ -1270,22 +1325,16 @@ export function EphemeralTimerDialog({
   onSaved: (updated: ConversationView) => void;
 }) {
   const t = useT();
-  const [readSeconds, setReadSeconds] = useState(conversation.ephemeral?.readSeconds ?? policy.defaultReadSeconds);
-  const [unreadSeconds, setUnreadSeconds] = useState(
-    conversation.ephemeral?.unreadSeconds ?? policy.defaultUnreadSeconds,
-  );
+  const timers = useTimers(policy, conversation.ephemeral);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (!timers.valid || busy) return;
     setBusy(true);
     setError("");
     try {
-      const updated = await chatApi.setEphemeralTimer(
-        conversation.id,
-        Math.round(Number(readSeconds)),
-        Math.round(Number(unreadSeconds)),
-      );
+      const updated = await chatApi.setEphemeralTimer(conversation.id, timers.readSeconds, timers.unreadSeconds);
       onSaved(updated);
       onClose();
     } catch (failure) {
@@ -1294,60 +1343,18 @@ export function EphemeralTimerDialog({
     }
   }
   return (
-    <Dialog title={t("chat.ephemeral.timersTitle")} onClose={onClose}>
+    <Dialog title={t("chat.ephemeral.timersTitle")} onClose={onClose} className="ch-people-dialog">
       <form onSubmit={save}>
         <p className="ch-note">{t("chat.ephemeral.timersNote")}</p>
-        <label className="ch-label">
-          {t("chat.ephemeral.readTimerLabel")}
-          <input
-            type="number"
-            min={policy.minReadSeconds}
-            max={policy.maxReadSeconds}
-            step={1}
-            value={readSeconds}
-            onChange={(event) => setReadSeconds(Number(event.target.value))}
-            required
-          />
-          <small className="ch-note">
-            {t("chat.ephemeral.rangeHint", {
-              min: formatEphemeralDuration(policy.minReadSeconds, t),
-              max: formatEphemeralDuration(policy.maxReadSeconds, t),
-              current: formatEphemeralDuration(readSeconds, t),
-            })}
-          </small>
-        </label>
-        <label className="ch-label">
-          {t("chat.ephemeral.unreadLifetimeLabel")}
-          <input
-            type="number"
-            min={policy.minUnreadSeconds}
-            max={policy.maxUnreadSeconds}
-            step={1}
-            value={unreadSeconds}
-            onChange={(event) => setUnreadSeconds(Number(event.target.value))}
-            required
-          />
-          <small className="ch-note">
-            {t("chat.ephemeral.rangeHint", {
-              min: formatEphemeralDuration(policy.minUnreadSeconds, t),
-              max: formatEphemeralDuration(policy.maxUnreadSeconds, t),
-              current: formatEphemeralDuration(unreadSeconds, t),
-            })}
-          </small>
-        </label>
+        {timers.fields}
         {error && (
           <p className="ch-error" role="alert">
             {error}
           </p>
         )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={busy}>
-            {t("chat.save")}
-          </button>
-        </div>
+        <PeopleActions onClose={onClose} disabled={busy || !timers.valid}>
+          {t("chat.save")}
+        </PeopleActions>
       </form>
     </Dialog>
   );

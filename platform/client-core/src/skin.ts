@@ -430,6 +430,9 @@ export const skinClasses: readonly string[] = [
   "ow-fb-title-wrap",
   "ow-fb-tool",
   "ow-fb-tools",
+  "ow-field-error-bubble",
+  "ow-field-error-layer",
+  "ow-field-error-portal",
   "ow-file-notif",
   "ow-file-notif-actions",
   "ow-file-notif-footer",
@@ -1077,6 +1080,7 @@ export const skinClasses: readonly string[] = [
 export const skinAttributes: readonly string[] = [
   "data-active",
   "data-after",
+  "data-anchor-hidden",
   "data-app",
   "data-axis",
   "data-before",

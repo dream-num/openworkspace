@@ -6,7 +6,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Check, ChevronRight, Link as LinkIcon, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import type { ProjectMilestone, ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
 import { calendarDays } from "@open-workspace/intl/time";
@@ -97,38 +97,18 @@ function TaskSelect({
   label: string;
 }) {
   const t = useT();
-  const [query, setQuery] = useState("");
-  const available = Array.from(tasks).filter(([, row]) =>
-    row.title?.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  const options = useMemo(
+    () => [
+      { value: "", label: t("projects.plan.select") + " · " + tasks.size },
+      ...Array.from(tasks, ([id, row]) => ({ value: id, label: row.title ?? id })),
+    ],
+    [tasks, t],
   );
-  const options = available.slice(0, 50);
-  if (value && !options.some(([id]) => id === value) && tasks.has(value)) options.unshift([value, tasks.get(value)!]);
   return (
-    <label>
-      {label}
-      {tasks.size > 50 && (
-        <input
-          type="search"
-          aria-label={label + " · " + t("projects.plan.find")}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            choose("");
-          }}
-          placeholder={t("projects.plan.find")}
-        />
-      )}
-      <SelectControl required value={value} aria-label={label} onChange={(event) => choose(event.target.value)}>
-        <option value="">
-          {t("projects.plan.select")} · {available.length}
-        </option>
-        {options.map(([id, row]) => (
-          <option key={id} value={id}>
-            {row.title}
-          </option>
-        ))}
-      </SelectControl>
-    </label>
+    <div className="pp-task-choice pt-native">
+      <span>{label}</span>
+      <SearchableSelect label={label} options={options} value={value} onChange={choose} />
+    </div>
   );
 }
 

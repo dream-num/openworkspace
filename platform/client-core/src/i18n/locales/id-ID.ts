@@ -2130,6 +2130,8 @@ export default {
   "workspace.picker.close": "Tutup",
   "workspace.search.query": "Cari teks di sumber Anda",
   "workspace.search.run": "Cari",
+  "workspace.validation.integerMinimum": "Masukkan bilangan bulat minimal {min}.",
+  "workspace.validation.integerRange": "Masukkan bilangan bulat dari {min} hingga {max}.",
   "workspace.search": "Cari",
   "workspace.search.scope": "Cari di",
   "workspace.search.workspace": "Ruang kerja saya",

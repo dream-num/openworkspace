@@ -95,7 +95,6 @@
   "chat.file.shared": "已共用",
   "chat.file.unavailable": "你無法開啟的檔案",
   "chat.goToMessage": "前往該訊息",
-  "chat.historyChoice.last": "最近的訊息",
   "chat.invitedCount": "已邀請 {count, plural, other {# 人}}",
   "chat.latest": "前往最新訊息",
   "chat.link.messageGone": "此連結指向的訊息已移除，或你已無法查看。",

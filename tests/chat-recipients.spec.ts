@@ -56,6 +56,7 @@ test("CHAT-001 and CHAT-062: searching for members leaves the form and its actio
     const list = dialog.getByRole("listbox", { name: "People" });
     const cancel = dialog.getByRole("button", { name: "Cancel" });
     await expect(field).toBeVisible();
+    await expect(title === "Create a space" ? dialog.getByLabel("Space name") : field).toBeFocused();
     const bounds = await dialog.boundingBox();
     const actions = await cancel.boundingBox();
     await field.fill("Grace");
@@ -433,6 +434,10 @@ test("BRG-035: an administrator saves forward size and target policy independent
   }
   try {
     await all.setChecked(!originalAll);
+    await limit.clear();
+    await expect(limit).toHaveAccessibleDescription(/0/);
+    await expect(policy.getByRole("button", { name: "Save file size limit" })).toBeDisabled();
+    await expect(policy.getByRole("button", { name: "Save allowed targets" })).toBeEnabled();
     await limit.fill("65536");
     await clickSave("Save file size limit");
     await expect(all).toBeChecked({ checked: !originalAll });

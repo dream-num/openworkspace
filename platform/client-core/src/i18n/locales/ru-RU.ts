@@ -2133,6 +2133,8 @@ export default {
   "workspace.picker.close": "Закрыть",
   "workspace.search.query": "Поиск текста в источниках",
   "workspace.search.run": "Поиск",
+  "workspace.validation.integerMinimum": "Введите целое число не меньше {min}.",
+  "workspace.validation.integerRange": "Введите целое число от {min} до {max}.",
   "workspace.search": "Поиск",
   "workspace.search.scope": "Искать в",
   "workspace.search.workspace": "Моя рабочая область",

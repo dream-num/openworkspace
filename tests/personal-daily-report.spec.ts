@@ -77,10 +77,21 @@ test("an employee reviews one recipient, source, local time and expiry before en
     const through = new Date().getUTCFullYear() + 1 + "-12-31";
     await dialog.getByLabel("Last delivery date").fill(through);
     const next = dialog.getByRole("button", { name: "Review delivery rule" });
-    await dialog.getByLabel("Time zone").fill("Invalid/Zone");
+    const zone = dialog.getByLabel("Time zone");
+    await zone.fill("Invalid/Zone");
+    const position = await next.boundingBox();
     await next.click();
+    await expect(zone).toBeFocused();
+    await expect(zone).toHaveAccessibleDescription(/valid time zone/);
     await expect(dialog.getByRole("alert")).toContainText("valid time zone");
-    await dialog.getByLabel("Time zone").fill("Asia/Shanghai");
+    await expect(dialog.getByRole("alert")).toBeInViewport();
+    expect(await next.boundingBox()).toEqual(position);
+    await zone.press("Escape");
+    await expect(dialog.getByRole("alert")).toBeHidden();
+    await expect(zone).toBeFocused();
+    await next.click();
+    await expect(dialog.getByRole("alert")).toBeInViewport();
+    await zone.fill("Asia/Shanghai");
     const review = page.getByRole("dialog", { name: "Review delivery rule" });
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });

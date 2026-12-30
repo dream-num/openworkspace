@@ -2134,6 +2134,8 @@ export default {
   "workspace.picker.close": "Zamknij",
   "workspace.search.query": "Szukaj tekstu w źródłach",
   "workspace.search.run": "Szukaj",
+  "workspace.validation.integerMinimum": "Wpisz liczbę całkowitą nie mniejszą niż {min}.",
+  "workspace.validation.integerRange": "Wpisz liczbę całkowitą od {min} do {max}.",
   "workspace.search": "Szukaj",
   "workspace.search.scope": "Szukaj w",
   "workspace.search.workspace": "Mój obszar roboczy",

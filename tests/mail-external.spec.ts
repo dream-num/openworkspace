@@ -249,6 +249,12 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     await expect(admin.getByRole("radio", { name: "Gmail" })).toBeDisabled();
     await admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true }).fill("imap.example.test");
     await admin.getByRole("textbox", { name: "Outgoing mail (SMTP)", exact: true }).fill("smtp.example.test");
+    const port = admin.getByRole("spinbutton", { name: /Incoming mail .*Port/ });
+    await port.fill("0");
+    await expect(port).toHaveValue("0");
+    await expect(port).toHaveAccessibleDescription(/1.*65535/);
+    await expect(admin.getByRole("button", { name: "Add hosts to allowlist" })).toBeDisabled();
+    await port.fill("993");
     await admin.getByRole("button", { name: "Add hosts to allowlist" }).click();
     await expect(admin.getByText(/legacy.example.test, imap.example.test, smtp.example.test/)).toBeVisible();
     await admin.getByRole("button", { name: "Save suggested servers" }).click();
@@ -263,7 +269,20 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue(
       "imap.example.test",
     );
-    await expect(dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port")).toHaveValue("587");
+    const outgoing = dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port");
+    await expect(outgoing).toHaveValue("587");
+    const addMailbox = dialog.getByRole("button", { name: "Add mailbox" });
+    const actions = await addMailbox.boundingBox();
+    await outgoing.fill("65536");
+    await expect(outgoing).toHaveAccessibleDescription(/1.*65535/);
+    const feedback = dialog.getByRole("alert").filter({ hasText: /1.*65535/ });
+    await expect(feedback).toBeInViewport();
+    await expect(addMailbox).toBeDisabled();
+    expect(await addMailbox.boundingBox()).toEqual(actions);
+    await outgoing.press("Escape");
+    await expect(feedback).toBeHidden();
+    await expect(outgoing).toBeFocused();
+    await outgoing.fill("587");
     await dialog.getByRole("button", { name: "Back", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Research mail" })).toBeVisible();
     await dialog.getByRole("button", { name: "Other mail (IMAP)" }).click();
@@ -337,6 +356,17 @@ test("MAIL-007: a business provider can be previewed, approved and recommended w
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await dialog.getByText(/高级设置/).click();
     await expect(dialog.locator('input[value="imap.exmail.qq.com"]')).toBeVisible();
+    const port = dialog.getByRole("group", { name: "发件服务器（SMTP）" }).getByLabel("端口");
+    await member.setViewportSize({ width: 320, height: 844 });
+    await port.scrollIntoViewIfNeeded();
+    await port.focus();
+    const before = await port.boundingBox();
+    await port.fill("65536");
+    await expect(dialog.getByRole("alert").filter({ hasText: /65535/ })).toBeInViewport();
+    expect(await port.boundingBox()).toEqual(before);
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await port.fill("465");
+    await expect(dialog.getByText("腾讯企业邮箱")).toBeVisible();
     await dialog.locator('input[value="smtp.exmail.qq.com"]').fill("smtp.example.test");
     await expect(dialog.getByText("腾讯企业邮箱")).toHaveCount(0);
   } finally {

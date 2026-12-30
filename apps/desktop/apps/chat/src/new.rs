@@ -2,7 +2,7 @@
 
 use crate::{
     Chat,
-    form::Form,
+    form::{Count, CountHint, Form},
     place::RoomPlace,
     wire::{MakeRoom, OwnRoom, Room},
 };
@@ -70,6 +70,7 @@ impl Chat {
         let people = people_field(vec![], guests, window, cx);
         let form = Form::new()
             .people("people", cx.text("chat.people"), people)
+            .ready(|form, cx| !form.chosen("people", cx).is_empty())
             .note(cx.text("chat.addingGuests"))
             .only_if(from_outside);
         form.open(
@@ -113,6 +114,7 @@ impl Chat {
                 cx,
             )
             .people("people", cx.text("chat.addPeople"), people)
+            .ready(|form, cx| !form.text("space-name", cx).is_empty())
             .note(cx.text("chat.addingGuests"))
             .only_if(from_outside)
             .switch(
@@ -182,6 +184,7 @@ impl Chat {
         let people = cx.new(|cx| People::new(label, window, cx).patient().one().without([me]));
         let form = Form::new()
             .note(cx.text("chat.ephemeral.dialogLead"))
+            .ready(|form, cx| !form.chosen("people", cx).is_empty())
             .people("people", cx.text("chat.ephemeral.personLabel"), people);
         let form =
             timers(form, &limits, None, window, cx).note(cx.text("chat.ephemeral.bannerLimits"));
@@ -292,44 +295,30 @@ pub fn timers(
     window: &mut Window,
     cx: &mut App,
 ) -> Form {
-    let hint = |from: i64, to: i64, now: i64, cx: &App| {
-        let long = |seconds| span(seconds, cx).to_string();
-        let (min, max, current) = (long(from), long(to), long(now));
-        cx.text_with(
-            "chat.ephemeral.rangeHint",
-            &[
-                ("min", (&min).into()),
-                ("max", (&max).into()),
-                ("current", (&current).into()),
-            ],
-        )
-    };
     let (read, unread) =
         now.unwrap_or((limits.default_read_seconds, limits.default_unread_seconds));
-    let read_hint = hint(limits.min_read_seconds, limits.max_read_seconds, read, cx);
-    let unread_hint = hint(
-        limits.min_unread_seconds,
-        limits.max_unread_seconds,
-        unread,
-        cx,
-    );
-    let (read, unread) = (read.to_string(), unread.to_string());
-    form.line(
+    form.count(
         "read-seconds",
         cx.text("chat.ephemeral.readTimerLabel"),
-        &read,
+        Count {
+            initial: Some(read),
+            range: limits.min_read_seconds..=limits.max_read_seconds,
+            hint: CountHint::Duration,
+        },
         window,
         cx,
     )
-    .note(read_hint)
-    .line(
+    .count(
         "unread-seconds",
         cx.text("chat.ephemeral.unreadLifetimeLabel"),
-        &unread,
+        Count {
+            initial: Some(unread),
+            range: limits.min_unread_seconds..=limits.max_unread_seconds,
+            hint: CountHint::Duration,
+        },
         window,
         cx,
     )
-    .note(unread_hint)
 }
 /// A time in the largest unit it is a whole number of.
 pub fn span(seconds: i64, cx: &App) -> SharedString {

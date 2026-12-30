@@ -2152,6 +2152,8 @@ export default {
   "workspace.picker.close": "Fermer",
   "workspace.search.query": "Rechercher du texte dans vos sources",
   "workspace.search.run": "Rechercher",
+  "workspace.validation.integerMinimum": "Saisissez un nombre entier supérieur ou égal à {min}.",
+  "workspace.validation.integerRange": "Saisissez un nombre entier entre {min} et {max}.",
   "workspace.search": "Rechercher",
   "workspace.search.scope": "Rechercher dans",
   "workspace.search.workspace": "Mon espace de travail",

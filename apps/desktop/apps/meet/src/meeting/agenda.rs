@@ -2,10 +2,7 @@
 //! before the meeting, and lead by it while it runs.
 
 use super::item::Outcome;
-use crate::page::{
-    names::Names,
-    parts::{section, trouble},
-};
+use crate::page::{names::Names, parts::section};
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Task, Window, div, prelude::*, px,
@@ -25,7 +22,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Sides, Words,
     parts::{
         Ask, Waits, button, chip, column, failed, glyph, icon_button, input, quiet, row, symbol,
-        toast_problem, waiting_rows,
+        toast_problem, validated_input, waiting_rows,
     },
     pick::{People, Someone},
     when::length,
@@ -501,7 +498,7 @@ impl AgendaPane {
     fn draw_adding(&self, cx: &mut Context<Self>) -> Div {
         let empty = self.title.read(cx).value().trim().is_empty();
         let wrong = self.planned(cx).is_none();
-        let hint = wrong.then(|| trouble(cx.text("meet.detail.minutesHint"), cx));
+        let hint = wrong.then(|| cx.text("meet.detail.minutesHint"));
         column()
             .gap(px(8.))
             .child(
@@ -519,7 +516,13 @@ impl AgendaPane {
                             .relative()
                             .w(px(64.))
                             .flex_none()
-                            .child(input(&self.minutes, cx))
+                            .child(validated_input(
+                                &self.minutes,
+                                input(&self.minutes, cx)
+                                    .aria_label(cx.text("meet.agenda.minutesLabel")),
+                                hint,
+                                cx,
+                            ))
                             .named("item-minutes"),
                     )
                     .child(
@@ -539,7 +542,6 @@ impl AgendaPane {
                             .named("add-item"),
                     ),
             )
-            .children(hint)
     }
 
     fn draw_parked(&self, agenda: &Agenda, cx: &mut Context<Self>) -> Div {

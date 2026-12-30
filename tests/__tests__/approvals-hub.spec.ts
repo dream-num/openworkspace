@@ -1087,6 +1087,25 @@ test("Quick templates, formatted proposals, staged department review and approve
     await page.setViewportSize({ width: 1440, height: 900 });
     await designer.getByLabel("Who reviews this request?").selectOption("manager");
     await designer.getByRole("button", { name: "Advanced setup" }).click();
+    const reminder = designer.getByLabel("Remind after (hours)");
+    const escalation = designer.getByLabel("Escalate after (hours)");
+    await reminder.fill("");
+    await expect(reminder).toHaveValue("");
+    await expect(designer.getByRole("button", { name: "Save draft" })).toBeDisabled();
+    await reminder.fill("0");
+    await expect(reminder).toHaveValue("0");
+    await expect(reminder).toHaveAttribute("aria-invalid", "true");
+    // A one-hour deadline created through the API defaults to a twenty-minute reminder.
+    await reminder.fill(String(1 / 3));
+    await escalation.fill("1");
+    await expect(reminder).toHaveAttribute("aria-invalid", "false");
+    await expect(designer.getByRole("button", { name: "Save draft" })).toBeEnabled();
+    await reminder.fill("24");
+    await escalation.fill("24");
+    await expect(escalation).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert").filter({ hasText: "later than the reminder" })).toBeInViewport();
+    await escalation.fill("72");
+    await expect(escalation).toHaveAttribute("aria-invalid", "false");
     await designer.getByRole("button", { name: "Quick setup" }).click();
     await designer.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page.locator(".ap-card").filter({ hasText: "General request" })).toHaveCount(0);

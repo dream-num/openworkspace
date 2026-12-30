@@ -15,6 +15,41 @@ use std::{
 /// The mailboxes this part connects.
 const OTHERS: [&str; 3] = ["grace@imap.test", "ada@gmail.test", "ada@contoso.test"];
 
+#[test]
+#[ignore = "needs a workspace that offers IMAP"]
+fn invalid_ports_keep_the_server_rows_in_place() {
+    let _alone = super::ALONE.lock();
+    let entries = vec![ows_mail::entry()];
+    let Some(mut tour) = ows_shell::testing::tour(
+        "mail-ports",
+        "clear:light",
+        ows_ui::Language::Chinese,
+        (1360., 860.),
+        entries,
+    ) else {
+        return;
+    };
+    let setup = Route::of(["mail"]).with("setup", "1");
+    tour.update(|window, cx| open(setup, window, cx));
+    tour.wait("way imap");
+    tour.pass(Duration::from_millis(400));
+    tour.click("way imap");
+    tour.wait("add-address");
+    for (field, valid) in [("imap-port", "993"), ("smtp-port", "587")] {
+        tour.bring(field);
+        tour.click(field);
+        tour.pass(Duration::from_millis(300));
+        let bounds = tour.wait(field);
+        tour.keys("secondary-a backspace");
+        tour.pass(Duration::from_millis(300));
+        assert_eq!(tour.wait(field), bounds);
+        tour.write("65536");
+        assert_eq!(tour.wait(field), bounds);
+        tour.keys("secondary-a");
+        tour.write(valid);
+    }
+}
+
 /// Where a page sends the browser on to.
 fn sent_on(address: &str, cookie: &str) -> String {
     let rest = address.strip_prefix("http://").expect("a plain address");
@@ -120,6 +155,11 @@ impl Walk {
         self.tour.shot("add-servers");
         // The first password is wrong: the server says so, and the form keeps the rest.
         self.fill("add-password", "wrong");
+        self.fill("smtp-port", "65536");
+        self.tour.click("submit");
+        self.tour.pass(Duration::from_millis(300));
+        assert!(!self.tour.sees("add-problem"));
+        self.fill("smtp-port", &stand["smtp"].to_string());
         self.tour.click("submit");
         self.tour.wait("add-problem");
         self.tour.shot("add-refused");

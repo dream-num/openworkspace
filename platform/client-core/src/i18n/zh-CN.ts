@@ -850,6 +850,8 @@ export default {
   "workspace.sample.operations": "运营",
   "workspace.sample.studio": "工作室项目",
   "workspace.saving": "正在保存…",
+  "workspace.validation.integerMinimum": "请输入不小于 {min} 的整数。",
+  "workspace.validation.integerRange": "请输入 {min} 到 {max} 之间的整数。",
   "workspace.search": "搜索",
   "workspace.searchResults": "搜索结果",
   "workspace.searchShortcut": "按 / 或 {key} 可搜索此页面上的文件。",

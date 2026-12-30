@@ -2121,6 +2121,8 @@ export default {
   "workspace.picker.close": "닫기",
   "workspace.search.query": "출처 내 텍스트 검색",
   "workspace.search.run": "검색",
+  "workspace.validation.integerMinimum": "{min} 이상의 정수를 입력하세요.",
+  "workspace.validation.integerRange": "{min}~{max} 사이의 정수를 입력하세요.",
   "workspace.search": "검색",
   "workspace.search.scope": "검색 위치",
   "workspace.search.workspace": "내 워크스페이스",

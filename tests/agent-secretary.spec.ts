@@ -109,6 +109,8 @@ test("the employee opens their weekly report and edits a mail reply before revie
       "copilot.agent.followup.reply",
     );
     await expect(note.getByRole("alert")).toContainText("Shorten it here");
+    await expect(note.getByRole("alert")).toBeInViewport();
+    await expect(editor).toHaveAccessibleDescription(/Shorten it here/);
     await expect(note.getByRole("button", { name: "Review before sending" })).toBeEnabled();
     await expect(editor).toHaveValue(oversized);
     const answer = "The review is on Friday.\n" + "Reviewed in detail. ".repeat(35) + "End of the reviewed reply.";

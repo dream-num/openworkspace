@@ -19,6 +19,7 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { inIntegerRange, IntegerField } from "@open-workspace/client-core/ui/TextField";
 import type { CallSnapshot } from "@open-workspace/core/call";
 import type { CallLiveMessage } from "@open-workspace/core/call-agent";
 import { INTERACTION_LIMITS, REACTION_EMOJIS } from "@open-workspace/core/call-interaction";
@@ -955,8 +956,12 @@ function BreakoutTab({
   onChanged(): void;
 }) {
   const t = useT();
-  const [count, setCount] = useState(2);
-  const [durationMinutes, setDurationMinutes] = useState(5);
+  const [count, setCount] = useState("2");
+  const [durationMinutes, setDurationMinutes] = useState("5");
+  const rooms = Number(count);
+  const minutes = Number(durationMinutes);
+  const countValid = inIntegerRange(count, 1, INTERACTION_LIMITS.maxBreakoutRooms);
+  const timeValid = inIntegerRange(durationMinutes, 1, 240);
   const [broadcastText, setBroadcastText] = useState("");
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -986,28 +991,28 @@ function BreakoutTab({
         </p>
       )}
       {host && !isOpen && (
-        <div className="ma-form">
+        <div className="ma-form ma-room-settings">
           <label className="ma-field">
             <span>{t("meet.interaction.breakoutRoomCount")}</span>
-            <input
-              type="number"
+            <IntegerField
+              errorSide="top"
               min={1}
               max={INTERACTION_LIMITS.maxBreakoutRooms}
+              required
               value={count}
-              onChange={(e) =>
-                setCount(Math.max(1, Math.min(INTERACTION_LIMITS.maxBreakoutRooms, Number(e.target.value) || 1)))
-              }
+              onChange={(e) => setCount(e.target.value)}
               className="ma-input"
             />
           </label>
           <label className="ma-field">
             <span>{t("meet.interaction.breakoutTimerMinutes")}</span>
-            <input
-              type="number"
+            <IntegerField
+              errorSide="top"
               min={1}
               max={240}
+              required
               value={durationMinutes}
-              onChange={(e) => setDurationMinutes(Math.max(1, Math.min(240, Number(e.target.value) || 1)))}
+              onChange={(e) => setDurationMinutes(e.target.value)}
               className="ma-input"
             />
           </label>
@@ -1015,9 +1020,11 @@ function BreakoutTab({
             <button
               type="button"
               className="ma-outline"
-              disabled={busy}
+              disabled={busy || !countValid}
               data-testid="breakout-create-btn"
-              onClick={() => void run(() => callCapability("meet.breakout.create", { call, count, shuffle: true }))}
+              onClick={() =>
+                void run(() => callCapability("meet.breakout.create", { call, count: rooms, shuffle: true }))
+              }
             >
               {t("meet.interaction.breakoutCreateShuffle")}
             </button>
@@ -1025,13 +1032,13 @@ function BreakoutTab({
               <button
                 type="button"
                 className="ma-primary"
-                disabled={busy}
+                disabled={busy || !timeValid}
                 data-testid="breakout-open-btn"
                 onClick={() =>
                   void run(() =>
                     callCapability("meet.breakout.open", {
                       call,
-                      durationSeconds: durationMinutes * 60,
+                      durationSeconds: minutes * 60,
                       countdownSeconds: 30,
                     }),
                   )

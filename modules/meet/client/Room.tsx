@@ -1783,7 +1783,7 @@ function ScopedRoom({
             />
           )}
           {panel && panel !== "effects" && (
-            <aside className="mc-panel" aria-label={panelTitle(panel)}>
+            <aside className="mc-panel" data-ow-field-layer="" aria-label={panelTitle(panel)}>
               <header>
                 <h2>
                   {PanelIcon && <PanelIcon size={22} />} {panelTitle(panel)}

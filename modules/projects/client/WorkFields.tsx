@@ -19,7 +19,7 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
+import { inIntegerRange, IntegerField, LocalDateField, TextField } from "@open-workspace/client-core/ui/TextField";
 import {
   computedField,
   numericField,
@@ -647,7 +647,7 @@ export function ColumnSettings({ w, field, close }: { w: Work; field: string; cl
     next !== original &&
     [...model.names].some(([id, value]) => id !== field && value.toLowerCase() === next.toLowerCase());
   const changed = next !== current || Number(width) !== initial;
-  const invalid = duplicate || !Number.isInteger(Number(width)) || Number(width) < 96 || Number(width) > 480;
+  const invalid = duplicate || !inIntegerRange(width, 96, 480);
   function apply() {
     if (changed) {
       const patch: Partial<WorkView> = {};
@@ -682,21 +682,20 @@ export function ColumnSettings({ w, field, close }: { w: Work; field: string; cl
         </strong>
         <label>
           {label("columnName")}
-          <input
-            ref={focusOnMount}
+          <TextField
+            inputRef={focusOnMount}
             maxLength={100}
             value={name}
             placeholder={original}
             onChange={(event) => setName(event.target.value)}
-            aria-invalid={duplicate}
+            error={duplicate ? label("duplicate") : undefined}
           />
         </label>
-        {duplicate && <small role="alert">{label("duplicate")}</small>}
         <label>
           {label("width")}
-          <input
+          <IntegerField
             className="pw-column-width"
-            type="number"
+            errorSide="top"
             min={96}
             max={480}
             step={1}

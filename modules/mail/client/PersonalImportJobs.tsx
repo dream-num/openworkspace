@@ -11,6 +11,7 @@ import type {
 } from "@open-workspace/mail-contracts";
 import { useCallback, useEffect, useState } from "react";
 import { mailApi } from "./api";
+import { PortField, validPort } from "./PortField";
 import "./mail-import.css";
 
 export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
@@ -71,7 +72,7 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
   }
 
   async function submit() {
-    if (!enabled) return;
+    if (!canSubmit) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -122,7 +123,9 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
     loaded &&
     enabled &&
     !busy &&
-    (sourceKind === "imap" ? Boolean(sourceAddress.trim() && host.trim() && password) : Boolean(archiveContent.trim()));
+    (sourceKind === "imap"
+      ? Boolean(sourceAddress.trim() && host.trim() && password && validPort(port))
+      : Boolean(archiveContent.trim()));
 
   return (
     <section className="mail-personal-jobs" aria-label={t("mail.import.personal.heading")}>
@@ -204,13 +207,9 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
             </label>
             <label className="ad-field">
               {t("mail.import.port")}
-              <input
-                required
+              <PortField
                 disabled={!enabled || busy}
                 readOnly={provider !== "imap"}
-                type="number"
-                min="1"
-                max="65535"
                 value={port}
                 onChange={(event) => setPort(event.target.value)}
               />

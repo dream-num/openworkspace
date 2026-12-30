@@ -3,6 +3,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Check, Clock3, ListChecks, Lock, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { inIntegerRange, IntegerField } from "@open-workspace/client-core/ui/TextField";
 import { POLL_OPTION_MAX, POLL_OPTION_MIN } from "@open-workspace/core/space-async";
 import type { ChatPollView } from "@open-workspace/core/space-async";
 import { useId, useState } from "react";
@@ -40,20 +41,22 @@ export function CreatePollDialog({
   const [error, setError] = useState("");
 
   const filledOptions = options.map((o) => o.trim()).filter(Boolean);
+  const minutes = closeInMinutes === "" ? undefined : Number(closeInMinutes);
+  const validDeadline = minutes === undefined || inIntegerRange(minutes, 1, 43200);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (!validDeadline || busy) return;
     setError("");
     setBusy(true);
     try {
-      const minutes = closeInMinutes.trim() ? Number(closeInMinutes.trim()) : undefined;
       const result = await chatApi.createPoll(conversation.id, {
         ...(thread ? { thread } : {}),
         question: question.trim(),
         options: filledOptions,
         multiple,
         anonymous,
-        ...(minutes !== undefined && Number.isFinite(minutes) ? { closeInMinutes: Math.floor(minutes) } : {}),
+        ...(minutes !== undefined && { closeInMinutes: minutes }),
       });
       onCreated(result.poll);
       onClose();
@@ -133,10 +136,11 @@ export function CreatePollDialog({
         </label>
         <label className="ch-label">
           {t("chat.poll.closeInField")}
-          <input
-            type="number"
+          <IntegerField
+            errorSide="top"
             min={1}
             max={43200}
+            error={validDeadline ? undefined : t("chat.poll.closeRange")}
             value={closeInMinutes}
             disabled={busy}
             placeholder={t("chat.poll.closeInPlaceholder")}
@@ -155,7 +159,7 @@ export function CreatePollDialog({
           <button
             type="submit"
             className="primary-button"
-            disabled={busy || !question.trim() || filledOptions.length < POLL_OPTION_MIN}
+            disabled={busy || !validDeadline || !question.trim() || filledOptions.length < POLL_OPTION_MIN}
           >
             {busy ? t("chat.poll.creating") : t("chat.poll.createSubmit")}
           </button>

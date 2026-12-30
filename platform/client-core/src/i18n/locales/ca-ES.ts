@@ -2147,6 +2147,8 @@ export default {
   "workspace.picker.close": "Tanca",
   "workspace.search.query": "Cerca text a les fonts",
   "workspace.search.run": "Cerca",
+  "workspace.validation.integerMinimum": "Introdueix un nombre enter igual o superior a {min}.",
+  "workspace.validation.integerRange": "Introdueix un nombre enter entre {min} i {max}.",
   "workspace.search": "Cerca",
   "workspace.search.scope": "Cerca a",
   "workspace.search.workspace": "El meu espai de treball",

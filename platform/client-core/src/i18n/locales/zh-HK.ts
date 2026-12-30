@@ -2117,6 +2117,8 @@ export default {
   "workspace.picker.close": "關閉",
   "workspace.search.query": "搜尋來源中的文字",
   "workspace.search.run": "搜尋",
+  "workspace.validation.integerMinimum": "請輸入不小於 {min} 的整數。",
+  "workspace.validation.integerRange": "請輸入 {min} 至 {max} 之間的整數。",
   "workspace.search": "搜尋",
   "workspace.search.scope": "搜尋位置",
   "workspace.search.workspace": "我的工作區",

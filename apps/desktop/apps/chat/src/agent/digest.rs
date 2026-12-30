@@ -2,7 +2,7 @@
 //! for their own, which only they see.
 
 use super::draft::title;
-use crate::place::RoomPlace;
+use crate::{form::choice_row, place::RoomPlace};
 use gpui::{
     AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
     Window, div, px,
@@ -104,16 +104,17 @@ impl Digest {
         let where_to = (often != "off").then(|| {
             let places = ["posted", "private"].map(|place| {
                 let often = often.clone();
+                let selected = to.as_deref() == Some(place);
                 let radio = Radio::new(place)
                     .label(cx.text(&format!("chat.digest.{place}")))
-                    .checked(to.as_deref() == Some(place))
+                    .checked(selected)
                     .disabled(fixed)
                     .on_click(cx.listener(move |this, _: &bool, window, cx| {
                         this.set(&often, Some(place), window, cx);
                     }));
                 div()
                     .relative()
-                    .child(radio)
+                    .child(choice_row(radio, selected, fixed, cx))
                     .named(format!("digest-{place}"))
             });
             let places = column().gap(px(6.)).children(places);

@@ -148,6 +148,10 @@
 .ml-filled:hover:not(:disabled) {
   box-shadow: var(--ow-elevation-control);
 }
+.ml-filled:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
 .ml-outlined {
   display: inline-flex;
   align-items: center;
@@ -288,6 +292,10 @@
 }
 .ml-option input:disabled {
   color: var(--ow-color-on-surface-disabled);
+}
+.ml-option input[aria-invalid="true"] {
+  border-bottom-color: var(--ow-color-error);
+  box-shadow: 0 1px 0 0 var(--ow-color-error);
 }
 /* The Slack search slot narrows before the page switches to its phone layout. */
 .ml-option-dates {
@@ -1734,6 +1742,10 @@ body.panel-expanded .ml-composer {
 }
 .ml-add-form details {
   min-inline-size: 0;
+}
+/* Expanded settings already show both hosts. Repeating them here would wrap above the active field. */
+.ml-add-form details[open] .ml-server-summary {
+  display: none;
 }
 .ml-add-form summary {
   cursor: pointer;

@@ -233,6 +233,12 @@ fn planning(style: Style) {
     until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
         answer["agenda"]["goal"] == "Agree on the venue"
     });
+    press(&mut tour, "detail", "item-minutes");
+    let add = tour.wait("add-item");
+    tour.keys("secondary-a backspace");
+    moment(&mut tour);
+    assert_eq!(tour.wait("add-item"), add);
+    tour.write("10");
     for title in ["Offers", "Catering", "Travel"] {
         press(&mut tour, "detail", "item-title");
         tour.write(title);

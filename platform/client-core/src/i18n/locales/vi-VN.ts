@@ -2126,6 +2126,8 @@ export default {
   "workspace.picker.close": "Đóng",
   "workspace.search.query": "Tìm văn bản trong các nguồn của bạn",
   "workspace.search.run": "Tìm kiếm",
+  "workspace.validation.integerMinimum": "Nhập số nguyên lớn hơn hoặc bằng {min}.",
+  "workspace.validation.integerRange": "Nhập số nguyên từ {min} đến {max}.",
   "workspace.search": "Tìm kiếm",
   "workspace.search.scope": "Tìm trong",
   "workspace.search.workspace": "Không gian làm việc của tôi",

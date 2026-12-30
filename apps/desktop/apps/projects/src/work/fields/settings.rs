@@ -4,7 +4,7 @@
 use super::*;
 use gpui::Focusable;
 use ows_api::projects::project_get::ColumnName;
-use ows_ui::parts::{field, input};
+use ows_ui::parts::{field, input, validated_input};
 
 #[derive(Clone)]
 struct Settings {
@@ -80,13 +80,6 @@ impl Settings {
     fn draw(&self, cx: &App) -> gpui::AnyElement {
         let title = label("columnName", cx);
         let width = label("width", cx);
-        let error = if self.duplicate(cx) {
-            Some("duplicate")
-        } else if self.width(cx).is_none() {
-            Some("invalidValue")
-        } else {
-            None
-        };
         column()
             .gap(px(12.))
             .child(cut(self.original.clone()))
@@ -94,7 +87,12 @@ impl Settings {
                 title.clone(),
                 div()
                     .relative()
-                    .child(input(&self.name, cx).aria_label(title))
+                    .child(validated_input(
+                        &self.name,
+                        input(&self.name, cx).aria_label(title),
+                        self.duplicate(cx).then(|| label("duplicate", cx)),
+                        cx,
+                    ))
                     .named("heading-name"),
                 cx,
             ))
@@ -102,11 +100,15 @@ impl Settings {
                 width.clone(),
                 div()
                     .relative()
-                    .child(input(&self.width, cx).aria_label(width))
+                    .child(validated_input(
+                        &self.width,
+                        input(&self.width, cx).aria_label(width),
+                        self.width(cx).is_none().then(|| label("invalidValue", cx)),
+                        cx,
+                    ))
                     .named("heading-width"),
                 cx,
             ))
-            .children(error.map(|id| problem(label(id, cx), cx)))
             .named("column-settings")
             .into_any_element()
     }
