@@ -118,9 +118,20 @@ export function provideAdminSurface(
   adminContext: AdminSurfaceContext,
   surfaceId?: string,
   level: "section" | "editor" | "focus" = "editor",
+  extensions?: SurfaceDescription["extensions"],
 ): () => void {
   const resolvedSurfaceId =
     surfaceId ?? (typeof window !== "undefined" ? window.location.hash || "#/admin" : "#/admin");
+  // A focused item replaces the selection while the console still supplies its navigation.
+  // Resolve it at capture time so changes to the section reach an already open editor.
+  const sectionExtensions = () => {
+    if (level === "section") return;
+    const section = providers
+      .filter((entry) => entry.level === levels.section)
+      .at(-1)
+      ?.provider();
+    if (section?.providerId === ADMIN_CONTEXT_PROVIDER) return section.extensions;
+  };
   return provideSurface(
     () => ({
       moduleId: "admin",
@@ -129,7 +140,7 @@ export function provideAdminSurface(
       providerId: ADMIN_CONTEXT_PROVIDER,
       viewState: adminContext,
       adminContext,
-      extensions: { admin: adminContext },
+      extensions: { ...sectionExtensions(), ...extensions, admin: adminContext },
     }),
     level,
   );

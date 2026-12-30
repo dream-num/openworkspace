@@ -42,7 +42,7 @@ const appGroups = {
   automation: ["automation", "projects"],
   services: ["identity", "admin", "organization", "authorization"],
 };
-function navigationGroup(entry: Entry) {
+export function navigationGroup(entry: Entry) {
   const [module, page] = entry.id.split(".");
   if (entry.section === "apps") {
     return Object.entries(appGroups).find(([, modules]) => modules.includes(module))?.[0];

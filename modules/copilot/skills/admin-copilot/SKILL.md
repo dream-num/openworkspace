@@ -1,6 +1,6 @@
 ---
 name: admin-copilot
-description: Setting up Copilot, the workspace's own assistant, for an organization - its name, the language and style it answers in, its instructions, the names offered to people's agents, how many model calls one answer may take, how long conversations are kept, and reading answers aloud. For an administrator's agent; read it before changing a copilot.profile setting or Copilot's limits. What agents may do is admin-agent-rules.
+description: Setting up Copilot for an organization, including local agents on employees' computers in the desktop client (Codex, Claude Code), its name, language, style, instructions, agent names, model call limits, retention and reading aloud. Read before changing copilot.devices.rule, copilot.profile or Copilot's limits. What agents may do on their own is admin-agent-rules.
 metadata:
   version: "{{version}}"
   audience: administrators
@@ -8,7 +8,7 @@ metadata:
 
 # Copilot for an organization
 
-Open Workspace {{version}}. Use this when an organization wants its assistant to have a name of its own, to answer in a language or a style, to follow the organization's instructions, or when an administrator wants to bound what one answer costs or how long conversations are kept. The organization's values are its people's defaults; each person may set their own unless the organization locks it. The settings are in Admin › Apps › Copilot. What people's agents may do on their own is a different matter: the skill `admin-agent-rules`. The model Copilot answers with is the skill `admin-models`.
+Open Workspace {{version}}. Use this for company settings in Admin › Apps › AI & knowledge › Copilot for employees › Organization settings (`#/admin/copilot`). People can override unlocked profile defaults. Only administrators set the policy for connecting programs on employees' own computers. For autonomous actions see `admin-agent-rules`. For the model Copilot answers with see `admin-models`.
 
 ## Rules
 
@@ -20,6 +20,8 @@ Open Workspace {{version}}. Use this when an organization wants its assistant to
 
 ## Check first
 
+- To check a company setting, use `capability:admin.context.explainSetting` with the exact key from the steps below and scope `organization`. Read `effectiveValue` and its source. If the value is unavailable, say what remains unverified. The AI feature suite and model policy alone cannot establish the value of an individual setting.
+- **Agents on people’s computers** controls permission to connect. Empty means off. Separate the workspace content a program can receive (`text`, `read` or `full`) from local execution permissions (`changes` and `outside`). Those permissions never grant workspace writes. `remote` separately controls starting work from another device. Each person connects an installed program in the desktop app under Settings › Model service › Agents on your computers › Look for agents › Test and connect.
 - `capability:admin.setting.list` with scope `organization` for the `copilot.` settings, each with its value, where it comes from, its lock and its version.
 
 ## Steps

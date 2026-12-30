@@ -63,6 +63,7 @@ import {
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import { administers } from "@open-workspace/core/organization";
 import type { Group } from "@open-workspace/core/organization";
+import { CONTEXT_MAX_BYTES } from "@open-workspace/core/surface";
 import { transportSettingKeys } from "@open-workspace/core/transport";
 import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { currencies } from "@open-workspace/intl/currency";
@@ -86,7 +87,7 @@ import { ImpactDialog } from "./ImpactDialog";
 import { IncidentsSummary } from "./incidents";
 import Indexing from "./indexing";
 import KnowledgeConflicts from "./knowledge-conflicts";
-import { Navigation, NavigationSection, OrganizationSwitcher, SectionCard } from "./navigation";
+import { Navigation, navigationGroup, NavigationSection, OrganizationSwitcher, SectionCard } from "./navigation";
 import { NoticeDraftProvider } from "./NoticeDraft";
 import Ontology from "./ontology";
 import OntologyMappings from "./ontology-mappings";
@@ -2242,27 +2243,6 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   const canEditPolicies = !grants || editsDepartmentPolicies(grants);
   const policyPage = Boolean(routeDeptId && canEditPolicies && routePath.endsWith("/policies"));
   const routeGroupId = pageId === groupPageId ? groupFromRoute(routePath) : undefined;
-  useEffect(
-    () =>
-      provideAdminSurface(
-        {
-          app: "admin",
-          page: pageId || module || "home",
-          ...(focusedSetting
-            ? {
-                selectedSettingKey: focusedSetting.key,
-                settingSource: focusedSetting.effective.source,
-                settingLocked: Boolean(focusedSetting.effective.locked),
-              }
-            : {}),
-          ...(routeDeptId ? { selectedDepartmentId: routeDeptId } : {}),
-          ...(routeGroupId ? { selectedGroupId: routeGroupId } : {}),
-        },
-        `#${route}`,
-        "section",
-      ),
-    [pageId, module, route, focusedSetting, routeDeptId, routeGroupId],
-  );
   const page = pageId ? pages.find((entry) => entry.id === pageId) : undefined;
   const contributed = pageId ? contributedPages.find((entry) => entry.id === pageId) : undefined;
   const hiddenByNoModel =
@@ -2286,10 +2266,82 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
     (module === "models" && pages.find((entry) => entry.href === "#/admin/p/models.ai")) ||
     page ||
     pages.find((entry) => entry.href === `#/admin/${settingGroup(module)}`);
-  const name = (entry: (typeof pages)[number]) => {
-    if (entry.href === "#/admin/p/contacts.external") return t("admin.nav.sharedContacts");
-    return entry.href.startsWith("#/admin/p/") ? entryName(entry) : moduleName(entry.href.split("/")[2]);
-  };
+  const name = useCallback(
+    (entry: (typeof pages)[number]) => {
+      if (entry.href === "#/admin/p/contacts.external") return t("admin.nav.sharedContacts");
+      return entry.href.startsWith("#/admin/p/") ? entryName(entry) : moduleName(entry.href.split("/")[2]);
+    },
+    [moduleName, t],
+  );
+
+  // Share the same visible destinations as the console. Never copy values, form drafts or people into the index.
+  const directory = useMemo(() => {
+    const rows: { path: string[]; href: string; modules?: string[]; keys?: readonly string[] }[] = [];
+    const contributions = new Map(contributedPages.map((item) => [item.id, item]));
+    const groups = new Map<string, Set<string>>();
+    for (const item of settings ?? []) {
+      const id = settingGroup(item.module);
+      if (!groups.has(id)) groups.set(id, new Set());
+      groups.get(id)!.add(item.module);
+    }
+    for (const entry of pages) {
+      if (entry.planned !== undefined) continue;
+      const contribution = contributions.get(entry.id);
+      const owner = contribution ? settingsModuleOf(contribution) : entry.href.split("/")[2];
+      const group = navigationGroup(entry);
+      const path = [sectionName(entry.section), ...(group ? [t(`admin.nav.${group}`)] : []), name(entry)];
+      const owners = owner && groups.get(owner);
+      rows.push({
+        path,
+        href: entry.href,
+        ...(owners && { modules: [...owners] }),
+        keys: contribution?.managedSettings,
+      });
+      for (const item of adminPanels(contribution, grants)) {
+        // Panel selectors place generated fields only. Custom controls have their own
+        // layout, so keep the owning page unless it declares a more precise destination.
+        const keys = settings
+          ?.filter(
+            (setting) =>
+              owners &&
+              owners.has(setting.module) &&
+              !contribution?.managedSettings?.includes(setting.key) &&
+              !minuteFallbacks.has(setting.key) &&
+              contribution?.panels?.setting(setting.key) === item.id,
+          )
+          .map((setting) => setting.key);
+        rows.push({ path: [...path, t(item.label)], href: entry.href + "/" + item.id, keys });
+      }
+    }
+    // Leave room in the surface envelope for the active selection even on a large installation.
+    const budget = CONTEXT_MAX_BYTES / 2;
+    const fits = (items: typeof rows) => new TextEncoder().encode(JSON.stringify(items)).length <= budget;
+    if (fits(rows)) return rows;
+    const compact = rows.map(({ path, href, modules: ids }) => ({ path, href, modules: ids }));
+    return fits(compact) ? compact : undefined;
+  }, [pages, contributedPages, settings, settingGroup, name, grants, t]);
+  useEffect(
+    () =>
+      provideAdminSurface(
+        {
+          app: "admin",
+          page: pageId || module || "home",
+          ...(focusedSetting
+            ? {
+                selectedSettingKey: focusedSetting.key,
+                settingSource: focusedSetting.effective.source,
+                settingLocked: Boolean(focusedSetting.effective.locked),
+              }
+            : {}),
+          ...(routeDeptId ? { selectedDepartmentId: routeDeptId } : {}),
+          ...(routeGroupId ? { selectedGroupId: routeGroupId } : {}),
+        },
+        `#${route}`,
+        "section",
+        { adminDirectory: directory },
+      ),
+    [pageId, module, route, focusedSetting, routeDeptId, routeGroupId, directory],
+  );
 
   const routeQuery = route.includes("?") ? route.slice(route.indexOf("?")) : "";
   const advanced = new URLSearchParams(routeQuery).get("advanced") === "1";

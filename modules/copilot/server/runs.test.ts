@@ -32,6 +32,7 @@ import { memoryRequests } from "@open-workspace/server-core/requests/memory";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
+import { visibleDefinitions } from "./admin-directory.ts";
 import { adminHandoffs } from "./admin-handoffs.ts";
 import { adminReview, requiresAdminPage, reviewExplanation } from "./admin-review.ts";
 import type { AgentProvider, AgentRun, AgentTool } from "./agent.ts";
@@ -2965,6 +2966,168 @@ test("page guidance never exposes tools, and a model cannot add records or reord
     runs.start({ prompt: "Help", starterAction: "appWorkflow", mailAction: "draftReply" }, ada),
     /one assistant shortcut/,
   );
+});
+
+test("Admin discovers a new setting from its registered description across pages without reading values", async (t) => {
+  const owner = { ...ada, role: "owner" as const };
+  const config = memoryConfig();
+  const definition = {
+    version: 1,
+    type: "string" as const,
+    scopes: ["organization" as const],
+    effect: "live" as const,
+    label: "Archive interval",
+    description: "Days between automatic exports",
+    default: "not-for-discovery",
+  };
+  const configuration = createConfiguration({
+    definitions: [
+      ...Array.from({ length: 300 }, (_, i) => ({
+        ...definition,
+        key: "example.count" + i,
+        label: "Quantity",
+        description: "Number of guests",
+      })),
+      { ...definition, key: "other.archive" },
+      { ...definition, key: "example.banner", label: "Banner", description: "Shown at the entrance" },
+      { ...definition, key: "example.deployment", scopes: [] },
+      { ...definition, key: "example.schedule" },
+      ...policySettings,
+    ],
+    repository: config,
+    secrets: sealedSecrets(config, Buffer.alloc(32)),
+    deployment: { values: new Map(), unknown: [] },
+  });
+  const catalog = registry([
+    ...Array.from({ length: 40 }, (_, i) => catalogTool("projects.list" + i, "projects")),
+    catalogTool("copilot.device.ask", "copilot", "command"),
+    catalogTool("workspace.skills.get", "workspace"),
+    catalogTool("admin.setting.change", "admin", "command"),
+    catalogTool("admin.setting.list", "admin"),
+    catalogTool("admin.context.explainSetting", "admin"),
+  ]);
+  catalog.check = async () => ({ findings: [] });
+  catalog.execute = async () => assert.fail("Discovery must not execute a live workspace query.");
+  let prefixes = ["example."];
+  const privileges = { settingPrefixesFor: async () => prefixes };
+  let fail = false;
+  const provider = scripted(async () =>
+    fail ? { state: "failed", answer: "", error: "Unavailable" } : { state: "done", answer: "Done." },
+  );
+  const repository = memoryCopilot();
+  const agents = createAgents({ repository, configuration, policy: createPolicy(configuration, () => "none") });
+  const runs = createRuns({
+    repository,
+    agents,
+    registry: catalog,
+    contexts: createContexts({ offered: async () => true }),
+    profiles,
+    settings,
+    adminSettings: (caller) => visibleDefinitions(caller, catalog, configuration, privileges),
+    handovers: async () => [{ id: "laptop", agent: "codex", name: "Codex", deviceName: "Laptop" }],
+    provider: {
+      ...provider,
+      toolDiscovery: true,
+      start(task, tools, hooks) {
+        calls.push({ system: task.system, offered: task.initialTools ?? tools.map((tool) => tool.name) });
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const calls: { system: string; offered: string[] }[] = [];
+  const ask = async (prompt: string, person: ExecutionContext = owner, session?: string) => {
+    const run = await runs.start(
+      {
+        prompt,
+        session,
+        context: {
+          schemaVersion: 1,
+          workspaceId: person.workspace,
+          moduleId: "admin",
+          surfaceId: "#/admin/p/models.ai/features",
+          providerId: ADMIN_CONTEXT_PROVIDER,
+          contextId: "features",
+          capturedAt: Date.now(),
+          resources: [],
+          adminContext: { app: "admin", page: "models.ai" },
+          extensions: {
+            adminDirectory: [
+              {
+                href: "#/admin/p/models.ai/features",
+                path: ["Apps", "Models", "Policies", "Features"],
+                keys: ["example.count299"],
+              },
+              { href: "#/admin/p/models.ai", path: ["Apps", "Models", "Policies"], keys: ["example.count298"] },
+              { href: "#/admin/p/example.related", path: ["Apps", "Models", "Related"], keys: ["example.count297"] },
+              {
+                href: "#/admin/p/example.exports",
+                path: ["Apps", "Files", "Export options"],
+                keys: ["example.schedule", "example.count296"],
+              },
+              { href: "https://bad.invalid", path: ["Unsafe"], keys: ["example.schedule"] },
+            ],
+          },
+        },
+      },
+      person,
+    );
+    for await (const _event of runs.follow(run.id, 0, person, AbortSignal.timeout(5000))) {
+      /* to its end */
+    }
+    return calls.at(-1)!;
+  };
+  for (const prompt of [
+    "How do I control automatic exports?",
+    "Where is the archive interval?",
+    "Check example.schedule",
+  ]) {
+    const { system, offered } = await ask(prompt);
+    assert.match(system, /"suggestions":\s*\[\s*\{\s*"key":\s*"example\.schedule"/);
+    assert.match(system, /#\/admin\/p\/example\.exports/);
+    assert.match(system, /Apps › Files › Export options/);
+    assert.doesNotMatch(system, /example\.deployment|other\.archive|not-for-discovery|bad\.invalid/);
+    assert.ok(offered.includes("workspace_skills_get"));
+    assert.ok(offered.includes("admin_context_explainSetting"));
+    if (prompt.startsWith("How")) assert.ok(!offered.includes("admin_setting_change"));
+  }
+  // Equal matches expand outwards, while the more specific export request above wins across groups.
+  assert.deepEqual((await ask("Quantity")).system.match(/example\.count\d+/g), [
+    "example.count299",
+    "example.count298",
+    "example.count297",
+    "example.count296",
+  ]);
+  const named = await ask("Can employees use Codex for automatic exports?");
+  assert.match(named.system, /example\.schedule/);
+  assert.ok(named.offered.includes("admin_context_explainSetting"));
+  const tutorial = await ask("How do I control automatic exports with Codex?");
+  assert.match(tutorial.system, /example\.schedule/);
+  assert.ok(!tutorial.offered.includes("copilot_device_ask"));
+  const handover = await ask("Ask Codex to review my files on my laptop");
+  assert.ok(handover.offered.includes("copilot_device_ask"));
+  fail = true;
+  await ask("How do I control automatic exports?", owner, "admin-retry");
+  fail = false;
+  const retry = await ask("Where is the setting?", owner, "admin-retry");
+  assert.match(retry.system, /example\.schedule/);
+  assert.match(retry.system, /"fromPreviousQuestion": true/);
+  assert.doesNotMatch((await ask("Where is the setting?")).system, /example\.schedule/);
+  await ask("Where is the archive interval?", owner, "admin-thread");
+  const followUp = await ask("I can't find the entrance.", owner, "admin-thread");
+  assert.match(followUp.system, /example\.schedule/);
+  assert.doesNotMatch(followUp.system, /example\.banner/);
+  const second = await ask("Is it on?", owner, "admin-thread");
+  assert.match(second.system, /example\.schedule/);
+  assert.doesNotMatch(second.system, /example\.banner/);
+  const change = await ask("Show the banner", owner, "admin-thread");
+  assert.match(change.system, /"suggestions":\s*\[\s*\{\s*"key":\s*"example\.banner"/);
+  assert.match((await ask("Is it on?", owner, "admin-thread")).system, /example\.banner/);
+  prefixes = [];
+  assert.doesNotMatch((await ask("Where is the archive interval?")).system, /example\.schedule/);
+  const member = await ask("How do I control automatic exports?", ada);
+  assert.doesNotMatch(member.system, /example\.schedule|The Admin directory/);
+  assert.deepEqual(member.offered, []);
 });
 
 test("Admin recommendations keep credentials and free text out of ranking and distinguish disabled features from missing models", async (t) => {

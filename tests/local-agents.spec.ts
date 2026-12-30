@@ -101,6 +101,120 @@ const answerer = (page: Page) => conversation(page).getByRole("button", { name: 
 /** What the first press opens: every program, as in its person's own terminal. */
 const opened = ["read", "everyone", "agent:all", "changes", "outside"];
 
+test("Admin finds settings beyond the open page and verifies a follow-up in the current scope (ADM-02, COP-04)", async ({
+  page,
+  request,
+}) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await setRule(request, opened);
+    await page.goto("/#/admin/p/models.ai/features");
+    await page.locator('button[data-panel="copilot"]').click();
+    const panel = page.locator('aside.side-panel[data-panel="copilot"]');
+    const field = panel.locator(".cp-composer textarea");
+    const endpoint = `http://127.0.0.1:${stub.port}/stub`;
+    const ask = async (prompt: string, name: string, input: object) => {
+      await request.post(endpoint + "/reset");
+      await request.post(endpoint + "/script", {
+        data: { model: "gpt-4.1", responses: [{ toolCalls: [{ name, arguments: input }] }, { text: "Done" }] },
+      });
+      const turns = panel.locator(".cp-turn");
+      const count = await turns.count();
+      await field.fill(prompt);
+      await field.press("Enter");
+      await expect(turns).toHaveCount(count + 1);
+      await expect(turns.last()).toHaveAttribute("data-state", "done");
+      // Inspect what the real server supplied to the model, independently of the scripted answer.
+      const calls = (await (await request.get(endpoint + "/requests")).json()) as {
+        messages: { role: string; content: string }[];
+        tools: string[];
+      }[];
+      const chat = calls.filter((call) =>
+        call.messages.some((item) => item.role === "user" && item.content === prompt),
+      );
+      expect(chat[0].tools).toContain(name);
+      return {
+        system: chat[0].messages.find((item) => item.role === "system")!.content,
+        result: chat.at(-1)!.messages.findLast((item) => item.role === "tool")!.content,
+      };
+    };
+    const guide = await ask("如何开启客户端的本地智能体", "read_workspace_context", {
+      source: "admin",
+      query: "Codex",
+    });
+    expect(guide.system).toContain(DEVICE_RULE);
+    expect(guide.result).toContain(DEVICE_RULE);
+    expect(guide.result).toContain("#/admin/copilot");
+    expect(guide.result).toContain("应用 › AI 与知识 › AI 秘书");
+    expect(guide.result).toContain("admin-copilot");
+    expect(guide.result).not.toContain("agent:all");
+
+    const again = await ask("找不到入口设置", "workspace_skills_get", { name: "admin-copilot" });
+    expect(again.system).toContain(DEVICE_RULE);
+    expect(again.result).toContain("Test and connect");
+    const followUp = await ask("这个有没有打开呢", "admin_context_explainSetting", {
+      key: DEVICE_RULE,
+      scope: "organization",
+    });
+    expect(followUp.system).toContain(DEVICE_RULE);
+    expect(followUp.system).toContain("fromPreviousQuestion");
+    const state = await ask("员工电脑上的智能体  这个有没有打开呢", "admin_context_explainSetting", {
+      key: DEVICE_RULE,
+      scope: "organization",
+    });
+    expect(state.system).toContain(DEVICE_RULE);
+    expect(state.result).toContain("effectiveValue");
+    expect(state.result).toContain("supportedScopes");
+    expect(state.result).toContain("#/admin/copilot");
+    expect(state.result).toContain("agent:all");
+    expect(JSON.parse(state.result).valueDetails).toMatchObject({
+      enabled: true,
+      everyone: true,
+      workspace: { reach: "read", changes: false },
+      computer: { changes: true, terminalAccess: true },
+      remoteStart: false,
+    });
+
+    const upload = await ask("单个文件的上传上限在哪调？", "admin_setting_list", { query: "上传上限" });
+    expect(upload.system).toContain("files.maxUploadMegabytes");
+    expect(upload.result).toContain("files.maxUploadMegabytes");
+    expect(upload.result).toContain("#/admin/files");
+    expect(upload.result).not.toContain(DEVICE_RULE);
+    // The directory also survives a contributed page publishing its own focused Admin selection.
+    await page.goto("/#/admin/p/organization.users");
+    await expect(page.locator(".og-users-table")).toBeVisible();
+    const retention = await ask("对话保留天数可以改吗", "read_workspace_context", {
+      source: "admin",
+      query: "对话保留",
+    });
+    expect(retention.system).toContain("copilot.retentionDays");
+    expect(retention.system).toContain("organization.users");
+    expect(retention.result).toContain("copilot.retentionDays");
+    expect(retention.result).toContain("#/admin/copilot");
+    const narrow = await ask("查一下对话保留天数", "admin_setting_list", { query: "copilot", limit: 1 });
+    expect(narrow.result).toContain("copilot.retentionDays");
+    expect(narrow.result).toContain("effective");
+    expect(narrow.result).toContain("next");
+    expect(narrow.result).not.toContain(DEVICE_RULE);
+    const custom = await ask("聊天已读回执在哪里设置？", "admin_context_explainSetting", {
+      key: "chat.readReceipts",
+      scope: "organization",
+    });
+    expect(JSON.parse(custom.result).destination.href).toBe("#/admin/p/chat.settings");
+    await setRule(request, []);
+    const off = await ask("员工能把 Codex 或 Claude Code 接到自己的助手上吗？", "admin_context_explainSetting", {
+      key: DEVICE_RULE,
+      scope: "organization",
+    });
+    expect(off.system).toContain(DEVICE_RULE);
+    expect(off.result).toContain("effectiveValue");
+    expect(off.result).not.toContain("agent:all");
+    expect(JSON.parse(off.result).valueDetails).toEqual({ enabled: false });
+  } finally {
+    await resetPreferences({ request });
+  }
+});
+
 test("an administrator opens agents on people's computers, and may narrow who, which and what", async ({
   page,
   request,

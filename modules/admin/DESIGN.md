@@ -28,6 +28,8 @@ In the workspace database, in both of its forms, every row with its workspace.
 
 ## How it works
 
+Admin publishes the visible section, menu group, page and panel names, links and their setting associations in the surface extension `adminDirectory` (ADM-02). A focused editor keeps this navigation from the enclosing console. This lets the assistant point to another page using the same routes as the sidebar. The extension carries no field values or drafts. The server checks access to settings independently.
+
 For a narrowing boolean offered at both installation and organization scopes, `admin.setting.list` reports the deployment limit. Deployment administrators also receive the deployment value and version when editable. The shared editor passes `deployment: true` to preview or change the installation limit with a separate version check. Ordinary organization changes keep their own version and cannot relax that limit. An explicit host denial makes the deployment row read-only.
 
 An installation-only enum with `deploymentChoice` uses one shared selector for the deployment. Only deployment administrators receive it. Preview, save and reset use the deployment target and the installation version. Other installation profiles and secrets remain outside this editor.

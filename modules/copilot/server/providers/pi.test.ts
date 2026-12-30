@@ -3538,6 +3538,39 @@ test("a search readback with newly acquired evidence reauthorizes before publica
   }
 });
 
+test("a short Admin tool catalog leaves room for the latest result without discovery", async () => {
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "read", name: "workspace_skills_get", input: { name: "guide" } }] },
+    { text: "Ready" },
+  ]);
+  const reader: AgentTool = {
+    name: "workspace_skills_get",
+    capability: "workspace.skills.get",
+    effect: "none",
+    description: "Read a guide.",
+    input: { type: "object", properties: { name: { type: "string" } } },
+    execute: async () => ({ text: "Latest guide " + "a".repeat(6000), isError: false }),
+  };
+  const result = await piProvider(models).start(
+    {
+      context,
+      use: "copilot.chat",
+      system: "S".repeat(23000),
+      history: [{ prompt: "Earlier", answer: "A".repeat(8300) }],
+      prompt: "Where is the setting?",
+      contextSources: { admin: async () => [] },
+      maxTurns: 3,
+    },
+    [reader],
+    recorder().hooks,
+  ).done;
+  assert.equal(result.state, "done");
+  assert.equal(asked.length, 2);
+  assert.ok(asked.every((request) => requestCost(request) <= 12288));
+  assert.match(JSON.stringify(asked[1].messages), /Latest guide/);
+  assert.ok(asked[1].tools?.some((tool) => tool.name === reader.name));
+});
+
 test("rich conversations keep discovery and fit the input budget after a tool result", async () => {
   const { models, asked } = scriptedModels([
     { toolCalls: [{ id: "read", name: "sheet_0", input: { id: "report" } }] },

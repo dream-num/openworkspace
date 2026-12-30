@@ -329,12 +329,22 @@ test("the secretary illustrates a report, stages a reply and saves a private pre
   }
 });
 
-test("a private reply keeps the edited answer after reload and folds tool diagnostics (COP-08, WSA-025)", async ({
+test("a private reply keeps the edited answer after reload and folds tool diagnostics (COP-08, COP-12, WSA-025)", async ({
   page,
 }, info) => {
   test.setTimeout(120_000);
   const server = await freshServer(WITH_AI + ",chat", "embedded");
-  const model = await startModelStub();
+  const followUp = "Prepare a handout for the lab.";
+  // Hold the reply after the failed tool call so the running turn can be inspected.
+  const resume = Promise.withResolvers<void>();
+  let requestedTool = false;
+  const model = await startModelStub({
+    onChat: async (prompt: string) => {
+      if (!prompt.includes(followUp)) return;
+      if (requestedTool) await resume.promise;
+      requestedTool = true;
+    },
+  });
   try {
     await prepareSecretary(page, server, model);
     const prompt = "The lab can inspect the samples on Monday. Reply without promising a result date.";
@@ -358,7 +368,6 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     await expect(composer).toHaveValue("");
     await info.attach("checked-reply", { body: await page.locator(".cp-turn").screenshot(), contentType: "image/png" });
 
-    const followUp = "Prepare a handout for the lab.";
     const text = "I could not create the handout.";
     await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
       data: {
@@ -375,10 +384,15 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     await composer.fill(followUp);
     await composer.press("Enter");
     const turn = page.locator(".cp-turn").last();
-    await expect(turn.getByText(text, { exact: true })).toBeVisible({ timeout: 30_000 });
-    await expect(turn.locator(".cp-output")).toHaveCount(0);
     const step = turn.locator(".cp-step-failed");
-    await expect(step.locator(".cp-step-outcome")).toHaveText("Failed");
+    await expect(step.locator(".cp-step-outcome")).toHaveText("Failed", { timeout: 30_000 });
+    await expect(turn).toHaveAttribute("data-state", "running");
+    await expect(turn.locator(".cp-thinking")).toHaveText("Thinking…");
+    await expect(turn.locator(":scope > .cp-thinking:last-child")).toBeInViewport({ ratio: 1 });
+    resume.resolve();
+    await expect(turn.getByText(text, { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(turn.locator(".cp-thinking")).toHaveCount(0);
+    await expect(turn.locator(".cp-output")).toHaveCount(0);
     const diagnostic = step.locator(".cp-step-diagnostic");
     await expect(diagnostic).toHaveCount(1);
     await expect(diagnostic).toBeHidden();
@@ -390,6 +404,7 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     expect(await turn.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await info.attach("failed-step-details", { body: await turn.screenshot(), contentType: "image/png" });
   } finally {
+    resume.resolve();
     await server.stop();
     await model.close();
   }

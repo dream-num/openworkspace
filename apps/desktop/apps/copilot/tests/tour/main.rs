@@ -54,6 +54,7 @@ fn asks(look: &str, language: Language) {
     tour.pass(std::time::Duration::from_millis(900));
     tour.shot("streaming");
     tour.wait("copy-answer");
+    tour.wait_gone("thinking");
     tour.wait(&format!("session {question}"));
     tour.shot("answered");
 }
@@ -106,6 +107,7 @@ fn works(look: &str, language: Language) {
     answers(&mark, delete(&first, "I left the list as it is."));
     ask(&mut tour, "Delete my old errands");
     tour.wait("ask");
+    tour.wait_gone("thinking");
     tour.shot("ask");
     tour.click("deny");
     tour.wait("copy-answer");
@@ -154,9 +156,11 @@ fn works(look: &str, language: Language) {
     ask(&mut tour, "Tell me everything about my to-dos");
     tour.wait("stop");
     tour.pass(std::time::Duration::from_millis(900));
+    assert!(tour.sees("thinking"));
     tour.shot("writing");
     tour.click("stop");
     tour.wait("run-stopped");
+    tour.wait_gone("thinking");
     tour.shot("stopped");
     answers(&mark, [json!({ "text": "Shorter this time." })]);
     tour.click("ask-again");
@@ -172,6 +176,7 @@ fn works(look: &str, language: Language) {
     answers(&mark, [json!({ "status": 400 })]);
     ask(&mut tour, "Fail");
     tour.wait("run-failed");
+    tour.wait_gone("thinking");
     tour.shot("failed");
 }
 

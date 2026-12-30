@@ -987,6 +987,9 @@
   color: var(--ow-color-on-surface);
   overflow-wrap: anywhere;
 }
+.cp-turn[data-state="running"] > .cp-answer:empty {
+  display: none;
+}
 .cp-text {
   min-width: 0;
 }
@@ -1493,6 +1496,9 @@
   gap: 8px;
   margin: 0;
   color: var(--ow-color-on-surface-variant);
+}
+.cp-turn > .cp-thinking {
+  font: var(--ow-font-size-14)/var(--ow-font-line-24) var(--ow-font-family-body);
 }
 .cp-spin {
   animation: cp-spin 1s linear infinite;

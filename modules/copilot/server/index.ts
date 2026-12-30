@@ -6,6 +6,7 @@ import {
   COPILOT_FEATURE,
   COPILOT_SPEECH_USE,
   COPILOT_VOICE_USE,
+  DEVICE_RULE,
   agentRuleKeys,
   AUTONOMOUS_USE,
   TRIAGE_USE,
@@ -92,6 +93,7 @@ import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import { visibleDefinitions } from "./admin-directory.ts";
 import { adminHandoffs } from "./admin-handoffs.ts";
 import { agentCapabilities, agentEvents } from "./agent-capabilities.ts";
 import { createAppsStatus } from "./apps-status.ts";
@@ -105,7 +107,7 @@ import { personalAgentSession } from "./conversation.ts";
 import { dailyReportCapabilities } from "./daily-report.ts";
 import { createCopilotDecks } from "./decks.ts";
 import { deviceCapabilities, registerDeviceRoutes } from "./device-capabilities.ts";
-import { createDevices, deviceEvents, deviceSettings } from "./devices.ts";
+import { createDevices, describeDeviceRule, deviceEvents, deviceSettings } from "./devices.ts";
 import { createFaceImages, registerFaceImages } from "./face-image.ts";
 import featuresTranslations from "./features.translations.ts";
 import { agentFeed } from "./feed.ts";
@@ -1118,6 +1120,8 @@ export const copilot: ServerModule = {
       skills,
       serverSkills: services.find(SERVER_SKILLS),
       adminPrivileges: services.find(ADMIN_PRIVILEGES),
+      adminSettings: (context) => visibleDefinitions(context, registry, configuration, services.find(ADMIN_PRIVILEGES)),
+      adminValueReaders: new Map([[DEVICE_RULE, describeDeviceRule]]),
       time,
       // A run that answers where others hear or read it reads through the audience of its place (AX2) and that place's memory (AX3).
       audiences: () => services.find(AUDIENCES),

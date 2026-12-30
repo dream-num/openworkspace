@@ -756,8 +756,12 @@ export function streamOver(
         }
         // Recheck after each tool result. Earlier messages and images still count, while
         // the least relevant schemas remain available through discovery.
-        if (visible?.has(FIND_TOOLS) && !task.sourceRead && !task.linkedFlow) {
-          const keep = new Set([FIND_TOOLS, READ_CONTEXT, ...nextTools]);
+        const discoverable = visible?.has(FIND_TOOLS);
+        if ((discoverable || (chatTurnsLeft && task.contextSources)) && !task.sourceRead && !task.linkedFlow) {
+          // Short catalogs also accumulate large results. Keep every schema when discovery cannot restore it.
+          const keep = new Set(
+            discoverable ? [FIND_TOOLS, READ_CONTEXT, ...nextTools] : tools.map((tool) => tool.name),
+          );
           if (task.initialRead) keep.add(task.initialRead.name);
           fitConversation(messages, tools, keep, required, task.contextSources);
         }

@@ -41,7 +41,12 @@ import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { capabilitiesNamed, observedOperation, skillText } from "@open-workspace/server-core/server-skills";
+import {
+  capabilitiesNamed,
+  observedOperation,
+  settingsNamed,
+  skillText,
+} from "@open-workspace/server-core/server-skills";
 import type { ServerSkill, ServerSkills } from "@open-workspace/server-core/server-skills";
 import type {
   AppliedSkill,
@@ -1258,6 +1263,8 @@ export interface ServerSkillForRun {
   how?: "named" | "fits";
   /** Prioritize existing tools for discovery without inlining the runbook or granting any access. */
   capabilities?: string[];
+  /** Links a registered setting to the administrator guides that describe it. */
+  settings?: string[];
 }
 
 export function serverSkillsForRun(
@@ -1265,6 +1272,7 @@ export function serverSkillsForRun(
   context: ExecutionContext & { adminAccess?: boolean },
   prompt: string,
   discover?: string,
+  indexSettings = false,
 ): ServerSkillForRun[] {
   if (!registry) return [];
   const told = registry.for({
@@ -1295,6 +1303,7 @@ export function serverSkillsForRun(
       description: skill.description,
       audience: skill.audience,
       ...(skill.name === discover && { capabilities: capabilitiesNamed(skill.text) }),
+      ...(indexSettings && skill.audience === "administrators" && { settings: settingsNamed(skill.text) }),
       ...(read
         ? { text: skillText(skill.text, "mcp"), how: named.has(skill.name) ? ("named" as const) : ("fits" as const) }
         : {}),
