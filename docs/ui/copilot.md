@@ -350,7 +350,7 @@ message. A draft card links to Pending changes if it has a pending change ID. A 
 request leaves the filename, review state and actions visible without a blank preview.
 
 The rows reuse the panel controls, an 8 px gap and 12 px vertical padding. The source column
-wraps at a 180 px flex basis. [The browser scenario](../../tests/agent-review.spec.ts) covers the
+wraps at a 180 px flex basis. [The browser scenario](../../tests/__tests__/agent-review.spec.ts) covers the
 desktop review and Chinese phone layout in dark mode, including the pending action and removal.
 
 ### Project excerpts

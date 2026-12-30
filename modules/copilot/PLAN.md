@@ -247,7 +247,7 @@ Proves: HAT-08, and AGH-011 and AGH-012 for a run (`server/shared-place.test.ts`
 
 - [x] COP-08, COP-11, WSA-025. [Browser coverage](../../tests/__tests__/agent-secretary.spec.ts) checks illustrated answers, visual data, local form entry, inert examples and opening a sanitized page as a private Sites draft.
 
-- [x] PND-BP-AT-01. Inspect a direct edit, then inspect an unmerged change from the same secretary. [Browser coverage](../../tests/agent-review.spec.ts) verifies attribution after another edit.
+- [x] PND-BP-AT-01. Inspect a direct edit, then inspect an unmerged change from the same secretary. [Browser coverage](../../tests/__tests__/agent-review.spec.ts) verifies attribution after another edit.
 
 - Ends with `pnpm verify` passing and the handover the [repository guide](../../AGENTS.md#several-agents-at-once) asks for.
 - Sets its state in the README's plan table and corrects the "Today" line.
