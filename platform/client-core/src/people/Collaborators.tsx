@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useFormFactor } from "../formFactor";
 import { useT } from "../i18n";
@@ -39,19 +39,21 @@ interface CollaboratorProps {
 export function Collaborators(props: CollaboratorProps) {
   const { people, label, size = 32, defer } = props;
   const phone = useFormFactor() === "mobile";
+  const pinnedCardRef = useRef<string | undefined>(undefined);
   if (!people.length) return null;
   const visible = people.slice(0, phone ? 1 : 3);
   const extra = people.length - visible.length;
   return (
     <span
       className="ow-collaborators"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A named inline collection of controls can sit inside a task label.
       role="group"
       aria-label={label}
       style={{ "--face-size": `${size}px` } as CSSProperties}
     >
       <span className="ow-faces">
         {visible.map((person) => (
-          <PersonChip key={person.id} {...person} size={size} avatarOnly defer={defer} />
+          <PersonChip key={person.id} {...person} size={size} avatarOnly defer={defer} pinnedCardRef={pinnedCardRef} />
         ))}
       </span>
       {people.length > 1 && <Roster {...props} extra={extra} />}
@@ -62,6 +64,7 @@ export function Collaborators(props: CollaboratorProps) {
 function Roster({ people, label, title = label, defer, extra }: CollaboratorProps & { extra: number }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const pinnedCardRef = useRef<string | undefined>(undefined);
   return (
     <Popover
       open={open}
@@ -81,7 +84,7 @@ function Roster({ people, label, title = label, defer, extra }: CollaboratorProp
       <ul aria-label={title}>
         {people.map((person) => (
           <li key={person.id}>
-            <PersonChip {...person} size={32} positionCard={besideRoster} defer={defer} />
+            <PersonChip {...person} size={32} positionCard={besideRoster} defer={defer} pinnedCardRef={pinnedCardRef} />
           </li>
         ))}
       </ul>
