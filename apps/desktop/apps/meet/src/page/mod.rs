@@ -230,6 +230,10 @@ impl Meet {
 }
 
 impl Page for Meet {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.home.update(cx, |home, cx| home.make_link(window, cx));
+    }
+
     /// Every address of the page's app: `#/meet`, `#/meet/calls`, `#/meet/call/<id>`, `#/meet/<code>`,
     /// `#/meet/join/<meeting>`, `#/meet/minutes/<summary>/<item>[/<revision>[/<evidence>]]`,
     /// `#/meet/transcript/<id>/<revision>`, `#/meet/transcript-anchor/<call>/<revision>/<segment>`, and

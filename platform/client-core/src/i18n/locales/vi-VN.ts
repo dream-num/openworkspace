@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Phím tắt",
+  "workspace.shortcuts.assistant": "Trợ lý",
+  "workspace.shortcuts.previous": "Cuộc trò chuyện trước",
+  "workspace.shortcuts.next": "Cuộc trò chuyện tiếp theo",
+  "workspace.shortcuts.previousUnread": "Cuộc trò chuyện chưa đọc trước",
+  "workspace.shortcuts.nextUnread": "Cuộc trò chuyện chưa đọc tiếp theo",
+  "workspace.shortcuts.last": "Sửa tin nhắn gần nhất của bạn khi ô nhập trống",
+  "workspace.shortcuts.break": "Xuống dòng",
   "workspace.capability.identity.desktop.offer.answer": "Lưu phản hồi về lời nhắc cài đặt ứng dụng máy tính",
   "workspace.capability.identity.desktop.offer.get": "Kiểm tra xem có nên đề xuất ứng dụng máy tính hay không",
   "workspace.capability.identity.desktop.report": "Gửi báo cáo của ứng dụng máy tính",

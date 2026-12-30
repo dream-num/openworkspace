@@ -21,6 +21,7 @@ import {
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { download, errorText, Modal, Popover } from "@open-workspace/client-core/shell";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
+import { composing } from "@open-workspace/client-core/text";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
@@ -130,6 +131,7 @@ import { mailboxAnswers } from "./scope";
 import { asksSomething, parseSearch, searchText } from "./search";
 import type { SearchQuery } from "./search";
 import { takeSharedMail } from "./sharedMail";
+import { mailKeys } from "./shortcuts";
 import { UndoSend, pendingSends } from "./UndoSend";
 import type { PendingSend } from "./UndoSend";
 import { fullTime, sentText, whenText } from "./when";
@@ -1356,6 +1358,44 @@ function Conversation({
       {!canSend && <p className="ml-why">{t("mail.web.readOnly")}</p>}
     </article>
   );
+}
+
+type MailCommand = keyof typeof mailKeys;
+
+// Only mounted for the active mailbox, never inside the composer.
+function MailKeys({ actions }: { actions: Partial<Record<MailCommand, () => void>> }) {
+  useEffect(() => {
+    function press(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        composing(event) ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          'input, textarea, select, [contenteditable], [role="textbox"], dialog, [role="dialog"], [role="menu"]',
+        )
+      )
+        return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+      const key = event.key.toLowerCase();
+      const command = (Object.keys(mailKeys) as MailCommand[]).find((name) => mailKeys[name] === key);
+      const run = command && actions[command];
+      if (run) {
+        event.preventDefault();
+        run();
+      }
+    }
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [actions]);
+  return null;
 }
 
 export default function WebMail({ app, route }: AppPageProps) {
@@ -2815,6 +2855,11 @@ export default function WebMail({ app, route }: AppPageProps) {
 
   const total = Math.max(0, (list?.total ?? 0) - (rawListed.length - listed.length));
   const back = routeOf({ ...place, mailbox: address, message: undefined });
+  const last = visibleThread?.messages.at(-1);
+  const answer = last && current?.rights.sendAs ? last : undefined;
+  const archiveThread =
+    visibleThread?.messages.some((message) => message.folders.includes("inbox")) &&
+    !current?.abilities?.some((entry) => entry.ability === "archive" && !entry.available);
   const range = total
     ? t("mail.web.range", { first: position + 1, last: Math.min(position + PAGE_SIZE, total), total })
     : "";
@@ -2823,6 +2868,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       {...mailSurface}
       className={pageClass}
       chrome={chrome}
+      shortcuts={Object.entries(mailKeys).map(([id, key]) => ({ label: t("mail.web." + id), keys: key.toUpperCase() }))}
       assistantTool={workspaceAssistant ? mailTool : undefined}
       assistantStarters={assistantStarters}
       aside={
@@ -2993,6 +3039,26 @@ export default function WebMail({ app, route }: AppPageProps) {
       }
       overlays={
         <>
+          {!draft && !meet && !meeting.action && !settingsDialog && !naming && (
+            <MailKeys
+              actions={{
+                compose: composingMailbox?.rights.sendAs ? () => void compose() : undefined,
+                search: () => searchPlace.current?.querySelector("input")?.focus(),
+                reply: answer
+                  ? () => reply(answer, false, undefined, answer.groupAddresses?.length ? answer.from : undefined)
+                  : undefined,
+                replyAll: answer ? () => reply(answer, true) : undefined,
+                forward: answer ? () => forward(answer) : undefined,
+                archive: visibleThread
+                  ? archiveThread
+                    ? () => move("archive")
+                    : undefined
+                  : batch.includes("archive")
+                    ? () => void actOnRows(selected, "archive")
+                    : undefined,
+              }}
+            />
+          )}
           {meeting.action && (
             <MeetDialog
               action={meeting.action}

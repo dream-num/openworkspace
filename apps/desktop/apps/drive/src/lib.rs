@@ -63,8 +63,8 @@ use extensions::Extension;
 use file::File;
 use find::Finder;
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, Pixels,
-    Render, ScrollStrategy, SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Bounds, Context, Entity, FocusHandle, Focusable, IntoElement,
+    Pixels, Render, ScrollStrategy, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::VirtualListScrollHandle;
 use listing::{Asked, Found, Listing, Sort};
@@ -89,7 +89,7 @@ use place::{Also, Place};
 use preview::Preview;
 use query::Query;
 use roster::Roster;
-use std::{collections::HashMap, sync::Arc};
+use std::{cell::Cell, collections::HashMap, rc::Rc, sync::Arc};
 use transfers::{Over, State, Transfers, Way};
 use usage::Holding;
 
@@ -154,6 +154,7 @@ pub struct Drive {
     scroll: VirtualListScrollHandle,
     choice: choosing::Choice,
     focus: FocusHandle,
+    new_button: Rc<Cell<Option<Bounds<Pixels>>>>,
     transfers: Entity<Transfers>,
     creation: Loaded<PolicyCreationGetOutput>,
     storage: Loaded<StorageSummaryOutput>,
@@ -229,6 +230,7 @@ impl Drive {
             scroll: VirtualListScrollHandle::new(),
             choice: choosing::Choice::default(),
             focus: cx.focus_handle(),
+            new_button: Rc::default(),
             transfers,
             creation: Loaded::Waiting,
             storage: Loaded::Waiting,
@@ -586,6 +588,17 @@ impl Focusable for Drive {
 }
 
 impl Page for Drive {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.entity();
+        let button = self.new_button.get();
+        // The menu reads the current folder and its permissions from this same view.
+        window.defer(cx, move |window, cx| {
+            ows_ui::shortcuts::popup(window, cx, button, |menu, window, cx| {
+                menus::new_files(menu, &view, window, cx)
+            });
+        });
+    }
+
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         let Some((place, also)) = Place::of(route) else {
             return;
@@ -640,6 +653,7 @@ fn go(place: &Place, window: &mut Window, cx: &mut App) {
 
 impl Render for Drive {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.new_button.set(None);
         self.settle(window, cx);
         self.keep_holding(false, cx);
         self.keep_details(window, cx);

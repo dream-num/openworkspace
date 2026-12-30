@@ -501,13 +501,16 @@ impl Render for Reading {
 
 impl Reading {
     /// The buttons under the last message. A message to a group can be answered to the group or to who wrote it.
-    fn draw_answers(&self, thread: &Thread, cx: &mut Context<Self>) -> Option<Div> {
+    fn answers(
+        &self,
+        thread: &Thread,
+        cx: &App,
+    ) -> Option<Vec<(String, &'static str, SharedString, Start)>> {
         let last = thread
             .messages
             .iter()
             .rev()
             .find(|one| one.draft != Some(true))?;
-        let sends = self.sends(cx);
         let groups = last.group_addresses.as_deref().unwrap_or_default();
         let mut answers: Vec<(String, &str, SharedString, Start)> = vec![];
         let reply = |to: Option<&String>| Start::Reply {
@@ -567,6 +570,48 @@ impl Reading {
             cx.text("mail.web.forward"),
             forward,
         ));
+        Some(answers)
+    }
+
+    pub(crate) fn shortcut(
+        &mut self,
+        key: ows_ui::shortcuts::Key,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use ows_ui::shortcuts::Key;
+        if key == Key::Archive {
+            let Some(mail) = self.mail.upgrade() else {
+                return;
+            };
+            let allowed = self.allowed(mail.read(cx));
+            if allowed.acts.contains(&(Act::Archive, None)) {
+                self.act(Act::Archive, window, cx);
+            }
+            return;
+        }
+        if !self.sends(cx) {
+            return;
+        }
+        let Some(answers) = self.thread().and_then(|thread| self.answers(thread, cx)) else {
+            return;
+        };
+        let target = match key {
+            Key::ReplyAll => "reply-all",
+            Key::PassOn => "forward",
+            _ => "reply",
+        };
+        if let Some((_, _, _, start)) = answers
+            .into_iter()
+            .find(|(name, ..)| name == target || (target == "reply" && name == "reply-sender"))
+        {
+            self.answer(start, window, cx);
+        }
+    }
+
+    fn draw_answers(&self, thread: &Thread, cx: &mut Context<Self>) -> Option<Div> {
+        let sends = self.sends(cx);
+        let answers = self.answers(thread, cx)?;
         let buttons = answers.into_iter().map(|(name, icon, text, start)| {
             button(SharedString::from(name.clone()))
                 .icon(glyph(icon).size(px(20.)))

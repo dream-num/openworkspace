@@ -139,14 +139,9 @@ struct Mark {
 }
 
 impl Shell {
-    pub(super) fn rail(
-        &self,
-        width: Pixels,
-        window: Pixels,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
-        let paint = cx.paint();
-        let entries = self.entries.clone();
+    /// The same order drives the rail, the Go menu, and the numbered shortcuts.
+    fn arranged(&self, width: Pixels, window: Pixels) -> (Vec<usize>, Vec<usize>, f32, f32) {
+        let entries = &self.entries;
         let of = |id: &str| {
             entries
                 .iter()
@@ -165,6 +160,19 @@ impl Shell {
             left.retain(|one| *one != open);
             stand.push(open);
         }
+        (stand, left, tile, gap)
+    }
+
+    pub(super) fn rail(
+        &self,
+        width: Pixels,
+        window: Pixels,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let entries = self.entries.clone();
+        let (stand, left, tile, gap) = self.arranged(width, window);
+        self.refresh_menu(&stand, &left, cx);
         let waiting = |at: &usize| self.waits(*at, cx);
         let marks = stand.into_iter().map(|at| Mark {
             at: At::App(at),
@@ -357,15 +365,11 @@ impl Shell {
             Names::Under if mark.id == "settings" => Names::None,
             names => names,
         };
+        let tip = super::menu::tip(&at, &label, cx);
+        let tip = tip.or_else(|| (names == Names::None).then(|| label.clone()));
+        let button = button.when_some(tip, |button, tip| button.tip(tip));
         let button = match names {
-            Names::None => {
-                let label = label.clone();
-                button
-                    .rounded(px(8.))
-                    .hover(lit)
-                    .tip(label)
-                    .child(tile(icon))
-            }
+            Names::None => button.rounded(px(8.)).hover(lit).child(tile(icon)),
             Names::Under => button
                 .flex_col()
                 .hover(lit)

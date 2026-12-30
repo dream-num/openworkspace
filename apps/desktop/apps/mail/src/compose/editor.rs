@@ -17,7 +17,7 @@ use gpui_component::input::{
     TextareaState, Undo,
 };
 use ows_ui::{
-    Named, Paints, Sides, Words, Workspace, main_key,
+    Named, Paints, Sides, Words, Workspace,
     parts::{bare_area, column, glyph, icon_button, quiet_cut, row, symbol},
     picture,
 };
@@ -44,14 +44,38 @@ const STEPS: usize = 200;
 
 pub fn keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new(main_key!("b"), Bold, Some(CONTEXT)),
-        KeyBinding::new(main_key!("i"), Italic, Some(CONTEXT)),
-        KeyBinding::new(main_key!("u"), Underline, Some(CONTEXT)),
-        KeyBinding::new(main_key!("k"), Link, Some(CONTEXT)),
-        KeyBinding::new(main_key!("shift-x"), Strike, Some(CONTEXT)),
-        KeyBinding::new(main_key!("shift-7"), Numbers, Some(CONTEXT)),
-        KeyBinding::new(main_key!("shift-8"), Bullets, Some(CONTEXT)),
-        KeyBinding::new(main_key!("shift-9"), Quote, Some(CONTEXT)),
+        KeyBinding::new(ows_ui::shortcuts::Key::Bold.binding(), Bold, Some(CONTEXT)),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Italic.binding(),
+            Italic,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Underline.binding(),
+            Underline,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(ows_ui::shortcuts::Key::Link.binding(), Link, Some(CONTEXT)),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Strike.binding(),
+            Strike,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Numbers.binding(),
+            Numbers,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Bullets.binding(),
+            Bullets,
+            Some(CONTEXT),
+        ),
+        KeyBinding::new(
+            ows_ui::shortcuts::Key::Quote.binding(),
+            Quote,
+            Some(CONTEXT),
+        ),
     ]);
 }
 
@@ -530,7 +554,13 @@ impl Render for Editor {
             .on_action(cx.listener(|this, _: &Quote, window, cx| {
                 this.turn_lines(Kind::Quote, window, cx);
             }))
-            .on_action(cx.listener(|this, _: &Link, window, cx| this.ask_link(window, cx)))
+            .on_action(cx.listener(|this, _: &Link, window, cx| {
+                if this.field.read(cx).selected_range().is_empty() {
+                    window.dispatch_action(Box::new(ows_ui::shortcuts::Key::Search), cx);
+                } else {
+                    this.ask_link(window, cx);
+                }
+            }))
             .on_drop(cx.listener(|_, paths: &ExternalPaths, _, cx| {
                 cx.emit(Happened::Files(paths.paths().to_vec()));
             }))

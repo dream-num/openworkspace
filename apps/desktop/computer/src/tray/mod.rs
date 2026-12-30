@@ -19,6 +19,8 @@ mod windows;
 use linux as system;
 #[cfg(target_os = "macos")]
 use mac as system;
+#[cfg(target_os = "macos")]
+pub use mac::{app_menus, menu_defaults};
 #[cfg(windows)]
 use windows as system;
 

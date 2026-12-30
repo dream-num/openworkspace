@@ -90,6 +90,15 @@ pub fn shell_at(
     store: Store,
 ) -> impl FnOnce(&mut Window, &mut App) -> Entity<Shell> + use<> {
     crate::init();
+    // The production launcher also supplies the window and document menu labels.
+    ows_ui::texts::add(
+        include_str!("../../app/texts/en.json"),
+        include_str!("../../app/texts/zh-CN.json"),
+    );
+    ows_ui::texts::add(
+        include_str!("../../apps/files/texts/en.json"),
+        include_str!("../../apps/files/texts/zh-CN.json"),
+    );
     let address = Address::parse(address)
         .expect("the workspace has an address")
         .unencrypted();

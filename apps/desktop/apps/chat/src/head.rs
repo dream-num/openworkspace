@@ -165,6 +165,25 @@ impl Chat {
     }
 
     /// The buttons that open something beside the conversation.
+    pub fn search_room(&self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(room) = self
+            .shown_room(cx)
+            .filter(|room| room.kind() != "ephemeral")
+        {
+            open(
+                Place::Search(Terms {
+                    room: Some(room.id.clone()),
+                    ..Terms::default()
+                })
+                .route(),
+                window,
+                cx,
+            );
+        } else {
+            cx.propagate();
+        }
+    }
+
     fn tools(&self, room: &Room, narrow: bool, cx: &mut Context<Self>) -> Vec<AnyElement> {
         if room.kind() == "ephemeral" {
             return vec![];
@@ -184,7 +203,8 @@ impl Chat {
         ];
         let tools = tools.into_iter().filter(|(_, there)| *there);
         let tools: Vec<_> = tools.map(|(tool, _)| tool).collect();
-        let label = cx.text("chat.searchConversation");
+        let key = ows_ui::shortcuts::Key::FindChat;
+        let label = key.tip(&cx.text(key.label()));
         let popup = (!self.apart).then(|| (room.id.clone(), cx.text("chat.popup.open")));
         if narrow {
             let all = icon_button("room-tools", "more_vert", cx.text("chat.menu.tools"))

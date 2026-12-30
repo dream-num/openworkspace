@@ -24,6 +24,7 @@ import {
   startWorkspaceSoundLoop,
   subscribeSoundChannel,
 } from "@open-workspace/client-core/sound";
+import { composing } from "@open-workspace/client-core/text";
 import {
   Bell,
   BellOff,
@@ -75,7 +76,17 @@ import type { AgentState, CallLiveMessage } from "@open-workspace/core/call-agen
 import type { RaisedHand } from "@open-workspace/core/call-invitations";
 import { LIVE_TRANSLATION_BOUNDS } from "@open-workspace/core/call-translation";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { useLayoutEffect, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useLayoutEffect,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AfterMeetingControls, MinutesPosts } from "./AfterMeeting";
@@ -224,6 +235,63 @@ function HangUp({ mayEnd, leave }: { mayEnd: boolean; leave(everyone?: boolean):
       )}
     </>
   );
+}
+
+// Only the call on screen listens. A held key releases on focus loss, even if
+// keyup is delivered to another tab or the call leaves the page.
+function MeetingKeys({ talk, share }: { talk?: () => () => void; share?: () => void }) {
+  const press = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.repeat || composing(event) || event.altKey || !event.isTrusted) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest(
+        'input, textarea, select, [contenteditable], [role="textbox"], dialog, [role="dialog"], [role="menu"]',
+      )
+    )
+      return;
+    if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+    if (event.metaKey || event.ctrlKey) {
+      if (share && event.shiftKey && event.key.toLowerCase() === "e") {
+        event.preventDefault();
+        share();
+      }
+    } else if (
+      talk &&
+      !event.shiftKey &&
+      event.code === "Space" &&
+      !(event.target instanceof Element && event.target.closest('button, a, [role="button"]'))
+    ) {
+      event.preventDefault();
+      return talk();
+    }
+  });
+  useEffect(() => {
+    let release: (() => void) | undefined;
+    function stop() {
+      release?.();
+      release = undefined;
+    }
+    function down(event: KeyboardEvent) {
+      if (!release) release = press(event);
+    }
+    function up(event: KeyboardEvent) {
+      if (event.code === "Space") stop();
+    }
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", stop);
+    document.addEventListener("visibilitychange", stop);
+    document.addEventListener("focusin", stop);
+    return () => {
+      stop();
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", stop);
+      document.removeEventListener("visibilitychange", stop);
+      document.removeEventListener("focusin", stop);
+    };
+  }, []);
+  return null;
 }
 
 export default function Room(props: Props) {
@@ -1278,6 +1346,17 @@ function ScopedRoom({
     );
   return (
     <>
+      {placed && activeCall && (
+        <MeetingKeys
+          key={activeCall}
+          talk={
+            !whyNot("media.publishAudio") && own.microphone !== "on" && !own.busy.includes("microphone")
+              ? local.talk
+              : undefined
+          }
+          share={!whyNoScreen && !own.busy.includes("screen") ? () => void local.share() : undefined}
+        />
+      )}
       {mayAsk && (placed || floating) && (
         <MeetingAgent
           key={endpointId}

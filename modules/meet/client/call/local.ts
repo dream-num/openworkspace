@@ -88,6 +88,8 @@ export interface LocalMedia {
   join(on: { microphone: boolean; camera: boolean }, choice?: LocalChoice): void;
   /** Turns the microphone or the camera on or off. */
   toggle(source: "microphone" | "camera"): Promise<void>;
+  /** A press reserves the microphone until the returned release function runs. */
+  talk(): () => void;
   /** Swap processing on the current microphone without replacing or unmuting its producer. */
   replaceMicrophone: ReplaceMicrophone;
   refreshCamera(): Promise<void>;
@@ -216,13 +218,13 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
   }
 
   /** Opens a device or a screen and publishes it. Whatever does not get published is closed again. */
-  async function turnOn(source: LocalSource, using: CallMedia) {
+  async function turnOn(source: LocalSource, using: CallMedia, held?: () => boolean) {
     const captured = await options.capture(source, choice);
     const mine = sourcesOf(source).flatMap((key) =>
       captured.tracks[key] ? [[key, captured.tracks[key]] as const] : [],
     );
     // The call went on without this meanwhile: what was opened for it is closed.
-    if (session !== using || !captured.tracks[source]) {
+    if (session !== using || !captured.tracks[source] || (held && !held())) {
       for (const [, track] of mine) track.stop();
       if (session === using && captured.problem) problem = { source, id: `meet.device.${captured.problem}` };
       return;
@@ -414,6 +416,36 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
           throw error;
         }
       }),
+    talk() {
+      const source = "microphone";
+      if (tracks.has(source) && !muted) return () => {};
+      let held = true;
+      let release!: () => void;
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      void act(source, async (using) => {
+        try {
+          if (!tracks.has(source)) await turnOn(source, using, () => held);
+          else {
+            muted = false;
+            changed();
+            await settle(source, using);
+          }
+          if (session === using && tracks.has(source)) await released;
+        } finally {
+          if (session === using && tracks.has(source)) {
+            muted = true;
+            changed();
+            await settle(source, using);
+          }
+        }
+      });
+      return () => {
+        held = false;
+        release();
+      };
+    },
     refreshCamera: () =>
       act("camera", async (using) => {
         const input = tracks.get("camera");

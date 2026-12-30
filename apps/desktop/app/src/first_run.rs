@@ -420,7 +420,7 @@ impl FirstRun {
         self.services.language = language;
         self.services.store.choose(LANGUAGE, &language.tag());
         ows_ui::begin_in(language, cx);
-        crate::menus(language, cx);
+        ows_shell::signed_out_menus(cx);
         let (window, input) = (self.window, self.input.clone());
         cx.defer(move |cx| {
             let _ = window.update(cx, |_, window, cx| {

@@ -12,29 +12,37 @@ use gpui::{
 };
 use gpui_component::{Disableable, button::Button, input::InputState, popover::Popover};
 use ows_ui::{
-    Named, Paints, Words, main_key,
+    Named, Paints, Words,
     parts::{Ask, column, field, held, hinted_button, icon_mark, input, row},
+    shortcuts::Key,
 };
 
 actions!(
     chat,
     [
-        Bold, Italic, Underline, Strike, Bullets, Link, Dictate, Screenshot
+        Bold, Italic, Underline, Strike, Bullets, Numbers, Quote, Code, Link, Dictate, Screenshot
     ]
 );
 pub const CONTEXT: &str = "ChatField";
 
 pub fn keys(cx: &mut App) {
-    let bold = gpui::KeyBinding::new(main_key!("b"), Bold, Some(CONTEXT));
-    let italic = gpui::KeyBinding::new(main_key!("i"), Italic, Some(CONTEXT));
-    let underline = gpui::KeyBinding::new(main_key!("u"), Underline, Some(CONTEXT));
-    let link = gpui::KeyBinding::new(main_key!("k"), Link, Some(CONTEXT));
-    let strike = gpui::KeyBinding::new(main_key!("shift-x"), Strike, Some(CONTEXT));
-    let bullets = gpui::KeyBinding::new(main_key!("shift-8"), Bullets, Some(CONTEXT));
-    let dictate = gpui::KeyBinding::new(main_key!("shift-s"), Dictate, Some(CONTEXT));
-    let screenshot = gpui::KeyBinding::new(main_key!("shift-a"), Screenshot, Some(CONTEXT));
     cx.bind_keys([
-        bold, italic, underline, link, strike, bullets, dictate, screenshot,
+        gpui::KeyBinding::new(Key::Bold.binding(), Bold, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Italic.binding(), Italic, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Underline.binding(), Underline, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Link.binding(), Link, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Strike.binding(), Strike, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Bullets.binding(), Bullets, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Numbers.binding(), Numbers, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Quote.binding(), Quote, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Code.binding(), Code, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Dictate.binding(), Dictate, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::Screenshot.binding(), Screenshot, Some(CONTEXT)),
+        gpui::KeyBinding::new(
+            Key::FindChat.binding(),
+            ows_ui::shortcuts::FindText,
+            Some("Chat"),
+        ),
     ]);
 }
 
@@ -137,13 +145,13 @@ impl Composer {
         let part = || div().w(px(1.)).h(px(20.)).mx(px(6.)).flex_none();
         let part = || part().bg(cx.paint().outline_variant);
         let (first, second, third) = (part(), part(), part());
-        let mark = |name, icon, label, keys: Option<&str>, mark, cx: &mut Context<Self>| {
+        let mark = |name, icon, label, keys: Option<Key>, mark, cx: &mut Context<Self>| {
             // Code is read as it is written: nothing else formats it.
             self.tool(name, icon, label, keys, look.has(mark), look.block, cx)
                 .on_click(cx.listener(move |this, _, window, cx| this.mark(mark, window, cx)))
                 .named(name)
         };
-        let lines = |name, icon, label, keys: Option<&str>, kind, cx: &mut Context<Self>| {
+        let lines = |name, icon, label, keys: Option<Key>, kind, cx: &mut Context<Self>| {
             let closed = look.block && kind != Line::Block;
             self.tool(name, icon, label, keys, line == Some(kind), closed, cx)
                 .on_click(cx.listener(move |this, _, window, cx| this.turn_lines(kind, window, cx)))
@@ -153,7 +161,7 @@ impl Composer {
             "bold",
             "format_bold",
             "chat.bold",
-            Some("B"),
+            Some(Key::Bold),
             Mark::Bold,
             cx,
         );
@@ -162,37 +170,51 @@ impl Composer {
             "italic",
             "format_italic",
             "chat.italic",
-            Some("I"),
+            Some(Key::Italic),
             italic,
             cx,
         );
         let under = Mark::Underline;
         let icon = "format_underlined";
-        let under = mark("underline", icon, "chat.underline", Some("U"), under, cx);
+        let under = mark(
+            "underline",
+            icon,
+            "chat.underline",
+            Some(Key::Underline),
+            under,
+            cx,
+        );
         let label = "chat.strikethrough";
         let icon = "strikethrough_s";
-        let strike = mark("strike", icon, label, Some("+X"), Mark::Strike, cx);
+        let strike = mark("strike", icon, label, Some(Key::Strike), Mark::Strike, cx);
         let label = "chat.bulletedList";
         let icon = "format_list_bulleted";
-        let bullets = lines("bullets", icon, label, Some("+8"), Line::Bullet, cx);
+        let bullets = lines("bullets", icon, label, Some(Key::Bullets), Line::Bullet, cx);
         let label = "chat.numberedList";
         let icon = "format_list_numbered";
-        let numbers = lines("numbers", icon, label, None, Line::Number, cx);
+        let numbers = lines("numbers", icon, label, Some(Key::Numbers), Line::Number, cx);
         let label = "chat.blockQuote";
-        let quote = lines("quote-line", "format_quote", label, None, Line::Quote, cx);
+        let quote = lines(
+            "quote-line",
+            "format_quote",
+            label,
+            Some(Key::Quote),
+            Line::Quote,
+            cx,
+        );
         let link = self
             .tool(
                 "link",
                 "link",
                 "chat.insertLink",
-                Some("K"),
+                Some(Key::Link),
                 false,
                 look.block,
                 cx,
             )
             .on_click(cx.listener(|this, _, window, cx| this.ask_link(window, cx)))
             .named("link");
-        let code = mark("code", "code", "chat.code", None, Mark::Code, cx);
+        let code = mark("code", "code", "chat.code", Some(Key::Code), Mark::Code, cx);
         let label = "chat.codeBlock";
         let block = lines("code-block", "code_blocks", label, None, Line::Block, cx);
         row()
@@ -211,21 +233,21 @@ impl Composer {
             .into_any_element()
     }
 
-    /// One button of the bar. `keys` are what is pressed with the main modifier, and with Shift behind a plus.
+    /// One button of the bar.
     #[allow(clippy::too_many_arguments)]
     fn tool(
         &self,
         name: &'static str,
         icon: &'static str,
         label: &str,
-        keys: Option<&str>,
+        keys: Option<Key>,
         on: bool,
         closed: bool,
         cx: &App,
     ) -> Button {
         let label = cx.text(label);
         let hint = match keys {
-            Some(keys) => format!("{label} ({})", pressed(keys)).into(),
+            Some(key) => key.tip(&label),
             None => label.clone(),
         };
         let button = hinted_button(name, icon, label, hint).size(px(32.));
@@ -266,18 +288,4 @@ impl Composer {
             });
         div().relative().named("color").child(offered)
     }
-}
-
-/// Keys with the system's main modifier, as the system writes them.
-pub fn pressed(keys: &str) -> String {
-    let (shift, key) = match keys.strip_prefix('+') {
-        Some(key) => (true, key),
-        None => (false, keys),
-    };
-    if cfg!(target_os = "macos") {
-        let shift = if shift { "\u{21e7}" } else { "" };
-        return format!("{shift}\u{2318}{key}");
-    }
-    let shift = if shift { "Shift+" } else { "" };
-    format!("Ctrl+{shift}{key}")
 }

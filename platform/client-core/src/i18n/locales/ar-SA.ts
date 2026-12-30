@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "اختصارات لوحة المفاتيح",
+  "workspace.shortcuts.assistant": "المساعد",
+  "workspace.shortcuts.previous": "المحادثة السابقة",
+  "workspace.shortcuts.next": "المحادثة التالية",
+  "workspace.shortcuts.previousUnread": "المحادثة السابقة غير المقروءة",
+  "workspace.shortcuts.nextUnread": "المحادثة التالية غير المقروءة",
+  "workspace.shortcuts.last": "تعديل رسالتك الأخيرة عندما يكون حقل الكتابة فارغًا",
+  "workspace.shortcuts.break": "سطر جديد",
   "workspace.capability.identity.desktop.offer.answer": "تسجيل الرد على طلب تثبيت تطبيق الكمبيوتر",
   "workspace.capability.identity.desktop.offer.get": "التحقق مما إذا كان ينبغي اقتراح تثبيت تطبيق الكمبيوتر",
   "workspace.capability.identity.desktop.report": "إرسال تقرير تطبيق الكمبيوتر",

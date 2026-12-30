@@ -165,6 +165,27 @@ fn stand_in() -> Entry {
     }
 }
 
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn shortcuts_in_drive() {
+    use ows_ui::shortcuts::{Key, SLOTS};
+    let Some(mut tour) = begin("drive-keys", "clear:light", Language::Chinese) else {
+        return;
+    };
+    tour.keys(Key::Settings.binding());
+    tour.wait("settings personal");
+    tour.keys(SLOTS[0]);
+    tour.wait("place files");
+    tour.keys(Key::New.binding());
+    tour.wait("new-folder");
+    tour.shot("new");
+    tour.keys("escape");
+    tour.wait_gone("new-folder");
+    tour.keys(Key::Shortcuts.binding());
+    tour.wait("keyboard-shortcuts");
+    tour.shot("list");
+}
+
 /// A folder of its own in the person's files, open.
 fn folder(tour: &mut Tour, name: &str) {
     tour.click("place files");

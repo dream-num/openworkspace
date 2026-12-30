@@ -302,6 +302,7 @@ impl Home {
             // What is asked before a workspace is open is asked in the language of the computer, and the window's own
             // buttons and the menus follow it.
             ows_ui::speak(language, cx);
+            ows_shell::signed_out_menus(cx);
         });
         true
     }

@@ -51,7 +51,7 @@ struct Room {
     letter: Option<Entity<WebText>>,
 }
 impl Render for Room {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .relative()
             .size_full()
@@ -59,6 +59,7 @@ impl Render for Room {
             .bg(cx.paint().surface_container)
             .children(self.page.clone())
             .children(self.letter.clone())
+            .children(ows_ui::shortcuts::layer(window, cx))
             .named("room")
     }
 }
@@ -230,6 +231,8 @@ async fn everything(server: &Server, cx: &mut AsyncApp) -> bool {
                 && trial.ask(&page, "document.visibilityState").await == "visible"
         })
         .await;
+    #[cfg(target_os = "linux")]
+    trial.menu_over_page(&page).await;
     drop(page);
 
     // Nobody listens at a port that was just given back.
@@ -335,6 +338,44 @@ struct Trial {
 }
 
 impl Trial {
+    #[cfg(target_os = "linux")]
+    async fn menu_over_page(&self, page: &Entity<WebPage>) {
+        use gpui::{Focusable, Keystroke};
+        use ows_ui::shortcuts::{FindText, popup};
+
+        self.update(|window, cx| {
+            page.focus_handle(cx).focus(window, cx);
+            popup(window, cx, None, |menu, _, _| {
+                menu.menu("Find", Box::new(FindText))
+            });
+        });
+        self.until("the native surface makes way for the menu", async || {
+            !self.stands("web-view").await
+                && self.ask(page, "document.visibilityState").await == "hidden"
+        })
+        .await;
+        let copy = self.update(|window, cx| {
+            window.is_action_available_in(&gpui_component::input::Copy, &page.focus_handle(cx), cx)
+        });
+        self.say("the covered page still offers Copy", copy, &copy);
+        for key in ["down", "enter"] {
+            self.update(|window, cx| {
+                window.dispatch_keystroke(Keystroke::parse(key).expect("a key"), cx);
+            });
+        }
+        self.until("the menu finds text in the covered page", async || {
+            self.stands("find-text").await && Stands::place("web-view").is_some()
+        })
+        .await;
+        let bounds = Stands::place("find-text").zip(Stands::place("web-view"));
+        self.say(
+            "the native page leaves the find field visible above it",
+            bounds.is_some_and(|(field, view)| field.bottom() <= view.top()),
+            &bounds,
+        );
+        self.picture("find").await;
+    }
+
     async fn open(cx: &mut AsyncApp) -> Self {
         let bounds = Bounds::new(point(px(40.), px(40.)), size(px(900.), px(640.)));
         let options = WindowOptions {

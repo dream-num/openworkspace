@@ -47,12 +47,27 @@ pub use text::{Pictures, WebText};
 use gpui::{App, Global};
 use ows_ui::Workspace;
 
+fn edit_keys(cx: &mut App) {
+    use gpui::KeyBinding;
+    use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+    use ows_ui::shortcuts::Key;
+
+    cx.bind_keys([
+        KeyBinding::new(Key::Cut.binding(), Cut, Some("WebView")),
+        KeyBinding::new(Key::Copy.binding(), Copy, Some("WebView")),
+        KeyBinding::new(Key::Paste.binding(), Paste, Some("WebView")),
+        KeyBinding::new(Key::SelectAll.binding(), SelectAll, Some("WebView")),
+        KeyBinding::new(Key::Undo.binding(), Undo, Some("WebView")),
+        KeyBinding::new(Key::Redo.binding(), Redo, Some("WebView")),
+    ]);
+}
+
 struct Ready;
 impl Global for Ready {}
 
 /// What the first view needs of the client: the texts, the keys, and an end to the session's cookie when the person
 /// leaves the workspace.
-fn get_ready(cx: &mut App) {
+pub fn get_ready(cx: &mut App) {
     if cx.has_global::<Ready>() {
         return;
     }
@@ -62,7 +77,7 @@ fn get_ready(cx: &mut App) {
         include_str!("../texts/zh-CN.json"),
     );
     page::keys(cx);
-    native::keys(cx);
+    edit_keys(cx);
     cx.observe_global::<Workspace>(|cx| {
         if Workspace::try_of(cx).is_none() {
             gate::close(cx);

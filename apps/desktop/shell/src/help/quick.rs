@@ -1,9 +1,9 @@
 //! Drive's quick guide, which the page has in the help of Drive: how to search, where files are kept and what tells
 //! more about the editors. The help centre is one for all apps here, so it stands there whichever was in front.
 
-use crate::shell::FIND;
 use gpui::{App, Role, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, button::ButtonVariants};
+use ows_ui::shortcuts::Key;
 use ows_ui::{
     Named, Paints, Sides, Words, Workspace, open_link,
     parts::{Pressed, Worded, button, column, framed, row, small_button, symbol},
@@ -54,7 +54,10 @@ fn lines(cx: &App) -> impl IntoElement + use<> {
         .primary()
         .label(cx.text("shell.help.quick.close"))
         .on_click(|_, window, cx| window.close_dialog(cx));
-    let search = cx.text_with("shell.help.quick.searchLead", &[("key", FIND.into())]);
+    let search = cx.text_with(
+        "shell.help.quick.searchLead",
+        &[("key", Key::Search.hint().to_string().into())],
+    );
     column()
         .gap(px(16.))
         .child(line("shell.help.quick.search").child(div().text_color(ink).says(search)))

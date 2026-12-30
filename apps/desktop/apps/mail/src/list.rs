@@ -14,6 +14,7 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, Div, IntoElement, Pixels, SharedString, Size, Window,
     div, prelude::*, px,
 };
+use gpui_component::WindowExt;
 use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_ui::{
     Loaded, Named, Paints, Sides, Words,
@@ -360,6 +361,76 @@ impl Mail {
         }
         self.cursor = Some(at);
         cx.notify();
+    }
+
+    pub(super) fn shortcut(
+        &mut self,
+        event: &gpui::KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use ows_ui::shortcuts::{Key as Shortcut, Scope};
+        let key = &event.keystroke;
+        if self.composer.is_none()
+            && self.from.is_none()
+            && self.focus.is_focused(window)
+            && self.key(key, window, cx)
+        {
+            return cx.stop_propagation();
+        }
+        if self.composer.is_some()
+            || event.is_held
+            || key.modifiers.modified()
+            || window.has_focused_input(cx)
+            || window.has_active_dialog(cx)
+            || window
+                .context_stack()
+                .iter()
+                .any(|context| context.contains("Input") || context.contains("WebView"))
+        {
+            return;
+        }
+        let Some(&command) = Shortcut::ALL
+            .iter()
+            .find(|command| command.scope() == Scope::Mail && command.binding() == key.key)
+        else {
+            return;
+        };
+        match command {
+            Shortcut::Compose => self.compose(crate::compose::Start::New, None, window, cx),
+            Shortcut::SearchMail if self.from.is_none() => {
+                self.search.update(cx, |field, cx| field.focus(window, cx))
+            }
+            Shortcut::Archive if !self.chosen.is_empty() || self.reading.is_none() => {
+                let keys: Vec<_> = if self.chosen.is_empty() {
+                    self.cursor
+                        .and_then(|at| self.pages.key(at))
+                        .into_iter()
+                        .collect()
+                } else {
+                    self.chosen.iter().cloned().collect()
+                };
+                if !keys.is_empty()
+                    && keys.iter().all(|key| {
+                        acts(self.mailbox_of(&key.0), &self.view, false).contains(&Act::Archive)
+                    })
+                {
+                    self.act(keys, Act::Archive, window, cx);
+                }
+            }
+            Shortcut::Reply | Shortcut::ReplyAll | Shortcut::PassOn | Shortcut::Archive => {
+                let Some(reading) = self.reading.clone() else {
+                    return;
+                };
+                // Reading asks the mailbox for its rights and may call back into Mail.
+                window.defer(cx, move |window, cx| {
+                    reading.update(cx, |reading, cx| reading.shortcut(command, window, cx));
+                });
+            }
+            _ => return,
+        }
+        window.prevent_default();
+        cx.stop_propagation();
     }
 
     /// What a key does in the list. Answers whether it was one of the list's.

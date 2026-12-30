@@ -3,6 +3,14 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.shortcuts.title": "Keyboard shortcuts",
+  "workspace.shortcuts.assistant": "Assistant",
+  "workspace.shortcuts.previous": "Previous conversation",
+  "workspace.shortcuts.next": "Next conversation",
+  "workspace.shortcuts.previousUnread": "Previous unread conversation",
+  "workspace.shortcuts.nextUnread": "Next unread conversation",
+  "workspace.shortcuts.last": "Edit your last message in an empty composer",
+  "workspace.shortcuts.break": "New line",
   "workspace.languageChange.loading": "Loading {language}…",
   "workspace.languageChange.failed": "Couldn’t switch to {language}. Your language is unchanged.",
   "workspace.languageChange.retry": "Retry",

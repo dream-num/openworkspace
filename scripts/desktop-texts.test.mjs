@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { formatting } from "../modules/chat/client/shortcuts.ts";
+import { mailKeys } from "../modules/mail/client/shortcuts.ts";
 import {
   casesOf,
   closing,
@@ -86,6 +88,22 @@ test("the first window has every text in every language, for no workspace gives 
     const said = read(`${FIRST_WINDOW}/${tag}.json`);
     const lacking = texts.first.filter((id) => !said[id]);
     assert.deepEqual(lacking, [], `${FIRST_WINDOW}/${tag}.json`);
+  }
+});
+
+test("the menus and shortcut lists have labels in every interface language", () => {
+  const menus = Object.keys(texts.english).filter((id) => id.startsWith("shell.menu."));
+  const shortcuts = [
+    ...Object.keys(texts.page.get("en-US")).filter((id) => id.startsWith("workspace.shortcuts.")),
+    ...Object.keys(formatting).map((name) => `chat.${name}`),
+    ...Object.keys(mailKeys).map((name) => `mail.web.${name}`),
+  ];
+  for (const [tag, page] of texts.page) {
+    for (const id of shortcuts) assert.ok(page[id]?.trim(), `${tag} ${id}`);
+    for (const id of menus) {
+      const label = tag === "en-US" ? texts.english[id] : tag === "zh-CN" ? texts.chinese[id] : texts.text(tag, id);
+      assert.ok(label?.trim(), `${tag} ${id}`);
+    }
   }
 });
 

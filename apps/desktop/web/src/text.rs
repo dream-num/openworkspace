@@ -232,9 +232,12 @@ impl Render for WebText {
             .size_full()
             // What the text brings is made for white. That it cannot be shown is said in the workspace's own colors.
             .when(!self.broken, |ground| ground.bg(white()))
-            .children(
-                view.map(|native| div().size_full().child(native.element()).named("web-text")),
-            )
+            .children(view.map(|native| {
+                div()
+                    .size_full()
+                    .child(native.element(false))
+                    .named("web-text")
+            }))
             .children(
                 self.broken.then(|| {
                     empty("error", cx.text("web.text.broken"), None, cx).named("web-problem")

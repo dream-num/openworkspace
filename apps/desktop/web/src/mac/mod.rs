@@ -17,7 +17,6 @@ use crate::{
 use anyhow::{Context as _, Result};
 use block2::RcBlock;
 use delegate::Delegate;
-pub(crate) use edit::keys;
 use futures_channel::{mpsc::UnboundedSender, oneshot};
 use gpui::{AnyElement, App, FocusHandle, Focusable, Hsla, IntoElement, NativeView, Window};
 use objc2::{
@@ -332,7 +331,7 @@ impl Native {
         unsafe { self.view.setUnderPageBackgroundColor(Some(&color)) };
     }
 
-    pub fn element(&self) -> AnyElement {
+    pub fn element(&self, _covered: bool) -> AnyElement {
         edit::editable(self).into_any_element()
     }
     pub fn focus_handle(&self, cx: &App) -> FocusHandle {
