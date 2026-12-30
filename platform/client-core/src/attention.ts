@@ -298,7 +298,7 @@ export function attentionFacts(t: Translate, facts: PendingChangeComputedFacts) 
 /** Older records sometimes carry the kind or the proposed action in place of a sentence. */
 export function attentionText(
   t: Translate,
-  item: Partial<Pick<AttentionItemView, "kind" | "facts" | "provenance" | "secondLevelLinks" | "account">>,
+  item: Partial<Pick<AttentionItemView, "kind" | "facts" | "provenance" | "secondLevelLinks" | "account" | "effect">>,
   text: string,
 ) {
   if (item.kind === PENDING_CHANGE_RESOURCE && item.facts?.kind === "document" && text === item.account) {
@@ -309,7 +309,7 @@ export function attentionText(
   if (item.facts?.capability === text) return capabilityLabel(t, text);
   const lines = item.facts?.summaryLines;
   if (item.facts && lines?.length && lines.join(" · ") === text) return attentionFacts(t, item.facts).join(" · ");
-  if (text.startsWith("Action: ")) return attentionDefaultText(t, text);
+  if (text.startsWith("Action: ") || text === item.effect?.summary) return attentionDefaultText(t, text);
   return capabilityText(t, text);
 }
 
@@ -319,6 +319,7 @@ const attentionDefaults: Record<string, string> = {
   "Action: approvals.request.decide": "decideApproval",
   Approve: "approve",
   Decline: "decline",
+  Reject: "reject",
   Confirm: "confirm",
   Discard: "discard",
   "Open request": "openRequest",

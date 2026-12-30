@@ -9,7 +9,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { Check, KeyRound, Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Check, KeyRound, Pencil, Plus, Trash2, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useRef, useState } from "react";
@@ -353,7 +353,7 @@ export default function AdminConnections() {
                         aria-label={t("flows.connections.testName", { name: connection.name })}
                         onClick={() => void test(connection)}
                       >
-                        <RotateCw size={16} />
+                        <RefreshCw size={16} />
                         {testing === connection.id ? t("flows.connections.testing") : t("flows.connections.test")}
                       </button>
                       <button

@@ -16,6 +16,7 @@ import { entryOf } from "./catalog.ts";
 import type { ModelNetwork } from "./network.ts";
 import { memberProviders, memberRule, policyKeys } from "./policy.ts";
 import type { ModelPolicy } from "./policy.ts";
+import { startingLimits } from "./presets.ts";
 import { providerFor } from "./providers/index.ts";
 import type { GenerateRequest } from "./providers/index.ts";
 import { refusalMessages } from "./refusals.ts";
@@ -229,7 +230,7 @@ export function memberKeys(options: Options) {
       name: preset.name,
       private: false,
       enabled: true,
-      limits: { concurrency: 4, timeoutMs: 120_000 },
+      limits: startingLimits(preset),
       version: 1,
       createdAt: at,
       changedAt: at,

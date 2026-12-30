@@ -15,8 +15,11 @@ export const geminiLiveTranscriber = /^gemini-(?:transcribe-live-1|3\.5-transcri
 /** Native audio conversations cannot be used as text chat or as a verbatim TTS engine. */
 export const geminiConversation =
   /^gemini-(?:[\d.]+-(?:flash-)?live|live-[\d.]+-flash|[\d.]+-flash-native-audio)(?:-preview(?:-[\d-]+)?)?$/;
-export const qwenAsr = /^qwen(?:3|-audio-3\.1)-asr-flash(?:-(?:latest|\d{4}-\d{2}-\d{2}))?$/;
-export const qwenConversation = /^qwen3\.8-omni-flash-realtime(?:-\d{4}-\d{2}-\d{2})?$/;
+export const qwenAsr = /^(?:qwen3|qwen-audio-3\.\d+|fun)-asr-flash(?:-(?:latest|\d{4}-\d{2}-\d{2}))?$/;
+/** Gives words while audio arrives. */
+export const qwenLiveAsr = /^qwen-audio-3\.\d+-asr-flash-streaming$/;
+export const qwenConversation =
+  /^(?:qwen3\.8-omni-flash-realtime|qwen-audio-3\.1-realtime-(?:flash|plus))(?:-\d{4}-\d{2}-\d{2})?$/;
 export const qwenInterpretation = /^qwen3\.8-livetranslate-flash-realtime(?:-\d{4}-\d{2}-\d{2})?$/;
 export const scribeRealtime = "elevenlabs/scribe-v2-realtime";
 
@@ -26,6 +29,7 @@ const families: [RegExp, ModelCapability[]][] = [
   // Models that draw: OpenAI's, and the families a company's own image servers usually name.
   [/^(gpt-image|dall-e|chatgpt-image)|imagen|stable-diffusion|^sd(xl|3)|^flux/i, ["image"]],
   [geminiLiveTranscriber, ["transcription", "streaming-transcription"]],
+  [qwenLiveAsr, ["transcription", "streaming-transcription"]],
   // OpenAI's models that hold realtime transcription sessions give words while audio arrives.
   [/^gpt-(realtime-whisper|live-transcribe|transcribe)/i, ["transcription", "streaming-transcription"]],
   [/whisper|transcri|paraformer|sensevoice|asr|nova-[23]/i, ["transcription"]],

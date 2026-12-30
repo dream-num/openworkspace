@@ -2297,6 +2297,7 @@
   justify-content: flex-end;
 }
 .mc :is(.mc-top, .mc-bar-start, .mc-bar-end) > button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 48px;
@@ -2696,12 +2697,14 @@
   position: sticky;
   bottom: 0;
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  align-items: center;
   padding-top: 8px;
   background: var(--ow-color-surface);
 }
 .mm-send input {
   flex: 1;
+  min-width: 0;
   height: var(--ow-control-height-48);
   padding: 0 16px;
   border: 0;
@@ -2711,10 +2714,18 @@
   outline: 0;
 }
 .mm-send button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ow-control-height-40);
+  height: var(--ow-control-height-40);
   border: 0;
+  border-radius: var(--ow-radius-full);
   background: transparent;
   color: var(--ow-color-primary);
-  font-weight: var(--ow-font-weight-medium) !important;
+}
+.mm-send button:hover:not(:disabled) {
+  background: var(--ow-color-state-hover-variant);
 }
 .mi-link {
   overflow-wrap: anywhere;
@@ -3588,6 +3599,13 @@ audio.mr-player {
   position: absolute;
   inset: 0;
 }
+/* The desktop client draws what stands around the file itself (PresentedFile.tsx). */
+.mc-file-alone .mc-file-stage {
+  border-radius: 0;
+}
+.mc-file-alone :is(.mc-file-bar, .mc-file-rights-banner, .mc-file-side, .mc-deck-controls, .mc-playback-tools) {
+  display: none;
+}
 /* PDF pages retain authored colors. Reduce glare without inverting images. */
 .mc-file-canvas-wrap[data-dimmed="true"]::after {
   content: "";
@@ -4116,6 +4134,20 @@ audio.mr-player {
   color: var(--ow-color-preview-focus);
   font: 500 14px/20px var(--ow-font-family-body);
 }
+.mc-agent-hear {
+  height: 36px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--ow-radius-pill);
+  background: var(--ow-palette-primary-200);
+  color: var(--ow-palette-primary-800);
+  font: 500 14px/20px var(--ow-font-family-body);
+  cursor: pointer;
+}
+.mc-agent-hear:hover:not(:disabled) {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+}
 .mc-listening-pill {
   display: inline-flex;
   align-items: center;
@@ -4615,6 +4647,13 @@ audio.mr-player {
 }
 .mg-agent-card .mp-problem {
   flex-basis: 100%;
+}
+.mg-agent-card .mh-hear-choice {
+  max-width: 50%;
+}
+.mg-agent-card .mh-why {
+  margin: 0 !important;
+  color: var(--ow-color-on-surface-variant);
 }
 .mg-agent > span:not(.mh-mark, [role="alert"]) {
   flex: 1;
@@ -6067,8 +6106,9 @@ audio.mr-player {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
   }
-  .mg-options :is(.mg-agent-start, .mg-agent-undo, .mp-problem) {
+  .mg-options :is(.mg-agent-start, .mg-agent-undo, .mp-problem, .mh-hear-choice) {
     grid-column: 1 / -1;
+    max-width: 100%;
   }
 }
 .mg-attend-form:not([hidden]) {

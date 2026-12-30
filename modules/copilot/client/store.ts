@@ -17,6 +17,7 @@ import type {
   SurfaceAction,
   DocumentPassage,
   PromptInput,
+  DeviceStart,
   RunAsk,
   RunAttachment,
   RunSourceSelection,
@@ -35,6 +36,7 @@ import type { PendingAttachment } from "./AttachmentCards";
 import { capability } from "./availability";
 import { historyBinding, matchesPage, rememberPin, summarySession } from "./conversation-context";
 import type { Binding } from "./conversation-context";
+import { answeringDevice, loadDevices } from "./device-store";
 import type { PromptToken } from "./project-references";
 import { answered, recheckSpokenSource, stopReading } from "./speech";
 import { visibleAnswers } from "./visible-answers";
@@ -334,6 +336,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       attachments?: RunAttachment[];
       summarizeAttachment?: boolean;
       refresh?: boolean;
+      /** The person asked for the organization's model, for this message. */ organization?: boolean;
     },
   ) {
     const text = prompt.trim();
@@ -373,6 +376,11 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const setup =
         setupContext(state.turns[0]?.run.context?.providerId) ??
         (mode === "identity" ? IDENTITY_CONTEXT : mode === "setup" ? SETUP_CONTEXT : undefined);
+      // A shortcut of an app, chosen sources and the setup have instructions and checks that only the organization's model is given.
+      const device =
+        personal || setup || action || sourceSelection || summaryRequest || options?.organization
+          ? undefined
+          : await answeringDevice();
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
@@ -427,17 +435,29 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
             memberTicket: personal.memberTicket,
             ...(session && { session }),
           })
-        : await callCapability<RunView>("copilot.run.start", {
-            prompt: text,
-            ...how,
-            ...shortcut,
-            ...(summaryRequest && { summarizeAttachment: true }),
-            ...(sourceSelection && { sourceSelection }),
-            ...(attachments ? { attachments: attachments.map((item) => item.id) } : {}),
-            ...(session ? { session } : {}),
-            ...(context && (state.binding || chatSummary) && { pinContext: true }),
-            ...(context ? { context } : {}),
-          });
+        : device
+          ? await callCapability<RunView>("copilot.device.start", {
+              prompt: text,
+              device: device.id,
+              ...(session && { session }),
+              ...(context && { context }),
+              ...(attachments && { attachments: attachments.map((item) => item.id) }),
+            } satisfies DeviceStart).catch((failure: unknown) => {
+              // The computer went away or was refused since the page last heard of it.
+              void loadDevices(true);
+              throw failure;
+            })
+          : await callCapability<RunView>("copilot.run.start", {
+              prompt: text,
+              ...how,
+              ...shortcut,
+              ...(summaryRequest && { summarizeAttachment: true }),
+              ...(sourceSelection && { sourceSelection }),
+              ...(attachments ? { attachments: attachments.map((item) => item.id) } : {}),
+              ...(session ? { session } : {}),
+              ...(context && (state.binding || chatSummary) && { pinContext: true }),
+              ...(context ? { context } : {}),
+            });
       if (revision !== generation) return;
       upcoming = undefined;
       const startedRun: RunView = !run.attachments?.length && attachments ? { ...run, attachments } : run;
@@ -474,9 +494,12 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     }
   }
 
-  async function answer(turn: Turn, allow: boolean) {
+  async function answer(turn: Turn, allow: boolean, holds = false) {
     if (!turn.ask) return;
     try {
+      // The same yes, kept for this command as long as the conversation goes on (decision 0152).
+      if (allow && holds)
+        return void (await callCapability("copilot.device.hold", { run: turn.run.id, ask: turn.ask.id }));
       // The question is a request for the confirmation of that act (AP3): it is decided as any request is, by its person.
       await callCapability(requestOperations.decide.id, { id: turn.ask.id, decision: allow ? "approve" : "decline" });
     } catch (error) {

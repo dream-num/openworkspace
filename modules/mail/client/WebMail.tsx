@@ -25,7 +25,6 @@ import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
   ArrowLeft,
-  ArrowRight,
   AtSign,
   Bookmark,
   Check,
@@ -1350,7 +1349,7 @@ function Conversation({
           title={canSend ? undefined : t("mail.web.readOnly")}
           onClick={() => onForward(last)}
         >
-          <ArrowRight size={20} />
+          <Reply size={20} className="ml-forward-icon" />
           {t("mail.web.forward")}
         </button>
       </div>

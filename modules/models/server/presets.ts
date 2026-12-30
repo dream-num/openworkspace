@@ -32,6 +32,16 @@ export interface Preset {
   ttsModels?: readonly PresetModelOption[];
 }
 
+/**
+ * What a connection takes until an administrator says otherwise. One organization is given half of it. A call in which
+ * two people speak while captions are translated and an agent answers aloud needs six at once, so a provider with an
+ * account takes more than a server of one's own, which often runs one model on one machine.
+ */
+export const startingLimits = (preset: Pick<Preset, "key" | "private">) => ({
+  concurrency: preset.key === "required" && !preset.private ? 16 : 4,
+  timeoutMs: 120_000,
+});
+
 export const presets: Preset[] = [
   {
     id: "openai",
@@ -130,11 +140,14 @@ export const presets: Preset[] = [
     key: "required",
     description: "Qwen models, through Alibaba Cloud Model Studio's compatible API.",
     speechModels: [
-      { id: "qwen3-asr-flash", note: "Fast Chinese & multilingual ASR", recommended: true },
-      { id: "qwen-audio-3.1-asr-flash", note: "Qwen Audio 3.1 ASR" },
-      { id: "paraformer-realtime-v2", note: "Real-time Chinese & English ASR" },
-      { id: "paraformer-v2", note: "Multilingual batch ASR" },
-      { id: "sensevoice-v1", note: "Multilingual ASR" },
+      { id: "qwen-audio-3.1-asr-flash", note: "Fast Chinese & multilingual ASR", recommended: true },
+      { id: "qwen-audio-3.1-asr-flash-streaming", note: "Real-time Chinese & English ASR" },
+      { id: "qwen3-asr-flash", note: "Multilingual ASR" },
+    ],
+    ttsModels: [
+      { id: "qwen-audio-3.1-tts-flash", note: "Low-latency speech synthesis", recommended: true },
+      { id: "qwen-audio-3.1-tts-plus", note: "High-definition narration" },
+      { id: "qwen3-tts-flash", note: "Qwen3 TTS" },
     ],
   },
   {

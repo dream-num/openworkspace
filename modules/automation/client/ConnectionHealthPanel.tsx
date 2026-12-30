@@ -2,7 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
-import { RotateCw, TriangleAlert } from "@open-workspace/client-core/ui/icons";
+import { TriangleAlert, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type {
   OutsideAgentTelemetrySummary,
@@ -109,7 +109,7 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
           <p className="ad-lead">{t("flows.health.lead")}</p>
         </div>
         <button type="button" className="ad-button" onClick={reloadAll}>
-          <RotateCw size={16} />
+          <RefreshCw size={16} />
           {t("flows.activity.refresh")}
         </button>
       </div>
@@ -237,7 +237,7 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                     onClick={() => void probeNow(item)}
                     data-testid={`probe-now-${item.connectionId}`}
                   >
-                    <RotateCw size={16} />
+                    <RefreshCw size={16} />
                     {probingId === item.connectionId ? t("flows.health.probing") : t("flows.health.probeNow")}
                   </button>
                   {item.breakerState !== "closed" && (

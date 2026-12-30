@@ -226,6 +226,8 @@ The drawer precedes the calendar mark. On desktop the date navigation starts bes
 
 Project membership leaves the header layout unchanged. The Calendar and Tasks links and the account controls are tested at 320, 1160 and 1400 px.
 
+A calendar that is narrowed to one project says so with a chip and a link to the project. Up to 899 px they stand on a line of their own under the date controls. At 390 px that line starts at y=144, the bar has three lines, and no control lies over another.
+
 Opening Search focuses the 720 px search field and keeps the current grid visible. Submitting replaces the grid with chronological occurrence rows. The date, color, time and title lead each row. A result opens the existing event detail view. Back returns to the original date and view. Search options cover calendar, participant or organizer, location, excluded words and inclusive dates. By default the selected calendar year and five years on either side are searched. Read access and occurrence-specific invitations apply to results.
 
 Quick create fades and scales into place from the side of the selected time slot over 180 ms. Closing the anchored card with its close button or Escape takes 100 ms. Reduced-motion preferences bypass both effects.

@@ -70,7 +70,7 @@ import { SlidePageLayoutTypeEnum } from "./slide";
 import type { PageEdge, SlideSession, TextFormat } from "./slide";
 import { smartArtDesignEntry } from "./SlideSmartArtMenu";
 import { smartArtEntry } from "./SmartArtGallery";
-import { TableGridPicker } from "./TableGridPicker";
+import { tableSize } from "./TableGridPicker";
 import { translateEntry } from "./translation-entry";
 
 // The menu structure, order and shortcuts follow Google Slides as captured on 2026-11-19.
@@ -371,11 +371,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
         {
           id: "insert.table",
           label: "Table",
-          panel: ({ session: current }, close) =>
-            createElement(TableGridPicker, {
-              onClose: close,
-              onSelect: (rows, cols) => void current.addTable(rows, cols),
-            }),
+          ...tableSize<Context>(({ session: current }, rows, cols) => current.addTable(rows, cols)),
         },
         command("insert.chart", "Chart", commands.chart),
         unavailable("insert.word-art", "Word art", "unsupported"),

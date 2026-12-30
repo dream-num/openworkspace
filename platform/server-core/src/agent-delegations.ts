@@ -22,6 +22,8 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { token } from "./module.ts";
 
+export { onApproval } from "./agent-grants.ts";
+
 /*
  * Agent delegations, as the parts that make them, keep them, read them and show them reach each other (AX1;
  * requirements-agent-host, AGH-001 to AGH-005; docs/design/agent-host.md, sections 5 and 6). Identity keeps them

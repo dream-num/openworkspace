@@ -62,6 +62,8 @@ const speechRequests = async () =>
     }[]
   ).filter((entry) => entry.path !== "/v1/models");
 
+const spokenTexts = async () => (await speechRequests()).flatMap((entry) => (entry.input ? [entry.input] : []));
+
 const setSpeechSay = (text: string, language = "") =>
   fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
     method: "POST",
@@ -382,7 +384,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Full call-loop turn FIRST: Bob addresses Mochi -> transcription -> Copilot call-loop -> meet.agent.say with introduction!
     await ws.as("ada")("admin.setting.change", { key: "copilot.callTurnPauseMs", value: 150, expectedVersion: 0 });
-    await setSpeechSay("Mochi, what is our agenda today?");
+    await setSpeechSay("Hey Mochi, what is our agenda today?");
     await scriptChat("gpt-4.1", [{ text: "We are reviewing Q3 targets." }]);
     assert.equal(ws.voice.speak(bob.participant, 600), 1);
 
@@ -420,6 +422,67 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "Bob sees direct meet.agent.say AI caption",
     );
     assert.equal(directCaption!.byAgent, true);
+  });
+
+  test(`${engine}: a wake name gets a localized greeting and one follow-up from that speaker in quiet mode`, async (t) => {
+    const ws = await workspace(t, engine);
+    const { code } = await ws.meeting("ada", { languages: { caption: "zh-CN" } });
+    const ada = await ws.join("ada", code);
+    const bob = await ws.join("bob", code);
+    const { call } = ada;
+    const admin = ws.as("ada");
+    await admin("admin.setting.change", { key: "copilot.callTurnPauseMs", value: 150, expectedVersion: 0 });
+    const appointment = await admin("meet.agent.appoint", { call, hear: true });
+    assert.equal(appointment.status, 200);
+    const updated = await admin("meet.agent.update", {
+      call,
+      revision: appointment.body.delegation.revision,
+      quiet: true,
+    });
+    assert.equal(updated.status, 200);
+    await admin("meet.captions.set", { call, on: true });
+    await ws.eventually(
+      () => ws.voice.hears(bob.participant) && ws.voice.hears(ada.participant),
+      Boolean,
+      "both tracks",
+    );
+    await setSpeechDelay({ fixedSpeechMs: 100 });
+    const say = async (participant: string, text: string) => {
+      await setSpeechSay(text);
+      assert.equal(ws.voice.speak(participant, 600), 1);
+      await ws.eventually(() => ada.captions().some((c) => c.final && c.text === text), Boolean, text);
+    };
+    await say(bob.participant, "Hey Mochi!");
+    await ws.eventually(() => ws.voice.spoken()[0]?.done, Boolean, "greeting");
+    const [greeting] = await spokenTexts();
+    assert.match(greeting, /AI.*Mochi/);
+    assert.ok(greeting.endsWith("我在，有什么可以帮忙的？"), greeting);
+    assert.deepEqual((await admin("meet.sources.list", { call })).body.answers, []);
+    assert.equal(
+      ws.stages.some((stage) => stage.stage === "think"),
+      false,
+    );
+
+    await scriptChat("gpt-4.1", [{ text: "本周五截止。" }]);
+    await say(ada.participant, "I will send it tomorrow.");
+    await wait(400);
+    assert.equal((await spokenTexts()).length, 1);
+    await say(bob.participant, "When is the deadline?");
+    await ws.eventually(() => ws.voice.spoken()[1]?.done, Boolean, "the caller's request");
+    assert.equal((await spokenTexts())[1], "本周五截止。");
+    await say(bob.participant, "That will work.");
+    await wait(400);
+    assert.equal((await spokenTexts()).length, 2);
+
+    const changed = await admin("meet.agent.update", {
+      call,
+      revision: updated.body.delegation.revision,
+      language: "en-US",
+    });
+    assert.equal(changed.status, 200);
+    await say(bob.participant, "Mochi.");
+    await ws.eventually(() => ws.voice.spoken()[2]?.done, Boolean, "language override");
+    assert.equal((await spokenTexts())[2], "I'm here. How can I help?");
   });
 
   test(`${engine}: a public answer plays before generation ends and barge-in drops later sentences`, async (t) => {

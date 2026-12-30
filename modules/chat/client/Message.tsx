@@ -84,6 +84,7 @@ import { FileCardAccess } from "./FileCardAccess";
 import { conversationHref, paneRoute, useHomePane } from "./home-pane";
 import { ImageLightbox, InlineVideoCard } from "./MediaViewer";
 import { googleMeeting, workspaceMeeting } from "./meeting-link";
+import { flatMessages, showRowTime, useRowTime, useStyleOfMessages } from "./message-style";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { External, personCardOf } from "./PersonLabel";
 import { Quote } from "./Quote";
@@ -91,6 +92,7 @@ import { MessageReceipt, Readers } from "./Receipts";
 import { clock } from "./recording";
 import { RichPost } from "./RichPost";
 import { SecretaryResponses, SecretaryReview } from "./Secretary";
+import { SecretaryWork } from "./SecretaryWork";
 import { formatMeetingRange, MeetingProposalCard } from "./SpaceMeeting";
 import { PollCard } from "./SpacePolls";
 import { SurveyCard } from "./SpaceSurveys";
@@ -1136,6 +1138,10 @@ interface MessageProps {
   takeBack?: TakeBackPolicy;
   canReedit?: boolean;
   onReedit?: (message: ChatMessage) => void;
+  /** The first message of the row of one person's messages this one stands in; its own id when left out. */
+  row?: string;
+  /** Keeps the message's actions shown, for the picture of a style. */
+  actionsShown?: boolean;
   children?: ReactNode;
 }
 
@@ -1287,6 +1293,18 @@ function positionMoreMenu(menu: HTMLDivElement, trigger: HTMLButtonElement, clos
   };
 }
 
+/** The time of whichever message of a row is pointed at. A screen reader has each time in its message's name. */
+function RowTime({ row }: { row: string }) {
+  return (
+    <span className="ch-row-time" aria-hidden>
+      {useRowTime(row)}
+    </span>
+  );
+}
+
+/** The time of a following message has the width of a picture: a day part in front of the hour, as in Chinese, is left out. */
+const shortTime = (time: string) => time.replace(/^\P{Nd}+/u, "");
+
 function MessageRow({
   message,
   time,
@@ -1295,6 +1313,8 @@ function MessageRow({
   people,
   actions,
   compact,
+  row = message.id,
+  actionsShown,
   highlighted,
   meetReady,
   takeBack,
@@ -1319,8 +1339,14 @@ function MessageRow({
     (message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent) &&
     message.id.startsWith(TODO_REMINDER_MESSAGE_PREFIX);
   const mine = !app && message.sender.id === me;
+  const style = useStyleOfMessages();
+  const atEnd = mine && style.side === "end";
+  const pictureSize = flatMessages(style) ? 36 : 32;
   const personal =
     !app && !message.delivery && !message.edited && !message.removed && message.mentions.find((item) => item.secretary);
+  // Its face says that it took the request up, not that it was asked.
+  const taken = message.secretary !== "asked" && personal;
+  const ownSecretary = mine && !!personal && conversation.secretary?.id === personal.ref.id;
   const taskLink =
     conversation.kind === "space" &&
     !app &&
@@ -1379,6 +1405,11 @@ function MessageRow({
   const removed = Boolean(message.removed);
   const interactive = !delivery && !removed;
   const group = conversation.kind === "group" || conversation.kind === "space";
+  // Between two people the pictures and the sides already say who wrote. What is not a person always says what it is.
+  const briefNames = style.names === "compact";
+  const named = !briefNames || group || app;
+  const [pointed, setPointed] = useState(false);
+  const [focused, setFocused] = useState(false);
   const receipts = conversation.receiptsAvailable !== false && !message.unavailable && !message.notice && !removed;
   let marker: ReactNode;
   if (delivery === "sending") {
@@ -1411,6 +1442,13 @@ function MessageRow({
   const activityCard = pollOpening || (reviewedReply && (message.poll || message.survey));
   const hasBubble = !taskLink && !activityCard && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const actionsOpen = Boolean(actionsShown || moreOpen || reacting || sheetOpen);
+  const timeShown = briefNames && (pointed || focused || actionsOpen);
+  useEffect(() => {
+    if (!timeShown) return;
+    showRowTime(row, message.id, time);
+    return () => showRowTime(row, message.id, undefined);
+  }, [timeShown, row, message.id, time]);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const longPressTimer = useRef<number | undefined>(undefined);
@@ -1931,17 +1969,196 @@ function MessageRow({
   const label = delivery
     ? t(delivery === "sending" ? "chat.sending" : "chat.notSent")
     : t("chat.messageFrom", { name: senderDisplayName, time });
+  const toolbar = interactive && (
+    <div
+      className="ch-actions"
+      role="toolbar"
+      aria-label={t("chat.messageActions")}
+      data-menu-open={actionsShown || moreOpen || reacting ? "true" : undefined}
+    >
+      <fieldset className="ow-group ch-actions-pill ch-actions-reactions" aria-label={t("chat.quickReactions")}>
+        {quickEmojis.map((emoji) => {
+          const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
+          const label = t("chat.quickReaction", { emoji });
+          return (
+            <button
+              key={emoji}
+              type="button"
+              data-testid="chat-quick-reaction"
+              aria-label={label}
+              title={label}
+              aria-pressed={pressed}
+              onErrorCapture={() => actions.onQuickReactionUnavailable?.(emoji)}
+              onClick={() => actions.react(message, emoji, !pressed)}
+            >
+              <EmojiGlyph value={emoji} />
+            </button>
+          );
+        })}
+      </fieldset>
+      <fieldset className="ow-group ch-actions-pill ch-actions-tools" aria-label={t("chat.moreMessageActions")}>
+        <button
+          ref={emojiTrigger}
+          type="button"
+          aria-expanded={reacting}
+          aria-label={t("chat.addReaction")}
+          title={t("chat.addReaction")}
+          onClick={() => {
+            setMoreOpen(false);
+            setReacting(!reacting);
+          }}
+        >
+          <SmilePlus size={18} />
+        </button>
+        {replyActions.map((item) => (
+          <button key={item.key} type="button" aria-label={item.label} title={item.label} onClick={item.onSelect}>
+            {item.icon}
+          </button>
+        ))}
+        {canEdit &&
+          (editDisabledReason ? (
+            <button
+              type="button"
+              disabled
+              aria-label={t("chat.edit")}
+              title={editDisabledReason}
+              // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
+              aria-description={editDisabledReason}
+            >
+              <Pencil size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={t("chat.edit")}
+              title={t("chat.edit")}
+              onClick={() => actions.edit!(message)}
+            >
+              <Pencil size={18} />
+            </button>
+          ))}
+        {moreGroups.length > 0 && (
+          <div className="ch-more-wrap">
+            <button
+              ref={moreTriggerRef}
+              type="button"
+              className="ch-more-trigger"
+              aria-label={t("chat.moreOptions")}
+              title={t("chat.moreOptions")}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={() => {
+                setReacting(false);
+                refreshClock();
+                setMoreOpen((open) => !open);
+              }}
+            >
+              <EllipsisVertical size={18} />
+            </button>
+            {moreOpen && (
+              <div
+                tabIndex={-1}
+                ref={moreMenuRef}
+                popover="manual"
+                className="ch-more-menu"
+                role="menu"
+                data-testid="chat-more-menu"
+                aria-label={t("chat.moreOptions")}
+                onKeyDown={handleMoreMenuKeyDown}
+              >
+                {moreGroups.map((group, groupIndex) => (
+                  <fieldset key={groupIndex} className="ow-group ch-more-group">
+                    {groupIndex > 0 && <hr className="ch-more-divider" />}
+                    {group.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        role="menuitem"
+                        className={item.danger ? "danger" : undefined}
+                        data-testid={item.testId}
+                        data-action={item.key}
+                        disabled={item.disabled}
+                        title={item.reason}
+                        // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
+                        aria-description={item.reason}
+                        onClick={() => {
+                          if (item.disabled) return;
+                          setMoreOpen(false);
+                          item.onSelect?.();
+                        }}
+                      >
+                        <span className="ch-more-icon" aria-hidden>
+                          {item.icon}
+                        </span>
+                        <span className="ch-more-label">
+                          <span>{item.label}</span>
+                          {item.disabled && item.reason && <small className="ch-more-reason">{item.reason}</small>}
+                        </span>
+                      </button>
+                    ))}
+                  </fieldset>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </fieldset>
+      {reacting && (
+        <EmojiPicker
+          trigger={emojiTrigger}
+          onPick={(emoji) => {
+            setReacting(false);
+            actions.react(message, emoji, true);
+          }}
+          onClose={() => setReacting(false)}
+        />
+      )}
+    </div>
+  );
+  // Right behind the bubble the menu is part of its line, which leaves room for it. A card alone keeps it above.
+  const menuBeside = style.menu === "beside" && Boolean(toolbar) && (hasBubble || Boolean(attachments));
+  const inLine = (content: ReactNode, menu: boolean) =>
+    marker || menu ? (
+      <div className="ch-receipt-line">
+        {atEnd && marker}
+        {content}
+        {!atEnd && marker}
+        {menu && toolbar}
+      </div>
+    ) : (
+      content
+    );
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The message owns long-press gestures and contains independent keyboard controls.
     <article
-      className={`ch-message ${mine ? "own" : ""} ${compact ? "compact" : ""} ${highlighted ? "highlighted" : ""} ${removed ? "removed" : ""}`}
+      className={`ch-message ${mine ? "own" : ""} ${atEnd ? "end" : ""} ${compact ? "compact" : ""} ${highlighted ? "highlighted" : ""} ${removed ? "removed" : ""}`}
       id={delivery ? undefined : `message-${message.id}`}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Focusing a message reveals its actions to keyboard users.
       tabIndex={interactive ? 0 : undefined}
       data-message={delivery ? undefined : message.id}
       data-starred={message.starred ? "true" : undefined}
       aria-label={label}
-      onFocus={refreshClock}
+      data-pointed={actionsShown || undefined}
+      onFocus={() => {
+        refreshClock();
+        setFocused(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+      onPointerOver={
+        briefNames
+          ? (event) => {
+              // A finger has no hover: there the time shows while the message's sheet is open.
+              if (event.pointerType !== "touch")
+                setPointed(
+                  style.menu === "row" ||
+                    Boolean((event.target as Element).closest("[data-message-content], .ch-actions")),
+                );
+            }
+          : undefined
+      }
+      onPointerLeave={briefNames ? () => setPointed(false) : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={clearLongPress}
@@ -1960,32 +2177,36 @@ function MessageRow({
     >
       <div className="ch-gutter">
         {compact ? (
-          <span className="ch-hover-time">{time}</span>
+          !briefNames && <span className="ch-hover-time">{shortTime(time)}</span>
         ) : clickableSender ? (
           <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}>
-            <Avatar plain person={message.sender} />
+            <Avatar plain person={message.sender} size={pictureSize} />
           </PersonName>
         ) : (
-          <Avatar person={message.sender} />
+          <Avatar person={message.sender} size={pictureSize} />
         )}
       </div>
       <div className="ch-body">
         {!compact && (
           <div className="ch-head">
-            <span className="ch-name">
-              {clickableSender ? (
-                <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}>
-                  <AuthorName author={message.sender} />
-                </PersonName>
-              ) : (
-                <AuthorName author={message.sender} />
-              )}
-            </span>
-            {message.sender.kind === "person" && message.sender.state === "departed" && (
-              <span className="ch-chip ch-former-badge">{t("chat.formerMember")}</span>
+            {named && (
+              <>
+                <span className="ch-name">
+                  {clickableSender ? (
+                    <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}>
+                      <AuthorName author={message.sender} />
+                    </PersonName>
+                  ) : (
+                    <AuthorName author={message.sender} />
+                  )}
+                </span>
+                {message.sender.kind === "person" && message.sender.state === "departed" && (
+                  <span className="ch-chip ch-former-badge">{t("chat.formerMember")}</span>
+                )}
+                {message.sender.kind === "person" && message.sender.external && <External />}
+              </>
             )}
-            {message.sender.kind === "person" && message.sender.external && <External />}
-            <time dateTime={new Date(message.sentAt).toISOString()}>{time}</time>
+            {briefNames ? <RowTime row={row} /> : <time dateTime={new Date(message.sentAt).toISOString()}>{time}</time>}
             {conversation.kind === "ephemeral" && message.expiresAt !== undefined && !removed && (
               <EphemeralCountdown expiresAt={message.expiresAt} readTriggeredAt={message.readTriggeredAt} />
             )}
@@ -2020,14 +2241,7 @@ function MessageRow({
           )
         ) : (
           <>
-            {marker && hasBubble ? (
-              <div className="ch-receipt-line">
-                {marker}
-                {bubble}
-              </div>
-            ) : (
-              bubble
-            )}
+            {hasBubble ? inLine(bubble, menuBeside) : bubble}
             {translation && readable && (
               <TranslationToggle from={translation.from} original={original} onToggle={() => setOriginal(!original)} />
             )}
@@ -2053,14 +2267,7 @@ function MessageRow({
             )}
             {message.edited && <span className="ch-edited">{t("chat.edited")}</span>}
             {/* File attachments and recognized workspace link cards hang underneath the bubble (CHAT-040, CHAT-130, CHAT-134). */}
-            {marker && !hasBubble && attachments ? (
-              <div className="ch-receipt-line">
-                {marker}
-                {attachments}
-              </div>
-            ) : (
-              attachments
-            )}
+            {!hasBubble && attachments ? inLine(attachments, menuBeside) : attachments}
             {message.agentAnswer && <AnswerFeedback message={message} conversation={conversation} />}
             {message.todoReminder && <TodoReminderCardView card={message.todoReminder} />}
             {pendingTodoReminder && (
@@ -2094,9 +2301,9 @@ function MessageRow({
             {readersOpen && group && receipts && (
               <Readers conversation={conversation.id} message={message.id} close={() => setReadersOpen(false)} />
             )}
-            {(personal || message.reactions.length > 0) && (
+            {(taken || message.reactions.length > 0) && (
               <div className="ch-reactions">
-                {personal && <SecretaryResponses message={message} mention={personal} />}
+                {taken && <SecretaryResponses message={message} mention={taken} own={ownSecretary} />}
                 {message.reactions.map((reaction) => (
                   <button
                     key={reaction.emoji}
@@ -2112,159 +2319,17 @@ function MessageRow({
                 ))}
               </div>
             )}
-            {mine && personal && conversation.secretary?.id === personal.ref.id && (
-              <SecretaryReview message={message.id} />
+            {ownSecretary && (
+              <>
+                <SecretaryWork conversation={conversation.id} message={message.id} />
+                <SecretaryReview message={message.id} />
+              </>
             )}
           </>
         )}
         {children}
       </div>
-      {interactive && (
-        <div
-          className="ch-actions"
-          role="toolbar"
-          aria-label={t("chat.messageActions")}
-          data-menu-open={moreOpen || reacting ? "true" : undefined}
-        >
-          <fieldset className="ow-group ch-actions-pill ch-actions-reactions" aria-label={t("chat.quickReactions")}>
-            {quickEmojis.map((emoji) => {
-              const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
-              const label = t("chat.quickReaction", { emoji });
-              return (
-                <button
-                  key={emoji}
-                  type="button"
-                  data-testid="chat-quick-reaction"
-                  aria-label={label}
-                  title={label}
-                  aria-pressed={pressed}
-                  onErrorCapture={() => actions.onQuickReactionUnavailable?.(emoji)}
-                  onClick={() => actions.react(message, emoji, !pressed)}
-                >
-                  <EmojiGlyph value={emoji} />
-                </button>
-              );
-            })}
-          </fieldset>
-          <fieldset className="ow-group ch-actions-pill ch-actions-tools" aria-label={t("chat.moreMessageActions")}>
-            <button
-              ref={emojiTrigger}
-              type="button"
-              aria-expanded={reacting}
-              aria-label={t("chat.addReaction")}
-              title={t("chat.addReaction")}
-              onClick={() => {
-                setMoreOpen(false);
-                setReacting(!reacting);
-              }}
-            >
-              <SmilePlus size={18} />
-            </button>
-            {replyActions.map((item) => (
-              <button key={item.key} type="button" aria-label={item.label} title={item.label} onClick={item.onSelect}>
-                {item.icon}
-              </button>
-            ))}
-            {canEdit &&
-              (editDisabledReason ? (
-                <button
-                  type="button"
-                  disabled
-                  aria-label={t("chat.edit")}
-                  title={editDisabledReason}
-                  // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
-                  aria-description={editDisabledReason}
-                >
-                  <Pencil size={18} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  aria-label={t("chat.edit")}
-                  title={t("chat.edit")}
-                  onClick={() => actions.edit!(message)}
-                >
-                  <Pencil size={18} />
-                </button>
-              ))}
-            {moreGroups.length > 0 && (
-              <div className="ch-more-wrap">
-                <button
-                  ref={moreTriggerRef}
-                  type="button"
-                  className="ch-more-trigger"
-                  aria-label={t("chat.moreOptions")}
-                  title={t("chat.moreOptions")}
-                  aria-haspopup="menu"
-                  aria-expanded={moreOpen}
-                  onClick={() => {
-                    setReacting(false);
-                    refreshClock();
-                    setMoreOpen((open) => !open);
-                  }}
-                >
-                  <EllipsisVertical size={18} />
-                </button>
-                {moreOpen && (
-                  <div
-                    tabIndex={-1}
-                    ref={moreMenuRef}
-                    popover="manual"
-                    className="ch-more-menu"
-                    role="menu"
-                    data-testid="chat-more-menu"
-                    aria-label={t("chat.moreOptions")}
-                    onKeyDown={handleMoreMenuKeyDown}
-                  >
-                    {moreGroups.map((group, groupIndex) => (
-                      <fieldset key={groupIndex} className="ow-group ch-more-group">
-                        {groupIndex > 0 && <hr className="ch-more-divider" />}
-                        {group.map((item) => (
-                          <button
-                            key={item.key}
-                            type="button"
-                            role="menuitem"
-                            className={item.danger ? "danger" : undefined}
-                            data-testid={item.testId}
-                            data-action={item.key}
-                            disabled={item.disabled}
-                            title={item.reason}
-                            // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
-                            aria-description={item.reason}
-                            onClick={() => {
-                              if (item.disabled) return;
-                              setMoreOpen(false);
-                              item.onSelect?.();
-                            }}
-                          >
-                            <span className="ch-more-icon" aria-hidden>
-                              {item.icon}
-                            </span>
-                            <span className="ch-more-label">
-                              <span>{item.label}</span>
-                              {item.disabled && item.reason && <small className="ch-more-reason">{item.reason}</small>}
-                            </span>
-                          </button>
-                        ))}
-                      </fieldset>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </fieldset>
-          {reacting && (
-            <EmojiPicker
-              trigger={emojiTrigger}
-              onPick={(emoji) => {
-                setReacting(false);
-                actions.react(message, emoji, true);
-              }}
-              onClose={() => setReacting(false)}
-            />
-          )}
-        </div>
-      )}
+      {!menuBeside && toolbar}
       {interactive && sheetOpen && (
         // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The backdrop is a pointer dismissal target outside the action sheet.
         <div className="ch-sheet-backdrop" onClick={() => setSheetOpen(false)}>

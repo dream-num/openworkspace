@@ -19,6 +19,7 @@ import type { FastifyInstance } from "fastify";
 const ownToThisMachine = new Set([
   "WORKSPACE_DATA",
   "WORKSPACE_WEB_ROOT",
+  "WORKSPACE_DESKTOP_PACKAGES",
   "WORKSPACE_RENDER_PAGE",
   "WORKSPACE_CONFIG_FILE",
   "WORKSPACE_WORKER",

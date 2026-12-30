@@ -1,0 +1,8 @@
+# The homes of the files that Office edits: their menu, the way to begin with a file from elsewhere, and their tools.
+folder
+grid_view
+menu
+text_fields
+unfold_less
+unfold_more
+upload_file

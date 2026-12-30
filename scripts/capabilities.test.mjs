@@ -224,6 +224,17 @@ test("acts is a nonempty list and a condition names a declared input field", () 
   ]);
 });
 
+test("a schema the server could not compile when it is called is found", () => {
+  assert.deepEqual(
+    capabilityProblems(
+      definition({ input: { type: "object", properties: { note: { type: "string", format: "uuid" } } } }),
+    ),
+    [
+      'notes.note.add: the schema of its input is not valid: unknown format "uuid" ignored in schema at path "#/properties/note"',
+    ],
+  );
+});
+
 test("an act's target names a declared input property that only allows strings", () => {
   const add = { act: "create", resource: "drive.folder" };
   const problems = (target, folder) =>
@@ -235,7 +246,7 @@ test("an act's target names a declared input property that only allows strings",
     );
   for (const field of [
     { type: "string" },
-    { type: "string", format: "uuid" },
+    { type: "string", pattern: "^[0-9a-f-]{36}$" },
     { type: ["string"] },
     { enum: ["inbox", "archive"] },
     { const: "root" },

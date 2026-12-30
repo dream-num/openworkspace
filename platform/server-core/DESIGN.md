@@ -13,6 +13,8 @@ Use `workspaceOrigin` or `workspaceLink` for outbound addresses, `workspacePage`
 
 ## Contracts
 
+For live call hosting (AGH-121, AGH-300), `CALL_WAKE_SPEECH` lets Copilot ask Meet to prepare a localized fixed greeting for a listening session. Playback still requires `meet.agent.say`. The optional `ModelService.speechProfile` lets Meet check that the admitted synthesis settings still match without importing a provider or reading its credentials.
+
 A sketch of the shape, not a published interface. Names are settled when the step that builds them starts.
 
 ```ts

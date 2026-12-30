@@ -103,6 +103,9 @@ test("progress grid actions and dynamic values render in every interface languag
     "clearNotice",
     "showing",
     "resizePanel",
+    "halfPanel",
+    "restorePanel",
+    "currentAssignee",
     "columnSettings",
     "columnName",
     "reassignFirst",
@@ -111,6 +114,7 @@ test("progress grid actions and dynamic values render in every interface languag
     "unchecked",
     "clearGroups",
     "addSubgroup",
+    "replaceGroup",
     "groupLimit",
     "columnPixels",
   ] as const;
@@ -123,9 +127,16 @@ test("progress grid actions and dynamic values render in every interface languag
     assert.deepEqual(await compareCatalogs(source, target), [], tag);
     for (const id of ids) {
       assert.ok(messages[id]?.trim(), tag + " " + id);
-      const text = formatMessage(tag, messages[id], { count: 5, width: 168, field: "Review", shown: 3, total: 8 });
+      const text = formatMessage(tag, messages[id], {
+        count: 5,
+        width: 168,
+        field: "Review",
+        name: "Review",
+        shown: 3,
+        total: 8,
+      });
       assert.doesNotMatch(text, /[{}#]/, tag + " " + id);
-      if (id === "projects.work.clearNotice") assert.match(text, /Review/, tag);
+      if (id === "projects.work.clearNotice" || id === "projects.work.replaceGroup") assert.match(text, /Review/, tag);
     }
   }
 });

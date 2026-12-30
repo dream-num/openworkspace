@@ -103,7 +103,7 @@ export type ReasoningEffortLevel = "off" | "low" | "medium" | "high";
 export const REASONING_EFFORT_LEVELS: readonly ReasoningEffortLevel[] = ["off", "low", "medium", "high"];
 
 const SPEECH_PRESET_IDS = new Set(["openai", "openrouter", "qwen", "openai-compatible", "self-hosted"]);
-const TTS_PRESET_IDS = new Set(["openai", "google", "openrouter", "openai-compatible", "self-hosted"]);
+const TTS_PRESET_IDS = new Set(["openai", "google", "openrouter", "qwen", "openai-compatible", "self-hosted"]);
 const CUSTOM_MODEL_SENTINEL = "__custom__";
 const CONNECT_TTS_SENTINEL = "__connect__";
 const AUTONOMY_KEY = ["copilot", "agentAutonomy"].join(".");

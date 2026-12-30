@@ -25,4 +25,13 @@ export default {
   "meet.notify.minutesReview": "Протокол встречи «{title}» готов. Проверьте его перед публикацией",
   "meet.notify.waitingGuest": "{name} ожидает входа на встречу. Проверьте запрос на допуск от {agent}.",
   "meet.speech.introduction": "Я {name}, ИИ-помощник пользователя {owner}.",
+  "meet.assist.action": "{text} — {owner}{hasDue, select, yes { (срок: {due})} other {}}",
+  "meet.assist.noOwner": "ответственный не определён",
+  "meet.assist.found": "Что об этом есть во встрече:",
+  "meet.assist.said": "Сказано недавно:",
+  "meet.assist.files": "Файлы этой встречи:",
+  "meet.assist.empty": "На этой встрече ещё ничего не сказали и не написали.",
+  "meet.assist.noActions": "Пока никто не взял на себя задачу на этой встрече.",
+  "meet.assist.noQuestions": "Пока на этой встрече нет открытых вопросов.",
+  "meet.assist.unknown": "Ни сказанное, ни сообщения, ни доступные вам файлы не дают на это ответа.",
 };

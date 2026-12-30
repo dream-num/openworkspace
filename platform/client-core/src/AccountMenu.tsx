@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { useSession, useSessionAccountItem } from "./account";
 import type * as AccountPanelModule from "./AccountPanel";
 import { useBrand } from "./brand";
+import { desktopConnected, inDesktop } from "./desktop";
+import { useFormFactor } from "./formFactor";
 import { useT } from "./i18n";
 import { Avatar } from "./PersonAvatar";
 import {
@@ -20,6 +22,7 @@ import { LoadingBar } from "./ui/LoadingBar";
 
 const loadAccountPanel = () => import("./AccountPanel");
 const LazyAccountPanel = lazy(loadAccountPanel);
+const DesktopOffer = lazy(() => import("./DesktopOffer"));
 
 const TOOLTIP_DELAY_MS = 160;
 const TOOLTIP_GAP_PX = 6;
@@ -98,6 +101,7 @@ export function AccountMenu({
   const name = accountDisplayName(user, withAccounts, t);
   const pillName = accountPillName(who);
   const current = who?.principal?.workspace;
+  const computer = useFormFactor() === "desktop" && !inDesktop() && !desktopConnected();
   const roleKey = workspaceRoleMessage(current?.role);
   const roleLabel = roleKey ? t(roleKey) : undefined;
   const selfIdentity = useSelfIdentity(who);
@@ -265,6 +269,11 @@ export function AccountMenu({
           <AccountPanel workspaceItem={shared?.item}>{children}</AccountPanel>
         </Suspense>
       </Popover>
+      {withAccounts && current && computer && (
+        <Suspense fallback={null}>
+          <DesktopOffer who={who!} />
+        </Suspense>
+      )}
     </>
   );
 }

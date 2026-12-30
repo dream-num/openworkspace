@@ -137,6 +137,8 @@ export default {
   "copilot.call.unknown":
     "Nie wiem. W materiałach spotkania nie ma odpowiedzi na to pytanie. Zapisać je w protokole jako otwarte?",
   "copilot.call.withheld": "Nie mogę tutaj odpowiedzieć na to pytanie.",
+  "copilot.call.ready": "Jestem tutaj. Jak mogę pomóc?",
+  "copilot.call.failed": "To się nie udało. Powiedz to jeszcze raz.",
   "copilot.context.unavailable": "Przypięte źródło nie jest już dostępne.",
   "copilot.firstHour.name": "Mój pierwszy dzień z agentem obszaru roboczego",
   "copilot.firstHour.partner": "Wybierzmy wspólnie pierwszy krok",
@@ -396,4 +398,45 @@ export default {
   "copilot.notify.feedback.output": "Otwórz wynik {id}",
   "copilot.notify.feedback.resolved.reason":
     "Wyświetlane jeden raz, ponieważ zgłoszono przez Ciebie problem z odpowiedzią AI.",
+  "copilot.notify.device.done": "{name} na {device}: gotowe",
+  "copilot.notify.device.failed": "{name} na {device}: nie udało się dokończyć",
+  "copilot.notify.device.body": "{text}",
+  "copilot.device.refused.person":
+    "Z agentów na swoich komputerach możesz korzystać tylko osobiście i tylko jako członek organizacji.",
+  "copilot.device.refused.rule": "Twoja organizacja nie zezwala na tego agenta na komputerach osobistych.",
+  "copilot.device.refused.permission": "Twoja organizacja nie zezwala na to uprawnienie.",
+  "copilot.device.refused.held": "{name} działa tylko tak jak we własnym terminalu. Usuń go, jeśli tego nie chcesz.",
+  "copilot.device.refused.unknown": "Ten agent nie jest już połączony.",
+  "copilot.device.refused.there": "Można na to zezwolić tylko na tym komputerze.",
+  "copilot.device.refused.choice": "Agent nie oferuje tego modelu, poziomu rozumowania lub szybkości.",
+  "copilot.device.refused.many": "Nie możesz połączyć więcej agentów. Najpierw usuń jednego.",
+  "copilot.device.refused.remote":
+    "{name} na {device} przyjmuje pytania tylko z tego komputera. Aby pytać z innego miejsca, zezwól na to w ustawieniach na tym komputerze.",
+  "copilot.device.refused.attachments":
+    "Temu agentowi nie można przekazać plików. Twoja organizacja pozwala mu otrzymywać tylko to, co wpiszesz.",
+  "copilot.device.refused.handover":
+    "Żaden agent na Twoich komputerach nie jest gotowy przejąć pracy od Twojego asystenta.",
+  "copilot.device.refused.hold": "Na to pytanie nie można już odpowiedzieć dla całej rozmowy.",
+  "copilot.device.refused.administrator": "Tylko administratorzy mogą zobaczyć, które wersje są w użyciu.",
+  "copilot.device.refused.task": "Ta praca nie jest już przechowywana.",
+  "copilot.device.offline": "{device} jest offline. Otwórz tam Open Workspace i spróbuj ponownie.",
+  "copilot.device.failed": "{name} na {device} nie może dokończyć pracy.",
+  "copilot.device.removed": "{name} na {device} nie jest już połączony.",
+  "copilot.device.lost": "Utracono połączenie z {device}, więc {name} przerywa pracę.",
+  "copilot.device.unserved":
+    "Obszar roboczy został uruchomiony ponownie, więc {name} przerywa pracę. Poproś jeszcze raz.",
+  "copilot.device.ask.hand": "Przekazać tę pracę do {name} na {device}? {title}",
+  "copilot.device.ask.command": "{name} na {device} chce uruchomić: {title}",
+  "copilot.device.ask.outside":
+    "{name} na {device} chce uruchomić to z dostępem do sieci i z Twoimi logowaniami na tym komputerze: {title}",
+  "copilot.device.ask.edit": "{name} na {device} chce zmienić: {title}",
+  "copilot.device.ask.read": "{name} na {device} chce odczytać: {title}",
+  "copilot.device.ask.fetch": "{name} na {device} chce otworzyć: {title}",
+  "copilot.device.ask.other": "{name} na {device} prosi o Twoją zgodę: {title}",
+  "copilot.device.problem.signed_out": "{name} na {device} wymaga zalogowania. Zaloguj się na tym komputerze.",
+  "copilot.device.problem.no_key": "{name} na {device} nie ma działającego klucza API. Dodaj go na tym komputerze.",
+  "copilot.device.problem.missing": "{name} nie jest już zainstalowany na {device}.",
+  "copilot.device.problem.failed": "{name} nie uruchamia się na {device}. Sprawdź to w ustawieniach na tym komputerze.",
+  "copilot.device.problem.stopped":
+    "Twoja organizacja zablokowała tę wersję programu {name}. Zaktualizuj go na {device}.",
 };

@@ -1,14 +1,5 @@
 import { useSession } from "@open-workspace/client-core/account";
-import {
-  appById,
-  appName,
-  appOfKind,
-  apps,
-  notificationStream,
-  describe,
-  fileKinds,
-  turnedOff,
-} from "@open-workspace/client-core/apps";
+import { appById, appName, appOfKind, notificationStream, describe, fileKinds } from "@open-workspace/client-core/apps";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, partsRefused } from "@open-workspace/client-core/capabilities";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
@@ -39,22 +30,13 @@ import type { NavigationEntry } from "@open-workspace/client-core/navigation";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { ShareButton, useSharing } from "@open-workspace/client-core/sharing";
-import {
-  appPath,
-  download,
-  errorText,
-  FileDialog,
-  filePath,
-  ProductIcon,
-  NewMark,
-} from "@open-workspace/client-core/shell";
+import { download, errorText, FileDialog, filePath, ProductIcon, NewMark } from "@open-workspace/client-core/shell";
 import type { Action } from "@open-workspace/client-core/shell";
 import {
   createFile,
   deleteFile,
   duplicateFile,
   filesChanged,
-  filesPlace,
   markFreshFile,
   sharingHere,
   updateFile,
@@ -71,7 +53,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   Clock3,
   Cloud,
   CloudUpload,
@@ -100,7 +81,7 @@ import {
   Menu as MenuIcon,
   Pencil,
   Plus,
-  RotateCcw,
+  RestoreFromTrash,
   Settings,
   ShieldCheck,
   Star,
@@ -1184,7 +1165,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         {
           id: "restore",
           label: t("drive.restore"),
-          icon: <RotateCcw size={20} />,
+          icon: <RestoreFromTrash size={20} />,
           ...denied(all(targets, "canTrash")),
           run: () => restore(targets),
         },
@@ -1198,6 +1179,52 @@ export function Drive({ app, route, files }: AppPageProps) {
       ];
     const editors = one && file.kind === "upload" ? editorsFor(file) : [];
     const movable = targets.filter((target) => target.kind !== "project" && can(target, "canMove"));
+    // Only what Drive keeps itself has versions that can be approved and published.
+    const reviewed = one && sharingHere() && !isContainer(file.kind) && !file.source;
+    const details: Entry[] = !one
+      ? []
+      : [
+          {
+            id: "details",
+            label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"),
+            icon: <Info size={20} />,
+            run: () => setDetailsTarget({ file }),
+          },
+          ...(reviewed
+            ? [
+                {
+                  id: "versions",
+                  label: t("drive.approvals.versionsMenu"),
+                  icon: <History size={20} />,
+                  run: () => setDetailsTarget({ file, review: true }),
+                },
+                {
+                  id: "request-approval",
+                  label: t("drive.approvals.requestAction"),
+                  icon: <ShieldCheck size={20} />,
+                  ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
+                    ? { disabled: true, title: notAllowed }
+                    : approvalPolicy?.requestAllowed === false
+                      ? { disabled: true, title: t("drive.approvals.requestDisabled") }
+                      : {}),
+                  run: () => setApprovalTarget(file),
+                },
+              ]
+            : []),
+          ...(sharingHere() && !isContainer(file.kind)
+            ? [
+                {
+                  id: "notifications",
+                  label: t("drive.notificationSettings"),
+                  icon: <Bell size={20} />,
+                  run: () => setNotifyTarget(file),
+                },
+              ]
+            : []),
+        ];
+    const known: Entry[] = reviewed
+      ? [{ id: "about", label: t("drive.about"), icon: <Info size={20} />, children: details }]
+      : details;
     return [
       ...(one
         ? [
@@ -1361,76 +1388,19 @@ export function Drive({ app, route, files }: AppPageProps) {
             icon: <Star size={20} />,
             run: () => star(targets),
           },
+          ...(reviewed && canPublish && !isTrashed(files, file)
+            ? [
+                {
+                  id: "publish-to-drive",
+                  label: t("drive.publish.action"),
+                  icon: <CloudUpload size={20} />,
+                  run: () => setPublishTarget(file),
+                },
+              ]
+            : []),
         ],
       },
-      ...(one
-        ? [
-            {
-              id: "details",
-              label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"),
-              icon: <Info size={20} />,
-              run: () => setDetailsTarget({ file }),
-            },
-            ...(sharingHere() && !isContainer(file.kind) && !file.source
-              ? [
-                  ...(canPublish && !isTrashed(files, file)
-                    ? [
-                        {
-                          id: "publish-to-drive",
-                          label: t("drive.publish.action"),
-                          icon: <CloudUpload size={20} />,
-                          run: () => setPublishTarget(file),
-                        },
-                      ]
-                    : []),
-                  {
-                    id: "request-approval",
-                    label: t("drive.approvals.requestAction"),
-                    icon: <ShieldCheck size={20} />,
-                    ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
-                      ? { disabled: true, title: notAllowed }
-                      : approvalPolicy?.requestAllowed === false
-                        ? { disabled: true, title: t("drive.approvals.requestDisabled") }
-                        : {}),
-                    run: () => setApprovalTarget(file),
-                  },
-                  {
-                    id: "versions",
-                    label: t("drive.approvals.versionsMenu"),
-                    icon: <History size={20} />,
-                    run: () => setDetailsTarget({ file, review: true }),
-                  },
-                ]
-              : []),
-            ...(sharingHere() && labelDefs.length > 0
-              ? [
-                  {
-                    id: "labels",
-                    label: t("drive.labels.menu"),
-                    icon: <Info size={20} />,
-                    run: () => setDetailsTarget({ file }),
-                  },
-                ]
-              : []),
-            ...(sharingHere() && !isContainer(file.kind)
-              ? [
-                  {
-                    id: "notifications",
-                    label: t("drive.notificationSettings"),
-                    icon: <Bell size={20} />,
-                    run: () => setNotifyTarget(file),
-                  },
-                ]
-              : []),
-            {
-              id: "offline",
-              label: t("drive.makeAvailableOffline"),
-              icon: <CircleCheck size={20} />,
-              disabled: true,
-              title: t(filesPlace().note),
-            },
-          ]
-        : []),
+      ...known,
       "separator",
       {
         id: "trash",
@@ -2383,10 +2353,6 @@ export function Drive({ app, route, files }: AppPageProps) {
   }
 
   // What Drive's side navigation offers; the installed interface pack decides order and grouping (navigation.ts).
-  const officeApps = apps().filter(
-    (entry) =>
-      !entry.home && entry.service === "office" && entry.state !== "planned" && !turnedOff(entry, session?.servicesOff),
-  );
   const sideEntries: (NavigationEntry & { node: ReactNode })[] = [
     ...views
       .filter((view) => view.page !== "activity" || Activity)
@@ -2445,22 +2411,6 @@ export function Drive({ app, route, files }: AppPageProps) {
           ),
         };
       }),
-    ...officeApps.map((entry) => {
-      const Icon = entry.icon;
-      return {
-        id: `app:${entry.id}`,
-        type: "app" as const,
-        group: "files",
-        makesFiles: true,
-        node: (
-          <a href={appPath(entry)}>
-            <i />
-            <Icon size={20} />
-            <span>{appName(entry)}</span>
-          </a>
-        ),
-      };
-    }),
     ...extensions.flatMap((extension) =>
       (extension.navigation ?? []).map((link, index) => ({
         id: `link:${extension.id}:${index}`,
@@ -2838,7 +2788,7 @@ export function Drive({ app, route, files }: AppPageProps) {
                         title={t("drive.restore")}
                         onClick={() => void restore(picked)}
                       >
-                        <RotateCcw size={20} />
+                        <RestoreFromTrash size={20} />
                       </button>
                       <button
                         type="button"

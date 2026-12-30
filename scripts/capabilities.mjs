@@ -88,6 +88,8 @@ function outputProblems(schema) {
 }
 
 const validActs = new Ajv().compile(capabilityActsSchema);
+/** As the registry has it, which compiles a schema only when its capability is first called. */
+const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
 
 /** Every rule one capability's definition breaks, each starting with its id. */
 export function capabilityProblems(definition, testing = false) {
@@ -106,6 +108,13 @@ export function capabilityProblems(definition, testing = false) {
   const { kind, effect, idempotent, openWorld } = definition;
   found.push(...fieldProblems(definition.input, "the input"));
   found.push(...outputProblems(definition.output));
+  for (const side of ["input", "output"]) {
+    try {
+      ajv.compile(definition[side]);
+    } catch (error) {
+      found.push(`the schema of its ${side} is not valid: ${error.message}`);
+    }
+  }
   const description = typeof definition.description === "string" ? definition.description.trim() : "";
   if (description.length < DESCRIPTION_FLOOR) {
     found.push(
@@ -459,7 +468,8 @@ export async function loadCatalog(extra = [], removeDirectory = removeTestDirect
     try {
       // The skills are read once every module has started, since each adds its own as it starts.
       await server.app.ready();
-      const httpRoutes = extractHttpRoutes(server.app.swagger());
+      const described = server.app.swagger();
+      const httpRoutes = extractHttpRoutes(described);
       return {
         capabilities: registry.definitions(),
         fixtureCapabilities,
@@ -468,6 +478,7 @@ export async function loadCatalog(extra = [], removeDirectory = removeTestDirect
         resourceRoles,
         attentionKinds,
         notifyingModules,
+        described,
         httpRoutes,
         skills: skills.all(),
         settings,
@@ -588,6 +599,21 @@ export async function checkCapabilities(
     console.log(
       `Contracts verified (${tag}): ${Object.keys(compat.snapshot.capabilities).length} capabilities, ${Object.keys(compat.snapshot.events).length} events, ${Object.keys(compat.snapshot.httpRoutes).length} HTTP routes, fingerprint ${compat.fingerprint.slice(0, 12)}.`,
     );
+    // The desktop client's types are made from this description, so a change here is a change there.
+    const { description, desktopApi, desktopFollows } = await import("./desktop-api.ts");
+    const described = await description();
+    const outdated = [
+      ...(await desktopApi(described, true)),
+      ...(await desktopFollows(
+        catalog.events.map((event) => event.type),
+        described,
+      )),
+    ];
+    if (outdated.length) {
+      console.error(outdated.join("\n"));
+      return 1;
+    }
+    console.log("The desktop client's types are those of this server's description.");
   }
   return exitCode;
 }

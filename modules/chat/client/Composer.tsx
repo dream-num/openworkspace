@@ -116,7 +116,7 @@ import { agentPortrait, Avatar, External } from "./Message";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { Quote } from "./Quote";
 import { pastedRich } from "./rich-clipboard";
-import { changeRich, readRich, styled, toggleMark, withMark, writeRich } from "./rich-draft";
+import { changeRich, readRich, styleAt, styled, toggleMark, withMark, writeRich } from "./rich-draft";
 import type { RichDraft } from "./rich-draft";
 import { breakLine, formatLines, lineFormat } from "./rich-lines";
 import type { LineFormat } from "./rich-lines";
@@ -710,15 +710,8 @@ export function Composer({
     completion.close();
   }
 
-  function styleAt(start: number, end: number) {
-    if (start < end || start === 0 || model.text[start - 1] === "\n") {
-      return model.styles[start] ?? (model.styles[start - 1] === "pre" ? "pre" : "");
-    }
-    return model.styles[start - 1] ?? "";
-  }
-
   function editedRange(start: number, end: number, value: string, styles?: string[]) {
-    const style = pending ?? styleAt(start, end);
+    const style = pending ?? styleAt(model, start, end);
     return changeRich(model, start, end, value, styles ?? Array<string>(value.length).fill(style));
   }
 
@@ -735,7 +728,7 @@ export function Composer({
   function wrap(mark: InlineMark) {
     const { start, end, direction } = selection();
     if (start === end) {
-      const style = pending ?? styleAt(start, end);
+      const style = pending ?? styleAt(model, start, end);
       if (style === "pre") return;
       nextSelection.current = { start, end, direction };
       setPending(withMark(style, mark, style.includes(mark)));
@@ -1672,7 +1665,7 @@ export function Composer({
     }
   }
 
-  const currentStyle = pending ?? (rich ? styleAt(cursor.start, cursor.end) : "");
+  const currentStyle = pending ?? (rich ? styleAt(model, cursor.start, cursor.end) : "");
   const currentLine = pending === "pre" ? "pre" : rich ? lineFormat(model, cursor.start) : undefined;
   const action = editing ? t("chat.saveEdit") : t("chat.send");
   const controls = completion.selected ? completion.id : active >= 0 ? pickerId : undefined;

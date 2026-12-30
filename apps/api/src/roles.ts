@@ -1,9 +1,8 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Duplex } from "node:stream";
 import { LIVE_ROUTE } from "@open-workspace/core/live";
 import { collaborationOf } from "@open-workspace/server-core/cluster/gateway";
 import type { ProcessRole } from "@open-workspace/server-core/config";
 import type { FastifyInstance } from "fastify";
+import { atTheDoor } from "./door.ts";
 
 /*
  * What a process answers when it runs `api`, `live` or `collab` apart (N5; docs/design/cluster.md, section 3). Every process
@@ -41,28 +40,5 @@ export function keepToRoles(app: FastifyInstance, roles: readonly ProcessRole[],
     const why = refusal(request.url);
     if (why) return reply.code(421).header("Cache-Control", "no-store").send({ code: "unavailable", message: why });
   });
-  // Before every listener, the Univer Server SDK's among them, which takes its requests and upgrades before Fastify
-  // sees them: the process's event is asked first, so nothing a role is not sent reaches anything here.
-  const server = app.server;
-  const emit = server.emit;
-  server.emit = function (this: typeof server, event: string | symbol, ...input: unknown[]) {
-    if (event === "request" || event === "upgrade") {
-      const why = refusal((input[0] as IncomingMessage).url ?? "/");
-      if (why && event === "request") {
-        (input[1] as ServerResponse)
-          .writeHead(421, { "content-type": "application/json", "cache-control": "no-store" })
-          .end(JSON.stringify({ code: "unavailable", message: why }));
-        return true;
-      }
-      if (why) {
-        (input[1] as Duplex).end("HTTP/1.1 421 Misdirected Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-        return true;
-      }
-    }
-    return (emit as (this: typeof server, event: string | symbol, ...rest: unknown[]) => boolean).call(
-      this,
-      event,
-      ...input,
-    );
-  } as typeof server.emit;
+  atTheDoor(app, (request) => refusal(request.url ?? "/"));
 }

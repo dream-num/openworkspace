@@ -345,6 +345,13 @@ export const platformSettings: ConfigDefinition[] = translateSettings(
       "The built page the server hands to browsers. Without it the server answers its API alone.",
     ),
     deployment(
+      "desktopPackages",
+      "WORKSPACE_DESKTOP_PACKAGES",
+      "string",
+      "Desktop client",
+      "The folder with desktop.json, its signature and the desktop client's packages, for a workspace that gives them out itself. Without it, the client that belongs to this release is had where the project publishes it.",
+    ),
+    deployment(
       "appleApps",
       "WORKSPACE_APPLE_APPS",
       "list",

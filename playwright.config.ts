@@ -1,6 +1,7 @@
 import type { PlaywrightTestProject } from "@playwright/test";
 import { defineConfig } from "@playwright/test";
 
+const serverPort = Number(process.env.PLAYWRIGHT_SERVER_PORT ?? 3010);
 const previewPort = Number(process.env.PLAYWRIGHT_PREVIEW_PORT ?? 4382);
 const accountsPort = Number(process.env.PLAYWRIGHT_ACCOUNTS_PORT ?? 3012);
 const accountsPreviewPort = Number(process.env.PLAYWRIGHT_ACCOUNTS_PREVIEW_PORT ?? 4383);
@@ -111,7 +112,9 @@ export default defineConfig({
     {
       command: `pnpm preview --host 127.0.0.1 --port ${previewPort} --strictPort`,
       url: baseURL,
-      reuseExistingServer: !process.env.CI && !process.env.PLAYWRIGHT_PREVIEW_PORT,
+      env: { WORKSPACE_SERVER: `http://127.0.0.1:${serverPort}` },
+      reuseExistingServer:
+        !process.env.CI && !process.env.PLAYWRIGHT_PREVIEW_PORT && !process.env.PLAYWRIGHT_SERVER_PORT,
     },
     // The workspace server converts Office files; the preview proxies its routes.
     {
@@ -119,15 +122,16 @@ export default defineConfig({
       command: "pnpm serve",
       // Sites' pages come from an origin apart from the page's (tests/sites.spec.ts): another host name for this server.
       env: {
+        PORT: String(serverPort),
         WORKSPACE_DATA: ".data/test-workspace",
         WORKSPACE_TESTING: "1",
         WORKSPACE_WORKER_INTERVAL: "200",
         WORKSPACE_URL: baseURL,
-        WORKSPACE_SITES_ORIGIN: "http://localhost:3010",
+        WORKSPACE_SITES_ORIGIN: `http://localhost:${serverPort}`,
         ...e2ePackEnv,
       },
-      url: "http://127.0.0.1:3010/workspace-api/server",
-      reuseExistingServer: reuseServer,
+      url: `http://127.0.0.1:${serverPort}/workspace-api/server`,
+      reuseExistingServer: reuseServer && !process.env.PLAYWRIGHT_SERVER_PORT,
     },
     // tests/accounts.spec.ts: a stand-in for a company directory, a second workspace server that signs people
     // in with it and keeps its data apart, and the page in front of that server. That server also keeps accounts

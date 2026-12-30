@@ -13,6 +13,7 @@ import {
   signalingVersionOf,
 } from "@open-workspace/core/call-signaling";
 import type {
+  CallCodecs,
   SignalingChange,
   SignalingError,
   SignalingMethod,
@@ -68,6 +69,8 @@ interface Session extends MediaSession {
   revision: number;
   /** The producers this client was told of, so that a later change of one is told as a change. */
   known: Set<string>;
+  /** The call's codecs this client was last told, or nothing where it is to ask for the call's state anew. */
+  codecs?: CallCodecs;
   /** The revision of each agent's state this client was told, by its appointment: a newer one is told as a live message. */
   agents: Map<string, number>;
   /** Serialized listening state last told to this client: a change is sent as a live message (AGH-111). */
@@ -126,6 +129,9 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
     return { code: "internal", message: "The server could not do this." };
   };
 
+  function noteCodecs(session: Session, changes: SignalingChange[]) {
+    for (const change of changes) if (change.type === "codecs.changed") session.codecs = change.codecs;
+  }
   /** Looks at a call once and tells each of its sessions what it has not been told. */
   async function look(watch: Watch) {
     // A session joining during the read can be newer than the returned endpoint list.
@@ -191,10 +197,12 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
         session.mediaEpoch = state.mediaEpoch;
         session.mediaVersion = state.mediaVersion;
         session.known.clear();
+        session.codecs = undefined;
         changes.push({ type: "media.epoch", mediaEpoch: state.mediaEpoch, reason: "placed_again" });
       } else if (state.mediaVersion > session.mediaVersion) {
         if (!changed) continue;
-        changes.push(...changed(session.endpoint, session.mediaVersion, session.known));
+        changes.push(...changed(session.endpoint, session.mediaVersion, session.known, session.codecs));
+        noteCodecs(session, changes);
         session.mediaVersion = state.mediaVersion;
       }
       if (state.revision !== session.revision) {
@@ -563,6 +571,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
           mediaVersion: snapshot.mediaVersion,
           revision: snapshot.call.revision,
           known: new Set(snapshot.producers.map((producer) => producer.id)),
+          codecs: snapshot.codecs,
           agents: new Map(),
           listening: JSON.stringify(snapshot.call.listening ?? []),
         };
@@ -586,6 +595,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
           if (since !== undefined && state.mediaEpoch === epoch && since <= state.mediaVersion) {
             const changed = await media.changesAfter(session.workspace, session.call, since, state);
             const changes = changed(session.endpoint, since, session.known);
+            noteCodecs(session, changes);
             session.mediaVersion = Math.max(session.mediaVersion, state.mediaVersion);
             return { changes, mediaEpoch: state.mediaEpoch, mediaVersion: state.mediaVersion };
           }
@@ -598,6 +608,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
             mediaVersion: snapshot.mediaVersion,
             revision: snapshot.call.revision,
             known: new Set(snapshot.producers.map((producer) => producer.id)),
+            codecs: snapshot.codecs,
           });
           return { snapshot, mediaEpoch: snapshot.mediaEpoch, mediaVersion: snapshot.mediaVersion };
         }

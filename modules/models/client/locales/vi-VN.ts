@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Xem xét nguồn kiến thức",
   "models.assets.remember": "Lưu vào bộ nhớ",
   "models.assets.outdated": "Tùy chọn đã thay đổi. Hãy xem các đề xuất mới nhất.",
+  "models.assets.replaced": "Đề xuất này đã cũ. Hãy xem các đề xuất mới nhất.",
+  "models.assets.remembered": "Đã lưu vào bộ nhớ.",
   "models.assets.expired": "Đã hết hạn",
   "models.assets.transferred": "Bạn đã chuyển phòng ban. Hãy học lại phương pháp này ở vai trò mới.",
   "models.assets.project": "Dự án gốc đã lưu trữ hoặc không khả dụng. Hãy kiểm tra phân công.",
@@ -132,11 +134,14 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Whisper tốc độ cao với trọng số mở",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper có độ chính xác cao với trọng số mở",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "ASR tiếng Trung và nhiều ngôn ngữ khác",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "ASR tiếng Trung và tiếng Anh theo thời gian thực",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "ASR đa ngôn ngữ theo lô",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "ASR tốc độ cao cho tiếng Trung và nhiều ngôn ngữ khác",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "ASR đa ngôn ngữ",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note":
+    "ASR tốc độ cao cho tiếng Trung và nhiều ngôn ngữ khác",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "ASR tiếng Trung và tiếng Anh theo thời gian thực",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Tổng hợp giọng nói có độ trễ thấp",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Lời thuyết minh chất lượng cao",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "ASR đa ngôn ngữ",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "TTS cục bộ tương thích với OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS với trọng số mở",
@@ -814,7 +819,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "Cho phép yêu cầu phản hồi có mục tiêu",
   "models.mine.flowDisabledNote": "Đã lưu dưới dạng bản nháp chưa bật trong Luồng. Hãy xem lại và bật khi sẵn sàng.",
   "models.mine.lead":
-    "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban, quản lý lựa chọn từ chối và xem xét đề xuất kỹ năng hoặc luồng cá nhân.",
+    "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban và quản lý lựa chọn từ chối.",
   "models.mine.noContentApps": "Đã tắt thu thập nội dung cho tất cả ứng dụng.",
   "models.mine.noModelBody":
     "Không gian làm việc này chưa định cấu hình mô hình AI nên tính năng thu thập dữ liệu học, đề xuất và điều khiển phản hồi chưa hoạt động.",

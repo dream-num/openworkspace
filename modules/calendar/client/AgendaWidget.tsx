@@ -20,7 +20,7 @@ import { MEETING_CODE } from "@open-workspace/core/meeting-code";
 import { addDays, addMonths, calendarDays, daysBetween } from "@open-workspace/intl/time";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointer } from "react";
-import { agendaDays, daysAhead, gaps, lanes, named, nextOf, ribbon, WORKDAY } from "./agenda";
+import { agendaDays, daysAhead, gaps, hourMarks, lanes, named, nextOf, ribbon, WORKDAY } from "./agenda";
 import type { AgendaDay, AgendaEvent, Gap } from "./agenda";
 import { clock, useAgenda, useAgendaActions, useSampleAgenda } from "./agenda-desk";
 import type { AgendaActions } from "./agenda-desk";
@@ -241,8 +241,7 @@ function Ribbon({ day, now, next }: { day: AgendaDay; now: number; next?: Agenda
   const { from, to, blocks, now: mark } = ribbon(day, now);
   const first = Math.round((from - day.start) / HOUR),
     last = Math.round((to - day.start) / HOUR);
-  const step = last - first > 14 ? 4 : last - first > 8 ? 3 : 2;
-  const marks = Array.from({ length: Math.floor((last - first) / step) + 1 }, (_, index) => first + index * step);
+  const marks = hourMarks(first, last, (hour) => hourMark(hour, format));
   return (
     <span className="ag-ribbon" aria-hidden>
       <span>
@@ -261,13 +260,13 @@ function Ribbon({ day, now, next }: { day: AgendaDay; now: number; next?: Agenda
         {mark !== undefined && <b style={{ insetInlineStart: mark * 100 + "%" }} />}
       </span>
       <small>
-        {marks.map((hour) => (
+        {marks.map(({ hour, name }) => (
           <bdi
             key={hour}
             style={{ insetInlineStart: ((hour - first) / (last - first)) * 100 + "%" }}
             data-edge={hour === first ? "start" : hour === last ? "end" : undefined}
           >
-            {hourMark(hour, format)}
+            {name}
           </bdi>
         ))}
       </small>

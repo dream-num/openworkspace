@@ -4696,6 +4696,39 @@ a.cal-source:focus-visible {
   }
 }
 
+.cal-project-scope {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cal-project-scope > a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+@media (max-width: 899px) {
+  /* The project that the calendar is narrowed to has a line of its own. */
+  .cal-page > .ph-bar:has(.cal-project-scope) {
+    grid-template-rows: 48px auto;
+    height: auto;
+    flex: none;
+  }
+  .cal-page .ph-bar-navigation:has(.cal-project-scope) {
+    height: auto;
+  }
+  .cal-nav:has(> .cal-project-scope) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .cal-nav > .cal-project-scope {
+    order: 2;
+    flex: 1 0 100%;
+    grid-area: 3 / 1 / 4 / -1;
+  }
+}
 .cal-project-filter {
   display: flex;
   align-items: center;

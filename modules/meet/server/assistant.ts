@@ -8,16 +8,38 @@ import type { MeetAssistantMode, MeetAssistantReply } from "@open-workspace/core
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
+import { detectLanguage } from "@open-workspace/intl/detect";
 import { readableNow } from "@open-workspace/server-core/audiences";
 import type { Audiences } from "@open-workspace/server-core/audiences";
-import type { CallAgents } from "@open-workspace/server-core/call-agents";
+import type { CallAgentAnswers, CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { AgentAppointmentRecord, MeetingRecord, MeetRepository } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
+
+/** Enough to know the place by: what it says is in the answer. */
+const excerptOf = (text: string) => {
+  const line = text.replace(/\s+/g, " ").trim();
+  return line.length > 160 ? `${line.slice(0, 159)}\u2026` : line;
+};
+
+/** What is said where the meeting has nothing of it. */
+const missing = {
+  ask: "meet.assist.unknown",
+  actions: "meet.assist.noActions",
+  questions: "meet.assist.noQuestions",
+  summary: "meet.assist.empty",
+  catchup: "meet.assist.empty",
+} as const;
+
+/** How much of what was said a model is given: a long meeting's last hour or so, the newest kept. */
+const SAID = { captions: 400, messages: 100, characters: 10_000 };
 
 /*
  * In-call AI assistance & "Ask about the meeting in progress" (BP27; S9 parity).
@@ -30,6 +52,7 @@ import { MEETING_ORIGIN } from "./service.ts";
  *   agent, grounds strictly on what was said in the call (live captions, in-call messages), the meeting agenda,
  *   open questions, Q&A queue and meeting files the caller is permitted to read right now — never leaking private
  *   answers or unreadable files.
+ * - A model reads that and answers in the reader's language. Without one the panel lists what the meeting noted.
  */
 
 export interface MeetAssistantOptions {
@@ -48,6 +71,9 @@ export interface MeetAssistantOptions {
     input: { call: string; question: string; files?: string[] },
     signal?: AbortSignal,
   ): Promise<{ answer: CallAnswerView }>;
+  /** Copilot's, which reads what was said with a model. */
+  answers(): CallAgentAnswers | undefined;
+  log(error: unknown, message: string): void;
   now?: () => number;
 }
 
@@ -69,12 +95,25 @@ interface GroundedItem {
   fileId?: string;
 }
 
+/** The words of a question. A script written without spaces is taken in pairs of characters. */
 function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]+/gu, " ")
     .split(/\s+/)
+    .flatMap((word) =>
+      /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}]/u.test(word)
+        ? [...word].slice(1).map((char, at) => [...word][at] + char)
+        : [word],
+    )
     .filter((word) => word.length >= 2);
+}
+
+/** The newest of what was said that a model is given at once. */
+function newest(items: GroundedItem[]): GroundedItem[] {
+  let left = SAID.characters;
+  const from = items.findLastIndex((item) => (left -= item.title.length + item.text.length + 8) < 0);
+  return items.slice(from + 1);
 }
 
 function scoreMatch(queryTokens: string[], text: string): number {
@@ -96,6 +135,7 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     meeting: MeetingRecord | undefined,
     extraFiles: string[],
     isPublic: boolean,
+    t: Text,
   ): Promise<{
     spoken: GroundedItem[];
     agendaDecisions: string[];
@@ -106,21 +146,25 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     const [rawCaptions, rawMessages, agenda, openQs, qaQueue] = await Promise.all([
       options
         .agents()
-        ?.callCaptions?.(context.workspace, callId, { limit: 60 })
+        ?.callCaptions?.(context.workspace, callId, { limit: SAID.captions })
         .catch(() => []) ?? [],
-      repository.messages(context.workspace, callId, 60),
+      repository.messages(context.workspace, callId, SAID.messages),
       repository.agendaByCall(context.workspace, callId),
       repository.openQuestions(context.workspace, callId, 40),
       repository.questions(context.workspace, callId),
     ]);
 
     const spoken: GroundedItem[] = [];
+    const participants = rawCaptions.length
+      ? await calls.participants?.(context, callId).catch(() => undefined)
+      : undefined;
+    const names = new Map(participants?.map((each) => [each.id, each.user.name]));
     for (const cap of rawCaptions) {
       if (!cap.text.trim()) continue;
       spoken.push({
         id: `cap:${cap.id}`,
         kind: "transcript",
-        title: cap.participant,
+        title: names.get(cap.participant) ?? cap.participant,
         text: cap.text.trim(),
         at: cap.startAt,
       });
@@ -143,9 +187,14 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
       for (const item of agenda.items) {
         for (const d of item.decisions) agendaDecisions.push(`${item.title}: ${d.text}`);
         for (const a of item.actions) {
-          const owner = a.ownerName ?? a.owner ?? "owner to be confirmed";
-          const due = a.dueDate ? ` (due ${a.dueDate})` : "";
-          agendaActions.push(`${a.text} — ${owner}${due}`);
+          agendaActions.push(
+            t("meet.assist.action", {
+              text: a.text,
+              owner: a.ownerName ?? a.owner ?? t("meet.assist.noOwner"),
+              hasDue: a.dueDate ? "yes" : "no",
+              due: a.dueDate ?? "",
+            }),
+          );
         }
       }
     }
@@ -210,10 +259,53 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
       id: item.id,
       kind: item.kind,
       title: item.title,
-      excerpt: item.text.slice(0, 240),
+      excerpt: excerptOf(item.text),
+      ...(item.kind === "file" ? {} : { speaker: item.title }),
       ...(item.at !== undefined ? { at: item.at } : {}),
       ...(item.href ? { href: item.href } : {}),
     };
+  }
+
+  /** What the meeting itself noted, where no model is there to read what was said. */
+  function note(
+    mode: MeetAssistantMode,
+    question: string | undefined,
+    gathered: Awaited<ReturnType<typeof gatherContext>>,
+    t: Text,
+  ): { answer?: string; from: GroundedItem[] } {
+    const list = (heading: Parameters<Text>[0], items: string[]) =>
+      items.length ? [[t(heading), ...items.map((item) => `- ${item}`)].join("\n")] : [];
+    const said = (item: GroundedItem) => `${item.title}: ${item.text}`;
+    if (mode === "ask") {
+      const tokens = tokenize(question ?? "");
+      const from = [...gathered.spoken, ...gathered.openQuestions, ...gathered.files]
+        .map((item) => ({ item, score: scoreMatch(tokens, `${item.title} ${item.text}`) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score || (b.item.at ?? 0) - (a.item.at ?? 0))
+        .slice(0, 4)
+        .map((entry) => entry.item);
+      return { answer: list("meet.assist.found", from.map(said))[0], from };
+    }
+    if (mode === "actions") return { answer: list("meet.minutesPost.actions", gathered.agendaActions)[0], from: [] };
+    if (mode === "questions") {
+      const from = gathered.openQuestions.slice(-6);
+      return { answer: list("meet.minutesPost.questions", from.map(said))[0], from };
+    }
+    const from = gathered.spoken.slice(-6);
+    const parts = [
+      ...list("meet.minutesPost.decisions", gathered.agendaDecisions),
+      ...list("meet.minutesPost.actions", gathered.agendaActions),
+      ...list(
+        "meet.minutesPost.questions",
+        gathered.openQuestions.slice(-3).map((item) => item.text),
+      ),
+      ...list("meet.assist.said", from.map(said)),
+      ...list(
+        "meet.assist.files",
+        gathered.files.map((item) => item.title),
+      ),
+    ];
+    return { answer: parts.join("\n") || undefined, from };
   }
 
   async function assist(
@@ -279,87 +371,43 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     }
 
     const visibility: "public" | "private" = isPrivate ? "private" : "public";
-    const gathered = await gatherContext(context, input.call, meeting, input.files ?? [], visibility === "public");
-    const allItems = [...gathered.spoken, ...gathered.openQuestions, ...gathered.files];
+    const reader = context.localization ?? productLocalization;
+    const t = await texts({ localization: reader });
+    const gathered = await gatherContext(context, input.call, meeting, input.files ?? [], visibility === "public", t);
 
-    let status: MeetAssistantReply["status"] = "answered";
-    let answer = "";
-    let citations: CallSourceCitation[] = [];
-
-    if (mode === "summary" || mode === "catchup") {
-      const heading = mode === "catchup" ? "Catch-up on the meeting so far:" : "Summary of the meeting in progress:";
-      const parts: string[] = [];
-      if (gathered.agendaDecisions.length) parts.push(`Decisions: ${gathered.agendaDecisions.join("; ")}.`);
-      if (gathered.spoken.length) {
-        const recent = gathered.spoken.slice(-6);
-        parts.push(`Key points discussed: ${recent.map((item) => `${item.title} noted "${item.text}"`).join(" • ")}.`);
-        citations = recent.map(toCitation);
-      }
-      if (gathered.agendaActions.length) parts.push(`Action items noted: ${gathered.agendaActions.join("; ")}.`);
-      if (gathered.openQuestions.length)
-        parts.push(
-          `Open questions: ${gathered.openQuestions
-            .slice(-3)
-            .map((q) => q.text)
-            .join("; ")}.`,
-        );
-      if (!parts.length && gathered.files.length) {
-        parts.push(`Attached meeting materials available to you: ${gathered.files.map((f) => f.title).join(", ")}.`);
-        citations = gathered.files.slice(0, 4).map(toCitation);
-      }
-      if (!parts.length) {
-        status = "unknown";
-        answer = "Nothing has been said or posted in this meeting yet.";
-      } else {
-        answer = `${heading} ${parts.join(" ")}`;
-      }
-    } else if (mode === "actions") {
-      const actionLines = [...gathered.agendaActions];
-      const actionKeywords =
-        /\b(action|todo|to-do|follow up|will send|will prepare|by friday|by monday|deadline|assign|owner)\b/i;
-      const spokenActions = gathered.spoken.filter((item) => actionKeywords.test(item.text));
-      for (const item of spokenActions.slice(-5)) {
-        actionLines.push(`${item.title}: "${item.text}" (owner/due date to be confirmed)`);
-      }
-      citations = spokenActions.slice(-5).map(toCitation);
-      if (!actionLines.length) {
-        status = "unknown";
-        answer = "No action items have been identified in this meeting so far.";
-      } else {
-        answer = `Action items so far:\n- ${actionLines.join("\n- ")}`;
-      }
-    } else if (mode === "questions") {
-      const questionMessages = gathered.spoken.filter(
-        (item) => item.text.includes("?") || item.text.includes("\uFF1F"),
-      );
-      const combined = [...gathered.openQuestions, ...questionMessages.slice(-5)];
-      if (!combined.length) {
-        status = "unknown";
-        answer = "No open questions have been raised in this meeting so far.";
-      } else {
-        citations = combined.slice(0, 6).map(toCitation);
-        answer = `Open questions in this meeting:\n- ${combined
-          .slice(0, 6)
-          .map((q) => `${q.title}: ${q.text}`)
-          .join("\n- ")}`;
-      }
-    } else {
-      // mode === "ask": grounded Q&A over live transcript, messages, open questions and caller-readable files.
-      const tokens = tokenize(question!);
-      const ranked = allItems
-        .map((item) => ({ item, score: scoreMatch(tokens, `${item.title} ${item.text}`) }))
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score || (b.item.at ?? 0) - (a.item.at ?? 0))
-        .slice(0, 4);
-      if (!ranked.length) {
-        status = "unknown";
-        answer =
-          "I did not find an answer to that in the meeting transcript, in-call messages, or meeting files you can access.";
-      } else {
-        citations = ranked.map((entry) => toCitation(entry.item));
-        answer = `Based on the meeting so far: ${ranked.map((entry) => `${entry.item.title}: "${entry.item.text}"`).join(" • ")}`;
-      }
-    }
+    // What a person asks is answered in the language they ask in, and all else in the one they read.
+    const language = (question && detectLanguage(question)) ?? reader.uiLocale;
+    const sources = [...gathered.files, ...newest(gathered.spoken)];
+    const lines = [...gathered.agendaDecisions, ...gathered.agendaActions, ...gathered.openQuestions, ...sources];
+    const read = lines.length
+      ? await options
+          .answers()
+          ?.assist?.(
+            {
+              caller: context,
+              mode,
+              ...(question ? { question } : {}),
+              decisions: gathered.agendaDecisions,
+              actions: gathered.agendaActions,
+              openQuestions: gathered.openQuestions.map((item) => item.text),
+              sources: sources.map(({ kind, title, text }) => ({ kind, title, text })),
+              language,
+            },
+            signal,
+          )
+          .catch((error: unknown) => {
+            signal?.throwIfAborted();
+            options.log(error, "Reading a meeting with a model failed; what it noted is listed instead");
+            return undefined;
+          })
+      : undefined;
+    const noted = read ? undefined : note(mode, question, gathered, t);
+    const found = read ? read.answer : noted?.answer;
+    const status: MeetAssistantReply["status"] = found ? "answered" : "unknown";
+    const answer = found ?? t(missing[mode]);
+    const citations = (read ? read.used.map((at) => sources[at]) : (noted?.from ?? []))
+      .slice(0, mode === "ask" ? 6 : 3)
+      .map(toCitation);
 
     const reply: MeetAssistantReply = {
       id: randomUUID(),

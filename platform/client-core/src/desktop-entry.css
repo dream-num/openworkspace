@@ -1,0 +1,180 @@
+/* The ways to the desktop client: its page (GetDesktop.tsx), the sign-in page's link and the card at the account. */
+.get-desktop {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  min-width: 0;
+  padding-block-start: 24px;
+}
+.get-desktop h2 {
+  margin: 0;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
+}
+.get-desktop p,
+.get-desktop output {
+  display: block;
+  margin: 0;
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
+  color: var(--ow-color-on-surface-variant);
+}
+.get-desktop .sign-in-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ow-color-error);
+}
+.get-desktop-steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+/* The number stands in a column of its own, on the line of the step's title. */
+.get-desktop-steps > li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding-inline-start: 40px;
+  counter-increment: step;
+}
+.get-desktop-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--ow-radius-circle);
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/1 var(--ow-font-family-display);
+}
+.get-desktop .ow-ui-btn {
+  max-width: 100%;
+  padding-block: 4px;
+  text-align: start;
+  white-space: normal;
+}
+.get-desktop-size {
+  font-weight: var(--ow-font-weight-regular);
+  white-space: nowrap;
+}
+.get-desktop-address {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+  font-size: var(--ow-font-size-13);
+  line-height: var(--ow-font-line-20);
+  color: var(--ow-color-on-surface-variant);
+}
+.get-desktop-typed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ow-color-on-surface);
+}
+.get-desktop-typed bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.get-desktop-others {
+  display: grid;
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.get-desktop > section {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 40px;
+}
+.get-desktop > section h2 {
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
+}
+.get-desktop-others a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--ow-control-height-40);
+  padding: 4px 8px;
+  margin-inline: -8px;
+  border-radius: var(--ow-radius-sm);
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
+  color: var(--ow-color-primary);
+  text-decoration: none;
+}
+.get-desktop-others a:hover {
+  background: var(--ow-color-primary-hover);
+}
+.get-desktop-others a:focus-visible,
+.sign-in-foot-link:focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.get-desktop-others svg {
+  flex: none;
+}
+.get-desktop-others .get-desktop-size {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--ow-color-on-surface-variant);
+}
+@media (max-width: 600px) {
+  .get-desktop {
+    padding-block-start: 0;
+  }
+}
+
+.sign-in-foot-link {
+  margin-inline-start: auto;
+  padding-block: 8px;
+  border-radius: var(--ow-radius-4);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+  color: var(--ow-color-primary);
+  text-decoration: none;
+}
+.sign-in-foot-link:hover {
+  text-decoration: underline;
+}
+
+/* Below every dialog and panel, and out of the way of the menus beside it, whose bar may lie lower than the card. */
+.desktop-offer-place {
+  z-index: 30;
+}
+:root:has(.popover.open) .desktop-offer-place {
+  visibility: hidden;
+}
+.desktop-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 16px));
+  padding: 16px;
+}
+.desktop-offer > svg {
+  color: var(--ow-color-primary);
+}
+.desktop-offer p {
+  margin: 0;
+  padding-block-start: 2px;
+  font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.desktop-offer-answers {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 8px;
+}

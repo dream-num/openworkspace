@@ -212,7 +212,7 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
                       onChange={(event) => setPasswordName(event.target.value)}
                       placeholder={t("mail.access.appPasswords.namePlaceholder")}
                     />
-                    <button type="submit" className="ml-primary" disabled={creating || !passwordName.trim()}>
+                    <button type="submit" className="ml-filled" disabled={creating || !passwordName.trim()}>
                       {creating ? t("mail.access.appPasswords.creating") : t("mail.access.appPasswords.createButton")}
                     </button>
                   </div>

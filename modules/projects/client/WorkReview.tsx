@@ -147,9 +147,13 @@ export function WorkReview({ projects, personal = false }: { projects: Project[]
                       {displayNumber(entry.plannedMinutes / 60, { maximumFractionDigits: 2 })}
                     </strong>
                     <progress aria-label={t("projects.pulse.duration")} max={maximum} value={entry.plannedMinutes} />
-                    <small>
-                      {t("projects.plan.unscheduled")} · {displayNumber(entry.unscheduled)}　
-                      {t("projects.pulse.overlap")} · {displayNumber(entry.overlaps)}
+                    <small className="pr-load-counts">
+                      <span>
+                        {t("projects.plan.unscheduled")} · {displayNumber(entry.unscheduled)}
+                      </span>
+                      <span>
+                        {t("projects.pulse.overlap")} · {displayNumber(entry.overlaps)}
+                      </span>
                     </small>
                   </div>
                   {entry.ownerId && (

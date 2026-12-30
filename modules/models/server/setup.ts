@@ -12,12 +12,12 @@ import { isReasoningEffort } from "@open-workspace/server-core/models";
 import type { ModelKind, ReasoningEffort, TranscriptResult } from "@open-workspace/server-core/models";
 import type { SetupProbes } from "@open-workspace/server-core/setup";
 import type { Calls } from "./calls.ts";
-import { entryOf, proposalOf, qwenAsr, serves } from "./catalog.ts";
+import { entryOf, proposalOf, serves } from "./catalog.ts";
 import { speechEngineFor as sdkSpeech } from "./engines/index.ts";
 import type { SpeechEngine } from "./engines/index.ts";
 import { synthesisEngineFor as sdkSynthesis } from "./engines/speak.ts";
 import type { SynthesisEngine } from "./engines/speak.ts";
-import { presetOf, presets } from "./presets.ts";
+import { presetOf, presets, startingLimits } from "./presets.ts";
 import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
 import type { Endpoint, FoundModel, Provider } from "./providers/index.ts";
 import { refusalMessages } from "./refusals.ts";
@@ -271,7 +271,7 @@ export function setupCapabilitiesOf(options: {
         ...(address && address !== preset.address ? { address } : {}),
         ...(keyRef ? { keyRef } : {}),
         private: preset.private ?? false,
-        limits: { concurrency: 4, timeoutMs: 120_000 },
+        limits: startingLimits(preset),
         enabled: true,
         version: 1,
         createdAt: at,
@@ -433,7 +433,7 @@ export function setupCapabilitiesOf(options: {
       } catch (error) {
         const failure = failureOf(error);
         const route =
-          preset.id === "qwen" && qwenAsr.test(targetModelId) ? "/chat/completions" : "/audio/transcriptions";
+          preset.id === "qwen" && targetModelId.startsWith("qwen3-") ? "/chat/completions" : "/audio/transcriptions";
         const hint =
           failure.status === 404
             ? ` The provider does not expose an OpenAI-compatible ${route} endpoint or does not recognize model "${targetModelId}".`
@@ -474,7 +474,7 @@ export function setupCapabilitiesOf(options: {
       ...(address && address !== preset.address ? { address } : {}),
       ...(keyRef ? { keyRef } : {}),
       private: preset.private ?? false,
-      limits: { concurrency: 4, timeoutMs: 120_000 },
+      limits: startingLimits(preset),
       enabled: true,
       version: 1,
       createdAt: at,

@@ -119,7 +119,7 @@ test("AGV1: composite agent avatars render for personal & organization agents an
     const personalAvatar = personalMsg.locator('[data-testid="agent-avatar"][data-composite="true"]');
     await expect(personalAvatar).toBeVisible();
     await expect(personalAvatar).toHaveAttribute("data-owner-kind", "person");
-    await expect(personalAvatar.locator(".ow-agent-avatar-owner")).toHaveAttribute("data-initial", "A");
+    await expect(personalAvatar.locator(".ow-agent-avatar-owner img")).toHaveAttribute("src", /^\/avatars\//);
     await expect(personalAvatar.locator('[data-testid="agent-avatar-badge"]')).toBeVisible();
     await expect(personalMsg.locator('[data-testid="chat-ai-badge"]')).toHaveText("AI");
 

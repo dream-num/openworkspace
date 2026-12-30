@@ -1,0 +1,20 @@
+{
+  "$description": "Google in light: a frame a little deeper than the page, so that the sheet stands out.",
+  "color": {
+    "$type": "color",
+    "chrome": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9137255, 0.9333333, 0.9647059],
+        "hex": "#e9eef6"
+      }
+    },
+    "chrome-container": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.972549, 0.9803922, 0.9921569],
+        "hex": "#f8fafd"
+      }
+    }
+  }
+}

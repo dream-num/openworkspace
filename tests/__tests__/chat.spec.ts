@@ -3097,6 +3097,12 @@ test("CHAT-010: quotes, colored underlines, links and code blocks reach the read
   await ada.keyboard.insertText("- literal");
   await box.press("Enter");
   await ada.keyboard.insertText("*literal*");
+  // A line in the middle of the block, which is empty before it is written, stays code.
+  await box.press("ArrowUp");
+  await box.press("End");
+  await box.press("Enter");
+  await ada.keyboard.insertText("between");
+  await expect(box).not.toContainText("```");
   await box.press("ControlOrMeta+Enter");
   await openConversation(grace, room.id);
   const sent = message(timeline(grace), "Review");
@@ -3107,7 +3113,7 @@ test("CHAT-010: quotes, colored underlines, links and code blocks reach the read
     "href",
     "https://example.com/guide",
   );
-  await expect(sent.locator("pre code")).toHaveText("- literal\n*literal*");
+  await expect(sent.locator("pre code")).toHaveText("- literal\nbetween\n*literal*");
 });
 
 test("CHAT-010: keyboard formatting styles the selected words inline, edits a message and carries into a thread reply", async () => {
@@ -3481,7 +3487,7 @@ test("CAT-44 and CAT-45: with automatic translation on, another's message shows 
     await grace.getByRole("button", { name: "Chat settings" }).click();
     const settings = grace.getByRole("dialog", { name: "Chat settings" });
     await expect(settings).toHaveCSS("border-radius", "28px");
-    await expect(settings.getByRole("link", { name: "Message & Media" })).toHaveCSS("height", "56px");
+    await expect(settings.getByRole("tab", { name: "Message & Media" })).toHaveCSS("height", "56px");
     const toggle = settings.getByRole("switch", { name: "Automatic translation" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await expect(toggle).toHaveCSS("width", "39px");

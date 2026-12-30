@@ -1,6 +1,7 @@
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
-import { GripVertical, Layers, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { ChevronDown, GripVertical, Layers, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useRef, useState } from "react";
@@ -23,6 +24,8 @@ function ListLevels({ w, items }: { w: Work; items: ProjectItem[] }) {
   const t = useT();
   const locale = useLocale();
   const [search, find] = useState("");
+  // An empty id adds a level. A field id replaces just that level, preserving the rest of the path.
+  const [editing, edit] = useState<string>();
   const [drag, setDrag] = useState<string>();
   const [over, setOver] = useState<string>();
   const body = useRef<HTMLDivElement>(null);
@@ -33,24 +36,72 @@ function ListLevels({ w, items }: { w: Work; items: ProjectItem[] }) {
     setDrag(undefined);
     setOver(undefined);
   }
-  function change(fields: string[]) {
+  function toggle(id: string) {
+    edit(editing === id ? undefined : id);
+    find("");
+  }
+  function change(fields: string[], focus?: number) {
     w.setGroups(fields);
+    edit(undefined);
     find("");
     // Removing the focused control can leave focus on the popover itself.
     requestAnimationFrame(() => {
       const panel = body.current;
-      if (!panel || !panel.ownerDocument.activeElement?.contains(panel)) return;
-      const choice = panel.querySelector<HTMLElement>(".pw-group-choice");
-      (choice ?? panel.querySelector<HTMLElement>(".pw-level button:enabled"))?.focus();
+      if (!panel) return;
+      if (focus !== undefined) {
+        panel.querySelectorAll<HTMLElement>(".pw-group-field-button")[focus]?.focus({ preventScroll: true });
+      } else if (panel.ownerDocument.activeElement?.contains(panel)) {
+        panel.querySelector<HTMLElement>(".pw-group-choice, .pw-add-group, .pw-level button:enabled")?.focus();
+      }
     });
   }
+  const picker = (
+    <div className="pw-group-choices">
+      {model.grouped.length > 10 && (
+        <input
+          ref={focusOnMount}
+          type="search"
+          aria-label={t("projects.panel.search")}
+          placeholder={label("fieldName")}
+          value={search}
+          onChange={(event) => find(event.target.value)}
+        />
+      )}
+      {!choices.length && <small>{t("projects.plan.noResults")}</small>}
+      {choices.map((field) => {
+        const Icon = fieldIcon(model.fields.get(field)?.kind ?? field);
+        const name = model.names.get(field);
+        return (
+          <button
+            type="button"
+            className="pw-group-choice"
+            key={field}
+            onClick={() => {
+              const index = editing ? levels.indexOf(editing) : -1;
+              if (index >= 0)
+                change(
+                  levels.map((id, at) => (at === index ? field : id)),
+                  index,
+                );
+              else change([...levels, field], levels.length);
+            }}
+          >
+            <Icon size={16} aria-hidden />
+            <bdi title={name}>{name}</bdi>
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <>
       <div ref={body} className="pw-stack pw-criteria-body">
         {!!levels.length && (
           <ol className="pw-levels">
             {levels.map((field, index) => {
-              const name = model.names.get(field);
+              const name = model.names.get(field)!;
+              const Icon = fieldIcon(model.fields.get(field)?.kind ?? field);
+              const replace = t("projects.work.replaceGroup", { name });
               return (
                 <li key={field}>
                   <div
@@ -77,8 +128,19 @@ function ListLevels({ w, items }: { w: Work; items: ProjectItem[] }) {
                     onDragEnd={endDrag}
                   >
                     {levels.length > 1 && <GripVertical size={16} aria-hidden />}
-                    <span>{displayNumber(index + 1)}</span>
-                    <bdi title={name}>{name}</bdi>
+                    <button
+                      type="button"
+                      className="pw-group-field-button"
+                      title={replace}
+                      aria-label={replace}
+                      aria-expanded={editing === field}
+                      disabled={!available.length}
+                      onClick={() => toggle(field)}
+                    >
+                      <Icon size={16} aria-hidden />
+                      <bdi>{name}</bdi>
+                      {!!available.length && <ChevronDown size={16} aria-hidden />}
+                    </button>
                     {levels.length > 1 && (
                       <ArrowButtons
                         w={w}
@@ -97,6 +159,7 @@ function ListLevels({ w, items }: { w: Work; items: ProjectItem[] }) {
                       <X size={16} />
                     </button>
                   </div>
+                  {editing === field && picker}
                 </li>
               );
             })}
@@ -105,33 +168,13 @@ function ListLevels({ w, items }: { w: Work; items: ProjectItem[] }) {
         {w.groupLimit && <output>{w.groupLimit}</output>}
         {!w.groupLimit && !!available.length && (
           <>
-            {!!levels.length && <strong>{label("addSubgroup")}</strong>}
-            {model.grouped.length > 10 && (
-              <input
-                type="search"
-                aria-label={t("projects.panel.search")}
-                placeholder={label("fieldName")}
-                value={search}
-                onChange={(event) => find(event.target.value)}
-              />
+            {!!levels.length && (
+              <button className="pw-add-group" type="button" aria-expanded={editing === ""} onClick={() => toggle("")}>
+                <Plus size={16} aria-hidden />
+                {label("addSubgroup")}
+              </button>
             )}
-            {!choices.length && <small>{t("projects.plan.noResults")}</small>}
-            {choices.map((field) => {
-              const Icon = fieldIcon(model.fields.get(field)?.kind ?? field);
-              const name = model.names.get(field);
-              return (
-                <button
-                  type="button"
-                  className="pw-group-choice"
-                  key={field}
-                  onClick={() => change([...levels, field])}
-                >
-                  <Icon size={16} aria-hidden />
-                  <bdi title={name}>{name}</bdi>
-                  <Plus size={16} aria-hidden />
-                </button>
-              );
-            })}
+            {(!levels.length || editing === "") && picker}
           </>
         )}
       </div>

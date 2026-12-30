@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "بررسی منابع دانش",
   "models.assets.remember": "ذخیره در حافظه",
   "models.assets.outdated": "این ترجیح تغییر کرده است. پیشنهادهای جدید را ببینید.",
+  "models.assets.replaced": "این پیشنهاد قدیمی است. پیشنهادهای جدید را ببینید.",
+  "models.assets.remembered": "در حافظه ذخیره شد.",
   "models.assets.expired": "منقضی",
   "models.assets.transferred": "بخش شما تغییر کرده است. روش را در نقش جدید دوباره یاد بگیرید.",
   "models.assets.project": "پروژه اصلی بایگانی شده یا در دسترس نیست. وظیفه خود را بررسی کنید.",
@@ -135,11 +137,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper دقیق با وزن‌های باز",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
     "بازشناسی گفتار (ASR) به چینی و زبان‌های دیگر",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "بازشناسی هم‌زمان گفتار (ASR) به چینی و انگلیسی",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "بازشناسی دسته‌ای گفتار چندزبانه (ASR)",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "بازشناسی سریع گفتار (ASR) به چینی و زبان‌های دیگر",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "بازشناسی گفتار چندزبانه (ASR)",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "بازشناسی سریع گفتار (ASR) به چینی و زبان‌های دیگر",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
+    "بازشناسی هم‌زمان گفتار (ASR) به چینی و انگلیسی",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "تبدیل متن به گفتار با تأخیر کم",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "روایت با کیفیت بالا",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "بازشناسی گفتار چندزبانه (ASR)",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "TTS محلی سازگار با OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS با وزن‌های باز",
@@ -814,7 +818,7 @@ export default {
   "models.mine.flowDisabledNote":
     "در «گردش‌کارها» به‌صورت پیش‌نویس غیرفعال ذخیره شد. آن را بازبینی و در زمان مناسب فعال کنید.",
   "models.mine.lead":
-    "کارتان هرگز برای ارزیابی فردی شما استفاده نمی‌شود. تنظیمات گردآوری بخش خود را ببینید، گزینه‌های انصراف را مدیریت کنید و پیشنهادهای مهارت یا جریان شخصی را بررسی کنید.",
+    "کارتان هرگز برای ارزیابی فردی شما استفاده نمی‌شود. تنظیمات گردآوری بخش خود را ببینید و گزینه‌های انصراف را مدیریت کنید.",
   "models.mine.noContentApps": "گردآوری محتوا برای همهٔ برنامه‌ها غیرفعال است.",
   "models.mine.noModelBody":
     "چون در این فضای کار مدل هوش مصنوعی تنظیم نشده است، گردآوری داده‌های یادگیری، پیشنهادها و کنترل‌های بازخورد غیرفعال‌اند.",

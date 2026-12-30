@@ -133,6 +133,8 @@ export default {
   "copilot.call.unknown":
     "わかりません。会議の資料に答えが見つかりませんでした。議事録に未解決の質問として記録しましょうか？",
   "copilot.call.withheld": "ここではその質問にお答えできません。",
+  "copilot.call.ready": "はい、何をお手伝いしましょうか？",
+  "copilot.call.failed": "うまくいきませんでした。もう一度お話しください。",
   "copilot.context.unavailable": "固定したソースは利用できなくなりました。",
   "copilot.firstHour.name": "ワークスペース エージェントとの初日",
   "copilot.firstHour.partner": "最初の一歩を一緒に決める",
@@ -382,4 +384,46 @@ export default {
   "copilot.notify.feedback.open": "AI のフィードバックを開く",
   "copilot.notify.feedback.output": "出力 {id} を開く",
   "copilot.notify.feedback.resolved.reason": "AI の回答について問題を報告いただいたため、一度だけ表示しています。",
+  "copilot.notify.device.done": "{device} の {name} が完了しました",
+  "copilot.notify.device.failed": "{device} の {name} は完了できませんでした",
+  "copilot.notify.device.body": "{text}",
+  "copilot.device.refused.person": "パソコン上のエージェントを使えるのは、組織のメンバーである本人だけです。",
+  "copilot.device.refused.rule": "組織は、個人のパソコンでこのエージェントを使うことを許可していません。",
+  "copilot.device.refused.permission": "組織はこの権限を許可していません。",
+  "copilot.device.refused.held":
+    "{name} は、あなた自身のターミナルと同じ状態でのみ動作します。望まない場合は削除してください。",
+  "copilot.device.refused.unknown": "このエージェントは接続されていません。",
+  "copilot.device.refused.there": "この権限は、そのパソコンでのみ許可できます。",
+  "copilot.device.refused.choice": "このエージェントでは、選択したモデル、推論の強度、速度を利用できません。",
+  "copilot.device.refused.many": "これ以上エージェントを接続できません。先に 1 つ削除してください。",
+  "copilot.device.refused.remote":
+    "{device} の {name} は、そのパソコンからの質問だけを受け付けます。ほかの場所から質問するには、そのパソコンの設定で許可してください。",
+  "copilot.device.refused.attachments":
+    "このエージェントにファイルは渡せません。組織が許可しているのは、入力した文字だけです。",
+  "copilot.device.refused.handover": "アシスタントの作業を引き受けられるエージェントが、あなたのパソコンにありません。",
+  "copilot.device.refused.hold": "この質問には、会話全体を対象とした回答はできなくなりました。",
+  "copilot.device.refused.administrator": "使用中のバージョンを確認できるのは管理者のみです。",
+  "copilot.device.refused.task": "この作業の記録は残っていません。",
+  "copilot.device.offline":
+    "{device} はオフラインです。そのパソコンで Open Workspace を開いて、もう一度お試しください。",
+  "copilot.device.failed": "{device} の {name} は完了できませんでした。",
+  "copilot.device.removed": "{device} の {name} は接続されていません。",
+  "copilot.device.lost": "{device} に接続できなくなったため、{name} は停止しました。",
+  "copilot.device.unserved": "ワークスペースが再起動したため、{name} は停止しました。もう一度依頼してください。",
+  "copilot.device.ask.hand": "この作業を {device} の {name} に任せますか？{title}",
+  "copilot.device.ask.command": "{device} の {name} が実行の許可を求めています: {title}",
+  "copilot.device.ask.outside":
+    "{device} の {name} が、ネットワークとそのパソコンのログイン情報を使った実行の許可を求めています: {title}",
+  "copilot.device.ask.edit": "{device} の {name} が変更の許可を求めています: {title}",
+  "copilot.device.ask.read": "{device} の {name} が読み取りの許可を求めています: {title}",
+  "copilot.device.ask.fetch": "{device} の {name} が開く許可を求めています: {title}",
+  "copilot.device.ask.other": "{device} の {name} が許可を求めています: {title}",
+  "copilot.device.problem.signed_out":
+    "{device} の {name} はログアウトしています。そのパソコンでログインしてください。",
+  "copilot.device.problem.no_key":
+    "{device} の {name} には有効な API キーがありません。そのパソコンで追加してください。",
+  "copilot.device.problem.missing": "{name} は {device} にインストールされていません。",
+  "copilot.device.problem.failed": "{device} の {name} が起動しません。そのパソコンの設定で確認してください。",
+  "copilot.device.problem.stopped":
+    "組織は {name} のこのバージョンを停止しました。{device} でアップデートしてください。",
 };

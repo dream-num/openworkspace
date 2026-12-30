@@ -1,0 +1,84 @@
+//! What the assistant does with a conversation, and the panel beside the mail.
+
+use crate::Walk;
+use std::time::Duration;
+
+impl Walk {
+    pub fn assistant(&mut self) {
+        self.open("Lunch on Thursday?");
+        let tour = &mut self.tour;
+        tour.click("summarize");
+        tour.wait("summary");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("summary");
+        tour.click("close summary");
+        tour.wait_gone("summary");
+        tour.click("suggest-times");
+        tour.wait("times");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("times");
+        tour.click("book 1");
+        tour.pass(Duration::from_millis(1200));
+        tour.shot("times-booked");
+        tour.click("insert-times");
+        tour.wait("body");
+        tour.pass(Duration::from_millis(500));
+        tour.shot("times-reply");
+        self.discard();
+        let tour = &mut self.tour;
+        tour.click("close times");
+        tour.click("suggest-replies");
+        tour.wait("replies");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("replies");
+        tour.click("open-reply 1");
+        tour.wait("body");
+        tour.pass(Duration::from_millis(500));
+        tour.shot("reply-opened");
+        self.discard();
+        let tour = &mut self.tour;
+        tour.click("save-reply 1");
+        tour.pass(Duration::from_millis(700));
+        tour.shot("reply-saved");
+        // The kept answer stands in the conversation as a draft, below what is offered, and is written on from there.
+        tour.click("close replies");
+        tour.wait("write-on 1");
+        tour.click("write-on 1");
+        tour.wait("body");
+        tour.pass(Duration::from_millis(500));
+        tour.shot("draft-written-on");
+        // What was said about the draft stands there for a moment.
+        self.press("discard", "confirm");
+        let tour = &mut self.tour;
+        tour.click("confirm");
+        tour.wait_gone("composer");
+        tour.wait_gone("write-on 1");
+        // The conversation has the way to the questions as well.
+        tour.click("ask-mail");
+        tour.wait("question");
+        tour.pass(Duration::from_millis(700));
+        tour.shot("panel");
+        tour.click("ask-mail");
+        tour.wait_gone("panel");
+        tour.click("assistant-panel");
+        tour.wait("question");
+        tour.click("question");
+        tour.write("Where do we eat on Thursday?");
+        tour.click("ask");
+        tour.wait("answer");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("answer");
+        // An answer about the conversation does not stand under a question about the mailbox.
+        tour.click("ask-mailbox");
+        tour.wait_gone("answer");
+        tour.click("ask");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("asking-mailbox");
+        tour.wait("answer");
+        tour.pass(Duration::from_millis(300));
+        tour.shot("answer-mailbox");
+        tour.click("close-panel");
+        tour.wait_gone("panel");
+        self.back();
+    }
+}

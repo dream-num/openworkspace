@@ -13,7 +13,7 @@ export default {
   "workbench.manage.groups": "群组",
   "workbench.manage.chat": "群聊",
   "workbench.manage.calendar": "公共日历",
-  "workbench.manage.drive": "共享云盘",
+  "workbench.manage.drive": "组织云盘",
   "workbench.manage.approvals": "审批模板",
   "workbench.manage.flows": "自动化流程",
   "workbench.manage.projects": "项目",

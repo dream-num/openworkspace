@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import { buffer as streamToBuffer } from "node:stream/consumers";
 import { isDeepStrictEqual } from "node:util";
 import type { Action } from "@open-workspace/core/access";
-import { API, CONTENT_KIND, CONTENT_REVISION, routes } from "@open-workspace/core/api";
+import { API, CONTENT_KIND, CONTENT_MAY_KEEP, CONTENT_REVISION, routes } from "@open-workspace/core/api";
 import type { ModuleStatus } from "@open-workspace/core/api";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
@@ -63,6 +63,7 @@ import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG, recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import type { AudienceGain } from "@open-workspace/server-core/authorization";
+import { BUS } from "@open-workspace/server-core/bus";
 import {
   CAPABILITIES,
   callOf,
@@ -114,7 +115,19 @@ import { adminFileCapabilities } from "./admin.ts";
 import { driveAiCapabilities, driveModelFeatures, driveModelUses } from "./ai.ts";
 import { createDriveApprovals, driveApprovalSettings } from "./approvals.ts";
 import { fileReader } from "./audience.ts";
-import { blobOf, byteRange, capped, newBlobKey, releasing, sweepBlobs, textOf, UPLOAD_LIFETIME } from "./blobs.ts";
+import {
+  blobOf,
+  byteRange,
+  capped,
+  newBlobKey,
+  releasing,
+  sumsOf,
+  sweepBlobs,
+  textOf,
+  UPLOAD_LIFETIME,
+} from "./blobs.ts";
+import { blockCapability, blockSums } from "./blocks.ts";
+import type { Taken } from "./blocks.ts";
 import { documentsOf } from "./documents.ts";
 import type { Announce } from "./documents.ts";
 import { draftEvents, draftsOf } from "./drafts.ts";
@@ -142,6 +155,7 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { minutesDocuments } from "./minutes-documents.ts";
 import { planChange, prepareMove } from "./moves.ts";
+import { nearbyCapabilities, nearbyOf } from "./nearby.ts";
 import { partCapabilities, partOf, partRoutesOf, partsOf, stageParts } from "./parts.ts";
 import type { StagedParts } from "./parts.ts";
 import { CREATE_TEAM_DRIVE, fileWriter } from "./projects.ts";
@@ -455,6 +469,20 @@ const settings: ServerConfigDefinition[] = [
     effect: "live",
     normalize: (value) => normalizeCreationKinds(value as string[]),
   },
+  {
+    // On, as Dropbox's LAN sync is: until a person turns it on for their computer nothing happens, and nobody has to
+    // decide anything before that. This is for an organization that wants it nowhere.
+    key: "files.nearbyComputers",
+    version: 1,
+    type: "boolean",
+    label: "Allow taking files from computers nearby",
+    description:
+      "Let the desktop client take a synced file from a colleague's computer in the same network instead of downloading it. People turn it on for their own computer. The server permits each file only to someone who may download it, and the transfer is encrypted.",
+    default: true,
+    scopes: ["organization"],
+    narrows: true,
+    effect: "live",
+  },
 ];
 
 export const files: ServerModule = {
@@ -466,6 +494,7 @@ export const files: ServerModule = {
     requires: [FILES_REPOSITORY, CONFIGURATION, BLOB_STORAGE],
     optional: [
       { ...IMAGE_RESULT, lookup: "on-use" },
+      BUS,
       NOTIFICATIONS,
       ADDRESS_BOOK,
       ADDRESS_BOOK_DIRECTORY,
@@ -552,7 +581,8 @@ export const files: ServerModule = {
     const release = async (keys: string[]) => {
       try {
         const named = new Set(await filesRepository.referencedBlobs(keys));
-        for (const key of new Set(keys)) if (!named.has(key)) await blobs.remove(key);
+        for (const key of new Set(keys))
+          if (!named.has(key)) for (const gone of [key, sumsOf(key)]) await blobs.remove(gone);
       } catch (error) {
         app.log.warn({ err: error }, "The unreferenced bytes will be checked again by the sweep.");
       }
@@ -969,6 +999,42 @@ export const files: ServerModule = {
       const file = catalog.find((entry) => entry.id === id);
       if (!file) throw new WorkspaceError("not_found", "There is no such file.");
       return { ...file, driveId: driveIdOf(catalog, id) };
+    };
+    /**
+     * The bytes a file has now, with the version they are: read again where someone saved between the two reads. For
+     * a caller who may take them away.
+     */
+    const version = async (caller: Caller, id: string): Promise<Taken> => {
+      for (let tries = 1; ; tries++) {
+        const file = await allowed(caller, id, "read");
+        if (file.kind !== "upload" || isMounted(file))
+          throw new WorkspaceError("invalid_input", "Only an uploaded file has bytes of its own.");
+        await access.guard(caller, id, "download");
+        await access.check(caller, id, "download");
+        const stored = await repository.content(caller.workspace, id);
+        if (!(await sameSince(caller, file)) && tries < 4) continue;
+        const key = blobOf(id, stored);
+        const size = stored?.size ?? (key ? (await blobs.stat(key))?.size : undefined);
+        if (!key || size === undefined) throw new WorkspaceError("not_found", "The file has no content yet.");
+        return { file, key, size, ...(stored?.sha256 ? { sha256: stored.sha256 } : {}) };
+      }
+    };
+    /** Whether nobody saved a file since it was read: then the content read after it is the one of its revision. */
+    const sameSince = async (caller: Caller, file: OwnedFile) => {
+      const now = (await repository.catalog(caller.workspace, [file.id])).find((entry) => entry.id === file.id);
+      return now !== undefined && contentRevision(now) === contentRevision(file);
+    };
+    /** One record for a copy that is taken in several steps, as its blocks and tickets for it are, within ten minutes. */
+    const recorded = new Map<string, number>();
+    const takenOnce = async (caller: Caller, id: string, revision: number) => {
+      const now = Date.now();
+      for (const [key, until] of recorded)
+        if (until <= now || recorded.size > 10_000) recorded.delete(key);
+        else break;
+      const key = [caller.workspace, caller.user, caller.context?.delegation?.client ?? "", id, revision].join(" ");
+      if (recorded.has(key)) return;
+      await taken(caller, id);
+      recorded.set(key, now + 10 * 60 * 1000);
     };
     /** Where something made from a file goes: next to it, when the caller may add to its folder; at the top of their files otherwise. */
     const besides = async (caller: Caller, source: OwnedFile) =>
@@ -1620,7 +1686,7 @@ export const files: ServerModule = {
           }),
           schema: {
             summary: "A file's content",
-            description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file. A file with nothing saved yet answers 204. For uploads, docVersion reads the exact bytes retained for approval.`,
+            description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file, whose Repr-Digest header gives the SHA-256 of the whole. A file with nothing saved yet answers 204. For uploads, docVersion reads the exact bytes retained for approval.`,
             tags,
             params: idParams,
             querystring: { type: "object", properties: { docVersion: { type: "integer", minimum: 1 } } },
@@ -1629,8 +1695,8 @@ export const files: ServerModule = {
         async (request, reply) => {
           const caller = me(request);
           const file = await allowed(caller, request.params.id, "read");
-          const version = request.query.docVersion;
-          if (version !== undefined && (file.kind !== "upload" || isMounted(file))) {
+          const { docVersion } = request.query;
+          if (docVersion !== undefined && (file.kind !== "upload" || isMounted(file))) {
             throw new WorkspaceError("invalid_input", "Only an uploaded file has retained approval bytes.");
           }
           reply.header("Cache-Control", PRIVATE).header(CONTENT_REVISION, contentRevision(file));
@@ -1654,9 +1720,21 @@ export const files: ServerModule = {
             return reply.send(Readable.from(opened.bytes));
           }
           let stored = await repository.content(caller.workspace, file.id);
-          if (version !== undefined) {
+          // The header names the version whose bytes follow: a program puts a file together from ranges of one.
+          if (docVersion === undefined && stored?.kind === "bytes" && !(await sameSince(caller, file))) {
+            const now = await version(caller, file.id);
+            stored = {
+              ...stored,
+              blob: now.key,
+              size: now.size,
+              sha256: now.sha256,
+              mediaType: now.file.mediaType ?? stored.mediaType,
+            };
+            reply.header(CONTENT_REVISION, contentRevision(now.file));
+          }
+          if (docVersion !== undefined) {
             const pin = (await repository.fileVersions(caller.workspace, file.id)).find(
-              (entry) => entry.versionNumber === version,
+              (entry) => entry.versionNumber === docVersion,
             );
             if (!pin?.contentHash) throw new WorkspaceError("not_found", "The requested file version is unavailable.");
             const blob = await repository.retainedUpload(caller.workspace, file.id, pin.contentHash);
@@ -1672,6 +1750,7 @@ export const files: ServerModule = {
           await access.guard(caller, file.id, !stored || stored.kind === "snapshot" ? "open" : "download");
           // A file that was never opened has nothing saved yet. That is an answer, not a failure.
           if (!stored) return reply.code(204).send();
+          if (!(await access.isProtected(caller.workspace, file.id))) reply.header(CONTENT_MAY_KEEP, "1");
           // Previewing an upload transfers the original bytes, including in a personal drive.
           if (file.driveId || stored.kind === "bytes") await access.check(caller, file.id, "download");
           reply.header(CONTENT_KIND, stored.kind);
@@ -1693,6 +1772,9 @@ export const files: ServerModule = {
             .header("Content-Security-Policy", "default-src 'none'; sandbox")
             .header("Cross-Origin-Resource-Policy", "same-origin");
           if (/(?:html|svg|xml)/i.test(mediaType)) reply.header("Content-Disposition", "attachment");
+          // The hash of the whole, also with a part of it (RFC 9530): whoever keeps the file compares what arrived.
+          if (stored.sha256)
+            reply.header("Repr-Digest", `sha-256=:${Buffer.from(stored.sha256, "hex").toString("base64")}:`);
           if (range === "unsatisfiable") return reply.code(416).header("Content-Range", `bytes */${size}`).send();
           const bytes = await blobs.read(key, range);
           // One record a download: a player or a resumed download asks again for later ranges of the same copy.
@@ -2646,6 +2728,36 @@ export const files: ServerModule = {
       ),
     ];
     capabilities.push(...uploadCapabilities(uploads, repository));
+    // What a synced folder downloads with (DT6): the blocks of a version, and the computers nearby that have it.
+    capabilities.push(
+      blockCapability({
+        sums: blockSums({
+          blobs,
+          warn: (error) => app.log.warn({ err: error }, "The blocks of a file could not be kept."),
+        }),
+        blobs,
+        version,
+        mayKeep: async (caller, id) => !(await access.isProtected(caller.workspace, id)),
+        taken: takenOnce,
+      }) as unknown as Capability,
+    );
+    const bus = services.find(BUS);
+    if (bus)
+      capabilities.push(
+        ...nearbyCapabilities(
+          nearbyOf({
+            presence: bus.presence,
+            access,
+            memberships,
+            version,
+            taken: takenOnce,
+            allowed: async (caller) =>
+              (await configuration.value<boolean>("files.nearbyComputers", placesOf(caller.workspace, caller.user))) !==
+              false,
+            refusal: async (caller) => (await creationMessages(caller.context ?? {}))("drive.nearby.off"),
+          }),
+        ),
+      );
     capabilities.push(...partCapabilities(parts, repository, blobs, taken));
     const fromImage: Capability<{ id: string; source: string }> = {
       definition: {

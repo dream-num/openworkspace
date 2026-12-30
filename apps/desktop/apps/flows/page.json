@@ -1,0 +1,46 @@
+{
+  "words": {
+    "catalogs": ["modules/automation/client", "platform/client-core/src/i18n"],
+    "families": [
+      ["flows.", "flows."],
+      ["workspace.capability.", "flows.capability."],
+      ["workspace.people.", "flows.people."],
+      ["workspace.recipients.", "flows.recipients."]
+    ],
+    "names": {
+      "flows.module.admin": ["Admin", "modules/admin/client", "admin.app.admin.name"],
+      "flows.module.approvals": ["Approval Center", "modules/approvals/client", "approvals.app.approvals.name"],
+      "flows.module.automation": ["Studio", "modules/automation/client", "flows.app.flows.name"],
+      "flows.module.files": ["Drive", "modules/drive/client", "drive.app.drive.name"],
+      "flows.module.identity": ["Permissions & approvals", "modules/identity/client", "identity.app.agents.name"],
+      "flows.module.localization": ["Settings", "modules/localization/client", "localization.app.settings.name"],
+      "flows.module.media": ["Images", "modules/media/client", "images.app.media.name"],
+      "flows.module.meet": ["Meet", "modules/meet/client", "meet.app.meet.name"],
+      "flows.module.models": [
+        "What of my work was used for learning",
+        "modules/models/client",
+        "models.app.my-learning.name"
+      ],
+      "flows.module.projects": ["Projects", "modules/projects/client", "projects.app.projects.name"],
+      "flows.module.workbench": ["Workbench", "modules/workbench/client", "workbench.app.workbench.name"],
+      "flows.office.doc": ["Docs", "modules/office/client", "office.app.doc.name"],
+      "flows.office.sheet": ["Sheets", "modules/office/client", "office.app.sheet.name"],
+      "flows.office.base": ["Smart Tables", "modules/office/client", "office.app.base.name"],
+      "flows.office.slide": ["Slides", "modules/office/client", "office.app.slide.name"],
+      "flows.office.board": ["Whiteboard", "modules/office/client", "office.app.board.name"],
+      "flows.office.smartdoc": ["Smart Docs", "modules/office/client", "office.app.smartdoc.name"]
+    }
+  },
+  "names": {
+    "catalogs": [
+      "modules/automation/client/events",
+      "modules/automation/client/actions",
+      "modules/automation/client/inputs",
+      "platform/client-core/src/i18n/actions"
+    ],
+    "families": [
+      ["flows.", "flows."],
+      ["workspace.capability.", "flows.capability."]
+    ]
+  }
+}

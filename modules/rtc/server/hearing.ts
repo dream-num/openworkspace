@@ -8,6 +8,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
 import type { MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { heardHostName } from "@open-workspace/core/wake-name";
 import type { CallHearing, CallHearingSession, Heard } from "@open-workspace/server-core/call-agents";
 import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -147,6 +148,16 @@ export function createHearing({
         !agentParticipants.has(track.participant) &&
         !agentEndpoints.has(track.endpoint),
     );
+  }
+
+  /** What the people and the agents in the call are called when they are spoken to. An agent's name stands before its owner's. */
+  async function names(workspace: string, call: string) {
+    const here = (await repository.participants(workspace, call)).filter(
+      (each) => each.admission === "admitted" && each.leftAt === undefined,
+    );
+    const agents = here.filter((each) => each.kind === "agent").map((each) => each.name.split(" \u00b7 ", 1)[0]);
+    const called = agents.length ? [...agents, heardHostName] : [];
+    return [...new Set([...called, ...here.filter((each) => each.kind !== "agent").map((each) => each.name)])];
   }
 
   /** The kept live transcript source while an active hosting agent is taking notes (AGH-114). */
@@ -470,6 +481,7 @@ export function createHearing({
         currentKept = await keptSource(repository, workspace, call).catch(() => undefined);
         await captions.publish(workspace, call, fence, caption);
       },
+      names: () => names(workspace, call),
       kept: () => currentKept,
     };
 
@@ -673,6 +685,6 @@ export function createHearing({
     }
   }
 
-  return { available, needed, admit, carry, listeningAgents, keptSource, setListening, clearVoice };
+  return { available, needed, admit, carry, listeningAgents, keptSource, names, setListening, clearVoice };
 }
 export type Hearing = ReturnType<typeof createHearing>;

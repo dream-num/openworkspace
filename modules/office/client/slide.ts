@@ -85,6 +85,7 @@ import { UniverDrawingUIPlugin } from "@univerjs/drawing-ui";
 import { UniverRenderEnginePlugin } from "@univerjs/engine-render";
 import { UnitAction } from "@univerjs/protocol";
 import { UniverUIPlugin } from "@univerjs/ui";
+import { createElement } from "react";
 import "@univerjs/design/lib/index.css";
 import "@univerjs/ui/lib/index.css";
 import "@univerjs/docs-ui/lib/index.css";
@@ -104,9 +105,8 @@ import "@univerjs-pro/slides/facade";
 import "@univerjs-pro/slides-chart/facade";
 import "@univerjs-pro/slides-table/facade";
 import "@univerjs-pro/slides-print/facade";
-import { createElement } from "react";
-import "@univerjs-pro/slides-exchange-client/facade";
 import { of } from "rxjs";
+import "@univerjs-pro/slides-exchange-client/facade";
 import { commandBridge, packLanguage, univerLocale } from "./commands";
 import { commentSidebar, dressComments } from "./comment-look";
 import { pickFormatParagraph } from "./doc-list-plan";
@@ -588,7 +588,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
   // The content's language is the document's own, set on it, not the reader's (GLB-035).
   if (options.collaboration && !options.presentation) markContentLanguage(container, file.id);
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
-  const together = options.collaboration ? await import("./collaboration") : undefined;
+  const together =
+    import.meta.env?.MODE !== "local-preview" && options.collaboration ? await import("./collaboration") : undefined;
   const type = univerLocale(locale);
   const packs = await prepareLocale(locale);
   const phone = !options.readOnly && (await phoneFor(formFactor, () => import("./phone.slide")));
@@ -637,7 +638,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     const isCommentEditor = dressComments(univer, api, container, locale);
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, api, "slide", options, file, container);
-    else if (options.presentation) {
+    else if (import.meta.env?.MODE !== "local-preview" && options.presentation) {
       const { registerPresentationTarget } = await import("./collaboration");
       registerPresentationTarget(container, univer, "slide", file.id);
     }
@@ -648,7 +649,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     if (together && !loaded) throw new Error(translate("office.loadFailure.slide", locale));
     const template = localTemplate(file.templateId, locale);
     const templatePages =
-      !together && !data && template?.kind === "slide"
+      import.meta.env?.MODE !== "local-preview" && !together && !data && template?.kind === "slide"
         ? (template.slides?.map(({ title }) =>
             createSlideByLayout({ layoutType: SlidePageLayoutTypeEnum.Blank, name: title }),
           ) ??

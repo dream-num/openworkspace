@@ -104,7 +104,9 @@ test.describe("BP33 Chat policies on accounts server", () => {
       await ada.locator(".ch-manage-nav").getByRole("button", { name: "Chat history" }).click();
       const turnOnBtn = ada.getByRole("button", { name: "Turn history on" });
       await expect(turnOnBtn).toBeDisabled();
-      await ada.keyboard.press("Escape");
+      const history = ada.getByRole("dialog", { name: "Chat history" });
+      await history.getByRole("button", { name: "Done", exact: true }).press("Enter");
+      await expect(history).toBeHidden();
 
       // 2. Unlock history in Admin and toggle per-conversation history ON in Chat.
       await call(hedy, "chat.policy.update", { historyDefault: "on", historyDefaultLocked: false });

@@ -289,6 +289,16 @@ export function useWork(
       await patch(item, changes);
       reload();
     });
+  const schedule = (item: ProjectItem, start: string, end: string, timeZone: string) =>
+    run(async () => {
+      const result = await callCapability<Task>(start ? "todos.item.schedule" : "todos.item.unschedule", {
+        item: item.id,
+        expectedVersion: item.version,
+        ...(start && { start, end, timeZone }),
+      });
+      saved(task(result));
+      reload();
+    });
   async function changeCells(changes: ProjectCellChange[]) {
     if (!changes.length) return;
     const report = () => {
@@ -569,6 +579,7 @@ export function useWork(
     change,
     move,
     edit,
+    schedule,
     create,
     paste,
     complete,

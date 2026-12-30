@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { CONVERSATION, MESSAGE, SECRETARY_TASK, chatRoute } from "@open-workspace/chat-contracts";
 import type { ChatMessage, ChatPost, ChatSecretary } from "@open-workspace/chat-contracts";
+import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
@@ -10,13 +11,17 @@ import { asksToCreatePoll, parsePollRequest } from "@open-workspace/core/space-a
 import type { ParsedPollRequest } from "@open-workspace/core/space-async";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import type { AssistantTurn, AssistantTurns } from "@open-workspace/server-core/assistant-turns";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { ModelService } from "@open-workspace/server-core/models";
+import type { OwnProgramMaterial, OwnPrograms } from "@open-workspace/server-core/own-programs";
 import type { Requests } from "@open-workspace/server-core/requests";
 import { audienceReading } from "./everyone.ts";
+import { markdownToChat } from "./markdown.ts";
 import { mayAddressSecretary } from "./mentions.ts";
 import type { SpacePolls } from "./polls.ts";
 import type { StoredConversation } from "./repository.ts";
+import { AROUND, chosenOf, CHOOSING, choosing, itemOf, recentOf, says } from "./secretary-material.ts";
 import { parsePost, postInstruction, wantsPost } from "./secretary-post.ts";
 import type { Chat } from "./service.ts";
 import { chatMessages } from "./summary-messages.ts";
@@ -58,6 +63,8 @@ export function personalSecretaries(deps: {
   feed(): InsideAgentFeed | undefined;
   requests(): Requests | undefined;
   audiences(): Audiences | undefined;
+  programs(): OwnPrograms | undefined;
+  turns(): AssistantTurns | undefined;
   enabled(workspace: string): Promise<boolean>;
   links(workspace: string, text: string): Promise<string[]>;
   enqueue(context: ExecutionContext, input: SecretaryTask): Promise<void>;
@@ -193,14 +200,128 @@ export function personalSecretaries(deps: {
       audience.revision,
       destination,
     ]);
-    return { agent, revision, destination, prompt, history, focus, thread: source.thread, audience };
+    return { agent, revision, destination, prompt, history, focus, thread: source.thread, audience, source, readable };
+  }
+
+  /**
+   * What an agent program on the owner's computer is given beside their words. In a thread that is the thread. Elsewhere
+   * their assistant chooses it, and where it cannot, the latest messages go.
+   */
+  async function material(
+    context: ExecutionContext,
+    task: SecretaryTask,
+    { agent, prompt, destination, source, readable }: Awaited<ReturnType<typeof snapshot>>,
+    signal: AbortSignal,
+  ): Promise<OwnProgramMaterial> {
+    const { workspace } = context;
+    const { conversation, thread, position } = source;
+    const read = { conversation, ...(thread && { thread }), before: position };
+    const { messages } = await chat.messages(context, {
+      ...read,
+      limit: AROUND.offered,
+      forAssistant: true,
+      deferCards: true,
+    });
+    const quoted = source.quote?.state === "available" ? source.quote.message : undefined;
+    const pointed: ChatMessage[] = [];
+    for (const id of new Set([thread, quoted]))
+      if (id)
+        pointed.push(
+          messages.find((row) => row.id === id) ??
+            (await chat.message(context, { conversation, message: id, forAssistant: true })),
+        );
+    const around = messages.filter((row) => row.position < position && !pointed.some(({ id }) => id === row.id));
+    const given = [...pointed, ...around].filter(says);
+    const open = await readable(given.map(({ id }) => ({ workspace, type: MESSAGE, id })));
+    const items = given.filter((_, at) => open[at]).map((row) => itemOf(row, task.owner));
+    const first = items.filter(({ id }) => pointed.some((row) => row.id === id));
+    const rest = items.filter((item) => !first.includes(item));
+    /** A thread is about one matter, so all of it goes as long as it is not long. */
+    const all = rest.length <= (thread ? AROUND.recent : AROUND.few);
+    const choice = async () => {
+      if (!models) return;
+      const acting = { ...context, actor: { ...context.actor, agent: { id: agent.id, name: agent.name } } };
+      try {
+        const { text } = await models.generate(
+          {
+            use,
+            signal: AbortSignal.any([signal, AbortSignal.timeout(AROUND.choosingMs)]),
+            priority: "interactive",
+            temperature: 0,
+            messages: [
+              { role: "system", content: CHOOSING },
+              { role: "user", content: choosing(prompt, first, rest) },
+            ],
+          },
+          acting,
+        );
+        return chosenOf(text, rest);
+      } catch (error) {
+        if (signal.aborted) throw error;
+      }
+    };
+    return {
+      place: destination,
+      pointed: first,
+      around: all ? rest : ((await choice()) ?? recentOf(rest, source.sentAt)),
+      more: { tool: "chat_message_list", input: read },
+    };
   }
 
   async function prepare(workspace: string, task: SecretaryTask, signal: AbortSignal) {
-    const requests = deps.requests();
-    if (!requests || !models) throw stale();
+    if (!deps.requests() || !models) throw stale();
     const context = await owner(workspace, task.owner, task.message);
-    const { agent, revision, destination, prompt, history, focus, thread } = await snapshot(context, task);
+    const place = await snapshot(context, task);
+    const { agent, prompt, thread } = place;
+    await chat.secretaryState(workspace, task.message, "working");
+    let handed = false;
+    try {
+      // Words that name an agent program on the owner's own computer are work for it, not for the organization's model.
+      const from = { app: "chat", place: task.conversation, item: task.message, ...(thread && { thread }) };
+      const programs = deps.programs();
+      const program = prompt && (await programs?.named(context, prompt, from));
+      if (program) {
+        handed = await programs!.start(context, program, {
+          prompt,
+          from,
+          ...(program.readsAround && { material: await material(context, task, place, signal) }),
+        });
+        return { prepared: true };
+      }
+      // The draft is a turn of their assistant, so that its owner sees it being written, stops it and finds it again.
+      const t = await chatMessages({ localization: await deps.localization(workspace, task.owner) });
+      const work = async (
+        turn: AssistantTurn,
+      ): Promise<{ answer: string; value: Draft } | { failed: string; value: Draft }> => {
+        turn.did("chat.message.list");
+        const made = await draft(context, task, place, turn);
+        return made.prepared
+          ? { answer: made.answer, value: made }
+          : { failed: t("chat.secretary.invalidPost"), value: made };
+      };
+      const turns = deps.turns();
+      if (!turns) return (await work({ signal, did() {}, wrote() {} })).value;
+      const request = { prompt: prompt || "@" + agent.name, from, failure: t("chat.secretary.failed"), signal };
+      return (await turns.take(context, request, work))?.value ?? { prepared: true };
+    } finally {
+      if (!handed) await ended(workspace, task);
+    }
+  }
+
+  /** Its assistant is no longer at it, whatever came of it. */
+  const ended = (workspace: string, { message }: Pick<SecretaryTask, "message">) =>
+    chat.secretaryState(workspace, message, "done");
+
+  type Draft = { prepared: false } | { prepared: true; answer: string };
+  async function draft(
+    context: ExecutionContext,
+    task: SecretaryTask,
+    place: Awaited<ReturnType<typeof snapshot>>,
+    { signal, wrote }: AssistantTurn,
+  ): Promise<Draft> {
+    if (!models) throw stale();
+    const { workspace } = context;
+    const { agent, revision, prompt, history, focus } = place;
     const authorize = async () => {
       if ((await snapshot(context, task)).revision !== revision) throw stale();
     };
@@ -233,6 +354,8 @@ export function personalSecretaries(deps: {
           signal,
           authorize,
           priority: "interactive",
+          // A poll or a card comes as data, which says nothing to a reader until it is made.
+          ...(!format && { onText: wrote }),
           ...(rich && { temperature: 0 }),
           messages: [
             {
@@ -297,6 +420,20 @@ export function personalSecretaries(deps: {
       throw stale();
     }
     await authorize();
+    return propose(context, task, place, { text, post, poll, survey });
+  }
+
+  /** Puts a draft before its owner, who alone sees it and sends it. */
+  async function propose(
+    context: ExecutionContext,
+    task: SecretaryTask,
+    { agent, revision, destination, thread }: Awaited<ReturnType<typeof snapshot>>,
+    { text, post, poll, survey }: Pick<Proposal, "text" | "post" | "poll" | "survey">,
+  ): Promise<Draft> {
+    const { workspace } = context;
+    const requests = deps.requests();
+    if (!requests) throw stale();
+    const acting = { ...context, actor: { ...context.actor, agent: { id: agent.id, name: agent.name } } };
     const t = await chatMessages({ localization: await deps.localization(workspace, task.owner) });
     const preview = survey
       ? [
@@ -359,7 +496,26 @@ export function personalSecretaries(deps: {
         reviewInPlace: "/#" + chatRoute({ conversation: task.conversation, thread, message: task.message }),
       },
     });
-    return { prepared: true };
+    return { prepared: true, answer: preview || text };
+  }
+
+  /** What a program answered is a draft as any other. Its owner reads what it did, and a failure, in the window of the work. */
+  async function answered(event: EventEnvelope) {
+    const programs = deps.programs();
+    const { run } = event.data as { run: string };
+    const work = await programs?.ended(event.workspace, run);
+    if (work?.app !== "chat") return;
+    await ended(event.workspace, { message: work.item });
+    if (work.state !== "done" || !work.answer.trim() || !deps.requests()) return;
+    const context = await owner(event.workspace, work.person, event.id);
+    const { conversation } = await chat.within(context, work.place);
+    const agent = await identity(context, conversation);
+    if (!agent) return;
+    const task: SecretaryTask = { owner: work.person, conversation: work.place, message: work.item, agent: agent.id };
+    const text = markdownToChat(work.answer);
+    await propose(context, task, await snapshot(context, task), {
+      text: text.length > MESSAGE_LIMIT ? text.slice(0, MESSAGE_LIMIT - 1) + "\u2026" : text,
+    });
   }
 
   async function verify(
@@ -433,5 +589,5 @@ export function personalSecretaries(deps: {
     await deps.requests()?.used(request.id);
   }
 
-  return { identity, start, prepare, approved, link };
+  return { identity, start, prepare, answered, approved, ended, link };
 }

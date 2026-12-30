@@ -410,6 +410,7 @@ export function streamOver(
     | "initialRead"
     | "starter"
     | "answerReview"
+    | "toolSlots"
     | "preferenceSave"
     | "projectJudgment"
   > &
@@ -657,7 +658,10 @@ export function streamOver(
         }
         // A discovery page can contain only the creator. Keep its native editor available
         // from the already authorized catalog, within the existing page and schema limits.
-        let slots = CONVERSATION_TOOLS - 1 - (task.contextSources ? 1 : 0);
+        // The acts of a role stay beside what it looks for: losing them, it would look for them again.
+        const slotted = task.toolSlots && visible ? Math.max(visible.size, task.toolSlots) : CONVERSATION_TOOLS;
+        const place = task.toolSlots && visible ? [...visible] : undefined;
+        let slots = Math.max(CONVERSATION_TOOLS, slotted) - 1 - (task.contextSources ? 1 : 0);
         const creatingBoard = !modelCalls && task.prompt && task.officeFiles && boardGuide(task.prompt);
         const rank = (name: string) =>
           nextTools.has(name)
@@ -665,14 +669,17 @@ export function streamOver(
             : creatingBoard && (name === "office_board_add" || name === "office_document_create")
               ? 1
               : 0;
-        let schemaRoom = materialBudget;
+        // A role's acts are all needed at once, so they may take what its short place in a call leaves of a request.
+        let schemaRoom = task.toolSlots
+          ? Math.max(materialBudget, ROLE_REQUEST - requestCost({ messages }))
+          : materialBudget;
         const tools: ToolDefinition[] = getCurrentTools(transcript.messages)
           .filter((tool) => {
             if (task.offerSearch && !task.offerSearch(tool.name)) return false;
             if (tool.name === READ_CONTEXT && task.contextSources) return Object.keys(task.contextSources).length > 0;
             return !visible || visible.has(tool.name) || nextTools.has(tool.name);
           })
-          .sort((a, b) => rank(b.name) - rank(a.name))
+          .sort((a, b) => (place ? place.indexOf(a.name) - place.indexOf(b.name) : rank(b.name) - rank(a.name)))
           .map((tool) => ({
             name: tool.name,
             description: tool.description,
@@ -946,7 +953,9 @@ export function streamOver(
           !unread &&
           (repeated ||
             (Math.min(budget, chatTurnsLeft()) === 1 &&
-              transcript.messages.some((m) => m.role === "toolResult" && m.toolName !== FIND_TOOLS)));
+              transcript.messages.some(
+                (m) => m.role === "toolResult" && (task.toolSlots || m.toolName !== FIND_TOOLS),
+              )));
         const summarizeDraft =
           budget === 1 &&
           !source &&
@@ -1855,6 +1864,9 @@ function piTool(
   };
 }
 
+/** What a request of a role may weigh with its acts, a little under what the models module lets through. */
+const ROLE_REQUEST = 11_500;
+
 /** A local schema lookup. It has no capability, side effects or access to a different run's catalog. */
 function discoveryTool(
   prompt: string,
@@ -1862,6 +1874,7 @@ function discoveryTool(
   byName: ReadonlyMap<string, AgentTool>,
   visible: Set<string>,
   reserved: number,
+  kept: readonly string[] = [],
 ): PiTool<object> {
   return {
     name: FIND_TOOLS,
@@ -1899,6 +1912,7 @@ function discoveryTool(
         visible.clear();
         visible.add(FIND_TOOLS);
         for (const name of names) visible.add(name);
+        for (const name of kept) visible.add(name);
       }
       const text = JSON.stringify(page);
       return { content: [{ type: "text", text }], details: {} };
@@ -1992,7 +2006,10 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           }
         }),
       );
-      if (visible) registered.push(discoveryTool(task.prompt, tools, byName, visible, sources ? 1 : 0));
+      if (visible)
+        registered.push(
+          discoveryTool(task.prompt, tools, byName, visible, sources ? 1 : 0, task.toolSlots ? task.initialTools : []),
+        );
       if (sources)
         registered.push({
           name: READ_CONTEXT,
@@ -2093,7 +2110,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             required,
             inspectDocuments,
             actions,
-            chatTurnsLeft: ordinaryChat ? () => task.maxTurns - turns : undefined,
+            chatTurnsLeft: ordinaryChat || task.toolSlots ? () => task.maxTurns - turns : undefined,
           },
         ),
         toolExecution: task.searchReadback || task.lookup ? "parallel" : "sequential",

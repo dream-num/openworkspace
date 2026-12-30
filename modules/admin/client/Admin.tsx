@@ -4,6 +4,7 @@ import {
   AdminPageMemory,
   administersOrganization,
   adminPages,
+  adminPanels,
   adminSections,
   holdsPrivilege,
   holdsPrivilegeSomewhere,
@@ -1913,11 +1914,12 @@ function ConsoleShell({
 }
 
 /** `grants` are the admin roles of a member who is not the organization's administrator; without them the console is whole. */
-function PanelHeading({ page, panel }: { page: AdminPage; panel?: string }) {
+function PanelHeading({ page, panel, grants }: { page: AdminPage; panel?: string; grants?: AdminGrants }) {
   const t = useT();
   const bar = useRef<HTMLDivElement>(null);
   const { panels } = page;
-  const selected = panels?.items.find((item) => item.id === panel);
+  const offered = adminPanels(page, grants);
+  const selected = offered.find((item) => item.id === panel);
   useEffect(() => {
     const node = bar.current;
     if (!node) return;
@@ -1935,7 +1937,7 @@ function PanelHeading({ page, panel }: { page: AdminPage; panel?: string }) {
         <Tabs
           aria-label={t(panels.title)}
           value={selected.id}
-          items={panels.items.map((item) => ({ value: item.id, label: t(item.label) }))}
+          items={offered.map((item) => ({ value: item.id, label: t(item.label) }))}
           onValueChange={(id) => {
             location.hash = `#/admin/p/${page.id}/${id}`;
           }}
@@ -1946,9 +1948,10 @@ function PanelHeading({ page, panel }: { page: AdminPage; panel?: string }) {
   );
 }
 
-function currentPanel(page: AdminPage | undefined, route: string) {
-  const items = page?.panels?.items;
-  return items?.find((item) => item.id === route.split("?")[0])?.id ?? items?.[0]?.id;
+/** The panel an address names. One the person may not see leads to the first they may. */
+function currentPanel(page: AdminPage | undefined, route: string, grants?: AdminGrants) {
+  const items = adminPanels(page, grants);
+  return (items.find((item) => item.id === route.split("?")[0]) ?? items[0])?.id;
 }
 
 function ConfigurationSummary({ settings }: { settings: Setting[] }) {
@@ -2223,8 +2226,13 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
         ? { ...setting, effective: { ...setting.effective, value: ocrMode, source: legacy.effective.source } }
         : setting,
     );
+  // Copilot draws one of its settings itself, wherever the console would draw its generated field.
+  const agentPrograms = contributedPages.find((entry) => `#/admin/p/${entry.id}` === "#/admin/p/copilot.devices");
   const listed = searchable.filter(
-    (setting) => settingGroup(setting.module) === settingGroup(module) && !minuteFallbacks.has(setting.key),
+    (setting) =>
+      settingGroup(setting.module) === settingGroup(module) &&
+      !minuteFallbacks.has(setting.key) &&
+      !agentPrograms?.managedSettings?.includes(setting.key),
   );
   const results = words ? searchable.filter((setting) => matchesSetting(setting, locale, words)) : [];
   // `#/admin/p/<id>` is a page of the console's own or a module's; `#/admin/<module>` a module's settings.
@@ -2294,7 +2302,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   }
   const pageSubpath = routePath.split("/").slice(4).join("/");
   const pageRoute = pageSubpath + routeQuery;
-  const panel = currentPanel(contributed, pageRoute);
+  const panel = currentPanel(contributed, pageRoute, grants);
   const full = contributed?.fullPage?.(pageSubpath);
   if (contributed && full) {
     const back = `#/admin/p/${contributed.id}${full.backRoute ? "/" + full.backRoute : ""}`;
@@ -2345,7 +2353,10 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
           (setting) =>
             settingGroup(setting.module) === formModule &&
             !contributed.managedSettings?.includes(setting.key) &&
-            !minuteFallbacks.has(setting.key),
+            !minuteFallbacks.has(setting.key) &&
+            (!grants ||
+              !contributed.panels ||
+              adminPanels(contributed, grants).some((item) => item.id === contributed.panels!.setting(setting.key))),
         )
       : undefined;
   const moduleSettings =
@@ -2428,7 +2439,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
               !policyPage &&
               (contributed ? (
                 <>
-                  <PanelHeading page={contributed} panel={panel} />
+                  <PanelHeading page={contributed} panel={panel} grants={grants} />
                   <contributed.Page
                     route={pageRoute}
                     panel={panel}
@@ -2523,6 +2534,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
                         }
                       />
                     </div>
+                    {agentPrograms && <agentPrograms.Page route="" />}
                   </>
                 )}
                 {module === "localization" && (
@@ -2683,17 +2695,21 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
               ))}
             </ul>
           )}
-          {results.map((setting) => (
-            <SettingRow
-              key={`${setting.key}:${setting.own?.version ?? 0}`}
-              setting={setting}
-              context={moduleName(settingGroup(setting.module))}
-              onSaved={load}
-              workspace={principal?.workspace?.id}
-              page={module || "settings"}
-              onSelect={setFocusedSetting}
-            />
-          ))}
+          {results.map((setting) =>
+            agentPrograms?.managedSettings?.includes(setting.key) ? (
+              <agentPrograms.Page key={setting.key} route="" />
+            ) : (
+              <SettingRow
+                key={`${setting.key}:${setting.own?.version ?? 0}`}
+                setting={setting}
+                context={moduleName(settingGroup(setting.module))}
+                onSaved={load}
+                workspace={principal?.workspace?.id}
+                page={module || "settings"}
+                onSelect={setFocusedSetting}
+              />
+            ),
+          )}
           {!results.length && !matches.length && (
             <p className="ad-message">
               <output>{t("admin.noSettings")}</output>
@@ -2984,10 +3000,10 @@ function DelegatedConsole({
         <>
           {!policyPage && (
             <>
-              <PanelHeading page={active} panel={currentPanel(active, pageRoute)} />
+              <PanelHeading page={active} panel={currentPanel(active, pageRoute, grants)} grants={grants} />
               <active.Page
                 route={pageRoute}
-                panel={currentPanel(active, pageRoute)}
+                panel={currentPanel(active, pageRoute, grants)}
                 delegatedScopes={grants.scopes}
                 roleAssignments={grants.roleAssignments}
               />

@@ -772,6 +772,11 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await openProduct(page, "Projects");
   await button("New project").click();
   await name.fill(previous);
+  // What was written is not lost by one click beside it.
+  await button("Cancel").click();
+  await expect(page.getByText("Discard unsaved changes?")).toBeVisible();
+  await button("Keep editing").click();
+  await expect(name).toHaveValue(previous);
   await button("Create").click();
   await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
@@ -894,6 +899,21 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await projectCalendar.click();
   const fullCalendar = await opened;
   await expect(fullCalendar.locator(".cal-project-filter")).toContainText(title);
+  // On a phone the project has a line of its own: nothing of the bar lies on something else.
+  await fullCalendar.setViewportSize({ width: 390, height: 760 });
+  const parts = fullCalendar.locator(".cal-nav > *:visible, .cal-project-scope > *");
+  await expect
+    .poll(() =>
+      parts.evaluateAll((all) => {
+        const boxes = all.filter((one) => !one.matches(".cal-project-scope")).map((one) => one.getBoundingClientRect());
+        return boxes.some((a, at) =>
+          boxes
+            .slice(at + 1)
+            .some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1),
+        );
+      }),
+    )
+    .toBe(false);
   await fullCalendar.close();
   await expect(page).toHaveURL(projectRoute);
   await expect(page.locator(".cal-embedded")).toBeVisible();

@@ -219,6 +219,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "drive_drive_member_remove",
       "drive_drive_serviceaccount_list",
       "drive_file_access_check",
+      "drive_file_blocks",
       "drive_file_sent_list",
       "drive_access_get",
       "drive_access_explain",
@@ -651,6 +652,8 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "chat_standup_submit",
       "chat_starred_list",
       "chat_status_get",
+      "chat_style_get",
+      "chat_style_update",
       "chat_survey_answer",
       "chat_survey_close",
       "chat_survey_create",
@@ -1341,7 +1344,12 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     },
   });
   expect((await request.get(endpoint)).status()).toBe(405);
-  expect((await request.post(endpoint, { headers: { Host: "elsewhere.example:3010" }, data: {} })).status()).toBe(403);
+  // The workspace listener rejects a foreign host before the request reaches MCP.
+  const foreign = await request.post(endpoint, {
+    headers: { Host: `elsewhere.example:${new URL(SERVER).port}` },
+    data: {},
+  });
+  expect(foreign.status()).toBe(421);
 
   await test.step("render a page through the optional cover service", async (step) => {
     step.skip(!modules.covers?.ready, "the workspace server cannot draw pages here");

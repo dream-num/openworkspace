@@ -126,7 +126,9 @@ export function instructions(
     | "authoring"
     | "project"
     | "clarify"
-    | "explain" = "general",
+    | "explain"
+    // Spoken in a call: how files, designs and reports are made is none of it, and would crowd out the acts it has there.
+    | "call" = "general",
 ): string {
   // A name the person wrote in their own agent.md stands, as C1 has it; otherwise the agent's own name, which its person
   // gives it (WSA-001), comes before a name the organization gave every assistant. Two places name it: DESIGN.md, Open.
@@ -235,6 +237,27 @@ export function instructions(
 }
 
 /** What is open and what the task works on, as data. */
+/**
+ * The coming week by its days, in the person's time zone. "By Thursday" is said aloud all the time, and a model that is
+ * given only an instant works the date out itself, and not always rightly.
+ */
+export function comingDays(now: Date, timeZone?: string): string {
+  const day = new Intl.DateTimeFormat("en-CA", {
+    weekday: "long",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: timeZone ?? "UTC",
+  });
+  const days = Array.from({ length: 8 }, (_, ahead) => {
+    const parts = Object.fromEntries(
+      day.formatToParts(now.getTime() + ahead * 86_400_000).map(({ type, value }) => [type, value]),
+    );
+    return `${parts.weekday} ${parts.year}-${parts.month}-${parts.day}`;
+  });
+  return `Today is ${days[0]}. Then: ${days.slice(1).join(", ")}.`;
+}
+
 export function situation(
   resolved: ResolvedContext | undefined,
   target: RunTarget | undefined,

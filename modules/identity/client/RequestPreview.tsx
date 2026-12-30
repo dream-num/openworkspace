@@ -12,6 +12,7 @@ import {
   KeyRound,
   Mail,
 } from "@open-workspace/client-core/ui/icons";
+import { documentVersionRoute } from "@open-workspace/core/navigation";
 import type { RequestEventTime, WorkspaceRequest } from "@open-workspace/core/request";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -302,7 +303,14 @@ export function RequestPreview({
             )}
           </div>
           {(access || fileReview) && resource && request.mayDecide && (
-            <a className="rq-file-link" href={`/d/${encodeURIComponent(resource.id)}`}>
+            <a
+              className="rq-file-link"
+              href={
+                fileReview
+                  ? "#" + documentVersionRoute(resource.id, Number(shown?.targetVersion) || undefined)
+                  : `/d/${encodeURIComponent(resource.id)}`
+              }
+            >
               {t("identity.request.openFile")}
               <ExternalLink size={16} />
             </a>

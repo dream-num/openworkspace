@@ -40,7 +40,7 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { BUILTIN_ROLE_SKILLS } from "@open-workspace/core/skills";
 import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
-import { appointmentMark, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark, onApproval, withAppointment } from "@open-workspace/server-core/agent-delegations";
 import type {
   AgentDelegations,
   DelegationPolicy,
@@ -54,6 +54,7 @@ import type { AttendeeNotesDelivery, CallAgents, CallAttendeeNotes } from "@open
 import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
 import type { CallRestrictionNotice, Calls, MeetAttendeeSync, OriginEvents } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -141,6 +142,8 @@ export interface MeetAgentOptions {
   registry?(): Pick<CapabilityRegistry, "execute"> | undefined;
   requests?(): Pick<Requests, "get" | "list"> | undefined;
   delegationPolicy?(): DelegationPolicy | undefined;
+  /** Names the file an act is asked about. */
+  documents?(): Pick<Documents, "entry"> | undefined;
   notifications?: Pick<Notifications, "notify">;
   skills?(): Pick<Skills, "forRole" | "roleOptions"> | undefined;
   calendarEvents?(): OriginEvents | undefined;
@@ -551,7 +554,7 @@ export function meetAgent(options: MeetAgentOptions) {
         .catch(() => undefined);
       if (!there || there.held) return;
       const acting = await agentContext(workspace, current.delegation);
-      await registry.execute(req.capability, req.input, acting);
+      await registry.execute(req.capability, req.input, onApproval(acting, requestId));
       await restoreAgentState(workspace, callId, current.delegation.id);
     } catch (error) {
       log(error, `Executing approved host-act request ${requestId} failed`);
@@ -1902,11 +1905,25 @@ export function meetAgent(options: MeetAgentOptions) {
       const bound = (await options.delegations()?.boundRequests?.(context.workspace, current.delegation.id)) ?? [];
       if (requests && bound.length) {
         const items: CallPendingConfirmation[] = [];
+        const present = (call && (await calls.participants?.(context, call.id).catch(() => undefined))) || [];
         for (const reqId of bound) {
           const req = await requests.get(context, reqId).catch(() => undefined);
           if (req && req.state === "waiting" && req.capability) {
+            const { participant, file, question } = req.input ?? {};
+            const target =
+              typeof file === "string"
+                ? (
+                    await options
+                      .documents?.()
+                      ?.entry(context.workspace, file)
+                      .catch(() => undefined)
+                  )?.name
+                : typeof question === "string"
+                  ? question
+                  : present.find((each) => each.id === participant)?.user.name;
             items.push({
               id: req.id,
+              ...(target && { target }),
               capability: req.capability,
               title: req.description ?? req.capability,
               message: req.message ?? req.description ?? req.capability,

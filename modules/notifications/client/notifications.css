@@ -885,8 +885,8 @@
   gap: 8px;
   font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
 }
-/* Keep one desktop position across apps, clear of a normal composer or call bar.
-   Clear a visible inline review too, so an unrelated notice cannot cover its actions. */
+/* One place at the lower right, whatever is open there, clear of a normal composer or call bar. It only goes up where
+   it would cover a taller one or a visible inline review, whose buttons somebody may be about to press. */
 .nt-at-card:not([data-inline]) {
   bottom: 144px;
   max-block-size: calc(100dvh - 160px);
@@ -895,7 +895,6 @@
   .nt-at-card:not([data-inline]) {
     /* Follow the review's scroll container when its position differs from the composer's. */
     position-anchor: --ow-attention-review;
-    inset-inline-end: clamp(16px, anchor(--ow-attention-panel start, 0px) + 16px, 100vw - 400px);
     top: 16px;
     bottom: clamp(
       144px,
@@ -906,9 +905,6 @@
     max-block-size: stretch;
     margin-block-start: auto;
   }
-}
-body.panel-open .nt-at-card {
-  inset-inline-end: clamp(16px, calc(var(--side-panel-width, 360px) + 16px), 100vw - 400px);
 }
 .nt-at-card[data-inline] {
   position: static;

@@ -50,6 +50,11 @@ import type {
   StarredMessageView,
   ChatApprovalCard,
 } from "@open-workspace/chat-contracts";
+import type {
+  MessageStyleChange,
+  MessageStylePolicyView,
+  MessageStyleView,
+} from "@open-workspace/chat-contracts/message-style";
 import { callCapability, capabilityAvailability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { SendingRole } from "@open-workspace/core/file-sending";
@@ -703,6 +708,14 @@ export const chatApi = {
   listSurveys: (conversation: string, state?: "open" | "closed") =>
     callCapability<{ surveys: ChatSurveyView[] }>("chat.survey.list", { conversation, ...(state ? { state } : {}) }),
   digestAvailability: () => chatApi.availabilityOf(capability("chat.digest.set")),
+  /** How messages look to the caller, and what an administrator sets for a place (CHAT-175). */
+  style: () => callCapability<MessageStyleView>("chat.style.get", {}),
+  changeStyle: (change: MessageStyleChange) => callCapability<MessageStyleView>("chat.style.update", change),
+  stylePolicy: (place: { departmentId?: string; groupId?: string }) =>
+    callCapability<MessageStylePolicyView>("chat.style.policy.get", place),
+  changeStylePolicy: (
+    change: { departmentId?: string; groupId?: string; personal?: boolean | null } & MessageStyleChange,
+  ) => callCapability<MessageStylePolicyView>("chat.style.policy.update", change),
   /** A space's shared task board, reminder preference, and direct to-do actions (CA4; AGH-230 to AGH-234). */
   spaceTodos: (conversation: string) => callCapability<SpaceTodoBoardView>("chat.todos.board", { conversation }),
   setSpaceTodoPreferences: (conversation: string, remindInPrivate: boolean) =>

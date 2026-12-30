@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import { routes } from "@open-workspace/core/api";
+import { CONTENT_MAY_KEEP, routes } from "@open-workspace/core/api";
 import type { ModuleStatus } from "@open-workspace/core/api";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
@@ -124,6 +124,15 @@ import { toolChanges } from "./tool-changes.ts";
 import { officeEvents } from "./tools/events.ts";
 import { mediaTypes } from "./tools/export.ts";
 import { mayReadMention } from "./tools/mentionable.ts";
+
+/**
+ * The document whose content an editor reads by this address, or nothing where it reads something else. A sheet's cells
+ * are blocks of their own, `snapshot/block/<kind>/unit/<id>/block/<block>`.
+ */
+export function readUnit({ pathname, searchParams }: URL): string | undefined {
+  if (pathname.startsWith("/universer-api/file/")) return searchParams.get(UNIT_HINT) ?? undefined;
+  return /^\/universer-api\/(?:snapshot\/(?:block\/)?[^/]+|comment)\/unit\/([^/]+)\//.exec(pathname)?.[1];
+}
 
 /**
  * Where the collaboration service works on open documents. Worker threads keep a heavy document from holding up the
@@ -517,6 +526,10 @@ export const exchange: ServerModule = {
       }
       // Snapshots, changesets, history and tickets are kept by no cache, the browser's included (ENT-025).
       context.response.setHeader("Cache-Control", "private, no-store");
+      // The desktop client keeps what it opened for the time without a network, but nothing of a protected place.
+      const read = context.incomingMessage.method === "GET" ? readUnit(address) : undefined;
+      if (read && (await documents?.mayKeep?.(principal.workspace.id, read)))
+        context.response.setHeader(CONTENT_MAY_KEEP, "1");
       await next();
     });
     // A process that stops ends its collaboration sessions first: the server would wait on them otherwise, and their

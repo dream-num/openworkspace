@@ -295,15 +295,14 @@ export function useCallCaptions(
         setTranslation(next);
         if (!next.interpretation) stopAudio();
         // Re-translate any already visible final captions immediately so the band reflects the chosen language.
-        if (reading.current && store.state().some((each) => each.final)) {
-          const refreshed = language
-            ? await callCapability<{ captions: Caption[]; position: number }>(TRANSLATION_CAPTIONS, {
-                call,
-                language,
-              }).catch(() => undefined)
-            : await callCapability<{ captions: Caption[]; position: number }>(CAPTIONS_LIST, { call }).catch(
-                () => undefined,
-              );
+        // Only those are asked for: a long meeting's past would keep the models from what is said now.
+        const first = store.state().find((each) => each.position !== undefined)?.position;
+        if (reading.current && first !== undefined) {
+          const after = first - 1;
+          const refreshed = await callCapability<{ captions: Caption[]; position: number }>(
+            language ? TRANSLATION_CAPTIONS : CAPTIONS_LIST,
+            { call, after, ...(language ? { language } : {}) },
+          ).catch(() => undefined);
           if (refreshed) {
             for (const caption of refreshed.captions) store.add(caption);
           }

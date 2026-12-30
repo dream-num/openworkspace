@@ -6688,3 +6688,489 @@ a.cp-turn-att-card:focus-visible {
 .cp-prompt a.cp-inline-project:hover {
   text-decoration: underline;
 }
+
+/* The model of the program that answers (decision 0152). Answerer.tsx measures which of its words have room. */
+.cp-answerer {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 32px;
+  display: flex;
+  justify-content: flex-end;
+}
+.cp-answerer-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-answerer-rule > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.cp-composer-start:has(+ .cp-answerer) {
+  margin-inline-end: 0;
+}
+.cp-answerer-button.ow-ui-popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding-block: 0;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: var(--ow-radius-pill);
+  background: transparent;
+  color: var(--ow-color-on-surface-variant);
+  cursor: pointer;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+}
+.cp-answerer-button svg {
+  flex: none;
+}
+.cp-answerer-button:is(:hover:not(:disabled), [aria-expanded="true"]) {
+  background: var(--ow-color-surface-container);
+  color: var(--ow-color-on-surface);
+}
+.cp-answerer-button:focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.cp-answerer-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cp-answerer-button.ow-ui-popover-trigger:not(:has(.cp-answerer-words)) {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.cp-answerer-words {
+  white-space: nowrap;
+}
+.cp-composer-bar:has(.ow-voice-mic[aria-pressed="true"]) .cp-answerer {
+  display: none;
+}
+.ow-ui-popover.cp-answerer-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 16px));
+  max-height: min(560px, var(--available-height, 70vh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+}
+.cp-answerer-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cp-answerer-choices-title {
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+}
+.cp-answerer-choices > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cp-answerer-choices .ow-ui-radio {
+  min-width: 0;
+  min-height: 32px;
+}
+.cp-answerer-choices .ow-ui-radio > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cp-answerer-choices-pills > div {
+  flex-flow: row wrap;
+  gap: 6px;
+  padding-block-start: 2px;
+}
+.cp-answerer-choices-pills .ow-ui-radio {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-pill);
+  padding: 4px 12px;
+  font-size: var(--ow-font-size-13);
+}
+.cp-answerer-choices-pills .ow-ui-radio input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cp-answerer-choices-pills .ow-ui-radio:hover {
+  background: var(--ow-color-surface-container);
+}
+.cp-answerer-choices-pills .ow-ui-radio:has(:checked) {
+  background: var(--ow-color-secondary-container);
+  border-color: transparent;
+  color: var(--ow-color-on-secondary-container);
+}
+.cp-answerer-choices-pills .ow-ui-radio:has(:focus-visible) {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.cp-answerer-note {
+  margin: 0;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-answerer-note[role="alert"] {
+  color: var(--ow-color-error);
+}
+.cp-answerer-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+}
+.cp-answerer-foot > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cp-answerer-foot a {
+  flex: none;
+  color: var(--ow-color-primary);
+}
+.cp-answerer-line {
+  margin-inline: 16px;
+  padding-inline: 8px;
+}
+.cp-answerer-line > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cp-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 640px;
+}
+.cp-device {
+  container: cp-device / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-12);
+  background: var(--ow-color-surface);
+}
+.cp-device-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.cp-device-sign {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ow-radius-12);
+  background: var(--ow-color-surface-container);
+  color: var(--ow-color-on-surface-variant);
+}
+.cp-device-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body);
+}
+.cp-device-name strong {
+  color: var(--ow-color-on-surface);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+}
+.cp-device-name [data-online]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: var(--ow-radius-circle);
+  background: var(--ow-color-success);
+}
+.cp-device-problem {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--ow-color-error);
+  font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-device-problem svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+.cp-device-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+}
+/* A note stands under the words of its switch, however wide the interface pack draws one. */
+.cp-device-note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-device-note svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+/* What it is about at the left, what is chosen at the right, so that the lines of a program read as one table. */
+.cp-device-line {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  color: var(--ow-color-on-surface);
+  font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-device-line > span {
+  color: var(--ow-color-on-surface-variant);
+}
+.cp-device-line > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cp-device-line strong {
+  font-weight: var(--ow-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.cp-device-line small,
+.cp-device-closed {
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+}
+.cp-device-line .ow-ui-select {
+  width: 100%;
+  min-width: 0;
+}
+/* Without room for all of them in one line, the model has the first to itself. */
+.cp-device-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.cp-device-answers > select {
+  flex: 1 1 200px;
+}
+.cp-device-answers > .cp-device-answers {
+  flex: 1 1 240px;
+  flex-wrap: nowrap;
+}
+.cp-device-answers > .cp-device-answers > select {
+  flex: 1 1 0;
+}
+/* What has no words, or a box before them, stands on the line of its name by an empty one. */
+.cp-device-switch {
+  display: flex;
+  align-items: center;
+}
+.cp-device-switch::before,
+.cp-device-check::before {
+  content: "\200b";
+}
+.cp-device-check::before {
+  margin-inline-end: -8px;
+}
+.cp-device-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.cp-device-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.cp-device-check:has(:disabled) {
+  color: var(--ow-color-on-surface-variant);
+  cursor: not-allowed;
+}
+@container cp-device (max-width: 440px) {
+  .cp-device-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cp-settings-pane + .cp-devices {
+  margin-block-start: 24px;
+}
+.cp-devices > .cp-settings-section {
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+}
+.cp-devices .cp-error {
+  margin-inline: 0;
+}
+.cp-devices .cp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+}
+
+.cp-device-rule {
+  margin-block-start: 32px;
+}
+.cp-device-rule-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-block: 20px 12px;
+  padding-inline-start: 54px;
+}
+.cp-device-rule-parts fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cp-device-rule-parts legend {
+  padding: 0;
+  margin-block-end: 8px;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+}
+.cp-device-rule-parts .ad-filters {
+  width: 100%;
+  margin: 4px 0 0;
+}
+.cp-device-rule-parts .ad-field {
+  flex-grow: 0;
+}
+.cp-device-rule-parts > .ad-field.ad-field-wide {
+  flex: none;
+}
+.cp-device-rule-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ow-color-on-surface);
+  font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+  cursor: pointer;
+}
+.cp-device-rule-programs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px 16px;
+  width: 100%;
+  max-width: 640px;
+  padding-inline-start: 28px;
+  box-sizing: border-box;
+}
+.cp-device-rule-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 4px;
+}
+.cp-device-rule-groups button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cp-device-rule-parts .ad-message {
+  margin: 0;
+}
+.cp-device-rule-parts > .ow-ui-switch-row {
+  align-self: flex-start;
+}
+.cp-device-rule-choice small {
+  display: block;
+  padding-inline-start: 28px;
+}
+.cp-device-rule-choice small,
+.cp-device-versions-lead,
+.cp-device-versions small {
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+}
+.cp-device-versions-lead {
+  margin: 0;
+}
+.cp-device-versions {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 4px 0 0;
+  padding: 0 16px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-12);
+  list-style: none;
+}
+.cp-device-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 12px;
+}
+.cp-device-versions li + li {
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+}
+.cp-device-versions li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cp-device-versions strong {
+  color: var(--ow-color-on-surface);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-device-versions li > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cp-device-rule .ow-ui-switch {
+  flex: none;
+}
+@media (max-width: 540px) {
+  .cp-device-rule-parts {
+    padding-inline-start: 0;
+  }
+}

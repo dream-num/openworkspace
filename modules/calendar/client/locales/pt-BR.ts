@@ -743,7 +743,7 @@ export default {
   "calendar.tasks.dueMoved": "Data de vencimento alterada",
   "calendar.tasks.dueOn": "Vencimento: {when}",
   "calendar.tasks.dueTime": "Hora de vencimento",
-  "calendar.tasks.dueWord": "Vencimento",
+  "calendar.tasks.dueWord": "Vence",
   "calendar.tasks.editInline": "Editar",
   "calendar.tasks.editTask": "Tarefa",
   "calendar.tasks.empty": "Ainda não há tarefas",

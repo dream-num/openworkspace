@@ -20,6 +20,10 @@
       {
         "export": "chat",
         "order": 7
+      },
+      {
+        "export": "messageStyle",
+        "order": 8
       }
     ],
     "admin": [

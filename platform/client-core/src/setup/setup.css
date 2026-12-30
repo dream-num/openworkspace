@@ -372,11 +372,20 @@
 :root[data-theme="dark"] .setup-hero-kicker {
   background: color-mix(in srgb, var(--ow-color-primary) 14%, transparent);
 }
-.setup-hero-lead {
+.setup-hero-title {
   margin: 0;
-  max-width: 38ch;
-  font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display);
-  letter-spacing: -0.015em;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-28)/var(--ow-font-line-36) var(--ow-font-family-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ow-color-on-surface);
+}
+.setup-hero-title > span {
+  display: inline-block;
+}
+.setup-hero-lead {
+  margin: -4px 0 0;
+  max-width: 44ch;
+  font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
   color: var(--ow-color-on-surface-variant);
 }
 

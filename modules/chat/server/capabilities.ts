@@ -23,6 +23,7 @@ import {
   notifyLevels,
   outsideLinkPreviewSchema,
   removalKinds,
+  secretaryStates,
   searchMessageTypes,
   thirdPartyAppsPolicies,
   threadTaskSchema,
@@ -47,13 +48,14 @@ import type {
   OutsideLinkPreview,
   SharedRole,
 } from "@open-workspace/chat-contracts";
+import type { MessageStyleChange } from "@open-workspace/chat-contracts/message-style";
 import { mentionSchema } from "@open-workspace/chat-contracts/text";
 import type { Role } from "@open-workspace/core/access";
 import { agentFaceSchema, agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
 import { callViewSchema } from "@open-workspace/core/call";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
-import { departmentSettingIdSchema } from "@open-workspace/core/configuration";
+import { departmentSettingIdSchema, groupSettingIdSchema } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { SENDING_ROLES } from "@open-workspace/core/file-sending";
@@ -79,6 +81,8 @@ import type { chatForwarding } from "./forward.ts";
 import { requirePreviewUrl } from "./link-preview.ts";
 import type { LinkPreviewService } from "./link-preview.ts";
 import { spaceMeetingViewSchema } from "./meetings.ts";
+import { messageStyleChange, messageStylePolicySchema, messageStyles, messageStyleSchema } from "./message-style.ts";
+import type { MessageStylePlace } from "./message-style.ts";
 import type { ChatProvider } from "./provider.ts";
 import type { ChatRepository } from "./repository.ts";
 import type { SearchInput } from "./search.ts";
@@ -92,6 +96,14 @@ import { chatMessages } from "./summary-messages.ts";
  * the command line and to flows, by the same implementation the page calls (AGENTS.md, Done means 3; AGF-001). The
  * administration of Chat is served over HTTP and the command line, and over MCP where an organization opens it.
  */
+
+/** What an administrator of a department may call for it. */
+const departmentPolicies = new Set([
+  "chat.policy.get",
+  "chat.policy.update",
+  "chat.style.policy.get",
+  "chat.style.policy.update",
+]);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Schemas.
@@ -283,6 +295,7 @@ const conversation = {
         sentAt: { type: "integer" },
         expiresAt: { type: "integer" },
         snippet: { type: "string" },
+        removed: { type: "boolean", description: "The message was removed or recalled, so its snippet is empty." },
         voice: { type: "boolean", description: "A voice message; its snippet is its transcript once that is ready." },
         card: {
           type: "object",
@@ -629,6 +642,10 @@ const message = {
       type: "array",
       items: { ...mentionSchema, properties: { ...mentionSchema.properties, secretaryFace: agentFaceSchema } },
     },
+    secretary: {
+      enum: [...secretaryStates],
+      description: "For a mention of its writer's own assistant: whether it has not taken it up, is at it or is done.",
+    },
     everyone: { type: "boolean" },
     files: { type: "array", items: fileCard },
     pendingCards: {
@@ -857,6 +874,9 @@ export function chatCapabilities(
   },
 ): Capability[] {
   const availability = chatAvailability(deps.settings);
+  const styles =
+    deps.configuration &&
+    messageStyles({ configuration: deps.configuration, events: deps.events, memberships: deps.memberships });
   const query = (
     definition: Omit<
       CapabilityDefinition,
@@ -961,8 +981,7 @@ export function chatCapabilities(
     },
     run: (input, context) => {
       const grant = grantedAdminPrivilege(context);
-      const deptPolicyAllowed =
-        grant?.mode === "department" && (definition.id === "chat.policy.get" || definition.id === "chat.policy.update");
+      const deptPolicyAllowed = grant?.mode === "department" && departmentPolicies.has(definition.id);
       if (!administers(context.role) && !context.scopes.includes("admin") && !deptPolicyAllowed) {
         throw new WorkspaceError("forbidden", "Only the organization's administrators manage Chat.");
       }
@@ -2122,6 +2141,33 @@ export function chatCapabilities(
           },
         ),
     ),
+    ...(styles
+      ? [
+          query(
+            {
+              id: "chat.style.get",
+              acts: [{ act: "read", resource: "chat.preference" }],
+              description:
+                "Reads how messages are drawn for the caller in Chat: the bubbles, the side their own stand on, where a message's menu appears and how names and times show, with whose choice it is and whether they may choose their own.",
+              input: object({}),
+              output: messageStyleSchema,
+            },
+            (_input, context) => styles.view(context),
+          ),
+          command(
+            {
+              id: "chat.style.update",
+              idempotent: true,
+              acts: [{ act: "edit", resource: "chat.preference" }],
+              description:
+                "Changes how messages are drawn for the caller on all their devices: a preset, single choices on top of it or of the style in effect, or reset to follow the organization again. Refused where the organization does not let people choose.",
+              input: object(messageStyleChange),
+              output: messageStyleSchema,
+            },
+            (input, context) => styles.choose(context, input as MessageStyleChange),
+          ),
+        ]
+      : []),
     query(
       {
         id: "chat.message.list",
@@ -3920,6 +3966,55 @@ export function chatCapabilities(
         return deps.settings.policies(context.workspace, departmentId);
       },
     ),
+    ...(styles
+      ? [
+          administrative(
+            {
+              id: "chat.style.policy.get",
+              kind: "query",
+              effect: "none",
+              idempotent: true,
+              audited: true,
+              acts: [{ act: "read", resource: "workspace.module" }],
+              description:
+                "For the organization's administrators (or department-scoped Chat policy administrators): reads the message style an organization, a department or a group gives its people, whether they may choose their own, and what applies there without a choice of its own.",
+              input: object({ departmentId: departmentSettingIdSchema, groupId: groupSettingIdSchema }),
+              output: messageStylePolicySchema,
+            },
+            (input, context) => styles.policy(context, input as MessageStylePlace),
+          ),
+          administrative(
+            {
+              id: "chat.style.policy.update",
+              kind: "command",
+              effect: "write",
+              idempotent: true,
+              audited: true,
+              requires: { scopes: ["write"] },
+              acts: [{ act: "edit", resource: "workspace.module" }],
+              description:
+                "For the organization's administrators (or department-scoped Chat policy administrators): sets the message style of the organization, a department or a group, and whether its people may choose their own. A department's or a group's choice wins over the organization's.",
+              input: object({
+                departmentId: departmentSettingIdSchema,
+                groupId: groupSettingIdSchema,
+                ...messageStyleChange,
+                personal: {
+                  type: ["boolean", "null"],
+                  description: "Whether people here may choose their own style. Null inherits the level above.",
+                },
+              }),
+              output: messageStylePolicySchema,
+            },
+            async (input, context) => {
+              noteAudit(context, { service: "chat" });
+              return styles.setPolicy(
+                context,
+                input as MessageStylePlace & MessageStyleChange & { personal?: boolean | null },
+              );
+            },
+          ),
+        ]
+      : []),
     administrative(
       {
         id: "chat.retention.sweep",

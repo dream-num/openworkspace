@@ -6,6 +6,7 @@ import {
   agendaEvents,
   daysAhead,
   gaps,
+  hourMarks,
   lanes,
   movedBy,
   named,
@@ -74,6 +75,20 @@ test("the agenda is the person's own events and their invitations, each once", (
       ["2026-12-26", ["trip", "unsafe"]],
       ["2026-12-27", []],
     ],
+  );
+});
+
+test("the ribbon names fewer hours where a language takes more room for one", () => {
+  const hours = (first: number, last: number, name: (hour: number) => string) =>
+    hourMarks(first, last, name).map(({ hour }) => hour);
+  assert.deepEqual(hours(9, 18, String), [9, 12, 15, 18]);
+  assert.deepEqual(
+    hours(1, 22, (hour) => `${((hour + 11) % 12) + 1} PM`),
+    [1, 5, 9, 13, 17, 21],
+  );
+  assert.deepEqual(
+    hours(1, 22, (hour) => `\u4e0a\u5348${((hour + 11) % 12) + 1}\u6642`),
+    [1, 9, 17],
   );
 });
 

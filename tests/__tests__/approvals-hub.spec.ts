@@ -487,6 +487,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     });
     await grace.page.goto(server.origin + "/#/files");
     await grace.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await grace.page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.page.getByRole("menuitem", { name: "Request approval" }).click();
     const draft = grace.page.getByRole("dialog", { name: "Request file approval" });
     await draft.getByLabel("Select person").fill("Linus Torvalds");
@@ -519,6 +520,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await postCap(grace.page, server.origin, "office.doc.write", { id: attachments[0], text: "Replacement itinerary" });
     await linus.page.goto(server.origin + "/#/shared");
     await linus.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await linus.page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await linus.page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     async function verifyViewer(surface: Locator, id: string, marker: string) {
       const docVersion = await expectReview(surface);
@@ -1562,6 +1564,7 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     // The generic upload route opens today's bytes. History must use the pinned viewer instead.
     await page.goto(origin + "/#/files");
     await page.getByRole("button", { name: "Actions for Acceptance.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const history = page.locator(".dr-versions-section");
     await history.locator("summary").click();
@@ -2229,6 +2232,7 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     });
     await go("files");
     await button("客户服务交接计划 的操作").click();
+    await page.getByRole("menuitem", { name: "信息与审批" }).hover();
     await page.getByRole("menuitem", { name: "发起审批" }).click();
     await dialog.getByLabel("选择人员").fill("Jordan");
     await dialog.getByRole("option", { name: /Jordan Lee/ }).click();
@@ -2297,6 +2301,103 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await both("request-detail", panel);
   } finally {
     await reviewer?.ctx.close();
+    await server.stop();
+  }
+});
+
+test("What waits for a person says when there is more than a page, and goes on to the oldest", async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,automation,notifications,approvals`,
+    "embedded",
+  );
+  const { origin } = server;
+  let requester: Awaited<ReturnType<typeof joinMember>> | undefined;
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace", exact: true }).click();
+    const {
+      principal: { user: ada },
+    } = await page.request.get(origin + "/workspace-api/session").then((r) => r.json());
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "grace@example.com",
+      role: "member",
+      link: true,
+    });
+    requester = await joinMember(browser, origin, invite.link, "Grace Hopper");
+    const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+      name: "Purchase",
+      category: "finance",
+      publish: true,
+      formSchema: { fields: [{ id: "what", label: "What", type: "short_text" }] },
+      chainSpec: {
+        nodes: [
+          {
+            id: "review",
+            kind: "step",
+            label: "Review",
+            mode: "any_one",
+            target: { kind: "users", userIds: [ada.id] },
+          },
+        ],
+      },
+    });
+    // One more than a page holds. The first is the one a reader reaches last. An open page would ask again at each of
+    // the notifications, and still be at it when the test looks.
+    await page.goto("about:blank");
+    for (let i = 0; i <= 100; i++)
+      await postCap(requester.page, origin, "approvals.request.create", {
+        templateId: template.id,
+        title: `Chair ${i}`,
+        formValues: { what: "Chair" },
+      });
+
+    await page.goto(origin + "/#/approvals");
+    const badge = page.locator(".ap-nav .ap-badge-count");
+    await expect(badge).toHaveText("100+");
+    await captureApproval(page, "more-than-a-page", page.locator(".ap-nav"));
+    await expect(page.getByText("Chair 100", { exact: true })).toBeVisible();
+    await expect(page.getByText("Chair 0", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByText("Chair 0", { exact: true })).toBeVisible();
+    // The second page has one, and the badge still counts all.
+    await expect(badge).toHaveText("100+");
+
+    // The number stays in one piece beside the view's name, in each pack and mode, at a desk and on a phone.
+    for (const [pack, mode, width] of [
+      ["google", "dark", 1440],
+      ["slack", "light", 1440],
+      ["slack", "dark", 390],
+      ["google", "light", 390],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ colorScheme: mode });
+      await page.goto(`${origin}/?pack=${pack}#/approvals`);
+      await expect(badge).toHaveText("100+");
+      await expect(page.getByText("Chair 100", { exact: true })).toBeVisible();
+      expect(
+        await badge.evaluate((node) => {
+          const words = document.createRange();
+          words.selectNodeContents(node);
+          return {
+            lines: new Set(Array.from(words.getClientRects(), (rect) => Math.round(rect.top))).size,
+            spills: words.getBoundingClientRect().width > node.getBoundingClientRect().width,
+          };
+        }),
+        `${pack} ${mode} ${width}`,
+      ).toEqual({ lines: 1, spills: false });
+      await test.info().attach(`more-than-a-page-${pack}-${mode}-${width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
+    }
+  } finally {
+    await requester?.ctx.close();
     await server.stop();
   }
 });

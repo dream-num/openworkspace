@@ -18,6 +18,7 @@ import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
 import { CHAT_SPACE_TODOS_USE } from "@open-workspace/core/space-todos";
 import type { SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
+import { MESSAGE_STYLE_CHANGED, MESSAGE_STYLE_POLICY_CHANGED, MESSAGE_STYLE_RESOURCE } from "./message-style.ts";
 import type { ChatPost } from "./post.ts";
 import { snippet } from "./text.ts";
 import type { Mention } from "./text.ts";
@@ -883,6 +884,10 @@ export interface ChatSectionView {
   changedAt: number;
 }
 
+/** Where the assistant that a message addresses stands with it: not taken up yet, at it, or no longer at it. */
+export const secretaryStates = ["asked", "working", "done"] as const;
+export type SecretaryState = (typeof secretaryStates)[number];
+
 export interface ChatMessage {
   /** Optional layout for a reviewed message. Resource previews still come from this reader's links. */
   post?: ChatPost;
@@ -904,6 +909,8 @@ export interface ChatMessage {
   sentAt: number;
   text: string;
   mentions: Mention[];
+  /** For a mention of its writer's own assistant. Messages from before this was kept have none. */
+  secretary?: SecretaryState;
   /** Present on the thread's state message for a task (CHAT-102). */
   task?: ThreadTask;
   everyone: boolean;
@@ -1350,6 +1357,8 @@ export interface ConversationView {
     sentAt: number;
     expiresAt?: number;
     snippet: string;
+    /** It was removed or recalled, so that its snippet is empty. */
+    removed?: boolean;
     voice?: boolean;
     card?: { state: "ok"; kind: ResolvedCardKind; name: string } | { state: "restricted" };
   };
@@ -1910,11 +1919,15 @@ export const chatEvents: EventDefinition[] = [
       },
     ),
   ),
-  conversationEvent("chat.reaction.changed", "Someone added or took back an emoji reaction to a message.", {
-    conversation,
-    message,
-    thread,
-  }),
+  conversationEvent(
+    "chat.reaction.changed",
+    "Someone added or took back an emoji reaction to a message, or the assistant it addresses took it up or is done with it.",
+    {
+      conversation,
+      message,
+      thread,
+    },
+  ),
   conversationEvent(
     "chat.thread.resolved",
     "A thread was taken as done by whoever started it or a manager. Its root is the thread.",
@@ -2009,6 +2022,30 @@ export const chatEvents: EventDefinition[] = [
     keys: { type: "array", items: { type: "string" }, description: "The Chat policy setting keys that were changed." },
     changedBy: id("The administrator who changed the policy."),
   }),
+  inboxEvent(
+    MESSAGE_STYLE_CHANGED,
+    "The person chose how messages look in Chat for themselves, or went back to their organization's style. Read it with chat.style.get.",
+    { user: id("Whose style changed.") },
+  ),
+  {
+    type: MESSAGE_STYLE_POLICY_CHANGED,
+    version: 1,
+    resource: MESSAGE_STYLE_RESOURCE,
+    description:
+      "An administrator changed how messages look in Chat, or whether people choose it, for the organization, a department or a group. Read what applies with chat.style.get.",
+    data: {
+      type: "object",
+      required: ["level"],
+      additionalProperties: false,
+      properties: {
+        level: {
+          type: "string",
+          enum: ["deployment", "organization", "department", "group"],
+          description: "The level that was changed.",
+        },
+      },
+    },
+  },
   inboxEvent(
     "chat.conversation.cleared",
     "The person cleared their own visible history in a conversation up to a server-side position across their devices.",

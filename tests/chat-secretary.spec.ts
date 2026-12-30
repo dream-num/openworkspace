@@ -118,14 +118,37 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     };
     const text = "Our launch is scheduled for Thursday at 14:00.";
     await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
-      data: { model: "gpt-4.1", responses: [{ text }] },
+      data: { model: "gpt-4.1", responses: [{ text, delayMs: 700 }] },
     });
     await mention("When is the launch?", true);
+    // Everybody sees that it is at it. What it does and writes opens from there, for the person who asked.
+    const working = agent.name + " is working on it";
+    await expect(member.getByRole("img", { name: working })).toBeVisible();
+    await expect(member.getByRole("button", { name: working })).toHaveCount(0);
+    await shot("02b-working-member", member);
+    const progress = page.getByRole("button", { name: working });
+    await expect(progress).toHaveAttribute("aria-expanded", "false");
+    const work = page.getByRole("region", { name: agent.name, exact: true });
+    await expect(work).toHaveCount(0);
+    await progress.click();
+    await expect(progress).toHaveAttribute("aria-expanded", "true");
+    await expect(work).toContainText("Read messages");
+    await expect(work.locator(".cp-ask-written")).toContainText("Our launch");
+    await shot("02c-progress");
     await expect(page.getByRole("button", { name: agent.name + " received the request" })).toBeVisible();
     const review = page.locator(".ch-secretary-review");
     await expect(review).toContainText(text);
     await expect(member.getByRole("button", { name: agent.name + " received the request" })).toBeVisible();
     await expect(member.locator(".ch-secretary-review")).toHaveCount(0);
+    // The draft takes the place of the window, which can be opened again.
+    await expect(work).toHaveCount(0);
+    await expect(member.getByRole("img", { name: working })).toHaveCount(0);
+    const finished = page.getByRole("button", { name: "What " + agent.name + " did" });
+    await finished.click();
+    await expect(work.getByRole("listitem")).toHaveText(["Read messages"]);
+    await shot("02d-finished");
+    await finished.click();
+    await expect(work).toHaveCount(0);
     expect(JSON.stringify(await api(member)("chat.message.list", { conversation }))).not.toContain(text);
     const [request] = (await call("workspace.request.list", { role: "decider", inPlace: true })).filter(
       (entry: { action: string }) => entry.action === "chat.secretary.prepare",
@@ -141,7 +164,8 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     expect(pending.items).not.toContainEqual(expect.objectContaining({ requestId: request.id }));
     expect((await member.request.post(url("workspace.request.get"), { data: { id: request.id } })).ok()).toBe(false);
     await page.locator(".ch-reactions button").first().hover();
-    await expect(page.locator(".ch-reactions button")).toHaveCount(2);
+    await expect(page.locator(".ch-reactions button")).toHaveCount(3);
+    await expect(member.locator(".ch-reactions button")).toHaveCount(2);
     await page.mouse.move(10, 180);
     await shot("03-review");
     const bell = page.getByRole("button", { name: /^Notifications/ }).first();

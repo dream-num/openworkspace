@@ -7,12 +7,24 @@ import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-async function openGrid(page: Page, projects: TestProjects, request: APIRequestContext, count = 4, columns = 1) {
+async function openGrid(
+  page: Page,
+  projects: TestProjects,
+  request: APIRequestContext,
+  count = 4,
+  columns = 1,
+  schedule = false,
+) {
   const goal = await projects.create("Launch checklist");
   const projectId = goal.id;
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
-    ids.push((await tool(request, "todos_item_create", { title: "Review " + (i + 1), list: goal.scheduleId })).id);
+    const item = await tool(request, "todos_item_create", {
+      title: "Review " + (i + 1),
+      list: goal.scheduleId,
+      ...(schedule && i === 0 && { due: "2030-03-12" }),
+    });
+    ids.push(item.id);
   }
   const fields = Array.from({ length: columns }, (_, index) => ({
     id: "points" + index,
@@ -40,7 +52,7 @@ async function openGrid(page: Page, projects: TestProjects, request: APIRequestC
     hidden: [],
     group: "stage",
     filters: [],
-    columns: fields.map(({ id: field }) => ({ field })),
+    columns: [...fields.map(({ id: field }) => ({ field })), ...(schedule ? [{ field: "due" }] : [])],
   };
   const read = () => tool(request, "projects_project_get", { projectId });
   await tool(request, "projects_project_update", {
@@ -226,10 +238,13 @@ test("column resizing can be cancelled and search, grouping and the side panel f
   await page.mouse.move(20, 20);
   await grid.getByRole("link", { name: "Review 5" }).focus();
   await page.screenshot({ path: info.outputPath("grid-inspector.png") });
-  await panel.getByRole("button", { name: "Full screen" }).click();
+  await panel.getByRole("button", { name: "Expand task details to half screen" }).click();
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBe(720);
+  await expect(grid.getByRole("link", { name: "Review 6" })).toBeEnabled();
   await expect(panel).toHaveAttribute("data-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("data-expanded", "false");
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBe(width + 8);
   await grid.getByRole("link", { name: "Review 6" }).click();
   await expect(panel.locator(".pt-task-name")).toHaveText("Review 6");
   await page.keyboard.press("Escape");
@@ -281,10 +296,58 @@ test("grouping stops at the shared depth limit and offers choices again after re
   await openGrid(page, projects, request);
   await page.locator(".pw-group-button").click();
   const menu = page.locator(".pw-grouping");
-  for (const name of ["Priority", "Status", "Parent task", "Assignee"])
+  const add = menu.getByRole("button", { name: "Add subgroup" });
+  for (const name of ["Priority", "Status", "Parent task", "Assignee"]) {
+    await add.click();
     await menu.getByRole("button", { name, exact: true }).click();
+  }
   await expect(menu.locator(".pw-level")).toHaveCount(5);
   await expect(menu.getByRole("status")).toHaveText("Up to 5 grouping levels");
   await menu.locator(".pw-level").last().getByRole("button").last().click();
+  await add.click();
   await expect(menu.getByRole("button", { name: "Assignee", exact: true })).toBeVisible();
+});
+
+test("a schedule cell edits a time range without opening task details or changing the deadline", async ({
+  page,
+  projects,
+  request,
+}, info) => {
+  const { grid, ids } = await openGrid(page, projects, request, 2, 1, true);
+  const trigger = grid.locator(".pt-edit-date").first();
+  const form = page.locator(".pw-schedule-editor");
+  const read = () => tool(request, "todos_item_get", { item: ids[0] });
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect(page.locator(".pw-inspector")).toHaveCount(0);
+  const first = form.getByLabel("Start date", { exact: true });
+  const last = form.getByLabel("End date", { exact: true });
+  await first.fill("2030-03-04");
+  await last.fill("2030-03-07");
+  await form.getByLabel("End time").fill("18:30");
+  await page.screenshot({ path: info.outputPath("schedule-cell.png") });
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(form).toHaveCount(0);
+  await expect.poll(async () => (await read()).planned?.endAt).toBeTruthy();
+  await trigger.click();
+  await expect(first).toHaveValue("2030-03-04");
+  await expect(last).toHaveValue("2030-03-07");
+  await expect(form.getByLabel("End time")).toHaveValue("18:30");
+  await last.fill("2030-03-03");
+  await expect(form.getByRole("button", { name: "Save" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+  await trigger.click();
+  await expect(last).toHaveValue("2030-03-07");
+  await form.getByRole("button", { name: "Clear", exact: true }).click();
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect.poll(async () => (await read()).planned).toBeFalsy();
+  expect((await read()).due.date).toBe("2030-03-12");
+  const empty = grid.locator(".pt-edit-date").last();
+  await expect(empty).toHaveText("Unscheduled");
+  await empty.click();
+  await expect(first).toHaveValue("");
+  await expect(last).toHaveValue("");
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(".pw-inspector")).toHaveCount(0);
 });

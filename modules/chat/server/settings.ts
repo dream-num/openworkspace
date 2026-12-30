@@ -35,6 +35,7 @@ import type {
 import type { Role } from "@open-workspace/core/access";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace/server-core/config/values";
+import { messageStyleSettings } from "./message-style.ts";
 import type { MatrixSettings } from "./providers/matrix.ts";
 
 /*
@@ -884,6 +885,7 @@ export const chatSettings: ConfigDefinition[] = [
     description:
       "The caller's three most recently used emoji shown on the message hover bar, filled with defaults until three have been used (CHAT-139).",
   }),
+  ...messageStyleSettings,
 ];
 
 /** How a module reads a setting for an organization, department or user. */

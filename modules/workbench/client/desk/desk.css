@@ -77,7 +77,13 @@
   flex-direction: column;
 }
 .wb-body > .wd {
-  flex: 1;
+  flex: 1 0 auto;
+}
+/* As high as what is on it, also where a surface gives what it holds its own height: the ground, a picture on it and
+   the room under the last widget end where the desk does. */
+main.wd {
+  align-self: flex-start;
+  min-height: 100%;
 }
 .wd :is(h1, p) {
   margin: 0;

@@ -1939,6 +1939,15 @@ copilotScenario(
       false,
       "trashed form file must not appear in active Drive list",
     );
+
+    // A form whose file went to the trash in Drive leaves the list until it is restored.
+    const isListed = async () =>
+      (await ok<{ forms: { id: string }[] }>("forms.form.list", {}, ada)).forms.some(({ id }) => id === quizForm.id);
+    assert.equal(await isListed(), true);
+    await ok("drive.file.trash", { id: quizForm.fileId }, ada);
+    assert.equal(await isListed(), false);
+    await ok("drive.file.restore", { id: quizForm.fileId }, ada);
+    assert.equal(await isListed(), true);
   },
 );
 

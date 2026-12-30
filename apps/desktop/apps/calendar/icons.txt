@@ -1,0 +1,7 @@
+# Material Symbols this app draws beyond ui/icons/names.txt.
+do_not_disturb_on
+explore
+format_align_left
+headphones
+insert_chart
+remove

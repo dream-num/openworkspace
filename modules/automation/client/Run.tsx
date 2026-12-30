@@ -15,7 +15,7 @@ import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
-import { ArrowLeft, Check, Play, RotateCw, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowLeft, Check, Play, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
@@ -201,7 +201,7 @@ export function StepDetail({
                   disabled={busy}
                   onClick={() => act(() => api.resume(run.id))}
                 >
-                  <RotateCw size={16} />
+                  <RefreshCw size={16} />
                   {t("flows.run.resume")}
                 </button>
               )}

@@ -67,6 +67,8 @@ import {
   mediaObjectRow,
   mediaObjectUpdate,
   mediaObjectValues,
+  receiverRow,
+  receiversSql,
   callAgentColumns,
   callAgentRow,
   callAgentUpdate,
@@ -83,6 +85,7 @@ import type {
   InvitationRow,
   MediaObjectRow,
   ParticipantRow,
+  ReceiverRow,
   CallAgentRow,
   VoiceSessionRow,
 } from "../schema/rtc.ts";
@@ -277,6 +280,13 @@ export function postgresRtc(database: PostgresDatabase): RtcRepository {
             [workspace, id, version],
           )
         ).rows.map(mediaObjectRow),
+      receivers: async (on, workspace, id, mediaEpoch) =>
+        (
+          await on.query<ReceiverRow>(
+            receiversSql((index) => `$${index}`),
+            [workspace, id, mediaEpoch],
+          )
+        ).rows.map(receiverRow),
       mediaObjectByOperation: async (on, workspace, id, endpointId, operationId) =>
         one(
           (

@@ -5,6 +5,7 @@
   --pt-base: var(--ow-color-surface);
   --pt-soft: var(--ow-color-surface-tonal);
   --pt-color: var(--ow-color-primary);
+  --pt-ink: var(--ow-color-on-primary);
   min-width: 0;
 }
 .pt-schedule {
@@ -19,14 +20,17 @@
 .pt-schedule [data-state="event"],
 .pm-details [data-state="event"] {
   --pt-color: var(--ow-color-tertiary);
+  --pt-ink: var(--ow-color-surface);
 }
 .pt-schedule [data-state="done"],
 .pm-details [data-state="done"] {
   --pt-color: var(--ow-color-success);
+  --pt-ink: var(--ow-color-on-success);
 }
 .pt-schedule [data-state="late"],
 .pm-details [data-state="late"] {
   --pt-color: var(--ow-color-error);
+  --pt-ink: var(--ow-color-on-error);
 }
 .pt-tools,
 .pt-controls,
@@ -442,7 +446,7 @@
   border-radius: 7px;
   font-size: 12px;
   line-height: 22px;
-  color: white;
+  color: var(--pt-ink);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

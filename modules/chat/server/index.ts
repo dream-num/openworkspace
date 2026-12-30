@@ -13,6 +13,7 @@ import {
   MESSAGE_CREATED,
   SECRETARY_TASK,
 } from "@open-workspace/chat-contracts";
+import { MESSAGE_STYLE_RESOURCE } from "@open-workspace/chat-contracts/message-style";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -31,6 +32,7 @@ import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import { APPROVAL_CARD_ACTIONS, APPROVAL_CHAT_CARDS } from "@open-workspace/server-core/approvals";
 import type { ApprovalChatCardDelivery } from "@open-workspace/server-core/approvals";
+import { ASSISTANT_TURNS } from "@open-workspace/server-core/assistant-turns";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -66,6 +68,7 @@ import { translateFeatures, MODELS } from "@open-workspace/server-core/models";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { MENTION_ALERTS, MENTION_DELAY, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { OWN_PROGRAMS } from "@open-workspace/server-core/own-programs";
 import { PLACE_MEMORY, SPACE_MEMORY_POLICY } from "@open-workspace/server-core/place-memory";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { REQUESTS } from "@open-workspace/server-core/requests";
@@ -266,6 +269,8 @@ export const chat: ServerModule = {
       INSIDE_AGENT_FEED,
       { ...MENTION_DELAY, lookup: "on-use" },
       SPACE_AGENT_RUNS,
+      OWN_PROGRAMS,
+      ASSISTANT_TURNS,
       { ...SKILLS, lookup: "on-use" },
       { ...SPACE_MEETING_PLANNER, lookup: "on-use" },
       { ...MEETING_MINUTES_SOURCE, lookup: "on-use" },
@@ -369,6 +374,11 @@ export const chat: ServerModule = {
         ],
       },
       { resourceKind: "chat.preference", label: "Chat preference", roles: [{ role: "owner", coreRole: "manager" }] },
+      {
+        resourceKind: MESSAGE_STYLE_RESOURCE,
+        label: "Organization message style",
+        roles: [{ role: "viewer", coreRole: "viewer" }],
+      },
       {
         resourceKind: "chat.target",
         label: "Chat external target",
@@ -1391,6 +1401,8 @@ export const chat: ServerModule = {
         feed: () => services.find(INSIDE_AGENT_FEED),
         requests: () => services.find(REQUESTS),
         audiences: () => services.find(AUDIENCES),
+        programs: () => services.find(OWN_PROGRAMS),
+        turns: () => services.find(ASSISTANT_TURNS),
         async enqueue(context, task) {
           await queue.enqueue(SECRETARY_TASK, task, context, { idempotencyKey: SECRETARY_TASK + ":" + task.message });
         },
@@ -1437,10 +1449,30 @@ export const chat: ServerModule = {
             ?.withdrawByKey(event.workspace, SECRETARY_TASK + ":" + message, "The original message changed.");
         },
       });
+      // A worker that went away leaves nobody to say that the assistant is no longer at it.
+      events.subscribe({
+        name: "chat.secretary.lost",
+        types: ["workspace.task.failed", "workspace.task.cancelled"],
+        wants: (event) => (event.data as { kind: string }).kind === SECRETARY_TASK,
+        async handle(event) {
+          const task = await queue.stoppedTask((event.data as { id: string }).id, event.workspace, SECRETARY_TASK);
+          if (task) await personal.ended(event.workspace, task.input as SecretaryTask);
+        },
+      });
       events.subscribe({
         name: "chat.secretary.approved",
         types: ["workspace.request.approved"],
         handle: personal.approved,
+      });
+      events.subscribe({
+        name: "chat.secretary.answered",
+        types: ["copilot.run.ended"],
+        async handle(event) {
+          // The mention may be gone, or its owner no longer in the conversation: the answer stays with their assistant.
+          await personal.answered(event).catch((error) => {
+            if (!(error instanceof WorkspaceError)) throw error;
+          });
+        },
       });
     }
     queue?.define({

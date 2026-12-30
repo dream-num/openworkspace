@@ -131,7 +131,7 @@ export async function aggregateApprovals(
   }
 
   if (filter.kind !== "file") {
-    let after: { createdAt: number; id: string } | undefined;
+    let after: { at: number; id: string } | undefined;
     for (;;) {
       const page = await repository.listRequests(workspace, {
         dateFrom,
@@ -156,7 +156,7 @@ export async function aggregateApprovals(
       }
       if (page.length < 200) break;
       const last = page[page.length - 1];
-      after = { createdAt: last.createdAt, id: last.id };
+      after = { at: last.createdAt, id: last.id };
     }
   }
   if (filter.kind !== "template" && !filter.templateId) {

@@ -14,7 +14,7 @@ import { errorText, Modal, Popover } from "@open-workspace/client-core/shell";
 import {
   ChevronDown,
   Menu,
-  RotateCcw,
+  RestoreFromTrash,
   Star,
   Building,
   ChevronLeft,
@@ -1286,7 +1286,7 @@ export default function Contacts({ app, route }: AppPageProps) {
                       aria-label={t("contacts.recoverPerson", { name: contact.name.full })}
                       onClick={() => void change(() => changeTrash([contact], "recover"))}
                     >
-                      <RotateCcw size={20} />
+                      <RestoreFromTrash size={20} />
                     </button>
                   </div>
                 ))}

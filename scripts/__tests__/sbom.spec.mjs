@@ -502,7 +502,12 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
     yaml,
     /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/,
   );
-  assert.match(yaml, /sha256sum .* \*\.tgz \*\.node > SHA256SUMS/);
+  // Both the installers and the local workspace archives carry signed manifests in the checksum list.
+  assert.match(
+    yaml,
+    /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* \{desktop,local\}\.json\* > SHA256SUMS/,
+  );
+  assert.match(yaml, /dist\/release\/open-workspace-\*-\{macos,windows,linux\}-\* \\\n/);
 
   // Deterministic tar.gz without wall-clock gzip headers.
   assert.match(yaml, /GZIP=-n|--use-compress-program=["']gzip -n["']/);

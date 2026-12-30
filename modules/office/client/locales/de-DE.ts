@@ -423,7 +423,7 @@ export default {
   "office.mention.share": "Freigeben und erwähnen",
   "office.mention.withoutNotifying": "Ohne Benachrichtigung erwähnen",
   "office.menu.insert.image.drive": "Bild aus Drive einfügen",
-  "office.new.helpCreateStarter": "Hilf mir, eine neue Datei vom Typ {lowerNoun} zu erstellen zum Thema ",
+  "office.new.helpCreateStarter": "Hilf mir, eine neue Datei vom Typ {noun} zu erstellen zum Thema ",
   "office.parts.addPeople": "Personen oder Gruppen hinzufügen",
   "office.parts.by": "Geschützt von",
   "office.parts.change": "Schützen oder ändern",

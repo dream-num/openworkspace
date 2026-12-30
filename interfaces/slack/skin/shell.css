@@ -295,7 +295,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 12px;
     width: 100%;
     min-height: 0;
     padding-block: 2px 6px;
@@ -347,6 +347,26 @@
     transition:
       background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
       color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  /* In a low window, or with more apps than usual, they stand closer before one is out of sight. The smaller tile keeps
+   clear of the name over it. */
+  @media (max-height: 860px) {
+    .ow-slack-rail-items {
+      gap: 6px;
+    }
+    .ow-slack-rail-items .ow-slack-rail-tile {
+      width: 32px;
+      height: var(--ow-control-height-32);
+    }
+  }
+  @media (max-height: 1000px) {
+    .ow-slack-rail-items:has(> :nth-child(11)) {
+      gap: 6px;
+    }
+    .ow-slack-rail-items:has(> :nth-child(11)) .ow-slack-rail-tile {
+      width: 32px;
+      height: var(--ow-control-height-32);
+    }
   }
   .ow-slack-rail-item:hover .ow-slack-rail-tile {
     background: color-mix(in srgb, var(--ow-color-on-chrome) 14%, transparent);
@@ -2212,10 +2232,19 @@
     font: var(--ow-font-weight-bold) var(--ow-font-size-20)/var(--ow-font-line-28) var(--ow-font-family-display);
     color: var(--ow-color-on-surface);
   }
-  .sign-in-tagline {
+  .sign-in-headline {
     margin: 0;
+    font: var(--ow-font-weight-bold) var(--ow-font-size-28)/var(--ow-font-line-36) var(--ow-font-family-display);
+    text-wrap: balance;
+    color: var(--ow-color-on-surface);
+  }
+  .sign-in-headline > span {
+    display: inline-block;
+  }
+  .sign-in-tagline {
+    margin: -8px 0 0;
     max-width: 44ch;
-    font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
     color: var(--ow-color-on-surface-variant);
   }
   .sign-in-stage {
@@ -2471,6 +2500,10 @@
     width: min(1040px, 100%);
     padding: 14px 16px 0;
   }
+  .sign-in:not(.sign-in-staged) .sign-in-foot {
+    width: min(1000px, 100%);
+    padding-inline: 0;
+  }
   .sign-in-foot .ow-ui-select {
     width: auto;
     max-width: 100%;
@@ -2480,6 +2513,15 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 20px;
       width: min(480px, 100%);
+    }
+    .sign-in-headline {
+      font-size: var(--ow-font-size-20);
+      line-height: var(--ow-font-line-28);
+    }
+    .sign-in-tagline {
+      margin-block-start: 0;
+      font-size: var(--ow-font-size-14);
+      line-height: var(--ow-font-line-20);
     }
     .sign-in-stage,
     .sign-in-pillars {
@@ -2996,4 +3038,9 @@
       transition: none;
     }
   }
+}
+
+/* Slack's dark tonal surface is a shade from its ground: a gray bubble in it could not be seen (CHAT-175). */
+:root[data-theme="dark"] {
+  --ch-neutral: var(--ow-color-surface-container-highest);
 }

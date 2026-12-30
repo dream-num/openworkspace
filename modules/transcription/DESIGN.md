@@ -22,6 +22,8 @@ When a worker processes stored audio, a provider’s HTTP 429 releases its slot.
 
 ## Live meeting notes (MA2, AGH-114)
 
+After a microphone turn ends, a streaming recognizer that has published no final by the caption deadline (AGH-303) gets the same single replay as a disconnected stream. Only the current attempt may publish. A published final or the end of listening prevents replay.
+
 The recognizer keeps final captions only when their utterance began within the current note-taking interval. A repeated final for the same segment and text is ignored before delivery. The transcript writer orders appends and stops by workspace and call within one process. Optimistic revisions still protect against other workers. An exhausted retry reports a conflict to the caller.
 
 Each appointment uses the first retained interval as its time origin. A later interval keeps the gap during which notes were off. A stop carries its event time on both live delivery and outbox replay. A stop older than the latest passage cannot finalize the reopened transcript. The [local meeting soak](../../tests/perf/meet-secretary.mts) checks the resulting timeline, speaker attribution and read permissions.

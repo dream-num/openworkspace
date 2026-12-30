@@ -33,7 +33,7 @@ import type {
   WorkspaceRequest,
 } from "@open-workspace/core/request";
 import type { ResourceUse } from "@open-workspace/core/resource";
-import { ownConversation } from "../agent-grants.ts";
+import { approvedRequest, ownConversation } from "../agent-grants.ts";
 import type { GrantContext } from "../agent-grants.ts";
 import type { AgentDecision } from "../agents.ts";
 import type { Events } from "../events/bus.ts";
@@ -279,9 +279,21 @@ export interface Requests {
   /** Which of these requests came from this person's own agent, for notifications kept before the sender was recorded. */
   fromPersonalAgent(workspace: string, person: string, agent: string, ids: string[]): Promise<string[]>;
   get(context: ExecutionContext, id: string): Promise<WorkspaceRequest>;
+  /**
+   * `except` leaves out requests for these capabilities, for a caller that lists them in its own form, and `matching`
+   * all others that the caller does not look for. Both apply before the limit, so that no number of other requests
+   * hides one of these.
+   */
   list(
     context: ExecutionContext,
-    input: { role?: "asker" | "decider" | "decided"; inPlace?: boolean; states?: RequestState[]; limit?: number },
+    input: {
+      role?: "asker" | "decider" | "decided";
+      inPlace?: boolean;
+      states?: RequestState[];
+      except?: string[];
+      matching?: (request: Readonly<RequestRecord>) => boolean;
+      limit?: number;
+    },
   ): Promise<WorkspaceRequest[]>;
   decide(
     context: ExecutionContext,
@@ -383,7 +395,7 @@ export function refusalWith(request: RequestRecord, resolution: Resolution, beca
 /** How a person's own Workspace Agent is named as the way a request came: like an app, by a client id of its own. */
 export const agentClient = (agent: string) => `agent:${agent}`;
 
-/** The most requests one list reads from the store while it looks for the caller's own. */
+/** The most requests one list reads from the store while it looks for the caller's own, and the most it answers. */
 const MOST_READ = 10_000;
 
 export function createRequests(options: RequestsOptions): Requests {
@@ -883,13 +895,20 @@ export function createRequests(options: RequestsOptions): Requests {
       } else if (kind === "exception" && reviewInputs.has(definition.id)) {
         principal = `policy-exception:${JSON.stringify([ruling.rule.level, ruling.rule.key, ruling.exception?.administrator ?? null])}`;
       }
-      const key = `${principal}:${context.actor.id}:${context.delegation?.grant ?? ""}:${called}:${context.idempotencyKey ?? ""}`;
+      const asked = `${principal}:${context.actor.id}:${context.delegation?.grant ?? ""}:${called}:`;
+      const key = `${asked}${context.idempotencyKey ?? ""}`;
       const review = run
         ? await options.taskReviewers?.()?.forRun(context.workspace, run, context.actor.id)
         : undefined;
       if (run && !review?.approvers.length)
         throw new WorkspaceError("forbidden", "The organization workflow no longer has a current reviewer.");
-      let latest = await repository.latest(context.workspace, key);
+      // Whoever carries out an approved act names its request: the call that asked had a key of its own.
+      const carried = (context as GrantContext)[approvedRequest];
+      const named = carried ? await repository.get(carried) : undefined;
+      let latest =
+        named?.workspace === context.workspace && named.state === "approved" && named.key.startsWith(asked)
+          ? named
+          : await repository.latest(context.workspace, key);
       const current =
         !unresolved &&
         latest?.fingerprint === fingerprint &&
@@ -918,6 +937,17 @@ export function createRequests(options: RequestsOptions): Requests {
         } else if (context.taskId && latest.task === context.taskId) return latest;
       }
       if (!make || unresolved) return undefined;
+      if (appointed) {
+        // An agent asked twice for the same in a meeting, once in each of two turns, asks its person once.
+        const waiting = await repository.list({
+          workspace: context.workspace,
+          asker: context.actor.id,
+          states: ["waiting"],
+          limit: 50,
+        });
+        const same = waiting.find((each) => each.key.startsWith(asked) && each.fingerprint === fingerprint);
+        if (same && same.expiresAt > now()) return same;
+      }
       // A person is asked themselves. A service account has no person: those who answer for it are asked (decision
       // 0056), then the administrators. An exception goes to the administrator the rule names (AGP-033).
       const route: RequestRoute =
@@ -1112,7 +1142,7 @@ export function createRequests(options: RequestsOptions): Requests {
       if (input.role === "decided" && !inPerson(context)) return [];
       if (input.inPlace && (input.role !== "decider" || !inPerson(context))) return [];
       const keys = await keysOf(context);
-      const limit = input.limit ?? 50;
+      const limit = Math.min(Math.max(Math.trunc(input.limit ?? 50), 1), MOST_READ);
       // The caller's own are filtered before the limit is applied: an app's list is not cut short by requests its
       // person made elsewhere, nor a decider's by those they asked themselves. The store is read in growing pages
       // until enough are kept or it has no more.
@@ -1124,11 +1154,15 @@ export function createRequests(options: RequestsOptions): Requests {
       };
       let kept: RequestRecord[] = [];
       let alone = false;
-      for (let count = limit; ; count *= 4) {
+      for (let count = limit; ; count = Math.min(count * 4, MOST_READ)) {
         const found = await read(count);
         // Separate source-only reviews before applying the limit so they cannot crowd out permissions.
         const seen = found.filter(
-          (request) => Boolean(inPlaceReview(request)) === !!input.inPlace && sees(request, keys, context),
+          (request) =>
+            Boolean(inPlaceReview(request)) === !!input.inPlace &&
+            sees(request, keys, context) &&
+            !(request.capability && input.except?.includes(request.capability)) &&
+            (input.matching?.(request) ?? true),
         );
         alone = seen.some((request) => ownAsking(request, context)) && (await aloneIn(context.workspace));
         // What waits for someone else's decision is not listed as the caller's to decide, though they are of its stage.

@@ -6,12 +6,13 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
-import { CalendarDays, Check, ChevronDown, X } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, X } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, addLocal, createTimeService, localMilliseconds } from "@open-workspace/intl/time";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
+import { AssigneePicker } from "./AssigneePicker";
 import { projectApi } from "./project-api";
 import { projectPeople } from "./project-groups";
 import { createProjectTask } from "./project-sources";
@@ -35,6 +36,15 @@ export function useProjectMeetings() {
 export function useTaskTimes(initialStart: string, initialEnd: string, defaultHours: number) {
   const [start, setStart] = useState(initialStart);
   const [end, setEnd] = useState(initialEnd);
+  const [initial, setInitial] = useState({ start: initialStart, end: initialEnd });
+  // The task was planned elsewhere meanwhile. What was not touched here follows it.
+  if (initial.start !== initialStart || initial.end !== initialEnd) {
+    setInitial({ start: initialStart, end: initialEnd });
+    if (start === initial.start && end === initial.end) {
+      setStart(initialStart);
+      setEnd(initialEnd);
+    }
+  }
   const duration = start && end > start ? localMilliseconds(end) - localMilliseconds(start) : 0;
   // Moving just the start keeps the duration. Choosing two days keeps both wall times.
   function move(value: string) {
@@ -135,19 +145,10 @@ export function ProjectComposer({
   const others = projectPeople(goal).filter((person) => person.userId !== session?.principal?.user.id);
   const [extras, setExtras] = useState(() => taskExtras());
   const [assignee, setAssignee] = useState("");
-  const [choosing, setChoosing] = useState(false);
-  const ownerButton = useRef<HTMLButtonElement>(null);
-  const ownerList = useId();
   const self = session?.principal?.user;
-  const people = [
-    { value: "", id: self?.id, name: self?.name ?? t("projects.plan.me") },
-    ...others.map((person) => ({
-      value: person.userId,
-      id: person.userId,
-      name: person.name || person.email || person.userId,
-    })),
-  ];
-  const owner = people.find((person) => person.value === assignee) ?? people[0];
+  const people = new Map(others.map((person) => [person.userId, person.name || person.email || person.userId]));
+  if (self) people.set(self.id, self.name);
+  const owner = assignee || self?.id;
   const [occupied, setOccupied] = useState(false);
   const [created, setCreated] = useState<ProjectItem>();
   const submit = t("projects.panel.createTask");
@@ -221,54 +222,22 @@ export function ProjectComposer({
           <TaskTimes times={times} zone={zone} disabled={busy || !!created} />
           {invalid && <p className="pp-alert">{t("projects.plan.rangeError")}</p>}
           <div className="pt-times">
-            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from an owner choice restores focus to the picker button. */}
-            <div
-              className="pt-owner"
-              onKeyDown={(event) => {
-                if (!choosing || event.key !== "Escape") return;
-                event.stopPropagation();
-                setChoosing(false);
-                ownerButton.current?.focus();
-              }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setChoosing(false);
-              }}
-            >
+            <div className="pt-owner">
               {t("projects.team.owner")}
               <div>
-                <PersonChip id={owner.id} name={owner.name} />
-                <button
-                  type="button"
-                  ref={ownerButton}
-                  aria-expanded={choosing}
-                  aria-controls={choosing ? ownerList : undefined}
-                  aria-label={t("projects.team.owner")}
-                  onClick={() => setChoosing(!choosing)}
-                >
-                  <ChevronDown size={16} />
-                </button>
+                <PersonChip id={owner} name={owner ? people.get(owner) : t("projects.plan.me")} />
+                <AssigneePicker
+                  goal={goal}
+                  people={people}
+                  selected={owner}
+                  label={t("projects.team.owner")}
+                  busy={busy || !!created}
+                  assign={async (id) => {
+                    setAssignee(id === self?.id ? "" : id);
+                    return true;
+                  }}
+                />
               </div>
-              {choosing && (
-                <section className="pt-owner-list" id={ownerList} aria-label={t("projects.team.owner")}>
-                  {people.map((person) => (
-                    <div key={person.value}>
-                      <PersonChip id={person.id} name={person.name} avatarOnly />
-                      <button
-                        type="button"
-                        aria-pressed={person.value === assignee}
-                        onClick={() => {
-                          setAssignee(person.value);
-                          setChoosing(false);
-                          ownerButton.current?.focus();
-                        }}
-                      >
-                        <bdi>{person.name}</bdi>
-                        {person.value === assignee && <Check size={16} />}
-                      </button>
-                    </div>
-                  ))}
-                </section>
-              )}
             </div>
             <label>
               {t("projects.panel.taskDue")}

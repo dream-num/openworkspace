@@ -66,7 +66,7 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
             {citation.title}
           </a>
         ) : (
-          <strong className="ms-title">{citation.title}</strong>
+          <strong className="ms-title">{citation.speaker ?? citation.title}</strong>
         )}
         {citation.at !== undefined && <time>{time(citation.at)}</time>}
       </div>

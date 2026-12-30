@@ -20,6 +20,7 @@ import { DepartmentScope, useDirectoryEntries, usePeopleSearch } from "../people
 import type { PickerEntry } from "../people/PeoplePicker";
 import { inspectPerson, PersonName } from "../people/PersonCard";
 import { Avatar } from "../PersonAvatar";
+import { workspaceLink } from "../server";
 import { errorText, Modal } from "../shell";
 import { filesChanged } from "../storage";
 import { askSecretary } from "../surface";
@@ -135,7 +136,7 @@ function CopyLink({ file, publication }: { file: WorkspaceFile; publication: boo
   }, [result]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(location.origin + "/d/" + file.id);
+      await navigator.clipboard.writeText(workspaceLink("/d/" + file.id));
       setResult("copied");
     } catch {
       setResult("failed");

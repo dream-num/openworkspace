@@ -28,6 +28,7 @@ import type { Availability } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { detectLanguage } from "@open-workspace/intl/detect";
 import { appointmentMark, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { AgentDelegations, HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
 import { readableNow } from "@open-workspace/server-core/audiences";
@@ -1004,7 +1005,12 @@ export function createPresentationService(options: PresentationServiceOptions) {
     const combinedSignal = signal ? AbortSignal.any([signal, narrationAbort.signal]) : narrationAbort.signal;
 
     const language =
-      input.language ?? row.settings.language ?? meeting?.languages?.caption ?? meeting?.languages?.transcription;
+      input.language ??
+      row.settings.language ??
+      meeting?.languages?.caption ??
+      meeting?.languages?.transcription ??
+      // Nobody chose one: what is shown is explained in the language it is written in.
+      detectLanguage(`${page.title ?? ""}\n${page.text}`.slice(0, 2000));
     let source: PresentationNarrationSource;
     let text: string;
     const hash = lecture
@@ -1123,10 +1129,11 @@ export function createPresentationService(options: PresentationServiceOptions) {
       };
     }
 
+    // It has a request of its own: the caller's key names the narration, and every sentence is another act.
     // Execute `meet.agent.say` through the capability pipeline under the AX1 appointment mark so delegation lists
     // (`free`/`ask`/`never`), speech synthesis, AI captions, barge-in, and `AUDIT_LOG` apply uniformly.
     const sayContext = isAppointedAgent
-      ? carryAppointment(context, { ...context, requestId: randomUUID() })
+      ? carryAppointment(context, { ...context, requestId: randomUUID(), idempotencyKey: undefined })
       : (() => {
           const marked = withAppointment(
             {
@@ -1402,6 +1409,10 @@ export function createPresentationService(options: PresentationServiceOptions) {
         async guard(input, context) {
           const audiences = options.audiences?.();
           if (!audiences || typeof input.call !== "string" || typeof input.file !== "string") return "ask";
+          // Nobody is asked about a file that is not there: the call itself answers that it cannot be found.
+          const documents = options.documents?.();
+          if (documents && !(await documents.entry(context.workspace, input.file).catch(() => undefined)))
+            return "free";
           const check = await readableNow(
             audiences,
             { workspace: context.workspace, type: "rtc.call", id: input.call },

@@ -11,8 +11,11 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Pasta",
   "drive.creation.kind.upload": "Upload de arquivo",
+  "drive.nearby.off": "Sua organização não permite obter arquivos de computadores próximos.",
   "drive.approvals.completed":
     "{outcome, select, approved {Arquivo aprovado} declined {Arquivo recusado} other {Análise do arquivo concluída}}: {name} (versão {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {O departamento proprietário deste drive} audience {Um departamento para o qual este drive está aberto} access {O departamento que aprova o acesso} other {O departamento que aprova a publicação}} não está mais ativo. Escolha outro departamento.",
   "drive.approvals.categoryUnavailable":
     "As categorias de negócios estão indisponíveis. Limpe a categoria e tente novamente.",
 };

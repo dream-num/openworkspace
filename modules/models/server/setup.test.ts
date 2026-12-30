@@ -164,7 +164,7 @@ test("Bailian proposes general chat and speech models even when other providers 
   });
   assert.equal(proposal.main.model, "qwen-plus");
   assert.equal(proposal.fast.model, "qwen-flash");
-  assert.equal(proposal.speech.model, "qwen3-asr-flash");
+  assert.equal(proposal.speech.model, "qwen-audio-3.1-asr-flash");
 });
 
 test("models.setup.main persists reasoningEffort on the chat role binding", async () => {
@@ -309,6 +309,7 @@ test("presets publish curated speechModels and ttsModels with recommended defaul
     "openai",
     "openai-compatible",
     "openrouter",
+    "qwen",
     "self-hosted",
   ]);
   assert.equal(presetOf("openai")?.speechModels?.find((m) => m.recommended)?.id, "gpt-4o-mini-transcribe");
@@ -316,7 +317,8 @@ test("presets publish curated speechModels and ttsModels with recommended defaul
   assert.equal(presetOf("google")?.ttsModels?.find((m) => m.recommended)?.id, "gemini-3.8-flash-tts");
   assert.equal(presetOf("openrouter")?.speechModels?.find((m) => m.recommended)?.id, "openai/gpt-4o-mini-transcribe");
   assert.equal(presetOf("openrouter")?.ttsModels?.find((m) => m.recommended)?.id, "google/gemini-3.8-flash-tts");
-  assert.equal(presetOf("qwen")?.speechModels?.find((m) => m.recommended)?.id, "qwen3-asr-flash");
+  assert.equal(presetOf("qwen")?.speechModels?.find((m) => m.recommended)?.id, "qwen-audio-3.1-asr-flash");
+  assert.equal(presetOf("qwen")?.ttsModels?.find((m) => m.recommended)?.id, "qwen-audio-3.1-tts-flash");
   // Generic OpenAI-compatible & self-hosted presets avoid forcing a recommended ID so auto-detect stays default.
   assert.equal(
     presetOf("openai-compatible")?.speechModels?.some((m) => m.recommended),
@@ -334,7 +336,7 @@ test("presets publish curated speechModels and ttsModels with recommended defaul
 
 test("models.setup.connectspeech supports kind='speech' (TTS) with live probe and zero persistence on failure, and models.setup.speech sets speech role", async () => {
   const incompatible = makeFixture();
-  for (const preset of ["anthropic", "deepseek", "qwen", "deepl"]) {
+  for (const preset of ["anthropic", "deepseek", "deepl"]) {
     await assert.rejects(
       () => incompatible.run("models.setup.connectspeech", { preset, kind: "speech", key: "sk-test" }),
       (err: unknown) =>

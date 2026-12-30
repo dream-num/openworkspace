@@ -75,6 +75,8 @@ export const approval = Symbol("confirmed agent call");
 export const inPerson = Symbol("asked by the person themselves");
 /** A call its module asks its person about whatever the rules say, as Copilot's proposals are (AP3). */
 export const forcedAsk = Symbol("asked first by its module");
+/** The approved request a call carries out, once the call that asked is over (`onApproval`). */
+export const approvedRequest = Symbol("carries out an approved request");
 /** The approved plan an administrator's own agent makes its administration acts under (section 13.1). */
 export const planOf = Symbol("the approved plan a call is part of");
 /** A person's conversation with their own Workspace Agent, there and then: where its administrator's answer 22 holds. */
@@ -92,12 +94,20 @@ export type GrantContext = ExecutionContext & {
   [approval]?: string;
   [inPerson]?: true;
   [forcedAsk]?: { because: string; rule?: { key: string; level: string }; title?: string; request?: string };
+  [approvedRequest]?: string;
   [planOf]?: { request: string; index: number };
   [ownConversation]?: true;
   [queuedOwnConversation]?: true;
   [itemCeiling]?: readonly string[];
   [admittedReach]?: TaskReach;
 };
+
+/**
+ * Carries out what a request was approved for, on behalf of the call that asked: an agent in a meeting has long
+ * finished its turn when its person says yes. The approval counts for that same act alone, and once.
+ */
+export const onApproval = (caller: ExecutionContext, request: string): ExecutionContext =>
+  ({ ...caller, [approvedRequest]: request }) as GrantContext;
 
 /** A worker may reconstruct its context for the next step. It still acts under the same identity and ceiling. */
 export const taskPrincipal = new AsyncLocalStorage<GrantContext>();

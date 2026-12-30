@@ -1,0 +1,43 @@
+[package]
+name = "ows-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The stand-in workspace, for the application's tests.
+testing = []
+
+[dependencies]
+ows-api = { path = "../api" }
+rusqlite.workspace = true
+rustls-platform-verifier.workspace = true
+tungstenite.workspace = true
+base64.workspace = true
+# What the workspace sends compressed, as a whole language. The pictures of the client bring it along already.
+flate2 = "1.1"
+getrandom.workspace = true
+keyring-core.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ureq.workspace = true
+url.workspace = true
+
+# The keychain of each system. The crate `keyring` puts them together, with a store for Linux that is still on zbus 5.
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", features = ["keychain"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus-secret-service-keyring-store = { version = "2", features = ["crypto-rust"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-native-keyring-store = "1"
+windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
+
+[target.'cfg(unix)'.dependencies]
+# How much room a disk has, which the standard library does not tell.
+rustix = { version = "1.1", features = ["fs"] }

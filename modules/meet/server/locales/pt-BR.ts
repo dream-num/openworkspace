@@ -25,4 +25,13 @@ export default {
   "meet.notify.minutesReview": "A ata de “{title}” está pronta para revisão antes da publicação",
   "meet.notify.waitingGuest": "{name} aguarda para entrar na reunião. Analise a solicitação de entrada de {agent}.",
   "meet.speech.introduction": "Sou {name}, o assistente de IA de {owner}.",
+  "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (prazo: {due})} other {}}",
+  "meet.assist.noOwner": "responsável a confirmar",
+  "meet.assist.found": "O que a reunião tem sobre isso:",
+  "meet.assist.said": "Dito por último:",
+  "meet.assist.files": "Arquivos desta reunião:",
+  "meet.assist.empty": "Nada foi dito ou escrito nesta reunião ainda.",
+  "meet.assist.noActions": "Até agora ninguém assumiu uma tarefa nesta reunião.",
+  "meet.assist.noQuestions": "Até agora não há perguntas em aberto nesta reunião.",
+  "meet.assist.unknown": "Nem o que foi dito, nem as mensagens, nem os arquivos que você pode abrir respondem a isso.",
 };

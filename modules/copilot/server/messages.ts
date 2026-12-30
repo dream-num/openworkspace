@@ -109,6 +109,8 @@ export default {
   "copilot.meeting.discuss": "Discuss {title}",
   "copilot.meeting.next": "Review the thread’s open questions and agree on next steps",
   "copilot.call.withheld": "I cannot answer that here.",
+  "copilot.call.ready": "I'm here. How can I help?",
+  "copilot.call.failed": "That didn't work. Please say it once more.",
   "copilot.call.unknown":
     "I don't know — none of the meeting's sources answer that. Would you like me to note this as an open question for the minutes?",
   "copilot.call.privateUnknown":
@@ -388,4 +390,43 @@ export default {
   "copilot.notify.feedback.open": "Open AI feedback",
   "copilot.notify.feedback.output": "Open output {id}",
   "copilot.notify.feedback.resolved.reason": "Shown once, because you reported a problem with an AI answer.",
+  "copilot.device.refused.person":
+    "Only you yourself can use the agents on your computers, and only as a member of the organization.",
+  "copilot.device.refused.rule": "Your organization does not allow this agent on people’s own computers.",
+  "copilot.device.refused.permission": "Your organization does not allow this permission.",
+  "copilot.device.refused.held":
+    "{name} works only as in your own terminal. To use it no longer in that way, remove it.",
+  "copilot.device.refused.unknown": "This agent is no longer connected.",
+  "copilot.device.refused.there": "This can only be allowed on the computer itself.",
+  "copilot.device.refused.choice": "The agent does not offer this model, effort or speed.",
+  "copilot.device.refused.many": "You cannot connect more agents. Remove one first.",
+  "copilot.device.refused.remote":
+    "{name} on {device} takes questions only from that computer. To ask from elsewhere, allow it in Settings there.",
+  "copilot.device.refused.attachments":
+    "Files cannot be given to this agent. Your organization lets it have only what you type.",
+  "copilot.device.refused.handover": "No agent on one of your computers is ready to take work from your assistant.",
+  "copilot.device.refused.hold": "This question can no longer be answered for the whole conversation.",
+  "copilot.device.refused.administrator": "Only administrators can see which versions are in use.",
+  "copilot.device.refused.task": "This work is no longer kept.",
+  "copilot.device.offline": "{device} is offline. Open Open Workspace there and try again.",
+  "copilot.device.problem.signed_out": "{name} on {device} is signed out. Sign in to it there first.",
+  "copilot.device.problem.no_key": "{name} on {device} has no working API key. Add one there first.",
+  "copilot.device.problem.missing": "{name} is no longer installed on {device}.",
+  "copilot.device.problem.failed": "{name} on {device} does not start. Check it in Settings there.",
+  "copilot.device.problem.stopped": "Your organization stopped this version of {name}. Update it on {device}.",
+  "copilot.device.failed": "{name} on {device} could not finish.",
+  "copilot.device.removed": "{name} on {device} is no longer connected.",
+  "copilot.device.lost": "{device} could not be reached any more, so {name} stopped.",
+  "copilot.device.unserved": "The workspace was restarted, so {name} stopped. Ask again.",
+  "copilot.device.ask.hand": "Hand this work to {name} on {device}? {title}",
+  "copilot.device.ask.command": "{name} on {device} wants to run: {title}",
+  "copilot.device.ask.outside":
+    "{name} on {device} wants to run this with network access and your sign-ins on that computer: {title}",
+  "copilot.device.ask.edit": "{name} on {device} wants to change: {title}",
+  "copilot.device.ask.read": "{name} on {device} wants to read: {title}",
+  "copilot.device.ask.fetch": "{name} on {device} wants to open: {title}",
+  "copilot.device.ask.other": "{name} on {device} asks you to allow: {title}",
+  "copilot.notify.device.done": "{name} on {device} has finished",
+  "copilot.notify.device.failed": "{name} on {device} could not finish",
+  "copilot.notify.device.body": "{text}",
 };

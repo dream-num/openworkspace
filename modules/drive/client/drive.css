@@ -1242,7 +1242,7 @@ section:first-child > .dr-group {
 }
 
 @media (max-width: 720px) {
-  .dr {
+  .dr:has(> .dr-bar) {
     grid-template-columns: minmax(0, 1fr);
   }
   .dr-nav-toggle {

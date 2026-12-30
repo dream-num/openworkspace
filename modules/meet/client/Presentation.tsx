@@ -59,6 +59,7 @@ import {
   presenterSlideNumber,
 } from "./presentation-helpers";
 import { PresentationFiles } from "./PresentationFiles";
+import { saidName } from "./said-name";
 
 const capability = (id: string) => id;
 const PRESENT_NARRATE = capability("meet.present.narrate");
@@ -222,7 +223,9 @@ export function PresentFileDialog({
         <IconButton icon={X} onClick={onClose} disabled={starting} label={t("meet.close")} />
       </header>
       {presenting && host && (
-        <p className="mc-present-dialog-note">{t("meet.present.takeoverNote", { name: presenting.presenter.name })}</p>
+        <p className="mc-present-dialog-note">
+          {t("meet.present.takeoverNote", { name: saidName(presenting.presenter.name, t) })}
+        </p>
       )}
       {problem && (
         <p className="mc-present-dialog-error" role="alert">
@@ -379,6 +382,17 @@ export function createFileAppearance() {
   };
 }
 
+/** What the desktop client has the stage do, whose bars it draws itself (PresentedFile.tsx). */
+export interface StageLead {
+  /** Whether the person goes where the presenter goes, and what hears that they went elsewhere or came back. */
+  follows: boolean;
+  onFollows(follows: boolean): void;
+  /** Where the presenter sent the deck. Each time has another number, and nought is none. */
+  turn: number;
+  slide?: string;
+  plays: boolean;
+}
+
 interface PresentationStageProps {
   appearance: ReturnType<typeof createFileAppearance>;
   call: string;
@@ -387,6 +401,7 @@ interface PresentationStageProps {
   host: boolean;
   phone: boolean;
   hostingAgent?: HostingAgentPresentationInfo;
+  led?: StageLead;
   onChanged(): void;
   onError(message: string): void;
 }
@@ -416,6 +431,7 @@ export function PresentationStage({
   host,
   phone,
   hostingAgent,
+  led,
   onChanged,
   onError,
 }: PresentationStageProps) {
@@ -760,7 +776,12 @@ export function PresentationStage({
     async (action: "lecture" | "pause" | "resume" | "stop") => {
       setPending(action === "stop" ? "stopNarration" : "lecture");
       try {
-        await callCapability(PRESENT_NARRATE, { call, action });
+        // A question somebody asks is answered in between: nobody has to start the lecture again after it.
+        await callCapability(PRESENT_NARRATE, {
+          call,
+          action,
+          ...(action === "lecture" && { resumeAfterQuestions: true }),
+        });
         setNarratingLocal(false);
         onChanged();
       } catch (error) {
@@ -809,6 +830,30 @@ export function PresentationStage({
     }
   }, [call, onError]);
 
+  const { follows, onFollows, turn, slide, plays } = led ?? {};
+  useEffect(() => {
+    onFollows?.(following);
+  }, [following, onFollows]);
+  useEffect(() => {
+    if (isPresenter || follows === undefined || follows === followingRef.current) return;
+    return scheduleLoad(() => {
+      if (follows) void followPresenter();
+      else {
+        followingRef.current = false;
+        setFollowing(false);
+      }
+    });
+  }, [isPresenter, follows, followPresenter]);
+  const turned = useRef(0);
+  useEffect(() => {
+    const controls = bridgeRef.current?.deck;
+    if (!turn || turn === turned.current || !isPresenter || loading || !controls) return;
+    turned.current = turn;
+    if (plays && !controls.state().playing) controls.play();
+    else if (!plays && controls.state().playing) controls.stop();
+    if (slide) void controls.goTo(slide);
+  }, [turn, slide, plays, isPresenter, loading]);
+
   const nextSlide = deck && deck.slides[deck.activeIndex + 1];
   const activeSlide = deck && deck.activeIndex >= 0 ? deck.slides[deck.activeIndex] : undefined;
   const narrateDisabledReason = hostingAgent?.held ? t("meet.present.narrateHeld") : narrateWhy;
@@ -826,10 +871,10 @@ export function PresentationStage({
   const sheetPos = fileKind === "sheet" ? presenterSheetPosition(effectiveView) : undefined;
   const detachedLabel =
     slidePos !== undefined
-      ? t("meet.present.presenterOnSlide", { name: presenting.presenter.name, n: slidePos })
+      ? t("meet.present.presenterOnSlide", { name: saidName(presenting.presenter.name, t), n: slidePos })
       : sheetPos !== undefined
-        ? t("meet.present.presenterAtCell", { name: presenting.presenter.name, cell: sheetPos.cell })
-        : t("meet.present.browsingOwn", { name: presenting.presenter.name });
+        ? t("meet.present.presenterAtCell", { name: saidName(presenting.presenter.name, t), cell: sheetPos.cell })
+        : t("meet.present.browsingOwn", { name: saidName(presenting.presenter.name, t) });
 
   const openEditorLabel =
     fileKind === "sheet"
@@ -850,7 +895,7 @@ export function PresentationStage({
       : rightsBannerReason === "organization"
         ? t("meet.present.viewOnlyOrgBanner")
         : rightsBannerReason === "presenter"
-          ? t("meet.present.viewOnlyPresenterBanner", { name: presenting.presenter.name })
+          ? t("meet.present.viewOnlyPresenterBanner", { name: saidName(presenting.presenter.name, t) })
           : undefined;
 
   const showBar = !playing || isPresenter || host;
@@ -896,7 +941,7 @@ export function PresentationStage({
                 {isPresenter
                   ? t("meet.present.youArePresenting")
                   : following
-                    ? t("meet.present.following", { name: presenting.presenter.name })
+                    ? t("meet.present.following", { name: saidName(presenting.presenter.name, t) })
                     : detachedLabel}
               </span>
             )}

@@ -554,6 +554,8 @@ export interface SpeakStreamInput extends SpeakInput {
   formats: readonly SpokenFormat[];
   /** One authorized 16 kHz mono PCM question. Only a dedicated live-voice use may receive it. */
   liveQuestion?: Uint8Array;
+  /** What was said in the call before that question. The live model takes it as data. */
+  liveHeard?: string;
 }
 export interface SpokenStream {
   /** Worded by the live model, available after its audio stream finishes. */
@@ -660,6 +662,8 @@ export interface ModelService {
    * reads whole files, and a caller that needs a stream says that the use cannot serve a call.
    */
   speakStream?(input: SpeakStreamInput, context: ExecutionContext): Promise<SpokenStream>;
+  /** Opaque identity of the admitted synthesis settings for a reusable short phrase, if supported. */
+  speechProfile?(use: string, context: ExecutionContext): Promise<string | undefined>;
   /**
    * Draws one picture from a description through a use of the kind `image`: the file comes back in memory and is
    * kept nowhere. Only the description is sent to the model, with the picture to change when the caller gives one, and

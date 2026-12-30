@@ -154,6 +154,11 @@ export default {
       label: "主持代理程式每小時主動發言次數",
       description: "主持代理程式在同一通通話中每小時主動發言的次數上限（AGH-032）。直接向代理程式提問仍會得到回答。",
     },
+    "copilot.devices.rule": {
+      label: "個人電腦上的代理程式",
+      description:
+        "誰可以把自己電腦上的代理程式（例如 Codex 或 Claude Code）連接到自己的助理、可以連接哪些程式，以及可以交給它哪些工作區內容。程式使用本人在其廠商的帳號執行。留空表示關閉。",
+    },
     "copilot.maxTurns": {
       label: "每次回答的模型呼叫次數",
       description:
@@ -527,6 +532,11 @@ export default {
     "copilot.callUnpromptedPerHour": {
       label: "主持代理程式每小時主動發言次數",
       description: "主持代理程式在同一次通話中每小時主動發言的次數上限（AGH-032）。直接向代理程式提問仍會得到回答。",
+    },
+    "copilot.devices.rule": {
+      label: "個人電腦上的代理程式",
+      description:
+        "誰可以將自己電腦上的代理程式（例如 Codex 或 Claude Code）連接至自己的助理、可以連接哪些程式，以及可以交給它哪些工作區內容。程式使用本人在其供應商的帳戶執行。留空表示關閉。",
     },
     "copilot.maxTurns": {
       label: "每次回答的模型調用次數",
@@ -905,6 +915,11 @@ export default {
       label: "主催エージェントの 1 時間あたりの自発発言数",
       description:
         "1 回の通話で主催エージェントが自発的に発言できる 1 時間あたりの上限です（AGH-032）。直接尋ねられた質問には引き続き回答します。",
+    },
+    "copilot.devices.rule": {
+      label: "個人のコンピューター上のエージェント",
+      description:
+        "自分のコンピューター上のエージェント プログラム（Codex や Claude Code など）を自分のアシスタントに接続できるユーザー、接続できるプログラム、渡せるワークスペースの内容を指定します。プログラムは、提供元にある本人のアカウントで動作します。空にすると無効になります。",
     },
     "copilot.maxTurns": {
       label: "回答ごとのモデル呼び出し回数",
@@ -1315,6 +1330,11 @@ export default {
       label: "회의 진행 에이전트의 시간당 자발적 발언 횟수",
       description:
         "통화 한 건에서 회의 진행 에이전트가 시간당 자발적으로 발언할 수 있는 최대 횟수입니다(AGH-032). 직접 받은 질문에는 계속 답합니다.",
+    },
+    "copilot.devices.rule": {
+      label: "개인 컴퓨터의 에이전트",
+      description:
+        "자신의 컴퓨터에 있는 에이전트 프로그램(예: Codex, Claude Code)을 자신의 어시스턴트에 연결할 수 있는 사람, 연결할 수 있는 프로그램, 전달할 수 있는 워크스페이스 내용을 정합니다. 프로그램은 제공업체의 본인 계정으로 실행됩니다. 비워 두면 꺼집니다.",
     },
     "copilot.maxTurns": {
       label: "답변당 모델 호출 횟수",
@@ -1731,6 +1751,11 @@ export default {
       description:
         "Nombre maximal d’interventions vocales spontanées par heure et par appel (AGH-032). L’agent hôte répond toujours aux questions qui lui sont adressées.",
     },
+    "copilot.devices.rule": {
+      label: "Agents sur les ordinateurs personnels",
+      description:
+        "Qui peut connecter à son assistant un programme agent installé sur son propre ordinateur, comme Codex ou Claude Code, quels programmes, et ce qui peut lui être transmis de l’espace de travail. Le programme fonctionne avec le compte de la personne chez son éditeur. Vide : désactivé.",
+    },
     "copilot.maxTurns": {
       label: "Appels au modèle par réponse",
       description:
@@ -2145,6 +2170,11 @@ export default {
       label: "Unaufgeforderte Wortmeldungen des Moderationsagenten pro Stunde",
       description:
         "Wie oft der Moderationsagent pro Stunde im selben Anruf von sich aus sprechen darf (AGH-032). Direkt an ihn gerichtete Fragen beantwortet er weiterhin.",
+    },
+    "copilot.devices.rule": {
+      label: "Agenten auf persönlichen Computern",
+      description:
+        "Wer ein Agentenprogramm auf dem eigenen Computer, etwa Codex oder Claude Code, mit dem eigenen Assistenten verbinden darf, welche Programme erlaubt sind und was sie aus dem Workspace erhalten dürfen. Das Programm läuft unter dem Konto der Person beim Hersteller. Leer bedeutet ausgeschaltet.",
     },
     "copilot.maxTurns": {
       label: "Modellaufrufe pro Antwort",
@@ -2567,6 +2597,11 @@ export default {
       description:
         "Máximo de intervenciones espontáneas del agente anfitrión por hora en una misma llamada (AGH-032). Sigue respondiendo a preguntas directas.",
     },
+    "copilot.devices.rule": {
+      label: "Agentes en los ordenadores personales",
+      description:
+        "Quién puede conectar a su asistente un programa agente de su propio ordenador, como Codex o Claude Code, qué programas y qué contenido del espacio de trabajo se les puede dar. El programa se ejecuta con la cuenta de la persona en su proveedor. Vacío: desactivado.",
+    },
     "copilot.maxTurns": {
       label: "Llamadas al modelo por respuesta",
       description:
@@ -2986,6 +3021,11 @@ export default {
       description:
         "Màxim d’intervencions espontànies de l’agent amfitrió per hora en una mateixa trucada (AGH-032). Continua responent a preguntes directes.",
     },
+    "copilot.devices.rule": {
+      label: "Agents als ordinadors personals",
+      description:
+        "Qui pot connectar al seu assistent un programa agent del seu propi ordinador, com ara Codex o Claude Code, quins programes i quin contingut de l’espai de treball se’ls pot donar. El programa s’executa amb el compte de la persona al seu proveïdor. Buit: desactivat.",
+    },
     "copilot.maxTurns": {
       label: "Crides al model per resposta",
       description:
@@ -3401,6 +3441,11 @@ export default {
       label: "Interventi spontanei dell’agente organizzatore all’ora",
       description:
         "Numero massimo di interventi vocali spontanei dell’agente organizzatore per ora in una stessa chiamata (AGH-032). Continua a rispondere alle domande dirette.",
+    },
+    "copilot.devices.rule": {
+      label: "Agenti sui computer personali",
+      description:
+        "Chi può collegare al proprio assistente un programma agente sul proprio computer, come Codex o Claude Code, quali programmi e quali contenuti dell’area di lavoro può ricevere. Il programma funziona con l’account della persona presso il suo produttore. Vuoto: disattivato.",
     },
     "copilot.maxTurns": {
       label: "Chiamate al modello per risposta",
@@ -3821,6 +3866,11 @@ export default {
       label: "Intervenções espontâneas do agente anfitrião por hora",
       description:
         "Máximo de intervenções espontâneas do agente anfitrião por hora em uma mesma chamada (AGH-032). Ele continua respondendo a perguntas diretas.",
+    },
+    "copilot.devices.rule": {
+      label: "Agentes nos computadores pessoais",
+      description:
+        "Quem pode conectar ao seu assistente um programa agente no próprio computador, como Codex ou Claude Code, quais programas e que conteúdo do espaço de trabalho ele pode receber. O programa é executado com a conta da pessoa no fornecedor. Vazio: desativado.",
     },
     "copilot.maxTurns": {
       label: "Chamadas ao modelo por resposta",
@@ -4244,6 +4294,11 @@ export default {
       description:
         "Сколько раз в час ведущий агент может сам взять слово в одном звонке (AGH-032). На прямые вопросы он по-прежнему отвечает.",
     },
+    "copilot.devices.rule": {
+      label: "Агенты на личных компьютерах",
+      description:
+        "Кто может подключить к своему помощнику программу-агент на своём компьютере, например Codex или Claude Code, какие программы разрешены и какие данные рабочего пространства им можно передавать. Программа работает под учётной записью пользователя у её разработчика. Пустое значение отключает эту возможность.",
+    },
     "copilot.maxTurns": {
       label: "Вызовы модели на один ответ",
       description:
@@ -4661,6 +4716,11 @@ export default {
       description:
         "Ile razy na godzinę agent prowadzący może sam zabrać głos w tej samej rozmowie (AGH-032). Nadal odpowiada na bezpośrednie pytania.",
     },
+    "copilot.devices.rule": {
+      label: "Agenty na komputerach osobistych",
+      description:
+        "Kto może połączyć ze swoim asystentem program agenta na własnym komputerze, na przykład Codex lub Claude Code, jakie programy są dozwolone i jakie treści z obszaru roboczego mogą otrzymać. Program działa na koncie tej osoby u jego producenta. Puste pole oznacza wyłączenie.",
+    },
     "copilot.maxTurns": {
       label: "Wywołania modelu na odpowiedź",
       description:
@@ -5075,6 +5135,11 @@ export default {
       label: "Spontánne vstupy hostiteľského agenta za hodinu",
       description:
         "Koľkokrát za hodinu môže hostiteľský agent v jednom hovore sám prehovoriť (AGH-032). Na priame otázky naďalej odpovedá.",
+    },
+    "copilot.devices.rule": {
+      label: "Agenti na osobných počítačoch",
+      description:
+        "Kto môže pripojiť k svojmu asistentovi program agenta na vlastnom počítači, napríklad Codex alebo Claude Code, ktoré programy sú povolené a aký obsah pracovného priestoru môžu dostať. Program beží pod účtom danej osoby u jeho výrobcu. Prázdna hodnota znamená vypnuté.",
     },
     "copilot.maxTurns": {
       label: "Volania modelu na odpoveď",
@@ -5495,6 +5560,11 @@ export default {
       description:
         "Batas giliran bicara spontan agen pemandu per jam dalam satu panggilan (AGH-032). Pertanyaan langsung kepada agen tetap dijawab.",
     },
+    "copilot.devices.rule": {
+      label: "Agen di komputer pribadi",
+      description:
+        "Siapa yang dapat menghubungkan program agen di komputernya sendiri, seperti Codex atau Claude Code, ke asistennya, program apa saja, dan isi ruang kerja apa yang boleh diberikan. Program berjalan dengan akun orang tersebut di penyedianya. Kosong berarti nonaktif.",
+    },
     "copilot.maxTurns": {
       label: "Panggilan model per jawaban",
       description:
@@ -5910,6 +5980,11 @@ export default {
       description:
         "Số lần tối đa tác nhân chủ trì được chủ động phát biểu mỗi giờ trong cùng cuộc gọi (AGH-032). Tác nhân vẫn trả lời câu hỏi trực tiếp.",
     },
+    "copilot.devices.rule": {
+      label: "Tác nhân trên máy tính cá nhân",
+      description:
+        "Ai có thể kết nối chương trình tác nhân trên máy tính của mình, chẳng hạn Codex hoặc Claude Code, với trợ lý của mình, những chương trình nào được phép và chúng có thể nhận nội dung nào của không gian làm việc. Chương trình chạy bằng tài khoản của người đó tại nhà cung cấp. Để trống nghĩa là tắt.",
+    },
     "copilot.maxTurns": {
       label: "Lượt gọi mô hình cho mỗi câu trả lời",
       description:
@@ -6315,6 +6390,11 @@ export default {
       description:
         "أقصى عدد للمداخلات الصوتية التلقائية للوكيل المضيف في الساعة ضمن مكالمة واحدة (AGH-032). يظل الوكيل يجيب عن الأسئلة الموجّهة إليه مباشرةً.",
     },
+    "copilot.devices.rule": {
+      label: "الوكلاء على أجهزة الكمبيوتر الشخصية",
+      description:
+        "من يمكنه ربط برنامج وكيل على جهازه، مثل Codex أو Claude Code، بمساعده، وما البرامج المسموح بها، وما محتوى مساحة العمل الذي يمكن تزويدها به. يعمل البرنامج بحساب الشخص لدى الشركة المطوّرة له. ترك الحقل فارغًا يعني الإيقاف.",
+    },
     "copilot.maxTurns": {
       label: "عدد استدعاءات النموذج لكل إجابة",
       description:
@@ -6713,6 +6793,11 @@ export default {
       label: "دفعات صحبت خودجوش عامل میزبان در ساعت",
       description:
         "بیشترین دفعاتی که عامل میزبان در هر ساعت از یک تماس می‌تواند خودجوش صحبت کند (AGH-032). همچنان به پرسش‌های مستقیم پاسخ می‌دهد.",
+    },
+    "copilot.devices.rule": {
+      label: "عامل‌ها روی رایانه‌های شخصی",
+      description:
+        "چه کسی می‌تواند برنامهٔ عاملی روی رایانهٔ خود، مانند Codex یا Claude Code، را به دستیار خود وصل کند، کدام برنامه‌ها مجازند و چه محتوایی از فضای کاری می‌توان به آن‌ها داد. برنامه با حساب خود فرد نزد سازندهٔ آن اجرا می‌شود. خالی یعنی خاموش.",
     },
     "copilot.maxTurns": {
       label: "تعداد فراخوانی مدل در هر پاسخ",

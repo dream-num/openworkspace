@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Sprawdź źródła wiedzy",
   "models.assets.remember": "Zapisz w pamięci",
   "models.assets.outdated": "Preferencja się zmieniła. Sprawdź najnowsze sugestie.",
+  "models.assets.replaced": "Ta sugestia jest nieaktualna. Sprawdź najnowsze sugestie.",
+  "models.assets.remembered": "Zapisano w pamięci.",
   "models.assets.expired": "Wygasło",
   "models.assets.transferred": "Twój dział się zmienił. Naucz się metody ponownie w nowej roli.",
   "models.assets.project": "Pierwotny projekt jest w archiwum lub niedostępny. Sprawdź przydział.",
@@ -137,12 +139,13 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Szybki Whisper z otwartymi wagami",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Precyzyjny Whisper z otwartymi wagami",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "ASR w języku chińskim i innych językach",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note":
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Szybkie ASR w języku chińskim i innych językach",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
     "ASR w czasie rzeczywistym w języku chińskim i angielskim",
-  "models.admin.preset.qwen.model.paraformer-v2.note": "Wielojęzyczne ASR w trybie wsadowym",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Szybkie ASR w języku chińskim i innych językach",
-  "models.admin.preset.qwen.model.sensevoice-v1.note": "Wielojęzyczne ASR",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Synteza mowy z małym opóźnieniem",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Narracja w wysokiej jakości",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Wielojęzyczne ASR",
+  "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
   "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "Lokalny TTS zgodny z OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS z otwartymi wagami",
@@ -828,7 +831,7 @@ export default {
   "models.mine.flowDisabledNote":
     "Zapisano jako wyłączoną wersję roboczą w aplikacji Przepływy. Sprawdź ją i włącz, gdy będzie gotowa.",
   "models.mine.lead":
-    "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale, zarządzaj sprzeciwami i przejrzyj propozycje osobistych umiejętności lub przepływów.",
+    "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale i zarządzaj sprzeciwami.",
   "models.mine.noContentApps": "We wszystkich aplikacjach wyłączono zbieranie treści.",
   "models.mine.noModelBody":
     "W tym obszarze roboczym nie skonfigurowano modelu AI, więc zbieranie danych treningowych, propozycje i zarządzanie opiniami są nieaktywne.",

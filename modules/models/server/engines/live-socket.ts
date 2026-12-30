@@ -43,8 +43,11 @@ export function transcriptionSocket(transport: NonNullable<Endpoint["transport"]
   };
 }
 
+/** Bailian's own services stand beside its compatible API, at the same host. */
+export const bailian = (address: string) => address.replace(/(?:\/compatible-mode)?(?:\/v1)?\/*$/, "");
+
 /** Relay keys only go to the configured relay. Never put keys in URLs or diagnostics. */
-export function liveSocket(endpoint: Endpoint, model: string) {
+export function liveSocket(endpoint: Endpoint, model: string, service: "realtime" | "inference" = "realtime") {
   const url = new URL(endpoint.address);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (url.username || url.password || (url.protocol !== "https:" && !(local && url.protocol === "http:"))) {
@@ -55,8 +58,9 @@ export function liveSocket(endpoint: Endpoint, model: string) {
   url.hash = "";
   const headers = new Headers();
   if (endpoint.preset === "qwen") {
-    url.pathname = url.pathname.replace(/(?:\/compatible-mode)?(?:\/v1)?\/?$/, "") + "/api-ws/v1/realtime";
-    url.searchParams.set("model", model);
+    url.pathname = bailian(url.pathname) + "/api-ws/v1/" + service;
+    // The task that opens an inference names its model itself.
+    if (service === "realtime") url.searchParams.set("model", model);
     headers.set("Authorization", "Bearer " + (endpoint.key ?? ""));
   } else if (endpoint.preset === "openrouter") {
     url.pathname = url.pathname.replace(/(?:\/v1)?\/?$/, "") + "/alpha/realtime";
