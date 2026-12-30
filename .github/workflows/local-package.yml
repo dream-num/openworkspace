@@ -1,7 +1,7 @@
 name: Local workspace packages
 # Makes the archive the desktop client runs a whole workspace from, on a person's own computer, and starts it on the
-# system it is for (DT9; apps/server/DESIGN.md). A pull request does so on Linux with a key made for the run, a release
-# on every system with the project's.
+# system it is for (DT9; apps/server/DESIGN.md). Pull requests try Linux and Windows with a key made for the run.
+# A release tries every system with the project's key.
 on:
   workflow_call:
     inputs:
@@ -19,6 +19,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
       - ".github/workflows/local-package.yml"
+      - "apps/desktop/computer/src/local.rs"
       - "apps/api/src/door.ts"
       - "apps/server/bin/local.mjs"
       - "apps/server/build.mjs"
@@ -71,12 +72,16 @@ jobs:
   package:
     name: Package for ${{ matrix.build.system }}
     needs: server
+    env:
+      # Git Bash can mistake a base64 public key beginning with / for a Unix path.
+      MSYS2_ENV_CONV_EXCL: OWS_RELEASE_KEY
     strategy:
       fail-fast: false
       matrix:
         # Windows on ARM runs the one made for x64, which the next job tries.
         build: >-
-          ${{ fromJSON(github.event_name == 'pull_request' && '[{"system":"linux-x86_64","os":"ubuntu-22.04"}]' || '[
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+            {"system":"windows","os":"windows-2025"},{"system":"linux-x86_64","os":"ubuntu-22.04"}]' || '[
             {"system":"macos-aarch64","os":"macos-15"}, {"system":"macos-x86_64","os":"macos-15-intel"},
             {"system":"windows","os":"windows-2025"},
             {"system":"linux-x86_64","os":"ubuntu-22.04"}, {"system":"linux-aarch64","os":"ubuntu-22.04-arm"}]') }}
@@ -118,7 +123,6 @@ jobs:
 
   windows-aarch64:
     name: Start it on Windows on ARM
-    if: github.event_name != 'pull_request'
     needs: package
     runs-on: windows-11-arm
     timeout-minutes: 20

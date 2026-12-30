@@ -36,7 +36,7 @@ const windows = process.platform === "win32";
 const HOST = "127.0.0.1";
 const work = mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), "ows-local-"));
 /** As a person's folder may be named, with a space and letters of another script. */
-const program = join(work, "Eigener Rechner \u7535\u8111");
+const program = join(work, "Eigener Rechner \u7535\u8111 \u{1f4c1}");
 const home = join(work, "home");
 for (const folder of [program, home]) mkdirSync(folder);
 
@@ -256,7 +256,7 @@ try {
   // The way the client unpacks it, with what the system has.
   const tar = windows ? join(process.env.SystemRoot!, "System32/tar.exe") : "tar";
   const began = performance.now();
-  execFileSync(tar, ["-xzf", "-", "-C", program], { input: readFileSync(resolve(archive)) });
+  execFileSync(tar, ["-xzf", "-"], { cwd: program, input: readFileSync(resolve(archive)) });
   const unpacked = everyFile(program);
   console.log(
     `Unpacked: ${unpacked.length} files and folders in ${((performance.now() - began) / 1000).toFixed(1)} s.`,
