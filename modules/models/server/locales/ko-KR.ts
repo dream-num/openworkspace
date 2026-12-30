@@ -56,6 +56,9 @@ export default {
   "models.provider.degraded.body":
     "현재 {use}에 사용할 모델 제공업체에 연결할 수 없습니다. 일반 규칙은 AI 모델 없이 계속 실행됩니다.",
   "models.provider.degraded.title": "AI 모델을 사용할 수 없어 규칙 전용 모드로 전환했습니다",
+  "models.provider.limited.body":
+    "제공업체에서 {use}에 사용하는 모델의 요청을 제한하고 있습니다(429). 잠시 후 다시 시도하세요. 규칙 기반 작업은 계속 실행됩니다.",
+  "models.provider.limited.title": "AI 모델 요청이 일시적으로 제한됨",
   "models.release.guardrail.breach.body":
     "프로세스 또는 주의 관리 기준을 벗어나 부서 배포를 일괄 롤백했습니다. 자세한 내용은 AI 릴리스 기록을 확인하세요.",
   "models.release.guardrail.breach.title": "P0: AI 릴리스 {release} 자동 롤백",

@@ -51,6 +51,9 @@ export default {
   "models.provider.degraded.title": "AI model unavailable — degraded to rules-only mode",
   "models.provider.degraded.body":
     "Model providers for {use} are currently unavailable. Routine rules continue running without AI models.",
+  "models.provider.limited.title": "AI model temporarily rate-limited",
+  "models.provider.limited.body":
+    "The models for {use} are under a provider rate limit (429). Try again later. Routine rules continue running without AI models.",
   "models.learning.proposal.flow.sunday": "Sunday",
   "models.learning.proposal.flow.monday": "Monday",
   "models.learning.proposal.flow.tuesday": "Tuesday",

@@ -59,6 +59,9 @@ export default {
   "models.provider.degraded.body":
     "Các nhà cung cấp mô hình cho {use} hiện không khả dụng. Các quy tắc thường lệ vẫn chạy mà không cần mô hình AI.",
   "models.provider.degraded.title": "Mô hình AI không khả dụng, chỉ áp dụng quy tắc",
+  "models.provider.limited.body":
+    "Nhà cung cấp đang giới hạn tần suất yêu cầu tới các mô hình dùng cho {use} (429). Hãy thử lại sau. Các quy trình tự động dựa trên quy tắc vẫn hoạt động.",
+  "models.provider.limited.title": "Tạm thời giới hạn tần suất yêu cầu tới mô hình AI",
   "models.release.guardrail.breach.body":
     "Đã vượt ngưỡng quy định về quy trình hoặc sự chú ý nên toàn bộ đợt triển khai cho phòng ban đã được hoàn tác. Xem chi tiết trong lịch sử phát hành AI.",
   "models.release.guardrail.breach.title": "P0: Đã tự động hoàn tác bản phát hành AI {release}",

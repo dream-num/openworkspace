@@ -58,6 +58,9 @@ export default {
   "models.provider.degraded.body":
     "Os provedores de modelos para {use} estão temporariamente indisponíveis. As regras de rotina continuam em execução sem modelos de IA.",
   "models.provider.degraded.title": "Modelo de IA indisponível. Apenas as regras estão ativas",
+  "models.provider.limited.body":
+    "O provedor está limitando as solicitações aos modelos usados em {use} (429). Tente novamente mais tarde. As automações baseadas em regras continuam funcionando.",
+  "models.provider.limited.title": "Limite temporário de solicitações ao modelo de IA",
   "models.release.guardrail.breach.body":
     "Um limite de processo ou atenção foi ultrapassado e toda a implantação do departamento foi revertida de uma só vez. Veja os detalhes no histórico de versões de IA.",
   "models.release.guardrail.breach.title": "P0: a versão de IA {release} foi revertida automaticamente",

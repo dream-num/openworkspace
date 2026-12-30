@@ -59,6 +59,9 @@ export default {
   "models.provider.degraded.body":
     "Dostawcy modeli dla {use} są obecnie niedostępni. Standardowe reguły nadal działają bez modeli AI.",
   "models.provider.degraded.title": "Model AI jest niedostępny. Działają tylko reguły",
+  "models.provider.limited.body":
+    "Dostawca ogranicza liczbę żądań do modeli używanych przez {use} (429). Spróbuj ponownie później. Automatyzacje oparte na regułach nadal działają.",
+  "models.provider.limited.title": "Tymczasowe ograniczenie liczby żądań do modelu AI",
   "models.release.guardrail.breach.body":
     "Przekroczono limit procesu lub uwagi. Wdrożenie w dziale wycofano w jednym kroku. Szczegóły znajdziesz w historii wersji AI.",
   "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}",

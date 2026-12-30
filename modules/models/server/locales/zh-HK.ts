@@ -47,6 +47,9 @@ export default {
   "models.member.failed": "無法驗證或連接個人模型。請檢查金鑰及模型。",
   "models.provider.degraded.body": "用途 {use} 的模型供應商暫時無法使用。例行規則會繼續執行，毋須使用 AI 模型。",
   "models.provider.degraded.title": "AI 模型暫時無法使用，已改為只執行規則",
+  "models.provider.limited.body":
+    "服務供應商已對 {use} 使用的模型實施流量限制（429）。請稍後再試。按規則執行的自動化工作仍可運作。",
+  "models.provider.limited.title": "AI 模型暫時受到流量限制",
   "models.release.guardrail.breach.body":
     "流程或注意力指標超出安全上限，已一次過撤回部門部署。詳情請查看 AI 發佈記錄。",
   "models.release.guardrail.breach.title": "P0：AI 版本 {release} 已自動回復至上一版本",

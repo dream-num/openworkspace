@@ -17,6 +17,10 @@ After skipping AI during first run, a deployment administrator can open **Admin 
 
 **Usage** shows calls made by workspace features. Discovery and setup greetings do not produce workspace usage records. To check the connection end to end, enable Copilot and send a message. For cost estimates on future calls, enter the model's input and output prices under **Models**.
 
+When every candidate is rate-limited, the notification identifies throttling. Other failures keep the general availability notice. In **Usage**, a rate-limited attempt whose detail starts with `Not asked` waited on an existing provider limit and did not send another request. Compare actual attempts, token counts and provider response times when investigating a shared quota.
+
+For chat, `Provider HTTP 429` marks an actual upstream response. Its detail reports the recognized request, token, burst, concurrency, capacity or quota limit and whether the delay came from the provider. A generic quota code can refer to several limits. If the provider gives no clear reason, check its usage dashboard for that time. A queue wait shows as `waited`. Workspace budgets and allowances are checked separately.
+
 An app can link to `#/admin/p/models.ai/features/setup/<feature-id>` to request activation. An available proposal opens that feature's confirmation. Without a usable proposal, the administrator can select models in Quick set-up. Neither link grants access or changes settings by itself.
 
 **Enable recommended features** in first run or Admin › AI models and policies › Features activates the listed features in one request. Programs pass the IDs marked `recommended` by `models.feature.list` to `models.setup.confirm` with `recommendedOnly: true`. The server rechecks prerequisites and preserves previous opt-outs. [Decision 0133](../../docs/decisions/0133-recommended-meeting-features.md) describes recording consent and the meeting review default.

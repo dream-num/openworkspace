@@ -60,6 +60,9 @@ export default {
   "models.provider.degraded.body":
     "Els proveïdors de models per a {use} no estan disponibles ara mateix. Les regles habituals es continuen executant sense models d’IA.",
   "models.provider.degraded.title": "Model d’IA no disponible. Només s’apliquen les regles",
+  "models.provider.limited.body":
+    "El proveïdor limita les sol·licituds als models de {use} (429). Torna-ho a provar més tard. Les automatitzacions basades en regles continuen funcionant.",
+  "models.provider.limited.title": "Límit temporal de sol·licituds al model d’IA",
   "models.release.guardrail.breach.body":
     "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
   "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}",

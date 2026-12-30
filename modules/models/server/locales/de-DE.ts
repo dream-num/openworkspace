@@ -62,6 +62,9 @@ export default {
   "models.provider.degraded.body":
     "Die Modellanbieter für {use} sind derzeit nicht verfügbar. Die üblichen Regeln werden ohne KI-Modelle weiter ausgeführt.",
   "models.provider.degraded.title": "KI-Modell nicht verfügbar – nur Regeln aktiv",
+  "models.provider.limited.body":
+    "Der Anbieter begrenzt die Anfragen an die Modelle für {use} (429). Versuchen Sie es später erneut. Regelbasierte Abläufe werden weiterhin ausgeführt.",
+  "models.provider.limited.title": "Anfragen an das KI-Modell vorübergehend begrenzt",
   "models.release.guardrail.breach.body":
     "Ein Grenzwert für Prozesse oder Aufmerksamkeit wurde überschritten. Die Einführung in der Abteilung wurde in einem Schritt zurückgenommen. Details finden Sie im KI-Versionsverlauf.",
   "models.release.guardrail.breach.title": "P0: KI-Release {release} automatisch zurückgesetzt",

@@ -222,7 +222,12 @@ export interface CallsOptions {
     reason: string;
   }): Promise<void>;
   /** Rules-only degradation notifier when primary and all fallbacks fail (BP59 Part M.8). */
-  onProviderUnavailable?(context: ExecutionContext, useId: string, reason: string): Promise<void>;
+  onProviderUnavailable?(
+    context: ExecutionContext,
+    useId: string,
+    reason: string,
+    rateLimited?: boolean,
+  ): Promise<void>;
   /** Automatic AI disclosure stamping & auditing for generated images and audio (BP65 Requirement W). */
   onMediaGenerated?(input: {
     workspace: string;
@@ -255,6 +260,7 @@ type Attempted =
       outcome: UsageOutcome;
       detail: string;
       retryAfterMs?: number;
+      rateLimit?: ProviderFailure["rateLimit"];
       temporary?: boolean;
       disconnected?: boolean;
       invalidOutput?: boolean;
@@ -470,6 +476,15 @@ export function createCalls(options: CallsOptions): Calls {
   const queues = new Map<string, QueueDefinition>();
   /** The calls this server waits for, by the id their task carries. */
   const waiting = new Map<string, (signal: AbortSignal) => Promise<unknown>>();
+  // After a 429, let one request test recovery. Other callers wait outside the connection queue.
+  // Only completion is shared, never the request, answer or identity.
+  type Recovery = { checking?: Promise<void>; confirmed?: number };
+  const recoveries = new Map<string, Recovery>();
+
+  function restUntil(at: number, delay?: number) {
+    // A zero or missing Retry-After must not turn into an immediate retry loop.
+    return Math.min(8_640_000_000_000_000, at + Math.ceil(delay && delay > 0 ? delay : restMs));
+  }
 
   function queue(connection: ModelConnection) {
     const limits = {
@@ -1124,12 +1139,19 @@ export function createCalls(options: CallsOptions): Calls {
       if (failure.kind === "rate_limited") {
         const at = now();
         // Provider extensions may give fractional milliseconds; the stored deadline is an integer timestamp.
-        const until = Math.min(8_640_000_000_000_000, at + Math.max(0, Math.ceil(failure.retryAfterMs ?? restMs)));
+        const until = restUntil(at, failure.retryAfterMs);
         const after = until - at;
         await repository.rest(model, until);
-        const detail = `${failure.message} It asked to wait ${Math.ceil(after / 1000)} s.`;
+        const delay = failure.retryAfterMs && failure.retryAfterMs > 0 ? "It asked to wait" : "Default cooldown";
+        const detail = `${failure.message} ${delay} ${Math.ceil(after / 1000)} s.`;
         await finish("rate_limited", detail, failure.usage, true);
-        return { ok: false, outcome: "rate_limited", detail, retryAfterMs: after };
+        return {
+          ok: false,
+          outcome: "rate_limited",
+          detail,
+          rateLimit: failure.rateLimit ?? "unknown",
+          retryAfterMs: after,
+        };
       }
       if (failure.kind === "aborted") {
         const stopped = call.signal?.aborted;
@@ -1178,13 +1200,68 @@ export function createCalls(options: CallsOptions): Calls {
       }
     }
     const budget = waitMs[call.priority];
-    const until = await repository.resting(model);
+    let until = await repository.resting(model);
     // Left alone for longer than this use may wait: it goes on to its next model without asking.
-    if (until && until > started && (until - started > budget || call.transcribe?.file)) {
+    if (until && until > started && (until - started >= budget || call.transcribe?.file)) {
       const detail = `Not asked: the provider asked to be left alone until ${new Date(until).toISOString()}.`;
       await record(call, candidate, index, started, "rate_limited", detail);
       return { ok: false, outcome: "rate_limited", detail, retryAfterMs: until - started };
     }
+    if (!until || call.transcribe?.file) return enqueueAttempt(call, candidate, index, started, budget);
+    const key = JSON.stringify([connection.id, model.model]);
+    const recovery: Recovery = recoveries.get(key) ?? {};
+    while (recovery.checking) {
+      const deadline = AbortSignal.timeout(Math.max(0, started + budget - now()));
+      const signal = call.signal ? AbortSignal.any([call.signal, deadline]) : deadline;
+      let stop!: () => void;
+      const limit = new Promise<void>((done) => {
+        stop = done;
+        if (signal.aborted) done();
+        else signal.addEventListener("abort", stop, { once: true });
+      });
+      try {
+        await Promise.race([recovery.checking, limit]);
+      } finally {
+        signal.removeEventListener("abort", stop);
+      }
+      if (signal.aborted || now() - started >= budget) {
+        const outcome = call.signal?.aborted ? "cancelled" : "waited";
+        const detail = call.signal?.aborted
+          ? "The caller stopped the call."
+          : "Timed out waiting for the model to recover.";
+        await record(call, candidate, index, started, outcome, detail);
+        return { ok: false, outcome, detail };
+      }
+      until = await repository.resting(model);
+      const remaining = (until ?? 0) - now();
+      if (remaining > 0) {
+        const detail = "Not asked: the provider extended the rate limit.";
+        await record(call, candidate, index, started, "rate_limited", detail);
+        return { ok: false, outcome: "rate_limited", detail, retryAfterMs: remaining };
+      }
+    }
+    // The repository retains expired deadlines. Only a successful call confirms
+    // recovery. If a probe is cancelled or denied, one waiter takes its place.
+    if (!until || until <= (recovery.confirmed ?? 0)) return enqueueAttempt(call, candidate, index, started, budget);
+    const probe = enqueueAttempt(call, candidate, index, started, budget, until);
+    const finish = (answer?: Attempted) => {
+      if (answer?.ok) recovery.confirmed = until;
+      delete recovery.checking;
+    };
+    recovery.checking = probe.then(finish, () => finish());
+    recoveries.set(key, recovery);
+    return probe;
+  }
+
+  async function enqueueAttempt(
+    call: Call,
+    candidate: Candidate,
+    index: number,
+    started: number,
+    budget: number,
+    until?: number,
+  ): Promise<Attempted> {
+    const { connection, model } = candidate;
     queue(connection);
     const id = randomUUID();
     let settle!: (outcome: Attempted | Promise<Attempted>) => void;
@@ -1233,7 +1310,7 @@ export function createCalls(options: CallsOptions): Calls {
         return { ok: false, outcome: "waited", detail };
       }
       const late = new Promise<"late">((resolve) => {
-        const timer = setTimeout(() => resolve("late"), budget + Math.max(0, (until ?? 0) - started));
+        const timer = setTimeout(() => resolve("late"), Math.max(0, started + budget - now()));
         timer.unref?.();
         timers.push(timer);
       });
@@ -1378,6 +1455,8 @@ export function createCalls(options: CallsOptions): Calls {
     };
     let last = "";
     let retryAt: number | undefined;
+    let onlyRateLimited = true;
+    let lastLimit: ProviderFailure["rateLimit"];
     let budgetRefusal: WorkspaceError | undefined;
     let temporary = false;
     let onlyInvalidOutput = true;
@@ -1400,6 +1479,7 @@ export function createCalls(options: CallsOptions): Calls {
           ) {
             const confidence = extractConfidence(result as GenerateResult);
             if (confidence !== undefined && confidence < minConfidence) {
+              onlyRateLimited = false;
               last = `confidence ${confidence.toFixed(3)} below minConfidence ${minConfidence}`;
               break;
             }
@@ -1429,13 +1509,16 @@ export function createCalls(options: CallsOptions): Calls {
           break; // A cheaper permitted fallback can fit.
         }
         if (outcome.oversized && outcome.denied) {
+          onlyRateLimited = false;
           if (++oversized === list.length) throw outcome.denied;
           break;
         }
         if (outcome.denied) throw outcome.denied;
         onlyInvalidOutput &&= outcome.invalidOutput === true;
+        onlyRateLimited &&= outcome.outcome === "rate_limited";
         last = outcome.detail;
         lastProviderStatus = outcome.providerStatus;
+        lastLimit = outcome.rateLimit;
         if (current.delivered)
           throw new WorkspaceError(
             "unavailable",
@@ -1465,9 +1548,12 @@ export function createCalls(options: CallsOptions): Calls {
         const again =
           outcome.outcome === "rate_limited" &&
           outcome.retryAfterMs !== undefined &&
-          outcome.retryAfterMs <= waitMs[current.priority] &&
+          outcome.retryAfterMs < waitMs[current.priority] &&
           waited < 2;
-        if (!again) break;
+        if (!again) {
+          if (outcome.retryAfterMs !== undefined) retryAt = Math.min(retryAt ?? Infinity, now() + outcome.retryAfterMs);
+          break;
+        }
       }
     }
     // Models the policy kept the data from were not tried in their place: say so (AI-04).
@@ -1479,11 +1565,19 @@ export function createCalls(options: CallsOptions): Calls {
     if (onlyInvalidOutput)
       throw new WorkspaceError("invalid_input", "The available models returned values outside the requested schema.");
     // M.8: When primary and all fallbacks fail, record degradation and notify the person once.
-    await options.onProviderUnavailable?.(context, useId, message).catch(() => undefined);
-    if (retryAt !== undefined)
+    await options.onProviderUnavailable?.(context, useId, message, onlyRateLimited).catch(() => undefined);
+    if (retryAt !== undefined && (onlyRateLimited || current.transcribe?.file))
       throw new WorkspaceError("rate_limited", message, {
         retryable: true,
         retryAfter: Math.max(0, Math.ceil((retryAt - now()) / 1000)),
+        ...(onlyRateLimited && {
+          detail: {
+            state: "provider",
+            providerContacted: Boolean(current.dispatched),
+            reason: lastLimit ?? "cooldown",
+            ...(lastLimit && { providerStatus: 429 }),
+          },
+        }),
       });
     throw new WorkspaceError("unavailable", message, {
       ...(temporary ? { retryable: true } : {}),
@@ -1916,7 +2010,7 @@ export function createCalls(options: CallsOptions): Calls {
         held.release(failure.kind === "aborted" ? undefined : failure.message);
         if (failure.kind === "rate_limited") {
           const at = now();
-          const untilAt = Math.min(8_640_000_000_000_000, at + Math.max(0, Math.ceil(failure.retryAfterMs ?? restMs)));
+          const untilAt = restUntil(at, failure.retryAfterMs);
           await repository.rest(model, untilAt);
           last = `${failure.message} It asked to wait ${Math.ceil((untilAt - at) / 1000)} s.`;
           await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
