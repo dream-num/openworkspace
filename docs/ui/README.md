@@ -240,7 +240,7 @@ An invalid value never adds a row or moves an action. Keep instructions and limi
 
 On the web, pass `error` to `TextField`, `TextArea` or `Select`. Use `IntegerField` for bounded whole numbers. Keep the draft as text so that a blank is possible while editing. The explanation opens 6 px below the control with 8 px of clearance at the viewport edge. It can flip above the control. Prefer `errorSide="top"` where buttons follow the input immediately. In a native HTML dialog the popup stays inside the dialog's top layer without adding a grid row. A panel with a local palette, such as a meeting, can host the floating layer with `data-ow-field-layer`. The explanation takes no focus or pointer events. Escape dismisses it before the enclosing dialog. A 16 px error symbol accompanies the 13/18 px text. The desktop client uses `validated_input` for the same layout rule and the native tip on hover.
 
-Only disable actions that need the invalid field. A request failure affecting the whole form still belongs to the form. Do not attach it to an arbitrary input.
+On submission, focus the first field that needs correction. Use `revealError` for an asynchronous rejection that arrives after focus has moved to the action button. It shows the error without stealing focus. Only disable actions that need the invalid field. A request failure affecting the whole form still belongs to the form. Do not attach it to an arbitrary input.
 
 ### Control geometry across interface packs
 

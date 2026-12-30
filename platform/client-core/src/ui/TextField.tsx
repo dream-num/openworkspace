@@ -9,6 +9,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   label?: string;
   hint?: string;
   error?: string;
+  revealError?: boolean;
   /** Prefer the space above a compact field when actions sit directly below it. */
   errorSide?: "top" | "bottom";
   inputRef?: Ref<HTMLInputElement>;
@@ -19,6 +20,7 @@ export function TextField({
   label,
   hint,
   error,
+  revealError,
   errorSide,
   id,
   className = "",
@@ -41,7 +43,7 @@ export function TextField({
       aria-describedby={described}
     />
   );
-  const feedback = error && <FieldError fieldId={fieldId} message={error} side={errorSide} />;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} side={errorSide} reveal={revealError} />;
   if (!label && !hint)
     return (
       <>
@@ -50,7 +52,7 @@ export function TextField({
       </>
     );
   return (
-    <div className="ow-ui-field">
+    <div className="ow-ui-field" data-ow-field-layer="">
       {label && (
         <label className="ow-ui-field-label" htmlFor={fieldId}>
           {label}

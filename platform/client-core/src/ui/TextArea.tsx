@@ -6,6 +6,7 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   label?: string;
   hint?: string;
   error?: string;
+  revealError?: boolean;
   textareaRef?: Ref<HTMLTextAreaElement>;
 }
 
@@ -14,6 +15,7 @@ export function TextArea({
   label,
   hint,
   error,
+  revealError,
   id,
   className = "",
   textareaRef,
@@ -35,7 +37,7 @@ export function TextArea({
       aria-describedby={described}
     />
   );
-  const feedback = error && <FieldError fieldId={fieldId} message={error} />;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} reveal={revealError} />;
   if (!label && !hint)
     return (
       <>
@@ -44,7 +46,7 @@ export function TextArea({
       </>
     );
   return (
-    <div className="ow-ui-field">
+    <div className="ow-ui-field" data-ow-field-layer="">
       {label && (
         <label className="ow-ui-field-label" htmlFor={fieldId}>
           {label}

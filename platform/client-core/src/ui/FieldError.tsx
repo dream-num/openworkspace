@@ -9,10 +9,12 @@ export function FieldError({
   fieldId,
   message,
   side = "bottom",
+  reveal = false,
 }: {
   fieldId: string;
   message: string;
   side?: "top" | "bottom";
+  reveal?: boolean;
 }) {
   const description = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement>();
@@ -30,7 +32,8 @@ export function FieldError({
     };
     // Validation can first fail while the user is already typing.
     if (doc.activeElement === field) show();
-    else if (field.matches(":hover")) hover();
+    // An asynchronous rejection may arrive after the action button took focus.
+    else if (reveal || field.matches(":hover")) hover();
     field.addEventListener("focus", show);
     field.addEventListener("blur", hide);
     field.addEventListener("pointerenter", hover);
@@ -43,7 +46,7 @@ export function FieldError({
       field.removeEventListener("pointerleave", leave);
       doc.removeEventListener("focusin", leave);
     };
-  }, [fieldId]);
+  }, [fieldId, reveal]);
   useLayoutEffect(() => {
     if (!anchor) return;
     const dismiss = (event: KeyboardEvent) => {

@@ -12,6 +12,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   hint?: string;
   error?: string;
+  revealError?: boolean;
   options?: readonly SelectOption[];
   selectRef?: Ref<HTMLSelectElement>;
   children?: ReactNode;
@@ -57,6 +58,7 @@ export function Select({
   label,
   hint,
   error,
+  revealError,
   options,
   id,
   className = "",
@@ -88,7 +90,7 @@ export function Select({
         : children}
     </SelectControl>
   );
-  const feedback = error && <FieldError fieldId={fieldId} message={error} />;
+  const feedback = error && <FieldError fieldId={fieldId} message={error} reveal={revealError} />;
   if (!label && !hint)
     return (
       <>
@@ -97,7 +99,7 @@ export function Select({
       </>
     );
   return (
-    <div className="ow-ui-field">
+    <div className="ow-ui-field" data-ow-field-layer="">
       {label && (
         <label className="ow-ui-field-label" htmlFor={fieldId}>
           {label}
