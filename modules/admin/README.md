@@ -16,6 +16,8 @@ The AI & knowledge section puts organization defaults, employee assistants, proa
 
 Generated forms use a [shared dropdown](../../docs/ui/admin.md#finding-and-changing-settings-adm-01-adm-02) for services, flow modules, departments, groups, regions, file types and interface languages. Service and module checkboxes follow the app launcher groups. Administrators can review selections by name across languages without changing the saved identifiers.
 
+Admin forms that list members refresh their choices on `organization.directory.changed`. The access explanation, notices, data import, project creation policy and phone extensions keep the form draft while reading the updated member list.
+
 ## Owns
 
 - The Admin API and the default Admin interface

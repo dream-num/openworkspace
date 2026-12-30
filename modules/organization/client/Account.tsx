@@ -15,6 +15,7 @@ import { groupMembersVisibilities, joinPolicies } from "@open-workspace/core/org
 import type { GroupMembersVisibility, JoinPolicy, Member, Organization } from "@open-workspace/core/organization";
 import { useId, useState } from "react";
 import { capability, Failure, HeadsDialog, Heading, useAnswer, useDate, useReader, useRefusal } from "./shared";
+import { useInvitationExpiry } from "./useDirectoryRevision";
 
 /**
  * Account › Account settings: the organization's name, who may join it without being invited, and who sees a group's
@@ -29,6 +30,7 @@ export default function Account() {
   const refusal = useRefusal();
   const organization = useAnswer<Organization>("organization.organization.get");
   const seats = useAnswer<SeatOverview>("organization.seats.get");
+  useInvitationExpiry(seats.answer, seats.reload);
   const [name, setName] = useState("");
   const [policy, setPolicy] = useState<JoinPolicy>("invitation");
   const [groupMembers, setGroupMembers] = useState<GroupMembersVisibility>("organization");
@@ -51,20 +53,21 @@ export default function Account() {
     }
   }
   const [previousSeats, setPreviousSeats] = useState<typeof seats.answer>();
+  const matchesPolicy = (overview: SeatOverview) =>
+    (limited ? seatLimit : 0) === overview.limit &&
+    seatEnforcement === overview.enforcement &&
+    seatWarning === overview.warningPercent;
   if (seats.answer !== previousSeats) {
     setPreviousSeats(seats.answer);
-    if (seats.answer) {
+    // Live utilization changes must not discard an administrator's unsaved policy.
+    if (seats.answer && (!previousSeats || matchesPolicy(previousSeats))) {
       setLimited(seats.answer.limit > 0);
       setSeatLimit(seats.answer.limit || MAX_SEAT_LIMIT);
       setSeatEnforcement(seats.answer.enforcement);
       setSeatWarning(seats.answer.warningPercent);
     }
   }
-  const seatChanged =
-    seats.answer &&
-    ((limited ? seatLimit : 0) !== seats.answer.limit ||
-      seatEnforcement !== seats.answer.enforcement ||
-      seatWarning !== seats.answer.warningPercent);
+  const seatChanged = seats.answer && !matchesPolicy(seats.answer);
   const changed =
     organization.answer &&
     (name.trim() !== organization.answer.name ||

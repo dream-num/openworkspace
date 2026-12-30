@@ -9,10 +9,11 @@ import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import type { Department } from "@open-workspace/core/departments";
 import { administers } from "@open-workspace/core/organization";
-import type { Group, Member } from "@open-workspace/core/organization";
+import type { Group } from "@open-workspace/core/organization";
 import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
 import type { ProjectInitiationPolicy } from "@open-workspace/core/projects";
 import { useEffect, useState } from "react";
+import { useAdminMembers } from "./useAdminMembers";
 import "./decision-rights.css";
 
 type PolicyResponse = { policy: ProjectInitiationPolicy };
@@ -43,7 +44,8 @@ export default function AdminProjectPolicy({ roleAssignments }: AdminPageProps) 
 function ProjectPolicy() {
   const t = useT();
   const [policy, setPolicy] = useState<ProjectInitiationPolicy>();
-  const [audiences, setAudiences] = useState<Audience[]>([]);
+  const [groupAudiences, setGroupAudiences] = useState<Audience[]>([]);
+  const people = useAdminMembers();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -65,25 +67,16 @@ function ProjectPolicy() {
             { includeArchived: false },
             { signal },
           ),
-          callCapability<Member[]>("organization.member.list", {}, { signal }),
         ])
-          .then(([result, groups, { departments }, members]) => {
+          .then(([result, groups, { departments }]) => {
             if (signal.aborted) return;
-            setAudiences([
+            setGroupAudiences([
               { field: "groupIds", kind: "group", label: "admin.goalPolicy.groupsLabel", choices: groups },
               {
                 field: "departmentIds",
                 kind: "dept",
                 label: "admin.goalPolicy.departmentsLabel",
                 choices: departments.map((d) => ({ id: d.id, name: d.displayPath || d.name })),
-              },
-              {
-                field: "userIds",
-                kind: "user",
-                label: "admin.goalPolicy.usersLabel",
-                choices: members
-                  .filter((m) => m.state === "active" && m.role !== "guest")
-                  .map((m) => ({ id: m.userId, name: m.email ? `${m.name} (${m.email})` : m.name })),
               },
             ]);
             setPolicy(result.policy);
@@ -124,20 +117,39 @@ function ProjectPolicy() {
     }
   }
 
+  const audiences: Audience[] = [
+    ...groupAudiences,
+    {
+      field: "userIds",
+      kind: "user",
+      label: "admin.goalPolicy.usersLabel",
+      choices: (people.members ?? [])
+        .filter((m) => m.state === "active" && m.role !== "guest")
+        .map((m) => ({ id: m.userId, name: m.email ? `${m.name} (${m.email})` : m.name })),
+    },
+  ];
+  const failure = error || people.failure;
   return (
     <section className="dr-panel-card" data-testid="admin-goal-initiation-policy">
       <h2>{t("admin.goalPolicy.heading")}</h2>
       <p className="ad-hint">{t("admin.goalPolicy.lead")}</p>
-      {error && (
+      {failure && (
         <p className="ad-error" role="alert">
-          {error}{" "}
-          <button type="button" className="ad-button" onClick={() => setReload(reload + 1)}>
+          {failure}{" "}
+          <button
+            type="button"
+            className="ad-button"
+            onClick={() => {
+              if (error) setReload(reload + 1);
+              if (people.failure) people.reload();
+            }}
+          >
             {t("admin.reload")}
           </button>
         </p>
       )}
-      {!policy && !error && <LoadingBar label={t("admin.loading")} />}
-      {policy && (
+      {(!policy || !people.members) && !failure && <LoadingBar label={t("admin.loading")} />}
+      {policy && people.members && (
         <>
           <div className="dr-filters">
             {(["everyone", "scoped"] as const).map((mode) => (

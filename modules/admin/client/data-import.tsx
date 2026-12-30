@@ -1,10 +1,8 @@
-import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import ImportWizard from "@open-workspace/client-core/export-import";
-import type { ImportTargetMember } from "@open-workspace/client-core/export-import";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import type { Member } from "@open-workspace/core/organization";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useAdminMembers } from "./useAdminMembers";
 
 /*
  * Security › Data import (BP53): organization administrators run dry-run previews and queued imports
@@ -14,30 +12,14 @@ import { useEffect, useState } from "react";
 
 export default function DataImport() {
   const t = useT();
-  const [members, setMembers] = useState<ImportTargetMember[]>();
-
-  useEffect(() => {
-    let active = true;
-    capability<Member[]>("organization.member.list", {})
-      .then((list) => {
-        if (!active) return;
-        setMembers(
-          list
-            .filter((member) => member.state === "active" && member.role !== "guest")
-            .map((member) => ({
-              id: member.userId,
-              name: member.name,
-              ...(member.email ? { email: member.email } : {}),
-            })),
-        );
-      })
-      .catch(() => {
-        if (active) setMembers([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { members, failure } = useAdminMembers();
+  const targets = useMemo(
+    () =>
+      members
+        ?.filter((member) => member.state === "active" && member.role !== "guest")
+        .map(({ userId, name, email }) => ({ id: userId, name, ...(email ? { email } : {}) })),
+    [members],
+  );
 
   return (
     <>
@@ -48,7 +30,11 @@ export default function DataImport() {
           {t("admin.dataImport.viewAudit")}
         </a>
       </div>
-      {members ? <ImportWizard mode="admin" members={members} /> : <LoadingBar label={t("admin.loading")} />}
+      {targets || failure ? (
+        <ImportWizard mode="admin" members={targets ?? []} />
+      ) : (
+        <LoadingBar label={t("admin.loading")} />
+      )}
     </>
   );
 }

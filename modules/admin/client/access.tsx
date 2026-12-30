@@ -7,8 +7,9 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@open-workspace/core/operations";
 import { workspaceRoles } from "@open-workspace/core/organization";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
+import { useAdminMembers } from "./useAdminMembers";
 
 /*
  * Security › Why can or cannot (EN3; ENT-045): for a person and a file of the organization, whether they may open,
@@ -17,13 +18,6 @@ import type { FormEvent } from "react";
  * recorded and the reasons Drive's "Manage access" gives (docs/ui/admin.md, "Operations"); no Google page was measured
  * while it was built.
  */
-
-interface Member {
-  userId: string;
-  name: string;
-  email?: string;
-  state?: string;
-}
 
 const ACTIONS: ExplainedAction[] = ["open", "change", "download", "share"];
 
@@ -152,17 +146,12 @@ function Reason({ reason, answer }: { reason: AccessReason; answer: PersonAccess
 
 export default function WhyCanOrCannot() {
   const t = useT();
-  const [members, setMembers] = useState<Member[]>();
+  const { members, failure: directoryFailure } = useAdminMembers();
   const [user, setUser] = useState("");
   const [file, setFile] = useState("");
   const [answer, setAnswer] = useState<PersonAccessExplanation>();
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    capability<Member[]>("organization.member.list", {})
-      .then(setMembers)
-      .catch(() => setMembers([]));
-  }, []);
 
   async function explain(event: FormEvent) {
     event.preventDefault();
@@ -182,7 +171,7 @@ export default function WhyCanOrCannot() {
     <>
       <h1>{t("admin.access.title")}</h1>
       <p className="ad-lead">{t("admin.access.lead")}</p>
-      {!members && <LoadingBar label={t("admin.loading")} />}
+      {!members && !directoryFailure && <LoadingBar label={t("admin.loading")} />}
       <form className="ad-filters" aria-label={t("admin.access.ask")} onSubmit={(event) => void explain(event)}>
         <label className="ad-field">
           {t("admin.access.person")}
@@ -211,9 +200,9 @@ export default function WhyCanOrCannot() {
           {t("admin.access.explain")}
         </button>
       </form>
-      {failure && (
+      {(failure || directoryFailure) && (
         <p className="ad-error" role="alert">
-          {failure}
+          {failure || directoryFailure}
         </p>
       )}
       {answer && (

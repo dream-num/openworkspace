@@ -5,13 +5,13 @@ import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentP
 import { PeopleSelect, Avatar } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { ArrowUp, Building, ChevronDown, ChevronRight, Users as UsersIcon } from "@open-workspace/client-core/ui/icons";
-import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import type { Department, OrgChartPerson, OrgChartView } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
-import { useLayoutEffect, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { capability, Failure, Heading, useReader, useRefusal } from "./shared";
+import { useCallback, useId, useMemo, useState } from "react";
+import { Failure, Heading, useAnswer, useReader } from "./shared";
 
 /*
  * Directory › Org chart (BP51 Step C; DEP-024): interactive organizational chart displaying reporting lines
@@ -34,64 +34,22 @@ export default function OrgChart({ route }: AdminPageProps) {
   const t = useT();
   const idPrefix = useId();
   const reader = useReader();
-  const refusal = useRefusal();
-  const refusalRef = useRef(refusal);
-  useLayoutEffect(() => {
-    refusalRef.current = refusal;
-  }, [refusal]);
-
   const routeUserId = userFromRoute(route);
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [members, setMembers] = useState<Member[]>([]);
   const [departmentId, setDepartmentId] = useState<string>("");
   const [focusUserId, setFocusUserId] = useState<string | undefined>(routeUserId);
-  const [chart, setChart] = useState<OrgChartView>();
-  const [failure, setFailure] = useState("");
   const [reportsExpanded, setReportsExpanded] = useState(true);
 
   if (useInputsChanged(routeUserId)) {
     if (routeUserId) setFocusUserId(routeUserId);
   }
 
-  useEffect(() => {
-    let live = true;
-    void Promise.all([
-      capability<{ departments: Department[] }>(departmentCapabilities.list.id, {}),
-      capability<Member[]>("organization.member.list", {}).catch(() => [] as Member[]),
-    ])
-      .then(([deptRes, memberRes]) => {
-        if (!live) return;
-        setDepartments(deptRes.departments);
-        setMembers(memberRes.filter((member) => member.state === "active" && member.role !== "guest"));
-      })
-      .catch((error: unknown) => {
-        if (live) setFailure(refusalRef.current(error));
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const loadChart = useCallback(async () => {
-    try {
-      const input: { userId?: string; departmentId?: string } = {};
-      if (focusUserId) input.userId = focusUserId;
-      if (departmentId) input.departmentId = departmentId;
-      const view = await capability<OrgChartView>(departmentCapabilities.orgChart.id, input);
-      setChart(view);
-      setFailure("");
-    } catch (error) {
-      setFailure(refusalRef.current(error));
-    }
-  }, [focusUserId, departmentId]);
-
-  useEffect(
-    () =>
-      scheduleLoad(() => {
-        void loadChart();
-      }),
-    [loadChart],
-  );
+  const directory = useAnswer<{ departments: Department[] }>(departmentCapabilities.list.id);
+  const departments = useMemo(() => directory.answer?.departments ?? [], [directory.answer]);
+  const members = useAnswer<Member[]>("organization.member.list");
+  const { answer: chart, failure } = useAnswer<OrgChartView>(departmentCapabilities.orgChart.id, {
+    userId: focusUserId,
+    departmentId: departmentId || undefined,
+  });
 
   const selectPerson = useCallback((userId: string) => {
     setFocusUserId(userId);
@@ -102,17 +60,18 @@ export default function OrgChart({ route }: AdminPageProps) {
 
   const visibleDeptIds = useMemo(() => new Set(departments.map((dept) => dept.id)), [departments]);
   const sortedMembers = useMemo(() => {
+    const active = (members.answer ?? []).filter((member) => member.state === "active" && member.role !== "guest");
     const allowed =
       chart?.directoryRestricted && !reader.administers
-        ? members.filter(
+        ? active.filter(
             (member) =>
               member.userId === reader.id ||
               Boolean(member.primaryDepartmentId && visibleDeptIds.has(member.primaryDepartmentId)) ||
               Boolean(member.secondaryDepartmentIds?.some((id) => visibleDeptIds.has(id))),
           )
-        : members;
+        : active;
     return [...allowed].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-  }, [members, chart?.directoryRestricted, reader.administers, reader.id, visibleDeptIds]);
+  }, [members.answer, chart?.directoryRestricted, reader.administers, reader.id, visibleDeptIds]);
 
   const view = JSON.stringify([departmentId, focusUserId]);
   const roots = useAdminList(chart?.roots, view);
@@ -127,7 +86,7 @@ export default function OrgChart({ route }: AdminPageProps) {
           {t("organization.departments.title")}
         </a>
       </Heading>
-      <Failure text={failure} />
+      <Failure text={failure || directory.failure} />
 
       <div className="og-orgchart-controls">
         <label className="og-orgchart-filter" htmlFor={`${idPrefix}-dept`}>

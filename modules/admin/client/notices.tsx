@@ -14,6 +14,7 @@ import type { FormEvent } from "react";
 import { ImpactDialog } from "./ImpactDialog";
 import { useNoticeDraft } from "./NoticeDraft";
 import type { Review } from "./NoticeDraft";
+import { useAdminMembers } from "./useAdminMembers";
 import "./mail.css";
 
 /*
@@ -24,13 +25,6 @@ import "./mail.css";
  * directory's.
  */
 
-interface Member {
-  userId: string;
-  name: string;
-  email?: string;
-  role: string;
-  state: string;
-}
 interface Group {
   id: string;
   name: string;
@@ -51,7 +45,8 @@ function matchesSubmission(notice: NoticeView, review: Review) {
 export default function Notices() {
   const t = useT();
   const locale = useLocale();
-  const [members, setMembers] = useState<Member[]>([]);
+  const directory = useAdminMembers();
+  const members = directory.members?.filter((member) => member.state === "active") ?? [];
   const [groups, setGroups] = useState<Group[]>([]);
   const [notices, setNotices] = useState<NoticeView[]>();
   const workspace = useSession()?.principal?.workspace;
@@ -92,10 +87,6 @@ export default function Notices() {
   );
   useEffect(() => {
     void load();
-    void capability<Member[]>("organization.member.list").then(
-      (found) => setMembers(found.filter((member) => member.state === "active")),
-      () => undefined,
-    );
     void capability<Group[]>("organization.group.list").then(setGroups, () => undefined);
   }, [load]);
   // A notice still being sent is looked at again until it is.
@@ -142,9 +133,7 @@ export default function Notices() {
       if (current.kind === "group" && name) {
         setGroups((list) => list.map((group) => (group.id === current.id ? { ...group, name } : group)));
       }
-      if (current.kind === "person" && name) {
-        setMembers((list) => list.map((person) => (person.userId === current.id ? { ...person, name } : person)));
-      }
+      if (current.kind === "person" && name && name !== draftRecipient) directory.reload();
       setReview({ draft, ...snapshot });
     } catch (error) {
       setFailure(errorText(error));
