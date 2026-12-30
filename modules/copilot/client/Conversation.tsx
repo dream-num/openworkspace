@@ -831,6 +831,16 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   );
 }
 
+function Thinking() {
+  const t = useT();
+  return (
+    <output className="cp-thinking">
+      <ProgressActivity size={18} className="cp-spin" />
+      {t("copilot.thinking")}
+    </output>
+  );
+}
+
 function TurnView({
   turn,
   target,
@@ -1200,12 +1210,6 @@ function TurnView({
             ))}
           </div>
         )}
-        {working && !turn.parts.length && (
-          <output className="cp-thinking">
-            <ProgressActivity size={18} className="cp-spin" />
-            {t("copilot.thinking")}
-          </output>
-        )}
         {preview && (
           <Card className="cp-notice-card cp-review">
             <p className="cp-notice-title">
@@ -1239,6 +1243,7 @@ function TurnView({
       )}
       <UsedSkills run={run} />
       <SourceCitations citations={run.sourceCitations} sources={sourceLabels} answer={run.answer} />
+      {run.state === "running" && <Thinking />}
       {!working && !dismissed && run.answer.trim() && (
         <>
           <div className="cp-turn-actions">
@@ -3089,10 +3094,7 @@ export function Conversation({
           <article className="cp-turn" aria-busy="true">
             <TurnAttachments attachments={conversation.pending.attachments} />
             <p className="cp-prompt">{conversation.pending.prompt}</p>
-            <output className="cp-thinking">
-              <ProgressActivity size={18} className="cp-spin" />
-              {t("copilot.thinking")}
-            </output>
+            <Thinking />
           </article>
         )}
         {conversation.turns.length > 0 &&

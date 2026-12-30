@@ -92,7 +92,7 @@ impl Talk {
             .children(said)
             .children(target)
             .children(self.times(at, cx))
-            .child(self.worked(at, &turn, window, cx));
+            .children(self.worked(at, &turn, window, cx));
         if let Some(flow) = run.flow_draft.clone() {
             let link = Route::of(["flows", "f", &flow]);
             let words = cx.text("copilot.flow.previewDraft");
@@ -112,6 +112,9 @@ impl Talk {
             body = body.child(note(cx.text_with("copilot.skills.used", &given), cx));
         }
         body = body.children(self.cited(at, cx));
+        if run.state == "running" {
+            body = body.child(thinking(cx));
+        }
         let proposal = self.proposals.get(&run.id);
         let dropped = proposal.is_some_and(|one| one.is_dropped());
         if !working && !dropped && !run.answer.trim().is_empty() {
@@ -164,14 +167,14 @@ impl Talk {
             .into_any_element()
     }
 
-    /// What the assistant did and wrote, in order, and the files it made. It keeps its place where that is nothing.
+    /// What the assistant did and wrote, in order, and the files it made.
     fn worked(
         &mut self,
         at: usize,
         turn: &Turn,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> gpui::Div {
+    ) -> Option<gpui::Div> {
         let run = &turn.run;
         let mut parts: Vec<AnyElement> = vec![];
         if let Some(card) = run.admin_review.clone() {
@@ -209,10 +212,11 @@ impl Talk {
         if !outputs.is_empty() {
             parts.extend(self.made(at, turn, &outputs, cx));
         }
-        if !turn.ended() && turn.parts.is_empty() {
-            parts.push(thinking(cx));
+        // Before the first step, the progress line alone takes the space below the prompt.
+        if run.state == "running" && parts.is_empty() {
+            return None;
         }
-        column().gap(px(8.)).children(parts)
+        Some(column().gap(px(8.)).children(parts))
     }
 
     /// The files a run made. Where it broke off after that, they are what there is.
@@ -535,7 +539,7 @@ impl Talk {
     }
 }
 
-/// That the assistant has begun, before anything of it is there.
+/// The run can still be working after its last tool call has finished.
 fn thinking(cx: &gpui::App) -> AnyElement {
     row()
         .relative()

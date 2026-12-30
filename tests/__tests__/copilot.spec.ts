@@ -1872,6 +1872,7 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(ask).toContainText("modelsfixture.text.summarize");
   await expect(ask).toContainText("This sends information outside the workspace.");
   await expect(step(page, "modelsfixture.text.summarize")).toContainText("Waiting for you");
+  await expect(side.locator(".cp-thinking")).toHaveCount(0);
 
   // Reopening a running conversation must restore the question even if its event stream was already open.
   await side.getByRole("button", { name: "New conversation" }).click();
@@ -1902,8 +1903,10 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await composer(page).fill("Tell me a long story.");
   await composer(page).press("Enter");
   await expect(panel(page).locator(".cp-turn").last().locator(".cp-text")).toContainText("Once");
+  await expect(side.locator(".cp-thinking")).toBeInViewport();
   await panel(page).getByRole("button", { name: "Stop" }).click();
   await expect(panel(page).locator(".cp-turn").last()).toHaveAttribute("data-state", "cancelled");
+  await expect(side.locator(".cp-thinking")).toHaveCount(0);
   await expect(panel(page).locator(".cp-turn").last()).toContainText("Stopped.");
 });
 
