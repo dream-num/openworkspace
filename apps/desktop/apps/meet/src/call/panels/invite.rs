@@ -77,7 +77,14 @@ impl Invite {
         if let Some(outside) = &self.outside {
             outside.update(cx, |outside, cx| outside.take(&meeting, cx));
         } else {
-            self.outside = Some(cx.new(|cx| External::new(&meeting, window, cx)));
+            let outside = cx.new(|cx| External::new(&meeting, window, cx));
+            // The next roster or clock tick must not restore the pre-invitation guest list.
+            cx.subscribe(&outside, |this, _, meeting, cx| {
+                this.room
+                    .update(cx, |room, cx| room.set_meeting(meeting.clone(), cx));
+            })
+            .detach();
+            self.outside = Some(outside);
         }
         cx.notify();
     }

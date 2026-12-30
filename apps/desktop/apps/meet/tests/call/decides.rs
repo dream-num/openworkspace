@@ -37,7 +37,8 @@ fn decides(look: &str, language: Language) {
     tour.write("gardener@example.com");
     tour.click("invite-external");
     tour.wait("revoke gardener@example.com");
-    tour.pass(Duration::from_millis(400));
+    // The invitation must survive a timer tick and subsequent roster notifications.
+    tour.pass(Duration::from_millis(1200));
     tour.shot("invited");
     tour.click("revoke gardener@example.com");
     tour.pass(Duration::from_millis(400));
@@ -45,6 +46,8 @@ fn decides(look: &str, language: Language) {
         tour.click("confirm");
     }
     tour.wait_gone("revoke gardener@example.com");
+    tour.pass(Duration::from_millis(1200));
+    assert!(!tour.sees("revoke gardener@example.com"));
 
     // Everything is asked of the server, and what it then has is what counts.
     let reads = |tour: &mut Tour, what: &str, capability: &'static str, input: Value, to: Value| {
