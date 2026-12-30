@@ -90,6 +90,40 @@ fn makes_a_template_quickly() {
 
 #[test]
 #[ignore = "needs a workspace that runs"]
+fn validates_timeout_without_moving_the_form() {
+    for (look, language) in LOOKS {
+        let Some(mut tour) = begin("approvals-timeout", look, language) else {
+            return;
+        };
+        tour.click("templates");
+        opens(&mut tour, "new-template");
+        tour.click("new-template");
+        opens(&mut tour, DESIGN);
+        tour.click("at /name");
+        tour.write(&of_now("Tour timing"));
+        tour.click("setup");
+        opens(&mut tour, "part specialCases");
+        tour.click("part specialCases");
+        settle(&mut tour);
+        let timeout = "at /specialCases/timeouts/escalateAfterHours";
+        tour.click(timeout);
+        let action = "at /specialCases/timeouts/action";
+        let before = tour.wait(action);
+        tour.keys("secondary-a backspace");
+        settle(&mut tour);
+        assert_eq!(tour.wait(action), before);
+        tour.click("publish");
+        settle(&mut tour);
+        assert!(!tour.sees("review"));
+        tour.click(timeout);
+        tour.write("72");
+        tour.click("publish");
+        opens(&mut tour, "review");
+    }
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
 fn designs_a_template() {
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("approvals-designer", look, language) else {

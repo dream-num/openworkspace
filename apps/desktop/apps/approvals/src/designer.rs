@@ -423,7 +423,17 @@ impl Designer {
         cx.notify();
     }
 
+    pub fn valid_timing(&self) -> bool {
+        let hours = &self.design["specialCases"]["timeouts"];
+        let reminder = hours["remindAfterHours"].as_i64();
+        let escalation = hours["escalateAfterHours"].as_i64();
+        matches!((reminder, escalation), (Some(first), Some(last)) if first > 0 && last > first)
+    }
+
     pub fn save(&mut self, publish: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.valid_timing() {
+            return;
+        }
         let trimmed = |name: &str| text(&self.design, &format!("/{name}")).trim().to_owned();
         let some = |name: &str| Some(trimmed(name)).filter(|text| !text.is_empty());
         let mut input = self.design.clone();

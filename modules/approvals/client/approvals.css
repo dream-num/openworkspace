@@ -286,6 +286,15 @@
   width: 100%;
   min-width: 0;
 }
+.ap-timeouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  gap: var(--ow-control-gap-field);
+  align-items: end;
+}
+.ap-timeouts .ap-field input[type="number"][aria-invalid="true"] {
+  border-color: var(--ow-color-error);
+}
 .ap-field textarea {
   height: auto;
   padding: 8px 10px;

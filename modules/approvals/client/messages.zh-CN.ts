@@ -66,7 +66,7 @@ export default {
   "approvals.author.toManager": "转交上级",
   "approvals.author.toAdmins": "转交模板管理员",
   "approvals.author.expire": "结束申请并标为已过期",
-  "approvals.author.timing": "超时处理时间必须晚于提醒时间。",
+  "approvals.author.timing": "请输入大于 0 的整数小时，超时处理时间须晚于提醒时间。",
   "approvals.author.openRoute": "进入高级编排修改步骤",
   "approvals.author.insights": "所选时间段的流程建议",
   "approvals.author.backlog": "「{step}」有 {count, number} 项逾期，建议检查审批人是否在岗以及提醒时间。",
