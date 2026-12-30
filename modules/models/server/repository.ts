@@ -96,6 +96,9 @@ export interface ConnectionLimits {
 /** The outcome of the last test of a connection, or of a call that found it out of order. */
 export interface ConnectionHealth {
   at: number;
+  /** Last successful model list retrieval, retained across later failed attempts. */
+  refreshedAt?: number;
+  status?: number;
   ok: boolean;
   message?: string;
   models?: number;

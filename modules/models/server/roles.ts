@@ -591,7 +591,11 @@ export function createRoles(options: RolesOptions): RolesService {
     const connection = connections[0];
     const allowed = await allowedModelsFor(workspace);
     const entries = [...snap.models.values()].filter(
-      (entry) => entry.connection === connection.id && entry.enabled && (!allowed || allowed.includes(refKey(entry))),
+      (entry) =>
+        entry.connection === connection.id &&
+        entry.enabled &&
+        !entry.presetOnly &&
+        (!allowed || allowed.includes(refKey(entry))),
     );
     const { main, fast, speech } = proposalOf(entries, connection.preset);
     if (!main) return {};

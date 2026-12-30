@@ -23,6 +23,23 @@ export const qwenConversation =
 export const qwenInterpretation = /^qwen3\.8-livetranslate-flash-realtime(?:-\d{4}-\d{2}-\d{2})?$/;
 export const scribeRealtime = "elevenlabs/scribe-v2-realtime";
 
+/** The compatible HTTP lists can omit endpoints served over a separate transport. */
+export function presetModels(presetId: string): FoundModel[] {
+  const preset = presetOf(presetId);
+  const models: FoundModel[] = [...(preset?.speechModels ?? []), ...(preset?.ttsModels ?? [])].map(({ id }) => ({
+    id,
+  }));
+  if (presetId === "qwen")
+    models.push({ id: "qwen3.8-omni-flash-realtime" }, { id: "qwen3.8-livetranslate-flash-realtime" });
+  if (presetId === "openrouter")
+    models.push({
+      id: scribeRealtime,
+      name: "Scribe v2 Realtime (preview, live only)",
+      capabilities: ["transcription", "streaming-transcription"],
+    });
+  return models;
+}
+
 const capable: ModelCapability[] = ["chat", "tools", "structured-output", "images-in"];
 const families: [RegExp, ModelCapability[]][] = [
   [/embed|^bge[-_]/i, ["embedding"]],
@@ -99,7 +116,10 @@ export function entryOf(connection: string, found: FoundModel, known?: ModelEntr
         !qwenInterpretation.test(found.id)),
   };
   const contextLength = found.contextLength ?? known?.contextLength;
-  if (contextLength) entry.contextLength = contextLength;
+  if (contextLength) {
+    entry.contextLength = contextLength;
+    if (found.contextLength || known?.providerContext) entry.providerContext = true;
+  }
   if (known?.price) entry.price = known.price;
   return entry;
 }
