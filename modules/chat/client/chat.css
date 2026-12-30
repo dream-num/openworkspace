@@ -7497,16 +7497,13 @@ h2.ch-section-title {
   font-weight: var(--ow-font-weight-medium);
 }
 .ch-queue-status {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: var(--ow-font-size-11);
   line-height: var(--ow-font-line-16);
   color: var(--ow-color-on-surface-variant);
 }
 .ch-queue-status.failed {
-  white-space: normal;
-  overflow-wrap: anywhere;
   color: var(--ow-color-error);
 }
 .ch-queue-actions {

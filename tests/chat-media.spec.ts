@@ -284,17 +284,22 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     const bytes = await createPngBytes(ada);
     try {
       await setAccountLanguage(ada, "zh-CN");
-      await ada.setViewportSize({ width: 390, height: 844 });
+      await ada.setViewportSize({ width: 320, height: 600 });
       await visit(ada, `#/chat/c/${room.id}`);
       const box = ada.getByRole("textbox", { name: "消息", exact: true });
       const queue = ada.locator(".ch-queue-item");
       for (const count of [1, 2]) {
+        if (count === 2) await ada.setViewportSize({ width: 390, height: 844 });
         for (let index = 0; index < count; index++) await pasteImage(box, bytes);
         await expect(queue).toHaveCount(count);
         await expect(queue.filter({ hasText: "发送后 2 人可查看" })).toHaveCount(count);
         await expect(queue.first().getByRole("button", { name: /^查看图片 / })).toHaveAccessibleDescription(
           /发送后 2 人可查看/,
         );
+        // The accessible description can be complete even when the visible audience is clipped.
+        for (const status of await queue.locator(".ch-queue-status.ready").all()) {
+          expect(await status.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        }
         if (count === 2) await box.fill("Details");
         await expectNoHorizontalOverflow(ada, "picture access on send");
         await ada.screenshot({ path: test.info().outputPath(`picture-access-${count}.png`), animations: "disabled" });
