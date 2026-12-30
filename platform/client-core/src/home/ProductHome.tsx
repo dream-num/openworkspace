@@ -19,6 +19,7 @@ import { byName, nameFilter } from "../names";
 import { arrangeNavigation, NAVIGATION_SEPARATOR } from "../navigation";
 import type { NavigationEntry } from "../navigation";
 import { AppPanels } from "../panels";
+import { useSharing } from "../sharing";
 import { appPath, AppsLauncher, errorText, FileDialog, filePath, Popover, ProductIcon } from "../shell";
 import { createFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "../storage";
 import { composing, UserText } from "../text";
@@ -89,6 +90,7 @@ interface DrawerEntry extends NavigationEntry {
  */
 export default function ProductHome({ app, files }: AppPageProps) {
   const t = useT();
+  const sharing = useSharing(files);
   const locale = useLocale();
   const made = app.kinds?.[0];
   if (!made) throw new Error(`${app.name} makes no files, so it needs a page of its own.`);
@@ -264,6 +266,12 @@ export default function ProductHome({ app, files }: AppPageProps) {
           <Type size={20} />
           {t("workspace.rename")}
         </button>
+        {sharing.sendActions(file).map((action) => (
+          <button key={action.id} type="button" disabled={action.disabled} onClick={action.run}>
+            {action.icon}
+            {action.label}
+          </button>
+        ))}
         <button
           type="button"
           onClick={() => void perform(() => updateFile(file.id, { trashedAt: Date.now() }), "workspace.movedToTrash")}
@@ -736,6 +744,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
         overlays={
           <>
             {importer.view}
+            {sharing.overlay}
             {notice && (
               <output className="toast">
                 <Check size={18} />

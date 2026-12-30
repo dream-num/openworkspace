@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "Bagian yang dilindungi",
   "office.menu.file.rename": "Ganti nama",
   "office.menu.file.share": "Bagikan",
+  "office.menu.file.share.chat": "Kirim ke obrolan",
   "office.menu.file.share.link": "Salin link",
   "office.menu.file.share.people": "Bagikan kepada orang lain",
   "office.menu.file.trash": "Pindahkan ke sampah",

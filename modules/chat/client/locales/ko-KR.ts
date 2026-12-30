@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "업로드가 중단되었거나 만료되었습니다. 파일을 삭제한 후 다시 추가하세요.",
   "chat.upload.save": "드라이브에 {name} 저장",
   "chat.upload.private": "{size} · 나만 볼 수 있음",
+  "chat.upload.viewOnSend": "전송 후 {count, number}명이 볼 수 있음 · {size}",
   "chat.upload.restored": "{size} · 저장 후 미리보기",
   "chat.upload.tooMany": "메시지당 파일을 최대 {max}개까지 첨부할 수 있습니다. 추가된 파일이 없습니다.",
   "chat.secretary.pick": "내 비서 · 여기 있는 모든 사용자가 요청을 볼 수 있습니다",

@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "بخش‌های محافظت‌شده",
   "office.menu.file.rename": "تغییر نام",
   "office.menu.file.share": "هم‌رسانی",
+  "office.menu.file.share.chat": "ارسال به گپ",
   "office.menu.file.share.link": "کپی پیوند",
   "office.menu.file.share.people": "هم‌رسانی با دیگران",
   "office.menu.file.trash": "انتقال به حذف‌شده‌ها",

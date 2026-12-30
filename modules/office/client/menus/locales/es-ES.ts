@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "Partes protegidas",
   "office.menu.file.rename": "Cambiar nombre",
   "office.menu.file.share": "Compartir",
+  "office.menu.file.share.chat": "Enviar al chat",
   "office.menu.file.share.link": "Copiar enlace",
   "office.menu.file.share.people": "Compartir con otras personas",
   "office.menu.file.trash": "Mover a la papelera",

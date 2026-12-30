@@ -126,6 +126,8 @@ import { formatShortcut, formatting as formatKeys } from "./shortcuts";
 import {
   canSendAttachments,
   createUploadRunner,
+  fileAccessAction,
+  freshPicturesOnly,
   MAX_ATTACHMENTS,
   MAX_CONCURRENT_UPLOADS,
   readyAttachmentIds,
@@ -1008,7 +1010,7 @@ export function Composer({
     if (staged) void uploads?.discard(staged).catch(() => undefined);
   }
   async function saveAttachment(entry: QueuedAttachment) {
-    if (!entry.staged) return;
+    if (!entry.staged) return entry;
     try {
       if (!uploads) throw new Error(t("chat.attachment.unavailable"));
       const drive = await uploads.finish(entry.staged);
@@ -1019,13 +1021,17 @@ export function Composer({
         throw new Error(t("chat.upload.interrupted"));
       }
       if (drive.id !== entry.id) throw new Error(t("chat.attachment.unavailable"));
-      setAttached((current) =>
-        current.map((item) =>
-          item.key === entry.key
-            ? { ...item, staged: undefined, drive, name: drive.name, file: undefined, state: "ready", error: undefined }
-            : item,
-        ),
-      );
+      const saved: QueuedAttachment = {
+        ...entry,
+        staged: undefined,
+        drive,
+        name: drive.name,
+        file: undefined,
+        state: "ready",
+        error: undefined,
+      };
+      setAttached((current) => current.map((item) => (item.key === entry.key ? saved : item)));
+      return saved;
     } catch (failure) {
       setAttached((current) =>
         current.map((item) =>
@@ -1092,9 +1098,9 @@ export function Composer({
       setError(t("chat.capture.loadFailed"));
     }
   }
-  async function needsFileAccess(files: string[]) {
+  async function fileAccess(files: string[], viewers?: number) {
     const check = await chatApi.checkFiles(conversation.id, files);
-    return check.external || check.files.some((entry) => entry.cannotOpen.length);
+    return fileAccessAction(check, files, viewers);
   }
 
   const [standaloneChecking, setStandaloneChecking] = useState<Draft>();
@@ -1122,9 +1128,9 @@ export function Composer({
     };
     // Who cannot open it, and whether people from outside are here, is asked as for any file (CHAT-041); the composer's
     // own text and attachments stay as they were.
-    const needsAccess = await needsFileAccess([made.id]);
+    const access = await fileAccess([made.id]);
     setVideoMessage(undefined);
-    if (needsAccess) {
+    if (access === "ask") {
       setStandaloneChecking(draft);
       return;
     }
@@ -1134,7 +1140,7 @@ export function Composer({
   async function sendDriveFiles(files: WorkspaceFile[]) {
     const ids = files.map((file) => file.id);
     const draft: Draft = { text: "", files: ids };
-    if (await needsFileAccess(ids)) {
+    if ((await fileAccess(ids)) === "ask") {
       setStandaloneChecking(draft);
     } else {
       await onSend(draft);
@@ -1304,7 +1310,7 @@ export function Composer({
       setError(t("chat.tooLong"));
       return;
     }
-    const keys = canAttachFiles ? enqueueFiles(files) : [];
+    const keys = canAttachFiles ? enqueueFiles(files, "clipboard") : [];
     if (files.length && !canAttachFiles) setError(shareFilesReason ?? t("chat.attachment.unavailable"));
     else if (missing) setError(t("chat.paste.missing"));
     else setError("");
@@ -1353,7 +1359,7 @@ export function Composer({
     }
     if (mode === "undo") setPaste(undefined);
     else {
-      const keys = mode === "picture" && paste.rendition ? enqueueFiles([paste.rendition]) : [];
+      const keys = mode === "picture" && paste.rendition ? enqueueFiles([paste.rendition], "clipboard") : [];
       setPaste({ ...paste, after, keys, rendition: undefined });
     }
     write(after);
@@ -1456,6 +1462,13 @@ export function Composer({
     };
   }
   const uploadsSettled = canSendAttachments(attached);
+  const pictureViewers =
+    !conversation.external &&
+    conversation.memberCount > 1 &&
+    freshPicturesOnly(attached) &&
+    !activeLinks.some((link) => isDriveFileCardType(link.ref.type))
+      ? conversation.memberCount - 1
+      : undefined;
   const empty = !text.trim() && (!attached.length || editing) && !meeting;
 
   const voice = !isEphemeral && !editing && postPermission.allowed;
@@ -1506,14 +1519,20 @@ export function Composer({
         ...(draft.links ?? []).filter((link) => isDriveFileCardType(link.ref.type)).map((link) => link.ref.id),
       ]),
     ];
+    const sentAttachments = [...attached];
     if (!checked && filesToCheck.length) {
       setBusy(true);
       try {
-        for (const entry of attached) if (entry.staged) await saveAttachment(entry);
-        if (await needsFileAccess(filesToCheck)) {
+        // A refused send must restore the saved files, never the spent upload sessions or their sharing offer.
+        for (const [index, entry] of attached.entries()) {
+          if (entry.staged) sentAttachments[index] = await saveAttachment(entry);
+        }
+        const access = await fileAccess(filesToCheck, pictureViewers);
+        if (access === "ask") {
           setChecking({ files: filesToCheck, draft, writing: sentText });
           return;
         }
+        if (access === "share") draft = { ...draft, pictureViewers };
       } catch (failure) {
         setError(errorText(failure));
         return;
@@ -1555,8 +1574,8 @@ export function Composer({
     } catch (failure) {
       if (failure instanceof CapabilityRefusal) {
         setAttached((current) => [
-          ...attached,
-          ...current.filter((item) => !attached.some((sent) => sent.key === item.key)),
+          ...sentAttachments,
+          ...current.filter((item) => !sentAttachments.some((sent) => sent.key === item.key)),
         ]);
         // Refused for a reason the sender can act on: the text comes back to the field.
         setComposing((current) => {
@@ -1812,7 +1831,11 @@ export function Composer({
                   data-upload-state={entry.state}
                   data-file-name={entry.name}
                 >
-                  <AttachmentButton entry={entry} onEdit={(picture) => void editPicture(entry, picture)} />
+                  <AttachmentButton
+                    entry={entry}
+                    viewers={pictureViewers}
+                    onEdit={(picture) => void editPicture(entry, picture)}
+                  />
                   {entry.state === "failed" && (entry.file || entry.staged) && (
                     <button
                       type="button"

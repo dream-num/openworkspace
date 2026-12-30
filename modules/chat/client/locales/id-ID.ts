@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "Upload terputus atau waktu habis. Hapus file lalu tambahkan lagi.",
   "chat.upload.save": "Simpan {name} ke Drive",
   "chat.upload.private": "{size} · Hanya Anda",
+  "chat.upload.viewOnSend": "Dapat dilihat {count, number} orang setelah dikirim · {size}",
   "chat.upload.restored": "{size} · Simpan untuk melihat pratinjau",
   "chat.upload.tooMany": "Batas file per pesan: {max}. Tidak ada file yang ditambahkan.",
   "chat.secretary.pick": "Sekretaris saya · Semua orang di sini melihat permintaan",

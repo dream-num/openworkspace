@@ -3,14 +3,14 @@ import { FileAccessDialog, needsAccessDialog } from "@open-workspace/client-core
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
-import { can } from "@open-workspace/client-core/model";
+import { canAttachCopy } from "@open-workspace/client-core/model";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { searchAddressBook } from "@open-workspace/client-core/people/directory";
 import { PeopleList } from "@open-workspace/client-core/people/PeoplePicker";
 import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, ShareDialog } from "@open-workspace/client-core/shell";
-import { fileAsNow, listFiles, readUpload } from "@open-workspace/client-core/storage";
+import { fileAsNow, listFiles } from "@open-workspace/client-core/storage";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
@@ -52,7 +52,6 @@ import {
   isSelfHostedProvider,
   isTestAddress,
   MAIL_ADDRESS,
-  MAIL_ATTACHMENTS_LIMIT,
   renderMailMergeTemplate,
 } from "@open-workspace/mail-contracts";
 import type {
@@ -84,6 +83,7 @@ import {
   sanitizeComposerHtml,
   TEXT_COLORS,
 } from "./rich-text";
+import { attachmentLimit, attachmentOf, driveAttachment } from "./sharedMail";
 import { WritingHelp } from "./WritingHelp";
 import type { WritingAction } from "./WritingHelp";
 
@@ -136,19 +136,8 @@ export interface ComposerHandle {
   openWriting(action: WritingAction): void;
 }
 
-const canAttachCopy = (file: WorkspaceFile) => file.kind === "upload" && !file.protected && can(file, "canDownload");
-
 export function driveCard(file: WorkspaceFile): DraftCard {
   return { file: file.id, name: file.name, kind: file.kind, mediaType: file.mediaType, canAttach: canAttachCopy(file) };
-}
-
-async function attachmentOf(name: string, blob: Blob, mediaType?: string) {
-  return {
-    name,
-    type: blob.type || mediaType || "application/octet-stream",
-    size: blob.size,
-    content: await base64Of(blob),
-  };
 }
 
 function DriveChip({
@@ -478,7 +467,7 @@ export function Composer({
   ]);
   const [mergePreview, setMergePreview] = useState(0);
   const [csvText, setCsvText] = useState("");
-  const effectiveLimit = outboundLimit && outboundLimit > 0 ? outboundLimit : MAIL_ATTACHMENTS_LIMIT;
+  const effectiveLimit = attachmentLimit(outboundLimit);
   const cards = draft.cards ?? [];
   const everyone = mergeMode
     ? mergeRows.map((row) => row.address.trim()).filter(Boolean)
@@ -913,20 +902,11 @@ export function Composer({
     if (copying || sending || finishing.current || done.current) return;
     setCopying(card.file);
     setProblem("");
-    const failed = () => setProblem(t("mail.compose.copyFailed", { name: card.name }));
     try {
-      // Recheck the current file before reading bytes. The download itself enforces Drive access.
-      const file = await fileAsNow(card.file);
-      if (!file || !canAttachCopy(file)) return failed();
-      if (file.size !== undefined && attachmentBytes(latest.current.attachments) + file.size > effectiveLimit)
-        return tooLarge();
-      const blob = await readUpload(file.id);
-      if (!blob) return failed();
-      if (attachmentBytes(latest.current.attachments) + blob.size > effectiveLimit) return tooLarge();
-      const attachment = await attachmentOf(file.name, blob, file.mediaType);
+      const attachment = await driveAttachment(card, effectiveLimit, attachmentBytes(latest.current.attachments));
       addAttachments([attachment], card);
-    } catch {
-      failed();
+    } catch (failure) {
+      setProblem(errorText(failure));
     } finally {
       setCopying(undefined);
     }

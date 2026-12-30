@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "Geschützte Teile",
   "office.menu.file.rename": "Umbenennen",
   "office.menu.file.share": "Freigeben",
+  "office.menu.file.share.chat": "An Chat senden",
   "office.menu.file.share.link": "Link kopieren",
   "office.menu.file.share.people": "Für andere freigeben",
   "office.menu.file.trash": "In den Papierkorb verschieben",

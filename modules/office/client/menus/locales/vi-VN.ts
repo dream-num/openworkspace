@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "Phần được bảo vệ",
   "office.menu.file.rename": "Đổi tên",
   "office.menu.file.share": "Chia sẻ",
+  "office.menu.file.share.chat": "Gửi vào trò chuyện",
   "office.menu.file.share.link": "Sao chép đường liên kết",
   "office.menu.file.share.people": "Chia sẻ với người khác",
   "office.menu.file.trash": "Chuyển vào thùng rác",

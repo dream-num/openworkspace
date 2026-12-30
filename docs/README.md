@@ -219,7 +219,8 @@ A record number identifies a decision. Its context describes the system at that 
 | [0154](decisions/0154-from-installing-to-the-first-workspace.md) | The desktop client's first window, an address that comes with its installer or from the organization, several workspaces side by side, and one on the person's own computer to try |
 | [0155](decisions/0155-the-desktop-clients-languages.md) | The desktop client's first window in all 19 languages, and the texts of 17 of them from the workspace after signing in |
 | [0156](decisions/0156-local-office-preview.md) | Read-only local Office files with a signed native importer and a cached viewer |
-| [0157](decisions/0157-preview-download.md) | Download signed Office components from the desktop publisher on first local preview |
+| [0157](decisions/0157-chat-picture-access.md) | Show who can view a new picture in the Chat composer and confirm sharing on Send |
+| [0158](decisions/0158-preview-download.md) | Download signed Office components from the desktop publisher on first local preview |
 
 ## Rules
 

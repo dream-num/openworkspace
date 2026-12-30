@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "Chránené časti",
   "office.menu.file.rename": "Premenovať",
   "office.menu.file.share": "Zdieľať",
+  "office.menu.file.share.chat": "Odoslať do četu",
   "office.menu.file.share.link": "Kopírovať odkaz",
   "office.menu.file.share.people": "Zdieľať s ostatnými",
   "office.menu.file.trash": "Presunúť do koša",

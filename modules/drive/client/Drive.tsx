@@ -1349,6 +1349,7 @@ export function Drive({ app, route, files }: AppPageProps) {
             },
           ]
         : []),
+      ...(one && !isContainer(file.kind) ? sharing.sendActions(file) : []),
       // A project root has Drive members; individual files and folders still have file sharing.
       ...(one
         ? [

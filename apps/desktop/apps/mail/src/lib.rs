@@ -660,6 +660,13 @@ impl Mail {
     ) {
         let mailbox = mailbox.or_else(|| Some(self.sender()?.address.clone()));
         let Some(mailbox) = mailbox else { return };
+        if self
+            .composer
+            .as_ref()
+            .is_some_and(|before| before.read(cx).copying())
+        {
+            return toast_note(cx.text("mail.compose.attaching"), window, cx);
+        }
         let (this, before) = (cx.entity(), self.composer.take());
         // A composer asks the mail about its mailbox: that waits until it is done here.
         window.defer(cx, move |window, cx| {

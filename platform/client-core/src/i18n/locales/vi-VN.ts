@@ -3710,6 +3710,7 @@ export default {
     "Thao tác này chỉ thay đổi quyền truy cập. Hãy dùng Tùy chọn chia sẻ để gửi tin nhắn hoặc soạn email nháp.",
   "workspace.send.chat": "Gửi vào trò chuyện",
   "workspace.send.email": "Gửi qua email",
+  "workspace.send.attachment": "Gửi dưới dạng tệp đính kèm email",
   "workspace.send.options": "Tùy chọn chia sẻ",
   "workspace.send.chatTitle": "Gửi “{name}” vào trò chuyện",
   "workspace.public.enabled": "Đang hoạt động",

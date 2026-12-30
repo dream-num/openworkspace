@@ -858,8 +858,8 @@ pub fn draw_unsent(
                 )
                 .child(
                     inline_action(format!("retry {id}"), cx.text("chat.retry"), cx)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.deliver(vec![id.clone()], cx);
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.retry(id.clone(), window, cx);
                         }))
                         .named(format!("send-again {}", unsent.draft.text)),
                 )

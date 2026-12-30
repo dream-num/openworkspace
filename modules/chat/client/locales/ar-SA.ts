@@ -11,6 +11,8 @@ export default {
   "chat.upload.interrupted": "توقّف التحميل أو انتهت مهلته. أزِل الملف ثم أضِفه مجددًا.",
   "chat.upload.save": "حفظ {name} في Drive",
   "chat.upload.private": "{size} · أنت فقط",
+  "chat.upload.viewOnSend":
+    "بعد الإرسال، يمكن لـ{count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}} عرضها · {size}",
   "chat.upload.restored": "{size} · احفظ للمعاينة",
   "chat.upload.tooMany": "الحد الأقصى لعدد الملفات في الرسالة: {max}. لم تتم إضافة أي ملفات.",
   "chat.secretary.pick": "سكرتيري · يرى الجميع هنا الطلب",

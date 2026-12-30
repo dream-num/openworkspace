@@ -1180,6 +1180,7 @@
   "chat.unstar": "移除星标",
   "chat.upload.interrupted": "上传中断或已过期，请移除后重新添加。",
   "chat.upload.private": "{size} · 仅自己可见",
+  "chat.upload.viewOnSend": "发送后 {count} 人可查看 · {size}",
   "chat.upload.ready": "已就绪",
   "chat.upload.restored": "{size} · 保存后可预览",
   "chat.upload.retryAttachment": "重试上传 {name}",

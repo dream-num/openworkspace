@@ -221,7 +221,9 @@ impl Render for Access {
         let at = ways.iter().position(|way| way.0 == self.to);
         let choices = RadioGroup::vertical("access")
             .selected_index(at)
-            .children(ways.map(|(_, name, label)| Radio::new(name).label(cx.text(label))))
+            .children(
+                ways.map(|(_, name, label)| Radio::new(name).label(cx.text(label)).named(name)),
+            )
             .on_click(cx.listener(move |this, at: &usize, _, cx| {
                 this.to = ways[*at].0;
                 cx.notify();

@@ -1,6 +1,5 @@
 //! Files on their way into a message: chosen, pasted, dropped, or taken from Drive. They are sent to the workspace at
-//! once, which holds them for the person alone, and they become files of Drive as the message goes. Before that,
-//! whoever could not open them is named.
+//! once, which holds them for the person alone, and they become files of Drive as the message goes.
 
 use crate::{
     access,
@@ -73,6 +72,8 @@ pub struct Attached {
     /// Where it lies on this computer. One from Drive has none.
     path: Option<PathBuf>,
     step: Step,
+    /// Pasted or captured in this composer. A restored draft always uses the ordinary access check.
+    inline_picture: bool,
     /// Holds on to a file that was made for the message, which is gone from the computer with it.
     made: Option<Arc<Scrap>>,
     /// What a recording of the screen shows. Its link is given to the person as soon as there is one.
@@ -115,6 +116,7 @@ impl Attached {
             name: file.name,
             kind: file.kind,
             path: None,
+            inline_picture: false,
             step: match file.held {
                 Some(held) if held.until > now => Step::Held(held),
                 None if !file.id.is_empty() => Step::There(file.id),
@@ -174,7 +176,7 @@ impl Composer {
             New::of(name.to_string_lossy().into_owned(), path)
         });
         let named = named.collect();
-        self.add(named, window, cx);
+        self.add(named, false, window, cx);
     }
 
     /// Pictures from the clipboard have no file yet. Answers how many there were.
@@ -202,7 +204,7 @@ impl Composer {
         });
         let named: Vec<_> = named.collect();
         let count = named.len();
-        self.add(named, window, cx);
+        self.add(named, true, window, cx);
         count
     }
 
@@ -211,6 +213,7 @@ impl Composer {
         &mut self,
         name: String,
         bytes: &[u8],
+        inline_picture: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
@@ -219,7 +222,12 @@ impl Composer {
             Ok(Arc::new(made))
         });
         match made {
-            Ok(made) => self.add(vec![New::made(name, made, None)], window, cx),
+            Ok(made) => self.add(
+                vec![New::made(name, made, None)],
+                inline_picture,
+                window,
+                cx,
+            ),
             Err(error) => {
                 eprintln!("a picture cannot be kept: {error}");
                 toast_note(cx.text("chat.capture.problem.failed"), window, cx);
@@ -237,6 +245,7 @@ impl Composer {
     ) {
         self.add(
             vec![New::made(name, made.file, Some(made.poster))],
+            false,
             window,
             cx,
         );
@@ -277,8 +286,9 @@ impl Composer {
                 let at = this.files.iter().position(|file| file.key == key);
                 // It may have been taken out, or sent, while somebody drew on it.
                 if let Some(at) = at {
+                    let inline_picture = this.files[at].inline_picture;
                     this.take_out(key, window, cx);
-                    if this.attach_bytes(name, &bytes, window, cx) {
+                    if this.attach_bytes(name, &bytes, inline_picture, window, cx) {
                         let last = this.files.len() - 1;
                         this.files[at..=last].rotate_right(1);
                     }
@@ -288,7 +298,13 @@ impl Composer {
         .detach();
     }
 
-    fn add(&mut self, files: Vec<New>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    fn add(
+        &mut self,
+        files: Vec<New>,
+        inline_picture: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         if files.is_empty() || self.is_editing() {
             return false;
         }
@@ -315,6 +331,7 @@ impl Composer {
                 kind: String::new(),
                 path: Some(new.path),
                 step: Step::Going(Arc::default()),
+                inline_picture,
                 made: new.made,
                 recorded: new.recorded,
                 look,
@@ -528,12 +545,29 @@ impl Composer {
         });
     }
 
+    /// Show the audience while the pictures are private, before Send commits them to Drive.
+    pub fn picture_viewers(&self, cx: &App) -> Option<i64> {
+        let members = self.room.member_count?;
+        if members < 2 || self.room.external != Some(false) || self.files.is_empty() {
+            return None;
+        }
+        let fresh = self.files.iter().all(|file| {
+            file.inline_picture && matches!(file.step, Step::Held(_)) && is_picture(&file.name)
+        });
+        let linked = self
+            .cards
+            .iter()
+            .any(|(url, card)| self.source().contains(url) && crate::resource::is_file(card));
+        (fresh && !linked && self.unresolved(self.source(), cx).is_empty()).then_some(members - 1)
+    }
+
     /// The files of the message, with how far each one is.
     pub fn attached(&self, _: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.files.is_empty() || self.is_editing() {
             return None;
         }
         let paint = cx.paint();
+        let viewers = self.picture_viewers(cx);
         let shown = self.files.iter().map(|file| {
             let (key, name) = (file.key, file.name.clone());
             let named = [("name", (&name).into())];
@@ -552,13 +586,16 @@ impl Composer {
                     (cx.text("chat.uploading"), Some(share), None)
                 }
                 Step::Held(held) => {
-                    let words = match file.path {
-                        Some(_) => "chat.upload.private",
-                        None => "chat.upload.restored",
-                    };
                     let size = when::size(held.size as i64);
-                    let size = [("size", (&size).into())];
-                    (cx.text_with(words, &size), None, None)
+                    let size = ("size", (&size).into());
+                    let lead = match viewers {
+                        Some(count) => {
+                            cx.text_with("chat.upload.viewOnSend", &[size, ("count", count.into())])
+                        }
+                        None if file.path.is_some() => cx.text_with("chat.upload.private", &[size]),
+                        None => cx.text_with("chat.upload.restored", &[size]),
+                    };
+                    (lead, None, None)
                 }
                 Step::There(_) => (cx.text("chat.upload.ready"), None, None),
                 Step::Failed(error) => {
@@ -578,7 +615,7 @@ impl Composer {
                 }
             };
             let failed = matches!(file.step, Step::Failed(_));
-            let said = file.said.as_ref().filter(|_| !failed);
+            let said = file.said.as_ref().filter(|_| !failed && viewers.is_none());
             let lead = said.map_or(lead, |(words, _)| cx.text(words));
             let draws = file.path.is_some() || file.file().is_some();
             let draws = draws && computer(cx).is_some() && is_picture(&name);
@@ -681,7 +718,52 @@ impl Composer {
     }
 
     /// Asks who could not open what the message shares, and lets it go where nobody is left out.
-    pub fn check(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn check(
+        &mut self,
+        draft: Draft,
+        viewers: Option<i64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Enter may beat the delayed card preview. Resolve the submitted text before checking its files.
+        if !draft.files.is_empty() {
+            let urls = self.unresolved(&draft.text, cx);
+            if !urls.is_empty() {
+                self.busy = true;
+                let input = chat::LinkResolveInput {
+                    urls,
+                    conversation: Some(self.room.id.clone()),
+                };
+                return cx.call_in::<chat::LinkResolve>(
+                    window,
+                    input,
+                    move |this, answer, window, cx| {
+                        this.busy = false;
+                        match answer {
+                            Ok(found) => {
+                                for card in found.cards {
+                                    if let Some(url) = card.url.clone() {
+                                        this.cards.insert(url, card);
+                                    }
+                                }
+                                this.check_files(draft, None, window, cx);
+                            }
+                            Err(error) => toast_problem(&error, window, cx),
+                        }
+                    },
+                );
+            }
+        }
+        self.check_files(draft, viewers, window, cx);
+    }
+
+    fn check_files(
+        &mut self,
+        mut draft: Draft,
+        viewers: Option<i64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let of_drive = |card: &&chat::message_get::Card| {
             matches!(card.r#ref.r#type.as_str(), "drive.file" | "office.link")
         };
@@ -696,6 +778,7 @@ impl Composer {
         if files.is_empty() {
             return self.let_go(draft, window, cx);
         }
+        let viewers = viewers.filter(|_| files.len() == draft.files.len());
         self.busy = true;
         let input = chat::FileCheckInput {
             conversation: self.room.id.clone(),
@@ -705,6 +788,11 @@ impl Composer {
             this.busy = false;
             match answer {
                 Ok(found) => {
+                    if viewers.is_some_and(|count| can_share_pictures(&found, &draft.files, count))
+                    {
+                        draft.picture_viewers = viewers;
+                        return this.let_go(draft, window, cx);
+                    }
                     let room = this.room.clone();
                     access::settle(
                         found,
@@ -740,7 +828,7 @@ impl Composer {
                     alone: true,
                     ..Default::default()
                 };
-                return this.check(draft, window, cx);
+                return this.check(draft, None, window, cx);
             }
             let left = MOST.saturating_sub(this.files.len());
             let now = crate::actions::now(cx);
@@ -749,6 +837,35 @@ impl Composer {
             this.changed(window, cx);
         });
     }
+}
+
+/// The send capability shares the whole set. Any difference from the offer needs the dialog.
+pub fn can_share_pictures(check: &chat::FileCheckOutput, files: &[File], viewers: i64) -> bool {
+    viewers > 0
+        && !check.external
+        && !files.is_empty()
+        && check.files.len() == files.len()
+        && check.files.iter().zip(files).all(|(entry, file)| {
+            let Some(card) = &entry.file else {
+                return false;
+            };
+            card.id == file.id
+                && card.state == "ok"
+                && card.kind.as_deref() == Some("upload")
+                && matches!(
+                    card.media_type.as_deref(),
+                    Some("image/png" | "image/jpeg" | "image/webp")
+                )
+                && entry
+                    .cannot_open
+                    .as_ref()
+                    .is_some_and(|people| people.len() as i64 == viewers)
+                && entry.can_share == Some(true)
+                && entry
+                    .grantable
+                    .as_ref()
+                    .is_some_and(|roles| roles.iter().any(|role| role == "viewer"))
+        })
 }
 
 /// What a file shows, or the sign of its kind.
@@ -796,6 +913,37 @@ fn discard(held: Staged, cx: &mut Context<Composer>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn picture_access_requires_the_same_audience_and_viewer_permission() {
+        let files = [File {
+            id: "picture".into(),
+            ..File::default()
+        }];
+        let mut check = chat::FileCheckOutput {
+            conversation: "room".into(),
+            external: false,
+            files: vec![chat::file_check::File {
+                file: Some(chat::file_check::File2 {
+                    id: files[0].id.clone(),
+                    kind: Some("upload".into()),
+                    media_type: Some("image/png".into()),
+                    state: "ok".into(),
+                    ..Default::default()
+                }),
+                cannot_open: Some(vec![Default::default()]),
+                can_share: Some(true),
+                grantable: Some(vec!["viewer".into()]),
+            }],
+        };
+        assert!(can_share_pictures(&check, &files, 1));
+        assert!(!can_share_pictures(&check, &files, 2));
+        check.external = true;
+        assert!(!can_share_pictures(&check, &files, 1));
+        check.external = false;
+        check.files[0].grantable = None;
+        assert!(!can_share_pictures(&check, &files, 1));
+    }
 
     #[test]
     fn a_draft_brings_back_what_is_still_held() {
