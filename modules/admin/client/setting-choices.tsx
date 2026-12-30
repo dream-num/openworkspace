@@ -181,9 +181,8 @@ export function useSettingChoices(key: string, needed: boolean, group: boolean) 
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const directory = source === "languages" || source === "creationKinds" ? undefined : source;
-  const live = useAdminDirectoryRevision(
-    needed && (directory === "groups" || directory === "departments") ? directory : undefined,
-  );
+  // Subscribe with the row. Opening the picker starts just one read, so a failed attempt stays visible for retry.
+  const live = useAdminDirectoryRevision(directory === "groups" || directory === "departments" ? directory : undefined);
   useEffect(
     () =>
       scheduleLoad(() => {
