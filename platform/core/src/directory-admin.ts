@@ -48,6 +48,8 @@ export interface SeatOverview {
   guests: number;
   pendingInvitations: number;
   pendingSeatInvitations: number;
+  /** Time left on the first pending invitation, measured on the server to tolerate client clock skew. */
+  nextInvitationExpiryInMs?: number;
   roles: {
     owners: number;
     admins: number;
@@ -140,6 +142,27 @@ export interface DirectoryAdminSettings {
   groupMembers: "organization" | "members";
   customAttributes: DirectoryAttributeDefinition[];
 }
+
+const directoryLists = ["members", "invitations", "former", "groups", "departments", "roles", "activation"] as const;
+export type DirectoryList = (typeof directoryLists)[number];
+export interface DirectoryChange {
+  lists: DirectoryList[];
+}
+
+// Without a resource, the live channel delivers this to organization administrators only.
+// Each reader requests its own authorized snapshot, keeping private profiles and links out of the event.
+export const directoryChanged: EventDefinition = {
+  type: "organization.directory.changed",
+  version: 1,
+  description:
+    "Organization directory lists changed. Read the affected lists with the caller's current permissions.",
+  data: {
+    type: "object",
+    required: ["lists"],
+    additionalProperties: false,
+    properties: { lists: { type: "array", minItems: 1, items: { enum: [...directoryLists] } } },
+  },
+};
 
 export const seatEvents: readonly EventDefinition[] = [
   {
