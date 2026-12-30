@@ -1034,6 +1034,7 @@ impl Render for WebPage {
         }
         let ready = self.state == State::Shown && !self.leaving;
         let shown = ready && !self.covered;
+        let find = self.find.as_ref().filter(|_| shown).map(|(find, _)| find);
         div()
             .id("web-page")
             .key_context(CONTEXT)
@@ -1047,9 +1048,22 @@ impl Render for WebPage {
             .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(Zoom::In, cx)))
             .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(Zoom::Out, cx)))
             .on_action(cx.listener(|this, _: &ZoomNormal, _, cx| this.zoom(Zoom::Normal, cx)))
+            // On Linux the native child covers anything drawn over its bounds.
+            // Give Find a row of its own and let the page use the remaining space.
+            .when(COVERS && find.is_some(), |page| {
+                page.flex().flex_col().child(
+                    parts::row()
+                        .flex_none()
+                        .justify_end()
+                        .py(px(8.))
+                        .pe(px(16.))
+                        .children(find.cloned()),
+                )
+            })
             .children(self.native.as_ref().filter(|_| ready).map(|native| {
                 div()
                     .size_full()
+                    .when(COVERS && find.is_some(), |view| view.flex_1().min_h_0())
                     .child(native.element(self.covered))
                     .when(shown, |view| view.named("web-view"))
             }))
@@ -1079,7 +1093,7 @@ impl Render for WebPage {
                     .named("web-saving")
             }))
             .children(self.problem(cx))
-            .children(self.find.as_ref().filter(|_| shown).map(|(find, _)| {
+            .children(find.filter(|_| !COVERS).map(|find| {
                 div()
                     .absolute()
                     .top(px(8.))

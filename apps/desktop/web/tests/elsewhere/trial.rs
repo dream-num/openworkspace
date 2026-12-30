@@ -364,9 +364,16 @@ impl Trial {
             });
         }
         self.until("the menu finds text in the covered page", async || {
-            self.stands("find-text").await
+            self.stands("find-text").await && Stands::place("web-view").is_some()
         })
         .await;
+        let bounds = Stands::place("find-text").zip(Stands::place("web-view"));
+        self.say(
+            "the native page leaves the find field visible above it",
+            bounds.is_some_and(|(field, view)| field.bottom() <= view.top()),
+            &bounds,
+        );
+        self.picture("find").await;
     }
 
     async fn open(cx: &mut AsyncApp) -> Self {
