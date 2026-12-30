@@ -157,9 +157,10 @@ export function postgresModels(database: PostgresDatabase): ModelsRepository {
       },
       async putModel(on, entry) {
         await on.query(
-          `INSERT INTO models_models (connection_id, model, name, capabilities, corrected, context_length, price, enabled) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          `INSERT INTO models_models (connection_id, model, name, capabilities, corrected, context_length, price, enabled, preset_only, provider_context) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         ON CONFLICT (connection_id, model) DO UPDATE SET name = excluded.name, capabilities = excluded.capabilities, corrected = excluded.corrected,
-          context_length = excluded.context_length, price = excluded.price, enabled = excluded.enabled`,
+          context_length = excluded.context_length, price = excluded.price, enabled = excluded.enabled,
+          preset_only = excluded.preset_only, provider_context = excluded.provider_context`,
           modelValues(entry),
         );
       },

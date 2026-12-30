@@ -136,6 +136,10 @@ export interface ModelEntry {
   capabilities: ModelCapability[];
   /** The capabilities were set by an administrator, and a new fetch of the list leaves them. */
   corrected: boolean;
+  /** Only a built-in option so far. Keep it selectable without recommending it for automatic setup. */
+  presetOnly?: boolean;
+  /** Only a provider-supplied window can be revised by an upstream refresh. */
+  providerContext?: boolean;
   contextLength?: number;
   /** In US dollars per million tokens, for the usage's estimated cost. */
   price?: { input: number; output: number };
