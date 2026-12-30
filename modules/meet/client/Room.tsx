@@ -531,7 +531,6 @@ function ScopedRoom({
   );
 
   const call = joined?.call.id;
-  const assistantHistory = useAssistantHistory(call);
   const [notesRequested, setNotesRequested] = useState<string>();
   // Whether the call is recorded, for everyone in it, where the recording module is installed (R5; RTC-037).
   const recording = useCallRecording(joined?.admission.outcome === "admit" ? call : undefined);
@@ -541,6 +540,7 @@ function ScopedRoom({
     inMeeting && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
     revision,
   );
+  const assistantHistory = useAssistantHistory(call, hosting.agent);
   const snapshot = useMemo(() => {
     if (!roster) return roster;
     const participants = roster.participants.map((person) =>

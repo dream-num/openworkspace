@@ -156,6 +156,13 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     const rowBox = await box(page, '.mp-person[data-kind="agent"]');
     await info.attach("hosting-agent-people", { body: await page.screenshot(), contentType: "image/png" });
 
+    const assistant = page.getByRole("button", { name: "Assistant", exact: true });
+    await assistant.click();
+    const ask = page.getByTestId("assistant-ask-form");
+    const everyone = ask.getByRole("radio", { name: "Everyone" });
+    await everyone.click();
+    await expect(everyone).toBeChecked();
+
     // Host controls: take over, resume and stop, each landing at once on the tile (AGH-175, AGH-302).
     await toggleMeetingPanel(page, "Host controls");
     const controls = page.locator(".mh-controls");
@@ -172,8 +179,21 @@ test("the host appoints their agent before the meeting; it hosts as a co-host ma
     await controls.getByRole("button", { name: "Take over" }).click();
     await expect(tile.getByRole("status")).toHaveText("A host took over", { timeout: 5000 });
     await info.attach("hosting-agent-held", { body: await page.screenshot(), contentType: "image/png" });
+
+    // A draft written privately while the agent is held must stay private when it resumes.
+    await assistant.click();
+    await expect(ask.getByText("Private (only you)")).toBeVisible();
+    await expect(everyone).toHaveCount(0);
+    await ask.getByRole("textbox").fill("What have I missed?");
+    await toggleMeetingPanel(page, "Host controls");
     await controls.getByRole("button", { name: "Resume" }).click();
     await expect(tile.getByRole("status")).toHaveText("Ready", { timeout: 5000 });
+    await assistant.click();
+    await expect(ask.getByRole("radio", { name: "Private (only you)" })).toBeChecked();
+    await expect(ask.getByRole("textbox")).toHaveValue("What have I missed?");
+    await ask.getByRole("textbox").press("Enter");
+    await expect(page.getByTestId("assistant-reply").first()).toHaveAttribute("data-visibility", "private");
+    await toggleMeetingPanel(page, "Host controls");
     await controls.getByRole("button", { name: "Stop" }).click();
     await expect(tile).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator(".mc-agent-pill")).toHaveCount(0);

@@ -33,7 +33,7 @@ const LONGEST: usize = 4000;
 pub struct Assistant {
     hosting: Entity<Hosting>,
     field: Entity<InputState>,
-    everyone: bool,
+    public_for: Option<String>,
     /// The newest first. They are kept as long as the call: nowhere else are they written down.
     replies: Vec<Reply>,
     /// What it was asked for and has not answered yet.
@@ -42,12 +42,25 @@ pub struct Assistant {
     _subscriptions: Vec<Subscription>,
 }
 
+/// A public answer is a choice for the current, uninterrupted appointment only.
+fn active_delegation(hosting: &Hosting) -> Option<&str> {
+    if !hosting.is_there() || hosting.is_held() {
+        return None;
+    }
+    Some(&hosting.delegation()?.id)
+}
+
 impl Assistant {
     pub fn new(hosting: Entity<Hosting>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("meet.assistant.askPlaceholder");
         let field = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let subscriptions = vec![
-            cx.observe(&hosting, |_, _, cx| cx.notify()),
+            cx.observe(&hosting, |this, hosting, cx| {
+                if this.public_for.as_deref() != active_delegation(hosting.read(cx)) {
+                    this.public_for = None;
+                }
+                cx.notify();
+            }),
             cx.subscribe_in(&field, window, |this, _, event, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
                     this.ask("ask", window, cx);
@@ -58,7 +71,7 @@ impl Assistant {
         Self {
             hosting,
             field,
-            everyone: false,
+            public_for: None,
             replies: vec![],
             asked: None,
             problem: None,
@@ -66,10 +79,9 @@ impl Assistant {
         }
     }
 
-    /// Whether an agent is there to say an answer to everyone.
-    fn may_tell(&self, cx: &gpui::App) -> bool {
-        let hosting = self.hosting.read(cx);
-        hosting.is_there() && !hosting.is_held()
+    fn tells_everyone(&self, cx: &gpui::App) -> bool {
+        self.public_for.is_some()
+            && self.public_for.as_deref() == active_delegation(self.hosting.read(cx))
     }
 
     fn ask(&mut self, mode: &'static str, window: &mut Window, cx: &mut Context<Self>) {
@@ -81,7 +93,7 @@ impl Assistant {
         let Some(call) = self.hosting.read(cx).call(cx) else {
             return;
         };
-        let tells = own && self.everyone && self.may_tell(cx);
+        let tells = own && self.tells_everyone(cx);
         let input = AssistantAskInput {
             call,
             mode: Some(mode.into()),
@@ -109,20 +121,26 @@ impl Assistant {
 
     fn asks(&self, cx: &mut Context<Self>) -> Div {
         let empty = self.field.read(cx).value().trim().is_empty();
-        let tells = self.may_tell(cx);
         let this = cx.entity();
-        let who = if tells {
+        let who = if let Some(id) = active_delegation(self.hosting.read(cx)) {
+            let id = id.to_owned();
+            let public = self.tells_everyone(cx);
             who_reads(
-                self.everyone,
+                public,
                 None,
                 move |everyone, _, cx| {
                     this.update(cx, |this, cx| {
-                        this.everyone = everyone;
+                        this.public_for = everyone.then(|| id.clone());
                         cx.notify();
                     });
                 },
                 cx,
             )
+            .named(if public {
+                "assistant-public"
+            } else {
+                "assistant-private"
+            })
         } else {
             row()
                 .gap(px(6.))

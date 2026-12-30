@@ -77,6 +77,10 @@ fn hosted(look: &str, language: Language) {
     tour.pass(Duration::from_millis(900));
     tour.shot("call");
 
+    panel(&mut tour, "assistant");
+    tour.click("to-everyone");
+    tour.wait("assistant-public");
+
     // What a host sets of it.
     let call = json!({ "call": grace.id });
     let settings = |name: &'static str, to: Value| {
@@ -89,8 +93,16 @@ fn hosted(look: &str, language: Language) {
     tour.wait("resume-agent");
     tour.pass(Duration::from_millis(400));
     tour.shot("held");
+    panel(&mut tour, "assistant");
+    tour.wait_gone("to-everyone");
+    panel(&mut tour, "host");
+    bring(&mut tour, "resume-agent");
     tour.click("resume-agent");
     tour.wait("hold-agent");
+    panel(&mut tour, "assistant");
+    tour.wait("assistant-private");
+    panel(&mut tour, "host");
+    bring(&mut tour, "let-hear");
     // It hears nothing before its person says so, and that is offered beside the notice that it hosts.
     tour.click("let-hear");
     tour.wait_gone("let-hear");

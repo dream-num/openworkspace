@@ -42,19 +42,21 @@ const QUICK_MODES = [
 ] as const;
 
 // Keep drafts and in-flight private answers in this call while another panel is open.
-export function useAssistantHistory(call?: string) {
+export function useAssistantHistory(call?: string, agent?: HostingAgent) {
   const current = useRef(call);
   const [room, setRoom] = useState(call);
   const [question, setQuestion] = useState("");
-  const [privateMode, setPrivateMode] = useState(true);
+  const [publicFor, setPublicFor] = useState<string>();
+  const delegation = agent?.participant && agent.state !== "held" ? agent.delegation?.id : undefined;
   const actions = usePendingAction();
   const [problem, setProblem] = useState<string>();
   const [replies, setReplies] = useState<MeetAssistantReply[]>([]);
 
+  // A public choice ends with this appointment or a host takeover, even while the panel is closed.
+  if (publicFor && (room !== call || publicFor !== delegation)) setPublicFor(undefined);
   if (room !== call) {
     setRoom(call);
     setQuestion("");
-    setPrivateMode(true);
     setProblem(undefined);
     setReplies([]);
   }
@@ -84,7 +86,7 @@ export function useAssistantHistory(call?: string) {
       }
     });
 
-  return { actions, problem, question, setQuestion, privateMode, setPrivateMode, replies, runAssist };
+  return { actions, problem, question, setQuestion, delegation, publicFor, setPublicFor, replies, runAssist };
 }
 
 export function AssistantPanel({
@@ -105,10 +107,9 @@ export function AssistantPanel({
   const workspace = useSession()?.principal?.workspace?.id;
   const Identity = search && appById("agent")?.Identity;
   const [searchOpen, setSearchOpen] = useState(false);
-  const hasHostingAgent = Boolean(agent?.delegation && agent.participant && agent.state !== "held");
   const time = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
-  const { actions, problem, question, setQuestion, setPrivateMode, replies, runAssist } = history;
-  const privateMode = !hasHostingAgent || history.privateMode;
+  const { actions, problem, question, setQuestion, delegation, publicFor, setPublicFor, replies, runAssist } = history;
+  const privateMode = !delegation || publicFor !== delegation;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = question.trim();
@@ -230,7 +231,7 @@ export function AssistantPanel({
         )}
       </div>
       <form className="ms-ask" onSubmit={submit} data-testid="assistant-ask-form">
-        {hasHostingAgent ? (
+        {delegation ? (
           <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
             <button
               type="button"
@@ -238,7 +239,7 @@ export function AssistantPanel({
               role="radio"
               aria-checked={privateMode}
               className={privateMode ? "active" : ""}
-              onClick={() => setPrivateMode(true)}
+              onClick={() => setPublicFor(undefined)}
             >
               <Lock size={14} />
               {t("meet.sources.scopePrivate")}
@@ -249,7 +250,7 @@ export function AssistantPanel({
               role="radio"
               aria-checked={!privateMode}
               className={!privateMode ? "active" : ""}
-              onClick={() => setPrivateMode(false)}
+              onClick={() => setPublicFor(delegation)}
             >
               <Users size={16} />
               {t("meet.sources.scopePublic")}
