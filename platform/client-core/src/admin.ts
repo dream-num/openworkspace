@@ -77,7 +77,7 @@ export function adminDraft<T>(initial: T) {
 }
 
 /** Resolves the signed-in member's active delegated department admin scopes and BP57 admin role assignments. */
-export function useDelegatedAdminScopes(identity?: string, route = "") {
+export function useDelegatedAdminScopes(identity?: string, route = "", watch = false) {
   const [result, setResult] = useState<{
     identity: string;
     route: string;
@@ -88,7 +88,12 @@ export function useDelegatedAdminScopes(identity?: string, route = "") {
     if (!identity) return;
     let current = true;
     let version = 0;
+    let timer: number | undefined;
+    const check = () => {
+      if (!document.hidden) read();
+    };
     const read = () => {
+      window.clearTimeout(timer);
       const pass = ++version;
       void Promise.all([
         callCapability<{ scopes: AdminScope[] }>("organization.adminscope.list", { mine: true }).then(
@@ -100,16 +105,23 @@ export function useDelegatedAdminScopes(identity?: string, route = "") {
           () => [] as AdminRoleAssignment[],
         ),
       ]).then(([scopes, roleAssignments]) => {
-        if (current && pass === version) setResult({ identity, route, scopes, roleAssignments });
+        if (!current || pass !== version) return;
+        setResult({ identity, route, scopes, roleAssignments });
+        // Delegates cannot subscribe to organization-wide admin changes. Only watch their own grants
+        // while the console is open, and wait for the current pair of reads to settle first.
+        if (watch) timer = window.setTimeout(check, 15_000);
       });
     };
     read();
-    window.addEventListener("focus", read);
+    window.addEventListener("focus", check);
+    if (watch) document.addEventListener("visibilitychange", check);
     return () => {
       current = false;
-      window.removeEventListener("focus", read);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
     };
-  }, [identity, route]);
+  }, [identity, route, watch]);
   return result?.identity === identity && result?.route === route ? result : undefined;
 }
 
