@@ -286,7 +286,7 @@ test("a short window keeps advanced search actions and the last picker tab in vi
   await page.keyboard.press("Escape");
   await page.goto("/#/sheet");
   await page.getByRole("button", { name: "打开文件选择器" }).click();
-  const last = dialog.getByRole("tab", { name: "共享云端硬盘" });
+  const last = dialog.getByRole("tab", { name: "组织云盘", exact: true });
   await expect(last).toBeInViewport({ ratio: 1 });
   await dialog.getByRole("tab").first().focus();
   await page.keyboard.press("End");

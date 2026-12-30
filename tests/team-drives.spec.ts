@@ -103,6 +103,7 @@ test("a department contributor can create and edit directly and request approval
       expect((await outside.request.get(api("files/" + doc))).status()).toBe(404);
       await visit(writer, "#/project/" + id);
       await writer.getByRole("button", { name: "Actions for Travel expenses" }).click();
+      await writer.getByRole("menuitem", { name: "Information & approvals" }).hover();
       await expect(writer.getByRole("menuitem", { name: "Publish to shared drive" })).toHaveCount(0);
       await writer.getByRole("menuitem", { name: "Request approval" }).click();
       await expect(writer.getByRole("dialog", { name: "Request file approval" })).toBeVisible();
