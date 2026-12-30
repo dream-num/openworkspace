@@ -46,6 +46,9 @@
 .md-table td:first-child {
   min-width: 170px;
 }
+.md-table-connections .md-row-actions .ad-button {
+  vertical-align: middle;
+}
 .md-table-connections td:first-child {
   min-width: 180px;
   overflow-wrap: anywhere;
@@ -351,6 +354,21 @@ div.md-row-actions {
   }
   .md-table .ad-button.md-icon {
     width: 44px;
+  }
+  .ad-shell .ad-main .ad-records.md-table-connections tbody td.md-row-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .md-table-connections td.md-row-actions .ad-button {
+    flex: none;
+    margin: 0;
+    min-height: 44px;
+    height: auto;
+  }
+  .md-table-connections td.md-row-actions .md-refresh {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
   }
   .md-disclosure-table-wrap :is(input, select) {
     min-width: 0;

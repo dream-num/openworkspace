@@ -204,8 +204,20 @@ test("the secretary offers only approved personal model services and clears the 
     await select.selectOption("grok");
     const key = settings.getByLabel("Personal API key", { exact: true });
     await expect(key).toHaveAttribute("type", "password");
+    await page.route("**/capabilities/models.key.list", (route) =>
+      route.fulfill({ json: { models: Array.from({ length: 50 }, (_, i) => `test-model-${i}`) } }),
+    );
     await key.fill("synthetic-key");
+    await settings.getByRole("button", { name: "Find models" }).click();
+    const models = settings.getByRole("combobox", { name: "Model", exact: true });
+    await models.click();
+    const search = page.getByPlaceholder("Search", { exact: true });
+    await search.fill("MODEL-49");
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["test-model-49"]);
+    await search.press("Enter");
+    await expect(models).toHaveText("test-model-49");
     await select.selectOption("qwen");
+    await expect(models).toHaveCount(0);
     await expect(key).toHaveValue("");
     await expect(settings.getByRole("button", { name: "Find models" })).toBeDisabled();
   } finally {

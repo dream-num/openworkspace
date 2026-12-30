@@ -219,6 +219,11 @@ const reasoningEffortColumns = `
   ALTER TABLE models_uses ADD COLUMN reasoning_effort TEXT;
 `;
 
+const catalogOrigins = `
+  ALTER TABLE models_models ADD COLUMN preset_only INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE models_models ADD COLUMN provider_context INTEGER NOT NULL DEFAULT 0;
+`;
+
 export const modelsMigrations: Migration[] = [
   {
     id: 14,
@@ -288,6 +293,12 @@ export const modelsMigrations: Migration[] = [
     sqlite: reasoningEffortColumns,
     postgres: reasoningEffortColumns,
   },
+  {
+    id: 893,
+    name: "model catalog preset and context window origins",
+    sqlite: catalogOrigins,
+    postgres: catalogOrigins,
+  },
 ];
 
 const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
@@ -350,6 +361,8 @@ export interface ModelRow {
   name: string;
   capabilities: string;
   corrected: number | boolean;
+  preset_only: number | boolean;
+  provider_context: number | boolean;
   context_length: number | null;
   price: string | null;
   enabled: number | boolean;
@@ -363,6 +376,8 @@ export const modelValues = (entry: ModelEntry) => [
   entry.contextLength ?? null,
   json(entry.price),
   entry.enabled ? 1 : 0,
+  entry.presetOnly ? 1 : 0,
+  entry.providerContext ? 1 : 0,
 ];
 export const modelRow = (row: ModelRow): ModelEntry => ({
   ...(row.retry_at != null ? { restingUntil: Number(row.retry_at) } : {}),
@@ -371,6 +386,8 @@ export const modelRow = (row: ModelRow): ModelEntry => ({
   name: row.name,
   capabilities: JSON.parse(row.capabilities) as ModelCapability[],
   corrected: Boolean(row.corrected),
+  ...(row.preset_only ? { presetOnly: true } : {}),
+  ...(row.provider_context ? { providerContext: true } : {}),
   ...(row.context_length !== null ? { contextLength: Number(row.context_length) } : {}),
   ...(row.price !== null ? { price: JSON.parse(row.price) } : {}),
   enabled: Boolean(row.enabled),

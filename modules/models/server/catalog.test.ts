@@ -221,6 +221,7 @@ test("a listed model keeps an administrator's corrections, its switch and its pr
   assert.deepEqual(entryOf("c1", { id: "my-own-model", contextLength: 32_000 }, known), {
     ...known,
     contextLength: 32_000,
+    providerContext: true,
   });
   assert.deepEqual(entryOf("c1", { id: "gpt-4.1", name: "GPT-4.1" }), {
     connection: "c1",

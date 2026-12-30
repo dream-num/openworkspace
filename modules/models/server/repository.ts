@@ -96,6 +96,9 @@ export interface ConnectionLimits {
 /** The outcome of the last test of a connection, or of a call that found it out of order. */
 export interface ConnectionHealth {
   at: number;
+  /** Last successful model list retrieval, retained across later failed attempts. */
+  refreshedAt?: number;
+  status?: number;
   ok: boolean;
   message?: string;
   models?: number;
@@ -136,6 +139,10 @@ export interface ModelEntry {
   capabilities: ModelCapability[];
   /** The capabilities were set by an administrator, and a new fetch of the list leaves them. */
   corrected: boolean;
+  /** Only a built-in option so far. Keep it selectable without recommending it for automatic setup. */
+  presetOnly?: boolean;
+  /** Only a provider-supplied window can be revised by an upstream refresh. */
+  providerContext?: boolean;
   contextLength?: number;
   /** In US dollars per million tokens, for the usage's estimated cost. */
   price?: { input: number; output: number };

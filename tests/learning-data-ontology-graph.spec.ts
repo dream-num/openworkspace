@@ -230,7 +230,10 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     await evalCard.getByLabel("Evaluation name").fill("Candidate v2 Eval");
     await evalCard.getByLabel("Release").selectOption({ index: 1 });
     await evalCard.getByLabel("AI use").selectOption(enabledUseId);
-    await evalCard.getByLabel("Candidate model").selectOption(`${conn.id}/org-candidate-e2e`);
+    await evalCard.getByRole("combobox", { name: "Candidate model" }).click();
+    const candidates = page.getByRole("dialog", { name: "Candidate model" });
+    await candidates.getByPlaceholder("Search", { exact: true }).fill("org-candidate");
+    await candidates.getByRole("option", { name: /org-candidate-e2e/ }).click();
     await evalCard.getByRole("button", { name: "Run side-by-side evaluation" }).click();
     await expect(root.getByRole("status")).toContainText("Side-by-side evaluation completed.");
     await expect(evalCard).toContainText("Candidate v2 Eval");

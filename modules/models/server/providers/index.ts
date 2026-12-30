@@ -12,9 +12,8 @@ import type {
 } from "@open-workspace/server-core/models";
 import { APICallError, embedMany, generateText, jsonSchema, Output, streamText } from "ai";
 import type { JSONValue, ModelMessage, ToolSet } from "ai";
-import { scribeRealtime, supportsReasoningEffort } from "../catalog.ts";
+import { presetModels, scribeRealtime, supportsReasoningEffort } from "../catalog.ts";
 import type { ModelTransport } from "../network.ts";
-import { presetOf } from "../presets.ts";
 import type { ModelCapability } from "../repository.ts";
 import { ProviderFailure, failureOf } from "./failures.ts";
 import { deepLRequest } from "./translation.ts";
@@ -334,20 +333,11 @@ export function providerFor(endpoint: Endpoint): Provider {
             token = next.nextPageToken;
           }
         }
-        // The HTTP catalog omits the separate WebSocket preview. Show it
-        // disabled until an administrator has obtained workspace access.
-        if (openRouter && body.data.length && !body.data.some((entry) => entry.id === scribeRealtime)) {
-          body.data.push({ id: scribeRealtime, name: "Scribe v2 Realtime (preview, live only)" });
-        }
-        // Bailian can omit audio models from its compatible HTTP catalog.
-        if (endpoint.preset === "qwen" && body.data.length) {
-          const { speechModels = [], ttsModels = [] } = presetOf("qwen") ?? {};
-          for (const id of [
-            ...[...speechModels, ...ttsModels].map((model) => model.id),
-            "qwen3.8-omni-flash-realtime",
-            "qwen3.8-livetranslate-flash-realtime",
-          ]) {
-            if (!body.data.some((entry) => entry.id === id)) body.data.push({ id, name: id });
+        // Keep the setup probes for Bailian and OpenRouter's separate live endpoints.
+        if ((endpoint.preset === "openrouter" || endpoint.preset === "qwen") && body.data.length) {
+          for (const model of presetModels(endpoint.preset)) {
+            if (openRouter && model.id !== scribeRealtime) continue;
+            if (!body.data.some((entry) => entry.id === model.id)) body.data.push(model);
           }
         }
         const models =

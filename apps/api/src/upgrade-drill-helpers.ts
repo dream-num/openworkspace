@@ -916,6 +916,7 @@ export async function readBaselineSnapshot(ctx: DrillContext): Promise<Record<st
   // 9. Models connection & policy.
   const modelConnections = await ctx.capability<
     Array<{
+      id: string;
       name: string;
       preset: string;
       address?: string;
@@ -926,6 +927,22 @@ export async function readBaselineSnapshot(ctx: DrillContext): Promise<Record<st
       models: number;
     }>
   >("models.connection.list", {}, ada);
+  // The snapshot describes saved models. Check the exact legacy IDs separately from new offline presets.
+  const savedModels = new Map<string, number>();
+  for (const connection of modelConnections) {
+    const catalog = await ctx.capability<{ model: string; presetOnly?: boolean }[]>(
+      "models.model.list",
+      { connection: connection.id },
+      ada,
+    );
+    assert.equal(connection.models, catalog.length);
+    const saved = catalog.filter((entry) => !entry.presetOnly);
+    assert.deepEqual(
+      saved.map((entry) => entry.model),
+      ["trial-llm-1"],
+    );
+    savedModels.set(connection.id, saved.length);
+  }
   const modelPolicy = await ctx.capability<Record<string, unknown>>("models.policy.get", {}, ada);
 
   return {
@@ -1060,7 +1077,7 @@ export async function readBaselineSnapshot(ctx: DrillContext): Promise<Record<st
           region: c.region ?? null,
           private: c.private,
           enabled: c.enabled,
-          models: c.models,
+          models: savedModels.get(c.id),
         }))
         .sort((a, b) => a.name.localeCompare(b.name)),
       hasPolicy: Boolean(modelPolicy && typeof modelPolicy === "object"),

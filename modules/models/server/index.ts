@@ -11,6 +11,7 @@ import { AI_FEEDBACK_PORT } from "@open-workspace/server-core/ai-feedback";
 import { AIOPS_MODELS_HEALTH_PORT, EMERGENCY_STOP_PORT } from "@open-workspace/server-core/aiops";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import { SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
@@ -54,6 +55,7 @@ import { modelCapabilitiesOf, modelEvents } from "./admin.ts";
 import { allowanceCapabilitiesOf, allowanceLimitFor } from "./allowances.ts";
 import { createCalls } from "./calls.ts";
 import type { DeclaredUse } from "./calls.ts";
+import { introducePresets } from "./catalog-sync.ts";
 import { AI_DISCLOSURE_REPOSITORY, memoryAiDisclosure } from "./disclosure-repository.ts";
 import { createAiDisclosureService, DISCLOSURE_PRIVILEGE_ID } from "./disclosure.ts";
 import featuresTranslations from "./features.translations.ts";
@@ -112,6 +114,7 @@ export const models: ServerModule = {
     requires: [MODELS_REPOSITORY, SECRETS, TASKS, CONFIGURATION, AUDIT_LOG],
     optional: [
       EVENTS,
+      SHARED_LEASES,
       FEATURE_SUITES,
       REGION_POLICY,
       SERVER_SKILLS,
@@ -808,10 +811,12 @@ export const models: ServerModule = {
         for (const connection of connections) calls.queue(connection);
       })
       .then(() => features.introduce())
-      .then(() => roles.introduce());
+      .then(() => roles.introduce())
+      .then(() => introducePresets(repository));
     return ready.then(() => ({
       capabilities: [
         ...modelCapabilitiesOf({
+          leases: services.find(SHARED_LEASES),
           network,
           repository,
           secrets,

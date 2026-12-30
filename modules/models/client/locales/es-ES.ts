@@ -367,6 +367,16 @@ export default {
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
   "models.connections.status": "Estado",
   "models.connections.stays": "Se mantienen en la empresa",
+  "models.connections.checkKey": "Comprueba la clave de API y sus permisos.",
+  "models.connections.httpError": "El proveedor ha devuelto HTTP {status}.",
+  "models.connections.checkAddress":
+    "No se pudo cargar la lista de modelos. Comprueba la dirección y la conexión de red.",
+  "models.connections.refresh": "Actualizar lista de modelos",
+  "models.connections.refreshing": "Actualizando…",
+  "models.connections.refreshed":
+    "Se ha actualizado la lista de modelos de «{name}». Total de modelos: {count, number}.",
+  "models.connections.refreshFailed": "No se ha podido actualizar «{name}». Modelos conservados: {count, number}.",
+  "models.connections.lastRefresh": "Última actualización: {time}",
   "models.connections.test": "Probar",
   "models.connections.testing": "Probando…",
   "models.connections.testName": "Probar {name}",
