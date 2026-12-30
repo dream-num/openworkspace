@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "鍵盤快速鍵",
+  "workspace.shortcuts.assistant": "秘書",
+  "workspace.shortcuts.previous": "上一個對話",
+  "workspace.shortcuts.next": "下一個對話",
+  "workspace.shortcuts.previousUnread": "上一個未讀對話",
+  "workspace.shortcuts.nextUnread": "下一個未讀對話",
+  "workspace.shortcuts.last": "輸入框空白時編輯自己的上一則訊息",
+  "workspace.shortcuts.break": "換行",
   "workspace.capability.identity.desktop.offer.answer": "記錄桌面應用程式安裝提示的回覆",
   "workspace.capability.identity.desktop.offer.get": "查看是否提示安裝桌面應用程式",
   "workspace.capability.identity.desktop.report": "傳送電腦版應用程式報告",

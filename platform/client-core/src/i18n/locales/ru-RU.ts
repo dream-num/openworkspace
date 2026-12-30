@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Сочетания клавиш",
+  "workspace.shortcuts.assistant": "Ассистент",
+  "workspace.shortcuts.previous": "Предыдущий чат",
+  "workspace.shortcuts.next": "Следующий чат",
+  "workspace.shortcuts.previousUnread": "Предыдущий непрочитанный чат",
+  "workspace.shortcuts.nextUnread": "Следующий непрочитанный чат",
+  "workspace.shortcuts.last": "Изменить своё последнее сообщение в пустом поле ввода",
+  "workspace.shortcuts.break": "Новая строка",
   "workspace.capability.identity.desktop.offer.answer":
     "Сохранить ответ на предложение установить настольное приложение",
   "workspace.capability.identity.desktop.offer.get": "Проверить, нужно ли предложить настольное приложение",

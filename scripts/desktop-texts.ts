@@ -41,6 +41,8 @@ export const FIRST_WINDOW = `${CLIENT}/app/texts`;
 export const OWN = `${CLIENT}/texts`;
 /** The settings say this of a workspace on the person's computer, and the first window while it puts one there. */
 const WHILE_PUTTING = "shell.local.";
+/** macOS shows these menus even before there is a workspace to supply translations. */
+const SIGNED_OUT_MENU = ["shell.menu.services", "shell.menu.hide", "shell.menu.hideOthers", "shell.menu.showAll"];
 
 /** The page's modules whose texts a part of the client shows, where they are not of the same name (`ui/src/wording.rs`). */
 const related: Record<string, string[]> = {
@@ -69,7 +71,7 @@ export function clientTexts(root: string, language: "en" | "zh-CN") {
 /** The ids of what the first window says. */
 export function firstWindowTexts(root: string, english = clientTexts(root, "en")): Set<string> {
   const own = Object.keys(json(join(root, FIRST_WINDOW, "en.json")));
-  return new Set([...own, ...Object.keys(english).filter((id) => id.startsWith(WHILE_PUTTING))]);
+  return new Set([...own, ...SIGNED_OUT_MENU, ...Object.keys(english).filter((id) => id.startsWith(WHILE_PUTTING))]);
 }
 
 /** Reads a catalog of the page. */

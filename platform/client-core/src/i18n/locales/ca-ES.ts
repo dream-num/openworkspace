@@ -1,4 +1,12 @@
 export default {
+  "workspace.shortcuts.title": "Dreceres de teclat",
+  "workspace.shortcuts.assistant": "Assistent",
+  "workspace.shortcuts.previous": "Conversa anterior",
+  "workspace.shortcuts.next": "Conversa següent",
+  "workspace.shortcuts.previousUnread": "Conversa no llegida anterior",
+  "workspace.shortcuts.nextUnread": "Conversa no llegida següent",
+  "workspace.shortcuts.last": "Edita el teu últim missatge amb el camp buit",
+  "workspace.shortcuts.break": "Salt de línia",
   "workspace.capability.identity.desktop.offer.answer":
     "Desa la resposta al suggeriment d’instal·lar l’aplicació d’escriptori",
   "workspace.capability.identity.desktop.offer.get":
