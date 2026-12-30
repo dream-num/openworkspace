@@ -201,6 +201,7 @@ test("external guest invitation flow honors organization trusted domains and gue
     await page.getByRole("button", { name: "People", exact: true }).click();
     const add = page.getByRole("button", { name: "Add people" });
     await add.click();
+    await page.getByRole("button", { name: "Email", exact: true }).click();
     const form = page.getByTestId("external-invite-form");
     await expect(form).toBeVisible();
 
@@ -219,6 +220,7 @@ test("external guest invitation flow honors organization trusted domains and gue
     await page.getByTestId("host-allow-guests").uncheck();
     await page.getByRole("button", { name: "People", exact: true }).click();
     await add.click();
+    await page.getByRole("button", { name: "Email", exact: true }).click();
     await form.locator("#mp-external-email").fill("other@partner.example");
     await form.getByRole("button", { name: "Invite" }).click();
     await expect(page.getByRole("alert")).toContainText(/guest/i);
@@ -607,7 +609,7 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await call(member, "meet.openquestion.add", { call: callId, question: "Is APAC failover tested?" });
 
     // Ada opens the in-call AI assistant panel and uses quick assistance modes + Ask about this meeting!
-    await member.getByRole("button", { name: "AI assistant", exact: true }).click();
+    await member.getByRole("button", { name: "Meeting Q&A", exact: true }).click();
     await expect(member.getByTestId("assistant-panel")).toBeVisible();
 
     await clickOnceWhilePending(member.getByTestId("assistant-mode-summary"), "meet.assistant.ask", async () => {
@@ -635,6 +637,11 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await expect(topReply).toHaveAttribute("data-mode", "ask", { timeout: 8000 });
     await expect(topReply).toContainText(/December 18|zero-downtime/i);
     await expect(topReply).not.toContainText("SECRET-CANARY-7731");
+    const assistant = member.getByRole("button", { name: "Meeting Q&A", exact: true });
+    await assistant.click();
+    await expect(topReply).toHaveCount(0);
+    await assistant.click();
+    await expect(topReply).toContainText(/December 18|zero-downtime/i);
     await info.attach("bp27-in-call-assistant", { body: await member.screenshot(), contentType: "image/png" });
   } finally {
     await closeAccounts(pages);

@@ -94,16 +94,15 @@ test("picture-in-picture opens from More options, acts on the call, and closing 
     // The automatic choice is the person's; Google Meet opens it in both cases until they say otherwise.
     expect(await automaticChoice(host)).toBe("always");
     // Playwright routing disables the image cache shared with the floating document.
-    await expect(host.getByRole("button", { name: /^Private agent tools/ })).toBeVisible();
+    await expect(host.getByRole("button", { name: "Meeting Q&A" })).toBeVisible();
+    await expect(host.getByRole("button", { name: /^Private agent tools/ })).toHaveCount(0);
     await restore();
 
     // Opened from More options: the people, the controls, Back to tab.
     let floating = await openFloating(own, host);
     const window = floating.getByTestId("floating-call");
     await expect(window).toContainText("Design review");
-    await window.getByRole("button", { name: /^Private agent tools/ }).click();
-    await expect(floating.getByRole("button", { name: /listen to my microphone/ })).toBeInViewport();
-    await floating.keyboard.press("Escape");
+    await expect(window.getByRole("button", { name: /Private agent tools|listen to my microphone/ })).toHaveCount(0);
     await expect(window.locator('[data-participant="Hedy Lamarr"]')).toBeVisible();
     await expect(window.locator('[data-participant="Ada Lovelace"]')).toBeVisible();
     if (!media) {

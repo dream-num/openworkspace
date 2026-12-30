@@ -1,6 +1,6 @@
 //! The workspace's assistant beside the call: what was said so far in short, and answers from it.
 
-use super::{hosting::Hosting, nothing, who_reads};
+use super::{hosting::Hosting, who_reads};
 use crate::page::{cited::Cited, parts::trouble};
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement,
@@ -13,8 +13,9 @@ use gpui_component::{
 };
 use ows_api::meet::{AssistantAsk, AssistantAskInput, assistant_ask::Reply};
 use ows_ui::{
-    Calls, Named, Paints, Sides, When, Words,
+    Calls, Named, Paints, Route, Sides, When, Words, Workspace,
     markdown::markdown,
+    open,
     parts::{Waits, button, card, column, glyph, input, quiet, row},
 };
 
@@ -202,17 +203,39 @@ impl Render for Assistant {
             )
         });
         let replies: Vec<_> = self.replies.iter().map(|it| self.draw(it, cx)).collect();
-        let none = replies
-            .is_empty()
-            .then(|| nothing(cx.text("meet.assistant.empty"), cx));
         let problem = self.problem.clone();
+        let hosting = self.hosting.read(cx);
+        let member = hosting
+            .room
+            .read(cx)
+            .yourself()
+            .is_some_and(|own| own.role != "guest");
+        let search = (member && Workspace::of(cx).has("copilot")).then(|| {
+            button("private-search")
+                .icon(glyph("search").size(px(18.)))
+                .label(cx.text("meet.assistant.search"))
+                .on_click(|_, window, cx| open(Route::of(["copilot", "search"]), window, cx))
+                .named("private-search")
+        });
+        let hearing = hosting
+            .delegation()
+            .filter(|_| hosting.listens() && !hosting.is_held())
+            .map(|given| {
+                quiet(
+                    cx.text_with(
+                        "meet.agent.roomActive",
+                        &[("name", (&given.agent.name).into())],
+                    ),
+                    cx,
+                )
+            });
         column()
             .gap(px(16.))
-            .child(quiet(cx.text("meet.assistant.intro"), cx))
-            .child(row().flex_wrap().gap(px(8.)).children(quick))
+            .child(hearing.unwrap_or_else(|| quiet(cx.text("meet.assistant.intro"), cx)))
             .child(self.asks(cx))
+            .child(row().flex_wrap().gap(px(8.)).children(quick))
+            .children(search)
             .children(problem.map(|problem| trouble(problem, cx)))
-            .children(none)
             .children(replies)
             .text_color(cx.paint().on_surface)
     }

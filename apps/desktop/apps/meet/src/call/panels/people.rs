@@ -1,5 +1,6 @@
 //! Who is in the call, who waits to be let in, whose hand is up, and what a host may do about each of them.
 
+use super::invite::Invite;
 use super::{
     super::{
         Room,
@@ -7,7 +8,6 @@ use super::{
     },
     hosting::Hosting,
 };
-use crate::meeting::External;
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, Render, SharedString, Window, div,
     prelude::*, px,
@@ -37,8 +37,7 @@ pub struct People {
     room: Entity<Room>,
     hosting: Entity<Hosting>,
     search: Entity<InputState>,
-    /// The invitations to people from outside, which a host sends from here too.
-    outside: Option<Entity<External>>,
+    invite: Option<Entity<Invite>>,
     invites: bool,
 }
 
@@ -156,18 +155,8 @@ impl People {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        cx.observe(&room, |this, room, cx| {
-            if let (Some(outside), Some(meeting)) = (&this.outside, room.read(cx).meeting.ready()) {
-                let meeting = meeting.clone();
-                outside.update(cx, |outside, cx| outside.take(&meeting, cx));
-            }
-            cx.notify();
-        })
-        .detach();
+        cx.observe(&room, |_, _, cx| cx.notify()).detach();
         cx.observe(&hosting, |_, _, cx| cx.notify()).detach();
-        let meeting = room.read(cx).meeting.ready().cloned();
-        let meeting = meeting.filter(|meeting| meeting.guests);
-        let outside = meeting.map(|meeting| cx.new(|cx| External::new(&meeting, window, cx)));
         let placeholder = cx.text("meet.people.search");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         cx.observe(&search, |_, _, cx| cx.notify()).detach();
@@ -175,7 +164,7 @@ impl People {
             room,
             hosting,
             search,
-            outside,
+            invite: None,
             invites: false,
         }
     }
@@ -317,18 +306,20 @@ impl People {
             .children(lines)
     }
 
-    /// Inviting somebody who is not of the organization. Whoever is of it joins by the meeting's link.
     fn inviting(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let outside = self.outside.clone()?;
+        self.room.read(cx).meeting.ready()?;
         let opens = button("add-people")
             .icon(glyph("person_add").size(px(18.)))
             .label(cx.text("meet.people.add"))
-            .on_click(cx.listener(|this, _, _, cx| {
+            .on_click(cx.listener(|this, _, window, cx| {
                 this.invites = !this.invites;
+                if this.invites && this.invite.is_none() {
+                    this.invite = Some(cx.new(|cx| Invite::new(this.room.clone(), window, cx)));
+                }
                 cx.notify();
             }))
             .named("add-people");
-        let form = self.invites.then_some(outside);
+        let form = self.invite.clone().filter(|_| self.invites);
         Some(
             column()
                 .px(px(16.))

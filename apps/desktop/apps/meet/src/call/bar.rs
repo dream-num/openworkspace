@@ -7,6 +7,7 @@ use super::{
     panels::Panel,
     present::{self, Presented},
     share,
+    stage::Layout,
     view::Card,
 };
 use gpui::{Anchor, App, Context, Div, Entity, SharedString, Window, div, prelude::*, px};
@@ -21,7 +22,7 @@ use ows_calls::{
 };
 use ows_ui::{
     Named, Sides, Words,
-    parts::{Ask, button, column, menu_item, menu_line, quiet, row, symbol},
+    parts::{Ask, button, column, menu_choice, menu_item, menu_line, quiet, row, symbol},
     voice::cues::{Channel, Cues},
 };
 
@@ -325,18 +326,10 @@ impl CallView {
             .named("emojis")
     }
 
-    fn toggle_layout(&mut self, cx: &mut Context<Self>) {
-        self.stage.update(cx, |stage, cx| {
-            stage.speaker = !stage.speaker;
-            cx.notify();
-        });
-        cx.notify();
-    }
-
     /// The controls that have no place on a narrow bar.
     fn more(&self, width: f32, cx: &mut Context<Self>) -> Div {
         let (view, room) = (cx.entity(), self.room.clone());
-        let (speaker, apart) = (self.stage.read(cx).speaker, self.apart);
+        let apart = self.apart;
         let panels: Vec<_> = [true, false]
             .into_iter()
             .flat_map(|helping| {
@@ -344,7 +337,10 @@ impl CallView {
                 offered.skip(room_for(width))
             })
             .collect();
-        let private = self.own_agent(cx).map(|agent| agent.read(cx).title(cx));
+        let private = self
+            .own_agent(cx)
+            .map(|_| cx.text("meet.agent.privateTools"));
+        let stage = self.stage.clone();
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             let act = |id: &'static str, view: Entity<Self>| {
                 move |_: &_, window: &mut Window, cx: &mut App| {
@@ -359,6 +355,35 @@ impl CallView {
                 }
                 None => menu,
             };
+            let menu = menu.item(PopupMenuItem::label(cx.text("meet.layout.title")));
+            let selected = stage.read(cx).selected_layout();
+            let layouts = [
+                ("layout-auto", "meet.layout.auto", Layout::Auto),
+                ("layout-grid", "meet.layout.grid", Layout::Grid),
+                ("layout", "meet.layout.speaker", Layout::Speaker),
+                (
+                    "layout-filmstrip",
+                    "meet.layout.filmstrip",
+                    Layout::Filmstrip,
+                ),
+                (
+                    "layout-spotlight",
+                    "meet.layout.spotlight",
+                    Layout::Spotlight,
+                ),
+            ];
+            let menu = layouts.into_iter().fold(menu, |menu, (id, text, layout)| {
+                let item = menu_choice(
+                    format!("more {id}"),
+                    cx.text(text),
+                    selected == Some(layout),
+                );
+                let stage = stage.clone();
+                menu.item(item.on_click(move |_, _, cx| {
+                    stage.update(cx, |stage, cx| stage.arrange(layout, cx));
+                }))
+            });
+            let menu = menu.separator();
             let sounds = (!apart).then(|| sounds(cx));
             let now = room.read(cx);
             let mut items = vec![];
@@ -386,11 +411,6 @@ impl CallView {
                 });
             }
             items.extend(panels.iter().map(|panel| panel.named(now.is_meeting())));
-            items.push(if speaker {
-                ("layout", "grid_view", "meet.layout.grid")
-            } else {
-                ("layout", "view_sidebar", "meet.layout.speaker")
-            });
             items.push(if apart {
                 ("window", "fullscreen", "meet.window.back")
             } else {
@@ -430,7 +450,6 @@ impl CallView {
             "private-agent" => self.turn_card(Card::Private, cx),
             "captions" => room.update(cx, Room::toggle_captions),
             "hand" => room.update(cx, Room::hand),
-            "layout" => self.toggle_layout(cx),
             "sounds" => turn_sounds(cx),
             "window" if self.apart => bring_back(cx),
             "window" => open_apart(cx),

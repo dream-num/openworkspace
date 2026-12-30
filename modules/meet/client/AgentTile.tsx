@@ -40,7 +40,7 @@ import { requestPage } from "@open-workspace/core/request";
 import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
 import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Avatar, MEET_EVENTS } from "./common";
 import type { MeetingView } from "./common";
 import { saidName } from "./said-name";
@@ -367,7 +367,17 @@ export function useAgentStateText() {
 }
 
 /** The agent's tile: its face on the tile's colour, the mark, its name, and what it does (AGH-101, AGH-190). */
-export function AgentTile({ person, state, phone }: { person: ParticipantView; state?: AgentState; phone: boolean }) {
+export function AgentTile({
+  person,
+  state,
+  phone,
+  pin,
+}: {
+  person: ParticipantView;
+  state?: AgentState;
+  phone: boolean;
+  pin?: ReactNode;
+}) {
   const t = useT();
   const said = useAgentStateText();
   // Its endpoint is the server's; reconnecting means the worker that held it was lost, and another is taking it over.
@@ -404,6 +414,7 @@ export function AgentTile({ person, state, phone }: { person: ParticipantView; s
         </span>
       )}
       <span className="mc-name">{person.user.name}</span>
+      {pin}
     </div>
   );
 }

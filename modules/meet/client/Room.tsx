@@ -15,6 +15,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, Modal, Popover, ProductIcon, useOfferedApp } from "@open-workspace/client-core/shell";
 import {
@@ -40,6 +41,8 @@ import {
   Hand,
   Image as BackgroundIcon,
   Info,
+  LayoutGrid,
+  LayoutTemplate,
   Lock,
   Maximize,
   MessageSquare,
@@ -51,6 +54,8 @@ import {
   Pencil,
   PhoneOff,
   PictureInPicture,
+  Pin,
+  PinOff,
   ScreenRecord,
   ScreenShare,
   Search,
@@ -94,7 +99,7 @@ import {
   useHostingAgent,
 } from "./AgentTile";
 import type { HostingAgent } from "./AgentTile";
-import { AssistantPanel } from "./AssistantPanel";
+import { AssistantPanel, useAssistantHistory } from "./AssistantPanel";
 import { AttendanceControl } from "./Attendance";
 import { MicrophoneLevel, SpeakerTest } from "./AudioCheck";
 import { BackgroundPanel, BackgroundPreview, BackgroundStatus, useEffects } from "./Backgrounds";
@@ -121,6 +126,7 @@ import { createNoisePreference } from "./call/noise";
 import type { NoisePreference, OpenMicrophone } from "./call/noise";
 import { createRosterRefresh, participantCount, stageTiles } from "./call/roster";
 import { diffCallSoundEvents, shouldPlayRingback } from "./call/sound-effects";
+import { speakerTracker } from "./call/speaker";
 import { Track, useCallMedia } from "./CallMedia";
 import { CaptionBand, CaptionTranslationControl, useCallCaptions } from "./Captions";
 import { Avatar, MEET_EVENTS, MEETING_ORIGIN } from "./common";
@@ -137,6 +143,7 @@ import {
   useCallBreakout,
   useCallReactions,
 } from "./Interaction";
+import { Invite } from "./Invite";
 import { LobbyPeople, notesEnabled, ScheduledNotes } from "./LobbyDetails";
 import { AudioEnhancementControl, VideoEnhancementControls } from "./MediaEnhancements";
 import { go } from "./Meet";
@@ -162,6 +169,14 @@ interface Props {
   /** Claim the window requested by Chat while the click still had user activation. */
   takeFloating?(): Floating | undefined;
 }
+
+const layoutIcons = {
+  auto: Monitor,
+  grid: LayoutGrid,
+  speaker: LayoutTemplate,
+  filmstrip: LayoutTemplate,
+  spotlight: Maximize,
+};
 
 const panelIcons = {
   effects: BackgroundIcon,
@@ -263,9 +278,11 @@ function ScopedRoom({
   const placed = useKeptPlaced(CALL_SLOT) || !keptKey;
   const account = useSession();
   const assistant = useAssistantAvailable();
-  const chat = useOfferedApp(kind === "meeting" ? "chat" : undefined);
   const [meeting, setMeeting] = useState<MeetingView>();
   const [joined, setJoined] = useState<JoinAnswer>();
+  const meetingId = joined?.call.origin.type === MEETING_ORIGIN ? joined.call.origin.id : undefined;
+  const inMeeting = kind === "meeting" || !!meetingId;
+  const chat = useOfferedApp(inMeeting ? "chat" : undefined);
   const [roster, setSnapshot] = useState<CallSnapshot & { stage: boolean }>();
   const [problem, setProblem] = useState<string>();
   const [ended, setEnded] = useState<string>();
@@ -293,10 +310,13 @@ function ScopedRoom({
   const [readError, setReadError] = useState<string>();
   const inLobby = kind === "meeting" && !joined && !ended;
   const loadMeeting = useCallback(() => {
-    if (kind !== "meeting") return;
+    if (kind !== "meeting" && !meetingId) return;
     const request = ++reading.current;
     loading.current = true;
-    return callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id, lobby: inLobby })
+    return callCapability<{ meeting: MeetingView }>("meet.meeting.get", {
+      ...(kind === "meeting" ? { code: id } : { meeting: meetingId }),
+      lobby: inLobby,
+    })
       .then(
         (result) => {
           if (!valid.current || request !== reading.current) return;
@@ -313,7 +333,7 @@ function ScopedRoom({
       .finally(() => {
         if (request === reading.current) loading.current = false;
       });
-  }, [kind, id, inLobby]);
+  }, [kind, id, inLobby, meetingId]);
   useEffect(() => {
     void loadMeeting();
   }, [loadMeeting]);
@@ -351,42 +371,45 @@ function ScopedRoom({
     loadMeeting,
   );
 
-  const enter = useCallback(async () => {
-    if (pending.current) return;
-    pending.current = true;
-    setJoining(true);
-    try {
-      let saved: { call?: string; endpoint?: string } = {};
+  const enter = useCallback(
+    async (admitted = false) => {
+      if (pending.current) return;
+      pending.current = true;
+      setJoining(true);
       try {
-        saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "{}") ?? {};
-      } catch {
-        /* Older clients stored an unscoped endpoint. */
+        let saved: { call?: string; endpoint?: string } = {};
+        try {
+          saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "{}") ?? {};
+        } catch {
+          /* Older clients stored an unscoped endpoint. */
+        }
+        let activeCall = id;
+        if (kind === "meeting" && saved.endpoint) {
+          activeCall =
+            (await callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id })).meeting.call?.id ?? "";
+        }
+        const endpoint = activeCall === saved.call ? saved.endpoint : undefined;
+        const options = { clientKind: phone ? "phone-page" : "page", ...(endpoint ? { endpoint } : {}) };
+        let result: JoinAnswer;
+        if (kind === "meeting")
+          result = (await callCapability<{ join: JoinAnswer }>("meet.session.join", { code: id, ...options })).join;
+        else if (answer && !endpoint && !admitted)
+          result = await callCapability<JoinAnswer>("rtc.call.answer", { call: id, accept: true, ...options });
+        else result = await callCapability<JoinAnswer>("rtc.call.join", { call: id, ...options });
+        if (!valid.current) return;
+        if (result.endpoint)
+          sessionStorage.setItem(storageKey, JSON.stringify({ call: result.call.id, endpoint: result.endpoint }));
+        if (result.admission.outcome === "deny") setEnded("meet.ended.denied");
+        else setJoined(result);
+      } catch (error) {
+        if (valid.current) setProblem(errorText(error));
+      } finally {
+        pending.current = false;
+        if (valid.current) setJoining(false);
       }
-      let activeCall = id;
-      if (kind === "meeting" && saved.endpoint) {
-        activeCall =
-          (await callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id })).meeting.call?.id ?? "";
-      }
-      const endpoint = activeCall === saved.call ? saved.endpoint : undefined;
-      const options = { clientKind: phone ? "phone-page" : "page", ...(endpoint ? { endpoint } : {}) };
-      let result: JoinAnswer;
-      if (kind === "meeting")
-        result = (await callCapability<{ join: JoinAnswer }>("meet.session.join", { code: id, ...options })).join;
-      else if (answer && !endpoint)
-        result = await callCapability<JoinAnswer>("rtc.call.answer", { call: id, accept: true, ...options });
-      else result = await callCapability<JoinAnswer>("rtc.call.join", { call: id, ...options });
-      if (!valid.current) return;
-      if (result.endpoint)
-        sessionStorage.setItem(storageKey, JSON.stringify({ call: result.call.id, endpoint: result.endpoint }));
-      if (result.admission.outcome === "deny") setEnded("meet.ended.denied");
-      else setJoined(result);
-    } catch (error) {
-      if (valid.current) setProblem(errorText(error));
-    } finally {
-      pending.current = false;
-      if (valid.current) setJoining(false);
-    }
-  }, [kind, id, phone, storageKey, answer]);
+    },
+    [kind, id, phone, storageKey, answer],
+  );
   // Expanding a call changes the page's answer flag, but the same endpoint is already in the room.
   useEffect(
     () =>
@@ -397,13 +420,14 @@ function ScopedRoom({
   );
 
   const call = joined?.call.id;
+  const assistantHistory = useAssistantHistory(call);
   const [notesRequested, setNotesRequested] = useState<string>();
   // Whether the call is recorded, for everyone in it, where the recording module is installed (R5; RTC-037).
   const recording = useCallRecording(joined?.admission.outcome === "admit" ? call : undefined);
   // The agent that hosts the call, where one does (MA1): read again with every change of the call.
   const [revision, setRevision] = useState(0);
   const hosting = useHostingAgent(
-    kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
+    inMeeting && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
     revision,
   );
   const snapshot = useMemo(() => {
@@ -414,7 +438,7 @@ function ScopedRoom({
     return { ...roster, participants };
   }, [roster, t]);
   const agendaState = useCallAgenda(
-    kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
+    inMeeting && joined?.admission.outcome === "admit" && !ended ? { call } : undefined,
     revision,
   );
   const refreshHosting = hosting.refresh;
@@ -423,7 +447,7 @@ function ScopedRoom({
   const [liveAgentStates, setLiveAgentStates] = useState<Record<string, AgentState>>({});
   const [listeningChange, setListeningChange] = useState<{ entry: ListeningState; stopped: boolean }>();
   const previousListening = useRef<ListeningState[] | undefined>(undefined);
-  const stage = kind === "meeting" && panel !== "people" && panel !== "activities" && panel !== "host";
+  const stage = inMeeting && panel !== "people" && panel !== "activities" && panel !== "host";
   const requestedStage = useRef(stage);
   useLayoutEffect(() => {
     requestedStage.current = stage;
@@ -438,7 +462,7 @@ function ScopedRoom({
       if (next.call.state === "ended" || next.call.state === "failed") setEnded("meet.ended.ended");
       else if (own?.admission === "removed") setEnded("meet.ended.removed");
       else if (own?.admission === "denied") setEnded("meet.ended.denied");
-      else if (admission === "wait" && own?.admission === "admitted") await enter();
+      else if (admission === "wait" && own?.admission === "admitted") await enter(true);
       setSnapshot({ ...next, stage });
       setLiveListening(undefined);
       setLiveAgentStates({});
@@ -550,13 +574,11 @@ function ScopedRoom({
   useEffect(() => {
     if (keptKey && !placed && !activeCall) release(CALL_SLOT, keptKey);
   }, [keptKey, placed, activeCall]);
-  const presenting = usePresentedFile(kind === "meeting" ? activeCall : undefined, snapshot?.call.presenting);
+  const presenting = usePresentedFile(inMeeting ? activeCall : undefined, snapshot?.call.presenting);
   const fileAppearance = useMemo(() => createFileAppearance(), [activeCall]);
   const participantCountId = useId();
   const unansweredId = useId();
-  const unanswered = useUnanswered(
-    kind === "meeting" && joined?.admission.outcome === "admit" && !ended ? call : undefined,
-  );
+  const unanswered = useUnanswered(inMeeting && joined?.admission.outcome === "admit" && !ended ? call : undefined);
   const captions = useCallCaptions(activeCall, setProblem);
   const reactions = useCallReactions(activeCall, setProblem);
   const breakout = useCallBreakout(activeCall);
@@ -597,6 +619,26 @@ function ScopedRoom({
     onAutoRelayFallback,
   );
   const live = media.state?.phase === "live";
+  const [layout, setLayout] = useState<keyof typeof layoutIcons>("auto");
+  const followsSpeaker = layout !== "auto" && layout !== "grid";
+  const [pinned, setPinned] = useState<string>();
+  const [speaker, setSpeaker] = useState<string>();
+  if (
+    pinned &&
+    snapshot &&
+    !snapshot.participants.some((person) => person.id === pinned && person.admission === "admitted")
+  )
+    setPinned(undefined);
+  useEffect(() => {
+    if (!followsSpeaker || pinned || !live || !media.state?.remote.length) return;
+    const remote = media.state.remote;
+    const leading = speakerTracker();
+    const timer = window.setInterval(() => {
+      const next = leading(performance.now(), remote);
+      if (next) setSpeaker(next);
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [followsSpeaker, pinned, live, media.state?.remote]);
   // A listener outside the initial tiles can publish without changing admission.
   const publishers = useMemo(() => new Set(media.state?.producers.map((p) => p.participant)), [media.state?.producers]);
   const missingPublisher =
@@ -936,10 +978,9 @@ function ScopedRoom({
   // What the call's media is doing, said as it is: nothing is shown as working that does not (RTC-017).
   const state = media.state;
   const isCallMember = self && self.role !== "guest" && self.user.id === account?.principal?.user.id;
-  const mayOpenChat = Boolean(
-    kind === "meeting" && isCallMember && account.principal?.workspace?.role !== "guest" && chat,
-  );
-  const mayAsk = isCallMember && supportsPersonalAgent(snapshot.call.origin) && assistant && endpointId;
+  const mayOpenChat = Boolean(inMeeting && isCallMember && account.principal?.workspace?.role !== "guest" && chat);
+  const mayAsk =
+    !meetingCapture && isCallMember && supportsPersonalAgent(snapshot.call.origin) && assistant && endpointId;
   const agentMic =
     state?.phase === "live" &&
     own.microphone === "on" &&
@@ -1186,10 +1227,33 @@ function ScopedRoom({
     state?.remote
       .filter((entry) => entry.producer.source === "camera" && entry.track && !entry.producer.paused)
       .map((entry) => entry.producer.participant) ?? [];
-  const tiles = stageTiles(people, snapshot.you.participant, visibleCameras).map((person) => {
+  const focus = pinned ?? (followsSpeaker ? speaker : undefined);
+  const onStage = stageTiles(people, snapshot.you.participant, focus ? [focus, ...visibleCameras] : visibleCameras);
+  // Prefer a human participant until a remote speaker is known.
+  const other = onStage.find((person) => person.id !== snapshot.you.participant && person.kind !== "agent");
+  const mainTile =
+    onStage.length < 2
+      ? undefined
+      : (onStage.find((person) => person.id === focus) ??
+        (followsSpeaker ? (other ?? onStage.find((person) => person.id !== snapshot.you.participant)) : undefined));
+  const tiles = onStage.map((person) => {
+    const fixed = pinned === person.id;
+    const label = t(fixed ? "meet.layout.unpin" : "meet.layout.pin", { name: person.user.name });
+    const pin = !presenting && !screens.length && onStage.length > 1 && (
+      <button
+        type="button"
+        className="mc-pin"
+        aria-label={label}
+        title={label}
+        aria-pressed={fixed}
+        onClick={() => setPinned(fixed ? undefined : person.id)}
+      >
+        {fixed ? <PinOff size={20} /> : <Pin size={20} />}
+      </button>
+    );
     // An agent publishes no video: its face is drawn here from its definition (AGH-101).
     if (person.kind === "agent")
-      return <AgentTile key={person.id} person={person} state={agentState(person.id)} phone={phone} />;
+      return <AgentTile key={person.id} person={person} state={agentState(person.id)} phone={phone} pin={pin} />;
     const mine = person.id === snapshot.you.participant;
     // A device that lost its connection keeps its place for a while, and is shown as reconnecting, not as gone (RTC-034).
     const away = person.endpoints.length > 0 && person.endpoints.every((endpoint) => endpoint.state === "reconnecting");
@@ -1202,7 +1266,9 @@ function ScopedRoom({
       : camera?.producer.paused
         ? undefined
         : camera?.track;
-    const picture = (
+    const picture = pin ? (
+      <PersonAvatar user={person.user} size={phone ? 64 : 96} className="m-avatar" />
+    ) : (
       <Avatar id={person.user.id} name={person.user.name} picture={person.user.picture} size={phone ? 64 : 96} />
     );
     const selfFilter = mine
@@ -1231,6 +1297,7 @@ function ScopedRoom({
         ) : (
           picture
         )}
+        {pin}
         {camera?.problem === "unsupported_codec" && (
           <output className="mc-badge">{t("meet.call.trackUnsupported")}</output>
         )}
@@ -1285,15 +1352,6 @@ function ScopedRoom({
           endpoint={endpointId!}
           track={agentMic}
           anchor={agentFloat ?? agentHeader}
-          onLectureFile={
-            host && kind === "meeting"
-              ? (title) => {
-                  floatingNow.current?.close();
-                  window.focus();
-                  showLecture(title);
-                }
-              : undefined
-          }
         />
       )}
       {placed && !compact && (
@@ -1505,9 +1563,17 @@ function ScopedRoom({
               ))}
               <div className="mc-strip">{tiles}</div>
             </div>
+          ) : mainTile ? (
+            <div className="mc-presenting mc-focused" data-layout={layout}>
+              {tiles[onStage.indexOf(mainTile)]}
+              {layout !== "spotlight" && (
+                <div className="mc-strip">{tiles.filter((_, index) => onStage[index] !== mainTile)}</div>
+              )}
+            </div>
           ) : (
             <div
               className="mc-grid"
+              data-layout={layout}
               data-count={tiles.length}
               style={{ "--mc-columns": Math.max(1, Math.ceil(Math.sqrt(tiles.length))) } as CSSProperties}
             >
@@ -1535,10 +1601,16 @@ function ScopedRoom({
                 </button>
               </header>
               <div key={panel} className="mc-panel-body">
-                {panel === "assistant" && kind === "meeting" && (
-                  <AssistantPanel call={snapshot.call.id} agent={hosting.agent} />
+                {panel === "assistant" && meetingCapture && (
+                  <AssistantPanel
+                    call={snapshot.call.id}
+                    history={assistantHistory}
+                    search={Boolean(isCallMember && assistant)}
+                    agent={hosting.agent}
+                    listening={currentListening.some((entry) => entry.participant === hosting.agent?.participant?.id)}
+                  />
                 )}
-                {panel === "agenda" && kind === "meeting" && (
+                {panel === "agenda" && inMeeting && (
                   <AgendaPanel
                     call={snapshot.call.id}
                     view={agendaState.view}
@@ -1580,7 +1652,7 @@ function ScopedRoom({
                 )}
                 {panel === "info" && <Details meeting={meeting} call={snapshot.call} />}
                 {!delegation && moderation}
-                {panel === "host" && host && kind === "meeting" && (
+                {panel === "host" && host && inMeeting && (
                   <HostingAgentControls
                     call={snapshot.call.id}
                     meeting={meeting?.id}
@@ -1591,7 +1663,7 @@ function ScopedRoom({
                   />
                 )}
                 {delegation && moderation}
-                {panel === "host" && host && kind === "meeting" && meeting && (
+                {panel === "host" && host && inMeeting && meeting && (
                   <AfterMeetingControls
                     meeting={meeting}
                     call={snapshot.call.id}
@@ -1647,8 +1719,8 @@ function ScopedRoom({
           <footer className="mc-bar">
             <div className="mc-bar-start">
               {panelButton("effects")}
-              {kind === "meeting" && panelButton("assistant")}
-              {kind === "meeting" && panelButton("agenda")}
+              {meetingCapture && panelButton("assistant")}
+              {inMeeting && panelButton("agenda")}
               {panelButton("sources")}
             </div>
             <div className="mc-controls">
@@ -1706,6 +1778,28 @@ function ScopedRoom({
                   <PictureInPicture size={20} />
                   {t("meet.float.open")}
                 </button>
+                <fieldset className="mc-layouts ow-group" aria-label={t("meet.layout.title")}>
+                  <span>{t("meet.layout.title")}</span>
+                  {(Object.keys(layoutIcons) as (keyof typeof layoutIcons)[]).map((mode) => {
+                    const Icon = layoutIcons[mode];
+                    const selected = layout === mode && (!pinned || followsSpeaker);
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          if (mode === "auto" || mode === "grid") setPinned(undefined);
+                          setLayout(mode);
+                        }}
+                      >
+                        <Icon size={20} className={mode === "filmstrip" ? "mc-bottom-strip" : undefined} />
+                        {t(`meet.layout.${mode}`)}
+                        {selected && <Check size={18} />}
+                      </button>
+                    );
+                  })}
+                </fieldset>
                 {soundButton}
                 <button type="button" onClick={() => setSettingsOpen(true)}>
                   <Settings size={20} />
@@ -2862,54 +2956,56 @@ function People({
             {t("meet.people.add")}
           </button>
           {adding && (
-            <form className="mp-external-invite" onSubmit={inviteExternal} data-testid="external-invite-form">
-              <label className="mp-external-label" htmlFor="mp-external-email">
-                <UserPlus size={18} />
-                {t("meet.people.inviteExternal")}
-              </label>
-              <div className="mp-external-row">
-                <PeoplePicker
-                  inputId="mp-external-email"
-                  value={inviteEmail}
-                  onValueChange={setInviteEmail}
-                  label={t("meet.people.externalEmailPlaceholder")}
-                  placeholder={t("meet.people.externalEmailPlaceholder")}
-                  kinds={["person"]}
-                  includeContacts
-                  showSourceBadge
-                  disabled={inviting}
-                  onPick={(entry) => {
-                    const target = entry.email ?? entry.emails?.[0] ?? "";
-                    if (target) setInviteEmail(target);
-                  }}
-                />
-                <button type="submit" disabled={inviting || !inviteEmail.trim()}>
-                  {t("meet.people.inviteSend")}
-                </button>
-              </div>
-              <small>{t(meeting.guestPasscodes ? "meet.guest.emailNotice" : "meet.guest.accountNotice")}</small>
-              {externalInvitees.length > 0 && (
-                <ul className="mp-external-list" data-testid="external-invite-list">
-                  {externalInvitees.map((ext) => (
-                    <li key={ext.id}>
-                      <span>{ext.email}</span>
-                      <button
-                        type="button"
-                        className="mp-icon"
-                        aria-label={t("meet.people.revokeExternal", { email: ext.email })}
-                        onClick={() =>
-                          void act(() =>
-                            callCapability("meet.external.revoke", { meeting: meeting.id, email: ext.email }),
-                          )
-                        }
-                      >
-                        <X size={20} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </form>
+            <Invite meeting={meeting} snapshot={snapshot} refresh={onFloorChanged}>
+              <form className="mp-external-invite" onSubmit={inviteExternal} data-testid="external-invite-form">
+                <label className="mp-external-label" htmlFor="mp-external-email">
+                  <UserPlus size={18} />
+                  {t("meet.people.inviteExternal")}
+                </label>
+                <div className="mp-external-row">
+                  <PeoplePicker
+                    inputId="mp-external-email"
+                    value={inviteEmail}
+                    onValueChange={setInviteEmail}
+                    label={t("meet.people.externalEmailPlaceholder")}
+                    placeholder={t("meet.people.externalEmailPlaceholder")}
+                    kinds={["person"]}
+                    includeContacts
+                    showSourceBadge
+                    disabled={inviting}
+                    onPick={(entry) => {
+                      const target = entry.email ?? entry.emails?.[0] ?? "";
+                      if (target) setInviteEmail(target);
+                    }}
+                  />
+                  <button type="submit" disabled={inviting || !inviteEmail.trim()}>
+                    {t("meet.people.inviteSend")}
+                  </button>
+                </div>
+                <small>{t(meeting.guestPasscodes ? "meet.guest.emailNotice" : "meet.guest.accountNotice")}</small>
+                {externalInvitees.length > 0 && (
+                  <ul className="mp-external-list" data-testid="external-invite-list">
+                    {externalInvitees.map((ext) => (
+                      <li key={ext.id}>
+                        <span>{ext.email}</span>
+                        <button
+                          type="button"
+                          className="mp-icon"
+                          aria-label={t("meet.people.revokeExternal", { email: ext.email })}
+                          onClick={() =>
+                            void act(() =>
+                              callCapability("meet.external.revoke", { meeting: meeting.id, email: ext.email }),
+                            )
+                          }
+                        >
+                          <X size={20} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </form>
+            </Invite>
           )}
         </>
       ) : may("call.invite") && snapshot.call.mode !== "direct" ? (

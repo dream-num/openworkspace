@@ -262,8 +262,13 @@ impl Room {
 
     // What is known.
 
+    /// Answering an invitation enters by call id. The origin still supplies the meeting controls.
+    fn meeting_id(&self) -> Option<String> {
+        let origin = &self.joined.as_ref()?.call.origin;
+        (origin.r#type == concat!("meet.", "meeting")).then(|| origin.id.clone())
+    }
     pub fn is_meeting(&self) -> bool {
-        matches!(self.at, At::Meeting(_))
+        matches!(self.at, At::Meeting(_)) || self.meeting_id().is_some()
     }
     /// Whether leaving the client's view of it would leave something behind: the person is in it, or asked to be.
     pub fn goes_on(&self) -> bool {
@@ -403,12 +408,19 @@ impl Room {
     // Coming in.
 
     pub fn read_meeting(&mut self, cx: &mut Context<Self>) {
-        let At::Meeting(code) = &self.at else { return };
+        let (code, meeting) = match &self.at {
+            At::Meeting(code) => (Some(code.clone()), None),
+            At::Call(_) => {
+                let Some(id) = self.meeting_id() else { return };
+                (None, Some(id))
+            }
+        };
         self.turn += 1;
         self.read_at = Some(Instant::now());
         let turn = self.turn;
         let input = MeetingGetInput {
-            code: Some(code.clone()),
+            code,
+            meeting,
             lobby: (self.stand == Stand::Lobby).then_some(true),
             ..Default::default()
         };

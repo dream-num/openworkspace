@@ -7,6 +7,7 @@ import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
+import { offerCapabilities } from "./support/workspace";
 
 /*
  * The agent that hosts a meeting, as people see it (MA1; docs/requirements-agent-host.md: HAT-25, HAT-28; AGH-100 to
@@ -350,6 +351,7 @@ test("every participant sees when the agent listens and takes notes, before join
     await member.getByRole("button", { name: "Create account" }).click();
     await expect(member.getByRole("heading", { name: "Welcome, Grace Hopper" })).toBeVisible({ timeout: 30_000 });
     await member.getByRole("button", { name: "Enter workspace" }).click();
+    await member.goto(server.origin + "/#/meet");
     await expect(member.getByRole("button", { name: /^Account: Grace Hopper/ })).toBeVisible({ timeout: 30_000 });
 
     const agent = await openAgent(host, server.origin, "Mochi");
@@ -362,6 +364,7 @@ test("every participant sees when the agent listens and takes notes, before join
     const link = new URL(meeting.link, server.origin).href;
 
     // The host can speak to Mochi from the start without opening Host controls or opting into notes.
+    await offerCapabilities(host, "copilot.run.start");
     await host.goto(link);
     const offer = host.locator(".mg-agent-card");
     const lobbySwitch = offer.getByRole("switch", { name: "Let the agent hear the room" });
@@ -373,6 +376,9 @@ test("every participant sees when the agent listens and takes notes, before join
     await host.getByRole("button", { name: "Join now" }).click();
     const hostNotice = host.getByTestId("listening-notice");
     await expect(hostNotice).toHaveAttribute("data-notes", "false", { timeout: 15_000 });
+    await expect(host.getByRole("button", { name: /Private agent tools|listen to my microphone/ })).toHaveCount(0);
+    await host.getByRole("button", { name: "Meeting Q&A" }).click();
+    await expect(host.getByTestId("assistant-panel")).toContainText("Everyone can hear the reply");
     await expect(host.getByRole("button", { name: "Let it hear the meeting" })).toHaveCount(0);
     await host.getByRole("button", { name: "Host controls" }).click();
     const controls = host.locator(".mh-controls");

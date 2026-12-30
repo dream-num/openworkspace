@@ -28,6 +28,7 @@ fn decides(look: &str, language: Language) {
 
     panel(&mut tour, "people");
     tour.click("add-people");
+    tour.click("invite-email");
     tour.wait("invite-external");
     tour.click("external");
     tour.write("gardener@example.com");

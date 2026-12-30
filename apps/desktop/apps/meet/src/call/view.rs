@@ -128,9 +128,12 @@ impl CallView {
             .detach();
             self.presented = Some(presented);
             self.panels = Some(panels);
-            let private = cx.new(|cx| Private::new(self.room.clone(), cx));
-            cx.observe(&private, |_, _, cx| cx.notify()).detach();
-            self.private = Some(private);
+            // A meeting has one text panel. Only a Chat call offers a personal microphone.
+            if !self.room.read(cx).is_meeting() {
+                let private = cx.new(|cx| Private::new(self.room.clone(), cx));
+                cx.observe(&private, |_, _, cx| cx.notify()).detach();
+                self.private = Some(private);
+            }
             window.focus(&self.focus, cx);
         }
         if matches!(stand, Stand::Over(_)) {

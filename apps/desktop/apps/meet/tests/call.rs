@@ -248,6 +248,19 @@ fn meet(look: &str, language: Language) {
     tour.click("more layout");
     tour.pass(Duration::from_millis(600));
     tour.shot("speaker");
+    tour.click(&seen);
+    tour.shot("pinned");
+    tour.click("more");
+    tour.click("more layout-grid");
+    tour.shot("two-equal-tiles");
+    tour.click("more");
+    tour.click("more layout-filmstrip");
+    tour.shot("filmstrip");
+    tour.click("more");
+    tour.click("more layout-spotlight");
+    tour.shot("spotlight");
+    tour.click("more");
+    tour.click("more layout-auto");
 
     // Whoever has no camera on is a face.
     grace.call.toggle(Control::Camera);
@@ -575,6 +588,35 @@ fn end_for_all(tour: &mut Tour) {
     tour.wait("end-for-all");
     tour.pass(Duration::from_millis(400));
     tour.click("end-for-all");
+}
+
+/// A ringing invitation to an existing meeting keeps its participants and meeting controls.
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn answering_a_meeting_invitation() {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let grace = place.api("grace");
+    let (code, _) = meeting(&grace, "Weekly review", "open");
+    let host = Other::joins(grace, &code, &[Control::Camera], false);
+    let session: Value = place.api("ada").get("/workspace-api/session").unwrap();
+    let mut tour = place.tour(
+        "meeting-invitation",
+        "google:light",
+        Language::Chinese,
+        SIZE,
+    );
+    host.asks(
+        "rtc.call.invite",
+        json!({ "call": host.id, "user": session["principal"]["user"]["id"] }),
+    );
+    tour.click("accept");
+    tour.wait(&format!("seen {}", host.participant));
+    activities::panel(&mut tour, "agenda");
+    tour.shot("answered");
+    host.asks("rtc.call.end", json!({ "call": host.id }));
+    tour.wait("over meet.ended.ended");
 }
 
 /// Somebody rings while the person works on something else.

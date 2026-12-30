@@ -119,7 +119,11 @@ Nothing here was measured anew. R3 takes the values recorded above, and was not 
 
 [Google Meet's dynamic layout](https://support.google.com/meet/answer/9292748?hl=en) accounts for window size, participant count and presentation state. Its desktop two-person default floats the self-view. The 234×132 self-view, 24px tile corners and 48px controls follow the desktop measurements above. The following thresholds are Open Workspace choices.
 
-With two people the self-view sits 16px from the lower trailing corner if at least 720×400 is available. With three, a stage at least 3:2 wide has three equal tiles across. A stage at most 3:4 stacks the tiles. In between, the last tile fills the second row. The stage measures the space left after panels and captions. Rows share the width with 8px gaps. Crowded rooms scroll within the grid. Presenting retains the separate strip and fits the shared screen without cropping.
+In automatic layout with two people the self-view sits 16px from the lower trailing corner if at least 720×400 is available. With three, a stage at least 3:2 wide has three equal tiles across. A stage at most 3:4 stacks the tiles. In between, the last tile fills the second row. The stage measures the space left after panels and captions. Rows share the width with 8px gaps. Crowded rooms scroll within the grid. Presenting retains the separate strip and fits the shared screen without cropping.
+
+On web and desktop, choosing a tile pins it locally, including one's own tile. Choose another to switch or the same tile to unpin. **More options → Layout** groups five views. Automatic keeps the two-person self-view. Gallery gives both people equal space. The speaker can fill the stage, sit beside a vertical strip or sit above a horizontal strip. These three views keep a pin and otherwise follow the speaker. Automatic and Gallery release the pin. Presentations always take priority.
+
+[Google Meet](https://support.google.com/meet/answer/9292748?hl=en) groups automatic, tiled, spotlight and sidebar layouts. [Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063672) also offers speaker and gallery choices. The bottom strip keeps more horizontal space for the main picture with a panel open. On a narrow stage the sidebar also moves below the main picture.
 
 The media controls are centered between workspace tools and call panels. Panel buttons have distinct symbols, translated titles and accessible names. Below 1024px the desktop layout reserves a 32px gap between rows for the 24px panel hints and their 6px offset. On a phone they use 44px targets. Recording and listening status have space above the stage.
 
@@ -137,15 +141,13 @@ The dark dialog has a local maximum width of 440px. Its actions are at least 44p
 
 The in-call side panels use the interface pack’s dark call palette, a 20px radius and the existing 360px width. The Office canvas keeps its own theme. With the agent status row and presenter view open, Host controls measured 360 × 704px at 1440 × 900 and filled the 390 × 844 phone viewport without horizontal scrolling. In People, the roster uses the same surface. The 48px search field filters the admitted roster by name. It leaves waiting and raised hands in their original order. Rows use a 32px avatar, 14px name and 12px role. The name truncates before the controls. Microphone moderation stays on the row. The [participant actions menu](https://support.google.com/meet/answer/9303164?hl=en) offers removal and the host actions available for that participant. Its label includes the person's name. Escape returns focus to that row.
 
-Add people expands the existing external guest form. The invitation field shrinks beside the send button. The list remains flat and the other panel themes are unchanged. The upper left shows the meeting title or code next to Meeting details.
+**Add people** offers **Call** for a workspace member, **Email** for the external guest form and **Chat** for sharing the meeting link in an eligible conversation. The invitation field shrinks beside the send button. The list remains flat and the other panel themes are unchanged. The upper left shows the meeting title or code next to Meeting details.
 
-### Personal agent on the meeting microphone
+### Meeting Q&A and room listening
 
-In Chat calls, huddles and meetings the same listener follows the active call window (RTC-064, AGH-026, discuss). Chrome's 340×280 Chat and 360×480 meeting windows use a 36px agent button. Listening and stop share a row with a 12px gap. Private replies start collapsed in each window. The status and reply take space above the tiles, leaving the call controls accessible. Muting stops capture and a new microphone needs fresh consent. A direct call offers an explicit unmute action when the second person joins.
+The lower-left agent button opens Meeting Q&A. The upper right keeps meeting details and people. A private question, quick action or search needs no microphone. Answers remain in this call when the panel closes. Choosing a public answer requires an active hosting agent. Host controls manage appointment and listening. The listening notice stays visible to everyone, including when no panel is open. Neither the main meeting window nor its floating view offers a second listener.
 
-The personal agent menu sits beside People in the header. Its trigger shows the agent's face and name. The two actions are private search, initially scoped to this call, and the employee's microphone listening control. Search needs no audio. Opening the menu leaves the microphone alone. While listening, the notice offers a direct stop action.
-
-Google Meet's **Ask Gemini** field and its **Only you** notice are recorded above. The workspace control names the private recipient and the employee's microphone. Before enabling it, the menu and accessible description explain that the workspace speech provider transcribes the microphone while enabled and only requests addressed to the agent enter the private chat. While the employee is speaking, the indicator appears below the header. After a spoken request, **Show private reply** opens the answer in the notice. On the same 1440×900 desktop a one-line answer measured 316×40 CSS pixels, with 14px text on a 24px line, above the private Chat link. **Review request** opens the signed-in employee’s ordinary approval page in another tab. The meeting stays connected and displays the outcome after the employee returns. A saved Flow draft opens in the same editor from **Preview Flow draft** in a separate tab. Its starter and steps remain available for the employee to review before enabling it. The [Chrome microphone scenario](../../tests/verification/meet/wake-name.mts) exercises both links and clears the previous answer when a new request starts or the private conversation is deleted.
+Chat calls and huddles retain the employee’s own microphone menu (RTC-064, AGH-026). On the web the listener borrows published audio and opens a transcription turn only on speech. Silence leaves the model slot free.
 
 ### Captions (MA2)
 
@@ -334,7 +336,7 @@ The [desktop scenario](../../tests/meet-hands.spec.ts) opens the same call as a 
 
 ## A participant's private search
 
-The participant opens **Search privately with** their secretary from the personal agent menu beside People, including when the microphone is off. **This meeting** searches the current call. **My workspace** explicitly widens the search. A citation opens in a separate tab so the participant stays in the call. In the weekly-report rehearsal Bob finds his confirmed quotation and opens the spoken commitment from his own Tasks. Withdrawing the evidence share invalidates the earlier citation. [Meeting rehearsal](../../tests/meeting-report-delivery.spec.ts)
+The participant opens **Search privately with** their secretary in **Meeting Q&A**, including when the microphone is off. **This meeting** searches the current call. **My workspace** explicitly widens the search. A citation opens in a separate tab so the participant stays in the call. In the weekly-report rehearsal Bob finds his confirmed quotation and opens the spoken commitment from his own Tasks. Withdrawing the evidence share invalidates the earlier citation. [Meeting rehearsal](../../tests/meeting-report-delivery.spec.ts)
 
 ## Hosting by the agenda (MA5)
 

@@ -19,7 +19,7 @@ use ows_ui::{
     Named, Sides, Words,
     look::{hsla, over},
     palette::{AVATARS, Paint},
-    parts::{column, measured, row, symbol},
+    parts::{Pressed, column, measured, row, symbol},
     people::{self, Owner},
 };
 use std::{
@@ -57,10 +57,24 @@ enum Tile {
     File,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Layout {
+    Auto,
+    Grid,
+    Speaker,
+    Filmstrip,
+    Spotlight,
+}
+
+impl Layout {
+    fn follows_speaker(self) -> bool {
+        matches!(self, Self::Speaker | Self::Filmstrip | Self::Spotlight)
+    }
+}
+
 pub struct Stage {
     pub(super) room: Entity<Room>,
-    /// The person wants whoever speaks large, in place of everyone at the same size.
-    pub speaker: bool,
+    layout: Layout,
     /// Whoever the person made large themselves.
     pinned: Option<String>,
     pictures: HashMap<Tile, (String, Entity<Picture>)>,
@@ -92,10 +106,18 @@ pub(super) fn owner_of(agent: &Agent) -> Owner {
 
 impl Stage {
     pub fn new(room: Entity<Room>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&room, |_, _, cx| cx.notify()).detach();
+        cx.observe(&room, |stage, room, cx| {
+            if let Some(id) = &stage.pinned
+                && !room.read(cx).people().any(|person| person.id == *id)
+            {
+                stage.pinned = None;
+            }
+            cx.notify();
+        })
+        .detach();
         Self {
             room,
-            speaker: false,
+            layout: Layout::Auto,
             pinned: None,
             pictures: HashMap::new(),
             size: size(960., 600.),
@@ -152,6 +174,18 @@ impl Stage {
                 self.pictures.insert(tile, (id, picture));
             }
         }
+    }
+
+    pub(super) fn selected_layout(&self) -> Option<Layout> {
+        (self.pinned.is_none() || self.layout.follows_speaker()).then_some(self.layout)
+    }
+
+    pub(super) fn arrange(&mut self, layout: Layout, cx: &mut Context<Self>) {
+        self.layout = layout;
+        if !layout.follows_speaker() {
+            self.pinned = None;
+        }
+        cx.notify();
     }
 
     fn pin(&mut self, participant: &str, cx: &mut Context<Self>) {
@@ -226,8 +260,26 @@ impl Stage {
             }
         };
         let agent = person.agent.as_ref().map(|_| agent_text(state));
+        let can_pin = self.file.is_none()
+            && room.people().nth(1).is_some()
+            && !room.own.tracks.contains_key(&Source::Screen)
+            && !room
+                .media
+                .remote
+                .iter()
+                .any(|entry| entry.producer.source == Source::Screen);
+        let pinned = can_pin && self.pinned.as_deref() == Some(id);
+        let pin = if pinned {
+            "meet.layout.unpin"
+        } else {
+            "meet.layout.pin"
+        };
         let label = [
-            Some(name.clone()),
+            Some(if can_pin {
+                cx.text_with(pin, &[("name", name.to_string().into())])
+            } else {
+                name.clone()
+            }),
             muted.then(|| cx.text("meet.call.micOff")),
             speaks.then(|| cx.text("meet.tile.speaking")),
             hand.then(|| cx.text("meet.call.handRaised")),
@@ -240,7 +292,6 @@ impl Stage {
         Some(
             div()
                 .id(SharedString::from(format!("tile {id}")))
-                .role(Role::Button)
                 .aria_label(SharedString::from(label))
                 .relative()
                 .flex_none()
@@ -251,6 +302,23 @@ impl Stage {
                 .bg(ground)
                 .child(row().absolute().size_full().justify_center().child(face))
                 .children(picture.map(|picture| div().absolute().size_full().child(picture)))
+                .when(pinned, |tile| {
+                    tile.child(
+                        row()
+                            .absolute()
+                            .top(px(8.))
+                            .w_full()
+                            .justify_center()
+                            .child(
+                                row()
+                                    .p(px(8.))
+                                    .rounded_full()
+                                    .bg(paint.surface)
+                                    .text_color(paint.on_surface)
+                                    .child(symbol("keep").size(px(20.))),
+                            ),
+                    )
+                })
                 .when(speaks, |tile| {
                     // The ring lies over the picture, so that nothing moves when somebody begins to speak.
                     tile.child(
@@ -309,7 +377,10 @@ impl Stage {
                         .line_height(px(16.))
                         .says(cx.text(why))
                 }))
-                .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
+                .when(can_pin, |tile| {
+                    tile.pressed(paint.focus_ring)
+                        .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
+                })
                 .named(if shows {
                     format!("seen {id}")
                 } else {
@@ -403,11 +474,17 @@ impl Stage {
         let shown = tiles::chosen(room.people().collect(), &you, &cameras);
         let everyone: Vec<_> = shown.iter().map(|it| it.id.clone()).collect();
         let others = || everyone.iter().filter(|id| **id != you);
-        let large = self.pinned.clone().filter(|id| everyone.contains(id));
+        let large = self
+            .pinned
+            .clone()
+            .filter(|id| everyone.len() > 1 && everyone.contains(id));
         let large = large.or_else(|| {
             let leads = room.leading.clone().filter(|id| everyone.contains(id));
-            let first = leads.or_else(|| others().next().cloned());
-            first.filter(|_| self.speaker && everyone.len() > 1)
+            let other = shown.iter().find(|it| it.id != you && it.agent.is_none());
+            let first = leads
+                .or_else(|| other.map(|it| it.id.clone()))
+                .or_else(|| others().next().cloned());
+            first.filter(|_| self.layout.follows_speaker() && everyone.len() > 1)
         });
         let person = |id: &String| Tile::Person(id.clone());
 
@@ -437,7 +514,8 @@ impl Stage {
         if let Some(main) = main {
             return field.child(self.beside(&main, &strip, paint, cx));
         }
-        if tiles::floats(everyone.len(), width, height)
+        if self.layout == Layout::Auto
+            && tiles::floats(everyone.len(), width, height)
             && let Some(other) = others().next().cloned()
         {
             let small = Tile::Person(you);
@@ -475,10 +553,11 @@ impl Stage {
     /// One tile large, and the others in a strip at its side or, on a narrow stage, under it.
     fn beside(&self, main: &Tile, strip: &[Tile], paint: &Paint, cx: &mut Context<Self>) -> Div {
         let Size { width, height } = self.size;
-        if strip.is_empty() {
+        let person = matches!(main, Tile::Person(_));
+        if strip.is_empty() || (person && self.layout == Layout::Spotlight) {
             return div().children(self.draw(main, (width, height), paint, cx));
         }
-        let below = width < NARROW;
+        let below = width < NARROW || (person && self.layout == Layout::Filmstrip);
         let (large, small) = if below {
             let high = (height * STRIP).clamp(72., 120.);
             ((width, height - high - GAP), (high * 4. / 3., high))

@@ -11,6 +11,7 @@ mod files;
 mod host;
 mod hosting;
 mod info;
+mod invite;
 mod memory;
 mod people;
 mod polls;
