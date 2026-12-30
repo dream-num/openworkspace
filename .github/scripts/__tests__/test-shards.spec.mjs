@@ -104,3 +104,39 @@ test("the workflow entry point propagates test failures and writes exact Playwri
   assert.equal(invoke("browser", "1", "1", "list").status, 0);
   assert.equal(readFileSync(join(cwd, "list"), "utf8"), "nested/new.spec.ts\n");
 });
+
+test("a failed meeting latency gate runs alone, then the remaining files run without clearing the failure", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "meeting-gate-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL("../test-shards.mjs", import.meta.url));
+  const dir = join(cwd, "apps/api/src");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "agent-host-eval.test.ts"),
+    `
+    import { appendFileSync } from "node:fs";
+    import { test } from "node:test";
+    import { setTimeout as wait } from "node:timers/promises";
+    test("latency", async () => {
+      await wait(300);
+      appendFileSync("order", "measured ");
+      throw Error("over budget");
+    });
+  `,
+  );
+  writeFileSync(
+    join(dir, "ordinary.test.ts"),
+    `
+    import { appendFileSync } from "node:fs";
+    appendFileSync("order", "ordinary");
+  `,
+  );
+  const result = spawnSync(process.execPath, [script, "unit", "1", "1", "3"], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /over budget/);
+  assert.equal(readFileSync(join(cwd, "order"), "utf8"), "measured ordinary");
+});

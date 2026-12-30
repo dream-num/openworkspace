@@ -1,5 +1,6 @@
 import { globSync, writeFileSync } from "node:fs";
 import { relative, sep } from "node:path";
+import { pipeline } from "node:stream/promises";
 import { run } from "node:test";
 import { spec } from "node:test/reporters";
 import { unitTestPatterns } from "../../scripts/unit-tests.ts";
@@ -17,6 +18,9 @@ const seconds = (file) => times.files[file] ?? assumed(file);
 /** Unit tests run several files at once, browser tests one after the other. The hosted machines have four processors. */
 const workers = { unit: 3, browser: 1 };
 
+// AGH-300 measures wall-clock latency. Run it alone and charge its time to every worker in the shard.
+const meetingEval = "apps/api/src/agent-host-eval.test.ts";
+
 /**
  * The shards of a suite. The first ones also run the drills, covers or calls after their files; that time counts for
  * all workers. Local CPU counts must never change which shard a file is in.
@@ -26,6 +30,7 @@ export function shards(suite, count, files = discover(suite)) {
     files,
     count,
     times.beside[suite].map((value) => value * workers[suite]),
+    (file) => seconds(file) * (file === meetingEval ? workers.unit : 1),
   );
 }
 
@@ -62,16 +67,21 @@ if (import.meta.main) {
     // Playwright's --test-list matches exact paths relative to testDir, not positional regexes.
     writeFileSync(option, shard.files.map((file) => file.slice("tests/".length)).join("\n") + "\n");
   } else {
-    // The Node CLI sorts file arguments by path. The runner API preserves the supplied order.
-    const tests = run({
-      files: shard.files,
-      concurrency: Number(option),
-      execArgv: ["--import", new URL("./unit-teardown.mjs", import.meta.url).href],
-    });
-    tests.on("test:summary", (result) => {
-      if (!result.success) process.exitCode = 1;
-      if (result.file) console.log("File duration (ms)", relative(process.cwd(), result.file), result.duration_ms);
-    });
-    tests.compose(spec).pipe(process.stdout);
+    const runFiles = async (files) => {
+      if (!files.length) return;
+      // The Node CLI sorts file arguments by path. The runner API preserves the supplied order.
+      const tests = run({
+        files,
+        concurrency: Number(option),
+        execArgv: ["--import", new URL("./unit-teardown.mjs", import.meta.url).href],
+      });
+      tests.on("test:summary", (result) => {
+        if (!result.success) process.exitCode = 1;
+        if (result.file) console.log("File duration (ms)", relative(process.cwd(), result.file), result.duration_ms);
+      });
+      await pipeline(tests.compose(spec), process.stdout, { end: false });
+    };
+    if (shard.files.includes(meetingEval)) await runFiles([meetingEval]);
+    await runFiles(shard.files.filter((file) => file !== meetingEval));
   }
 }
