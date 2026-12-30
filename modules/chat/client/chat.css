@@ -1304,8 +1304,13 @@ a.ch-row:not([aria-current]):hover,
 }
 .ch-search-form .ow-range-field {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+.ch-search-form .ow-range-input {
+  width: 180px;
+  max-width: 100%;
 }
 
 /* Pictures, chips, badges */
@@ -1449,7 +1454,7 @@ a.ch-row:not([aria-current]):hover,
   display: flex;
   align-items: center;
   gap: 12px;
-  height: var(--ow-control-height-64);
+  min-height: var(--ow-control-height-64);
   padding-block: 0;
   padding-inline: 24px 16px;
   border-bottom: 1px solid var(--ow-color-divider-subtle);
@@ -1469,8 +1474,9 @@ a.ch-row:not([aria-current]):hover,
 }
 .ch-conversation-title > span {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   color: var(--ow-color-on-surface-variant);
   font-size: var(--ow-font-size-12);
   white-space: nowrap;
@@ -1567,13 +1573,15 @@ a.ch-row:not([aria-current]):hover,
   overscroll-behavior: contain;
 }
 .ch-notify {
-  padding: 4px 12px 8px 16px;
+  padding-block: 4px 8px;
+  padding-inline: 16px 12px;
   border-block-end: 1px solid var(--ow-color-divider-subtle);
   color: var(--ow-color-on-surface);
   font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
 }
 .ch-notify-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 36px;
@@ -1583,7 +1591,9 @@ a.ch-row:not([aria-current]):hover,
   color: var(--ow-color-on-surface-variant);
 }
 .ch-notify-line > span {
-  flex: 1;
+  flex: 1 0 auto;
+  max-width: calc(100% - 26px);
+  overflow-wrap: anywhere;
 }
 .ch-notify .ch-notify-levels,
 .ch-segments {
@@ -1591,6 +1601,15 @@ a.ch-row:not([aria-current]):hover,
   padding: 2px;
   border-radius: var(--ow-radius-pill);
   background: var(--ow-color-surface-container);
+}
+.ch-notify .ch-notify-levels {
+  flex-wrap: wrap;
+  max-width: 100%;
+  border-radius: var(--ow-radius-16);
+  overflow-wrap: anywhere;
+}
+.ch-notify-levels label {
+  flex: auto;
 }
 :is(.ch-notify-levels, .ch-segments) label {
   position: relative;
@@ -1633,16 +1652,12 @@ a.ch-row:not([aria-current]):hover,
 }
 .ch-notify-pause {
   margin-top: 6px;
-  flex-wrap: wrap;
-}
-.ch-notify-pause > span {
-  flex: 1 0 auto;
-  max-width: calc(100% - 26px);
 }
 .ch-notify .ch-notify-mute {
   gap: 8px;
   padding: 6px 16px;
-  margin: 6px -12px -6px -16px;
+  margin-block: 6px -6px;
+  margin-inline: -16px -12px;
   width: calc(100% + 28px);
   min-height: 38px;
 }
@@ -4408,6 +4423,20 @@ h2.ch-section-title {
 .app-dialog.ch-dialog,
 .ch-dialog {
   width: min(560px, calc(100vw - 32px));
+  /* A dialog opened from the conversation subtitle can inherit its single-line layout. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ch-dialog :is(.text-button, .ow-ui-btn),
+.ch-member-actions .ow-ui-btn,
+.ch-board-content .ow-ui-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ch-dialog .text-button {
+  height: auto;
+  min-height: var(--ow-control-height-default);
 }
 .app-dialog.ch-forward-rules .rp-box > input {
   height: 32px;
@@ -4446,6 +4475,13 @@ h2.ch-section-title {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* Let the dialog scroll instead of squeezing a translated heading below its line height. */
+.ch-dialog > h2,
+.ch-manage-nav h2,
+.ch-manage-page > h2 {
+  flex: none;
+  overflow-wrap: anywhere;
 }
 .ch-label {
   display: flex;
@@ -4670,9 +4706,6 @@ h2.ch-section-title {
 .ch-app-list .text-button {
   justify-self: start;
 }
-.app-dialog.ch-members-dialog {
-  overflow: visible;
-}
 .ch-people-found,
 .ch-members {
   max-height: 300px;
@@ -4709,9 +4742,31 @@ h2.ch-section-title {
   gap: 12px;
   padding: 4px 0;
 }
+.ch-members-dialog .ch-members {
+  min-height: var(--ow-control-height-64);
+}
+.ch-members-dialog .ch-members > li,
+.ch-member-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.ch-members-dialog .ch-members > li {
+  padding-block: 8px;
+}
+.ch-members-dialog .ch-members > li + li {
+  border-block-start: 1px solid var(--ow-color-divider-subtle);
+}
+.ch-member-controls {
+  max-width: 100%;
+}
+.ch-member-controls:empty {
+  display: none;
+}
 .ch-member-person {
   display: flex;
-  flex: 1;
+  flex: 1 0 min(100%, 180px);
   min-width: 0;
 }
 .ch-member-person > .pc-trigger {
@@ -4732,7 +4787,7 @@ h2.ch-section-title {
 .ch-members:has(.ch-member-sources) {
   max-height: min(440px, 55dvh);
 }
-.ch-member-name:has(.ch-member-sources) {
+.ch-member-name {
   overflow-wrap: anywhere;
 }
 .ch-side-info > .ch-member-sources {
@@ -4754,15 +4809,6 @@ h2.ch-section-title {
 }
 .ow-slack-root .ch-member-sources small {
   border-radius: var(--ow-radius-sm);
-}
-@media (max-width: 540px) {
-  .ch-members > li:has(.ch-member-sources) {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .ch-member-person:has(.ch-member-sources) {
-    flex-basis: 70%;
-  }
 }
 
 /* Admin */
@@ -5315,6 +5361,7 @@ h2.ch-section-title {
 }
 .app-dialog.ch-settings .ch-settings-head h2 {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 22px;
   font-weight: var(--ow-font-weight-regular);
   line-height: 28px;
@@ -5339,8 +5386,9 @@ h2.ch-section-title {
   align-items: center;
   gap: 12px;
   width: 213px;
-  height: 56px;
-  padding: 0 16px;
+  min-height: 56px;
+  padding: 8px 16px;
+  overflow-wrap: anywhere;
   border-radius: 9999px;
   box-sizing: border-box;
   border: 0;
@@ -5370,6 +5418,8 @@ h2.ch-section-title {
 .ch-settings-card {
   flex: 0 1 527px;
   align-self: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 12px 24px;
   border-radius: 28px;
   background: var(--ow-color-surface);
@@ -5397,6 +5447,9 @@ h2.ch-section-title {
   justify-content: space-between;
   gap: 16px;
   min-height: 54px;
+}
+.ch-settings-card > .ch-settings-row {
+  padding-block: 6px;
 }
 .ch-settings-row > div {
   display: flex;
@@ -5480,22 +5533,30 @@ h2.ch-section-title {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .ch-settings-card {
+    flex: none;
+    align-self: stretch;
   }
 }
-/* Find opens with its suggestions visible. Keep Cancel reachable above them. */
-.ch-dialog.ch-find {
+/* Recipient suggestions can cover the footer. Keep the close button beside the title. */
+.ch-dialog:has(> .ch-picker-close) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-rows: max-content;
   align-items: center;
 }
-.ch-find > h2 {
+.ch-dialog:has(> .ch-picker-close) > h2 {
   margin: 0;
 }
-.ch-find-close {
+.ch-picker-close {
   grid-area: 1 / 2;
 }
-.ch-find > :is(.rp-field, .ch-error) {
+.ch-dialog:has(> .ch-picker-close) > :not(h2, .ch-picker-close) {
   grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .ch-quote {
@@ -5579,7 +5640,7 @@ h2.ch-section-title {
   border-block-end: 1px solid var(--ow-color-outline-variant);
 }
 .ch-agent-members .ch-member-name {
-  flex: 1;
+  flex-basis: 140px;
 }
 .app-dialog.ch-agent-dialog {
   overflow: hidden;
@@ -7436,16 +7497,13 @@ h2.ch-section-title {
   font-weight: var(--ow-font-weight-medium);
 }
 .ch-queue-status {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: var(--ow-font-size-11);
   line-height: var(--ow-font-line-16);
   color: var(--ow-color-on-surface-variant);
 }
 .ch-queue-status.failed {
-  white-space: normal;
-  overflow-wrap: anywhere;
   color: var(--ow-color-error);
 }
 .ch-queue-actions {
@@ -8035,17 +8093,19 @@ h2.ch-section-title {
   width: 100%;
   max-width: 440px;
 }
-.ch-access-holder {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.ch-rc-wrap .ow-rc-owner {
+  flex-wrap: wrap;
+}
+.ch-rc-wrap .ow-rc-access {
+  max-width: 100%;
 }
 .ch-access-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 26px;
-  padding: 0 10px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 4px 10px;
   border: 1px solid var(--ow-color-outline-variant);
   border-radius: 13px;
   background: var(--ow-color-surface-container-low);
@@ -8054,7 +8114,11 @@ h2.ch-section-title {
   font-weight: 500;
   line-height: 16px;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ch-access-chip svg {
+  flex: none;
 }
 .ch-access-chip:hover:not(:disabled) {
   background: var(--ow-color-surface-container);
@@ -8063,43 +8127,15 @@ h2.ch-section-title {
   opacity: 0.55;
   cursor: default;
 }
-.ch-access-menu {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  min-width: 210px;
-  padding: 6px 0;
-  border-radius: 12px;
-  background: var(--ow-color-surface);
-  border: 1px solid var(--ow-color-outline-variant);
-  box-shadow: var(--ow-elevation-menu);
-  display: flex;
-  flex-direction: column;
-}
-.ch-access-menu button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 14px;
-  border: none;
-  background: transparent;
-  color: var(--ow-color-on-surface);
-  font-size: 13px;
-  line-height: 18px;
-  text-align: start;
-  cursor: pointer;
-}
-.ch-access-menu button:hover:not(:disabled) {
-  background: var(--ow-color-state-hover);
-}
-.ch-access-menu button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.ch-access-menu button.danger {
-  color: var(--ow-color-error);
+.ow-ui-menu.ch-access-menu {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(210px, var(--available-width));
+  max-width: min(320px, var(--available-width));
+  max-height: var(--available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 .ch-access-check {
   width: 16px;
@@ -8107,12 +8143,6 @@ h2.ch-section-title {
   align-items: center;
   justify-content: center;
   flex: none;
-}
-.ch-access-sep {
-  border: 0;
-  height: 1px;
-  margin: 4px 0;
-  background: var(--ow-color-outline-variant);
 }
 .ch-access-error {
   margin: 4px 12px;
@@ -8941,8 +8971,8 @@ h2.ch-section-title {
   padding-inline-start: 32px;
   white-space: normal;
 }
-.ch-nav-more .ch-notify {
-  padding-inline: 16px 12px;
+.ch-nav-more .popover-items:has(details[open] .ch-notify) {
+  width: min(312px, calc(100vw - 24px));
 }
 .ch-nav-more .ch-notify > small {
   display: block;
@@ -8969,7 +8999,12 @@ h2.ch-section-title {
   color: inherit;
   font: inherit;
   text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+}
+.ch-menu-group button > svg {
+  flex: none;
 }
 .ch-menu-group button:disabled {
   opacity: 0.55;
@@ -9054,6 +9089,8 @@ h2.ch-section-title {
 }
 .ch-manage-nav button {
   flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -9091,8 +9128,30 @@ h2.ch-section-title {
 .ch-manage-page > h2 {
   margin: 0;
 }
-.ch-manage-page > .text-button {
+.ch-manage-page > .text-button,
+.ch-space-settings > .text-button {
   align-self: start;
+  flex: none;
+}
+.ch-settings-row > .text-button {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--ow-control-height-default);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+/* Keep Save in reach while the fields scroll. In a short landscape window the whole page scrolls. */
+@media (height > 360px) {
+  .ch-space-settings {
+    flex: 1 1 auto;
+    overflow: auto;
+    margin: -4px;
+    padding: 4px;
+  }
+  .ch-space-settings ~ .dialog-actions {
+    margin-top: 0;
+  }
 }
 .ch-manage-page.ch-agent-dialog {
   padding: 0;
@@ -9106,6 +9165,7 @@ h2.ch-section-title {
   .ch-manage-nav {
     flex-direction: row;
     padding: 8px;
+    scroll-padding-inline: 8px;
   }
   .ch-manage-nav h2 {
     display: none;

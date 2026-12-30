@@ -170,6 +170,16 @@ function hasDraggedFiles(transfer: DataTransfer | null): boolean {
   return [...transfer.types].includes("Files");
 }
 
+// CSS caps the field at 33vh. Keep an emoji overlay aligned when a long draft scrolls.
+function fitDraft(element: HTMLTextAreaElement | null, overlay: HTMLDivElement | null) {
+  if (!element || element.hidden) return;
+  const top = element.scrollTop;
+  element.style.height = "auto";
+  element.style.height = `${element.scrollHeight}px`;
+  element.scrollTop = top;
+  if (overlay) overlay.scrollTop = element.scrollTop;
+}
+
 export function Composer({
   workspace,
   activeSurface,
@@ -568,16 +578,25 @@ export function Composer({
       ...(attached.length && { attachments: savedAttachments(attached) }),
     });
   }, [drafts, composing, conversation.id, thread, quoteId, isEphemeral, attached]);
-  // The field grows with what is written, up to a third of the window.
+  const postPermission = conversation.may.post ?? { allowed: true as const };
+  const postReason = postPermission.allowed ? undefined : t(`chat.why.${postPermission.why}`);
+  const hint = postReason ?? placeholder;
+  useLayoutEffect(() => {
+    fitDraft(field.current, overlay.current);
+  }, [view.value, rich, hint]);
+  // The draft or its placeholder can wrap when a side panel opens without an edit.
   useLayoutEffect(() => {
     const element = field.current;
     if (!element) return;
-    const top = element.scrollTop;
-    element.style.height = "auto";
-    element.style.height = `${Math.min(element.scrollHeight, Math.round(window.innerHeight / 3))}px`;
-    element.scrollTop = top;
-    if (overlay.current) overlay.current.scrollTop = element.scrollTop;
-  }, [text]);
+    let width = element.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth === width) return;
+      width = element.clientWidth;
+      fitDraft(element, overlay.current);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const options: MentionOption[] = [];
   if (mention) {
@@ -805,7 +824,6 @@ export function Composer({
   const shareFiles = conversation.may.shareFiles ?? { allowed: true as const };
   const canAttachFiles = !isEphemeral && !editing && shareFiles.allowed;
   const shareFilesReason = shareFiles.allowed ? undefined : t(`chat.why.${shareFiles.why}`);
-  const postPermission = conversation.may.post ?? { allowed: true as const };
   const canPickFiles = canAttachFiles && postPermission.allowed;
   if (!canPickFiles && picking) setPicking(false);
 
@@ -859,7 +877,6 @@ export function Composer({
     activeSurface && meetReady && postPermission.allowed && !editing && !isEphemeral ? meetingPicker : null,
     () => addMeeting,
   );
-  const postReason = postPermission.allowed ? undefined : t(`chat.why.${postPermission.why}`);
 
   function resolveUploadFolder() {
     return (folderRef.current ??= chatApi
@@ -1969,7 +1986,7 @@ export function Composer({
             ref={field}
             rows={1}
             aria-label={label}
-            placeholder={postReason ?? placeholder}
+            placeholder={hint}
             value={view.value}
             maxLength={MESSAGE_LIMIT - (text.length - view.value.length)}
             disabled={!postPermission.allowed || busy}

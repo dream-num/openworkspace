@@ -1,3 +1,4 @@
+import { Menu } from "@base-ui/react/menu";
 import type { ConversationView } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -8,7 +9,7 @@ import { fileAsNow } from "@open-workspace/client-core/storage";
 import { Check, ChevronDown } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { chatApi } from "./api";
 import { ConversationFileAccess } from "./Dialogs";
 
@@ -44,23 +45,6 @@ export function FileCardAccess({
   const [error, setError] = useState("");
   const [givingAccess, setGivingAccess] = useState(false);
   const [sharingFile, setSharingFile] = useState<WorkspaceFile | undefined>(undefined);
-  const holderRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (holderRef.current && !holderRef.current.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
 
   if (!isDriveFileCardType(card.ref.type) || conversation.kind === "self") return null;
 
@@ -150,78 +134,64 @@ export function FileCardAccess({
           : t("chat.cardAccess.removeGroup");
 
     return (
-      <div className="ch-access-holder" ref={holderRef}>
-        <button
-          type="button"
-          className="ch-access-chip"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          disabled={busy}
-          data-testid="card-access-chip"
-          onClick={(event) => {
-            event.stopPropagation();
-            setOpen((prev) => !prev);
-          }}
-        >
-          <span>{chipLabel}</span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </button>
-        {open && (
-          <div className="ch-access-menu" role="menu" aria-label={t("chat.cardAccess.menuLabel")}>
-            {GRANTABLE_ROLES.map((role) => (
-              <button
-                key={role}
-                type="button"
-                role="menuitemradio"
-                aria-checked={activeRole === role}
-                disabled={busy || !shareFiles.allowed}
-                title={shareFilesReason}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void applyRole(role);
-                }}
-              >
-                <span className="ch-access-check" aria-hidden="true">
-                  {activeRole === role && <Check size={14} />}
-                </span>
-                <span>{t(`chat.cardAccess.can.${role}`)}</span>
-              </button>
-            ))}
-            {card.grant?.to === "conversation" && (
-              <button
-                type="button"
-                role="menuitem"
-                className="danger"
-                disabled={busy}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void removeGrant();
-                }}
-              >
-                <span className="ch-access-check" aria-hidden="true" />
-                <span>{removeLabel}</span>
-              </button>
-            )}
-            <hr className="ch-access-sep" />
-            <button
-              type="button"
-              role="menuitem"
-              disabled={busy}
-              onClick={(event) => {
-                event.stopPropagation();
-                void openSharingSettings();
-              }}
+      <>
+        <Menu.Root open={open} onOpenChange={setOpen}>
+          <Menu.Trigger className="ch-access-chip" disabled={busy} data-testid="card-access-chip">
+            <span>{chipLabel}</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner
+              className="ow-ui-menu-positioner"
+              positionMethod="fixed"
+              align="end"
+              sideOffset={4}
+              collisionPadding={8}
             >
-              <span className="ch-access-check" aria-hidden="true" />
-              <span>{t("chat.cardAccess.openSettings")}</span>
-            </button>
-            {error && (
-              <p className="ch-error ch-access-error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        )}
+              <Menu.Popup className="ow-ui-menu ch-access-menu" aria-label={t("chat.cardAccess.menuLabel")}>
+                <Menu.RadioGroup value={activeRole ?? ""}>
+                  {GRANTABLE_ROLES.map((role) => (
+                    <Menu.RadioItem
+                      key={role}
+                      value={role}
+                      className="ow-ui-menu-item"
+                      disabled={busy || !shareFiles.allowed}
+                      title={shareFilesReason}
+                      onClick={() => void applyRole(role)}
+                    >
+                      <span className="ch-access-check" aria-hidden="true">
+                        {activeRole === role && <Check size={14} />}
+                      </span>
+                      <span>{t(`chat.cardAccess.can.${role}`)}</span>
+                    </Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
+                {card.grant?.to === "conversation" && (
+                  <Menu.Item
+                    className="ow-ui-menu-item"
+                    data-tone="danger"
+                    disabled={busy}
+                    closeOnClick={false}
+                    onClick={() => void removeGrant()}
+                  >
+                    <span className="ch-access-check" aria-hidden="true" />
+                    <span>{removeLabel}</span>
+                  </Menu.Item>
+                )}
+                <Menu.Separator className="ow-ui-menu-sep" />
+                <Menu.Item className="ow-ui-menu-item" disabled={busy} onClick={() => void openSharingSettings()}>
+                  <span className="ch-access-check" aria-hidden="true" />
+                  <span>{t("chat.cardAccess.openSettings")}</span>
+                </Menu.Item>
+                {error && (
+                  <p className="ch-error ch-access-error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
         {sharingFile && (
           <Suspense fallback={<LoadingBar placement="dialog" />}>
             <ShareDialog
@@ -234,7 +204,7 @@ export function FileCardAccess({
             />
           </Suspense>
         )}
-      </div>
+      </>
     );
   }
 

@@ -145,6 +145,16 @@ function ConversationMenuGroup({ label, children }: { label: string; children: R
   );
 }
 
+// The management sidebar becomes a horizontally scrolling row on narrow screens.
+function revealCurrentPage(nav: HTMLElement | null) {
+  if (!nav) return;
+  const observer = new ResizeObserver(() => {
+    nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+  observer.observe(nav);
+  return () => observer.disconnect();
+}
+
 export { nameOf };
 
 const retryable = (error: unknown) =>
@@ -1860,7 +1870,7 @@ export function Conversation({
   const manageGroup =
     view.kind === "group" && !view.encrypted && (view.role === "manager" || view.may.manageRoles.allowed);
   const manage = (
-    <nav className="ch-manage-nav" aria-label={t("chat.menu.manage")}>
+    <nav ref={revealCurrentPage} className="ch-manage-nav" aria-label={t("chat.menu.manage")}>
       <h2>{t("chat.menu.manage")}</h2>
       {(view.kind === "space" || view.kind === "group") && (
         <button

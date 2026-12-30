@@ -46,6 +46,7 @@ export function Dialog({
   navigation,
   className = "",
   focus,
+  closeAction,
 }: {
   navigation?: ReactNode;
   title: ReactNode;
@@ -54,6 +55,7 @@ export function Dialog({
   wide?: boolean;
   className?: string;
   focus?: RefObject<HTMLElement | null>;
+  closeAction?: { label: string; disabled?: boolean };
 }) {
   const id = useId();
   if (navigation)
@@ -70,6 +72,7 @@ export function Dialog({
     <Modal className={`ch-dialog ${wide ? "wide" : ""} ${className}`} labelledBy={id} onClose={onClose} focus={focus}>
       <h2 id={id}>{title}</h2>
       {children}
+      {closeAction && <IconButton className="ch-picker-close" icon={X} {...closeAction} onClick={onClose} />}
     </Modal>
   );
 }
@@ -383,7 +386,7 @@ export function FindChatDialog({ onClose, onFound }: { onClose: () => void; onFo
     }
   }
   return (
-    <Dialog title={t("chat.find.title")} onClose={cancel} className="ch-find">
+    <Dialog title={t("chat.find.title")} onClose={cancel} closeAction={{ label: t("chat.cancel") }}>
       <RecipientPicker
         label={t("chat.find.label")}
         placeholder={t("chat.find.label")}
@@ -396,7 +399,6 @@ export function FindChatDialog({ onClose, onFound }: { onClose: () => void; onFo
           {error}
         </p>
       )}
-      <IconButton className="ch-find-close" icon={X} label={t("chat.cancel")} onClick={cancel} />
     </Dialog>
   );
 }
@@ -720,36 +722,38 @@ export function MembersDialog({
             ) : (
               member.role === "manager" && <span className="ch-chip">{t("chat.manager")}</span>
             )}
-            {conversation.may.manageRoles.allowed && member.id !== me && !member.external && (
-              <button
-                type="button"
-                className="text-button"
-                onClick={() =>
-                  void act(() =>
-                    chatApi.setRole(conversation.id, member.id, member.role === "manager" ? "member" : "manager"),
-                  )
-                }
-              >
-                {member.role === "manager" ? t("chat.removeManager") : t("chat.makeManager")}
-              </button>
-            )}
-            {conversation.may.manageRoles.allowed && member.id !== me && !member.external && (
-              <Button variant="text" size="sm" onClick={() => setSuccessor(member)}>
-                {t("chat.transferOwner")}
-              </Button>
-            )}
-            {conversation.may.removeMembers.allowed &&
-              member.id !== me &&
-              !member.isOwner &&
-              (member.role !== "manager" || conversation.may.manageRoles.allowed) && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => void act(() => chatApi.removeMember(conversation.id, member.id))}
-                >
-                  {t("chat.removeFromSpace")}
-                </button>
+            <div className="ch-member-controls">
+              {conversation.may.manageRoles.allowed && member.id !== me && !member.external && (
+                <>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      void act(() =>
+                        chatApi.setRole(conversation.id, member.id, member.role === "manager" ? "member" : "manager"),
+                      )
+                    }
+                  >
+                    {member.role === "manager" ? t("chat.removeManager") : t("chat.makeManager")}
+                  </button>
+                  <Button variant="text" size="sm" onClick={() => setSuccessor(member)}>
+                    {t("chat.transferOwner")}
+                  </Button>
+                </>
               )}
+              {conversation.may.removeMembers.allowed &&
+                member.id !== me &&
+                !member.isOwner &&
+                (member.role !== "manager" || conversation.may.manageRoles.allowed) && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => void act(() => chatApi.removeMember(conversation.id, member.id))}
+                  >
+                    {t("chat.removeFromSpace")}
+                  </button>
+                )}
+            </div>
           </li>
         ))}
       </ul>
@@ -876,10 +880,10 @@ export function SpaceSettingsDialog({
   }
   return (
     <Dialog navigation={navigation} title={t("chat.spaceSettings")} onClose={onClose}>
-      <button type="button" className="text-button" onClick={onForwardRules}>
-        {t("chat.rules.title")}
-      </button>
-      <form onSubmit={save}>
+      <form id={controlId} className="ch-space-settings" onSubmit={save}>
+        <button type="button" className="text-button" onClick={onForwardRules}>
+          {t("chat.rules.title")}
+        </button>
         <label className="ch-label">
           {t("chat.spaceName")}
           <input
@@ -996,20 +1000,25 @@ export function SpaceSettingsDialog({
           </span>
         </label>
         {!settings.allowed && <p className="ch-note">{t(`chat.why.${settings.why}`)}</p>}
-        {error && (
-          <p className="ch-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" onClick={onClose}>
-            {t("chat.cancel")}
-          </button>
-          <button className="text-button" disabled={!rename.allowed && !settings.allowed && !toggleHistory.allowed}>
-            {t("chat.save")}
-          </button>
-        </div>
       </form>
+      {error && (
+        <p className="ch-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="dialog-actions">
+        <button type="button" className="text-button" onClick={onClose}>
+          {t("chat.cancel")}
+        </button>
+        <button
+          type="submit"
+          form={controlId}
+          className="text-button"
+          disabled={!rename.allowed && !settings.allowed && !toggleHistory.allowed}
+        >
+          {t("chat.save")}
+        </button>
+      </div>
     </Dialog>
   );
 }
