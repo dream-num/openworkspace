@@ -14,7 +14,7 @@ import { dailyReportFrequencies, dailyReportSources } from "@open-workspace/copi
 import type { DailyReportFrequency, DailyReportSource, DailyReportView } from "@open-workspace/copilot-contracts";
 import { isTimeZone } from "@open-workspace/intl/context";
 import { calendarDays, intlZoneRules } from "@open-workspace/intl/time";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export function DailyReport() {
   const t = useT();
@@ -29,6 +29,7 @@ export function DailyReport() {
   const [zone, setZone] = useState(displayTimeZone),
     [through, setThrough] = useState("");
   const [zones] = useState(() => intlZoneRules.zones());
+  const zoneInput = useRef<HTMLInputElement>(null);
   const actions = usePendingAction();
   const [error, setError] = useState("");
   useEffect(() => {
@@ -192,6 +193,7 @@ export function DailyReport() {
               event.preventDefault();
               if (!validZone) {
                 setError(t("copilot.daily.invalidZone"));
+                zoneInput.current?.focus();
                 return;
               }
               if (recipient) {
@@ -249,6 +251,7 @@ export function DailyReport() {
               />
               <TextField
                 label={t("copilot.daily.zone")}
+                inputRef={zoneInput}
                 value={zone}
                 list={id + "-zones"}
                 maxLength={64}
