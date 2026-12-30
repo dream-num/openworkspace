@@ -3,17 +3,17 @@
 use ows_ui::Language;
 use std::{collections::HashMap, sync::OnceLock};
 
-/// The groups in the page's order, each with the emoji that stands for it.
+/// The groups in the page's order, each with its category icon.
 pub const GROUPS: [(&str, &str); 9] = [
-    ("faces", "\u{1f600}"),
-    ("people", "\u{1f44b}"),
-    ("nature", "\u{1f435}"),
-    ("food", "\u{1f347}"),
-    ("travel", "\u{1f30d}"),
-    ("activities", "\u{1f383}"),
-    ("objects", "\u{1f453}"),
-    ("symbols", "\u{1f3e7}"),
-    ("flags", "\u{1f3c1}"),
+    ("faces", "mood"),
+    ("people", "back_hand"),
+    ("nature", "pets"),
+    ("food", "restaurant"),
+    ("travel", "flight"),
+    ("activities", "sports_soccer"),
+    ("objects", "lightbulb"),
+    ("symbols", "favorite"),
+    ("flags", "flag"),
 ];
 
 pub struct Emoji {

@@ -53,6 +53,19 @@ fn emoji(look: &str, language: Language, mark: &str) {
         tour.click("emoji");
         tour.wait(&format!("emoji-pack {pack}"));
         tour.click(&format!("emoji-pack {pack}"));
+        if pack == "threeD" {
+            tour.click("emoji-group party");
+            tour.wait("emoji :3d_birthday_cake:");
+            let first = tour.wait("emoji :3d_fire:");
+            let last = tour.wait("emoji :3d_beating_heart:");
+            let panel = tour.wait("emoji-picker");
+            assert_eq!(first.left() - panel.left(), panel.right() - last.right());
+            assert_eq!(
+                first.center().x,
+                tour.wait("emoji-group featured").center().x
+            );
+            assert_eq!(last.center().x, tour.wait("emoji-group party").center().x);
+        }
         let picked = first(&mut tour);
         tour.shot(pack);
         tour.click(&picked);

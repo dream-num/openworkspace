@@ -2,7 +2,22 @@ import type { ImageCategory, ImagePack } from "@open-workspace/chat-contracts";
 import type { EmojiPickerProps } from "@open-workspace/client-core/emoji";
 import { useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
-import { Search, Star, X } from "@open-workspace/client-core/ui/icons";
+import {
+  Celebration,
+  Flag,
+  Flight,
+  Frown,
+  Hand,
+  Heart,
+  Lightbulb,
+  Pets,
+  Restaurant,
+  Search,
+  Smile,
+  Soccer,
+  Star,
+  X,
+} from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -21,24 +36,24 @@ const packs = [
 ] as const;
 type Pack = "unicode" | ImagePack | "org";
 const imageCategories = [
-  ["featured", "chat.emoji.featured", ""],
-  ["faces", "chat.emoji.smiles", "😄"],
-  ["gestures", "chat.emoji.gestures", "👋"],
-  ["moods", "chat.emoji.moods", "🫠"],
-  ["party", "chat.emoji.party", "🎉"],
+  ["featured", "chat.emoji.featured", Star],
+  ["faces", "chat.emoji.smiles", Smile],
+  ["gestures", "chat.emoji.gestures", Hand],
+  ["moods", "chat.emoji.moods", Frown],
+  ["party", "chat.emoji.party", Celebration],
 ] as const;
 const pageSize = 64;
 const categories = [
-  ["featured", "chat.emoji.popular", ""],
-  ["faces", "chat.emoji.faces", "😊"],
-  ["people", "chat.emoji.people", "👋"],
-  ["nature", "chat.emoji.nature", "🐻"],
-  ["food", "chat.emoji.food", "🍔"],
-  ["travel", "chat.emoji.travel", "🚗"],
-  ["activities", "chat.emoji.activities", "⚽"],
-  ["objects", "chat.emoji.objects", "💡"],
-  ["symbols", "chat.emoji.symbols", "💜"],
-  ["flags", "chat.emoji.flags", "🏁"],
+  ["featured", "chat.emoji.popular", Star],
+  ["faces", "chat.emoji.faces", Smile],
+  ["people", "chat.emoji.people", Hand],
+  ["nature", "chat.emoji.nature", Pets],
+  ["food", "chat.emoji.food", Restaurant],
+  ["travel", "chat.emoji.travel", Flight],
+  ["activities", "chat.emoji.activities", Soccer],
+  ["objects", "chat.emoji.objects", Lightbulb],
+  ["symbols", "chat.emoji.symbols", Heart],
+  ["flags", "chat.emoji.flags", Flag],
 ] as const;
 const popular = [
   "🙏",
@@ -277,7 +292,7 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
       )}
       {large && (
         <fieldset className="ow-group ch-emoji-categories ch-emoji-topics" aria-label={t("chat.emoji.categories")}>
-          {imageCategories.map(([id, label, icon]) => (
+          {imageCategories.map(([id, label, Icon]) => (
             <button
               type="button"
               key={id}
@@ -286,14 +301,14 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
               aria-pressed={imageGroup === id}
               onClick={() => setImageGroup(id)}
             >
-              {icon || <Star size={20} />}
+              <Icon size={20} />
             </button>
           ))}
         </fieldset>
       )}
       {pack === "unicode" && !needle && (
         <fieldset className="ow-group ch-emoji-categories" aria-label={t("chat.emoji.categories")}>
-          {categories.map(([id, label, icon]) => (
+          {categories.map(([id, label, Icon]) => (
             <button
               type="button"
               key={id}
@@ -305,7 +320,7 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
                 setQuery("");
               }}
             >
-              {icon || <Star size={20} />}
+              <Icon size={20} />
             </button>
           ))}
         </fieldset>

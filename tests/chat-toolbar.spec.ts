@@ -3,6 +3,7 @@ import type { ProjectIdentitySnapshot } from "@open-workspace/core/projects";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, Request } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { expectContrast } from "./support/contrast";
 
 /*
  * LK5: Chat message hover toolbar, More menu, mark as unread, private starring & Starred view,
@@ -25,6 +26,22 @@ async function send(page: Page, text: string) {
   const box = page.getByRole("textbox", { name: "Message", exact: true });
   await box.fill(text);
   await box.press("ControlOrMeta+Enter");
+}
+
+async function expectPictureColumns(picker: Locator) {
+  const centers = (selector: string) =>
+    picker.locator(selector).evaluateAll((elements) =>
+      elements.slice(0, 5).map((element) => {
+        const box = element.getBoundingClientRect();
+        return box.left + box.width / 2;
+      }),
+    );
+  const columns = await centers(".ch-emoji-grid img");
+  const categories = await centers(".ch-emoji-categories button svg");
+  expect(categories).toHaveLength(5);
+  const panel = (await picker.boundingBox())!;
+  expect(columns[0] - panel.x).toBeCloseTo(panel.x + panel.width - columns[4], 0);
+  for (const [index, center] of categories.entries()) expect(center).toBeCloseTo(columns[index], 0);
 }
 
 test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", () => {
@@ -268,7 +285,14 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(ada.locator(".ch-draft-art .ch-motion")).toHaveText("🚀");
       await trigger.click();
       await picker.getByRole("button", { name: "People & body" }).click();
-      await picker.getByRole("combobox", { name: "Skin tone" }).selectOption("🏾");
+      const tone = picker.getByRole("combobox", { name: "Skin tone" });
+      await tone.selectOption("🏾");
+      expect(
+        await tone.evaluate((element) => {
+          const value = element.querySelector("selectedcontent") ?? element;
+          return value.scrollWidth <= value.clientWidth;
+        }),
+      ).toBe(true);
       await expect(picker.locator(".ch-emoji-grid button")).toHaveCount(64);
       await picker.locator(".ch-emoji-scroll").evaluate((element) => {
         element.scrollTop = element.scrollHeight;
@@ -765,6 +789,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await grace.getByRole("button", { name: "添加表情符号", exact: true }).click();
       const picker = grace.getByRole("dialog", { name: "表情符号", exact: true });
       await expect(picker.locator(".ch-emoji-grid button")).toHaveCount(48);
+      await expect(picker.locator(".ch-emoji-categories button svg")).toHaveCount(10);
       await test.info().attach("Emoji-ZH", { body: await picker.screenshot(), contentType: "image/png" });
       expect(artwork).toHaveLength(0);
       for (const label of ["动态", "3D"]) {
@@ -772,6 +797,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         const art = picker.locator(".ch-emoji-grid img");
         await expect(art).toHaveCount(20);
         await art.evaluateAll((elements) => Promise.all(elements.map((image) => (image as HTMLImageElement).decode())));
+        await expectPictureColumns(picker);
         const collection = label === "3D" ? "3D" : "Animated";
         await test.info().attach(collection + "-ZH", { body: await picker.screenshot(), contentType: "image/png" });
         if (label === "动态") {
@@ -783,7 +809,10 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
           ["心情", "Moods"],
           ["庆祝", "Party"],
         ]) {
-          await picker.getByRole("button", { name: category, exact: true }).click();
+          const tab = picker.getByRole("button", { name: category, exact: true });
+          await tab.click();
+          await expect(tab).toHaveAttribute("aria-pressed", "true");
+          await expectContrast(tab, 3);
           await expect(art).toHaveCount(20);
           await art.evaluateAll((elements) =>
             Promise.all(elements.map((image) => (image as HTMLImageElement).decode())),
@@ -800,6 +829,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await mobile.getByRole("button", { name: "3D", exact: true }).click();
       await mobile.getByRole("button", { name: "互动", exact: true }).click();
       await expect(mobile).toBeInViewport({ ratio: 1 });
+      await expectPictureColumns(mobile);
       await mobile
         .locator(".ch-emoji-grid img")
         .evaluateAll((elements) => Promise.all(elements.map((image) => (image as HTMLImageElement).decode())));
