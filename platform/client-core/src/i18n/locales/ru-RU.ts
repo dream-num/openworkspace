@@ -3742,6 +3742,7 @@ export default {
     "Это изменяет только доступ. Используйте параметры общего доступа, чтобы отправить сообщение или подготовить черновик письма.",
   "workspace.send.chat": "Отправить в чат",
   "workspace.send.email": "Отправить по электронной почте",
+  "workspace.send.attachment": "Отправить вложением по почте",
   "workspace.send.options": "Параметры общего доступа",
   "workspace.send.chatTitle": "Отправить «{name}» в чат",
   "workspace.public.enabled": "Активна",

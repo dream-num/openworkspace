@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "La pujada s’ha interromput o ha caducat. Treu el fitxer i torna a afegir-lo.",
   "chat.upload.save": "Desa {name} a Drive",
   "chat.upload.private": "{size} · Només tu",
+  "chat.upload.viewOnSend": "En enviar, {count, plural, one {# lector} other {# lectors}} · {size}",
   "chat.upload.restored": "{size} · Desa per veure la previsualització",
   "chat.upload.tooMany": "Límit de fitxers per missatge: {max}. No s’ha afegit cap fitxer.",
   "chat.secretary.pick": "El meu assistent · Tothom aquí veu la sol·licitud",

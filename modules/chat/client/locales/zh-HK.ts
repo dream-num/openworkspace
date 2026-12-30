@@ -11,6 +11,7 @@ export default {
   "chat.upload.interrupted": "上載中斷或已逾時。請移除檔案後再重新加入。",
   "chat.upload.save": "將「{name}」儲存到雲端硬碟",
   "chat.upload.private": "{size} · 只有你",
+  "chat.upload.viewOnSend": "傳送後有 {count, number} 人可查看 · {size}",
   "chat.upload.restored": "{size} · 儲存後即可預覽",
   "chat.upload.tooMany": "每則訊息最多可附加 {max} 個檔案。未有加入任何檔案。",
   "chat.secretary.pick": "我的秘書 · 這裏的所有人都能看見請求",

@@ -27,6 +27,7 @@ import { openAdminPage } from "./support/admin";
 import { signaturePage } from "./support/signature-page";
 import { trackPosition } from "./support/track-position";
 import { vacationPage } from "./support/vacation-page";
+import { menu, menuItem } from "./support/workspace";
 
 /*
  * Mail in Admin (E1; MAIL-010, MAT-01): with no mail server connected, the deployment's administrator finds Mail under
@@ -1085,6 +1086,83 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
   }
 });
 
+test("MAIL-051: Drive and Office start drafts with an attachment or a revocable file card", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace");
+  const [admin, ada] = accounts;
+  const user = await sessionUserId(ada);
+  const name = `Prices ${Date.now()}.xlsx`;
+  const title = `Forecast ${Date.now()}`;
+  const bytes = readFileSync("tests/fixtures/prices.xlsx");
+  const sheet = await make(ada, "sheet", title);
+  const upload = await make(ada, "upload", name);
+  try {
+    await setting(admin, "mail.native.mode", "test");
+    await setting(admin, "mail.native.url", await startStandIn());
+    await setting(admin, "mail.native.secret", SECRET);
+    await call(admin, "mail.admin.binding.set", { user, address: ALICE, bound: true });
+    const written = await ada.request.put(api(`files/${upload}/bytes`), {
+      data: bytes,
+      headers: { "content-type": "application/octet-stream" },
+    });
+    expect(written.ok()).toBe(true);
+    await visit(ada, "#/files");
+    await ada.getByRole("gridcell", { name, exact: true }).click({ button: "right" });
+    const saved = ada.waitForRequest(api("capabilities/mail.draft.save"));
+    await menuItem(ada, "Email as attachment").click();
+    const copy = ada.getByRole("dialog", { name });
+    await expect(copy.getByRole("list", { name: "Attachments" })).toContainText(name);
+    await expect(copy.getByRole("list", { name: "Drive files in this message" })).toHaveCount(0);
+    await copy.getByRole("button", { name: "Save & close" }).click();
+    await expect(copy).toHaveCount(0);
+    const draft = (await saved).postDataJSON();
+    expect(draft.to).toEqual([]);
+    expect(draft.text).not.toContain("/#/file/");
+    expect(draft.attachments).toHaveLength(1);
+    expect(Buffer.from(draft.attachments[0].content, "base64").equals(bytes)).toBe(true);
+
+    // The menu was opened before the owner disabled downloads. Do not fetch the bytes.
+    await visit(ada, "#/files");
+    await ada.getByRole("gridcell", { name, exact: true }).click({ button: "right" });
+    await ada.route(api(`files/${upload}`), async (route) => {
+      const response = await route.fetch();
+      const file = await response.json();
+      await route.fulfill({ response, json: { ...file, capabilities: { ...file.capabilities, canDownload: false } } });
+    });
+    let downloads = 0;
+    await ada.route(api(`files/${upload}/content`), (route) => {
+      downloads++;
+      return route.abort();
+    });
+    await menuItem(ada, "Email as attachment").click();
+    await expect(ada.getByText(/Couldn’t attach a copy/)).toBeVisible();
+    await expect(copy.getByRole("list", { name: "Drive files in this message" })).toContainText(name);
+    await expect(copy.getByRole("list", { name: "Attachments" })).toHaveCount(0);
+    expect(downloads).toBe(0);
+    await copy.getByRole("button", { name: "Discard draft" }).click();
+    await expect(copy).toHaveCount(0);
+
+    async function checkCard() {
+      const composer = ada.getByRole("dialog", { name: title });
+      await expect(composer.getByRole("list", { name: "Drive files in this message" })).toContainText(title);
+      await expect(composer.getByRole("list", { name: "Attachments" })).toHaveCount(0);
+      await composer.getByRole("button", { name: "Discard draft" }).click();
+      await expect(composer).toHaveCount(0);
+    }
+    await visit(ada, "#/sheet");
+    await ada.getByRole("button", { name: `Actions for ${title}` }).click();
+    await ada.getByRole("button", { name: "Send by email" }).click();
+    await checkCard();
+    await visit(ada, "#/file/" + sheet);
+    await menu(ada, "File", "Email");
+    await checkCard();
+  } finally {
+    await remove(ada, sheet, upload);
+    await call(admin, "mail.admin.binding.set", { user, address: ALICE, bound: false }).catch(() => undefined);
+    await setting(admin, "mail.native.mode", "off");
+    await closeAccounts(accounts);
+  }
+});
+
 test("MAIL-051: resolve a directory address and send a Drive upload as an Excel attachment", async ({ browser }) => {
   test.setTimeout(150_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -1134,6 +1212,7 @@ test("MAIL-051: resolve a directory address and send a Drive upload as an Excel 
       .info()
       .attach("attachment-and-drive-link", { body: await composer.screenshot(), contentType: "image/png" });
     await composer.getByRole("button", { name: "Save & close" }).click();
+    await expect(composer).toHaveCount(0);
     const drafts = await call<{ messages: { id: string }[] }>(ada, "mail.message.search", {
       mailbox: ALICE,
       folder: "drafts",

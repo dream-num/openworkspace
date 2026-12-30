@@ -124,6 +124,7 @@ export default {
   "office.menu.file.parts": "受保护的部分",
   "office.menu.file.rename": "重命名",
   "office.menu.file.share": "共享",
+  "office.menu.file.share.chat": "发送到聊天",
   "office.menu.file.share.link": "复制链接",
   "office.menu.file.share.people": "与他人共享",
   "office.menu.file.trash": "移至回收站",

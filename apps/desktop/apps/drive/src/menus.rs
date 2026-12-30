@@ -14,7 +14,7 @@ use ows_ui::{
     Sides, Words, Workspace,
     kind::look,
     parts::{long_menu, menu_item, menu_words, symbol},
-    share::{Action as Way, entries},
+    share::{Action as Way, entries, send_entries},
 };
 use std::rc::Rc;
 
@@ -448,7 +448,15 @@ pub fn on_files(
             menu = menu.separator();
         }
         menu = match (first.under, files) {
-            (Some(Under::Share), [file]) => ways_to_share(menu, file.clone(), window, cx),
+            (Some(Under::Share), [file]) => {
+                if !file.is_folder() && file.source.is_none() {
+                    let attach = file.kind == "upload"
+                        && file.capabilities.can_download
+                        && !file.is_protected();
+                    menu = send_entries(menu, &Drive::shared(file), attach, cx);
+                }
+                ways_to_share(menu, file.clone(), window, cx)
+            }
             // One alone is quicker to reach where it is.
             (Some(under), _) if these.len() > 1 => {
                 let these = these.to_vec();

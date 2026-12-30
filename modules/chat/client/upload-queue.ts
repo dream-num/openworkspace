@@ -1,5 +1,6 @@
 import type { DraftUpload } from "@open-workspace/client-core/apps";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import type { FileCheck } from "./api";
 
 /*
  * Bounded concurrency runner and state helpers for the Chat composer's multi-file upload queue (CHAT-042, CHAT-151).
@@ -31,8 +32,8 @@ export interface QueuedAttachment {
   preview?: string;
   /** Localized or server error text when state === "failed". */
   error?: string;
-  /** Made by the composer's capture button (CHAT-173): a screen recording keeps a way to copy its link. */
-  captured?: "screenshot" | "recording";
+  /** Only this composer knows the source. Restoring a Drive id must never restore permission to share it. */
+  captured?: "screenshot" | "recording" | "clipboard";
 }
 
 export type SavedAttachment = Pick<QueuedAttachment, "key" | "name" | "id" | "staged">;
@@ -69,6 +70,43 @@ export function canSendAttachments(items: readonly QueuedAttachment[]): boolean 
 
 export function readyAttachmentIds(items: readonly QueuedAttachment[]): string[] {
   return items.flatMap((item) => (item.state === "ready" && item.id ? [item.id] : []));
+}
+
+const pictureTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+/** Only pictures still private to this draft can offer view access on Send (CHAT-041, CHAT-042). */
+export function freshPicturesOnly(items: readonly QueuedAttachment[]): boolean {
+  return (
+    items.length > 0 &&
+    items.every(
+      (item) =>
+        item.state === "ready" &&
+        item.staged !== undefined &&
+        item.staged.fileId === item.id &&
+        (item.captured === "screenshot" || item.captured === "clipboard") &&
+        pictureTypes.has(item.file?.type ?? ""),
+    )
+  );
+}
+
+/** The send capability shares every attachment. Ask if the check differs from what the composer showed. */
+export function fileAccessAction(check: FileCheck, files: string[], viewers?: number) {
+  if (check.external) return "ask";
+  if (!check.files.some((entry) => entry.cannotOpen.length)) return "send";
+  if (!viewers || check.files.length !== files.length) return "ask";
+  for (const [index, entry] of check.files.entries()) {
+    if (
+      entry.file.id !== files[index] ||
+      entry.file.state !== "ok" ||
+      entry.file.kind !== "upload" ||
+      !pictureTypes.has(entry.file.mediaType ?? "") ||
+      entry.cannotOpen.length !== viewers ||
+      !entry.canShare ||
+      !entry.grantable?.includes("viewer")
+    )
+      return "ask";
+  }
+  return "share";
 }
 
 interface PendingTask {

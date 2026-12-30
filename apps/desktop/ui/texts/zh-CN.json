@@ -171,6 +171,7 @@
   "ui.search": "搜索",
   "ui.searchFiles": "搜索文件",
   "ui.share": "共享",
+  "ui.share.attachment": "作为邮件附件发送",
   "ui.share.chat": "发送到聊天",
   "ui.share.copyLink": "复制链接",
   "ui.share.copyReply": "复制填写链接",

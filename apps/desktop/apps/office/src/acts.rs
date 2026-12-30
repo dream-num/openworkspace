@@ -25,6 +25,7 @@ use ows_ui::{
         Ask, button, check, glyph, icon_button, input, menu_item, menu_line, sized, toast,
         toast_note, toast_problem, toast_with,
     },
+    share::{Shared, send_entries},
     start::recent::File,
     tip::Tip,
 };
@@ -120,7 +121,9 @@ impl Home {
         let rename = menu_item("rename", "text_fields", cx.text("office.rename"));
         let remove = menu_item("remove", "delete", cx.text("office.remove"));
         let out = menu_item("open-apart", "open_in_new", cx.text("ui.window.apart"));
-        menu.item(act(rename.disabled(!file.may("canEdit")), Self::rename))
+        let menu = menu.item(act(rename.disabled(!file.may("canEdit")), Self::rename));
+        let shared = Shared::new(&file.id, &file.kind, &file.name);
+        send_entries(menu, &shared, false, cx)
             .item(act(remove.disabled(!file.may("canTrash")), Self::remove))
             .item(act(out, |_, file, window, cx| {
                 Workspace::expect_file(&file.id, &file.name, &file.kind, cx);

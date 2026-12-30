@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "保護された部分",
   "office.menu.file.rename": "名前を変更",
   "office.menu.file.share": "共有",
+  "office.menu.file.share.chat": "チャットに送信",
   "office.menu.file.share.link": "リンクをコピー",
   "office.menu.file.share.people": "他のユーザーと共有",
   "office.menu.file.trash": "ゴミ箱に移動",

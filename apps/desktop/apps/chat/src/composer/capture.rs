@@ -235,7 +235,7 @@ impl Composer {
                 let Some(bytes) = written else {
                     return toast_note(cx.text("chat.capture.problem.failed"), window, cx);
                 };
-                if this.attach_bytes(name, &bytes, window, cx) {
+                if this.attach_bytes(name, &bytes, true, window, cx) {
                     let image = gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes);
                     cx.write_to_clipboard(gpui::ClipboardItem::new_image(&image));
                     this.say_of_last("chat.capture.pictureCopied", cx);
@@ -532,7 +532,7 @@ impl Composer {
             clip: Some(capture::Clip::new(made.length, made.size)),
             ..Default::default()
         };
-        self.check(draft, window, cx);
+        self.check(draft, None, window, cx);
     }
 }
 

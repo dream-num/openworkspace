@@ -3720,6 +3720,7 @@ export default {
     "Týmto sa zmení iba prístup. Na odoslanie správy alebo napísanie konceptu e-mailu použite možnosti zdieľania.",
   "workspace.send.chat": "Odoslať do četu",
   "workspace.send.email": "Odoslať e-mailom",
+  "workspace.send.attachment": "Odoslať ako prílohu e-mailu",
   "workspace.send.options": "Možnosti zdieľania",
   "workspace.send.chatTitle": "Odoslať „{name}“ do četu",
   "workspace.public.enabled": "Aktívny",

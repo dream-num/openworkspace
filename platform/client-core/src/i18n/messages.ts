@@ -522,6 +522,7 @@ export default {
   "workspace.send.directGrant": "This only changes access. Use Sharing options to send a message or draft an email.",
   "workspace.send.chat": "Send to chat",
   "workspace.send.email": "Send by email",
+  "workspace.send.attachment": "Email as attachment",
   "workspace.send.options": "Sharing options",
   "workspace.send.chatTitle": "Send “{name}” to chat",
   "workspace.cancel": "Cancel",

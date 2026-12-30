@@ -105,7 +105,7 @@ import type { AttachmentTarget } from "./AttachmentPreview";
 import { Composer, driveCard } from "./Composer";
 import type { ComposerHandle } from "./Composer";
 import { addressList, attachmentSize, draftsOf, reopenDraftBody } from "./drafts";
-import type { Draft } from "./drafts";
+import type { Draft, DraftCard } from "./drafts";
 import { buildMailParagraphEvidenceTarget } from "./evidence-anchor";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
 import { ListActions, rowActions } from "./ListActions";
@@ -130,7 +130,7 @@ import type { MailAnchorHighlight } from "./Reading";
 import { mailboxAnswers } from "./scope";
 import { asksSomething, parseSearch, searchText } from "./search";
 import type { SearchQuery } from "./search";
-import { takeSharedMail } from "./sharedMail";
+import { attachmentLimit, driveAttachment, takeSharedMail } from "./sharedMail";
 import { mailKeys } from "./shortcuts";
 import { UndoSend, pendingSends } from "./UndoSend";
 import type { PendingSend } from "./UndoSend";
@@ -2070,7 +2070,7 @@ export default function WebMail({ app, route }: AppPageProps) {
     go({ mailbox: mailbox.address, view: "inbox", query: "" });
   };
   const composingMailbox = unified ? primary : current;
-  const compose = async (next?: Partial<Draft>) => {
+  const compose = async (next?: Partial<Draft>, attachment?: DraftCard) => {
     const sender = composingMailbox;
     if (!sender) return;
     const request = ++openingDraft.current;
@@ -2110,6 +2110,19 @@ export default function WebMail({ app, route }: AppPageProps) {
       attachments: [],
       ...next,
     };
+    if (attachment) {
+      try {
+        const policy = status ?? (await mailApi.status());
+        const limit = attachmentLimit(policy.limits?.outboundAttachmentBytes);
+        fresh.attachments = [await driveAttachment(attachment, limit)];
+      } catch (failure) {
+        if (request !== openingDraft.current) return;
+        // Keep the same editable link and warning as the composer's "Attach a copy" action.
+        fresh.cards = [attachment];
+        setNotice(errorText(failure));
+      }
+      if (request !== openingDraft.current) return;
+    }
     if (sender.personalSettings) {
       try {
         const signature = await mailApi.signature(sender.address);
@@ -2138,8 +2151,8 @@ export default function WebMail({ app, route }: AppPageProps) {
   useEffect(() => {
     if ((!composeTo && !composeBlank && !shared) || !current || !current.rights.sendAs) return;
     if (shared) {
-      const draft = takeSharedMail(shared, me, who?.principal?.workspace?.id ?? "", current.address);
-      if (draft) void composeRef.current(draft);
+      const item = takeSharedMail(shared, me, who?.principal?.workspace?.id ?? "", current.address);
+      if (item) void composeRef.current(item.draft, item.attachment);
     } else {
       void composeRef.current(composeTo ? { to: composeTo } : undefined);
     }

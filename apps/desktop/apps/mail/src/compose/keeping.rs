@@ -283,6 +283,10 @@ impl Composer {
 
     /// The window it is in is to be closed: what was written is kept first. Says whether the window may go.
     pub fn put_away(this: Entity<Self>, window: &mut Window, cx: &mut gpui::App) -> Task<bool> {
+        if this.read(cx).copying() {
+            toast_note(cx.text("mail.compose.attaching"), window, cx);
+            return Task::ready(false);
+        }
         this.update(cx, |this, cx| this.ask_close(window, cx));
         cx.spawn(async move |cx| {
             loop {
@@ -302,6 +306,9 @@ impl Composer {
     }
 
     pub(super) fn ask_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.copying() {
+            return toast_note(cx.text("mail.compose.attaching"), window, cx);
+        }
         self.take_typed(window, cx);
         if !self.would_lose(cx) {
             return self.leave(cx);

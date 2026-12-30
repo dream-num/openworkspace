@@ -626,6 +626,7 @@ export default {
   "chat.upload.interrupted": "上传中断或已过期，请移除后重新添加。",
   "chat.upload.save": "将{name}保存到云端硬盘",
   "chat.upload.private": "{size} · 仅自己可见",
+  "chat.upload.viewOnSend": "发送后 {count} 人可查看 · {size}",
   "chat.upload.restored": "{size} · 保存后可预览",
   "chat.upload.tooMany": "每条消息最多可附加 {max} 个文件，本次未添加。",
   "chat.people": "成员",

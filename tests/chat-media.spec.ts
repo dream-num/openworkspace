@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ConversationView } from "@open-workspace/chat-contracts";
+import type { ChatMessage, ConversationView } from "@open-workspace/chat-contracts";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, Request, Response } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, PAGE, prepareAccounts, setAccountLanguage, visit } from "./support/accounts";
 import { makeMinimalPdf } from "./support/pdf";
 
 /*
@@ -105,6 +105,15 @@ function buildSeekableVideoFixture(): { name: string; mimeType: string; bytes: B
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+async function pasteImage(box: Locator, png: number[]) {
+  await box.evaluate((element, bytes) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array(bytes)], "", { type: "image/png" }));
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: dt });
+    element.dispatchEvent(event);
+  }, png);
 }
 
 /** Dispatches dragenter, dragover, and optional drop with synthetic File entries onto a target selector. */
@@ -261,6 +270,153 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(timeline(ada).getByRole("article", { name: /^Message from / })).toHaveCount(0);
     } finally {
       await ada.setViewportSize({ width: 1440, height: 900 });
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
+  test("CHAT-041: successive pasted pictures give the group viewer access on Send without a dialog", async () => {
+    test.setTimeout(120_000);
+    const [hedy, ada, grace] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "group",
+      people: [ids.grace, ids.hedy],
+    });
+    const bytes = await createPngBytes(ada);
+    try {
+      await setAccountLanguage(ada, "zh-CN");
+      await ada.setViewportSize({ width: 390, height: 844 });
+      await visit(ada, `#/chat/c/${room.id}`);
+      const box = ada.getByRole("textbox", { name: "消息", exact: true });
+      const queue = ada.locator(".ch-queue-item");
+      for (const count of [1, 2]) {
+        for (let index = 0; index < count; index++) await pasteImage(box, bytes);
+        await expect(queue).toHaveCount(count);
+        await expect(queue.filter({ hasText: "发送后 2 人可查看" })).toHaveCount(count);
+        await expect(queue.first().getByRole("button", { name: /^查看图片 / })).toHaveAccessibleDescription(
+          /发送后 2 人可查看/,
+        );
+        if (count === 2) await box.fill("Details");
+        await expectNoHorizontalOverflow(ada, "picture access on send");
+        await ada.screenshot({ path: test.info().outputPath(`picture-access-${count}.png`), animations: "disabled" });
+        const sent = ada.waitForResponse(api("capabilities/chat.message.send"));
+        await ada.getByRole("button", { name: "发送消息", exact: true }).click();
+        const response = await sent;
+        expect(response.ok()).toBe(true);
+        const posted = (await response.json()) as ChatMessage;
+        expect(posted.files).toHaveLength(count);
+        await expect(queue).toHaveCount(0);
+        await expect(ada.getByRole("dialog", { name: "有些人无法打开这些文件" })).toHaveCount(0);
+        for (const file of posted.files) {
+          expect(file.shared).toBe("viewer");
+          expect(await call(grace, "drive.access.explain", { id: file.id })).toMatchObject({ role: "viewer" });
+          expect((await hedy.request.get(api(`files/${file.id}/content`))).ok()).toBe(true);
+        }
+      }
+    } finally {
+      await ada.setViewportSize({ width: 1440, height: 900 });
+      await setAccountLanguage(ada, "en-US");
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
+  test("CHAT-041: a Drive link with a pasted image still asks before either file is shared", async () => {
+    const [, ada, grace] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Picture and document ${Date.now()}`,
+      people: [ids.grace],
+    });
+    const doc = await make(ada, "doc", `Private notes ${Date.now()}`);
+    try {
+      await openConversation(ada, room.id);
+      const box = ada.getByRole("textbox", { name: "Message", exact: true });
+      await pasteImage(box, await createPngBytes(ada));
+      await expect(ada.locator(".ch-queue-item")).toContainText("1 viewer on send");
+      await box.fill(`${PAGE}/#/file/${doc}`);
+      await expect(ada.locator(".ch-queue-item")).toContainText("Only you");
+      await box.press("Enter");
+      const dialog = ada.getByRole("dialog", { name: "Some people can't open these files" });
+      await expect(dialog).toContainText("Private notes");
+      await expect(dialog).toContainText("Pasted image");
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(ada.locator(".ch-queue-item")).toHaveCount(1);
+      expect((await grace.request.get(api(`files/${doc}/content`))).status()).toBe(404);
+    } finally {
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
+  test("CHAT-041: reconnect checks for new guests before retrying a picture", async () => {
+    const [hedy, ada, grace] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Queued picture ${Date.now()}`,
+      people: [ids.hedy],
+      allowsGuests: true,
+    });
+    const url = api("capabilities/chat.message.send");
+    const requests: { id: string; files: string[]; share?: string }[] = [];
+    try {
+      await openConversation(ada, room.id);
+      const box = ada.getByRole("textbox", { name: "Message", exact: true });
+      await pasteImage(box, await createPngBytes(ada));
+      await expect(ada.locator(".ch-queue-item")).toContainText("1 viewer on send");
+      await ada.route(url, (route) => {
+        requests.push(route.request().postDataJSON());
+        return requests.length === 1 ? route.abort() : route.continue();
+      });
+      await box.press("Enter");
+      const retry = ada.getByRole("article", { name: "Not sent" }).getByRole("button", { name: "Try again" });
+      await expect(retry).toBeVisible();
+      expect(requests[0].share).toBe("viewer");
+      await call(hedy, "organization.member.update", { userId: ids.grace, role: "guest" });
+      await call(ada, "chat.member.add", { conversation: room.id, people: [ids.grace], history: { mode: "none" } });
+      const checked = ada.waitForResponse(api("capabilities/chat.file.check"));
+      await ada.evaluate(() => window.dispatchEvent(new Event("online")));
+      expect(await (await checked).json()).toMatchObject({ external: true });
+      await expect(retry).toBeVisible();
+      expect(requests).toHaveLength(1);
+      await retry.click();
+      const dialog = ada.getByRole("dialog", { name: "Sharing with people outside your organization" });
+      await dialog.getByRole("radio", { name: "Don't share" }).check();
+      await dialog.getByRole("button", { name: "Send without sharing" }).click();
+      await expect(retry).toHaveCount(0);
+      await expect.poll(() => requests.length).toBe(2);
+      expect(requests[1].id).toBe(requests[0].id);
+      expect(requests[1].share).toBeUndefined();
+      expect((await grace.request.get(api(`files/${requests[0].files[0]}/content`))).ok()).toBe(false);
+    } finally {
+      await ada.unroute(url);
+      await call(hedy, "organization.member.update", { userId: ids.grace, role: "member" });
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
+  test("CHAT-041: a refused send restores the saved picture and asks before retrying", async () => {
+    const [, ada] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Retry picture ${Date.now()}`,
+      people: [ids.grace],
+    });
+    try {
+      await openConversation(ada, room.id);
+      const box = ada.getByRole("textbox", { name: "Message", exact: true });
+      await pasteImage(box, await createPngBytes(ada));
+      const card = ada.locator(".ch-queue-item");
+      await expect(card).toContainText("1 viewer on send");
+      await ada.route(
+        api("capabilities/chat.message.send"),
+        (route) => route.fulfill({ status: 403, json: { code: "forbidden", message: "Not now." } }),
+        { times: 1 },
+      );
+      await box.press("Enter");
+      await expect(card).toContainText("Ready");
+      await box.press("Enter");
+      const access = ada.getByRole("dialog", { name: "Some people can't open these files" });
+      await expect(access).toContainText("Pasted image");
+      await access.getByRole("button", { name: "Cancel" }).click();
+    } finally {
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }
   });
@@ -454,6 +610,10 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(actions).toHaveCSS("opacity", "1");
       await save.press("Enter");
       await expect(save).toHaveCount(0);
+      await ada.getByRole("button", { name: "Send message", exact: true }).click();
+      const access = ada.getByRole("dialog", { name: "Some people can't open these files" });
+      await expect(access).toContainText("image.png");
+      await access.getByRole("button", { name: "Cancel" }).click();
       await box.press("ControlOrMeta+z");
       await expect(queue).toHaveCount(0);
       await paste("sheet");
@@ -577,12 +737,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(retryItem).toHaveAttribute("data-upload-state", "ready", { timeout: 15_000 });
 
       // Paste an image from the clipboard into the same composer queue.
-      await box.evaluate((element, bytes) => {
-        const dt = new DataTransfer();
-        dt.items.add(new File([new Uint8Array(bytes)], "", { type: "image/png" }));
-        const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: dt });
-        element.dispatchEvent(event);
-      }, pastedBytes);
+      await pasteImage(box, pastedBytes);
 
       const pastedItem = queue.locator('[data-file-name^="Pasted image"]');
       await expect(pastedItem).toHaveAttribute("data-upload-state", "ready", { timeout: 15_000 });

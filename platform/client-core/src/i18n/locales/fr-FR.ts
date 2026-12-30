@@ -3766,6 +3766,7 @@ export default {
     "Cela modifie uniquement l’accès. Utilisez les options de partage pour envoyer un message ou rédiger un e-mail.",
   "workspace.send.chat": "Envoyer dans le chat",
   "workspace.send.email": "Envoyer par e-mail",
+  "workspace.send.attachment": "Envoyer en pièce jointe",
   "workspace.send.options": "Options de partage",
   "workspace.send.chatTitle": "Envoyer « {name} » dans le chat",
   "workspace.public.enabled": "Actif",

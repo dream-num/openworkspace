@@ -3750,6 +3750,7 @@ export default {
     "Questa azione modifica solo l’accesso. Usa le opzioni di condivisione per inviare un messaggio o scrivere un’email.",
   "workspace.send.chat": "Invia in chat",
   "workspace.send.email": "Invia tramite email",
+  "workspace.send.attachment": "Invia come allegato email",
   "workspace.send.options": "Opzioni di condivisione",
   "workspace.send.chatTitle": "Invia “{name}” in chat",
   "workspace.public.enabled": "Attivo",

@@ -3763,6 +3763,7 @@ export default {
     "Dadurch wird nur der Zugriff geändert. Nutzen Sie die Freigabeoptionen, um eine Nachricht zu senden oder eine E-Mail zu verfassen.",
   "workspace.send.chat": "An Chat senden",
   "workspace.send.email": "Per E-Mail senden",
+  "workspace.send.attachment": "Als E-Mail-Anhang senden",
   "workspace.send.options": "Freigabeoptionen",
   "workspace.send.chatTitle": "„{name}“ an Chat senden",
   "workspace.public.enabled": "Aktiv",

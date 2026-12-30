@@ -259,7 +259,14 @@ impl Composer {
             Start::Shared(letter) => {
                 self.to.focus_handle(cx).focus(window, cx);
                 self.set_subject(letter.subject, window, cx);
-                self.cards.extend(letter.file.map(cards::Card::shared));
+                if let Some(file) = letter.file {
+                    let card = cards::Card::shared(file);
+                    let id = card.file.clone();
+                    self.cards.push(card);
+                    if letter.as_attachment {
+                        self.attach_copy(id, cx);
+                    }
+                }
                 text = letter.text;
             }
             Start::Draft(id) => return self.open_draft(id, window, cx),
@@ -401,12 +408,13 @@ impl Composer {
         (!ids.is_empty()).then_some(ids)
     }
 
+    pub fn copying(&self) -> bool {
+        self.cards.iter().any(|card| card.copying)
+    }
+
     /// What all the files may weigh.
-    fn limit(&self) -> i64 {
-        let limits = self
-            .status
-            .as_ref()
-            .and_then(|status| status.limits.as_ref());
+    fn limit(status: Option<&StatusGetOutput>) -> i64 {
+        let limits = status.and_then(|status| status.limits.as_ref());
         limits
             .and_then(|limits| limits.outbound_attachment_bytes)
             .filter(|most| *most > 0)

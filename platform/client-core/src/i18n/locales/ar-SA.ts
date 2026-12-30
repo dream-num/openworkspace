@@ -3664,6 +3664,7 @@ export default {
     "يغيّر هذا الإجراء الوصول فقط. استخدم خيارات المشاركة لإرسال رسالة أو كتابة مسودّة بريد إلكتروني.",
   "workspace.send.chat": "إرسال إلى الدردشة",
   "workspace.send.email": "إرسال عبر البريد الإلكتروني",
+  "workspace.send.attachment": "إرسال كمرفق بريد إلكتروني",
   "workspace.send.options": "خيارات المشاركة",
   "workspace.send.chatTitle": "إرسال «{name}» إلى الدردشة",
   "workspace.public.enabled": "نشط",

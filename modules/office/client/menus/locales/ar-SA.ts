@@ -123,6 +123,7 @@ export default {
   "office.menu.file.parts": "الأجزاء المحمية",
   "office.menu.file.rename": "إعادة تسمية",
   "office.menu.file.share": "مشاركة",
+  "office.menu.file.share.chat": "إرسال إلى الدردشة",
   "office.menu.file.share.link": "نسخ الرابط",
   "office.menu.file.share.people": "مشاركة مع الآخرين",
   "office.menu.file.trash": "نقل إلى المهملات",
