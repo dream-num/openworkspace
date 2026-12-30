@@ -408,12 +408,13 @@ impl Composer {
         (!ids.is_empty()).then_some(ids)
     }
 
+    pub fn copying(&self) -> bool {
+        self.cards.iter().any(|card| card.copying)
+    }
+
     /// What all the files may weigh.
-    fn limit(&self) -> i64 {
-        let limits = self
-            .status
-            .as_ref()
-            .and_then(|status| status.limits.as_ref());
+    fn limit(status: Option<&StatusGetOutput>) -> i64 {
+        let limits = status.and_then(|status| status.limits.as_ref());
         limits
             .and_then(|limits| limits.outbound_attachment_bytes)
             .filter(|most| *most > 0)

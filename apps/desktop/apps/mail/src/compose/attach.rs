@@ -101,7 +101,7 @@ impl Composer {
     }
     /// Whether that much more still goes with it. Says so when it does not.
     pub(super) fn has_room(&mut self, more: i64, cx: &mut Context<Self>) -> bool {
-        let limit = self.limit();
+        let limit = Self::limit(self.status.as_ref());
         let had: i64 = self.files.iter().map(|file| file.size).sum();
         if had + more <= limit {
             return true;

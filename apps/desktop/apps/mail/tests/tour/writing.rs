@@ -354,7 +354,14 @@ impl Walk {
         self.tour.wait(&format!("attached {name}"));
         self.tour.wait_gone(&format!("card {name}"));
         self.tour.shot("shared-attachment");
+        self.tour.click("save-close");
+        self.tour.wait_gone("composer");
+        self.folder("drafts");
+        self.tour.click(&format!("message {name}"));
+        self.tour.wait(&format!("attached {name}"));
+        assert!(!self.tour.sees(&format!("card {name}")));
         self.discard();
+        self.folder("inbox");
         self.call("drive.file.trash", json!({ "id": id }));
     }
 

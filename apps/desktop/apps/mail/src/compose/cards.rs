@@ -11,7 +11,7 @@ use super::{
 use crate::known::Reader;
 use gpui::{AppContext, Context, Div, Render, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
-use ows_api::mail::{CardCheck, CardCheckInput, CardCheckOutput};
+use ows_api::mail::{CardCheck, CardCheckInput, CardCheckOutput, StatusGet, StatusGetInput};
 use ows_client::{
     CallError,
     transfer::{self, media_type},
@@ -330,21 +330,29 @@ impl Composer {
             return;
         };
         card.copying = true;
-        let most = self.limit() as u64;
+        let used: i64 = self.files.iter().map(|file| file.size).sum();
         let route = transfer::content_of(&file);
         let metadata = format!("/workspace-api/files/{file}");
         cx.work(
             move |api| {
+                // The mailbox can open before its limits arrive. Read the current policy before taking bytes.
+                let status = api.call::<StatusGet>(&StatusGetInput {}).ok()?;
+                let left = Self::limit(Some(&status)).saturating_sub(used);
+                if left <= 0 {
+                    return None;
+                }
                 // A menu or a restored draft can outlive permission to take a copy.
                 let now = api.get::<serde_json::Value>(&metadata).ok()?;
                 if now["kind"] != "upload"
                     || now["protected"] == true
                     || !now["source"].is_null()
                     || now["capabilities"]["canDownload"] != true
+                    || now["size"].as_i64().is_some_and(|size| size > left)
                 {
                     return None;
                 }
-                api.bytes(&route, most).ok()
+                let (kind, bytes) = api.bytes(&route, left as u64).ok()?;
+                Some((status, kind, bytes))
             },
             move |this, answer, cx| {
                 let Some(at) = this.cards.iter().position(|card| card.file == file) else {
@@ -353,7 +361,8 @@ impl Composer {
                 this.cards[at].copying = false;
                 let name = this.cards[at].name.clone();
                 match answer {
-                    Some((kind, bytes)) => {
+                    Some((status, kind, bytes)) => {
+                        this.status = Some(status);
                         if this.has_room(bytes.len() as i64, cx) {
                             this.cards.remove(at);
                             this.add_read(name, Some(kind), &bytes, cx);

@@ -62,9 +62,7 @@ impl Composer {
             self.problem = Some(cx.text(text));
             return cx.notify();
         }
-        if self.files.iter().any(attach::File::is_read)
-            || self.cards.iter().any(|card| card.copying)
-        {
+        if self.files.iter().any(attach::File::is_read) || self.copying() {
             self.problem = Some(cx.text("mail.compose.attaching"));
             return cx.notify();
         }
