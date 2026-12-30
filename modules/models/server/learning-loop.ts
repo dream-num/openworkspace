@@ -300,7 +300,8 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       const def = registry?.definitions().find((d) => d.id === capability);
       if (!registry || def?.kind !== "query" || def.effect !== "none") return false;
       if (context.actor.agent && (await registry.agentDecision(context, def)).decision !== "allowed") return false;
-      const holds = await options.skills?.()?.contributionHolds?.(context.workspace, context.actor.id);
+      const skills = options.skills?.();
+      const holds = await skills?.contributionHolds?.(context.workspace, context.actor.id);
       if (!holds) return false;
       for (const p of matches) {
         const { assetId: id, learnedSkillRevision: revision } = p.draftPayload;
@@ -309,7 +310,9 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         const file = (await registry.execute(capability, { id }, context).catch(() => undefined)) as
           | { mine: boolean; active: boolean; revision?: number; scope: string }
           | undefined;
-        if (file?.mine && file.active && file.scope === "personal" && file.revision === revision) return true;
+        if (!file?.mine || !file.active || file.scope !== "personal" || typeof file.revision !== "number") continue;
+        if (file.revision === revision || (await skills?.repairedRevision?.(context, id, revision, file.revision)))
+          return true;
       }
       return false;
     };

@@ -1050,6 +1050,13 @@ export function createAssets(options: {
     return held;
   }
 
+  async function repairedRevision(context: ExecutionContext, id: string, original: number, current: number) {
+    if (current <= original || context.delegation || context.actor.kind !== "person") return false;
+    const work = await repository.work(context.workspace, context.actor.id);
+    const receipt = work?.learning?.repairs?.find((repair) => repair.id === id);
+    return receipt?.original === original && receipt.revision === current;
+  }
+
   return {
     list,
     review,
@@ -1057,6 +1064,7 @@ export function createAssets(options: {
     reconsider,
     revalidate,
     contributionHolds,
+    repairedRevision,
     methodSource,
     methodResults,
     suggestedSkillIds: options.learning?.suggestedSkillIds,

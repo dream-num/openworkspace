@@ -1067,6 +1067,7 @@ export function createSkills(options: SkillsOptions) {
   /** The port a flow's Ask step applies its owner's skills by (SKILLS, FLW-016). */
   const port: SkillsPort = {
     contributionHolds: options.assets?.contributionHolds,
+    repairedRevision: options.assets?.repairedRevision,
     methodResults: options.assets?.methodResults,
     async applicable(context, ids) {
       const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);

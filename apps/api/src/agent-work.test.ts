@@ -1375,20 +1375,23 @@ copilotScenario(
     const work = () => database.copilot.work("default", "ada");
     const next = () => advanceReview(day);
     await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
-    for (let i = 0; i < 3; i++) {
-      await ok(
-        "models.learning.capture.record",
-        {
-          kind: "trajectory",
-          app: "todos",
-          capabilityIds: ["todos.list.list", "todos.item.list"],
-          objectTypes: ["Inventory reconciliation"],
-          outcome: "accepted",
-        },
-        ada,
-      );
-      await next();
-    }
+    const repeat = async (subject: string) => {
+      for (let i = 0; i < 3; i++) {
+        await ok(
+          "models.learning.capture.record",
+          {
+            kind: "trajectory",
+            app: "todos",
+            capabilityIds: ["todos.list.list", "todos.item.list"],
+            objectTypes: [subject],
+            outcome: "accepted",
+          },
+          ada,
+        );
+        await next();
+      }
+    };
+    await repeat("Inventory reconciliation");
     const {
       pendingProposals: [offer],
     } = await ok<{ pendingProposals: { id: string }[] }>("models.learning.mine", {}, ada);
@@ -1440,6 +1443,7 @@ copilotScenario(
     assert.equal(corrected.active, true);
     assert.match(corrected.instructions, /Match each value to its source/);
     assert.doesNotMatch(corrected.instructions, /14 open items/);
+    await advanceReview(32 * day);
     // Do not supply either the method ID or tool calls. The exact revision
     // installed by the repair must still perform both checks on its own.
     await script([{ text: "Inventory checked." }]);
@@ -1459,6 +1463,12 @@ copilotScenario(
     );
     await run(false);
     assert.equal((await read()).revision, corrected.revision);
+    const offers = async () =>
+      (await ok<{ pendingProposals: { kind: string }[] }>("models.learning.mine", {}, ada)).pendingProposals.filter(
+        (p) => p.kind === "skill",
+      );
+    await repeat("INVENTORY   reconciliation");
+    assert.equal((await offers()).length, 0);
     await ok(
       "copilot.skill.update",
       { id, expectedRevision: corrected.revision, instructions: start.instructions },
@@ -1468,6 +1478,8 @@ copilotScenario(
     await run(true);
     await run(true);
     assert.deepEqual(await read(), authored);
+    await repeat("Inventory   RECONCILIATION");
+    assert.equal((await offers()).length, 1);
   },
 );
 
