@@ -581,15 +581,27 @@ test("CHAT-004, CHAT-040: a long space shows text and reactions before visible c
     await expectSavedTimeline(grace, room.id);
     await grace.goto("about:blank");
     const added = await call<Message>(katherine, "chat.message.send", { ...input, text: "One new entry" });
-    const next = grace.waitForResponse(
-      (response) => response.url() === list && response.request().postDataJSON().conversation === room.id,
-    );
-    // Exercise the saved window even when a busy runner takes longer than the cache's read budget.
-    // Only the page clock stops. IndexedDB, the server check and the delta request are real.
+    // A fully frozen page can stall the shell before Chat mounts. Advance one frame at a time
+    // until it requests the delta, giving real IndexedDB reads time between frames.
     await grace.clock.install();
     await grace.clock.pauseAt((await grace.evaluate(() => Date.now())) + 1000);
-    await grace.goto(`${PAGE}/#/chat/c/${room.id}`);
-    const delta = await next;
+    const [delta] = await Promise.all([
+      grace.waitForResponse(
+        (response) => response.url() === list && response.request().postDataJSON().conversation === room.id,
+        { timeout: 30_000 },
+      ),
+      grace.goto(`${PAGE}/#/chat/c/${room.id}`).then(async () => {
+        await expect
+          .poll(
+            async () => {
+              if (pages.length === 2) await grace.clock.runFor(16);
+              return pages.length;
+            },
+            { timeout: 30_000 },
+          )
+          .toBe(3);
+      }),
+    ]);
     await grace.clock.resume();
     expect(delta.request().postDataJSON().windowToken).toHaveLength(43);
     expect(delta.request().postDataJSON().knownVersions).toBeUndefined();
