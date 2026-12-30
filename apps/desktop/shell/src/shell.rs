@@ -57,23 +57,21 @@ mod again;
 mod alone;
 mod guides;
 mod links;
+mod menu;
 mod rail;
 use alone::Alone;
 use guides::{Guide, Guides};
+pub use menu::signed_out_menus;
+use ows_ui::shortcuts::Key;
 
-actions!(shell, [Find, OpenSettings, Back, Forward, CloseBeside]);
+actions!(shell, [CloseBeside]);
 const CONTEXT: &str = "Shell";
 const BESIDE: &str = "Beside";
 
 /// The keys of the shell, for the client's start.
 pub fn keys(cx: &mut App) {
-    cx.bind_keys([
-        gpui::KeyBinding::new(ows_ui::main_key!("k"), Find, Some(CONTEXT)),
-        gpui::KeyBinding::new(ows_ui::main_key!(","), OpenSettings, Some(CONTEXT)),
-        gpui::KeyBinding::new(ows_ui::main_key!("["), Back, Some(CONTEXT)),
-        gpui::KeyBinding::new(ows_ui::main_key!("]"), Forward, Some(CONTEXT)),
-        gpui::KeyBinding::new("escape", CloseBeside, Some(BESIDE)),
-    ]);
+    menu::keys(cx);
+    cx.bind_keys([gpui::KeyBinding::new("escape", CloseBeside, Some(BESIDE))]);
 }
 
 /// What the workspace says before the shell opens. It is read off the main thread, and kept, so that the client
@@ -364,6 +362,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        menu::attach(window, cx);
         let language = begin.language(cx);
         begin.tongue.into_iter().for_each(tongue::take);
         speak(language, cx);
@@ -753,7 +752,7 @@ impl Shell {
         room: Pixels,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
+    ) -> (Option<ows_ui::shortcuts::Heading>, impl IntoElement + use<>) {
         let paint = cx.paint();
         let online = Workspace::hub(cx).read(cx).online;
         let unread = self.notices.read(cx).unread;
@@ -775,7 +774,7 @@ impl Shell {
         let back = step(
             "back",
             "arrow_back",
-            cx.text("shell.back"),
+            Key::Back.tip(&cx.text(Key::Back.label())),
             -1,
             self.step == 0,
         );
@@ -783,7 +782,7 @@ impl Shell {
         let forward = step(
             "forward",
             "arrow_forward",
-            cx.text("shell.forward"),
+            Key::Forward.tip(&cx.text(Key::Forward.label())),
             1,
             ends,
         );
@@ -794,7 +793,24 @@ impl Shell {
         let aside = aside.and_then(|page| page.aside(window, cx));
         let field = self.field.clone();
         let (ground, line) = paint.field(paint.chrome, on, 0.18);
-        window_bar(BAR, paint.chrome, on)
+        let buttons = self.beside_buttons(cx);
+        // Reserve the navigation pair, window controls, bell and a draggable gap
+        // before sharing the remaining width between the menu and the search field.
+        let mut space = room - px(360.);
+        let mut first = None;
+        let menus = (!cfg!(target_os = "macos")).then(|| {
+            space -= px(36. * buttons.len().saturating_sub(1) as f32);
+            if aside.is_some() || !online {
+                space -= px(100.);
+            }
+            let (width, heading, menus) =
+                ows_ui::shortcuts::menu_bar(space - px(240.), on, window, cx);
+            first = Some(heading);
+            space -= width;
+            menus
+        });
+        let bar = window_bar(BAR, paint.chrome, on)
+            .when_some(menus, |bar, menus| bar.menus(menus))
             .child(
                 row()
                     .flex_1()
@@ -812,8 +828,7 @@ impl Shell {
                     .relative()
                     .occlude()
                     .flex_none()
-                    // What stands on both sides of it needs its place: the window's own buttons, and the bell.
-                    .w((room - px(360.)).max(px(220.)).min(px(643.)))
+                    .w(space.max(px(220.)).min(px(643.)))
                     .h(px(28.))
                     .px(px(8.))
                     .gap(px(6.))
@@ -839,7 +854,12 @@ impl Shell {
                     )
                     .child(symbol("search").size(px(16.)))
                     .child(div().flex_1().says(cx.text("shell.find")))
-                    .child(div().opacity(0.72).text_size(px(12.)).child(FIND))
+                    .child(
+                        div()
+                            .opacity(0.72)
+                            .text_size(px(12.))
+                            .says(Key::Search.hint()),
+                    )
                     .named("find")
                     .on_click(cx.listener(|this, _, window, cx| this.find(window, cx))),
             )
@@ -860,7 +880,7 @@ impl Shell {
                     )
                     .child(self.connection(online, cx))
                     .children(aside.map(|aside| div().relative().occlude().child(aside)))
-                    .children(self.beside_buttons(cx))
+                    .children(buttons)
                     .child(
                         div()
                             .relative()
@@ -893,7 +913,8 @@ impl Shell {
                                     .map(|count| count.absolute().top(px(-4.)).starts_at(px(15.))),
                             ),
                     ),
-            )
+            );
+        (first, bar)
     }
 
     /// The buttons of the panels, on every page but those that show the same as the panel.
@@ -911,6 +932,11 @@ impl Shell {
                 let is_star = one.id == summon::PANEL;
                 let hint = summon::shown(cx).hint.filter(|_| is_star);
                 let says = hint.map_or(name.clone(), |hint| format!("{name} · {hint}").into());
+                let says = if is_star {
+                    Key::Assistant.tip(&says)
+                } else {
+                    says
+                };
                 let mark = match is_star {
                     true => summon::star(20., cx),
                     false => pieces::app_mark(one.id, 20., cx),
@@ -1269,12 +1295,6 @@ const RIM: f32 = 4.;
 /// The least an app can be used in beside a panel.
 const APP: f32 = 560.;
 
-pub(crate) const FIND: &str = if cfg!(target_os = "macos") {
-    "\u{2318}K"
-} else {
-    "Ctrl K"
-};
-
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
@@ -1308,14 +1328,12 @@ impl Render for Shell {
         };
         let filling = filling.filter(|page| page.fills(window, cx));
         let filling = filling.map(|page| page.view());
+        let bar = filling.is_none().then(|| self.bar(whole, window, cx));
+        let first = bar.as_ref().and_then(|(first, _)| *first);
         summon::hears(column(), cx)
             .key_context(CONTEXT)
-            .on_action(cx.listener(|this, _: &Find, window, cx| this.find(window, cx)))
-            .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
-                this.open(At::Settings, None, window, cx)
-            }))
-            .on_action(cx.listener(|this, _: &Back, window, cx| this.walk(-1, window, cx)))
-            .on_action(cx.listener(|this, _: &Forward, window, cx| this.walk(1, window, cx)))
+            .on_action(ows_ui::shortcuts::window_keys(first))
+            .children(ows_ui::shortcuts::layer(window, cx))
             .size_full()
             .bg(paint.chrome)
             .text_color(paint.on_surface)
@@ -1328,7 +1346,7 @@ impl Render for Shell {
             .map(|shell| match filling {
                 Some(page) => shell.child(div().flex_1().min_h_0().child(page)),
                 None => shell
-                    .child(self.bar(whole, window, cx))
+                    .children(bar.map(|(_, bar)| bar))
                     .children(stopped::banner(cx))
                     .child(
                         self.with_panel(room, cx)
@@ -1401,6 +1419,7 @@ impl Appearance {
         store.choose(Self::NAME, self);
     }
     pub fn apply(&self, cx: &mut App) {
+        menu::invalidate(cx);
         let system = Look::of_system(cx.window_appearance()).dark;
         Look::new(&self.palette, self.dark.unwrap_or(system)).apply(cx);
     }

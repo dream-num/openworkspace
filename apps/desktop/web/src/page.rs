@@ -31,7 +31,8 @@ use std::{
     time::Duration,
 };
 
-actions!(web, [FindText, Reload, Print, ZoomIn, ZoomOut, ZoomNormal]);
+use ows_ui::shortcuts::{FindText, Key, Print, ZoomIn, ZoomNormal, ZoomOut};
+actions!(web, [Reload]);
 const CONTEXT: &str = "WebPage";
 const SCRIPT: &str = include_str!("page.js");
 /// For every page of the workspace, beside the client's script.
@@ -64,13 +65,13 @@ pub enum Zoom {
 /// The keys of a page. The page has them first: what it takes itself, such as an editor's own search, stays its own.
 pub(crate) fn keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new(ows_ui::main_key!("f"), FindText, Some(CONTEXT)),
+        KeyBinding::new(Key::Find.binding(), FindText, Some(CONTEXT)),
         KeyBinding::new(ows_ui::main_key!("r"), Reload, Some(CONTEXT)),
-        KeyBinding::new(ows_ui::main_key!("p"), Print, Some(CONTEXT)),
-        KeyBinding::new(ows_ui::main_key!("="), ZoomIn, Some(CONTEXT)),
+        KeyBinding::new(Key::Print.binding(), Print, Some(CONTEXT)),
+        KeyBinding::new(Key::ZoomIn.binding(), ZoomIn, Some(CONTEXT)),
         KeyBinding::new(ows_ui::main_key!("+"), ZoomIn, Some(CONTEXT)),
-        KeyBinding::new(ows_ui::main_key!("-"), ZoomOut, Some(CONTEXT)),
-        KeyBinding::new(ows_ui::main_key!("0"), ZoomNormal, Some(CONTEXT)),
+        KeyBinding::new(Key::ZoomOut.binding(), ZoomOut, Some(CONTEXT)),
+        KeyBinding::new(Key::Reset.binding(), ZoomNormal, Some(CONTEXT)),
     ]);
 }
 
@@ -496,7 +497,8 @@ impl WebPage {
             "dark": self.dark,
             "accent": self.accent,
             "webkit": !cfg!(windows),
-            "quits": !cfg!(target_os = "macos"),
+            "shortcuts": page_keys().collect::<Vec<_>>(),
+            "windows": cfg!(windows),
             "still": self.part.still,
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
@@ -797,8 +799,11 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
-            Said::Quit => press_key("ctrl-q", window, cx),
-            Said::Close => press_key("ctrl-w", window, cx),
+            Said::Shortcut { value } => {
+                if let Some(key) = page_keys().find(|&key| key == value) {
+                    press_key(key, window, cx);
+                }
+            }
             Said::Coming => {
                 if self.draws.is_some() {
                     self.waits_to_draw(cx);
@@ -1083,14 +1088,25 @@ impl Render for WebPage {
     }
 }
 
-/// The main color of the client's palette, as the page names the shades of its own.
-/// Hands a key on that the page alone had. Both keys ask the pages, and this one is busy hearing it.
+/// Also check the allowlist on receipt. A web view cannot dispatch arbitrary client commands.
+fn page_keys() -> impl Iterator<Item = &'static str> {
+    Key::ALL
+        .iter()
+        .copied()
+        .filter(|key| key.from_page())
+        .map(Key::binding)
+        .chain(ows_ui::shortcuts::SLOTS)
+        .chain(cfg!(windows).then_some("alt"))
+}
+
+/// The page may have to save before leaving, so let it finish delivering this message first.
 fn press_key(key: &'static str, window: &mut Window, cx: &mut App) {
     window.defer(cx, move |window, cx| {
         window.dispatch_keystroke(Keystroke::parse(key).expect("a key"), cx);
     });
 }
 
+/// The main color of the client's palette, as the page names the shades of its own.
 fn accent(cx: &App) -> String {
     let shades = cx.global::<Look>().palette.accent.iter();
     shades

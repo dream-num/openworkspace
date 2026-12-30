@@ -798,6 +798,14 @@ impl Todos {
 }
 
 impl Page for Todos {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.may_add() {
+            self.show(Place::View("undated"), cx);
+        }
+        self.composer
+            .update(cx, |composer, cx| composer.focus(window, cx));
+    }
+
     /// `#/tasks`, `#/tasks/item/<id>`, `#/tasks/list/<id>`.
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         match (route.part(1), route.part(2)) {

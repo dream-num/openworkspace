@@ -511,6 +511,9 @@ impl Neighbor<'_> {
 
 /// An app's page. `go` is told where to go: at first, and whenever a link leads into the app.
 pub trait Page: gpui::Render + 'static {
+    /// Creation is an explicit user action, never a side effect of replaying a link or history.
+    fn create(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {}
+
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>);
     /// What waits for the person in the app, for its mark in the rail: nothing as long as the page has not read it.
     /// [`crate::count`] has the number until then.
@@ -561,6 +564,7 @@ pub trait Page: gpui::Render + 'static {
 }
 
 pub trait Opened {
+    fn create(&self, window: &mut Window, cx: &mut App);
     fn view(&self) -> AnyView;
     fn go(&self, route: &Route, window: &mut Window, cx: &mut App);
     fn waiting(&self, cx: &App) -> Option<usize>;
@@ -575,6 +579,9 @@ pub trait Opened {
     fn fills(&self, window: &Window, cx: &App) -> bool;
 }
 impl<P: Page> Opened for Entity<P> {
+    fn create(&self, window: &mut Window, cx: &mut App) {
+        self.update(cx, |page, cx| page.create(window, cx));
+    }
     fn view(&self) -> AnyView {
         self.clone().into()
     }

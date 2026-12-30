@@ -400,3 +400,176 @@ fn light_in_chinese() {
 fn dark_in_english() {
     walk("slack.plum:dark", Language::English);
 }
+
+#[cfg(target_os = "macos")]
+fn check_native_menus(tour: &mut Tour) {
+    use gpui::OwnedMenuItem;
+    use ows_ui::shortcuts::{HEADINGS, Key};
+
+    assert!(!tour.sees("menu-bar"));
+    tour.update(|_, cx| {
+        let menus = cx.get_menus().expect("native menu bar");
+        let headings = menus.iter().map(|menu| menu.name.clone());
+        let expected = ["window.title"]
+            .into_iter()
+            .chain(HEADINGS)
+            .map(|id| cx.text(id));
+        assert!(headings.eq(expected));
+        let labels = |index: usize| {
+            menus[index]
+                .items
+                .iter()
+                .map(|item| match item {
+                    OwnedMenuItem::Separator => gpui::SharedString::default(),
+                    OwnedMenuItem::Submenu(menu) => menu.name.clone(),
+                    OwnedMenuItem::SystemMenu(menu) => menu.name.clone(),
+                    OwnedMenuItem::Action { name, .. } => name.clone().into(),
+                })
+                .collect::<Vec<_>>()
+        };
+        let key = |key: Key| cx.text(key.label());
+        assert_eq!(
+            labels(0),
+            [
+                cx.text("shell.menu.about"),
+                cx.text("shell.update.look"),
+                "".into(),
+                key(Key::Settings),
+                cx.text("shell.account.workspaces"),
+                "".into(),
+                cx.text("shell.menu.services"),
+                key(Key::Hide),
+                key(Key::HideOthers),
+                cx.text("shell.menu.showAll"),
+                "".into(),
+                key(Key::Quit),
+            ]
+        );
+        assert_eq!(
+            labels(1),
+            [
+                key(Key::New),
+                cx.text("shell.menu.other"),
+                cx.text("shell.menu.open"),
+                "".into(),
+                key(Key::Close),
+                key(Key::Print),
+            ]
+        );
+        assert_eq!(
+            labels(6),
+            [
+                key(Key::Shortcuts),
+                key(Key::Help),
+                cx.text("shell.feedback"),
+            ]
+        );
+    });
+}
+
+fn shortcuts(look: &str, language: Language) {
+    use ows_ui::shortcuts::Key;
+    let Some(mut tour) = tour("shortcuts", look, language, (1180., 760.), vec![plain()]) else {
+        return;
+    };
+    tour.wait("app plain");
+    #[cfg(target_os = "macos")]
+    check_native_menus(&mut tour);
+    tour.keys(Key::Shortcuts.binding());
+    tour.wait("keyboard-shortcuts");
+    tour.shot("list");
+    tour.keys("escape");
+    tour.wait_gone("keyboard-shortcuts");
+    for key in [Key::Search, Key::Jump] {
+        tour.keys(key.binding());
+        tour.wait("search-all");
+        tour.keys("escape");
+        tour.wait_gone("search-all");
+    }
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn shortcuts_in_chinese() {
+    shortcuts("clear:light", Language::Chinese);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn shortcuts_in_english() {
+    shortcuts("clear:dark", Language::English);
+}
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn menus_keep_the_same_inset_and_open_below_the_bar() {
+    use gpui_component::WindowExt;
+    use ows_ui::shortcuts::Quit;
+
+    struct QuitRequested;
+    impl gpui::Global for QuitRequested {}
+
+    let Some(mut tour) = tour(
+        "menus",
+        "clear:light",
+        Language::English,
+        (1240., 760.),
+        vec![plain()],
+    ) else {
+        return;
+    };
+    tour.wait("app plain");
+    let bar = tour.wait("menu-bar");
+    let file = tour.wait("shell.menu.file");
+    let start = tour.update(|window, _| ows_ui::frame::inner(window).left()) + px(8.);
+    assert_eq!(bar.left(), start);
+    assert_eq!(file.left(), start);
+    assert!(!tour.sees("main-menu"));
+    tour.click_at(gpui::point(start + px(1.), file.center().y));
+    assert!(tour.wait("menu-popup").top() >= bar.bottom());
+    assert_eq!(tour.wait("menu-popup").left(), start);
+    tour.hover("shell.menu.edit");
+    assert_eq!(
+        tour.wait("menu-popup").left(),
+        tour.wait("shell.menu.edit").left()
+    );
+    tour.keys("right");
+    assert_eq!(
+        tour.wait("menu-popup").left(),
+        tour.wait("shell.menu.view").left()
+    );
+    tour.keys("escape");
+    tour.wait_gone("menu-popup");
+
+    tour.resize(760., 680.);
+    let more = tour.wait("main-menu");
+    assert!(!tour.sees("shell.menu.file"));
+    assert_eq!(more.left(), start);
+    tour.click("main-menu");
+    assert!(tour.wait("menu-popup").top() >= more.bottom());
+    tour.keys("escape");
+    tour.keys("f10");
+    assert_eq!(tour.wait("menu-popup").left(), start);
+    tour.keys("escape");
+    tour.resize(1240., 760.);
+    tour.wait("shell.menu.help");
+    tour.wait_gone("main-menu");
+    tour.keys("f10 left down enter");
+    tour.wait("keyboard-shortcuts");
+    tour.keys("escape");
+    tour.wait_gone("keyboard-shortcuts");
+    // Up from the top reaches the last command of Help, then of File.
+    tour.keys("f10 left up enter");
+    assert!(tour.update(|window, cx| window.has_active_dialog(cx)));
+    tour.keys("escape");
+    tour.update(|_, cx| {
+        cx.on_action(|_: &Quit, cx| cx.set_global(QuitRequested));
+    });
+    tour.keys("f10 up enter");
+    assert!(tour.update(|_, cx| cx.has_global::<QuitRequested>()));
+    // Settings follows the three help entries.
+    tour.click("shell.menu.help");
+    tour.keys("down down down down enter");
+    tour.wait("settings personal");
+}

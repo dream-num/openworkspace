@@ -335,6 +335,37 @@ impl Local {
         }
     }
 
+    /// Keep the device reserved through release, including while permission or
+    /// publication is pending. A second toggle while the device is busy is ignored.
+    pub async fn talk(&self, mut released: futures_channel::oneshot::Receiver<()>) {
+        let mic = Control::Microphone;
+        self.act(mic, |local| async move {
+            if local.own().microphone == Held::On || !matches!(released.try_recv(), Ok(None)) {
+                return Ok(());
+            }
+            if local.own().microphone == Held::Off {
+                local
+                    .open_while(mic, None, || matches!(released.try_recv(), Ok(None)))
+                    .await?;
+            } else {
+                local.0.known.borrow_mut().muted = false;
+                local.changed();
+                if let Err(error) = local.settle().await {
+                    local.0.known.borrow_mut().muted = true;
+                    return Err(error);
+                }
+            }
+            if local.own().microphone == Held::On {
+                let _ = released.await;
+                local.0.known.borrow_mut().muted = true;
+                local.changed();
+                local.settle().await?;
+            }
+            Ok(())
+        })
+        .await;
+    }
+
     /// Turns the microphone or the camera on or off.
     pub async fn toggle(&self, control: Control) {
         self.act(control, |local| async move {
@@ -532,12 +563,21 @@ impl Local {
 
     /// Opens a device or a screen and publishes it. Whatever does not get published is closed again.
     async fn turn_on(&self, control: Control, screen: Option<String>) -> Result<(), Undone> {
+        self.open_while(control, screen, || true).await
+    }
+
+    async fn open_while(
+        &self,
+        control: Control,
+        screen: Option<String>,
+        held: impl FnOnce() -> bool,
+    ) -> Result<(), Undone> {
         if self.0.known.borrow().tracks.contains_key(&control.source()) {
             return Ok(());
         }
         let captured = self.capture(control, screen).await?;
         // The call went on without this meanwhile: what was opened for it is closed.
-        if self.0.known.borrow().over {
+        if self.0.known.borrow().over || !held() {
             captured.iter().for_each(|(_, track)| track.stop());
             return Ok(());
         }

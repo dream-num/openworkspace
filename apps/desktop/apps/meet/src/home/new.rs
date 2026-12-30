@@ -20,7 +20,7 @@ use ows_ui::{
 };
 
 impl Home {
-    pub(super) fn make_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn make_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let input = MeetingCreateInput::default();
         cx.call_in::<MeetingCreate>(window, input, |this, answer, window, cx| match answer {
             Ok(answer) => {

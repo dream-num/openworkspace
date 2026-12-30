@@ -2,6 +2,12 @@
 
 The workspace as an application on macOS, Windows and Linux, in Rust with GPUI.
 
+On macOS, open **Workspace** in the system menu bar for About, Check for updates, Settings, Workspaces, Services, the commands to hide or show apps, and Quit.
+
+On Windows and Linux the menu bar starts with File on the left of the title bar. File ends with Quit. Help includes Settings and Workspaces, followed by Check for updates and About. Press F10 and use the arrow keys to navigate the menus. In a narrow window a single button opens all six menus.
+
+Command+/ on macOS and Ctrl+/ elsewhere show the available shortcuts. In an editor, use Command+T or Ctrl+T to search the workspace.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md). How an app is written: [AGENTS.md](AGENTS.md).
 
 | | |

@@ -65,6 +65,7 @@ pub mod said;
 pub mod schedule;
 pub mod setup;
 pub mod share;
+pub mod shortcuts;
 pub mod sides;
 pub mod small;
 pub mod start;

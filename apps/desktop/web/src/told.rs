@@ -72,10 +72,8 @@ pub(crate) enum Said {
     Color { value: String },
     /// Something was typed or clicked in the page, so that it may have changes that are not saved.
     Touched,
-    /// The key that quits the client was pressed in the page.
-    Quit,
-    /// The key that closes a window was pressed in the page.
-    Close,
+    /// A workspace shortcut outside the editor's own set.
+    Shortcut { value: String },
     /// More of what the page is made of has arrived, while it has not drawn yet.
     Coming,
     /// What the page was opened for is drawn (`Part::until`), and whether a head of the page's own is over it.
@@ -132,12 +130,10 @@ mod tests {
             Some(Said::Touched)
         );
         assert_eq!(
-            Said::parse(r#"word{"kind":"quit"}"#, "word"),
-            Some(Said::Quit)
-        );
-        assert_eq!(
-            Said::parse(r#"word{"kind":"close"}"#, "word"),
-            Some(Said::Close)
+            Said::parse(r#"word{"kind":"shortcut","value":"ctrl-t"}"#, "word"),
+            Some(Said::Shortcut {
+                value: "ctrl-t".into()
+            })
         );
         for message in [
             "",

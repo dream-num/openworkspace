@@ -16,12 +16,13 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    MEDIUM, Named, Paints, Sides, Words, main_key,
+    MEDIUM, Named, Paints, Sides, Words,
     parts::{
         Waits, Worded, bare_input, button, column, glyph, held, icon_button, quiet, row, shade,
         small_button, waiting,
     },
     pick::{People, small_choice_button},
+    shortcuts::Key,
 };
 
 gpui::actions!(mail_compose, [Send, Leave]);
@@ -35,7 +36,7 @@ const APART: f32 = 16.;
 
 pub fn keys(cx: &mut gpui::App) {
     cx.bind_keys([
-        gpui::KeyBinding::new(main_key!("enter"), Send, Some(CONTEXT)),
+        gpui::KeyBinding::new(Key::SendMail.binding(), Send, Some(CONTEXT)),
         gpui::KeyBinding::new("escape", Leave, Some(CONTEXT)),
     ]);
     super::editor::keys(cx);

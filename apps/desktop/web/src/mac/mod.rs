@@ -17,7 +17,6 @@ use crate::{
 use anyhow::{Context as _, Result};
 use block2::RcBlock;
 use delegate::Delegate;
-pub(crate) use edit::keys;
 use futures_channel::{mpsc::UnboundedSender, oneshot};
 use gpui::{AnyElement, App, FocusHandle, Focusable, Hsla, IntoElement, NativeView, Window};
 use objc2::{

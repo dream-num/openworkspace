@@ -679,6 +679,11 @@ impl Mail {
 }
 
 impl Page for Mail {
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if shown && self.composer.is_none() {
+            self.focus.focus(window, cx);
+        }
+    }
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         if route.get("setup").is_some() {
             self.asked = Some(route.clone());
@@ -845,7 +850,9 @@ impl Render for Mail {
             self.folders_at
                 .draw(|this| &mut this.folders_at, side, content, cx)
         };
-        all.capture_any_mouse_down(cx.listener(Self::press_again))
+        all.track_focus(&self.focus)
+            .capture_any_mouse_down(cx.listener(Self::press_again))
+            .on_key_down(cx.listener(Self::shortcut))
     }
 }
 

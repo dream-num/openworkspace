@@ -153,6 +153,37 @@ fn folder(name: &str) -> PathBuf {
 
 /// Typing, an input method, the clipboard, the keyboard's way to and from the client, what stands over the page, and
 /// leaving with something unsaved.
+async fn shortcuts(stages: &Stages) {
+    let stage = at(
+        stages,
+        "clear:light",
+        Language::English,
+        Route::of(["home"]),
+    )
+    .await;
+    let api = api(&stage);
+    let doc = make(&api, "doc");
+    stage.update(|window, cx| ows_ui::open(Route::of(["file", &doc]), window, cx));
+    let page = stage.page().await;
+    page.wait("document.querySelector('canvas')").await;
+    stage.pass(Duration::from_millis(1500)).await;
+    page.click_into_text(400., 250.).await;
+    assert!(page.has_keyboard());
+    // Observe keydown in the editor, without actually opening its dialogs or editing the file.
+    page.run("window.editorKeys = []; return ''").await;
+    for name in ["cmd-k", "cmd-,", "cmd-[", "cmd-]", "cmd-/"] {
+        stage.key(name).await;
+    }
+    let received = page.run("return window.editorKeys.join('')").await;
+    page.run("delete window.editorKeys; return ''").await;
+    assert_eq!(received, "k,[]/");
+    stage.key("cmd-t").await;
+    stage.wait("search-all").await;
+    stage.key("escape").await;
+    stage.wait_gone("search-all").await;
+    trash(&api, &doc);
+}
+
 async fn writing(stages: &Stages) {
     let stage = at(
         stages,
@@ -670,6 +701,6 @@ pub fn main() {
                 }
             )*};
         }
-        run!(writing watched away notices kinds doors letters);
+        run!(shortcuts writing watched away notices kinds doors letters);
     });
 }

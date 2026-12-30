@@ -123,6 +123,12 @@ impl CallView {
         };
         let why = room.why_not(control).filter(|_| !on);
         let label = cx.text(why.unwrap_or(text));
+        let key = if camera {
+            ows_ui::shortcuts::Key::Camera
+        } else {
+            ows_ui::shortcuts::Key::Microphone
+        };
+        let label = key.tip(&label);
         let tone = if on { Tone::Bare } else { Tone::Off };
         let busy = own.busy.contains(&control);
         let choose = if camera {
@@ -222,7 +228,7 @@ impl CallView {
             let screen = shown_item(
                 "share screen",
                 "computer",
-                text,
+                ows_ui::shortcuts::Key::Share.tip(&text),
                 why.map(|why| cx.text(why)),
             );
             let menu = menu.item(screen.on_click(move |_, window, cx| {

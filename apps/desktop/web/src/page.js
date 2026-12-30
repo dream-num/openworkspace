@@ -93,21 +93,40 @@
   else watch();
   window.addEventListener("load", soon);
 
-  // Where the system has no menu that hears them first, the keys that quit the client and that close a window come to the
-  // page alone while the person works in it.
-  if (given.quits)
+  // Leave editing keys with the document, even when a native menu also lists them.
+  const shortcuts = new Set(given.shortcuts);
+  let altAlone = false;
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!event.isTrusted) return;
+      altAlone = given.windows && event.key === "Alt" && !event.repeat && !event.ctrlKey && !event.shiftKey;
+      if (event.isComposing || event.shiftKey || event.key === "Alt") return;
+      const key = event.key.toLowerCase().replace(/^arrow/, "");
+      const binding =
+        (event.ctrlKey ? "ctrl-" : "") + (event.altKey ? "alt-" : "") + (event.metaKey ? "cmd-" : "") + key;
+      if (!shortcuts.has(binding)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) say({ kind: "shortcut", value: binding });
+    },
+    true,
+  );
+  if (given.windows) {
+    window.addEventListener("blur", () => {
+      altAlone = false;
+    });
     window.addEventListener(
-      "keydown",
+      "keyup",
       (event) => {
-        const more = event.shiftKey || event.altKey || event.metaKey;
-        const kind = { q: "quit", w: "close" }[event.key.toLowerCase()];
-        if (!event.isTrusted || !event.ctrlKey || more || !kind) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        say({ kind });
+        if (altAlone && event.isTrusted && event.key === "Alt") {
+          altAlone = false;
+          say({ kind: "shortcut", value: "alt" });
+        }
       },
       true,
     );
+  }
 
   // An input method's last word reaches a page only at the end in WebKit, and as one more update before it in the
   // engines the editors are written for: without that update their server keeps the letters it was composed from.
