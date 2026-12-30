@@ -347,6 +347,7 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
               value={computer}
               maxLength={80}
               error={asked}
+              errorSide="top"
               revealError
               onChange={(event) => {
                 setComputer(event.target.value);

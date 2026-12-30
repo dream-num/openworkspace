@@ -252,6 +252,7 @@ export function DailyReport() {
               <TextField
                 label={t("copilot.daily.zone")}
                 inputRef={zoneInput}
+                errorSide="top"
                 value={zone}
                 list={id + "-zones"}
                 maxLength={64}

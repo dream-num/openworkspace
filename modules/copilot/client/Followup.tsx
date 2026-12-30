@@ -54,6 +54,7 @@ export function Followup({ notice, mail }: { notice: string; mail: NonNullable<A
             maxLength={4000}
             readOnly={busy}
             error={error}
+            errorSide="top"
             revealError
             onChange={(event) => {
               setText(event.target.value);
