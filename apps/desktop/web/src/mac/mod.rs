@@ -331,7 +331,7 @@ impl Native {
         unsafe { self.view.setUnderPageBackgroundColor(Some(&color)) };
     }
 
-    pub fn element(&self) -> AnyElement {
+    pub fn element(&self, _covered: bool) -> AnyElement {
         edit::editable(self).into_any_element()
     }
     pub fn focus_handle(&self, cx: &App) -> FocusHandle {

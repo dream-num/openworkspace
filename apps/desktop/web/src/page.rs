@@ -1032,7 +1032,8 @@ impl Render for WebPage {
             // Whoever opened the page shows what stands there until then.
             native.set_behind(self.part.until.is_some() && !self.is_drawn());
         }
-        let shown = self.state == State::Shown && !self.leaving && !self.covered;
+        let ready = self.state == State::Shown && !self.leaving;
+        let shown = ready && !self.covered;
         div()
             .id("web-page")
             .key_context(CONTEXT)
@@ -1046,12 +1047,12 @@ impl Render for WebPage {
             .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(Zoom::In, cx)))
             .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(Zoom::Out, cx)))
             .on_action(cx.listener(|this, _: &ZoomNormal, _, cx| this.zoom(Zoom::Normal, cx)))
-            .children(
-                self.native
-                    .as_ref()
-                    .filter(|_| shown)
-                    .map(|native| div().size_full().child(native.element()).named("web-view")),
-            )
+            .children(self.native.as_ref().filter(|_| ready).map(|native| {
+                div()
+                    .size_full()
+                    .child(native.element(self.covered))
+                    .when(shown, |view| view.named("web-view"))
+            }))
             .children((!shown && self.problem(cx).is_none()).then(|| {
                 // The page's place, until it draws.
                 div().absolute().inset_0().bg(paint.surface)

@@ -305,10 +305,11 @@ impl Native {
         crate::windows::enters(&self.view, &self.handle.room, _window, _cx);
     }
 
-    pub fn element(&self) -> AnyElement {
+    pub fn element(&self, covered: bool) -> AnyElement {
         Drawn {
             view: self.view.clone(),
             handle: self.handle.clone(),
+            covered,
         }
         .into_any_element()
     }
@@ -364,20 +365,10 @@ fn edit(view: &wry::WebView, command: &'static str) {
 struct Drawn {
     view: Entity<WebView>,
     handle: Held,
+    covered: bool,
 }
 impl RenderOnce for Drawn {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        // The state of an element goes with the first frame that is drawn without it.
-        let shows = |handle: Held| {
-            let this = handle.shown.get() + 1;
-            handle.shown.set(this);
-            Hides(handle, this)
-        };
-        let shown = window.use_keyed_state("web-view-drawn", cx, |_, _| shows(self.handle.clone()));
-        if shown.read(cx).1 != self.handle.shown.get() {
-            // It was elsewhere meanwhile.
-            shown.update(cx, |shown, _| *shown = shows(self.handle.clone()));
-        }
         use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
         let run = |command| {
             let view = self.handle.view.clone();
@@ -394,8 +385,24 @@ impl RenderOnce for Drawn {
             .on_action(move |_: &Paste, _, _| paste())
             .on_action(move |_: &SelectAll, _, _| all())
             .on_action(move |_: &Undo, _, _| undo())
-            .on_action(move |_: &Redo, _, _| redo())
-            .child(self.view);
+            .on_action(move |_: &Redo, _, _| redo());
+        // A Linux popup hides the native surface. Its commands still target the
+        // editor's focus handle in the frame where a menu item is picked.
+        if self.covered {
+            return place.track_focus(&self.view.focus_handle(cx));
+        }
+        // The state of an element goes with the first frame that is drawn without it.
+        let shows = |handle: Held| {
+            let this = handle.shown.get() + 1;
+            handle.shown.set(this);
+            Hides(handle, this)
+        };
+        let shown = window.use_keyed_state("web-view-drawn", cx, |_, _| shows(self.handle.clone()));
+        if shown.read(cx).1 != self.handle.shown.get() {
+            // It was elsewhere meanwhile.
+            shown.update(cx, |shown, _| *shown = shows(self.handle.clone()));
+        }
+        let place = place.child(self.view);
         #[cfg(windows)]
         let place = place.child(self.handle.room.looks());
         place
