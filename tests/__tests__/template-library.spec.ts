@@ -7,7 +7,7 @@ import {
   setAccountLanguage,
   visit,
   workTogetherInNewOrganization,
-} from "./support/accounts";
+} from "../support/accounts";
 
 test("the Chinese library shows default categories and previews before opening an editor", async ({ browser }) => {
   const pages = await prepareAccounts(browser);
@@ -397,6 +397,8 @@ test("a delegated template manager can open the library but cannot enter documen
       await setAccountLanguage(manager, locale);
       await visit(manager, "#/admin/p/office.document-management");
       const add = manager.getByRole("button", { name: label });
+      // The button appears disabled while this locale's library and permissions load.
+      await expect(add).toBeEnabled();
       await add.press("Enter");
       await expect(manager.getByRole("dialog").getByRole("textbox", { name: /^(Category|分类)$/ })).toHaveValue(
         category,
