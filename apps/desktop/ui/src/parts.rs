@@ -316,6 +316,7 @@ pub fn validated_input(
     cx: &App,
 ) -> AnyElement {
     ValidatedInput {
+        id: ("field-error", state.entity_id()).into(),
         focus: state.read(cx).focus_handle(cx),
         control,
         error,
@@ -325,6 +326,7 @@ pub fn validated_input(
 
 #[derive(IntoElement)]
 struct ValidatedInput {
+    id: ElementId,
     focus: FocusHandle,
     control: Input,
     error: Option<SharedString>,
@@ -353,7 +355,10 @@ impl RenderOnce for ValidatedInput {
             .text_color(paint.on_surface)
             .text_size(px(13.))
             .line_height(px(18.))
-            .child(message);
+            .id(self.id)
+            .role(Role::Alert)
+            .aria_label(message.clone())
+            .says(message);
         let popup = gpui::anchored()
             .anchor(gpui::Anchor::BottomCenter)
             .offset(gpui::point(px(0.), px(-6.)))
