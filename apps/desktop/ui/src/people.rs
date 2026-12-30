@@ -1,6 +1,9 @@
 //! Faces: a person's picture or portrait, and an agent's face. They are the page's, picture for picture, so that
 //! everyone looks the same everywhere (`platform/core/src/member-portraits.ts` and `agent-face.ts`).
 
+mod collaborators;
+pub use collaborators::{Collaborators, roster};
+
 use crate::{
     News, Workspace,
     face::{Living, Moves, State},
