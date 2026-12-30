@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { proposalLocalTime } from "@open-workspace/core/learning";
@@ -41,7 +42,9 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import { getMinimumGroupSize, smallGroupMessage } from "@open-workspace/server-core/privacy";
 import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { observedOperation } from "@open-workspace/server-core/server-skills";
 import type { Skills } from "@open-workspace/server-core/skills";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { approvalDefinition, approvalOutcome, approvalSuggestions, rehearseRoute } from "./approval-learning.ts";
 import type { Route } from "./approval-learning.ts";
 import { hasConfiguredModel } from "./calls.ts";
@@ -68,7 +71,15 @@ import {
 } from "./method-scope.ts";
 import type { RoleLookup } from "./method-scope.ts";
 import type { ProcessOpsRepository } from "./process-ops-repository.ts";
-import { preferenceGroup, rankOffers, workEvidence } from "./recommendation.ts";
+import {
+  deferWeeklyPurpose,
+  preferenceGroup,
+  rankOffers,
+  routineSignal,
+  subjectSignal,
+  suggestedSkills,
+  workEvidence,
+} from "./recommendation.ts";
 import type { WorkEvidence } from "./recommendation.ts";
 import { refusalMessages } from "./refusals.ts";
 import type { ModelsRepository } from "./repository.ts";
@@ -199,7 +210,18 @@ function redactAsset(asset: TrainedAssetRecord): TrainedAssetSummary {
   return { ...rest, hasEncryptedRef: Boolean(encryptedRef) };
 }
 
+interface AssetReceipt {
+  proposalId: string;
+  assetId: string;
+  decidedAt: number;
+  pendingDecision: "enabled" | "enable" | "accept";
+  weeklyDraftRevision?: number;
+  learnedSkillRevision?: number;
+  selectedLocalTime?: string;
+}
+
 export interface LearningLoopOptions {
+  tasks?: Tasks;
   skills?: () => Skills | undefined;
   processOpsRepository: ProcessOpsRepository;
   learningRepository: LearningRepository;
@@ -220,6 +242,8 @@ export interface LearningLoopOptions {
 }
 
 export interface LearningLoopService {
+  suggestedSkillIds(context: ExecutionContext, ids: readonly string[]): Promise<string[]>;
+  reconcileDecisions(): Promise<void>;
   capabilities: Capability[];
 }
 
@@ -395,7 +419,11 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         }
         recentWork.set(p.id, recent);
         if (p.draftPayload.discovered) {
-          if (needsCorrection(recent) || new Set(recent.map((c) => calendar.day(c.createdAt))).size < 3)
+          if (
+            !recent.some((c) => c.createdAt >= at - offerLifetime) ||
+            needsCorrection(recent) ||
+            new Set(recent.map((c) => calendar.day(c.createdAt))).size < 3
+          )
             invalid.add(p.id);
         }
         observed.set(p.id, [...new Set(evidence.map((c) => calendar.day(c.createdAt)))].sort());
@@ -645,7 +673,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     );
   }
 
-  async function routes(context: ExecutionContext, only?: string) {
+  async function routes(context: ExecutionContext, only?: string, evidenceAfter = 0) {
     const registry = capabilitiesRegistry?.();
     const { workspace, actor } = context;
     if (
@@ -667,6 +695,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       return [];
     const opt = await learningRepository.getOptOut(workspace, actor.id);
     const since = Math.max(
+      evidenceAfter,
       opt?.updatedAt ?? 0,
       ...policies
         .filter(
@@ -892,6 +921,245 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     };
   }
 
+  async function reportDecision(
+    context: ExecutionContext,
+    updated: LearningProposalRecord,
+    action: string,
+    active: boolean,
+  ) {
+    const flowId = updated.draftPayload.assetId;
+    if (updated.kind === "flow" && updated.targetUserId) {
+      await notifications?.resolveDecision?.(
+        context,
+        updated.targetUserId,
+        LEARNING_ATTENTION_KINDS.flow,
+        { type: "models.learning", id: updated.id },
+        action,
+      );
+      if (typeof flowId === "string")
+        await notifications
+          ?.notify(context, {
+            recipients: [updated.targetUserId],
+            app: "models",
+            category: "proposal",
+            key: "models.learning.saved:" + updated.id,
+            attention: { kind: "notifications.notice", level: "P3", inboxOnly: true },
+            title: {
+              id: active ? "models.learning.proposal.active" : "models.learning.proposal.inactive",
+            },
+            body: { id: "models.learning.proposal.saved" },
+            link: "/#/flows/f/" + encodeURIComponent(flowId),
+            actor: updated.targetUserId,
+            includeActor: true,
+            resource: { type: "models.learning", id: updated.id },
+            urgency: "normal",
+          })
+          .catch(() => undefined);
+    }
+
+    await writeAudit(context, "models.learning.proposals.decide", {
+      resource: { workspace: context.workspace, type: "models.learning", id: updated.id },
+    });
+    await events?.publish(
+      context,
+      "models.learning.proposal.changed",
+      {
+        proposalId: updated.id,
+        kind: updated.kind,
+        targetScope: updated.targetScope,
+        status: updated.status,
+      },
+      { subject: updated.id },
+    );
+  }
+
+  // Only a completed asset write can issue a receipt. A worker never repeats the
+  // creation, publication, grant or activation, even if two workers see the same receipt.
+  async function finishDecision(context: ExecutionContext, receipt: LearningProposalRecord) {
+    const { pendingDecision, ...draftPayload } = receipt.draftPayload;
+    if (
+      !receipt.decidedBy ||
+      receipt.decidedAt === undefined ||
+      typeof draftPayload.assetId !== "string" ||
+      (pendingDecision !== "accept" && pendingDecision !== "enable" && pendingDecision !== "enabled")
+    )
+      return;
+    const accepted: LearningProposalRecord = { ...receipt, draftPayload, status: "accepted" };
+    // A failed close leaves the receipt intact for the periodic worker.
+    if (await processOpsRepository.updateClaim(accepted, receipt.decidedAt).catch(() => false)) {
+      await reportDecision(
+        context,
+        accepted,
+        pendingDecision === "accept" ? "accept" : "enable",
+        pendingDecision === "enabled",
+      );
+    }
+  }
+
+  const recoveryTask = "models.learning.reconcile";
+  // A separate, durable handoff is needed only when the proposal store could
+  // not persist the receipt itself. Never put method contents or source data in a task.
+  options.tasks?.defineQueue({
+    name: recoveryTask,
+    concurrency: 1,
+    timeoutMs: 30_000,
+    maxWaiting: 1000,
+    maxWaitingPerOrganization: 200,
+    organizationShare: 1,
+  });
+  options.tasks?.define({
+    kind: recoveryTask,
+    queue: recoveryTask,
+    description: "Link an already created asset to its original review after a storage failure.",
+    maxAttempts: 10,
+    async run({ proposalId, decidedAt, ...metadata }: AssetReceipt, { context }) {
+      const row = await processOpsRepository.getProposal(context.workspace, proposalId);
+      if (!row || row.status !== "proposed" || row.decidedBy !== context.actor.id || row.decidedAt !== undefined)
+        return;
+      const receipt = { ...row, decidedAt, draftPayload: { ...row.draftPayload, ...metadata } };
+      if (await processOpsRepository.updateClaim(receipt)) await finishDecision(context, receipt);
+    },
+  });
+
+  const deliveryTask = "models.learning.deliver";
+  async function deliverFlow(context: ExecutionContext, proposal: LearningProposalRecord) {
+    const { id, draftPayload: data } = proposal;
+    const manual = !!data.approvalRoute;
+    const weekday = String(data.weekday);
+    await notifications?.notify(context, {
+      recipients: [context.actor.id],
+      actor: context.actor.id,
+      includeActor: true,
+      app: "models",
+      category: "proposal",
+      key: "models.learning.proposal:" + id,
+      title: manual
+        ? { id: "models.learning.proposal.route", params: { count: proposal.evidenceCount } }
+        : { id: "models.learning.proposal.flow.title", params: { label: String(data.label), weekday } },
+      body: manual
+        ? { id: "models.learning.proposal.manual", params: { paths: (data.paths as string[]).join("\n") } }
+        : {
+            id: "models.learning.proposal.weeklyTime",
+            params: { weekday, zone: String(data.timeZone), time: String(data.suggestedLocalTime ?? "09:00") },
+          },
+      link: "/#/notifications?source=models",
+      expiresAt: proposal.createdAt + offerLifetime,
+      resource: { type: "models.learning", id },
+      urgency: "normal",
+      attention: flowReview(
+        proposal,
+        manual ||
+          (data.preserveSteps === true && safeSequence(proposal, capabilitiesRegistry?.()?.definitions() ?? [])),
+      ),
+    });
+  }
+
+  async function offerFlow(context: ExecutionContext, proposal: LearningProposalRecord) {
+    try {
+      await deliverFlow(context, proposal);
+    } catch (error) {
+      if (!options.tasks) throw error;
+      await options.tasks.enqueue(deliveryTask, { id: proposal.id }, context, {
+        priority: "batch",
+        idempotencyKey: proposal.id,
+      });
+    }
+  }
+  options.tasks?.define({
+    kind: deliveryTask,
+    queue: recoveryTask,
+    description: "Retry a missed flow suggestion while its evidence and permissions still apply.",
+    async run({ id }: { id: string }, { context }) {
+      const proposal = await processOpsRepository.getProposal(context.workspace, id);
+      if (
+        !proposal ||
+        proposal.status !== "proposed" ||
+        proposal.kind !== "flow" ||
+        proposal.targetUserId !== context.actor.id ||
+        context.role === "guest" ||
+        (await emergencyStop?.()?.isActive(context.workspace))
+      )
+        return;
+      if (!(await currentOffers([proposal], context, true)).length) return;
+      await deliverFlow(context, proposal);
+    },
+  });
+
+  async function saveDecision(context: ExecutionContext, updated: LearningProposalRecord, record: AssetReceipt) {
+    const receipt: LearningProposalRecord = {
+      ...updated,
+      status: "proposed",
+      draftPayload: { ...updated.draftPayload, pendingDecision: record.pendingDecision },
+    };
+    // An unacknowledged write can already have been settled by a different worker.
+    const persist = async () => {
+      try {
+        return await processOpsRepository.updateClaim(receipt);
+      } catch {
+        const row = await processOpsRepository.getProposal(context.workspace, record.proposalId);
+        if (
+          row?.decidedAt === record.decidedAt &&
+          row.decidedBy === context.actor.id &&
+          row.draftPayload.assetId === record.assetId
+        )
+          return true;
+        return processOpsRepository.updateClaim(receipt);
+      }
+    };
+    let saved: boolean;
+    try {
+      saved = await persist();
+    } catch (error) {
+      if (!options.tasks) throw error;
+      await options.tasks.enqueue(recoveryTask, record, context, {
+        priority: "batch",
+        idempotencyKey: record.proposalId,
+      });
+      return;
+    }
+    if (!saved) throw conflict("The proposal claim changed during creation.");
+    await finishDecision(context, receipt);
+  }
+
+  let cursor: { workspace: string; id: string } | undefined;
+  async function reconcileDecisions() {
+    // Bound a worker tick. An unavailable tenant must not starve later rows.
+    const page = await processOpsRepository.pendingClaims(100, cursor);
+    for (const receipt of page) {
+      const context: ExecutionContext = {
+        workspace: receipt.workspace,
+        actor: SYSTEM_ACTOR,
+        scopes: [],
+        channel: "automation",
+        requestId: randomUUID(),
+      };
+      await finishDecision(context, receipt).catch(() => undefined);
+    }
+    cursor = page.length === 100 ? { workspace: page[99].workspace, id: page[99].id } : undefined;
+  }
+
+  async function suggestedSkillIds(context: ExecutionContext, ids: readonly string[]) {
+    const { actor, workspace } = context;
+    if (actor.kind !== "person" || actor.agent || context.delegation || context.role === "guest" || !ids.length)
+      return [];
+    const pending = await processOpsRepository.listProposals(workspace, {
+      targetScope: "personal",
+      targetUserId: actor.id,
+      status: "proposed",
+    });
+    // Consider the whole inbox when comparing variants, not just today's
+    // additions. Never rehearse an unrelated approval to qualify a skill.
+    const ranked = await currentOffers(
+      pending.filter((p) => !p.draftPayload.approvalRoute),
+      context,
+      true,
+    );
+    const requested = new Set(ids);
+    return suggestedSkills(ranked)
+      .filter((p) => p.kind === "skill" && requested.has(p.id))
+      .map((p) => p.id);
+  }
+
   const capabilities: Capability[] = [
     // ==================== L.6: Personal View ("What of my work was used for learning") ====================
     cap<{ proposalId?: string; includeOffers?: boolean }>(
@@ -1057,7 +1325,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             byApp,
             byOutcome,
           },
-          pendingProposals: current.map((p) =>
+          pendingProposals: (_input.includeOffers && !_input.proposalId ? suggestedSkills(current) : current).map((p) =>
             p.kind === "flow"
               ? {
                   ...p,
@@ -1094,7 +1362,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     ),
 
     // ==================== L.2: Fast Loop Skill & Flow Proposals ====================
-    cap<{ targetScope?: LearningProposalScope; skipSchedules?: boolean }>(
+    cap<{ targetScope?: LearningProposalScope; skipSchedules?: boolean; idleSchedules?: string[] }>(
       {
         ...memberBase,
         id: "models.learning.proposals.scan",
@@ -1114,6 +1382,13 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               description: "Scan scope: 'personal' for the signed-in person (default) or 'organization' (admin only).",
             },
             skipSchedules: { type: "boolean", description: "Skip recurring flow suggestions for this review." },
+            idleSchedules: {
+              type: "array",
+              items: { type: "string", minLength: 1 },
+              maxItems: 200,
+              description:
+                "The scheduled review may withhold similar weekly suggestions for these idle personal drafts.",
+            },
           },
         },
         output: {
@@ -1174,7 +1449,9 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         const erasedSet = new Set(erasedIds);
         const optOutMap = new Map(optOuts.map((o) => [o.userId, o]));
 
-        // Track decline backoff per kind (L.2 / N.6: kinds a person keeps declining are offered less)
+        // Preserve the explicit scan's kind-level backoff. A busy employee's
+        // older refusals must not permanently starve unrelated daily work.
+        const recentDeclines = new Set<string>();
         const declinesByKind: Record<LearningProposalKind, number> = { skill: 0, flow: 0 };
         const activePatternKeys = new Set<string>();
         const declinedAt = new Map<string, number>();
@@ -1188,9 +1465,34 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           captures,
           options.orgRoles,
         );
-        const staleMethods = new Set<string>();
+        // Even an unrelated pattern collected in a previous assignment
+        // cannot seed a new role. A proposal timestamp is a lower bound
+        // on the transfer, never a guessed employment date.
         const checkedAt = now();
+        let evidenceAfter = 0;
+        // An intervening assignment also splits the history when someone
+        // returns to a department before any proposal was created there.
+        if (targetUserId) {
+          for (const capture of captures) {
+            if (
+              capture.kind === "trajectory" &&
+              capture.departmentId !== department &&
+              capture.createdAt <= checkedAt &&
+              !capture.deletedSinceCapture &&
+              !capture.sensitivityLabels.some(isRestrictedLabel)
+            )
+              evidenceAfter = Math.max(evidenceAfter, capture.createdAt);
+          }
+        }
+        const staleMethods = new Set<string>();
         for (const p of existingProposals) {
+          const changedRole =
+            targetUserId &&
+            ((p.draftPayload.observedRole !== undefined && p.draftPayload.observedRole !== context.role) ||
+              (p.draftPayload.observedDuties !== undefined && p.draftPayload.observedDuties !== duties));
+          if (targetUserId && (changedRole || changedDepartment(p, department))) {
+            evidenceAfter = Math.max(evidenceAfter, p.createdAt);
+          }
           if (expiredFlow(p, checkedAt)) {
             // Silence is not a negative preference. Hold the pattern until its
             // original evidence leaves the observation window.
@@ -1211,11 +1513,6 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             p.status === "proposed" &&
             p.draftPayload.documentStamp &&
             !(await proposalSource(context, p, captures));
-          // Old evidence must not immediately recreate a method suspended by a role change.
-          const changedRole =
-            targetUserId &&
-            ((p.draftPayload.observedRole !== undefined && p.draftPayload.observedRole !== context.role) ||
-              (p.draftPayload.observedDuties !== undefined && p.draftPayload.observedDuties !== duties));
           if (outdated || changedRole)
             declinedAt.set(p.patternKey, Math.max(declinedAt.get(p.patternKey) ?? -1, p.createdAt));
           if (outdated || (targetUserId && p.status !== "declined" && (await readScope(p)).issue)) {
@@ -1247,7 +1544,15 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               );
           }
           if (p.status === "declined") {
-            declinesByKind[p.kind] += 1;
+            const decision = p.decidedAt ?? p.createdAt;
+            if (!automatic) declinesByKind[p.kind] += 1;
+            else if (
+              decision <= checkedAt &&
+              decision >= checkedAt - 30 * 86_400_000 &&
+              !changedRole &&
+              !changedDepartment(p, department)
+            )
+              recentDeclines.add(p.patternKey);
             declinedAt.set(p.patternKey, Math.max(declinedAt.get(p.patternKey) ?? 0, p.decidedAt ?? p.createdAt));
           }
           if (p.status === "proposed" || p.status === "accepted") activePatternKeys.add(p.patternKey);
@@ -1264,6 +1569,11 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           return at > Math.max(declinedAt.get(key) ?? -1, declinedAt.get(previousKey) ?? -1);
         }
 
+        if (evidenceAfter) {
+          Object.assign(scopeStamp, { evidenceAfter });
+          // A role change can occur without a department change.
+          if (checkedAt - evidenceAfter < 30 * 86_400_000) Object.assign(scopeStamp, { afterTransfer: true });
+        }
         const skillThreshold = 3 + declinesByKind.skill * 2;
         const flowThreshold = 4 + declinesByKind.flow * 2;
         const minimum = scope === "organization" ? skillThreshold : Math.min(skillThreshold, flowThreshold);
@@ -1278,7 +1588,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             c.approvals.some((s) => s.reuse && s.reuse.kind !== "knowledge")
           )
             continue;
-          if (targetUserId && c.departmentId !== department) continue;
+          if (targetUserId && (c.departmentId !== department || c.createdAt <= evidenceAfter)) continue;
           if (automatic && !resolveLayeredCapturePolicy(policies, chain, c.app).structureCapture) continue;
           if (
             automatic &&
@@ -1342,7 +1652,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         const created: LearningProposalRecord[] = [];
         if (automatic && policies.some((p) => p.contentCapture && ["*", "approvals"].includes(p.app))) {
           // Approval history is optional. A missing permission must not block unrelated personal suggestions.
-          for (const route of await routes(context).catch(() => [])) {
+          for (const route of await routes(context, undefined, evidenceAfter).catch(() => [])) {
             if (activePatternKeys.has(route.patternKey) || declinedAt.has(route.patternKey)) continue;
             route.draftPayload = { ...route.draftPayload, ...scopeStamp };
             await processOpsRepository.putProposal(route);
@@ -1358,26 +1668,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               },
               { subject: route.id },
             );
-            await notifications
-              ?.notify(context, {
-                recipients: [context.actor.id],
-                app: "models",
-                category: "proposal",
-                key: "models.learning.proposal:" + route.id,
-                title: { id: "models.learning.proposal.route", params: { count: route.evidenceCount } },
-                body: {
-                  id: "models.learning.proposal.manual",
-                  params: { paths: (route.draftPayload.paths as string[]).join("\n") },
-                },
-                attention: flowReview(route, true),
-                link: "/#/notifications?source=models",
-                expiresAt: route.createdAt + offerLifetime,
-                actor: context.actor.id,
-                includeActor: true,
-                resource: { type: "models.learning", id: route.id },
-                urgency: "normal",
-              })
-              .catch(() => undefined);
+            await offerFlow(context, route);
           }
         }
         if (
@@ -1407,7 +1698,9 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               canSuggest(patternKey, previousKey, c.createdAt) &&
               (!automatic || (c.createdAt <= ts && calendar.day(c.createdAt) >= firstDay)),
           );
-          if (matching.length < skillThreshold || (automatic && needsCorrection(matching))) continue;
+          const declined = recentDeclines.has(patternKey) || recentDeclines.has(previousKey);
+          if (matching.length < skillThreshold + (declined ? 2 : 0) || (automatic && needsCorrection(matching)))
+            continue;
           let recurringDay: number | undefined;
           // A refresh burst is weak evidence for an unsolicited recommendation.
           if (automatic) {
@@ -1531,9 +1824,20 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             }
           }
 
+          const idleIds = new Set(automatic ? input.idleSchedules : []);
+          const idle = idleIds.size
+            ? existingProposals.filter(
+                (p) =>
+                  !staleMethods.has(p.id) &&
+                  typeof p.draftPayload.weeklyDraftRevision === "number" &&
+                  typeof p.draftPayload.assetId === "string" &&
+                  idleIds.has(p.draftPayload.assetId),
+              )
+            : [];
           for (const [patternKey, group] of rhythmGroups) {
             const weeks = consecutiveWeeks(group.dates);
-            if (weeks < flowThreshold || (automatic && needsCorrection(group.evidence))) continue;
+            const requiredWeeks = flowThreshold + Number(recentDeclines.has(patternKey));
+            if (weeks < requiredWeeks || (automatic && needsCorrection(group.evidence))) continue;
             if (
               automatic &&
               ![...group.dates].some((date) => date >= addDays(calendar.today, -7) && date <= calendar.today)
@@ -1548,6 +1852,21 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             if (automatic && !suggestedLocalTime) continue;
             const source = await observedSource(context, group.evidence);
             if (source === null) continue;
+            // A new revision invalidates source checks but does not change
+            // the purpose. A different decision on the same files can.
+            const weeklyPurpose =
+              source &&
+              createHash("sha256")
+                .update(
+                  JSON.stringify([
+                    context.workspace,
+                    targetUserId,
+                    source.previews.map((item) => item.id).toSorted(),
+                    source.purpose?.action,
+                    source.purpose?.relation,
+                  ]),
+                )
+                .digest("hex");
             const weekdayName = WEEKDAY_NAMES[group.weekday] ?? "Monday";
             const rruleDay = WEEKDAY_RRULE[group.weekday] ?? "MO";
             const companion =
@@ -1569,7 +1888,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               draftPayload: {
                 ...scopeStamp,
                 observedProject: group.project ?? null,
-                ...(source && { documentStamp: source.stamp }),
+                ...(source && { documentStamp: source.stamp, weeklyPurpose }),
                 priority: "P2",
                 weekday: weekdayName,
                 timeZone: userTimeZone,
@@ -1586,37 +1905,11 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               status: "proposed",
               createdAt: ts,
             };
+            if (deferWeeklyPurpose(proposal, idle)) continue;
             await processOpsRepository.putProposal(proposal);
             created.push(proposal);
 
-            if (notifications) {
-              await notifications
-                .notify(context, {
-                  recipients: [targetUserId],
-                  app: "models",
-                  category: "proposal",
-                  key: `models.learning.proposal:${proposal.id}`,
-                  title: {
-                    id: "models.learning.proposal.flow.title",
-                    params: { label: group.label, weekday: weekdayName },
-                  },
-                  body: {
-                    id: "models.learning.proposal.weeklyTime",
-                    params: { weekday: weekdayName, zone: userTimeZone, time: suggestedLocalTime ?? "09:00" },
-                  },
-                  link: "/#/notifications?source=models",
-                  expiresAt: proposal.createdAt + offerLifetime,
-                  resource: { type: "models.learning", id: proposal.id },
-                  actor: targetUserId,
-                  includeActor: true,
-                  urgency: "normal",
-                  attention: flowReview(
-                    proposal,
-                    !!automatic && safeSequence(proposal, capabilitiesRegistry?.()?.definitions() ?? []),
-                  ),
-                })
-                .catch(() => undefined);
-            }
+            await offerFlow(context, proposal);
 
             await events?.publish(
               context,
@@ -1705,7 +1998,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             ...(input.kind ? { kind: input.kind } : {}),
             ...(input.status ? { status: input.status } : {}),
           });
-          return { proposals };
+          return { proposals: proposals.filter((p) => p.status !== "proposed" || !p.decidedBy) };
         }
         requirePerson(context);
         const proposals = await currentOffers(
@@ -1953,6 +2246,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         let draftedSkill: Record<string, unknown> | undefined;
         let flowId: string | undefined;
         let weeklyDraftRevision: number | undefined;
+        let learnedSkillRevision: number | undefined;
         let flowUrl: string | undefined;
         let draftedFlow: Record<string, unknown> | undefined;
 
@@ -2013,7 +2307,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
                 caps.length &&
                 caps.every((id) => defs.some((d) => d.id === id && d.kind === "query" && d.effect === "none"))
               ) {
-                const marker = "\n\nObserved operation: " + caps.map((id) => "`capability:" + id + "`").join(" → ");
+                const marker = "\n\n" + observedOperation(caps);
                 if (skillInstructions.length + marker.length <= SKILL_LIMITS.instructions) skillInstructions += marker;
               }
               if (hasCap("copilot.skill.create")) {
@@ -2025,6 +2319,17 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
                 if (created && typeof created.id === "string") {
                   createdSkillId = created.id;
                   await source?.pin({ kind: "skill", id: created.id }, source.purpose);
+                  // Never let a later automated repair overwrite an author's
+                  // version, a manual import or a shared contribution.
+                  if (
+                    existing.targetScope === "personal" &&
+                    !sourceId &&
+                    !source &&
+                    existing.draftPayload.discovered &&
+                    typeof created.revision === "number" &&
+                    safeSequence(existing, defs)
+                  )
+                    learnedSkillRevision = created.revision;
                   let finalSkill: Record<string, unknown> = created;
                   if (existing.targetScope === "organization" && !department) {
                     if (!hasCap("copilot.skill.publish")) {
@@ -2214,29 +2519,31 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             const subject = department ? { kind: "group", id: department } : { kind: "members" };
             await registry.execute("drive.access.grant", { id: asset, subject, role: "viewer" }, nestedContext);
           }
-          updated = {
-            ...existing,
-            ...(flowId || createdSkillId
-              ? {
-                  draftPayload: {
-                    ...existing.draftPayload,
-                    assetId: flowId ?? createdSkillId,
-                    ...(weeklyDraftRevision !== undefined && { weeklyDraftRevision }),
-                    ...(flowId && input.localTime && { selectedLocalTime: input.localTime }),
-                  },
-                }
-              : {}),
-            ...(existing.kind === "flow" &&
-              nextStatus === "declined" && {
-                title: "Declined flow",
-                description: "",
-                draftPayload: {},
-              }),
-            status: nextStatus,
-            decidedBy: context.actor.id,
-            decidedAt: now(),
-          };
-          await processOpsRepository.putProposal(updated);
+          const decidedAt = now();
+          const assetId = flowId ?? createdSkillId;
+          updated = { ...existing, status: nextStatus, decidedBy: context.actor.id, decidedAt };
+          if (assetId) {
+            const asset = {
+              assetId,
+              ...(weeklyDraftRevision !== undefined && { weeklyDraftRevision }),
+              ...(learnedSkillRevision !== undefined && { learnedSkillRevision }),
+              ...(flowId && input.localTime && { selectedLocalTime: input.localTime }),
+            };
+            updated.draftPayload = { ...existing.draftPayload, ...asset };
+            await saveDecision(nestedContext, updated, {
+              ...asset,
+              proposalId: existing.id,
+              decidedAt,
+              pendingDecision: draftedFlow?.enabled ? "enabled" : enable ? "enable" : "accept",
+            });
+          } else {
+            if (existing.kind === "flow" && nextStatus === "declined") {
+              updated.title = "Declined flow";
+              updated.description = "";
+              updated.draftPayload = {};
+            }
+            await processOpsRepository.putProposal(updated);
+          }
         } catch (error) {
           // Restore a retryable suggestion only when no asset has been created.
           // A partial write must never become a second live automation.
@@ -2244,64 +2551,31 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           throw error;
         }
 
-        if (existing.kind === "flow" && existing.targetUserId) {
-          await notifications?.resolveDecision?.(
-            context,
-            existing.targetUserId,
-            LEARNING_ATTENTION_KINDS.flow,
-            { type: "models.learning", id: existing.id },
-            input.decision,
-          );
-          if (flowId && flowUrl)
-            await notifications
-              ?.notify(context, {
-                recipients: [existing.targetUserId],
-                app: "models",
-                category: "proposal",
-                key: "models.learning.saved:" + existing.id,
-                attention: { kind: "notifications.notice", level: "P3", inboxOnly: true },
-                title: {
-                  id: draftedFlow?.enabled ? "models.learning.proposal.active" : "models.learning.proposal.inactive",
-                },
-                body: { id: "models.learning.proposal.saved" },
-                link: "/" + flowUrl,
-                actor: existing.targetUserId,
-                includeActor: true,
-                resource: { type: "models.learning", id: existing.id },
-                urgency: "normal",
-              })
-              .catch(() => undefined);
-        }
+        if (!flowId && !createdSkillId) await reportDecision(context, updated, input.decision, false);
         // Only an owner's own decision teaches a preference. An organization
         // review is not a vote on the employee's personal work.
         if (capturePort && context.actor.kind === "person" && !context.actor.agent && !context.delegation) {
           const personal = existing.targetScope === "personal";
           const signal = personal && existing.targetUserId === context.actor.id && preferenceGroup(existing);
+          const routine = signal && routineSignal(existing);
+          const extension = routine && routineSignal(existing, "extension");
+          const subject = routine && subjectSignal(existing);
           await capturePort
             .recordAiOutcome(context, {
               app: "models",
               outcome: nextStatus === "accepted" ? "accepted" : "rejected",
               capabilityIds: ["models.learning.proposals.decide"],
-              objectTypes: [`proposal:${existing.kind}`, ...(signal ? [signal] : [])],
+              objectTypes: [
+                `proposal:${existing.kind}`,
+                ...(signal ? [signal] : []),
+                ...(routine ? [routine] : []),
+                ...(extension ? [extension] : []),
+                ...(subject ? [subject] : []),
+              ],
               audience: personal ? "private" : "org_wide",
             })
             .catch(() => undefined);
         }
-
-        await writeAudit(context, "models.learning.proposals.decide", {
-          resource: { workspace: context.workspace, type: "models.learning", id: updated.id },
-        });
-        await events?.publish(
-          context,
-          "models.learning.proposal.changed",
-          {
-            proposalId: updated.id,
-            kind: updated.kind,
-            targetScope: updated.targetScope,
-            status: updated.status,
-          },
-          { subject: updated.id },
-        );
 
         return {
           proposal: updated,
@@ -2842,5 +3116,5 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     ),
   ];
 
-  return { capabilities };
+  return { capabilities, reconcileDecisions, suggestedSkillIds };
 }

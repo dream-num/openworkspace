@@ -10,7 +10,15 @@ import {
 import type { ContextSources } from "@open-workspace/server-core/agent-access";
 import { textCost } from "@open-workspace/server-core/models";
 import type { Message } from "@open-workspace/server-core/models";
-import { fitConversation, pageResults, savedSlideChange, slideOverview } from "./context-pages.ts";
+import {
+  fitConversation,
+  methodBudget,
+  methodPreview,
+  pageResults,
+  savedSlideChange,
+  slideOverview,
+} from "./context-pages.ts";
+import { lookupIntent } from "./lookup.ts";
 import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
 
 test("audit log requests are distinct from explicit Drive document tasks", () => {
@@ -25,6 +33,68 @@ test("literal filename searches keep the exact original terms without changing f
   assert.equal(filenameQuery("\u6587\u4ef6\u540d\u5305\u542b\u5408\u540c\u7684\u6587\u4ef6"), "\u5408\u540c");
   assert.equal(filenameQuery('Search shared files where filename contains "Contract".'), undefined);
   assert.equal(filenameQuery("Find the latest contract"), undefined);
+});
+
+test("a multi-read method keeps matching later records within the shared budget", () => {
+  const older = Array.from({ length: 50 }, (_, i) => ({
+    title: "Return register 2026-07-01",
+    index: i,
+    notes: "a".repeat(280),
+  }));
+  const rows = [
+    ...older,
+    { title: "Return register 2026-07-09", index: 50 },
+    { title: "Return register 2026-07-09", index: 51 },
+  ];
+  const records = contextRecords(rows);
+  for (const checks of [1, 2, 3, 6]) {
+    const budget = methodBudget(checks);
+    const page = methodPreview(records, "Find return register 2026-07-09", budget);
+    assert.ok(page.partial);
+    assert.deepEqual(
+      page.items.slice(0, 2).map((text) => JSON.parse(text)),
+      rows.slice(-2),
+    );
+    assert.ok(
+      textCost(
+        JSON.stringify({ source: "result/" + "x".repeat(36), read: READ_CONTEXT, count: records.length, ...page }),
+      ) <= budget,
+    );
+  }
+  assert.equal([...records][0].text, JSON.stringify(rows[0]));
+  assert.deepEqual(methodPreview(contextRecords([{ title: "a".repeat(5000) }]), "a", methodBudget(6)), {
+    items: [],
+    partial: true,
+  });
+});
+
+test("method evidence keeps multilingual records intact and bounds the search", () => {
+  const rows = Array.from({ length: 300 }, (_, i) => ({
+    title: i === 249 || i === 260 ? "\u4ed3\u5e93\u8bb0\u5f55" : "other",
+    index: i,
+  }));
+  const preview = methodPreview(contextRecords(rows), "\u4ed3\u5e93", methodBudget(3));
+  assert.equal(JSON.parse(preview.items[0]).index, 249);
+  assert.equal(JSON.parse(preview.items[1]).index, 0);
+  assert.equal(preview.partial, true);
+});
+
+test("a reviewed subject can disambiguate records without overriding an explicit source", () => {
+  const subject = "Harbor meeting minutes";
+  const read = (prompt: string, title = subject) =>
+    lookupIntent(prompt, undefined, false, undefined, false, title).sources;
+  assert.deepEqual(read("Check Harbor meeting minutes."), []);
+  assert.deepEqual(read("Check Harbor meeting minutes in my calendar."), ["calendar"]);
+  assert.deepEqual(read("Check Harbor meeting minutes against my chat."), ["chat"]);
+  assert.deepEqual(read("Check Harbor meeting minutes.", "Other work"), ["calendar"]);
+  assert.deepEqual(read("Check Harbor calendar.", "Harbor calendar"), ["calendar"]);
+  const records = contextRecords([
+    { title: subject + " 2027-05-01" },
+    { title: "Harbor setup 2027-06-01" },
+    { title: subject + " 2027-06-01" },
+  ]);
+  const page = methodPreview(records, "Revisit Harbor setup for 2027-06-01", methodBudget(3), subject);
+  assert.equal(JSON.parse(page.items[0]).title, subject + " 2027-06-01");
 });
 
 test("a worksheet result keeps the original row number across pages", async () => {

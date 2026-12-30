@@ -96,6 +96,7 @@ Needs: F1, G1, G2.
 3. `automation.schedule.preview` and the schedule in a flow's view, over HTTP, MCP and the command line. Done
 4. The page shows a schedule as the starter. Done; the form that edits it is open in the design
 5. The runner and variable picker expose local day boundaries for scheduled lookups. The scheduled-run scenario in `server/durable.test.ts` checks late delivery across the 23-hour and 25-hour days. Draft scenarios cover calendar access and the subject of an individual message.
+6. Suppress stale personal cron and interval occurrences before queuing steps. The recipient scenario in `apps/api/src/agent-work.test.ts` checks a transfer and the next occurrence on return.
 
 Proves: GAT-15 and GAT-16 for automation, GAT-17 for a schedule's calendar version, GAT-18 for schedules.
 

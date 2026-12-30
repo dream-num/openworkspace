@@ -3,6 +3,7 @@ import { toolName } from "@open-workspace/core/capability";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { isInstant } from "@open-workspace/intl/time";
 import type { ITimeService } from "@open-workspace/intl/time";
+import { words } from "@open-workspace/server-core/agent-access";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
@@ -343,6 +344,7 @@ export function lookupIntent(
   calendarFollowUp = false,
   relatedSubject?: string,
   pendingDate = false,
+  methodSubject?: string,
 ) {
   const supplied =
     /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(
@@ -367,7 +369,17 @@ export function lookupIntent(
     (match) => (change && /^here /i.test(match) ? match : ""),
   );
   const chatOnly = subject !== prompt;
-  const sources = channels.filter(([, pattern]) => pattern.test(subject)).map(([source]) => source);
+  // A business label may contain calendar vocabulary. Only discount
+  // inferred timing words inside the exact reviewed title. Explicit
+  // channels, other mentions and follow-up constraints always survive.
+  const title = methodSubject?.normalize("NFKC").toLowerCase();
+  const calendarQuery =
+    title && words(title).size >= 2 && !/\bcalendar\b|\u65e5\u5386|\u65e5\u7a0b/iu.test(title)
+      ? subject.normalize("NFKC").toLowerCase().replace(title, " ")
+      : subject;
+  const sources = channels
+    .filter(([source, pattern]) => pattern.test(source === "calendar" ? calendarQuery : subject))
+    .map(([source]) => source);
   if (
     calendarFollowUp &&
     !sources.length &&

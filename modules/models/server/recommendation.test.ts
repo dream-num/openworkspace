@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { LearningCapture } from "@open-workspace/core/learning";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
-import { preferenceGroup, rankOffers, workEvidence } from "./recommendation.ts";
+import {
+  deferWeeklyPurpose,
+  preferenceGroup,
+  rankOffers,
+  routineSignal,
+  subjectSignal,
+  suggestedSkills,
+  workEvidence,
+} from "./recommendation.ts";
 
 const day = 86_400_000;
 const now = 100 * day;
@@ -20,6 +28,7 @@ function proposal(id: string, payload: Record<string, unknown> = {}): LearningPr
     status: "proposed",
     evidenceCount: 3,
     draftPayload: {
+      discovered: true,
       observedRole: "member",
       observedDepartment: "south",
       observedProject: null,
@@ -136,6 +145,208 @@ test("one final check can vary only after distinct, clean work days in the curre
   }
 });
 
+test("quiet suggestions need clean work and preserve the owner's other pending decisions", () => {
+  const ids = ["calendar.calendar.list", "calendar.event.list"];
+  const candidate = proposal("inspect", { capabilityIds: ids, discovered: true });
+  const variant = proposal("agenda", { capabilityIds: [...ids, "todos.list.list"], discovered: true });
+  const other = { ...proposal("flow"), kind: "flow" as const };
+  const ready = (cleanDays: number, recovered: boolean) => {
+    const evidence = { cleanDays, editedDays: 1, recovered, fewerRequests: 1, verifiedSources: 0 };
+    const ranked = rankOffers(
+      [candidate, variant, other],
+      new Map([
+        [candidate.id, evidence],
+        [variant.id, evidence],
+      ]),
+      "ada",
+      now,
+      [],
+      [],
+      new Map(),
+    );
+    assert.equal(ranked.length, 3);
+    return suggestedSkills(ranked).map((p) => p.id);
+  };
+  const explicit = proposal("requested", { discovered: undefined, capabilityIds: ids });
+  const oneDay = { cleanDays: 1, editedDays: 0, fewerRequests: 1, verifiedSources: 0 };
+  const listed = rankOffers([explicit], new Map([[explicit.id, oneDay]]), "ada", now, [], [], new Map());
+  assert.deepEqual(suggestedSkills(listed), listed);
+  assert.deepEqual(ready(2, true), ["flow"]);
+  assert.deepEqual(ready(3, false), ["flow"]);
+  assert.deepEqual(ready(3, true), ["inspect", "flow"]);
+});
+
+test("a new assignment starts with one variant until the owner confirms a related job", () => {
+  const ids = ["calendar.calendar.list", "calendar.event.list"];
+  const short = proposal("short", { capabilityIds: ids });
+  const long = proposal("long", { capabilityIds: [...ids, "todos.list.list"] });
+  const other = proposal("other", { capabilityIds: [...ids, "todos.item.list"] });
+  const vote = (p: LearningProposalRecord, accepted: boolean): LearningCapture => ({
+    ...choice(p.id, p),
+    outcome: accepted ? "accepted" : "rejected",
+    objectTypes: [preferenceGroup(p), routineSignal(p), routineSignal(p, "extension")].filter(
+      (id): id is string => !!id,
+    ),
+  });
+  const show = (items: LearningProposalRecord[], choices: LearningCapture[], cleanDays = 3) => {
+    const work = { cleanDays, editedDays: 0, fewerRequests: 1, verifiedSources: 0 };
+    return suggestedSkills(
+      rankOffers(items, new Map(items.map((p) => [p.id, work])), "ada", now, choices, [], new Map()),
+    ).map((p) => p.id);
+  };
+  assert.deepEqual(show([short, long], []), ["short"]);
+  assert.deepEqual(show([long, short], []), ["long"]);
+  assert.deepEqual(show([short, long], [vote(short, true)]), ["short", "long"]);
+  assert.deepEqual(show([short], [vote(long, false)]), ["short"]);
+  assert.deepEqual(show([long], [vote(short, false)]), ["long"]);
+  const declines = [vote(short, false), vote(long, false)];
+  assert.deepEqual(show([short], declines), []);
+  assert.deepEqual(show([short], declines, 4), ["short"]);
+  const older = declines.map((c) => ({ ...c, createdAt: now - 40 * day }));
+  assert.deepEqual(show([short], [older[0], declines[1]]), []);
+  assert.deepEqual(show([short], [declines[0], older[1]]), []);
+  assert.deepEqual(show([short], older), ["short"]);
+  const returns = proposal("returns", { ...short.draftPayload, objectTypes: ["Harbor returns"] });
+  const repairs = proposal("repairs", { ...long.draftPayload, objectTypes: ["Harbor repairs"] });
+  const extra = proposal("extended", { ...long.draftPayload, objectTypes: ["  HARBOR RETURNS"] });
+  assert.deepEqual(show([returns, repairs], []), ["returns", "repairs"]);
+  assert.deepEqual(show([returns, extra], []), ["returns"]);
+  assert.deepEqual(show([short], [{ ...vote(long, false), createdAt: now - 31 * day }]), ["short"]);
+  assert.deepEqual(show([other], [vote(long, false)]), ["other"]);
+  assert.deepEqual(show([long, other], []), ["long", "other"]);
+  for (const field of ["observedDuties", "observedRole", "observedDepartment", "observedProject", "documentStamp"]) {
+    const moved = proposal("new", { ...short.draftPayload, [field]: "new" });
+    assert.deepEqual(show([moved], [vote(long, false)]), ["new"]);
+    assert.deepEqual(show([short, long], [vote(moved, true)]), ["short"]);
+  }
+});
+
+test("an idle weekly draft defers the same job, not a new source, assignment or approval", () => {
+  const ids = ["todos.item.list", "calendar.calendar.list"];
+  const flow = (extra: Record<string, unknown> = {}) => ({
+    ...proposal("weekly", { label: "Dispatch", capabilityIds: ids, preserveSteps: true, ...extra }),
+    kind: "flow" as const,
+    evidenceCount: 4,
+  });
+  const idle = { ...flow(), status: "accepted" as const, decidedBy: "ada" };
+  for (const change of [
+    { weekday: "Friday" },
+    { label: "New title", capabilityIds: ids.toReversed() },
+    { label: " DISPATCH ", capabilityIds: ["drive.file.list"] },
+  ])
+    assert.equal(deferWeeklyPurpose(flow(change), [idle]), true);
+  for (const change of [{ approvalRoute: {} }, { observedDuties: "new" }, { observedProject: "new" }])
+    assert.equal(deferWeeklyPurpose(flow(change), [idle]), false);
+  assert.equal(
+    deferWeeklyPurpose(flow({ documentStamp: "current", weeklyPurpose: "calculate" }), [
+      { ...idle, draftPayload: { ...idle.draftPayload, documentStamp: "earlier", weeklyPurpose: "extract" } },
+    ]),
+    false,
+  );
+  assert.equal(
+    deferWeeklyPurpose(flow({ documentStamp: "new", weeklyPurpose: "inspect" }), [
+      { ...idle, draftPayload: { ...idle.draftPayload, documentStamp: "old", weeklyPurpose: "inspect" } },
+    ]),
+    true,
+  );
+  assert.equal(deferWeeklyPurpose(flow(), [{ ...idle, decidedBy: "bob" }]), false);
+  const next = flow({ label: "Payroll", capabilityIds: ["drive.file.list"] });
+  const backlog = [idle, { ...idle, id: "other" }];
+  const independent = flow({
+    label: "Claims",
+    suggestedLocalTime: "09:00",
+    capabilityIds: ["drive.file.list", "projects.project.list"],
+  });
+  assert.equal(deferWeeklyPurpose(independent, backlog), false);
+  assert.equal(deferWeeklyPurpose({ ...independent, evidenceCount: 3 }, backlog), true);
+  assert.equal(
+    deferWeeklyPurpose(
+      flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[0]] }),
+      backlog,
+    ),
+    true,
+  );
+  assert.equal(deferWeeklyPurpose(next, [idle]), true);
+  assert.equal(deferWeeklyPurpose(next, backlog), true);
+  assert.equal(deferWeeklyPurpose({ ...flow(), evidenceCount: 5 }, [idle]), true);
+  assert.equal(deferWeeklyPurpose({ ...next, evidenceCount: 5 }, backlog), false);
+});
+
+test("a recent refusal is scoped to the routine and a single refusal never vetoes a new job", () => {
+  const ids = ["calendar.calendar.list", "calendar.event.list"];
+  const task = proposal("new", { capabilityIds: ids });
+  const sibling = proposal("different", { capabilityIds: ids });
+  const alternative = proposal("other", { capabilityIds: ids.toReversed() });
+  const signal = routineSignal(task)!;
+  assert.equal(signal, routineSignal(sibling));
+  assert.notEqual(signal, routineSignal(proposal("other", { capabilityIds: [...ids, "todos.list.list"] })));
+  assert.notEqual(signal, routineSignal(alternative));
+  assert.notEqual(signal, routineSignal(proposal("moved", { capabilityIds: ids, observedDepartment: "north" })));
+  for (const extra of [
+    { recurringDay: 1 },
+    { documentStamp: "terms" },
+    { approvalRoute: true },
+    { capabilityIds: [...ids, ids[0]] },
+  ])
+    assert.equal(routineSignal({ ...task, draftPayload: { ...task.draftPayload, ...extra } }), undefined);
+  const rank = (votes: LearningCapture[]) => {
+    const work = { cleanDays: 3, editedDays: 0, fewerRequests: 1, verifiedSources: 0 };
+    const items = rankOffers(
+      [sibling, alternative],
+      new Map([
+        [sibling.id, work],
+        [alternative.id, work],
+      ]),
+      "ada",
+      now,
+      votes,
+      [],
+      new Map(),
+    );
+    assert.ok(!JSON.stringify(items).includes(signal));
+    return suggestedSkills(items).map((p) => p.id);
+  };
+  const first = { ...choice("one", task), objectTypes: [preferenceGroup(task)!, signal] };
+  const second = { ...first, id: "two" };
+  assert.deepEqual(rank([first, first]), ["other", "different"]);
+  assert.deepEqual(rank([first, second]), ["other"]);
+  assert.deepEqual(rank([first, { ...second, createdAt: now - 45 * day }]), ["other"]);
+  assert.deepEqual(rank([first, { ...second, createdAt: now - 91 * day }]), ["other", "different"]);
+  assert.deepEqual(rank([first, second].map((c) => ({ ...c, createdAt: now - 31 * day }))), ["different", "other"]);
+  assert.deepEqual(rank([first, { ...second, deletedSinceCapture: true }]), ["other", "different"]);
+});
+
+test("a clean related method cannot override a correction on the same sequence", () => {
+  const ids = ["calendar.calendar.list", "calendar.event.list"];
+  const item = proposal("today", { capabilityIds: ids });
+  const prior = (id: string, capabilityIds: string[]) => ({
+    ...proposal(id, { assetId: id, capabilityIds }),
+    status: "accepted" as const,
+    decidedAt: now - day,
+    decidedBy: "ada",
+  });
+  const work = { cleanDays: 3, editedDays: 0, fewerRequests: 1, verifiedSources: 0 };
+  const evaluate = (adverseDays: number, verifiedDays = 0) => {
+    const ranked = rankOffers(
+      [item],
+      new Map([[item.id, work]]),
+      "ada",
+      now,
+      [],
+      [prior("same", ids), prior("related", [...ids, "todos.item.list"])],
+      new Map([
+        ["same", { verifiedDays, adverseDays }],
+        ["related", { verifiedDays: 2, adverseDays: 0 }],
+      ]),
+    );
+    return suggestedSkills(ranked).length;
+  };
+  assert.equal(evaluate(2), 0);
+  assert.equal(evaluate(1, 1), 0);
+  assert.equal(evaluate(0), 1);
+  assert.equal(evaluate(0, 2), 1);
+});
+
 test("scope boundaries, limited history and delayed events cannot teach a preference", () => {
   const a = proposal("first"),
     b = proposal("other", { app: "tasks" });
@@ -230,6 +441,105 @@ test("actual repeated use reverses a weak preference, with no credit for a singl
   assert.equal(order(2, 1)[0].id, b.id);
   assert.equal(order(0, 2)[0].id, b.id);
   assert.ok(!JSON.stringify(order(2, 0)).includes("proposal-signal:"));
+});
+
+test("a returning employee needs fresh work and cannot inherit prior delivery or refusal history", () => {
+  const before = proposal("routine", { assetId: "saved" });
+  const fresh = proposal("routine", { afterTransfer: true, evidenceAfter: now - day });
+  const saved = { ...before, status: "accepted" as const, decidedBy: "ada", decidedAt: now - 2 * day };
+  const votes = ["a", "b"].map((id) => ({ ...choice(id, before), createdAt: now - day }));
+  function review(cleanDays: number, verifiedSources = 0, sustained = false, continued = false) {
+    return rankOffers(
+      [fresh],
+      new Map([[fresh.id, { cleanDays, verifiedSources, sustained, continued, editedDays: 0, fewerRequests: 1 }]]),
+      "ada",
+      now,
+      votes,
+      [saved],
+      new Map([["saved", { adverseDays: 0, verifiedDays: 2 }]]),
+    );
+  }
+  const pending = review(3);
+  const rank = pending[0].draftPayload.recommendation as { preference: number; results: number };
+  assert.equal(rank.results, 0);
+  assert.equal(rank.preference, 0);
+  assert.equal(suggestedSkills(pending).length, 0);
+  assert.equal(suggestedSkills(review(4)).length, 0);
+  assert.equal(suggestedSkills(review(4, 0, true)).length, 0);
+  assert.equal(suggestedSkills(review(5, 0, true, true)).length, 1);
+  assert.equal(suggestedSkills(review(3, 1)).length, 1);
+});
+
+test("a sustained extension after reassignment needs an independently continuing routine in the same scope", () => {
+  const ids = ["calendar.calendar.list", "todos.list.list"];
+  const short = proposal("short", { afterTransfer: true, capabilityIds: ids, objectTypes: ["Exceptions"] });
+  const extended = proposal("long", {
+    afterTransfer: true,
+    capabilityIds: [...ids, "todos.item.list"],
+    objectTypes: ["Escalations"],
+  });
+  function review(changes: Record<string, unknown> = {}, sustained = true, continued = true) {
+    const work = { cleanDays: 4, editedDays: 0, fewerRequests: 1, verifiedSources: 0, sustained: true };
+    const items = rankOffers(
+      [extended, { ...short, draftPayload: { ...short.draftPayload, ...changes } }],
+      new Map([
+        [short.id, { ...work, continued }],
+        [extended.id, { ...work, sustained, continued: false }],
+      ]),
+      "ada",
+      now,
+      [],
+      [],
+      new Map(),
+    );
+    return suggestedSkills(items).some((p) => p.id === extended.id);
+  }
+  assert.equal(review(), true);
+  assert.equal(review({}, false), false);
+  assert.equal(review({}, true, false), false);
+  for (const changes of [
+    { observedDepartment: "elsewhere" },
+    { observedDuties: "new" },
+    { observedProject: "other" },
+    { capabilityIds: ids.toReversed() },
+    { documentStamp: "old" },
+  ]) {
+    assert.equal(review(changes), false);
+  }
+});
+
+test("fresh repeated work on a different subject can recover from tool-level fatigue", () => {
+  const method = (label: string) =>
+    proposal(label, { capabilityIds: ["todos.list.list", "todos.item.list"], objectTypes: [label] });
+  const previous = method("Road repairs"),
+    fresh = method("Supplier renewals");
+  const votes = ["a", "b"].map((id) => ({
+    ...choice(id, previous),
+    objectTypes: [preferenceGroup(previous)!, routineSignal(previous)!, subjectSignal(previous)!],
+  }));
+  const consider = (p: LearningProposalRecord, history: LearningCapture[], days: number[]) => {
+    const observations = days.map((d) => ({
+      ...choice(String(d), p),
+      createdAt: now - d * day,
+      outcome: "accepted" as const,
+    }));
+    const work = workEvidence(observations, String, 1, 0);
+    return suggestedSkills(rankOffers([p], new Map([[p.id, work]]), "ada", now, history, [], new Map()));
+  };
+  const days = [24, 20, 16, 6, 2];
+  assert.equal(consider(previous, votes, days).length, 0);
+  assert.equal(consider(method("  ROAD repairs "), votes, days).length, 0);
+  assert.equal(consider(fresh, votes, days).length, 1);
+  assert.equal(consider(fresh, votes, [24, 20, 16, 6, 6]).length, 0);
+  assert.equal(
+    consider(
+      fresh,
+      votes.map((c) => ({ ...c, objectTypes: c.objectTypes.slice(0, 2) })),
+      days,
+    ).length,
+    0,
+  );
+  assert.ok(!JSON.stringify(votes.map((v) => v.objectTypes)).includes("Road repairs"));
 });
 
 test("recent refusals lose influence and adoption alone cannot mask a failing method", () => {

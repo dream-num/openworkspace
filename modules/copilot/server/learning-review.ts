@@ -1,16 +1,20 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { knowledgeMappingCapabilities } from "@open-workspace/core/knowledge";
 import type { TopicSuggestions } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
+import { SKILL_LIMITS } from "@open-workspace/core/skills";
+import type { SkillView } from "@open-workspace/core/skills";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { observedOperation } from "@open-workspace/server-core/server-skills";
 import type { ReportFormat } from "./agent.ts";
 import type { Assets } from "./assets.ts";
 import { dayOf } from "./hours.ts";
 import { declinesMemory, preferenceText } from "./memory-request.ts";
 import type { CopilotRepository, StoredNotice, StoredRun, StoredWork } from "./repository.ts";
+import { copilotMessages } from "./run-messages.ts";
 import type { Routine } from "./work.ts";
 
 export const preferenceWindow = 30 * 86_400_000;
@@ -31,6 +35,10 @@ const topics = knowledgeMappingCapabilities.suggestions.id;
 
 export interface LearningReview {
   day?: string;
+  pending?: { id: string; since: number; until: number };
+  deferredSkills?: string[];
+  skillNoticeAt?: number;
+  announcedSkills?: string[];
   preferences?: { key: string; slot?: string; observations: { day: string; at: number; run: string }[] }[];
 }
 
@@ -302,103 +310,231 @@ export function learningReview(options: {
 }): Routine {
   const { repository, registry } = options;
   const localDay = (context: ExecutionContext, at: number) => dayOf(at, context.localization?.timeZone ?? "UTC");
+  const eligible = (learning: LearningReview | undefined, day: string, at: number) =>
+    learning?.day !== day && (learning?.pending?.until ?? 0) <= at;
   return {
     id: "learningReview",
     automaticOnly: true,
     async due(context, at) {
       if (context.role === "guest" || context.actor.kind !== "person") return false;
-      return (await repository.work(context.workspace, context.actor.id))?.learning?.day !== localDay(context, at);
+      return eligible(
+        (await repository.work(context.workspace, context.actor.id))?.learning,
+        localDay(context, at),
+        at,
+      );
     },
     async run(context, at, signal) {
-      const person = context.actor.id;
+      if (signal.aborted) return;
+      const {
+        workspace,
+        actor: { id: person },
+      } = context;
       const day = localDay(context, at);
-      const definitions = registry.definitions();
-      const acting = await options.acting(context);
-      const call = async <T>(id: string, input = {}): Promise<T | undefined> => {
-        const def = definitions.find((entry) => entry.id === id);
-        if (!def || signal.aborted || (await registry.agentDecision(acting, def)).decision !== "allowed") return;
-        try {
-          if ((await registry.check(id, input, acting)).refusal) return;
-          return (await registry.execute(id, input, acting)) as T;
-        } catch (error) {
-          // Optional modules and agent rules vary by organization. Never request an exception for a scan.
-          if (
-            !isWorkspaceError(error) ||
-            !["forbidden", "not_enabled", "not_configured", "not_found"].includes(error.code)
-          )
-            throw error;
-        }
-      };
-      // Claim once for this local day across event and scheduled wakes, including concurrent workers.
-      let claimed = false;
-      const work = await options.change(context.workspace, person, (current) => {
-        claimed = current.learning?.day !== day && current.stoppedAt === undefined;
-        if (claimed) return { ...current, learning: { ...current.learning, day } };
+      // An interrupted worker holds a short lease, never the whole local day.
+      const id = randomUUID();
+      const work = await options.change(workspace, person, (current) => {
+        if (current.stoppedAt !== undefined || !eligible(current.learning, day, at)) return;
+        const since = current.learning?.pending?.since ?? at;
+        return { ...current, learning: { ...current.learning, pending: { id, since, until: at + 10 * 60_000 } } };
       });
-      if (!claimed || signal.aborted) return;
-      const noticeId = (kind: string, key: string) => "learning-" + fingerprint([context.workspace, person, kind, key]);
-      const offer = (kind: "memory" | "knowledge" | "skill" | "assets", key: string, runs?: string[]) =>
-        options.deliver(context, {
-          id: noticeId(kind, key),
-          at,
-          kind: "work",
-          learning: kind,
-          ...(runs && { preferenceRuns: runs }),
-        });
-      if (work) {
-        const status = await options.assets?.revalidate(context, work, options.change);
-        if (status) await offer("assets", status);
+      if (!work || work.learning?.pending?.id !== id) return;
+      const digest = {
+        deferredSkills: [] as string[],
+        skillNoticeAt: work.learning?.skillNoticeAt,
+        announcedSkills: work.learning?.announcedSkills ?? [],
+      };
+      try {
+        await review(context, at, signal, work, digest);
+      } catch (error) {
+        // The next automatic wake can resume a busy check without a manual retry or a second prompt.
+        if (
+          signal.aborted ||
+          (isWorkspaceError(error) && ["conflict", "rate_limited", "unavailable"].includes(error.code))
+        )
+          return;
+        throw error;
       }
-      const notes = (await options.memory(context)) ? await repository.notes(context.workspace, person) : [];
-      const vetoes = notes.filter((note) => skipsSchedules([note]));
-      const held = vetoes.length
-        ? await options.assets?.blocked(
-            context,
-            "memory",
-            vetoes.map((note) => note.id),
-          )
-        : undefined;
-      const skipSchedules = vetoes.some((note) => !held?.has(note.id));
-      const result = await call<{ created: LearningProposalRecord[]; reviewKeys?: string[] }>(
-        scan,
-        skipSchedules ? { skipSchedules } : {},
-      );
-      if (result?.reviewKeys?.length) {
-        const key = fingerprint(result.reviewKeys.sort());
-        if (!(await repository.notice(context.workspace, options.session(person), noticeId("assets", key))))
-          await offer("assets", key);
-      }
-      const paired = new Set(result?.created.map((p) => p.draftPayload.companionSkillId));
-      const skills = result?.created.filter((p) => p.kind === "skill" && !paired.has(p.id));
-      if (skills?.length)
-        await offer(
-          "skill",
-          skills
-            .map((p) => p.id)
-            .sort()
-            .join(","),
-        );
-      if (administers(context.role)) {
-        const page = await call<TopicSuggestions>(topics);
-        if (page?.suggestions.length)
-          await offer("knowledge", fingerprint(page.suggestions.map((item) => item.label).sort()));
-      }
-      const candidates = work?.learning?.preferences?.filter((entry) => entry.observations.length >= 3);
-      if (!candidates?.length || !(await options.memory(context))) return;
-      const mine = await call<{ structureCaptureEnabled: boolean }>("models.learning.notice.get");
-      if (!mine?.structureCaptureEnabled) return;
-      for (const entry of candidates) {
-        const ids = entry.observations
-          .filter((o) => at - o.at < preferenceWindow && o.at > (work?.conversationClearedAt ?? 0))
-          .map((o) => o.run);
-        if (signal.aborted || ids.length < 3) continue;
-        if (await repository.notice(context.workspace, options.session(person), noticeId("memory", entry.key)))
-          continue;
-        if (await currentPreference(repository, context, ids)) {
-          await offer("memory", entry.key, ids);
-          break;
-        }
-      }
+      if (signal.aborted) return;
+      await options.change(workspace, person, (current) => {
+        if (current.learning?.pending?.id !== id) return;
+        const { pending: _lease, ...learning } = current.learning;
+        return {
+          ...current,
+          learning: {
+            ...learning,
+            day,
+            skillNoticeAt: digest.skillNoticeAt,
+            announcedSkills: digest.announcedSkills.length ? digest.announcedSkills : undefined,
+            deferredSkills: digest.deferredSkills.length ? digest.deferredSkills : undefined,
+          },
+        };
+      });
     },
   };
+
+  async function review(
+    context: ExecutionContext,
+    at: number,
+    signal: AbortSignal,
+    work: StoredWork,
+    digest: { deferredSkills: string[]; skillNoticeAt?: number; announcedSkills: string[] },
+  ) {
+    const person = context.actor.id;
+    const definitions = registry.definitions();
+    const acting = await options.acting(context);
+    const call = async <T>(id: string, input = {}): Promise<T | undefined> => {
+      const def = definitions.find((entry) => entry.id === id);
+      if (!def || signal.aborted || (await registry.agentDecision(acting, def)).decision !== "allowed") return;
+      try {
+        const { refusal } = await registry.check(id, input, acting);
+        if (refusal) {
+          if (["unavailable", "rate_limited", "conflict"].includes(refusal.code))
+            throw new WorkspaceError(refusal.code, refusal.message);
+          return;
+        }
+        return (await registry.execute(id, input, acting)) as T;
+      } catch (error) {
+        // Optional modules and agent rules vary by organization. Never request an exception for a scan.
+        if (
+          !isWorkspaceError(error) ||
+          !["forbidden", "not_enabled", "not_configured", "not_found"].includes(error.code)
+        )
+          throw error;
+      }
+    };
+    if (signal.aborted) return;
+    const noticeId = (kind: string, key: string) => "learning-" + fingerprint([context.workspace, person, kind, key]);
+    const offer = async (kind: "memory" | "knowledge" | "skill" | "assets", key: string, runs?: string[]) => {
+      const id = noticeId(kind, key);
+      if (signal.aborted || (await repository.notice(context.workspace, options.session(person), id))) return;
+      await options.deliver(context, { id, at, kind: "work", learning: kind, ...(runs && { preferenceRuns: runs }) });
+    };
+    // Never ask for an exception or write a correction made by a person into
+    // the skill. Only the original, private, enabled revision is eligible.
+    const repair = async (id: string, revision: number, checks: string[]) => {
+      const skill = await call<SkillView>("copilot.skill.get", { id });
+      if (
+        !skill ||
+        skill.scope !== "personal" ||
+        !skill.mine ||
+        skill.owner.id !== person ||
+        !skill.active ||
+        !skill.canEdit ||
+        skill.revision !== revision
+      )
+        return false;
+      const marker = observedOperation(checks);
+      if (!skill.instructions.endsWith(marker)) return false;
+      const t = await copilotMessages(context);
+      const instructions =
+        skill.instructions.slice(0, -marker.length) + t("copilot.skill.verifyFigures") + "\n\n" + marker;
+      if (instructions.length > SKILL_LIMITS.instructions) return false;
+      const access = await call<{ owner: string; grants: unknown[] }>("drive.access.get", { id });
+      if (access?.owner !== person || access.grants.length) return false;
+      const saved = await call<SkillView>("copilot.skill.update", { id, expectedRevision: revision, instructions });
+      return saved?.id === id && saved.revision !== undefined && saved.revision > revision;
+    };
+    const assessment = await options.assets?.revalidate(context, work, options.change, acting, repair);
+    if (assessment?.alert) await offer("assets", assessment.alert);
+    const notes = (await options.memory(context)) ? await repository.notes(context.workspace, person) : [];
+    const vetoes = notes.filter((note) => skipsSchedules([note]));
+    const held = vetoes.length
+      ? await options.assets?.blocked(
+          context,
+          "memory",
+          vetoes.map((note) => note.id),
+        )
+      : undefined;
+    const skipSchedules = vetoes.some((note) => !held?.has(note.id));
+    const result = await call<{
+      created: LearningProposalRecord[];
+      proposals?: LearningProposalRecord[];
+      reviewKeys?: string[];
+    }>(scan, {
+      ...(skipSchedules && { skipSchedules }),
+      ...(!skipSchedules && assessment?.idleSchedules.length && { idleSchedules: assessment.idleSchedules }),
+    });
+    if (result?.reviewKeys?.length) {
+      const key = fingerprint(result.reviewKeys.sort());
+      await offer("assets", key);
+    }
+    // A proposal can be durable even when delivery failed. Only recover still-applicable
+    // candidates created since this check started, and keep paired methods with their flow.
+    const since = work.learning?.pending?.since ?? at;
+    const deferred = new Set(work.learning?.deferredSkills);
+    const candidatesById = new Map(result?.created.map((p) => [p.id, p]));
+    const paired = new Set(result?.created.map((p) => p.draftPayload.companionSkillId));
+    for (const p of result?.proposals ?? []) {
+      if (p.status !== "proposed" || p.decidedBy) continue;
+      paired.add(p.draftPayload.companionSkillId);
+      if ((since < at && p.createdAt >= since) || deferred.has(p.id)) candidatesById.set(p.id, p);
+    }
+    const ids = [...candidatesById.values()].filter((p) => p.kind === "skill" && !paired.has(p.id)).map((p) => p.id);
+    // The notification opens the live list, so another still-open offer
+    // can carry new arrivals. Keep only outstanding personal references.
+    // A scan without a proposal list cannot prove a prior offer was closed.
+    if (result?.proposals) {
+      const pending = new Set(
+        result.proposals
+          .filter((p) => p.kind === "skill" && p.status === "proposed" && !p.decidedBy && !paired.has(p.id))
+          .map((p) => p.id),
+      );
+      digest.announcedSkills = digest.announcedSkills.filter((id) => pending.has(id));
+    }
+    if (ids.length) {
+      const requested = [...new Set([...ids, ...digest.announcedSkills])];
+      const ready = new Set((await options.assets?.suggestedSkillIds?.(context, requested)) ?? requested);
+      const age = digest.skillNoticeAt === undefined ? Infinity : at - digest.skillNoticeAt;
+      const existing = digest.announcedSkills.filter((id) => ready.has(id));
+      const additions = ids.filter((id) => ready.has(id) && !existing.includes(id));
+      // A decision may immediately reveal a lower-ranked method or
+      // coincide with a refusal ageing out. Keep that change on the
+      // existing link. A later proposal still earns its own notification.
+      const newest = Math.max(...additions.map((id) => candidatesById.get(id)!.createdAt));
+      const reviewed =
+        additions.length > 0 &&
+        additions.every((id) => deferred.has(id)) &&
+        (result?.proposals ?? []).some(
+          (p) =>
+            p.kind === "skill" &&
+            p.targetScope === "personal" &&
+            p.targetUserId === person &&
+            p.decidedBy === person &&
+            (p.status === "accepted" || p.status === "declined") &&
+            p.decidedAt !== undefined &&
+            p.decidedAt <= at &&
+            p.decidedAt >= Math.max(newest, digest.skillNoticeAt ?? Infinity, at - 7 * 86_400_000),
+        );
+      const covered = (existing.length > 0 || reviewed) && age < 28 * 86_400_000;
+      const hold = age < 7 * 86_400_000;
+      digest.deferredSkills.push(...ids.filter((id) => !ready.has(id) || (!covered && hold)).slice(0, 100));
+      if (additions.length && covered) {
+        digest.announcedSkills = [...existing, ...additions].slice(-100);
+      } else if (additions.length && !hold) {
+        await offer("skill", additions.sort().join(","));
+        digest.announcedSkills = additions.slice(0, 100);
+        digest.skillNoticeAt = at;
+      }
+    }
+    if (administers(context.role)) {
+      const page = await call<TopicSuggestions>(topics);
+      if (page?.suggestions.length)
+        await offer("knowledge", fingerprint(page.suggestions.map((item) => item.label).sort()));
+    }
+    const candidates = work?.learning?.preferences?.filter((entry) => entry.observations.length >= 3);
+    if (!candidates?.length || !(await options.memory(context))) return;
+    const mine = await call<{ structureCaptureEnabled: boolean }>("models.learning.notice.get");
+    if (!mine?.structureCaptureEnabled) return;
+    for (const entry of candidates) {
+      const ids = entry.observations
+        .filter((o) => at - o.at < preferenceWindow && o.at > (work?.conversationClearedAt ?? 0))
+        .map((o) => o.run);
+      if (signal.aborted || ids.length < 3) continue;
+      if (await repository.notice(context.workspace, options.session(person), noticeId("memory", entry.key))) continue;
+      if (await currentPreference(repository, context, ids)) {
+        await offer("memory", entry.key, ids);
+        break;
+      }
+    }
+  }
 }

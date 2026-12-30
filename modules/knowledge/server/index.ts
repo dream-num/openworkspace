@@ -1812,8 +1812,13 @@ export const knowledge: ServerModule = {
       definition: knowledgeGraphCapabilities.context,
       async run(input, context) {
         if (!registry) throw new WorkspaceError("not_configured", "No capability registry is available.");
-        return businessContext(registry, input, context, (decisions, watched) =>
-          organization.connected(context, decisions, watched),
+        return businessContext(
+          registry,
+          input,
+          context,
+          (decisions, watched) => organization.connected(context, decisions, watched),
+          types.get("todos.item")?.personalPriorities,
+          now(),
         );
       },
     };

@@ -257,6 +257,21 @@ test("a note that is not in the person's own words is kept only once they confir
   assert.deepEqual([await notes(), accepted.answer], [["New tasks: add a to-do."], "Saved in my memory."]);
 });
 
+test("a standalone preference does not trigger a save, an approval or a promise of lasting memory", async (t) => {
+  const { say, notes } = world(t);
+  for (const [context, text] of [
+    [ada, "I prefer a table in my weekly handover reports."],
+    [chinese, "\u6211\u559c\u6b22\u7528\u8868\u683c\u5199\u5468\u62a5\u3002"],
+  ] as const) {
+    const result = await say(text, { answer: "I'll remember that.", said: ["I'll remember"] }, { context });
+    assert.equal(result.tools.includes(MEMORY_SAVE), false);
+    assert.deepEqual(result.asks, []);
+    assert.equal(result.answer, (await copilotMessages(context))("copilot.output.preferenceUnderstood"));
+    assert.ok(!JSON.stringify(result.events).includes("I'll remember"));
+  }
+  assert.deepEqual(await notes(), []);
+});
+
 test("an answer never says that something was kept when no save happened", async (t) => {
   const { say, notes, turnOff } = world(t);
   const [t1, t2] = [await copilotMessages(ada), await copilotMessages(chinese)];
