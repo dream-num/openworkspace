@@ -102,7 +102,6 @@ fn hosted(look: &str, language: Language) {
     panel(&mut tour, "assistant");
     tour.wait("assistant-private");
     panel(&mut tour, "host");
-    bring(&mut tour, "let-hear");
     // It hears nothing before its person says so, and that is offered beside the notice that it hosts.
     tour.click("let-hear");
     tour.wait_gone("let-hear");
@@ -112,6 +111,7 @@ fn hosted(look: &str, language: Language) {
         ears.is_some_and(|ears| !ears.is_empty())
     };
     until(&mut tour, "it listens", &ada, call.clone(), hears);
+    bring(&mut tour, "agent-notes");
     tour.click("agent-notes");
     let notes = settings("notes", true.into());
     until(&mut tour, "it takes notes", &ada, call.clone(), notes);
