@@ -22,6 +22,8 @@ import type { CallPresentation } from "./call-presentation.ts";
 export const CALL_RESOURCE = "rtc.call";
 /** A call's waiting room: who asks to be let in, which only those who may admit read. */
 export const LOBBY_RESOURCE = "rtc.lobby";
+/** Reserved user ids for meeting visitors without a workspace session or directory entry. */
+export const meetingGuestPrefix = "meet-visitor:";
 
 /** What a call was started from, by the module that owns it: `meet.meeting`, `meet.call`, `chat.conversation`. */
 export interface CallOrigin {

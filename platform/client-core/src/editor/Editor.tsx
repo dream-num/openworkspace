@@ -1,5 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import type { FileCapabilities } from "@open-workspace/core/access";
+import type { User } from "@open-workspace/core/api";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
 import { CHANGED_ELSEWHERE, contentRevision } from "@open-workspace/core/files";
@@ -285,7 +286,7 @@ function Editor({
   const initial = useRef(file);
   const flushRef = useRef<(options?: { allowOffline?: boolean }) => Promise<void>>(async () => {});
   const [loaded, setLoaded] = useState<Loaded>();
-  const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
+  const [people, setPeople] = useState<User[]>([]);
   useEffect(() => {
     return loaded?.session.collaboration?.people?.(setPeople);
   }, [loaded]);
@@ -1459,7 +1460,7 @@ function Editor({
                   hint: t(`workspace.${id}Means`),
                 }))),
           ],
-          people: people.map(({ id, name }) => ({ id, name })),
+          people: people.map(({ id, name, picture }) => ({ id, name, picture })),
         },
         menus: view?.menus ?? [],
         searchable: view?.searchable ?? [],
@@ -1504,7 +1505,7 @@ function Editor({
       <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
         {people.map((person) => (
           <li key={person.id}>
-            <PersonChip id={person.id} name={person.name} />
+            <PersonChip id={person.id} name={person.name} picture={person.picture} />
           </li>
         ))}
       </ul>
