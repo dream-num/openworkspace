@@ -9,7 +9,7 @@ use super::{
 use crate::outline::{breathing, pill};
 use gpui::{
     AnyElement, App, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
+    SharedString, StatefulInteractiveElement, Styled, Window, prelude::FluentBuilder, px,
 };
 use gpui_component::Disableable;
 use ows_ui::{

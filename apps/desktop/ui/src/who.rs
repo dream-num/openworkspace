@@ -82,6 +82,7 @@ pub fn known(id: impl Into<ElementId>, card: Card, shown: impl IntoElement) -> K
         card,
         shown: shown.into_any_element(),
         label: None,
+        list: None,
         then: None,
         under: Under::Own,
     }
@@ -159,6 +160,7 @@ pub struct Known {
     card: Card,
     shown: AnyElement,
     label: Option<SharedString>,
+    list: Option<Place>,
     then: Option<Then>,
     under: Under,
 }
@@ -171,6 +173,12 @@ enum Under {
     Pill,
 }
 impl Known {
+    /// Keep the other names visible when a list entry opens a card.
+    pub(crate) fn beside(mut self, list: Place) -> Self {
+        self.list = Some(list);
+        self
+    }
+
     /// What is read aloud, where it is not the name.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
@@ -188,7 +196,12 @@ impl RenderOnce for Known {
         let (ring, hover) = (ring(cx), cx.paint().state_hover);
         let place = Place::default();
         let (card, then) = (Rc::new(self.card), self.then);
-        let rests = region(card.clone(), place.clone(), then.is_none(), None);
+        let rests = region(
+            card.clone(),
+            place.clone(),
+            then.is_none(),
+            self.list.clone(),
+        );
         div()
             .id(self.id)
             .relative()
@@ -214,7 +227,7 @@ impl RenderOnce for Known {
                 }
                 let at = At {
                     name: place.get(),
-                    list: None,
+                    list: self.list.as_ref().map(|list| list.get()),
                     told: true,
                 };
                 press_at(&card, at, event.is_keyboard(), window, cx);

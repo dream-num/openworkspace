@@ -716,7 +716,9 @@ impl Editor {
         cx: &mut Context<Self>,
     ) {
         let within = |lies: &Bounds<Pixels>| lies.contains(&press.position);
-        if self.lists.borrow().iter().any(within) {
+        if self.lists.borrow().iter().any(within)
+            || (self.is_open(&At::People) && ows_ui::who::is_on(window, cx))
+        {
             return;
         }
         // The control that is pressed hears of it after this.

@@ -18,6 +18,17 @@ pub struct Palette {
 
 include!(concat!(env!("OUT_DIR"), "/palettes.rs"));
 
+// A guest sees this same color in the Meet lobby before the workspace knows their seat.
+const MEETING_COLORS: [u32; 8] = [
+    0x1a73e8, 0xe8710a, 0x188038, 0xd93025, 0x9334e6, 0x007b83, 0xc5221f, 0xa142f4,
+];
+
+pub(crate) fn meeting_initial(name: &str) -> (char, gpui::Hsla) {
+    let index = name.chars().map(|letter| letter as usize).sum::<usize>() % MEETING_COLORS.len();
+    let letter = name.trim_start().chars().next().unwrap_or('?');
+    (letter, gpui::rgb(MEETING_COLORS[index]).into())
+}
+
 impl Palette {
     pub fn colors(&self, dark: bool) -> &Colors {
         if dark { &self.dark } else { &self.light }
@@ -59,6 +70,24 @@ impl Palette {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_meeting_initial_matches_the_lobby_including_non_ascii_names() {
+        let page = ows_page::flat(include_str!("../../../../modules/meet/client/common.tsx"));
+        let mut rest = page.as_str();
+        for color in MEETING_COLORS {
+            let (_, after) = rest
+                .split_once(&format!("#{color:06x}"))
+                .expect("the lobby colors in order");
+            rest = after;
+        }
+        assert_eq!(meeting_initial("Jordan"), ('J', gpui::rgb(0xc5221f).into()));
+        assert_eq!(meeting_initial("  \u{1f31f} Lee").0, '\u{1f31f}');
+        assert_eq!(
+            meeting_initial("\u{6797}").1,
+            gpui::rgb(MEETING_COLORS[7]).into()
+        );
+    }
 
     /// WCAG 2's contrast of two opaque colors.
     fn contrast(one: u32, two: u32) -> f64 {

@@ -141,6 +141,7 @@ impl RenderOnce for Collaborators {
 
 pub fn roster(label: SharedString, cards: impl Iterator<Item = Card>, cx: &App) -> Div {
     let hover = cx.paint().state_hover;
+    let list = who::Place::default();
     let heading = row()
         .h(px(48.))
         .px(px(10.))
@@ -149,27 +150,48 @@ pub fn roster(label: SharedString, cards: impl Iterator<Item = Card>, cx: &App) 
         .border_b_1()
         .border_color(cx.paint().outline_variant)
         .child(label);
-    let entries = cards.map(|card| {
-        let id = SharedString::from(format!("member-{}", card.id));
-        row()
-            .flex_none()
-            .h(px(48.))
-            .px(px(8.))
-            .rounded(px(12.))
-            .hover(move |row| row.bg(hover))
-            .child(who::chip(id, card, 32., cx))
-    });
+    let entries = cards
+        .map(|card| {
+            let id = SharedString::from(format!("member-{}", card.id));
+            let line = row()
+                .w_full()
+                .flex_none()
+                .h(px(48.))
+                .px(px(8.))
+                .gap(px(12.))
+                .text_size(px(14.))
+                .font_weight(MEDIUM)
+                .rounded(px(12.))
+                .hover(move |row| row.bg(hover))
+                .child(card.face(32., cx))
+                .child(
+                    div()
+                        .min_w_0()
+                        .truncate()
+                        .child(crate::cut::cut(card.called(crate::Words::language(cx)))),
+                );
+            div()
+                .flex_none()
+                .child(who::known(id, card, line).beside(list.clone()))
+        })
+        .collect::<Vec<_>>();
     column()
+        .relative()
         .w(px(304.))
         .px(px(6.))
         .pb(px(6.))
         .child(heading)
         .child(
+            gpui::canvas(move |bounds, _, _| list.set(bounds), |_, _, _, _| {})
+                .absolute()
+                .inset_0(),
+        )
+        .child(
             column()
                 .id("collaborator-rows")
                 .max_h(px(312.))
                 .overflow_y_scroll()
-                .children(entries.collect::<Vec<_>>()),
+                .children(entries),
         )
 }
 

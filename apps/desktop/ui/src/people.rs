@@ -44,7 +44,7 @@ pub fn person(
     cx: &App,
 ) -> Avatar {
     if meeting_visitor(id) {
-        return avatar(name, None::<String>, size);
+        return avatar(name, None::<String>, size).meeting_visitor();
     }
     let workspace = Workspace::try_of(cx);
     let portraits = workspace.is_some_and(|workspace| workspace.portraits);
