@@ -342,7 +342,7 @@ The [desktop scenario](../../tests/meet-hands.spec.ts) opens the same call as a 
 
 ## A participant's private search
 
-The participant opens **Search privately with** their secretary in **Meeting Q&A**, including when the microphone is off. **This meeting** searches the current call. **My workspace** explicitly widens the search. A citation opens in a separate tab so the participant stays in the call. In the weekly-report rehearsal Bob finds his confirmed quotation and opens the spoken commitment from his own Tasks. Withdrawing the evidence share invalidates the earlier citation. [Meeting rehearsal](../../tests/meeting-report-delivery.spec.ts)
+The participant opens **Search privately with** their secretary in **Assistant**, including when the microphone is off. **This meeting** searches the current call. **My workspace** explicitly widens the search. A citation opens in a separate tab so the participant stays in the call. In the weekly-report rehearsal Bob finds his confirmed quotation and opens the spoken commitment from his own Tasks. Withdrawing the evidence share invalidates the earlier citation. [Meeting rehearsal](../../tests/meeting-report-delivery.spec.ts)
 
 ## Hosting by the agenda (MA5)
 

@@ -337,12 +337,18 @@ impl Stage {
         };
         let mic = if muted { "mic_off-fill" } else { "mic-fill" };
         let status = if muted { "muted" } else { "unmuted" };
-        let whose = id.to_owned();
+        let tile = div().id(SharedString::from(format!("tile {id}")));
+        let label = SharedString::from(label);
+        let tile = if can_pin {
+            let whose = id.to_owned();
+            tile.pressed(paint.focus_ring)
+                .aria_label(label)
+                .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
+        } else {
+            tile.role(Role::Image).aria_label(label)
+        };
         Some(
-            div()
-                .id(SharedString::from(format!("tile {id}")))
-                .aria_label(SharedString::from(label))
-                .relative()
+            tile.relative()
                 .flex_none()
                 .w(px(width))
                 .h(px(height))
@@ -400,7 +406,7 @@ impl Stage {
                                     .relative()
                                     .flex_none()
                                     .child(icon)
-                                    .named(format!("{status} {whose}")),
+                                    .named(format!("{status} {id}")),
                             )
                         })
                         .children(
@@ -437,10 +443,6 @@ impl Stage {
                         .line_height(px(16.))
                         .says(cx.text(why))
                 }))
-                .when(can_pin, |tile| {
-                    tile.pressed(paint.focus_ring)
-                        .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
-                })
                 .named(if shows {
                     format!("seen {id}")
                 } else {
