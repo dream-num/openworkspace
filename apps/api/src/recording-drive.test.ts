@@ -15,7 +15,7 @@ import type { Headers } from "./testing.ts";
 /*
  * Where a finished recording goes and who may see it, with Drive installed (R5;
  * follow Google Meet, support.google.com/meet/answer/9308681). A Meet meeting is recorded against the stand-ins of
- * the media service and the recorder, as apps/api/src/recording.test.ts does, on both databases, and then:
+ * the media service and the recorder, as apps/api/src/__tests__/recording.spec.ts does, on both databases, and then:
  *
  * - the organizer finds it in their Drive's Meet Recordings folder, owns it, and is told;
  * - a colleague the meeting invites plays it, over HTTP and MCP; whoever started it keeps access;
