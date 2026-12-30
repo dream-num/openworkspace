@@ -9,6 +9,7 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Pencil, Plus, RefreshCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { SearchableSelect } from "@open-workspace/client-core/ui/SearchableSelect";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
 import type { AdminMeResult } from "@open-workspace/core/admin-roles";
@@ -19,7 +20,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import type { FormEvent, ReactNode } from "react";
 import { AssetUsage } from "./AssetUsage";
 import LearningDataTab from "./LearningData";
-import { displayList, modelUseDescription, modelUseLabel, presetText } from "./model-text";
+import { displayList, keyOf, modelOptions, modelUseDescription, modelUseLabel, presetText } from "./model-text";
 import { RecommendedFeatures, modelSupportsReasoningEffort, useMissingNote, REASONING_EFFORT_LEVELS } from "./Setup";
 import type { ReasoningEffortLevel } from "./Setup";
 import { isFeatureReady as ready, missingSelection, setupIssues } from "./setup-selection";
@@ -278,7 +279,6 @@ const kindNeeds: Record<string, string[]> = {
 };
 const same = (left?: Ref, right?: Ref) =>
   Boolean(left && right && left.connection === right.connection && left.model === right.model);
-const keyOf = (ref: Ref) => `${ref.connection}/${ref.model}`;
 const refOf = (key: string): Ref | null => {
   const at = key.indexOf("/");
   return at < 0 ? null : { connection: key.slice(0, at), model: key.slice(at + 1) };
@@ -1018,32 +1018,24 @@ function EditRoleDialog({
         <p>{t("models.roles.editLead")}</p>
         <label className="md-field">
           {t("models.roles.selectModel")}
-          <SelectControl
+          <SearchableSelect
+            label={t("models.roles.selectModel")}
             value={modelKey}
-            onChange={(event) => {
-              const next = event.target.value;
+            options={[{ value: "", label: t("models.roles.unset") }, ...modelOptions(options)]}
+            onChange={(next) => {
               setModelKey(next);
               if (next && next === fallbackKey) setFallbackKey("");
             }}
-          >
-            <option value="">{t("models.roles.unset")}</option>
-            {options.map((entry) => (
-              <option key={keyOf(entry)} value={keyOf(entry)}>
-                {label(entry)}
-              </option>
-            ))}
-          </SelectControl>
+          />
         </label>
         <label className="md-field">
           {t("models.roles.selectFallback")}
-          <SelectControl value={fallbackKey} onChange={(event) => setFallbackKey(event.target.value)}>
-            <option value="">{t("models.roles.noFallback")}</option>
-            {fallbackOptions.map((entry) => (
-              <option key={keyOf(entry)} value={keyOf(entry)}>
-                {label(entry)}
-              </option>
-            ))}
-          </SelectControl>
+          <SearchableSelect
+            label={t("models.roles.selectFallback")}
+            value={fallbackKey}
+            options={[{ value: "", label: t("models.roles.noFallback") }, ...modelOptions(fallbackOptions)]}
+            onChange={setFallbackKey}
+          />
         </label>
         {showEffort && (
           <label className="md-field">
@@ -2227,24 +2219,21 @@ function FeaturesTab({
                                           <div className="md-override-form">
                                             <label className="md-field">
                                               {t("models.uses.modelOf", { use: useName })}
-                                              <SelectControl
+                                              <SearchableSelect
                                                 className="ad-input md-select"
-                                                aria-label={t("models.uses.modelOf", { use: useName })}
+                                                label={t("models.uses.modelOf", { use: useName })}
                                                 value={draft.model}
-                                                onChange={(event) =>
+                                                options={[
+                                                  { value: "", label: t("models.features.choose") },
+                                                  ...modelOptions(options),
+                                                ]}
+                                                onChange={(model) =>
                                                   setOverriding((current) => ({
                                                     ...current,
-                                                    [use.id]: { ...draft, model: event.target.value },
+                                                    [use.id]: { ...draft, model },
                                                   }))
                                                 }
-                                              >
-                                                <option value="">{t("models.features.choose")}</option>
-                                                {options.map((model) => (
-                                                  <option key={keyOf(model)} value={keyOf(model)}>
-                                                    {label(model)}
-                                                  </option>
-                                                ))}
-                                              </SelectControl>
+                                              />
                                             </label>
                                             <label className="md-field">
                                               {t("models.features.overrideReason")}
@@ -2514,23 +2503,20 @@ function TurnOn({
           <div key={use.id}>
             <label className="md-field">
               {t("models.uses.modelOf", { use: modelUseLabel(use.id, use.label) })}
-              <SelectControl
+              <SearchableSelect
+                label={t("models.uses.modelOf", { use: modelUseLabel(use.id, use.label) })}
                 value={chosen[use.id]}
-                onChange={(event) => setChosen((current) => ({ ...current, [use.id]: event.target.value }))}
-              >
-                {use.proposalFollowsRole && use.proposal ? (
-                  <option value={FOLLOW_ROLE}>
-                    {t("models.features.followOption", { role: roleName, model: label(use.proposal) })}
-                  </option>
-                ) : (
-                  <option value="">{t("models.features.choose")}</option>
-                )}
-                {usable(use.kind, use.needs).map((model) => (
-                  <option key={keyOf(model)} value={keyOf(model)}>
-                    {label(model)}
-                  </option>
-                ))}
-              </SelectControl>
+                options={[
+                  use.proposalFollowsRole && use.proposal
+                    ? {
+                        value: FOLLOW_ROLE,
+                        label: t("models.features.followOption", { role: roleName, model: label(use.proposal) }),
+                      }
+                    : { value: "", label: t("models.features.choose") },
+                  ...modelOptions(usable(use.kind, use.needs)),
+                ]}
+                onChange={(value) => setChosen((current) => ({ ...current, [use.id]: value }))}
+              />
               {use.proposal && <span className="md-sub">{t("models.features.proposalWhy")}</span>}
             </label>
             {isOverride && (
@@ -2605,19 +2591,16 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
     return (
       <label key={entry.role} className="md-field">
         {roleName}
-        <SelectControl
-          aria-label={roleName}
+        <SearchableSelect
+          label={roleName}
           value={roleDraft?.[entry.role] ?? ""}
           disabled={busy || !options.length}
-          onChange={(event) => setRoleDraft((current) => ({ ...current, [entry.role]: event.target.value }))}
-        >
-          <option value="">{t(options.length ? "models.roles.unset" : "models.setup.noCompatible")}</option>
-          {options.map((model) => (
-            <option key={keyOf(model)} value={keyOf(model)}>
-              {label(model)}
-            </option>
-          ))}
-        </SelectControl>
+          options={[
+            { value: "", label: t(options.length ? "models.roles.unset" : "models.setup.noCompatible") },
+            ...modelOptions(options),
+          ]}
+          onChange={(value) => setRoleDraft((current) => ({ ...current, [entry.role]: value }))}
+        />
       </label>
     );
   };
@@ -3044,22 +3027,16 @@ function Fallbacks({
         </ol>
       )}
       {left.length > 0 && (
-        <SelectControl
+        <SearchableSelect
           className="ad-input md-select"
-          aria-label={t("models.uses.addFallback", { use: modelUseLabel(use.id, use.label) })}
+          label={t("models.uses.addFallback", { use: modelUseLabel(use.id, use.label) })}
           value=""
-          onChange={(event) => {
-            const ref = refOf(event.target.value);
+          options={[{ value: "", label: t("models.uses.add") }, ...modelOptions(left)]}
+          onChange={(value) => {
+            const ref = refOf(value);
             if (ref) onChange([...use.fallbacks, ref]);
           }}
-        >
-          <option value="">{t("models.uses.add")}</option>
-          {left.map((model) => (
-            <option key={keyOf(model)} value={keyOf(model)}>
-              {label(model)}
-            </option>
-          ))}
-        </SelectControl>
+        />
       )}
     </div>
   );
