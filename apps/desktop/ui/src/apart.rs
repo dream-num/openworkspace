@@ -475,6 +475,14 @@ pub fn is_apart(window: &Window, cx: &App) -> bool {
     one_of(window, cx).is_some()
 }
 
+/// The page and current route of this window, including a conversation or letter
+/// that has no room for a panel beside it.
+pub fn current_page(window: &Window, cx: &App) -> Option<(Route, Rc<dyn Opened>)> {
+    let (_, view, now) = one_of(window, cx)?.window.as_ref()?;
+    let page = view.upgrade()?.read(cx).page.clone();
+    Some((now.read(cx).at.clone()?, page))
+}
+
 /// Goes to a place in the window that asks for it, where that window is there for the place. Says whether it did.
 pub(crate) fn takes(route: &Route, window: &mut Window, cx: &mut App) -> bool {
     let Some(one) = one_of(window, cx).filter(|one| one.takes(route)) else {

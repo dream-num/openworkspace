@@ -214,33 +214,22 @@ fn run(key: Key, cx: &mut App) {
             let Some(shell) = cx.try_global::<Client>().and_then(|s| s.shell.upgrade()) else {
                 return;
             };
-            let shell = shell.read(cx);
             match key {
                 Key::Shortcuts => {
-                    let lines = shell.lines(cx);
+                    let lines = shell.read(cx).lines(cx);
                     show(lines, window, cx);
                 }
                 Key::Menu => {
                     // A page in its own window can supply a custom head with no menu bar.
-                    let menus = shell.menus(cx).into_iter().map(MenuItem::submenu).collect();
+                    let menus = shell
+                        .read(cx)
+                        .menus(cx)
+                        .into_iter()
+                        .map(MenuItem::submenu)
+                        .collect();
                     popup(menus, window, cx);
                 }
-                _ => {
-                    let now = beside::now(window, cx);
-                    let here = now.read(cx);
-                    let app = here
-                        .app
-                        .map(|(id, _)| id)
-                        .or_else(|| here.at.as_ref()?.part(0));
-                    match app {
-                        Some("chat") => choose(Choose::Create("chat"), cx),
-                        Some("calendar") => choose(Choose::Create("calendar"), cx),
-                        Some("mail") => choose(Choose::Create("mail"), cx),
-                        Some("tasks") => choose(Choose::Create("tasks"), cx),
-                        Some("drive") => choose(Choose::Create("drive"), cx),
-                        _ => popup(shell.creations(cx), window, cx),
-                    }
-                }
+                _ => shell.update(cx, |shell, cx| shell.create_here(window, cx)),
             }
         }),
         _ => client(cx, move |shell, window, cx| match key {
@@ -340,7 +329,42 @@ const CREATE: &[(&str, &str)] = &[
     ("projects", "shell.find.new.project"),
 ];
 
+fn create_in(app: &str, page: &dyn Opened, window: &mut Window, cx: &mut App) {
+    let route = Route::of([app]);
+    let route = match app {
+        "mail" => route.with("compose", "1"),
+        "calendar" => route.with("create", "event"),
+        "projects" => route.with("create", "project"),
+        _ => return page.create(window, cx),
+    };
+    page.go(&route, window, cx);
+}
+
 impl Shell {
+    fn create_here(&self, window: &mut Window, cx: &mut App) {
+        let detached = apart::current_page(window, cx);
+        let here = if let Some((route, page)) = &detached {
+            let first = route.part(0).unwrap_or_default();
+            self.entries
+                .iter()
+                .find(|entry| entry.routes.contains(&first))
+                .filter(|_| alone_at(route, cx).is_none())
+                .map(|entry| (entry.id, page.as_ref()))
+        } else if let At::App(at) = self.at {
+            self.pages
+                .get(&at)
+                .map(|page| (self.entries[at].id, page.as_ref()))
+        } else {
+            None
+        };
+        match here {
+            Some((app @ ("chat" | "calendar" | "mail" | "tasks" | "drive"), page)) => {
+                create_in(app, page, window, cx);
+            }
+            _ => popup(self.creations(cx), window, cx),
+        }
+    }
+
     fn create(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(at) = self.entries.iter().position(|one| one.id == app) else {
             return;
@@ -349,18 +373,9 @@ impl Shell {
         if self.at != At::App(at) {
             self.open(At::App(at), None, window, cx);
         }
-        let Some(page) = self.pages.get(&at) else {
-            return;
-        };
-        let route = Route::of([app]);
-        let route = match app {
-            "chat" => route.with("create", "conversation"),
-            "mail" => route.with("compose", "1"),
-            "calendar" => route.with("create", "event"),
-            "projects" => route.with("create", "project"),
-            _ => return page.create(window, cx),
-        };
-        page.go(&route, window, cx);
+        if let Some(page) = self.pages.get(&at) {
+            create_in(app, page.as_ref(), window, cx);
+        }
     }
 
     fn has_app(&self, id: &str) -> bool {

@@ -28,6 +28,11 @@ use serde_json::Value;
 /// A place that says its name and the last address it was led to, as an app and as a panel.
 struct Plain(&'static str, String);
 impl Page for Plain {
+    fn create(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        self.1.insert_str(0, "new ");
+        cx.notify();
+    }
+
     fn go(&mut self, route: &Route, _: &mut Window, cx: &mut Context<Self>) {
         self.1 = route.path.join("/");
         cx.notify();
@@ -486,6 +491,60 @@ fn shortcuts(look: &str, language: Language) {
         tour.keys("escape");
         tour.wait_gone("search-all");
     }
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn shortcuts_in_detached_windows_use_their_own_page() {
+    use ows_ui::{apart, shortcuts::Key};
+    let drive = || Entry {
+        id: "drive",
+        routes: &["drive", "folder"],
+        ..plain()
+    };
+    let chat = || Entry {
+        id: "chat",
+        routes: &["chat"],
+        ..plain()
+    };
+    let Some(mut tour) = tour(
+        "detached-keys",
+        "clear:light",
+        Language::English,
+        (1180., 760.),
+        vec![drive(), chat()],
+    ) else {
+        return;
+    };
+    tour.update(|window, cx| ows_ui::open(Route::of(["folder", "A"]), window, cx));
+    tour.wait("app folder/A");
+    tour.update(|window, cx| {
+        apart::open_app(&drive(), Some(Route::of(["folder", "B"])), window, cx);
+    });
+    tour.turn_to(1);
+    tour.wait("app folder/B");
+    tour.update(|window, _| window.activate_window());
+    tour.keys(Key::New.binding());
+    tour.wait("app new folder/B");
+    tour.turn_to(0);
+    tour.wait("app folder/A");
+    tour.update(|window, cx| {
+        apart::open_apart(
+            Route::of(["chat", "c", "room"]),
+            "Conversation",
+            apart::Kind::CONVERSATION,
+            chat().page,
+            window,
+            cx,
+        );
+    });
+    tour.turn_to(2);
+    tour.wait("app chat/c/room");
+    tour.update(|window, _| window.activate_window());
+    tour.keys(Key::New.binding());
+    tour.wait("app new chat/c/room");
+    tour.turn_to(0);
+    tour.wait("app folder/A");
 }
 
 #[test]

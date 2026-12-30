@@ -705,6 +705,10 @@ struct Shares {
 }
 
 impl Page for Chat {
+    fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.new_conversation(window, cx);
+    }
+
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         match route.get("create") {
             Some("conversation") => self.new_conversation(window, cx),
