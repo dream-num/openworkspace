@@ -1689,6 +1689,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Jawab panggilan",
   "workspace.capability.rtc.call.end": "Akhiri panggilan",
   "workspace.capability.rtc.call.get": "Lihat panggilan",
+  "workspace.capability.rtc.call.invite": "Panggil anggota untuk bergabung ke rapat",
   "workspace.capability.rtc.call.join": "Gabung ke panggilan",
   "workspace.capability.rtc.call.leave": "Keluar dari panggilan",
   "workspace.capability.rtc.call.list": "Tampilkan daftar panggilan",

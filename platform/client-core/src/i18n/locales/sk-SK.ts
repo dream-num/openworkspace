@@ -1687,6 +1687,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Prijať hovor",
   "workspace.capability.rtc.call.end": "Ukončiť hovor",
   "workspace.capability.rtc.call.get": "Zobraziť hovor",
+  "workspace.capability.rtc.call.invite": "Zavolať členovi, aby sa pripojil k schôdzi",
   "workspace.capability.rtc.call.join": "Pripojiť sa k hovoru",
   "workspace.capability.rtc.call.leave": "Opustiť hovor",
   "workspace.capability.rtc.call.list": "Vypísať hovory",

@@ -1591,6 +1591,7 @@ export default {
   "workspace.capability.rtc.call.answer": "接听通话",
   "workspace.capability.rtc.call.end": "结束通话",
   "workspace.capability.rtc.call.get": "查看通话",
+  "workspace.capability.rtc.call.invite": "呼叫成员入会",
   "workspace.capability.rtc.call.join": "加入通话",
   "workspace.capability.rtc.call.leave": "离开通话",
   "workspace.capability.rtc.call.list": "列出通话",

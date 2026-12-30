@@ -1711,6 +1711,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Rispondi a una chiamata",
   "workspace.capability.rtc.call.end": "Termina chiamata",
   "workspace.capability.rtc.call.get": "Mostra chiamata",
+  "workspace.capability.rtc.call.invite": "Chiama un membro per partecipare alla riunione",
   "workspace.capability.rtc.call.join": "Partecipa alla chiamata",
   "workspace.capability.rtc.call.leave": "Lascia la chiamata",
   "workspace.capability.rtc.call.list": "Elenca chiamate",

@@ -1703,6 +1703,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Anruf annehmen",
   "workspace.capability.rtc.call.end": "Anruf beenden",
   "workspace.capability.rtc.call.get": "Anruf anzeigen",
+  "workspace.capability.rtc.call.invite": "Mitglied zur Besprechung anrufen",
   "workspace.capability.rtc.call.join": "Anruf beitreten",
   "workspace.capability.rtc.call.leave": "Anruf verlassen",
   "workspace.capability.rtc.call.list": "Anrufe auflisten",

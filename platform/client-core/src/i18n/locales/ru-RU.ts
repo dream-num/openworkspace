@@ -1696,6 +1696,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Ответить на звонок",
   "workspace.capability.rtc.call.end": "Завершить звонок",
   "workspace.capability.rtc.call.get": "Просмотреть звонок",
+  "workspace.capability.rtc.call.invite": "Вызвать участника на встречу",
   "workspace.capability.rtc.call.join": "Присоединиться к звонку",
   "workspace.capability.rtc.call.leave": "Покинуть звонок",
   "workspace.capability.rtc.call.list": "Вывести список звонков",

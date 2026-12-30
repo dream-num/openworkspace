@@ -1710,6 +1710,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Respon a una trucada",
   "workspace.capability.rtc.call.end": "Finalitza la trucada",
   "workspace.capability.rtc.call.get": "Mostra la trucada",
+  "workspace.capability.rtc.call.invite": "Truca a un membre perquè s’uneixi a la reunió",
   "workspace.capability.rtc.call.join": "Uneix-te a la trucada",
   "workspace.capability.rtc.call.leave": "Surt de la trucada",
   "workspace.capability.rtc.call.list": "Llista les trucades",

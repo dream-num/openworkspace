@@ -1687,6 +1687,7 @@ export default {
   "workspace.capability.rtc.call.answer": "پاسخ به تماس",
   "workspace.capability.rtc.call.end": "پایان تماس",
   "workspace.capability.rtc.call.get": "مشاهدهٔ تماس",
+  "workspace.capability.rtc.call.invite": "تماس با عضو برای پیوستن به جلسه",
   "workspace.capability.rtc.call.join": "پیوستن به تماس",
   "workspace.capability.rtc.call.leave": "خروج از تماس",
   "workspace.capability.rtc.call.list": "فهرست کردن تماس‌ها",

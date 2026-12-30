@@ -1690,6 +1690,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Trả lời cuộc gọi",
   "workspace.capability.rtc.call.end": "Kết thúc cuộc gọi",
   "workspace.capability.rtc.call.get": "Xem cuộc gọi",
+  "workspace.capability.rtc.call.invite": "Gọi thành viên tham gia cuộc họp",
   "workspace.capability.rtc.call.join": "Tham gia cuộc gọi",
   "workspace.capability.rtc.call.leave": "Rời cuộc gọi",
   "workspace.capability.rtc.call.list": "Liệt kê cuộc gọi",

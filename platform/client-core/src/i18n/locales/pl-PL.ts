@@ -1696,6 +1696,7 @@ export default {
   "workspace.capability.rtc.call.answer": "Odbierz połączenie",
   "workspace.capability.rtc.call.end": "Zakończ połączenie",
   "workspace.capability.rtc.call.get": "Wyświetl połączenie",
+  "workspace.capability.rtc.call.invite": "Zadzwoń do członka obszaru roboczego, aby zaprosić go na spotkanie",
   "workspace.capability.rtc.call.join": "Dołącz do połączenia",
   "workspace.capability.rtc.call.leave": "Opuść połączenie",
   "workspace.capability.rtc.call.list": "Wyświetl listę połączeń",
