@@ -540,6 +540,8 @@ for (const kind of ["doc", "smartdoc"]) {
     await expect(status).toContainText("Saved locally");
     await page.reload();
     await expect(status).toContainText("Saved locally", { timeout: 30_000 });
+    // Local storage is ready before the reloaded document has mounted its drawing surface.
+    await expect(page.locator(".univer-host canvas:visible").first()).toBeVisible();
     const { formulas } = JSON.parse(resource(await downloadSnapshot(page), "DOC_FORMULA_PLUGIN"));
     expect(Object.values(formulas)).toMatchObject([{ formula: "=2+3", lastValue: { v: 5 } }]);
   });

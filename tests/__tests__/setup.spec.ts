@@ -476,8 +476,9 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(face).toBeVisible();
     await expect(face).toHaveAttribute("data-state", "idle");
     const bounds = await face.boundingBox();
-    expect(bounds?.width).toBe(112);
-    expect(bounds?.height).toBe(112);
+    // The animated face can report fractional pixel rounding in its bounding box.
+    expect(bounds?.width).toBeCloseTo(112, 3);
+    expect(bounds?.height).toBeCloseTo(112, 3);
     await expect(page.getByLabel("Persona", { exact: true })).toBeVisible();
     await test.info().attach("first-run-agent-wide", {
       body: await page.locator(".setup-frame").screenshot(),
