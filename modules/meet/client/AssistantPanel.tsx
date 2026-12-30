@@ -230,33 +230,37 @@ export function AssistantPanel({
         )}
       </div>
       <form className="ms-ask" onSubmit={submit} data-testid="assistant-ask-form">
-        {!hasHostingAgent && <p className="ms-private-note">{t("meet.assistant.publicNeedsAgent")}</p>}
-        <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
-          <button
-            type="button"
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
-            role="radio"
-            aria-checked={privateMode}
-            className={privateMode ? "active" : ""}
-            onClick={() => setPrivateMode(true)}
-          >
+        {hasHostingAgent ? (
+          <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
+            <button
+              type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
+              role="radio"
+              aria-checked={privateMode}
+              className={privateMode ? "active" : ""}
+              onClick={() => setPrivateMode(true)}
+            >
+              <Lock size={14} />
+              {t("meet.sources.scopePrivate")}
+            </button>
+            <button
+              type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
+              role="radio"
+              aria-checked={!privateMode}
+              className={!privateMode ? "active" : ""}
+              onClick={() => setPrivateMode(false)}
+            >
+              <Users size={16} />
+              {t("meet.sources.scopePublic")}
+            </button>
+          </div>
+        ) : (
+          <span className="ms-private-note">
             <Lock size={14} />
             {t("meet.sources.scopePrivate")}
-          </button>
-          <button
-            type="button"
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
-            role="radio"
-            aria-checked={!privateMode}
-            className={!privateMode ? "active" : ""}
-            disabled={!hasHostingAgent}
-            title={hasHostingAgent ? undefined : t("meet.assistant.publicNeedsAgent")}
-            onClick={() => setPrivateMode(false)}
-          >
-            <Users size={16} />
-            {t("meet.sources.scopePublic")}
-          </button>
-        </div>
+          </span>
+        )}
         <div className="ms-ask-row">
           <input
             value={question}

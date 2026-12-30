@@ -4,9 +4,9 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, useOfferedApp } from "@open-workspace/client-core/shell";
+import { ChevronLeft, ChevronRight, Copy, Mail, MessageSquare, Phone } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import type { CallSnapshot } from "@open-workspace/core/call";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -34,7 +34,9 @@ export function Invite({
   const t = useT();
   const chat = useOfferedApp("chat");
   const principal = useSession()?.principal;
-  const [mode, setMode] = useState<"call" | "email" | "chat">("call");
+  const [mode, setMode] = useState<"call" | "email" | "chat">();
+  const [copied, setCopied] = useState(false);
+  const link = workspaceOrigin() + "/#/meet/" + meeting.code;
   const [query, setQuery] = useState("");
   const [user, setUser] = useState("");
   const [rooms, setRooms] = useState<Destination[]>();
@@ -79,7 +81,7 @@ export function Invite({
           ...retry.current,
           expectedWorkspace: principal.workspace.id,
           expectedUser: principal.user.id,
-          text: `${workspaceOrigin()}/#/meet/${meeting.code}`,
+          text: link,
         });
         retry.current = undefined;
         setConversation("");
@@ -91,24 +93,69 @@ export function Invite({
       setBusy(false);
     }
   }
+  if (!mode) {
+    const methods = { call: Phone, chat: MessageSquare, email: Mail };
+    return (
+      <div className="mp-ways">
+        {(["call", "chat", "email"] as const).map((channel) => {
+          if (channel === "chat" && !chat) return null;
+          const Icon = methods[channel];
+          return (
+            <button
+              type="button"
+              key={channel}
+              onClick={() => {
+                setProblem("");
+                setCopied(false);
+                setMode(channel);
+              }}
+            >
+              <Icon size={18} />
+              {t(`meet.invite.${channel}`)}
+              <ChevronRight size={16} />
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={async () => {
+            setProblem("");
+            try {
+              await navigator.clipboard.writeText(link);
+              setCopied(true);
+            } catch (error) {
+              setCopied(false);
+              setProblem(errorText(error));
+            }
+          }}
+        >
+          <Copy size={18} />
+          {copied ? t("meet.home.copied") : t("meet.info.copy")}
+        </button>
+        {problem && <p role="alert">{problem}</p>}
+      </div>
+    );
+  }
   return (
     <div className="mp-invite">
-      <Tabs
-        aria-label={t("meet.people.add")}
-        className="mp-ways"
-        value={mode}
-        items={(["call", "email", "chat"] as const)
-          .filter((value) => value !== "chat" || chat)
-          .map((value) => ({ value, label: t(`meet.invite.${value}`), disabled: busy }))}
-        onValueChange={(channel) => {
-          if (channel === mode || (channel !== "call" && channel !== "email" && channel !== "chat")) return;
-          setMode(channel);
+      <button
+        type="button"
+        className="mp-back"
+        disabled={busy}
+        aria-label={t("meet.recordingFile.back")}
+        onClick={() => {
+          setMode(undefined);
           setRooms(undefined);
           setProblem("");
           setSent(false);
           setConversation("");
+          setUser("");
+          setQuery("");
         }}
-      />
+      >
+        <ChevronLeft size={18} />
+        {t(`meet.invite.${mode}`)}
+      </button>
       {mode === "email" ? (
         children
       ) : (

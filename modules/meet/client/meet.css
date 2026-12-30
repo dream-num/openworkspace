@@ -1966,6 +1966,39 @@
   font: 400 14px/20px var(--ow-font-family-body);
   overflow-wrap: anywhere;
 }
+.mc-hand-group {
+  display: flex;
+  align-items: center;
+  background: var(--ow-color-preview-group);
+  border-radius: var(--ow-radius-pill);
+}
+.mc-hand-group > .mc-button {
+  width: 48px;
+}
+.mc-hand-group .mc-reaction-trigger {
+  width: 36px;
+  padding-inline: 0 4px;
+  background: transparent;
+}
+.mc-hand-group .mc-reaction-trigger:hover {
+  background: var(--ow-color-preview-control-hover);
+}
+.mc-translation-wrap > .mc-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  padding-inline: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mc-translation-wrap > .mc-button span {
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .mc-translation-wrap {
   position: relative;
 }
@@ -2125,7 +2158,6 @@
 .mc-bar-start,
 .mc-bar-end {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
 }
@@ -2137,12 +2169,16 @@
   height: 56px;
   padding: 8px 16px 0;
 }
-.mc-top > span:first-child {
+.mc-title span,
+.mc-action-label {
   min-width: 0;
   font: 500 15px/22px var(--ow-font-family-display);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.mc-action-label {
+  font-size: 14px;
 }
 .mc-divider {
   width: 1px;
@@ -2495,6 +2531,23 @@
   flex: none;
   width: 36px;
   height: 36px;
+}
+.mc :is(.mc-bar-start, .mc-bar-end) > button,
+.mc .mc-top > button.mc-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: auto;
+  padding-inline: 12px;
+  border-radius: var(--ow-radius-pill);
+}
+.mc .mc-top > button.mc-title {
+  flex: 0 1 auto;
+  padding-inline: 6px;
+}
+.mc :is(.mc-top, .mc-bar-start, .mc-bar-end) > button > svg {
+  flex: none;
 }
 .mc .mc-top > button:last-of-type {
   display: flex;
@@ -3208,26 +3261,33 @@
 .meet-phone .mc-strip > .mc-tile {
   width: 40%;
 }
-@media (max-width: 1139px) {
-  .mc-bar :is(.mc-bar-start, .mc-bar-end) button {
-    width: 40px;
-    height: 40px;
+@media (min-width: 901px) and (max-width: 1199px), (max-width: 539px) {
+  :is(.mc-bar-start, .mc-bar-end) .mc-action-label {
+    display: none;
   }
 }
-@media (max-width: 1023px) {
-  /* Keep the panel hints (24px plus their 6px offset) clear of the media controls. */
+@media (max-width: 1019px) {
+  .mc-controls {
+    gap: 4px;
+  }
+}
+@media (max-width: 900px) {
   .mc-bar {
     grid-template-columns: 1fr 1fr;
-    gap: 32px 6px;
+    gap: 4px 6px;
     padding-block: 4px;
   }
   .mc-controls {
     grid-area: 1 / 1 / 2 / -1;
   }
 }
-@media (max-width: 1080px) {
-  .mc-controls {
-    gap: 4px;
+@media (max-width: 749px) {
+  .mc-translation-wrap > .mc-button {
+    width: 48px;
+    padding: 0;
+  }
+  .mc-translation-wrap > .mc-button span {
+    display: none;
   }
 }
 .meet-phone .mc-bar {
@@ -3262,8 +3322,56 @@
   justify-content: center;
 }
 .meet-phone .mc-bar :is(.mc-bar-start, .mc-bar-end) button {
-  width: 44px;
+  padding-inline: 10px;
   height: 44px;
+}
+@media (max-width: 539px) {
+  .mc-bar,
+  .meet-phone .mc-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 4px;
+  }
+  .mc-bar-start,
+  .meet-phone .mc-bar-start {
+    justify-content: flex-start;
+  }
+  .mc-bar-end,
+  .meet-phone .mc-bar-end {
+    justify-content: flex-end;
+  }
+  .mc-hand-group {
+    position: absolute;
+    inset-inline: 0;
+    width: max-content;
+    margin-inline: auto;
+    bottom: 4px;
+  }
+  .meet-phone .mc-hand-group {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .mc-group {
+    width: 74px;
+  }
+  .mc-settings {
+    width: 26px;
+    padding: 0;
+    justify-content: center;
+  }
+  .mc-hand-group .mc-reaction-trigger {
+    width: 32px;
+  }
+  .mc-hand-group .mc-reaction-wrap {
+    position: static;
+  }
+  .mc-controls > .mc-button,
+  .mc-controls > .mc-translation-wrap > .mc-button {
+    width: 44px;
+  }
+  .mc-controls .mc-leave {
+    width: 56px;
+  }
 }
 .meet-phone .mc-panel {
   position: fixed;
@@ -5339,6 +5447,9 @@ audio.mr-player {
   color: var(--ow-color-on-primary-container);
 }
 .ms-private-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 12px;
   line-height: 16px;
@@ -6616,12 +6727,41 @@ audio.mr-player {
   color: var(--ow-color-on-surface-disabled);
   cursor: default;
 }
-.mp-ways .ow-ui-tabs-list {
+.mc-panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 8px 12px 0;
+}
+.mp-ways {
+  display: grid;
   margin-top: 8px;
 }
-.mp-ways .ow-ui-tab {
-  flex: 1;
-  justify-content: center;
+.mc-panel-links button,
+.mp-ways button,
+.mp-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--ow-radius-12);
+  background: transparent;
+  color: var(--ow-color-on-surface);
+  font-weight: 500;
+  text-align: start;
+}
+.mc-panel-links button,
+.mp-back {
+  color: var(--ow-color-primary);
+}
+.mp-ways button > svg + svg {
+  margin-inline-start: auto;
+}
+.mc-panel-links button:hover,
+.mp-ways button:hover,
+.mp-back:hover {
+  background: var(--ow-color-state-hover);
 }
 .mp-external-invite {
   display: flex;
@@ -6993,6 +7133,7 @@ a.me-home {
 
 /* More options in the call's bar (MC2): a 48px round button like the bar's others, and its menu's heading. */
 .mc-more .popover-trigger {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;

@@ -15,7 +15,7 @@ import {
   ListChecks,
   Plus,
   Send,
-  Smile,
+  ChevronUp,
 } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -198,7 +198,7 @@ export function ReactionsButton({ reactions }: { reactions: CallReactionsState }
     <div className="mc-reaction-wrap" ref={wrap}>
       <button
         type="button"
-        className={`mc-button ${reactions.pickerOpen ? "on" : ""}`}
+        className={`mc-button mc-reaction-trigger ${reactions.pickerOpen ? "on" : ""}`}
         aria-label={label}
         aria-expanded={reactions.pickerOpen}
         disabled={!reactions.enabled}
@@ -206,7 +206,7 @@ export function ReactionsButton({ reactions }: { reactions: CallReactionsState }
         data-testid="reactions-button"
         onClick={() => reactions.setPickerOpen(!reactions.pickerOpen)}
       >
-        <Smile size={24} filled={reactions.pickerOpen} />
+        <ChevronUp size={18} />
       </button>
       {reactions.pickerOpen && reactions.enabled && (
         <div

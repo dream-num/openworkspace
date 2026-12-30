@@ -67,11 +67,6 @@ pub enum Panel {
 }
 
 impl Panel {
-    /// Whether it is about the meeting rather than about its people. The two stand at the two ends of the bar.
-    pub fn helps(self) -> bool {
-        matches!(self, Self::Assistant | Self::Agenda | Self::Sources)
-    }
-
     /// Its name in menus and for a tour, its icon, and its title.
     pub fn named(self, meeting: bool) -> (&'static str, &'static str, &'static str) {
         match self {

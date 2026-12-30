@@ -195,6 +195,8 @@ fn meet(look: &str, language: Language) {
     tour.pass(Duration::from_millis(1200));
     assert_eq!(heard(), []);
 
+    tour.click("people");
+    tour.wait("host");
     tour.click("host");
     tour.click("lock off");
     tour.wait("lock on");
@@ -808,6 +810,10 @@ fn a_narrow_window() {
     tour.wait(&format!("seen {}", grace.participant));
     tour.pass(Duration::from_millis(900));
     tour.shot("call");
+    tour.click("choose-language");
+    tour.wait("languages");
+    tour.shot("languages");
+    tour.click("close-languages");
     tour.click("layout");
     tour.wait("layout-grid");
     tour.shot("layouts");

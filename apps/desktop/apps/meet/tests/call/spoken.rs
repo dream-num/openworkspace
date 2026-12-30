@@ -46,11 +46,12 @@ fn translated(look: &str, language: Language) {
     tour.click("interpretation off");
     tour.wait("interpretation on");
     tour.shot("languages-chosen");
-    tour.click("close-languages");
-    tour.wait("interpreted");
     if !tour.sees("captions on") {
         tour.click("captions off");
+        tour.wait("captions on");
     }
+    tour.click("close-languages");
+    tour.wait("interpreted");
     says(
         &mut tour,
         &grace.participant,

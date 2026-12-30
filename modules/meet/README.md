@@ -6,11 +6,11 @@ Meetings with audio, video and screen sharing. Built here, on the calls `modules
 
 On the web and desktop, **Let the agent hear the room** starts checked when the host can use it. The host can clear it before appointing their agent or turn it off later in Host controls. Everyone can see when the agent listens. Taking notes and addressing a private agent through a personal microphone are separate choices (AGH-110, AGH-111).
 
-**People › Add people** lets a host or co-host ring a member, invite an external guest by email or share the meeting link in an available Chat conversation. Accepting a call opens the same meeting with its usual admission checks.
+**People › Add people** lets a host or co-host ring a member, invite an external guest by email or share the meeting link in an available Chat conversation. They can also copy the link. Accepting a call opens the same meeting with its usual admission checks.
 
 In an audio call, avatars, names and microphone states sit together in the center. The top bar shows connection status on the left and elapsed meeting time on the right. Once a camera is on, select any participant, including yourself, to pin their picture for your own view. Select the same tile to unpin. **Layout** beside **People** offers automatic, gallery, side thumbnails, bottom thumbnails and spotlight. When someone shares a screen or presents a file, choose where to show the thumbnails or hide them with spotlight. Your video layout returns when the presentation ends.
 
-Open **Meeting Q&A** at the lower left to type questions and read replies without leaving the call. Answers start private. Changing panels keeps the conversation until you leave. Only an agent invited into the meeting can listen and reply to the room. [How to ask and read replies](../../docs/guides/meeting-agent.md).
+Open **Assistant** at the lower left to type questions and read replies without leaving the call. Answers start private. Changing panels keeps the conversation until you leave. Only an agent invited into the meeting can listen and reply to the room. [How to ask and read replies](../../docs/guides/meeting-agent.md).
 
 When a hosting agent listens, say “Hey” and its name. Everyone hears its greeting. With a single Bailian speech model, the first human voice can trigger a metered synthesis of the fixed greeting even if nobody addresses the agent. The first greeting includes an AI introduction. After that introduction, another human turn can prepare the shorter greeting.
 

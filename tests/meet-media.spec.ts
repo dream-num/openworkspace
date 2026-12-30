@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { fastMachine, filmed, made, shareTestTab, watchCapture, withoutH264 } from "./support/meet-capture";
 import type { Recorded, Signaled } from "./support/meet-capture";
+import { toggleMeetingPanel } from "./support/meet-panel";
 
 /*
  * Calls with real media (R3): two browser contexts, Chrome's stand-in camera and microphone, and the media service
@@ -571,7 +572,7 @@ test("what a host stopped is silent for everyone, comes back only by the person'
     expect(await open(member)).toEqual(["audio ended", "audio live"]);
 
     // The host lets only hosts turn their microphone on: the member's is closed, and its control says why it is disabled.
-    await host.getByRole("button", { name: "Host controls", exact: true }).click();
+    await toggleMeetingPanel(host, "Host controls");
     await host.getByRole("switch", { name: "Turn on their microphone" }).click();
     await expect(host.locator("audio")).toHaveCount(0);
     const disabled = control(member, "Turn on microphone");
@@ -906,6 +907,10 @@ test("camera backgrounds reach the other participant and reuse one capture (RTC-
     await host.getByRole("button", { name: "Join now" }).click();
     await expect(tile(host, "Hedy Lamarr")).toBeVisible();
     await live(host);
+    await control(host, "Video settings").click();
+    await host.getByRole("menuitem", { name: "Backgrounds and effects", exact: true }).click();
+    await ready();
+    await option("Close").click();
     await control(host, "More options").click();
     await host.getByRole("button", { name: "Settings", exact: true }).click();
     const settings = host.getByRole("dialog", { name: "Settings" });

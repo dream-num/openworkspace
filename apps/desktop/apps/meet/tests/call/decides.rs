@@ -31,6 +31,11 @@ fn decides(look: &str, language: Language) {
     tour.shot("assistant");
     panel(&mut tour, "people");
     tour.click("add-people");
+    tour.wait("invite-call");
+    tour.wait("copy-link");
+    tour.shot("invite-methods");
+    tour.click("invite-call");
+    tour.click("invite-back");
     tour.click("invite-email");
     tour.wait("invite-external");
     tour.click("external");

@@ -97,7 +97,7 @@ In People, the raised-hand queue uses one entry per admitted person. An admitted
 
 ### Meeting assistance and private requests in Chat calls
 
-Meeting Q&A is the single in-call text entry on Web and Desktop. Only an invited agent with room listening enabled takes spoken questions. In a cross-client rehearsal, Chrome and native Desktop shared one meeting, took turns asking questions and received the hosting agent’s spoken answers. See [meeting controls](../../docs/ui/meet.md#meeting-qa-and-room-listening).
+Assistant is the single in-call entry for written questions on Web and Desktop. Only an invited agent with room listening enabled takes spoken questions. In a cross-client rehearsal, Chrome and native Desktop shared one meeting, took turns asking questions and received the hosting agent’s spoken answers. See [meeting controls](../../docs/ui/meet.md#meeting-qa-and-room-listening).
 
 Chat calls retain private voice tasks. The [Chrome microphone drill](../../tests/verification/meet/wake-name.mts) uses the installed platform, the pinned worker from `services/media` and a local model stand-in. Run `node --test tests/verification/meet/wake-name.mts` after installing the media service. It checks the private thread and saved event and confirms that recognition uses the published microphone. [Wake-name tests](client/call/wake-name.test.ts) cover the name matcher and listening lifecycle.
 

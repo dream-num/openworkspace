@@ -127,7 +127,9 @@ On web and desktop, choosing a tile pins it locally, including one's own tile. C
 
 [Google Meet](https://support.google.com/meet/answer/9292748?hl=en) groups automatic, tiled, spotlight and sidebar layouts. [Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063672) also offers speaker and gallery choices. The bottom strip keeps more horizontal space for the main picture with a panel open. On a narrow stage the sidebar also moves below the main picture.
 
-The media controls are centered between workspace tools and call panels. Panel buttons have distinct symbols, translated titles and accessible names. Below 1024px the desktop layout reserves a 32px gap between rows for the 24px panel hints and their 6px offset. On a phone they use 44px targets. Recording and listening status have space above the stage.
+The bar places Assistant and Notes on the left and Chat on the right. Chat shows the unread count. Microphone and camera settings, sharing, Captions and translation, Raise hand, More options and Leave stay in the center. The arrow beside Raise hand opens reactions. The camera menu offers backgrounds and effects. More options includes Activities and shows a count for unanswered questions.
+
+On the web the bar measures 80px at 1440×900. Below 901px the panel buttons move to a second row. Below 750px the translation symbol keeps its own button with the full accessible name. The native client keeps this button even when other actions move into More options. Recording and listening status have space above the stage.
 
 ### Call header and hang-up (RTC-012)
 
@@ -135,31 +137,31 @@ In a solo Google Meet in Chrome at 1440×900 on 2026-12-15, Meeting details was 
 
 The top right shows elapsed time since the first admission, including for late joiners. The top left shows the connection next to meeting details. It uses the most recent roster request including server time, with three bars below 250 ms, two below 600 ms and one otherwise. Connecting, lost media or a missing sample dims all three. This estimate describes the call service connection and does not measure local radio strength.
 
-The workspace uses a 56px header with 36px buttons and an 8px gap before the stage. On phones the header is 48px with 44px targets. The People count excludes waiting participants. Above the stage limit the count shows a lower bound until a complete roster arrives. Agenda, Sources and Recording remain in the bottom bar. The microphone and camera groups sit together. Other primary controls use 24px Material Symbols. More options occupies 36×48 on desktop.
+The workspace uses a 56px header with 36px buttons and an 8px gap before the stage. On phones the header is 48px with 44px targets. The People count excludes waiting participants. Above the stage limit the count shows a lower bound until a complete roster arrives. The meeting title opens Meeting details with links to Agenda and Sources. Hosts can open Host controls from People. The microphone and camera groups sit together. Other primary controls use 24px Material Symbols. More options occupies 36×48 on desktop.
 
 [Google Meet's host flow](https://support.google.com/meet/answer/9303164?hl=en) starts from the single phone button. The full bar keeps that button at 72×48 on desktop and 56×44 on a phone. With `call.end` and others in the call or waiting, it opens a choice between leaving this device and ending the call for everyone. Close or Escape dismisses it. Members and solo hosts leave directly. The compact dock and floating window retain their leave-only controls.
 
-The dark dialog has a local maximum width of 440px. Its actions are at least 44px high and stack on phones. All ten panel buttons and the phone button use the shared tooltip on hover and keyboard focus. Backgrounds uses a landscape, Activities a chart. The Sources and Activities hints explain what each panel contains.
+The dark dialog has a local maximum width of 440px. Its actions are at least 44px high and stack on phones. Panel buttons and the phone button use the shared tooltip on hover and keyboard focus. Backgrounds uses a landscape, Activities a chart. The Sources and Activities hints explain what each panel contains.
 
 ### People in the call
 
 The 360px in-call panels have a 20px radius. Web uses the dark call palette. Native panels follow the workspace palette so input fields, menus and text retain their theme contrast. The Office canvas keeps its own theme. With the agent status row and presenter view open, Host controls measured 360 × 704px at 1440 × 900 and filled the 390 × 844 phone viewport without horizontal scrolling. In People, the roster uses the same surface. The search field above **Add people** filters the admitted roster by name. It leaves waiting and raised hands in their original order. Rows use a 32px avatar, 14px name and 12px role. The name truncates before the controls. Microphone moderation stays on the row. The [participant actions menu](https://support.google.com/meet/answer/9303164?hl=en) offers removal and the host actions available for that participant. Its label includes the person's name. Escape returns focus to that row.
 
-**Add people** expands a tab strip with **Call** for a workspace member, **Email** for the external guest form and **Chat** for sharing the meeting link in an eligible conversation. The invitation field shrinks beside the send button. Collapse the strip to return to the roster. The upper left shows the meeting title or code next to Meeting details.
+**Add people** lists available actions by name. Hosts can call a member, send the link to a conversation, invite a guest by email or copy the joining information. Back returns to the list of methods. Collapse Add people to see the full roster.
 
 ### Meeting Q&A and room listening
 
-The lower-left agent button opens Meeting Q&A. A private question, quick action or search needs no microphone. The question field and audience stay together at the bottom while replies and quick actions scroll above. Answers remain in this call when the panel closes. Choosing a public answer requires an active hosting agent. Host controls manage appointment and listening. The listening notice stays visible to everyone, including when no panel is open. Neither the main meeting window nor its floating view offers a second listener.
+The lower-left Assistant button opens the meeting question panel. Hosts can jump from Assistant settings to the agent controls. A private question, quick action or search needs no microphone. The question field and audience stay together at the bottom while replies and quick actions scroll above. Answers remain in this call when the panel closes. Choosing a public answer requires an active hosting agent. Host controls manage appointment and listening. The listening notice stays visible to everyone, including when no panel is open. Neither the main meeting window nor its floating view offers a second listener.
 
 Chat calls and huddles retain the employee’s own microphone menu (RTC-064, AGH-026). On the web the listener borrows published audio and opens a transcription turn only on speech. Silence leaves the model slot free.
 
 ### Captions (MA2)
 
-The band takes the Captions row recorded above. The call has one captions and translation button between reactions and Raise hand. Its language symbol covers both functions.
+The band takes the Captions row recorded above. Captions and translation sits between sharing and Raise hand. It opens the caption switch, target language and spoken interpretation controls.
 
 | Part | Open Workspace | From the values above |
 | --- | --- | --- |
-| Button | Captions and translation, 56×48 before Raise hand, uses the `closed_caption` symbol. The panel stays available when a service is missing and explains each disabled control. Choices apply only to the listener. On a 390px phone, primary controls use 44×44 targets with a 2px gap and Leave call uses 56×44. The two rows fit in 108px without horizontal overflow. | Google groups captions and translated speech under one button. The workspace [language panel](#live-caption-translation-and-spoken-interpretation) puts the caption toggle, target language and spoken interpretation together. |
+| Button | Captions and translation uses the `translate` symbol and a visible label when space permits. The panel stays available when a service is missing and explains each disabled control. Choices apply only to the listener. On a 390px phone, primary controls use 44×44 targets with a 2px gap and Leave call uses 56×44. The two rows fit in 108px without horizontal overflow. | Google groups captions and translated speech under one button. The workspace [language panel](#live-caption-translation-and-spoken-interpretation) puts the caption toggle, target language and spoken interpretation together. |
 | Band | Above the bar, centred, at most 616px wide (the window less 32px on a phone), on `rgba(32, 33, 36, .8)` with a 12px radius and 8px 12px padding. At most three lines, the newest last; a line leaves 8 seconds after its speaker's last words. Each line: the speaker's 40px picture, the name 500 16px/24px, and the words 400 24px/32px white (18px/24px on a phone). An agent's line carries an "AI" mark, 12px on `#a8c7fa` | The width, the picture, the name and the words. The band's background, radius and the 8-second linger were not measured; the three-line limit keeps the band out of the stage on a phone |
 
 ### Presenting a workspace file (MA4)

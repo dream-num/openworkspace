@@ -6,6 +6,7 @@ import { homeserver, MATRIX_KEY } from "../apps/api/src/chat-space-agent.testing
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { toggleMeetingPanel } from "./support/meet-panel";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
 /*
@@ -157,8 +158,8 @@ test("AX4: admin inspects shipped skills, publishes organization versions, and h
     );
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.getByRole("button", { name: "Join now" }).click();
-    await expect(page.getByRole("button", { name: "Host controls" })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Host controls" }).click();
+    await expect(page.getByRole("button", { name: "People", exact: true })).toBeVisible({ timeout: 30_000 });
+    await toggleMeetingPanel(page, "Host controls");
 
     const controls = page.locator(".mh-controls");
     await expect(controls).toBeVisible();

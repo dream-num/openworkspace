@@ -1,5 +1,8 @@
 //! Ring a member into this call, mail a visitor, or send the ordinary meeting link to Chat.
-use super::Room;
+use super::{
+    Room,
+    info::{copy_link, meeting_link},
+};
 use crate::{
     meeting::{External, after::name_of},
     page::parts::trouble,
@@ -14,13 +17,13 @@ use ows_api::rtc::{CallInvite, CallInviteInput};
 use ows_client::new_id;
 use ows_ui::{
     Calls, Loaded, Named, Sides, Words, Workspace,
-    parts::{Waits, button, column, quiet, row, toast, toast_problem, waiting},
+    parts::{Waits, button, column, glyph, quiet, row, toast, toast_problem, waiting},
     pick::{People, choice_button},
-    pieces,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Way {
+    Choose,
     Call,
     Email,
     Chat,
@@ -50,7 +53,7 @@ impl Invite {
             room,
             member,
             outside: None,
-            way: Way::Call,
+            way: Way::Choose,
             conversations: Loaded::Waiting,
             chosen: None,
             retry: None,
@@ -150,11 +153,7 @@ impl Invite {
             return;
         };
         let workspace = Workspace::of(cx);
-        let link = if meeting.link.contains("://") {
-            meeting.link.clone()
-        } else {
-            format!("{}/{}", workspace.api.address(), meeting.link)
-        };
+        let link = meeting_link(&meeting.link, cx);
         if self
             .retry
             .as_ref()
@@ -230,27 +229,55 @@ impl Invite {
 
 impl Render for Invite {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let ways = [
-            (Way::Call, "invite-call", "meet.invite.call"),
-            (Way::Email, "invite-email", "meet.invite.email"),
-            (Way::Chat, "invite-chat", "meet.invite.chat"),
-        ];
-        let buttons = ways
-            .into_iter()
-            .filter(|(way, _, _)| match way {
-                Way::Call => true,
-                Way::Email => self.outside.is_some(),
-                Way::Chat => Workspace::of(cx).has("chat"),
-            })
-            .map(|(way, id, label)| {
-                pieces::tab(id, cx.text(label), way == self.way, cx)
-                    .flex_1()
-                    .justify_center()
-                    .on_click(cx.listener(move |this, _, _, cx| this.select(way, cx)))
-                    .named(id)
+        if self.way == Way::Choose {
+            let ways = [
+                (Way::Call, "invite-call", "call", "meet.invite.call", true),
+                (
+                    Way::Chat,
+                    "invite-chat",
+                    "comment",
+                    "meet.invite.chat",
+                    Workspace::of(cx).has("chat"),
+                ),
+                (
+                    Way::Email,
+                    "invite-email",
+                    "mail",
+                    "meet.invite.email",
+                    self.outside.is_some(),
+                ),
+            ];
+            let buttons = ways
+                .into_iter()
+                .filter(|(_, _, _, _, available)| *available)
+                .map(|(way, id, icon, label, _)| {
+                    button(id)
+                        .ghost()
+                        .w_full()
+                        .justify_start()
+                        .icon(glyph(icon).size(px(18.)))
+                        .label(cx.text(label))
+                        .on_click(cx.listener(move |this, _, _, cx| this.select(way, cx)))
+                        .named(id)
+                });
+            let link = self.room.read(cx).meeting.ready().map(|meeting| {
+                copy_link(meeting_link(&meeting.link, cx), cx)
+                    .ghost()
+                    .w_full()
+                    .justify_start()
             });
-        let tabs = pieces::tabs(cx).px_0().gap(px(8.)).children(buttons);
+            return column().gap(px(4.)).children(buttons).children(link);
+        }
+        let back = button("invite-back")
+            .ghost()
+            .justify_start()
+            .icon(glyph("chevron_left").size(px(18.)))
+            .label(cx.text("meet.recordingFile.back"))
+            .waits(self.busy, cx)
+            .on_click(cx.listener(|this, _, _, cx| this.select(Way::Choose, cx)))
+            .named("invite-back");
         let body = match self.way {
+            Way::Choose => unreachable!(),
             Way::Call => column().gap(px(8.)).child(self.member.clone()).child(
                 row().relative().justify_to_end().child(
                     button("ring")
@@ -266,6 +293,6 @@ impl Render for Invite {
             Way::Email => column().children(self.outside.clone()),
             Way::Chat => self.chat(cx),
         };
-        column().gap(px(12.)).child(tabs).child(body)
+        column().gap(px(12.)).child(back).child(body)
     }
 }

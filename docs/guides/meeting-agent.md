@@ -26,9 +26,9 @@ The same rule applies to a goal addressed to the organization agent in a shared 
 
 ## Choose who hears the reply
 
-Open **Meeting Q&A** in the lower left. Type a question about the discussion, agenda or files, or choose a quick action. Replies are private by default. Switch panels and return to read the answer. You can also search privately with your microphone off.
+Open **Assistant** in the lower left. Type a question about the discussion, agenda or files, or choose a quick action. Replies are private by default. Switch panels and return to read the answer. You can also search privately with your microphone off.
 
-For a spoken reply, the host must first invite the agent in the lobby or in **Host controls** and allow it to hear the meeting. Check the listening notice, unmute and say its name followed by your question. Everyone hears the answer. The host can stop listening in **Host controls**. Taking notes is optional.
+For a spoken reply, the host must first invite the agent in the lobby or in **People › Host controls** and allow it to hear the meeting. Check the listening notice, unmute and say its name followed by your question. Everyone hears the answer. The host can stop listening in **Host controls**. Taking notes is optional.
 
 ## Give your agent a private task in a Chat call
 

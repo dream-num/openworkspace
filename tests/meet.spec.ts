@@ -249,7 +249,7 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
     await expect(media.locator(":scope > .mc-group + .mc-group")).toHaveCount(1);
     await expect(media.getByRole("button", { name: /Search privately|listen to my microphone/ })).toHaveCount(0);
     await expect(top.getByRole("button", { name: /^Private agent tools/ })).toHaveCount(0);
-    const assistant = bar.getByRole("button", { name: "Meeting Q&A" });
+    const assistant = bar.getByRole("button", { name: "Assistant", exact: true });
     await assistant.click();
     await expect(host.getByTestId("assistant-ask-form")).toBeVisible();
     await expect(host.getByRole("button", { name: /Search privately with/ })).toBeVisible();
@@ -258,9 +258,14 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
     await assistant.click();
     const languages = media.getByRole("button", { name: "Captions and translation" });
     const options = host.getByTestId("caption-translation-popover");
+    await expect(languages).toHaveText("Captions and translation");
+    await expect(
+      bar.getByRole("button", { name: /Host controls|Activities|Backgrounds and effects|Agenda|Sources/ }),
+    ).toHaveCount(0);
     await languages.hover();
     await expect(options).toBeVisible();
     await options.hover();
+    await info.attach("languages", { body: await host.screenshot(), contentType: "image/png" });
     await expect(options.getByRole("button", { name: "Turn on captions" })).toBeVisible();
     await expect(options.getByRole("switch", { name: "Spoken interpretation" })).toBeVisible();
     await host.mouse.move(10, 10);
@@ -272,15 +277,10 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
     await expect(options).toBeHidden();
     await expect(languages).toBeFocused();
     const hints = [
-      ["Backgrounds and effects", "Backgrounds and effects"],
-      ["Meeting Q&A", "Meeting Q&A"],
-      ["Agenda", "Agenda"],
-      ["Sources", "Sources and open questions"],
+      ["Assistant", "Assistant"],
       ["Meeting details", "Meeting details"],
       ["People", "People"],
       ["In-call messages", "In-call messages"],
-      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"],
-      ["Host controls", "Host controls"],
       ["AI meeting notes", "AI meeting notes"],
     ] as const;
     const tip = host.getByRole("tooltip");
@@ -295,9 +295,9 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
       await host.mouse.move(10, 10);
       await expect(tip).toBeHidden();
     }
-    await bar.getByRole("button", { name: "Agenda", exact: true }).focus();
+    await assistant.focus();
     await host.keyboard.press("Tab");
-    await expect(tip).toHaveText("Sources and open questions");
+    await expect(tip).toHaveText("AI meeting notes");
     await host.keyboard.press("Escape");
     await expect(tip).toBeHidden();
     await host.getByRole("button", { name: "People", exact: true }).click();
@@ -307,7 +307,9 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
     const invite = people.getByTestId("external-invite-form");
     await expect(invite).toBeHidden();
     await add.click();
-    await people.getByRole("tab", { name: "Email", exact: true }).click();
+    await expect(people.getByRole("button", { name: "Host controls" })).toBeVisible();
+    await info.attach("invite-methods", { body: await host.screenshot(), contentType: "image/png" });
+    await people.getByRole("button", { name: "Invite by email", exact: true }).click();
     await expect(invite).toBeVisible();
     await info.attach("invite-email", { body: await host.screenshot(), contentType: "image/png" });
     expect(await invite.evaluate((form) => form.scrollWidth - form.clientWidth)).toBeLessThanOrEqual(1);
@@ -356,16 +358,9 @@ test("RAT-33: an audio call groups avatars with microphones and keeps the contro
       expect(result.offset).toBeLessThan(1);
       expect(result.overflow).toBeLessThanOrEqual(1);
       if (width >= 1024) expect((await bar.boundingBox())!.height).toBe(80);
-      if (width === 900) {
-        const controls = await host.locator(".mc-controls").boundingBox();
-        for (const label of ["Sources", "Activities"]) {
-          await bar.getByRole("button", { name: label, exact: true }).hover();
-          await expect(tip).toBeVisible();
-          expect((await tip.boundingBox())!.y).toBeGreaterThanOrEqual(controls!.y + controls!.height);
-          await host.mouse.move(10, 10);
-          await expect(tip).toBeHidden();
-        }
-      }
+      await expect(languages).toBeInViewport();
+      await expect(top.getByRole("button", { name: "People", exact: true })).toBeInViewport();
+      if (width === 390) await info.attach("phone-bar", { body: await host.screenshot(), contentType: "image/png" });
     }
     const present = media.getByRole("button", { name: "Share screen or present a file" });
     await present.click();
@@ -489,7 +484,10 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(member.getByTestId("tile")).toHaveCount(2);
     await call(host, "meet.message.post", { call: first.id, text: "First in-call message" });
-    await member.getByRole("button", { name: "In-call messages" }).click();
+    const messages = member.getByRole("button", { name: "In-call messages" });
+    await expect(messages).toHaveAccessibleDescription("1");
+    await messages.click();
+    await expect(messages).toHaveAccessibleDescription("");
     await expect(member.getByText("First in-call message", { exact: true })).toBeVisible();
     await member.getByRole("textbox", { name: "Send a message" }).fill("Second in-call message");
     await member.getByRole("button", { name: "Send", exact: true }).click();
@@ -600,8 +598,8 @@ test("the host can ring a member into this meeting and send its link to a conver
     await host.getByRole("button", { name: "Join now" }).click();
     await host.getByRole("button", { name: "People", exact: true }).click();
     await host.getByRole("button", { name: "Add people" }).click();
+    await host.getByRole("button", { name: "Call a member", exact: true }).click();
     const invite = host.locator(".mp-invite");
-    await expect(invite.getByRole("tab", { name: "Call", exact: true })).toHaveAttribute("aria-selected", "true");
     await invite.getByRole("combobox", { name: "Search members" }).fill("Ada");
     await host.getByRole("option").filter({ hasText: "Ada Lovelace" }).click();
     await info.attach("ring-member", { body: await host.screenshot(), contentType: "image/png" });
@@ -609,8 +607,10 @@ test("the host can ring a member into this meeting and send its link to a conver
     await member.getByRole("alertdialog").getByRole("button", { name: "Accept" }).click();
     await expect(host.getByTestId("tile")).toHaveCount(2);
     await expect(member.getByTestId("tile")).toHaveCount(2);
+    await member.getByRole("button", { name: "Meeting details", exact: true }).click();
     await expect(member.getByRole("button", { name: "Agenda", exact: true })).toBeVisible();
-    await invite.getByRole("tab", { name: "Chat", exact: true }).click();
+    await invite.getByRole("button", { name: "Back", exact: true }).click();
+    await host.getByRole("button", { name: "Send to chat", exact: true }).click();
     await invite.getByRole("combobox", { name: "Choose a conversation" }).selectOption(space.id);
     await invite.getByRole("button", { name: "Send meeting link" }).click();
     await expect(invite).toContainText("Meeting link sent.");

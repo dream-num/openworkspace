@@ -94,7 +94,7 @@ test("picture-in-picture opens from More options, acts on the call, and closing 
     // The automatic choice is the person's; Google Meet opens it in both cases until they say otherwise.
     expect(await automaticChoice(host)).toBe("always");
     // Playwright routing disables the image cache shared with the floating document.
-    await expect(host.getByRole("button", { name: "Meeting Q&A" })).toBeVisible();
+    await expect(host.getByRole("button", { name: "Assistant", exact: true })).toBeVisible();
     await expect(host.getByRole("button", { name: /^Private agent tools/ })).toHaveCount(0);
     await restore();
 

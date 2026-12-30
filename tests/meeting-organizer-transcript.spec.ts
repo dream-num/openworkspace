@@ -107,7 +107,7 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await expect(participant.getByRole("button", { name: "Leave call" })).toBeVisible();
     }
     const recordingPanel = (member: Page) =>
-      member.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true });
+      member.locator(".mc-bar-start").getByRole("button", { name: "AI meeting notes", exact: true });
     if (requested) {
       await recordingPanel(organizer).click();
       const before = organizer.getByRole("complementary", { name: "AI meeting notes" });

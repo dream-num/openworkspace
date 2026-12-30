@@ -332,6 +332,7 @@ function ScopedRoom({
     if (compact && (ended === "meet.ended.left" || ended === "meet.ended.ended")) dismiss();
   }, [ended, compact, dismiss]);
   const [joining, setJoining] = useState(false);
+  const [unread, setUnread] = useState(0);
   const [panel, setPanel] = useState<keyof typeof panelIcons>();
   const [presentDialog, setPresentDialog] = useState<boolean | string>(false);
   const showLecture = useCallback((title: string) => setPresentDialog((current) => current || title), []);
@@ -574,8 +575,10 @@ function ScopedRoom({
     [MEET_EVENTS.messagePosted],
     useCallback(
       (event: EventEnvelope) => {
-        if (activeCall && event.subject === activeCall && panel !== "chat" && event.actorid !== myUserId)
+        if (activeCall && event.subject === activeCall && panel !== "chat" && event.actorid !== myUserId) {
+          setUnread((count) => count + 1);
           playWorkspaceSound("call-chat");
+        }
       },
       [activeCall, panel, myUserId],
     ),
@@ -624,6 +627,7 @@ function ScopedRoom({
   const fileAppearance = useMemo(() => createFileAppearance(), [activeCall]);
   const participantCountId = useId();
   const unansweredId = useId();
+  const unreadId = useId();
   const unanswered = useUnanswered(inMeeting && joined?.admission.outcome === "admit" && !ended ? call : undefined);
   const captions = useCallCaptions(activeCall, setProblem);
   const reactions = useCallReactions(activeCall, setProblem);
@@ -1000,25 +1004,39 @@ function ScopedRoom({
   function panelButton(name: keyof typeof panelIcons) {
     const Icon = name === "recording" && meetingCapture ? Pencil : panelIcons[name];
     const label = panelTitle(name);
+    const caption =
+      name === "recording" && meetingCapture ? t("meet.bar.notes") : name === "chat" ? t("meet.bar.chat") : label;
+    let description: string | undefined;
+    if (name === "people") description = participantCountId;
+    if (name === "activities" && unanswered.length) description = unansweredId;
+    if (name === "chat" && unread) description = unreadId;
     const hint = name === "sources" || name === "activities" ? t(`meet.hint.${name}`) : label;
     return (
       <button
         type="button"
+        className={name === "info" ? "mc-title" : undefined}
         data-tooltip={hint}
         aria-label={label}
-        aria-describedby={
-          name === "people" ? participantCountId : name === "activities" && unanswered.length ? unansweredId : undefined
-        }
+        aria-describedby={description}
         aria-pressed={panel === name}
-        onClick={() => setPanel(panel === name ? undefined : name)}
+        onClick={() => {
+          if (name === "chat") setUnread(0);
+          setPanel(panel === name ? undefined : name);
+        }}
       >
-        <Icon size={name === "info" || name === "people" ? 20 : 24} filled={panel === name} />
-        {name === "people" && <span id={participantCountId}>{count}</span>}
-        {name === "activities" && unanswered.length > 0 && (
-          <span id={unansweredId} className="mc-count" data-testid="unanswered">
-            {unanswered.length}
+        {name === "info" && <span>{meeting?.title || meeting?.code || t("meet.call.title")}</span>}
+        <Icon
+          size={name === "assistant" || name === "recording" || name === "chat" ? 22 : 20}
+          filled={panel === name}
+        />
+        {name !== "people" && name !== "info" && <span className="mc-action-label">{caption}</span>}
+        {name === "chat" && unread > 0 && (
+          <span id={unreadId} className="mc-count">
+            {unread > 99 ? "99+" : unread}
           </span>
         )}
+        {name === "people" && <span id={participantCountId}>{count}</span>}
+        {name === "activities" && unanswered.length > 0 && <span id={unansweredId}>{unanswered.length}</span>}
       </button>
     );
   }
@@ -1441,7 +1459,6 @@ function ScopedRoom({
           </header>
         ) : (
           <div className="mc-top">
-            <span>{meeting?.title || meeting?.code || t("meet.call.title")}</span>
             {panelButton("info")}
             <Connection delay={snapshot.delay} notice={notice} />
             <div className="mc-time">
@@ -1694,6 +1711,21 @@ function ScopedRoom({
                   <X size={24} />
                 </button>
               </header>
+              {panel === "info" && (
+                <div className="mc-panel-links">
+                  {inMeeting && panelButton("agenda")}
+                  {panelButton("sources")}
+                </div>
+              )}
+              {panel === "people" && host && <div className="mc-panel-links">{panelButton("host")}</div>}
+              {panel === "assistant" && host && inMeeting && (
+                <div className="mc-panel-links">
+                  <button type="button" onClick={() => setPanel("host")}>
+                    <Settings size={20} />
+                    {t("meet.bar.manageAssistant")}
+                  </button>
+                </div>
+              )}
               <div key={panel} className="mc-panel-body">
                 {panel === "assistant" && meetingCapture && (
                   <AssistantPanel
@@ -1745,7 +1777,6 @@ function ScopedRoom({
                   />
                 )}
                 {panel === "info" && <Details meeting={meeting} call={snapshot.call} />}
-                {!delegation && moderation}
                 {panel === "host" && host && inMeeting && (
                   <HostingAgentControls
                     call={snapshot.call.id}
@@ -1756,7 +1787,7 @@ function ScopedRoom({
                     refresh={refreshAll}
                   />
                 )}
-                {delegation && moderation}
+                {moderation}
                 {panel === "host" && host && inMeeting && meeting && (
                   <AfterMeetingControls
                     meeting={meeting}
@@ -1812,10 +1843,8 @@ function ScopedRoom({
         ) : (
           <footer className="mc-bar">
             <div className="mc-bar-start">
-              {panelButton("effects")}
               {meetingCapture && panelButton("assistant")}
-              {inMeeting && panelButton("agenda")}
-              {panelButton("sources")}
+              {recording.status && panelButton("recording")}
             </div>
             <div className="mc-controls">
               {control("microphone")}
@@ -1842,27 +1871,40 @@ function ScopedRoom({
                 className="mc-present-menu"
                 entries={presentationActions}
               />
-              <ReactionsButton reactions={reactions} />
               <CaptionTranslationControl captions={captions} open={translationOpen} onOpenChange={setTranslationOpen} />
-              <button
-                type="button"
-                className="mc-button"
-                aria-label={self?.hand ? t("meet.control.lowerHand") : t("meet.control.raiseHand")}
-                aria-pressed={!!self?.hand}
-                onClick={() => {
-                  void callCapability("rtc.participant.hand", { call, raised: !self?.hand }).then(refresh, (error) =>
-                    setProblem(errorText(error)),
-                  );
-                }}
-              >
-                <Hand size={24} filled={Boolean(self?.hand)} />
-              </button>
+              <div className="mc-hand-group">
+                <button
+                  type="button"
+                  className="mc-button"
+                  aria-label={self?.hand ? t("meet.control.lowerHand") : t("meet.control.raiseHand")}
+                  aria-pressed={!!self?.hand}
+                  onClick={() => {
+                    void callCapability("rtc.participant.hand", { call, raised: !self?.hand }).then(refresh, (error) =>
+                      setProblem(errorText(error)),
+                    );
+                  }}
+                >
+                  <Hand size={24} filled={Boolean(self?.hand)} />
+                </button>
+                <ReactionsButton reactions={reactions} />
+              </div>
               <Popover
                 className="mc-more"
                 label={t("meet.float.more")}
-                icon={<EllipsisVertical size={24} />}
+                icon={
+                  <>
+                    <EllipsisVertical size={24} />
+                    {unanswered.length > 0 && (
+                      <span className="mc-count" data-testid="unanswered">
+                        {unanswered.length}
+                      </span>
+                    )}
+                  </>
+                }
                 align="center"
               >
+                {panelButton("activities")}
+                {phone && panelButton("effects")}
                 <button
                   type="button"
                   disabled={!canFloat() || Boolean(floating)}
@@ -1880,12 +1922,7 @@ function ScopedRoom({
               </Popover>
               <HangUp key={String(mayEnd)} mayEnd={mayEnd} leave={leave} />
             </div>
-            <nav className="mc-bar-end">
-              {panelButton("chat")}
-              {panelButton("activities")}
-              {host && panelButton("host")}
-              {recording.status && panelButton("recording")}
-            </nav>
+            <nav className="mc-bar-end">{panelButton("chat")}</nav>
           </footer>
         )}
         {settingsOpen && (

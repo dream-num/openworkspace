@@ -20,7 +20,7 @@ test("a host sees why a meeting cannot be recorded, and nobody is shown a record
     await expect(host.getByTestId("tile")).toHaveCount(1);
     await expect(host.locator(".mr-pill")).toHaveCount(0);
 
-    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    await host.locator(".mc-bar-start").getByRole("button", { name: "AI meeting notes", exact: true }).click();
     const panel = host.getByRole("complementary", { name: "AI meeting notes" });
     await expect(panel.getByRole("heading", { name: "Summary, transcript and replay" })).toBeVisible();
     await expect(panel).toContainText("encrypted in transit, not end to end");

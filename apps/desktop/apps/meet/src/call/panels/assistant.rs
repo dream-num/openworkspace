@@ -110,19 +110,25 @@ impl Assistant {
     fn asks(&self, cx: &mut Context<Self>) -> Div {
         let empty = self.field.read(cx).value().trim().is_empty();
         let tells = self.may_tell(cx);
-        let why = (!tells).then(|| cx.text("meet.assistant.publicNeedsAgent"));
         let this = cx.entity();
-        let who = who_reads(
-            self.everyone && tells,
-            why.clone(),
-            move |everyone, _, cx| {
-                this.update(cx, |this, cx| {
-                    this.everyone = everyone;
-                    cx.notify();
-                });
-            },
-            cx,
-        );
+        let who = if tells {
+            who_reads(
+                self.everyone,
+                None,
+                move |everyone, _, cx| {
+                    this.update(cx, |this, cx| {
+                        this.everyone = everyone;
+                        cx.notify();
+                    });
+                },
+                cx,
+            )
+        } else {
+            row()
+                .gap(px(6.))
+                .child(symbol("lock").size(px(14.)))
+                .child(quiet(cx.text("meet.sources.scopePrivate"), cx))
+        };
         let sends = icon_button(
             "ask-assistant",
             "arrow_upward",
@@ -141,7 +147,6 @@ impl Assistant {
             .gap(px(10.))
             .border_t_1()
             .border_color(cx.paint().soft_line())
-            .children(why.map(|why| quiet(why, cx)))
             .child(who)
             .child(
                 row()

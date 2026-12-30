@@ -461,6 +461,7 @@ export function CaptionTranslationControl({
         }}
       >
         <Translate size={24} filled={active} />
+        <span>{buttonLabel}</span>
       </button>
       {visible && (
         <div

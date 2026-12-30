@@ -152,7 +152,7 @@ A meeting's host appoints their own Workspace Agent to host it ([the agent as a 
 
 ### Asking during a meeting
 
-The bottom bar opens Meeting Q&A for text questions, quick actions and private search. The Web and Desktop clients keep written replies for this call when switching panels. Meeting links and direct rings into a meeting use the same controls. Neither client mounts the personal microphone listener in a meeting. The hosting agent can hear the room only after appointment and explicit room listening. Everyone sees its listening notice.
+The bottom bar opens Assistant for text questions, quick actions and private search. The Web and Desktop clients keep written replies for this call when switching panels. Meeting links and direct rings into a meeting use the same controls. Neither client mounts the personal microphone listener in a meeting. The hosting agent can hear the room only after appointment and explicit room listening. Everyone sees its listening notice.
 
 ### Private requests in Chat calls
 
