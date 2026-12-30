@@ -107,6 +107,7 @@ export interface ProcessOpsStore {
   updateClaim(proposal: LearningProposalRecord, previousTime?: number): Promise<boolean>;
   pendingClaims(limit: number, after?: { workspace: string; id: string }): Promise<LearningProposalRecord[]>;
   purgePendingFlows(workspace: string, userId: string, before: number): Promise<void>;
+  purgePendingSkills(workspace: string, userId: string, before: number, ids: string[]): Promise<void>;
 
   // Regional duty acknowledgments (673)
   listConsentAcks(workspace: string): Promise<LearningConsentAckRecord[]>;
@@ -355,6 +356,21 @@ export function memoryProcessOps(): ProcessOpsRepository {
         .sort((a, b) => (a.workspace === b.workspace ? (a.id < b.id ? -1 : 1) : a.workspace < b.workspace ? -1 : 1))
         .slice(0, limit)
         .map(clone);
+    },
+    async purgePendingSkills(workspace, userId, before, ids) {
+      for (const id of ids) {
+        const p = proposals.get(k(workspace, id));
+        if (
+          p?.targetScope === "personal" &&
+          p.targetUserId === userId &&
+          p.kind === "skill" &&
+          p.status === "proposed" &&
+          !p.decidedBy &&
+          p.createdAt < before &&
+          p.draftPayload.discovered === true
+        )
+          proposals.delete(k(workspace, id));
+      }
     },
     async purgePendingFlows(workspace, userId, before) {
       for (const [id, p] of proposals) {

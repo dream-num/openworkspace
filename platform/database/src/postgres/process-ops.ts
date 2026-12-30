@@ -413,6 +413,15 @@ export function postgresProcessOps(database: PostgresDatabase): ProcessOpsReposi
           [after?.workspace ?? "", after?.id ?? "", limit],
         )
       ).rows.map(learningProposalFromRow),
+    purgePendingSkills: async (on, workspace, userId, before, ids) => {
+      await on.query(
+        `DELETE FROM models_learning_proposals
+         WHERE workspace_id = $1 AND target_user_id = $2 AND target_scope = 'personal'
+           AND kind = 'skill' AND status = 'proposed' AND decided_by IS NULL AND created_at < $3
+           AND id = ANY($4::text[]) AND draft_payload_json::jsonb->'discovered' = 'true'::jsonb`,
+        [workspace, userId, before, ids],
+      );
+    },
     purgePendingFlows: async (on, workspace, userId, before) => {
       await on.query(
         `DELETE FROM models_learning_proposals

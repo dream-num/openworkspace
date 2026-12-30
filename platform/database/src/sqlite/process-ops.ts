@@ -143,6 +143,10 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
   const pendingClaims = sql(`SELECT * FROM models_learning_proposals WHERE status = 'proposed'
     AND decided_by IS NOT NULL AND decided_at IS NOT NULL AND (workspace_id,id) > (?,?)
     ORDER BY workspace_id, id LIMIT ?`);
+  const purgePendingSkills = sql(`DELETE FROM models_learning_proposals
+    WHERE workspace_id = ? AND target_user_id = ? AND target_scope = 'personal'
+      AND kind = 'skill' AND status = 'proposed' AND decided_by IS NULL AND created_at < ?
+      AND id IN (SELECT value FROM json_each(?)) AND json_type(draft_payload_json, '$.discovered') = 'true'`);
   const purgePendingFlows = sql(`DELETE FROM models_learning_proposals
     WHERE workspace_id = ? AND target_user_id = ? AND target_scope = 'personal'
       AND kind = 'flow' AND status = 'proposed' AND decided_by IS NULL AND created_at < ?`);
@@ -418,6 +422,9 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       (pendingClaims.all(after?.workspace ?? "", after?.id ?? "", limit) as LearningProposalRow[]).map(
         learningProposalFromRow,
       ),
+    purgePendingSkills: (workspace, userId, before, ids) => {
+      purgePendingSkills.run(workspace, userId, before, JSON.stringify(ids));
+    },
     purgePendingFlows: (workspace, userId, before) => {
       purgePendingFlows.run(workspace, userId, before);
     },
