@@ -97,6 +97,8 @@ The tools share 16px content gutters. Below 540px, reply counts move under the t
 
 The 2560px-wide Google Chat reference shows approximately 848px of centered messages and composer content, even with the task panel open. The workspace caps the column at 896px including 24px gutters on each side. The header still spans the conversation. The management dialog is at most 900 × 660px. Its pages cover the avatar, settings, agent, apps and integrations, and chat history as applicable.
 
+In Open Workspace, long headings wrap and the management navigation scrolls to the current page. In Space settings, the fields scroll between the heading and the actions. At 360px of window height or less, the whole page scrolls together. Member actions move below the person's name when they need more room. Automatic forwarding wraps the source and member list, and the composer adjusts to the width of the conversation even when the draft is empty. The [Chat layout checks](../../tests/chat-sections.spec.ts) cover short windows and 320px phone layouts, including notification options, personal settings and search dates (GLB-046).
+
 The Add to project action waits for project identity and requires an active collector role. Start an approval from the project.
 
 Board lists conversation pins (CHAT-014). A pinned message with a link or file also appears in Pinned resources. Pinned files come from the message as resolved for the reader, even after it leaves the recent files page. Suggestions come from the reader's visible files and link search results. Adding a new link or Drive file shares a message before pinning it. If the pin fails, retry targets that message. Drive access follows the existing confirmation flow (CHAT-041). Pinning the conversation in the drawer is a separate personal preference.
@@ -112,6 +114,8 @@ A thread, the thread list, Members, Shared files, Board, Tasks and the panels th
 ## Files from Drive (OD3)
 
 The title and cover of a file in Chat open a new tab. The file keeps its return link to the original message or thread. **Summarize this file** opens the assistant and sends the selected attachment immediately. The prompt and link appear while the server starts the turn. These interaction changes keep the existing card dimensions (CHAT-043, CHAT-134).
+
+The Open Workspace file access button can wrap below the owner. Its menu opens outside the scrolling timeline, flips above the button when needed and scrolls within the available height. The [file card check](../../tests/chat-file-cards.spec.ts) exercises the last action above the composer at 320 × 640 in Japanese, French and Arabic and checks that Escape returns focus to the button (CHAT-136, GLB-044, GLB-046).
 
 The Add (+) menu groups Upload from device, Add from Drive and Add a video meeting card. The two file actions appear only in this menu at every width. The meeting card links to Meet and can be removed before sending. The separate camera button records a video message.
 
@@ -285,6 +289,8 @@ In the Open Workspace Chinese fixture at 1440 × 900, Create a space stayed 560 
 **Not compared.** Google Chat's and Slack's conversation with oneself (Slack's "you" row and its "Send to yourself"), Google Chat's "Find people, spaces and apps" and Slack's "Share message" picker were not opened or measured for BR1: the machine it was built on had no access to the products. A later reading should measure the share pickers' row heights and section headings and Slack's own-conversation header, and record them here.
 
 ### Forwarding a single message
+
+When recipient suggestions open in Find or Forward message, the Cancel button stays beside the title. Automatic forwarding opens with the rules visible and shows suggestions when a manager focuses the destination field. The [narrow space test](../../tests/chat-sections.spec.ts) clicks Cancel with the suggestion list open at 320px.
 
 The desktop message toolbar puts Forward in More options. The popup follows the measured Google Chat More menu above (183px minimum width, 16px corners, 8px vertical padding and 32px rows). The recipient field uses the workspace's shared picker. Before sending, the sender reviews the rendered text and the access of each attachment for each destination. A delivered native copy includes the original conversation, author and local time. Its source link is visible to readers who can still open the original.
 

@@ -301,6 +301,8 @@ export function ConversationRules({
   const reviewKey = JSON.stringify([room.id, selection?.operation, message, example, sendBoth]);
   const shown = review?.key === reviewKey ? review.value.destinations[0] : undefined;
   const running = useRef(false);
+  // Focusing the picker immediately would cover the rules before the manager can read them.
+  const closeButton = useRef<HTMLButtonElement>(null);
   const manager = room.role === "manager";
   const pairedTarget = selection?.person.target?.pairedWritesOnly;
   const incomingOnly = selection?.person.target?.can.post === false || Boolean(pairedTarget && !sendBoth);
@@ -418,7 +420,7 @@ export function ConversationRules({
         </button>
       )}
       {open && (
-        <Dialog title={t("chat.rules.title")} className="ch-forward-rules" onClose={onClose}>
+        <Dialog title={t("chat.rules.title")} className="ch-forward-rules" onClose={onClose} focus={closeButton}>
           <p>
             {t("chat.rules.sourceMembers", {
               source: room.name,
@@ -528,7 +530,7 @@ export function ConversationRules({
             </p>
           )}
           <div className="dialog-actions">
-            <button type="button" className="text-button" onClick={onClose}>
+            <button ref={closeButton} type="button" className="text-button" onClick={onClose}>
               {t("chat.close")}
             </button>
           </div>

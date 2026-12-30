@@ -8,6 +8,7 @@ import {
   PAGE,
   prepareAccounts,
   remove,
+  setAccountLanguage,
   signInAs,
   visit,
   workIn,
@@ -1064,6 +1065,144 @@ test("Chat Home and Mentions explain the empty views in Simplified Chinese", asy
     await ada.unroute(mentions);
     await ada.unroute(appNotices);
     await call(ada, "localization.preferences.reset", { expectedVersions: { uiLocale: (await locale()).version } });
+  }
+});
+
+async function expectFitsWidth(surface: Locator) {
+  await expect(surface).toBeVisible();
+  await expect.poll(() => surface.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+}
+
+test("Chat settings keep translated headings and controls readable in short and narrow windows", async () => {
+  test.setTimeout(90_000);
+  const [hedy, ada] = accounts;
+  const size = ada.viewportSize()!;
+  // A regular member sees both the join approval option and the reasons for disabled controls.
+  const space = await call<Conversation>(hedy, "chat.conversation.create", {
+    kind: "space",
+    name: "Planning",
+    people: [ids.ada],
+    discoverable: true,
+  });
+  try {
+    for (const [locale, manage, title, settings] of [
+      ["zh-CN", "管理", "聊天室设置", "聊天设置"],
+      ["es-ES", "Gestionar conversación", "Configuración del espacio", "Ajustes del chat"],
+      ["de-DE", "Unterhaltung verwalten", "Bereichseinstellungen", "Chat-Einstellungen"],
+      ["ar-SA", "إدارة المحادثة", "إعدادات المساحة", "إعدادات المحادثة"],
+    ]) {
+      await setAccountLanguage(ada, locale);
+      await ada.setViewportSize({ width: 1148, height: 764 });
+      await visit(ada, `#/chat/c/${space.id}`);
+      const row = ada.locator(".ch-nav-row").filter({ has: ada.locator(`a[href="#/chat/c/${space.id}"]`) });
+      await row.click({ button: "right" });
+      await row.locator("details:has(.ch-notify) summary").click();
+      await expectFitsWidth(row.locator(".ch-notify"));
+      await ada.keyboard.press("Escape");
+      await ada.setViewportSize({ width: 712, height: 460 });
+      const menu = ada.locator(".ch-conversation-menu");
+      await menu.locator(".popover-trigger").click();
+      await expectFitsWidth(menu.locator(".popover-items"));
+      await menu.getByRole("button", { name: manage, exact: true }).click();
+      const dialog = ada.getByRole("dialog", { name: title });
+      const heading = dialog.getByRole("heading", { name: title });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      expect(await heading.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      await expectFitsWidth(dialog.locator(".ch-manage-nav"));
+      if (locale === "zh-CN")
+        await test.info().attach("space-settings", { contentType: "image/png", body: await dialog.screenshot() });
+      await ada.setViewportSize({ width: 320, height: 550 });
+      await expect(dialog.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+      const pane = dialog.locator(".ch-manage-page");
+      await expectFitsWidth(pane);
+      const save = pane.locator('button[type="submit"]');
+      await expect(save).toBeInViewport({ ratio: 1 });
+      await pane.getByRole("checkbox").last().scrollIntoViewIfNeeded();
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(save).toBeInViewport({ ratio: 1 });
+      // In landscape, the entire panel scrolls. Both ends must still be reachable.
+      await ada.setViewportSize({ width: 568, height: 320 });
+      await save.scrollIntoViewIfNeeded();
+      await expect(save).toBeInViewport({ ratio: 1 });
+      await heading.scrollIntoViewIfNeeded();
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await ada.keyboard.press("Escape");
+      await ada.setViewportSize({ width: 320, height: 550 });
+      await expectFitsWidth(ada.locator(".ch-conversation-title .ch-history-state"));
+      await ada.getByRole("button", { name: settings, exact: true }).click();
+      await expectFitsWidth(ada.locator(".ch-settings-body"));
+      await ada.keyboard.press("Escape");
+    }
+  } finally {
+    await ada.setViewportSize(size);
+    await setAccountLanguage(ada, "en-US");
+    await call(hedy, "chat.conversation.delete", { conversation: space.id });
+  }
+});
+
+test("a narrow space keeps member actions, forwarding rules and the resized composer readable", async () => {
+  const [, ada] = accounts;
+  const size = ada.viewportSize()!;
+  const space = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: "European Distribution Centre · Weekly launch review",
+    people: [ids.grace, ids.hedy],
+  });
+  try {
+    const message = await call<{ id: string }>(ada, "chat.message.send", {
+      conversation: space.id,
+      text: "Release notes",
+    });
+    await setAccountLanguage(ada, "de-DE");
+    await ada.setViewportSize({ width: 1148, height: 764 });
+    await visit(ada, `#/chat/c/${space.id}`);
+    const draft = ada.getByRole("textbox", { name: "Nachricht", exact: true });
+    await expect(draft).toBeVisible();
+    const initialHeight = await draft.evaluate((el) => el.clientHeight);
+    await ada.setViewportSize({ width: 320, height: 550 });
+    await expect.poll(() => draft.evaluate((el) => el.clientHeight)).toBeGreaterThan(initialHeight);
+    await expect.poll(() => draft.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+
+    const entry = ada.locator(`[data-message="${message.id}"]`);
+    await entry.locator("[data-message-content]").hover();
+    await entry.locator(".ch-more-trigger").click();
+    await entry.getByRole("menuitem", { name: "Nachricht weiterleiten" }).click();
+    const forward = ada.getByRole("dialog", { name: "Nachricht weiterleiten" });
+    await expect(forward.getByRole("option").first()).toBeVisible();
+    await forward.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(forward).toBeHidden();
+
+    await ada.getByRole("button", { name: "Mitglieder ansehen" }).click();
+    await ada.getByRole("button", { name: "Mitglieder verwalten" }).click();
+    const members = ada.getByRole("dialog", { name: /Mitglieder/ });
+    const grace = members.getByRole("listitem").filter({ hasText: "Grace Hopper" });
+    await expectFitsWidth(grace.locator(".ch-member-person"));
+    await expectFitsWidth(members.locator(".ch-members"));
+    await grace.getByRole("button", { name: "Eigentümerschaft übertragen" }).click();
+    await expectFitsWidth(members);
+    await members.getByRole("button", { name: "Abbrechen" }).click();
+    await members.getByRole("button", { name: "Fertig" }).click();
+    await ada.locator(".ch-side").getByRole("button", { name: "Schließen" }).click();
+
+    const menu = ada.locator(".ch-conversation-menu");
+    await menu.locator(".popover-trigger").click();
+    await menu.getByRole("button", { name: "Unterhaltung verwalten" }).click();
+    await ada.getByRole("button", { name: "Automatische Weiterleitung" }).click();
+    const rules = ada.getByRole("dialog", { name: "Automatische Weiterleitung" });
+    await expectFitsWidth(rules);
+    await expectFitsWidth(rules.getByRole("heading", { name: "Automatische Weiterleitung" }));
+    await expect(rules.getByRole("combobox")).toHaveAttribute("aria-expanded", "false");
+    await rules.getByRole("button", { name: "Schließen" }).click();
+
+    await visit(ada, "#/chat/search");
+    const dates = ada.locator(".ch-search-form .ow-local-date");
+    await expect(dates).toHaveCount(2);
+    // Browsers with native date labels hide the localized overlay.
+    for (const label of await dates.locator("> span:visible").all()) await expectFitsWidth(label);
+  } finally {
+    await ada.setViewportSize(size);
+    await setAccountLanguage(ada, "en-US");
+    await call(ada, "chat.conversation.delete", { conversation: space.id });
   }
 });
 

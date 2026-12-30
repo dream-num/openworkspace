@@ -1,7 +1,7 @@
 import type { ConversationView } from "@open-workspace/chat-contracts";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 
 /*
  * LK3 Playwright E2E tests (CHAT-130, CHAT-134 to CHAT-138):
@@ -35,6 +35,49 @@ test.describe("Chat file cards and link previews (LK3; CHAT-130, CHAT-134 to CHA
 
   test.afterAll(async () => {
     await closeAccounts(accounts ?? []);
+  });
+
+  test("the last file's access menu stays above the composer and fits long translations", async () => {
+    test.setTimeout(90_000);
+    const [, ada] = accounts;
+    const size = ada.viewportSize()!;
+    const { id: conversation } = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: "File review",
+      people: [ids.grace],
+    });
+    const file = await make(ada, "doc", "Review");
+    try {
+      await call(ada, "chat.file.grant", { conversation, files: [file], to: "conversation", role: "viewer" });
+      await call(ada, "chat.message.send", { conversation, files: [file], text: "Review" });
+      await ada.setViewportSize({ width: 320, height: 640 });
+      for (const locale of ["ja-JP", "fr-FR", "ar-SA"]) {
+        await setAccountLanguage(ada, locale);
+        await visit(ada, `#/chat/c/${conversation}`);
+        await expect(ada.locator("html")).toHaveAttribute("lang", locale);
+        const card = ada.getByTestId("resource-card");
+        const chip = card.getByTestId("card-access-chip");
+        await expect(chip).toBeVisible();
+        expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        await chip.click();
+        const menu = ada.locator(".ch-access-menu");
+        await expect(menu).toBeInViewport({ ratio: 1 });
+        await expect(menu.getByRole("menuitemradio", { checked: true })).toHaveCount(1);
+        // Visibility alone does not catch a composer painting over the last action.
+        const settings = menu.getByRole("menuitem").last();
+        await settings.click({ trial: true });
+        if (locale === "ja-JP")
+          await test.info().attach("file-access", { contentType: "image/png", body: await menu.screenshot() });
+        await ada.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(chip).toBeFocused();
+      }
+    } finally {
+      await ada.setViewportSize(size);
+      await setAccountLanguage(ada, "en-US");
+      await call(ada, "chat.conversation.delete", { conversation });
+      await remove(ada, file);
+    }
   });
 
   test("pasted Docs link card renders owner/activity/access chip/copy-link toast, restricted card isolates unauthorized readers, and conversation list previews adapt per reader", async () => {

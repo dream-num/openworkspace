@@ -78,7 +78,12 @@ export function ForwardDialog({ message, onClose }: { message: ChatMessage; onCl
     }
   }
   return (
-    <Dialog title={t("chat.forward.action")} onClose={onClose} className="ch-forward">
+    <Dialog
+      title={t("chat.forward.action")}
+      onClose={onClose}
+      className="ch-forward"
+      closeAction={review ? undefined : { label: t("chat.cancel"), disabled: busy }}
+    >
       {review ? (
         review.shown.destinations.map((dest, index) => (
           <section key={JSON.stringify(dest.recipient)} aria-label={dest.name}>
@@ -189,9 +194,11 @@ export function ForwardDialog({ message, onClose }: { message: ChatMessage; onCl
             {t("chat.forward.edit")}
           </button>
         )}
-        <button type="button" className="text-button" disabled={busy} onClick={onClose}>
-          {t(receipt ? "chat.done" : "chat.cancel")}
-        </button>
+        {review && (
+          <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+            {t(receipt ? "chat.done" : "chat.cancel")}
+          </button>
+        )}
         {!receipt && (
           <button
             type="button"
