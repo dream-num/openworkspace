@@ -6,6 +6,7 @@ import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, useOfferedApp } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import type { CallSnapshot } from "@open-workspace/core/call";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -92,30 +93,22 @@ export function Invite({
   }
   return (
     <div className="mp-invite">
-      <fieldset className="ms-scope" aria-label={t("meet.people.add")}>
-        {(["call", "email", "chat"] as const).map(
-          (channel) =>
-            (channel !== "chat" || chat) && (
-              <button
-                key={channel}
-                type="button"
-                className={mode === channel ? "active" : ""}
-                disabled={busy}
-                aria-pressed={mode === channel}
-                onClick={() => {
-                  if (channel === mode) return;
-                  setMode(channel);
-                  setRooms(undefined);
-                  setProblem("");
-                  setSent(false);
-                  setConversation("");
-                }}
-              >
-                {t(`meet.invite.${channel}`)}
-              </button>
-            ),
-        )}
-      </fieldset>
+      <Tabs
+        aria-label={t("meet.people.add")}
+        className="mp-ways"
+        value={mode}
+        items={(["call", "email", "chat"] as const)
+          .filter((value) => value !== "chat" || chat)
+          .map((value) => ({ value, label: t(`meet.invite.${value}`), disabled: busy }))}
+        onValueChange={(channel) => {
+          if (channel === mode || (channel !== "call" && channel !== "email" && channel !== "chat")) return;
+          setMode(channel);
+          setRooms(undefined);
+          setProblem("");
+          setSent(false);
+          setConversation("");
+        }}
+      />
       {mode === "email" ? (
         children
       ) : (

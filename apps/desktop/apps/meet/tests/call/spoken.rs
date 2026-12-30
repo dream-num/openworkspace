@@ -89,7 +89,7 @@ fn private(look: &str, language: Language) {
     tour.click("join");
     tour.wait(&format!("seen {}", grace.participant));
     tour.click("more");
-    tour.wait("more layout");
+    tour.wait("more window");
     assert!(!tour.sees("more private-agent"));
     tour.keys("escape");
     panel(&mut tour, "assistant");

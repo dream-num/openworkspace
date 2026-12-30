@@ -27,7 +27,7 @@ use ows_ui::{
     Named, Paints, Sides, Words,
     parts::{
         button, column, confirm, glyph, icon_button, input, menu_danger, menu_item, quiet, row,
-        symbol,
+        symbol, tonal,
     },
     people,
     who::{self, Card},
@@ -308,9 +308,19 @@ impl People {
 
     fn inviting(&self, cx: &mut Context<Self>) -> Option<Div> {
         self.room.read(cx).meeting.ready()?;
-        let opens = button("add-people")
+        let opens = tonal(button("add-people"), cx)
+            .w_full()
+            .rounded_full()
             .icon(glyph("person_add").size(px(18.)))
             .label(cx.text("meet.people.add"))
+            .child(
+                symbol(if self.invites {
+                    "keyboard_arrow_up"
+                } else {
+                    "keyboard_arrow_down"
+                })
+                .size(px(18.)),
+            )
             .on_click(cx.listener(|this, _, window, cx| {
                 this.invites = !this.invites;
                 if this.invites && this.invite.is_none() {
@@ -324,7 +334,7 @@ impl People {
             column()
                 .px(px(16.))
                 .gap(px(8.))
-                .child(row().child(div().relative().child(opens)))
+                .child(div().relative().child(opens))
                 .children(form),
         )
     }
@@ -505,6 +515,9 @@ impl Render for People {
                         .px(px(16.))
                         .child(
                             input(&self.search, cx)
+                                .rounded(px(18.))
+                                .bg(cx.paint().surface_container)
+                                .border_color(cx.paint().surface_container)
                                 .prefix(symbol("search").size(px(18.)))
                                 .cleanable(true),
                         )

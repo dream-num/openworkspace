@@ -201,7 +201,7 @@ test("external guest invitation flow honors organization trusted domains and gue
     await page.getByRole("button", { name: "People", exact: true }).click();
     const add = page.getByRole("button", { name: "Add people" });
     await add.click();
-    await page.getByRole("button", { name: "Email", exact: true }).click();
+    await page.getByRole("tab", { name: "Email", exact: true }).click();
     const form = page.getByTestId("external-invite-form");
     await expect(form).toBeVisible();
 
@@ -220,7 +220,7 @@ test("external guest invitation flow honors organization trusted domains and gue
     await page.getByTestId("host-allow-guests").uncheck();
     await page.getByRole("button", { name: "People", exact: true }).click();
     await add.click();
-    await page.getByRole("button", { name: "Email", exact: true }).click();
+    await page.getByRole("tab", { name: "Email", exact: true }).click();
     await form.locator("#mp-external-email").fill("other@partner.example");
     await form.getByRole("button", { name: "Invite" }).click();
     await expect(page.getByRole("alert")).toContainText(/guest/i);

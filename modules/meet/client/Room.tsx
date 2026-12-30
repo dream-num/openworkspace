@@ -1394,6 +1394,41 @@ function ScopedRoom({
           <div className="mc-top">
             <span>{meeting?.title || meeting?.code || t("meet.call.title")}</span>
             {panelButton("info")}
+            <Popover
+              className="mc-layout-menu"
+              label={t("meet.layout.title")}
+              title={t("meet.layout.title")}
+              icon={
+                <>
+                  <LayoutGrid size={18} />
+                  <span>{t("meet.layout.title")}</span>
+                  <ChevronDown size={16} />
+                </>
+              }
+              align="end"
+            >
+              <fieldset className="mc-layouts ow-group" aria-label={t("meet.layout.title")}>
+                {(Object.keys(layoutIcons) as (keyof typeof layoutIcons)[]).map((mode) => {
+                  const Icon = layoutIcons[mode];
+                  const selected = layout === mode && (!pinned || followsSpeaker);
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (mode === "auto" || mode === "grid") setPinned(undefined);
+                        setLayout(mode);
+                      }}
+                    >
+                      <Icon size={20} className={mode === "filmstrip" ? "mc-bottom-strip" : undefined} />
+                      {t(`meet.layout.${mode}`)}
+                      {selected && <Check size={18} />}
+                    </button>
+                  );
+                })}
+              </fieldset>
+            </Popover>
             {panelButton("people")}
             {agentSlot}
           </div>
@@ -1778,28 +1813,6 @@ function ScopedRoom({
                   <PictureInPicture size={20} />
                   {t("meet.float.open")}
                 </button>
-                <fieldset className="mc-layouts ow-group" aria-label={t("meet.layout.title")}>
-                  <span>{t("meet.layout.title")}</span>
-                  {(Object.keys(layoutIcons) as (keyof typeof layoutIcons)[]).map((mode) => {
-                    const Icon = layoutIcons[mode];
-                    const selected = layout === mode && (!pinned || followsSpeaker);
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => {
-                          if (mode === "auto" || mode === "grid") setPinned(undefined);
-                          setLayout(mode);
-                        }}
-                      >
-                        <Icon size={20} className={mode === "filmstrip" ? "mc-bottom-strip" : undefined} />
-                        {t(`meet.layout.${mode}`)}
-                        {selected && <Check size={18} />}
-                      </button>
-                    );
-                  })}
-                </fieldset>
                 {soundButton}
                 <button type="button" onClick={() => setSettingsOpen(true)}>
                   <Settings size={20} />
@@ -2948,18 +2961,27 @@ function People({
           </ul>
         </section>
       )}
-      {host && meeting && <GuestLinkControls key={meeting.id} meeting={meeting} />}
+      <label className="mp-search">
+        <Search size={20} />
+        <input
+          type="search"
+          value={search}
+          aria-label={t("meet.people.search")}
+          placeholder={t("meet.people.search")}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </label>
       {host && meeting ? (
         <>
           <button type="button" className="mp-add" aria-expanded={adding} onClick={() => setAdding(!adding)}>
             <UserPlus size={20} />
             {t("meet.people.add")}
+            {adding ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
           {adding && (
             <Invite meeting={meeting} snapshot={snapshot} refresh={onFloorChanged}>
               <form className="mp-external-invite" onSubmit={inviteExternal} data-testid="external-invite-form">
                 <label className="mp-external-label" htmlFor="mp-external-email">
-                  <UserPlus size={18} />
                   {t("meet.people.inviteExternal")}
                 </label>
                 <div className="mp-external-row">
@@ -3017,6 +3039,7 @@ function People({
           <p id="mp-invite-reason">{t("meet.people.inviteUnavailable")}</p>
         </>
       ) : null}
+      {host && meeting && <GuestLinkControls key={meeting.id} meeting={meeting} compact />}
       {problem && (
         <p className="mp-problem" role="alert">
           {problem}
@@ -3054,16 +3077,6 @@ function People({
         </section>
       )}
       <section className="mp-roster">
-        <label className="mp-search">
-          <Search size={20} />
-          <input
-            type="search"
-            value={search}
-            aria-label={t("meet.people.search")}
-            placeholder={t("meet.people.search")}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
         <h3>
           {t("meet.people.inCall")} · {shown.length}
         </h3>

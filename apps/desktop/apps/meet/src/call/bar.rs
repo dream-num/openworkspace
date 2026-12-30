@@ -2,7 +2,7 @@
 
 use super::{
     CallView, Room, bring_back, devices, effects,
-    look::{CHOICE, CONTROL, Tone, dark, icon_of, round},
+    look::{CHOICE, CONTROL, Tone, dark, filled, icon_of, round},
     open_apart,
     panels::Panel,
     present::{self, Presented},
@@ -22,7 +22,7 @@ use ows_calls::{
 };
 use ows_ui::{
     Named, Sides, Words,
-    parts::{Ask, button, column, menu_choice, menu_item, menu_line, quiet, row, symbol},
+    parts::{Ask, button, column, glyph, menu_choice, menu_item, menu_line, quiet, row, symbol},
     voice::cues::{Channel, Cues},
 };
 
@@ -326,6 +326,105 @@ impl CallView {
             .named("emojis")
     }
 
+    fn layouts(&self, width: f32, cx: &mut Context<Self>) -> Div {
+        let stage = self.stage.clone();
+        let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
+            let selected = stage.read(cx).selected_layout();
+            let layouts = [
+                ("layout-auto", "meet.layout.auto", Layout::Auto),
+                ("layout-grid", "meet.layout.grid", Layout::Grid),
+                ("layout-speaker", "meet.layout.speaker", Layout::Speaker),
+                (
+                    "layout-filmstrip",
+                    "meet.layout.filmstrip",
+                    Layout::Filmstrip,
+                ),
+                (
+                    "layout-spotlight",
+                    "meet.layout.spotlight",
+                    Layout::Spotlight,
+                ),
+            ];
+            layouts.into_iter().fold(menu, |menu, (id, text, layout)| {
+                let item = menu_choice(id, cx.text(text), selected == Some(layout));
+                let stage = stage.clone();
+                menu.item(item.on_click(move |_, _, cx| {
+                    stage.update(cx, |stage, cx| stage.arrange(layout, cx));
+                }))
+            })
+        };
+        let paint = dark(cx);
+        let title = cx.text("meet.layout.title");
+        let trigger = if width < 600. {
+            round("layout", "grid_view", title, Tone::Plain, (36., 36.), cx)
+        } else {
+            filled(
+                button("layout"),
+                paint.surface_container_high,
+                paint.on_surface,
+                cx,
+            )
+            .rounded_full()
+            .icon(glyph("grid_view").size(px(18.)))
+            .label(title)
+            .child(symbol("keyboard_arrow_down").size(px(16.)))
+        };
+        div()
+            .relative()
+            .child(trigger.dropdown_menu_with_anchor(Anchor::TopRight, menu))
+            .named("layout")
+    }
+
+    /// The title and details on one side and the view and roster on the other.
+    pub(super) fn top(&self, width: f32, cx: &mut Context<Self>) -> Div {
+        let room = self.room.read(cx);
+        let title = room.title(cx);
+        let meeting = room.is_meeting();
+        let waiting = room.waiting().count();
+        let people = match waiting {
+            0 => super::tiles::count(room.people().count(), room.complete),
+            _ => format!("+{waiting}"),
+        };
+        let open = self.panels.as_ref().and_then(|panels| panels.open());
+        let panel_button = |panel: Panel, cx: &mut Context<Self>| {
+            let (id, icon, text) = panel.named(meeting);
+            let tone = if open == Some(panel) {
+                Tone::On
+            } else {
+                Tone::Bare
+            };
+            self.command_button(id, icon, cx.text(text), tone, cx)
+                .named(id)
+        };
+        row()
+            .flex_none()
+            .h(px(48.))
+            .px(px(16.))
+            .gap(px(8.))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(ows_ui::cut::cut(title)),
+            )
+            .when(self.panels.is_some(), |bar| {
+                bar.child(div().relative().child(panel_button(Panel::Info, cx)))
+            })
+            .child(div().flex_1())
+            .child(self.layouts(width, cx))
+            .when(self.panels.is_some(), |bar| {
+                bar.child(
+                    div().relative().child(
+                        panel_button(Panel::People, cx)
+                            .w_auto()
+                            .px(px(12.))
+                            .child(people),
+                    ),
+                )
+            })
+    }
+
     /// The controls that have no place on a narrow bar.
     fn more(&self, width: f32, cx: &mut Context<Self>) -> Div {
         let (view, room) = (cx.entity(), self.room.clone());
@@ -340,7 +439,6 @@ impl CallView {
         let private = self
             .own_agent(cx)
             .map(|_| cx.text("meet.agent.privateTools"));
-        let stage = self.stage.clone();
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             let act = |id: &'static str, view: Entity<Self>| {
                 move |_: &_, window: &mut Window, cx: &mut App| {
@@ -355,35 +453,6 @@ impl CallView {
                 }
                 None => menu,
             };
-            let menu = menu.item(PopupMenuItem::label(cx.text("meet.layout.title")));
-            let selected = stage.read(cx).selected_layout();
-            let layouts = [
-                ("layout-auto", "meet.layout.auto", Layout::Auto),
-                ("layout-grid", "meet.layout.grid", Layout::Grid),
-                ("layout", "meet.layout.speaker", Layout::Speaker),
-                (
-                    "layout-filmstrip",
-                    "meet.layout.filmstrip",
-                    Layout::Filmstrip,
-                ),
-                (
-                    "layout-spotlight",
-                    "meet.layout.spotlight",
-                    Layout::Spotlight,
-                ),
-            ];
-            let menu = layouts.into_iter().fold(menu, |menu, (id, text, layout)| {
-                let item = menu_choice(
-                    format!("more {id}"),
-                    cx.text(text),
-                    selected == Some(layout),
-                );
-                let stage = stage.clone();
-                menu.item(item.on_click(move |_, _, cx| {
-                    stage.update(cx, |stage, cx| stage.arrange(layout, cx));
-                }))
-            });
-            let menu = menu.separator();
             let sounds = (!apart).then(|| sounds(cx));
             let now = room.read(cx);
             let mut items = vec![];
@@ -480,7 +549,11 @@ impl CallView {
     fn offered(&self, helping: bool, cx: &App) -> Vec<Panel> {
         let panels = self.panels.as_ref().map(|panels| panels.offered(cx));
         let panels = panels.into_iter().flatten();
-        panels.filter(|panel| panel.helps() == helping).collect()
+        panels
+            .filter(|panel| {
+                !matches!(panel, Panel::Info | Panel::People) && panel.helps() == helping
+            })
+            .collect()
     }
 
     /// The buttons for the panels at one end of the bar: those that help with the meeting, or those of its people.
@@ -491,11 +564,6 @@ impl CallView {
         let paint = dark(cx);
         let room = self.room.read(cx);
         let meeting = room.is_meeting();
-        let waiting = room.waiting().count();
-        let people = match waiting {
-            0 => super::tiles::count(room.people().count(), room.complete),
-            _ => format!("+{waiting}"),
-        };
         let unread = panels.chat.read(cx).unread();
         let unread = (unread > 0).then(|| unread.min(99).to_string());
         let unanswered = panels.unanswered.read(cx).count();
@@ -512,7 +580,6 @@ impl CallView {
                 icon.to_owned()
             };
             let mark = match panel {
-                Panel::People => Some(people.clone()),
                 Panel::Chat => unread.clone(),
                 Panel::Activities => unanswered.clone(),
                 _ => None,
@@ -555,7 +622,6 @@ impl CallView {
         let translates = room.translation.is_some();
         let (captions_busy, reactions) = (room.captions_busy, room.reactions_on);
         let presents = self.presents(cx);
-        let title = room.title(cx);
         let paint = dark(cx);
         let on = |on| if on { Tone::On } else { Tone::Bare };
         let shares = shares || presents;
@@ -702,20 +768,9 @@ impl CallView {
         if width < MIDDLE {
             return bar.justify_center().px(px(8.)).child(middle);
         }
-        let name = (width >= WIDE + 160.).then(|| {
-            div()
-                .truncate()
-                .font_weight(ows_ui::MEDIUM)
-                .child(ows_ui::cut::cut(title))
-        });
-        bar.child(
-            side()
-                .gap(px(8.))
-                .child(self.panels(true, width, cx))
-                .children(name),
-        )
-        .child(middle)
-        .child(side().justify_to_end().child(self.panels(false, width, cx)))
+        bar.child(side().child(self.panels(true, width, cx)))
+            .child(middle)
+            .child(side().justify_to_end().child(self.panels(false, width, cx)))
     }
 }
 

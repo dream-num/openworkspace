@@ -4,8 +4,8 @@ use crate::{
     meeting::{External, after::name_of},
     page::parts::trouble,
 };
-use gpui::{AppContext, Context, Div, Entity, Render, Window, div, prelude::*, px};
-use gpui_component::{Disableable, Selectable, button::ButtonVariants};
+use gpui::{AppContext, Context, Div, Entity, Render, Window, prelude::*, px};
+use gpui_component::button::ButtonVariants;
 use ows_api::chat::{
     ConversationList, ConversationListInput, MessageSend, MessageSendInput,
     conversation_list::Conversation,
@@ -13,9 +13,10 @@ use ows_api::chat::{
 use ows_api::rtc::{CallInvite, CallInviteInput};
 use ows_client::new_id;
 use ows_ui::{
-    Calls, Loaded, Named, Words, Workspace,
-    parts::{Worded, button, column, quiet, row, small_button, toast, toast_problem, waiting},
+    Calls, Loaded, Named, Sides, Words, Workspace,
+    parts::{Waits, button, column, quiet, row, toast, toast_problem, waiting},
     pick::{People, choice_button},
+    pieces,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -206,11 +207,13 @@ impl Invite {
             },
         );
         column().gap(px(8.)).child(destination).child(
-            div().relative().child(
+            row().relative().justify_to_end().child(
                 button("send-link")
                     .primary()
+                    .rounded_full()
+                    .loading(self.busy)
                     .label(cx.text("meet.invite.sendLink"))
-                    .disabled(self.busy || self.chosen.is_none())
+                    .waits(self.busy || self.chosen.is_none(), cx)
                     .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
                     .named("send-link"),
             ),
@@ -233,23 +236,22 @@ impl Render for Invite {
                 Way::Chat => Workspace::of(cx).has("chat"),
             })
             .map(|(way, id, label)| {
-                div().relative().child(
-                    small_button(id)
-                        .worded(cx.text(label))
-                        .selected(way == self.way)
-                        .disabled(self.busy)
-                        .on_click(cx.listener(move |this, _, _, cx| this.select(way, cx)))
-                        .named(id),
-                )
+                pieces::tab(id, cx.text(label), way == self.way, cx)
+                    .flex_1()
+                    .justify_center()
+                    .on_click(cx.listener(move |this, _, _, cx| this.select(way, cx)))
+                    .named(id)
             });
-        let tabs = row().flex_wrap().gap(px(6.)).children(buttons);
+        let tabs = pieces::tabs(cx).px_0().gap(px(8.)).children(buttons);
         let body = match self.way {
             Way::Call => column().gap(px(8.)).child(self.member.clone()).child(
-                div().relative().child(
+                row().relative().justify_to_end().child(
                     button("ring")
                         .primary()
+                        .rounded_full()
+                        .loading(self.busy)
                         .label(cx.text("meet.invite.ring"))
-                        .disabled(self.busy || self.member.read(cx).chosen().is_empty())
+                        .waits(self.busy || self.member.read(cx).chosen().is_empty(), cx)
                         .on_click(cx.listener(|this, _, window, cx| this.ring(window, cx)))
                         .named("ring"),
                 ),
@@ -257,6 +259,6 @@ impl Render for Invite {
             Way::Email => column().children(self.outside.clone()),
             Way::Chat => self.chat(cx),
         };
-        column().gap(px(8.)).child(tabs).child(body)
+        column().gap(px(12.)).child(tabs).child(body)
     }
 }

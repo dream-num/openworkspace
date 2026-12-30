@@ -10,13 +10,14 @@ use gpui_component::{
     Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::meet::{AssistantAsk, AssistantAskInput, assistant_ask::Reply};
 use ows_ui::{
     Calls, Named, Paints, Route, Sides, When, Words, Workspace,
     markdown::markdown,
     open,
-    parts::{Waits, button, card, column, glyph, input, quiet, row},
+    parts::{Waits, bare, button, card, column, glyph, icon_button, input, quiet, row, symbol},
 };
 
 /// What it does at one press. The answers are the person's alone.
@@ -122,17 +123,26 @@ impl Assistant {
             },
             cx,
         );
-        let sends = button("ask-assistant")
-            .primary()
-            .label(cx.text("meet.sources.askSend"))
-            .loading(self.asked == Some("ask"))
-            .waits(empty || self.asked.is_some(), cx)
-            .on_click(cx.listener(|this, _, window, cx| this.ask("ask", window, cx)))
-            .named("ask-assistant");
+        let sends = icon_button(
+            "ask-assistant",
+            "arrow_upward",
+            cx.text("meet.sources.askSend"),
+        )
+        .primary()
+        .size(px(36.))
+        .rounded_full()
+        .loading(self.asked == Some("ask"))
+        .waits(empty || self.asked.is_some(), cx)
+        .on_click(cx.listener(|this, _, window, cx| this.ask("ask", window, cx)))
+        .named("ask-assistant");
         column()
-            .gap(px(8.))
-            .child(who)
+            .flex_none()
+            .p(px(16.))
+            .gap(px(10.))
+            .border_t_1()
+            .border_color(cx.paint().soft_line())
             .children(why.map(|why| quiet(why, cx)))
+            .child(who)
             .child(
                 row()
                     .gap(px(8.))
@@ -141,7 +151,11 @@ impl Assistant {
                             .relative()
                             .flex_1()
                             .min_w_0()
-                            .child(input(&self.field, cx))
+                            .child(
+                                input(&self.field, cx)
+                                    .rounded(px(18.))
+                                    .border_color(cx.paint().soft_line()),
+                            )
                             .named("the-question"),
                     )
                     .child(div().relative().flex_none().child(sends)),
@@ -193,9 +207,19 @@ impl Render for Assistant {
         let quick = QUICK.map(|(mode, icon)| {
             div().relative().child(
                 button(mode)
+                    .ghost()
+                    .w_full()
+                    .h(px(44.))
                     .rounded(px(12.))
+                    .justify_start()
                     .icon(glyph(icon).size(px(16.)))
                     .label(cx.text(&format!("meet.assistant.mode.{mode}")))
+                    .child(div().flex_1())
+                    .child(
+                        symbol("chevron_right")
+                            .size(px(16.))
+                            .text_color(cx.paint().on_surface_variant),
+                    )
                     .loading(self.asked == Some(mode))
                     .disabled(self.asked.is_some())
                     .on_click(cx.listener(move |this, _, window, cx| this.ask(mode, window, cx)))
@@ -211,7 +235,8 @@ impl Render for Assistant {
             .yourself()
             .is_some_and(|own| own.role != "guest");
         let search = (member && Workspace::of(cx).has("copilot")).then(|| {
-            button("private-search")
+            bare(button("private-search"), cx)
+                .rounded_full()
                 .icon(glyph("search").size(px(18.)))
                 .label(cx.text("meet.assistant.search"))
                 .on_click(|_, window, cx| open(Route::of(["copilot", "search"]), window, cx))
@@ -219,24 +244,46 @@ impl Render for Assistant {
         });
         let hearing = hosting
             .delegation()
-            .filter(|_| hosting.listens() && !hosting.is_held())
-            .map(|given| {
-                quiet(
-                    cx.text_with(
-                        "meet.agent.roomActive",
-                        &[("name", (&given.agent.name).into())],
-                    ),
-                    cx,
-                )
-            });
-        column()
-            .gap(px(16.))
-            .child(hearing.unwrap_or_else(|| quiet(cx.text("meet.assistant.intro"), cx)))
-            .child(self.asks(cx))
-            .child(row().flex_wrap().gap(px(8.)).children(quick))
-            .children(search)
+            .filter(|_| hosting.listens() && !hosting.is_held());
+        let (icon, intro) = match hearing {
+            Some(given) => (
+                "mic",
+                cx.text_with(
+                    "meet.agent.roomActive",
+                    &[("name", (&given.agent.name).into())],
+                ),
+            ),
+            None => ("info", cx.text("meet.assistant.intro")),
+        };
+        let paint = cx.paint();
+        let hint = row()
+            .items_start()
+            .gap(px(8.))
+            .p(px(12.))
+            .rounded(px(14.))
+            .bg(paint.surface_container)
+            .child(symbol(icon).size(px(18.)).text_color(paint.primary))
+            .child(quiet(intro, cx).flex_1().min_w_0());
+        let body = column()
+            .px(px(16.))
+            .pb(px(16.))
+            .gap(px(12.))
+            .child(hint)
             .children(problem.map(|problem| trouble(problem, cx)))
             .children(replies)
-            .text_color(cx.paint().on_surface)
+            .child(column().children(quick))
+            .children(search.map(|button| {
+                row()
+                    .relative()
+                    .border_t_1()
+                    .border_color(paint.soft_line())
+                    .pt(px(8.))
+                    .child(button)
+            }));
+        column()
+            .size_full()
+            .text_color(paint.on_surface)
+            .child(div().flex_1().min_h_0().overflow_y_scrollbar().child(body))
+            .child(self.asks(cx))
     }
 }

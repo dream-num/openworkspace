@@ -26,6 +26,9 @@ fn decides(look: &str, language: Language) {
     tour.click("join");
     tour.wait(&format!("seen {}", grace.participant));
 
+    panel(&mut tour, "assistant");
+    tour.wait("the-question");
+    tour.shot("assistant");
     panel(&mut tour, "people");
     tour.click("add-people");
     tour.click("invite-email");

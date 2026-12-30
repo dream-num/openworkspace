@@ -224,7 +224,7 @@ impl CallView {
         let escape = close.clone();
         Some(
             framed(icon, title, !over, close, cx)
-                .rounded(px(8.))
+                .rounded(px(20.))
                 .when(panel == Panel::Effects, |frame| {
                     frame.on_key_down(move |event, window, cx| {
                         if event.keystroke.key == "escape" {
@@ -261,6 +261,7 @@ impl CallView {
             .size_full()
             .bg(paint.page)
             .text_color(paint.on_surface)
+            .child(self.top(self.width, cx))
             .child(
                 row()
                     .relative()
