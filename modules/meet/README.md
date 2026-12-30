@@ -8,7 +8,7 @@ On the web and desktop, **Let the agent hear the room** starts checked when the 
 
 **People › Add people** lets a host or co-host ring a member, invite an external guest by email or share the meeting link in an available Chat conversation. Accepting a call opens the same meeting with its usual admission checks.
 
-Select any participant, including yourself, to pin the main picture for your own view. Select the same tile to unpin. **Layout** next to **People** at the top of the call offers automatic, gallery, speaker with sidebar, speaker with bottom strip and spotlight. A shared screen or file takes priority.
+In an audio call, avatars, names and microphone states sit together in the center. The top bar shows connection status on the left and elapsed meeting time on the right. Once a camera is on, select any participant, including yourself, to pin their picture for your own view. Select the same tile to unpin. **Layout** beside **People** offers automatic, gallery, side thumbnails, bottom thumbnails and spotlight. When someone shares a screen or presents a file, choose where to show the thumbnails or hide them with spotlight. Your video layout returns when the presentation ends.
 
 Open **Meeting Q&A** at the lower left to type questions and read replies without leaving the call. Answers start private. Changing panels keeps the conversation until you leave. Only an agent invited into the meeting can listen and reply to the room. [How to ask and read replies](../../docs/guides/meeting-agent.md).
 

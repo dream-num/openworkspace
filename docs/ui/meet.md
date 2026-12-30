@@ -119,9 +119,11 @@ Nothing here was measured anew. R3 takes the values recorded above, and was not 
 
 [Google Meet's dynamic layout](https://support.google.com/meet/answer/9292748?hl=en) accounts for window size, participant count and presentation state. Its desktop two-person default floats the self-view. The 234×132 self-view, 24px tile corners and 48px controls follow the desktop measurements above. The following thresholds are Open Workspace choices.
 
-In automatic layout with two people the self-view sits 16px from the lower trailing corner if at least 720×400 is available. With three, a stage at least 3:2 wide has three equal tiles across. A stage at most 3:4 stacks the tiles. In between, the last tile fills the second row. The stage measures the space left after panels and captions. Rows share the width with 8px gaps. Crowded rooms scroll within the grid. Presenting retains the separate strip and fits the shared screen without cropping.
+Without a live camera, shared screen or presented file, the stage centers a wrapping group of avatars on a transparent background. The microphone next to each name shows both muted and unmuted states. The layout control and pin actions appear only when there is visual content.
 
-On web and desktop, choosing a tile pins it locally, including one's own tile. Choose another to switch or the same tile to unpin. **Layout** next to **People** at the top of the call groups five views. Automatic keeps the two-person self-view. Gallery gives both people equal space. The speaker can fill the stage, sit beside a vertical strip or sit above a horizontal strip. These three views keep a pin and otherwise follow the speaker. Automatic and Gallery release the pin. Presentations always take priority.
+With video in automatic layout and two people the self-view sits 16px from the lower trailing corner if at least 720×400 is available. With three, a stage at least 3:2 wide has three equal tiles across. A stage at most 3:4 stacks the tiles. In between, the last tile fills the second row. The stage measures the space left after panels and captions. Rows share the width with 8px gaps. Crowded rooms scroll within the grid. Presenting retains the separate strip and fits the shared screen without cropping.
+
+On web and desktop, choosing a tile pins it locally, including one's own tile. Choose another to switch or the same tile to unpin. **Layout** next to **People** at the top of the call groups five views. Automatic keeps the two-person self-view. Gallery gives both people equal space. Side thumbnails, Bottom thumbnails and Spotlight keep a pin and otherwise follow the speaker. Automatic and Gallery release the pin. During a presentation only the three thumbnail and spotlight options apply. They arrange people around the shared content and leave the camera layout and pin intact for when the presentation ends.
 
 [Google Meet](https://support.google.com/meet/answer/9292748?hl=en) groups automatic, tiled, spotlight and sidebar layouts. [Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063672) also offers speaker and gallery choices. The bottom strip keeps more horizontal space for the main picture with a panel open. On a narrow stage the sidebar also moves below the main picture.
 
@@ -130,6 +132,8 @@ The media controls are centered between workspace tools and call panels. Panel b
 ### Call header and hang-up (RTC-012)
 
 In a solo Google Meet in Chrome at 1440×900 on 2026-12-15, Meeting details was at the upper left (29×29), People at the upper right (57×36 with a count of one). The dark People panel began at y=64 and was about 368px wide. Chat, meeting tools and host controls used 48px targets at the lower right. The 72×48 hang-up button left immediately.
+
+The top right shows elapsed time since the first admission, including for late joiners. The top left shows the connection next to meeting details. It uses the most recent roster request including server time, with three bars below 250 ms, two below 600 ms and one otherwise. Connecting, lost media or a missing sample dims all three. This estimate describes the call service connection and does not measure local radio strength.
 
 The workspace uses a 56px header with 36px buttons and an 8px gap before the stage. On phones the header is 48px with 44px targets. The People count excludes waiting participants. Above the stage limit the count shows a lower bound until a complete roster arrives. Agenda, Sources and Recording remain in the bottom bar. The microphone and camera groups sit together. Other primary controls use 24px Material Symbols. More options occupies 36×48 on desktop.
 
@@ -145,13 +149,13 @@ The 360px in-call panels have a 20px radius. Web uses the dark call palette. Nat
 
 ### Meeting Q&A and room listening
 
-The lower-left agent button opens Meeting Q&A. The upper right places **Layout** beside **People**. Narrow windows keep the grid icon and its accessible name. A private question, quick action or search needs no microphone. The question field and audience stay together at the bottom while replies and quick actions scroll above. Answers remain in this call when the panel closes. Choosing a public answer requires an active hosting agent. Host controls manage appointment and listening. The listening notice stays visible to everyone, including when no panel is open. Neither the main meeting window nor its floating view offers a second listener.
+The lower-left agent button opens Meeting Q&A. A private question, quick action or search needs no microphone. The question field and audience stay together at the bottom while replies and quick actions scroll above. Answers remain in this call when the panel closes. Choosing a public answer requires an active hosting agent. Host controls manage appointment and listening. The listening notice stays visible to everyone, including when no panel is open. Neither the main meeting window nor its floating view offers a second listener.
 
 Chat calls and huddles retain the employee’s own microphone menu (RTC-064, AGH-026). On the web the listener borrows published audio and opens a transcription turn only on speech. Silence leaves the model slot free.
 
 ### Captions (MA2)
 
-The band takes the Captions row recorded above. The desktop call has a single captions and translation button between reactions and Raise hand.
+The band takes the Captions row recorded above. The call has one captions and translation button between reactions and Raise hand. Its language symbol covers both functions.
 
 | Part | Open Workspace | From the values above |
 | --- | --- | --- |

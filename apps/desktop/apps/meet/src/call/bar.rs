@@ -23,7 +23,9 @@ use ows_calls::{
 use ows_ui::{
     Named, Sides, Words,
     parts::{Ask, button, column, glyph, menu_choice, menu_item, menu_line, quiet, row, symbol},
+    tip::Tip,
     voice::cues::{Channel, Cues},
+    when::length,
 };
 
 /// The emojis a call knows (`platform/core/src/call.ts`, `REACTION_EMOJIS`).
@@ -329,7 +331,8 @@ impl CallView {
     fn layouts(&self, width: f32, cx: &mut Context<Self>) -> Div {
         let stage = self.stage.clone();
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
-            let selected = stage.read(cx).selected_layout();
+            let presenting = stage.read(cx).presenting(stage.read(cx).room.read(cx));
+            let selected = stage.read(cx).selected_layout(presenting);
             let layouts = [
                 ("layout-auto", "meet.layout.auto", Layout::Auto),
                 ("layout-grid", "meet.layout.grid", Layout::Grid),
@@ -346,10 +349,13 @@ impl CallView {
                 ),
             ];
             layouts.into_iter().fold(menu, |menu, (id, text, layout)| {
+                if presenting && matches!(layout, Layout::Auto | Layout::Grid) {
+                    return menu;
+                }
                 let item = menu_choice(id, cx.text(text), selected == Some(layout));
                 let stage = stage.clone();
                 menu.item(item.on_click(move |_, _, cx| {
-                    stage.update(cx, |stage, cx| stage.arrange(layout, cx));
+                    stage.update(cx, |stage, cx| stage.arrange(layout, presenting, cx));
                 }))
             })
         };
@@ -386,6 +392,57 @@ impl CallView {
             _ => format!("+{waiting}"),
         };
         let open = self.panels.as_ref().and_then(|panels| panels.open());
+        let visual = self.stage.read(cx).visual(room);
+        let paint = dark(cx);
+        let (bars, detail) = match (room.notice(), room.delay) {
+            (Some(notice), _) => (0, cx.text(notice)),
+            (None, None) => (0, cx.text("meet.network.running")),
+            (None, Some(delay)) => {
+                let ms = delay.as_millis();
+                let bars = match ms {
+                    0..=249 => 3,
+                    250..=599 => 2,
+                    _ => 1,
+                };
+                (bars, SharedString::from(format!("{ms} ms")))
+            }
+        };
+        let label = SharedString::from(format!("{} · {detail}", cx.text("meet.network.title")));
+        let signal = row()
+            .id("connection")
+            .aria_label(label.clone())
+            .tip(label)
+            .items_end()
+            .flex_none()
+            .gap(px(2.))
+            .children((1..=3).map(|n| {
+                let color = if n > bars {
+                    paint.on_surface_variant.opacity(0.3)
+                } else if bars == 1 {
+                    paint.error
+                } else {
+                    paint.primary
+                };
+                div()
+                    .w(px(4.))
+                    .h(px((n * 5) as f32))
+                    .rounded(px(2.))
+                    .bg(color)
+            }));
+        let timer = room.elapsed.map(|seconds| {
+            let time = if seconds < 600 {
+                format!("0{}", length(seconds))
+            } else {
+                length(seconds)
+            };
+            div()
+                .id("elapsed")
+                .flex_none()
+                .text_color(paint.on_surface_variant)
+                .tip(cx.text("meet.present.elapsed"))
+                .child(time)
+                .named("elapsed")
+        });
         let panel_button = |panel: Panel, cx: &mut Context<Self>| {
             let (id, icon, text) = panel.named(meeting);
             let tone = if open == Some(panel) {
@@ -411,8 +468,10 @@ impl CallView {
             .when(self.panels.is_some(), |bar| {
                 bar.child(div().relative().child(panel_button(Panel::Info, cx)))
             })
+            .child(signal.named("connection"))
             .child(div().flex_1())
-            .child(self.layouts(width, cx))
+            .children(timer)
+            .when(visual, |bar| bar.child(self.layouts(width, cx)))
             .when(self.panels.is_some(), |bar| {
                 bar.child(
                     div().relative().child(
@@ -462,9 +521,9 @@ impl CallView {
                 }
                 if now.captions_why.is_none() {
                     items.push(if now.captions_on {
-                        ("captions", "closed_caption-fill", "meet.captions.turnOff")
+                        ("captions", "translate", "meet.captions.turnOff")
                     } else {
-                        ("captions", "closed_caption", "meet.captions.turnOn")
+                        ("captions", "translate", "meet.captions.turnOn")
                     });
                 }
                 if now.translation.is_some() {
@@ -718,7 +777,7 @@ impl CallView {
                             div().relative().child(
                                 self.command_button(
                                     "captions",
-                                    icon(captions, "closed_caption", "closed_caption-fill"),
+                                    "translate",
                                     caption,
                                     on(captions),
                                     cx,

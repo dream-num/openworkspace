@@ -174,7 +174,7 @@ test("a call without a media service says so and keeps the microphone, the camer
   }
 });
 
-test("RAT-33: a three-person call fills the available stage and keeps the controls centered", async ({
+test("RAT-33: an audio call groups avatars with microphones and keeps the controls centered", async ({
   browser,
 }, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -192,29 +192,10 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       await page.getByRole("button", { name: "Join now" }).click();
       await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
       await expect(tiles).toHaveCount(index + 1);
-      if (page === first) {
-        await expect(grid.locator("[data-self]")).toHaveCSS("width", "234px");
-        await expect(grid.locator("[data-self]")).toHaveCSS("height", "132px");
-        await grid.locator("[data-self] .mc-pin").click();
-        const main = host.locator(".mc-focused > .mc-tile");
-        await expect(main).toHaveAttribute("data-self");
-        await host.locator(".mc-strip .mc-pin").click();
-        await expect(main.locator(".mc-pin")).toHaveAccessibleName("Unpin Ada Lovelace");
-        await main.locator(".mc-pin").click();
-        await expect(grid).toBeVisible();
-        const layouts = host.getByRole("button", { name: "Layout", exact: true });
-        await layouts.click();
-        await host.getByText("Gallery", { exact: true }).click();
-        await host.keyboard.press("Escape");
-        await expect(grid).toHaveAttribute("data-layout", "grid");
-        const widths = await tiles.evaluateAll((items) => items.map((tile) => tile.getBoundingClientRect().width));
-        expect(widths[0]).toBeGreaterThan(500);
-        expect(widths[1]).toBeCloseTo(widths[0], 0);
-        await layouts.click();
-        await host.getByText("Automatic layout", { exact: true }).click();
-        await host.keyboard.press("Escape");
-        await expect(grid).toHaveAttribute("data-layout", "auto");
-      }
+      await expect(grid).toHaveAttribute("data-layout", "audio");
+      await expect(host.getByRole("button", { name: "Layout", exact: true })).toHaveCount(0);
+      await expect(tiles.getByRole("img", { name: "Microphone off" })).toHaveCount(index + 1);
+      await expect(host.getByRole("timer")).toHaveText(/^\d{2}:\d{2}$/);
     }
 
     async function layout() {
@@ -232,7 +213,14 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
               box.top >= area.top - 1 &&
               box.bottom <= area.bottom + 1,
           ),
-          coverage: boxes.reduce((sum, box) => sum + box.width * box.height, 0) / (area.width * area.height),
+          compact: boxes.every((box) => box.width <= 160 && box.height <= 160),
+          centered:
+            Math.abs(
+              Math.min(...boxes.map((box) => box.left)) +
+                Math.max(...boxes.map((box) => box.right)) -
+                area.left -
+                area.right,
+            ) < 2,
           offset: Math.abs(controls.left + controls.width / 2 - innerWidth / 2),
           overflow: bar.scrollWidth - bar.clientWidth,
         };
@@ -268,22 +256,6 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(host.getByRole("button", { name: /listen to my microphone/ })).toHaveCount(0);
     await info.attach("meeting-questions", { body: await host.screenshot(), contentType: "image/png" });
     await assistant.click();
-    const choose = async (name: string) => {
-      await top.getByRole("button", { name: "Layout", exact: true }).click();
-      await host.getByRole("button", { name, exact: true }).click();
-    };
-    await choose("Speaker with sidebar");
-    const strip = host.locator(".mc-focused .mc-strip");
-    await expect(strip).toHaveCSS("flex-direction", "column");
-    await expect(strip.getByTestId("tile")).toHaveCount(2);
-    await strip.locator("[data-self] .mc-pin").click();
-    await choose("Speaker with bottom strip");
-    await expect(strip).toHaveCSS("flex-direction", "row");
-    await choose("Spotlight");
-    await expect(strip).toHaveCount(0);
-    await expect(host.locator(".mc-focused > .mc-tile")).toHaveAttribute("data-self");
-    await choose("Automatic layout");
-    await expect(tiles).toHaveCount(3);
     const languages = media.getByRole("button", { name: "Captions and translation" });
     const options = host.getByTestId("caption-translation-popover");
     await languages.hover();
@@ -364,8 +336,8 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(people.getByRole("listitem")).toHaveCount(3);
     await expect(people.getByRole("menuitem")).toHaveCount(0);
     await info.attach("participants", { body: await people.screenshot(), contentType: "image/png" });
-    await expect.poll(async () => (await layout()).rows).toBe(2);
-    expect((await layout()).coverage).toBeGreaterThan(0.94);
+    await expect.poll(async () => (await layout()).rows).toBe(1);
+    expect((await layout()).centered).toBe(true);
     await host.getByRole("button", { name: "People", exact: true }).click();
 
     for (const [width, height] of [
@@ -379,7 +351,8 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       await host.setViewportSize({ width, height });
       await expect.poll(async () => (await layout()).inside).toBe(true);
       const result = await layout();
-      expect(result.coverage).toBeGreaterThan(0.94);
+      expect(result.compact).toBe(true);
+      expect(result.centered).toBe(true);
       expect(result.offset).toBeLessThan(1);
       expect(result.overflow).toBeLessThanOrEqual(1);
       if (width >= 1024) expect((await bar.boundingBox())!.height).toBe(80);
@@ -394,17 +367,6 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
         }
       }
     }
-    const layouts = top.getByRole("button", { name: "Layout", exact: true });
-    await layouts.focus();
-    await host.keyboard.press("Enter");
-    await expect(host.getByRole("button", { name: "Automatic layout" })).toHaveAttribute("aria-pressed", "true");
-    await expect(host.getByRole("button", { name: "Spotlight" })).toBeInViewport();
-    await info.attach("layout-compact", {
-      body: await host.screenshot({ animations: "disabled" }),
-      contentType: "image/png",
-    });
-    await host.keyboard.press("Escape");
-    await expect(layouts).toBeFocused();
     const present = media.getByRole("button", { name: "Share screen or present a file" });
     await present.click();
     const menu = host.getByRole("menu");

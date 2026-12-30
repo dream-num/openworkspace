@@ -44,7 +44,7 @@ use ows_ui::{Calls as _, Loaded, Words, enter::Pressed};
 use std::{
     collections::{BTreeSet, HashMap},
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 
 const TICK: Duration = Duration::from_millis(250);
@@ -114,6 +114,9 @@ pub struct Room {
     /// Whether the roster names everyone. The stage needs only some of a large meeting.
     pub complete: bool,
     pub media: Media,
+    /// Last successful roster round trip, including server time.
+    pub delay: Option<Duration>,
+    pub elapsed: Option<i64>,
     pub own: Own,
     /// This build of the client has nothing that carries sound and pictures.
     pub voiceless: bool,
@@ -203,6 +206,8 @@ impl Room {
             roster: None,
             complete: false,
             media: Media::default(),
+            delay: None,
+            elapsed: None,
             own: Own::default(),
             voiceless: false,
             speaking: BTreeSet::new(),
@@ -522,6 +527,8 @@ impl Room {
     fn start(&mut self, cx: &mut Context<Self>) {
         self.call = None;
         self.media = Media::default();
+        self.delay = None;
+        self.elapsed = None;
         let Some(joined) = &self.joined else { return };
         let (Some(grant), Some(endpoint)) = (joined.grant.clone(), joined.endpoint.clone()) else {
             return;
@@ -634,11 +641,13 @@ impl Room {
             stage: stage.then_some(true),
         };
         let asked = joined.call.id.clone();
+        let sent = Instant::now();
         cx.call::<CallGet>(input, move |room, answer, cx| {
             room.reading = false;
             // The person may have gone on to another call meanwhile.
             let here = room.joined.as_ref().map(|it| &it.call.id) == Some(&asked);
             if here {
+                room.delay = answer.is_ok().then(|| sent.elapsed());
                 room.took(answer, !stage, cx);
             } else {
                 room.again = true;
@@ -713,10 +722,20 @@ impl Room {
         if self.captions_on && due(self.synced_at, CAPTIONS) {
             self.sync_captions(cx);
         }
+        let elapsed = self
+            .roster
+            .as_ref()
+            .and_then(|roster| roster.call.started_at)
+            .map(|start| {
+                let now = SystemTime::UNIX_EPOCH.elapsed().unwrap_or_default();
+                (now.as_millis() as i64 - start).max(0) / 1000
+            });
+        let second = self.elapsed != elapsed;
+        self.elapsed = elapsed;
         let kept = self.reactions.len();
         self.reactions.retain(|it| now - it.sent < RISES);
         let quieter = self.captions.expire(self.began.elapsed());
-        if self.listen(now) || quieter || kept != self.reactions.len() {
+        if self.listen(now) || second || quieter || kept != self.reactions.len() {
             cx.notify();
         }
     }
@@ -733,6 +752,8 @@ impl Room {
         self.call = None;
         self._told = None;
         self.media = Media::default();
+        self.delay = None;
+        self.elapsed = None;
         self.own = Own::default();
         self.captions.clear();
         self.captions_on = false;

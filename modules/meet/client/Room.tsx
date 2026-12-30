@@ -191,6 +191,47 @@ const panelIcons = {
   recording: ScreenRecord,
 };
 
+/** Count from the first admission, including for late arrivals and after a reconnect. */
+function MeetingTimer({ since }: { since?: number }) {
+  const t = useT();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (!since) return null;
+  const total = Math.max(0, Math.floor((now - since) / 1000));
+  const hours = Math.floor(total / 3600);
+  const clock = [Math.floor(total / 60) % 60, total % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  return (
+    <span role="timer" aria-label={t("meet.present.elapsed")} title={t("meet.present.elapsed")}>
+      {hours > 0 ? `${hours}:` : ""}
+      {clock}
+    </span>
+  );
+}
+
+/** The last roster round trip includes server time. Interrupted media takes precedence over that sample. */
+function Connection({ delay, notice }: { delay?: number; notice?: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const bars = notice || delay === undefined ? 0 : delay < 250 ? 3 : delay < 600 ? 2 : 1;
+  const detail = notice
+    ? t(notice)
+    : delay === undefined
+      ? t("meet.network.running")
+      : new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 0 }).format(delay);
+  const label = `${t("meet.network.title")} · ${detail}`;
+  return (
+    <span className="mc-signal" data-bars={bars} title={label}>
+      <span className="sr-only">{label}</span>
+      {[1, 2, 3].map((n) => (
+        <span key={n} aria-hidden="true" data-lit={n <= bars || undefined} />
+      ))}
+    </span>
+  );
+}
+
 function HangUp({ mayEnd, leave }: { mayEnd: boolean; leave(everyone?: boolean): Promise<void> }) {
   const t = useT();
   const title = useId();
@@ -283,7 +324,7 @@ function ScopedRoom({
   const meetingId = joined?.call.origin.type === MEETING_ORIGIN ? joined.call.origin.id : undefined;
   const inMeeting = kind === "meeting" || !!meetingId;
   const chat = useOfferedApp(inMeeting ? "chat" : undefined);
-  const [roster, setSnapshot] = useState<CallSnapshot & { stage: boolean }>();
+  const [roster, setSnapshot] = useState<CallSnapshot & { stage: boolean; delay?: number }>();
   const [problem, setProblem] = useState<string>();
   const [ended, setEnded] = useState<string>();
   const compact = placed && !!dismiss;
@@ -456,14 +497,16 @@ function ScopedRoom({
   const readRoster = useCallback(async () => {
     if (!call || ended || !valid.current) return;
     try {
+      const sent = performance.now();
       const next = await callCapability<CallSnapshot>("rtc.call.get", { call, ...(stage && { stage }) });
+      const delay = performance.now() - sent;
       if (!valid.current || requestedStage.current !== stage) return;
       const own = next.participants.find((person) => person.id === next.you.participant);
       if (next.call.state === "ended" || next.call.state === "failed") setEnded("meet.ended.ended");
       else if (own?.admission === "removed") setEnded("meet.ended.removed");
       else if (own?.admission === "denied") setEnded("meet.ended.denied");
       else if (admission === "wait" && own?.admission === "admitted") await enter(true);
-      setSnapshot({ ...next, stage });
+      setSnapshot({ ...next, stage, delay });
       setLiveListening(undefined);
       setLiveAgentStates({});
       setRevision(next.call.revision);
@@ -475,7 +518,10 @@ function ScopedRoom({
         setSnapshot(undefined);
         setJoined(undefined);
         setPanel(undefined);
-      } else setProblem(errorText(error));
+      } else {
+        setSnapshot((previous) => previous && { ...previous, delay: undefined });
+        setProblem(errorText(error));
+      }
     }
   }, [call, ended, admission, enter, stage]);
   // oxlint-disable-next-line react/refs -- The roster factory stores the read callback for later polling and never reads refs on creation.
@@ -620,6 +666,7 @@ function ScopedRoom({
   );
   const live = media.state?.phase === "live";
   const [layout, setLayout] = useState<keyof typeof layoutIcons>("auto");
+  const [presentationLayout, setPresentationLayout] = useState<keyof typeof layoutIcons>("speaker");
   const followsSpeaker = layout !== "auto" && layout !== "grid";
   const [pinned, setPinned] = useState<string>();
   const [speaker, setSpeaker] = useState<string>();
@@ -1227,19 +1274,22 @@ function ScopedRoom({
     state?.remote
       .filter((entry) => entry.producer.source === "camera" && entry.track && !entry.producer.paused)
       .map((entry) => entry.producer.participant) ?? [];
-  const focus = pinned ?? (followsSpeaker ? speaker : undefined);
+  const ownCamera = own.suspended.includes("camera") ? undefined : own.tracks.camera;
+  const hasPresentation = !!(presenting || screens.length);
+  const visual = hasPresentation || !!ownCamera || visibleCameras.length > 0;
+  const focus = visual ? (pinned ?? (followsSpeaker ? speaker : undefined)) : undefined;
   const onStage = stageTiles(people, snapshot.you.participant, focus ? [focus, ...visibleCameras] : visibleCameras);
   // Prefer a human participant until a remote speaker is known.
   const other = onStage.find((person) => person.id !== snapshot.you.participant && person.kind !== "agent");
   const mainTile =
-    onStage.length < 2
+    !visual || onStage.length < 2
       ? undefined
       : (onStage.find((person) => person.id === focus) ??
         (followsSpeaker ? (other ?? onStage.find((person) => person.id !== snapshot.you.participant)) : undefined));
   const tiles = onStage.map((person) => {
     const fixed = pinned === person.id;
     const label = t(fixed ? "meet.layout.unpin" : "meet.layout.pin", { name: person.user.name });
-    const pin = !presenting && !screens.length && onStage.length > 1 && (
+    const pin = visual && !hasPresentation && onStage.length > 1 && (
       <button
         type="button"
         className="mc-pin"
@@ -1259,13 +1309,10 @@ function ScopedRoom({
     const away = person.endpoints.length > 0 && person.endpoints.every((endpoint) => endpoint.state === "reconnecting");
     const camera = mine ? undefined : cameraOf(person.id);
     // A camera that is paused sends nothing: the person's picture stands for it, not its last frame.
-    const shown = mine
-      ? own.suspended.includes("camera")
-        ? undefined
-        : own.tracks.camera
-      : camera?.producer.paused
-        ? undefined
-        : camera?.track;
+    const shown = mine ? ownCamera : camera?.producer.paused ? undefined : camera?.track;
+    const openMic = mine
+      ? own.microphone === "on" && !own.suspended.includes("microphone")
+      : known && speaks(person.id);
     const picture = pin ? (
       <PersonAvatar user={person.user} size={phone ? 64 : 96} className="m-avatar" />
     ) : (
@@ -1292,7 +1339,7 @@ function ScopedRoom({
             track={shown}
             mirror={mine && own.facing !== "environment"}
             filter={selfFilter}
-            fallback={mine ? undefined : picture}
+            fallback={picture}
           />
         ) : (
           picture
@@ -1301,16 +1348,18 @@ function ScopedRoom({
         {camera?.problem === "unsupported_codec" && (
           <output className="mc-badge">{t("meet.call.trackUnsupported")}</output>
         )}
-        {known && !speaks(person.id) && (
-          <span className="mc-muted">
-            <MicOff size={16} filled aria-label={t("meet.call.micOff")} />
-          </span>
-        )}
         {away && <output className="mc-reconnecting">{t("meet.call.personReconnecting")}</output>}
         <span className="mc-name">
-          {person.user.name}
-          {person.role === "guest" && ` · ${t("meet.role.guest")}`}
-          {mine ? ` · ${t("meet.call.you")}` : person.role === "guest" ? ` · ${t("meet.role.guest")}` : ""}
+          <span>
+            {person.user.name}
+            {person.role === "guest" && ` · ${t("meet.role.guest")}`}
+            {mine && ` · ${t("meet.call.you")}`}
+          </span>
+          {openMic ? (
+            <Mic size={16} filled aria-label={t("meet.call.micOn")} />
+          ) : (
+            <MicOff size={16} filled aria-label={t("meet.call.micOff")} />
+          )}
         </span>
         {person.hand && (
           <span className="mc-hand" aria-label={t("meet.call.handRaised")}>
@@ -1394,41 +1443,51 @@ function ScopedRoom({
           <div className="mc-top">
             <span>{meeting?.title || meeting?.code || t("meet.call.title")}</span>
             {panelButton("info")}
-            <Popover
-              className="mc-layout-menu"
-              label={t("meet.layout.title")}
-              title={t("meet.layout.title")}
-              icon={
-                <>
-                  <LayoutGrid size={18} />
-                  <span>{t("meet.layout.title")}</span>
-                  <ChevronDown size={16} />
-                </>
-              }
-              align="end"
-            >
-              <fieldset className="mc-layouts ow-group" aria-label={t("meet.layout.title")}>
-                {(Object.keys(layoutIcons) as (keyof typeof layoutIcons)[]).map((mode) => {
-                  const Icon = layoutIcons[mode];
-                  const selected = layout === mode && (!pinned || followsSpeaker);
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => {
-                        if (mode === "auto" || mode === "grid") setPinned(undefined);
-                        setLayout(mode);
-                      }}
-                    >
-                      <Icon size={20} className={mode === "filmstrip" ? "mc-bottom-strip" : undefined} />
-                      {t(`meet.layout.${mode}`)}
-                      {selected && <Check size={18} />}
-                    </button>
-                  );
-                })}
-              </fieldset>
-            </Popover>
+            <Connection delay={snapshot.delay} notice={notice} />
+            <div className="mc-time">
+              <MeetingTimer since={snapshot.call.startedAt} />
+            </div>
+            {visual && (
+              <Popover
+                className="mc-layout-menu"
+                label={t("meet.layout.title")}
+                title={t("meet.layout.title")}
+                icon={
+                  <>
+                    <LayoutGrid size={18} />
+                    <span>{t("meet.layout.title")}</span>
+                    <ChevronDown size={16} />
+                  </>
+                }
+                align="end"
+              >
+                <fieldset className="mc-layouts ow-group" aria-label={t("meet.layout.title")}>
+                  {(Object.keys(layoutIcons) as (keyof typeof layoutIcons)[]).map((mode) => {
+                    if (hasPresentation && (mode === "auto" || mode === "grid")) return null;
+                    const Icon = layoutIcons[mode];
+                    const selected = hasPresentation
+                      ? presentationLayout === mode
+                      : layout === mode && (!pinned || followsSpeaker);
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          if (hasPresentation) return setPresentationLayout(mode);
+                          if (mode === "auto" || mode === "grid") setPinned(undefined);
+                          setLayout(mode);
+                        }}
+                      >
+                        <Icon size={20} className={mode === "filmstrip" ? "mc-bottom-strip" : undefined} />
+                        {t(`meet.layout.${mode}`)}
+                        {selected && <Check size={18} />}
+                      </button>
+                    );
+                  })}
+                </fieldset>
+              </Popover>
+            )}
             {panelButton("people")}
             {agentSlot}
           </div>
@@ -1560,8 +1619,8 @@ function ScopedRoom({
             />
           ))}
         <div className="mc-body">
-          {presenting || screens.length ? (
-            <div className="mc-presenting">
+          {hasPresentation ? (
+            <div className="mc-presenting" data-layout={presentationLayout}>
               {presenting && (
                 <PresentationStage
                   key={`${presenting.file.id}:${isPresentingFile ? "presenter" : "follower"}:${presenting.viewOnly ? "ro" : "rw"}`}
@@ -1596,7 +1655,7 @@ function ScopedRoom({
                   <span className="mc-name">{t("meet.call.screenOf", { name: screen.name })}</span>
                 </div>
               ))}
-              <div className="mc-strip">{tiles}</div>
+              {presentationLayout !== "spotlight" && <div className="mc-strip">{tiles}</div>}
             </div>
           ) : mainTile ? (
             <div className="mc-presenting mc-focused" data-layout={layout}>
@@ -1608,7 +1667,7 @@ function ScopedRoom({
           ) : (
             <div
               className="mc-grid"
-              data-layout={layout}
+              data-layout={visual ? layout : "audio"}
               data-count={tiles.length}
               style={{ "--mc-columns": Math.max(1, Math.ceil(Math.sqrt(tiles.length))) } as CSSProperties}
             >

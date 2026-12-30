@@ -1652,17 +1652,46 @@
   white-space: nowrap;
   text-shadow: 0 1px 2px color-mix(in srgb, var(--ow-palette-neutral-1000) 60%, transparent);
 }
-.mc-muted {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ow-color-preview-stage) 60%, transparent);
-  color: var(--ow-palette-neutral-0);
+.mc-tile:not(.mc-agent, .mc-screen) > .mc-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--ow-radius-8);
+  background: color-mix(in srgb, var(--ow-color-preview-stage) 68%, transparent);
+}
+.mc-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mc-name > svg {
+  flex: none;
+}
+.mc-grid[data-layout="audio"] {
+  align-content: safe center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+}
+.mc-grid[data-layout="audio"] > .mc-tile {
+  flex: 0 0 min(152px, 44%);
+  min-width: 0;
+  height: 148px;
+  align-content: center;
+  gap: 12px;
+  background: transparent;
+  border-radius: 0;
+}
+.mc-grid[data-layout="audio"] > .mc-tile:not(.mc-agent) > .mc-name {
+  position: static;
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--ow-color-on-preview-stage);
+  text-shadow: none;
+  font-size: 14px;
+}
+.mc-grid[data-layout="audio"] > .mc-tile.mc-agent {
+  min-height: 184px;
 }
 .mc-hand {
   position: absolute;
@@ -1701,17 +1730,17 @@
   gap: 8px;
   min-width: 0;
 }
-.mc-focused[data-layout="filmstrip"] {
+.mc-presenting[data-layout="filmstrip"] {
   flex-direction: column;
 }
-.mc-focused[data-layout="filmstrip"] > .mc-strip {
+.mc-presenting[data-layout="filmstrip"] > .mc-strip {
   width: 100%;
   flex-direction: row;
   flex: none;
   overflow-x: auto;
   overflow-y: hidden;
 }
-.mc-focused[data-layout="filmstrip"] > .mc-strip > .mc-tile {
+.mc-presenting[data-layout="filmstrip"] > .mc-strip > .mc-tile {
   width: clamp(144px, 22vh, 212px);
 }
 .mc-presenting > .mc-tile {
@@ -2326,9 +2355,46 @@
 .mc-more {
   position: relative;
 }
-.mc-top .mc-layout-menu {
+.mc-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  height: 16px;
+  color: var(--ow-color-preview-focus);
+}
+.mc-signal span[aria-hidden] {
+  width: 4px;
+  height: 40%;
+  background: currentColor;
+  border-radius: 2px;
+  opacity: 0.3;
+}
+.mc-signal span:nth-child(3) {
+  height: 70%;
+}
+.mc-signal span:last-child {
+  height: 100%;
+}
+.mc-signal span[data-lit] {
+  opacity: 1;
+}
+.mc-signal[data-bars="0"] {
+  color: var(--ow-color-on-preview-stage-variant);
+}
+.mc-signal[data-bars="1"] {
+  color: var(--ow-color-call-danger);
+}
+.mc-time {
   flex: none;
   margin-inline-start: auto;
+  padding-inline: 6px;
+  font: 500 14px/20px var(--ow-font-family-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ow-color-on-preview-stage-variant);
+}
+.mc-top .mc-layout-menu {
+  flex: none;
 }
 .mc-layout-menu .popover-trigger {
   display: inline-flex;
@@ -2357,12 +2423,24 @@
     display: none;
   }
 }
+.mc :is(.mc-layout-menu, .mc-more) .popover-items {
+  padding: 6px;
+  border-radius: var(--ow-radius-16);
+  background: var(--ow-color-preview-group);
+  color: var(--ow-color-on-preview-stage);
+}
+.mc :is(.mc-layout-menu, .mc-more) .popover-items button {
+  min-height: 40px;
+  border-radius: var(--ow-radius-12);
+  padding-inline: 12px;
+  white-space: normal;
+}
 .mc-layouts {
   display: grid;
   gap: 2px;
 }
 .mc-layouts > button[aria-pressed="true"] {
-  background: var(--ow-color-surface-tonal);
+  background: var(--ow-color-primary-container);
   color: var(--ow-color-primary);
 }
 .mc-layouts > button > svg + svg {
@@ -2481,6 +2559,7 @@
 /* Scope the call palette to meeting surfaces. The shared Office editor retains its own theme. */
 .mc-panel,
 .mc-menu,
+:is(.mc-layout-menu, .mc-more) .popover-items,
 .mp-actions,
 .app-dialog.mc-hangup,
 .mc-private-tools,
@@ -2502,7 +2581,8 @@
   --ow-color-error: color-mix(in srgb, var(--ow-color-call-danger) 40%, var(--ow-palette-neutral-0));
 }
 .mc-panel,
-.mc-menu {
+.mc-menu,
+:is(.mc-layout-menu, .mc-more) .popover-items {
   --ow-color-surface-container-low: var(--ow-color-preview-group);
   --ow-color-surface-container: var(--ow-color-call-control);
   --ow-color-surface-container-high: var(--ow-color-preview-control-hover);

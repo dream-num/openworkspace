@@ -211,6 +211,16 @@ fn meet(look: &str, language: Language) {
     tour.wait(&format!("screen {}", grace.participant));
     tour.pass(Duration::from_millis(2500));
     tour.shot("screen");
+    tour.click("layout");
+    tour.wait("layout-spotlight");
+    assert!(!tour.sees("layout-grid"));
+    tour.click("layout-spotlight");
+    tour.wait_gone(&seen);
+    tour.shot("screen-only");
+    tour.click("layout");
+    tour.click("layout-filmstrip");
+    tour.wait(&seen);
+    tour.shot("screen-strip");
     grace.call.stop_sharing();
     tour.wait_gone(&format!("screen {}", grace.participant));
 
@@ -268,6 +278,14 @@ fn meet(look: &str, language: Language) {
     grace.call.toggle(Control::Camera);
     tour.wait(&face);
     tour.shot("camera-off");
+    tour.click("camera on");
+    tour.wait("audio-only");
+    tour.wait("elapsed");
+    tour.wait("connection");
+    assert!(!tour.sees("layout"));
+    tour.shot("audio-only");
+    tour.click("camera off");
+    tour.wait("layout");
     grace.call.toggle(Control::Camera);
     tour.wait(&seen);
 
