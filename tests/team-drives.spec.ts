@@ -104,10 +104,14 @@ test("a department contributor can create and edit directly and request approval
       await visit(writer, "#/project/" + id);
       await writer.getByRole("button", { name: "Actions for Travel expenses" }).click();
       await writer.getByRole("menuitem", { name: "Information & approvals" }).hover();
-      await expect(writer.getByRole("menuitem", { name: "Publish to shared drive" })).toHaveCount(0);
       await writer.getByRole("menuitem", { name: "Request approval" }).click();
       await expect(writer.getByRole("dialog", { name: "Request file approval" })).toBeVisible();
       await writer.keyboard.press("Escape");
+      await expect(writer.getByRole("dialog", { name: "Request file approval" })).toHaveCount(0);
+      await writer.getByRole("button", { name: "Actions for Travel expenses" }).click();
+      await writer.getByRole("menuitem", { name: "Organize", exact: true }).hover();
+      await expect(writer.getByRole("menuitem", { name: "Add to starred" })).toBeVisible();
+      await expect(writer.getByRole("menuitem", { name: "Publish to shared drive" })).toHaveCount(0);
       await call(manager, "organization.member.departments.set", {
         userId,
         primaryDepartmentId: null,
