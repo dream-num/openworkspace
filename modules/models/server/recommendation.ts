@@ -280,6 +280,37 @@ function subjectKey(p: Proposal) {
   return JSON.stringify(types.map((t) => t.normalize("NFKC").trim().toLowerCase()).toSorted());
 }
 
+// Keep the full sequence and business scope. A matching title, tool set
+// or project alone cannot establish that another asset does the same job.
+// Document-backed jobs and approval routes retain their own exact keys.
+export function equivalentMethodKey(p: Proposal) {
+  const d = p.draftPayload;
+  if (d.approvalRoute || d.documentStamp || (!d.discovered && !d.preserveSteps)) return;
+  const group = preferenceGroup(p);
+  const operations = d.capabilityIds;
+  const subjects = p.kind === "flow" ? [d.label] : d.objectTypes;
+  if (
+    !group ||
+    !Array.isArray(operations) ||
+    !operations.length ||
+    !operations.every((id) => typeof id === "string" && id.length) ||
+    !Array.isArray(subjects) ||
+    !subjects.length ||
+    !subjects.every((s) => typeof s === "string" && s.trim())
+  )
+    return;
+  const purpose = subjects.map((s: string) => s.normalize("NFKC").trim().toLowerCase().replace(/\s+/gu, " "));
+  return JSON.stringify([
+    group,
+    purpose,
+    operations,
+    d.timeZone,
+    d.suggestedLocalTime,
+    d.timeUndetermined,
+    d.weeklyPurpose,
+  ]);
+}
+
 function sameSubject(a: Proposal, b: Proposal) {
   const left = subjectKey(a),
     right = subjectKey(b);
@@ -345,7 +376,9 @@ export function suggestedSkills(ranked: Proposal[]) {
       if (!(shorter && continuing.has(shorter)) && !(longer && continuing.has(longer))) return false;
     }
     const siblings = retained.get(group) ?? [];
-    if (siblings.some((other) => comparableSteps(p, other) === "exact")) return false;
+    const key = equivalentMethodKey(p);
+    if (siblings.some((other) => comparableSteps(p, other) === "exact" || (key && key === equivalentMethodKey(other))))
+      return false;
     // In an unfamiliar job, start with the best supported variant. An
     // explicit choice or proven use can qualify the extra check later.
     // Direct review, distinct sources and unrelated tools stay independent.

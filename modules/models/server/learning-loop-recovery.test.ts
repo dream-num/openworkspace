@@ -10,6 +10,7 @@ import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { createLearningLoopService } from "./learning-loop.ts";
 import { memoryLearning } from "./learning-repository.ts";
 import { memoryModels } from "./memory.ts";
+import { methodScope } from "./method-scope.ts";
 import { memoryProcessOps } from "./process-ops-repository.ts";
 
 const owner: ExecutionContext = {
@@ -89,6 +90,9 @@ for (const kind of ["skill", "flow"] as const)
     };
     await decide();
     assert.equal((await repository.pendingClaims(10)).length, 1);
+    const status = methodScope(repository, memoryLearning(), () => registry);
+    const asset = kind + "-1";
+    assert.equal((await status(owner, [asset])).get(asset)?.issue, "unverified");
     await assert.rejects(async () => decide(), /already/);
     interrupted = false;
     await Promise.all([build().reconcileDecisions(), build().reconcileDecisions()]);
@@ -97,6 +101,7 @@ for (const kind of ["skill", "flow"] as const)
     assert.equal(commits, 1);
     const final = await repository.getProposal(owner.workspace, offer.id);
     assert.equal(final?.status, "accepted");
+    assert.equal((await status(owner, [asset])).get(asset)?.origin, "recorded");
     assert.equal(final.decidedBy, owner.actor.id);
     assert.deepEqual(final.draftPayload, { ...offer.draftPayload, assetId: kind + "-1" });
     assert.deepEqual(await repository.pendingClaims(10), []);
@@ -127,6 +132,22 @@ for (const kind of ["skill", "flow"] as const)
     assert.equal(reassigned.decidedBy, "bob");
     assert.equal(reassigned.draftPayload.assetId, undefined);
   });
+
+test("cleanup keeps explicit, recent, claimed, accepted and other owners' suggestions", async () => {
+  const repository = memoryProcessOps();
+  const ids = ["stale", "explicit", "recent", "claimed", "accepted", "other"];
+  for (const id of ids) {
+    const p = proposal(id, "skill");
+    p.draftPayload.discovered = id !== "explicit";
+    p.createdAt = id === "recent" ? 20 : 10;
+    if (id === "claimed") p.decidedBy = "ada";
+    if (id === "accepted") p.status = "accepted";
+    if (id === "other") p.targetUserId = "bob";
+    await repository.putProposal(p);
+  }
+  await repository.purgePendingSkills(owner.workspace, owner.actor.id, 20, ids);
+  for (const id of ids) assert.equal(!!(await repository.getProposal(owner.workspace, id)), id !== "stale");
+});
 
 test("a worker pages past failing claims and never invents completion for an interrupted creation", async () => {
   const repository = memoryProcessOps();

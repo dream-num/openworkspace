@@ -213,7 +213,6 @@ export function methodScope(
     const methods = await repository.listProposals(workspace, {
       targetScope: "personal",
       targetUserId: person,
-      status: "accepted",
       assets,
       limit: assets.length,
     });
@@ -229,6 +228,18 @@ export function methodScope(
     for (const method of methods) {
       const id = method.draftPayload.assetId;
       if (typeof id !== "string") continue;
+      // A created file can outlive the transaction that records its
+      // acceptance. Keep the method on hold until the receipt is settled.
+      if (method.status !== "accepted") {
+        if (method.status === "proposed" && method.decidedBy)
+          statuses.set(id, {
+            origin: "unknown",
+            observedAt: method.createdAt,
+            evidenceCount: method.evidenceCount,
+            issue: "unverified",
+          });
+        continue;
+      }
       const status = await read(method);
       if (method.kind === "skill" && prior && !status.issue) {
         const history = methodEvidence(method, prior).filter((c) => c.departmentId === department);

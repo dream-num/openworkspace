@@ -73,6 +73,7 @@ import type { RoleLookup } from "./method-scope.ts";
 import type { ProcessOpsRepository } from "./process-ops-repository.ts";
 import {
   deferWeeklyPurpose,
+  equivalentMethodKey,
   preferenceGroup,
   rankOffers,
   routineSignal,
@@ -270,6 +271,49 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
 
   const chainOf = async (workspace: string, user: string) =>
     (await memberships?.departmentChain?.(workspace, { user })) ?? [];
+
+  // Compare only confirmed personal methods in this caller's current
+  // scope. A stored decision alone says nothing about today's usable file.
+  function coverage(context: ExecutionContext, previous: LearningProposalRecord[]) {
+    const pending = new Set<string>();
+    const assets = new Map<string, LearningProposalRecord[]>();
+    for (const p of previous) {
+      if (p.workspace !== context.workspace || p.targetUserId !== context.actor.id) continue;
+      const key = equivalentMethodKey(p);
+      if (!key) continue;
+      if (p.status === "proposed" && !p.decidedBy) pending.add(key);
+      if (p.kind === "skill" && p.status === "accepted" && p.decidedBy === context.actor.id) {
+        const group = assets.get(key) ?? [];
+        group.push(p);
+        assets.set(key, group);
+      }
+    }
+    return async (candidate: LearningProposalRecord) => {
+      const key = equivalentMethodKey(candidate);
+      if (!key) return false;
+      if (pending.has(key)) return true;
+      pending.add(key);
+      const matches = assets.get(key);
+      if (!matches?.length) return false;
+      const registry = capabilitiesRegistry?.();
+      const capability = "copilot.skill.get";
+      const def = registry?.definitions().find((d) => d.id === capability);
+      if (!registry || def?.kind !== "query" || def.effect !== "none") return false;
+      if (context.actor.agent && (await registry.agentDecision(context, def)).decision !== "allowed") return false;
+      const holds = await options.skills?.()?.contributionHolds?.(context.workspace, context.actor.id);
+      if (!holds) return false;
+      for (const p of matches) {
+        const { assetId: id, learnedSkillRevision: revision } = p.draftPayload;
+        if (typeof id !== "string" || typeof revision !== "number" || holds.has(id)) continue;
+        if ((await registry.check(capability, { id }, context)).refusal) continue;
+        const file = (await registry.execute(capability, { id }, context).catch(() => undefined)) as
+          | { mine: boolean; active: boolean; revision?: number; scope: string }
+          | undefined;
+        if (file?.mine && file.active && file.scope === "personal" && file.revision === revision) return true;
+      }
+      return false;
+    };
+  }
 
   function sameSchedule(proposal: LearningProposalRecord, active: Set<string>) {
     const data = proposal.draftPayload;
@@ -1485,6 +1529,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           }
         }
         const staleMethods = new Set<string>();
+        const relevant: LearningProposalRecord[] = [];
         for (const p of existingProposals) {
           const changedRole =
             targetUserId &&
@@ -1556,11 +1601,37 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             declinedAt.set(p.patternKey, Math.max(declinedAt.get(p.patternKey) ?? 0, p.decidedAt ?? p.createdAt));
           }
           if (p.status === "proposed" || p.status === "accepted") activePatternKeys.add(p.patternKey);
+          if (automatic && !changedRole) relevant.push(p);
         }
+        const covered = coverage(context, relevant);
 
         // Never collect a saved draft or an enabled flow, even if accepted concurrently.
         if (automatic && targetUserId) {
-          await processOpsRepository.purgePendingFlows(context.workspace, targetUserId, checkedAt - 30 * 86_400_000);
+          const before = checkedAt - 30 * 86_400_000;
+          await processOpsRepository.purgePendingFlows(context.workspace, targetUserId, before);
+          // An unreviewed suggestion is disposable only when no current
+          // evidence remains. A truncated history cannot establish absence.
+          if (captures.length < 2000) {
+            const recent = new Set(
+              captures.filter((c) => c.kind === "trajectory" && c.createdAt >= before).map(workPattern),
+            );
+            const retired = existingProposals.filter(
+              (p) =>
+                p.kind === "skill" &&
+                p.draftPayload.discovered === true &&
+                p.createdAt < before &&
+                p.status === "proposed" &&
+                !p.decidedBy &&
+                !recent.has(p.patternKey.split(":").at(-1)!),
+            );
+            if (retired.length)
+              await processOpsRepository.purgePendingSkills(
+                context.workspace,
+                targetUserId,
+                before,
+                retired.map((p) => p.id),
+              );
+          }
         }
 
         // Older proposals grouped only by tool names (and the first label for flows). Honor those decisions too.
@@ -1753,6 +1824,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             status: "proposed",
             createdAt: ts,
           };
+          if (automatic && (await covered(proposal))) continue;
           await processOpsRepository.putProposal(proposal);
           created.push(proposal);
           await events?.publish(
@@ -1905,7 +1977,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               status: "proposed",
               createdAt: ts,
             };
-            if (deferWeeklyPurpose(proposal, idle)) continue;
+            if (deferWeeklyPurpose(proposal, idle) || (automatic && (await covered(proposal)))) continue;
             await processOpsRepository.putProposal(proposal);
             created.push(proposal);
 

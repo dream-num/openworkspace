@@ -4,6 +4,7 @@ import type { LearningCapture } from "@open-workspace/core/learning";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
 import {
   deferWeeklyPurpose,
+  equivalentMethodKey,
   preferenceGroup,
   rankOffers,
   routineSignal,
@@ -14,6 +15,43 @@ import {
 
 const day = 86_400_000;
 const now = 100 * day;
+test("a matching method needs the same scope, business object, cadence and ordered checks", () => {
+  const ids = ["todos.list.list", "todos.item.list"];
+  const job = { objectTypes: ["Claims review"], capabilityIds: ids };
+  const key = (overrides: Record<string, unknown>) => equivalentMethodKey(proposal("job", { ...job, ...overrides }));
+  const original = key({});
+  assert.ok(original);
+  assert.equal(original, key({ objectTypes: ["  CLAIMS   review "] }));
+  for (const change of [
+    { objectTypes: ["Claims refunds"] },
+    { observedDepartment: "east" },
+    { observedDuties: "procurement" },
+    { observedProject: "launch" },
+    { capabilityIds: ids.toReversed() },
+    { documentStamp: "v2" },
+    { approvalRoute: {} },
+    { recurringDay: 3 },
+    { timeZone: "Europe/Paris" },
+  ])
+    assert.notEqual(original, key(change));
+  const weekly = {
+    ...proposal("job", {
+      ...job,
+      preserveSteps: true,
+      label: "Budget",
+      weekday: "Monday",
+      suggestedLocalTime: "09:00",
+    }),
+    kind: "flow" as const,
+  };
+  const other = (extra: Record<string, unknown>) =>
+    equivalentMethodKey({ ...weekly, draftPayload: { ...weekly.draftPayload, ...extra } });
+  assert.ok(other({}));
+  assert.equal(other({}), other({ label: " budget " }));
+  assert.notEqual(other({}), other({ suggestedLocalTime: "10:00" }));
+  assert.notEqual(other({}), other({ label: "Expenses" }));
+});
+
 function proposal(id: string, payload: Record<string, unknown> = {}): LearningProposalRecord {
   return {
     workspace: "one",
