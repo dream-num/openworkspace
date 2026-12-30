@@ -800,8 +800,6 @@
   "meet.info.length": "Максимальная длительность",
   "meet.info.link": "Ссылка на встречу",
   "meet.info.most": "{minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}}",
-  "meet.layout.grid": "Показывать всех в одном размере",
-  "meet.layout.speaker": "Показывать говорящего крупно",
   "meet.lobby.cameraStarts": "Камера включается",
   "meet.lobby.elsewhere": "Вы участвуете в этом звонке на другом устройстве.",
   "meet.lobby.here": "В звонке: {names}",

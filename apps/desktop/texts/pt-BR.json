@@ -800,8 +800,6 @@
   "meet.info.length": "Duração máxima",
   "meet.info.link": "Link da reunião",
   "meet.info.most": "{minutes, plural, one {# minuto} other {# minutos}}",
-  "meet.layout.grid": "Mostrar todos do mesmo tamanho",
-  "meet.layout.speaker": "Mostrar em destaque quem fala",
   "meet.lobby.cameraStarts": "Iniciando a câmera",
   "meet.lobby.elsewhere": "Você está nesta chamada em outro dispositivo.",
   "meet.lobby.here": "Na chamada: {names}",

@@ -800,8 +800,6 @@
   "meet.info.length": "Durasi maksimal",
   "meet.info.link": "Link rapat",
   "meet.info.most": "{minutes, plural, other {# menit}}",
-  "meet.layout.grid": "Tampilkan semua orang dengan ukuran yang sama",
-  "meet.layout.speaker": "Perbesar orang yang sedang berbicara",
   "meet.lobby.cameraStarts": "Kamera sedang dimulai",
   "meet.lobby.elsewhere": "Anda sudah berada dalam panggilan ini di perangkat lain.",
   "meet.lobby.here": "Dalam panggilan: {names}",

@@ -422,7 +422,6 @@ impl Room {
             code,
             meeting,
             lobby: (self.stand == Stand::Lobby).then_some(true),
-            ..Default::default()
         };
         cx.call::<MeetingGet>(input, move |room, answer, _| {
             if room.turn == turn {

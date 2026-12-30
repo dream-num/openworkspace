@@ -800,8 +800,6 @@
   "meet.info.length": "Thời lượng tối đa",
   "meet.info.link": "Đường liên kết cuộc họp",
   "meet.info.most": "{minutes, plural, other {# phút}}",
-  "meet.layout.grid": "Hiện mọi người với kích thước bằng nhau",
-  "meet.layout.speaker": "Phóng to người đang nói",
   "meet.lobby.cameraStarts": "Đang bật máy ảnh",
   "meet.lobby.elsewhere": "Bạn đang tham gia cuộc gọi này trên thiết bị khác.",
   "meet.lobby.here": "Trong cuộc gọi: {names}",
