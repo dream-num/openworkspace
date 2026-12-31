@@ -112,6 +112,7 @@ export default {
   "copilot.meeting.discuss": "Discuss {title}",
   "copilot.meeting.next": "Review the thread’s open questions and agree on next steps",
   "copilot.call.withheld": "I cannot answer that here.",
+  "copilot.call.presentFirst": "Please start presenting the file first so I can explain it.",
   "copilot.call.ready": "I'm here. How can I help?",
   "copilot.call.failed": "That didn't work. Please say it once more.",
   "copilot.call.unknown":

@@ -9,6 +9,7 @@ import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delega
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
 import type { Bus } from "@open-workspace/server-core/bus";
+import type { CallAgentAnswers } from "@open-workspace/server-core/call-agents";
 import type { PresentationCollab } from "@open-workspace/server-core/call-presentations";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Documents } from "@open-workspace/server-core/documents";
@@ -19,6 +20,7 @@ import type { AgentAppointmentRecord } from "./repository.ts";
 function harness(
   bus?: Bus,
   speech?: (text: string, signal?: AbortSignal) => Promise<{ utterance: string; interrupted?: "voice" }>,
+  draftNarration?: CallAgentAnswers["draftNarration"],
 ) {
   let clock = 1_000_000;
   const listeners: Array<(event: EventEnvelope) => void> = [];
@@ -243,6 +245,7 @@ function harness(
             }) as never,
         }
       : {}),
+    callAnswers: () => draftNarration && ({ draftNarration } as CallAgentAnswers),
     documents: () => documents,
     collab: () => collab,
     events,
@@ -296,6 +299,73 @@ test("narration localizes the fallback and preserves slide content and supplied 
     "Diapositive 1 : Q3. Microsoft Teams",
     "OpenAI SDK",
   ]);
+});
+
+test("a visible point starts speech before drafting finishes and is never repeated", async () => {
+  const spoken: string[] = [];
+  const requests: string[] = [];
+  let finishDraft!: (result: string) => void;
+  const draft = new Promise<string>((resolve) => {
+    finishDraft = resolve;
+  });
+  const h = harness(
+    undefined,
+    async (text) => {
+      spoken.push(text);
+      return { utterance: "spoken" };
+    },
+    async (input) => {
+      requests.push(input.text);
+      return draft;
+    },
+  );
+  const host = h.ctx("ada");
+  const call = "call-1";
+  const page = {
+    id: "s1",
+    number: 1,
+    title: "服务进展",
+    text: "服务进展\n平均响应时间从10分钟降到6分钟\n满意度从85%提升到92%",
+  };
+  h.collab.readPages = async (_caller, fileId) => ({ fileId, name: "Plan", kind: "slide", pages: [page] });
+  await h.service.start(host, { call, file: "deck-1" });
+  const result = h.service.narrate(host, { call, language: "zh-CN" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(spoken, ["平均响应时间从10分钟降到6分钟。"]);
+  assert.deepEqual(requests, ["满意度从85%提升到92%"]);
+  finishDraft("满意度提高了七个百分点。");
+  assert.equal((await result).text, "平均响应时间从10分钟降到6分钟。 满意度提高了七个百分点。");
+  assert.deepEqual(spoken, ["平均响应时间从10分钟降到6分钟。", "满意度提高了七个百分点。"]);
+  await h.service.narrate(host, { call, language: "en" });
+  assert.equal(requests[1], page.text, "a translation needs the whole slide");
+  page.text = "In 2025 the team decided to\nexpand its support hours.";
+  await h.service.narrate(host, { call, language: "en" });
+  assert.equal(requests[2], page.text, "a number in wrapped prose is not a complete point");
+});
+
+test("interrupting a slide opening discards the queued explanation", async () => {
+  let signal: AbortSignal | undefined;
+  const spoken: string[] = [];
+  const h = harness(
+    undefined,
+    async (text) => {
+      spoken.push(text);
+      return { utterance: "spoken", interrupted: "voice" };
+    },
+    async (_input, stop) => {
+      signal = stop;
+      return "Never read this after an interruption.";
+    },
+  );
+  const page = { id: "s1", number: 1, text: "The team shipped 3 updates this week.\nThe new version is faster." };
+  h.collab.readPages = async (_caller, fileId) => ({ fileId, name: "Plan", kind: "slide", pages: [page] });
+  const call = "call-1",
+    host = h.ctx("ada");
+  await h.service.start(host, { call, file: "deck-1" });
+  const result = await h.service.narrate(host, { call, language: "en" });
+  assert.equal(result.interrupted, "voice");
+  assert.deepEqual(spoken, ["The team shipped 3 updates this week."]);
+  assert.ok(signal?.aborted);
 });
 
 test("a page nobody chose a language for is explained in the one it is written in", async () => {

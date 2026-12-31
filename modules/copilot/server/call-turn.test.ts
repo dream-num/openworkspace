@@ -6,7 +6,15 @@ import { lecturePhrases } from "@open-workspace/core/call-presentation";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import { callAgentLoop } from "./call-loop.ts";
-import { decideTurn, lectureQuestion, parseSpokenHostCommand, SpeakingTracker, splitSentences } from "./call-turn.ts";
+import {
+  decideTurn,
+  lectureQuestion,
+  parseSpokenHostCommand,
+  requestPauseMs,
+  spokenCalculation,
+  SpeakingTracker,
+  splitSentences,
+} from "./call-turn.ts";
 
 const caption = (overrides: Partial<Caption> = {}): Caption => ({
   id: "c1",
@@ -18,6 +26,57 @@ const caption = (overrides: Partial<Caption> = {}): Caption => ({
 });
 
 describe("call turn-taking rules", () => {
+  it("waits for the request when the name is finalized during a second voice segment", () => {
+    const limits = { pauseMs: 700, bargeInMs: 200 };
+    assert.equal(requestPauseMs("", 1200, 1100, limits), 200);
+    assert.equal(requestPauseMs("", 1200, 3400, limits), 2000);
+    assert.equal(requestPauseMs("", 1200, 1300, limits), 700);
+    assert.equal(requestPauseMs("", 1200, 3400, { ...limits, pauseMs: 900 }), 900);
+    assert.equal(requestPauseMs("出勤率是多少。", 3600, 3400, limits), 200);
+    for (const part of ["What if we moved it,", "how many", "How many.", "请问", "请问。", "如何", "能不能"]) {
+      assert.equal(requestPauseMs(part, 3600, 3400, limits), 700, part);
+    }
+    assert.equal(requestPauseMs(undefined, 3600, 3400, limits), 700);
+    assert.equal(requestPauseMs("What time?", 3600, undefined, limits), 700);
+  });
+
+  it("keeps host actions and incomplete calculations on the ordinary path", () => {
+    for (const question of [
+      "20 人中 5 人请假，出勤率是多少？",
+      "下午两点开会，开九十分钟，几点结束。",
+      "How many hours are in 3 days?",
+    ]) {
+      assert.ok(spokenCalculation(question), question);
+    }
+    for (const request of [
+      "请安排两个会议，看看有多少",
+      "20 人中 5 人请假。",
+      "查一下文件里有多少",
+      "刚才提到的预算是多少？",
+      "How many files are in folder 2?",
+    ]) {
+      assert.ok(!spokenCalculation(request), request);
+    }
+  });
+
+  it("distinguishes explaining a slide from walking through a deck on either side of a wake", () => {
+    assert.equal(parseSpokenHostCommand("Hey Mochi，请讲解一下这页幻灯片。", "Mochi"), "narrate");
+    assert.equal(parseSpokenHostCommand("Hey Mochi，帮我讲解一下这个 PPT。", "Mochi"), "lecture");
+    assert.equal(parseSpokenHostCommand("Mochi, please explain this slide.", "Mochi"), "narrate");
+    assert.equal(parseSpokenHostCommand("walk us through this deck", "Mochi", true), "lecture");
+    assert.equal(parseSpokenHostCommand("请讲一下当前页", "Mochi", true), "narrate");
+    assert.equal(parseSpokenHostCommand("开始演讲。", "Mochi", true), "lecture");
+    for (const text of [
+      "请讲解这页",
+      "Mochi，不要讲解这页",
+      "Mochi，请讲解这页吗？",
+      "Mochi, explain this slide later",
+      "Mochi，讲解预算.ppt",
+    ]) {
+      assert.equal(parseSpokenHostCommand(text, "Mochi"), undefined, text);
+    }
+  });
+
   it("accepts only directly addressed lecture commands in every interface language", () => {
     for (const { tag, direction } of interfaceLanguages) {
       const phrases = lecturePhrases[tag];
@@ -212,6 +271,81 @@ describe("call turn-taking rules", () => {
     assert.deepEqual(greetings, [{ call: "call", language: "ja-JP", text: "はい、何をお手伝いしましょうか？" }]);
   });
 
+  it("speaks once if a calculation fails before dispatch or a requested slide is missing", async (t) => {
+    const replies: string[] = [];
+    const errors: unknown[] = [];
+    let runs = 0;
+    const loop = callAgentLoop({
+      now: () => 1000,
+      localize: async () => messageLocalization("zh-CN"),
+      configuration: { value: async (key: string) => (key === "copilot.callTurnPauseMs" ? 0 : undefined) } as any,
+      registry: {
+        execute: async (id: string, input: { text: string }) => {
+          if (id === "meet.agent.get") return { settings: { quiet: true } };
+          if (id === "meet.present.narrate") assert.fail("There is no file to explain");
+          if (id === "meet.agent.say") {
+            replies.push(input.text);
+            return { playedMs: 100 };
+          }
+        },
+      } as any,
+      skills: {
+        forRole: async () => ({
+          source: "workspace",
+          role: "host",
+          id: "host",
+          name: "Host",
+          slug: "host",
+          description: "",
+          instructions: "",
+        }),
+      },
+      runs: {
+        background: async (input) => {
+          assert.ok(input.spokenQuestion);
+          assert.equal(input.shared?.turn.instructs, false);
+          if (++runs === 2) input.spokenQuestion.onDelta?.("run", "Three days. More");
+          return { id: "run", state: "failed", said: "", error: "Service busy" } as never;
+        },
+      },
+      models: {} as any,
+      log: (error) => errors.push(error),
+    });
+    await loop.run({
+      workspace: "default",
+      call: { id: "call" },
+      participant: { id: "agent" },
+      delegation: { id: "dlg", appointedBy: "bob", agent: { id: "mochi", name: "Mochi" } },
+      signal: AbortSignal.timeout(3000),
+      held: () => false,
+      listening: () => true,
+      acting: async () => ({ workspace: "default", actor: { id: "bob", kind: "person" } }),
+      roster: async () => [{ id: "p-bob", user: { id: "bob", name: "Bob" }, admission: "admitted" }],
+      state() {},
+      timed() {},
+      started() {},
+      async *voices() {},
+      async *spoken() {},
+      captionsAfter: async () => [],
+      async *captions() {
+        yield caption({ text: "Mochi，请讲解一下这页幻灯片。" });
+        await t.waitFor(() => assert.equal(replies.length, 1));
+        const question = { text: "Mochi, how many hours are in 3 days?", language: "en" };
+        yield caption({ ...question, id: "q1", startAt: 2000 });
+        await t.waitFor(() => assert.equal(replies.length, 2));
+        yield caption({ ...question, id: "q2", startAt: 3000 });
+        await t.waitFor(() => assert.equal(runs, 2));
+        await setImmediate();
+      },
+    } as any);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(replies, [
+      "请先在会议里演示文件，我就可以为大家讲解了。",
+      "That didn't work. Please say it once more.",
+      "Three days.",
+    ]);
+  });
+
   it("returns to a lecture only after an audible answer with an uninterrupted quiet window", async () => {
     assert.ok(lectureQuestion("为什么这么做"));
     assert.ok(lectureQuestion("Can we start?"));
@@ -307,6 +441,8 @@ describe("call turn-taking rules", () => {
       { id: "c-y", participant: "p-bob", text: "Mochi, resume lecture", final: true, startAt: 730 },
       { id: "c-z", participant: "p-ada", text: "Mochi, start the lecture", final: true, startAt: 740 },
       { id: "c-r", participant: "p-ada", text: "Mochi, continue the lecture", final: true, startAt: 750 },
+      { id: "c-m", participant: "p-cho", text: "Mochi，请讲解一下这页幻灯片。", final: true, startAt: 760 },
+      { id: "c-n", participant: "p-ada", text: "Mochi，请讲解一下这页幻灯片。", final: true, startAt: 770 },
       // Appointer ("ada") stops -> MUST EXECUTE meet.agent.stop!
       { id: "c-8", participant: "p-ada", text: "Mochi, stop hosting", final: true, startAt: 800 },
     ];
@@ -316,6 +452,7 @@ describe("call turn-taking rules", () => {
       runs: { background: async () => ({ id: "run-1", said: "" }) } as any,
       registry: {
         execute: async (capability: string, input: Record<string, unknown>, context: { actor: { id: string } }) => {
+          if (capability === "meet.present.get") return { presentation: { file: { id: "deck" } } };
           executed.push({ capability, input, actorId: context.actor.id });
           if (capability === "meet.agent.get") return { pending, settings: { quiet: true } };
           if (capability === "workspace.request.decide") {
@@ -387,10 +524,15 @@ describe("call turn-taking rules", () => {
       { capability: "meet.agent.resume", input: { call: "call-1" }, actorId: "ada" },
       {
         capability: "meet.present.narrate",
-        input: { call: "call-1", action: "lecture", resumeAfterQuestions: true },
+        input: { call: "call-1", file: "deck", action: "lecture", resumeAfterQuestions: true },
         actorId: "ada",
       },
       { capability: "meet.present.narrate", input: { call: "call-1", action: "resume" }, actorId: "ada" },
+      {
+        capability: "meet.present.narrate",
+        input: { call: "call-1", file: "deck", action: "narrate" },
+        actorId: "ada",
+      },
       { capability: "meet.agent.stop", input: { call: "call-1" }, actorId: "ada" },
     ]);
   });

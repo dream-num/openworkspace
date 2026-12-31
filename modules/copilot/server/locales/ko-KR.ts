@@ -131,6 +131,7 @@ export default {
     "질문자와 호스트가 모두 읽을 수 있는 자료에서 답을 찾을 수 없습니다. 개인 파일이나 메일은 본인의 작업공간 에이전트에게 물어보세요.",
   "copilot.call.unknown": "잘 모르겠습니다. 회의 자료에서 답을 찾을 수 없습니다. 회의록에 미해결 질문으로 남길까요?",
   "copilot.call.withheld": "여기서는 그 질문에 답할 수 없습니다.",
+  "copilot.call.presentFirst": "먼저 회의에서 파일을 발표해 주세요. 내용을 설명해 드릴게요.",
   "copilot.call.ready": "네, 무엇을 도와드릴까요?",
   "copilot.call.failed": "완료하지 못했습니다. 다시 말씀해 주세요.",
   "copilot.context.unavailable": "고정한 출처를 더 이상 사용할 수 없습니다.",

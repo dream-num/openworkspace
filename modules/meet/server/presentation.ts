@@ -184,6 +184,28 @@ function snapshotOf(entry: ActivePresentation, orgViewOnly = false): CallPresent
   };
 }
 
+// Open with a visible point while the model explains the rest. Leave translation,
+// wrapped prose, lists with markup and slides without a second point to the model.
+function slideOpening(page: PresentationPageContent, language?: string) {
+  const lines = page.text
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines[0] === page.title?.trim()) lines.shift();
+  const first = lines.shift();
+  if (!first || !lines.length || !language || first.length > CALL_AGENT_DEFAULTS.sayCharacters) return;
+  const tag = language.split("-")[0];
+  if (detectLanguage(first) !== tag || /[<>#*|{}[\]]|https?:|[,;:\uff0c\uff1b\uff1a]$/u.test(first)) return;
+  const complete = /[.!?\u3002\uff01\uff1f]$/u.test(first);
+  const point =
+    /[:\uff1a]\s*\p{L}|\d\s*(?:[%\uff05]|\u5206\u949f|\u5c0f\u65f6|\u79d2|\u4eba|\u5143|\u5bb6|\u6b21|\u5929|\u5e74|\u4e07|\u4ebf)$/u.test(
+      first,
+    );
+  if (!complete && !point) return;
+  const stop = complete ? "" : tag === "zh" || tag === "ja" ? "\u3002" : ".";
+  return { opening: first + stop, rest: lines.join("\n") };
+}
+
 /** Deterministic concise fallback narration when a slide/page has no speaker notes and no chat model is ready. */
 function fallbackNarrationText(
   fileName: string,
@@ -1013,6 +1035,7 @@ export function createPresentationService(options: PresentationServiceOptions) {
       detectLanguage(`${page.title ?? ""}\n${page.text}`.slice(0, 2000));
     let source: PresentationNarrationSource;
     let text: string;
+    let continuation: Promise<string> | undefined;
     const hash = lecture
       ? createHash("sha256")
           .update(JSON.stringify([page, language]))
@@ -1032,7 +1055,8 @@ export function createPresentationService(options: PresentationServiceOptions) {
       text = page.notes.trim().slice(0, CALL_AGENT_DEFAULTS.sayCharacters);
     } else {
       source = "generated";
-      const drafted = await options
+      const lead = doc.kind === "slide" ? slideOpening(page, language) : undefined;
+      const draft = options
         .callAnswers?.()
         ?.draftNarration?.(
           {
@@ -1042,22 +1066,27 @@ export function createPresentationService(options: PresentationServiceOptions) {
             pageNumber: page.number,
             totalPages,
             ...(page.title ? { title: page.title } : {}),
-            text: page.text,
+            text: lead?.rest ?? page.text,
             ...(language ? { language } : {}),
           },
           combinedSignal,
         )
         .catch(() => undefined);
-      text = (
-        drafted?.trim() ||
-        fallbackNarrationText(
-          doc.name,
-          doc.kind,
-          page,
-          totalPages,
-          await texts({ localization: messageLocalization(language, context.localization) }),
-        )
-      ).slice(0, CALL_AGENT_DEFAULTS.sayCharacters);
+      if (lead) {
+        text = lead.opening;
+        continuation = Promise.resolve(draft).then((result) => result?.trim() || lead.rest);
+      } else {
+        text = (
+          (await draft)?.trim() ||
+          fallbackNarrationText(
+            doc.name,
+            doc.kind,
+            page,
+            totalPages,
+            await texts({ localization: messageLocalization(language, context.localization) }),
+          )
+        ).slice(0, CALL_AGENT_DEFAULTS.sayCharacters);
+      }
     }
 
     // If cancelled while drafting (caller abort, host held, presentation stopped, slide changed, or superseded), yield cleanly without speaking.
@@ -1158,12 +1187,14 @@ export function createPresentationService(options: PresentationServiceOptions) {
 
     let said: { utterance: string; playedMs?: number; interrupted?: "voice" | "held" | "stopped" | "replaced" };
     try {
-      if (lecture) lecture.draft = { hash, source, text };
-      const sentences = lecture
-        ? Array.from(new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(text), (part) =>
-            part.segment.trim(),
-          ).filter(Boolean)
-        : [text];
+      const split = (value: string) =>
+        lecture
+          ? Array.from(new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(value), (part) =>
+              part.segment.trim(),
+            ).filter(Boolean)
+          : [value];
+      if (lecture && !continuation) lecture.draft = { hash, source, text };
+      const sentences = split(text);
       let index = lecture?.sentence ?? 0;
       do {
         combinedSignal.throwIfAborted();
@@ -1182,9 +1213,23 @@ export function createPresentationService(options: PresentationServiceOptions) {
           carryAppointment(sayContext, { ...sayContext, requestId: randomUUID() }),
           combinedSignal,
         )) as typeof said;
-        if (said.interrupted || combinedSignal.aborted || !lecture) break;
-        if (said.playedMs === 0) throw new WorkspaceError("unavailable", "Lecture audio did not play.");
-        lecture.sentence = ++index;
+        if (said.interrupted || combinedSignal.aborted) break;
+        if (said.playedMs === 0 && (lecture || continuation))
+          throw new WorkspaceError("unavailable", "Lecture audio did not play.");
+        if (continuation) {
+          const tail = (await continuation).slice(0, Math.max(0, CALL_AGENT_DEFAULTS.sayCharacters - text.length - 1));
+          continuation = undefined;
+          combinedSignal.throwIfAborted();
+          checkCurrent();
+          if (tail) {
+            sentences.push(...split(tail));
+            text += " " + tail;
+          }
+          // Never save just the opening as a complete draft when a listener interrupts.
+          if (lecture) lecture.draft = { hash, source, text };
+        }
+        index++;
+        if (lecture) lecture.sentence = index;
       } while (index < sentences.length);
     } catch (error) {
       // Stopping during synthesis can cancel the provider before RTC has an utterance.
@@ -1219,6 +1264,9 @@ export function createPresentationService(options: PresentationServiceOptions) {
         await emitNarrationEvent(context, entry, entry.narration);
       }
       throw error;
+    } finally {
+      // If playback ended during the opening, the remaining draft has no listener.
+      if (continuation) narrationAbort.abort("stopped");
     }
 
     const cancelledReason = activeRun.endedReason;

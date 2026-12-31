@@ -141,6 +141,7 @@ export default {
   "copilot.call.unknown":
     "No lo sé. Ninguna fuente de la reunión responde a esa pregunta. ¿Quieres que la anote como pendiente en el acta?",
   "copilot.call.withheld": "No puedo responder a esa pregunta aquí.",
+  "copilot.call.presentFirst": "Presenta primero el archivo en la reunión para que pueda explicarlo.",
   "copilot.call.ready": "Aquí estoy. ¿En qué puedo ayudarte?",
   "copilot.call.failed": "No ha funcionado. Repítelo, por favor.",
   "copilot.context.unavailable": "La fuente fijada ya no está disponible.",

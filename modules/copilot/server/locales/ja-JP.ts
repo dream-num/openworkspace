@@ -136,6 +136,7 @@ export default {
   "copilot.call.unknown":
     "わかりません。会議の資料に答えが見つかりませんでした。議事録に未解決の質問として記録しましょうか？",
   "copilot.call.withheld": "ここではその質問にお答えできません。",
+  "copilot.call.presentFirst": "まず会議でファイルを表示してください。内容をご説明します。",
   "copilot.call.ready": "はい、何をお手伝いしましょうか？",
   "copilot.call.failed": "うまくいきませんでした。もう一度お話しください。",
   "copilot.context.unavailable": "固定したソースは利用できなくなりました。",

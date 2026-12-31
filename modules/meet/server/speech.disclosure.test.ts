@@ -231,6 +231,11 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   let voice = "one";
   let profile = "current";
   let complete = true;
+  let stall = false;
+  let refuse = false;
+  let released = false;
+  let readable = true;
+  let revoke = false;
   const speech = speechCapabilities({
     models: () =>
       ({
@@ -238,11 +243,24 @@ test("a prepared greeting never speaks by itself and is checked again for each p
         async speakStream(input) {
           await input.authorize?.();
           const id = rendered.push(input.text);
+          const stalled = stall;
+          stall = false;
           return {
             format: "pcm",
             sampleRate: 24000,
             audio: (async function* () {
-              yield Buffer.of(id, 0);
+              if (stalled) {
+                await new Promise<void>((resolve) =>
+                  input.signal!.addEventListener("abort", () => resolve(), { once: true }),
+                );
+                input.signal!.throwIfAborted();
+              }
+              try {
+                if (revoke) readable = false;
+                yield Buffer.of(id, 0);
+              } finally {
+                if (refuse) released = true;
+              }
               if (id === 1) {
                 // The first sound must reach RTC before the provider has finished the introduction.
                 await t.waitFor(() => assert.equal(played[0], 1));
@@ -259,6 +277,7 @@ test("a prepared greeting never speaks by itself and is checked again for each p
           return { held, state: "listening", participant: { user: delegation.agent } as never };
         },
         async say(_workspace, _call, _delegation, utterance) {
+          if (refuse) throw new Error("Playback refused");
           for await (const chunk of utterance.audio) {
             played.push(chunk[0]);
             chunk[0] = 0;
@@ -266,7 +285,11 @@ test("a prepared greeting never speaks by itself and is checked again for each p
           return { utterance: utterance.id, playedMs: 100 };
         },
       }) satisfies Pick<CallAgents, "get" | "say"> as unknown as CallAgents,
-    audiences: () => undefined,
+    audiences: () =>
+      ({
+        of: async () => ({ revision: "room" }),
+        readable: async () => [{ readable }],
+      }) as never,
     async inForce() {
       return { delegation: delegation as never, row: { settings: { voice } } as never, meeting: undefined };
     },
@@ -304,4 +327,26 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   await say();
   assert.equal(played.at(-1), 8);
   assert.match(rendered.at(-1)!, /AI assistant/);
+
+  // No sample from the stalled attempt is replayed, even if speech never arrived after the headers.
+  stall = true;
+  await say();
+  assert.deepEqual(played.slice(-2), [8, 10]);
+  assert.equal(rendered[8], rendered[9]);
+  refuse = true;
+  await assert.rejects(async () => say(), /Playback refused/);
+  await t.waitFor(() => assert.ok(released));
+  assert.equal(rendered.length, 11);
+  refuse = false;
+  revoke = true;
+  await assert.rejects(
+    async () =>
+      speech.capabilities[0].run(
+        { ...input, sources: [{ workspace: "default", type: "drive.file", id: "plan" }] },
+        host,
+      ),
+    /Not everyone present/,
+  );
+  assert.equal(readable, false);
+  assert.equal(played.at(-1), 10);
 });

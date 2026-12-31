@@ -21,6 +21,16 @@ const voices: [RegExp, string][] = [
 const named = new Intl.DisplayNames("en", { type: "language" });
 const spoken = ["zh", "en", "de", "it", "pt", "es", "ja", "ko", "fr", "ru"];
 
+// Bailian may pad the first chunk with very quiet PCM before the first syllable.
+// Keep one 20 ms frame of attack and leave pauses, quiet clips and later chunks intact.
+function withoutLeadingPadding(bytes: Buffer): Buffer {
+  const frameBytes = (RATE / 50) * 2;
+  for (let offset = 0; offset < bytes.length; offset += 2) {
+    if (Math.abs(bytes.readInt16LE(offset)) > 8) return bytes.subarray(Math.max(0, offset - frameBytes));
+  }
+  return bytes;
+}
+
 async function* sound(response: Response, signal: AbortSignal): AsyncGenerator<Uint8Array> {
   const failed = () => new ProviderFailure("failed", "Qwen did not complete a valid audio stream.");
   const decoder = new TextDecoder();
@@ -39,11 +49,12 @@ async function* sound(response: Response, signal: AbortSignal): AsyncGenerator<U
         if (!line.startsWith("data:")) continue;
         const event = JSON.parse(line.slice(5));
         if (event.code) throw failed();
-        let bytes = Buffer.from(event.output?.audio?.data ?? "", "base64");
+        let bytes: Buffer = Buffer.from(event.output?.audio?.data ?? "", "base64");
         // Qwen3-TTS begins with the header of a WAV file whose length it does not know.
         if (!begun && bytes.toString("latin1", 0, 4) === "RIFF") bytes = bytes.subarray(bytes.indexOf("data") + 8);
         if (bytes.length % 2) throw failed();
         if (bytes.length) {
+          if (!begun) bytes = withoutLeadingPadding(bytes);
           begun = true;
           yield bytes;
         }

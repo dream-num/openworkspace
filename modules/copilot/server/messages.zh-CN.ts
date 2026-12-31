@@ -93,6 +93,7 @@ export default {
   "copilot.meeting.discuss": "讨论“{title}”",
   "copilot.meeting.next": "讨论话题中的未决问题并确定下一步行动",
   "copilot.call.withheld": "我无法在这里回答这个问题。",
+  "copilot.call.presentFirst": "请先在会议里演示文件，我就可以为大家讲解了。",
   "copilot.call.ready": "我在，有什么可以帮忙的？",
   "copilot.call.failed": "这次没有完成，请再说一次。",
   "copilot.call.unknown": "我不知道——会议的来源中没有这个问题的答案。需要我把它记为会议纪要中的待解决问题吗？",
