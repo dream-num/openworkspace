@@ -283,7 +283,7 @@ impl StylePanel {
 impl Render for StylePanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = self.book.read(cx).style.clone();
-        let quick = self.book.read(cx).quick_reactions();
+        let quick = self.book.read(cx).quick_reactions(cx.language());
         let paint = cx.paint();
         let locked = (!view.personal).then(|| {
             let locked = cx.text("chat.style.locked");

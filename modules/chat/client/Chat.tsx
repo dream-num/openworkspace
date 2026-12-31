@@ -75,6 +75,7 @@ import { DirectActions, DirectConfirmation } from "./DirectActions";
 import type { DirectAction, DirectRequest } from "./DirectActions";
 import { DoNotDisturbDialog, DoNotDisturbEntry } from "./DoNotDisturb";
 import { DrawerSection } from "./DrawerSection";
+import { emojiChoices } from "./emoji-choices";
 import { ConversationAvatar } from "./GroupAvatar";
 import { conversationHref, HomePane, inHomePane, searchHref } from "./home-pane";
 import { HomeColumn } from "./HomeColumn";
@@ -234,6 +235,10 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const calls = useChatCalls(JSON.stringify([storage?.scope, current, membershipVersion]));
   const [starredVersion, setStarredVersion] = useState(0);
   const [quickReactions, setQuickReactions] = useState<string[]>([...DEFAULT_QUICK_REACTIONS]);
+  const visibleQuickReactions = useMemo(
+    () => normalizeQuickReactions(emojiChoices(locale, quickReactions)),
+    [locale, quickReactions],
+  );
   const currentRef = useRef(current);
   useLayoutEffect(() => {
     currentRef.current = current;
@@ -1219,7 +1224,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
           setEphemeralTarget(person);
           setDialog("ephemeral");
         }}
-        quickReactions={quickReactions}
+        quickReactions={visibleQuickReactions}
         onQuickReactionUsed={onQuickReactionUsed}
         onQuickReactionUnavailable={onQuickReactionUnavailable}
         hasMailbox={hasMailbox}

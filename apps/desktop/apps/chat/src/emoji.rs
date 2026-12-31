@@ -49,7 +49,7 @@ impl Emoji {
     }
 }
 
-pub fn catalog() -> &'static HashMap<String, Vec<Emoji>> {
+fn catalog() -> &'static HashMap<String, Vec<Emoji>> {
     static CATALOG: OnceLock<HashMap<String, Vec<Emoji>>> = OnceLock::new();
     CATALOG.get_or_init(|| {
         let file = include_str!(concat!(
@@ -75,15 +75,51 @@ pub fn catalog() -> &'static HashMap<String, Vec<Emoji>> {
     })
 }
 
+/// The page and desktop offer the same choices, independently of the messages already sent.
+fn hidden(language: Language) -> &'static [String] {
+    static HIDDEN: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+    let by_language = HIDDEN.get_or_init(|| {
+        serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../modules/chat/client/emoji-hidden.json"
+        )))
+        .expect("the page's emoji exclusions can be read")
+    });
+    by_language.get(language.tag()).map_or(&[], Vec::as_slice)
+}
+
+pub fn group(name: &str, language: Language) -> impl Iterator<Item = &'static Emoji> {
+    let excluded = hidden(language);
+    catalog()[name]
+        .iter()
+        .filter(move |emoji| !excluded.contains(&emoji.glyph))
+}
+
+/// Fill a hidden slot with a distinct default, keeping the person's stored order intact.
+pub fn quick_reactions(mut recent: Vec<String>, language: Language) -> Vec<String> {
+    let excluded = hidden(language);
+    let count = recent.len();
+    recent.retain(|glyph| !excluded.contains(glyph));
+    for fallback in ["\u{1f44d}", "\u{1f602}", "\u{2764}\u{fe0f}"] {
+        if recent.len() == count {
+            break;
+        }
+        if !recent.iter().any(|glyph| glyph == fallback) {
+            recent.push(fallback.to_owned());
+        }
+    }
+    recent
+}
+
 /// The emoji every word of `query` stands for.
-pub fn find(query: &str) -> Vec<&'static Emoji> {
+pub fn find(query: &str, language: Language) -> Vec<&'static Emoji> {
     let query = query.trim().to_lowercase();
-    let all = GROUPS.iter().filter_map(|(name, _)| catalog().get(*name));
+    let all = GROUPS.iter().flat_map(|(name, _)| group(name, language));
     let fits = |emoji: &&Emoji| {
         let mut words = query.split_whitespace();
         emoji.glyph == query || words.all(|word| emoji.words.contains(word))
     };
-    let mut found: Vec<_> = all.flatten().filter(fits).collect();
+    let mut found: Vec<_> = all.filter(fits).collect();
     // The rocket itself comes before the astronaut, who is found by it too.
     found.sort_by_key(|emoji| {
         let is_named = emoji.english.eq_ignore_ascii_case(&query) || emoji.chinese == query;
@@ -98,6 +134,7 @@ mod tests {
 
     #[test]
     fn emoji_are_found_by_words_in_both_languages() {
+        let find = |query: &str| super::find(query, Language::English);
         assert!(
             GROUPS
                 .iter()
@@ -112,5 +149,25 @@ mod tests {
         );
         assert_eq!(find("rocket")[0].with_tone(TONES[3]), "\u{1f680}");
         assert!(find("no such emoji at all").is_empty());
+    }
+
+    #[test]
+    fn flags_and_quick_reactions_follow_the_interface_language() {
+        let flag = "\u{1f1f9}\u{1f1fc}";
+        let recent = [flag, "\u{1f44d}", "\u{1f680}"].map(str::to_owned);
+        for language in Language::ALL {
+            let offered = language != Language::Chinese;
+            assert_eq!(
+                group("flags", language).any(|item| item.glyph == flag),
+                offered
+            );
+            assert_eq!(!find("Taiwan", language).is_empty(), offered);
+            let quick = quick_reactions(recent.to_vec(), language);
+            if offered {
+                assert_eq!(quick, recent);
+            } else {
+                assert_eq!(quick, ["\u{1f44d}", "\u{1f680}", "\u{1f602}"]);
+            }
+        }
     }
 }

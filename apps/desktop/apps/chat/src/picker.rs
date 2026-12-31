@@ -2,7 +2,7 @@
 //! field that finds one in all of them.
 
 use crate::{
-    emoji::{Emoji, GROUPS, TONES, catalog, find},
+    emoji::{Emoji, GROUPS, TONES, find, group},
     form::Form,
     stickers::{self, stickers},
 };
@@ -183,7 +183,7 @@ impl Picker {
                 name: one.name.clone().into(),
             });
         let picture = |one: &stickers::Sticker| {
-            let named = find(&one.glyph);
+            let named = find(&one.glyph, language);
             let name = named
                 .first()
                 .map_or(one.token.as_str(), |emoji| emoji.name(language));
@@ -193,7 +193,7 @@ impl Picker {
             }
         };
         if !query.is_empty() {
-            let found = find(&query);
+            let found = find(&query, language);
             let term = query.replace(' ', "_");
             let pictures = stickers().iter().filter(|one| {
                 one.token.contains(&term) || found.iter().any(|emoji| emoji.glyph == one.glyph)
@@ -209,10 +209,10 @@ impl Picker {
             Pack::Letters if self.group == BEST => {
                 let best = POPULAR
                     .iter()
-                    .filter_map(|glyph| find(glyph).into_iter().next());
+                    .filter_map(|glyph| find(glyph, language).into_iter().next());
                 best.map(letter).collect()
             }
-            Pack::Letters => catalog()[self.group].iter().map(letter).collect(),
+            Pack::Letters => group(self.group, language).map(letter).collect(),
             pack => {
                 let ours = stickers().iter().filter(|one| {
                     let here = one.group == self.group || self.group == BEST && one.featured;
