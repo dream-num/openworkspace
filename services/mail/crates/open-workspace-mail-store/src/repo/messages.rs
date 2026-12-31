@@ -1094,6 +1094,17 @@ impl MailStore {
         mailbox_id: &str,
         message_id: &str,
     ) -> Result<Option<MessageDetail>, MailError> {
+        self.message_detail(workspace_id, mailbox_id, message_id, true)
+            .await
+    }
+
+    pub async fn message_detail(
+        &self,
+        workspace_id: &str,
+        mailbox_id: &str,
+        message_id: &str,
+        include_html: bool,
+    ) -> Result<Option<MessageDetail>, MailError> {
         let folders = self.list_folders(workspace_id, mailbox_id).await?;
         let label_ids: HashSet<String> = folders
             .iter()
@@ -1138,7 +1149,9 @@ impl MailStore {
                 .get_draft_detail(workspace_id, mailbox_id, message_id)
                 .await;
         };
-        let detail = self.hydrate_message_detail(row, &label_ids).await?;
+        let detail = self
+            .hydrate_message_detail(row, &label_ids, include_html)
+            .await?;
         Ok(Some(detail))
     }
 
@@ -1269,7 +1282,7 @@ impl MailStore {
             if mark_seen && !r.is_seen {
                 unseen_ids.push(r.id.clone());
             }
-            let mut detail = self.hydrate_message_detail(r, &label_ids).await?;
+            let mut detail = self.hydrate_message_detail(r, &label_ids, true).await?;
             if mark_seen {
                 detail.is_seen = true;
             }
@@ -2886,6 +2899,7 @@ impl MailStore {
         &self,
         row: ExtractedMessageRow,
         label_ids: &HashSet<String>,
+        include_html: bool,
     ) -> Result<MessageDetail, MailError> {
         let folder_ids: Vec<String> = match &self.db {
             DbPool::Sqlite(pool) => sqlx::query_scalar(
@@ -2957,7 +2971,11 @@ impl MailStore {
         };
 
         // Hydrate `body_html` on-demand from `raw_blob_key` (`mail_messages` has no `body_html` column).
-        let body_html = self.message_html(&row.raw_blob_key).await;
+        let body_html = if include_html {
+            self.message_html(&row.raw_blob_key).await
+        } else {
+            None
+        };
 
         Ok(MessageDetail {
             id: row.id,

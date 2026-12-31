@@ -821,18 +821,31 @@ async fn search_details(
     Ok(Json(rows))
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MessageQuery {
+    attachments_only: Option<bool>,
+}
+
 async fn get_message(
     State(state): State<Arc<AppState>>,
+    Query(query): Query<MessageQuery>,
     headers: HeaderMap,
     Path((id, message_id)): Path<(String, String)>,
-) -> Result<Json<open_workspace_mail_model::api::MessageDetail>, ApiError> {
+) -> Result<Response, ApiError> {
     let ws = require_workspace(None, &headers)?;
+    let attachments_only = query.attachments_only.unwrap_or(false);
     let msg = state
         .store
-        .get_message(&ws, &id, &message_id)
+        .message_detail(&ws, &id, &message_id, !attachments_only)
         .await?
         .ok_or_else(|| ApiError(MailError::new(ErrorCode::NotFound, "Message not found.")))?;
-    Ok(Json(msg))
+    if attachments_only {
+        return Ok(
+            Json(serde_json::json!({"id": msg.id, "attachments": msg.attachments})).into_response(),
+        );
+    }
+    Ok(Json(msg).into_response())
 }
 
 async fn get_raw_message(
@@ -915,8 +928,6 @@ async fn serve_blob(
     headers: &HeaderMap,
     q: &BlobQuery,
 ) -> Result<Response, ApiError> {
-    let (raw, _) = store.get_blob_raw(blob_id).await?;
-    let total_len = raw.len() as u64;
     let content_type = q
         .content_type
         .as_deref()
@@ -930,13 +941,13 @@ async fn serve_blob(
         .map(str::trim);
 
     let (status, slice, content_range) = if let Some(range_str) = range_hdr {
+        let total_len = store.blob_length(blob_id).await?;
         match parse_byte_range(range_str, total_len) {
             Ok((start, end)) => {
-                let s = start as usize;
-                let e = (end as usize + 1).min(raw.len());
+                let bytes = store.get_blob_range(blob_id, start, Some(end)).await?;
                 (
                     StatusCode::PARTIAL_CONTENT,
-                    raw.slice(s..e),
+                    bytes,
                     Some(format!("bytes {start}-{end}/{total_len}")),
                 )
             }
@@ -950,7 +961,7 @@ async fn serve_blob(
             }
         }
     } else {
-        (StatusCode::OK, raw, None)
+        (StatusCode::OK, store.get_blob_raw(blob_id).await?.0, None)
     };
 
     let mut resp = Response::new(Body::from(slice));

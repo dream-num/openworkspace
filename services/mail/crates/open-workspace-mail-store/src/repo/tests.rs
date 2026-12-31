@@ -1322,6 +1322,34 @@ async fn run_full_store_suite(store: &MailStore) {
 }
 
 #[tokio::test]
+async fn ranges_on_compressed_and_plain_blobs() {
+    let (store, _dir) = setup_sqlite_store().await;
+    let data: Vec<u8> = (0u32..10000)
+        .flat_map(|i| hex::encode(Sha256::digest(i.to_le_bytes())).into_bytes())
+        .collect();
+    for mime in ["message/rfc822", "text/markdown"] {
+        let blob = store.store_blob(mime, &data).await.unwrap();
+        assert_eq!(
+            blob.compression,
+            if mime == "message/rfc822" {
+                "zstd"
+            } else {
+                "none"
+            }
+        );
+        let key = &blob.blob_key;
+        assert_eq!(store.blob_length(key).await.unwrap(), data.len() as u64);
+        for start in [0, 65535, 131072, data.len() - 1] {
+            let part = store
+                .get_blob_range(key, start as u64, Some(start as u64 + 65536))
+                .await
+                .unwrap();
+            assert_eq!(&part[..], &data[start..(start + 65537).min(data.len())]);
+        }
+    }
+}
+
+#[tokio::test]
 async fn sqlite_store_full_lifecycle() {
     let (store, _dir) = setup_sqlite_store().await;
     run_full_store_suite(&store).await;
