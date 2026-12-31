@@ -348,6 +348,11 @@ test("Studio keeps the same rail across Flows, Skills, Approvals, Connections an
   await expect(page.getByRole("navigation", { name: "Approvals navigation" })).toHaveCount(0);
   await page.getByRole("button", { name: "Close navigation rail" }).click();
   await expect(link("Awaiting me")).toHaveCSS("width", "44px");
+  const create = (await rail.getByRole("button", { name: "Create", exact: true }).boundingBox())!;
+  for (const section of await rail.getByRole("link").all()) {
+    const icon = (await section.locator("svg").boundingBox())!;
+    expect(icon.x + icon.width / 2).toBeCloseTo(create.x + create.width / 2, 0);
+  }
   await link("Connections").click();
   await expect(page).toHaveURL(/#\/flows\/connections$/);
   await expect(link("Connections")).toHaveAttribute("aria-current", "page");

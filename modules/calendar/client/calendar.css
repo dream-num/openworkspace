@@ -2024,6 +2024,13 @@
   margin-inline-start: 8px;
   margin-block-end: var(--ow-control-gap-section);
 }
+@media (min-width: 900px) {
+  /* The 24px plus shares a center line with the 18px filter icons below it. */
+  .cal-tasks-create {
+    margin-inline-start: 0;
+    padding-inline-start: 13px;
+  }
+}
 .cal-tasks-filters {
   display: grid;
   gap: 4px;
