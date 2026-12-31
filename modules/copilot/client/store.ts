@@ -594,6 +594,8 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       turns,
       ...(mode === "regular" && { binding: historyBinding(kept, workspace()) }),
       ...(mode === "private" && { pending: state.pending }),
+      // The private thread reloads on reconnect and when another view starts a turn.
+      ...(mode === "private" && state.session === kept.id && { program: state.program, omitChat: state.omitChat }),
     });
     for (const turn of kept.turns) if (!ended(turn)) follow(turn.id);
   }
