@@ -913,7 +913,6 @@ export default {
   "projects.linkedSide": "Versión vinculada",
   "projects.latestSide": "Última versión",
   "projects.noPreview": "No hay vista previa de esta versión.",
-  "projects.previewLimited": "Solo se muestra el inicio del archivo.",
   "projects.panel.title.progress": "Tareas y horario",
   "projects.communication.add": "Añadir al proyecto",
   "projects.communication.choose": "Proyecto",

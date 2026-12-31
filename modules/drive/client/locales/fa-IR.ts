@@ -273,7 +273,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "برای استفاده از این قابلیت سرور فضای کاری را راه‌اندازی کنید (pnpm serve)",
   "drive.storageUsed": "{used} از {quota} استفاده شده است",
   "drive.suggestedFiles": "فایل‌های پیشنهادی",
-  "drive.thePreviewShowsTheBeginningOf": "پیش‌نمایش ابتدای فایل را نشان می‌دهد. برای دیدن ادامه آن را بارگیری کنید.",
   "drive.thisFileHasNoSavedContent": "هنوز محتوایی در فایل ذخیره نشده است. ابتدا آن را یک بار باز کنید.",
   "drive.thisYear": "امسال ({year})",
   "drive.today": "امروز",

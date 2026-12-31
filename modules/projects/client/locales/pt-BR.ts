@@ -915,7 +915,6 @@ export default {
   "projects.linkedSide": "Versão vinculada",
   "projects.latestSide": "Última versão",
   "projects.noPreview": "Não há prévia para esta versão.",
-  "projects.previewLimited": "Só o início deste arquivo é exibido.",
   "projects.panel.title.progress": "Tarefas e cronograma",
   "projects.communication.add": "Adicionar ao projeto",
   "projects.communication.choose": "Projeto",

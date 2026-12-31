@@ -9,6 +9,12 @@
   overflow-anchor: none;
   overscroll-behavior: contain;
 }
+.ow-text-retry {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 0;
+}
 .ow-text-block {
   display: flow-root;
   min-height: 1lh;

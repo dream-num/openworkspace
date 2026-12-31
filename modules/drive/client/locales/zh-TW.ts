@@ -265,7 +265,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "請啟動工作區伺服器（pnpm serve）以使用此功能",
   "drive.storageUsed": "已使用 {used}，總共 {quota}",
   "drive.suggestedFiles": "建議的檔案",
-  "drive.thePreviewShowsTheBeginningOf": "預覽只顯示檔案開頭。請下載以查看其餘內容。",
   "drive.thisFileHasNoSavedContent": "這個檔案還沒有儲存任何內容。請先開啟一次。",
   "drive.thisYear": "今年（{year} 年）",
   "drive.today": "今天",

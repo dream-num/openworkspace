@@ -280,7 +280,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Aby użyć tej funkcji, uruchom serwer obszaru roboczego (pnpm serve)",
   "drive.storageUsed": "Zajęte {used} z {quota}",
   "drive.suggestedFiles": "Sugerowane pliki",
-  "drive.thePreviewShowsTheBeginningOf": "Podgląd pokazuje początek pliku. Pobierz plik, aby zobaczyć resztę.",
   "drive.thisFileHasNoSavedContent": "Plik nie ma jeszcze zapisanej zawartości. Najpierw go otwórz.",
   "drive.thisYear": "Ten rok ({year})",
   "drive.today": "Dzisiaj",

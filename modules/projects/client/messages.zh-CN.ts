@@ -881,7 +881,6 @@ export default {
   "projects.linkedSide": "关联版",
   "projects.latestSide": "最新版",
   "projects.noPreview": "此版本暂时无法预览。",
-  "projects.previewLimited": "仅展示文件开头的部分内容。",
   "projects.panel.title.progress": "任务与排期",
   "projects.communication.add": "添加到项目",
   "projects.communication.choose": "选择项目",

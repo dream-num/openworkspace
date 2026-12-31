@@ -903,7 +903,6 @@ export default {
   "projects.linkedSide": "Связанная версия",
   "projects.latestSide": "Последняя версия",
   "projects.noPreview": "Предпросмотр этой версии недоступен.",
-  "projects.previewLimited": "Показано только начало файла.",
   "projects.panel.title.progress": "Задачи и расписание",
   "projects.communication.add": "Добавить в проект",
   "projects.communication.choose": "Проект",

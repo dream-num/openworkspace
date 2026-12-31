@@ -901,7 +901,6 @@ export default {
   "projects.linkedSide": "Prepojená verzia",
   "projects.latestSide": "Najnovšia verzia",
   "projects.noPreview": "Náhľad tejto verzie nie je k dispozícii.",
-  "projects.previewLimited": "Zobrazuje sa len začiatok súboru.",
   "projects.panel.title.progress": "Úlohy a harmonogram",
   "projects.communication.add": "Pridať do projektu",
   "projects.communication.choose": "Projekt",

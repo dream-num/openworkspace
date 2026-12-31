@@ -9,12 +9,12 @@ const BLOCK_LIMIT = 32768;
 const target = 4096;
 export interface Cursor {
   byte: number;
-  fence: string;
+  fence?: { symbol: string; width: number };
   literal: boolean;
   continuation: boolean;
 }
 
-export const beginning: Cursor = { byte: 0, fence: "", literal: false, continuation: false };
+export const beginning: Cursor = { byte: 0, literal: false, continuation: false };
 
 export interface Block {
   text: string;
@@ -58,9 +58,10 @@ export function split(bytes: Uint8Array, markdown: boolean, cursor: Cursor, last
     }
     if (marker) {
       if (fence) {
-        if (marker.startsWith(fence) && line.trimStart() === marker) fence = "";
+        if (marker[0] === fence.symbol && marker.length >= fence.width && line.trimStart() === marker)
+          fence = undefined;
       } else if (!marker.startsWith("$") || !line.slice(line.indexOf(marker) + marker.length).includes("$")) {
-        fence = marker;
+        fence = { symbol: marker[0], width: marker.length };
       }
     }
     continuation = long;
@@ -101,6 +102,7 @@ export function textReader(source: Blob | TextSource, markdown: boolean) {
     return lo;
   }
   return {
+    windowOf,
     get count() {
       return count;
     },
@@ -146,4 +148,22 @@ export function textReader(source: Blob | TextSource, markdown: boolean) {
       }
     },
   };
+}
+
+// Browsers cap element height. Compress only distant gaps so one wheel pixel still
+// moves one pixel of visible text, even in logs with millions of short lines.
+export function scrollFrame(first: number, last: number, total: number) {
+  const before = Math.min(first, 4_000_000);
+  const after = Math.min(total - last, 4_000_000);
+  const origin = first - before;
+  function logical(y: number, height: number) {
+    if (y < before && before) return (Math.max(0, y) * first) / before;
+    const tail = y + origin - last;
+    if (tail > 0 && after > height) {
+      const ratio = Math.min(1, tail / (after - height));
+      return last + ratio * (total - last - height);
+    }
+    return y + origin;
+  }
+  return { before, after, origin, logical };
 }

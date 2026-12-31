@@ -276,7 +276,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Для этого запустите сервер рабочего пространства (pnpm serve)",
   "drive.storageUsed": "Занято {used} из {quota}",
   "drive.suggestedFiles": "Рекомендуемые файлы",
-  "drive.thePreviewShowsTheBeginningOf": "В предпросмотре видно начало файла. Скачайте его, чтобы увидеть остальное.",
   "drive.thisFileHasNoSavedContent": "В файле ещё нет сохранённых данных. Сначала откройте его хотя бы раз.",
   "drive.thisYear": "Этот год ({year})",
   "drive.today": "Сегодня",

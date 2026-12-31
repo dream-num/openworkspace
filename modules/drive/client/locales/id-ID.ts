@@ -272,7 +272,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Jalankan server ruang kerja (pnpm serve) untuk menggunakan fitur ini",
   "drive.storageUsed": "{used} dari {quota} terpakai",
   "drive.suggestedFiles": "File yang disarankan",
-  "drive.thePreviewShowsTheBeginningOf": "Pratinjau menampilkan bagian awal file. Download untuk melihat sisanya.",
   "drive.thisFileHasNoSavedContent": "File ini belum memiliki konten tersimpan. Buka sekali terlebih dahulu.",
   "drive.thisYear": "Tahun ini ({year})",
   "drive.today": "Hari ini",

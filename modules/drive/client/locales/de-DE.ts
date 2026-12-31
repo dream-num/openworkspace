@@ -281,8 +281,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Starten Sie dazu den Arbeitsbereichsserver (pnpm serve)",
   "drive.storageUsed": "{used} von {quota} belegt",
   "drive.suggestedFiles": "Vorgeschlagene Dateien",
-  "drive.thePreviewShowsTheBeginningOf":
-    "Die Vorschau zeigt den Dateianfang. Laden Sie die Datei herunter, um den Rest zu sehen.",
   "drive.thisFileHasNoSavedContent": "Diese Datei hat noch keinen gespeicherten Inhalt. Öffnen Sie sie zuerst einmal.",
   "drive.thisYear": "Dieses Jahr ({year})",
   "drive.today": "Heute",

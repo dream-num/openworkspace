@@ -228,7 +228,7 @@ for (const suffix of ["MD", "txt"]) {
       mimeType: "application/octet-stream",
       buffer: Buffer.from("# First section\n\n" + part.repeat(1700) + "# Final section\n"),
     });
-    await expect(page.getByRole("status")).toContainText("1 file uploaded");
+    await expect(page.getByRole("status")).toContainText("File uploaded");
     await expect(cell(page, name)).toBeVisible();
     page.on("request", (request) => {
       const range = request.headers().range;
@@ -247,14 +247,27 @@ for (const suffix of ["MD", "txt"]) {
           await reader.evaluate((el) => {
             el.scrollTop = el.scrollHeight;
           });
-          return ranges.length;
+          return new Set(ranges).size;
         },
         { intervals: [100] },
       )
-      .toBeGreaterThan(3);
+      .toBeGreaterThan(5);
     await expect(reader).not.toContainText("First section");
     await expect(reader).toContainText("Further reading");
     expect(await reader.locator(".ow-text-block").count()).toBeLessThan(12);
+    // A failed reload of a cold range must be recoverable where the reader is,
+    // even when the last block is many screens away.
+    if (suffix === "txt") {
+      await page.route("**/content", (route) => route.fulfill({ status: 503 }), { times: 1 });
+      await reader.evaluate((el) => {
+        el.scrollTop = el.scrollHeight * 0.27;
+      });
+      const retry = reader.getByRole("alert").getByRole("button");
+      await expect(retry).toBeInViewport();
+      await retry.click();
+      await expect(retry).toHaveCount(0);
+      await expect(reader).toContainText("Further reading");
+    }
     await reader.evaluate((el) => {
       el.scrollTop = 0;
     });

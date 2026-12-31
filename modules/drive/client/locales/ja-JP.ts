@@ -270,8 +270,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "使用するにはワークスペース サーバーを起動してください（pnpm serve）",
   "drive.storageUsed": "{quota} 中 {used} 使用中",
   "drive.suggestedFiles": "おすすめのファイル",
-  "drive.thePreviewShowsTheBeginningOf":
-    "プレビューにはファイルの冒頭のみ表示されます。続きを見るにはダウンロードしてください。",
   "drive.thisFileHasNoSavedContent": "このファイルにはまだ保存された内容がありません。まず一度開いてください。",
   "drive.thisYear": "今年（{year} 年）",
   "drive.today": "今日",

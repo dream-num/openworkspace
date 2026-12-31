@@ -68,11 +68,23 @@ function renderers(source: string, images?: boolean): Components {
   };
 }
 
-function Document({ source, offset, images }: { source: string; offset?: number; images?: boolean }) {
+function Document({
+  source,
+  offset,
+  images,
+  centerPassage,
+}: {
+  source: string;
+  offset?: number;
+  images?: boolean;
+  centerPassage: (passage: HTMLElement) => void;
+}) {
   const article = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    article.current?.querySelector('[data-passage="focused"]')?.scrollIntoView({ block: "center" });
-  }, [source, offset]);
+    if (offset === undefined) return;
+    const passage = article.current?.querySelector<HTMLElement>('[data-passage="focused"]');
+    if (passage) centerPassage(passage);
+  }, [source, offset, centerPassage]);
   const focus = () => (tree: Pick<Element, "children">) => {
     if (offset !== undefined) markPassage(tree.children, offset);
   };

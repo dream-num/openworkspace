@@ -287,7 +287,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "运行 pnpm serve 启动工作区服务后可用",
   "drive.storageUsed": "已使用 {used}（共 {quota}）",
   "drive.suggestedFiles": "建议的文件",
-  "drive.thePreviewShowsTheBeginningOf": "预览只显示文件开头的部分，下载后可查看全部内容。",
   "drive.thisFileHasNoSavedContent": "这个文件还没有保存过内容，请先打开一次。",
   "drive.thisYear": "今年（{year}）",
   "drive.today": "今天",

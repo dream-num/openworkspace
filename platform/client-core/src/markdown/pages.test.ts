@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beginning, READ_SIZE, split, textReader } from "./pages.ts";
+import { beginning, READ_SIZE, scrollFrame, split, textReader } from "./pages.ts";
 
 function sourceFor(text: string) {
   const file = new Blob([text]);
@@ -75,4 +75,16 @@ test("empty files, invalid UTF-8, long lines and cancelled reads are bounded", a
   const reader = textReader(source, true);
   await assert.rejects(reader.load(0, AbortSignal.abort()), { name: "AbortError" });
   assert.equal(reader.count, 0);
+});
+
+test("the scrollbar reaches both ends of a log taller than the browser layout limit", () => {
+  const height = 600;
+  const total = 44_000_000;
+  const frame = scrollFrame(20_000_000, 20_003_000, total);
+  assert.ok(frame.before + frame.after < 16_000_000);
+  assert.equal(frame.logical(0, height), 0);
+  assert.equal(frame.logical(frame.before + 17, height), 20_000_017);
+  assert.equal(frame.logical(frame.before + 3000 + frame.after - height, height), total - height);
+  const end = scrollFrame(total - 3000, total, total);
+  assert.equal(end.logical(total - height - end.origin, height), total - height);
 });
