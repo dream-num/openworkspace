@@ -83,6 +83,7 @@ mod wire;
 
 use book::Book;
 use columns::{Columns, LEAST, PANE, Taken};
+pub use composer::HtmlClipboard;
 use feeds::{Counts, Feed};
 use forwarding::Rules;
 use found::{Found, Of};

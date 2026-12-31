@@ -179,3 +179,141 @@ fn what_is_drawn_stands_outside_of_code() {
     }
     assert_eq!(drawn, expected);
 }
+
+#[test]
+fn rich_paste_sends_the_same_marks_as_the_page() {
+    let html = "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> \u{1f680} :3d_fire:</p>\
+        <ul><li>Design</li><li>QA</li></ul><script>bad()</script>";
+    let looks = Looks::html(html, "Release today beta v2.1").unwrap();
+    let sent = looks.sent();
+    assert_eq!(
+        sent.text,
+        "*Release* _today_ ~beta~ `v2.1` \u{1f680} :3d_fire:\n- Design\n- QA"
+    );
+    assert_eq!(Looks::read(&sent.text, &[]), looks);
+
+    let html = "<p><span style='font-weight:700'>Launch notes</span> \
+        <span style='font-style:italic'>for review</span> \u{1f680}</p>\
+        <blockquote><p>One</p><p>Two</p></blockquote><ol><li>Plan</li><li>Ship</li></ol>\
+        <pre><code>*a* &amp; b\n  return c</code></pre>";
+    let looks = Looks::html(html, "Launch notes").unwrap();
+    assert_eq!(
+        looks.sent().text,
+        "*Launch notes* _for review_ \u{1f680}\n> One\n> Two\n1. Plan\n2. Ship\n```\n*a* & b\n  return c\n```"
+    );
+}
+
+#[test]
+fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
+    let html = "<style>bad</style><div hidden>bad</div><span style='display: none'>bad</span>\
+        <iframe>bad</iframe><svg><text>bad</text></svg><script>bad</script>\
+        <a href='javascript:bad()'>Read</a> <a href='https://example.org'>here</a> \
+        <a href='https://example.com'>https://example.com</a>\
+        <img src='https://bad.invalid'><img alt='\u{1f680}'><b data-mention='bad'>@all</b>";
+    let looks = Looks::html(html, "").unwrap();
+    assert_eq!(
+        looks.text,
+        "Read here https://example.org https://example.com\u{1f680}@all"
+    );
+    assert!(looks.sent().picks.is_empty());
+    assert!(Looks::html("<script>bad()</script>", "").is_none());
+    let link = Looks::html("<a href='HTTPS://example.org'>Read</a>", "Read").unwrap();
+    assert_eq!(link.text, "Read HTTPS://example.org");
+}
+
+#[test]
+fn html_replaces_the_selection_without_disturbing_existing_names() {
+    use crate::draft::Draft;
+    let source = "old @Ada";
+    let picked = Pick {
+        start: 4,
+        length: 4,
+        id: "person:ada".into(),
+    };
+    let mut looks = Looks::read(source, &[picked]);
+    let html = "\u{1f680}<span data-chat-color='blue' style='text-decoration: underline'>\u{4e2d}</span>\u{6587}";
+    let part = Looks::html(html, "").unwrap();
+    looks.put(0..3, &part);
+    let end = part.text.len();
+    let (read, cursor, sent) = looks.settled(&(end..end));
+    assert_eq!(cursor, end..end);
+    assert_eq!(read.text, "\u{1f680}\u{4e2d}\u{6587} @Ada");
+    assert_eq!(
+        sent.text,
+        "\u{1f680}[color=blue][u]\u{4e2d}[/u][/color]\u{6587} @Ada"
+    );
+    let draft = Draft {
+        text: sent.text,
+        picks: sent.picks,
+        ..Default::default()
+    };
+    let send = draft.message("work", "room");
+    let edit = draft.change("work", "room", "post");
+    assert_eq!(send.text.as_deref(), Some(edit.text.as_str()));
+    let start = units(edit.text.split_once('@').unwrap().0) as i64;
+    assert_eq!(send.mentions.unwrap()[0].start, start);
+    assert_eq!(edit.mentions.unwrap()[0].start, start);
+}
+
+#[test]
+fn plain_text_wins_for_sheet_cells_and_unsupported_or_excessive_html() {
+    let sheet = "<table><tr><th>Name</th><td></td><td>Cost</td></tr></table>";
+    assert!(Looks::html(sheet, "Name\t\tCost\t").is_none());
+    assert!(Looks::html("<span>different</span>", "original").is_none());
+    assert_eq!(
+        Looks::html("<p>only HTML</p>", "").unwrap().text,
+        "only HTML"
+    );
+    let nested = format!("{}<b>deep</b>", "<div>".repeat(70));
+    assert!(Looks::html(&nested, "original").is_none());
+    assert!(Looks::html(&"<i>".repeat(5 * text::LIMIT), "original").is_none());
+    assert!(Looks::html(&"x".repeat(MAX_HTML + 1), "original").is_none());
+    let long = "\u{1f680}".repeat(text::LIMIT / 2);
+    assert!(Looks::html(&format!("<b>{long}x</b>"), "original").is_none());
+}
+
+#[test]
+fn markdown_paste_uses_chat_syntax_in_drafts_and_sent_messages() {
+    let original = "## Release \u{1f680}\n\n- **Ready** and __done__\n- ~~late~~\n> [Plan](https://example.org)\n```rust\nlet n = **p;\n```";
+    let looks = Looks::markdown(original);
+    let sent = looks.sent();
+    assert_eq!(
+        sent.text,
+        "*Release \u{1f680}*\n\n- *Ready* and *done*\n- ~late~\n> [Plan](https://example.org)\n```\nlet n = **p;\n```"
+    );
+    assert_eq!(Looks::read(&sent.text, &[]), looks);
+    for text in [
+        "2*3*4",
+        "a_b_c",
+        "`**literal**`",
+        "```ts\nunfinished",
+        "[a](https://example.org/a_b)",
+    ] {
+        assert_eq!(Looks::markdown(text).sent().text, text);
+    }
+}
+
+#[test]
+fn typing_double_markers_leaves_the_same_look_as_pasting() {
+    for text in [
+        "**bold**",
+        "~~gone~~",
+        "__strong__",
+        "see **\u{4e2d}\u{6587}**",
+        "some__id__",
+    ] {
+        let mut looks = Looks::default();
+        for letter in text.chars() {
+            let now = format!("{}{letter}", looks.text);
+            let end = now.len();
+            looks.follow(&now, end, None);
+            let (next, cursor, sent) = looks.typed(end..end);
+            assert_eq!(cursor.start, next.text.len());
+            if now == text {
+                assert_eq!(sent.text, Looks::markdown(text).sent().text);
+            }
+            looks = next;
+        }
+        assert_eq!(looks, Looks::markdown(text), "{text}");
+    }
+}

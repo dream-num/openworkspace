@@ -34,6 +34,7 @@ mod manage;
 mod marked;
 mod more;
 mod panes;
+mod paste;
 mod quoted;
 mod readers;
 mod replies;

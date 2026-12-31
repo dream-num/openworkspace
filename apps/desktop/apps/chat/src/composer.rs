@@ -26,8 +26,8 @@ use gpui_component::{
     ActiveTheme, Disableable, Selectable, Sizable,
     button::ButtonVariants,
     input::{
-        Copy, Cut, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Redo, Textarea,
-        TextareaState, Undo,
+        Copy, Cut, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Paste, Redo,
+        Textarea, TextareaState, Undo,
     },
     menu::DropdownMenu,
     popover::Popover,
@@ -37,7 +37,6 @@ use ows_ui::{
     Calls, Named, Paints, Sides, Words, Workspace, drafts,
     origin::{self, Origin},
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
-    picture,
 };
 use std::{
     cell::{Cell, RefCell},
@@ -47,12 +46,14 @@ use std::{
 };
 
 mod capture;
+mod clipboard;
 mod closed;
 mod pen;
 mod voice;
 
 pub use capture::{Latest, disc};
-use pen::Pen;
+pub use clipboard::HtmlClipboard;
+use pen::{PasteAs, Pen};
 use voice::Speech;
 pub use voice::Spoken;
 
@@ -550,25 +551,71 @@ impl Composer {
         cx.notify();
     }
 
-    fn paste(&mut self, item: &ClipboardItem, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    fn paste(&mut self, plain: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.writes(window, cx) {
+            return;
+        }
+        cx.stop_propagation();
+        // A clipboard with only HTML has no GPUI item, so handle the action before the field reads it.
+        let item = cx
+            .read_from_clipboard()
+            .unwrap_or_else(|| ClipboardItem { entries: vec![] });
         let files = item.entries.iter().find_map(|entry| match entry {
             ClipboardEntry::ExternalPaths(paths) => Some(paths.paths().to_vec()),
             _ => None,
         });
-        if let Some(files) = files {
-            self.attach(files, window, cx);
-            return true;
+        if !plain && let Some(files) = files {
+            return self.attach(files, window, cx);
         }
         // Words that were copied with a picture of them are pasted as words.
-        let words = item.entries.iter().find_map(|entry| match entry {
-            ClipboardEntry::String(words) if !words.text.trim().is_empty() => Some(words),
-            _ => None,
+        self.paste_words(item, plain, window, cx);
+    }
+
+    fn paste_options(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let paste = self.pen.paste.as_ref()?;
+        let plain = paste.plain.is_some();
+        let picture = paste.picture.is_some();
+        let writer = cx.entity();
+        let button = icon_button("paste-options", "assignment", cx.text("chat.paste.options"));
+        let menu = button.dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, cx| {
+            let option = |name, icon, label, mode| {
+                let writer = writer.clone();
+                menu_item(name, icon, label).on_click(move |_, window, cx| {
+                    writer.update(cx, |this, cx| this.paste_as(mode, window, cx));
+                })
+            };
+            let keep = option(
+                "paste-keep",
+                "check",
+                cx.text("chat.paste.keep"),
+                PasteAs::Original,
+            );
+            let mut menu = menu.item(keep);
+            if plain {
+                menu = menu.item(option(
+                    "paste-plain",
+                    "format_clear",
+                    cx.text("chat.paste.plain"),
+                    PasteAs::Plain,
+                ));
+            }
+            if picture {
+                menu = menu.item(option(
+                    "paste-picture",
+                    "image",
+                    cx.text("chat.paste.picture"),
+                    PasteAs::Picture,
+                ));
+            }
+            menu
         });
-        if let Some(words) = words {
-            self.paste_words(words, window, cx);
-            return true;
-        }
-        self.attach_pictures(&picture::pasted(item), window, cx) > 0
+        Some(
+            div()
+                .relative()
+                .named("paste-options")
+                .child(menu)
+                .into_any_element(),
+        )
     }
 
     /// The message that is answered, or the word that one is written anew.
@@ -794,6 +841,7 @@ impl Composer {
             .child(emoji)
             .children(self.capture_buttons(cx))
             .children(speech)
+            .children(self.paste_options(cx))
             .child(div().flex_1())
             .children(left)
             .child(send.named(if self.thread.is_some() {
@@ -831,7 +879,6 @@ impl Render for Composer {
         }
         // The colors of the palette may be others by now.
         self.dress(cx);
-        let view = cx.entity();
         let writer = cx.weak_entity();
         let field = Textarea::new(&self.field)
             .appearance(false)
@@ -840,9 +887,6 @@ impl Render for Composer {
             .token(move |token, window, cx| match writer.upgrade() {
                 Some(writer) => writer.update(cx, |this, cx| this.piece(token, window, cx)),
                 None => div().into_any_element(),
-            })
-            .on_paste(move |item, window, cx| {
-                view.update(cx, |this, cx| this.paste(item, window, cx))
             });
         let name = if self.thread.is_some() {
             "thread-field"
@@ -933,6 +977,14 @@ impl Render for Composer {
                     cx.stop_propagation();
                 }
             }))
+            .capture_action(
+                cx.listener(|this, _: &Paste, window, cx| this.paste(false, window, cx)),
+            )
+            .capture_action(
+                cx.listener(|this, _: &format::PastePlain, window, cx| {
+                    this.paste(true, window, cx)
+                }),
+            )
             .capture_action(cx.listener(|this, _: &Copy, window, cx| {
                 if this.writes(window, cx) && this.copy(false, window, cx) {
                     cx.stop_propagation();

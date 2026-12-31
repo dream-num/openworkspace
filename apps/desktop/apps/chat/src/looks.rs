@@ -8,6 +8,10 @@ use crate::{
 };
 use std::ops::Range;
 
+mod markdown;
+mod paste;
+pub(crate) use paste::MAX_HTML;
+
 /// How a letter looks. The marks stand in the order in which they lie around it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Look {
@@ -113,6 +117,12 @@ pub struct Sent {
 }
 
 impl Looks {
+    /// Keep one look for each UTF-8 byte, including for words imported from the clipboard.
+    fn append(&mut self, value: &str, look: Look) {
+        self.text.push_str(value);
+        self.looks.resize(self.text.len(), look);
+    }
+
     fn plain(text: &str, picks: &[Pick]) -> (Self, Vec<usize>) {
         let looks = Self {
             text: text.to_owned(),
