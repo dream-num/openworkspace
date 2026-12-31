@@ -25,7 +25,10 @@ fn the_tray_follows_the_active_brand_and_recovers_a_missing_image() {
         "admin.brand.get",
         json!({"mark":{"url":light}, "markDark":{"url":dark}}),
     );
-    says.shows(light, image.to_vec());
+    // Exercise a response above the upload limit without checking in a large fixture.
+    let mut large = image.to_vec();
+    large.resize(2 * 1024 * 1024 + 1, 0);
+    says.shows(light, large);
     says.shows(dark, b"broken".to_vec());
     let mut tour = tour_at(
         &says.address,

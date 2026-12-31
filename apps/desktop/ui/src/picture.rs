@@ -17,7 +17,8 @@ use image::{
 };
 use std::{fs, future::Future, io::Cursor, path::Path, sync::Arc};
 
-const MOST: u64 = 32 * 1024 * 1024;
+/// The most bytes the client downloads for one picture, including the system tray's mark.
+pub const MOST: u64 = 32 * 1024 * 1024;
 /// The largest file a picture is made from, as on the page.
 const LARGEST: u64 = 5 * 1024 * 1024;
 

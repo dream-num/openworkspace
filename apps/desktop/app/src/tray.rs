@@ -41,8 +41,8 @@ impl Logo {
         let path = self.path.clone();
         cx.work(
             move |api| {
-                // The largest image the brand settings allow is 2048 KiB.
-                let (_, bytes) = api.small_file(&path, 2 * 1024 * 1024).ok()?;
+                // The server's PNG can be larger than the SVG uploaded in Admin.
+                let (_, bytes) = api.small_file(&path, ows_ui::picture::MOST).ok()?;
                 Mark::from_bytes(&bytes)
             },
             |this, mark, cx| {
