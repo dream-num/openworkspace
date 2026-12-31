@@ -9,12 +9,45 @@ import { fileAiDisclosureSummarySchema } from "./ai-disclosure.ts";
 import type { FileAiDisclosureSummary } from "./ai-disclosure.ts";
 import type { FileLabelSummary } from "./document-management.ts";
 import type { FileLockSummary } from "./drive-approvals.ts";
+import { WorkspaceError } from "./errors.ts";
 import type { EventDefinition } from "./event.ts";
 import type { ResourceRef } from "./resource.ts";
 
 /** The same reference identifies a file in its picker, permission checks and program interfaces. */
 export const FILE_RESOURCE_TYPE = "drive.file";
 export const fileRef = (workspace: string, id: string): ResourceRef => ({ workspace, type: FILE_RESOURCE_TYPE, id });
+
+/** Text readers use at most 64 KiB plus one byte of lookahead. Offsets count raw bytes. */
+export const attachmentRangeFields = {
+  offset: {
+    type: "integer",
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: "First byte to read, with length.",
+  },
+  length: { type: "integer", minimum: 1, maximum: 65537, description: "Maximum bytes to return, with offset." },
+} as const;
+
+export interface AttachmentRange {
+  offset: number;
+  length: number;
+}
+
+export function attachmentRange({ offset, length }: Partial<AttachmentRange>): AttachmentRange | undefined {
+  if (offset === undefined && length === undefined) return;
+  if (
+    offset === undefined ||
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    length === undefined ||
+    !Number.isInteger(length) ||
+    length < 1 ||
+    length > attachmentRangeFields.length.maximum
+  ) {
+    throw new WorkspaceError("invalid_input", "An attachment range needs a byte offset and a length of 1 to 65537.");
+  }
+  return { offset, length };
+}
 
 export const folderItemAdded = "files.folder.item.added";
 export const folderItemEdited = "files.folder.item.edited";
