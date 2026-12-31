@@ -1025,6 +1025,14 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     await grace.getByRole("button", { name: "Display images below" }).click();
     await expect(body.getByRole("img", { name: "Logo" })).toHaveAttribute("src", /^data:image\/png;base64,/);
     expect(asked.map((request) => request.url).sort()).toEqual(["/logo.png", "/open.gif?u=grace"]);
+    await grace.getByRole("link", { name: "Back to the list" }).click();
+    await grace
+      .getByRole("list", { name: "Messages" })
+      .getByRole("link", { name: /Our news/ })
+      .click();
+    await expect(body.getByRole("img", { name: "Logo" })).toHaveAttribute("src", /^data:image\/png;base64,/);
+    await expect(grace.getByText("Images are not displayed.")).toHaveCount(0);
+    expect(asked).toHaveLength(2);
     for (const request of asked) {
       expect(request.headers["user-agent"]).toBe("Open Workspace image proxy");
       expect(request.headers.cookie).toBeUndefined();

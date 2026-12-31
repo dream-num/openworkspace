@@ -57,7 +57,7 @@ pub struct Reading {
     /// The message that was opened: the conversation is the one it is in.
     message: String,
     thread: Loaded<Thread>,
-    scope: Option<String>,
+    recent: Option<letter::Recent>,
     turn: usize,
     letters: HashMap<String, (Entity<Letter>, [Subscription; 2])>,
     /// What became of the messages the person sent. One that could not be read says why.
@@ -80,7 +80,7 @@ impl Reading {
     pub(crate) fn new(
         mail: WeakEntity<Mail>,
         (mailbox, message): Key,
-        scope: Option<String>,
+        recent: Option<letter::Recent>,
         cited: Option<Cited>,
         status: Option<StatusGetOutput>,
         _: &mut Window,
@@ -98,7 +98,7 @@ impl Reading {
             mailbox,
             message,
             thread: Loaded::Waiting,
-            scope,
+            recent,
             turn: 0,
             letters: HashMap::new(),
             delivery: HashMap::new(),
@@ -158,10 +158,10 @@ impl Reading {
         };
         self.turn += 1;
         let turn = self.turn;
-        if let Some(scope) = &self.scope
+        if let Some(recent) = &self.recent
             && self.cited.is_none()
         {
-            let name = format!("{scope} {}", self.message);
+            let name = format!("{} {}", recent.scope, self.message);
             cx.read_delta::<ThreadGet>(
                 name,
                 input,
@@ -199,7 +199,12 @@ impl Reading {
         for message in &messages {
             let known = self.letters.get(&message.id);
             if !known.is_some_and(|(letter, _)| letter.read(cx).is_of(message)) {
-                let letter = cx.new(|cx| Letter::of(&self.mailbox, message, cx));
+                let recent = if self.cited.is_none() && message.draft != Some(true) {
+                    self.recent.clone()
+                } else {
+                    None
+                };
+                let letter = cx.new(|cx| Letter::of(&self.mailbox, message, recent, cx));
                 let over = cx.subscribe(&letter, |this: &mut Self, _, over: &Over, cx| {
                     this.over = over.0.clone();
                     cx.notify();

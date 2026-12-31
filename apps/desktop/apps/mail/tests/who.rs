@@ -278,9 +278,9 @@ fn marketing_mail_keeps_the_layout_and_picture_controls_independent() {
         message["html"] = json!(
             r##"<table width="100%" cellpadding="0" style="max-width:600px;margin:0 auto">
             <tr><td style="font-size:0"><img width="90" data-remote="0" alt="Logo"></td>
-            <td bgcolor="#f9e6ce" style="padding:20px"><strong>Weekly digest</strong></td></tr></table>"##
+            <td bgcolor="#f9e6ce" style="padding:20px"><strong>Weekly digest</strong><img width="20" data-remote="1" alt="Badge"></td></tr></table>"##
         );
-        message["remote"] = json!(1);
+        message["remote"] = json!(2);
         door.answers(
             &to("mail.thread.get"),
             200,
@@ -311,11 +311,23 @@ fn marketing_mail_keeps_the_layout_and_picture_controls_independent() {
         door.answers(
             &remote,
             200,
-            json!({"mailbox": MINE, "images": [{"index": 0, "problem": "unavailable"}]}),
+            json!({"mailbox": MINE, "images": [
+                {"index": 0, "type": "image/gif", "content": "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="},
+                {"index": 1, "problem": "unavailable"}
+            ]}),
         );
+        let held = tour.first("held ").unwrap();
+        let picture = held.replacen("held ", "picture ", 1);
         tour.click("show-images");
         tour.wait("images-missing");
+        tour.wait(&picture);
         assert_eq!(door.asked(&remote)["message"], "one");
+        tour.click("to-list");
+        door.answers(&remote, 503, json!({}));
+        tour.click("message Rollout");
+        tour.wait(&picture);
+        tour.wait("images-missing");
+        assert!(!tour.sees("show-images"));
         assert!(tour.sees("show-layout"));
         assert!(!tour.sees("layout"));
     }

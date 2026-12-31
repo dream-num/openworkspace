@@ -170,6 +170,7 @@ pub struct Mail {
     search: Entity<InputState>,
     options: Option<Entity<search::Options>>,
     reading: Option<Entity<Reading>>,
+    recent_pictures: reading::letter::Recent,
     /// The folders, the list beside a conversation and the assistant's panel are each as wide as the person draws them.
     folders_at: Lists,
     list_at: Pane,
@@ -259,6 +260,7 @@ impl Mail {
             search,
             options: None,
             reading: None,
+            recent_pictures: Default::default(),
             folders_at: Lists::kept("mail", 640., cx),
             list_at: Pane::kept("mail-list", Room::LIST, cx).at_left(),
             panel_at: Pane::kept("mail-assistant", list::PANEL, cx),
@@ -361,6 +363,7 @@ impl Mail {
                 this.first_pages = FirstPages::default();
                 this.pages = Pages::default();
                 this.reading = None;
+                this.recent_pictures = Default::default();
                 this.chosen.clear();
                 this.folders.clear();
                 this.labels.clear();
@@ -747,7 +750,8 @@ impl Mail {
             .mailbox_of(&key.0)
             .and_then(cache::scope)
             .map(str::to_owned);
-        let reading = cx.new(|cx| Reading::new(this, key, scope, cited, status, window, cx));
+        let recent = scope.map(|scope| self.recent_pictures.for_scope(scope));
+        let reading = cx.new(|cx| Reading::new(this, key, recent, cited, status, window, cx));
         cx.observe(&reading, |this, _, cx| this.heed(cx)).detach();
         self.reading = Some(reading);
         cx.notify();

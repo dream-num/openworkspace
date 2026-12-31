@@ -20,7 +20,11 @@ use ows_ui::{
     parts::{Worded, banner, column, quiet, small_button, toast_problem},
 };
 use ows_web::WebText;
-use std::{collections::HashMap, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, VecDeque},
+    rc::Rc,
+};
 
 /// Which message a letter is of, or which one attached to it.
 #[derive(Clone, Default, PartialEq)]
@@ -46,7 +50,72 @@ enum Remote {
     },
 }
 
+/// Pictures fetched at the reader's request stay in this Mail window only. A different
+/// connection replaces the whole set, even when the address is the same.
+#[derive(Clone, Default)]
+pub(crate) struct Recent {
+    pub scope: String,
+    entries: Rc<RefCell<VecDeque<LoadedPictures>>>,
+}
+
+struct LoadedPictures {
+    source: Source,
+    html: String,
+    images: HashMap<i64, draw::RemotePicture>,
+    missing: usize,
+    bytes: usize,
+}
+
+impl Recent {
+    pub fn for_scope(&mut self, scope: String) -> Self {
+        if self.scope != scope {
+            *self = Self {
+                scope,
+                ..Default::default()
+            };
+        }
+        self.clone()
+    }
+
+    fn restore(&self, letter: &mut Letter) {
+        let mut entries = self.entries.borrow_mut();
+        if let Some(index) = entries.iter().position(|entry| {
+            entry.source == letter.source && Some(entry.html.as_str()) == letter.html.as_deref()
+        }) && let Some(entry) = entries.remove(index)
+        {
+            letter.pictures.remote = entry.images.clone();
+            letter.remote = Remote::Here {
+                missing: entry.missing,
+            };
+            entries.push_back(entry);
+        }
+    }
+
+    fn remember(&self, letter: &Letter, missing: usize) {
+        const LIMIT: usize = 16 * 1024 * 1024;
+        let Some(html) = &letter.html else { return };
+        let images = &letter.pictures.remote;
+        let bytes = html.len() + images.values().map(|one| one.address.len()).sum::<usize>();
+        if images.is_empty() || bytes > LIMIT {
+            return;
+        }
+        let mut entries = self.entries.borrow_mut();
+        entries.retain(|entry| entry.source != letter.source);
+        entries.push_back(LoadedPictures {
+            source: letter.source.clone(),
+            html: html.clone(),
+            images: images.clone(),
+            missing,
+            bytes,
+        });
+        while entries.len() > 6 || entries.iter().map(|entry| entry.bytes).sum::<usize>() > LIMIT {
+            entries.pop_front();
+        }
+    }
+}
+
 pub struct Letter {
+    recent: Option<Recent>,
     source: Source,
     html: Option<String>,
     text: String,
@@ -65,7 +134,12 @@ impl EventEmitter<Over> for Letter {}
 impl EventEmitter<Stands> for Letter {}
 
 impl Letter {
-    pub fn of(mailbox: &str, message: &Message, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn of(
+        mailbox: &str,
+        message: &Message,
+        recent: Option<Recent>,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let source = Source {
             mailbox: mailbox.into(),
             message: message.id.clone(),
@@ -73,6 +147,12 @@ impl Letter {
         };
         let remote = message.remote.unwrap_or(0);
         let mut this = Self::new(source, message.html.clone(), message.text.clone(), remote);
+        if remote > 0
+            && let Some(recent) = recent
+        {
+            recent.restore(&mut this);
+            this.recent = Some(recent);
+        }
         this.paragraphs = paragraphs(&message.text, message.html.as_deref()).into();
         // The files of the workspace stand under the letter as cards: their links at its end say nothing more.
         let links: Vec<&str> = message
@@ -107,6 +187,7 @@ impl Letter {
             html,
             text,
             pictures: Pictures::default(),
+            recent: None,
             remote: if remote > 0 {
                 Remote::Held(remote)
             } else {
@@ -192,12 +273,15 @@ impl Letter {
                             given.and_then(|(kind, content)| draw::address(&kind, &content));
                         match address {
                             Some(address) => {
-                                _ = this.pictures.remote.insert(image.index, address);
+                                _ = this.pictures.remote.insert(image.index, address.into());
                             }
                             None => missing += 1,
                         }
                     }
                     this.remote = Remote::Here { missing };
+                    if let Some(recent) = &this.recent {
+                        recent.remember(this, missing);
+                    }
                 }
                 Err(error) => {
                     this.remote = held;

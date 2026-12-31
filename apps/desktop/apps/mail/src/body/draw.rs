@@ -17,7 +17,7 @@ use ows_ui::{
     prose::Prose,
     sides,
 };
-use std::{collections::HashMap, ops::Range, rc::Rc};
+use std::{cell::OnceCell, collections::HashMap, ops::Range, rc::Rc, sync::Arc};
 
 /// How many blocks are drawn before the reader asks for the whole.
 pub const FIRST: usize = 400;
@@ -26,7 +26,36 @@ pub const FIRST: usize = 400;
 #[derive(Clone, Default)]
 pub struct Pictures {
     pub carried: HashMap<String, SharedString>,
-    pub remote: HashMap<i64, SharedString>,
+    pub remote: HashMap<i64, RemotePicture>,
+}
+
+/// Keep GPUI's image handle once the asset arrives. Looking up a data URL copies and hashes
+/// the entire encoded file, which is especially costly on every scroll frame of a newsletter.
+#[derive(Clone)]
+pub struct RemotePicture {
+    pub address: SharedString,
+    ready: Rc<OnceCell<Arc<gpui::Image>>>,
+}
+
+impl From<SharedString> for RemotePicture {
+    fn from(address: SharedString) -> Self {
+        Self {
+            address,
+            ready: Default::default(),
+        }
+    }
+}
+
+impl RemotePicture {
+    fn draw(&self, window: &mut Window, cx: &mut App) -> Option<gpui::Img> {
+        if self.ready.get().is_none() {
+            let image = ows_ui::picture::image(&self.address, window, cx)?;
+            let _ = self.ready.set(image);
+        }
+        Some(gpui::img(gpui::ImageSource::Image(
+            self.ready.get()?.clone(),
+        )))
+    }
 }
 
 pub type Over = Rc<dyn Fn(Option<&SharedString>, &mut Window, &mut App)>;
@@ -620,16 +649,25 @@ fn pictured(
     cx: &mut App,
 ) -> gpui::AnyElement {
     let paint = cx.paint();
-    let here = match &one.source {
-        Source::Carried(cid) => shown.pictures.carried.get(cid).cloned(),
-        Source::Remote(at) => shown.pictures.remote.get(at).cloned(),
+    let drawn = match &one.source {
+        Source::Carried(cid) => shown
+            .pictures
+            .carried
+            .get(cid)
+            .and_then(|path| picture(path, window, cx)),
+        Source::Remote(at) => shown
+            .pictures
+            .remote
+            .get(at)
+            .and_then(|one| one.draw(window, cx)),
         Source::Data(data) => {
             let known = data[5..].split_once(";base64,");
-            known.and_then(|(kind, content)| address(kind, content))
+            known
+                .and_then(|(kind, content)| address(kind, content))
+                .and_then(|path| picture(&path, window, cx))
         }
     };
     let id = name(shown, &id);
-    let drawn = here.and_then(|address| picture(&address, window, cx));
     let there = drawn.is_some();
     let frame = div()
         .id(id.clone())

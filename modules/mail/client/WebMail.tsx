@@ -127,6 +127,7 @@ import {
   FileCard,
   MailAttachmentName,
   MessageBody,
+  recentPictures,
   MessagePreview,
   Original,
 } from "./Reading";
@@ -902,6 +903,7 @@ function MailUseAsEvidenceButton({ mailboxId, message }: { mailboxId: string; me
 }
 
 function Conversation({
+  recent,
   thread,
   targetMessage,
   mailbox,
@@ -928,6 +930,7 @@ function Conversation({
   anchorHighlight,
   anchorBanner,
 }: {
+  recent?: ReturnType<typeof recentPictures>;
   thread: ThreadAnswer;
   targetMessage?: string;
   mailbox: Mailbox;
@@ -1167,7 +1170,7 @@ function Conversation({
             </p>
           )}
           {message.calendarInvite && <CalendarInviteCard mailbox={mailbox.address} invite={message.calendarInvite} />}
-          <MessageBody mailbox={mailbox.address} message={message} anchorHighlight={anchorHighlight} />
+          <MessageBody recent={recent} mailbox={mailbox.address} message={message} anchorHighlight={anchorHighlight} />
           {message.cards?.length ? (
             <fieldset className="ml-cards ow-group" aria-label={t("mail.card.files")}>
               {message.cards.map((card) => (
@@ -1493,6 +1496,7 @@ function MailboxPage({ app, route, who }: AppPageProps & { who: ReturnType<typeo
     () => (owner && binding && address ? mailSnapshots(owner, binding, address) : undefined),
     [owner, binding, address],
   );
+  const recent = useMemo(() => (snapshots ? recentPictures() : undefined), [snapshots]);
   const firstPages = useMemo(() => {
     if (!personal || !address) return;
     return folderPages(address, (mailbox, query, preview) => {
@@ -3339,6 +3343,7 @@ function MailboxPage({ app, route, who }: AppPageProps & { who: ReturnType<typeo
           )}
           {visibleThread && current && (
             <Conversation
+              recent={place.anchor || place.anchorPassageId ? undefined : recent}
               thread={visibleThread}
               mailbox={current}
               locale={formatLocale}

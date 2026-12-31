@@ -356,7 +356,7 @@ pub fn with_pictures(html: &str, pictures: &draw::Pictures) -> String {
         let carried = value_of(rest, "data-cid=\"")
             .and_then(|cid| Some((cid, pictures.carried.get(&unescaped(cid))?)));
         let remote = value_of(rest, "data-remote=\"")
-            .and_then(|at| Some((at, pictures.remote.get(&at.parse::<i64>().ok()?)?)));
+            .and_then(|at| Some((at, &pictures.remote.get(&at.parse::<i64>().ok()?)?.address)));
         let named = if carried.is_some() {
             "data-cid"
         } else {

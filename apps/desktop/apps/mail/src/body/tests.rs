@@ -243,7 +243,10 @@ fn a_layout_gets_the_pictures_that_are_here() {
     pictures
         .carried
         .insert("a&b".into(), "data:image/png;base64,AA".into());
-    pictures.remote.insert(1, "data:image/gif;base64,BB".into());
+    pictures.remote.insert(
+        1,
+        gpui::SharedString::from("data:image/gif;base64,BB").into(),
+    );
     let html = "<img data-cid=\"a&amp;b\"><img data-remote=\"0\"><img width=1 data-remote=\"1\" alt=\"data-remote\">";
     assert_eq!(
         with_pictures(html, &pictures),

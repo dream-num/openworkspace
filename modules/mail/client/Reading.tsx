@@ -301,6 +301,33 @@ function applyHtmlHighlight(frameEl: HTMLIFrameElement, htmlSource: string, high
   }
 }
 
+type DisplayedPictures = { html: string; urls: Record<number, string>; missing: number };
+
+/** Keep only explicitly displayed pictures for the open personal connection, outside IndexedDB. */
+export function recentPictures() {
+  const entries = new Map<string, DisplayedPictures>();
+  const size = (entry: DisplayedPictures) =>
+    entry.html.length * 2 + Object.values(entry.urls).reduce((bytes, url) => bytes + url.length, 0);
+  const limit = 16 * 1024 * 1024;
+  return {
+    read(id: string, html: string) {
+      const entry = entries.get(id);
+      return entry?.html === html ? entry : undefined;
+    },
+    remember(id: string, entry: DisplayedPictures) {
+      if (!Object.keys(entry.urls).length || size(entry) > limit) return;
+      entries.delete(id);
+      entries.set(id, entry);
+      let bytes = Array.from(entries.values()).reduce((total, item) => total + size(item), 0);
+      for (const [oldest, item] of entries) {
+        if (entries.size <= 6 && bytes <= limit) break;
+        bytes -= size(item);
+        entries.delete(oldest);
+      }
+    },
+  };
+}
+
 /** A message's cleaned HTML in a sandboxed frame, with Gmail's bar for pictures not displayed. */
 export function HtmlBody({
   html,
@@ -308,6 +335,7 @@ export function HtmlBody({
   inline = {},
   label,
   onRemote,
+  approved,
   anchorHighlight,
 }: {
   html: string;
@@ -315,11 +343,14 @@ export function HtmlBody({
   inline?: Record<string, string>;
   label: string;
   onRemote: () => Promise<RemoteImage[]>;
+  approved?: { id: string; recent: ReturnType<typeof recentPictures> };
   anchorHighlight?: MailAnchorHighlight;
 }) {
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
-  const [pictures, setPictures] = useState<Record<number, string>>();
+  const [loaded, setLoaded] = useState<DisplayedPictures>();
+  const displayed = loaded?.html === html ? loaded : approved?.recent.read(approved.id, html);
+  const pictures = displayed?.urls;
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState("");
   const document = useMemo(
@@ -355,15 +386,14 @@ export function HtmlBody({
     setProblem("");
     try {
       const images = await onRemote();
-      setPictures(
-        Object.fromEntries(
-          images
-            .filter((image): image is Extract<RemoteImage, { content: string }> => "content" in image)
-            .map((image) => [image.index, dataUrl(image.type, image.content)]),
-        ),
+      const urls = Object.fromEntries(
+        images
+          .filter((image): image is Extract<RemoteImage, { content: string }> => "content" in image)
+          .map((image) => [image.index, dataUrl(image.type, image.content)]),
       );
-      const failed = images.filter((image) => "problem" in image).length;
-      if (failed) setProblem(t("mail.read.someImagesFailed", { count: failed }));
+      const entry = { html, urls, missing: images.filter((image) => "problem" in image).length };
+      approved?.recent.remember(approved.id, entry);
+      setLoaded(entry);
     } catch (failure) {
       setProblem(errorText(failure));
     } finally {
@@ -380,9 +410,9 @@ export function HtmlBody({
           </button>
         </output>
       )}
-      {problem && (
+      {(problem || !!displayed?.missing) && (
         <p className="ml-why" role="alert">
-          {problem}
+          {problem || t("mail.read.someImagesFailed", { count: displayed?.missing ?? 0 })}
         </p>
       )}
       {/* No scripts may run in it; the same origin only lets the page measure its height. */}
@@ -477,10 +507,12 @@ function PlainBody({ text, anchorHighlight }: { text: string; anchorHighlight?: 
 
 /** A message's body: its cleaned HTML with its inline pictures, or its text. */
 export function MessageBody({
+  recent,
   mailbox,
   message,
   anchorHighlight,
 }: {
+  recent?: ReturnType<typeof recentPictures>;
   mailbox: string;
   message: MailMessage;
   anchorHighlight?: MailAnchorHighlight;
@@ -522,7 +554,9 @@ export function MessageBody({
     : message.html;
   return (
     <HtmlBody
+      key={JSON.stringify([mailbox, message.id])}
       html={displayHtml}
+      approved={recent && !message.draft ? { id: message.id, recent } : undefined}
       remote={message.remote ?? 0}
       inline={inline}
       label={t("mail.read.body", { from: message.from })}
