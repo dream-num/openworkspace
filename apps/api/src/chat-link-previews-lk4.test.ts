@@ -124,12 +124,15 @@ async function runSuite(t: TestContext, engine: "sqlite" | "postgres", databaseU
     if (url === "https://docs.public-example.org/second-guide") {
       return {
         status: 200,
-        headers: { "content-type": "text/html" },
-        body: Buffer.from(`<html><head>
-          <meta name="twitter:title" content="Second Engineering Guide">
-          <meta name="twitter:description" content="Architecture walkthrough.">
-          <meta name="twitter:image" content="https://cdn.public-example.org/hero-2.png">
-        </head></html>`),
+        headers: { "content-type": "text/html; charset=GB18030" },
+        body: Buffer.from(
+          `<html><head>
+            <meta name="twitter:title" content="Second Engineering Guide (\xd6\xd0\xce\xc4)">
+            <meta name="twitter:description" content="Architecture walkthrough.">
+            <meta name="twitter:image" content="https://cdn.public-example.org/hero-2.png">
+          </head></html>`,
+          "latin1",
+        ),
       };
     }
     if (url === "https://cdn.public-example.org/hero-1.png") {
@@ -410,7 +413,7 @@ async function runSuite(t: TestContext, engine: "sqlite" | "postgres", databaseU
   assert.equal(editChanged.status, 200);
   const secondPreview = editChanged.body.linkPreview as OutsideLinkPreview;
   assert.ok(secondPreview);
-  assert.equal(secondPreview.title, "Second Engineering Guide");
+  assert.equal(secondPreview.title, "Second Engineering Guide (中文)");
   assert.ok(secondPreview.imageKey && secondPreview.imageKey !== preview.imageKey);
 
   // hero-1 is still served because M2 references it.
@@ -622,7 +625,10 @@ test("LK4 outside link previews on SQLite (HTTP & MCP; CHAT-131 to CHAT-133, sce
 
 test("LK4 outside link previews on PostgreSQL (HTTP & MCP; CHAT-131 to CHAT-133, scenarios 24-26)", async (t) => {
   const pg = await startTestPostgres();
-  t.after(() => pg.stop());
-  const url = await pg.database();
-  await runSuite(t, "postgres", url);
+  try {
+    await runSuite(t, "postgres", await pg.database());
+  } finally {
+    // The server's cleanup hooks must release their connections before PostgreSQL stops.
+    t.after(() => pg.stop());
+  }
 });

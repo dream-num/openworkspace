@@ -158,18 +158,11 @@ function parseAttributes(raw: string): Record<string, string> {
   return attrs;
 }
 
-/** Parses HTML <head> metadata in linear time, preferring Open Graph, then Twitter Card, then <title>. */
-export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkHead {
+/** The encoding prescan and the metadata parser must skip the same comments and raw text. */
+function* headTags(html: string) {
   const slice = extractHeadSlice(html);
   const lower = slice.toLowerCase();
   const len = slice.length;
-
-  const og = new Map<string, string>();
-  const twitter = new Map<string, string>();
-  const metaName = new Map<string, string>();
-  let docTitle: string | undefined;
-  let favicon: string | undefined;
-  let appleTouchIcon: string | undefined;
 
   let i = 0;
   while (i < len) {
@@ -223,16 +216,72 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
       continue;
     }
 
-    if (tag === "title" && docTitle === undefined) {
+    if (tag === "title") {
       const closeTitle = lower.indexOf("</title", tagEnd + 1);
       if (closeTitle > tagEnd) {
-        docTitle = cleanText(slice.slice(tagEnd + 1, closeTitle), MAX_TITLE_LEN);
+        yield { tag, text: slice.slice(tagEnd + 1, closeTitle) } as const;
         const closeEnd = slice.indexOf(">", closeTitle + 7);
         i = closeEnd < 0 ? len : closeEnd + 1;
         continue;
       }
-    } else if (tag === "meta") {
-      const attrs = parseAttributes(slice.slice(pos, tagEnd));
+    } else if (tag === "meta" || tag === "link") {
+      yield { tag, attrs: parseAttributes(slice.slice(pos, tagEnd)) } as const;
+    }
+    i = tagEnd + 1;
+  }
+}
+
+function charset(contentType: string | undefined): string | undefined {
+  return contentType?.match(/(?:^|;)\s*charset\s*=\s*["']?([^\s;"']+)/i)?.[1];
+}
+
+function decoderFor(label: string | undefined) {
+  if (!label?.trim()) return undefined;
+  try {
+    return new TextDecoder(label.trim());
+  } catch {
+    // Unknown labels must not hide a usable declaration later in the page.
+    return undefined;
+  }
+}
+
+/** A byte order mark wins over HTTP, then HTML can declare an encoding in its first 1024 bytes. */
+export function decodePageText(bytes: Uint8Array, contentType?: string, html = false): string {
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder().decode(bytes);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  const declared = decoderFor(charset(contentType));
+  if (declared) return declared.decode(bytes);
+  if (html) {
+    const prefix = Buffer.from(bytes.subarray(0, 1024)).toString("latin1");
+    for (const entry of headTags(prefix)) {
+      if (entry.tag !== "meta") continue;
+      const attrs = entry.attrs;
+      const pragma = attrs["http-equiv"]?.trim().toLowerCase() === "content-type";
+      const decoder = decoderFor(attrs.charset ?? (pragma ? charset(attrs.content) : undefined));
+      if (!decoder) continue;
+      // A single-byte HTML declaration cannot itself be UTF-16.
+      if (decoder.encoding.startsWith("utf-16")) break;
+      return decoder.decode(bytes);
+    }
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/** Parses HTML <head> metadata in linear time, preferring Open Graph, then Twitter Card, then <title>. */
+export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkHead {
+  const og = new Map<string, string>();
+  const twitter = new Map<string, string>();
+  const metaName = new Map<string, string>();
+  let docTitle: string | undefined;
+  let favicon: string | undefined;
+  let appleTouchIcon: string | undefined;
+
+  for (const entry of headTags(html)) {
+    if (entry.tag === "title") {
+      docTitle ??= cleanText(entry.text, MAX_TITLE_LEN);
+    } else if (entry.tag === "meta") {
+      const attrs = entry.attrs;
       const content = attrs.content?.trim();
       if (content) {
         const prop = attrs.property?.trim().toLowerCase();
@@ -243,8 +292,8 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
         if (prop?.startsWith("twitter:") && !twitter.has(prop)) twitter.set(prop, content);
         if (name && !metaName.has(name)) metaName.set(name, content);
       }
-    } else if (tag === "link") {
-      const attrs = parseAttributes(slice.slice(pos, tagEnd));
+    } else {
+      const attrs = entry.attrs;
       const relTokens = (attrs.rel ?? "").toLowerCase().split(/\s+/).filter(Boolean);
       const href = attrs.href;
       if (href) {
@@ -255,8 +304,6 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
         }
       }
     }
-
-    i = tagEnd + 1;
   }
 
   let fallbackSiteName: string | undefined;
@@ -380,20 +427,16 @@ export function pageBody(html: string): string {
     .trim();
 }
 
-if (
-  parentPort &&
-  workerData &&
-  typeof (workerData as { html?: unknown }).html === "string" &&
-  typeof (workerData as { baseUrl?: unknown }).baseUrl === "string"
-) {
+const data = workerData as { bytes: Uint8Array; baseUrl: string; contentType?: string; body?: boolean } | undefined;
+if (parentPort && data?.bytes instanceof Uint8Array && typeof data.baseUrl === "string") {
   const port = parentPort;
-  const data = workerData as { html: string; baseUrl: string; body?: boolean };
   try {
-    if (data.html.length > MAX_HTML_CHARS) {
+    const html = decodePageText(data.bytes, data.contentType, true);
+    if (html.length > MAX_HTML_CHARS) {
       port.postMessage({ ok: false, reason: "HTML payload exceeded maximum length." } satisfies WorkerAnswer);
     } else {
-      const head = parseLinkPreviewHtml(data.html, data.baseUrl);
-      if (data.body) head.body = pageBody(data.html);
+      const head = parseLinkPreviewHtml(html, data.baseUrl);
+      if (data.body) head.body = pageBody(html);
       port.postMessage({ ok: true, head } satisfies WorkerAnswer);
     }
   } catch (error) {

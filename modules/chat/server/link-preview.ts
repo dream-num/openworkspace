@@ -19,6 +19,7 @@ import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { addressKind, guardedLookup } from "@open-workspace/server-core/subscriptions/webhooks";
+import { decodePageText } from "./link-preview-worker.ts";
 import type { ParsedLinkHead, WorkerAnswer } from "./link-preview-worker.ts";
 import type { ChatRepository, StoredConversation } from "./repository.ts";
 import type { ChatSettings } from "./settings.ts";
@@ -62,13 +63,16 @@ export interface RawOutsideResponse {
   body: Buffer;
 }
 
-/** Injectable single-hop HTTPS fetcher (used by tests after URL/SSRF/domain/region checks pass). */
-export type LinkPreviewTransport = (request: {
+interface OutsideRequest {
   url: string;
   headers: Record<string, string>;
   timeoutMs: number;
   maxBytes: number;
-}) => Promise<RawOutsideResponse>;
+  headOnly?: boolean;
+}
+
+/** Injectable single-hop HTTPS fetcher (used by tests after URL/SSRF/domain/region checks pass). */
+export type LinkPreviewTransport = (request: OutsideRequest) => Promise<RawOutsideResponse>;
 
 /** Optional token allowing integration tests to supply a fake HTTPS responder while running all SSRF/policy/worker/blob checks. */
 export const LINK_PREVIEW_FETCHER = token<LinkPreviewTransport>(
@@ -151,13 +155,31 @@ export function parseOutsideHttpsUrl(rawUrl: string, publicUrl?: string): URL | 
   return parsed;
 }
 
+/** Only a preview can stop after the HTML head. Images and deliberate reads need the entire response. */
+export async function readOutsideBody(
+  stream: AsyncIterable<Buffer>,
+  { maxBytes, headOnly }: Pick<OutsideRequest, "maxBytes" | "headOnly">,
+): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  let tail = "";
+  for await (const chunk of stream) {
+    if (!headOnly && total + chunk.length > maxBytes) throw new Error("Response exceeds byte limit.");
+    const part = headOnly ? chunk.subarray(0, maxBytes - total) : chunk;
+    chunks.push(part);
+    total += part.length;
+    if (headOnly) {
+      // Keep only enough of the previous chunk to recognize a split closing tag.
+      const text = tail + part.toString("latin1");
+      if (total === maxBytes || /<\/head>/i.test(text)) break;
+      tail = text.slice(-6);
+    }
+  }
+  return Buffer.concat(chunks, total);
+}
+
 /** Default single-hop public HTTPS fetcher using `guardedLookup` (no redirects, no cookies, no socket reuse). */
-export function fetchPublicHttpsOnce(request: {
-  url: string;
-  headers: Record<string, string>;
-  timeoutMs: number;
-  maxBytes: number;
-}): Promise<RawOutsideResponse> {
+export function fetchPublicHttpsOnce(request: OutsideRequest): Promise<RawOutsideResponse> {
   return new Promise((resolve, reject) => {
     let url: URL;
     try {
@@ -207,30 +229,16 @@ export function fetchPublicHttpsOnce(request: {
           return;
         }
 
-        const announced = headers["content-length"] ? Number(headers["content-length"]) : undefined;
-        if (announced !== undefined && Number.isFinite(announced) && announced > request.maxBytes) {
+        if (!request.headOnly && Number(headers["content-length"]) > request.maxBytes) {
           response.destroy();
           finish(() => reject(new Error("Response exceeds byte limit.")));
           return;
         }
 
-        const chunks: Buffer[] = [];
-        let total = 0;
-        response.on("data", (chunk: Buffer) => {
-          total += chunk.length;
-          if (total > request.maxBytes) {
-            response.destroy();
-            finish(() => reject(new Error("Response exceeds byte limit.")));
-            return;
-          }
-          chunks.push(chunk);
-        });
-        response.on("end", () => {
-          finish(() => resolve({ status, headers, body: Buffer.concat(chunks, total) }));
-        });
-        response.on("error", (error) => {
-          finish(() => reject(error));
-        });
+        void readOutsideBody(response, request).then(
+          (body) => finish(() => resolve({ status, headers, body })),
+          (error) => finish(() => reject(error)),
+        );
       },
     );
 
@@ -247,14 +255,16 @@ export function fetchPublicHttpsOnce(request: {
 
 /** Runs `link-preview-worker.ts` in an isolated worker_threads Worker with strict heap & time limits. */
 export async function parseHtmlInWorker(
-  html: string,
+  source: string | RawOutsideResponse,
   baseUrl: string,
   timeoutMs = LINK_PREVIEW_WORKER_TIMEOUT_MS,
   body = false,
 ): Promise<ParsedLinkHead | undefined> {
-  if (!html || Buffer.byteLength(html, "utf8") > LINK_PREVIEW_MAX_HTML_BYTES) return undefined;
+  const bytes = typeof source === "string" ? Buffer.from(source) : source.body;
+  if (!bytes.length || bytes.length > LINK_PREVIEW_MAX_HTML_BYTES) return undefined;
+  const contentType = typeof source === "string" ? undefined : source.headers["content-type"];
   const worker = new Worker(new URL("./link-preview-worker.ts", import.meta.url), {
-    workerData: { html, baseUrl, body },
+    workerData: { bytes, contentType, baseUrl, body },
     resourceLimits: { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 },
     stdout: true,
     stderr: true,
@@ -723,6 +733,7 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     options: {
       accept: string;
       maxBytes: number;
+      headOnly?: boolean;
       blockedDomains: readonly string[];
       allowedDomains: readonly string[];
     },
@@ -748,6 +759,7 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
           },
           timeoutMs: remaining,
           maxBytes: options.maxBytes,
+          headOnly: options.headOnly,
         });
       } catch {
         return undefined;
@@ -790,14 +802,17 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     });
     const unavailable = () => new WorkspaceError("unavailable", "No readable public page was returned.");
     if (!fetched || fetched.response.body.length > LINK_PREVIEW_MAX_HTML_BYTES) throw unavailable();
-    const mime = fetched.response.headers["content-type"]?.split(";")[0].trim().toLowerCase();
-    const raw = fetched.response.body.toString("utf8");
+    const { response, finalUrl } = fetched;
+    const contentType = response.headers["content-type"];
+    const mime = contentType?.split(";")[0].trim().toLowerCase();
     let title: string | undefined, body: string | undefined;
     if (mime === "text/html") {
-      const page = await parseHtmlInWorker(raw, fetched.finalUrl.href, LINK_PREVIEW_WORKER_TIMEOUT_MS, true);
+      const page = await parseHtmlInWorker(response, finalUrl.href, LINK_PREVIEW_WORKER_TIMEOUT_MS, true);
       title = page?.title;
       body = page?.body;
-    } else if (mime === "text/plain" || mime === "text/markdown") body = raw.trim();
+    } else if (mime === "text/plain" || mime === "text/markdown") {
+      body = decodePageText(response.body, contentType).trim();
+    }
     if (!body || body.includes("\0")) throw unavailable();
     const text = body.slice(0, 12_000);
     if (scanOutsideContent([title, text].join("\n")).flagged) {
@@ -882,6 +897,7 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
 
     const fetched = await guardedFetch(context, parsedUrl, {
       accept: "text/html",
+      headOnly: true,
       maxBytes: LINK_PREVIEW_MAX_HTML_BYTES,
       blockedDomains: policy.blockedDomains,
       allowedDomains: policy.allowedDomains,
@@ -891,8 +907,7 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     const contentType = fetched.response.headers["content-type"]?.split(";")[0]?.trim().toLowerCase();
     if (contentType !== "text/html") return { preview: null };
 
-    const html = fetched.response.body.toString("utf8");
-    const head = await parseHtmlInWorker(html, fetched.finalUrl.href);
+    const head = await parseHtmlInWorker(fetched.response, fetched.finalUrl.href);
     if (!head?.title) return { preview: null };
 
     const imageKey = head.imageUrl
