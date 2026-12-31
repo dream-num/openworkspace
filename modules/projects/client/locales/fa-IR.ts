@@ -900,7 +900,6 @@ export default {
   "projects.linkedSide": "نسخه پیوندشده",
   "projects.latestSide": "آخرین نسخه",
   "projects.noPreview": "پیش‌نمایش این نسخه در دسترس نیست.",
-  "projects.previewLimited": "فقط ابتدای این فایل نمایش داده می‌شود.",
   "projects.panel.title.progress": "کارها و زمان‌بندی",
   "projects.communication.add": "افزودن به پروژه",
   "projects.communication.choose": "پروژه",

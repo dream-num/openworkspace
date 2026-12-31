@@ -907,7 +907,6 @@ export default {
   "projects.linkedSide": "Powiązana wersja",
   "projects.latestSide": "Najnowsza wersja",
   "projects.noPreview": "Brak podglądu tej wersji.",
-  "projects.previewLimited": "Wyświetlono tylko początek pliku.",
   "projects.panel.title.progress": "Zadania i harmonogram",
   "projects.communication.add": "Dodaj do projektu",
   "projects.communication.choose": "Projekt",

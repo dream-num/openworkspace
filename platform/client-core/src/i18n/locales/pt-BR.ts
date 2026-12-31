@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Fluxograma",
+  "workspace.markdown.map": "Mapa mental",
+  "workspace.markdown.fit": "Ajustar à largura",
+  "workspace.markdown.actual": "Tamanho real",
+  "workspace.markdown.source": "Código-fonte",
+  "workspace.markdown.copyCode": "Copiar código",
+  "workspace.markdown.code": "Código",
+  "workspace.markdown.copied": "Copiado",
+  "workspace.markdown.copyFailed": "Não foi possível copiar. Tente novamente.",
   "workspace.shortcuts.title": "Atalhos do teclado",
   "workspace.shortcuts.assistant": "Assistente",
   "workspace.shortcuts.previous": "Conversa anterior",

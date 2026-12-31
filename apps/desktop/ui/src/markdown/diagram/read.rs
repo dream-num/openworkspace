@@ -1,4 +1,4 @@
-//! Reads a drawing: the part of Mermaid the page knows (`modules/copilot/client/diagram-data.ts`), flowcharts and mind
+//! Reads a drawing: the part of Mermaid the page knows (`platform/client-core/src/markdown/diagram-data.ts`), flowcharts and mind
 //! maps. What goes beyond it stays the code it is. A name is always text.
 
 #[derive(Clone, Copy, Debug, PartialEq)]

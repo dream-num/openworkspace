@@ -230,6 +230,15 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await dispatchComposerDrag(
         ada,
         [
+          {
+            name: "draft.MD",
+            type: "application/octet-stream",
+            bytes: [
+              ...Buffer.from(
+                "# Results\n\n$x^2$\n\n![hidden](https://example.invalid/pixel)\n\n~~~mermaid\nmindmap\n root((Plan))\n   Draft\n   Review\n~~~",
+              ),
+            ],
+          },
           { name: "notes.txt", type: "text/plain", bytes: [...Buffer.from("Review this text")] },
           { name: "report.pdf", type: "application/octet-stream", bytes: [...makeMinimalPdf(["Report"])] },
           { name: "invalid.pdf", type: "text/html", bytes: [...Buffer.from("<h1>Not a PDF</h1>")] },
@@ -246,6 +255,15 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(audio.locator("audio[controls]")).toBeVisible();
       await audio.getByRole("button", { name: "Close", exact: true }).click();
       await ada.setViewportSize({ width: 390, height: 844 });
+      await queue.getByRole("button", { name: "Preview draft.MD" }).click();
+      const markdown = ada.getByRole("dialog", { name: "draft.MD" });
+      await expect(markdown.getByRole("heading", { name: "Results" })).toBeVisible();
+      await expect(markdown.locator("math")).toHaveCount(1);
+      await expect(markdown.locator(".cp-node")).toHaveText(["Plan", "Draft", "Review"]);
+      await expect(markdown.locator("article")).toContainText("hidden");
+      await expect(markdown.locator("article img")).toHaveCount(0);
+      await expectNoHorizontalOverflow(ada, "draft Markdown preview");
+      await ada.keyboard.press("Escape");
       await queue.getByRole("button", { name: "Preview notes.txt" }).click();
       await expect(ada.getByRole("dialog", { name: "notes.txt" })).toContainText("Review this text");
       await expectNoHorizontalOverflow(ada, "draft text preview");
@@ -265,7 +283,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(invalid.locator("iframe")).toHaveCount(0);
       await ada.keyboard.press("Escape");
       await expect(box).toHaveValue("Check these files before sending");
-      await expect(queue.getByRole("listitem")).toHaveCount(6);
+      await expect(queue.getByRole("listitem")).toHaveCount(7);
       await expect(ada).toHaveURL(before);
       await expect(timeline(ada).getByRole("article", { name: /^Message from / })).toHaveCount(0);
     } finally {

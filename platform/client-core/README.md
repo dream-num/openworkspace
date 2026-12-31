@@ -27,6 +27,8 @@ Header panels and contextual actions that watch availability events also recheck
 
 ## Offers to others
 
+The [text and Markdown preview](src/ui/TextPreview.tsx) reads byte ranges or slices a Blob as the reader scrolls. It accepts an optional source offset for citations and renders only nearby blocks. The [shared blocks](src/markdown/blocks.tsx) render code, math and diagrams independently of any assistant actions. See [Markdown previews](../../docs/ui/drive.md#markdown-previews).
+
 - [DataGrid](src/ui/DataGrid.tsx) provides a scrollable table viewport, grouped row and column geometry, focus recovery and column gestures. Apps supply record identity, cell rendering, commands and persistence.
 
 - `files/PickerControls` supplies the search field, file type chips, cover card and grid navigation shared by Meet and the [Drive picker](../../docs/ui/drive.md#the-shared-picker-od3) (OD3, discuss). `FilePicker` defaults to the list. Callers can enable previews and supply a separate confirmation action for selected files. Office homes and editors use `confirmFile` to accept a single device file or Drive upload in the formats declared by the product. The caller handles conversion after confirmation.

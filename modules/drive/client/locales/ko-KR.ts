@@ -270,8 +270,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "사용하려면 워크스페이스 서버를 시작하세요(pnpm serve)",
   "drive.storageUsed": "{quota} 중 {used} 사용",
   "drive.suggestedFiles": "추천 파일",
-  "drive.thePreviewShowsTheBeginningOf":
-    "미리보기에는 파일의 시작 부분만 표시됩니다. 나머지 내용을 보려면 다운로드하세요.",
   "drive.thisFileHasNoSavedContent": "파일에 저장된 내용이 없습니다. 먼저 한 번 열어 주세요.",
   "drive.thisYear": "올해({year}년)",
   "drive.today": "오늘",

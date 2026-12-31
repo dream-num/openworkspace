@@ -888,7 +888,6 @@ export default {
   "projects.linkedSide": "الإصدار المرتبط",
   "projects.latestSide": "أحدث إصدار",
   "projects.noPreview": "لا تتوفر معاينة لهذا الإصدار.",
-  "projects.previewLimited": "لا تظهر سوى بداية الملف.",
   "projects.panel.title.progress": "المهام والجدول",
   "projects.communication.add": "إضافة إلى المشروع",
   "projects.communication.choose": "مشروع",

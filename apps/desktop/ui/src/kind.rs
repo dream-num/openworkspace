@@ -100,8 +100,25 @@ pub enum Viewer {
     /// An editor converts it, or nothing shows it.
     None,
 }
+/// Match the page even for an extensionless upload with a charset parameter.
+pub fn is_markdown(media: &str, name: &str) -> bool {
+    let mime = media.split(';').next().unwrap_or_default().trim();
+    of("", name) == "file-md"
+        || [
+            "text/markdown",
+            "text/x-markdown",
+            "application/markdown",
+            "application/x-markdown",
+        ]
+        .iter()
+        .any(|kind| mime.eq_ignore_ascii_case(kind))
+}
+
 /// The name says it first: whoever sends a file often gives no type.
 pub fn viewer(media: &str, name: &str) -> Viewer {
+    if is_markdown(media, name) {
+        return Viewer::Text;
+    }
     match of_media(media, name) {
         "file-md" | "file-txt" | "file-code" | "file-data" => Viewer::Text,
         "file-image" | "file-svg" => Viewer::Image,
@@ -187,6 +204,17 @@ mod tests {
             "file-doc"
         );
         assert_eq!(of_media("application/octet-stream", "plan"), UNKNOWN);
+    }
+    #[test]
+    fn markdown_matches_the_name_or_the_media_type() {
+        for name in ["a.md", "a.MDX", "notes.Markdown"] {
+            assert!(is_markdown("application/octet-stream", name));
+        }
+        assert!(is_markdown(
+            "Application/X-Markdown; charset=UTF-8",
+            "notes"
+        ));
+        assert!(!is_markdown("text/plain", "notes.md.txt"));
     }
     #[test]
     fn a_file_is_seen_as_on_the_page() {

@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "مخطط انسيابي",
+  "workspace.markdown.map": "خريطة ذهنية",
+  "workspace.markdown.fit": "ملاءمة العرض",
+  "workspace.markdown.actual": "الحجم الفعلي",
+  "workspace.markdown.source": "شفرة المصدر",
+  "workspace.markdown.copyCode": "نسخ الشفرة",
+  "workspace.markdown.code": "رمز برمجي",
+  "workspace.markdown.copied": "تم النسخ",
+  "workspace.markdown.copyFailed": "تعذّر النسخ. حاوِل مجددًا.",
   "workspace.shortcuts.title": "اختصارات لوحة المفاتيح",
   "workspace.shortcuts.assistant": "المساعد",
   "workspace.shortcuts.previous": "المحادثة السابقة",

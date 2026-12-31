@@ -1,9 +1,9 @@
 import dagre from "@dagrejs/dagre";
-import { useT } from "@open-workspace/client-core/i18n";
-import { Button } from "@open-workspace/client-core/ui/Button";
-import { Card } from "@open-workspace/client-core/ui/Card";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useT } from "../i18n";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
 import { diagramData } from "./diagram-data";
 
 function layout(source: string) {
@@ -45,14 +45,14 @@ export default function Diagram({ source, fallback }: { source: string; fallback
   }, [plot]);
   if (!plot?.width || !plot.height) return fallback;
   const { graph, width, height, tree, nodes, edges } = plot;
-  const title = t(tree ? "copilot.visual.map" : "copilot.visual.flow");
+  const title = t(tree ? "workspace.markdown.map" : "workspace.markdown.flow");
   return (
-    <Card className="cp-visual" data-kind="diagram">
-      <div className="cp-view-head">
+    <Card className="ow-diagram" data-kind="diagram">
+      <div className="ow-diagram-head">
         <strong>{title}</strong>
         {available > 0 && width > available && (
           <Button size="sm" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
-            {t(zoom ? "copilot.visual.fit" : "copilot.visual.actual")}
+            {t(zoom ? "workspace.markdown.fit" : "workspace.markdown.actual")}
           </Button>
         )}
       </div>
@@ -101,8 +101,8 @@ export default function Diagram({ source, fallback }: { source: string; fallback
           })}
         </svg>
       </section>
-      <details className="cp-data">
-        <summary>{t("copilot.visual.source")}</summary>
+      <details className="ow-diagram-source">
+        <summary>{t("workspace.markdown.source")}</summary>
         {fallback}
       </details>
     </Card>

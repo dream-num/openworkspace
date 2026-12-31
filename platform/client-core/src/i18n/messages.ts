@@ -3,6 +3,15 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.markdown.flow": "Flowchart",
+  "workspace.markdown.map": "Mind map",
+  "workspace.markdown.fit": "Fit to width",
+  "workspace.markdown.actual": "Actual size",
+  "workspace.markdown.source": "Source code",
+  "workspace.markdown.copyCode": "Copy code",
+  "workspace.markdown.code": "Code",
+  "workspace.markdown.copied": "Copied",
+  "workspace.markdown.copyFailed": "Couldn’t copy. Try again.",
   "workspace.shortcuts.title": "Keyboard shortcuts",
   "workspace.shortcuts.assistant": "Assistant",
   "workspace.shortcuts.previous": "Previous conversation",

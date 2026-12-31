@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Блок-схема",
+  "workspace.markdown.map": "Интеллект-карта",
+  "workspace.markdown.fit": "По ширине",
+  "workspace.markdown.actual": "Фактический размер",
+  "workspace.markdown.source": "Исходный код",
+  "workspace.markdown.copyCode": "Скопировать код",
+  "workspace.markdown.code": "Код",
+  "workspace.markdown.copied": "Скопировано",
+  "workspace.markdown.copyFailed": "Не удалось скопировать. Повторите попытку.",
   "workspace.shortcuts.title": "Сочетания клавиш",
   "workspace.shortcuts.assistant": "Ассистент",
   "workspace.shortcuts.previous": "Предыдущий чат",

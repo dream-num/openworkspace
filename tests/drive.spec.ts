@@ -217,13 +217,93 @@ test("unreadable media and mislabeled PDFs leave a usable download on a narrow s
   }
 });
 
+for (const suffix of ["MD", "txt"]) {
+  test("continuously scrolls a large " + suffix + " preview with bounded range reads", async ({ page }) => {
+    await page.goto("/#/files");
+    const name = "large." + suffix;
+    const ranges: string[] = [];
+    const part = "## Further reading\n\n" + "Notes about the plan. ".repeat(60) + "\n\n";
+    await page.getByLabel("File upload").setInputFiles({
+      name,
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from("# First section\n\n" + part.repeat(1700) + "# Final section\n"),
+    });
+    await expect(page.getByRole("status")).toContainText("File uploaded");
+    await expect(cell(page, name)).toBeVisible();
+    page.on("request", (request) => {
+      const range = request.headers().range;
+      if (range && request.url().endsWith("/content")) ranges.push(range);
+    });
+    await cell(page, name).dblclick();
+    const reader = page.locator(".dv-paper.ow-text-reader");
+    await expect(reader).toContainText("First section");
+    await expect(reader.getByRole("button", { name: /Next page|Previous page/ })).toHaveCount(0);
+    if (suffix === "MD") await expect(reader.locator("h1")).toHaveText("First section");
+    else await expect(reader.locator("h1")).toHaveCount(0);
+    expect(ranges).toEqual(["bytes=0-65535"]);
+    const firstHeight = await reader.evaluate((el) => el.scrollHeight);
+    await expect
+      .poll(
+        async () => {
+          await reader.evaluate((el) => {
+            el.scrollTop = el.scrollHeight;
+          });
+          return new Set(ranges).size;
+        },
+        { intervals: [100] },
+      )
+      .toBeGreaterThan(5);
+    await expect(reader).not.toContainText("First section");
+    await expect(reader).toContainText("Further reading");
+    expect(await reader.locator(".ow-text-block").count()).toBeLessThan(12);
+    // A failed reload of a cold range must be recoverable where the reader is,
+    // even when the last block is many screens away.
+    if (suffix === "txt") {
+      const cold = [...new Set(ranges)][1];
+      let offline = true;
+      await page.route("**/content", (route) => {
+        if (!offline || route.request().headers().range !== cold) return route.continue();
+        return route.fulfill({ status: 503 });
+      });
+      // Each window has the same repeated text. The total grows while the next read is in flight.
+      await reader.evaluate((el, height) => {
+        el.scrollTop = height * 1.5;
+      }, firstHeight);
+      const retry = reader.getByRole("alert").getByRole("button");
+      await expect(retry).toBeInViewport();
+      offline = false;
+      await retry.click();
+      await expect(retry).toHaveCount(0);
+      await expect(reader).toContainText("Further reading");
+    }
+    await reader.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await expect(reader).toContainText("First section");
+    expect(ranges.every((range) => /^bytes=\d+-\d+$/.test(range))).toBe(true);
+  });
+}
+
 test("previews uploaded files and groups files in shared drives", async ({ page }) => {
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles([
     {
       name: "notes.md",
       mimeType: "",
-      buffer: Buffer.from("# Release notes\n\n- [x] Import\n\n| Format | Export |\n| --- | --- |\n| xlsx | yes |\n"),
+      buffer: Buffer.from(
+        [
+          "# Release notes",
+          "- [x] Import",
+          "| Format | Export |\n| --- | --- |\n| xlsx | yes |",
+          "Inline $x^2$ and $5 to $9.",
+          "$$\n\\frac{1}{2}\n$$",
+          "```ts\nconst amount = 42;\n```",
+          "```mermaid\nflowchart LR\nA[Write] --> B[Publish]\n```",
+          "```mermaid\nnot a diagram\n```",
+          "```workspace-html\n<h2>Sample</h2>\n```",
+          "<b>Raw HTML</b>",
+        ].join("\n\n"),
+      ),
     },
     { name: "pixel.png", mimeType: "image/png", buffer: png },
     { name: "archive.bin", mimeType: "application/octet-stream", buffer: Buffer.from([0, 1, 2, 3]) },
@@ -257,6 +337,18 @@ test("previews uploaded files and groups files in shared drives", async ({ page 
   await expect(page.locator(".dv-prose h1")).toHaveText("Release notes");
   await expect(page.locator(".dv-prose td").first()).toHaveText("xlsx");
   await expect(page.locator(".dv-prose input[type=checkbox]")).toBeChecked();
+  const markdown = page.locator(".dv-prose");
+  await expect(markdown.locator("math")).toHaveCount(2);
+  await expect(markdown).toContainText("$5 to $9");
+  await expect(markdown.locator("[data-token~=keyword]")).toHaveText("const");
+  await expect(markdown.locator(".cp-node")).toHaveText(["Write", "Publish"]);
+  await markdown.getByText("Source code", { exact: true }).click();
+  const diagram = markdown.locator("details");
+  await expect(diagram.locator("pre")).toContainText("A[Write] --> B[Publish]");
+  await expect(diagram.getByRole("button", { name: "Copy code" })).toBeVisible();
+  await expect(markdown.locator("pre").filter({ hasText: "not a diagram" })).toBeVisible();
+  await expect(markdown.locator("pre").filter({ hasText: "<h2>Sample</h2>" })).toBeVisible();
+  await expect(markdown.locator("b, iframe, h2")).toHaveCount(0);
   await expect(page).toHaveTitle("notes.md - Drive");
   await page.getByRole("link", { name: "Close" }).click();
   await cell(page, "pixel.png").dblclick();

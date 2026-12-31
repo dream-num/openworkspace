@@ -908,7 +908,6 @@ export default {
   "projects.linkedSide": "Linked version",
   "projects.latestSide": "Latest version",
   "projects.noPreview": "No preview is available for this version.",
-  "projects.previewLimited": "Only the beginning of this file is shown.",
   "projects.panel.title.progress": "Tasks and schedule",
   "projects.communication.add": "Add to project",
   "projects.communication.choose": "Project",

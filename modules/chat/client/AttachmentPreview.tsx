@@ -3,10 +3,11 @@ import { useOfficePreview } from "@open-workspace/client-core/editor/office-prev
 import { useT } from "@open-workspace/client-core/i18n";
 import { can, formatBytes } from "@open-workspace/client-core/model";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
+import { fileAsNow, readContent, readTextSource } from "@open-workspace/client-core/storage";
 import { ExternalLink, Play, ProgressActivity, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
+import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import {
   editorsFor,
   isOfficePreviewable,
@@ -20,7 +21,6 @@ import { createPortal } from "react-dom";
 import { ImageLightbox, releaseMediaElement } from "./MediaViewer";
 import type { QueuedAttachment } from "./upload-queue";
 
-const TEXT_LIMIT = 2 * 1024 * 1024;
 const nativeOffice = new Set(["doc", "smartdoc", "sheet", "slide"]);
 
 // The standalone preview cannot enforce the Drive editor's watermark or copy and print restrictions.
@@ -42,16 +42,20 @@ type Preview = { file: WorkspaceFile; state: "checking" | "unavailable" | "ready
 type DocumentContent =
   | { type: "office"; source: Blob | { snapshot: unknown }; kind: string }
   | { type: "pdf"; url: string }
-  | { type: "text"; text: string; truncated: boolean }
+  | { type: "text"; source: NonNullable<Awaited<ReturnType<typeof readTextSource>>> }
   | { type: "unavailable" };
 
-async function loadDocument(file: WorkspaceFile, local?: File): Promise<DocumentContent> {
+async function loadDocument(file: WorkspaceFile, signal: AbortSignal, local?: File): Promise<DocumentContent> {
   const native = file.kind !== "upload";
   let office: string | undefined;
   if (native && nativeOffice.has(file.kind)) office = file.kind;
   else if (!native && isOfficePreviewable(file)) office = editorsFor(file)[0];
   const viewer = viewerFor(file);
   if (!office && (native || !["text", "markdown", "pdf"].includes(viewer))) return { type: "unavailable" };
+  if (!office && (viewer === "markdown" || viewer === "text")) {
+    const source = local ?? (await readTextSource(file.id, signal));
+    return source ? { type: "text", source } : { type: "unavailable" };
+  }
   const content = local ?? (await readContent(file.id));
   if (office && (native || content instanceof Blob)) {
     return { type: "office", kind: office, source: content instanceof Blob ? content : { snapshot: content } };
@@ -61,7 +65,7 @@ async function loadDocument(file: WorkspaceFile, local?: File): Promise<Document
     const pdf = await pdfForPreview(content);
     return pdf ? { type: "pdf", url: URL.createObjectURL(pdf) } : { type: "unavailable" };
   }
-  return { type: "text", text: await content.slice(0, TEXT_LIMIT).text(), truncated: content.size > TEXT_LIMIT };
+  return { type: "unavailable" };
 }
 
 function OfficePreview({
@@ -88,7 +92,8 @@ function DocumentPreview({ file, local }: { file: WorkspaceFile; local?: File })
   useEffect(() => {
     let live = true;
     let url: string | undefined;
-    void loadDocument(file, local).then(
+    const controller = new AbortController();
+    void loadDocument(file, controller.signal, local).then(
       (result) => {
         if (result.type === "pdf") {
           if (!live) {
@@ -105,19 +110,14 @@ function DocumentPreview({ file, local }: { file: WorkspaceFile; local?: File })
     );
     return () => {
       live = false;
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
   }, [file, local]);
   if (!content) return <LoadingBar placement="overlay" label={t("chat.loading")} />;
   if (content.type === "office") return <OfficePreview file={file} content={content} />;
   if (content.type === "pdf") return <PreviewMedia kind="pdf" src={content.url} name={file.name} />;
-  if (content.type === "text")
-    return (
-      <article>
-        <pre>{content.text}</pre>
-        {content.truncated && <p>{t("chat.media.truncated")}</p>}
-      </article>
-    );
+  if (content.type === "text") return <TextPreview source={content.source} markdown={viewerFor(file) === "markdown"} />;
   return (
     <p>
       <output>{t("chat.media.noPreview")}</output>

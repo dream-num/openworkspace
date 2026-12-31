@@ -907,7 +907,6 @@ export default {
   "projects.linkedSide": "Versi tertaut",
   "projects.latestSide": "Versi terbaru",
   "projects.noPreview": "Pratinjau versi ini tidak tersedia.",
-  "projects.previewLimited": "Hanya bagian awal file ini yang ditampilkan.",
   "projects.panel.title.progress": "Tugas dan jadwal",
   "projects.communication.add": "Tambahkan ke proyek",
   "projects.communication.choose": "Proyek",

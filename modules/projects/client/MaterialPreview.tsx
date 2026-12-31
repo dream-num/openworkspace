@@ -5,9 +5,11 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { CONTENT_KIND, CONTENT_REVISION, routes } from "@open-workspace/client-core/server";
+import { readTextSource } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
+import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import type { GoalBinding } from "@open-workspace/core/projects";
 import { Suspense, useEffect, useState } from "react";
@@ -189,11 +191,14 @@ function Office({
 
 function CurrentUpload({ source }: { source: MaterialSource }) {
   const t = useT();
-  const [blob, setBlob] = useState<Blob | null>();
+  const [blob, setBlob] = useState<Awaited<ReturnType<typeof readTextSource>> | null>();
+  const viewer = viewerFor(source.file);
+  const text = (viewer === "text" || viewer === "markdown") && !isOfficePreviewable(source.file);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     async function read() {
+      if (text) return (await readTextSource(source.file.id, signal, undefined, source.current)) ?? null;
       const response = await fetch(routes.fileContent(encodeURIComponent(source.file.id)), {
         signal,
         cache: "no-store",
@@ -213,18 +218,16 @@ function CurrentUpload({ source }: { source: MaterialSource }) {
         if (!signal.aborted) setBlob(result);
       });
     return () => controller.abort();
-  }, [source]);
+  }, [source, text]);
+  if (text && blob) return <TextPreview source={blob} markdown={viewer === "markdown"} />;
   return blob === undefined ? (
     <LoadingBar placement="overlay" label={t("projects.loading")} />
-  ) : blob ? (
+  ) : blob instanceof Blob ? (
     <Upload name={source.file.name} blob={blob} />
   ) : (
     <p role="alert">{t("projects.unavailable")}</p>
   );
 }
-
-// The same plain-text preview budget as Drive, Chat and Mail.
-const TEXT_LIMIT = 2 * 1024 * 1024;
 
 function Upload({ name, blob }: { name: string; blob: Blob }) {
   const t = useT();
@@ -233,11 +236,10 @@ function Upload({ name, blob }: { name: string; blob: Blob }) {
   const office = isOfficePreviewable(info) ? editorsFor(info)[0] : undefined;
   const [content, setContent] = useState<string | null>();
   useEffect(() => {
-    if (office) return;
+    if (office || viewer === "text" || viewer === "markdown") return;
     let active = true;
     let url: string | undefined;
     async function load() {
-      if (viewer === "text" || viewer === "markdown") return blob.slice(0, TEXT_LIMIT).text();
       if (viewer === "pdf") {
         // Never navigate an iframe to user-supplied HTML, even if its filename ends in .pdf.
         if ((await blob.slice(0, 5).text()) !== "%PDF-" || !active) return null;
@@ -257,15 +259,10 @@ function Upload({ name, blob }: { name: string; blob: Blob }) {
     };
   }, [blob, viewer, office]);
   if (office) return <Office fileId="upload" name={name} kind={office} content={blob} />;
+  if (viewer === "text" || viewer === "markdown") return <TextPreview source={blob} markdown={viewer === "markdown"} />;
   if (content === undefined) return <LoadingBar placement="overlay" label={t("projects.loading")} />;
   if (content === null) return <p role="alert">{t("projects.noPreview")}</p>;
   if (viewer === "image")
     return <PreviewMedia kind="image" src={content} name={name} onError={() => setContent(null)} />;
-  if (viewer === "pdf") return <PreviewMedia kind="pdf" src={content} name={name} />;
-  return (
-    <article>
-      <pre dir="auto">{content}</pre>
-      {blob.size > TEXT_LIMIT && <p>{t("projects.previewLimited")}</p>}
-    </article>
-  );
+  return <PreviewMedia kind="pdf" src={content} name={name} />;
 }
