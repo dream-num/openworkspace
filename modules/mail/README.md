@@ -21,6 +21,8 @@ The composer labels each file as an attachment or a Drive link and shows its fil
 
 Message rows show attachment names and accessible Drive files under the subject. A file opens directly from the list. Mailbox actions are available on hover, keyboard focus or the phone’s message menu.
 
+Web and desktop Mail keep the first page of each standard folder in memory for the open personal mailbox. Returning within 15 seconds reuses that page or its pending request. Refresh and live updates invalidate the in-memory pages. After a restart, Mail can show previously visited pages and opened conversations from local storage while it checks their contents in the background. Only changed messages travel back with the updated order. Attachments load on demand. Searches, labels, shared mailboxes, All Inboxes and answers with Drive cards are excluded from this optimization. See [local reads](DESIGN.md#local-reads) for the limits.
+
 ## Mail setup
 
 In Admin › Apps › Mail, start from the overview. **Start setup** becomes **Add mail service** after configuration. **Finish later** keeps the current step and public service details in the same browser tab for the same administrator and organization. Passwords and grants are excluded. Discarding the draft leaves any already saved changes in place. The two employee paths can coexist.

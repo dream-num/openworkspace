@@ -55,6 +55,20 @@ Copilot binds direct requests and plan acts to the latest address review before 
 - **Admin › Apps › Mail** gives people mailboxes the instance holds and manages shared mailboxes with each member's three rights.
 - **Where the next packages go**: E3's providers implement the same `MailProvider` and declare `unsupportedConditions`; E4's delivery records, originals and sheet cards hang off `mail_sends` and the reading pane; E8's import is found by the same search; WA3's routines call these capabilities.
 
+### Local reads
+
+For MAIL-023 and MAIL-090, the unit of synchronization is a visited page or an opened conversation. The mailbox watch and live events prompt a recheck of the active view. A large mailbox does not require a full download or a scan of all local messages.
+
+On a direct Web Mail link the code for the access checks loads alongside the session. Once the session is confirmed, the mailbox list and setup policy load in parallel. A readable personal mailbox can prepare its first local page while the shell starts. A different route, session or locale cannot take over that handoff. Drive's catalog loads independently. The composer, attachment preview, account setup and advanced date fields load on demand.
+
+The first folder subscribes to mail events while it looks for a saved page. A hit can paint before the server rechecks it. On a miss the subscription starts one search that the mounted page can reuse. An intervening mailbox event invalidates that search. The ordinary event debounce bounds the wait for an unavailable channel. A manual refresh starts immediately.
+
+When Mail opens as the desktop start page, it owns the unread count before the rail asks for counts. It uses the first live subscription as its initial mailbox read. A failed connection releases the read immediately and the normal event debounce bounds the wait for a stalled connection. Later resets and account changes still refresh access.
+
+Both clients use the personal mailbox's opaque `cacheScope` from `mail.mailbox.list` within the current workspace and user. Web waits for a confirmed session and mailbox list. It keeps up to 100 answers of at most 2 MiB each for up to 60 days since refresh in IndexedDB. A non-exportable AES-GCM key per binding protects the contents and the record identity is authenticated. Sign-out clears the store and loading the mailbox list removes obsolete bindings. The desktop client uses the account's existing SQLite response store and its sign-out and eviction rules. A cache miss or unavailable storage still permits a full network read. A local preview alone never marks a message read.
+
+On `mail.message.search` and `mail.thread.get`, omitting `knownVersions` preserves the full response. An empty array requests an initial set of versions. On recheck the client sends up to 100 opaque versions. The server authorizes and reads the current result, hashes each message after filtering and returns the complete ordered `versions` plus only changed or new `messages` in that order. Entries missing from the order disappear. Without `versions` the answer is complete, including for longer conversations. The client stores only reconstructed answers. This saves traffic between the workspace and its clients. A provider may still read a full page from the upstream mailbox.
+
 ## E2's second part as built
 
 Once the mailbox has saved an attachment, the session cache needs only its name, media type, size and provider blob ID. Reopening a confirmed draft restores its attachment list from the mailbox, including drafts an older browser cache kept without files after reaching its storage quota.

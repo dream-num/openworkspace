@@ -3,7 +3,6 @@ import { FileAccessDialog, needsAccessDialog } from "@open-workspace/client-core
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
-import { canAttachCopy } from "@open-workspace/client-core/model";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { searchAddressBook } from "@open-workspace/client-core/people/directory";
 import { PeopleList } from "@open-workspace/client-core/people/PeoplePicker";
@@ -66,7 +65,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, Ref } from "react";
 import { flushSync } from "react-dom";
 import { base64Of, mailApi } from "./api";
-import { cardAccessOf, cardIcon } from "./cards";
+import { cardAccessOf, cardIcon, driveCard } from "./cards";
 import { addDraftAttachments, attachmentBytes, attachmentSize, draftHtml, draftText } from "./drafts";
 import type { Draft, DraftCard, DraftFile } from "./drafts";
 import { MailAttachmentName } from "./Reading";
@@ -134,10 +133,6 @@ const DEFAULT_FORMAT: FormatState = {
 export interface ComposerHandle {
   saveAndClose(): Promise<boolean>;
   openWriting(action: WritingAction): void;
-}
-
-export function driveCard(file: WorkspaceFile): DraftCard {
-  return { file: file.id, name: file.name, kind: file.kind, mediaType: file.mediaType, canAttach: canAttachCopy(file) };
 }
 
 function DriveChip({

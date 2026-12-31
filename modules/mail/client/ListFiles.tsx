@@ -10,8 +10,8 @@ import type { MailAttachment, MailCard, MailSummary } from "@open-workspace/mail
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { attachmentBlob, useAttachment } from "./AttachmentPreview";
-import type { AttachmentTarget } from "./AttachmentPreview";
+import { attachmentBlob, useAttachment } from "./attachment";
+import type { AttachmentTarget } from "./attachment";
 import { cardIcon } from "./cards";
 
 type RowFile = { kind: "attachment"; file: MailAttachment } | { kind: "card"; card: MailCard };

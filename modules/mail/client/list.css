@@ -4,7 +4,7 @@
 }
 .ml-row {
   --ml-sender: clamp(136px, 15vw, 200px);
-  --ml-row-bg: var(--ow-color-surface-tonal);
+  --ml-row-bg: color-mix(in srgb, var(--ow-color-on-surface) 2.5%, var(--ow-color-surface));
   display: grid;
   grid-template-columns: 32px 32px minmax(0, 1fr);
   align-items: center;
@@ -72,6 +72,7 @@
   min-height: 40px;
   padding-inline: 8px 20px;
   color: inherit;
+  font-weight: 400;
   text-decoration: none;
 }
 .ml-row-who,

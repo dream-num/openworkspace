@@ -20,8 +20,9 @@ const SECRET = "mail-folders-spec-secret";
 const ALICE = "alice@openworkspace.test",
   BOB = "bob@openworkspace.test";
 let standIn: ChildProcess | undefined;
-test.afterAll(() => {
+test.afterEach(() => {
   standIn?.kill();
+  standIn = undefined;
 });
 
 async function startStandIn() {
@@ -44,6 +45,134 @@ async function setting(page: Page, key: string, value?: unknown) {
   });
 }
 
+async function clearSettings(page: Page) {
+  for (const key of ["mail.native.mode", "mail.native.url", "mail.native.secret"]) {
+    await setting(page, key).catch(() => undefined);
+  }
+}
+
+test("Inbox and Sent reuse their first pages while another folder is loading (MAIL-023, MAIL-090)", async ({
+  browser,
+}) => {
+  const accounts = await prepareAccounts(browser);
+  const [page] = accounts;
+  const release = Promise.withResolvers<void>();
+  const recheck = Promise.withResolvers<void>();
+  const restart = Promise.withResolvers<void>();
+  const access = Promise.withResolvers<void>();
+  let inFixtureOrganization = false;
+  try {
+    const organization = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Mail folder navigation",
+    });
+    await workIn(page, organization.id);
+    inFixtureOrganization = true;
+    await setting(page, "mail.native.mode", "test");
+    await setting(page, "mail.native.url", await startStandIn());
+    await setting(page, "mail.native.secret", SECRET);
+    await call(page, "mail.message.send", { mailbox: BOB, to: [ALICE], subject: "Incoming", text: "First" });
+    await call(page, "mail.message.send", { mailbox: ALICE, to: [BOB], subject: "Outgoing", text: "Second" });
+
+    const searches: string[] = [];
+    const search = api("capabilities/mail.message.search");
+    const start = Date.now();
+    let holdInbox = false;
+    await page.clock.setFixedTime(start);
+    await page.route(search, async (route) => {
+      const { folder } = route.request().postDataJSON();
+      searches.push(folder);
+      if (folder === "inbox" && holdInbox) await recheck.promise;
+      if (folder === "sent") await release.promise;
+      await route.continue();
+    });
+    await visit(page, `?pack=slack#/mail/${encodeURIComponent(ALICE)}/inbox`);
+    const folders = page.getByRole("navigation", { name: "Mail folders" });
+    const inbox = folders.getByRole("link", { name: /Inbox/ });
+    const sent = folders.getByRole("link", { name: "Sent" });
+    const messages = page.getByRole("list", { name: "Messages" });
+    await expect(messages).toContainText("Incoming");
+    expect(searches).toEqual(["inbox"]);
+    const startup = await page.evaluate(() =>
+      performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname),
+    );
+    expect(startup.some((file) => /\/(Composer|AttachmentPreview|AddMailbox)-[\w-]+\.js$/.test(file))).toBe(false);
+    await sent.click();
+    await expect(page.getByRole("main").getByRole("progressbar")).toBeVisible();
+    await expect(messages).toHaveCount(0);
+    await inbox.click();
+    await expect(messages).toContainText("Incoming");
+    await sent.click();
+    await expect(sent).toHaveAttribute("aria-current", "page");
+    release.resolve();
+    await expect(messages).toContainText("Outgoing");
+    await inbox.click();
+    await expect(messages).toContainText("Incoming");
+    await sent.click();
+    await expect(messages).toContainText("Outgoing");
+    await sent.click();
+    expect(searches).toEqual(["inbox", "sent"]);
+
+    // An expired page stays visible throughout its recheck.
+    holdInbox = true;
+    await page.clock.setFixedTime(start + 15_000);
+    const checking = page.waitForRequest(search);
+    await inbox.click();
+    expect((await checking).postDataJSON().folder).toBe("inbox");
+    await expect(messages).toContainText("Incoming");
+    const checked = page.waitForResponse(search);
+    recheck.resolve();
+    await checked;
+
+    const refreshed = page.waitForResponse(search);
+    await page.getByRole("button", { name: "Refresh", exact: true }).click();
+    await refreshed;
+    expect(searches).toEqual(["inbox", "sent", "inbox", "inbox"]);
+
+    // The workspace catalog and setup hints can take longer than restoring the local inbox.
+    const files = api("files");
+    const status = api("capabilities/mail.status.get");
+    const boxes = api("capabilities/mail.mailbox.list");
+    let checks = 0;
+    await page.route(boxes, async (route) => {
+      checks++;
+      await access.promise;
+      await route.continue();
+    });
+    for (const url of [files, status]) {
+      await page.route(url, async (route) => {
+        await restart.promise;
+        await route.continue();
+      });
+    }
+    // Only a persisted page can show up in a new document before its first search response.
+    await page.route(search, async (route) => {
+      await restart.promise;
+      await route.continue();
+    });
+    const restoring = page.waitForRequest(search);
+    const checkingAccess = page.waitForRequest(boxes);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await checkingAccess;
+    await expect(messages).toHaveCount(0);
+    access.resolve();
+    expect((await restoring).postDataJSON().knownVersions).toHaveLength(1);
+    await expect(messages).toContainText("Incoming");
+    await expect(messages).not.toContainText("Outgoing");
+    expect(checks).toBe(1);
+    const restored = page.waitForResponse(search);
+    restart.resolve();
+    expect(await (await restored).json()).toMatchObject({ total: 1, messages: [] });
+    await expect(messages).toContainText("Incoming");
+  } finally {
+    access.resolve();
+    release.resolve();
+    recheck.resolve();
+    restart.resolve();
+    if (inFixtureOrganization) await clearSettings(page);
+    await closeAccounts(accounts);
+  }
+});
+
 async function checkSelectedMail(page: Page) {
   for (const pack of ["google", "slack"]) {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -56,7 +185,7 @@ async function checkSelectedMail(page: Page) {
       }, theme);
       await row.getByRole("link").hover();
       await expectContrast(row.locator(".ml-row-preview"));
-      const sender = row.locator(".pc-chip-name");
+      const sender = row.locator(".ml-row-who .pc-trigger");
       await sender.hover();
       await expectContrast(sender);
       for (const button of [row.getByRole("button", { name: "summary.txt" }), row.locator(".ml-file-more")]) {
@@ -162,6 +291,14 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     });
     const list = ada.getByRole("list", { name: "Messages" });
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible({ timeout: 45_000 });
+    const row = list.getByRole("listitem").filter({ hasText: "Quarterly numbers" });
+    const expectWeight = async (weight: string) => {
+      for (const part of [".ml-row-who .pc-trigger", ".ml-row-subject", ".ml-row-when"]) {
+        await expect(row.locator(part)).toHaveCSS("font-weight", weight);
+      }
+      await expect(row.locator(".ml-row-preview")).toHaveCSS("font-weight", "400");
+    };
+    await expectWeight("700");
     await expect(folders.getByRole("link", { name: /Inbox/ })).toContainText("1");
     await expect(folders.getByLabel("1 unread")).toBeVisible();
 
@@ -213,6 +350,7 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await ada.keyboard.press("Escape");
     await labels.getByRole("link", { name: /Finance/ }).click();
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible();
+    await expectWeight("400");
 
     // Archive takes it out of the inbox and keeps it in All Mail.
     await list.getByRole("link", { name: /Quarterly numbers/ }).click();
@@ -386,11 +524,7 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     for (const binding of createdBindings) {
       await call(hedy, "mail.admin.binding.set", { ...binding, bound: false }).catch(() => undefined);
     }
-    if (inFixtureOrganization) {
-      for (const key of ["mail.native.mode", "mail.native.url", "mail.native.secret"]) {
-        await setting(hedy, key).catch(() => undefined);
-      }
-    }
+    if (inFixtureOrganization) await clearSettings(hedy);
     await closeAccounts(accounts);
   }
 });

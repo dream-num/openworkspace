@@ -1,0 +1,54 @@
+import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { pdfForPreview, viewerFor } from "@open-workspace/client-core/uploads";
+import type { MailAttachment } from "@open-workspace/mail-contracts";
+import { useEffect, useState } from "react";
+import { blobOf, mailApi } from "./api";
+
+export type AttachmentTarget = {
+  mailbox: string;
+  message: string;
+  file: MailAttachment;
+  opener?: HTMLElement;
+  read?: () => Promise<Blob>;
+};
+
+export async function attachmentBlob({ mailbox, message, file }: AttachmentTarget): Promise<Blob> {
+  const answer = await mailApi.attachment(mailbox, message, file);
+  const blob = blobOf(answer.content, answer.type);
+  if (viewerFor({ name: file.name, mediaType: blob.type }) === "pdf") {
+    return (await pdfForPreview(blob)) ?? blob.slice(0, blob.size, "application/octet-stream");
+  }
+  return blob;
+}
+
+/** A user-initiated read of this specific message and file. Revoke its object URL as soon as the consumer closes. */
+export function useAttachment(target: AttachmentTarget) {
+  const [loaded, setLoaded] = useState<{ blob: Blob; url: string; type: string }>();
+  const [error, setError] = useState("");
+  const { mailbox, message, file, read } = target;
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true,
+          url: string | undefined;
+        setLoaded(undefined);
+        setError("");
+        void (read ? read() : attachmentBlob(target))
+          .then((blob) => {
+            if (!active) return;
+            url = URL.createObjectURL(blob);
+            setLoaded({ blob, url, type: blob.type });
+          })
+          .catch((failure) => {
+            if (active) setError(errorText(failure));
+          });
+        return () => {
+          active = false;
+          if (url) URL.revokeObjectURL(url);
+        };
+      }),
+    [mailbox, message, file.blobId, file.name, read],
+  );
+  return { loaded, error };
+}

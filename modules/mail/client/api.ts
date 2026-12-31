@@ -75,12 +75,14 @@ import type { SearchQuery } from "./search";
  */
 
 export interface MailPageAnswer {
+  versions?: string[];
   mailbox: string;
   messages: MailSummary[];
   total: number;
   position: number;
 }
 export interface ThreadAnswer {
+  versions?: string[];
   mailbox: string;
   id: string;
   subject: string;
@@ -165,8 +167,10 @@ export const mailApi = {
     query: SearchQuery & { folder?: MailFolder; label?: string },
     position = 0,
     limit = PAGE_SIZE,
-  ) => callCapability<MailPageAnswer>("mail.message.search", { mailbox, ...query, limit, position }),
-  thread: (mailbox: string, message: string) => callCapability<ThreadAnswer>("mail.thread.get", { mailbox, message }),
+    knownVersions?: string[],
+  ) => callCapability<MailPageAnswer>("mail.message.search", { mailbox, ...query, limit, position, knownVersions }),
+  thread: (mailbox: string, message: string, knownVersions?: string[]) =>
+    callCapability<ThreadAnswer>("mail.thread.get", { mailbox, message, knownVersions }),
   resolveAnchor: (input: {
     mailbox: string;
     message: string;

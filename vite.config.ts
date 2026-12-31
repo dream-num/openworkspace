@@ -185,9 +185,22 @@ function __owImportCatalog(url) {
   };
 }
 
+// The shell requests the installed apps' top-level catalogs together. Group just those
+// imports by language so their requests do not queue ahead of the active page and session.
+function appCatalog(id: string) {
+  const file = id.replaceAll("\\", "/");
+  const match = /\/modules\/[^/]+\/client\/(messages(?:\.zh-CN)?|locales\/([a-z]{2}-[A-Z]{2}))\.ts$/.exec(file);
+  if (match) return match[2] ?? match[1];
+}
+
 export default defineConfig({
   base: "./",
-  build: { rollupOptions: { input: ["index.html", "embed/picker/index.html", "embed/editor/index.html"] } },
+  build: {
+    rollupOptions: {
+      input: ["index.html", "embed/picker/index.html", "embed/editor/index.html"],
+      output: { manualChunks: appCatalog, onlyExplicitManualChunks: true },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
