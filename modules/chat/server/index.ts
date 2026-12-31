@@ -1398,6 +1398,7 @@ export const chat: ServerModule = {
     if (queue && events) {
       const personal = personalSecretaries({
         chat: service,
+        authorization: services.find(AUTHORIZATION),
         polls,
         surveys,
         models: services.find(MODELS),

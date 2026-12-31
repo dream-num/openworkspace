@@ -157,7 +157,11 @@ export function createOwnPrograms({
         // The same program goes on where it was, unless it still works on that.
         const session = last && last.device === program.id && !going(last) ? last.from!.session : undefined;
         const kept = session === undefined ? undefined : await repository.session(workspace, session);
-        const resume = kept?.user === actor.id ? kept.id : undefined;
+        // Another request in the thread may have advanced the program since this question.
+        // Only resume the exact turn. Otherwise rebuild the request with its own replies.
+        const latest =
+          kept?.user === actor.id ? (await repository.runs(workspace, kept.id, actor.id)).at(-1) : undefined;
+        const resume = latest && latest.id === last?.from?.run ? latest.session : undefined;
         // The session already holds the request. Repeating it can repeat an action the program took.
         const words =
           resume && last?.state === "done" && replies.length ? replies.at(-1)! : promptWithReplies(prompt, replies);

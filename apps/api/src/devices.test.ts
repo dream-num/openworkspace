@@ -829,7 +829,7 @@ test("a program answers where the organization has no model of its own", async (
 });
 
 test("a connected program reads the open Chat thread without a secretary or an organization model (AGP-031)", async (t) => {
-  const { ok, rule, until, computer, upload, lee } = await workspace(t, false, ",chat");
+  const { ok, rule, until, computer, upload, lee, owner } = await workspace(t, false, ",chat");
   await rule(["read", "everyone", "remote", "agent:codex"]);
   const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, main: true, remote: true }));
   const { id: conversation } = await ok<{ id: string }>("chat.conversation.create", {
@@ -946,6 +946,29 @@ test("a connected program reads the open Chat thread without a secretary or an o
   assert.doesNotMatch(await publicMessages(), /37 crates/);
   await ok("workspace.request.decide", { id: draft, decision: "approve" });
   await t.waitFor(async () => assert.match(await publicMessages(), /37 crates/), { timeout: 15_000, interval: 50 });
+  // Inline images have no tool call. Their access must still cover answers inherited across turns.
+  const follow = { device: mac.id, session: started.session, prompt: "What was in the photo?" };
+  const recap = await ok<RunView>("copilot.device.start", follow);
+  const continued = await mac.claim();
+  assert.equal(continued.work.previous, started.id);
+  await continued.say({ type: "done", state: "done", answer: "A crate label." });
+  await until(recap.id, "done");
+  await ok("drive.file.trash", { id: image });
+  const after = await ok<RunView>("copilot.device.start", follow);
+  const clean = await mac.claim();
+  assert.equal(clean.work.previous, undefined);
+  assert.deepEqual(clean.work.history, []);
+  await clean.say({ type: "done", state: "done", answer: "Please attach a photo." });
+  await until(after.id, "done");
+
+  // Removing remote start while leaving reads enabled must not disclose a queued panel request.
+  const remote = await ok<RunView>("copilot.device.start", follow);
+  await t.waitFor(async () => assert.ok((await mac.seen()).tasks.length));
+  const [pending] = (await mac.seen()).tasks;
+  await rule(["read", "everyone", "agent:codex"]);
+  assert.deepEqual((await mac.send({ task: pending })).body, { told: [], over: true });
+  await until(remote.id, "failed");
+  await rule(["read", "everyone", "remote", "agent:codex"]);
   // An already prepared turn must not escape after the administrator narrows the rule.
   const queued = await ok<RunView>("copilot.device.start", request);
   let task = "";
@@ -967,6 +990,8 @@ test("a connected program reads the open Chat thread without a secretary or an o
   assert.deepEqual(typed.work.history, []);
   await typed.say({ type: "done", state: "done", answer: "Please provide the notes." });
   await until(restricted.id, "done");
+  await ok("admin.setting.change", { key: "copilot.agentAppChat", value: "off", expectedVersion: 0 }, owner);
+  assert.equal((await details()).secretary, undefined);
 });
 
 test("a mention of the own assistant in Chat hands work to the program it names, and its answer waits as a private draft (AGP-031)", async (t) => {
@@ -1358,6 +1383,25 @@ test("a secretary uses the shared files and links and resumes privately at the s
       assert.match(JSON.stringify(await ok("chat.message.list", { conversation }, lee)), /Delivery on Wednesday/),
     { timeout: 15_000, interval: 50 },
   );
+
+  // A private answer to the older question must not resume a later job in that thread.
+  const earlier = await ask("Ask Codex to choose a dock");
+  const atDock = await mac.claim();
+  await atDock.say({ type: "done", state: "done", answer: question + "\n" + choices });
+  const dock = await waiting(earlier.id, question);
+  const later = await ask("Ask Codex for a driver", { thread: earlier.id });
+  const driver = await mac.claim();
+  assert.equal(driver.work.previous, atDock.work.run);
+  await driver.say({ type: "done", state: "done", answer: "A different job." });
+  await waiting(later.id, "A different job.");
+  assert.equal((await correct(dock.id, "Tuesday")).status, 200);
+  const separate = await mac.claim();
+  assert.notEqual(separate.work.session, driver.work.session);
+  assert.equal(separate.work.previous, undefined);
+  assert.match(separate.work.prompt, /choose a dock[\s\S]*Tuesday/);
+  assert.deepEqual(separate.work.history, []);
+  await separate.say({ type: "done", state: "done", answer: "Tuesday at the dock." });
+  await waiting(earlier.id, "Tuesday at the dock.");
 
   // Text-only handover also applies to attachments on the mention and its quote.
   await rule(["text", "everyone", "remote", "agent:codex"]);

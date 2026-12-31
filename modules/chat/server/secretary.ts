@@ -21,6 +21,7 @@ import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import { ASK_FOR_INPUT } from "@open-workspace/server-core/assistant-turns";
 import type { AssistantTurn, AssistantTurns } from "@open-workspace/server-core/assistant-turns";
 import type { Audiences } from "@open-workspace/server-core/audiences";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { OwnProgramMaterial, OwnPrograms } from "@open-workspace/server-core/own-programs";
 import type { Requests } from "@open-workspace/server-core/requests";
@@ -118,6 +119,7 @@ function correction(request: WorkspaceRequest) {
 // WSA-030, AGH-010. Only the persisted pick gives an instruction. Context never grants access or chooses a destination.
 export function personalSecretaries(deps: {
   chat: Chat;
+  authorization?: Authorization;
   localization(workspace: string, user: string): Promise<ExecutionContext["localization"]>;
   polls: SpacePolls;
   surveys: SpaceSurveys;
@@ -152,9 +154,17 @@ export function personalSecretaries(deps: {
       return;
     const { workspace, actor } = context;
     const profile = await deps.feed()?.identity?.(workspace, actor.id);
-    if (!profile) return;
+    if (!profile || !deps.authorization) return;
     const account = await deps.accounts()?.of(workspace, profile.id);
     if (!account?.active || account.pausedAt !== undefined || account.person !== actor.id) return;
+    // Check the agent's Chat access both when offering the mention and when taking up a reply.
+    const acting = { ...context, actor: { ...actor, agent: { id: profile.id, name: profile.name } } };
+    const room = { workspace, type: CONVERSATION, id: conversation.id };
+    const allowed = await deps.authorization.check(acting, room, "read").then(
+      () => true,
+      () => false,
+    );
+    if (!allowed) return;
     const state = (await models?.available(use, context))?.state;
     if (state === "ready") return { profile };
     if (state && state !== "not_configured" && state !== "not_enabled") return;
@@ -261,7 +271,8 @@ export function personalSecretaries(deps: {
     const readable = await readingOf(workspace, conversation, audience);
     const [allowed] = await readable([{ workspace, type: MESSAGE, id: source.id }]);
     if (!allowed) throw stale();
-    const { history, files } = await conversationSources(context, readable, deps.turns(), messages, {
+    const acting = { ...context, actor: { ...context.actor, agent: { id: agent.id, name: agent.name } } };
+    const { history, files } = await conversationSources(acting, readable, deps.turns(), messages, {
       pointed,
       source,
     });

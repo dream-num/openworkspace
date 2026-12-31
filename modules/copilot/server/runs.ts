@@ -5268,8 +5268,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (!options.documents?.find || !options.documents.capabilities) return false;
         const caller = callerOf(acting(live));
         const file = await options.documents.find(caller, id);
-        if (!file || file.trashedAt || file.protected || !(await options.documents.capabilities(caller, id))?.canRead)
-          return false;
+        if (!file || file.trashedAt || file.protected) return false;
+        const access = await options.documents.capabilities(caller, id);
+        if (!access?.canRead || (file.kind === "upload" && !access.canDownload)) return false;
         // An internal follow-up can retry a missed search with a subject shared by the
         // preceding user request and its still-readable file. Never use assistant prose.
         if (prior?.input.id === id && last) {
@@ -5285,6 +5286,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       };
       const dependencies = (run: StoredRun) => [
         ...(run.context?.historyFiles ?? []),
+        ...(recordAttachments(run) ?? []).map((file) => file.id),
         ...run.steps.flatMap((step) =>
           step.outcome === "done" && step.readReference ? [step.readReference.input.id] : [],
         ),
@@ -5292,7 +5294,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const checked = new Map<string, boolean>();
       const authorizedHistory: StoredRun[] = [];
       for (const turn of recent) {
-        const files = dependencies(turn);
+        const files = [...new Set(dependencies(turn))];
         // Fail closed rather than carrying an unbounded chain of file references into another turn.
         if (files.length > 64) continue;
         for (const id of files) if (!checked.has(id)) checked.set(id, !!(await readable(id).catch(() => false)));
@@ -5371,7 +5373,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const images = storedAttachments?.length
             ? await loadAttachmentImages(
                 { documents: options.documents, blobs: options.blobs },
-                context,
+                acting(live),
                 storedAttachments,
                 true,
               )
@@ -5385,6 +5387,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             !turn.skills?.length &&
             turn.steps.every((step) => step.capability === DEVICE_ACT);
           const turns = sees ? authorizedHistory : authorizedHistory.filter(typed);
+          const inherited = [...new Set(turns.flatMap(dependencies))];
+          if (inherited.length) record.context = { ...record.context, historyFiles: inherited };
           const language = timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined;
           // A weekday typed in reply may be literal wording for a draft. The server still
           // checks the original time frame before any action with a date or time.
@@ -5436,7 +5440,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             {
               run: record.id,
               session: sessionId,
-              ...(last && last.provider === record.provider && turns.at(-1)?.id === last.id && { previous: last.id }),
+              ...(last && last.provider === record.provider && turns.length === recent.length && { previous: last.id }),
               system,
               history: turns.map((turn) => ({ prompt: turn.prompt, answer: turn.answer })),
               prompt,

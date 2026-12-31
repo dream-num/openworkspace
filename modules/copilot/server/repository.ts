@@ -395,6 +395,8 @@ export interface StoredDeviceTask {
   servedAt?: number;
   /** Recheck at claim time, before handing out material assembled under an earlier policy. */
   reach?: DeviceReach;
+  /** A panel on another client needs the remote switch separately from handovers. */
+  remote?: true;
   /** What the program is given, until the turn ended. */
   work?: Omit<DeviceWork, "attempt">;
   /** Kept for work that was handed over, whose answer may be read later. */

@@ -559,6 +559,7 @@ export function createDevices(options: DevicesOptions) {
       })
       .then(async (shown) => {
         // It takes no more work from elsewhere: what it was handed ends too.
+        if (input.remote === false) await stopAll(context.workspace, input.id, (task) => task.remote === true);
         if (input.handover === false)
           await stopAll(
             context.workspace,
@@ -698,7 +699,8 @@ export function createDevices(options: DevicesOptions) {
     if (
       !isUsable(device, allowed) ||
       (task.reach !== undefined && task.reach !== allowed.reach) ||
-      (task.from && !(device.handover && allowed.remote)) ||
+      (task.remote && !(device.remote && allowed.remote)) ||
+      ((task.from || task.work?.purpose === "handover") && !(device.handover && allowed.remote)) ||
       (terminal && !inTerminal(device, allowed))
     ) {
       const t = await copilotMessages(context);
@@ -838,6 +840,7 @@ export function createDevices(options: DevicesOptions) {
     place: () => DevicePlace | undefined,
     alone?: (message: DeviceQuestion) => Promise<boolean>,
     from?: StoredDeviceTask["from"],
+    remote = false,
   ): AgentRun {
     const { workspace } = context;
     const id = work.task;
@@ -1062,6 +1065,7 @@ export function createDevices(options: DevicesOptions) {
             contactAt: at,
             servedAt: at,
             reach,
+            ...(remote && { remote: true }),
             work,
             ...(from && { from }),
           });
@@ -1181,6 +1185,7 @@ export function createDevices(options: DevicesOptions) {
             session: task.session,
             ...(material && { given: material.items }),
           },
+          !here && !handed,
         ),
     };
   }

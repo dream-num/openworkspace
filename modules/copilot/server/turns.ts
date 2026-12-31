@@ -94,11 +94,12 @@ export function createAssistantTurns({
     async attachments(context, ids, attached = []) {
       const files: AssistantAttachment[] = [];
       // Explicit attachments keep their slots. An id present in both sources still counts only once.
-      const kept = [...new Set([...attached, ...ids])].slice(0, MAX_ATTACHMENTS);
-      for (const id of ids) {
-        if (!kept.includes(id)) continue;
+      const kept = new Set(attached);
+      for (const id of ids.slice(0, MAX_ATTACHMENTS * 3)) {
+        if (!kept.has(id) && kept.size >= MAX_ATTACHMENTS) continue;
         try {
           const { attachments, revisions } = await resolveTurnAttachments({ documents }, context, [id]);
+          kept.add(id);
           files.push({ ...attachments[0], revision: revisions[0] });
         } catch (error) {
           // One restricted file must not reveal its title or suppress the rest of the conversation.
