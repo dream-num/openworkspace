@@ -241,6 +241,7 @@ for (const suffix of ["MD", "txt"]) {
     if (suffix === "MD") await expect(reader.locator("h1")).toHaveText("First section");
     else await expect(reader.locator("h1")).toHaveCount(0);
     expect(ranges).toEqual(["bytes=0-65535"]);
+    const firstHeight = await reader.evaluate((el) => el.scrollHeight);
     await expect
       .poll(
         async () => {
@@ -259,17 +260,18 @@ for (const suffix of ["MD", "txt"]) {
     // even when the last block is many screens away.
     if (suffix === "txt") {
       const cold = [...new Set(ranges)][1];
-      let failed = false;
+      let offline = true;
       await page.route("**/content", (route) => {
-        if (failed || route.request().headers().range !== cold) return route.continue();
-        failed = true;
+        if (!offline || route.request().headers().range !== cold) return route.continue();
         return route.fulfill({ status: 503 });
       });
-      await reader.evaluate((el) => {
-        el.scrollTop = el.scrollHeight * 0.27;
-      });
+      // Each window has the same repeated text. The total grows while the next read is in flight.
+      await reader.evaluate((el, height) => {
+        el.scrollTop = height * 1.5;
+      }, firstHeight);
       const retry = reader.getByRole("alert").getByRole("button");
       await expect(retry).toBeInViewport();
+      offline = false;
       await retry.click();
       await expect(retry).toHaveCount(0);
       await expect(reader).toContainText("Further reading");
