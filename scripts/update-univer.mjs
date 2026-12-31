@@ -70,7 +70,9 @@ if (!insider) {
   const checksumsUrl = `https://github.com/dream-num/univer-exchange-import/releases/download/v${version}/SHA256SUMS`;
   const checksumsResponse = await fetch(checksumsUrl, { signal: AbortSignal.timeout(30_000) });
   if (!checksumsResponse.ok)
-    throw new Error("Cannot read univer-exchange-import SHA256SUMS for v" + version + ", HTTP " + checksumsResponse.status);
+    throw new Error(
+      "Cannot read univer-exchange-import SHA256SUMS for v" + version + ", HTTP " + checksumsResponse.status,
+    );
   const checksums = (await checksumsResponse.text()).replaceAll("\r\n", "\n").trimEnd() + "\n";
   const expectedFiles = [
     `univer-exchange-import-v${version}-linux-x86_64.tar.xz`,
