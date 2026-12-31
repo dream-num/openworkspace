@@ -752,7 +752,12 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
       }
 
       // The name alone carries no question for a model. Never infer the meeting language from an English "Hey".
-      async function greeting(acting: ExecutionContext, user: string, signal: AbortSignal) {
+      async function notice(
+        acting: ExecutionContext,
+        user: string,
+        signal: AbortSignal,
+        message: "ready" | "presentFirst",
+      ) {
         const [settings, meeting] = await Promise.all([appointmentSettings(acting), meetingLanguage(acting, signal)]);
         const preferred = settings?.language ?? meeting;
         const reader = preferred
@@ -760,7 +765,11 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           : await options.localize?.({ workspace: session.workspace, user }).catch(() => undefined);
         const localization = messageLocalization(preferred, reader ?? acting.localization);
         const t = await copilotMessages({ localization });
-        return { call: session.call.id, text: t("copilot.call.ready"), language: localization.uiLocale };
+        return {
+          call: session.call.id,
+          text: message === "ready" ? t("copilot.call.ready") : t("copilot.call.presentFirst"),
+          language: localization.uiLocale,
+        };
       }
 
       // The first greeting includes a disclosure. Once it has played, prepare the shorter form
@@ -773,12 +782,13 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         const [acting, roster] = await Promise.all([session.acting(), session.roster()]);
         const speaker = roster.find((p) => p.id === participant && p.kind !== "agent" && p.admission === "admitted");
         if (!speaker) return;
-        const input = await greeting(acting, speaker.user.id, session.signal);
+        const input = await notice(acting, speaker.user.id, session.signal, "ready");
         if (!session.signal.aborted && !session.held() && session.listening?.())
           await speech.prepare(acting, input, session.signal);
       }
 
-      async function acknowledgeWake(
+      async function acknowledge(
+        message: "ready" | "presentFirst",
         acting: ExecutionContext,
         speaker: ParticipantView,
         receivedAt: number,
@@ -791,7 +801,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         currentTurnAbort = turn;
         const signal = AbortSignal.any([session.signal, turn.signal]);
         const before = activity;
-        const input = await greeting(acting, speaker.user.id, signal);
+        const input = await notice(acting, speaker.user.id, signal, message);
         if (
           signal.aborted ||
           session.held() ||
@@ -812,7 +822,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           )) as { playedMs?: number; interrupted?: string };
           if (signal.aborted || session.held() || spoken.interrupted || !spoken.playedMs) return;
           introduced = true;
-          wake = { participant: speaker.id, until: now() + FOLLOW_UP_MS, language };
+          if (message === "ready") wake = { participant: speaker.id, until: now() + FOLLOW_UP_MS, language };
         } catch (error) {
           if (isBudgetExhausted(error)) await stopForBudget(acting);
           else if (!signal.aborted) throw error;
@@ -844,7 +854,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         if (!speaker || speaker.kind === "agent" || speaker.admission !== "admitted") return;
         if (addressedHost(session.delegation.agent.name, caption.text) === "") {
           if (turnActivity !== activity) return;
-          return acknowledgeWake(acting, speaker, receivedAt, limits.bargeInMs);
+          return acknowledge("ready", acting, speaker, receivedAt, limits.bargeInMs);
         }
         // If the utterance is already guaranteed to speak (addressed by name or expectingReply),
         // fetch appointment settings, presentation, agenda, and default hosting skill in one roundtrip (AGH-300).
@@ -1136,8 +1146,11 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           throw error;
         }
         session.timed(turnId, "think", Math.max(0, performance.now() - thinkStart));
-        if (stream && outcome.state !== "done") turnAbort.abort("generation stopped");
         const generated = (outcome.said ?? "").trim();
+        // A failed run with no speech still owes the caller a localized reply. finish("") rejects
+        // any prefix already dispatched, so a partial answer never gets a second voice.
+        const failedEmpty = outcome.state === "failed" && !generated;
+        if (stream && outcome.state !== "done" && !failedEmpty) turnAbort.abort("generation stopped");
         const parts = await stream?.finish(generated);
         if (stream && !parts && !turnSignal.aborted) turnAbort.abort("answer revised");
         if (
@@ -1664,10 +1677,27 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             resumeLecture: "resume",
             stopLecture: "stop",
           }[command];
+          const start = action === "narrate" || action === "lecture";
+          const file = start ? (await currentPresentation(personContext))?.file.id : undefined;
+          if (start && !file) {
+            const [acting, limits] = await Promise.all([session.acting(), settingsOf()]);
+            answering = acknowledge("presentFirst", acting, speaker, performance.now(), limits.bargeInMs).catch(
+              (error) => {
+                if (!session.signal.aborted) log(error, "Could not ask for a presentation");
+              },
+            );
+            return true;
+          }
+          if (session.signal.aborted || session.held() || !session.listening?.()) return true;
           const control = registry
             .execute(
               "meet.present.narrate",
-              { call: session.call.id, action, ...(action === "lecture" && { resumeAfterQuestions: true }) },
+              {
+                call: session.call.id,
+                action,
+                ...(file && { file }),
+                ...(action === "lecture" && { resumeAfterQuestions: true }),
+              },
               personContext,
               session.signal,
             )

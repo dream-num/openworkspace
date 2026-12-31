@@ -45,8 +45,16 @@ export function lectureQuestion(text: string): boolean {
 export function completedRequest(request: string | undefined, receivedAt: number, endedAt?: number): boolean {
   if (request === undefined || endedAt === undefined || receivedAt < endedAt) return false;
   if (!request) return true;
-  if (/[,;:\uff0c\uff1b\uff1a\u2026]$/u.test(request)) return false;
-  return lectureQuestion(request);
+  // A final ASR segment can be just an opener ("how many"). Only shorten a pause
+  // for a question mark or a clear spoken ending when ASR omitted the mark.
+  if (/[?\uff1f]$/u.test(request)) return true;
+  const words = request.replace(/[\u3002.!\uff01]$/u, "");
+  return (
+    /(?:\u591a\u5c11(?:\u5206\u949f|\u5c0f\u65f6|\u4e2a\u5c0f\u65f6|\u5929|\u79d2)?|\u591a\u4e45|\u51e0\u70b9(?:\u5f00\u59cb|\u7ed3\u675f)?|\u767e\u5206\u4e4b\u51e0|[\u5417\u5462])$/u.test(
+      words,
+    ) ||
+    (/^(?:\u4ec0\u4e48\u662f|\u4e3a\u4ec0\u4e48).{2,}$/u.test(words) && /[\u3002.!\uff01]$/u.test(request))
+  );
 }
 
 // A host can also ask a plain question. Require explicit quantities and a request
@@ -271,9 +279,7 @@ function normalizeCommand(raw: string): string {
 function explainShown(raw: string): "narrate" | "lecture" | undefined {
   const text = normalizeLecture(raw);
   const english =
-    /^(?:please )?(?:explain|walk (?:me|us) through|present) (?:this|the current) (slide|deck|presentation|ppt)$/u.exec(
-      text,
-    );
+    /^(?:please )?(?:explain|walk (?:me|us) through) (?:this|the current) (slide|deck|presentation|ppt)$/u.exec(text);
   if (english) return english[1] === "slide" ? "narrate" : "lecture";
   const chinese =
     /^(?:[\u8bf7\u8acb])?(?:[\u5e2e\u5e6b]\u6211|[\u7ed9\u7d66]\u6211|[\u4e3a\u70ba]\u5927\u5bb6)?(?:[\u8bb2\u8b1b]\u89e3?|\u89e3[\u8bf4\u8aaa]|\u4ecb[\u7ecd\u7d39])(?:\u4e00?\u4e0b)?(?:[\u8fd9\u9019]|\u5f53\u524d|\u7576\u524d)(.+)$/u.exec(
