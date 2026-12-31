@@ -2015,7 +2015,10 @@ export function createCalls(options: CallsOptions): Calls {
           // to playback. A lone stream retains its first-chunk latency.
           const opening: Uint8Array[] = [];
           const guardOpening =
-            !microphone && connection.preset === "qwen" && stream.format === "pcm" && priority === "interactive";
+            !microphone &&
+            connection.preset === "qwen" &&
+            stream.format === "pcm" &&
+            (priority === "interactive" || use.declaration.id === "meet.agentSpeech");
           let buffering = false;
           try {
             signal.throwIfAborted();
@@ -2547,6 +2550,20 @@ export function createCalls(options: CallsOptions): Calls {
     },
     speak,
     speakStream,
+    async reserveDraft(id, context, lifetime) {
+      if (id !== "copilot.callHost" || lifetime.aborted) return;
+      const resolveDraft = async () => {
+        const { list, reasoningEffort, releaseId } = await admitted(id, context, [], { priority: "batch" });
+        if (list.length !== 1 || list[0].connection.preset !== "qwen") return;
+        const { connection, model } = list[0];
+        const quota = await quotas(connection, model.model);
+        const stamp = JSON.stringify([connection.id, connection.version, model.model, reasoningEffort, releaseId]);
+        return { quota, stamp, share: Math.ceil(connection.limits.concurrency / 2) };
+      };
+      const first = await resolveDraft();
+      if (!first?.quota.reserveDraft(lifetime, first.share)) return;
+      return async () => !lifetime.aborted && (await resolveDraft())?.stamp === first.stamp;
+    },
     async speechProfile(id, context) {
       const { list } = await admitted(id, context, [], { priority: "interactive", check: true });
       // Only warm a single Bailian voice. A fallback could have a different voice or data policy.

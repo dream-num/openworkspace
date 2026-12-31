@@ -86,6 +86,8 @@ export interface ReadSkill {
 export type ReportFormat = "table" | "bullets" | "numbered" | "paragraphs" | "line" | "conclusion";
 
 export interface AgentTask {
+  /** A private draft yields capacity to confirmed interactive requests. */
+  draft?: boolean;
   /** The instructions: policy, profile, rules, and what is open. */
   system: string;
   /** The conversation so far, as text. */

@@ -18,6 +18,7 @@ import {
   LIVE_VOICE_FALLBACK,
   LIVE_VOICE_USE,
   liveQuestionOf,
+  speechDraftOf,
   spokenPrefixOf,
 } from "@open-workspace/server-core/call-agents";
 import type { CallAgents, CallWakeSpeech } from "@open-workspace/server-core/call-agents";
@@ -170,6 +171,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
   const announced = new Set<string>();
   // At most one fixed phrase per appointment, never a microphone turn, answer or meeting excerpt.
   const greetings = new Map<string, { key: string; profile: string; clip: Promise<SpokenStream | undefined> }>();
+  // Unlike a reusable greeting, the draft belongs to one in-memory turn and can only be consumed once.
+  const drafts = new WeakMap<AbortSignal, { key: string; clip: Promise<SpokenStream | undefined> }>();
   async function prepareGreeting(
     appointment: string,
     key: string,
@@ -446,7 +449,60 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     };
     const cached = greetings.get(announceKey);
     let prepared: SpokenStream | undefined;
-    if ((prepareOnly || cached) && hosting && !prefix && !live && !input.answer && !input.sources?.length) {
+    const draft = speechDraftOf(context);
+    if (draft && !draft.aborted && hosting && !first && !prefix && !live && !input.sources?.length) {
+      const profile = await models.speechProfile?.(speech.use, context);
+      const key = JSON.stringify([announceKey, profile, spokenText, language, voice]);
+      if (prepareOnly && profile && !draft.aborted) {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), CALL_AGENT_BOUNDS.captionFinalMs);
+        const clip = (async () => {
+          const stream = await synthesize({ ...speech, signal: AbortSignal.any([draft, stop.signal]) }, context);
+          // Consume the provider immediately so a discarded turn never holds a model slot.
+          let resolveClip!: (clip?: SpokenStream) => void;
+          const ready = new Promise<SpokenStream | undefined>((resolve) => {
+            resolveClip = resolve;
+          });
+          const buffered = bufferGreeting(stream, () => resolveClip(buffered));
+          void buffered.done.then(
+            () => resolveClip(),
+            () => {
+              drafts.delete(draft);
+              resolveClip();
+            },
+          );
+          return ready;
+        })()
+          .catch(() => undefined)
+          .finally(() => clearTimeout(timer));
+        drafts.set(draft, { key, clip });
+        draft.addEventListener(
+          "abort",
+          () => {
+            drafts.delete(draft);
+            stop.abort();
+          },
+          { once: true },
+        );
+      } else if (!prepareOnly && profile) {
+        const entry = drafts.get(draft);
+        drafts.delete(draft);
+        if (entry?.key === key) {
+          const clip = await entry.clip;
+          if (clip && !draft.aborted) prepared = clip;
+        }
+      }
+    }
+    if (draft && prepareOnly) return { utterance: utteranceId };
+    if (
+      !prepared &&
+      (prepareOnly || cached) &&
+      hosting &&
+      !prefix &&
+      !live &&
+      !input.answer &&
+      !input.sources?.length
+    ) {
       const key = JSON.stringify([spokenText, language, voice]);
       if (prepareOnly && signal) {
         const profile = await models.speechProfile?.(speech.use, context);

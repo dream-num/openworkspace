@@ -164,6 +164,19 @@ test("a stream confirms recovery on setup while still holding its session", asyn
   next.release();
 });
 
+test("drafts leave capacity for confirmed requests and yield to a shared cooldown", async (t) => {
+  const { quotas, connect } = fixture();
+  const quota = await quotas(await connect("chat", "one"), "answer");
+  assert.equal(quota.reserveDraft(t.signal, 2), false);
+  assert.ok(quota.reserveDraft(t.signal, 3));
+  assert.equal(quota.reserveDraft(t.signal, 3), false);
+  const confirmed = await reserve(quota);
+  assert.ok(confirmed.start());
+  confirmed.release();
+  quota.hold(Date.now() + 1000);
+  assert.equal(quota.reserveDraft(t.signal, 16), false);
+});
+
 test("a per-minute ceiling rejects an impossible deadline without occupying another model", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100_000 });
   const { quotas, connect } = fixture();

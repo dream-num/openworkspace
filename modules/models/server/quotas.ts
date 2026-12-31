@@ -42,6 +42,7 @@ function provider(connection: ModelConnection) {
 function bucket(now: () => number) {
   let limits: Limits = {};
   let active = 0;
+  let drafts = 0;
   let lastUse = now();
   let recovering = false;
   let probe: Start | undefined;
@@ -143,7 +144,29 @@ function bucket(now: () => number) {
 
   return {
     idle(at: number) {
-      return !active && !waiting.length && at >= until && at - lastUse > 60_000;
+      return !active && !drafts && !waiting.length && at >= until && at - lastUse > 60_000;
+    },
+    reserveDraft(lifetime: AbortSignal, share: number) {
+      // Leave room for recognition and committed answers, even when several meetings start together.
+      const capacity = Math.min(share, limits.concurrency ?? Infinity);
+      if (
+        capacity <= 2 ||
+        drafts >= Math.floor(capacity / 2) ||
+        lifetime.aborted ||
+        waiting.length ||
+        recovering ||
+        earliest(now(), 0) > now()
+      )
+        return false;
+      drafts++;
+      lifetime.addEventListener(
+        "abort",
+        () => {
+          drafts--;
+        },
+        { once: true },
+      );
+      return true;
     },
     get busy() {
       return active > 1 || recovering || waiting.length > 0;
