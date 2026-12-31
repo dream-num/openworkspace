@@ -118,6 +118,21 @@ fn paste(look: &str, language: Language, mark: &str) {
         "*Changes*\n- *Ready*\n- ~Beta~\n```\nx = 2 * 3\n```"
     );
 
+    // Excel can provide a row fragment with no surrounding table. Keep the cells literal.
+    tour.click("field");
+    tour.update(|_, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string(
+            "# Plan\t\tStatus\r\nItem\t**SKU**\tReady".into(),
+        ));
+        cx.set_global(HtmlClipboard(|| Some(
+            "<tr><td># Plan</td><td></td><td>Status</td></tr><tr><td>Item</td><td>**SKU**</td><td>Ready</td></tr>".into()
+        )));
+    });
+    tour.keys("secondary-v secondary-enter");
+    tour.until("cells preserved without Markdown conversion", |_| {
+        (sample.last()["text"] == "# Plan\t\tStatus\nItem\t**SKU**\tReady").then_some(())
+    });
+
     // Some applications offer only HTML. This must also work in the second composer.
     tour.hover("message Send the notes");
     tour.click("button act thread");

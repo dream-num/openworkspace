@@ -73,14 +73,28 @@ fn fragment(bytes: &[u8]) -> Option<&str> {
             .parse::<usize>()
             .ok()
     };
-    if let (Some(start), Some(end)) = (offset("StartFragment:"), offset("EndFragment:")) {
-        if start < header.len() || start >= end {
+    let (start, end) = match (offset("StartFragment:"), offset("EndFragment:")) {
+        (Some(start), Some(end)) => (start, end),
+        _ => {
+            let (_, after) = html.split_once("<!--StartFragment-->")?;
+            let start = html.len() - after.len();
+            (start, start + after.find("<!--EndFragment-->")?)
+        }
+    };
+    if start < header.len() || start >= end {
+        return None;
+    }
+    let fragment = html.get(start..end)?;
+    // A source can supply a wider fragment for formatting context around the selected words.
+    if header.contains("StartSelection:") || header.contains("EndSelection:") {
+        let from = offset("StartSelection:")?;
+        let to = offset("EndSelection:")?;
+        if from < start || from >= to || to > end {
             return None;
         }
-        return html.get(start..end);
+        return html.get(from..to);
     }
-    let (_, after) = html.split_once("<!--StartFragment-->")?;
-    Some(after.split_once("<!--EndFragment-->")?.0)
+    Some(fragment)
 }
 
 #[cfg(target_os = "macos")]
@@ -124,4 +138,26 @@ fn only_the_selected_utf8_fragment_leaves_the_windows_clipboard() {
     assert_eq!(fragment(broken.as_bytes()), None);
     assert_eq!(fragment(b"StartFragment:20\nEndFragment:999\n<html>"), None);
     assert_eq!(fragment(b"StartFragment:0\nEndFragment:9\n<html>"), None);
+}
+
+#[test]
+fn a_narrower_selection_does_not_include_the_surrounding_words() {
+    let source = "StartSelection:0000000000\r\nEndSelection:0000000000\r\n<html><!--StartFragment--><b>before \u{4e2d} after</b><!--EndFragment--></html>";
+    let start = source.find('\u{4e2d}').unwrap();
+    let selection = |from, to| {
+        source
+            .replacen("0000000000", &format!("{from:010}"), 1)
+            .replacen("0000000000", &format!("{to:010}"), 1)
+    };
+    assert_eq!(
+        fragment(selection(start, start + 3).as_bytes()),
+        Some("\u{4e2d}")
+    );
+    assert_eq!(fragment(selection(start + 1, start + 3).as_bytes()), None);
+    assert_eq!(fragment(selection(start, source.len()).as_bytes()), None);
+    assert_eq!(fragment(selection(1, start).as_bytes()), None);
+    assert_eq!(
+        fragment(source.replace("EndSelection:", "Missing:").as_bytes()),
+        None
+    );
 }

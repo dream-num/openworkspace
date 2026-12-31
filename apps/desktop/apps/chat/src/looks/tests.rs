@@ -258,8 +258,21 @@ fn html_replaces_the_selection_without_disturbing_existing_names() {
 #[test]
 fn plain_text_wins_for_sheet_cells_and_unsupported_or_excessive_html() {
     let sheet = "<table><tr><th>Name</th><td></td><td>Cost</td></tr></table>";
-    assert!(Looks::html(sheet, "Name\t\tCost\t").is_none());
+    for (source, cells) in [
+        (sheet, "Name\t\tCost\t"),
+        ("<tr><td># Plan</td></tr>", "# Plan"),
+        ("<table><tr><td># Plan</td></tr></table>", "# Plan"),
+        ("<TR class=xl><TD>**SKU**</TD><TD></TD></TR>", "**SKU**\t"),
+    ] {
+        assert_eq!(Looks::html(source, cells).unwrap().sent().text, cells);
+    }
     assert!(Looks::html("<span>different</span>", "original").is_none());
+    let single =
+        "<table><tr><td><b>Plan</b> <a href='https://example.org'>Details</a></td></tr></table>";
+    assert_eq!(
+        Looks::html(single, "Plan Details").unwrap().sent().text,
+        "*Plan* Details https://example.org"
+    );
     assert_eq!(
         Looks::html("<p>only HTML</p>", "").unwrap().text,
         "only HTML"

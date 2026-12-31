@@ -21,16 +21,18 @@ impl Looks {
         if html.len() > MAX_HTML || html.match_indices('<').nth(4 * LIMIT).is_some() {
             return None;
         }
+        // Excel on Windows can put just the rows inside the selected fragment. Parsing those as
+        // a standalone document discards the cell boundaries. A cell may itself look like Markdown.
+        static CELLS: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"(?i)<(?:tr|th|td)[\s/>]").unwrap());
+        static TABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<table[\s/>]").unwrap());
+        let cells = !plain.is_empty() && CELLS.is_match(html);
+        if cells && (plain.contains('\t') || !TABLE.is_match(html)) {
+            return (units(plain) <= LIMIT).then(|| Self::of(plain, Look::default()));
+        }
         let document = parse_document(RcDom::default(), Default::default()).one(html);
         let mut out = Self::default();
-        out.children(
-            &document.document,
-            "",
-            Look::default(),
-            false,
-            0,
-            plain.contains('\t'),
-        )?;
+        out.children(&document.document, "", Look::default(), false, 0)?;
         let end = out.text.trim_end_matches(is_space).len();
         out.text.truncate(end);
         out.looks.truncate(end);
@@ -39,7 +41,13 @@ impl Looks {
         }
         static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
         let rich = plain.is_empty() || out.is_styled() || ADDRESS.is_match(&out.text);
-        rich.then_some(out)
+        if rich {
+            Some(out)
+        } else if cells && units(plain) <= LIMIT {
+            Some(Self::of(plain, Look::default()))
+        } else {
+            None
+        }
     }
 
     fn words(&mut self, value: &str, look: Look, preserve: bool) {
@@ -73,7 +81,6 @@ impl Looks {
         inherited: Look,
         preserve: bool,
         depth: usize,
-        sheet: bool,
     ) -> Option<()> {
         let mut number = 0;
         let mut first = true;
@@ -127,7 +134,6 @@ impl Looks {
                 self.newline();
             }
             match tag {
-                "table" if sheet => return None,
                 "br" => self.append("\n", plain),
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
@@ -152,7 +158,7 @@ impl Looks {
             let space = style.get("white-space");
             let keep = preserve || space.starts_with("pre") || space == "break-spaces";
             let start = self.text.len();
-            self.children(child, tag, look, keep, depth + 1, sheet)?;
+            self.children(child, tag, look, keep, depth + 1)?;
             if tag == "a"
                 && let Some(url) = attr("href")
                 && url.len() <= LIMIT * 3
