@@ -4,12 +4,11 @@
 use super::Composer;
 use crate::wire::{Post, SendVoice};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, IntoElement,
+    Anchor, AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, IntoElement,
     ParentElement, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
     Sizable,
-    button::Button,
     menu::{DropdownMenu, PopupMenuItem},
 };
 use ows_api::chat;
@@ -127,8 +126,9 @@ impl Composer {
             "voice-mode",
             "keyboard_arrow_down",
             cx.text("chat.voice.choose"),
-        );
-        let menu = Button::dropdown_menu(button.small(), move |menu, _, cx| {
+        )
+        .small();
+        let menu = button.dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, cx| {
             let modes = [
                 (
                     false,

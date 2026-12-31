@@ -61,6 +61,7 @@ fn list(look: &str, language: Language, mark: &str) {
     tour.click("new-chat");
     tour.wait("new space");
     tour.shot("begin");
+    assert!(tour.wait("new conversation").top() > tour.wait("new-chat").bottom());
     tour.click("new space");
     tour.wait("space-name");
     let made = format!("{} two", sample.name);

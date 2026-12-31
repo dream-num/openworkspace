@@ -141,7 +141,7 @@ impl Composer {
             cx.text("chat.capture.more"),
         );
         let more = more.small().selected(records);
-        let more = Button::dropdown_menu(more, move |menu, _, cx| {
+        let more = more.dropdown_menu_with_anchor(gpui::Anchor::BottomLeft, move |menu, _, cx| {
             let without_us = without_us(cx);
             let (shoots, films, hides) = (view.clone(), view.clone(), without_us);
             let label = cx.text("chat.capture.screenshot");

@@ -3,6 +3,7 @@
 use crate::{
     draft::Draft,
     marks::FORWARD,
+    menus::{MenuAt, trigger},
     picker::{Picked, Picker},
     place::RoomPlace,
     pointing::Part,
@@ -13,9 +14,9 @@ use crate::{
     wire::{Post, React, Room, Unreact},
 };
 use gpui::{
-    Anchor, AnyElement, AnyView, App, AppContext, ClipboardItem, Context, DismissEvent, Div,
-    Entity, Focusable, IntoElement, ParentElement, Pixels, Point, SharedString, Styled,
-    Subscription, Window, anchored, deferred, div, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, ClipboardItem, Context, DismissEvent, Div, Entity,
+    Focusable, IntoElement, ParentElement, Pixels, SharedString, Styled, Subscription, Window,
+    deferred, div, prelude::*, px,
 };
 use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
@@ -45,9 +46,7 @@ pub fn pill(cx: &App) -> Div {
 /// Something that is open over a message, and keeps its buttons there meanwhile.
 pub struct Held {
     pub post: String,
-    at: Point<Pixels>,
-    /// Which part of the view stands there.
-    by: Anchor,
+    at: MenuAt,
     view: AnyView,
     _subscriptions: Vec<Subscription>,
 }
@@ -344,14 +343,14 @@ impl Timeline {
             });
         let quick: Vec<_> = quick.collect();
         let pick = reacts.then(|| {
+            let (measure, at) = trigger();
             let id = id.clone();
             icon_button("add-reaction", "add_reaction", cx.text("chat.addReaction"))
                 .rounded(ROUND)
-                .on_click(
-                    cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
-                        this.open_picker(&id, event.position(), window, cx);
-                    }),
-                )
+                .child(measure)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.open_picker(&id, at(), window, cx);
+                }))
                 .named("add-reaction")
         });
         let direct = self.offers(post, cx).swap_remove(0).into_iter();
@@ -369,14 +368,14 @@ impl Timeline {
         });
         let direct: Vec<_> = direct.collect();
         let more = {
+            let (measure, at) = trigger();
             let id = id.clone();
             icon_button("more", "more_vert", cx.text("chat.moreMessageActions"))
                 .rounded(ROUND)
-                .on_click(
-                    cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
-                        this.open_menu(&id, event.position(), window, cx);
-                    }),
-                )
+                .child(measure)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.open_menu(&id, at(), window, cx);
+                }))
                 .named("more")
         };
         let quick = (!quick.is_empty()).then(|| pill(cx).children(quick));
@@ -405,18 +404,13 @@ impl Timeline {
         Some(bar.into_any_element())
     }
 
-    pub fn open_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn open_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let Some(post) = self.post(id).filter(|post| post.is_whole()).cloned() else {
             return;
         };
         let (offers, view) = (self.offers(&post, cx), cx.entity());
-        let menu = PopupMenu::build(window, cx, |menu, _, cx| {
+        let menu = PopupMenu::build(window, cx, |menu, window, cx| {
+            let menu = at.fit(menu, window);
             offers
                 .into_iter()
                 .filter(|group| !group.is_empty())
@@ -446,7 +440,7 @@ impl Timeline {
     pub fn hold_menu(
         &mut self,
         id: &str,
-        at: Point<Pixels>,
+        at: MenuAt,
         menu: Entity<PopupMenu>,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -456,14 +450,8 @@ impl Timeline {
         self.hold(id, at, menu.into(), vec![gone], cx);
     }
 
-    fn open_picker(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let picker = cx.new(|cx| Picker::new(window, cx));
+    fn open_picker(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
+        let picker = cx.new(|cx| Picker::new(at.room(window), window, cx));
         let post = id.to_owned();
         let picked = cx.subscribe_in(
             &picker,
@@ -480,7 +468,7 @@ impl Timeline {
     pub fn hold(
         &mut self,
         id: &str,
-        at: Point<Pixels>,
+        at: MenuAt,
         view: AnyView,
         subscriptions: Vec<Subscription>,
         cx: &mut Context<Self>,
@@ -488,7 +476,6 @@ impl Timeline {
         self.held = Some(Held {
             post: id.to_owned(),
             at,
-            by: Anchor::TopLeft,
             view,
             _subscriptions: subscriptions,
         });
@@ -498,21 +485,13 @@ impl Timeline {
     pub fn holds(&self, post: &str) -> bool {
         self.held.as_ref().is_some_and(|held| held.post == post)
     }
-    pub fn held_by(&mut self, by: Anchor) {
-        if let Some(held) = &mut self.held {
-            held.by = by;
-        }
-    }
     pub fn let_go(&mut self, cx: &mut Context<Self>) {
         self.held = None;
         cx.notify();
     }
     pub fn held_view(&self) -> Option<AnyElement> {
         let held = self.held.as_ref()?;
-        let place = anchored()
-            .position(held.at)
-            .anchor(held.by)
-            .snap_to_window_with_margin(px(8.));
+        let place = held.at.place();
         Some(
             deferred(place.child(held.view.clone()))
                 .with_priority(2)
@@ -526,7 +505,7 @@ impl Timeline {
             Act::React => {
                 // Where the menu was, which goes first.
                 let at = self.held.as_ref().map(|held| held.at);
-                let at = at.unwrap_or_else(|| window.mouse_position());
+                let at = at.unwrap_or_else(|| window.mouse_position().into());
                 cx.defer_in(window, move |this, window, cx| {
                     this.open_picker(&message, at, window, cx);
                 });

@@ -11,11 +11,7 @@ use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString,
     Styled, Subscription, Window, div, px, rgb,
 };
-use gpui_component::{
-    Disableable, WindowExt,
-    button::{Button, ButtonVariants},
-    menu::{DropdownMenu, PopupMenu},
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, menu::DropdownMenu};
 use ows_api::chat;
 use ows_client::transfer::{self, Destination, media_type};
 use ows_ui::{
@@ -210,7 +206,7 @@ impl Video {
             .tip(cx.text(title))
             .dropdown_caret(true);
         let roll = self.roll.clone();
-        let menu = Button::dropdown_menu(button, move |menu: PopupMenu, _, _| {
+        let menu = button.dropdown_menu_with_anchor(gpui::Anchor::BottomLeft, move |menu, _, _| {
             all.iter().fold(menu, |menu, (id, label)| {
                 let (roll, chosen) = (roll.clone(), id.clone());
                 let item = menu_choice(format!("device {label}"), label.clone(), *id == now);

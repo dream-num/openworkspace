@@ -5,6 +5,7 @@ use crate::{
     book::Book,
     faces::room_face,
     marks,
+    menus::{MenuAt, trigger},
     place::RoomPlace,
     rows::{FACE, Row, over, placed},
     secretary,
@@ -13,8 +14,8 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, ListAlignment, ListState,
-    MouseButton, MouseDownEvent, ParentElement, Pixels, Point, Render, SharedString, Styled,
-    Subscription, Window, div, list, prelude::*, px,
+    MouseButton, MouseDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Window,
+    div, list, prelude::*, px,
 };
 use gpui_component::{Sizable, button::ButtonVariants};
 use ows_api::{chat, copilot};
@@ -48,7 +49,7 @@ enum Line {
 /// What was done with a conversation of the list, for the chat to go on with.
 pub enum Did {
     /// Its menu was asked for.
-    Asked { room: String, at: Point<Pixels> },
+    Asked { room: String, at: MenuAt },
     /// It was pressed, which leads to it.
     Chosen { room: String, route: Route },
     /// Its threads were asked for.
@@ -533,7 +534,7 @@ impl Home {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |_, event: &MouseDownEvent, _, cx| {
-                    let (room, at) = (asked.clone(), event.position);
+                    let (room, at) = (asked.clone(), event.position.into());
                     cx.emit(Did::Asked { room, at });
                 }),
             );
@@ -618,11 +619,14 @@ impl Home {
             let label = cx.text_with("chat.sections.conversationActions", &given);
             let of = room.id.clone();
             let more = icon_button(SharedString::from(format!("more {of}")), "more_vert", label);
-            let more = more.on_click(cx.listener(move |_, event: &gpui::ClickEvent, _, cx| {
-                cx.stop_propagation();
-                let (room, at) = (of.clone(), event.position());
-                cx.emit(Did::Asked { room, at });
-            }));
+            let (measure, at) = trigger();
+            let more = more
+                .child(measure)
+                .on_click(cx.listener(move |_, _, _, cx| {
+                    cx.stop_propagation();
+                    let (room, at) = (of.clone(), at());
+                    cx.emit(Did::Asked { room, at });
+                }));
             tools.push(more.named(format!("room-menu {name}")).into_any_element());
         }
         tools

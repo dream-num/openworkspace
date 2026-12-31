@@ -2,12 +2,11 @@
 
 use crate::{
     Chat,
-    menus::{Item, item},
+    menus::{Item, item, trigger},
     wire::Room,
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, IntoElement, ParentElement, SharedString, Styled, Window,
-    px,
+    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, px,
 };
 use gpui_component::Disableable;
 use ows_api::chat;
@@ -73,14 +72,16 @@ impl Chat {
             }))
             .named("call");
         let shown = room.clone();
+        let (measure, at) = trigger();
         let more = tiny_icon_button(
             "call-options",
             "keyboard_arrow_down",
             cx.text("chat.call.options"),
         )
-        .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+        .child(measure)
+        .on_click(cx.listener(move |this, _, window, cx| {
             let ways = this.ways_to_meet(&shown, cx);
-            this.pop(event.position(), vec![ways], window, cx);
+            this.pop(at(), vec![ways], window, cx);
         }))
         .named("call-options");
         Some(row().gap(px(0.)).child(call).child(more).into_any_element())

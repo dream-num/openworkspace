@@ -7,14 +7,13 @@ use crate::{
     arrange::{arranges, ask_meeting},
     faces::room_face,
     marks,
-    menus::item,
+    menus::{MenuAt, item, trigger},
     panel::Tool,
     place::{Place, RoomPlace, Terms},
     wire::Room,
 };
 use gpui::{
-    AnyElement, ClickEvent, Context, Div, IntoElement, ParentElement, Pixels, Point, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, Context, Div, IntoElement, ParentElement, Styled, Window, div, prelude::*, px,
 };
 use gpui_component::Selectable;
 use ows_api::chat;
@@ -86,6 +85,7 @@ impl Chat {
             (room.external == Some(true)).then(|| marks::outside(cx.text("chat.external"), cx));
         let agent = agent_entry(room, cx);
         let id = room.id.clone();
+        let (measure, at) = trigger();
         let title = row()
             .id("room-title")
             .relative()
@@ -105,8 +105,9 @@ impl Chat {
                     .size(px(16.))
                     .text_color(cx.paint().on_surface_variant),
             )
-            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
-                this.head_menu(&id, event.position(), window, cx);
+            .child(measure)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.head_menu(&id, at(), window, cx);
             }))
             .named("room-title");
         let under = row()
@@ -207,9 +208,11 @@ impl Chat {
         let label = key.tip(&cx.text(key.label()));
         let popup = (!self.apart).then(|| (room.id.clone(), cx.text("chat.popup.open")));
         if narrow {
+            let (measure, at) = trigger();
             let all = icon_button("room-tools", "more_vert", cx.text("chat.menu.tools"))
                 .selected(self.tool.is_some())
-                .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                .child(measure)
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let search = search.clone();
                     let search = item("search-room", "search", label.clone(), move |_, w, cx| {
                         open(search.route(), w, cx);
@@ -238,7 +241,7 @@ impl Chat {
                         )
                     });
                     let more = [search].into_iter().chain(popup).collect();
-                    this.pop(event.position(), vec![more, tools], window, cx);
+                    this.pop(at(), vec![more, tools], window, cx);
                 }));
             return vec![all.named("room-tools").into_any_element()];
         }
@@ -282,13 +285,7 @@ impl Chat {
     }
 
     /// What can be done with the conversation that is open.
-    fn head_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn head_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let Some(room) = self.shown_room(cx) else {
             return;
         };

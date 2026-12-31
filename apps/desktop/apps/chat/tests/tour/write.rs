@@ -199,6 +199,7 @@ fn write(look: &str, language: Language, mark: &str) {
     tour.click("add");
     tour.wait("add-file");
     tour.shot("plus");
+    assert!(tour.wait("add-survey").bottom() < tour.wait("add").top());
     tour.click("add-file");
     tour.wait("attached plan.svg");
     tour.drop_files(files[..2].to_vec(), "composer", |_| {});

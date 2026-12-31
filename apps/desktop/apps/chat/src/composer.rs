@@ -18,19 +18,19 @@ use crate::{
     wire::{Post, Room, again},
 };
 use gpui::{
-    AnyElement, App, AppContext, ClipboardEntry, ClipboardItem, Context, DismissEvent, Entity,
-    EventEmitter, ExternalPaths, Focusable, IntoElement, ParentElement, Pixels, Point, Render,
-    SharedString, Styled, Subscription, Task, Window, anchored, canvas, deferred, div, prelude::*,
-    px,
+    Anchor, AnyElement, App, AppContext, ClipboardEntry, ClipboardItem, Context, DismissEvent,
+    Entity, EventEmitter, ExternalPaths, Focusable, IntoElement, ParentElement, Pixels, Render,
+    SharedString, Styled, Subscription, Task, Window, canvas, div, prelude::*, px,
 };
 use gpui_component::{
     ActiveTheme, Disableable, Selectable, Sizable,
-    button::{Button, ButtonVariants},
+    button::ButtonVariants,
     input::{
         Copy, Cut, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Redo, Textarea,
         TextareaState, Undo,
     },
     menu::DropdownMenu,
+    popover::Popover,
 };
 use ows_api::chat;
 use ows_ui::{
@@ -101,7 +101,7 @@ pub struct Composer {
     formats: bool,
     /// The colors are offered.
     pub inks: bool,
-    emoji: Option<(Point<Pixels>, Entity<Picker>, Vec<Subscription>)>,
+    emoji: Option<(Entity<Picker>, Vec<Subscription>)>,
     /// The cards of links to things of the workspace, and the preview of the first address outside.
     pub cards: HashMap<String, chat::message_get::Card>,
     preview: Option<chat::message_get::LinkPreview>,
@@ -536,8 +536,8 @@ impl Composer {
         self.field.focus_handle(cx).is_focused(window)
     }
 
-    fn open_emoji(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
-        let picker = cx.new(|cx| Picker::new(window, cx));
+    fn open_emoji(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let picker = cx.new(|cx| Picker::new(None, window, cx));
         let picked = cx.subscribe_in(&picker, window, |this, _, picked: &Picked, window, cx| {
             this.emoji = None;
             this.insert(&picked.0, window, cx);
@@ -546,7 +546,7 @@ impl Composer {
             this.emoji = None;
             cx.notify();
         });
-        self.emoji = Some((at, picker, vec![picked, gone]));
+        self.emoji = Some((picker, vec![picked, gone]));
         cx.notify();
     }
 
@@ -658,10 +658,11 @@ impl Composer {
         let meets = Workspace::of(cx).has("meet") && self.editing.is_none();
         let tasks = self.room.is_space() && Workspace::of(cx).has("todos");
         let button = icon_button("add", "add", label);
+        let above = Anchor::BottomLeft;
         div()
             .relative()
             .named("add")
-            .child(Button::dropdown_menu(button, move |menu, _, cx| {
+            .child(button.dropdown_menu_with_anchor(above, move |menu, _, cx| {
                 let closed = shares.is_some();
                 let (upload, drive) = (view.clone(), view.clone());
                 let menu = menu
@@ -748,11 +749,21 @@ impl Composer {
                 this.field.update(cx, |field, cx| field.focus(window, cx));
                 cx.notify();
             }));
-        let emoji = icon_button("emoji", "mood", cx.text("chat.addEmoji")).on_click(cx.listener(
-            |this, event: &gpui::ClickEvent, window, cx| {
-                this.open_emoji(event.position(), window, cx);
-            },
-        ));
+        let emoji = icon_button("emoji", "mood", cx.text("chat.addEmoji"));
+        let emoji = Popover::new("emoji-picker")
+            .anchor(Anchor::BottomLeft)
+            .appearance(false)
+            .trigger(emoji.named("emoji"))
+            .open(self.emoji.is_some())
+            .on_open_change(cx.listener(|this, open: &bool, window, cx| {
+                if *open {
+                    this.open_emoji(window, cx);
+                } else {
+                    this.emoji = None;
+                    cx.notify();
+                }
+            }))
+            .children(self.emoji.as_ref().map(|(picker, _)| picker.clone()));
         let can_send = self.can_send(cx);
         let (icon, label) = match (editing, can_send) {
             (true, _) => ("check", "chat.saveEdit"),
@@ -780,7 +791,7 @@ impl Composer {
             .gap(px(2.))
             .children((!plain && !editing).then(|| self.plus(cx)))
             .children((!plain).then(|| format.named("format")))
-            .child(emoji.named("emoji"))
+            .child(emoji)
             .children(self.capture_buttons(cx))
             .children(speech)
             .child(div().flex_1())
@@ -872,10 +883,6 @@ impl Render for Composer {
             .children(self.offered(window, cx))
             .child(ows_ui::clear::foot())
             .named("composer");
-        let emoji = self.emoji.as_ref().map(|(at, picker, _)| {
-            let place = anchored().position(*at).snap_to_window_with_margin(px(8.));
-            deferred(place.child(picker.clone())).with_priority(2)
-        });
         frame
             .key_context(format::CONTEXT)
             .capture_action(cx.listener(|this, _: &MoveUp, window, cx| {
@@ -997,7 +1004,6 @@ impl Render for Composer {
             .on_action(cx.listener(|this, _: &Screenshot, window, cx| this.screenshot(window, cx)))
             .children(self.above(cx))
             .child(boxed)
-            .children(emoji)
             .children(self.meeting.then(|| {
                 let words = crate::marks::state(cx.text("chat.meeting"), cx);
                 let leave = icon_button("no-meeting", "close", cx.text("chat.removeMeeting"));

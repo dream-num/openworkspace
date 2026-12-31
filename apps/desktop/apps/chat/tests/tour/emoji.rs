@@ -27,7 +27,7 @@ fn emoji(look: &str, language: Language, mark: &str) {
 
     // Hands in the color the person has chosen.
     tour.click("emoji");
-    tour.wait("emoji-picker");
+    assert!(tour.wait("emoji-picker").bottom() < tour.wait("emoji").top());
     tour.click("tone");
     tour.wait("choose \u{1f44b}\u{1f3fd}");
     tour.click("choose \u{1f44b}\u{1f3fd}");
