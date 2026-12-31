@@ -197,6 +197,8 @@ impl<R: Read + ?Sized> Read for Part<'_, R> {
 
 /// A file's content as it arrives.
 pub struct Content {
+    /// Whether the server honored the range, including a range starting at zero.
+    pub partial: bool,
     /// The version of the content, as the server counts it. The bytes are of this one or, where it was replaced at
     /// that moment, of a later one.
     pub revision: Option<i64>,
@@ -261,6 +263,7 @@ fn asked(api: &Api, path: &str, from: u64, range: Option<String>) -> Answer<Opti
     let left: Option<u64> = number("content-length");
     let sha256 = header(&response, "repr-digest").and_then(|digests| sha256_in(&digests));
     Ok(Some(Content {
+        partial: status == 206,
         sha256,
         revision: number("x-content-revision").map(|revision: u64| revision as i64),
         length: left.map(|left| left + from),
@@ -410,9 +413,11 @@ mod tests {
             (rest.revision, rest.length, rest.from),
             (Some(7), Some(10), 4)
         );
+        assert!(rest.partial);
         assert_eq!(text, "456789");
         assert!(asked.recv().unwrap().contains("range: bytes=4-\r\n"));
         let whole = content(&api, "f", 4).unwrap().unwrap();
+        assert!(!whole.partial);
         assert_eq!(
             (whole.revision, whole.length, whole.from),
             (Some(8), Some(5), 0)

@@ -1008,7 +1008,6 @@
   "drive.template.department": "部门",
   "drive.template.deployment": "全平台",
   "drive.template.organization": "组织",
-  "drive.thePreviewShowsTheBeginningOf": "预览只显示文件开头的部分，下载后可查看全部内容。",
   "drive.transfers.both": "正在传输 {count, plural, other {# 个文件}}",
   "drive.transfers.done": "{count, plural, =0 {没有正在传输的文件} other {已完成 # 个文件}}",
   "drive.transfers.down": "正在下载 {count, plural, other {# 个文件}}",

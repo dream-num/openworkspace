@@ -623,7 +623,6 @@
   "projects.plan.zoomOut": "缩窄日期列",
   "projects.policies.effectiveFromLabel": "自 {date} 起生效",
   "projects.policies.versionBadge": "v{version}",
-  "projects.previewLimited": "仅展示文件开头的部分内容。",
   "projects.pulse.blank": "空白项目",
   "projects.pulse.clarify": "待补充信息",
   "projects.pulse.copied": "已复制链接",

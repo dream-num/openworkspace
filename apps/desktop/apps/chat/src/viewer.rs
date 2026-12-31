@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt};
 use ows_client::transfer;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Sides, Words,
     capture::capture,
     markdown::Document,
     open,
@@ -34,12 +34,23 @@ const MOST: f32 = 5.;
 const PACE: f32 = 40.;
 /// Whether a file can be shown here.
 pub fn shows(name: &str, media_type: Option<&str>) -> bool {
-    let kind = media_type.or_else(|| transfer::media_type(name));
-    ows_ui::kind::is_markdown(kind.unwrap_or_default(), name)
-        || kind.is_some_and(|kind| kind.starts_with("image/") || is_text(kind))
+    format_of(name, media_type).is_some()
 }
-fn is_text(kind: &str) -> bool {
-    kind.starts_with("text/") || matches!(kind, "application/json" | "application/xml")
+
+fn format_of(name: &str, media_type: Option<&str>) -> Option<Format> {
+    use ows_ui::kind::{Viewer, is_markdown, viewer};
+    let kind = media_type
+        .or_else(|| transfer::media_type(name))
+        .unwrap_or_default();
+    if is_markdown(kind, name) {
+        Some(Format::Markdown)
+    } else if viewer(kind, name) == Viewer::Text || kind == "application/xml" {
+        Some(Format::Text)
+    } else if kind.starts_with("image/") {
+        Some(Format::Picture)
+    } else {
+        None
+    }
 }
 
 /// Shows an uploaded file, or one of this computer that waits for its message, over everything else.
@@ -50,14 +61,8 @@ pub fn show(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let kind = media_type.or_else(|| transfer::media_type(&name));
-    let markdown = ows_ui::kind::is_markdown(kind.unwrap_or_default(), &name);
-    let format = if markdown {
-        Format::Markdown
-    } else if kind.is_some_and(is_text) {
-        Format::Text
-    } else {
-        Format::Picture
+    let Some(format) = format_of(&name, media_type) else {
+        return;
     };
     open_viewer(vec![Item { from, name }], 0, format, window, cx);
 }
@@ -638,7 +643,10 @@ mod tests {
         assert!(super::shows("van.png", None));
         assert!(super::shows("list.txt", None));
         assert!(super::shows("notes.MDX", Some("application/octet-stream")));
-        assert!(super::shows("notes.txt", None));
+        assert!(matches!(
+            super::format_of("notes.TXT", Some("application/octet-stream")),
+            Some(super::Format::Text)
+        ));
         assert!(super::shows("anything", Some("text/csv")));
         assert!(!super::shows("plan.pdf", None));
         assert!(!super::shows("van.png", Some("application/zip")));

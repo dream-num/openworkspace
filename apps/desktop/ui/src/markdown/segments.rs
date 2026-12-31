@@ -10,7 +10,7 @@ const TARGET: usize = 4096;
 #[derive(Clone, Default)]
 pub(super) struct Cursor {
     pub byte: u64,
-    fence: String,
+    fence: Option<(u8, usize)>,
     literal: bool,
     continuation: bool,
 }
@@ -95,9 +95,9 @@ pub(super) fn split(input: &[u8], markdown: bool, cursor: &Cursor) -> Batch {
         };
         let line = line.trim_end();
         let mark = (!state.continuation).then(|| marker(line)).flatten();
-        let fresh = state.fence.is_empty() && !state.continuation && (mark.is_some() || item(line));
+        let fresh = state.fence.is_none() && !state.continuation && (mark.is_some() || item(line));
         if at > start && (long || (fresh && (at - start >= TARGET || lines >= 48))) {
-            if long && !state.fence.is_empty() {
+            if long && state.fence.is_some() {
                 state.literal = true;
             }
             push(start, at, &state, &mut next);
@@ -106,17 +106,18 @@ pub(super) fn split(input: &[u8], markdown: bool, cursor: &Cursor) -> Batch {
         }
         if let Some(mark) = mark {
             let rest = &line.trim_start()[mark.len()..];
-            if state.fence.is_empty() {
-                if !mark.starts_with('$') || !rest.contains('$') {
-                    state.fence = mark.to_owned();
+            let symbol = mark.as_bytes()[0];
+            if let Some((opening, width)) = state.fence {
+                if symbol == opening && mark.len() >= width && rest.is_empty() {
+                    state.fence = None;
                 }
-            } else if mark.starts_with(&state.fence) && rest.is_empty() {
-                state.fence.clear();
+            } else if symbol != b'$' || !rest.contains('$') {
+                state.fence = Some((symbol, mark.len()));
             }
         }
         state.continuation = long;
         lines += 1;
-        let boundary = !long && state.fence.is_empty() && (line.is_empty() || mark.is_some());
+        let boundary = !long && state.fence.is_none() && (line.is_empty() || mark.is_some());
         let oversized = long || end - start >= LIMIT || lines >= 512;
         state.literal |= oversized;
         if oversized || (boundary && (state.literal || end - start >= TARGET || lines >= 48)) {

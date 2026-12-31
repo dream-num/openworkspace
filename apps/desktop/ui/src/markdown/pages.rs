@@ -27,6 +27,7 @@ enum Source {
         version: Option<String>,
         revision: Option<i64>,
         digest: Option<String>,
+        stream: Option<Mutex<Stream>>,
     },
     Local(Mutex<File>),
     Attachment(Vec<u8>),
@@ -43,6 +44,42 @@ fn limited(reader: impl Read) -> Answer<Vec<u8>> {
         .read_to_end(&mut bytes)
         .map_err(unreadable)?;
     Ok(bytes)
+}
+
+// Mounted providers may only serve HTTP 200. Keep the response open for forward
+// scrolling and the unfinished tail for the next split. Never spool protected bytes.
+struct Stream {
+    input: Box<dyn Read + Send>,
+    start: u64,
+    bytes: Vec<u8>,
+}
+
+impl Stream {
+    fn read(&mut self, at: u64) -> Answer<&[u8]> {
+        let skip = at - self.start;
+        let buffered = skip.min(self.bytes.len() as u64);
+        self.bytes.drain(..buffered as usize);
+        self.start += buffered;
+        let remaining = skip - buffered;
+        if remaining > 0 {
+            let skipped = std::io::copy(
+                &mut self.input.by_ref().take(remaining),
+                &mut std::io::sink(),
+            )
+            .map_err(unreadable)?;
+            self.start += skipped;
+            if skipped != remaining {
+                return Err(unreadable(std::io::ErrorKind::UnexpectedEof.into()));
+            }
+        }
+        let need = READ_SIZE + 1 - self.bytes.len();
+        self.input
+            .by_ref()
+            .take(need as u64)
+            .read_to_end(&mut self.bytes)
+            .map_err(unreadable)?;
+        Ok(&self.bytes)
+    }
 }
 
 impl Source {
@@ -62,7 +99,14 @@ impl Source {
                 version,
                 revision,
                 digest,
+                stream,
             } => {
+                let mut forward = stream.as_ref().map(|s| s.lock().unwrap());
+                if let Some(reader) = &mut forward
+                    && start >= reader.start
+                {
+                    return Ok(split(reader.read(start)?, markdown, cursor));
+                }
                 let part = steps::version_content_in(
                     api,
                     id,
@@ -70,23 +114,21 @@ impl Source {
                     start..start + READ_SIZE as u64 + 1,
                 )?
                 .ok_or_else(|| CallError::Unreadable(id.clone()))?;
-                // Never stitch together two revisions. A server ignoring Range may return the whole body.
-                if part.revision != *revision
-                    || part.sha256 != *digest
-                    || (revision.is_none() && digest.is_none())
-                {
+                // Never stitch together two revisions or a partial and a full response.
+                if part.revision != *revision || part.sha256 != *digest {
                     return Err(CallError::Unreadable(id.clone()));
                 }
-                let mut reader = part.bytes;
-                if part.from != start {
-                    let skipped =
-                        std::io::copy(&mut reader.by_ref().take(start), &mut std::io::sink())
-                            .map_err(unreadable)?;
-                    if skipped != start {
-                        return Err(CallError::Unreadable(id.clone()));
-                    }
+                if let Some(mut reader) = forward {
+                    // Reopen a non-seekable response only to revisit an evicted prefix.
+                    reader.start = part.from;
+                    reader.input = part.bytes;
+                    reader.bytes.clear();
+                    return Ok(split(reader.read(start)?, markdown, cursor));
                 }
-                limited(reader)?
+                if !part.partial || part.from != start || (revision.is_none() && digest.is_none()) {
+                    return Err(CallError::Unreadable(id.clone()));
+                }
+                limited(part.bytes)?
             }
         };
         Ok(split(&bytes, markdown, cursor))
@@ -119,14 +161,24 @@ impl Document {
         if expected.is_some() && expected != part.revision {
             return Err(CallError::Unreadable(id.to_owned()));
         }
-        let bytes = limited(part.bytes)?;
+        let mut input = part.bytes;
+        let bytes = limited(&mut input)?;
+        let first = Arc::new(split(&bytes, markdown, &Cursor::default()));
+        let stream = (!part.partial && first.next.is_some()).then(|| {
+            Mutex::new(Stream {
+                input,
+                start: 0,
+                bytes,
+            })
+        });
         Ok(Self {
-            first: Arc::new(split(&bytes, markdown, &Cursor::default())),
+            first,
             source: Arc::new(Source::Upload {
                 id: id.to_owned(),
                 version: version.map(str::to_owned),
                 revision: part.revision,
                 digest: part.sha256,
+                stream,
             }),
             markdown,
             code: None,
@@ -191,7 +243,7 @@ struct Viewport {
     windows: Vec<(usize, Cursor)>,
     cache: HashMap<usize, Arc<Batch>>,
     loading: Option<usize>,
-    error: Option<(usize, CallError)>,
+    errors: HashMap<usize, CallError>,
     count: usize,
 }
 
@@ -212,7 +264,7 @@ impl Viewport {
             windows,
             cache: HashMap::from([(0, document.first.clone())]),
             loading: None,
-            error: None,
+            errors: HashMap::new(),
             count,
             document,
         }
@@ -232,7 +284,9 @@ impl Viewport {
                 this.loading = None;
                 let first = this.windows[index].0;
                 match answer {
-                    Err(error) => this.error = Some((index, error)),
+                    Err(error) => {
+                        this.errors.insert(index, error);
+                    }
                     Ok(batch) => {
                         let len = batch.blocks.len();
                         if first == this.count {
@@ -258,13 +312,11 @@ impl Viewport {
         let index = self.windows.partition_point(|(first, _)| *first <= row) - 1;
         let first = self.windows[index].0;
         let Some(batch) = self.cache.get(&index) else {
-            if let Some((failed_index, error)) = &self.error
-                && *failed_index == index
-            {
+            if let Some(error) = self.errors.get(&index) {
                 return failed(
                     error,
-                    cx.listener(|this, _, _, cx| {
-                        this.error = None;
+                    cx.listener(move |this, _, _, cx| {
+                        this.errors.remove(&index);
                         cx.notify();
                     }),
                     cx,
@@ -321,5 +373,24 @@ impl Render for Viewport {
             )
             .vertical_scrollbar(&self.list)
             .named("text")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_forward_only_response_keeps_only_the_unconsumed_tail_and_next_window() {
+        let bytes = "abcdefghij".repeat(READ_SIZE / 2).into_bytes();
+        let mut stream = Stream {
+            input: Box::new(std::io::Cursor::new(bytes.clone())),
+            start: 0,
+            bytes: vec![],
+        };
+        for at in [0, READ_SIZE - 201, READ_SIZE * 3, bytes.len() - 3] {
+            let end = bytes.len().min(at + READ_SIZE + 1);
+            assert_eq!(stream.read(at as u64).unwrap(), &bytes[at..end]);
+        }
     }
 }
