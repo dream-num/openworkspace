@@ -42,7 +42,11 @@ Both interface packs use a single surface up to 360px wide, with an 8px inset an
 
 **Agents on your computers** stands under the organization's model in Model service. It appears when the organization allows it or while something is connected. Without a connection it is one line and a button that opens the same place in the desktop client. Each connected program is a card up to 640px wide with its computer, folder and state, then its switches: use it as the assistant, let the assistant hand it work, start it from the web and the phone, change files, and run commands that use the network and the sign-ins of that computer. What allows a program more is turned on only at its own computer, and the line under the switch says so. Taking it back, renaming the computer and removing the connection work from any device.
 
-**Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. The Pending changes link in Permissions & approvals opens this queue. When Ask is unavailable, it opens the review page for outside agents directly. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
+**Connections** keeps the settings navigation visible on both clients. Studio's tabs belong to Studio alone. **Workspace apps** shows the apps the assistant can use. Administrators manage organization connectors in Admin.
+
+**Background work** shows working hours in the calendar's time zone. When Calendar is available, **Edit working hours** opens the weekly schedule in place. The editor updates Calendar's personal schedule, keeping holidays, exceptions and effective dates. An edit made against an old version cannot overwrite a newer schedule.
+
+**Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. Permissions & approvals holds the rules. Only people without access to Ask see a Pending changes link there, which opens the review page for outside agents in the browser. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
 
 ## Reference review
 

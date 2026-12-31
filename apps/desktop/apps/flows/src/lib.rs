@@ -27,6 +27,8 @@ mod told;
 mod traces;
 mod words;
 
+pub use connections::settings;
+
 use activity::Activity;
 use catalog::Catalog;
 use gpui::{

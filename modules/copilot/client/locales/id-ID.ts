@@ -2162,7 +2162,17 @@ export default {
   "copilot.work.failures": "Perlu perhatian Anda",
   "copilot.work.flowSuggestion": "Saran Studio",
   "copilot.work.hoursCalendar": "Jam kerja dari kalender Anda: {hours} ({zone})",
-  "copilot.work.hoursDefault": "Jam kerja: {hours}, Senin hingga Jumat ({zone}). Atur jam Anda di Kalender.",
+  "copilot.work.hoursDefault": "Senin hingga Jumat, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Edit jam kerja",
+  "copilot.work.hoursHelp": "Jam ini juga berlaku untuk ketersediaan Anda di Kalender ({zone}).",
+  "copilot.work.hoursDays": "Hari kerja",
+  "copilot.work.hoursStart": "Waktu mulai",
+  "copilot.work.hoursEnd": "Waktu selesai",
+  "copilot.work.hoursAdd": "Tambahkan rentang waktu",
+  "copilot.work.hoursRemove": "Hapus rentang waktu",
+  "copilot.work.hoursInvalid":
+    "Pilih setidaknya satu hari kerja. Waktu selesai harus setelah waktu mulai dan rentang waktu tidak boleh tumpang tindih.",
+  "copilot.work.hoursEmpty": "Tidak ada jam kerja tetap",
   "copilot.work.lightPreparation":
     "Tampilkan hingga tiga poin di chat pribadi dan biarkan saya memilih apakah akan membuat dokumen",
   "copilot.work.meetingTitle": "Persiapan rapat",

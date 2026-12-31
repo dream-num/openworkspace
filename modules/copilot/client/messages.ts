@@ -1353,7 +1353,17 @@ export default {
   "copilot.work.settingsTitle": "Working hours",
   "copilot.work.proactiveOff": "These tasks are available to workspace members.",
   "copilot.work.hoursCalendar": "Working hours from your calendar: {hours} ({zone})",
-  "copilot.work.hoursDefault": "Working hours: {hours}, Monday to Friday ({zone}). Set your own in Calendar.",
+  "copilot.work.hoursDefault": "Monday to Friday, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Edit working hours",
+  "copilot.work.hoursHelp": "These hours also apply to your availability in Calendar ({zone}).",
+  "copilot.work.hoursDays": "Working days",
+  "copilot.work.hoursStart": "Start time",
+  "copilot.work.hoursEnd": "End time",
+  "copilot.work.hoursAdd": "Add time slot",
+  "copilot.work.hoursRemove": "Remove time slot",
+  "copilot.work.hoursInvalid":
+    "Choose at least one day. Each time slot must end after it starts and cannot overlap another slot.",
+  "copilot.work.hoursEmpty": "No regular working hours",
   "copilot.work.background": "{name} is working on: {work}",
   "copilot.skills.title": "Skills",
   "copilot.skills.intro":

@@ -2163,8 +2163,17 @@ export default {
   "copilot.work.failures": "Vyžaduje vašu pozornosť",
   "copilot.work.flowSuggestion": "Návrh zo Studio",
   "copilot.work.hoursCalendar": "Pracovný čas z kalendára: {hours} ({zone})",
-  "copilot.work.hoursDefault":
-    "Pracovný čas: {hours}, od pondelka do piatka ({zone}). Vlastný si nastavte v Kalendári.",
+  "copilot.work.hoursDefault": "Od pondelka do piatka, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Upraviť pracovný čas",
+  "copilot.work.hoursHelp": "Tento čas platí aj pre vašu dostupnosť v Kalendári ({zone}).",
+  "copilot.work.hoursDays": "Pracovné dni",
+  "copilot.work.hoursStart": "Čas začiatku",
+  "copilot.work.hoursEnd": "Čas konca",
+  "copilot.work.hoursAdd": "Pridať časový úsek",
+  "copilot.work.hoursRemove": "Odstrániť časový úsek",
+  "copilot.work.hoursInvalid":
+    "Vyberte aspoň jeden pracovný deň. Koniec musí byť po začiatku a časové úseky sa nesmú prekrývať.",
+  "copilot.work.hoursEmpty": "Bez pravidelného pracovného času",
   "copilot.work.lightPreparation":
     "Zobraziť najviac tri body v súkromnom čete a nechať ma rozhodnúť o vytvorení dokumentu",
   "copilot.work.meetingTitle": "Príprava na stretnutie",

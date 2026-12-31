@@ -2192,7 +2192,17 @@ export default {
   "copilot.work.failures": "Precisa da sua atenção",
   "copilot.work.flowSuggestion": "Sugestão do Studio",
   "copilot.work.hoursCalendar": "Horário de trabalho da sua agenda: {hours} ({zone})",
-  "copilot.work.hoursDefault": "Horário de trabalho: {hours}, de segunda a sexta ({zone}). Personalize na Agenda.",
+  "copilot.work.hoursDefault": "De segunda a sexta, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Editar horário de trabalho",
+  "copilot.work.hoursHelp": "Este horário também se aplica à sua disponibilidade no Calendário ({zone}).",
+  "copilot.work.hoursDays": "Dias de trabalho",
+  "copilot.work.hoursStart": "Hora de início",
+  "copilot.work.hoursEnd": "Hora de término",
+  "copilot.work.hoursAdd": "Adicionar intervalo",
+  "copilot.work.hoursRemove": "Remover intervalo",
+  "copilot.work.hoursInvalid":
+    "Selecione pelo menos um dia de trabalho. O término deve ser posterior ao início e os intervalos não podem se sobrepor.",
+  "copilot.work.hoursEmpty": "Sem horário de trabalho regular",
   "copilot.work.lightPreparation":
     "Mostrar até três pontos no chat privado e me deixar decidir se quero criar um documento",
   "copilot.work.meetingTitle": "Preparação de reuniões",

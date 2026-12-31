@@ -8,4 +8,5 @@ pub fn begin(cx: &mut App) {
     ows_copilot::begin(cx);
     ows_notices::settings().add(cx);
     ows_chat::settings().add(cx);
+    ows_flows::settings().add(cx);
 }

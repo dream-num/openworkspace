@@ -254,7 +254,17 @@ fn connects(look: &str, language: Language) {
     tour.shot("access");
     tour.click("access");
     // The page of permissions, which the settings' list has beside it.
-    tour.wait("pending-changes");
+    tour.wait("connect-one");
+    let assistant = tour.update(|_, cx| {
+        let workspace = ows_ui::Workspace::of(cx);
+        workspace.has("copilot")
+            && workspace
+                .me
+                .workspace
+                .as_ref()
+                .is_some_and(|here| here.role != "guest")
+    });
+    assert_eq!(tour.sees("pending-changes"), !assistant);
 }
 
 /// What the pages say of somebody the organization learns from. A demo workspace learns nothing, so they are samples:
