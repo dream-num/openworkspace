@@ -792,6 +792,23 @@ test("a queued embedding rechecks the source and actual private connection befor
   assert.equal((await asked(model)).length, 0);
   assert.equal((await repository.usage("default", { outcome: "cancelled", limit: 5 })).length, 2);
   await repository.putConnection({ ...connection, private: true });
+  await assert.rejects(
+    service.embed(
+      {
+        ...input,
+        authorize: async () => {
+          await repository.putConnection({
+            ...connection,
+            private: true,
+            limits: { ...connection.limits, quota: { account: "second" } },
+          });
+        },
+      },
+      context,
+    ),
+    { code: "unavailable" },
+  );
+  assert.equal((await asked(model)).length, 0);
   assert.deepEqual((await service.embed(input, context)).source, { model, connection: connection.id });
   assert.equal((await asked(model)).length, 1);
 });
@@ -834,6 +851,71 @@ test("a call that waits its turn longer than its use may goes on to the next mod
       .map((entry) => `${entry.connection} ${entry.model} ${entry.outcome}`),
     ["c2 gpt-4.1 done", "c2 gpt-4.1 waited", "c1 gpt-4.1-mini done"],
   );
+});
+
+test("a late recognition throttle holds only its model, including after buffered input (AI-02)", async () => {
+  for (const partials of [false, true]) {
+    let requests = 0;
+    function refuse(): never {
+      requests++;
+      throw httpFailure(Response.json({}, { status: 429, headers: { "Retry-After": "90" } }));
+    }
+    const { service, repository } = await setUp(undefined, undefined, {
+      streamWaitMs: 300,
+      speechFor: () => ({
+        streams: () => partials,
+        transcribe: async () => refuse(),
+        stream() {
+          return {
+            write() {},
+            end() {},
+            events: (async function* () {
+              yield { type: "partial" as const, text: "Can", segment: 0 };
+              refuse();
+            })(),
+          };
+        },
+      }),
+    });
+    const model = { connection: "c1", model: "whisper" };
+    await repository.putModel({
+      ...model,
+      name: "Whisper",
+      capabilities: ["transcription"],
+      corrected: false,
+      enabled: true,
+    });
+    const use = "copilot.voice";
+    await repository.putUse({
+      workspace: "default",
+      use,
+      model,
+      enabled: true,
+      fallbacks: [],
+      version: 1,
+      changedBy: "ada",
+      changedAt: 1,
+    });
+    const start = () =>
+      service.streamTranscribe(
+        {
+          use,
+          format: { mediaType: "audio/L16", sampleRate: 16000 },
+          signal: AbortSignal.timeout(5000),
+          audio: (async function* () {
+            yield Buffer.alloc(3200);
+          })(),
+        },
+        context,
+      );
+    const first = await start();
+    await assert.rejects(first.done, /429/);
+    assert.ok((await repository.resting(model))! > Date.now() + 80_000);
+    assert.equal((await repository.usage("default", { limit: 1 }))[0]?.outcome, "rate_limited");
+    await assert.rejects(start(), { code: "unavailable" });
+    assert.equal(requests, 1);
+    assert.equal((await service.generate(ask(), context)).text, "Answer from gpt-4.1: What did we decide?");
+  }
 });
 
 test("a buffered speech session holds the connection slot, settles without a text reader, and releases it on input failure", async () => {

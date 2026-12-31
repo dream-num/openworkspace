@@ -917,8 +917,8 @@ export function createCalls(options: CallsOptions): Calls {
   /** Makes the call on the provider, in the slot the queue gave it. */
   // A queued prompt or microphone may outlive an administrator's edit. Health
   // checks also bump the version, so compare only the actual routing decisions.
-  async function checkConnection(connection: ModelConnection) {
-    const current = await repository.connection(connection.id);
+  async function checkConnection(connection: ModelConnection, resolved?: ModelConnection) {
+    const current = resolved ?? (await repository.connection(connection.id));
     if (
       !current?.enabled ||
       current.address !== connection.address ||
@@ -956,6 +956,8 @@ export function createCalls(options: CallsOptions): Calls {
             await record(call, candidate, attempt, started, "cancelled", detail);
             return { ok: false, outcome: "failed", detail };
           }
+          // The reserved permit belongs to the original endpoint and quota account.
+          await checkConnection(candidate.connection, current.connection);
           candidate = current;
         }
       } catch {
@@ -2360,15 +2362,43 @@ export function createCalls(options: CallsOptions): Calls {
           setupTimeoutMs,
         };
         signal.throwIfAborted();
-        if (!held.start()) {
+        const partials = engine.streams(candidate.model);
+        if (partials && !held.start()) {
           held.release();
           last = "The provider extended the rate limit before dispatch.";
           await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
           continue;
         }
-        const partials = engine.streams(candidate.model);
-        const stream = partials ? await engine.stream(request) : bufferedSpeech(engine, request);
-        held.accepted();
+        let throttled: string | undefined;
+        const stream = partials
+          ? await engine.stream(request)
+          : bufferedSpeech(async (audio) => {
+              // A file engine does not send a request until the microphone closes.
+              if (!held.start()) {
+                throttled = "The provider extended the rate limit before dispatch.";
+                throw new ProviderFailure("rate_limited", throttled);
+              }
+              const answer = await engine.transcribe(audio);
+              held.accepted();
+              return answer;
+            }, request);
+        if (partials) held.accepted();
+        const events = async function* () {
+          try {
+            yield* stream.events;
+          } catch (error) {
+            // A stream may report a throttle after setup. Only the engine, never
+            // an error reading microphone input, can put this model on cooldown.
+            const failure = failureOf(error, signal);
+            if (!throttled && failure.kind === "rate_limited") {
+              throttled = failure.message;
+              const until = restUntil(now(), failure.retryAfterMs);
+              held.quota.hold(until);
+              await repository.rest(candidate.model, until);
+            }
+            throw error;
+          }
+        };
         return {
           connection: candidate.connection,
           model: candidate.model,
@@ -2377,10 +2407,15 @@ export function createCalls(options: CallsOptions): Calls {
           timeoutMs: candidate.connection.limits.timeoutMs,
           write: (pcm) => stream.write(pcm),
           end: () => stream.end(),
-          events: stream.events,
+          events: events(),
           async close(outcome, seconds, detail) {
             if (closed) return;
             closed = true;
+            if (throttled) {
+              held.release();
+              await record(asCall, candidate, index, dispatched, "rate_limited", throttled, {}, budget, true);
+              return;
+            }
             held.release(outcome === "failed" || outcome === "timeout" ? "The speech engine failed." : undefined);
             await record(asCall, candidate, index, dispatched, outcome, detail, { audioSeconds: seconds }, budget);
           },
