@@ -881,7 +881,25 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(viewer.locator(":focus")).toHaveCount(1);
       await grace.keyboard.press("Escape");
       await expect(opener).toBeFocused();
+
+      // On narrow screens the arrows sit below the image. Pinching its center must not move it.
+      await grace.setViewportSize({ width: 390, height: 844 });
+      await opener.click();
+      await expect(copy).toBeEnabled();
+      const picture = viewer.locator(".ch-lightbox-image");
+      const box = (await picture.boundingBox())!;
+      await picture.dispatchEvent("wheel", {
+        ctrlKey: true,
+        deltaY: -100 * Math.log(2),
+        clientX: Math.round(box.x + box.width / 2),
+        clientY: Math.round(box.y + box.height / 2),
+      });
+      await expect(viewer.getByTestId("lightbox-zoom-level")).toHaveText("200%");
+      const zoomed = (await picture.boundingBox())!;
+      expect(Math.abs(zoomed.y + zoomed.height / 2 - (box.y + box.height / 2))).toBeLessThan(2);
+      await grace.keyboard.press("Escape");
     } finally {
+      await grace.setViewportSize({ width: 1440, height: 900 });
       await grace.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }

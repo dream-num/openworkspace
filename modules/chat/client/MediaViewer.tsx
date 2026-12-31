@@ -198,15 +198,21 @@ export function ImageLightbox({
     (value: number, anchor?: { clientX: number; clientY: number }) => {
       const next = clampZoom(value);
       const ratio = next / scaleRef.current;
-      const bounds = stageRef.current?.getBoundingClientRect();
-      const x = anchor && bounds ? anchor.clientX - bounds.left - bounds.width / 2 : 0;
-      const y = anchor && bounds ? anchor.clientY - bounds.top - bounds.height / 2 : 0;
+      // Narrow galleries reserve space below the picture for the arrows. Use the unscaled image center.
+      const stage = stageRef.current;
+      let x = 0;
+      let y = 0;
+      if (anchor && stage && loaded) {
+        const bounds = stage.getBoundingClientRect();
+        x = anchor.clientX - bounds.left - loaded.offsetLeft - loaded.offsetWidth / 2;
+        y = anchor.clientY - bounds.top - loaded.offsetTop - loaded.offsetHeight / 2;
+      }
       // Keep the point under the fingers still. Consecutive events can arrive before React paints.
       scaleRef.current = next;
       setScale(next);
       panTo(x + (offsetRef.current.x - x) * ratio, y + (offsetRef.current.y - y) * ratio);
     },
-    [panTo],
+    [loaded, panTo],
   );
 
   const zoomIn = useCallback(() => zoomTo(scaleRef.current + ZOOM_STEP), [zoomTo]);
