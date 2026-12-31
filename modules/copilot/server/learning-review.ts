@@ -41,6 +41,7 @@ export interface LearningReview {
   skillNoticeAt?: number;
   skillNoticeId?: string;
   assetDigest?: string;
+  assetReasons?: string[];
   repairs?: { id: string; original: number; revision: number }[];
   announcedSkills?: string[];
   preferences?: { key: string; slot?: string; observations: { day: string; at: number; run: string }[] }[];
@@ -347,6 +348,7 @@ export function learningReview(options: {
         skillNoticeAt: work.learning?.skillNoticeAt,
         skillNoticeId: work.learning?.skillNoticeId,
         assetDigest: work.learning?.assetDigest,
+        assetReasons: work.learning?.assetReasons,
         announcedSkills: work.learning?.announcedSkills ?? [],
       };
       try {
@@ -372,6 +374,7 @@ export function learningReview(options: {
             skillNoticeAt: digest.skillNoticeAt,
             skillNoticeId: digest.skillNoticeId,
             assetDigest: digest.assetDigest,
+            assetReasons: digest.assetReasons,
             announcedSkills: digest.announcedSkills.length ? digest.announcedSkills : undefined,
             deferredSkills: digest.deferredSkills.length ? digest.deferredSkills : undefined,
           },
@@ -385,7 +388,7 @@ export function learningReview(options: {
     at: number,
     signal: AbortSignal,
     work: StoredWork,
-    digest: Pick<LearningReview, "skillNoticeAt" | "skillNoticeId" | "assetDigest"> & {
+    digest: Pick<LearningReview, "skillNoticeAt" | "skillNoticeId" | "assetDigest" | "assetReasons"> & {
       deferredSkills: string[];
       announcedSkills: string[];
     },
@@ -477,10 +480,18 @@ export function learningReview(options: {
     const reasons = [...new Set(result?.reviewKeys)].toSorted();
     if (assessment?.alert || reasons.length) {
       const key = fingerprint([assessment?.alert ?? "", ...reasons]);
-      if (key !== digest.assetDigest)
+      // Removing a resolved item from the same review list is silent.
+      // Keep only fingerprints, and retain the aggregate for old records.
+      const current = [...(assessment?.reasons ?? []), ...reasons.map((id) => fingerprint(["review", id]))];
+      const previous = new Set(digest.assetReasons);
+      if (key !== digest.assetDigest && current.some((reason) => !previous.has(reason)))
         await offer("assets", fingerprint([key, String(work.learning?.pending?.since ?? at)]));
       digest.assetDigest = key;
-    } else if (result) digest.assetDigest = undefined;
+      digest.assetReasons = current;
+    } else if (result) {
+      digest.assetDigest = undefined;
+      digest.assetReasons = undefined;
+    }
     // A proposal can be durable even when delivery failed. Only recover still-applicable
     // candidates created since this check started, and keep paired methods with their flow.
     const since = work.learning?.pending?.since ?? at;

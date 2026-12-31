@@ -509,6 +509,125 @@ copilotScenario(
   },
 );
 
+copilotScenario("dated knowledge gates personal work at expiry and after a late correction", async (context, db) => {
+  const start = Date.UTC(2027, 0, 20);
+  let at = start;
+  const { ada, ok, tool, capability, person, database } = await workspace(
+    context,
+    db,
+    MODULES + ",knowledge,automation,exchange",
+    () => at,
+  );
+  const text = "临时值班代理有效期至2027年1月15日。";
+  const { id } = await ok<{ id: string }>("office.document.create", { kind: "doc", name: "Desk cover", text }, ada);
+  const fact = {
+    factKey: "dispatch.cover",
+    subject: { type: "Topic", id: "dispatch" },
+    predicate: "desk",
+    source: { type: "drive.file", id, workspace: "default" },
+    value: "west",
+    text,
+  };
+  assert.equal((await capability("knowledge.fact.record", fact, ada)).status, 400);
+  const input = { ...fact, validFrom: "2027-01-01" };
+  await ok("knowledge.fact.record", input, ada);
+  const count = async (asOf: number, knownAt: number) =>
+    (await ok<{ facts: unknown[] }>("knowledge.facts.list", { factKey: fact.factKey, asOf, knownAt }, ada)).facts
+      .length;
+  assert.equal(await count(start, start), 0);
+  assert.equal(await count(Date.UTC(2027, 0, 15), start), 1);
+  assert.equal(await count(Date.UTC(2027, 0, 15), start - 1), 0);
+  at += 1000;
+  const renew = (validTo: number) => ok("knowledge.fact.record", { ...input, mode: "correct", validTo }, ada);
+  await renew(start + 60000);
+  assert.equal(await count(start, at), 1);
+  assert.equal(await count(start, start), 0);
+  at++;
+  await ok("knowledge.fact.record", { ...fact, mode: "correct" }, ada);
+  assert.equal(await count(start, at), 0, "the past deadline uses the original start");
+  at++;
+  await renew(start + 60000);
+
+  const note = await ok<{ id: string }>("copilot.memory.save", { text: "Use my temporary dispatch desk." }, ada);
+  const method = await ok<{ id: string }>(
+    "copilot.skill.create",
+    { name: "Dispatch loads", description: "Read the assigned desk.", instructions: "Check the current desk." },
+    ada,
+  );
+  const job = await ok<{ id: string }>(
+    "automation.flow.create",
+    {
+      definition: {
+        document: { dsl: "1.0.0", namespace: "default", name: "dispatch-loads", version: "1.0.0" },
+        do: [{ read: { call: "todos.item.list:1@default", with: {} } }],
+      },
+    },
+    ada,
+  );
+  const list = () => ok<{ version: string; items: { id: string; blocked: boolean }[] }>("copilot.assets.list", {}, ada);
+  const chain = [
+    { kind: "knowledge", id },
+    { kind: "memory", id: note.id },
+    { kind: "skill", id: method.id },
+    { kind: "flow", id: job.id },
+  ];
+  for (let i = 1; i < chain.length; i++)
+    await ok("copilot.assets.review", { target: chain[i], source: chain[i - 1], version: (await list()).version }, ada);
+  const blocked = async () =>
+    (await tool<{ blocked: boolean }>("copilot_assets_check", { id: job.id }, ada)).value.blocked;
+  at = start + 59999;
+  assert.equal(await blocked(), false);
+  at++;
+  assert.equal(await blocked(), true);
+  assert.equal((await list()).items.filter((row) => row.blocked).length, 3);
+  at++;
+  await renew(start + 120000);
+  assert.equal(await blocked(), false);
+  at++;
+  await ok("knowledge.fact.record", { ...input, value: "east", mode: "correct", validTo: start + 120000 }, ada);
+  assert.equal(await blocked(), true, "a new business value needs review even on the same document revision");
+  at++;
+  await renew(start + 120000);
+  const bob = await person("bob", "member", "default", 40 * 86400000);
+  const other = await ok<{ id: string }>(
+    "office.document.create",
+    { kind: "doc", name: "Replacement desk", text: "East desk" },
+    bob,
+  );
+  const competing = {
+    ...fact,
+    value: "east",
+    source: { ...fact.source, id: other.id },
+    validFrom: start + 90000,
+    validTo: start + 120000,
+  };
+  await ok("knowledge.fact.record", competing, bob);
+  const access = { id: other.id, subject: { kind: "user", id: "ada" } };
+  await ok("drive.access.grant", { ...access, role: "viewer" }, bob);
+  assert.equal(await blocked(), false, "a future overlap cannot stop current work");
+  at = start + 90000;
+  assert.equal(await blocked(), true, "the reader can now see both competing terms in force");
+  at++;
+  await renew(start + 130000);
+  assert.equal(await blocked(), true, "extending one assignment cannot settle competing terms");
+  await ok("drive.access.revoke", access, bob);
+  assert.equal(await blocked(), false, "a private conflict cannot be inferred through a dependency");
+  // Fill the first page with newer, equal values. The older competing
+  // source on the next page must still follow its current Drive access.
+  const [row] = await database.knowledge.listFacts!("default", {
+    sourceResource: competing.source,
+    factKey: fact.factKey,
+  });
+  at++;
+  await database.knowledge.bitemporalAtomically!(async (tx) => {
+    for (let i = 0; i < 500; i++)
+      await tx.insertFact!({ ...row, id: "parallel-" + i, recordedAt: at, valueText: "west" });
+  });
+  assert.equal(await blocked(), false, "a page of private facts cannot trigger a review");
+  await ok("drive.access.grant", { ...access, role: "viewer" }, bob);
+  assert.equal(await blocked(), true, "a readable conflict on the next page still blocks");
+});
+
 copilotScenario("asset dependencies revalidate after a policy change and prevent stale writes", async (context, db) => {
   let offset = 0;
   const clock = () => Date.now() + offset;

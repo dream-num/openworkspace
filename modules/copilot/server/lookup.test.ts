@@ -10,6 +10,7 @@ import {
   approvalAuthoring,
   conditionalFile,
   currentItem,
+  discoveryTools,
   eventTimes,
   lookupIntent,
   lookupRows,
@@ -32,6 +33,21 @@ test("only a method covering every requested channel may precede its independent
   assert.ok(!fits("Only use the calendar to check the meeting."));
   assert.ok(!fits("Check the calendar and the signed contract."));
   assert.ok(!fits("Check the calendar and then send a message."));
+});
+
+test("a verified directory read cannot stand in for message text or scheduled events", () => {
+  const checks = ["chat.conversation.list", "calendar.calendar.list"];
+  const routes = (prompt: string) =>
+    lookupIntent(prompt, undefined, false, undefined, false, "Capacity messages", checks).sources;
+  assert.deepEqual(routes("Compare staff messages with confirmed appointments."), ["chat", "calendar"]);
+  assert.deepEqual(routes("Compare staff messages. Exclude dismissed requests."), ["chat"]);
+  assert.deepEqual(routes("Review the requests. Exclude team messages."), []);
+  assert.deepEqual(routes("核对值班消息和预约。"), ["chat", "calendar"]);
+  assert.deepEqual(routes("Check Capacity messages for the next shift."), []);
+  assert.deepEqual(routes("Compare error messages."), []);
+  assert.deepEqual(routes("Check messages in the inbox."), ["mail"]);
+  assert.deepEqual(routes("Check bookings without opening messages."), []);
+  assert.deepEqual(lookupIntent("Compare staff messages.").sources, []);
 });
 
 test("a partial lookup cannot clear every risk, invoice or approval", () => {
@@ -187,6 +203,27 @@ function read(capability: string): AgentTool {
     execute: async () => assert.fail("The directory cannot execute operations."),
   };
 }
+
+test("optional discovery skips an unresolved inbox without dropping another requested source", async () => {
+  const directory = ["drive.file.search", "chat.message.search", "mail.mailbox.list", "mail.message.search"].map(read);
+  const general = lookupIntent("Find the outstanding invoice and its reference number.");
+  const fallback = directory.slice(0, -1);
+  assert.deepEqual(await discoveryTools(general, directory, async () => undefined), fallback);
+  assert.deepEqual(
+    await discoveryTools(general, directory, async () => {
+      throw new Error("access changed");
+    }),
+    fallback,
+  );
+  assert.equal(await discoveryTools(general, directory, async () => "me@example.org"), directory);
+  const explicit = lookupIntent("Check my email and chat for the outstanding invoice.");
+  assert.equal(await discoveryTools(explicit, directory, async () => assert.fail("explicit mailbox")), directory);
+  const restricted = directory.filter((t) => t.capability !== "mail.mailbox.list");
+  assert.deepEqual(
+    await discoveryTools(general, restricted, async () => assert.fail("unavailable capability")),
+    directory.slice(0, 2),
+  );
+});
 
 test("a Chinese request to edit a contract and explain the edit can write, while questions and refusals remain read-only", () => {
   const edit = lookupIntent("请直接修改这份合同，将第四条中的 60 日改为 30 日，完成后简短说明。");

@@ -210,6 +210,7 @@ import {
   approvalAuthoring,
   conditionalFile,
   currentItem,
+  discoveryTools,
   eventTimes,
   lookupIntent,
   methodBeforeLookup,
@@ -1847,6 +1848,17 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       .join(" ");
   }
 
+  async function readableInbox(context: ExecutionContext, hint?: string, signal?: AbortSignal) {
+    const list = (await registry.execute("mail.mailbox.list", {}, { ...context, requestId: randomUUID() }, signal)) as {
+      mailboxes: { address: string; kind: string; rights: { read: boolean }; state?: string }[];
+    };
+    // An obsolete or untrusted page hint must never fall through to a different mailbox.
+    const personal = list.mailboxes.filter(
+      (box) => box.kind === "personal" && box.rights.read && (hint === undefined || box.address === hint),
+    );
+    if (personal.length === 1 && personal[0].state !== "reconnect") return personal[0].address;
+  }
+
   /** The capabilities the person's assistant may call now: offered to agents, ready, and not Copilot's own. */
   async function toolsFor(
     live: Live,
@@ -2486,24 +2498,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (personalMailbox && entry.id === "mail.message.search") {
             const address = (input as { mailbox?: string }).mailbox;
             if (!address || address === "me") {
-              const list = (await registry.execute(
-                "mail.mailbox.list",
-                {},
-                { ...context, requestId: randomUUID() },
-                signal,
-              )) as {
-                mailboxes: { address: string; kind: string; rights: { read: boolean } }[];
-              };
-              // An obsolete or untrusted page hint must never fall through to a different mailbox.
-              const personal = list.mailboxes.filter(
-                (box) =>
-                  box.kind === "personal" &&
-                  box.rights.read &&
-                  (live.personalInbox === undefined || box.address === live.personalInbox),
-              );
-              if (personal.length !== 1)
-                throw new WorkspaceError("invalid_input", "Choose a readable mailbox by address.");
-              input = { ...(input as object), mailbox: personal[0].address };
+              const mailbox = await readableInbox(context, live.personalInbox, signal);
+              if (!mailbox) throw new WorkspaceError("invalid_input", "Choose a readable mailbox by address.");
+              input = { ...(input as object), mailbox };
             }
           }
           const started = now();
@@ -4109,7 +4106,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     // A provider may return a draft even after a tool signalled incomplete evidence.
     if (live.methodReads && result.state === "done" && !live.stopping) {
       const completed = record.steps.filter((step) => step.outcome === "done");
-      if (!live.methodReads.every((id, index) => completed[index]?.capability === id))
+      // Directory reads alone never establish the requested message or event.
+      if (
+        !live.methodReads.every((id, index) => completed[index]?.capability === id) ||
+        (live.sourceLookup && !live.sourceLookup.complete())
+      )
         result = { state: "failed", answer: "", error: sourceUnavailable };
     }
     if (live.incompleteRead && result.state !== "cancelled" && !live.stopping) {
@@ -4393,6 +4394,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             ? record.skills[0]
             : undefined;
         if (!skill && (failed || (!hasDeclined && doneSteps.some((step) => step.outcome !== "done")))) return;
+        // A failed final answer or an unrelated lookup is a failed task,
+        // but is not evidence that a completed method needs retiring.
+        if (
+          skill &&
+          live.observedTools?.length &&
+          failed &&
+          !doneSteps.some((step) => step.outcome === "failed" && live.observedTools!.includes(step.capability))
+        )
+          return;
+        if (skill && live.methodReads && !live.methodReads.every((id, i) => doneSteps[i]?.capability === id)) return;
         if (
           skill &&
           live.observedTools?.length &&
@@ -5757,6 +5768,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             relatedSubject,
             timing.time?.mentions.some(pendingTime),
             fit && complete ? chosen?.verifiedSubject : undefined,
+            fit && complete ? chosen?.verifiedReads : undefined,
           );
         // A rule for later often reads like a question ("when someone...") and asks for nothing to be looked up now. What
         // stands beside it is read as ever, and a message that asks for reads alone allows no more because of a rule in it.
@@ -6257,6 +6269,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !intent.refresh &&
           !intent.related &&
           !resolved;
+        const inbox = async () => {
+          const id = "mail.mailbox.list";
+          const policy = await registry.agentDecision(actingContext, { id, effect: "none" });
+          if (policy.decision !== "allowed" || (await registry.check(id, {}, actingContext)).refusal) return;
+          return readableInbox(actingContext, live.personalInbox, signal);
+        };
+        if (skillRead && intent?.readOnly && !references.includes("mail.message.search"))
+          tools = await discoveryTools(intent, tools, inbox);
         const evidence =
           !directRead &&
           !skillRead &&
@@ -6277,7 +6297,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !tools.some((t) => prompt.includes(t.name))
             ? lookupSession(
                 intent,
-                tools,
+                await discoveryTools(intent, tools, inbox),
                 prompt,
                 current ? reference : repeat ? prior : undefined,
                 last && last === previous.at(-1) ? last.answer : undefined,
@@ -6823,6 +6843,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             };
           }
         }
+        // An ordinary lookup may still be possible when a recorded check
+        // lost access. Never attribute that fallback to the saved method.
+        if (chosen?.verifiedReads && !live.methodReads) live.skillRevision = undefined;
         live.agent = selectedProvider.start(
           {
             lookup: evidence,

@@ -899,6 +899,7 @@ export const copilot: ServerModule = {
     const feedbackStore = services.find(AI_FEEDBACK_REPOSITORY) ?? memoryAiFeedback();
     const assets = createAssets({
       repository,
+      knowledge: () => services.find(BITEMPORAL_KNOWLEDGE_PORT),
       departmentChain: memberships?.departmentChain?.bind(memberships),
       registry,
       feedback: feedbackStore,

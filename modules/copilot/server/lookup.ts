@@ -345,6 +345,7 @@ export function lookupIntent(
   relatedSubject?: string,
   pendingDate = false,
   methodSubject?: string,
+  verifiedReads?: readonly string[],
 ) {
   const supplied =
     /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(
@@ -380,6 +381,37 @@ export function lookupIntent(
   const sources = channels
     .filter(([source, pattern]) => pattern.test(source === "calendar" ? calendarQuery : subject))
     .map(([source]) => source);
+  // A directory establishes which channel the approved method uses. It
+  // does not establish what a message says or when an appointment occurs.
+  // Ignore vocabulary inside the reviewed label and requests to write.
+  if (title && verifiedReads && !change && !supplied && !publicSources) {
+    const request = subject.normalize("NFKC").toLowerCase().replace(title, " ");
+    const content =
+      /\b(?:compare|cross-check|summari[sz]e|verify|corroborate|check|find|review|read)\b|\u6838\u5bf9|\u5bf9\u6bd4|\u67e5\u627e|\u68c0\u7d22|\u603b\u7ed3|\u6c47\u603b/iu;
+    if (
+      content.test(request) &&
+      !/\b(?:only use|use only|without|do not (?:check|read|search|use))\b|\b(?:except|exclude)\b[^.!?\n]{0,64}\b(?:chat|messages?|calendar|bookings?|appointments?|slots?)\b|\u6392\u9664[^\u3002\n]{0,24}(?:\u6d88\u606f|\u9884\u7ea6|\u65f6\u6bb5)|\u53ea\u7528|\u4e0d\u8981\u67e5/iu.test(
+        request,
+      )
+    ) {
+      if (
+        verifiedReads.includes("chat.conversation.list") &&
+        !sources.includes("mail") &&
+        !sources.includes("chat") &&
+        /\bmessages?\b|\u6d88\u606f/iu.test(request) &&
+        !/\b(?:sms|text|error|log|system|warning|voicemail) messages?\b|\u77ed\u4fe1|\u9519\u8bef\u6d88\u606f|\u7cfb\u7edf\u6d88\u606f/iu.test(
+          request,
+        )
+      )
+        sources.push("chat");
+      if (
+        verifiedReads.includes("calendar.calendar.list") &&
+        !sources.includes("calendar") &&
+        /\b(?:bookings|appointments|time slots)\b|\u9884\u7ea6|\u65f6\u6bb5/iu.test(request)
+      )
+        sources.push("calendar");
+    }
+  }
   if (
     calendarFollowUp &&
     !sources.length &&
@@ -662,6 +694,29 @@ export function methodBeforeLookup(intent: LookupIntent, prompt: string, checks:
   return intent.sources.every((source) => checks.some((id) => id.startsWith(source + ".")));
 }
 export type Lookup = ReturnType<typeof lookupSession>;
+
+/** Implicit discovery may search only a mailbox that "me" can resolve.
+ * Keep explicit requests and follow-ups bound to their original source. */
+export async function discoveryTools(
+  intent: LookupIntent,
+  tools: AgentTool[],
+  inbox: () => Promise<string | undefined>,
+) {
+  if (
+    intent.publicSources ||
+    intent.related ||
+    intent.refresh ||
+    intent.sources.includes("mail") ||
+    !tools.some((t) => t.capability === "mail.message.search")
+  )
+    return tools;
+  if (
+    tools.some((t) => t.capability === "mail.mailbox.list" && t.effect === "none") &&
+    (await inbox().catch(() => undefined))
+  )
+    return tools;
+  return tools.filter((t) => t.capability !== "mail.message.search");
+}
 
 function calendarDay(date?: string): date is string {
   return (

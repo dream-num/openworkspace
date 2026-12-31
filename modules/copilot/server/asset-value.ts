@@ -255,6 +255,8 @@ export function assetValue(
     (o.result === "endorsed" || o.delivery !== undefined || o.outcome === "opened" || o.outcome === "applied");
   const daily = new Map<number, Observation>();
   for (const use of recent) {
+    // Unobserved consumption cannot displace a confirmed correction.
+    if (!adverse(use) && !verified(use)) continue;
     const date = Math.floor(use.at / day);
     const previous = daily.get(date);
     if (!previous || (!adverse(previous) && (adverse(use) || verified(use)))) daily.set(date, use);
@@ -272,9 +274,9 @@ export function assetValue(
       promotable &&
       (editRateChange === undefined || editRateChange <= 0 || edited === formatEdits + requiredSignatures) &&
       asset.kind === "skill" &&
-      days(recent) >= 3 &&
+      verifiedDays >= 3 &&
       recent.every(succeeded) &&
-      recent.some((o) => (o.combinedActions ?? 0) > 1) &&
+      recent.some((o) => verified(o) && (o.combinedActions ?? 0) > 1) &&
       recent.some((o) => o.result === "endorsed")
     )
       action = "promote";
