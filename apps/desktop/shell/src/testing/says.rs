@@ -37,7 +37,12 @@ impl Says {
         let there = there.trim_end_matches('/').to_owned();
         let (host, port) = there.rsplit_once(':').expect("the workspace has a port");
         let port: u16 = port.parse().unwrap();
-        let mut ports = port + 10..port + 60;
+        // A stand-in workspace can be assigned a port at the very top of the range.
+        let mut ports = if port > u16::MAX - 60 {
+            port - 60..port - 10
+        } else {
+            port + 10..port + 60
+        };
         let listener = ports.find_map(|port| TcpListener::bind((host, port)).ok());
         let listener = listener.expect("a port beside the workspace is free");
         let here = listener.local_addr().unwrap().to_string();

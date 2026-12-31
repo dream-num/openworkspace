@@ -12,8 +12,11 @@
 mod linux;
 #[cfg(target_os = "macos")]
 mod mac;
+mod mark;
 #[cfg(windows)]
 mod windows;
+
+pub use mark::Mark;
 
 #[cfg(target_os = "linux")]
 use linux as system;
@@ -50,6 +53,8 @@ pub enum Line {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shown {
     pub sign: Sign,
+    /// None uses the product mark, including while the organization's picture is on its way.
+    pub mark: Option<Mark>,
     /// The client can show a richer view in place of the tooltip.
     pub preview: bool,
     /// What a resting pointer says.

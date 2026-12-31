@@ -4,7 +4,7 @@
 //!
 //! The specification: <https://www.freedesktop.org/wiki/Specifications/StatusNotifierItem/>.
 
-use super::{Heard, Line, OPENED, Shown, Sign};
+use super::{Heard, Line, OPENED, Shown};
 use futures_util::StreamExt;
 use std::{
     collections::HashMap,
@@ -78,7 +78,7 @@ impl Tray {
             let nobody = None::<BusName<'_>>;
             let _ = block_on(self.bus.emit_signal(nobody, place, of, what, &()));
         };
-        if before.sign != shown.sign {
+        if before.sign != shown.sign || before.mark != shown.mark {
             tell(ITEM, "org.kde.StatusNotifierItem", "NewIcon");
         }
         if before.words != shown.words {
@@ -152,7 +152,7 @@ impl Item {
     }
     #[zbus(property)]
     fn icon_pixmap(&self) -> Vec<Picture> {
-        vec![picture(self.0.shown().sign)]
+        vec![(32, 32, self.0.shown().picture().to_vec())]
     }
     #[zbus(property)]
     fn overlay_icon_name(&self) -> &str {
@@ -280,20 +280,10 @@ impl Menu {
     }
 }
 
-fn picture(sign: Sign) -> Picture {
-    let points: &[u8] = match sign {
-        Sign::Chat => include_bytes!("../../tray/chat.argb"),
-        Sign::Even => include_bytes!("../../tray/even.argb"),
-        Sign::Works => include_bytes!("../../tray/works.argb"),
-        Sign::Paused => include_bytes!("../../tray/paused.argb"),
-        Sign::Troubled => include_bytes!("../../tray/troubled.argb"),
-    };
-    (32, 32, points.to_vec())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tray::Sign;
     use std::{
         os::unix::net::UnixStream,
         sync::mpsc::{Receiver, channel},
@@ -316,6 +306,7 @@ mod tests {
     fn shown(sign: Sign, second: &str) -> Shown {
         Shown {
             sign,
+            mark: None,
             preview: false,
             words: "Everything is up to date".into(),
             lines: vec![
@@ -341,7 +332,10 @@ mod tests {
         let (bus, tray, told) = stand();
         let item = proxy(&bus, ITEM, "org.kde.StatusNotifierItem");
         let pictures: Vec<Picture> = block_on(item.get_property("IconPixmap")).unwrap();
-        assert_eq!(pictures, [picture(Sign::Even)]);
+        assert_eq!(
+            pictures,
+            [(32, 32, shown(Sign::Even, "Pause").picture().to_vec())]
+        );
         assert_eq!(pictures[0].2.len(), 32 * 32 * 4);
         block_on(item.call::<_, _, ()>("Activate", &(0i32, 0i32))).unwrap();
         assert_eq!(told.recv().unwrap(), OPENED);
@@ -375,7 +369,7 @@ mod tests {
         chat.lines = vec![Line::Does("unread", "Unread".into())];
         tray.show(&chat);
         let pictures: Vec<Picture> = block_on(item.get_property("IconPixmap")).unwrap();
-        assert_eq!(pictures, [picture(Sign::Chat)]);
+        assert_eq!(pictures, [(32, 32, chat.picture().to_vec())]);
         assert_eq!(pictures[0].2.len(), 32 * 32 * 4);
         secondary();
         assert_eq!(told.recv().unwrap(), "unread");
