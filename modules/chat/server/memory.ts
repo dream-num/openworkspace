@@ -853,6 +853,21 @@ export function memoryChat(): ChatRepository {
             )
             .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id)),
         ),
+      async adminConversations(workspace, { conversation, query, after, limit }) {
+        const term = query?.toLowerCase();
+        return copy(
+          [...t().conversations.values()]
+            .filter((entry) => {
+              if (entry.workspace !== workspace || entry.deletedAt !== undefined) return false;
+              if (entry.kind !== "group" && entry.kind !== "space") return false;
+              if (conversation && entry.id !== conversation) return false;
+              if (after && entry.id <= after) return false;
+              return !term || entry.name.toLowerCase().includes(term) || entry.id.toLowerCase().includes(term);
+            })
+            .toSorted((left, right) => (left.id < right.id ? -1 : 1))
+            .slice(0, limit),
+        );
+      },
       allConversations: async (workspace, limit, after) =>
         copy(
           [...t().conversations.values()]

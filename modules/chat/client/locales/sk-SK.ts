@@ -56,7 +56,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Vyberte, ako správy vyzerajú a či si to ľudia môžu zvoliť sami.",
   "chat.admin.tabs.spaces": "Konverzácie",
   "chat.admin.tabs.spacesHelp":
-    "Otvorte konverzáciu, aby ste načítali členov a spravovali roly. Obsah správ zostane súkromný.",
+    "Rozbaľte skupinovú konverzáciu alebo priestor a spravujte členov. Priame správy ani obsah správ sa tu nezobrazujú.",
+  "chat.admin.search": "Hľadať podľa názvu alebo ID",
   "chat.admin.tabs.connections": "Externé pripojenia",
   "chat.admin.tabs.connectionsHelp":
     "Pripojte četové platformy a nastavte, z ktorých konverzácií na ne možno preposielať správy.",
@@ -290,11 +291,9 @@ export default {
     "Používateľ {name} ({email}) ešte nie je členom tohto pracovného priestoru. Pred začatím četu ho pozvite ako hosťa.",
   "chat.adminActivity": "Posledná aktivita",
   "chat.adminBackup": "Posledná záloha",
-  "chat.adminConversations": "Konverzácie",
+  "chat.adminConversations": "Skupinové konverzácie a priestory",
   "chat.adminCounts":
     "{conversations, plural, one {# konverzácia} few {# konverzácie} other {# konverzácií}}, {messages, plural, one {# správa} few {# správy} other {# správ}}",
-  "chat.adminDirect": "Priama správa",
-  "chat.adminSelf": "Konverzácia so sebou",
   "chat.adminGroup": "Skupinová konverzácia",
   "chat.adminHolds": "Uložený obsah",
   "chat.adminKind": "Typ",
@@ -302,7 +301,7 @@ export default {
   "chat.adminMembers": "Členovia",
   "chat.adminName": "Názov",
   "chat.adminNoBackup": "Zatiaľ nezaznamenané",
-  "chat.adminNone": "Zatiaľ žiadne konverzácie",
+  "chat.adminNone": "Zatiaľ žiadne skupinové konverzácie ani priestory",
   "chat.adminNotAnswering": "Neodpovedá",
   "chat.adminNotConfigured": "Nenastavené",
   "chat.adminRunning": "Prebieha",

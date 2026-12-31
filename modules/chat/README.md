@@ -26,6 +26,8 @@ The [conversation tools and drawer](../../docs/ui/chat.md#conversation-tools-and
 
 The desktop conversation contributes a permission-checked timeline to the assistant. Choose **Summarize this Chat conversation** or **Summarize this thread** in the assistant. Opening the panel alone starts no run. Each action reopens its [saved conversation](../copilot/README.md) for follow-ups. **Summarize again** updates it on request. A suggested reply is inserted into the current member's unsent composer only after they select it. [Browser qualification](../../tests/chat-assistant.spec.ts).
 
+**Conversation administration (CHAT-072, CAT-42).** In Admin › Apps › Chat › Conversations, search groups and spaces by name or ID and expand one to manage its members. The [browser tests](../../tests/admin-settings.spec.ts) cover private conversations, paging, search and on-demand rosters.
+
 An organization administrator who manages a space can [authorize a service account to publish reviewed announcements](skills/admin-chat/SKILL.md#approve-an-organizations-announcements). The service account receives publication rights only for that space. Members see its name and the organization agent badge.
 
 In an internal space with an enabled organization goal flow, members can select the service account in the mention picker and submit a goal. Only the addressed message goes to that flow. The service's responsible employee reviews the proposed response before it appears in Chat. [Administrator setup](skills/admin-chat/SKILL.md#approve-an-organizations-announcements).
