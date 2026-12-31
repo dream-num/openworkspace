@@ -46,7 +46,17 @@ test("a verified directory read cannot stand in for message text or scheduled ev
   assert.deepEqual(routes("Check Capacity messages for the next shift."), []);
   assert.deepEqual(routes("Compare error messages."), []);
   assert.deepEqual(routes("Check messages in the inbox."), ["mail"]);
-  assert.deepEqual(routes("Check bookings without opening messages."), []);
+  assert.deepEqual(routes("Check bookings without opening messages."), ["calendar"]);
+  assert.deepEqual(routes("Compare staff messages with confirmed appointments. Do not read the web."), [
+    "chat",
+    "calendar",
+  ]);
+  assert.deepEqual(routes("Check staff messages without making changes."), ["chat"]);
+  assert.deepEqual(routes("核对值班消息和预约，只用内部数据。"), ["chat", "calendar"]);
+  assert.deepEqual(routes("核对值班消息和预约，不要查消息。"), ["calendar"]);
+  const excluded = "Check bookings without opening messages.";
+  const intent = lookupIntent(excluded, undefined, false, undefined, false, "Capacity Control", checks);
+  assert.equal(methodBeforeLookup(intent, excluded, checks), false);
   assert.deepEqual(lookupIntent("Compare staff messages.").sources, []);
 });
 
@@ -203,6 +213,28 @@ function read(capability: string): AgentTool {
     execute: async () => assert.fail("The directory cannot execute operations."),
   };
 }
+
+test("excluded channels cannot enter search plans or implicit mailbox resolution", async () => {
+  const checks = ["chat.conversation.list", "calendar.calendar.list"];
+  const directory = [
+    "chat.message.search",
+    "calendar.event.list",
+    "mail.mailbox.list",
+    "mail.message.search",
+    "office.doc.read",
+  ].map(read);
+  const intent = (text: string) => lookupIntent(text, undefined, false, undefined, false, "Capacity Control", checks);
+  const prompt = "Check bookings for Capacity Control without opening messages.";
+  const limited = lookupSession(intent(prompt), directory, prompt);
+  assert.equal(limited.has("chat_message_search"), false);
+  assert.throws(() => limited.expand({ query: "Capacity Control", date: "2026-01-01", sources: ["chat"] }));
+  const chat = "Compare staff messages for Capacity Control. Only use chat.";
+  const tools = await discoveryTools(intent(chat), directory, async () => assert.fail("excluded mailbox"));
+  assert.deepEqual(tools, [directory[0]]);
+  const session = lookupSession(intent(chat), directory, chat);
+  assert.equal(session.has("office_doc_read"), false);
+  assert.throws(() => session.expand({ query: "Capacity Control", sources: ["mail"] }));
+});
 
 test("optional discovery skips an unresolved inbox without dropping another requested source", async () => {
   const directory = ["drive.file.search", "chat.message.search", "mail.mailbox.list", "mail.message.search"].map(read);

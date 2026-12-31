@@ -211,6 +211,7 @@ import {
   conditionalFile,
   currentItem,
   discoveryTools,
+  sourceTools,
   eventTimes,
   lookupIntent,
   methodBeforeLookup,
@@ -5785,6 +5786,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           (administratorsOwnAgent(actingContext) || specialistOrgAdmin);
         const ordinary = privateTurn && (!handed || (admin && read(beside).tutorial));
         const intent = ordinary && beside ? read(beside) : undefined;
+        if (intent?.allowedSources) tools = sourceTools(intent, tools);
         const tutorialOnly = intent?.tutorial && !admin;
         if (intent?.refresh && prior && !checked.get(prior.input.id) && !resolved) {
           const answer = (await copilotMessages(context))("copilot.lookup.unverified");
@@ -6264,6 +6266,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           matched &&
           intent &&
           !intent.sources.length &&
+          !intent.allowedSources &&
           !intent.guarded &&
           !intent.publicSources &&
           !intent.refresh &&
