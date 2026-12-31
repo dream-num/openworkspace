@@ -7,6 +7,7 @@ import { turnOff, turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { createHomeserver } from "./support/matrix-homeserver.mjs";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { trackPosition } from "./support/track-position";
 
 async function chatServer() {
   const key = randomUUID();
@@ -828,20 +829,15 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await chineseField.fill("@" + agent.name);
     await page.getByRole("option").filter({ hasText: "我的秘书" }).click();
     await chineseField.pressSequentially("再提醒大家带胸卡");
+    const checkPosition = await trackPosition(directNotice);
     await chineseField.press("Enter");
     await expect(review).toContainText("携带胸卡");
-    await expect
-      .poll(async () => {
-        const card = await directNotice.boundingBox();
-        const draft = await review.boundingBox();
-        return !card || (draft && card.y + card.height <= draft.y);
-      })
-      .toBe(true);
+    await checkPosition();
     await shot("19-direct-notice");
-    await review.getByRole("button", { name: "放弃" }).click();
-    await expect(review).toBeHidden();
     await call("notifications.notification.read", { all: true });
     await expect(directNotice).toBeHidden();
+    await review.getByRole("button", { name: "放弃" }).click();
+    await expect(review).toBeHidden();
     await call("models.default.set", { kind: "fast", model: { connection: connection.id, model: "gpt-4.1-mini" } });
     await turnOnWithDefaults(call, ["copilot.agentWork"]);
     const { calling } = await call("copilot.agent.conversation.get");

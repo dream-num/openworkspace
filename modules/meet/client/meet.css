@@ -2136,9 +2136,6 @@
   min-height: 80px;
   padding: 10px 16px;
 }
-.mc-bar {
-  anchor-name: --ow-attention-dock;
-}
 .mc-bar-start,
 .mc-bar-end {
   display: flex;

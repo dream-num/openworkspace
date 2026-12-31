@@ -17,6 +17,7 @@ import {
   verifySecretaryOutputs,
 } from "../support/secretary-harness";
 import { SPEECH_KEY, startSpeechStub } from "../support/speech-stub.mjs";
+import { trackPosition } from "../support/track-position";
 import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "../support/workspace";
 
 /*
@@ -1859,7 +1860,10 @@ test("a request to rewrite this slide keeps the other slide intact (COP-03, COP-
 });
 
 for (const pack of ["google", "slack"]) {
-  test(`${pack} keeps Tools and an urgent notification usable beside each other`, async ({ page, request }) => {
+  test(`${pack} keeps a floating notification over the assistant and raises it only for the composer`, async ({
+    page,
+    request,
+  }, info) => {
     const api = ok(request);
     const { allowP0OutsideHours } = await api("notifications.attention.preferences.get", {});
     let ids: string[] = [];
@@ -1875,11 +1879,39 @@ for (const pack of ["google", "slack"]) {
       await page.goto(`/?pack=${pack}#/sites`);
       const card = page.getByTestId("attention-card");
       await expect(card).toContainText("Review service health");
-      const side = await openPanel(page);
       const later = card.getByTestId("attention-card-later");
       await later.click();
       const tomorrow = card.getByRole("button", { name: "Tomorrow" });
       await expect(tomorrow).toBeVisible();
+      const rest = (await card.boundingBox())!;
+      const { width, height } = page.viewportSize()!;
+      expect(rest.x + rest.width).toBe(width - 16);
+      expect(rest.y + rest.height).toBe(height - 144);
+
+      await script([{ toolCalls: [{ name: "modelsfixture_text_summarize", arguments: { text: "Rent 1000." } }] }]);
+      const checkPosition = await trackPosition(card);
+      const side = await openPanel(page);
+      const field = side.locator(".cp-composer");
+      await composer(page).fill("Use the summary service.");
+      await composer(page).press("Enter");
+      const ask = side.getByRole("alertdialog");
+      await expect(ask).toBeVisible();
+      await expect(ask).toContainText("modelsfixture.text.summarize");
+      await checkPosition();
+      await info.attach("notification-over-assistant", { body: await page.screenshot(), contentType: "image/png" });
+
+      const during = side.getByRole("textbox", { name: "Add something while Copilot works" });
+      await during.fill("Rent\nFood\nUtilities\nTravel\nOther");
+      await expect.poll(async () => (await card.boundingBox())!.y).toBeLessThan(rest.y);
+      const raised = (await card.boundingBox())!;
+      expect(raised.x).toBe(rest.x);
+      expect(raised.y + raised.height).toBe((await field.boundingBox())!.y - 4);
+      await during.fill("");
+      await expect.poll(() => card.boundingBox()).toEqual(rest);
+      await side.getByRole("button", { name: "Stop", exact: true }).click();
+      await expect(ask).toBeHidden();
+      await expect.poll(() => card.boundingBox()).toEqual(rest);
+
       const tools = side.getByRole("button", { name: "Tools", exact: true });
       await tools.click();
       await side.getByRole("menuitem", { name: "Settings" }).click({ trial: true });
@@ -1895,9 +1927,8 @@ for (const pack of ["google", "slack"]) {
         }, dir);
         await expect(card).toBeInViewport({ ratio: 1 });
         const notice = (await card.boundingBox())!;
-        const panel = (await side.boundingBox())!;
-        if (dir === "ltr") expect(notice.x + notice.width).toBeLessThanOrEqual(panel.x);
-        else expect(notice.x).toBeGreaterThanOrEqual(panel.x + panel.width);
+        const inset = dir === "ltr" ? page.viewportSize()!.width - notice.x - notice.width : notice.x;
+        expect(inset).toBe(16);
         if (pack === "slack") {
           const nav = (await rail.boundingBox())!;
           if (dir === "ltr") expect(notice.x).toBeGreaterThanOrEqual(nav.x + nav.width);

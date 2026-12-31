@@ -6,6 +6,7 @@ import { preferences, resetPreferences, setLanguage } from "./support/localizati
 import { synthesizedMicrophone } from "./support/microphone";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { clickOnceWhilePending } from "./support/pending-action";
+import { trackPosition } from "./support/track-position";
 import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -670,7 +671,7 @@ for (const review of [false, true]) {
   });
 }
 
-test("a notification stays visible without covering the agent's composer or inline approval", async ({
+test("a notification clears the agent's composer and stays in place when an approval expands", async ({
   page,
   request,
 }, info) => {
@@ -728,15 +729,17 @@ test("a notification stays visible without covering the agent's composer or inli
     await allow.click({ trial: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(card).toHaveCSS("position", "fixed");
-    await expect
-      .poll(async () => {
-        const notice = await card.boundingBox();
-        const actions = await ask.locator(".cp-ask-actions").boundingBox();
-        return !!notice && !!actions && notice.y + notice.height <= actions.y;
-      })
-      .toBe(true);
-    await info.attach("notification-above-agent-approval", { body: await page.screenshot(), contentType: "image/png" });
-    await allow.click();
+    const checkPosition = await trackPosition(card);
+    await technical.click();
+    await expect(command).toBeVisible();
+    await technical.click();
+    await expect(command).toBeHidden();
+    await checkPosition();
+    const noticeBox = (await card.boundingBox())!;
+    expect(noticeBox.y + noticeBox.height).toBeLessThanOrEqual((await field.boundingBox())!.y);
+    await info.attach("notification-with-agent-approval", { body: await page.screenshot(), contentType: "image/png" });
+    // The floating card can cover the actions. The keyboard still works while it is open.
+    await allow.press("Enter");
     // A returning agent can have older folder actions in its conversation.
     const turn = (prompt: string) =>
       page
@@ -762,7 +765,7 @@ test("a notification stays visible without covering the agent's composer or inli
         '.cp-step[data-capability="drive.folder.create"] summary',
       ),
     ).toHaveText("Create a shared drive");
-    await ask.getByRole("button", { name: "Don't allow", exact: true }).click();
+    await ask.getByRole("button", { name: "Don't allow", exact: true }).press("Enter");
     await expect(ask).toBeHidden();
 
     await page.goto("/#/copilot");

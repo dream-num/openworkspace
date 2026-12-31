@@ -333,11 +333,7 @@ impl CallView {
                     .children(panel),
             )
             // A panel that covers the stage leaves the controls where they are.
-            .child(
-                self.bar(self.width, cx)
-                    .relative()
-                    .child(ows_ui::clear::foot()),
-            )
+            .child(self.bar(self.width, cx))
     }
 
     /// The lobby's cards and device controls use the app palette, even when rejoining in the call's own window.

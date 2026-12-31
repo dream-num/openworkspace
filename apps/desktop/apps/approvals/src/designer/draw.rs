@@ -302,9 +302,6 @@ impl Designer {
             .py(px(10.))
             .border_t_1()
             .border_color(paint.outline_variant)
-            // An urgent notice stands over these buttons, never on them.
-            .relative()
-            .child(ows_ui::clear::foot())
             .child(div().flex_1().min_w_0().children(state))
             .child(
                 button("leave-design")

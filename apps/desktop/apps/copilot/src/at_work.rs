@@ -345,7 +345,6 @@ impl AtWork {
                     .children(holds.map(|says| choice("hold", says, cx)))
                     .child(choice("allow", Says::Yes, cx)),
             )
-            .child(ows_ui::clear::foot())
             .named("work-ask")
             .into_any_element()
     }

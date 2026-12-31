@@ -232,9 +232,6 @@ body:has(.ph-scrim) .ss-build {
   flex-direction: column;
   padding: 12px;
 }
-.ss-source .dialog-actions {
-  anchor-name: --ow-attention-dock;
-}
 .ss-source textarea {
   flex: 1;
   width: 100%;

@@ -265,12 +265,6 @@
   flex-direction: column;
   padding-block-start: 4px;
 }
-.cp-composer {
-  anchor-name: --ow-attention-dock;
-}
-.cp-ask {
-  anchor-name: --ow-attention-review;
-}
 .cp-popover-menu .cp-context {
   inline-size: 184px;
   margin: 4px 10px;
@@ -1670,6 +1664,7 @@
 
 /* Mainstream 2-tier rounded composer card: auto-growing textarea above, compact action bar below. */
 .cp-composer {
+  anchor-name: --ow-attention-composer;
   position: relative;
   display: flex;
   flex-direction: column;

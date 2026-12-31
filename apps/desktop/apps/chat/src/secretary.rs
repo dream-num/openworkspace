@@ -684,7 +684,6 @@ impl Timeline {
                 .child(head)
                 .children(lines)
                 .child(actions)
-                .child(ows_ui::clear::foot())
                 .named("draft-review")
                 .into_any_element(),
         )

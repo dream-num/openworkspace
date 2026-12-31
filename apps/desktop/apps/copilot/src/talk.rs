@@ -994,10 +994,8 @@ impl Talk {
             .child(
                 div()
                     .w_full()
-                    .relative()
                     .when(!self.beside, |field| field.max_w(px(crate::drawn::WIDTH)))
-                    .child(self.composer.clone())
-                    .child(ows_ui::clear::foot()),
+                    .child(self.composer.clone()),
             )
             .child(notice)
     }
