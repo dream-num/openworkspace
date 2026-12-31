@@ -57,6 +57,10 @@ async function fetchContent(id: string, requireFile = false, version?: number) {
   );
   const revision = response.headers.get(CONTENT_REVISION);
   if (!version && revision) known.set(id, Number(revision));
+  return readableContent(response, requireFile);
+}
+
+function readableContent(response: Response, requireFile: boolean) {
   // 204: the file has nothing saved yet. 404: the file itself is gone.
   if (response.status === 204) return undefined;
   if (response.status === 404) {
@@ -93,14 +97,16 @@ export async function remoteText(
     );
     return response;
   };
-  const first = await part(0, READ_SIZE, signal);
-  if (first.status === 204) return;
+  const reply = await part(0, READ_SIZE, signal);
+  const empty = reply.status === 416 && reply.headers.get("Content-Range") === "bytes */0";
+  const first = empty ? reply : readableContent(reply, true);
+  if (!first) return;
   const revision = first.headers.get(CONTENT_REVISION);
   const digest = first.headers.get("Repr-Digest");
-  const unavailable = () => new Error("The uploaded file is unavailable or has changed.");
+  const unavailable = () => new Error("The uploaded file is unavailable.");
   if (expectedRevision !== undefined && revision !== String(expectedRevision)) throw unavailable();
-  if (first.status === 416 && first.headers.get("Content-Range") === "bytes */0") return new Blob();
-  if (!first.ok || first.headers.get(CONTENT_KIND) !== "bytes") throw unavailable();
+  if (empty) return new Blob();
+  if (first.headers.get(CONTENT_KIND) !== "bytes") throw unavailable();
   if (first.status === 200) return first.blob();
   const size = Number(first.headers.get("Content-Range")?.split("/")[1]);
   if (!Number.isSafeInteger(size) || size <= 0) throw unavailable();
