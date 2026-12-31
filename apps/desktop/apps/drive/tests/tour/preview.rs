@@ -40,7 +40,7 @@ fn preview(look: &str, language: Language) {
         .map(|line| format!("line {line} of the log\n"))
         .collect();
     let code = "/// How far it is.\nfn distance(from: f64, to: f64) -> f64 {\n    (to - from).abs() // never less than nothing\n}\n";
-    let notes = "# The trip\n\nLeave at **nine**, with:\n\n- tickets\n- a map\n\n| Who | Seat |\n| --- | --- |\n| Ada | 1 |\n| Grace | 2 |\n\n> Bring water.\n";
+    let notes = "# The trip\n\nLeave at **nine**, with:\n\n- tickets\n- a map\n\n| Who | Seat |\n| --- | --- |\n| Ada | 1 |\n| Grace | 2 |\n\n> Bring water.\n\n$x^2$\n\n```rust\nlet amount = 42;\n```\n\n```mermaid\nflowchart LR\nA[Write] --> B[Publish]\n```\n";
     let here = local(
         &mark,
         &[
@@ -93,6 +93,20 @@ fn preview(look: &str, language: Language) {
         tour.click(&format!("file {name}"));
         tour.wait(shown);
         tour.pass(settle);
+        if name == "notes.md" {
+            tour.wait("diagram");
+            tour.wait("copy-code");
+        }
+        if name == "distance.rs" {
+            tour.wait("copy-code");
+        }
+        if name == "long.log" {
+            tour.wait("text-block-0");
+            tour.scroll("text", 3200.);
+            tour.wait_gone("text-block-0");
+            tour.scroll("text", -3200.);
+            tour.wait("text-block-0");
+        }
         if name == "trip.zip" {
             tour.click("entry plan.md");
             tour.wait("inside plan.md");

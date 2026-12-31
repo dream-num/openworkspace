@@ -2,6 +2,7 @@
 //! How far parts stand from each other is TeX's.
 
 use super::{Class, Letters, Mark, Node, Sides, read};
+use crate::Paints;
 use gpui::{
     AnyElement, App, Bounds, ElementId, Font, FontStyle, FontWeight, Hsla, IntoElement,
     ParentElement, PathBuilder, Pixels, ShapedLine, SharedString, Styled, TextRun, Window, canvas,
@@ -11,7 +12,6 @@ use gpui_component::text::{
     InlineElement, InlineRenderContext, MarkdownNode, MarkdownParseContext, MarkdownPlugin,
     markdown_ast,
 };
-use ows_ui::Paints;
 use std::sync::{Arc, OnceLock};
 
 /// The middle of a sign as `+`, over the line.

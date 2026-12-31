@@ -1,0 +1,325 @@
+//! A virtual list of variable-height blocks shared by the file and attachment viewers.
+//! A visible row requests its missing range. A sentinel opens the next range on approach.
+
+use super::segments::{Batch, Cursor, READ_SIZE, split};
+use crate::{
+    Answer, CallError, Calls, Named,
+    parts::{failed, waiting},
+    prose::Prose,
+};
+use gpui::{
+    AnyElement, App, Context, IntoElement, ListAlignment, ListState, ParentElement, Render,
+    RenderOnce, Styled, Window, div, list, prelude::*, px,
+};
+use gpui_component::{ActiveTheme, scroll::ScrollableElement};
+use ows_client::{Api, steps};
+use std::{
+    collections::HashMap,
+    fs::File,
+    io::{Read, Seek, SeekFrom},
+    path::Path,
+    sync::{Arc, Mutex},
+};
+
+enum Source {
+    Upload {
+        id: String,
+        version: Option<String>,
+        revision: Option<i64>,
+        digest: Option<String>,
+    },
+    Local(Mutex<File>),
+    Attachment(Vec<u8>),
+}
+
+fn unreadable(error: std::io::Error) -> CallError {
+    CallError::Unreadable(error.to_string())
+}
+
+fn limited(reader: impl Read) -> Answer<Vec<u8>> {
+    let mut bytes = vec![];
+    reader
+        .take(READ_SIZE as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(unreadable)?;
+    Ok(bytes)
+}
+
+impl Source {
+    fn batch(&self, api: &Api, cursor: &Cursor, markdown: bool) -> Answer<Batch> {
+        let start = cursor.byte;
+        let bytes = match self {
+            Self::Attachment(bytes) => {
+                return Ok(split(&bytes[start as usize..], markdown, cursor));
+            }
+            Self::Local(file) => {
+                let mut file = file.lock().unwrap();
+                file.seek(SeekFrom::Start(start)).map_err(unreadable)?;
+                limited(&mut *file)?
+            }
+            Self::Upload {
+                id,
+                version,
+                revision,
+                digest,
+            } => {
+                let part = steps::version_content_in(
+                    api,
+                    id,
+                    version.as_deref(),
+                    start..start + READ_SIZE as u64 + 1,
+                )?
+                .ok_or_else(|| CallError::Unreadable(id.clone()))?;
+                // Never stitch together two revisions. A server ignoring Range may return the whole body.
+                if part.revision != *revision
+                    || part.sha256 != *digest
+                    || (revision.is_none() && digest.is_none())
+                {
+                    return Err(CallError::Unreadable(id.clone()));
+                }
+                let mut reader = part.bytes;
+                if part.from != start {
+                    let skipped =
+                        std::io::copy(&mut reader.by_ref().take(start), &mut std::io::sink())
+                            .map_err(unreadable)?;
+                    if skipped != start {
+                        return Err(CallError::Unreadable(id.clone()));
+                    }
+                }
+                limited(reader)?
+            }
+        };
+        Ok(split(&bytes, markdown, cursor))
+    }
+}
+
+#[derive(Clone)]
+pub struct Document {
+    source: Arc<Source>,
+    first: Arc<Batch>,
+    code: Option<String>,
+    markdown: bool,
+}
+
+impl Document {
+    pub fn upload(
+        api: &Api,
+        id: &str,
+        version: Option<&str>,
+        expected: Option<i64>,
+        markdown: bool,
+    ) -> Answer<Self> {
+        let part = steps::version_content_in(api, id, version, 0..READ_SIZE as u64 + 1)?;
+        let Some(part) = part else {
+            if expected.is_some() {
+                return Err(CallError::Unreadable(id.to_owned()));
+            }
+            return Ok(Self::attachment(vec![], markdown));
+        };
+        if expected.is_some() && expected != part.revision {
+            return Err(CallError::Unreadable(id.to_owned()));
+        }
+        let bytes = limited(part.bytes)?;
+        Ok(Self {
+            first: Arc::new(split(&bytes, markdown, &Cursor::default())),
+            source: Arc::new(Source::Upload {
+                id: id.to_owned(),
+                version: version.map(str::to_owned),
+                revision: part.revision,
+                digest: part.sha256,
+            }),
+            markdown,
+            code: None,
+        })
+    }
+
+    pub fn local(path: &Path, markdown: bool) -> Answer<Self> {
+        let mut file = File::open(path).map_err(unreadable)?;
+        let bytes = limited(&mut file)?;
+        Ok(Self {
+            first: Arc::new(split(&bytes, markdown, &Cursor::default())),
+            source: Arc::new(Source::Local(Mutex::new(file))),
+            markdown,
+            code: None,
+        })
+    }
+
+    pub fn attachment(bytes: Vec<u8>, markdown: bool) -> Self {
+        let first = Arc::new(split(&bytes, markdown, &Cursor::default()));
+        let source = if first.next.is_some() { bytes } else { vec![] };
+        Self {
+            first,
+            source: Arc::new(Source::Attachment(source)),
+            markdown,
+            code: None,
+        }
+    }
+
+    pub fn with_code(mut self, language: String) -> Self {
+        self.code = Some(language);
+        self
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.first.blocks.is_empty()
+    }
+
+    pub fn view(&self, id: &'static str) -> impl IntoElement + use<> {
+        Reader {
+            id,
+            document: self.clone(),
+        }
+    }
+}
+
+#[derive(IntoElement)]
+struct Reader {
+    id: &'static str,
+    document: Document,
+}
+
+impl RenderOnce for Reader {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let key = (self.id, Arc::as_ptr(&self.document.source) as usize);
+        window.use_keyed_state(key, cx, |_, _| Viewport::open(self.document))
+    }
+}
+
+struct Viewport {
+    document: Document,
+    list: ListState,
+    windows: Vec<(usize, Cursor)>,
+    cache: HashMap<usize, Arc<Batch>>,
+    loading: Option<usize>,
+    error: Option<(usize, CallError)>,
+    count: usize,
+}
+
+impl Viewport {
+    fn open(document: Document) -> Self {
+        let count = document.first.blocks.len();
+        let mut windows = vec![(0, Cursor::default())];
+        if let Some(next) = &document.first.next {
+            windows.push((count, next.clone()));
+        }
+        let list = ListState::new(
+            count + usize::from(document.first.next.is_some()),
+            ListAlignment::Top,
+            px(700.),
+        );
+        Self {
+            list,
+            windows,
+            cache: HashMap::from([(0, document.first.clone())]),
+            loading: None,
+            error: None,
+            count,
+            document,
+        }
+    }
+
+    fn load(&mut self, index: usize, cx: &mut Context<Self>) {
+        if self.loading.is_some() {
+            return;
+        }
+        self.loading = Some(index);
+        let cursor = self.windows[index].1.clone();
+        let source = self.document.source.clone();
+        let markdown = self.document.markdown;
+        cx.work(
+            move |api| source.batch(&api, &cursor, markdown),
+            move |this, answer, cx| {
+                this.loading = None;
+                let first = this.windows[index].0;
+                match answer {
+                    Err(error) => this.error = Some((index, error)),
+                    Ok(batch) => {
+                        let len = batch.blocks.len();
+                        if first == this.count {
+                            this.count += len;
+                            if let Some(next) = &batch.next {
+                                this.windows.push((this.count, next.clone()));
+                            }
+                            this.list
+                                .splice(first..first + 1, len + usize::from(batch.next.is_some()));
+                        } else {
+                            this.list.remeasure_items(first..first + len);
+                        }
+                        this.cache.retain(|key, _| key.abs_diff(index) <= 1);
+                        this.cache.insert(index, Arc::new(batch));
+                    }
+                }
+                cx.notify();
+            },
+        );
+    }
+
+    fn row(&mut self, row: usize, cx: &mut Context<Self>) -> AnyElement {
+        let index = self.windows.partition_point(|(first, _)| *first <= row) - 1;
+        let first = self.windows[index].0;
+        let Some(batch) = self.cache.get(&index) else {
+            if let Some((failed_index, error)) = &self.error
+                && *failed_index == index
+            {
+                return failed(
+                    error,
+                    cx.listener(|this, _, _, cx| {
+                        this.error = None;
+                        cx.notify();
+                    }),
+                    cx,
+                )
+                .into_any_element();
+            }
+            self.load(index, cx);
+            return div().h(px(48.)).child(waiting(cx)).into_any_element();
+        };
+        let Some(block) = batch.blocks.get(row - first) else {
+            return div().into_any_element();
+        };
+        let body = if let Some(language) = &self.document.code {
+            let code = super::fenced(block.text.trim_end(), language);
+            super::markdown(("source", row), code, cx).into_any_element()
+        } else if block.literal {
+            let text = block
+                .text
+                .strip_suffix("\r\n")
+                .or_else(|| block.text.strip_suffix('\n'))
+                .unwrap_or(&block.text);
+            div()
+                .font_family(cx.theme().mono_font_family.clone())
+                .text_size(px(13.))
+                .line_height(px(20.))
+                .child(Prose::new(("plain", row), text.to_owned()))
+                .into_any_element()
+        } else {
+            super::markdown(("text-view", row), block.text.clone(), cx).into_any_element()
+        };
+        div()
+            .max_w(px(860.))
+            .mx_auto()
+            .px(px(24.))
+            .when(row == 0, |el| el.pt(px(24.)))
+            .when(!block.literal, |el| el.pb(px(12.)))
+            .child(body)
+            .named(format!("text-block-{row}"))
+            .into_any_element()
+    }
+}
+
+impl Render for Viewport {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+        div()
+            .relative()
+            .size_full()
+            .child(
+                list(self.list.clone(), move |row, _, cx| {
+                    view.update(cx, |this, cx| this.row(row, cx))
+                })
+                .size_full(),
+            )
+            .vertical_scrollbar(&self.list)
+            .named("text")
+    }
+}

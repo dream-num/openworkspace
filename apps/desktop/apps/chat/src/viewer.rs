@@ -7,15 +7,16 @@ use crate::{
     resource,
 };
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Entity, FocusHandle, Image, ImageSource,
+    AnyElement, App, AppContext, ClipboardItem, Context, FocusHandle, Image, ImageSource,
     IntoElement, KeyDownEvent, ObjectFit, ParentElement, Pixels, Point, Render, ScrollHandle,
-    SharedString, Size, Styled, Window, div, img, point, prelude::*, px, uniform_list,
+    SharedString, Size, Styled, Window, div, img, point, prelude::*, px,
 };
-use gpui_component::{ActiveTheme, Disableable, WindowExt};
+use gpui_component::{Disableable, WindowExt};
 use ows_client::transfer;
 use ows_ui::{
-    Answer, CallError, Calls, Loaded, Named, Paints, Sides, Words,
+    Calls, Loaded, Named, Paints, Words,
     capture::capture,
+    markdown::Document,
     open,
     parts::{
         Worded, empty, failed, glyph, icon_button, quiet, row, small_button, toast, toast_note,
@@ -24,22 +25,18 @@ use ows_ui::{
     picture::{drawn, known},
     route::encode,
 };
-use std::{fs, io::Read, path::Path, sync::Arc};
+use std::{fs, sync::Arc};
 
 const STEP: f32 = 0.5;
 const LEAST: f32 = 0.5;
 const MOST: f32 = 5.;
 /// How far an arrow moves a picture that is larger than its place.
 const PACE: f32 = 40.;
-/// How much of a text file is shown.
-const TEXT: u64 = 2 * 1024 * 1024;
-/// What a line shows at the most. Nobody reads further, and drawing it would take long.
-const LETTERS: usize = 2000;
-
 /// Whether a file can be shown here.
 pub fn shows(name: &str, media_type: Option<&str>) -> bool {
     let kind = media_type.or_else(|| transfer::media_type(name));
-    kind.is_some_and(|kind| kind.starts_with("image/") || is_text(kind))
+    ows_ui::kind::is_markdown(kind.unwrap_or_default(), name)
+        || kind.is_some_and(|kind| kind.starts_with("image/") || is_text(kind))
 }
 fn is_text(kind: &str) -> bool {
     kind.starts_with("text/") || matches!(kind, "application/json" | "application/xml")
@@ -54,8 +51,15 @@ pub fn show(
     cx: &mut App,
 ) {
     let kind = media_type.or_else(|| transfer::media_type(&name));
-    let text = kind.is_some_and(is_text);
-    open_viewer(vec![Item { from, name }], 0, text, window, cx);
+    let markdown = ows_ui::kind::is_markdown(kind.unwrap_or_default(), &name);
+    let format = if markdown {
+        Format::Markdown
+    } else if kind.is_some_and(is_text) {
+        Format::Text
+    } else {
+        Format::Picture
+    };
+    open_viewer(vec![Item { from, name }], 0, format, window, cx);
 }
 
 struct Item {
@@ -78,12 +82,18 @@ pub fn pictures(
         items.push(Item { from, name });
     }
     if let Some(start) = start {
-        open_viewer(items, start, false, window, cx);
+        open_viewer(items, start, Format::Picture, window, cx);
     }
 }
 
-fn open_viewer(items: Vec<Item>, at: usize, text: bool, window: &mut Window, cx: &mut App) {
-    let view = cx.new(|cx| Viewer::new(items, at, text, window, cx));
+enum Format {
+    Picture,
+    Text,
+    Markdown,
+}
+
+fn open_viewer(items: Vec<Item>, at: usize, format: Format, window: &mut Window, cx: &mut App) {
+    let view = cx.new(|cx| Viewer::new(items, at, format, window, cx));
     let size = ows_ui::frame::inner(window).size;
     let focus = view.read(cx).focus.clone();
     ows_ui::said::done(window, cx);
@@ -98,19 +108,14 @@ fn open_viewer(items: Vec<Item>, at: usize, text: bool, window: &mut Window, cx:
     window.focus(&focus, cx);
 }
 
-struct Lines {
-    all: Vec<SharedString>,
-    /// The file goes on behind them.
-    cut: bool,
-}
-
 struct Viewer {
     items: Vec<Item>,
     at: usize,
     /// A picture of this computer, as soon as it was read. None where it is none.
     here: Loaded<Option<Arc<Image>>>,
     /// The lines of a text file. A picture has none.
-    lines: Option<Loaded<Lines>>,
+    lines: Option<Loaded<Document>>,
+    markdown: bool,
     zoom: f32,
     stage: Size<Pixels>,
     /// Displayed dimensions at 100%, before the first zoom.
@@ -124,15 +129,17 @@ impl Viewer {
     fn new(
         items: Vec<Item>,
         at: usize,
-        text: bool,
+        format: Format,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        let text = !matches!(format, Format::Picture);
         let whole = ows_ui::frame::inner(window).size;
         let mut this = Self {
             items,
             at,
             here: Loaded::Waiting,
+            markdown: matches!(format, Format::Markdown),
             lines: text.then_some(Loaded::Waiting),
             zoom: 1.,
             stage: Size {
@@ -195,13 +202,11 @@ impl Viewer {
     }
     fn read(&mut self, cx: &mut Context<Self>) {
         let from = self.current().from.clone();
+        let markdown = self.markdown;
         cx.work(
             move |api| match from {
-                From::Workspace(id) => {
-                    let (_, content) = api.open(&transfer::content_of(&id))?;
-                    text_of(content, &id)
-                }
-                From::Computer(path) => text_here(&path),
+                From::Workspace(id) => Document::upload(&api, &id, None, None, markdown),
+                From::Computer(path) => Document::local(&path, markdown),
             },
             |this, answer, cx| {
                 this.lines = Some(match answer {
@@ -552,7 +557,7 @@ impl Viewer {
             .into_any_element()
     }
 
-    fn text(&self, lines: &Loaded<Lines>, cx: &mut Context<Self>) -> AnyElement {
+    fn text(&self, lines: &Loaded<Document>, cx: &mut Context<Self>) -> AnyElement {
         match lines {
             Loaded::Waiting => waiting(cx).into_any_element(),
             Loaded::Failed(error) => {
@@ -563,34 +568,10 @@ impl Viewer {
                 });
                 failed(error, again, cx).into_any_element()
             }
-            Loaded::Ready(lines) if lines.all.is_empty() => {
+            Loaded::Ready(document) if document.is_empty() => {
                 empty("description", cx.text("chat.media.empty"), None, cx).into_any_element()
             }
-            Loaded::Ready(lines) => {
-                let view: Entity<Self> = cx.entity();
-                let count = lines.all.len();
-                let list = uniform_list("text-lines", count, move |range, _, cx| {
-                    let Some(Loaded::Ready(lines)) = &view.read(cx).lines else {
-                        return vec![];
-                    };
-                    let shown = lines.all[range].iter();
-                    let shown = shown.map(|line| div().whitespace_nowrap().says(line.clone()));
-                    shown.collect()
-                });
-                let cut = lines
-                    .cut
-                    .then(|| quiet(cx.text("chat.media.truncated"), cx));
-                ows_ui::parts::column()
-                    .size_full()
-                    .gap(px(8.))
-                    .child(
-                        list.flex_1()
-                            .font_family(cx.theme().mono_font_family.clone())
-                            .text_size(px(13.)),
-                    )
-                    .children(cut)
-                    .into_any_element()
-            }
+            Loaded::Ready(document) => document.view("chat-text").into_any_element(),
         }
     }
 }
@@ -650,38 +631,14 @@ impl Render for Viewer {
     }
 }
 
-fn text_here(path: &Path) -> Answer<Lines> {
-    let name = path.to_string_lossy();
-    let file = fs::File::open(path);
-    text_of(
-        file.map_err(|_| CallError::Unreadable(name.to_string()))?,
-        &name,
-    )
-}
-/// The beginning of a text file, by its lines.
-fn text_of(content: impl Read, name: &str) -> Answer<Lines> {
-    let mut bytes = vec![];
-    let read = content.take(TEXT + 1).read_to_end(&mut bytes);
-    read.map_err(|_| CallError::Unreadable(name.to_owned()))?;
-    let cut = bytes.len() as u64 > TEXT;
-    bytes.truncate(TEXT as usize);
-    let text = String::from_utf8_lossy(&bytes);
-    let line = |line: &str| {
-        let shown: String = line.chars().take(LETTERS).collect();
-        shown.replace('\t', "    ").into()
-    };
-    Ok(Lines {
-        all: text.lines().map(line).collect(),
-        cut,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
     fn pictures_and_texts_are_shown_and_nothing_else() {
         assert!(super::shows("van.png", None));
         assert!(super::shows("list.txt", None));
+        assert!(super::shows("notes.MDX", Some("application/octet-stream")));
+        assert!(super::shows("notes.txt", None));
         assert!(super::shows("anything", Some("text/csv")));
         assert!(!super::shows("plan.pdf", None));
         assert!(!super::shows("van.png", Some("application/zip")));

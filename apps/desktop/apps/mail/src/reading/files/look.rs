@@ -15,12 +15,8 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Sides, When, Words,
     parts::{button, column, failed, field, glyph, icon_button, quiet, row, sized, waiting},
     picture::picture,
-    prose::Prose,
     when,
 };
-
-/// As much of a text is shown as the page shows.
-const SHOWN: usize = 2 * 1024 * 1024;
 
 /// What a file holds, as far as it can be shown here.
 enum Content {
@@ -33,8 +29,7 @@ enum Content {
 
 enum Plain {
     Picture(SharedString),
-    /// Its beginning, and whether there is more.
-    Text(SharedString, bool),
+    Text(ows_ui::markdown::Document),
 }
 
 struct Attached {
@@ -78,13 +73,17 @@ impl Look {
         cx.work(
             move |api| {
                 let (kind, bytes) = file.get(&api)?;
-                if let Some(address) = draw::address(&kind, &STANDARD.encode(&bytes)) {
+                let markdown = ows_ui::kind::is_markdown(&file.kind, &file.name)
+                    || ows_ui::kind::is_markdown(&kind, &file.name);
+                if !markdown
+                    && pictured
+                    && let Some(address) = draw::address(&kind, &STANDARD.encode(&bytes))
+                {
                     return Ok(Plain::Picture(address));
                 }
-                let cut = bytes.len() > SHOWN;
-                let text = String::from_utf8_lossy(&bytes[..bytes.len().min(SHOWN)]);
-                let text = SharedString::from(text.into_owned());
-                Ok(Plain::Text(text, cut))
+                Ok(Plain::Text(ows_ui::markdown::Document::attachment(
+                    bytes, markdown,
+                )))
             },
             |this, answer, cx| {
                 this.content.take(answer.map(Content::Plain));
@@ -206,18 +205,9 @@ impl Render for Look {
                     picture(address, window, cx).map(|picture| picture.max_w_full().max_h_full()),
                 )
                 .into_any_element(),
-            Loaded::Ready(Content::Plain(Plain::Text(text, cut))) => column()
-                .id("text")
-                .size_full()
-                .overflow_y_scrollbar()
-                .child(
-                    div()
-                        .p(px(12.))
-                        .text_size(px(13.))
-                        .child(Prose::new("file-text", text.clone())),
-                )
-                .children(cut.then(|| quiet(cx.text("mail.files.textTruncated"), cx)))
-                .into_any_element(),
+            Loaded::Ready(Content::Plain(Plain::Text(document))) => {
+                document.view("mail-text").into_any_element()
+            }
             Loaded::Ready(Content::Message(message)) => div()
                 .id("attached")
                 .size_full()

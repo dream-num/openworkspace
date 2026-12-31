@@ -14,19 +14,13 @@ use ows_ui::{Answer, capture::Capture, picture};
 use serde::Deserialize;
 use serde_json::json;
 use std::{
-    io::Read as _,
     path::{Path, PathBuf},
     sync::Arc,
 };
 
-/// Text beyond this is left to the download, as on the page.
-const TEXT: u64 = 2 * 1024 * 1024;
-/// Text up to this is drawn as one that can be selected; more is drawn line by line, only those in view.
-pub const SELECTABLE: usize = 128 * 1024;
 /// The largest picture or PDF that is taken into memory.
 const WHOLE: u64 = 200 * 1024 * 1024;
 
-const MARKDOWN: [&str; 3] = ["md", "markdown", "mdx"];
 const WRITING: [&str; 35] = [
     "txt", "log", "csv", "tsv", "json", "jsonl", "xml", "yaml", "yml", "toml", "ini", "env",
     "html", "htm", "css", "js", "mjs", "cjs", "ts", "tsx", "jsx", "py", "rb", "go", "rs", "java",
@@ -55,7 +49,7 @@ pub enum Way {
 pub fn way_of(file: &File) -> Way {
     let extension = file.extension();
     let media = file.media_type.as_deref().unwrap_or_default();
-    if MARKDOWN.contains(&extension.as_str()) || media == "text/markdown" {
+    if ows_ui::kind::is_markdown(media, &file.name) {
         return Way::Markdown;
     }
     if WRITING.contains(&extension.as_str()) {
@@ -80,8 +74,7 @@ pub fn is_shown_here(file: &File) -> bool {
 /// What was read of a file.
 pub enum Content {
     Picture(Image),
-    /// The text, and whether there is more of it.
-    Text(String, bool),
+    Text(ows_ui::markdown::Document),
     Pages(Arc<Pdf>),
     Archive(Archive),
     Nothing,
@@ -119,21 +112,22 @@ pub fn read(
 ) -> Answer<Content> {
     let path = path_of(file, version);
     Ok(match way_of(file) {
-        Way::Markdown | Way::Text => {
-            let mut bytes = vec![];
-            if file.bytes() as u64 <= TEXT {
-                bytes = api.small_file(&path, TEXT + 1)?.1;
-            } else {
-                let (_, content) = api.open(&path)?;
-                content
-                    .take(TEXT + 1)
-                    .read_to_end(&mut bytes)
-                    .map_err(|error| CallError::Unreadable(error.to_string()))?;
+        way @ (Way::Markdown | Way::Text) => {
+            let mut document = ows_ui::markdown::Document::upload(
+                api,
+                &file.id,
+                version,
+                None,
+                way == Way::Markdown,
+            )?;
+            let language = file.extension();
+            if way == Way::Text
+                && WRITING.contains(&language.as_str())
+                && !matches!(language.as_str(), "txt" | "log")
+            {
+                document = document.with_code(language);
             }
-            let more = bytes.len() as u64 > TEXT;
-            bytes.truncate(TEXT as usize);
-            let text = String::from_utf8_lossy(&bytes);
-            Content::Text(text.trim_start_matches('\u{feff}').to_owned(), more)
+            Content::Text(document)
         }
         Way::Picture if file.bytes() as u64 <= WHOLE => {
             let (kind, bytes) = api.small_file(&path, WHOLE)?;
@@ -152,15 +146,8 @@ pub fn read(
     })
 }
 
-/// Text as a block of code, in a fence no line of it can end.
 pub fn fenced(text: &str, language: &str) -> String {
-    let longest = text
-        .split(|letter| letter != '`')
-        .map(str::len)
-        .max()
-        .unwrap_or_default();
-    let fence = "`".repeat(longest.max(2) + 1);
-    format!("{fence}{language}\n{}\n{fence}", text.trim_end())
+    ows_ui::markdown::fenced(text.trim_end(), language)
 }
 
 /// Puts the file into a folder of the system for things that do not last, under its own name: as it is on the computer
