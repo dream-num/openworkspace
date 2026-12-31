@@ -437,7 +437,7 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
       ...(voice ? { voice } : {}),
       ...(language ? { language } : {}),
       formats: ["opus", "pcm"],
-      priority: "interactive",
+      priority: prepareOnly ? "batch" : "interactive",
       signal: signal ? AbortSignal.any([signal, playback.signal]) : playback.signal,
       authorize: async () => {
         await authorize();

@@ -82,7 +82,17 @@ export interface ModelRef {
   model: string;
 }
 
+export interface ModelQuota {
+  model: string;
+  concurrency?: number;
+  requestsPerSecond?: number;
+  requestsPerMinute?: number;
+  tokensPerMinute?: number;
+}
+
 export interface ConnectionLimits {
+  /** The non-secret billing account shared by keys, and its per-model overrides. */
+  quota?: { account?: string; models?: ModelQuota[] };
   /** Non-secret deployment route name, persisted alongside the connection's network limits. */
   route?: string;
   /** How many calls run at once, in one server. */

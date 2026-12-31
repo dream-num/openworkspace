@@ -54,6 +54,8 @@ import { presetOf } from "./presets.ts";
 import { failureOf, ProviderFailure, providerFor as sdkProvider } from "./providers/index.ts";
 import type { Endpoint, Provider } from "./providers/index.ts";
 import { translateBatches, translateWith } from "./providers/translation.ts";
+import { providerQuotas } from "./quotas.ts";
+import type { ProviderQuota, QuotaPermit } from "./quotas.ts";
 import { refusalMessages } from "./refusals.ts";
 import type {
   ModelAllowanceLimit,
@@ -479,7 +481,8 @@ export function createCalls(options: CallsOptions): Calls {
   // After a 429, let one request test recovery. Other callers wait outside the connection queue.
   // Only completion is shared, never the request, answer or identity.
   type Recovery = { checking?: Promise<void>; confirmed?: number };
-  const recoveries = new Map<string, Recovery>();
+  const quotas = providerQuotas(repository, secrets, now);
+  const recoveries = new WeakMap<ProviderQuota, Recovery>();
 
   function restUntil(at: number, delay?: number) {
     // A zero or missing Retry-After must not turn into an immediate retry loop.
@@ -923,13 +926,21 @@ export function createCalls(options: CallsOptions): Calls {
       current.keyRef !== connection.keyRef ||
       current.private !== connection.private ||
       current.region !== connection.region ||
-      current.limits.route !== connection.limits.route
+      current.limits.route !== connection.limits.route ||
+      JSON.stringify(current.limits.quota) !== JSON.stringify(connection.limits.quota)
     ) {
       throw new WorkspaceError("conflict", "The model connection changed before dispatch. Try again.");
     }
   }
 
-  async function make(call: Call, candidate: Candidate, attempt: number, slot: AbortSignal): Promise<Attempted> {
+  async function make(
+    call: Call,
+    candidate: Candidate,
+    attempt: number,
+    slot: AbortSignal,
+    quota: ProviderQuota,
+    permit: QuotaPermit,
+  ): Promise<Attempted> {
     const started = now();
     // Source permissions and connection classification can change while the request waits in the queue.
     if (call.embed?.authorize || call.use.declaration.privateConnectionSetting) {
@@ -963,7 +974,7 @@ export function createCalls(options: CallsOptions): Calls {
       }
     }
     const { connection, model } = candidate;
-    const until = await repository.resting(model);
+    const until = Math.max((await repository.resting(model)) ?? 0, quota.until);
     if (until && until > started) {
       const detail = `Not asked: the provider asked to be left alone until ${new Date(until).toISOString()}.`;
       await record(call, candidate, attempt, started, "rate_limited", detail);
@@ -1008,6 +1019,11 @@ export function createCalls(options: CallsOptions): Calls {
       address,
       ...(key ? { key } : {}),
     };
+    if (!permit.start()) {
+      const detail = "The provider extended the rate limit before dispatch.";
+      await record(call, candidate, attempt, started, "rate_limited", detail);
+      return { ok: false, outcome: "rate_limited", detail, retryAfterMs: Math.max(0, quota.until - now()) };
+    }
     const base = providerFor(endpoint);
     const budget = await budgetFor(call, model, started, () => {
       call.dispatched = true;
@@ -1141,6 +1157,7 @@ export function createCalls(options: CallsOptions): Calls {
         // Provider extensions may give fractional milliseconds; the stored deadline is an integer timestamp.
         const until = restUntil(at, failure.retryAfterMs);
         const after = until - at;
+        quota.hold(until);
         await repository.rest(model, until);
         const delay = failure.retryAfterMs && failure.retryAfterMs > 0 ? "It asked to wait" : "Default cooldown";
         const detail = `${failure.message} ${delay} ${Math.ceil(after / 1000)} s.`;
@@ -1181,13 +1198,15 @@ export function createCalls(options: CallsOptions): Calls {
     const { connection, model } = candidate;
     const started = now();
     // Admission happens before queueing or reserving spend. Check each permitted fallback independently.
+    let tokens = 0;
     if (call.generate || call.embed) {
       const window = model.contextLength ?? 16_384;
       const cost = call.generate
         ? requestCost(call.generate)
         : call.embed!.values.reduce((sum, value) => sum + textCost(value) + 1, 0);
       const output = call.generate ? (call.generate.maxOutputTokens ?? Math.min(4096, Math.floor(window / 4))) : 0;
-      if (cost + output > window || cost > 12_288) {
+      tokens = cost + output;
+      if (tokens > window || cost > 12_288) {
         const detail = "The request exceeds the model context budget. Select fewer records or a shorter time range.";
         await record(call, candidate, index, started, "failed", detail);
         return {
@@ -1200,16 +1219,31 @@ export function createCalls(options: CallsOptions): Calls {
       }
     }
     const budget = waitMs[call.priority];
-    let until = await repository.resting(model);
+    const quota = await quotas(connection, model.model);
+    let until = Math.max((await repository.resting(model)) ?? 0, quota.until);
+    async function submit(): Promise<Attempted> {
+      const permit = await quota.acquire(call.priority, started + budget, call.signal, tokens);
+      if ("refused" in permit) {
+        const outcome = call.signal?.aborted ? "cancelled" : "waited";
+        await record(call, candidate, index, started, outcome, permit.refused);
+        return { ok: false, outcome, detail: permit.refused };
+      }
+      try {
+        const outcome = await enqueueAttempt(call, candidate, index, started, budget, quota, permit, until);
+        if (outcome.ok) permit.accepted();
+        return outcome;
+      } finally {
+        permit.release();
+      }
+    }
     // Left alone for longer than this use may wait: it goes on to its next model without asking.
     if (until && until > started && (until - started >= budget || call.transcribe?.file)) {
       const detail = `Not asked: the provider asked to be left alone until ${new Date(until).toISOString()}.`;
       await record(call, candidate, index, started, "rate_limited", detail);
       return { ok: false, outcome: "rate_limited", detail, retryAfterMs: until - started };
     }
-    if (!until || call.transcribe?.file) return enqueueAttempt(call, candidate, index, started, budget);
-    const key = JSON.stringify([connection.id, model.model]);
-    const recovery: Recovery = recoveries.get(key) ?? {};
+    if (!until || call.transcribe?.file) return submit();
+    const recovery: Recovery = recoveries.get(quota) ?? {};
     while (recovery.checking) {
       const deadline = AbortSignal.timeout(Math.max(0, started + budget - now()));
       const signal = call.signal ? AbortSignal.any([call.signal, deadline]) : deadline;
@@ -1232,7 +1266,7 @@ export function createCalls(options: CallsOptions): Calls {
         await record(call, candidate, index, started, outcome, detail);
         return { ok: false, outcome, detail };
       }
-      until = await repository.resting(model);
+      until = Math.max((await repository.resting(model)) ?? 0, quota.until);
       const remaining = (until ?? 0) - now();
       if (remaining > 0) {
         const detail = "Not asked: the provider extended the rate limit.";
@@ -1242,14 +1276,14 @@ export function createCalls(options: CallsOptions): Calls {
     }
     // The repository retains expired deadlines. Only a successful call confirms
     // recovery. If a probe is cancelled or denied, one waiter takes its place.
-    if (!until || until <= (recovery.confirmed ?? 0)) return enqueueAttempt(call, candidate, index, started, budget);
-    const probe = enqueueAttempt(call, candidate, index, started, budget, until);
+    if (!until || until <= (recovery.confirmed ?? 0)) return submit();
+    const probe = submit();
     const finish = (answer?: Attempted) => {
       if (answer?.ok) recovery.confirmed = until;
       delete recovery.checking;
     };
     recovery.checking = probe.then(finish, () => finish());
-    recoveries.set(key, recovery);
+    recoveries.set(quota, recovery);
     return probe;
   }
 
@@ -1259,6 +1293,8 @@ export function createCalls(options: CallsOptions): Calls {
     index: number,
     started: number,
     budget: number,
+    quota: ProviderQuota,
+    permit: QuotaPermit,
     until?: number,
   ): Promise<Attempted> {
     const { connection, model } = candidate;
@@ -1272,7 +1308,7 @@ export function createCalls(options: CallsOptions): Calls {
     waiting.set(id, async (slot) => {
       ran = true;
       // A failed repository read must also release the caller waiting for this slot.
-      const making = make(call, candidate, index, slot);
+      const making = make(call, candidate, index, slot, quota, permit);
       settle(making);
       const outcome = await making;
       // What the task keeps of the call is a count, never the answer: not the text, and not the audio.
@@ -1286,9 +1322,10 @@ export function createCalls(options: CallsOptions): Calls {
               : "usage" in outcome.result
                 ? outcome.result.usage
                 : { seconds: outcome.result.seconds };
-      if (outcome.denied) return { sent: false };
+      // A model quota is not a connection outage. Do not trip the breaker for unrelated models.
+      if (outcome.denied || outcome.outcome === "rate_limited") return { sent: false };
       // The task fails as the call did, so the queue counts a service out of reach, and the person's task says why.
-      throw new WorkspaceError(outcome.outcome === "rate_limited" ? "rate_limited" : "unavailable", outcome.detail);
+      throw new WorkspaceError("unavailable", outcome.detail);
     });
     const timers: NodeJS.Timeout[] = [];
     let settledRace = false;
@@ -1549,6 +1586,7 @@ export function createCalls(options: CallsOptions): Calls {
           outcome.outcome === "rate_limited" &&
           outcome.retryAfterMs !== undefined &&
           outcome.retryAfterMs < waitMs[current.priority] &&
+          !(liveCallUses.has(useId) && index + 1 < list.length) &&
           waited < 2;
         if (!again) {
           if (outcome.retryAfterMs !== undefined) retryAt = Math.min(retryAt ?? Infinity, now() + outcome.retryAfterMs);
@@ -1835,14 +1873,20 @@ export function createCalls(options: CallsOptions): Calls {
     const callerSignal = input.signal ?? new AbortController().signal;
     let last = "";
     let budgetRefusal: WorkspaceError | undefined;
-    for (const [index, candidate] of list.entries()) {
+    const candidates = [...list];
+    for (const [index, candidate] of candidates.entries()) {
       const { connection, model } = candidate;
-      const until = await repository.resting(model);
-      if (until && until > now()) {
-        last = `Not asked: the provider asked to be left alone until ${new Date(until).toISOString()}.`;
-        await record(asCall, candidate, index, started, "rate_limited", last);
-        continue;
-      }
+      // Prefer authorized fallbacks. Only retry an unstarted text utterance once.
+      const retryStart = (until: number) => {
+        if (
+          !microphone &&
+          priority === "interactive" &&
+          index === list.length - 1 &&
+          until < started + waitMs[priority] &&
+          !callerSignal.aborted
+        )
+          candidates.push(candidate);
+      };
       const preset = presetOf(connection.preset);
       const address = connection.address ?? preset?.address;
       if (!preset || !address) {
@@ -1853,12 +1897,21 @@ export function createCalls(options: CallsOptions): Calls {
       callerSignal.throwIfAborted();
       const wait = started + waitMs[priority] - now();
       if (wait <= 0) break;
-      const held = await place(candidate, use, context, callerSignal, wait);
+      const held = await place(
+        candidate,
+        use,
+        context,
+        callerSignal,
+        wait,
+        priority,
+        index + 1 < list.length || !!microphone,
+      );
       if ("refused" in held) {
         last = held.refused;
         await record(asCall, candidate, index, started, "waited", held.refused);
         continue;
       }
+      const { quota } = held;
       const stop = new AbortController();
       const signal = AbortSignal.any([held.signal, callerSignal, stop.signal]);
       const dispatched = now();
@@ -1902,6 +1955,13 @@ export function createCalls(options: CallsOptions): Calls {
         budget = await budgetFor({ context, use, priority }, model, dispatched);
         await budget?.reserveUnmetered();
         signal.throwIfAborted();
+        if (!held.start()) {
+          retryStart(quota.until);
+          held.release();
+          last = "The provider extended the rate limit before dispatch.";
+          await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
+          continue;
+        }
         const stream = microphone
           ? await liveReply(
               endpoint,
@@ -1921,6 +1981,8 @@ export function createCalls(options: CallsOptions): Calls {
               formats: input.formats,
               signal,
             });
+        const busyAtSetup = quota.busy;
+        held.accepted();
         let settled = false;
         let resolveDone!: (value: Pick<SpokenAudio, "characters" | "complete">) => void;
         let rejectDone!: (error: unknown) => void;
@@ -1948,17 +2010,42 @@ export function createCalls(options: CallsOptions): Calls {
         async function* audio(): AsyncIterable<Uint8Array> {
           signal.removeEventListener("abort", abandon);
           let bytes = 0;
+          // Concurrent Bailian streams occasionally stop after two PCM chunks.
+          // Under contention confirm progress (or a clean end) before RTC commits
+          // to playback. A lone stream retains its first-chunk latency.
+          const opening: Uint8Array[] = [];
+          const guardOpening =
+            !microphone && connection.preset === "qwen" && stream.format === "pcm" && priority === "interactive";
+          let buffering = false;
           try {
             signal.throwIfAborted();
             for await (const chunk of stream.audio) {
               signal.throwIfAborted();
               if (!chunk.byteLength) continue;
+              if (!bytes) buffering = guardOpening && (busyAtSetup || quota.busy);
               bytes += chunk.byteLength;
               if (bytes > maxSpeechBytes) {
                 stop.abort();
                 throw new ProviderFailure("failed", `The speech stream exceeded the ${maxSpeechBytes}-byte limit.`);
               }
+              if (buffering && opening.length < 2) {
+                opening.push(chunk);
+                continue;
+              }
+              if (buffering) {
+                buffering = false;
+                for (const part of opening) {
+                  signal.throwIfAborted();
+                  yield part;
+                }
+                opening.length = 0;
+              }
+              signal.throwIfAborted();
               yield chunk;
+            }
+            for (const part of opening) {
+              signal.throwIfAborted();
+              yield part;
             }
             signal.throwIfAborted();
             if (!bytes) throw new ProviderFailure("failed", "The provider answered without audio.");
@@ -1966,6 +2053,14 @@ export function createCalls(options: CallsOptions): Calls {
             resolveDone({ characters: excerpt.text.length, complete: excerpt.complete });
           } catch (error) {
             const failure = failureOf(error, signal);
+            if (failure.kind === "rate_limited") {
+              const until = restUntil(now(), failure.retryAfterMs);
+              quota.hold(until);
+              await close("rate_limited", failure.message);
+              rejectDone(error);
+              await repository.rest(model, until);
+              throw error;
+            }
             const outcome: UsageOutcome =
               failure.kind === "aborted"
                 ? callerSignal.aborted || stop.signal.aborted
@@ -2007,15 +2102,18 @@ export function createCalls(options: CallsOptions): Calls {
           throw error;
         }
         const failure = failureOf(error, signal);
-        held.release(failure.kind === "aborted" ? undefined : failure.message);
         if (failure.kind === "rate_limited") {
           const at = now();
           const untilAt = restUntil(at, failure.retryAfterMs);
+          quota.hold(untilAt);
+          held.release();
           await repository.rest(model, untilAt);
+          retryStart(untilAt);
           last = `${failure.message} It asked to wait ${Math.ceil((untilAt - at) / 1000)} s.`;
           await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
           continue;
         }
+        held.release(failure.kind === "aborted" ? undefined : failure.message);
         last = failure.message;
         await record(
           asCall,
@@ -2111,6 +2209,47 @@ export function createCalls(options: CallsOptions): Calls {
     context: ExecutionContext,
     signal: AbortSignal,
     wait: number,
+    priority: "interactive" | "batch" = "interactive",
+    skipCooling = false,
+  ) {
+    const deadline = now() + wait;
+    const { connection, model } = candidate;
+    const quota = await quotas(connection, model.model);
+    const until = await repository.resting(model);
+    if (until && until > now()) quota.hold(until);
+    const permit = await quota.acquire(priority, deadline, signal, 0, skipCooling);
+    if ("refused" in permit) return permit;
+    let handedOff = false;
+    try {
+      const slot = await connectionSlot(candidate, use, context, signal, Math.max(0, deadline - now()), priority);
+      if ("refused" in slot) return slot;
+      if (signal.aborted || slot.signal.aborted || now() >= deadline) {
+        slot.release();
+        return { refused: "The session stopped before dispatch." };
+      }
+      handedOff = true;
+      return {
+        signal: slot.signal,
+        quota,
+        start: permit.start,
+        accepted: permit.accepted,
+        release(failure?: string) {
+          slot.release(failure);
+          permit.release();
+        },
+      };
+    } finally {
+      if (!handedOff) permit.release();
+    }
+  }
+
+  async function connectionSlot(
+    candidate: Candidate,
+    use: DeclaredUse,
+    context: ExecutionContext,
+    signal: AbortSignal,
+    wait: number,
+    priority: "interactive" | "batch",
   ): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }> {
     const { connection, model } = candidate;
     queue(connection);
@@ -2144,7 +2283,7 @@ export function createCalls(options: CallsOptions): Calls {
           kindOf(connection.id),
           { call: id, use: use.declaration.id, model: model.model },
           context,
-          { priority: "interactive", maxAttempts: 1 },
+          { priority, maxAttempts: 1 },
         );
       } catch (error) {
         return await giveUp(undefined, error instanceof Error ? error.message : String(error));
@@ -2193,7 +2332,7 @@ export function createCalls(options: CallsOptions): Calls {
       input.signal.throwIfAborted();
       const wait = started + streamWaitMs - now();
       if (wait <= 0) break;
-      const held = await place(candidate, use, context, input.signal, wait);
+      const held = await place(candidate, use, context, input.signal, wait, "interactive", index + 1 < list.length);
       if ("refused" in held) {
         last = held.refused;
         await record(asCall, candidate, index, started, "waited", held.refused);
@@ -2217,8 +2356,16 @@ export function createCalls(options: CallsOptions): Calls {
           hints: input.hints,
           setupTimeoutMs,
         };
+        signal.throwIfAborted();
+        if (!held.start()) {
+          held.release();
+          last = "The provider extended the rate limit before dispatch.";
+          await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
+          continue;
+        }
         const partials = engine.streams(candidate.model);
         const stream = partials ? await engine.stream(request) : bufferedSpeech(engine, request);
+        held.accepted();
         return {
           connection: candidate.connection,
           model: candidate.model,
@@ -2254,6 +2401,16 @@ export function createCalls(options: CallsOptions): Calls {
             budget,
           );
           input.signal.throwIfAborted();
+          continue;
+        }
+        const failure = failureOf(error, signal);
+        if (failure.kind === "rate_limited") {
+          const until = restUntil(now(), failure.retryAfterMs);
+          held.quota.hold(until);
+          held.release();
+          await repository.rest(candidate.model, until);
+          last = failure.message;
+          await record(asCall, candidate, index, dispatched, "rate_limited", last, {}, budget, true);
           continue;
         }
         last = error instanceof Error ? error.message : String(error);
@@ -2451,7 +2608,9 @@ export function createCalls(options: CallsOptions): Calls {
     queue,
     speech,
     recording,
-    memberSlot: (candidate, use, context, signal) => place(candidate, use, context, signal, waitMs.interactive),
+    // Personal keys have no deployment connection or shared billing alias.
+    memberSlot: (candidate, use, context, signal) =>
+      connectionSlot(candidate, use, context, signal, waitMs.interactive, "interactive"),
     async proposalIssue(use, ref, context) {
       const candidate = await candidateOf(ref, use.declaration.kind, use.declaration.needs ?? []);
       if (!candidate) return "The proposed model is no longer available.";

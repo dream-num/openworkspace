@@ -53,6 +53,25 @@ All of these share the connection's network policy, cancellation, metering and r
 
 Google Gemini and Alibaba Qwen connections can expose `live-voice` models, initially disabled. Assign one to `meet.agentLive` separately from text-to-speech. Qwen LiveTranslate uses the separate `live-interpretation` capability assigned to `meet.liveInterpretation`. The server uses the same connection proxy, secret, queue, policy and budget checks. The [Live WebSocket protocol](https://ai.google.dev/gemini-api/docs/live-api/get-started-websocket) carries one gated 16 kHz microphone turn and a streamed 24 kHz answer. Each question opens a fresh socket. A disconnect before audio permits one reconnect with a new access check. No provider session or audio is stored for later reuse. See [Meet](../meet/DESIGN.md#optional-live-answers) for fallback.
 
+## Provider quotas
+
+A deployment administrator can pass an optional `limits.quota` to `models.connection.create` or `models.connection.update`. Give connections that use different keys for one billing account the same non-secret `account` alias. Use it consistently on every connection to that account. Without an alias, the server groups identical keys locally. A connection without a key or alias is independent. A different provider preset, endpoint or model has its own quota.
+
+For example, a deployment with two keys and a custom speech quota can set the following limits. Existing clients can still change concurrency or timeout without clearing provider quotas. Pass `quota: {}` to restore defaults.
+
+```json
+{
+  "concurrency": 16,
+  "timeoutMs": 30000,
+  "quota": {
+    "account": "studio-east",
+    "models": [{ "model": "qwen3-tts-flash", "requestsPerSecond": 2, "requestsPerMinute": 120 }]
+  }
+}
+```
+
+A model can also set `concurrency` and `tokensPerMinute`. The latter reserves estimated input plus the maximum output for generation, and estimated input for embeddings. The built-in mainland [Bailian limits](https://help.aliyun.com/zh/model-studio/rate-limit) cover the exact streaming ASR and TTS models listed in [the design](DESIGN.md). Set overrides to match the account's actual allowance. Other providers and custom relays inherit no Bailian defaults. Like connection concurrency, these counters belong to one server process. Divide a shared allowance between servers when running multiple dispatchers.
+
 ## Per-connection network routes
 
 Deployment administrators can select **Proxy settings** when adding or editing a connection in Admin → Apps → AI models → Connections. Save and test each route to compare the time to list models during the current visit. This measures catalog access, not generation or speech latency.

@@ -22,6 +22,7 @@ import type { CallsOptions, DeclaredUse } from "../calls.ts";
 import { entryOf } from "../catalog.ts";
 import { synthesisEngineFor } from "../engines/speak.ts";
 import { memoryModels } from "../memory.ts";
+import { httpFailure } from "../providers/failures.ts";
 import { providerFor } from "../providers/index.ts";
 import type { ModelConnection } from "../repository.ts";
 
@@ -2479,6 +2480,118 @@ test(
     assert.deepEqual(requests, [text, text]);
   },
 );
+
+test("Bailian speech guards a stalled opening only under contention and preserves chunk order (MA3)", async () => {
+  const counts = { lone: 0, busy: 0, stalled: 0, short: 0 };
+  const { service, repository } = await setUp(patient, undefined, {
+    synthesisFor: () => ({
+      async speak() {
+        assert.fail("Unexpected file synthesis");
+      },
+      async speakStream({ text }) {
+        async function* chunks() {
+          const mode = text as keyof typeof counts;
+          for (let i = 1; i <= 4; i++) {
+            if (mode === "stalled" && i === 3) throw new Error("Stream broke after two packets.");
+            if (mode === "short" && i === 3) return;
+            counts[mode]++;
+            yield Uint8Array.of(i, 0);
+          }
+        }
+        return { format: "pcm", sampleRate: 24000, audio: chunks() };
+      },
+    }),
+  });
+  const original = (await repository.connection("c1"))!;
+  await repository.putConnection({ ...original, preset: "qwen", limits: { ...original.limits, concurrency: 8 } });
+  const model = { connection: "c1", model: "qwen3-tts-flash" };
+  await repository.putModel({ ...model, name: "Voice", enabled: true, corrected: false, capabilities: ["speech"] });
+  const use = "copilot.speech";
+  await repository.putUse({
+    workspace: "default",
+    use,
+    model,
+    enabled: true,
+    fallbacks: [],
+    version: 1,
+    changedBy: "ada",
+    changedAt: 1,
+  });
+  const start = (text: keyof typeof counts) => service.speakStream!({ use, text, formats: ["pcm"] }, context);
+  const lone = await start("lone");
+  const reading = lone.audio[Symbol.asyncIterator]();
+  assert.deepEqual((await reading.next()).value, Uint8Array.of(1, 0));
+  assert.equal(counts.lone, 1);
+  const busy = await start("busy");
+  const played: number[] = [];
+  for await (const chunk of busy.audio) {
+    if (!played.length) assert.equal(counts.busy, 3);
+    played.push(chunk[0]);
+  }
+  assert.deepEqual(played, [1, 2, 3, 4]);
+  const short = await start("short");
+  const samples: number[] = [];
+  for await (const chunk of short.audio) samples.push(chunk[0]);
+  assert.deepEqual(samples, [1, 2]);
+  const stalled = await start("stalled");
+  await assert.rejects(stalled.audio[Symbol.asyncIterator]().next(), /two packets/);
+  await assert.rejects(stalled.done, /two packets/);
+  await reading.return?.();
+  assert.equal((await lone.done).complete, false);
+});
+
+test("speech retries a throttled start outside the connection queue and never replays emitted audio (AI-02, MA3)", async () => {
+  const requests: string[] = [];
+  const limited = () => httpFailure(Response.json({}, { status: 429, headers: { "Retry-After": "1" } }));
+  const { service, repository } = await setUp(patient, undefined, {
+    synthesisFor: () => ({
+      async speak() {
+        assert.fail("Unexpected file synthesis");
+      },
+      async speakStream({ text }) {
+        requests.push(text);
+        if (requests.length === 1) throw limited();
+        async function* chunks() {
+          yield Uint8Array.of(1, 0);
+          if (text === "partial") throw limited();
+        }
+        return { format: "pcm", sampleRate: 24000, audio: chunks() };
+      },
+    }),
+  });
+  const model = { connection: "c1", model: "voice" };
+  await repository.putModel({ ...model, name: "Voice", enabled: true, corrected: false, capabilities: ["speech"] });
+  const use = "copilot.speech";
+  await repository.putUse({
+    workspace: "default",
+    use,
+    model,
+    enabled: true,
+    fallbacks: [],
+    version: 1,
+    changedBy: "ada",
+    changedAt: 1,
+  });
+  const start = (text: string) => service.speakStream!({ use, text, formats: ["pcm"] }, context);
+  const speech = start("answer");
+  // The only organization slot must remain available for a different model during Retry-After.
+  const chat = await service.generate(ask(), context);
+  assert.match(chat.text, /Answer from gpt-4.1/);
+  const first = await speech;
+  for await (const chunk of first.audio) assert.deepEqual(chunk, Uint8Array.of(1, 0));
+  await first.done;
+  const partial = await start("partial");
+  const audio = partial.audio[Symbol.asyncIterator]();
+  assert.equal((await audio.next()).done, false);
+  await assert.rejects(audio.next(), /429/);
+  await assert.rejects(partial.done, /429/);
+  assert.deepEqual(requests, ["answer", "answer", "partial"]);
+  assert.deepEqual((await repository.usage("default", { use, limit: 10 })).map((item) => item.outcome).sort(), [
+    "done",
+    "rate_limited",
+    "rate_limited",
+  ]);
+});
 
 test("speakStream fails closed when an external TTS stream exceeds the maximum byte limit (MA3)", async () => {
   const setup = await setUp(patient, undefined, {
