@@ -412,6 +412,41 @@ test("Gmail list IDs download named inline text and unnamed binary parts, omitti
   }
 });
 
+test("scrolling a connected Gmail attachment uses one upstream MIME download", async (t) => {
+  const stand = await launch(t);
+  const { mail, accounts } = setUp(stand);
+  const actor = as("ada"),
+    mailbox = "ada@gmail.test";
+  await accounts.finish(actor, await signIn((await accounts.connect(actor, { provider: "gmail" })).authorizationUrl));
+  const text = "Reading the budget. ".repeat(7200);
+  const raw = [
+    "From: alice@example.test",
+    "To: " + mailbox,
+    "Subject: Long report",
+    'Content-Type: multipart/mixed; boundary="parts"',
+    "",
+    "--parts",
+    "Content-Type: text/plain",
+    "",
+    "See attached.",
+    "--parts",
+    "Content-Type: text/markdown",
+    'Content-Disposition: attachment; filename="report.md"',
+    "",
+    text,
+    "--parts--",
+    "",
+  ].join("\r\n");
+  await control(stand, "deliver", { provider: "gmail", to: mailbox, raw: Buffer.from(raw).toString("base64") });
+  const [message] = (await mail.search(actor, { mailbox })).messages;
+  const attachment = message.attachments![0].blobId;
+  for (const offset of [0, 65530, 131050, 0]) {
+    const part = await mail.attachment(actor, { mailbox, message: message.id, attachment, offset, length: 65536 });
+    assert.equal(Buffer.from(part.content, "base64").toString(), text.slice(offset, offset + 65536));
+  }
+  assert.equal(((await (await fetch(stand.http + "/control/stats")).json()) as { gmailRaw: number }).gmailRaw, 1);
+});
+
 test("IMAP keeps drafts and their files in the provider and counts its folders", async (t) => {
   const stand = await launch(t);
   const { mail, accounts } = setUp(stand);

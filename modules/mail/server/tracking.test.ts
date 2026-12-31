@@ -467,6 +467,16 @@ test("MAT-04, MAT-09: a message as an .eml or an Outlook .msg, attached whole an
     part: preview.attachments[0].part,
   });
   assert.equal(Buffer.from(inner.content, "base64").toString(), "step one");
+  const slice = await mail.attachment(grace, {
+    mailbox: BOB,
+    message: message.id,
+    attachment: eml.blobId,
+    part: preview.attachments[0].part,
+    offset: 5,
+    length: 65536,
+  });
+  assert.equal(slice.size, 8);
+  assert.equal(Buffer.from(slice.content, "base64").toString(), "one");
   // The .msg goes on as it is, and is opened in place as the .eml is: its people, date, text, cleaned HTML with its
   // inline picture in place and its remote picture held back, and its own file.
   const passed = await mail.attachment(grace, { mailbox: BOB, message: message.id, attachment: outlook.blobId });

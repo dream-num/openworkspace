@@ -301,6 +301,15 @@ test("a person reads a conversation, replies to all and forwards with its files,
   });
   assert.equal(Buffer.from(file.content, "base64").toString(), "step one");
   assert.equal(file.name, "plan.txt");
+  const target = { mailbox: BOB, message: message.id, attachment: message.attachments[0].blobId };
+  const part = await mail.attachment(hedy, { ...target, offset: 2, length: 3 });
+  assert.equal(part.size, 8);
+  assert.equal(part.offset, 2);
+  assert.equal(Buffer.from(part.content, "base64").toString(), "ep ");
+  await assert.rejects(mail.attachment(hedy, { ...target, attachment: "other", offset: 0, length: 2 }), {
+    code: "not_found",
+  });
+  await assert.rejects(mail.attachment(hedy, { ...target, offset: 0, length: 65538 }), { code: "invalid_input" });
   await assert.rejects(mail.attachment(hedy, { mailbox: BOB, message: message.id, attachment: "Bnothere" }), {
     code: "not_found",
   });

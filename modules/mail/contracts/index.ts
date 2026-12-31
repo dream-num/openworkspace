@@ -2,6 +2,7 @@ import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure
 import type { Availability } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { SendingRole } from "@open-workspace/core/file-sending";
+import type { AttachmentRange } from "@open-workspace/core/files";
 import type { GroupModerationPolicy, GroupRole } from "@open-workspace/core/groups";
 import { mailDeliverabilityEvents } from "./deliverability.ts";
 import { mailImportJobEvents } from "./import-jobs.ts";
@@ -877,6 +878,14 @@ export interface MailProvider {
   star?(workspace: string, mailbox: MailboxAccess, message: string, change: MailStarChange): Promise<void>;
   /** The bytes of a file of a message. */
   download(workspace: string, mailbox: MailboxAccess, attachment: MailAttachment): Promise<Uint8Array>;
+  /** Validate membership against the message metadata without decoding its MIME body. */
+  attachmentRange?(
+    workspace: string,
+    access: MailboxAccess,
+    message: string,
+    blobId: string,
+    range: AttachmentRange,
+  ): Promise<{ file: MailAttachment; bytes: Uint8Array }>;
   /** Shared mailboxes at the provider (MAIL-024): made, a member added or taken away, and given up. */
   createShared(workspace: string, address: string, name: string): Promise<void>;
   setSharedMember(workspace: string, shared: string, member: string, belongs: boolean): Promise<void>;
