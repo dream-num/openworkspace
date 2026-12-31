@@ -49,6 +49,8 @@ At 1770×1033 CSS pixels. Nothing was saved or imported.
 
 ## Open Workspace personal address book
 
+In the Google pack in Chrome, the plus in Create contact and the navigation icons shared a center line 26 px from the start of the sidebar at 1440 × 900 and 22 px from the start of the drawer at 390 × 900. The two parts of the button kept their widths.
+
 Desktop rows are 56px with 36px avatars. The creation control is 56px tall with 16px corners. The list has a selection toolbar, keyboard-accessible row actions, configurable density and column order. At widths up to 760px the navigation moves into a drawer. The list shows names and addresses with 48px selection targets. The primary create action remains in the list header.
 
 The desktop detail uses a 162px avatar, a 520px information card, linked addresses and telephone numbers, and communication actions. Chat and video require a reachable workspace member and the corresponding installed service. Compact avatars are 96px. The editor occupies the content area on desktop and the viewport on phones. Save stays in its top bar, disabled until a change is made. Closing a dirty editor offers to keep editing. The full display name and optional pronunciation remain available for international names. The country selector inserts the chosen calling code without inferring a country from a person's language.
