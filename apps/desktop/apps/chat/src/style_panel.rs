@@ -115,6 +115,7 @@ impl StylePanel {
             .pb(px(if chosen { 9. } else { 10. }))
             .rounded(px(12.))
             .role(Role::RadioButton)
+            .when(open, |card| card.pressed(paint.focus_ring))
             .aria_label(cx.text(name))
             .aria_selected(chosen)
             .map(|card| match chosen {
@@ -123,8 +124,7 @@ impl StylePanel {
             })
             .when(!chosen && !open, |card| card.opacity(0.6))
             .when(open, |card| {
-                card.pressed(paint.focus_ring)
-                    .hover(|card| card.bg(paint.state_hover))
+                card.hover(|card| card.bg(paint.state_hover))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         if preset == Preset::Custom {
                             this.customizing = Some((active, personal));
