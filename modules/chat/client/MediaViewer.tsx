@@ -183,22 +183,35 @@ export function ImageLightbox({
 
   const gallery = navigation && navigation.count > 1 ? navigation : undefined;
 
-  const zoomIn = useCallback((step = ZOOM_STEP) => {
-    setScale((current) => clampZoom(current + step));
-  }, []);
+  const panTo = useCallback(
+    (x: number, y: number) => {
+      // Keep the original fitted area covered even during a long inertial scroll.
+      const extra = Math.max(0, scaleRef.current - 1) / 2;
+      const limit = (value: number, size: number) => Math.max(-size * extra, Math.min(size * extra, value));
+      offsetRef.current = { x: limit(x, loaded?.clientWidth ?? 0), y: limit(y, loaded?.clientHeight ?? 0) };
+      setOffset(offsetRef.current);
+    },
+    [loaded],
+  );
 
-  const zoomOut = useCallback((step = ZOOM_STEP) => {
-    setScale((current) => {
-      const next = clampZoom(current - step);
-      if (next <= 1) setOffset({ x: 0, y: 0 });
-      return next;
-    });
-  }, []);
+  const zoomTo = useCallback(
+    (value: number, anchor?: { clientX: number; clientY: number }) => {
+      const next = clampZoom(value);
+      const ratio = next / scaleRef.current;
+      const bounds = stageRef.current?.getBoundingClientRect();
+      const x = anchor && bounds ? anchor.clientX - bounds.left - bounds.width / 2 : 0;
+      const y = anchor && bounds ? anchor.clientY - bounds.top - bounds.height / 2 : 0;
+      // Keep the point under the fingers still. Consecutive events can arrive before React paints.
+      scaleRef.current = next;
+      setScale(next);
+      panTo(x + (offsetRef.current.x - x) * ratio, y + (offsetRef.current.y - y) * ratio);
+    },
+    [panTo],
+  );
 
-  const resetView = useCallback(() => {
-    setScale(1);
-    setOffset({ x: 0, y: 0 });
-  }, []);
+  const zoomIn = useCallback(() => zoomTo(scaleRef.current + ZOOM_STEP), [zoomTo]);
+  const zoomOut = useCallback(() => zoomTo(scaleRef.current - ZOOM_STEP), [zoomTo]);
+  const resetView = useCallback(() => zoomTo(1), [zoomTo]);
 
   // Capture focus on open without scrolling the underlying timeline, and restore focus to the trigger on close.
   useEffect(() => {
@@ -243,10 +256,10 @@ export function ImageLightbox({
       ) {
         event.preventDefault();
         const delta = 40;
-        setOffset((current) => ({
-          x: current.x + (event.key === "ArrowLeft" ? delta : event.key === "ArrowRight" ? -delta : 0),
-          y: current.y + (event.key === "ArrowUp" ? delta : event.key === "ArrowDown" ? -delta : 0),
-        }));
+        panTo(
+          offsetRef.current.x + (event.key === "ArrowLeft" ? delta : event.key === "ArrowRight" ? -delta : 0),
+          offsetRef.current.y + (event.key === "ArrowUp" ? delta : event.key === "ArrowDown" ? -delta : 0),
+        );
         return;
       }
       if (
@@ -281,20 +294,47 @@ export function ImageLightbox({
     }
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose, zoomIn, zoomOut, resetView, gallery]);
+  }, [onClose, zoomIn, zoomOut, resetView, gallery, panTo]);
 
-  // Non-passive wheel zoom so page/timeline scrolling behind the dialog never moves.
+  // Browsers expose trackpad scrolling and some mouse wheels as identical pixel deltas.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    let gestureStart: number | undefined;
     function onWheel(event: WheelEvent) {
       event.preventDefault();
-      if (event.deltaY < 0) zoomIn(0.25);
-      else if (event.deltaY > 0) zoomOut(0.25);
+      if (gestureStart !== undefined) return;
+      const pixels = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL;
+      if (!pixels && event.deltaY) {
+        zoomTo(scaleRef.current - Math.sign(event.deltaY) * 0.25, event);
+      } else if (event.ctrlKey || event.metaKey) {
+        // Chromium and Firefox deliver pinch as Ctrl+wheel.
+        zoomTo(scaleRef.current * Math.exp(-event.deltaY / 100), event);
+      } else if (scaleRef.current > 1) {
+        panTo(offsetRef.current.x - event.deltaX, offsetRef.current.y - event.deltaY);
+      }
+    }
+    // Safari sends a cumulative scale, relative to the start of this gesture.
+    function onGesture(event: Event) {
+      event.preventDefault();
+      if (event.type === "gestureend") {
+        gestureStart = undefined;
+      } else if (event.type === "gesturestart") {
+        gestureStart = scaleRef.current;
+      } else if (gestureStart !== undefined && pointers.current.size < 2) {
+        const gesture = event as MouseEvent & { scale: number };
+        const positioned = Number.isFinite(gesture.clientX) && Number.isFinite(gesture.clientY);
+        zoomTo(gestureStart * gesture.scale, positioned ? gesture : undefined);
+      }
     }
     stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [zoomIn, zoomOut]);
+    const gestures = ["gesturestart", "gesturechange", "gestureend"];
+    for (const type of gestures) stage.addEventListener(type, onGesture, { passive: false });
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      for (const type of gestures) stage.removeEventListener(type, onGesture);
+    };
+  }, [zoomTo, panTo]);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -332,9 +372,10 @@ export function ImageLightbox({
     if (pointers.current.size === 2 && pinchState.current) {
       const [first, second] = [...pointers.current.values()];
       const distance = Math.hypot(first.x - second.x, first.y - second.y);
-      const next = clampZoom(pinchState.current.startScale * (distance / pinchState.current.startDistance));
-      setScale(next);
-      if (next <= 1) setOffset({ x: 0, y: 0 });
+      zoomTo(pinchState.current.startScale * (distance / pinchState.current.startDistance), {
+        clientX: (first.x + second.x) / 2,
+        clientY: (first.y + second.y) / 2,
+      });
       return;
     }
     const active = dragState.current;
@@ -344,7 +385,7 @@ export function ImageLightbox({
     if (Math.hypot(dx, dy) > 4) active.moved = true;
     if (scaleRef.current > 1) {
       setDragging(true);
-      setOffset({ x: active.originX + dx, y: active.originY + dy });
+      panTo(active.originX + dx, active.originY + dy);
     }
   }
 
@@ -494,7 +535,7 @@ export function ImageLightbox({
             style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})` }}
             onDoubleClick={() => {
               if (scale !== 1 || offset.x !== 0 || offset.y !== 0) resetView();
-              else setScale(2);
+              else zoomTo(2);
             }}
             onError={() => setFailed(true)}
           />

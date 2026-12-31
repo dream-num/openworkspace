@@ -113,6 +113,8 @@ struct Viewer {
     lines: Option<Loaded<Lines>>,
     zoom: f32,
     stage: Size<Pixels>,
+    /// Displayed dimensions at 100%, before the first zoom.
+    fitted: Size<Pixels>,
     scroll: ScrollHandle,
     /// Where the picture was taken hold of, to move it.
     held: Option<Point<Pixels>>,
@@ -137,6 +139,7 @@ impl Viewer {
                 width: whole.width * 0.86 - px(48.),
                 height: whole.height * 0.68,
             },
+            fitted: Size::default(),
             scroll: ScrollHandle::new(),
             held: None,
             focus: cx.focus_handle(),
@@ -210,13 +213,27 @@ impl Viewer {
         );
     }
     fn zoom(&mut self, to: f32, cx: &mut Context<Self>) {
+        self.zoom_at(to, self.scroll.bounds().center(), cx);
+    }
+
+    fn zoom_at(&mut self, to: f32, position: Point<Pixels>, cx: &mut Context<Self>) {
         let to = to.clamp(LEAST, MOST);
-        // What is in the middle stays there.
-        let middle = point(self.stage.width * 0.5, self.stage.height * 0.5);
-        let from = self.scroll.offset() - middle;
-        let ratio = to / self.zoom;
-        self.scroll
-            .set_offset(point(from.x * ratio, from.y * ratio) + middle);
+        if to == self.zoom {
+            return;
+        }
+        // Keep the point under the pointer fixed, including when only one axis overflows.
+        let anchor = position - self.scroll.bounds().center();
+        let offset = self.scroll.offset();
+        let adjust = |at: Pixels, from: Pixels, fitted: Pixels, stage: Pixels| {
+            let overflow = |zoom: f32| (fitted * zoom - stage).max(px(0.));
+            let distance = from + overflow(self.zoom) * 0.5 - at;
+            let next = at + distance * (to / self.zoom) - overflow(to) * 0.5;
+            next.clamp(-overflow(to), px(0.))
+        };
+        self.scroll.set_offset(point(
+            adjust(anchor.x, offset.x, self.fitted.width, self.stage.width),
+            adjust(anchor.y, offset.y, self.fitted.height, self.stage.height),
+        ));
         self.zoom = to;
         cx.notify();
     }
@@ -419,7 +436,7 @@ impl Viewer {
             .child(there.named("picture-in-drive"))
             .into_any_element()
     }
-    fn picture(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn picture(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let image = match self.image(window, cx) {
             Some(Some(image)) => image,
             Some(None) => {
@@ -436,33 +453,43 @@ impl Viewer {
         let fits = (stage.width / px(wide))
             .min(stage.height / px(high))
             .min(1.);
-        let size = |own: f32| px(own * fits * self.zoom);
-        let shown = shown.w(size(wide)).h(size(high)).flex_none();
+        self.fitted = Size {
+            width: px(wide * fits),
+            height: px(high * fits),
+        };
+        let width = self.fitted.width * self.zoom;
+        let height = self.fitted.height * self.zoom;
+        let shown = shown.w(width).h(height).flex_none();
         let place = div()
             .flex()
             .flex_none()
             .items_center()
             .justify_center()
-            .w(size(wide).max(stage.width))
-            .h(size(high).max(stage.height));
+            .w(width.max(stage.width))
+            .h(height.max(stage.height))
+            // Handle both axes before the surrounding scroller can choose just one of them.
+            .on_scroll(cx.listener(|this, event: &gpui::ScrollEvent, window, cx| {
+                cx.stop_propagation();
+                let by = event.delta.pixel_delta(window.line_height());
+                let modified = event.modifiers.control || event.modifiers.secondary(cx);
+                if event.modifiers.shift || by.y == px(0.) || (event.delta.precise() && !modified) {
+                    this.move_to(this.scroll.offset() + by, cx);
+                } else {
+                    let step = (f32::from(by.y) / 200.).clamp(-STEP / 2., STEP / 2.);
+                    this.zoom_at(this.zoom + step, event.position, cx);
+                }
+            }))
+            .on_pinch(cx.listener(|this, event: &gpui::PinchEvent, _, cx| {
+                cx.stop_propagation();
+                this.zoom_at(this.zoom * (1. + event.delta), event.position, cx);
+            }))
+            .relative()
+            .named(format!("picture-offset {:?}", self.scroll.offset()));
         div()
             .id("picture-stage")
             .size_full()
             .overflow_scroll()
             .track_scroll(&self.scroll)
-            // The wheel makes a picture larger, as on the page. With Shift it moves it.
-            .on_scroll(cx.listener(|this, event: &gpui::ScrollEvent, window, cx| {
-                let by = event.delta.pixel_delta(window.line_height()).y;
-                if event.modifiers.shift || by == px(0.) {
-                    return;
-                }
-                cx.stop_propagation();
-                let step = (f32::from(by) / 200.).clamp(-STEP / 2., STEP / 2.);
-                this.zoom(this.zoom + step, cx);
-            }))
-            .on_pinch(cx.listener(|this, event: &gpui::PinchEvent, _, cx| {
-                this.zoom(this.zoom * (1. + event.delta), cx);
-            }))
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(|this, event: &gpui::MouseDownEvent, _, _| {

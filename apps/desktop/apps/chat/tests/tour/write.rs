@@ -8,6 +8,7 @@ tours!(write);
 
 mod gallery {
     use super::*;
+    use gpui::{PinchEvent, PlatformInput};
 
     tours!(gallery);
 
@@ -39,6 +40,28 @@ mod gallery {
         tour.wait("picture van.png");
         tour.click("picture plan.svg");
         tour.wait("picture 1 / 2");
+        tour.wait("copy-picture");
+        let position = tour.wait("picture-viewer").center();
+        tour.scroll("picture-viewer", 40.);
+        assert!(tour.sees("zoom 100%"));
+        tour.update(|window, cx| {
+            let pinch = PinchEvent {
+                position,
+                delta: 3.,
+                ..Default::default()
+            };
+            window.dispatch_event(PlatformInput::Pinch(pinch), cx);
+        });
+        tour.wait("zoom 400%");
+        // Tour bounds are clipped to the viewport, so follow the scrolled content inside it.
+        let before = tour.first("picture-offset ").unwrap();
+        tour.scroll("picture-viewer", 30.);
+        let down = tour.first("picture-offset ").unwrap();
+        assert_ne!(before, down);
+        tour.scroll_across("picture-viewer", 20.);
+        assert_ne!(down, tour.first("picture-offset ").unwrap());
+        assert!(tour.sees("zoom 400%"));
+        tour.click("zoom-reset");
         tour.click("zoom-in");
         tour.wait("zoom 150%");
         tour.keys("right");

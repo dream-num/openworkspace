@@ -981,6 +981,29 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(fullImg).toBeVisible();
       await expect(lightbox.getByTestId("lightbox-zoom-level")).toHaveText("100%");
 
+      // Pixel scrolling pans in both axes. A trackpad pinch arrives as Ctrl+wheel in Chromium.
+      const zoom = lightbox.getByTestId("lightbox-zoom-level");
+      await fullImg.hover();
+      await grace.mouse.wheel(0, 40);
+      await expect(zoom).toHaveText("100%");
+      const fitted = (await fullImg.boundingBox())!;
+      await fullImg.dispatchEvent("wheel", {
+        ctrlKey: true,
+        deltaY: -100 * Math.log(2),
+        clientX: Math.round(fitted.x + fitted.width / 2 + 40),
+        clientY: Math.round(fitted.y + fitted.height / 2),
+      });
+      await expect(zoom).toHaveText("200%");
+      await expect(fullImg).toHaveAttribute("data-pan-x", "-40");
+      await grace.mouse.wheel(32, -28);
+      await expect(fullImg).toHaveAttribute("data-pan-x", "-72");
+      await expect(fullImg).toHaveAttribute("data-pan-y", "28");
+      await expect(zoom).toHaveText("200%");
+      await grace.mouse.wheel(0, -10000);
+      await expect(fullImg).toHaveAttribute("data-pan-y", String(Math.round(fitted.height / 2)));
+      await grace.keyboard.press("0");
+      await expect(fullImg).toHaveAttribute("data-pan-y", "0");
+
       // Zoom in via button (+) and keyboard (+).
       await lightbox.getByRole("button", { name: "Zoom in" }).click();
       await expect(lightbox.getByTestId("lightbox-zoom-level")).toHaveText("150%");
