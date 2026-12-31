@@ -8,6 +8,7 @@ import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { markdownUpload } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { attachmentRange } from "@open-workspace/core/files";
 import type { AttachmentRange } from "@open-workspace/core/files";
@@ -2479,6 +2480,13 @@ export function createMail(deps: {
     }
     return cards;
   }
+  const deferredText = (file: MailAttachment) =>
+    file.size > 65536 &&
+    (markdownUpload(file.name, file.type) ||
+      /\.(mdx?|markdown|txt)$/i.test(file.name) ||
+      /^text\/plain\b/i.test(file.type));
+  const nativeFileKey = (message: string, file: MailAttachment) => `${message}:${file.blobId}`;
+
   // IMAP UIDs are local to a folder. Scope externally inspected attachments to the provider and mailbox.
   const externalFileKey = (mailbox: Mailbox, message: string, file: MailAttachment) =>
     createHash("sha256")
@@ -2522,8 +2530,21 @@ export function createMail(deps: {
           return summary?.containsAiGenerated ? { ...file, aiDisclosure: summary } : file;
         });
       } else if (deps.aiDisclosure && rest.attachments.length) {
+        // Opening a conversation must not silently download a large text attachment for inspection.
+        // Reuse existing disclosures, then inspect the complete bytes on an explicit download.
+        const deferred = rest.attachments.filter(deferredText).map((file) => nativeFileKey(message.id, file));
+        const known = deferred.length
+          ? await deps.aiDisclosure
+              .summariesFor(context.workspace, "mail.attachment", deferred)
+              .catch(() => new Map<string, FileAiDisclosureSummary>())
+          : undefined;
         const inspected: MailAttachment[] = [];
         for (const [index, file] of rest.attachments.entries()) {
+          if (deferredText(file)) {
+            const summary = known?.get(nativeFileKey(message.id, file));
+            inspected.push(summary?.containsAiGenerated ? { ...file, aiDisclosure: summary } : file);
+            continue;
+          }
           if (index >= 10 || file.size > 10 * 1024 * 1024) {
             inspected.push(file);
             continue;
@@ -2539,7 +2560,7 @@ export function createMail(deps: {
             .inspectAndRecord({
               workspace: context.workspace,
               resourceType: "mail.attachment",
-              resourceId: `${message.id}:${file.blobId}`,
+              resourceId: nativeFileKey(message.id, file),
               bytes,
               mediaType: file.type,
               filename: file.name,
@@ -2683,12 +2704,13 @@ export function createMail(deps: {
     found: MailAttachment,
   ) {
     const bytes = await providerFor(mailbox.provider).download(context.workspace, access, found);
-    if (deps.aiDisclosure && !isSelfHostedProvider(mailbox.provider) && bytes.byteLength <= 10 * 1024 * 1024) {
+    const native = isSelfHostedProvider(mailbox.provider);
+    if (deps.aiDisclosure && (!native || deferredText(found)) && bytes.byteLength <= 10 * 1024 * 1024) {
       const result = await deps.aiDisclosure
         .inspectAndRecord({
           workspace: context.workspace,
           resourceType: "mail.attachment",
-          resourceId: externalFileKey(mailbox, message, found),
+          resourceId: native ? nativeFileKey(message, found) : externalFileKey(mailbox, message, found),
           bytes,
           mediaType: found.type,
           filename: found.name,

@@ -54,7 +54,7 @@ const as = (id: string, role: "owner" | "admin" | "member" = "member"): Executio
 function setUp(
   url: string,
   options: { timeoutMs?: number; fetch?: typeof fetch } = {},
-  authorization: Pick<Parameters<typeof createMail>[0], "memberships" | "serviceAccounts"> = {},
+  authorization: Pick<Parameters<typeof createMail>[0], "memberships" | "serviceAccounts" | "aiDisclosure"> = {},
 ) {
   const values: Record<string, ConfigValue> = { "mail.native.mode": "test", "mail.native.url": url };
   const settings = mailSettingsOf({
@@ -384,6 +384,57 @@ test("a person reads a conversation, replies to all and forwards with its files,
     }),
     { code: "invalid_input" },
   );
+});
+
+test("opening a native thread leaves large text in storage until a checked range or download", async (t) => {
+  const url = await launch(t);
+  const ranges: (string | null)[] = [];
+  const inspected: number[] = [];
+  const { mail } = setUp(
+    url,
+    {
+      fetch: async (input, init) => {
+        if (String(input).includes("/blobs/")) ranges.push((init?.headers as Record<string, string>)?.range ?? null);
+        return fetch(input, init);
+      },
+    },
+    {
+      aiDisclosure: {
+        async summariesFor() {
+          return new Map();
+        },
+        async inspectAndRecord({ bytes }: { bytes: Uint8Array }) {
+          inspected.push(bytes.byteLength);
+          return { containsAiGenerated: false };
+        },
+        async effectivePolicy() {
+          return { enabled: false };
+        },
+      } as unknown as Parameters<typeof createMail>[0]["aiDisclosure"],
+    },
+  );
+  const actor = as("hedy", "owner");
+  const data = Buffer.from("Budget notes. ".repeat(15000));
+  await mail.send(actor, {
+    mailbox: ALICE,
+    to: [BOB],
+    subject: "Review",
+    text: "Report",
+    attachments: [{ name: "notes.md", type: "text/markdown", content: data.toString("base64") }],
+  });
+  const [received] = (await mail.search(actor, { mailbox: BOB })).messages;
+  const [message] = (await mail.thread(actor, { mailbox: BOB, message: received.id })).messages;
+  assert.deepEqual(ranges, []);
+  const target = { mailbox: BOB, message: message.id, attachment: message.attachments[0].blobId };
+  for (const offset of [0, 65536]) {
+    const part = await mail.attachment(actor, { ...target, offset, length: 65536 });
+    assert.equal(part.content, data.subarray(offset, offset + 65536).toString("base64"));
+  }
+  assert.deepEqual(ranges, ["bytes=0-65535", "bytes=65536-131071"]);
+  assert.deepEqual(inspected, []);
+  const download = await mail.attachment(actor, target);
+  assert.equal(download.content, data.toString("base64"));
+  assert.deepEqual(inspected, [data.length]);
 });
 
 test("a send that times out is looked for before it is tried again, and never delivered twice (MAIL-021)", async (t) => {
