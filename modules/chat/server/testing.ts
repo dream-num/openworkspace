@@ -747,6 +747,31 @@ export function chatRepositoryContract(name: string, make: () => ChatRepository 
     assert.deepEqual(await store.workspaces(), ["default", "other"]);
   });
 
+  test(`${name}: Admin filters private conversations and searches before paging groups and spaces`, async () => {
+    const store = await make();
+    for (const kind of ["direct", "self", "ephemeral"] as const) {
+      const id = `a-${kind}`;
+      await store.putConversation(conversation(id, { kind }));
+      assert.deepEqual(await store.adminConversations("default", { conversation: id, limit: 1 }), []);
+    }
+    await store.putConversation(conversation("b", { deletedAt: 1 }));
+    await store.putConversation(conversation("c", { workspace: "other" }));
+    await store.putConversation(conversation("group_1", { kind: "group", name: "" }));
+    await store.putConversation(conversation("s1", { name: "Budget 100%" }));
+    await store.putConversation(conversation("s2", { name: "Budget 1000" }));
+    await store.putConversation(conversation("s3", { name: "预算" }));
+    const page = async (query?: string, after?: string) =>
+      (await store.adminConversations("default", { query, after, limit: 2 })).map((row) => row.id);
+    assert.deepEqual(await page(), ["group_1", "s1"]);
+    assert.deepEqual(await page(undefined, "s1"), ["s2", "s3"]);
+    assert.deepEqual(await page("budget"), ["s1", "s2"]);
+    assert.deepEqual(await page("budget", "s1"), ["s2"]);
+    assert.deepEqual(await page("%"), ["s1"]);
+    assert.deepEqual(await page("_1"), ["group_1"]);
+    assert.deepEqual(await page("预算"), ["s3"]);
+    assert.deepEqual(await store.adminConversations("default", { conversation: "b", limit: 1 }), []);
+  });
+
   test(`${name}: a retried provider send returns its original event without advancing the stream`, async () => {
     const store = await make();
     const entry = {
