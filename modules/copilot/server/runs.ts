@@ -321,6 +321,8 @@ import {
 import { serverSkillsForRun } from "./skills.ts";
 import type { Skills } from "./skills.ts";
 import { selectedSlide } from "./slide-selection.ts";
+import { draftAnswer } from "./spoken-draft.ts";
+import type { DraftInput, SpokenDraft } from "./spoken-draft.ts";
 import { carriesTime, clarify, frameOf, readTimes, waitingFor } from "./time.ts";
 import {
   CONVERSATION_TOOLS,
@@ -664,6 +666,7 @@ export interface BackgroundTask {
   systemExtra?: string;
   /** A plain spoken question. The full prompt still applies if the run has tools, policy or place memory. */
   spokenQuestion?: {
+    draft?: SpokenDraft;
     language?: string;
     agent: { id: string; name: string };
     onDelta?(run: string, text: string): void;
@@ -1184,6 +1187,7 @@ function forgetTaskReads(record: StoredRun) {
 }
 
 export function createRuns(options: RunsOptions): CopilotRuns & {
+  prepareSpoken(input: DraftInput, context: ExecutionContext, series?: string): Promise<SpokenDraft | undefined>;
   measures(): Record<string, number>;
   sendAdminReview(run: string, ref: string, context: ExecutionContext): Promise<{ id: string }>;
   start(
@@ -7294,6 +7298,25 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       return ended;
     },
 
+    async prepareSpoken(input: DraftInput, context: ExecutionContext, series?: string) {
+      const chosen = options.backgroundProvider ?? provider;
+      if (
+        chosen.id !== "pi" ||
+        input.turn.place.workspace !== context.workspace ||
+        input.turn.place.source ||
+        (options.audienceAnswers?.() && options.audiences?.())
+      )
+        return;
+      await requireEnabled(context.workspace);
+      const [profile, halted, memory] = await Promise.all([
+        profiles.inEffect(context),
+        options.work?.halted(context.workspace, context.actor.id, now(), true),
+        series && options.placeMemory?.recall(context.workspace, "meeting_series", series),
+      ]);
+      const preferences = profile.items.instructions;
+      if (halted || memory?.length || profile.policy || (preferences.value && preferences.source !== "person")) return;
+      if (!input.signal.aborted && (await input.allowed())) return draftAnswer(chosen, input, context);
+    },
     async background(input: BackgroundTask, context: ExecutionContext, signal: AbortSignal) {
       await requireEnabled(context.workspace);
       const self = await options.agents?.acting(context);
@@ -7531,26 +7554,42 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (live.stopping || signal.aborted) {
           await finish(live, { answer: "", state: "cancelled" });
         } else {
-          live.agent = chosen.start(
-            {
-              system,
-              initialTools,
-              ...(shared && initialTools && { toolSlots: initialTools.length + 1 }),
-              contextSources: pages,
-              history: [],
-              prompt: question?.prompt ?? (shared ? sharedPrompt(shared.turn) : input.prompt),
-              use: runUse,
-              maxTurns,
-              context,
-            },
-            tools,
-            hooks(live, question ? input.spokenQuestion?.onDelta : undefined),
-          );
-          let result = await live.agent.done.catch((error: unknown) => ({
-            answer: "",
-            state: "failed" as const,
-            error: error instanceof Error ? error.message : String(error),
-          }));
+          const callbacks = hooks(live, question ? input.spokenQuestion?.onDelta : undefined);
+          // Only this run owns disclosure and publication. Fall back to the usual
+          // provider for a changed audience, prompt, question or failed preview.
+          const draft =
+            question && shared && runUse === "copilot.callHost"
+              ? await input.spokenQuestion?.draft?.take(shared.turn, system, signal).catch(() => undefined)
+              : undefined;
+          let result: Awaited<AgentRun["done"]>;
+          if (live.stopping || signal.aborted) {
+            result = { answer: "", state: "cancelled" };
+          } else if (draft) {
+            callbacks.modelCall?.();
+            callbacks.event({ type: "text.delta", message: record.id, delta: draft });
+            result = { answer: draft, state: "done" };
+          } else {
+            live.agent = chosen.start(
+              {
+                system,
+                initialTools,
+                ...(shared && initialTools && { toolSlots: initialTools.length + 1 }),
+                contextSources: pages,
+                history: [],
+                prompt: question?.prompt ?? (shared ? sharedPrompt(shared.turn) : input.prompt),
+                use: runUse,
+                maxTurns,
+                context,
+              },
+              tools,
+              callbacks,
+            );
+            result = await live.agent.done.catch((error: unknown) => ({
+              answer: "",
+              state: "failed" as const,
+              error: error instanceof Error ? error.message : String(error),
+            }));
+          }
           // Immediately before the answer is handed on: who is present is read again and every source it was given
           // asked about again. Where one of them is no longer everyone's, the answer is emptied before it is kept.
           if (live.shared && !(await stillForEveryone(live))) {

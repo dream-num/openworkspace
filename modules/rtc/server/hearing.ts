@@ -8,6 +8,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
 import type { MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { VOICE_LIMITS } from "@open-workspace/core/voice";
 import { heardHostName } from "@open-workspace/core/wake-name";
 import type { CallHearing, CallHearingSession, Heard } from "@open-workspace/server-core/call-agents";
 import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
@@ -156,7 +157,10 @@ export function createHearing({
       (each) => each.admission === "admitted" && each.leftAt === undefined,
     );
     const agents = here.filter((each) => each.kind === "agent").map((each) => each.name.split(" \u00b7 ", 1)[0]);
-    const called = agents.length ? [...agents, heardHostName] : [];
+    // A short name alone can be lost when the greeting and name sound like a
+    // single word in the room's language. Hint the phrase without relaxing wake matching.
+    const greetings = agents.map((name) => `Hey ${name}`).filter((text) => text.length <= VOICE_LIMITS.hintLength);
+    const called = agents.length ? [...agents, ...greetings, heardHostName] : [];
     return [...new Set([...called, ...here.filter((each) => each.kind !== "agent").map((each) => each.name)])];
   }
 

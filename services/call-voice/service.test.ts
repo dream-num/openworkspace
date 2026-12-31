@@ -983,6 +983,60 @@ test("voice output paces Opus RTP packets to the media entry and stops at once o
   stream.end();
 });
 
+test("the outgoing clock includes pauses within and between replies without sending a catch-up burst (MA3)", async (context) => {
+  const { createSocket } = await import("node:dgram");
+  const { readRtp } = await import("./rtp.ts");
+  const clock = { at: Date.now() };
+  const { workspace, open } = await running(context, { clock });
+  await open("s1");
+  const receiver = createSocket("udp4");
+  const packets: number[] = [];
+  receiver.on("message", (bytes) => {
+    const packet = readRtp(bytes);
+    if (packet) packets.push(packet.timestamp);
+  });
+  await new Promise<void>((resolve) => receiver.bind(0, "127.0.0.1", resolve));
+  context.after(() => receiver.close());
+  await workspace.call("voice.open", { operationId: randomUUID(), sessionId: "s1" });
+  await workspace.call("voice.start", { sessionId: "s1", target: { ip: "127.0.0.1", port: receiver.address().port } });
+  const stream = await workspace.stream("s1", 1);
+  const send = (id: number, sequence: number) =>
+    stream.sendFrame({
+      direction: "say",
+      format: "opus",
+      stream: id,
+      sequence,
+      timestamp: sequence * 960,
+      voice: true,
+      payload: Uint8Array.from(OPUS_SILENCE),
+    });
+  const waitFor = async (count: number) => {
+    for (let tries = 0; tries < 100 && packets.length < count; tries++) await delay(10);
+    assert.equal(packets.length, count);
+  };
+  stream.sendText({ type: "utterance", utterance: 1, format: "opus" });
+  send(1, 0);
+  await waitFor(1);
+  clock.at += 500;
+  send(1, 1);
+  send(1, 2);
+  stream.sendText({ type: "end", utterance: 1 });
+  await waitFor(2);
+  await delay(50);
+  assert.equal(packets.length, 2);
+  clock.at += 20;
+  await waitFor(3);
+  clock.at += 1000;
+  stream.sendText({ type: "utterance", utterance: 2, format: "opus" });
+  send(2, 0);
+  await waitFor(4);
+  assert.deepEqual(
+    packets.map((at) => at - packets[0]),
+    [0, 24000, 24960, 72960],
+  );
+  stream.end();
+});
+
 test("voice output enforces utterance count and queue byte bounds (MA3)", async (context) => {
   const { workspace, open } = await running(context);
   await open("s1");
