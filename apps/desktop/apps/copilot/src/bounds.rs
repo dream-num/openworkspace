@@ -173,6 +173,13 @@ impl Composer {
         let me = &Workspace::of(cx).me;
         let organization = me.workspace.as_ref().map(|one| one.id.clone());
         let me = me.user.id.clone();
+        if self
+            .before
+            .as_ref()
+            .is_none_or(|(route, _)| *route != stays)
+        {
+            self.omit_chat = false;
+        }
         self.before = Some((stays.clone(), None));
         cx.notify();
         let Some(organization) = organization.filter(|_| on_screen::about(&at)) else {
@@ -192,14 +199,34 @@ impl Composer {
         );
     }
 
+    /// A connected program beside Chat gets the same checked room or thread as on the page.
+    /// Do not pin an implicit choice across navigation, or reattach it after the person removes it.
+    pub fn question_about(&self, cx: &App) -> Option<&OnScreen> {
+        if self.about.is_some() {
+            return self.about.as_ref();
+        }
+        if self.omit_chat || !self.is_program_asked(cx) {
+            return None;
+        }
+        let (route, seen) = self.before.as_ref()?;
+        let current = self.beside.as_ref()?.read(cx).at.as_ref()?;
+        let allowed = self.answerer.computer()?.read(cx).allowed()?;
+        if route != current || allowed.reach == "text" {
+            return None;
+        }
+        seen.as_ref().filter(|place| place.conversation().is_some())
+    }
+
     /// What the question is about, with a way to leave it out; or what it could be about.
     pub fn screen(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let paint = cx.paint();
-        let about = self.about.as_ref().map(|about| {
+        let selected = self.question_about(cx);
+        let about = selected.map(|about| {
             let name = about.title(cx);
             let words = cx.text_with("copilot.source.remove", &[("name", (&*name).into())]);
             let away = tiny_icon_button("about-away", "close", words)
                 .on_click(cx.listener(|this, _, _, cx| {
+                    this.omit_chat = true;
                     this.about = None;
                     cx.notify();
                 }))
@@ -213,10 +240,7 @@ impl Composer {
         let seen = self.before.as_ref().and_then(|(_, seen)| seen.clone());
         // The conversation of the page began where it is about. Beside an app the person goes on while they talk.
         let settled = self.beside.is_none() && (self.about.is_some() || self.session.is_some());
-        let known = |seen: &OnScreen| {
-            let about = self.about.as_ref();
-            about.is_some_and(|about| about.is_same(seen))
-        };
+        let known = |seen: &OnScreen| selected.is_some_and(|about| about.is_same(seen));
         let limited = self.busy || !self.sources.is_empty() || self.kept.is_some();
         let seen = seen.filter(|seen| !settled && !limited && !known(seen));
         let ask = seen.map(|seen| {

@@ -1,14 +1,16 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { MESSAGE, SECRETARY_TASK } from "@open-workspace/chat-contracts";
+import { MESSAGE, SECRETARY_CONTINUE, SECRETARY_QUESTION, SECRETARY_TASK } from "@open-workspace/chat-contracts";
 import type { ChatMessage, ChatPerson, ChatPost, ConversationView, Mention } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
+import { appById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Check, CircleAlert, ListChecks } from "@open-workspace/client-core/ui/icons";
+import { Check, CircleAlert, ListChecks, Lock } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
+import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { requestOperations } from "@open-workspace/core/request";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ParsedPollRequest } from "@open-workspace/core/space-async";
@@ -76,6 +78,8 @@ interface Review {
   poll?: ParsedPollRequest;
   post?: ChatPost;
   request: WorkspaceRequest;
+  question: boolean;
+  control?: string;
 }
 type Drafts = Map<string, Map<string, Review>>;
 const Inbox = createContext<{ drafts: Drafts; refresh(): void } | undefined>(undefined);
@@ -97,7 +101,9 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
         const loaded: Drafts = new Map();
         for (const request of requests) {
           const input = request.input;
-          if (request.action !== SECRETARY_TASK || !request.mayDecide || !input || input.owner !== me) continue;
+          const question = request.action === SECRETARY_QUESTION;
+          if ((!question && request.action !== SECRETARY_TASK) || !request.mayDecide || !input || input.owner !== me)
+            continue;
           if (
             typeof input.conversation !== "string" ||
             typeof input.message !== "string" ||
@@ -109,6 +115,8 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
           const room = loaded.get(input.conversation) ?? new Map<string, Review>();
           room.set(input.message, {
             request,
+            question,
+            control: question && typeof input.control === "string" ? input.control : undefined,
             id: request.id,
             name: request.app?.name ?? "",
             destination: input.destination,
@@ -154,7 +162,8 @@ export function SecretaryMarker({ conversation }: { conversation: string }) {
   const room = useContext(Inbox)?.drafts.get(conversation);
   const first = room?.values().next().value;
   if (!room || !first) return null;
-  const label = t("chat.secretary.pending", { count: room.size });
+  const needsReply = [...room.values()].some((review) => review.question);
+  const label = t(needsReply ? "chat.secretary.waiting" : "chat.secretary.pending", { count: room.size });
   return (
     <a
       draggable={false}
@@ -245,7 +254,9 @@ export function SecretaryShortcut() {
         review.focus({ preventScroll: true });
       }}
     >
-      {t("chat.secretary.pending", { count: pending.length })}
+      {t(pending.some((review) => review.question) ? "chat.secretary.waiting" : "chat.secretary.pending", {
+        count: pending.length,
+      })}
     </a>
   );
 }
@@ -366,25 +377,49 @@ function SecretaryProgress({ message, name }: { message: ChatMessage; name: stri
 }
 
 export function SecretaryReview({ message }: { message: string }) {
+  const reviews = useContext(Reviews);
+  const review = reviews?.drafts?.get(message);
+  return review && <PrivateReview key={review.id} review={review} />;
+}
+
+function PrivateReview({ review }: { review: Review }) {
   const t = useT();
   const reviews = useContext(Reviews);
+  const [editing, setEditing] = useState(review.question);
+  const [reply, setReply] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
+  const typed = useRef("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const inbox = useContext(Inbox);
-  const review = reviews?.drafts?.get(message);
   const section = useRef<HTMLElement>(null);
   const observe = reviews?.observe;
   useEffect(() => {
-    if (section.current && review?.id) return observe?.(section.current, review.id);
-  }, [observe, review?.id]);
-  if (!review || !reviews) return null;
+    if (section.current) return observe?.(section.current, review.id);
+  }, [observe, review.id]);
+  if (!reviews) return null;
+  const privacy = t(review.question ? "chat.secretary.privateQuestion" : "chat.secretary.onlyYou");
+  const Control = review.control && appById("copilot")?.ReplyControl;
+  const limit = 1000 - SECRETARY_CONTINUE.length;
+  const ready = !!reply.trim() && reply.trim().length <= limit;
+  function insert(text: string) {
+    // A different choice replaces only what the control filled. Preserve words the owner typed.
+    const before = typed.current.trimEnd();
+    setReply(before ? before + "\n" + text : text);
+    field.current?.focus();
+  }
 
-  async function decide(decision: "approve" | "decline") {
-    if (pending || !review) return;
+  async function decide(decision: "approve" | "decline" | "continue") {
+    if (pending || (decision === "continue" && !ready)) return;
     setPending(true);
     setError("");
     try {
-      await callCapability(requestOperations.decide.id, { id: review.id, decision });
+      await callCapability(requestOperations.decide.id, {
+        id: review.id,
+        ...(decision === "continue"
+          ? { decision: "decline", reason: SECRETARY_CONTINUE + reply.trim() }
+          : { decision }),
+      });
       if (decision === "approve") reviews?.onSend(review.thread);
       inbox?.refresh();
     } catch (failure) {
@@ -394,15 +429,16 @@ export function SecretaryReview({ message }: { message: string }) {
     }
   }
   // A reply is shown as it will stand in the conversation, with its marks drawn.
-  const body = (
-    <div dir="auto" className="ch-secretary-content">
-      {review.poll || review.survey ? (
-        review.text
-      ) : (
-        <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me="" />
-      )}
-    </div>
-  );
+  const body =
+    Control && review.request.input?.controlOnly ? null : (
+      <div dir="auto" className="ch-secretary-content">
+        {review.poll || review.survey ? (
+          review.text
+        ) : (
+          <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me="" />
+        )}
+      </div>
+    );
   const destination = t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", {
     destination: review.destination,
   });
@@ -412,14 +448,17 @@ export function SecretaryReview({ message }: { message: string }) {
       tabIndex={-1}
       data-secretary-review={review.id}
       className="ch-secretary-review"
-      aria-label={t("chat.secretary.onlyYou")}
+      aria-label={privacy}
     >
       <div className="ch-secretary-caption">
         <strong>{review.name}</strong>
-        <span>{t("chat.secretary.onlyYou")}</span>
+        <span className="ch-secretary-private">
+          <Lock size={14} aria-hidden />
+          {privacy}
+        </span>
         {review.post && <span dir="auto">{destination}</span>}
       </div>
-      {!review.poll && !review.survey && (review.post || review.text.includes("/")) ? (
+      {!review.question && !review.poll && !review.survey && (review.post || review.text.includes("/")) ? (
         <Suspense fallback={body}>
           <SecretaryResources key={review.id} request={review.request} post={review.post} view={reviews.view}>
             {body}
@@ -444,25 +483,70 @@ export function SecretaryReview({ message }: { message: string }) {
           </div>
         </>
       )}
-      {!review.post && <div className="ch-secretary-destination">{destination}</div>}
+      {!review.question && !review.post && <div className="ch-secretary-destination">{destination}</div>}
+      {editing && (
+        <div className="ch-secretary-reply">
+          {Control && review.control && (
+            <Suspense fallback={null}>
+              <Control source={review.control} insert={pending ? undefined : insert} />
+            </Suspense>
+          )}
+          <TextArea
+            textareaRef={field}
+            onKeyDown={(event) => event.stopPropagation()}
+            aria-label={t("chat.secretary.feedback")}
+            placeholder={t("chat.secretary.feedback")}
+            rows={2}
+            maxLength={limit}
+            value={reply}
+            disabled={pending}
+            onChange={(event) => {
+              typed.current = event.target.value;
+              setReply(event.target.value);
+            }}
+          />
+          {reply.length > limit && (
+            <span role="alert">
+              {reply.length} / {limit}
+            </span>
+          )}
+        </div>
+      )}
       {error && (
         <p className="ch-error" role="alert">
           {error}
         </p>
       )}
       <div className="ch-secretary-actions">
-        <Button disabled={pending} onClick={() => void decide("decline")}>
-          {t("chat.secretary.discard")}
-        </Button>
-        <Button variant="filled" disabled={pending} onClick={() => void decide("approve")}>
-          {t(
-            review.survey
-              ? "chat.secretary.startSurvey"
-              : review.poll
-                ? "chat.secretary.startPoll"
-                : "chat.secretary.send",
-          )}
-        </Button>
+        {editing && !review.question ? (
+          <Button variant="text" disabled={pending} onClick={() => setEditing(false)}>
+            {t("chat.cancel")}
+          </Button>
+        ) : (
+          <Button variant="text" disabled={pending} onClick={() => void decide("decline")}>
+            {t("chat.secretary.discard")}
+          </Button>
+        )}
+        {editing ? (
+          <Button variant="filled" disabled={pending || !ready} onClick={() => void decide("continue")}>
+            {t("chat.secretary.continue")}
+          </Button>
+        ) : (
+          <>
+            <Button disabled={pending} onClick={() => setEditing(true)}>
+              {t("chat.secretary.revise")}
+            </Button>
+            <Button variant="filled" disabled={pending} onClick={() => void decide("approve")}>
+              {t(
+                review.survey
+                  ? "chat.secretary.startSurvey"
+                  : review.poll
+                    ? "chat.secretary.startPoll"
+                    : "chat.secretary.send",
+              )}
+            </Button>
+          </>
+        )}
       </div>
     </section>
   );

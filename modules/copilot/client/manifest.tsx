@@ -55,6 +55,7 @@ export const copilot: AppManifest = {
   AgentFace: AgentFaceView,
   AgentIdentityFields: lazy(() => import("./AgentIdentityFields")),
   ProgramWork: lazy(() => import("./ProgramWork")),
+  ReplyControl: lazy(() => import("./ReplyControl")),
   widgets: { "copilot.secretary": { View: lazy(() => import("./SecretaryWidget")) } },
   requestIdentity: (request) =>
     request.asker.kind === "service" && request.asker.face ? OrganizationRequestIdentity : undefined,

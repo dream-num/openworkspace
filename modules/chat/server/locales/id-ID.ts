@@ -98,13 +98,20 @@ export default {
   "chat.secretary.closes": "Ditutup dalam {minutes} menit",
   "chat.secretary.failed": "Sekretaris Anda tidak dapat menyiapkan balasan ini. Periksa akses dan coba lagi.",
   "chat.secretary.freeText": "Teks bebas",
-  "chat.secretary.invalidPost": "Sekretaris Anda tidak dapat membuat kartu. Ajukan permintaan lagi.",
+  "chat.secretary.invalidPost":
+    "Sekretaris Anda tidak dapat membuat kartu. Balas di bawah pesan awal untuk melanjutkan.",
   "chat.secretary.multiple": "Pilihan ganda",
   "chat.secretary.named": "Suara dengan nama",
   "chat.secretary.namedSurvey": "Jawaban dengan nama",
   "chat.secretary.optional": "Opsional",
   "chat.secretary.poll": "Mulai jajak pendapat dari {name} di {destination}",
   "chat.secretary.required": "Wajib",
+  "chat.secretary.details": "Bisakah Anda melengkapi informasi yang kurang?",
+  "chat.secretary.question": "Pertanyaan dari {name}",
+  "chat.secretary.omitSecret":
+    "Jangan masukkan kata sandi atau kode akses. Perlu saya kosongkan bagian ini dalam draf atau hapus saja?",
+  "chat.secretary.retry":
+    "Saya belum bisa menyelesaikan tugas ini. Apa yang perlu saya ubah? Atau coba lagi tanpa perubahan?",
   "chat.secretary.send": "Kirim balasan dari {name} ke {destination}",
   "chat.secretary.single": "Pilihan tunggal",
   "chat.secretary.survey": "Mulai survei dari {name} di {destination}",

@@ -9,12 +9,15 @@ use crate::{
     prose::{code, prose},
     rating::Rating,
     said::chip,
+    shown::{Insert, Shown},
     talk::Talk,
     turn::{Part, Turn},
+    visual::Visual,
 };
 use gpui::{
-    AnyElement, ClipboardItem, Context, Entity, FontWeight, HighlightStyle, IntoElement,
-    ParentElement, Role, SharedString, Styled, Window, div, prelude::*, px, relative,
+    AnyElement, AnyView, App, AppContext, ClipboardItem, Context, Entity, FontWeight,
+    HighlightStyle, IntoElement, ParentElement, Render, Role, SharedString, Styled, Subscription,
+    Window, div, prelude::*, px, relative,
 };
 use gpui_component::{ActiveTheme, Disableable, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Attachment;
@@ -23,6 +26,7 @@ use ows_ui::{
     flow::Rich,
     open,
     parts::{column, glyph, icon_button, row, symbol, tiny_icon_button, toast},
+    program,
 };
 
 /// How wide the conversation is at most: longer lines are hard to read.
@@ -352,7 +356,16 @@ impl Talk {
                 Piece::View(visual) => self.shown(at, id, &visual, window, cx).into_any_element(),
                 Piece::Draft(text) => self.draft(at, id, &text, window, cx).into_any_element(),
                 Piece::Checklist(items) => self.checklist(at, id, items, cx).into_any_element(),
-                Piece::Choices(choices) => self.choices(choices, cx),
+                Piece::Choices(options) => {
+                    let composer = self.composer.clone();
+                    choices(
+                        options,
+                        std::rc::Rc::new(move |choice, window, cx| {
+                            composer.update(cx, |one, cx| one.write(choice, window, cx));
+                        }),
+                        cx,
+                    )
+                }
                 Piece::Page(source) => self.written(at, id, source, cx).into_any_element(),
                 Piece::Source(source) => self.source(at, id, &source, whole, cx),
             });
@@ -398,52 +411,6 @@ impl Talk {
                     .child(head.named("view-source")),
             )
             .children(open.then(|| code(&id, name, source, whole, cx)))
-            .into_any_element()
-    }
-
-    /// Replies to choose from. Choosing puts one into the field: sending stays with the person.
-    fn choices(&self, choices: Vec<String>, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let buttons = choices.into_iter().map(|choice| {
-            let (label, name) = (choice.clone(), format!("reply {choice}"));
-            // A reply can be a sentence, and is read whole.
-            row()
-                .id(SharedString::from(name.clone()))
-                .relative()
-                .role(Role::Button)
-                .aria_label(label.clone())
-                .tab_index(0)
-                .min_h(px(36.))
-                .max_w_full()
-                .px(px(14.))
-                .py(px(5.))
-                .rounded(cx.theme().radius)
-                .border_1()
-                .border_color(cx.theme().input)
-                .bg(paint.surface)
-                .font_weight(MEDIUM)
-                .cursor_pointer()
-                .hover(|choice| choice.bg(paint.surface_hover))
-                .focus_visible(|choice| choice.border_color(paint.focus_ring))
-                .child(div().min_w_0().says(label))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.composer
-                        .update(cx, |one, cx| one.write(&choice, window, cx));
-                }))
-                .named(name)
-        });
-        let buttons: Vec<_> = buttons.collect();
-        let lead = div()
-            .px(px(4.))
-            .text_size(px(13.))
-            .line_height(px(20.))
-            .font_weight(MEDIUM)
-            .text_color(paint.on_surface_variant)
-            .says(cx.text("copilot.answer.choices"));
-        column()
-            .gap(px(6.))
-            .child(lead)
-            .child(row().flex_wrap().gap(px(8.)).children(buttons))
             .into_any_element()
     }
 
@@ -622,4 +589,98 @@ fn works_on(name: &str, cx: &gpui::App) -> impl IntoElement + use<> {
         .font_weight(MEDIUM)
         .says(cx.text_with("copilot.workingOn", &[("name", name.into())]))
         .named("works-on")
+}
+
+/// The same local controls are offered beneath a mention. Never embed arbitrary output in another app.
+pub fn control(
+    source: &str,
+    insert: program::Insert,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyView> {
+    let parts = answer::pieces(source, true);
+    let [part] = parts.as_slice() else {
+        return None;
+    };
+    match part {
+        Piece::Choices(options) => Some(cx.new(|_| ReplyChoices(options.clone(), insert)).into()),
+        Piece::View(view @ Visual::Form { .. }) => {
+            let shown = cx.new(|cx| Shown::new(view.clone(), vec![], window, cx));
+            Some(
+                cx.new(|cx| {
+                    let heard =
+                        cx.subscribe_in(&shown, window, move |_, _, value: &Insert, window, cx| {
+                            insert(&value.0, window, cx);
+                        });
+                    ReplyForm {
+                        shown,
+                        _heard: heard,
+                    }
+                })
+                .into(),
+            )
+        }
+        _ => None,
+    }
+}
+
+struct ReplyForm {
+    shown: Entity<Shown>,
+    _heard: Subscription,
+}
+impl Render for ReplyForm {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.shown.clone()
+    }
+}
+
+struct ReplyChoices(Vec<String>, program::Insert);
+impl Render for ReplyChoices {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        choices(self.0.clone(), self.1.clone(), cx)
+    }
+}
+
+/// Replies to choose from. Choosing puts one into the field: sending stays with the person.
+fn choices(choices: Vec<String>, insert: program::Insert, cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    let buttons = choices.into_iter().map(|choice| {
+        let (label, name) = (choice.clone(), format!("reply {choice}"));
+        let insert = insert.clone();
+        // A reply can be a sentence, and is read whole.
+        row()
+            .id(SharedString::from(name.clone()))
+            .relative()
+            .role(Role::Button)
+            .aria_label(label.clone())
+            .tab_index(0)
+            .min_h(px(36.))
+            .max_w_full()
+            .px(px(14.))
+            .py(px(5.))
+            .rounded(cx.theme().radius)
+            .border_1()
+            .border_color(cx.theme().input)
+            .bg(paint.surface)
+            .font_weight(MEDIUM)
+            .cursor_pointer()
+            .hover(|choice| choice.bg(paint.surface_hover))
+            .focus_visible(|choice| choice.border_color(paint.focus_ring))
+            .child(div().min_w_0().says(label))
+            .on_click(move |_, window, cx| insert(&choice, window, cx))
+            .named(name)
+    });
+    let buttons: Vec<_> = buttons.collect();
+    let lead = div()
+        .px(px(4.))
+        .text_size(px(13.))
+        .line_height(px(20.))
+        .font_weight(MEDIUM)
+        .text_color(paint.on_surface_variant)
+        .says(cx.text("copilot.answer.choices"));
+    column()
+        .gap(px(6.))
+        .child(lead)
+        .child(row().flex_wrap().gap(px(8.)).children(buttons))
+        .into_any_element()
 }

@@ -1892,6 +1892,8 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
     location.hash = "#/sites";
   });
   await expect(page.getByRole("button", { name: "Blank site", exact: true })).toBeVisible();
+  await expect(ask.getByRole("button", { name: "Allow", exact: true })).toBeInViewport();
+  await expect(page.getByTestId("attention-card").filter({ hasText: /modelsfixture.*summarize/ })).toHaveCount(0);
   await expectPageContext(panel(page), "This app doesn't share what's on screen with Copilot");
   await expect(panel(page).locator(".cp-target")).toHaveText("Still working on Budget");
   await panel(page).getByRole("button", { name: "Allow", exact: true }).click();

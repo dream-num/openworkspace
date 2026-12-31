@@ -429,6 +429,16 @@ test("loadAttachmentImages encodes raster images for vision models, skips SVGs/o
   );
   assert.match(prompt, /!\[Caption\]\(#attachment-2\)/);
   assert.doesNotMatch(prompt, /#attachment-1/);
+  const conversation = answerFormat(
+    [{ id: "img-png", name: "chart.png", kind: "upload", mediaType: "image/png" }],
+    withVision.inlineIds,
+    true,
+  );
+  assert.match(conversation, /#attachment-1/);
+  assert.match(conversation, /workspace-choices/);
+  assert.match(conversation, /copy weekday and time labels exactly/);
+  assert.doesNotMatch(conversation, /use the exact calendar dates/);
+  assert.match(prompt, /use the exact calendar dates/);
   assert.equal(
     attachmentReadCapability({ kind: "upload", mediaType: "image/svg+xml", name: "logo.svg" }),
     "drive.file.read",

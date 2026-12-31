@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
 import { materialOf } from "./programs.ts";
+import { questionWithControl } from "./turns.ts";
 
+const file = (id: string) => ({ id, name: id, kind: "doc", revision: 7 });
 const item = (id: string, minute: number, text = "Text"): OwnProgramItem => ({
   id,
   by: "Lee",
@@ -30,4 +32,34 @@ test("of too much a program is not given the oldest, and what the words point to
   const none = materialOf(material, 1);
   assert.deepEqual(none.items, []);
   assert.deepEqual((JSON.parse(none.text) as OwnProgramMaterial).more, material.more);
+});
+
+test("only files on the request and the messages that fit go to a program, each once", () => {
+  const material: OwnProgramMaterial = {
+    place: "Team",
+    request: { attachments: [file("direct")] },
+    pointed: [{ ...item("root", 1), attachments: [file("quoted")] }],
+    around: [
+      { ...item("old", 2, "a".repeat(2000)), attachments: [file("dropped")] },
+      { ...item("recent", 3), attachments: [file("direct"), file("latest")] },
+    ],
+    more: { tool: "chat_message_list", input: {} },
+  };
+  const kept = materialOf(material, 1000);
+  assert.deepEqual(kept.items, ["root", "recent"]);
+  assert.deepEqual(kept.attachments, ["direct", "quoted", "latest"]);
+  assert.doesNotMatch(kept.text, /dropped/);
+});
+
+test("only complete choices and forms can fill a private reply, with no action from the model", () => {
+  const question = "How will you get there?";
+  const ask = (source: string) => questionWithControl(question + "\n" + source);
+  const choices = "```workspace-choices\nWalk\nCycle\n```";
+  const form = '```workspace-view\n{"kind":"form","title":"Trip","fields":[{"label":"When","type":"date"}]}\n```';
+  for (const control of [choices, form]) assert.deepEqual(ask(control), { text: question, control });
+  assert.deepEqual(ask(choices + "\nI will wait."), { text: question + "\n\nI will wait.", control: choices });
+  for (const broken of [choices.slice(0, -3), choices.replace("Walk", "Cycle"), form.replace("date", "password")])
+    assert.deepEqual(ask(broken), { text: question });
+  assert.equal(ask("```workspace-html\n<button>Send</button>\n```"), undefined);
+  assert.equal(ask("```workspace-draft\nCycle\n```"), undefined);
 });

@@ -12,9 +12,27 @@ import { changeDevice } from "./device-store";
 
 /*
  * The model, effort and speed of the program that answers as the person's assistant, in the composer (decision 0152).
- * Which program that is, is set up in Settings and not chosen in a conversation. The composer never changes to the
+ * Without a default the person can choose a program for this conversation. The composer never changes to the
  * organization's model by itself.
  */
+
+export function ProgramChoices({ list, pick }: { list: DeviceList; pick(id: string): void }) {
+  const t = useT();
+  return (
+    <div className="cp-project-scope cp-answerer-line">
+      {list.devices.map((device) => {
+        if (obstacle(device, list.allowed)) return null;
+        const name = t("copilot.device.on", { name: device.name, computer: device.deviceName });
+        return (
+          <button key={device.id} type="button" className="cp-link cp-program-pick" onClick={() => pick(device.id)}>
+            <Monitor size={16} />
+            {t("copilot.device.onceOff", { name })}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function Choices({ title, pills, children }: { title: string; pills?: boolean; children: ReactNode }) {
   const id = useId();

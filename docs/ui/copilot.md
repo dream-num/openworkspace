@@ -446,7 +446,7 @@ The Copilot side panel uses a single-row header and a two-tier composer across a
 
 ### Agents on a person's own computer
 
-When a program such as Codex or Claude Code on a person's computer is set as their assistant, the composer has one button more ([decision 0152](../decisions/0152-agents-on-own-computers.md)). Which program answers is set up in Settings › Model service and is not a choice of the conversation. Without such a program nothing is added.
+When a program such as Codex or Claude Code on a person's computer is set as their assistant, the composer has one button more ([decision 0152](../decisions/0152-agents-on-own-computers.md)). Settings › Model service sets the default. When neither a default nor an organization model is available, the person can pick a connected program above the composer for the open conversation. Each choice names the program and computer. Choosing it leaves the default and Chat handover permissions unchanged. The web page offers only programs that accept remote starts.
 
 | Part | Here | Notes |
 | --- | --- | --- |

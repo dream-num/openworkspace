@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import { after, before, test } from "node:test";
 import type { TestContext } from "node:test";
@@ -174,7 +175,28 @@ async function workspace(t: TestContext, model = true, more = "") {
     }
     return { id, key, seen, send, claim };
   }
-  return { app, owner, grace, lee, guest, ok, refused, rule, read, until, computer };
+  const uploadFile = async (name: string, mediaType: string, bytes: Buffer): Promise<string> => {
+    const upload = await app.call(
+      "POST",
+      "/workspace-api/uploads",
+      {
+        name,
+        mediaType,
+        size: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      },
+      grace,
+    );
+    assert.equal(upload.status, 201, JSON.stringify(upload.body));
+    const written = await app.call("PATCH", upload.body.url, bytes, {
+      ...grace,
+      "content-type": "application/offset+octet-stream",
+      "upload-offset": "0",
+    });
+    assert.equal(written.status, 200, JSON.stringify(written.body));
+    return upload.body.fileId;
+  };
+  return { app, owner, grace, lee, guest, ok, refused, rule, read, until, computer, upload: uploadFile };
 }
 
 test("a program on a person's computer is connected by its person alone and within the administrator's rule (decision 0152)", async (t) => {
@@ -806,6 +828,189 @@ test("a program answers where the organization has no model of its own", async (
   assert.equal((await until(run.id, "done")).answer, "Hello, Grace.");
 });
 
+test("a connected program reads the open Chat thread without a secretary or an organization model (AGP-031)", async (t) => {
+  const { ok, rule, until, computer, upload, lee, owner } = await workspace(t, false, ",chat");
+  await rule(["read", "everyone", "remote", "agent:codex"]);
+  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, main: true, remote: true }));
+  const { id: conversation } = await ok<{ id: string }>("chat.conversation.create", {
+    kind: "group",
+    name: "Delivery",
+    people: ["lee", "ada"],
+  });
+  const details = () => ok<{ secretary?: { id: string; name: string } }>("chat.conversation.get", { conversation });
+  assert.equal((await details()).secretary, undefined);
+  const send = (fields: object) => ok<{ id: string }>("chat.message.send", { conversation, ...fields });
+  const url = "https://example.invalid/dispatch?region=west&run=4#map";
+  const name = "Notes.MD";
+  const notes = await upload(
+    name,
+    "application/octet-stream",
+    Buffer.from("# Cargo\n\n| Qty | Code |\n| --- | --- |\n| 37 | PLUM-86 |"),
+  );
+  const plan = await ok<{ id: string }>("office.document.create", { kind: "doc", name: "Plan", text: "Dock 4172" });
+  const secret = await upload("Hidden.md", "text/markdown", Buffer.from("Private-941"));
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+  const image = await upload("sample.png", "image/png", Buffer.from(png, "base64"));
+  const { id: thread } = await send({ text: "[Map](" + url + ")", files: [notes], share: "viewer" });
+  await send({ thread, files: [plan.id, image], share: "viewer" });
+  await send({ thread, files: [secret] });
+  await send({ text: "Other timeline 518" });
+  const resource = { workspace: "default", type: "chat.conversation", id: conversation };
+  const context = {
+    schemaVersion: 1,
+    contextId: randomUUID(),
+    workspaceId: "default",
+    capturedAt: Date.now(),
+    moduleId: "chat",
+    surfaceId: "chat:thread",
+    providerId: "chat.conversation",
+    resources: [resource],
+    contentRefs: [
+      {
+        resource,
+        capability: "chat.message.list",
+        input: { conversation, thread, forAssistant: true },
+        description: "The open thread",
+      },
+    ],
+  };
+  const request = { device: mac.id, prompt: "Read the notes and the plan in this thread.", context };
+  // The plan is both attached and in Chat. Counting it twice would drop the image from the last slot.
+  const attached = [plan.id];
+  for (let i = 1; i <= 7; i++) attached.push(await upload(`order-${i}.txt`, "text/plain", Buffer.from(`Order ${i}`)));
+  const started = await ok<RunView>("copilot.device.start", { ...request, attachments: attached });
+  const turn = await mac.claim();
+  const material = JSON.parse(turn.work.material!) as OwnProgramMaterial;
+  assert.deepEqual(material.pointed[0].links, [url]);
+  assert.equal(material.pointed[0].attachments?.[0]?.id, notes);
+  assert.equal(material.more.input.thread, thread);
+  assert.equal(turn.work.images?.[0].data, png);
+  assert.deepEqual(
+    started.attachments?.map((file) => file.id),
+    [...attached, notes, image],
+  );
+  assert.doesNotMatch(JSON.stringify(turn.work), /Private-941|Hidden.md|Other timeline 518/);
+  assert.match(turn.work.instructions, /drive_file_read/);
+  for (const [tool, id, expected] of [
+    ["drive_file_read", notes, "PLUM-86"],
+    ["office_doc_read", plan.id, "Dock 4172"],
+  ]) {
+    assert.ok(turn.work.tools.find((entry) => entry.name === tool)?.readOnly, tool);
+    const result = await turn.hear({ type: "call", id: tool, tool, input: { id } });
+    assert.ok(result.type === "result" && !result.isError && result.text.includes(expected), JSON.stringify(result));
+  }
+  await turn.say({ type: "done", state: "done", answer: "37 crates." });
+  await until(started.id, "done");
+  assert.equal(
+    (await ok<{ work: ProgramWork[] }>("copilot.device.work.list", { app: "chat", place: conversation })).work.length,
+    0,
+  );
+  const publicMessages = async () => JSON.stringify(await ok("chat.message.list", { conversation, thread }, lee));
+  assert.doesNotMatch(await publicMessages(), /37 crates/);
+  // Opening a group alone does not activate @mentions. The group and the device owner each opt in.
+  await ok("chat.conversation.update", { conversation, settings: { personalSecretaries: true } });
+  assert.equal((await details()).secretary, undefined);
+  await ok("copilot.device.update", { id: mac.id, key: mac.key, handover: true });
+  const { secretary } = await details();
+  assert.ok(secretary);
+  const post = await send({
+    thread,
+    text: "@" + secretary.name + " Count the crates",
+    mentions: [
+      {
+        secretary: true,
+        start: 0,
+        length: secretary.name.length + 1,
+        ref: { kind: "agent", id: secretary.id, resource },
+      },
+    ],
+  });
+  const main = await mac.claim();
+  assert.deepEqual((JSON.parse(main.work.material!) as OwnProgramMaterial).pointed[0].links, [url]);
+  assert.equal(main.work.images?.[0].data, png);
+  await main.say({ type: "done", state: "done", answer: "37 crates." });
+  let draft = "";
+  await t.waitFor(
+    async () => {
+      const entries = await ok<{ id: string; input: { message: string; text: string } }[]>("workspace.request.list", {
+        role: "decider",
+        inPlace: true,
+        states: ["waiting"],
+      });
+      const answer = entries.find((entry) => entry.input.message === post.id);
+      assert.equal(answer?.input.text, "37 crates.");
+      draft = answer!.id;
+    },
+    { timeout: 15_000, interval: 50 },
+  );
+  assert.doesNotMatch(await publicMessages(), /37 crates/);
+  await ok("workspace.request.decide", { id: draft, decision: "approve" });
+  await t.waitFor(async () => assert.match(await publicMessages(), /37 crates/), { timeout: 15_000, interval: 50 });
+  // Inline images have no tool call. Their access must still cover answers inherited across turns.
+  const follow = { device: mac.id, session: started.session, prompt: "What was in the photo?" };
+  const recap = await ok<RunView>("copilot.device.start", follow);
+  const continued = await mac.claim();
+  assert.equal(continued.work.previous, started.id);
+  await continued.say({ type: "done", state: "done", answer: "A crate label." });
+  await until(recap.id, "done");
+  await ok("drive.file.trash", { id: image });
+  const after = await ok<RunView>("copilot.device.start", follow);
+  const clean = await mac.claim();
+  assert.equal(clean.work.previous, undefined);
+  assert.deepEqual(clean.work.history, []);
+  await clean.say({ type: "done", state: "done", answer: "Please attach a photo." });
+  await until(after.id, "done");
+
+  // Removing remote start while leaving reads enabled must not disclose a queued panel request.
+  const remote = await ok<RunView>("copilot.device.start", follow);
+  await t.waitFor(async () => assert.ok((await mac.seen()).tasks.length));
+  const [pending] = (await mac.seen()).tasks;
+  await rule(["read", "everyone", "agent:codex"]);
+  assert.deepEqual((await mac.send({ task: pending })).body, { told: [], over: true });
+  await until(remote.id, "failed");
+  await rule(["read", "everyone", "remote", "agent:codex"]);
+  // A file-free Chat turn followed by a recap without its chip is still workspace material.
+  const { id: other } = await send({ text: "Pickup at noon" });
+  const refs = context.contentRefs.map((ref) => ({ ...ref, input: { ...ref.input, thread: other } }));
+  const text = await ok<RunView>("copilot.device.start", {
+    ...request,
+    context: { ...context, contentRefs: refs },
+  });
+  const plain = await mac.claim();
+  assert.match(plain.work.material!, /Pickup at noon/);
+  await plain.say({ type: "done", state: "done", answer: "Noon." });
+  await until(text.id, "done");
+  const again = await ok<RunView>("copilot.device.start", { ...follow, session: text.session });
+  const summary = await mac.claim();
+  assert.equal(summary.work.previous, text.id);
+  await summary.say({ type: "done", state: "done", answer: "Noon again." });
+  await until(again.id, "done");
+  // An already prepared turn must not escape after the administrator narrows the rule.
+  const queued = await ok<RunView>("copilot.device.start", request);
+  let task = "";
+  await t.waitFor(
+    async () => {
+      [task] = (await mac.seen()).tasks;
+      assert.ok(task);
+    },
+    { timeout: 15_000, interval: 50 },
+  );
+  await rule(["text", "everyone", "remote", "agent:codex"]);
+  assert.deepEqual((await mac.send({ task })).body, { told: [], over: true });
+  await until(queued.id, "failed");
+  const restricted = await ok<RunView>("copilot.device.start", { ...request, session: text.session });
+  const typed = await mac.claim();
+  assert.equal(typed.work.previous, undefined);
+  assert.equal(typed.work.material, undefined);
+  assert.equal(typed.work.images, undefined);
+  assert.deepEqual(typed.work.tools, []);
+  assert.deepEqual(typed.work.history, []);
+  await typed.say({ type: "done", state: "done", answer: "Please provide the notes." });
+  await until(restricted.id, "done");
+  await ok("admin.setting.change", { key: "copilot.agentAppChat", value: "off", expectedVersion: 0 }, owner);
+  assert.equal((await details()).secretary, undefined);
+});
+
 test("a mention of the own assistant in Chat hands work to the program it names, and its answer waits as a private draft (AGP-031)", async (t) => {
   const { owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t, true, ",chat");
   await rule(everything);
@@ -1052,6 +1257,189 @@ test("a mention of the own assistant in Chat hands work to the program it names,
   );
 });
 
+test("a secretary uses the shared files and links and resumes privately at the same mention (WSA-030, AGH-010)", async (t) => {
+  const { app, grace, lee, ok, refused, rule, computer, upload } = await workspace(t, true, ",chat");
+  await rule(everything);
+  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, handover: true }));
+  await ok("copilot.agent.get", {});
+  const { id: conversation } = await ok<{ id: string }>("chat.conversation.create", {
+    kind: "group",
+    name: "Delivery",
+    people: ["lee", "ada"],
+  });
+  await ok("chat.conversation.update", { conversation, settings: { personalSecretaries: true } });
+  const { secretary } = await ok<{ secretary: { id: string; name: string } }>("chat.conversation.get", {
+    conversation,
+  });
+  const send = (fields: object) => ok<{ id: string }>("chat.message.send", { conversation, ...fields });
+  const ask = (prompt: string, fields: object = {}) =>
+    send({
+      text: "@" + secretary.name + " " + prompt,
+      mentions: [
+        {
+          secretary: true,
+          start: 0,
+          length: secretary.name.length + 1,
+          ref: {
+            kind: "agent",
+            id: secretary.id,
+            resource: { workspace: "default", type: "chat.conversation", id: conversation },
+          },
+        },
+      ],
+      ...fields,
+    });
+  type Review = { id: string; action: string; input: { message: string; text: string; control?: string } };
+  const inbox = (who = grace) =>
+    ok<Review[]>("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, who);
+  const waiting = async (message: string, text: string) => {
+    let found: Review | undefined;
+    await t.waitFor(
+      async () => {
+        found = (await inbox()).find((review) => review.input.message === message);
+        assert.equal(found?.input.text, text);
+      },
+      { timeout: 15_000, interval: 50 },
+    );
+    return found!;
+  };
+  const correct = (id: string, text: string, who = grace) =>
+    app.capability(
+      "workspace.request.decide",
+      { id, decision: "decline", reason: "chat.secretary.continue\n" + text },
+      who,
+    );
+  const received = async () => {
+    const calls = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+      messages?: unknown;
+    }[];
+    return JSON.stringify(calls.at(-1)?.messages);
+  };
+
+  const document = (name: string, text: string) =>
+    ok<{ id: string }>("office.document.create", { kind: "doc", name, text });
+  const shared = await document("Dispatch plan", "Dock 4172");
+  const hidden = await document("Personal notes", "Private margin 7081");
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+  const image = await upload("dock.png", "image/png", Buffer.from(png, "base64"));
+  const notes = await upload(
+    "guidelines.markdown",
+    "text/markdown",
+    Buffer.from("Unrelated opening\n" + "Old stock\n".repeat(600) + "# Delivery plan\n\n- Parcel **A387**"),
+  );
+  await send({ files: [notes], share: "viewer" });
+  const doc = await send({ files: [shared.id], share: "viewer" });
+  await send({ files: [hidden.id] });
+  const url = "https://example.invalid/dispatch?x=1&y=2";
+  await send({ text: "See [map](" + url + ")" });
+  const question = "Which day should I use?";
+  await script({ text: JSON.stringify({ needsInput: question }) });
+  const first = await ask("Draft the delivery plan", { files: [image], share: "viewer", quote: doc.id });
+  const pending = await waiting(first.id, question);
+  assert.equal(pending.action, "chat.secretary.question");
+  const parts = await received();
+  assert.ok(parts.includes("Dock 4172"), parts.slice(-1600));
+  assert.ok(parts.includes(png), parts.slice(-1300));
+  assert.ok(parts.includes(url));
+  assert.match(parts, /Parcel \*\*A387\*\*/);
+  assert.doesNotMatch(parts, /Unrelated opening/);
+  assert.doesNotMatch(parts, /Personal notes|7081/);
+  assert.deepEqual(await inbox(lee), []);
+  assert.equal(
+    (await app.capability("workspace.request.decide", { id: pending.id, decision: "approve" }, grace)).status,
+    412,
+  );
+  assert.notEqual((await correct(pending.id, "Friday", lee)).status, 200);
+  const work = async () =>
+    (await ok<{ work: ProgramWork[] }>("copilot.device.work.list", { app: "chat", place: conversation })).work;
+  const [original] = await work();
+  await script({ text: "Thursday at the dock." });
+  assert.equal((await correct(pending.id, "Use Thursday")).status, 200);
+  assert.equal((await correct(pending.id, "Use Thursday")).status, 200);
+  const draft = await waiting(first.id, "Thursday at the dock.");
+  assert.equal(draft.action, "chat.secretary.prepare");
+  assert.equal((await work())[0].session, original.session);
+  assert.match(await received(), /Which day should I use.*Use Thursday/);
+  await script({ text: "Thursday at dock 4172." });
+  assert.equal((await correct(draft.id, "Include the dock number")).status, 200);
+  const updated = await waiting(first.id, "Thursday at dock 4172.");
+  assert.match(await received(), /Use Thursday.*Thursday at the dock.*Include the dock number/);
+  await refused("workspace.request.decide", { id: draft.id, decision: "approve" }, /./);
+  await ok("workspace.request.decide", { id: updated.id, decision: "decline" });
+  const publicText = JSON.stringify(await ok("chat.message.list", { conversation }, lee));
+  assert.doesNotMatch(publicText, /Which day|Thursday|Include the dock/);
+
+  const second = await ask("Ask Codex to check the map " + url, { files: [shared.id], quote: first.id });
+  const turn = await mac.claim();
+  const data = JSON.parse(turn.work.material!) as OwnProgramMaterial;
+  assert.deepEqual(data.request?.links, [url]);
+  assert.equal(data.request?.attachments?.[0].id, shared.id);
+  assert.equal(data.pointed[0].attachments?.[0].id, image);
+  assert.equal(turn.work.images?.[0]?.data, png);
+  assert.match(turn.work.instructions, /office_doc_read/);
+  assert.doesNotMatch(turn.work.instructions, /workspace-draft/);
+  assert.doesNotMatch(turn.work.material!, /Personal notes|7081|Thursday/);
+  const choices = ["```workspace-choices", "Tuesday", "Wednesday", "```"].join("\n");
+  await turn.say({ type: "done", state: "done", answer: question + "\n" + choices });
+  const follow = await waiting(second.id, question);
+  assert.equal(follow.action, "chat.secretary.question");
+  assert.equal(follow.input.control, choices);
+  assert.equal((await correct(follow.id, "Wednesday")).status, 200);
+  const next = await mac.claim();
+  assert.equal(next.work.session, turn.work.session);
+  assert.equal(next.work.previous, turn.work.run);
+  assert.equal(next.work.prompt, "Wednesday");
+  assert.doesNotMatch(next.work.instructions, /"Wednesday" is \{/);
+  assert.equal(next.work.history.at(-1)?.prompt, turn.work.prompt);
+  await next.say({ type: "done", state: "done", answer: "Delivery on Wednesday." });
+  const final = await waiting(second.id, "Delivery on Wednesday.");
+  assert.equal(final.action, "chat.secretary.prepare");
+  await ok("workspace.request.decide", { id: final.id, decision: "approve" });
+  await t.waitFor(
+    async () =>
+      assert.match(JSON.stringify(await ok("chat.message.list", { conversation }, lee)), /Delivery on Wednesday/),
+    { timeout: 15_000, interval: 50 },
+  );
+
+  // A private answer to the older question must not resume a later job in that thread.
+  const earlier = await ask("Ask Codex to choose a dock");
+  const atDock = await mac.claim();
+  await atDock.say({ type: "done", state: "done", answer: question + "\n" + choices });
+  const dock = await waiting(earlier.id, question);
+  const later = await ask("Ask Codex for a driver", { thread: earlier.id });
+  const driver = await mac.claim();
+  assert.equal(driver.work.previous, atDock.work.run);
+  await driver.say({ type: "done", state: "done", answer: "A different job." });
+  await waiting(later.id, "A different job.");
+  assert.equal((await correct(dock.id, "Tuesday")).status, 200);
+  const separate = await mac.claim();
+  assert.notEqual(separate.work.session, driver.work.session);
+  assert.equal(separate.work.previous, undefined);
+  assert.match(separate.work.prompt, /choose a dock[\s\S]*Tuesday/);
+  assert.deepEqual(separate.work.history, []);
+  await separate.say({ type: "done", state: "done", answer: "Tuesday at the dock." });
+  await waiting(earlier.id, "Tuesday at the dock.");
+
+  // Text-only handover also applies to attachments on the mention and its quote.
+  await rule(["text", "everyone", "remote", "agent:codex"]);
+  const limited = await ask("Ask Codex to draft the plan", { files: [shared.id], quote: first.id });
+  const typed = await mac.claim();
+  assert.equal(typed.work.material, undefined);
+  assert.equal(typed.work.images, undefined);
+  assert.doesNotMatch(typed.work.instructions, /Dispatch plan|dock.png|office_doc_read/);
+  await typed.say({ type: "done", state: "failed", error: "Unavailable" });
+  const retry = await waiting(limited.id, "I couldn’t finish this request. What should I change or try again?");
+  assert.equal(retry.action, "chat.secretary.question");
+  assert.equal((await correct(retry.id, "Try again for Friday")).status, 200);
+  const attempt = await mac.claim();
+  assert.equal(attempt.work.session, typed.work.session);
+  assert.match(attempt.work.prompt, /Try again for Friday/);
+  assert.equal(attempt.work.material, undefined);
+  await attempt.say({ type: "done", state: "done", answer: "Friday." });
+  const offered = await waiting(limited.id, "Friday.");
+  await ok("workspace.request.decide", { id: offered.id, decision: "decline" });
+});
+
 test("what the own assistant prepares for a mention in Chat is seen as it is written, stopped, and says why it failed (AGP-031, decision 0153)", async (t) => {
   const { grace, lee, ok, refused } = await workspace(t, true, ",chat");
   // An assistant is made when its person first uses it.
@@ -1123,7 +1511,7 @@ test("what the own assistant prepares for a mention in Chat is seen as it is wri
     const [last] = await work();
     assert.deepEqual(
       [last.state, last.error],
-      ["failed", "Your secretary could not create the card. Try asking again."],
+      ["failed", "Your secretary could not create the card. Reply under the original message to continue."],
     );
   });
 
