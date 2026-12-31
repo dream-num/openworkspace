@@ -258,7 +258,13 @@ for (const suffix of ["MD", "txt"]) {
     // A failed reload of a cold range must be recoverable where the reader is,
     // even when the last block is many screens away.
     if (suffix === "txt") {
-      await page.route("**/content", (route) => route.fulfill({ status: 503 }), { times: 1 });
+      const cold = [...new Set(ranges)][1];
+      let failed = false;
+      await page.route("**/content", (route) => {
+        if (failed || route.request().headers().range !== cold) return route.continue();
+        failed = true;
+        return route.fulfill({ status: 503 });
+      });
       await reader.evaluate((el) => {
         el.scrollTop = el.scrollHeight * 0.27;
       });
