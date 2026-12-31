@@ -848,7 +848,7 @@
   "meet.phone.from": "选择外呼线路",
   "meet.phone.held": "通话保持中",
   "meet.phone.hideKeys": "隐藏键盘",
-  "meet.phone.hint": "输入分机号或带国家区号的电话号码。",
+  "meet.phone.hint": "输入分机号或带国际区号的电话号码。",
   "meet.phone.hold": "保持",
   "meet.phone.incoming": "电话来电",
   "meet.phone.internal": "内线",

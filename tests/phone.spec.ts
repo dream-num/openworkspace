@@ -127,7 +127,7 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
           await panel.getByLabel("SIP 信令协议").selectOption("tls");
           await expect(panel.getByLabel(/要求加密音频/)).toBeChecked();
           await expect(panel.getByLabel("音频编码")).toHaveValue("auto");
-          await panel.getByLabel("未带国家代码的号码").selectOption("CN");
+          await panel.getByLabel("未带国际区号的号码").selectOption("CN");
           await capture(owner, "telnyx-advanced");
         }
         await panel.getByRole("button", { name: "取消" }).click();
