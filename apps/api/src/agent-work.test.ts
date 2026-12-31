@@ -1680,8 +1680,8 @@ copilotScenario(
         "the task finished",
       );
       await until(value, (result) => result?.completed === i, "the recorded use is available");
-      if (i === 1)
-        rating = (await ok<{ id: string }>("copilot.feedback.submit", { outputId: id, verdict: "good" }, ada)).id;
+      assert.equal((await value())?.action, "keep", "finishing a run alone is not evidence of use");
+      rating = (await ok<{ id: string }>("copilot.feedback.submit", { outputId: id, verdict: "good" }, ada)).id;
       if (i < 3) assert.equal((await value())?.action, "keep");
       await nextDay();
     }
@@ -1689,7 +1689,7 @@ copilotScenario(
     assert.equal((await list(ada, true))?.value?.action, "promote");
     assert.equal((await work())?.assetValidation?.count, 1);
     assert.equal(await list(bob), undefined);
-    assert.equal((await value())?.endorsed, 1);
+    assert.equal((await value())?.endorsed, 3);
     await ok("copilot.feedback.delete", { id: rating }, ada);
     assert.equal((await value())?.action, "keep");
     assert.equal(await list(ada, true), undefined);
@@ -1878,6 +1878,21 @@ copilotScenario(
     // Reopen a pre-stamp flow. Only the original captured trajectories can
     // establish a department. A missing history cannot silently grant access.
     const source = (await database.processOps.listProposals("default", { targetUserId: "bob", assets: [active] }))[0];
+    const remaining = (await database.processOps.getProposal("default", cards[3].resource.id))!;
+    const weekday = source.draftPayload.weekday === "Monday" ? "Friday" : "Monday";
+    const differentDay = { ...remaining.draftPayload, weekday };
+    await database.processOps.putProposal({ ...remaining, draftPayload: differentDay });
+    assert.ok(
+      (await pending()).some((p) => p.id === remaining.id),
+      "a different job can have another cadence",
+    );
+    await database.processOps.putProposal({
+      ...remaining,
+      draftPayload: { ...differentDay, label: source.draftPayload.label },
+    });
+    assert.ok(!(await pending()).some((p) => p.id === remaining.id), "weekday drift alone cannot duplicate a job");
+    assert.equal((await capability(decide, { id: remaining.id, decision: "enable" }, bob)).status, 409);
+    await database.processOps.putProposal(remaining);
     const { observedDepartment, observedProject, ...legacy } = source.draftPayload;
     assert.equal(observedDepartment, department.id);
     assert.equal(observedProject, null);

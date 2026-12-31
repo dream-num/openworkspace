@@ -333,7 +333,6 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         })
       : [];
     const jobs = new Set<string>();
-    const known = new Set<string>();
     for (const p of saved) {
       const d = p.draftPayload;
       if (
@@ -351,14 +350,15 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       // operations and zone before relying on the accepted business purpose.
       for (let day = 0; day < 7; day++) {
         if (!active.get(scheduleKey(day, d.timeZone, d.capabilityIds))?.includes(d.assetId)) continue;
-        known.add(d.assetId);
         jobs.add(job);
         break;
       }
     }
     return {
       size: active.size,
-      has: (key: string) => active.get(key)?.some((id) => !known.has(id)) ?? false,
+      // Identical argument-free calls on the same day are already
+      // covered even if someone renamed the job or no receipt survives.
+      has: (key: string) => active.has(key),
       covers: (p: LearningProposalRecord) => jobs.has(weeklyJob(p) ?? ""),
     };
   }
