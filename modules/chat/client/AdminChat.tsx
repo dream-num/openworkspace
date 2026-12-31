@@ -6,6 +6,8 @@ import { formatWhen } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
@@ -18,7 +20,7 @@ import { AdminEmoji } from "./OrganizationEmoji";
 import "./chat.css";
 
 /*
- * Admin › Apps › Chat (CHAT-072, CAT-42): the provider's state, how much it holds, the conversations and their
+ * Admin › Apps › Chat (CHAT-072, CAT-42): the provider's state, how much it holds, groups and spaces with their
  * members, never their messages. An administrator removes a member from a space, gives a space a manager or deletes a
  * space; each goes through Chat's capabilities, which record it in the audit log.
  */
@@ -31,7 +33,7 @@ interface Overview {
 }
 interface Listed {
   id: string;
-  kind: string;
+  kind: "group" | "space";
   name: string;
   department?: string;
   allowsGuests: boolean;
@@ -117,19 +119,15 @@ function ConversationMembers({ entry }: { entry: Listed }) {
                         {t("chat.makeManager")}
                       </button>
                     )}
-                    {entry.kind !== "direct" && entry.kind !== "self" && (
-                      <button
-                        type="button"
-                        className="ad-button"
-                        onClick={() =>
-                          update(
-                            callCapability("chat.admin.member.remove", { conversation: entry.id, user: member.id }),
-                          )
-                        }
-                      >
-                        {t("chat.removeFromSpace")}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="ad-button"
+                      onClick={() =>
+                        update(callCapability("chat.admin.member.remove", { conversation: entry.id, user: member.id }))
+                      }
+                    >
+                      {t("chat.removeFromSpace")}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -166,57 +164,88 @@ function ChatAdministration({ panel }: { panel?: string }) {
   const grants = useAdminGrants();
   // Forwarding is ruled per connected chat platform, and those are listed to whoever manages the connections.
   const managesPlatforms = !grants || holdsPrivilege(grants, adminPrivilegeIds.identityAppsManage);
-  const needsRooms = panel === "spaces" || (panel === "connections" && managesPlatforms);
+  const managesSpaces = !grants || holdsPrivilege(grants, adminPrivilegeIds.chatSpacesManage);
+  const needsRooms = managesSpaces && (panel === "spaces" || (panel === "connections" && managesPlatforms));
+  const [search, setSearch] = useState("");
+  const query = panel === "spaces" ? search.trim() : "";
+  const [cursors, setCursors] = useState<string[]>([]);
   const [overview, setOverview] = useState<Overview>();
   const [conversations, setConversations] = useState<Listed[]>();
   const [error, setError] = useState("");
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(false);
-  const request = useRef(0);
-  const managesSpaces = !grants || holdsPrivilege(grants, adminPrivilegeIds.chatSpacesManage);
+  const pending = useRef<AbortController | undefined>(undefined);
   const readConversations = useCallback(
-    async (after?: string) => {
-      if (!managesSpaces) return;
-      const current = ++request.current;
+    async (pages: string[] = []) => {
+      if (!needsRooms) return;
+      pending.current?.abort();
+      const controller = new AbortController();
+      pending.current = controller;
+      const { signal } = controller;
+      const after = pages.at(-1);
+      setError("");
       setLoading(true);
       try {
-        const batch = await callCapability<Listed[]>("chat.admin.conversation.list", {
-          limit: pageSize,
-          summary: true,
-          ...(after && { after }),
-        });
-        if (current !== request.current) return;
-        setConversations((previous) => (after ? [...(previous ?? []), ...batch] : batch));
-        setMore(batch.length === pageSize);
+        const batch = await callCapability<Listed[]>(
+          "chat.admin.conversation.list",
+          { limit: pageSize + 1, summary: true, ...(query && { query }), ...(after && { after }) },
+          { signal },
+        );
+        if (signal.aborted) return;
+        const rows = batch.slice(0, pageSize);
+        // Forwarding keeps earlier options selectable. The member table shows one page at a time.
+        setConversations((previous) => (panel === "connections" && after ? [...(previous ?? []), ...rows] : rows));
+        setCursors(pages);
+        setMore(batch.length > pageSize);
       } catch (failure) {
-        if (current === request.current) setError(errorText(failure));
+        if (!signal.aborted) setError(errorText(failure));
       } finally {
-        if (current === request.current) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     },
-    [managesSpaces],
+    [needsRooms, panel, query],
   );
-  const load = useCallback(() => {
-    if (panel === "service")
-      void callCapability<Overview>("chat.admin.overview.get").then(setOverview, (failure) =>
-        setError(errorText(failure)),
-      );
-    if (needsRooms && !conversations) void readConversations();
-  }, [readConversations, needsRooms, panel, conversations]);
-  useEffect(() => scheduleLoad(load), [load]);
-  const act = (work: Promise<unknown>) =>
-    void work.then(
-      () => readConversations(),
-      (failure) => setError(errorText(failure)),
-    );
-  const kind = (value: string) =>
-    value === "space"
-      ? t("chat.adminSpace")
-      : value === "group"
-        ? t("chat.adminGroup")
-        : value === "self"
-          ? t("chat.adminSelf")
-          : t("chat.adminDirect");
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setError("");
+        setLoading(false);
+        setConversations(undefined);
+        setCursors([]);
+        setMore(false);
+        if (panel === "service") {
+          const controller = new AbortController();
+          const { signal } = controller;
+          void callCapability<Overview>("chat.admin.overview.get", {}, { signal }).then(setOverview, (failure) => {
+            if (!signal.aborted) setError(errorText(failure));
+          });
+          return () => controller.abort();
+        }
+        if (!needsRooms) return;
+        // Admin reads are audited. Wait for typing to settle before searching.
+        const timer = query ? window.setTimeout(() => void readConversations(), 300) : undefined;
+        if (!query) void readConversations();
+        return () => {
+          window.clearTimeout(timer);
+          pending.current?.abort();
+        };
+      }),
+    [needsRooms, panel, query, readConversations],
+  );
+  async function deleteSpace(conversation: string) {
+    const signal = pending.current?.signal;
+    setLoading(true);
+    try {
+      await callCapability("chat.admin.conversation.delete", { conversation });
+      if (!signal?.aborted) await readConversations(conversations?.length === 1 ? cursors.slice(0, -1) : cursors);
+    } catch (failure) {
+      if (!signal?.aborted) {
+        setError(errorText(failure));
+        setLoading(false);
+      }
+    }
+  }
+  const last = conversations?.at(-1);
   return (
     <>
       {error && (
@@ -272,22 +301,57 @@ function ChatAdministration({ panel }: { panel?: string }) {
           <AdminForwardRules />
         </>
       )}
-      {needsRooms && more && (
+      {panel === "connections" && needsRooms && more && last && (
         <button
           type="button"
           className="text-button"
           disabled={loading}
-          onClick={() => void readConversations(conversations?.at(-1)?.id)}
+          onClick={() => void readConversations([last.id])}
         >
           {t("chat.rules.moreConversations")}
         </button>
       )}
       {panel === "spaces" && !managesSpaces && <p className="ad-message">{t("chat.admin.spacesDenied")}</p>}
       {panel === "spaces" && managesSpaces && (
-        <>
+        <section className="ad-section">
+          <h2>{t("chat.adminConversations")}</h2>
+          <div className="ad-filters">
+            <input
+              className="ad-input"
+              type="search"
+              aria-label={t("chat.admin.search")}
+              placeholder={t("chat.admin.search")}
+              maxLength={128}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {(more || cursors.length > 0) && (
+              <div className="ad-list-pages">
+                <span aria-live="polite">{t("workspace.search.page", { number: cursors.length + 1 })}</span>
+                <IconButton
+                  icon={ChevronLeft}
+                  label={t("workspace.admin.previous")}
+                  disabled={loading || !cursors.length}
+                  onClick={() => void readConversations(cursors.slice(0, -1))}
+                />
+                <IconButton
+                  icon={ChevronRight}
+                  label={t("workspace.admin.next")}
+                  disabled={loading || !more}
+                  onClick={() => last && void readConversations([...cursors, last.id])}
+                />
+              </div>
+            )}
+          </div>
           {loading && <LoadingBar label={t("chat.admin.loadingMembers")} />}
-          {managesSpaces && <h2>{t("chat.adminConversations")}</h2>}
-          {conversations && !conversations.length && <p className="ad-message">{t("chat.adminNone")}</p>}
+          {error && !conversations && (
+            <Button variant="outlined" className="ad-button" onClick={() => void readConversations()}>
+              {t("chat.retry")}
+            </Button>
+          )}
+          {conversations && !conversations.length && (
+            <p className="ad-message">{t(query ? "workspace.admin.noMatches" : "chat.adminNone")}</p>
+          )}
           {conversations && conversations.length > 0 && (
             <div className="ad-scroll">
               <table className="ad-table ad-records" aria-label={t("chat.adminConversations")}>
@@ -303,9 +367,9 @@ function ChatAdministration({ panel }: { panel?: string }) {
                 <tbody>
                   {conversations.map((entry) => (
                     <tr key={entry.id}>
-                      <td className="ad-record-title">{entry.name || kind(entry.kind)}</td>
+                      <td className="ad-record-title">{entry.name || entry.id}</td>
                       <td className="ad-record-status">
-                        {kind(entry.kind)}
+                        {entry.kind === "space" ? t("chat.adminSpace") : t("chat.adminGroup")}
                         {entry.allowsGuests ? ` · ${t("chat.external")}` : ""}
                       </td>
                       <td>
@@ -317,9 +381,8 @@ function ChatAdministration({ panel }: { panel?: string }) {
                           <button
                             type="button"
                             className="ad-button"
-                            onClick={() =>
-                              act(callCapability("chat.admin.conversation.delete", { conversation: entry.id }))
-                            }
+                            disabled={loading}
+                            onClick={() => void deleteSpace(entry.id)}
                           >
                             {t("chat.deleteSpace")}
                           </button>
@@ -331,7 +394,7 @@ function ChatAdministration({ panel }: { panel?: string }) {
               </table>
             </div>
           )}
-        </>
+        </section>
       )}
     </>
   );

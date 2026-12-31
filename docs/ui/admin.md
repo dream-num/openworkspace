@@ -48,7 +48,11 @@ Home summarizes the effective settings the administrator may read. The upload an
 
 Mail, Chat and Notifications register their own panels. The selected panel has a URL, a heading and a short explanation. The shared tab list uses 48 px controls, scrolls horizontally within the page on a phone and reveals the selected tab on navigation. Setup choices use a 12 px gap and 16 px inset. The home summary uses two columns on phones. The controls and colors follow the console measurements below. A panel can ask for privileges of its own. The tab list then shows only the panels the administrator may open, and the address of another leads to the first of these. Chat's **Message style** is open to administrators of a department, its other panels to those of the whole organization ([Message style](chat.md#message-style)).
 
-Chat lists conversations without their members. Opening one fetches its roster in pages of 20. The mail picker searches active members by department, name or address and displays 20 results at a time. Sites searches the organization's untrashed Site files by name, independent of the owner's identity. Designating one transfers it to the organization's shared drive. Only published content is shown at the company home.
+Chat lists group conversations and spaces in pages of 20. Search matches names and IDs across all pages. An unnamed group shows its ID. Opening a row fetches its roster in pages of 20. Direct messages, ephemeral chats and conversations with oneself stay out of both lists.
+
+At 1440 × 900 in Chrome the search field measured 360 × 40 CSS pixels in Google and 360 × 36 in Slack. At 390 × 844 the field was 44 pixels high in both packs and shared a row with the page controls.
+
+The mail picker searches active members by department, name or address and displays 20 results at a time. Sites searches the organization's untrashed Site files by name, independent of the owner's identity. Designating one transfers it to the organization's shared drive. Only published content is shown at the company home.
 
 Shared external contacts accept a Google Contacts or Outlook CSV. Administrators check the audience, counts and sample before confirming. Repeated addresses are skipped. The secretary shortcut is offered when a model is configured and follows the existing administration permissions.
 
