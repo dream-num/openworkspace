@@ -158,6 +158,8 @@ export function knowledgeExtraction(
             .digest("hex");
           const entity = { id, type: kind, resource, passage: passage.id, quote };
           const temporal = extractTemporalValidity(`${quote} ${point.text}`, snapshot.updatedAt);
+          // Undated late evidence cannot establish a valid start for an expired term.
+          if (temporal.validTo !== null && temporal.validTo <= temporal.validFrom) continue;
           const recordedAt = now();
           const add = (type: string, from: GraphEntity, to: GraphEntity, anchor = point.anchor) => {
             const id = relationId(context.workspace, type, from.id, to.id);
