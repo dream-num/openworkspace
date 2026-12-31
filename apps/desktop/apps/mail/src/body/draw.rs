@@ -330,13 +330,13 @@ fn framed(child: Div, panel: &Panel, in_row: bool, cx: &App) -> Div {
     let [mt, mr, mb, ml] = panel.margin;
     child
         .pt(px(top))
-        .pr(px(right))
+        .pe(px(right))
         .pb(px(bottom))
-        .pl(px(left))
+        .ps(px(left))
         .mt(px(mt))
-        .mr(px(mr))
+        .me(px(mr))
         .mb(px(mb))
-        .ml(px(ml))
+        .ms(px(ml))
         .rounded_ts(px(panel.radius[0]))
         .rounded_te(px(panel.radius[1]))
         .rounded_be(px(panel.radius[2]))
@@ -351,7 +351,7 @@ fn framed(child: Div, panel: &Panel, in_row: bool, cx: &App) -> Div {
             let on = solid(ground);
             child.bg(on).text_color(legible(cx.paint().on_surface, on))
         })
-        .when(panel.vertical == Align::End, |child| child.justify_end())
+        .when(panel.vertical == Align::End, |child| child.justify_to_end())
         .when(panel.vertical == Align::Center, |child| {
             child.justify_center()
         })
