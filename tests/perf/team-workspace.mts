@@ -11,6 +11,8 @@ import { LEARNING_REPOSITORY } from "../../modules/models/server/learning-reposi
 import type { LearningRepository } from "../../modules/models/server/learning-repository.ts";
 import { PROCESS_OPS_REPOSITORY } from "../../modules/models/server/process-ops-repository.ts";
 import type { ProcessOpsRepository } from "../../modules/models/server/process-ops-repository.ts";
+import { NOTIFICATIONS_REPOSITORY } from "../../modules/notifications/server/repository.ts";
+import type { StoredNotification } from "../../modules/notifications/server/repository.ts";
 import { createTimeService, instant } from "../../platform/intl/src/time.ts";
 import { MODELS } from "../../platform/server-core/src/models.ts";
 import type { ModelService } from "../../platform/server-core/src/models.ts";
@@ -43,6 +45,7 @@ export async function teamWorkspace(
   exercise?: "quarter" | "compare" | "half" | "century" | "decisions" | "votes",
   snapshot?: { data: string; restore?: boolean },
   trial?: "A" | "B" | "C" | "D",
+  delivered?: (item: StoredNotification) => void,
 ) {
   const century = exercise === "century";
   const offline = exercise === "decisions";
@@ -67,10 +70,35 @@ export async function teamWorkspace(
       version: "1.0.0",
       platform: 1,
       testing: true,
-      requires: trial ? [MODELS, SKILLS, LEARNING_REPOSITORY, PROCESS_OPS_REPOSITORY] : [MODELS],
+      requires: [
+        MODELS,
+        ...(trial ? [SKILLS, LEARNING_REPOSITORY, PROCESS_OPS_REPOSITORY] : []),
+        ...(delivered ? [NOTIFICATIONS_REPOSITORY] : []),
+      ],
     },
     start(_host, services) {
       models = services.get(MODELS);
+      // A monthly inbox snapshot loses reminders that were withdrawn or
+      // resolved. Observe successful inserts only after their transaction.
+      if (delivered) {
+        const notifications = services.get(NOTIFICATIONS_REPOSITORY);
+        const transaction = notifications.atomically.bind(notifications);
+        notifications.atomically = async (change) => {
+          const created: StoredNotification[] = [];
+          const result = await transaction((store) =>
+            change({
+              ...store,
+              async add(item) {
+                const added = await store.add(item);
+                if (added) created.push(item);
+                return added;
+              },
+            }),
+          );
+          for (const item of created) delivered(item);
+          return result;
+        };
+      }
       if (trial) {
         skills = services.get(SKILLS);
         // The inspection database in accountsServer is a separate connection.

@@ -20,6 +20,12 @@ export const directory = adaptive
 export const day = 86_400_000;
 export const people = Array.from({ length: 50 }, (_, i) => i);
 export const months = [1, 2, 3];
+export const temporal = process.argv.includes("--temporal");
+// A permutation within a block of twenty balances the mix before any votes.
+export function jobType(user: number, slot: number) {
+  const draw = ((slot * 50 + user) * 7 + 3) % 20;
+  return draw < 12 ? "continuing" : draw < 17 ? "revised" : "new";
+}
 export const digest = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 export const epoch = Date.UTC(2027, 0, 4);
 export const time = (month: number, date: number) => epoch + ((month - 1) * 30 + date - 1) * day;
@@ -75,12 +81,19 @@ export function scenario(user: number, month: number) {
   const memory = formats[(role + month) % formats.length];
   const tasks = teams.flatMap((family, index) =>
     [0, 1].map((variant) => {
-      const name = procedures[index][2 * (month - 1) + variant];
+      const slot = 2 * index + variant;
+      const category = temporal ? jobType(user, slot) : "new";
+      const origin = category === "new" ? month : 1;
+      const name = procedures[index][2 * (origin - 1) + variant];
       const dates = [2, 5, 10, ...((user + index + month) % 3 === 0 ? [13] : []), ...(variant ? [17] : [])];
       const tools = actions[index].slice(0, variant ? 2 : 3);
-      const project = scope + " " + name;
+      const purpose = (category === "new" ? scope : desk) + " " + name;
+      const project = category === "revised" ? purpose + " release rule R" + (month + 1) : purpose;
       return {
-        key: "s" + (2 * index + variant),
+        key: "s" + slot,
+        origin,
+        category,
+        purpose,
         family,
         name,
         project,
@@ -91,13 +104,15 @@ export function scenario(user: number, month: number) {
       };
     }),
   );
-  const weeklyName = scope + " weekly exceptions";
+  const weekly = temporal ? jobType(user, 6) : "new";
+  const weeklyName =
+    (weekly === "new" ? scope : desk) + " weekly exceptions" + (weekly === "revised" ? " above " + threshold : "");
   const policy = scope + " repair release";
   const weeklyTools = [
     ["calendar.calendar.list", "todos.list.list"],
     ["todos.item.list", "chat.conversation.list"],
     ["projects.project.list", "calendar.calendar.list"],
-  ][month - 1];
+  ][weekly === "continuing" ? 0 : month - 1];
   const title = scope + " shift review";
   return {
     user,
