@@ -20,13 +20,21 @@ use ows_ui::{
 actions!(
     chat,
     [
-        Bold, Italic, Underline, Strike, Bullets, Numbers, Quote, Code, Link, Dictate, Screenshot
+        Bold, Italic, Underline, Strike, Bullets, Numbers, Quote, Code, Link, Dictate, Screenshot,
+        PastePlain
     ]
 );
 pub const CONTEXT: &str = "ChatField";
 
 pub fn keys(cx: &mut App) {
     cx.bind_keys([
+        gpui::KeyBinding::new(ows_ui::main_key!("shift-v"), PastePlain, Some(CONTEXT)),
+        // The field only binds Ctrl+Y outside macOS. Keep the workspace's Redo shortcut too.
+        gpui::KeyBinding::new(
+            Key::Redo.binding(),
+            gpui_component::input::Redo,
+            Some(CONTEXT),
+        ),
         gpui::KeyBinding::new(Key::Bold.binding(), Bold, Some(CONTEXT)),
         gpui::KeyBinding::new(Key::Italic.binding(), Italic, Some(CONTEXT)),
         gpui::KeyBinding::new(Key::Underline.binding(), Underline, Some(CONTEXT)),
@@ -46,7 +54,7 @@ pub fn keys(cx: &mut App) {
     ]);
 }
 
-const COLORS: [(&str, Color); 6] = [
+pub(crate) const COLORS: [(&str, Color); 6] = [
     ("black", Color::Black),
     ("red", Color::Red),
     ("blue", Color::Blue),

@@ -489,7 +489,7 @@ impl Computer {
             return;
         };
         let there: HashSet<_> = list.devices.iter().map(|one| one.id.clone()).collect();
-        let answers = list.devices.iter().any(|one| one.main);
+        let answers = !list.devices.is_empty();
         for id in std::mem::take(&mut self.refused) {
             if there.contains(&id) {
                 // It is another computer's now, or was connected again. This one has to be connected anew.
@@ -565,11 +565,19 @@ impl Computer {
     pub fn obstacle(&self, device: &Device) -> Option<Obstacle> {
         obstacle(device, self.allowed(), self.keys.contains_key(&device.id))
     }
-    pub fn answers(&self) -> Answers {
+    /// A choice for the open conversation leaves Settings and handover permissions alone.
+    pub fn answering(&self, picked: Option<&str>) -> Option<&Device> {
+        let devices = &self.list.ready()?.devices;
+        match picked {
+            Some(id) => devices.iter().find(|one| one.id == id),
+            None => self.main(),
+        }
+    }
+    pub fn answers(&self, picked: Option<&str>) -> Answers {
         if self.list.ready().is_none() {
             return Answers::Unread;
         }
-        match self.main() {
+        match self.answering(picked) {
             None => Answers::Organization,
             Some(device) => {
                 let key = self.keys.get(&device.id).cloned();

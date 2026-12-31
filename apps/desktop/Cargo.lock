@@ -6469,16 +6469,23 @@ dependencies = [
  "gpui",
  "gpui-base",
  "gpui-component",
+ "gtk",
+ "html5ever 0.27.0",
  "jiff 1.1.1",
+ "markdown",
+ "markup5ever_rcdom",
+ "objc2-app-kit 0.3.2",
  "ows-api",
  "ows-capture",
  "ows-client",
  "ows-page",
  "ows-shell",
  "ows-ui",
+ "regex",
  "serde",
  "serde_json",
  "usvg",
+ "windows 0.62.2",
 ]
 
 [[package]]

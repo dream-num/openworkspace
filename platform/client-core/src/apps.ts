@@ -541,6 +541,8 @@ export interface AppManifest {
    * it shows what of its place went to the program, `ProgramWork.given`.
    */
   ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void; given?: ReactNode }>;
+  /** A private choice or form from the assistant. It can fill the caller's field, never send. */
+  ReplyControl?: ComponentType<{ source: string; insert?: (text: string) => void }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */
   AgentIdentityFields?: ComponentType<{
     seed: string;

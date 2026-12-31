@@ -155,6 +155,7 @@ pub fn copilot() -> Entry {
     }]);
     // Chat shows what the person's own program does for them, where they asked for it.
     ows_ui::program::draws(at_work::draws);
+    ows_ui::program::draws_control(drawn::control);
     Entry {
         id: "copilot",
         name: "copilot.name",

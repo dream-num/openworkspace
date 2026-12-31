@@ -290,6 +290,14 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
     let account = account.map_err(|_| Problem::Unfit)?;
     let signed_in = !account["account"].is_null() || account["requiresOpenaiAuth"] == json!(false);
     let models = codex.call(3, "model/list", json!({ "limit": 60 }))?;
+    let mut models = models
+        .map(|answer| read_models(&answer))
+        .unwrap_or_default();
+    // model/list can be the built-in catalog even when another provider answers by default.
+    // Only the model id belongs in the connection. The rest of the configuration stays here.
+    if let Ok(Ok(answer)) = codex.call(4, "config/read", json!({ "cwd": own })) {
+        configured_model(&mut models, &answer["config"]);
+    }
     let (read, command) = match terminal {
         true => (false, false),
         false => holds(program, &own)?,
@@ -298,9 +306,7 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
         version: String::new(),
         trusted: false,
         signed_in,
-        models: models
-            .map(|answer| read_models(&answer))
-            .unwrap_or_default(),
+        models,
         can: Can {
             read,
             change: read,
@@ -308,6 +314,32 @@ pub fn probe(program: &Program, own: &Path, terminal: bool) -> Result<Probe, Pro
             outside: read,
         },
     })
+}
+
+fn configured_model(models: &mut Vec<Model>, config: &Value) {
+    let Some(id) = config["model"].as_str().filter(|id| {
+        !id.is_empty()
+            && id.len() <= 200
+            && !id.starts_with('/')
+            && id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-_.:/".contains(c))
+    }) else {
+        return;
+    };
+    for model in models.iter_mut() {
+        model.preset = model.id == id;
+    }
+    if !models.iter().any(|model| model.preset) {
+        models.push(Model {
+            id: id.into(),
+            name: id.into(),
+            efforts: Vec::new(),
+            effort: None,
+            speeds: Vec::new(),
+            preset: true,
+        });
+    }
 }
 
 fn read_models(answer: &Value) -> Vec<Model> {
@@ -466,6 +498,7 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
             answer: String::new(),
             result: None,
             notes: vec![],
+            unphased: None,
             edits: HashMap::new(),
             asked: HashMap::new(),
             again: HashSet::new(),
@@ -520,6 +553,8 @@ struct Codex {
     result: Option<String>,
     /// The messages by which it told what it was about to do.
     notes: Vec<String>,
+    /// Some providers leave the phase out even for a progress message before a workspace read.
+    unphased: Option<String>,
     /// The changes that were announced, for the question that names them by their id only.
     edits: HashMap<String, Value>,
     /// What is behind each question.
@@ -720,7 +755,11 @@ impl Codex {
             "turn/completed" => {
                 let turn = &params["turn"];
                 let end = match turn["status"].as_str() {
-                    Some("completed") => match self.result.take() {
+                    Some("completed") => match self
+                        .result
+                        .take()
+                        .or_else(|| self.unphased.as_ref().map(|_| self.answer.clone()))
+                    {
                         Some(result) => {
                             // The answer stands alone. What it told on the way was for while it worked.
                             for message in self.notes.drain(..) {
@@ -760,6 +799,7 @@ impl Codex {
                     match item["phase"].as_str() {
                         Some("commentary") => self.notes.push(id.clone()),
                         Some("final_answer") => self.result = Some(text.clone()),
+                        _ if self.task.material.is_some() => self.unphased = Some(id.clone()),
                         _ => {}
                     }
                 }
@@ -786,6 +826,13 @@ impl Codex {
                     ended: well,
                     detail: ended.then(|| diff(&item["changes"])),
                 });
+            }
+            Some("mcpToolCall") if item["server"] == tools::NAME && self.tools.is_some() => {
+                // Keep these updates visible while working. Only discard them once a later
+                // answer has actually arrived, never when the read failed or was interrupted.
+                if let Some(message) = self.unphased.take() {
+                    self.notes.push(message);
+                }
             }
             // Of its person's own servers. A call of the workspace's is said by the workspace.
             Some("mcpToolCall")
@@ -1233,5 +1280,28 @@ impl Talk for Codex {
 
     fn broke(&self, _: &str) -> Reason {
         Reason::Broke
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_configured_model_takes_precedence_over_the_catalog_default() {
+        let mut models = read_models(&json!({ "data": [
+            { "model": "first", "isDefault": true },
+            { "model": "second", "defaultReasoningEffort": "high" },
+        ] }));
+        configured_model(&mut models, &json!({}));
+        assert!(models[0].preset);
+        configured_model(&mut models, &json!({ "model": "second" }));
+        assert_eq!(models.len(), 2);
+        assert!(!models[0].preset && models[1].preset);
+        assert_eq!(models[1].effort.as_deref(), Some("high"));
+        configured_model(&mut models, &json!({ "model": "custom/third-v2" }));
+        assert_eq!(models.iter().filter(|model| model.preset).count(), 1);
+        assert_eq!(models[2].id, "custom/third-v2");
+        assert!(models[2].preset && models[2].efforts.is_empty());
     }
 }

@@ -868,8 +868,6 @@
 .nt-at-card {
   position: fixed;
   z-index: 35;
-  inset-inline-end: 16px;
-  width: min(384px, calc(100vw - 32px));
   max-block-size: calc(100dvh - 32px);
   overflow: auto;
   overflow-wrap: anywhere;
@@ -885,17 +883,34 @@
   gap: 8px;
   font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
 }
-/* One place at the lower right, whatever is open there, clear of a normal composer or call bar. It only goes up where
-   it would cover a taller one or a visible inline review, whose buttons somebody may be about to press. */
+/* Keep the card at the trailing edge of the page, clear of a normal composer or call bar. */
 .nt-at-card:not([data-inline]) {
+  inset-inline: calc(var(--ow-frame-start, 0px) + 16px) 16px;
+  margin-inline-start: auto;
+  max-width: 384px;
   bottom: 144px;
   max-block-size: calc(100dvh - 160px);
+}
+/* A docked panel has its own composer and approvals. Only the page below the card should raise it. */
+.ow-app[data-aside-open]:not([data-aside-expanded]) {
+  & .side-panel {
+    anchor-scope: --ow-attention-dock, --ow-attention-review;
+  }
+  & .side-panel-resizer {
+    anchor-name: --ow-attention-edge;
+  }
+  & .nt-at-card:not([data-inline]) {
+    /* The frame can cap the chosen panel width or inset its edge. Follow the visible splitter. */
+    inset-inline-end: calc(var(--side-panel-offset, var(--side-panel-width)) + 16px);
+    inset-inline-end: calc(anchor(--ow-attention-edge center, 0px) + 16px);
+    container: nt-card / inline-size;
+  }
 }
 @supports (bottom: anchor(--ow-attention-dock top)) and (max-height: stretch) {
   .nt-at-card:not([data-inline]) {
     /* Follow the review's scroll container when its position differs from the composer's. */
     position-anchor: --ow-attention-review;
-    top: 16px;
+    top: calc(var(--ph-bar-height, var(--ow-frame-top, 0px)) + 16px);
     bottom: clamp(
       144px,
       max(anchor(--ow-attention-dock top, 0px), anchor(--ow-attention-review top, 0px)) + 12px,
@@ -949,6 +964,22 @@
 }
 .nt-at-card-close {
   margin-inline-end: -8px;
+}
+/* At the widest panel setting the source and priority may need a row of their own. */
+@container nt-card (width < 180px) {
+  .nt-at-card-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nt-at-card-badges {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .nt-at-card-actions .ow-ui-btn,
+  .nt-at-card-snooze .ow-ui-btn {
+    max-width: 100%;
+    white-space: normal;
+  }
 }
 .nt-at-card-title {
   font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);

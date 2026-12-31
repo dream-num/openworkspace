@@ -1,4 +1,3 @@
-import { showAttentionInline } from "@open-workspace/client-core/attention";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { ensurePanelOpen } from "@open-workspace/client-core/panels";
@@ -17,12 +16,13 @@ import { usePendingAction } from "@open-workspace/client-core/ui/usePendingActio
 import { DEVICE_ACT } from "@open-workspace/copilot-contracts";
 import type { RunStep } from "@open-workspace/copilot-contracts";
 import type { ProgramWork } from "@open-workspace/core/program-work";
-import { requestOperations, requestPage } from "@open-workspace/core/request";
+import { requestOperations } from "@open-workspace/core/request";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useAgent } from "./agent-store";
 import { ComputerAsk, computerAct } from "./ComputerAsk";
 import { AgentFaceView } from "./face";
+import { useInlineRequest } from "./inline-request";
 import { askEffect, outcomeIcon, stepWords } from "./step-words";
 import "./program-work.css";
 
@@ -116,22 +116,7 @@ export default function ProgramWorkWindow({
   const inWorkspace = ask?.capability;
   const act = ask && !inWorkspace && deviceName ? computerAct({ ...ask, name, deviceName }) : undefined;
   const asks = t(`copilot.device.act.${act?.kind ?? "other"}`, { name });
-  // While the question is in sight here, no card of the notices comes up with the same one.
-  const question = useRef<HTMLFieldSetElement>(null);
-  const page = ask && requestPage(ask.id);
-  useEffect(() => {
-    if (!page || !question.current) return;
-    let release: (() => void) | undefined;
-    const watch = new IntersectionObserver(([entry]) => {
-      release?.();
-      release = entry.isIntersecting ? showAttentionInline(new Set([page])) : undefined;
-    });
-    watch.observe(question.current);
-    return () => {
-      watch.disconnect();
-      release?.();
-    };
-  }, [page]);
+  const question = useInlineRequest(ask?.id);
   // The step that waits for the answer is the question itself.
   const steps = ask ? work.steps.filter((step) => step.outcome !== "waiting") : work.steps;
   const count = stepCount - (work.steps.length - steps.length);

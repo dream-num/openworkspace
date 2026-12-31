@@ -1,5 +1,15 @@
+import { MESSAGE } from "@open-workspace/chat-contracts";
 import type { ChatMessage } from "@open-workspace/chat-contracts";
-import type { OwnProgramItem } from "@open-workspace/server-core/own-programs";
+import { linksIn } from "@open-workspace/chat-contracts/text";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import type { ResourceRef } from "@open-workspace/core/resource";
+import type { AssistantAttachment, AssistantTurns } from "@open-workspace/server-core/assistant-turns";
+import type { Audiences } from "@open-workspace/server-core/audiences";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { OwnProgramItem, OwnProgramSources, ProgramConversation } from "@open-workspace/server-core/own-programs";
+import { audienceReading } from "./everyone.ts";
+import { MAX_MESSAGE_LINKS } from "./resource-cards.ts";
+import type { Chat } from "./service.ts";
 
 /*
  * How much of a conversation goes to an agent program beside the words of the person who asked it (decision 0152). What
@@ -25,9 +35,30 @@ const GLANCE = 300,
 const filesOf = ({ files, pendingCards }: ChatMessage) => files.length || pendingCards?.files || 0;
 /** Whether a program can make anything of it. */
 export const says = (message: ChatMessage) =>
-  !message.removed && !message.expiresAt && !message.unavailable && (!!message.text || filesOf(message) > 0);
+  !message.removed &&
+  !message.expiresAt &&
+  !message.unavailable &&
+  (!!message.text || filesOf(message) > 0 || !!message.links?.some((card) => card.state === "ok" && card.url));
 
-export function itemOf(message: ChatMessage, owner: string): OwnProgramItem {
+/** Extract URLs before clipping the text. Never follow a link or forward a reader's card or thumbnail. */
+export function sourcesOf(message: ChatMessage, allowed: readonly AssistantAttachment[]): OwnProgramSources {
+  const attachments = allowed.filter((file) =>
+    message.files.some((card) => card.id === file.id && card.state === "ok"),
+  );
+  const urls = new Set(linksIn(message.text, message.mentions, message.everyone));
+  for (const card of message.links ?? []) if (card.state === "ok" && card.url) urls.add(card.url);
+  const links = [...urls].slice(0, MAX_MESSAGE_LINKS);
+  return {
+    ...(attachments.length && { attachments }),
+    ...(links.length && { links }),
+  };
+}
+
+export function itemOf(
+  message: ChatMessage,
+  owner: string,
+  allowed: readonly AssistantAttachment[] = [],
+): OwnProgramItem {
   const files = filesOf(message);
   return {
     id: message.id,
@@ -36,6 +67,72 @@ export function itemOf(message: ChatMessage, owner: string): OwnProgramItem {
     at: new Date(message.sentAt).toISOString(),
     text: message.text.length > WHOLE ? message.text.slice(0, WHOLE) + "\u2026" : message.text,
     ...(files && { files }),
+    ...sourcesOf(message, allowed),
+  };
+}
+
+/** The same message and file checks apply to a mention and to a program answering in the side panel. */
+export async function conversationSources(
+  context: ExecutionContext,
+  readable: (resources: readonly ResourceRef[]) => Promise<boolean[]>,
+  turns: AssistantTurns | undefined,
+  messages: ChatMessage[],
+  options: { pointed: Set<string>; source?: ChatMessage; attached?: string[] },
+) {
+  const { workspace, actor } = context;
+  const { pointed, source, attached } = options;
+  const visible = await readable(messages.map(({ id }) => ({ workspace, type: MESSAGE, id })));
+  const rows = messages.filter((_, i) => visible[i]);
+  const priority = [...rows.filter((row) => pointed.has(row.id)), ...rows.toReversed()];
+  if (source) priority.unshift(source);
+  // A readable message alone does not entitle its audience to any of its files.
+  const ids = [
+    ...new Set(priority.flatMap((row) => row.files.filter((card) => card.state === "ok").map((card) => card.id))),
+  ];
+  const open = await readable(ids.map((id) => ({ workspace, type: "drive.file", id })));
+  const shared = ids.filter((_, i) => open[i]);
+  const files = shared.length && turns ? await turns.attachments(context, shared, attached) : [];
+  const history = rows.map((row) => ({ ...itemOf(row, actor.id, files), edited: row.edited }));
+  return { history, files };
+}
+
+/** Read a checked Chat surface as the person's agent. No model or permission to post on the timeline is needed. */
+export function openConversation(deps: {
+  chat: Chat;
+  audiences(): Audiences | undefined;
+  turns(): AssistantTurns | undefined;
+  registry?: CapabilityRegistry;
+  now(): number;
+}): ProgramConversation {
+  const readingOf = audienceReading(deps);
+  return {
+    async read(context, { conversation, thread, attached }) {
+      if (!deps.registry) return;
+      const { conversation: room } = await deps.chat.within(context, conversation);
+      if (room.encrypted || room.kind === "ephemeral" || room.historyEnabled === false) return;
+      const input = { conversation, ...(thread && { thread }), forAssistant: true };
+      const page = (await deps.registry.execute(
+        "chat.message.list",
+        { ...input, limit: AROUND.recent },
+        context,
+      )) as Awaited<ReturnType<Chat["messages"]>>;
+      const messages = page.root ? [page.root, ...page.messages] : page.messages;
+      const pointed = new Set(thread ? [thread] : []);
+      const { history } = await conversationSources(
+        context,
+        await readingOf(context.workspace, room),
+        deps.turns(),
+        messages.filter(says),
+        { pointed, attached },
+      );
+      const around = history.filter((item) => !pointed.has(item.id));
+      return {
+        place: await deps.chat.placeName(context, room),
+        pointed: history.filter((item) => pointed.has(item.id)),
+        around: thread ? around : recentOf(around, deps.now()),
+        more: { tool: "chat_message_list", input },
+      };
+    },
   };
 }
 
@@ -55,11 +152,13 @@ export const choosing = (
   pointed: readonly OwnProgramItem[],
   items: readonly OwnProgramItem[],
 ): string => {
-  const glance = ({ by, at, text, files }: OwnProgramItem) => ({
+  const glance = ({ by, at, text, files, attachments, links }: OwnProgramItem) => ({
     by,
     at,
     text: text.slice(0, GLANCE),
     ...(files && { files }),
+    ...(attachments && { attachments: attachments.map(({ name, kind, mediaType }) => ({ name, kind, mediaType })) }),
+    ...(links && { links }),
   });
   return JSON.stringify({
     request,

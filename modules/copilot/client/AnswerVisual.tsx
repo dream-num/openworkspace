@@ -2,10 +2,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
-import type { AnswerForm, Chart, Collection, Item, Visual } from "@open-workspace/copilot-contracts";
-import { useContext, useState } from "react";
-import { AnswerImage, InsertReply } from "./Answer";
+import type { Chart, Collection, Item, Visual } from "@open-workspace/copilot-contracts";
+import { useState } from "react";
+import { AnswerImage } from "./Answer";
+import { FormView } from "./ReplyControl";
 
 function ChartView({ chart }: { chart: Chart }) {
   const t = useT();
@@ -285,51 +285,6 @@ function CollectionView({ view }: { view: Collection }) {
           )}
         </div>
       )}
-    </>
-  );
-}
-
-function FormView({ view }: { view: AnswerForm }) {
-  const t = useT();
-  const insert = useContext(InsertReply);
-  const [values, update] = useState(view.fields.map(() => ""));
-  const set = (index: number, value: string) => update((previous) => previous.map((v, i) => (i === index ? value : v)));
-  return (
-    <>
-      <strong>{view.title}</strong>
-      <div className="cp-fields">
-        {view.fields.map((field, i) =>
-          field.type === "select" ? (
-            <label key={i}>
-              {field.label}
-              <SelectControl value={values[i]} onChange={(e) => set(i, e.target.value)}>
-                <option value="">{t("copilot.visual.choose")}</option>
-                {field.options?.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </SelectControl>
-            </label>
-          ) : (
-            <TextField
-              key={i}
-              type={field.type}
-              label={field.label}
-              value={values[i]}
-              autoComplete="off"
-              maxLength={300}
-              onChange={(e) => set(i, e.target.value)}
-            />
-          ),
-        )}
-      </div>
-      <small>{t("copilot.visual.local")}</small>
-      <Button
-        variant="filled"
-        disabled={!insert || values.some((v) => !v.trim())}
-        onClick={() => insert?.(view.fields.map((f, i) => f.label + ": " + values[i]).join("\n"))}
-      >
-        {t("copilot.visual.insert")}
-      </Button>
     </>
   );
 }

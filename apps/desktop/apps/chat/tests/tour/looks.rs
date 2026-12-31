@@ -111,6 +111,8 @@ fn looks(look: &str, language: Language, mark: &str) {
     tour.keys("secondary-b");
     tour.keys("secondary-enter");
     sent(&mut tour, &sample, &all.replacen("*Bold*", "Bold", 1));
+    // The server can show the edit before the client has restored the previous draft.
+    tour.wait_gone("above-field");
 
     // Words keep their look on the way over the clipboard, and what is taken back comes again.
     tour.write("one *two* three");

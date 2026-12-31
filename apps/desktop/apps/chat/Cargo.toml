@@ -13,14 +13,29 @@ gpui.workspace = true
 # Holds the selection of text for gpui-component, which does not hand it on.
 gpui-base = "=1.1.0"
 gpui-component.workspace = true
+# The same inert HTML and Markdown parsers that the components already use.
+html5ever = "0.27"
 jiff.workspace = true
+markdown = "1"
+markup5ever_rcdom = "0.3"
 ows-api.workspace = true
 ows-client.workspace = true
 ows-page.workspace = true
 ows-ui.workspace = true
+regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 usvg.workspace = true
+
+# GPUI exposes text, files and images, but leaves the HTML on the system clipboard.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_System_DataExchange", "Win32_System_Memory"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSPasteboard"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
 
 [dev-dependencies]
 ows-capture = { workspace = true, features = ["testing"] }

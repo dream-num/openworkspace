@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { DEVICE_RULE } from "../modules/copilot/contracts/devices";
+import { Computer } from "./support/computer";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { createHomeserver } from "./support/matrix-homeserver.mjs";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
-test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply before it reaches Chat", async ({
-  page,
-  browser,
-}, info) => {
-  test.setTimeout(220_000);
+async function chatServer() {
   const key = randomUUID();
   const matrix = createHomeserver({ jwtKey: key, jwtIssuer: "open-workspace", jwtAudience: "open-workspace-chat" });
   const port = await matrix.listen(0);
@@ -18,8 +16,6 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     WORKSPACE_CHAT_MATRIX_URL: `http://127.0.0.1:${port}`,
     WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
   });
-  const model = await startModelStub();
-  const member = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const api =
     (who: Page) =>
     async (id: string, input: object = {}) => {
@@ -27,6 +23,81 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
+  return { server, matrix, api };
+}
+
+test("AGP-031: use the connected program beside Chat with no organization model or group mentions", async ({
+  page,
+}, info) => {
+  test.setTimeout(150_000);
+  const { server, matrix, api } = await chatServer();
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    const call = api(page);
+    await call("admin.setting.change", {
+      key: DEVICE_RULE,
+      value: ["read", "everyone", "remote", "agent:codex"],
+      expectedVersion: 0,
+    });
+    const computer = await Computer.connect(page.request, server.origin, { main: true, remote: true });
+    await computer.seen();
+    const { id: conversation } = await call("chat.conversation.create", {
+      kind: "space",
+      name: "Delivery",
+      people: [],
+    });
+    const plan = await call("office.document.create", { kind: "doc", name: "Delivery note", text: "Dock 4172" });
+    const url = "https://example.invalid/route?dock=east#map";
+    await call("chat.message.send", { conversation, text: "[Map](" + url + ")", files: [plan.id], share: "viewer" });
+    expect((await call("chat.conversation.get", { conversation })).secretary).toBeUndefined();
+    await page.goto(server.origin + "/#/chat/c/" + conversation);
+    await expect(page.locator(".ch-conversation-head h1")).toHaveText("Delivery");
+    await page.locator('button[data-panel="copilot"]').click();
+    const panel = page.locator('aside.side-panel[data-panel="copilot"]');
+    const field = panel.locator(".cp-composer textarea");
+    await field.fill("Which dock is in the plan?");
+    await field.press("Enter");
+    const turn = await computer.take();
+    const material = JSON.parse(turn.work.material!);
+    expect(material.around).toContainEqual(
+      expect.objectContaining({
+        links: [url],
+        attachments: [expect.objectContaining({ id: plan.id })],
+      }),
+    );
+    await turn.say({ type: "call", id: "read-plan", tool: "office_doc_read", input: { id: plan.id } });
+    expect((await turn.told("result")).text).toContain("4172");
+    await turn.answer("Dock 4172.");
+    const completed = panel.locator('.cp-turn[data-state="done"]');
+    await expect(completed).toContainText(["Dock 4172."]);
+    await field.fill("My unsent correction");
+    await call("copilot.device.start", {
+      device: computer.id,
+      session: turn.work.session,
+      prompt: "What time should we arrive?",
+    });
+    const next = await computer.take();
+    await next.answer("Arrive by noon.");
+    await expect(completed).toHaveCount(2);
+    await expect(completed).toContainText(["Dock 4172.", "Arrive by noon."]);
+    await expect(field).toHaveValue("My unsent correction");
+    expect(JSON.stringify(await call("chat.message.list", { conversation }))).not.toContain("Dock 4172.");
+    await page.screenshot({ path: info.outputPath("direct-program.png"), animations: "disabled" });
+  } finally {
+    await server.stop();
+    await matrix.close();
+  }
+});
+
+test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply before it reaches Chat", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(220_000);
+  const { server, matrix, api } = await chatServer();
+  const model = await startModelStub();
+  const member = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const shot = async (name: string, who = page) => {
     await who.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
   };
@@ -442,14 +513,63 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await expect(member.locator(".ch-secretary-access")).toHaveCount(0);
     await propose('{"title":"Incomplete draft"');
     await mention("Draft a rich message card for the launch.");
-    const failure = "Your secretary could not create the card. Try asking again.";
+    const failure = "Your secretary could not create the card. Reply under the original message to continue.";
     await expect.poll(async () => JSON.stringify(await call("notifications.notification.list"))).toContain(failure);
     expect(JSON.stringify(await call("notifications.notification.list"))).not.toContain(
       "Background task dead-lettered",
     );
     expect(JSON.stringify(await api(member)("notifications.notification.list"))).not.toContain(failure);
     expect(await waiting()).toBeUndefined();
+    await expect(review).toContainText("I couldn’t finish this request");
+    await expect(review.getByRole("button", { name: "Send reply" })).toHaveCount(0);
+    const reply = review.getByRole("textbox", { name: "Reply privately to your assistant" });
+    const resume = review.getByRole("button", { name: "Continue" });
+    await expect(resume).toBeDisabled();
+    const form = {
+      kind: "form",
+      title: "Visitor instructions",
+      fields: [
+        { label: "Entrance", type: "select", options: ["East gate", "West gate"] },
+        { label: "Host", type: "text" },
+      ],
+    };
+    await propose(["```workspace-view", JSON.stringify(form), "```"].join("\n"));
+    await reply.fill("Use the original date");
+    await resume.click();
+    await expect(review).toContainText(form.title);
+    await expect(review).not.toContainText("Could you fill in the missing details?");
+    await expect(reply).toHaveValue("");
+    await expect(member.locator(".ch-secretary-review")).toHaveCount(0);
+    const add = review.getByRole("button", { name: "Add to message" });
+    await expect(add).toBeDisabled();
+    await review.getByRole("combobox", { name: "Entrance" }).selectOption("East gate");
+    await review.getByRole("textbox", { name: "Host" }).fill("Ada");
+    await shot("private-question");
+    await reply.fill("Use the original date");
+    await add.click();
+    await expect(reply).toHaveValue("Use the original date\nEntrance: East gate\nHost: Ada");
+    await expect(reply).toBeFocused();
+    const entranceCard = (detail: string) =>
+      JSON.stringify({
+        title: "Launch",
+        lead: "Join us",
+        points: [{ label: "Entrance", detail }],
+        resources: [],
+      });
+    await propose(entranceCard("East gate"));
+    await resume.click();
+    await expect(review).toContainText("East gate");
+    await review.getByRole("button", { name: "Request changes" }).click();
+    await reply.fill("Use West gate instead");
+    await propose(entranceCard("West gate"));
+    await resume.click();
+    await expect(review).toContainText("West gate");
+    await expect(review.getByRole("button", { name: "Send reply" })).toBeVisible();
+    await review.getByRole("button", { name: "Discard" }).click();
     await expect(review).toHaveCount(0);
+    expect(JSON.stringify(await api(member)("chat.message.list", { conversation }))).not.toMatch(
+      /Visitor instructions|Use West gate instead/,
+    );
     const root = await api(member)("chat.message.send", { conversation, text: "Thread about the launch" });
     await propose("This stays inside the thread.");
     const inThread = { ...forged, thread: root.id, id: randomUUID() };
@@ -522,6 +642,30 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await page.reload();
     await expect(review).toContainText("草稿仅你可见");
     await shot("14-chinese");
+    await review.getByRole("button", { name: "请秘书修改" }).click();
+    await propose(
+      ["发布会在哪个会议室？", "```workspace-choices", "一号会议室", "三号会议室", "线上参会", "```"].join("\n"),
+    );
+    const feedback = review.getByRole("textbox", { name: "私下回复秘书" });
+    await feedback.fill("补充会议室");
+    await review.getByRole("button", { name: "继续" }).click();
+    await expect(review).toContainText("问题仅你可见");
+    await expect(review).toContainText("发布会在哪个会议室？");
+    await review.getByRole("button", { name: "一号会议室" }).click();
+    await expect(feedback).toHaveValue("一号会议室");
+    await review.getByRole("button", { name: "三号会议室" }).click();
+    await expect(feedback).toHaveValue("三号会议室");
+    await expect(feedback).toBeFocused();
+    await shot("private-question-zh");
+    const wide = page.viewportSize()!;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(feedback).toBeInViewport();
+    await shot("private-question-phone");
+    await page.setViewportSize(wide);
+    await propose("发布会将于周四 14:00 在三号会议室开始。");
+    await feedback.fill("三号会议室，补充开始时间");
+    await review.getByRole("button", { name: "继续" }).click();
+    await expect(review).toContainText("在三号会议室开始");
     await review.getByRole("button", { name: "发送回复" }).click();
     await expect(review).toHaveCount(0);
     await expect

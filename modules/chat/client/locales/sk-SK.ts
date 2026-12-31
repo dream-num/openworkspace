@@ -28,6 +28,8 @@ export default {
   "chat.secretary.unfinished": "{name}: nepodarilo sa dokončiť",
   "chat.secretary.given": "{count, plural, one {Na základe # správy} other {Na základe # správ}}",
   "chat.secretary.givenGone": "Táto správa tu už nie je",
+  "chat.secretary.waiting":
+    "{count, plural, one {# žiadosť čaká na odpoveď} few {# žiadosti čakajú na odpoveď} many {# žiadosti čaká na odpoveď} other {# žiadostí čaká na odpoveď}}",
   "chat.secretary.pending":
     "{count, plural, one {# koncept na kontrolu} few {# koncepty na kontrolu} other {# konceptov na kontrolu}}",
   "chat.secretary.onlyYou": "Tento koncept vidíte iba vy",
@@ -38,6 +40,10 @@ export default {
   "chat.secretary.closes": "Končí o {minutes} min.",
   "chat.secretary.threadDestination": "Odpovedať vo vlákne v priestore {destination}",
   "chat.secretary.destination": "Komu: {destination}",
+  "chat.secretary.continue": "Pokračovať",
+  "chat.secretary.revise": "Požiadať o zmeny",
+  "chat.secretary.privateQuestion": "Túto otázku vidíte iba vy",
+  "chat.secretary.feedback": "Odpovedať asistentovi súkromne",
   "chat.secretary.discard": "Zahodiť",
   "chat.secretary.startSurvey": "Spustiť prieskum",
   "chat.secretary.startPoll": "Spustiť hlasovanie",
@@ -1609,7 +1615,7 @@ export default {
   "chat.secretary.shareNote": "Zdieľanie sa prejaví okamžite. Odpoveď zostane v konceptoch, kým ju neodošlete.",
   "chat.post.restricted":
     "{count, plural, one {Prístup k # zdroju je obmedzený} other {Prístup k # zdrojom je obmedzený}}",
-  "chat.secretary.invalidPost": "Asistent nemohol vytvoriť kartu. Zopakujte požiadavku.",
+  "chat.secretary.invalidPost": "Asistent nemohol vytvoriť kartu. Pokračujte odpoveďou pod pôvodnou správou.",
   "chat.widget.messages.description": "Čo vám ľudia napísali, jedna bublina na osobu, s odpoveďou priamo na mieste.",
   "chat.widget.messages.label": "Čet",
   "chat.shared.commenter": "Môže komentovať",
