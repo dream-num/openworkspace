@@ -491,6 +491,7 @@ async function budget(request: APIRequestContext, page: Page) {
     ],
   });
   await page.goto(`/#/file/${book.id}`);
+  await saved(page, 30_000);
   await expect(page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
   return book.id as string;
 }
@@ -1864,22 +1865,24 @@ for (const pack of ["google", "slack"]) {
     request,
   }, info) => {
     const api = ok(request);
-    const prefs = await api("notifications.attention.preferences.get", {});
-    await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
+    const { allowP0OutsideHours } = await api("notifications.attention.preferences.get", {});
     let ids: string[] = [];
     try {
-      await page.goto(`/?pack=${pack}#/sites`);
-      const notice = await api("notifications.attention.create", {
+      await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
+      ({ ids } = await api("notifications.attention.create", {
         kind: "admin.incident.open",
         title: "Review service health",
         level: "P0",
         levelReason: "Delivery is blocked",
         decision: false,
-      });
-      ids = notice.ids;
+      }));
+      await page.goto(`/?pack=${pack}#/sites`);
       const card = page.getByTestId("attention-card");
-      await card.getByTestId("attention-card-later").click();
-      await expect(card.getByRole("button", { name: "Tomorrow" })).toBeVisible();
+      await expect(card).toContainText("Review service health");
+      const later = card.getByTestId("attention-card-later");
+      await later.click();
+      const tomorrow = card.getByRole("button", { name: "Tomorrow" });
+      await expect(tomorrow).toBeVisible();
       const rest = (await card.boundingBox())!;
       const { width, height } = page.viewportSize()!;
       expect(rest.x + rest.width).toBe(width - 16);
@@ -1908,9 +1911,38 @@ for (const pack of ["google", "slack"]) {
       await side.getByRole("button", { name: "Stop", exact: true }).click();
       await expect(ask).toBeHidden();
       await expect.poll(() => card.boundingBox()).toEqual(rest);
+
+      const tools = side.getByRole("button", { name: "Tools", exact: true });
+      await tools.click();
+      await side.getByRole("menuitem", { name: "Settings" }).click({ trial: true });
+      await tools.click();
+
+      await page.setViewportSize({ width: 940, height: 600 });
+      await side.getByRole("separator", { name: "Resize side panel" }).press("End");
+      await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
+      const rail = page.getByRole("navigation", { name: "Workspace navigation" });
+      for (const dir of ["ltr", "rtl"]) {
+        await page.evaluate((dir) => {
+          document.documentElement.dir = dir;
+        }, dir);
+        await expect(card).toBeInViewport({ ratio: 1 });
+        const notice = (await card.boundingBox())!;
+        const inset = dir === "ltr" ? page.viewportSize()!.width - notice.x - notice.width : notice.x;
+        expect(inset).toBe(16);
+        if (pack === "slack") {
+          const nav = (await rail.boundingBox())!;
+          if (dir === "ltr") expect(notice.x).toBeGreaterThanOrEqual(nav.x + nav.width);
+          else expect(notice.x + notice.width).toBeLessThanOrEqual(nav.x);
+        }
+        expect(await card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+        await tomorrow.click({ trial: true });
+      }
+      await side.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(side).toHaveCount(0);
+      await expect(tomorrow).toBeVisible();
     } finally {
       if (ids.length) await api("notifications.notification.remove", { ids });
-      await api("notifications.attention.preferences.update", { allowP0OutsideHours: prefs.allowP0OutsideHours });
+      await api("notifications.attention.preferences.update", { allowP0OutsideHours });
     }
   });
 }
@@ -1919,6 +1951,8 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   page,
   request,
 }) => {
+  // Leave time for both Copilot runs after a cold start of the spreadsheet editor on WebKit.
+  test.setTimeout(60_000);
   const sheet = await budget(request, page);
   const side = await openPanel(page);
   await script([
@@ -1943,9 +1977,6 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(ask).toContainText("modelsfixture.text.summarize");
 
   // The person moves to Sites meanwhile: the panel stays, sees the new app, and the task still works on the sheet.
-  // The pending approval can also raise a notification over the Tools button.
-  const dismiss = page.getByTestId("attention-card").getByRole("button", { name: "Dismiss", exact: true });
-  await page.addLocatorHandler(dismiss, () => dismiss.click());
   await page.evaluate(() => {
     location.hash = "#/sites";
   });
