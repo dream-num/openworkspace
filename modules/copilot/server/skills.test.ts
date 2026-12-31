@@ -78,6 +78,7 @@ function makeHarness(
     subject: string | ((id: string) => string);
     checks: string[];
     select(): string;
+    now?(): number;
   },
 ) {
   const repository = memoryCopilot();
@@ -92,6 +93,7 @@ function makeHarness(
       createAssets({
         repository,
         registry,
+        now: method.now,
         memory: async () => true,
         learning: {
           methodStatus: async (_: ExecutionContext, ids: string[]) =>
@@ -713,13 +715,47 @@ test("one shared subject term needs a positive read decision and a complete auth
   assert.equal(decisions, 2);
 });
 
+test("a draft retains its reviewed dependencies when evidence expires during creation", async () => {
+  const member = ctx("org-a", "lin", "member");
+  const repository = memoryCopilot();
+  let basis: string | undefined = "current";
+  const assets = createAssets({
+    repository,
+    registry: { execute: async () => undefined } as never,
+    memory: async () => false,
+    documents: {
+      metadata: async (_: unknown, id: string) => ({ name: id, mine: true, kind: id === "draft" ? "flow" : "doc" }),
+      read: async () => ({ revision: 1 }),
+    } as never,
+    knowledge: () => ({ sourceBasis: async () => basis }) as never,
+    governance: () => ({ fileSensitivityLabels: async () => [] }) as never,
+  });
+  const source = await assets.methodSource(member, ["policy", "guide"], async (workspace, person, update) => {
+    const work = update({ workspace, person, version: 0, day: "1970-01-01", calls: 0 });
+    assert.ok(work);
+    assert.ok(await repository.putWork({ ...work, version: 1 }, 0));
+    return work;
+  });
+  assert.ok(source);
+  basis = undefined;
+  await assert.rejects(source.pin({ kind: "flow", id: "draft" }), { code: "conflict" });
+  assert.equal((await repository.work(member.workspace, member.actor.id))?.assetLinks?.length, 2);
+  const blocked = async () => (await assets.blocked(member, "flow", ["draft"])).has("draft");
+  assert.ok(await blocked());
+  basis = "replacement";
+  assert.ok(await blocked());
+  basis = "current";
+  assert.equal(await blocked(), false);
+});
+
 test("ambiguous revisions abstain and an explicit revision never selects a longer number", async () => {
   const checks = ["chat.conversation.list", "todos.item.list"];
   const member = ctx("org-a", "lin", "member");
   const subjects = new Map<string, string>();
-  const { skills } = makeHarness(
+  let at = 99;
+  const { skills, repository } = makeHarness(
     async () => checks.map((id) => ({ id, kind: "query", effect: "none", availability: { state: "ready" } })),
-    { subject: (id) => subjects.get(id)!, checks, select: () => "1" },
+    { subject: (id) => subjects.get(id)!, checks, select: () => "1", now: () => at },
   );
   for (const version of ["R2", "R20"]) {
     const skill = await skills.create(member, {
@@ -736,6 +772,31 @@ test("ambiguous revisions abstain and an explicit revision never selects a longe
   assert.deepEqual((await run("R3")).used, []);
   assert.equal((await run("R20")).verifiedSubject, "Dispatch backlog R20");
   assert.equal((await run("R2")).verifiedSubject, "Dispatch backlog R2");
+  // A higher revision number can expire first. The reviewed boundary
+  // determines which version is eligible, even on the same business day.
+  const id = [...subjects.keys()][1];
+  subjects.set(id, "Dispatch backlog");
+  assert.deepEqual((await run()).used, []);
+  assert.deepEqual((await run("R3")).used, []);
+  assert.equal((await run("R2")).verifiedSubject, "Dispatch backlog R2");
+  subjects.set(id, "Dispatch backlog R20");
+  assert.ok(
+    await repository.putWork(
+      {
+        workspace: member.workspace,
+        person: member.actor.id,
+        day: "1970-01-01",
+        calls: 0,
+        version: 1,
+        assetTerms: [{ target: { kind: "skill", id }, reviewedAt: 90, validUntil: 100 }],
+      },
+      0,
+    ),
+  );
+  assert.deepEqual((await run()).used, []);
+  at = 100;
+  assert.equal((await run()).verifiedSubject, "Dispatch backlog R2");
+  assert.deepEqual((await run("R20")).used, []);
 });
 
 test("an enabled method does not consume a later personal preference", async () => {

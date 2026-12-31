@@ -905,9 +905,6 @@ export function createAssets(options: {
       async pin(target: { kind: "skill" | "flow"; id: string }, purpose?: DocumentPurpose) {
         if (actor.agent || !(await resolve(context, [target], false)).get(key(target))?.mine) throw inaccessible();
         const reviewedAt = now();
-        const checked = await resolve(context, sources, false);
-        if (sources.some((source) => checked.get(key(source))?.revision !== docs.get(key(source))!.revision))
-          throw new WorkspaceError("conflict", "The evidence changed before it could be pinned.");
         const links = sources.map((source) => ({
           target,
           source,
@@ -923,6 +920,11 @@ export function createAssets(options: {
           if (prior.length + links.length > 128) throw new WorkspaceError("invalid_input", "Too many links.");
           return { ...current, assetLinks: [...prior, ...links] };
         });
+        // The file already exists. Persist the reviewed dependencies
+        // before a failed recheck can leave a detached, runnable draft.
+        const checked = await resolve(context, sources, false);
+        if (sources.some((source) => checked.get(key(source))?.revision !== docs.get(key(source))!.revision))
+          throw new WorkspaceError("conflict", "The evidence changed while the method was saved.");
       },
     };
   }

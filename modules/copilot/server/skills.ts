@@ -886,7 +886,9 @@ export function createSkills(options: SkillsOptions) {
     const requested: string[] = normalized.match(revision) ?? [];
     const candidates = methods.filter((m) => {
       const versions = m.subject.normalize("NFKC").toLowerCase().match(revision);
-      return !requested.length || !versions || versions.every((v) => requested.includes(v));
+      return (
+        !requested.length || (versions?.length === requested.length && versions.every((v) => requested.includes(v)))
+      );
     });
     const named = candidates.filter((m) => normalized.includes(m.subject.normalize("NFKC").toLowerCase()));
     if (!personInPerson(context) || context.flowStep) return;
@@ -903,16 +905,19 @@ export function createSkills(options: SkillsOptions) {
     const eligible = candidates
       .filter((m) => m.checks.every((id) => allowed.has(id)))
       .sort((a, b) => a.subject.localeCompare(b.subject));
-    if (named.length === 1) return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
     if (!eligible.length) return null;
     const family = (subject: string) =>
       subject.normalize("NFKC").toLowerCase().replace(revision, " ").trim().replace(/\s+/gu, " ");
     const ambiguous = new Set<string>();
     const seen = new Set<string>();
-    for (const method of eligible) {
+    for (const method of candidates) {
       const purpose = family(method.subject);
       if (seen.has(purpose)) ambiguous.add(purpose);
       seen.add(purpose);
+    }
+    if (named.length === 1) {
+      if (ambiguous.has(family(named[0].subject))) return null;
+      return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
     }
     if (eligible.every((m) => ambiguous.has(family(m.subject)))) return null;
     const choices = eligible.map(({ subject, checks }, i) => ({ key: String(i + 1), subject, checks }));
