@@ -190,13 +190,15 @@ export const mailApi = {
     offset: number,
     length: number,
     signal: AbortSignal,
+    part?: string,
   ) =>
-    callCapability<MailAttachment & { offset: number; content: string }>(
+    callCapability<MailAttachment & { offset: number; content: string; part?: string }>(
       "mail.attachment.get",
       {
         mailbox,
         message,
         attachment,
+        part,
         offset,
         length,
       },

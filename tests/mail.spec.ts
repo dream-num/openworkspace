@@ -807,12 +807,13 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     await call(grace, "mail.label.create", { mailbox: BOB, name: "Reviewed card" });
 
     // Grace writes to Alice with notes; Ada forwards that message whole to Grace, with the sheet as a card.
+    const notes = longAttachment("step one");
     await call(grace, "mail.message.send", {
       mailbox: BOB,
       to: [ALICE],
       subject: "Notes",
       text: "The notes.",
-      attachments: [{ name: "notes.txt", type: "text/plain", content: Buffer.from("step one").toString("base64") }],
+      attachments: [{ name: "notes.txt", type: "text/plain", content: notes.toString("base64") }],
     });
     await visit(ada, "#/mail");
     await ada.getByRole("list", { name: "Messages" }).getByRole("link", { name: /Notes/ }).click();
@@ -821,6 +822,13 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
         "Ordinary mail: encrypted between servers only where both support it, and not end-to-end encrypted.",
       ),
     ).toBeVisible();
+    const readNotes = watchAttachment(ada, "mail.attachment.get");
+    await ada.getByRole("button", { name: "Open notes.txt" }).click();
+    const textDialog = ada.getByRole("dialog", { name: "notes.txt" });
+    await expect(textDialog).toContainText("step one");
+    await readNotes(textDialog, notes);
+    await ada.keyboard.press("Escape");
+    await expect(ada.getByRole("button", { name: "Open notes.txt" })).toBeFocused();
     await ada.getByRole("button", { name: "Forward as attachment" }).click();
     const composer = ada.getByRole("dialog", { name: "Fwd: Notes" });
     await expect(composer.getByText("Notes.eml", { exact: true })).toBeVisible();
@@ -933,6 +941,14 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     const attached = grace.getByRole("dialog", { name: "Notes" });
     await expect(attached.getByText("The notes.")).toBeVisible();
     await expect(attached.getByRole("list", { name: "Attachments" })).toContainText("notes.txt");
+    const readPart = watchAttachment(grace, "mail.attachment.get");
+    await attached.getByRole("button", { name: "Open notes.txt" }).click();
+    const nested = grace.getByRole("dialog", { name: "notes.txt" });
+    await expect(nested).toContainText("step one");
+    await readPart(nested, notes);
+    await grace.keyboard.press("Escape");
+    await expect(nested).toHaveCount(0);
+    await expect(attached).toBeVisible();
     await attached.getByRole("button", { name: "Close" }).click();
 
     // Shared through Drive, the card shows the sheet and opens it in a new tab; taken back, it is restricted again (MAT-09).
@@ -2151,8 +2167,13 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     await expect(dialog).toContainText(note);
     await expect(loading).toHaveCount(0);
     await readPlain(dialog, plain);
+    const downloadNotes = dialog.getByRole("button", { name: /Download Approval-for-the-quarter/ });
+    await owner.route(api("capabilities/mail.attachment.get"), (route) => route.abort(), { times: 1 });
+    await downloadNotes.click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.locator(".ow-text-reader")).toContainText("End of attachment");
     const saved = owner.waitForEvent("download");
-    await dialog.getByRole("button", { name: /Download Approval-for-the-quarter/ }).click();
+    await downloadNotes.click();
     const file = await saved;
     const stream = await file.createReadStream();
     const contents: Buffer[] = [];

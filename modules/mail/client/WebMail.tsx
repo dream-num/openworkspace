@@ -37,7 +37,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Eye,
   Archive,
   FileCode,
   FileText,
@@ -128,7 +127,8 @@ import {
   MailAttachmentName,
   MessageBody,
   recentPictures,
-  MessagePreview,
+  AttachmentPreview,
+  OpenAttachment,
   Original,
 } from "./Reading";
 import type { MailAnchorHighlight } from "./Reading";
@@ -147,7 +147,6 @@ import "./inline.css";
 
 // Opening a folder needs neither the editor and its pickers nor the attachment viewers.
 const Composer = lazy(() => import("./Composer").then(({ Composer }) => ({ default: Composer })));
-const AttachmentPreview = lazy(() => import("./AttachmentPreview"));
 const AddMailbox = lazy(() => import("./AddMailbox").then(({ AddMailbox }) => ({ default: AddMailbox })));
 const DateRangeFields = lazy(() =>
   import("@open-workspace/client-core/ui/DateRangeField").then(({ DateRangeFields }) => ({ default: DateRangeFields })),
@@ -765,10 +764,6 @@ function Row({
   );
 }
 
-/** Whether a file is a whole message Web Mail opens in place (MAIL-040): an .eml, or an Outlook .msg the server reads. */
-const opensInPlace = (file: MailMessage["attachments"][number]) =>
-  ["message/rfc822", "application/vnd.ms-outlook"].includes(file.type.toLowerCase()) || /\.(eml|msg)$/i.test(file.name);
-
 /**
  * When a message arrived, as Gmail dates it, and below it when the message says it was sent, with its sender's clock
  * where that reads otherwise: the two are never put in place of each other (G7, GLB-049).
@@ -968,7 +963,7 @@ function Conversation({
   const canSend = mailbox.rights.sendAs;
   const retained = isSelfHostedProvider(mailbox.provider) && mailbox.kind === "delegated";
   // E4: an attached message opened in place, and a message's original.
-  const [opened, setOpened] = useState<{ message: string; attachment: string; name: string }>();
+  const [opened, setOpened] = useState<AttachmentTarget>();
   const [original, setOriginal] = useState<string>();
   const shownInline = (message: MailMessage, file: MailMessage["attachments"][number]) =>
     Boolean(
@@ -1192,17 +1187,7 @@ function Conversation({
                       </span>
                     )}
                     <span className="ml-muted">{attachmentSize(file.size, locale)}</span>
-                    {opensInPlace(file) && (
-                      <button
-                        type="button"
-                        className="ml-round small"
-                        onClick={() => setOpened({ message: message.id, attachment: file.blobId, name: file.name })}
-                        aria-label={t("mail.read.openMessage", { name: file.name })}
-                        title={t("mail.read.openMessage", { name: file.name })}
-                      >
-                        <Eye size={16} />
-                      </button>
-                    )}
+                    <OpenAttachment target={{ mailbox: mailbox.address, message: message.id, file }} open={setOpened} />
                     <button
                       type="button"
                       className="ml-round small"
@@ -1218,15 +1203,7 @@ function Conversation({
           )}
         </section>
       ))}
-      {opened && (
-        <MessagePreview
-          mailbox={mailbox.address}
-          message={opened.message}
-          attachment={opened.attachment}
-          name={opened.name}
-          onClose={() => setOpened(undefined)}
-        />
-      )}
+      {opened && <AttachmentPreview target={opened} close={() => setOpened(undefined)} />}
       {original && <Original mailbox={mailbox.address} message={original} onClose={() => setOriginal(undefined)} />}
       <div className="ml-answers">
         {groups.length > 0 && last.from !== mailbox.address && !groups.includes(last.from) && (
@@ -3147,9 +3124,7 @@ function MailboxPage({ app, route, who }: AppPageProps & { who: ReturnType<typeo
             />
           )}
           {previewFile && !place.message && (previewFile.mailbox === address || unified) && (
-            <Suspense fallback={<LoadingBar placement="dialog" />}>
-              <AttachmentPreview target={previewFile} close={() => setPreviewFile(undefined)} />
-            </Suspense>
+            <AttachmentPreview target={previewFile} close={() => setPreviewFile(undefined)} />
           )}
           {pending.map((entry) => {
             const { receipt, mailbox, draft: original } = entry;
