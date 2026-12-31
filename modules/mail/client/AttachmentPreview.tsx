@@ -3,16 +3,14 @@ import { useT } from "@open-workspace/client-core/i18n";
 import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
 import { download } from "@open-workspace/client-core/shell";
 import { Download, X } from "@open-workspace/client-core/ui/icons";
-import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
+import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAttachment } from "./attachment";
 import type { AttachmentTarget } from "./attachment";
 import { MessagePreview } from "./Reading";
-
-const TEXT_PREVIEW_BYTES = 2 * 1024 * 1024;
 
 function OfficeAttachment({ file, blob, kind }: { file: WorkspaceFile; blob: Blob; kind: Kind }) {
   const t = useT();
@@ -45,37 +43,12 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
   );
   const viewer = viewerFor(info),
     office = isOfficePreviewable(info) ? editorsFor(info)[0] : undefined;
-  const [text, setText] = useState<string | null>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const modal = dialog.current;
     modal?.showModal();
     return () => modal?.close();
   }, []);
-  useEffect(
-    () =>
-      scheduleLoad(() => {
-        let active = true;
-        if (loaded && (viewer === "text" || viewer === "markdown")) {
-          setText(undefined);
-          void loaded.blob
-            .slice(0, TEXT_PREVIEW_BYTES)
-            .text()
-            .then(
-              (value) => {
-                if (active) setText(value);
-              },
-              () => {
-                if (active) setText(null);
-              },
-            );
-        }
-        return () => {
-          active = false;
-        };
-      }),
-    [loaded, viewer],
-  );
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Native cancel and the close button handle keyboard dismissal. Only backdrop clicks close here.
     <dialog
@@ -104,9 +77,9 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
           </button>
         </header>
         <div className="ml-file-stage">
-          {error || failed || text === null ? (
+          {error || failed ? (
             <p role="alert">{error || t("mail.files.noPreview")}</p>
-          ) : !loaded || ((viewer === "text" || viewer === "markdown") && text === undefined) ? (
+          ) : !loaded ? (
             <LoadingBar placement="overlay" label={t("mail.web.loading")} />
           ) : office ? (
             <OfficeAttachment file={info} blob={loaded.blob} kind={office} />
@@ -115,11 +88,8 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
             viewer === "audio" ||
             (viewer === "pdf" && loaded.type.toLowerCase().split(";")[0] === "application/pdf") ? (
             <PreviewMedia kind={viewer} src={loaded.url} name={file.name} onError={() => setFailed(true)} />
-          ) : viewer === "text" || viewer === "markdown" ? (
-            <article className="ml-file-text">
-              <pre>{text}</pre>
-              {loaded.blob.size > TEXT_PREVIEW_BYTES && <p>{t("mail.files.textTruncated")}</p>}
-            </article>
+          ) : viewer === "markdown" || viewer === "text" ? (
+            <TextPreview className="ml-file-text" source={loaded.blob} markdown={viewer === "markdown"} />
           ) : (
             <p role="alert">{t("mail.files.noPreview")}</p>
           )}

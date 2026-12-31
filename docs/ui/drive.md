@@ -86,8 +86,8 @@ Office and delimited uploads also have a [format badge](google-icon-palette.md#u
 | Video | mp4, webm, mov, m4v, ogv, or `video/*` | The browser's player; whether it plays depends on the codecs the browser has. One frame is taken at upload as the thumbnail; a video the browser cannot decode shows its type icon |
 | Audio | mp3, wav, ogg, m4a, aac, flac, opus, or `audio/*` | The browser's player |
 | PDF | pdf | The browser's PDF viewer, with the top-right **Edit** button creating a collaborative PDF copy |
-| Markdown | md, markdown, mdx | `react-markdown` with `remark-gfm` (tables, task lists, strikethrough). Raw HTML in the file is not rendered; links open in a new tab |
-| Text | txt, log, csv, json, yaml, common source extensions, or `text/*` | The first 2 MB in a monospaced font; beyond that, an offer to download. CSV and TSV also offer **Edit** to create a collaborative spreadsheet copy |
+| Markdown | md, markdown, mdx, Markdown media types | [Read-only Markdown](#markdown-previews) with tables, task lists, code, formulas and diagrams. MDX is read as Markdown. |
+| Text | txt, log, csv, json, yaml, common source extensions, or `text/*` | Continuous scrolling in a monospaced font. CSV and TSV also offer **Edit** to create a collaborative spreadsheet copy |
 | Other | none of the above | "No preview", the size and a download button |
 
 The viewer has a dark background and a top bar with back, the file's icon and name, an `{format} · Original · Read-only` badge (with a tooltip explaining that editing creates a separate copy) for Office, PDF and delimited uploads, a top-right **Edit** primary button (with a split chevron menu when more than one app can edit the format), Download and more actions (rename, star, move to Trash). The title omits the suffix shown in the badge and keeps the full name for hover and assistive technology.
@@ -117,6 +117,14 @@ Both ways exist, as in Google Drive, and keeping the original is the default ([d
 - **Spreadsheet originals (DRV-06).** The read-only preview keeps Univer's formula bar above the grid. Selecting a cell shows its address and formula or value. Double-clicking or typing leaves the cell unchanged without a protected-range alert. In Chrome at 1440×900 on 2026-12-15 the bar measured 28 px high below the 64 px preview header.
 - **Conversion runs on the workspace server**, in its exchange module. Without the server, the Office preview shows an unavailable card with Try again and Download, creating an editable copy asks for the server to be started, and "Convert uploads" falls back to keeping.
 - **Snapshot handoff avoids double conversion.** When a person previews an original Office file and confirms **Create copy & edit** with the default app, [EditCopyDialog](../../modules/drive/client/EditCopyDialog.tsx) initializes the copy’s collaboration unit from the preview snapshot before opening the editor. If initialization fails, the editor can still convert the stored bytes on first open. For copies created from Drive without previewing first (or converted on upload), conversion still runs on first open using the stored upload bytes and `importName`.
+
+### Markdown previews
+
+Drive, file review, Chat and Mail attachments and saved project materials share the [file reader](../../platform/client-core/src/ui/TextPreview.tsx). The web reader loads GitHub-flavored Markdown on demand. It keeps raw HTML as text, opens links in a new tab and preserves source offsets for citations. Only the original Drive preview can load pictures from the document. Attachment readers show alternative text without contacting the sender. A file never enables the interactive controls in an assistant reply.
+
+Both clients reuse the display features of Copilot answers. Code blocks offer Copy code and highlight known languages up to 32,000 units (UTF-16 on the page, bytes on the desktop). Inline and display formulas use dollar delimiters. A complete Mermaid fence accepts the workspace subset of flowcharts and mind maps, up to 24 nodes and 36 edges. Unsupported drawings stay as code. Diagram labels are text. Fit to width, Actual size and Source code are available on the diagram. The web reader uses Refractor, Temml and Dagre. The [native reader](../../apps/desktop/ui/src/markdown.rs) uses GPUI and local layout. Its formula and highlighting vocabulary is smaller.
+
+Markdown and plain text scroll continuously. Drive requests 64 KiB at a time and checks that each response belongs to the same revision. For files already supplied as attachments the reader slices the local bytes. Only blocks near the viewport are mounted. The reader keeps byte offsets and heights for returning to earlier text. Blocks prefer blank lines and the ends of fenced examples. Oversized blocks stay literal until the next boundary. The document keeps the existing 15px web text, 30px first heading and 6px by 12px table cell padding. These are workspace choices for reading files (DRV-05, CHAT-AT-151, MAT-03).
 
 ## Shared drives
 

@@ -113,6 +113,8 @@ A thread, the thread list, Members, Shared files, Board, Tasks and the panels th
 
 ## Files from Drive (OD3)
 
+Markdown files in the upload queue and in messages use the [shared Markdown preview](drive.md#markdown-previews). The preview leaves the draft and file permissions unchanged.
+
 The title and cover of a file in Chat open a new tab. The file keeps its return link to the original message or thread. **Summarize this file** opens the assistant and sends the selected attachment immediately. The prompt and link appear while the server starts the turn. These interaction changes keep the existing card dimensions (CHAT-043, CHAT-134).
 
 The Open Workspace file access button can wrap below the owner. Its menu opens outside the scrolling timeline, flips above the button when needed and scrolls within the available height. The [file card check](../../tests/chat-file-cards.spec.ts) exercises the last action above the composer at 320 × 640 in Japanese, French and Arabic and checks that Escape returns focus to the button (CHAT-136, GLB-044, GLB-046).

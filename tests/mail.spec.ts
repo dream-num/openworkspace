@@ -2027,7 +2027,11 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
           type: "text/plain",
           content: Buffer.from(note).toString("base64"),
         },
-        { name: "Totals.csv", type: "text/csv", content: Buffer.from("Month,Total\nApril,400").toString("base64") },
+        {
+          name: "Totals.md",
+          type: "text/markdown",
+          content: Buffer.from("# Totals\n\n| Month | Total |\n| --- | --- |\n| April | 400 |").toString("base64"),
+        },
         { name: "Invalid.pdf", type: "application/pdf", content: Buffer.from("Not a PDF").toString("base64") },
       ],
     });
@@ -2146,6 +2150,10 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     await expect(notes).toBeFocused();
     await expect(row).toHaveClass(/unread/);
     await more.click();
+    await row.getByRole("button", { name: "Totals.md" }).click();
+    const totals = owner.getByRole("dialog", { name: "Totals.md" });
+    await expect(totals.getByRole("cell", { name: "400" })).toBeVisible();
+    await owner.keyboard.press("Escape");
     const invalid = row.getByRole("button", { name: "Invalid.pdf" });
     await invalid.press("Enter");
     const fallback = owner.getByRole("dialog", { name: "Invalid.pdf" });

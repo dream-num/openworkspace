@@ -1,17 +1,22 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { UserText } from "@open-workspace/client-core/text";
+import { readTextSource } from "@open-workspace/client-core/storage";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
+import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { reviewContent } from "./review-content";
 
 const OfficePreview = lazy(() => import("./OfficePreview"));
 
-type Preview = { snapshot: unknown } | { blob: Blob } | { text: string } | { url: string };
+type Preview =
+  | { snapshot: unknown }
+  | { blob: Blob }
+  | { text: NonNullable<Awaited<ReturnType<typeof readTextSource>>> }
+  | { url: string };
 
 export function ReviewPreview({ file, version }: { file: WorkspaceFile; version?: number }) {
   const t = useT();
@@ -27,11 +32,15 @@ export function ReviewPreview({ file, version }: { file: WorkspaceFile; version?
         const { signal } = controller;
         let objectUrl: string | undefined;
         async function load(): Promise<Preview | null> {
+          if (!editor && file.kind === "upload" && (viewer === "text" || viewer === "markdown")) {
+            if (file.protected || file.source || file.trashedAt) return null;
+            const text = await readTextSource(file.id, signal, version);
+            return text ? { text } : null;
+          }
           const body = await reviewContent(file, version, signal);
           if (!body || signal.aborted) return null;
           if (!(body instanceof Blob)) return { snapshot: body };
           if (editor) return { blob: body };
-          if (viewer === "text" || viewer === "markdown") return { text: await body.text() };
           if (!["pdf", "image", "audio", "video"].includes(viewer)) return null;
           objectUrl = URL.createObjectURL(viewer === "pdf" ? body.slice(0, body.size, "application/pdf") : body);
           return { url: objectUrl };
@@ -61,12 +70,7 @@ export function ReviewPreview({ file, version }: { file: WorkspaceFile; version?
         </Button>
       </span>
     );
-  if ("text" in content)
-    return (
-      <pre>
-        <UserText>{content.text}</UserText>
-      </pre>
-    );
+  if ("text" in content) return <TextPreview source={content.text} markdown={viewer === "markdown"} />;
   if ("url" in content) {
     if (viewer === "image" || viewer === "video" || viewer === "audio" || viewer === "pdf") {
       return (

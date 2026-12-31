@@ -9,7 +9,7 @@ import { can, formatBytes } from "@open-workspace/client-core/model";
 import type { Kind } from "@open-workspace/client-core/model";
 import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { download, errorText, FileDialog, Popover, ProductIcon } from "@open-workspace/client-core/shell";
-import { noteOpened, readUpload, updateFile } from "@open-workspace/client-core/storage";
+import { noteOpened, readTextSource, readUpload, updateFile } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { UserText } from "@open-workspace/client-core/text";
 import {
@@ -26,6 +26,7 @@ import {
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
+import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import {
   editorsFor,
   isOfficePreviewable,
@@ -44,14 +45,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { EditCopyDialog } from "./EditCopyDialog";
 import { fileLabel } from "./FileName";
 
-// The Markdown renderer and Office read-only viewer load on demand so the entry script stays small.
-// If Markdown cannot be loaded the file is still readable as the text it is.
-const Markdown = lazy(() =>
-  import("./Markdown").catch(() => ({ default: ({ source }: { source: string }) => <pre>{source}</pre> })),
-);
 const OfficePreview = lazy(() => import("./OfficePreview"));
-// Text beyond this is left to the download: a preview does not need to hold a whole log in the page.
-const TEXT_LIMIT = 2 * 1024 * 1024;
 
 /** What the app that opens a kind of file is called. */
 const productName = (kind: Kind) => {
@@ -69,7 +63,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const workspace = session?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
   const [blob, setBlob] = useState<Blob>();
   const [url, setUrl] = useState<string>();
-  const [text, setText] = useState<string>();
+  const [text, setText] = useState<Awaited<ReturnType<typeof readTextSource>>>();
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [citation, setCitation] = useState<{ passage?: KnowledgePassage; stale?: boolean }>();
@@ -132,7 +126,17 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const canTrash = can(file, "canTrash");
   const notAllowed = t("drive.askForAccess");
   const editUnavailable = invalidPdf ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
-  const save = blob && canDownload ? () => download(blob, file.name) : undefined;
+  const save =
+    canDownload && (blob || text)
+      ? async () => {
+          try {
+            const original = blob ?? (text instanceof Blob ? text : await readUpload(file.id, version));
+            if (original) download(original, file.name);
+          } catch (error) {
+            setError(errorText(error));
+          }
+        }
+      : undefined;
   const Icon = uploadIcon(file);
 
   useEffect(
@@ -147,13 +151,20 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         setError("");
         setWaiting(false);
         if (restricted) return;
-        void readUpload(file.id, version)
+        const controller = new AbortController();
+        const reading = !officePreview && (viewer === "markdown" || viewer === "text");
+        void (reading ? readTextSource(file.id, controller.signal, version) : readUpload(file.id, version))
           .then(async (stored) => {
             if (!live) return;
             if (stored === undefined) {
               setWaiting(true);
               return;
             }
+            if (reading) {
+              setText(stored);
+              return;
+            }
+            if (!(stored instanceof Blob)) return;
             const media = viewer === "pdf" ? await pdfForPreview(stored) : stored;
             if (!live) return;
             setBlob(stored);
@@ -161,10 +172,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               setUndecoded(revision);
               return;
             }
-            if (viewer === "markdown" || viewer === "text") {
-              const content = await stored.slice(0, TEXT_LIMIT).text();
-              if (live) setText(content);
-            } else if (viewer !== "none") {
+            if (viewer !== "none") {
               objectUrl = URL.createObjectURL(media);
               setUrl(objectUrl);
             }
@@ -174,10 +182,11 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
           });
         return () => {
           live = false;
+          controller.abort();
           if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
       }),
-    [file.id, revision, viewer, restricted],
+    [file.id, revision, viewer, restricted, officePreview],
   );
 
   if (!canDuplicate && copyKind !== undefined) setCopyKind(undefined);
@@ -259,7 +268,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
           {editors.length > 0 && !version && (
             <fieldset
               className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}
-              disabled={!canDuplicate || !blob}
+              disabled={!canDuplicate || (!blob && !text)}
               title={editUnavailable}
             >
               <button
@@ -351,7 +360,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}
             data-version={version}
           >
-            {!error && (waiting || (!officePreview && viewer !== "none" && !blob)) && (
+            {!error && (waiting || (!officePreview && viewer !== "none" && !blob && !text)) && (
               <LoadingBar placement="overlay" label={t("drive.waitingForFileContent")} />
             )}
             {(viewer === "image" || viewer === "video") && url && !broken && (
@@ -367,21 +376,15 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             {viewer === "pdf" && url && !broken && (
               <PreviewMedia kind="pdf" src={page ? url + "#page=" + page : url} name={file.name} onError={failed} />
             )}
-            {viewer === "markdown" && text !== undefined && (
-              <Suspense fallback={<LoadingBar placement="overlay" />}>
-                <Markdown
-                  source={text}
-                  offset={citation?.passage?.anchor.kind === "paragraph" ? citation.passage.anchor.start : undefined}
-                />
-              </Suspense>
-            )}
-            {viewer === "text" && text !== undefined && (
-              <article className="dv-paper">
-                <pre>{text}</pre>
-                {(blob?.size ?? 0) > TEXT_LIMIT && (
-                  <p className="dv-note">{t("drive.thePreviewShowsTheBeginningOf")}</p>
-                )}
-              </article>
+            {text && (
+              <TextPreview
+                key={revision}
+                source={text}
+                markdown={viewer === "markdown"}
+                className={viewer === "markdown" ? "dv-paper dv-prose" : "dv-paper"}
+                images
+                offset={citation?.passage?.anchor.kind === "paragraph" ? citation.passage.anchor.start : undefined}
+              />
             )}
             {/* A single indicator spans the download, the viewer chunk and conversion of the original. */}
             {officePreview && !waiting && !error && (
