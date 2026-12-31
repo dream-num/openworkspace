@@ -141,6 +141,7 @@ export default {
   "copilot.call.unknown":
     "Saya tidak tahu. Tidak ada sumber rapat yang menjawabnya. Mau saya catat sebagai pertanyaan terbuka dalam notulen?",
   "copilot.call.withheld": "Saya tidak bisa menjawab pertanyaan itu di sini.",
+  "copilot.call.presentFirst": "Tampilkan dulu file dalam rapat agar saya bisa menjelaskannya.",
   "copilot.call.ready": "Saya di sini. Ada yang bisa saya bantu?",
   "copilot.call.failed": "Belum berhasil. Silakan ucapkan sekali lagi.",
   "copilot.context.unavailable": "Sumber yang disematkan tidak lagi tersedia.",

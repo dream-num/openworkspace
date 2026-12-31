@@ -139,6 +139,7 @@ export default {
   "copilot.call.unknown":
     "No ho sé. Cap font de la reunió respon aquesta pregunta. Vols que l’anoti com a pendent a l’acta?",
   "copilot.call.withheld": "No puc respondre aquesta pregunta aquí.",
+  "copilot.call.presentFirst": "Presenta primer el fitxer a la reunió perquè el pugui explicar.",
   "copilot.call.ready": "Soc aquí. Com et puc ajudar?",
   "copilot.call.failed": "No ha funcionat. Torna-ho a dir, si us plau.",
   "copilot.context.unavailable": "La font fixada ja no està disponible.",

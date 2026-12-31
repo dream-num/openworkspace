@@ -140,6 +140,7 @@ export default {
   "copilot.call.unknown":
     "Nie wiem. W materiałach spotkania nie ma odpowiedzi na to pytanie. Zapisać je w protokole jako otwarte?",
   "copilot.call.withheld": "Nie mogę tutaj odpowiedzieć na to pytanie.",
+  "copilot.call.presentFirst": "Najpierw pokaż plik na spotkaniu, a wtedy omówię jego treść.",
   "copilot.call.ready": "Jestem tutaj. Jak mogę pomóc?",
   "copilot.call.failed": "To się nie udało. Powiedz to jeszcze raz.",
   "copilot.context.unavailable": "Przypięte źródło nie jest już dostępne.",
