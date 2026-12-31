@@ -311,7 +311,17 @@ fn marketing_mail_keeps_the_layout_and_picture_controls_independent() {
         assert!(tour.first("held ").is_some());
         assert!(!tour.sees("layout"));
         tour.click("show-layout");
-        tour.wait("layout");
+        let layout = tour.wait("layout");
+        // Only the dialog's two one-pixel borders stand between the document and the edges.
+        assert_eq!(f32::from(layout.size.width), 858.);
+        tour.resize(760., 540.);
+        let narrow = tour.wait("layout");
+        let close = tour.wait("dialog-close");
+        assert!(narrow.size.width < layout.size.width);
+        assert_eq!(f32::from(narrow.right() - close.right()), 24.);
+        assert!(narrow.top() > close.bottom());
+        assert!(f32::from(narrow.bottom()) < 540.);
+        tour.resize(1360., 860.);
         tour.keys("escape");
         tour.wait_gone("layout");
         tour.wait("show-images");

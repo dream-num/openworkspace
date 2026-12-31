@@ -279,6 +279,11 @@ fn main() {
             window_bounds: Some(bounds),
             display_id: display,
             window_min_size: Some(place::LEAST),
+            // A 30 Hz limit skips every other scroll update even when drawing takes
+            // much less than a frame. Keep the main window capped at 60 Hz on power
+            // saving Macs. Idle, inactive and thermal pacing remain in effect.
+            #[cfg(target_os = "macos")]
+            low_power_frame_interval: Some(std::time::Duration::from_micros(16_667)),
             app_id: Some(ID.into()),
             show: !start.background,
             focus: !start.background,

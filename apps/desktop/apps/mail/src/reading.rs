@@ -477,7 +477,6 @@ impl Render for Reading {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
             Loaded::Ready(thread) => {
-                let thread = thread.clone();
                 let messages: Vec<_> = thread
                     .messages
                     .iter()
@@ -505,10 +504,10 @@ impl Render for Reading {
                     .size_full()
                     .track_scroll(&self.scroll)
                     .overflow_y_scroll()
-                    .child(self.draw_subject(&thread, cx))
+                    .child(self.draw_subject(thread, cx))
                     .children(help)
                     .children(messages)
-                    .children(self.draw_answers(&thread, cx))
+                    .children(self.draw_answers(thread, cx))
                     // Room for what is said at the bottom of the window.
                     .child(div().flex_none().h(px(88.)))
                     .into_any_element()
@@ -543,25 +542,56 @@ impl Render for Reading {
     }
 }
 
+/// Reply controls outlive the draw pass. Only copy the body when the person uses one.
+enum Response {
+    Reply { all: bool, to: Option<String> },
+    Forward,
+}
+
 impl Reading {
+    fn compose_response(
+        &mut self,
+        response: &Response,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(last) = self
+            .messages()
+            .iter()
+            .rev()
+            .find(|one| one.draft != Some(true))
+        else {
+            return;
+        };
+        let message = Box::new(last.clone());
+        let start = match response {
+            Response::Reply { all, to } => Start::Reply {
+                message,
+                all: *all,
+                to: to.clone(),
+                text: None,
+            },
+            Response::Forward => Start::Forward(message),
+        };
+        self.answer(start, window, cx);
+    }
+
     /// The buttons under the last message. A message to a group can be answered to the group or to who wrote it.
     fn answers(
         &self,
         thread: &Thread,
         cx: &App,
-    ) -> Option<Vec<(String, &'static str, SharedString, Start)>> {
+    ) -> Option<Vec<(String, &'static str, SharedString, Response)>> {
         let last = thread
             .messages
             .iter()
             .rev()
             .find(|one| one.draft != Some(true))?;
         let groups = last.group_addresses.as_deref().unwrap_or_default();
-        let mut answers: Vec<(String, &str, SharedString, Start)> = vec![];
-        let reply = |to: Option<&String>| Start::Reply {
-            message: Box::new(last.clone()),
+        let mut answers: Vec<(String, &str, SharedString, Response)> = vec![];
+        let reply = |to: Option<&String>| Response::Reply {
             all: false,
             to: to.cloned(),
-            text: None,
         };
         if !groups.is_empty() && last.from != self.mailbox && !groups.contains(&last.from) {
             let text = cx.text("mail.routing.replySender");
@@ -595,11 +625,9 @@ impl Reading {
                 reply(None),
             ));
         }
-        let all = Start::Reply {
-            message: Box::new(last.clone()),
+        let all = Response::Reply {
             all: true,
             to: None,
-            text: None,
         };
         answers.push((
             "reply-all".into(),
@@ -607,7 +635,7 @@ impl Reading {
             cx.text("mail.web.replyAll"),
             all,
         ));
-        let forward = Start::Forward(Box::new(last.clone()));
+        let forward = Response::Forward;
         answers.push((
             "forward".into(),
             "reply-mirrored",
@@ -645,24 +673,24 @@ impl Reading {
             Key::PassOn => "forward",
             _ => "reply",
         };
-        if let Some((_, _, _, start)) = answers
+        if let Some((_, _, _, response)) = answers
             .into_iter()
             .find(|(name, ..)| name == target || (target == "reply" && name == "reply-sender"))
         {
-            self.answer(start, window, cx);
+            self.compose_response(&response, window, cx);
         }
     }
 
     fn draw_answers(&self, thread: &Thread, cx: &mut Context<Self>) -> Option<Div> {
         let sends = self.sends(cx);
         let answers = self.answers(thread, cx)?;
-        let buttons = answers.into_iter().map(|(name, icon, text, start)| {
+        let buttons = answers.into_iter().map(|(name, icon, text, response)| {
             button(SharedString::from(name.clone()))
                 .icon(glyph(icon).size(px(20.)))
                 .label(text)
                 .disabled(!sends)
                 .on_click(cx.listener(move |this, _, window, cx| {
-                    this.answer(start.clone(), window, cx);
+                    this.compose_response(&response, window, cx);
                 }))
                 .named(name)
         });

@@ -362,17 +362,26 @@ impl Letter {
         });
         ows_ui::said::done(window, cx);
         window.open_dialog(cx, move |dialog, window, cx| {
-            let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
-            let text = div().relative().size_full().child(text.clone());
-            crate::framed(dialog, cx.text("mail.body.layout"), 860.).child(
-                div()
-                    .relative()
-                    .h(px(height.max(240.)))
-                    .rounded(px(8.))
-                    .overflow_hidden()
-                    .child(text)
-                    .named("layout"),
-            )
+            let text = text.clone();
+            crate::framed(dialog, cx.text("mail.body.layout"), 860.)
+                .h(ows_ui::frame::inner(window).size.height - px(64.))
+                .pt(px(12.))
+                .pb(px(8.))
+                // The document owns its margins and scrollbar. Only the heading needs the dialog's padding.
+                .content(move |body, _, cx| {
+                    body.px_0()
+                        .rounded_none()
+                        .min_h_0()
+                        .border_t_1()
+                        .border_color(cx.paint().outline_variant)
+                        .child(
+                            div()
+                                .relative()
+                                .size_full()
+                                .child(text.clone())
+                                .named("layout"),
+                        )
+                })
         });
     }
 }
