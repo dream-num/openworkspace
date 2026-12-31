@@ -4,7 +4,7 @@ import { CALL_RESOURCE, hosts } from "@open-workspace/core/call";
 import type { ParticipantView } from "@open-workspace/core/call";
 import { isUtteranceOffTopic } from "@open-workspace/core/call-agenda";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import { CALL_AGENT_DEFAULTS, attendeePassOnText } from "@open-workspace/core/call-agent";
+import { CALL_AGENT_BOUNDS, CALL_AGENT_DEFAULTS, attendeePassOnText } from "@open-workspace/core/call-agent";
 import type {
   AttendeeNoteKind,
   CallAgentSettings,
@@ -421,7 +421,8 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
       }
       session.enableLiveVoice?.();
       const activeSpeakers = new Set<string>();
-      const voiceStartedAt = new Map<string, number>();
+      const voiceStartedAt = new Map<string, { at: number; tick: number; duration?: number }>();
+      const partialAt = new Map<string, number>();
       const lastVoiceEndAt = new Map<string, number>();
       const tracker = new SpeakingTracker();
       const history: Heard[] = [];
@@ -453,7 +454,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         }
       }
       let pauseTimer: ReturnType<typeof setTimeout> | undefined;
-      let pending: { caption: Caption; receivedAt: number; wakeLanguage?: string } | undefined;
+      let pending: { caption: Caption; segmentAt: number; receivedAt: number; wakeLanguage?: string } | undefined;
       const unpromptedTurns: number[] = [];
       let floodNoticedHour: number | undefined;
       let budgetStopped = false;
@@ -768,7 +769,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         acting: ExecutionContext,
         user: string,
         signal: AbortSignal,
-        message: "ready" | "presentFirst",
+        message: "ready" | "presentFirst" | "failed",
       ) {
         const [settings, meeting] = await Promise.all([appointmentSettings(acting), meetingLanguage(acting, signal)]);
         const preferred = settings?.language ?? meeting;
@@ -777,11 +778,11 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           : await options.localize?.({ workspace: session.workspace, user }).catch(() => undefined);
         const localization = messageLocalization(preferred, reader ?? acting.localization);
         const t = await copilotMessages({ localization });
-        return {
-          call: session.call.id,
-          text: message === "ready" ? t("copilot.call.ready") : t("copilot.call.presentFirst"),
-          language: localization.uiLocale,
-        };
+        let text: string;
+        if (message === "ready") text = t("copilot.call.ready");
+        else if (message === "failed") text = t("copilot.call.failed");
+        else text = t("copilot.call.presentFirst");
+        return { call: session.call.id, text, language: localization.uiLocale };
       }
 
       // The first greeting includes a disclosure. Once it has played, prepare the shorter form
@@ -800,7 +801,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
       }
 
       async function acknowledge(
-        message: "ready" | "presentFirst",
+        message: "ready" | "presentFirst" | "failed",
         acting: ExecutionContext,
         speaker: ParticipantView,
         receivedAt: number,
@@ -834,7 +835,8 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           )) as { playedMs?: number; interrupted?: string };
           if (signal.aborted || session.held() || spoken.interrupted || !spoken.playedMs) return;
           introduced = true;
-          if (message === "ready") wake = { participant: speaker.id, until: now() + FOLLOW_UP_MS, language };
+          if (message === "ready" || message === "failed")
+            wake = { participant: speaker.id, until: now() + FOLLOW_UP_MS, language };
         } catch (error) {
           if (isBudgetExhausted(error)) await stopForBudget(acting);
           else if (!signal.aborted) throw error;
@@ -981,6 +983,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         limits: Awaited<ReturnType<typeof settingsOf>>,
         wakeLanguage?: string,
         preview?: PendingDraft,
+        incomplete = false,
       ) {
         if (session.signal.aborted || session.held() || activeSpeakers.size > 0 || budgetStopped) return;
         // Hard invariant (AGH-027, HAT-14): an agent's caption NEVER triggers any agent turn or model call.
@@ -996,9 +999,9 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         }
         const speaker = roster.find((p) => p.id === caption.participant);
         if (!speaker || speaker.kind === "agent" || speaker.admission !== "admitted") return;
-        if (addressedHost(session.delegation.agent.name, caption.text) === "") {
+        if (incomplete || addressedHost(session.delegation.agent.name, caption.text) === "") {
           if (turnActivity !== activity) return;
-          return acknowledge("ready", acting, speaker, receivedAt, limits.bargeInMs);
+          return acknowledge(incomplete ? "failed" : "ready", acting, speaker, receivedAt, limits.bargeInMs);
         }
         // If the utterance is already guaranteed to speak (addressed by name or expectingReply),
         // fetch appointment settings, presentation, agenda, and default hosting skill in one roundtrip (AGH-300).
@@ -1486,7 +1489,19 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         // pause for fragments, background conversation and explicit pause preferences.
         const address = addressedHost(session.delegation.agent.name, item.caption.text);
         const request = address ?? (item.wakeLanguage ? item.caption.text : undefined);
-        const pauseMs = requestPauseMs(request, item.receivedAt, endedAt, limits);
+        // Both voice intervals may already have ended when recognition retries
+        // the first clause. Compare capture times, not callback arrival order.
+        const latest = voiceStartedAt.get(item.caption.participant);
+        const incomplete =
+          request !== undefined &&
+          ((partialAt.get(item.caption.participant) ?? -Infinity) > item.segmentAt ||
+            (latest !== undefined &&
+              latest.at > item.segmentAt &&
+              latest.at - item.segmentAt >= limits.bargeInMs &&
+              (latest.duration ?? 0) >= limits.bargeInMs));
+        const pauseMs = incomplete
+          ? Math.max(limits.pauseMs, 2 * CALL_AGENT_BOUNDS.captionFinalMs)
+          : requestPauseMs(request, item.receivedAt, endedAt, limits);
         // Pause and recognition overlap from when the speaker stopped talking (AGH-300).
         const remaining = endedAt !== undefined ? Math.max(0, pauseMs - (performance.now() - endedAt)) : pauseMs;
         const run = () => {
@@ -1496,8 +1511,9 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           const before = currentTurnAbort;
           const preview = draft;
           draft = undefined;
-          if (preview && (!preview.answer || preview.participant !== item.caption.participant)) preview.discard();
-          answering = executeTurn(item.caption, item.receivedAt, limits, item.wakeLanguage, preview)
+          if (preview && (incomplete || !preview.answer || preview.participant !== item.caption.participant))
+            preview.discard();
+          answering = executeTurn(item.caption, item.receivedAt, limits, item.wakeLanguage, preview, incomplete)
             .catch((error) => {
               if (!session.signal.aborted) log(error, "Running a call agent turn failed");
             })
@@ -1523,7 +1539,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             activity++;
             void prepareGreeting(event.participant).catch(() => undefined);
             activeSpeakers.add(event.participant);
-            voiceStartedAt.set(event.participant, performance.now());
+            voiceStartedAt.set(event.participant, { at: now(), tick: performance.now() });
             clearPause();
             // RTC handles active playout. Also cancel an outstanding model, a
             // pending synthesis or a gap between utterances on sustained speech.
@@ -1539,8 +1555,10 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             activeSpeakers.delete(event.participant);
             const nowPerf = performance.now();
             const started = voiceStartedAt.get(event.participant);
-            voiceStartedAt.delete(event.participant);
-            if (started !== undefined) tracker.recordHuman(Math.max(0, nowPerf - started));
+            if (started && started.duration === undefined) {
+              started.duration = Math.max(0, now() - started.at);
+              tracker.recordHuman(Math.max(0, nowPerf - started.tick));
+            }
             lastVoiceEndAt.set(event.participant, nowPerf);
             if (!activeSpeakers.size) {
               clearTimeout(interruption);
@@ -1935,9 +1953,21 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         for await (const caption of session.captions()) {
           if (session.signal.aborted) break;
           if (!caption.final) {
+            if (
+              !caption.byAgent &&
+              !agentParticipants.has(caption.participant) &&
+              caption.startAt > (partialAt.get(caption.participant) ?? -Infinity)
+            ) {
+              partialAt.set(caption.participant, caption.startAt);
+              if (pending?.caption.participant === caption.participant && caption.startAt > pending.segmentAt) {
+                void scheduleTurn();
+              }
+            }
             anticipate(caption);
             continue;
           }
+          if ((partialAt.get(caption.participant) ?? Infinity) <= caption.startAt)
+            partialAt.delete(caption.participant);
           const named = (text: string) => addressedHost(session.delegation.agent.name, text);
           if (!caption.byAgent && !agentParticipants.has(caption.participant)) {
             // A delayed name stays in the transcript but must never interrupt a newer turn.
@@ -1993,7 +2023,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
           // A word from somebody else does not take back what the agent was asked.
           const pendingRequest = pending && (pending.wakeLanguage || named(pending.caption.text) !== undefined);
           if (!pendingRequest || goesOn || address !== undefined || wakeLanguage)
-            pending = { caption: said, receivedAt: performance.now(), wakeLanguage };
+            pending = { caption: said, segmentAt: caption.startAt, receivedAt: performance.now(), wakeLanguage };
           if (activeSpeakers.size === 0) void scheduleTurn();
         }
       })();
