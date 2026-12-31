@@ -38,6 +38,7 @@ jobs:
         env:
           TARGET_VERSION: ${{ inputs.version }}
           TRIGGER_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'EOF'
           import fs from "node:fs";
@@ -98,11 +99,33 @@ jobs:
             }
           }
 
+          const ghHeaders = {
+            Accept: "application/vnd.github+json",
+            "User-Agent": "openworkspace-sync-precheck",
+            ...(process.env.GH_TOKEN ? { Authorization: `Bearer ${process.env.GH_TOKEN}` } : {}),
+          };
+          const ffiTag = `v${version}`;
+          const ffiRes = await fetch(
+            `https://api.github.com/repos/dream-num/univer-exchange-import/releases/tags/${encodeURIComponent(ffiTag)}`,
+            { headers: ghHeaders, signal: AbortSignal.timeout(15_000) },
+          );
+          if (ffiRes.status === 404) {
+            missing.push(`dream-num/univer-exchange-import@${ffiTag}`);
+          } else if (!ffiRes.ok) {
+            throw new Error(`GitHub API returned HTTP ${ffiRes.status} for univer-exchange-import@${ffiTag}`);
+          } else {
+            const ffiRelease = await ffiRes.json();
+            const hasChecksums = Array.isArray(ffiRelease?.assets) && ffiRelease.assets.some((a) => a?.name === "SHA256SUMS");
+            if (ffiRelease?.draft || !hasChecksums) {
+              missing.push(`dream-num/univer-exchange-import@${ffiTag} (${ffiRelease?.draft ? "draft" : "assets incomplete"})`);
+            }
+          }
+
           const outputPath = process.env.GITHUB_OUTPUT;
           if (missing.length > 0) {
-            const detail = `Public npm packages not yet all available for ${version}: ${missing.join(", ")}`;
+            const detail = `Required public release artifacts not yet all available for ${version}: ${missing.join(", ")}`;
             if (isAutomatedRoute) {
-              console.log(`${detail} — skipping automated route run until all upstream SDKs finish promoting.`);
+              console.log(`${detail} — skipping automated route run until all upstream artifacts finish promoting.`);
               if (outputPath) fs.appendFileSync(outputPath, "ready=false\n", "utf8");
               process.exit(0);
             }
@@ -110,7 +133,7 @@ jobs:
             process.exit(1);
           }
 
-          console.log(`All required public npm packages are visible for ${version}.`);
+          console.log(`All required public release artifacts are visible for ${version}.`);
           if (outputPath) fs.appendFileSync(outputPath, "ready=true\n", "utf8");
           EOF
 
