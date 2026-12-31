@@ -66,6 +66,36 @@ for (const file of [
   changes.set(file, source.replace(pin, JSON.stringify(version)));
 }
 
+if (!insider) {
+  const checksumsUrl = `https://github.com/dream-num/univer-exchange-import/releases/download/v${version}/SHA256SUMS`;
+  const checksumsResponse = await fetch(checksumsUrl, { signal: AbortSignal.timeout(30_000) });
+  if (!checksumsResponse.ok)
+    throw new Error("Cannot read univer-exchange-import SHA256SUMS for v" + version + ", HTTP " + checksumsResponse.status);
+  const checksums = (await checksumsResponse.text()).replaceAll("\r\n", "\n").trimEnd() + "\n";
+  const expectedFiles = [
+    `univer-exchange-import-v${version}-linux-x86_64.tar.xz`,
+    `univer-exchange-import-v${version}-linux-aarch64.tar.xz`,
+    `univer-exchange-import-v${version}-macos-aarch64.tar.xz`,
+    `univer-exchange-import-v${version}-macos-x86_64.tar.xz`,
+    `univer-exchange-import-v${version}-windows-x86_64.zip`,
+    `univer-exchange-import-v${version}-windows-aarch64.zip`,
+    "univer_exchange_import.h",
+  ];
+  const lines = new Set(checksums.trimEnd().split("\n"));
+  for (const name of expectedFiles) {
+    const matched = [...lines].some((line) => /^[0-9a-f]{64}  /.test(line) && line.slice(66) === name);
+    if (!matched) throw new Error("Missing or invalid checksum entry for " + name + " in " + checksumsUrl);
+  }
+  read("apps/desktop/preview/SHA256SUMS");
+  changes.set("apps/desktop/preview/SHA256SUMS", checksums);
+
+  const previewScript = "scripts/desktop-preview.ts";
+  const previewSource = read(previewScript);
+  const previewPin = `const version = ${JSON.stringify(current)};`;
+  if (!previewSource.includes(previewPin)) throw new Error("Check the desktop preview version in " + previewScript);
+  changes.set(previewScript, previewSource.replace(previewPin, `const version = ${JSON.stringify(version)};`));
+}
+
 try {
   for (const [file, source] of changes) writeFileSync(file, source);
   for (const cwd of [".", "services/covers"])
