@@ -2,7 +2,7 @@
 //! themselves in an order of their own, and apps. Each is one line, and the list beside them shows what is in the one
 //! that is chosen.
 
-use crate::{Chat, marks, place::Group};
+use crate::{Chat, marks, menus::trigger, place::Group};
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, MouseButton, MouseDownEvent, ParentElement, Render,
     SharedString, Stateful, Styled, Window, div, prelude::*, px,
@@ -273,13 +273,13 @@ impl Chat {
         let (dropped, menu, pressed) = (id.to_owned(), id.to_owned(), id.to_owned());
         let label = cx.text_with("chat.sections.options", &[("name", (&*name).into())]);
         let button = SharedString::from(format!("section-menu {id}"));
+        let (measure, at) = trigger();
         let button = side_row_button(button, "more_vert", label, here, cx)
-            .on_click(
-                cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
-                    cx.stop_propagation();
-                    this.section_menu(&menu, event.position(), window, cx);
-                }),
-            )
+            .child(measure)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                cx.stop_propagation();
+                this.section_menu(&menu, at(), window, cx);
+            }))
             .named(format!("section-menu {name}"));
         // The menu takes the place of what is new while the mouse is on the line.
         let more = div()
@@ -310,7 +310,7 @@ impl Chat {
                 MouseButton::Right,
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                     cx.stop_propagation();
-                    this.section_menu(&pressed, event.position, window, cx);
+                    this.section_menu(&pressed, event.position.into(), window, cx);
                 }),
             )
             .child(more)

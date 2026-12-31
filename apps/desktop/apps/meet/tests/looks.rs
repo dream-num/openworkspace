@@ -131,6 +131,30 @@ fn lobby(mut tour: Tour, engine: StandIn) -> Walk {
 }
 
 #[test]
+#[ignore = "takes pictures of a made-up lobby"]
+fn lobby_device_menus() {
+    in_each_look("devices", StandIn::default, |mut walk| {
+        walk.tour.resize(1280., 600.);
+        walk.tour.wait("microphones");
+        for (button, last) in [
+            ("microphones", "device Headset"),
+            ("cameras", "device Desk camera"),
+            ("speakers", "device Headset"),
+        ] {
+            walk.tour.click(button);
+            walk.tour.wait(last);
+            walk.shot(button);
+            assert!(
+                walk.tour.wait(last).bottom() < walk.tour.wait(button).top(),
+                "the {button} menu should open above its button"
+            );
+            walk.tour.keys("escape");
+            walk.tour.wait_gone(last);
+        }
+    });
+}
+
+#[test]
 #[ignore = "takes pictures of a made-up call"]
 fn of_a_call() {
     in_each_look("screen", StandIn::default, call);

@@ -9,8 +9,8 @@ use crate::{
 use base64::Engine;
 use gpui::{
     AnyElement, AppContext, Context, DismissEvent, Entity, EventEmitter, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, UniformListScrollHandle, Window,
-    div, prelude::*, px, uniform_list,
+    ParentElement, Pixels, Render, SharedString, Styled, Subscription, UniformListScrollHandle,
+    Window, div, prelude::*, px, uniform_list,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -110,6 +110,7 @@ const POPULAR: [&str; 48] = [
 const HEIGHT: f32 = 240.;
 
 pub struct Picker {
+    max_height: Option<Pixels>,
     search: Entity<InputState>,
     pack: Pack,
     group: &'static str,
@@ -127,7 +128,7 @@ struct Offered {
 }
 
 impl Picker {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(max_height: Option<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let placeholder = cx.text("chat.emoji.search");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         search.update(cx, |search, cx| search.focus(window, cx));
@@ -140,6 +141,7 @@ impl Picker {
             _ => cx.notify(),
         });
         let mut this = Self {
+            max_height,
             search,
             pack: Pack::Letters,
             group: BEST,
@@ -428,6 +430,7 @@ impl Render for Picker {
             uniform_list("emoji", count.div_ceil(across), cx.processor(Self::rows))
                 .track_scroll(&self.scroll)
                 .h(px(HEIGHT))
+                .min_h_0()
                 .into_any_element()
         } else {
             let own = self.pack == Pack::Own && !searching;
@@ -447,6 +450,7 @@ impl Render for Picker {
         column()
             .occlude()
             .w(px(332.))
+            .when_some(self.max_height, |panel, height| panel.max_h(height))
             .p(px(10.))
             .gap(px(8.))
             .bg(paint.surface)

@@ -20,6 +20,38 @@ fn act(look: &str, language: Language, mark: &str) {
     let asked = "message Who brings the projector?";
     tour.wait(asked);
 
+    // The title and list open downwards. The last message has room above its buttons.
+    tour.click("room-title");
+    assert!(tour.wait("star").top() > tour.wait("room-title").bottom());
+    tour.keys("escape");
+    tour.wait_gone("star");
+    tour.hover(&room);
+    let options = format!("room-menu {}", sample.name);
+    tour.click(&options);
+    assert!(tour.wait("unread").top() > tour.wait(&options).bottom());
+    tour.keys("escape");
+    tour.wait_gone("unread");
+
+    tour.resize(860., 560.);
+    tour.click("room-tools");
+    assert!(tour.wait("search-room").top() > tour.wait("room-tools").bottom());
+    tour.keys("escape");
+    tour.wait_gone("search-room");
+    tour.hover(asked);
+    tour.click("more");
+    tour.wait("act react");
+    tour.scroll("act react", 520.);
+    tour.shot("last-action");
+    assert!(tour.wait("act remove").bottom() < tour.wait("more").top());
+    tour.keys("escape");
+    tour.wait_gone("act react");
+    tour.hover(asked);
+    tour.click("add-reaction");
+    assert!(tour.wait("emoji-picker").bottom() < tour.wait("add-reaction").top());
+    tour.keys("escape");
+    tour.wait_gone("emoji-picker");
+    tour.resize(1280., 800.);
+
     // A reaction from the buttons, one from the picker, and the first taken back.
     tour.hover(asked);
     tour.wait("more");
@@ -28,7 +60,7 @@ fn act(look: &str, language: Language, mark: &str) {
     tour.wait("reaction \u{1f44d}");
     tour.hover(asked);
     tour.click("add-reaction");
-    tour.wait("emoji-picker");
+    assert!(tour.wait("emoji-picker").bottom() < tour.wait("add-reaction").top());
     tour.write("rocket");
     tour.wait("emoji \u{1f680}");
     tour.shot("emoji");

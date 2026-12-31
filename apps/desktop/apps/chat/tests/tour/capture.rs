@@ -171,6 +171,7 @@ mod screenshot {
         tour.click("capture-more");
         tour.wait("capture-without-us");
         tour.shot("menu");
+        assert!(tour.wait("capture-without-us").bottom() < tour.wait("capture-more").top());
         tour.keys("escape");
 
         // A window that is clicked.
@@ -458,10 +459,17 @@ mod video {
         tour.wait("video-start");
         tour.pass(ms(600));
         tour.shot("ready");
+        tour.resize(820., 600.);
+        tour.click("video-microphone");
+        assert!(tour.wait("device Headset").bottom() < tour.wait("video-microphone").top());
+        tour.keys("escape");
+        tour.wait_gone("device Headset");
         tour.click("video-camera");
         tour.wait("device Desk camera");
         tour.shot("cameras");
+        assert!(tour.wait("device Desk camera").bottom() < tour.wait("video-camera").top());
         tour.click("device Desk camera");
+        tour.resize(1280., 800.);
         tour.wait("video-start");
         tour.click("video-start");
         tour.pass(ms(300));

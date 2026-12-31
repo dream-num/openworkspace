@@ -31,6 +31,16 @@ fn links(look: &str, language: Language, mark: &str) {
     maker.lead(ada, "Please read this first", &[file(&doc)]);
     said(&mut tour, "Please read this first");
     still(&mut tour, "link-own");
+    tour.click("card-access");
+    tour.wait("access settings");
+    still(&mut tour, "link-access");
+    let button = tour.wait("card-access");
+    assert!(
+        tour.wait("access viewer").top() > button.bottom()
+            || tour.wait("access settings").bottom() < button.top()
+    );
+    tour.keys("escape");
+    tour.wait_gone("access settings");
     let rows = json!({ "rows": [["Region", "Seats"], ["North", 120], ["South", 130]] });
     let sheet = maker.document(grace, "Seats", "sheet", rows);
     maker.share(grace, &sheet, &sample.ada, "commenter");

@@ -209,7 +209,7 @@ impl Lobby {
                     .worded(name)
                     .dropdown_caret(true)
                     .max_w(px(160.))
-                    .dropdown_menu(move |menu, _, cx| {
+                    .dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, cx| {
                         let lobby = lobby.clone();
                         let chosen = move |device, cx: &mut App| {
                             lobby.update(cx, |lobby, cx| lobby.choose(kind, device, cx));
