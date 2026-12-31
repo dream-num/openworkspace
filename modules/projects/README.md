@@ -116,6 +116,8 @@ A department administrator with `projects.policies.draft` may prepare their own 
 
 ## In the desktop client
 
+The page and desktop preview a retained Markdown or text file in ranges as the reader scrolls. Opening the linked version keeps reading the archived bytes even after a new upload replaces the source. The server checks current access to both resources on each read.
+
 The [desktop client](../../apps/desktop/README.md) has the same sections, work views, fields, forms and permissions, drawn by itself. A saved view, a pinned section and the order on a board are shared with the page. A change to what a person sees here is made there in the same pull request. [What differs on purpose](../../apps/desktop/DESIGN.md#projects) is listed with its reason. Its walks are in `apps/desktop/apps/projects/tests/tour`.
 
 ## Ownership

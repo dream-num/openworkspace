@@ -11,6 +11,7 @@
 | Large graphs, bounded lists, worker failure, authorized task titles and browser timing | [Graph load tests](../../tests/project-graph-load.spec.ts) |
 | Quiet discussion, optional project capture and approval review | [Chat and comments](../../tests/project-context.spec.ts), [approval preview and retired links](../../tests/project-dashboard.spec.ts) |
 | Inline projects, filtered suggestions, scope, comparisons, versions and access loss | [Browser scenario](../../tests/project-context.spec.ts), [reference edits](../copilot/client/project-references.test.ts) and [booking overlap](client/booking-overlap.test.ts) |
+| A retained text or Markdown upload scrolls in ranges after archiving and replacing the original | [Archived project reader](../../tests/__tests__/projects.spec.ts) and [verified chunks](server/materials.test.ts) |
 | Current project material thumbnails match the same version in Drive and Workbench | [File covers](../../tests/covers.spec.ts) |
 | Linked space messages, posting, removal and keeping personal conversations out of previews | [Project chat](../../tests/__tests__/projects.spec.ts) |
 | Task state counts, overflow navigation, schedule scope selection and task follow-up | [Dashboard scenarios](../../tests/__tests__/projects.spec.ts) |

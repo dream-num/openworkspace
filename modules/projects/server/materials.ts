@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gzip, gunzip } from "node:zlib";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision } from "@open-workspace/core/files";
+import { attachmentRange, contentRevision } from "@open-workspace/core/files";
+import type { AttachmentRange } from "@open-workspace/core/files";
 import type { GoalBinding } from "@open-workspace/core/projects";
 import { readForConfirmation } from "@open-workspace/server-core/capabilities";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import type { ProjectMaterials } from "./material-repository.ts";
+import type { PreservedMaterial, ProjectMaterials } from "./material-repository.ts";
 
 interface MaterialContent {
   fileId: string;
@@ -22,27 +24,87 @@ interface MaterialContent {
   mediaType?: string;
 }
 
-// One blob becomes base64 inside a compressed JSON snapshot. Limit both the advertised
-// length and the actual stream before allocating the encoded copies.
-export const MAX_MATERIAL_BYTES = 50 * 1024 * 1024;
-const tooLarge = () => new WorkspaceError("invalid_input", "This file exceeds the project material size limit.");
-
-async function readBlob(blobs: BlobStorage, stored: { key: string; size?: number }) {
-  if ((stored.size ?? 0) > MAX_MATERIAL_BYTES) throw tooLarge();
-  const chunks: Buffer[] = [];
-  let length = 0;
-  for await (const chunk of await blobs.read(stored.key)) {
-    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    length += part.length;
-    if (length > MAX_MATERIAL_BYTES) throw tooLarge();
-    chunks.push(part);
-  }
-  if (stored.size !== undefined && stored.size !== length) throw missing();
-  return Buffer.concat(chunks, length);
+interface UploadIndex {
+  size: number;
+  hashes: string[];
 }
 
+const compress = promisify(gzip);
+const decompress = promisify(gunzip);
+const chunkSize = 128 * 1024;
+export const MAX_MATERIAL_BYTES = 50 * 1024 * 1024;
+const tooLarge = () => new WorkspaceError("invalid_input", "This file exceeds the project material size limit.");
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const missing = () => new WorkspaceError("not_found", "The requested source revision is unavailable.");
+
+// Hash the original stream as Drive does. Independent gzip frames preserve random access after the source changes.
+async function pack(input: AsyncIterable<Uint8Array> | Buffer[], stored: { size?: number; sha256?: string }) {
+  const hash = createHash("sha256");
+  const chunks: string[] = [];
+  const index: UploadIndex = { size: 0, hashes: [] };
+  const buffer = Buffer.allocUnsafe(chunkSize);
+  let used = 0;
+  async function flush() {
+    const part = buffer.subarray(0, used);
+    index.hashes.push(digest(part));
+    chunks.push((await compress(part)).toString("base64"));
+    used = 0;
+  }
+  for await (const bytes of input) {
+    index.size += bytes.length;
+    if (index.size > MAX_MATERIAL_BYTES) throw tooLarge();
+    hash.update(bytes);
+    for (let start = 0; start < bytes.length;) {
+      const count = Math.min(chunkSize - used, bytes.length - start);
+      buffer.set(bytes.subarray(start, start + count), used);
+      start += count;
+      used += count;
+      if (used === chunkSize) await flush();
+    }
+  }
+  if (used) await flush();
+  if (stored.size !== undefined && stored.size !== index.size) throw missing();
+  if (stored.sha256 && hash.digest("hex") !== stored.sha256) throw missing();
+  return { index, chunks };
+}
+
+async function encode(body: MaterialContent & { index?: UploadIndex }) {
+  const bytes = Buffer.from(JSON.stringify(body));
+  return { digest: digest(bytes), payload: (await compress(bytes)).toString("base64") };
+}
+
+async function uploadBytes(
+  repository: ProjectMaterials,
+  row: PreservedMaterial,
+  index: UploadIndex,
+  range?: AttachmentRange,
+) {
+  const { size, hashes } = index;
+  const start = range?.offset ?? 0;
+  const end = Math.min(size, start + (range?.length ?? size));
+  if (
+    !Number.isSafeInteger(size) ||
+    size < 0 ||
+    size > MAX_MATERIAL_BYTES ||
+    hashes.length !== Math.ceil(size / chunkSize) ||
+    start > size
+  )
+    throw missing();
+  const first = Math.floor(start / chunkSize);
+  const count = Math.ceil(end / chunkSize) - first;
+  if (start === end) return Buffer.alloc(0);
+  const chunks = await repository.chunks(row.workspace, row.projectId, row.bindingId, first, count);
+  if (chunks.length !== count) throw missing();
+  const bytes = Buffer.alloc(end - start);
+  for (const [i, chunk] of chunks.entries()) {
+    const position = first + i;
+    const from = position * chunkSize;
+    const part = await decompress(Buffer.from(chunk, "base64"), { maxOutputLength: chunkSize });
+    if (digest(part) !== hashes[position] || part.length !== Math.min(chunkSize, size - from)) throw missing();
+    part.copy(bytes, Math.max(0, from - start), Math.max(0, start - from));
+  }
+  return bytes;
+}
 
 export function projectMaterials(options: {
   repository: ProjectMaterials;
@@ -70,7 +132,13 @@ export function projectMaterials(options: {
       !(await documents.allowed(caller, file.id, "export"))
     )
       throw missing();
-    const body: MaterialContent = { fileId: file.id, name: file.name, kind: file.kind, revision: pinnedRevision };
+    let chunks: string[] | undefined;
+    const body: MaterialContent & { index?: UploadIndex } = {
+      fileId: file.id,
+      name: file.name,
+      kind: file.kind,
+      revision: pinnedRevision,
+    };
     if (nativeRevision !== undefined) {
       const value = (await readForConfirmation(
         registry,
@@ -98,10 +166,11 @@ export function projectMaterials(options: {
       if (String(contentRevision(file)) !== pinnedRevision) throw missing();
       const stored = await documents.bytes?.(caller, file.id);
       if (stored) {
-        const bytes = await readBlob(blobs, stored);
-        if (stored.sha256 && digest(bytes) !== stored.sha256) throw missing();
+        if ((stored.size ?? 0) > MAX_MATERIAL_BYTES) throw tooLarge();
+        const upload = await pack(await blobs.read(stored.key), stored);
         body.mediaType = stored.type;
-        body.dataBase64 = bytes.toString("base64");
+        body.index = upload.index;
+        chunks = upload.chunks;
       } else {
         const data = await documents.read(caller, file.id);
         if (data.snapshot === undefined || String(data.revision) !== pinnedRevision) throw missing();
@@ -110,24 +179,26 @@ export function projectMaterials(options: {
       const confirmed = await documents.find(caller, file.id);
       if (!confirmed || String(contentRevision(confirmed)) !== pinnedRevision) throw missing();
     }
-    const bytes = Buffer.from(JSON.stringify(body));
     const entry = await documents.entry(context.workspace, file.id);
     if (!entry) throw missing();
-    await repository.insert({
-      sourceOwner: entry.owner,
-      sourceDrive: entry.sharedDriveId ?? entry.driveId,
-      workspace: context.workspace,
-      projectId: binding.projectId,
-      bindingId: binding.id,
-      fileId: file.id,
-      revision: pinnedRevision,
-      digest: digest(bytes),
-      payload: gzipSync(bytes).toString("base64"),
-    });
+    await repository.insert(
+      {
+        sourceOwner: entry.owner,
+        sourceDrive: entry.sharedDriveId ?? entry.driveId,
+        workspace: context.workspace,
+        projectId: binding.projectId,
+        bindingId: binding.id,
+        fileId: file.id,
+        revision: pinnedRevision,
+        ...(await encode(body)),
+      },
+      chunks,
+    );
   }
 
   // The caller passes a binding obtained from the live, permission-filtered project, never a client object.
-  async function read(context: ExecutionContext, binding: GoalBinding) {
+  async function read(context: ExecutionContext, binding: GoalBinding, request: Partial<AttachmentRange> = {}) {
+    const range = attachmentRange(request);
     const registry = options.registry();
     if (!(await registry?.grantAllows(context, binding.resource, "export"))) throw missing();
     const row = await repository.find(context.workspace, binding.projectId, binding.id);
@@ -158,9 +229,9 @@ export function projectMaterials(options: {
       );
       if (!check || check.refusal) throw missing();
     } else if (file.kind === "upload" && !(await documents.bytes?.(caller, file.id))) throw missing();
-    const bytes = gunzipSync(Buffer.from(row.payload, "base64"));
+    const bytes = await decompress(Buffer.from(row.payload, "base64"));
     if (digest(bytes) !== row.digest) throw missing();
-    const body = JSON.parse(bytes.toString("utf8")) as MaterialContent;
+    const { index, ...body } = JSON.parse(bytes.toString("utf8")) as MaterialContent & { index?: UploadIndex };
     if (
       body.fileId !== row.fileId ||
       body.kind !== file.kind ||
@@ -168,6 +239,27 @@ export function projectMaterials(options: {
       body.nativeRevision !== binding.pinnedNativeRevision
     )
       throw missing();
+    if (index) {
+      const data = await uploadBytes(repository, row, index, range);
+      return { ...body, dataBase64: data.toString("base64"), ...(range && { offset: range.offset, size: index.size }) };
+    }
+    if (range && body.dataBase64 !== undefined) {
+      // Older uploads share one gzip frame with their metadata. Verify before repacking, once, under the old digest.
+      const { dataBase64, ...metadata } = body;
+      const data = Buffer.from(dataBase64, "base64");
+      if (range.offset > data.length) throw missing();
+      if (data.length > chunkSize) {
+        const upload = await pack([data], {});
+        const next = await encode({ ...metadata, index: upload.index });
+        await repository.repack({ ...row, ...next }, row.digest, upload.chunks);
+      }
+      return {
+        ...metadata,
+        offset: range.offset,
+        size: data.length,
+        dataBase64: data.subarray(range.offset, range.offset + range.length).toString("base64"),
+      };
+    }
     return body;
   }
 
