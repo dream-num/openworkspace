@@ -1885,6 +1885,9 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(ask).toContainText("modelsfixture.text.summarize");
 
   // The person moves to Sites meanwhile: the panel stays, sees the new app, and the task still works on the sheet.
+  // The pending approval can also raise a notification over the Tools button.
+  const dismiss = page.getByTestId("attention-card").getByRole("button", { name: "Dismiss", exact: true });
+  await page.addLocatorHandler(dismiss, () => dismiss.click());
   await page.evaluate(() => {
     location.hash = "#/sites";
   });

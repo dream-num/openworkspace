@@ -53,7 +53,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Tria l’aspecte dels missatges i si cadascú pot triar el seu.",
   "chat.admin.tabs.spaces": "Converses",
   "chat.admin.tabs.spacesHelp":
-    "Obre una conversa per carregar-ne els membres i gestionar els rols. El contingut dels missatges continua sent privat.",
+    "Desplega una conversa de grup o un espai per gestionar-ne els membres. Aquí no es mostren els missatges directes ni el contingut dels missatges.",
+  "chat.admin.search": "Cerca per nom o ID",
   "chat.admin.tabs.connections": "Connexions externes",
   "chat.admin.tabs.connectionsHelp":
     "Connecta plataformes de xat i controla des de quines converses s’hi poden reenviar missatges.",
@@ -289,11 +290,9 @@ export default {
     "{name} ({email}) encara no és membre d’aquest espai de treball. Convida aquesta persona com a convidada abans d’iniciar un xat.",
   "chat.adminActivity": "Última activitat",
   "chat.adminBackup": "Última còpia de seguretat",
-  "chat.adminConversations": "Converses",
+  "chat.adminConversations": "Converses de grup i espais",
   "chat.adminCounts":
     "{conversations, plural, one {# conversa} other {# converses}}, {messages, plural, one {# missatge} other {# missatges}}",
-  "chat.adminDirect": "Missatge directe",
-  "chat.adminSelf": "Conversa amb tu mateix",
   "chat.adminGroup": "Conversa de grup",
   "chat.adminHolds": "Contingut emmagatzemat",
   "chat.adminKind": "Tipus",
@@ -302,7 +301,7 @@ export default {
   "chat.adminMembers": "Membres",
   "chat.adminName": "Nom",
   "chat.adminNoBackup": "Encara sense registrar",
-  "chat.adminNone": "Encara no hi ha converses",
+  "chat.adminNone": "Encara no hi ha converses de grup ni espais",
   "chat.adminNotAnswering": "Sense resposta",
   "chat.adminNotConfigured": "Sense configurar",
   "chat.adminRunning": "En execució",
