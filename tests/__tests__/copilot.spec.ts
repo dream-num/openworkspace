@@ -490,6 +490,7 @@ async function budget(request: APIRequestContext, page: Page) {
     ],
   });
   await page.goto(`/#/file/${book.id}`);
+  await saved(page, 30_000);
   await expect(page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
   return book.id as string;
 }
@@ -1919,6 +1920,8 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   page,
   request,
 }) => {
+  // Leave time for both Copilot runs after a cold start of the spreadsheet editor on WebKit.
+  test.setTimeout(60_000);
   const sheet = await budget(request, page);
   const side = await openPanel(page);
   await script([
