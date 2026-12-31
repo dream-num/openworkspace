@@ -126,6 +126,12 @@
 .nt-stream-actions > a {
   display: inline-flex;
   align-items: center;
+  max-inline-size: 100%;
+}
+.nt-stream-actions > a > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @container (width < 540px) {
   .nt-stream > header {

@@ -236,7 +236,7 @@ impl Thread {
                     Some(face) => button.child(face),
                     None => button.icon(glyph("person_add")),
                 })
-                .worded(name)
+                .shows_name(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_assignee(now.clone(), window, cx);
                 }))
@@ -268,10 +268,13 @@ impl Thread {
             .gap(px(8.))
             .child(
                 row()
+                    .relative()
+                    .flex_wrap()
                     .gap(px(8.))
                     .child(state)
                     .child(assignee)
-                    .children(edit),
+                    .children(edit)
+                    .named("inbox-controls"),
             )
             .children(
                 (!note.is_empty())

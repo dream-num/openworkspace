@@ -152,7 +152,10 @@ fn documents(look: &str, language: Language) {
     };
     let text = "The hinge of line 4 brake twice in December. We changes the thermostat on Monday and measure for a \
         week. If the hinge holds, order 1042 leaves on Friday.";
-    let name = format!("Hinge review {}", stamp());
+    let name = format!(
+        "Hinge review and maintenance schedule for the December shift {}",
+        stamp()
+    );
     let made = call(
         "office.document.create",
         json!({ "kind": "doc", "name": name, "text": text }),
@@ -246,10 +249,16 @@ fn documents(look: &str, language: Language) {
     // The document read aloud.
     open(&mut tour, &id, "listen");
     tour.click("speak");
-    tour.wait("spoken");
+    let card = tour.wait("spoken");
     tour.pass(SOON);
     tour.shot("spoken");
     let spoken = call("office.doc.spoken.get", json!({ "id": id }));
+    let name = spoken["spoken"]["file"]["name"].as_str().unwrap();
+    let link = tour.wait(&format!("open {name}"));
+    assert!(
+        link.left() > card.left() && link.right() < card.right(),
+        "{link:?} in {card:?}"
+    );
     let audio = spoken["spoken"]["file"]["id"]
         .as_str()
         .expect("a recording")

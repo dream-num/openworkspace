@@ -82,7 +82,10 @@ fn replies(look: &str, language: Language, mark: &str) {
     tour.shot("done");
 
     // A comment that names the person.
-    let title = format!("Programme {}", sample.name);
+    let title = format!(
+        "Opening night and dress rehearsal programme {}",
+        sample.name
+    );
     let document = json!({ "name": title, "kind": "doc" });
     let document = ask(&sample.other, "office.document.create", document)["id"].clone();
     let words = json!({ "id": document, "text": "The band, the speeches, the dinner" });
@@ -102,6 +105,23 @@ fn replies(look: &str, language: Language, mark: &str) {
     };
     let session: serde_json::Value = sample.other.get("/workspace-api/session").unwrap();
     let writer = session["principal"]["user"]["name"].as_str().unwrap();
+    // Mentions puts the same file in the narrow list beside the open conversation.
+    tour.click("go spaces");
+    tour.click(&format!("room {}", sample.name));
+    tour.wait("composer");
+    tour.click("go alternate_email");
+    tour.take_up("list-grip");
+    tour.carry_by(-200., 0.);
+    tour.let_go();
+    let line = told(&mut tour, writer);
+    let notice = line.trim_start_matches("notice ");
+    let file = tour.wait(&format!("open-file {notice}"));
+    let card = tour.wait(&line);
+    assert!(
+        file.left() > card.left() && file.right() < card.right(),
+        "the file button {file:?} must fit inside the notice {card:?}"
+    );
+    tour.shot("mention");
     let notice = stream(&mut tour, "drive", writer);
     let reply = format!("comment-reply {notice}");
     tour.wait(&reply);

@@ -7,7 +7,6 @@ use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Role, SharedString, Styled, Task,
     Window, div, prelude::*, px,
 };
-use gpui_component::button::{Button, ButtonVariants};
 use ows_api::{
     office::{
         DocSpeak, DocSpeakInput, DocSpokenGet, DocSpokenGetInput, DocSpokenGetOutput, SlideNarrate,
@@ -18,7 +17,6 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     board::press_first,
-    open,
     parts::{Parts, chip, column, row, waiting},
     voice::Player,
 };
@@ -65,12 +63,12 @@ impl Work for Listen {
         let now = kept.1.unwrap_or(kept.0.source.current_revision);
         let spoken = kept.0.spoken.as_ref().map(|spoken| {
             let paint = cx.paint();
-            let file = spoken.file.id.clone();
-            let link = Button::new("spoken-file")
-                .link()
-                .label(SharedString::from(&spoken.file.name))
-                .on_click(move |_, window, cx| open(Route::of(["file", &file]), window, cx))
-                .named("spoken-file");
+            let link = crate::notices::link(
+                "spoken-file",
+                SharedString::from(&spoken.file.name),
+                Route::of(["file", &spoken.file.id]),
+                cx,
+            );
             let reads = ("revision", spoken.source_revision.into());
             let count = ("count", spoken.sections.len().into());
             let meta = cx.text_with("copilot.spokenDoc.meta", &[reads.clone(), count]);
@@ -102,7 +100,7 @@ impl Work for Listen {
             });
             preview("spoken", "copilot.spokenDoc.audioCard", cx)
                 .gap(px(12.))
-                .child(column().child(row().child(link)).child(small(meta, cx)))
+                .child(column().child(link).child(small(meta, cx)))
                 .children(old)
                 .children(self.player.clone())
                 .child(column().gap(px(4.)).children(sections))

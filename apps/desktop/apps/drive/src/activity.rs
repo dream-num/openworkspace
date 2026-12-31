@@ -357,7 +357,7 @@ impl Activity {
         let name = file.name.clone();
         let button = small_button(SharedString::from(format!("file of {}", notice.id)))
             .child(icon)
-            .worded(name.clone())
+            .shows_name(name.clone())
             .on_click(move |_, window, cx| {
                 drive.update(cx, |drive, cx| drive.open_file(&file, window, cx));
             })

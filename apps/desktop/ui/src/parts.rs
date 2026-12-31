@@ -218,6 +218,8 @@ pub fn small_button(id: impl Into<ElementId>) -> Button {
 /// The words on a `small_button`, in the 13 pixels the pack gives them. `Button::label` has 14 and hears no other size.
 pub trait Worded {
     fn worded(self, words: impl Into<SharedString>) -> Self;
+    /// A file or person's name may fill the whole card. Keep its full text for hover and screen readers.
+    fn shows_name(self, name: impl Into<SharedString>) -> Self;
 }
 impl Worded for Button {
     fn worded(self, words: impl Into<SharedString>) -> Self {
@@ -230,6 +232,18 @@ impl Worded for Button {
                 .text_ellipsis()
                 .says(words),
         )
+    }
+    fn shows_name(self, name: impl Into<SharedString>) -> Self {
+        let name = name.into();
+        self.max_w_full()
+            .accessibility_label(name.clone())
+            .tip(name.clone())
+            .child(
+                div()
+                    .min_w_0()
+                    .text_size(px(13.))
+                    .child(crate::cut::cut(name)),
+            )
     }
 }
 pub fn tiny_button(id: impl Into<ElementId>) -> Button {

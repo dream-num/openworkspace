@@ -36,7 +36,7 @@ use ows_ui::{
     Answer, Calls, MEDIUM, Named, Paints, Route, Sides, Words,
     board::press,
     open,
-    parts::{button, column, glyph, row, symbol, tonal},
+    parts::{Pressed, button, column, glyph, row, symbol, tonal},
     workspace::open_link,
 };
 use std::collections::{HashMap, HashSet};
@@ -95,8 +95,7 @@ pub fn link(
         .max_w_full()
         .role(gpui::Role::Link)
         .aria_label(words.clone())
-        .tab_index(0)
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .text_color(cx.paint().primary)
         .hover(|link| link.underline())
         .says(words.clone())

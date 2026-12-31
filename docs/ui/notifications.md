@@ -69,6 +69,8 @@ Google Chat keeps previously opened messages under Mentions and offers Google Dr
 
 The workspace extends the existing Chat drawer with installed apps. The stream header uses the bell's filter controls and the workspace select. Each card uses a 24 px product mark and an 8 px unread dot, with the existing type, surface, border and focus tokens. The list caps the reading column at 760 px. Below 540 px the heading takes its own line and the side padding falls from 24 px to 12 px. These are workspace layout choices. Both interface packs use the same structure.
 
+File links keep their natural width up to the card's inner edge. Only the file name shortens with an ellipsis. The full name remains the accessible label. Even at the desktop Chat list's minimum width of 280 px, the file button keeps the card's 12 px padding on both sides. The file mark stays 16 px in Chat, 18 px in Drive Activity and 20 px on the web.
+
 The bell loads 10 entries at a time and its full page loads 20. Chat Apps, Mentions and Drive Activity each load up to 30 rows at a time. Show more continues from each source's cursor. In the app view, an unread entry at least half visible for 600 ms in a foreground tab becomes read. The Unread filter, Mentions and Activity wait for a deliberate action, so scanning them keeps the list in place. Read entries remain available until dismissed, removed or expired under the organization's retention setting. Activity shows the recent 30-day window within that history. The bell's See all link opens the full inbox.
 
 ## Differences from Google, and why

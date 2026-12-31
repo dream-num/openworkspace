@@ -260,11 +260,13 @@ impl Conversations {
                             .gap(px(8.))
                             .child(
                                 div()
+                                    .relative()
                                     .flex_1()
                                     .min_w_0()
                                     .truncate()
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .child(cut(topic.subject.clone())),
+                                    .child(cut(topic.subject.clone()))
+                                    .named(format!("subject {}", topic.subject)),
                             )
                             .children(moderation_chip(&topic.moderation_state, cx))
                             .child(
