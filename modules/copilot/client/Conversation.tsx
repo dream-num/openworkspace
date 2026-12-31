@@ -59,6 +59,7 @@ import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import {
   delivery,
+  copilotRunStarted,
   COPILOT_VOICE_USE,
   DEVICE_ACT,
   DEVICE_ASK,
@@ -109,6 +110,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -121,7 +123,7 @@ import { useAgent } from "./agent-store";
 import { AgentIntro, AgentMark } from "./AgentIntro";
 import { AgentVoicePlayer } from "./AgentVoicePlayer";
 import { Answer, CodeBlock, CopyText, InsertReply } from "./Answer";
-import { Answerer, AnswererLine } from "./Answerer";
+import { Answerer, AnswererLine, ProgramChoices } from "./Answerer";
 import { isImageAttachment, MAX_COPILOT_ATTACHMENTS, PendingAttachmentTray, TurnAttachments } from "./AttachmentCards";
 import type { PendingAttachment } from "./AttachmentCards";
 import { capability, useAvailability, useOffered } from "./availability";
@@ -142,6 +144,7 @@ import { DrivePdfPanel } from "./DrivePdfPanel";
 import type { SelectedPdf } from "./DrivePdfPanel";
 import { IllustrationDraft } from "./IllustrationDraft";
 import { ImageIsolate } from "./ImageIsolate";
+import { useInlineRequest } from "./inline-request";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
 import { NoticeCard } from "./NoticeCard";
 import { OutputFile } from "./OutputFile";
@@ -211,6 +214,7 @@ function useActiveContext(enabled: boolean) {
   }, [generation, enabled]);
   return {
     resolved: enabled && checked?.generation === generation ? checked.resolved : undefined,
+    surface,
     generation,
     provider: surface?.providerId,
     moduleId: surface?.moduleId,
@@ -845,6 +849,19 @@ function Activity({ turn, scoped }: { turn?: Turn; scoped?: boolean }) {
   );
 }
 
+/** Put the original words back for editing. A failed turn may have performed some actions already. */
+function RestoreQuestion({ text }: { text: string }) {
+  const insert = useContext(InsertReply);
+  const t = useT();
+  return (
+    <div className="cp-card-actions">
+      <Button variant="outlined" disabled={!insert} onClick={() => insert?.(text)}>
+        {t("copilot.visual.insert")}
+      </Button>
+    </div>
+  );
+}
+
 function TurnView({
   turn,
   target,
@@ -863,6 +880,7 @@ function TurnView({
   const t = useT();
   const { run } = turn;
   const [ask] = turn.asks;
+  const question = useInlineRequest(ask?.id);
   const input = ask?.input;
   const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
   const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
@@ -1312,7 +1330,7 @@ function TurnView({
             <summary>{t("copilot.source.details")}</summary>
             <code>{ask.capability}</code>
           </details>
-          <div className="cp-ask-actions">
+          <div ref={question} className="cp-ask-actions">
             <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>
               {t("copilot.ask.deny")}
             </Button>
@@ -1344,6 +1362,7 @@ function TurnView({
                 <code className="cp-step-diagnostic">{run.error}</code>
               </details>
             ))}
+          {!scoped && run.context?.moduleId === "chat" && run.prompt.trim() && <RestoreQuestion text={run.prompt} />}
         </div>
       )}
       {run.state === "done" && run.error && (
@@ -1493,8 +1512,17 @@ export function Conversation({
   // A program on the person's own computer can answer, also where the organization has no model (decision 0152).
   const ownPrograms = !setupStore && !store.personal;
   const devices = useDevices({ watched: true, off: !ownPrograms });
-  const answering = devices.main;
-  const closed = Boolean(organizationOff) && (!answering || trouble(answering, devices.list?.allowed) === "refused");
+  const program = conversation.program;
+  const answering = program ? devices.list?.devices.find((device) => device.id === program) : devices.main;
+  const checking = ownPrograms && organizationOff === undefined && !answering && Boolean(devices.list?.devices.length);
+  const closed =
+    checking ||
+    (Boolean(organizationOff || program) && (!answering || trouble(answering, devices.list?.allowed) === "refused"));
+  const choosing =
+    closed &&
+    (setupNeeded || program) &&
+    (!devices.main || program) &&
+    devices.list?.devices.some((device) => !obstacle(device, devices.list?.allowed));
   const [onceFor, setOnceFor] = useState<string>();
   const once = Boolean(answering) && onceFor === answering?.id;
   const setOnce = (on: boolean) => setOnceFor(on ? answering?.id : undefined);
@@ -1504,6 +1532,17 @@ export function Conversation({
   const plusOpen = menu?.view === "root" || menu?.view === "connection";
   const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
+  const liveSession = store === conversationStore && identity ? conversation.session : undefined;
+  useLiveEvents(
+    liveSession ? [copilotRunStarted] : [],
+    (event) => {
+      if (liveSession && event.subject === liveSession)
+        void store.catchUp(liveSession, (event.data as { run: string }).run);
+    },
+    () => {
+      if (liveSession) void store.catchUp(liveSession);
+    },
+  );
   const scope =
     !setupStore && identity && who?.principal?.workspace?.role !== "guest"
       ? JSON.stringify([identity, privateThread?.session ?? "regular", privateThread?.generation ?? 0])
@@ -1971,8 +2010,9 @@ export function Conversation({
   const attachmentsAllowed = !setupStore && !limited;
   const canAttach = attachmentsAllowed && !blocked && !submitting && !going;
   useEffect(() => {
-    if (!attachmentsAllowed && attachmentsRef.current.length > 0) clearAttachments();
-  }, [attachmentsAllowed]);
+    // Another client can continue this conversation in a project. Let the person resolve that conflict.
+    if (!attachmentsAllowed && !inherited.length && attachmentsRef.current.length > 0) clearAttachments();
+  }, [attachmentsAllowed, inherited.length]);
 
   const existingAttachmentIds = useMemo(
     () => new Set(attachments.map((item) => item.id).filter((id): id is string => Boolean(id))),
@@ -2285,7 +2325,7 @@ export function Conversation({
           effectiveText,
           input,
           reference ? "referenceDocuments" : undefined,
-          reference ? active.generation : undefined,
+          reference || answering ? active.generation : undefined,
           {
             attachments: outgoingAttachments,
             ...(currentDoc && documents.length && !driveSelection ? { documents } : {}),
@@ -2308,7 +2348,7 @@ export function Conversation({
       // The computer can have gone away since the page last heard of it. What was written stays until it was taken.
       const generation = store.generation;
       void requests.run("send", async () => {
-        const sent = await say(effectiveText, input, undefined, undefined, { organization: once });
+        const sent = await say(effectiveText, input, undefined, active.generation, { organization: once });
         if (sent && store.generation === generation) {
           setOnceFor(undefined);
           resetComposer("");
@@ -2720,6 +2760,19 @@ export function Conversation({
   const showPage = !privateThread && !searchOnly && !(leftProject && !conversation.binding);
   const binding = showPage ? conversation.binding : undefined;
   const following = showPage && !binding;
+  const programChat =
+    following &&
+    answering &&
+    !once &&
+    !scopedTurn &&
+    devices.list?.allowed?.reach !== "text" &&
+    active.provider === providerId("chat", "conversation")
+      ? active.surface
+      : undefined;
+  const room =
+    (programChat?.viewState as { conversationName?: string } | undefined)?.conversationName ||
+    t("copilot.context.chat");
+  const chatSource = programChat?.surfaceId === "chat:thread" ? t("copilot.context.thread", { name: room }) : room;
   const files =
     following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
   const showTarget = Boolean(following && active.resolved && hasExplicitTarget(active.resolved));
@@ -3144,7 +3197,7 @@ export function Conversation({
           )}
         <div ref={end} />
       </div>
-      {closed && organizationOff && (!ownPrograms || devices.list || devices.error) && (
+      {closed && !choosing && organizationOff && (!ownPrograms || devices.list || devices.error) && (
         <p className="cp-unavailable" role="alert" data-off={setupNeeded || undefined}>
           <strong>{t("copilot.unavailable")}</strong> {organizationOff.reason}
         </p>
@@ -3297,6 +3350,15 @@ export function Conversation({
             <output>{t("copilot.project.workspace")}</output>
           </div>
         )}
+        {choosing && devices.list && !going && (
+          <ProgramChoices
+            list={devices.list}
+            pick={(id) => {
+              store.pickProgram(id);
+              requestAnimationFrame(prompt.focus);
+            }}
+          />
+        )}
         {answering && devices.list && !closed && !going && (
           <AnswererLine
             list={devices.list}
@@ -3344,6 +3406,32 @@ export function Conversation({
         >
           {!menu && <SkillMenu mention={mention} />}
           {binding && <SourceBar binding={binding} disabled={sourceDisabled} store={store} />}
+          {programChat &&
+            !going &&
+            (conversation.omitChat ? (
+              <button
+                type="button"
+                className="cp-link cp-program-pick"
+                disabled={submitting}
+                onClick={() => store.includeChat(true)}
+              >
+                <Plus size={16} aria-hidden />
+                {chatSource}
+              </button>
+            ) : (
+              <div className="cp-source-bar">
+                <MessageSquare size={16} aria-hidden />
+                <ContextStatus text={chatSource} sight="content" />
+                <button
+                  type="button"
+                  disabled={submitting}
+                  aria-label={t("copilot.source.remove", { name: chatSource })}
+                  onClick={() => store.includeChat(false)}
+                >
+                  <X size={16} aria-hidden />
+                </button>
+              </div>
+            ))}
           {files && (
             <details className="cp-context cp-source-list">
               <summary>{t("copilot.sight.driveDocuments", { count: files.length })}</summary>

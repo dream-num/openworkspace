@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import {
+  isChatDraft,
   delivery,
   minimumItems,
   AUTONOMOUS_USE,
@@ -934,6 +935,11 @@ export interface RunsOptions {
   learningCapture?: LearningCapturePort;
   learningGovernance?: () => LearningGovernancePort | undefined;
   contexts: Contexts;
+  programMaterial?(
+    context: ExecutionContext,
+    open: ResolvedContext,
+    attached: string[],
+  ): Promise<{ text: string; attachments: string[] } | undefined>;
   profiles: Profiles;
   events?: Events;
   memberships?: Memberships;
@@ -1371,6 +1377,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             return structuredClone(editorContext);
           })()
         : undefined;
+    // Leave time checks on the underlying run intact for every tool call.
+    if (record.time?.mentions.length && isChatDraft(cleanContext?.moduleId, record.state, record.answer))
+      delete shown.time;
     return {
       ...structuredClone(shown),
       ...delivery(record.state, steps),
@@ -4849,7 +4858,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           "Summarizing a file requires one attachment without an app context or skills.",
         );
       }
-      const turnAttachments = input.attachments?.length
+      let turnAttachments = input.attachments?.length
         ? await resolveTurnAttachments({ documents: options.documents }, context, input.attachments)
         : undefined;
       // Context resolution drops unavailable references. A single-file shortcut must reject an ambiguous selection as supplied.
@@ -4878,6 +4887,20 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const resolved: ResolvedContext | undefined = input.context
         ? await contexts.resolve(setup ? setupEnvelope(input.context) : input.context, context)
         : undefined;
+      // A program chosen in the panel gets the same bounded material as one named in Chat. Never
+      // copy a surface across a text-only boundary or accept message bodies from a client.
+      const material =
+        device && device.reach !== "text" && resolved && self
+          ? await options.programMaterial?.(
+              { ...context, actor: { ...context.actor, agent: self }, channel: "mcp" },
+              resolved,
+              turnAttachments?.fileIds ?? [],
+            )
+          : undefined;
+      if (material?.attachments.length) {
+        const files = new Set([...(turnAttachments?.fileIds ?? []), ...material.attachments]);
+        turnAttachments = await resolveTurnAttachments({ documents: options.documents }, context, [...files]);
+      }
       const pinned = input.pinContext && resolved ? pinnedContext(resolved, input.chatAction) : undefined;
       if (input.pinContext && !pinned)
         throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.context.unavailable"));
@@ -4994,6 +5017,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         ...(traced ? { context: { mentionRead: [] } } : {}),
         ...(sources && { context: sources }),
         ...(baseContext ? { context: baseContext } : {}),
+        // Even a handover with only surrounding text must not enter a future typed-only turn.
+        ...(device?.from && { context: { ...baseContext, asked: device.from } }),
         ...(device?.app && { context: { asked: device.app } }),
         profileVersion: profile.version,
         provider: device
@@ -5247,8 +5272,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (!options.documents?.find || !options.documents.capabilities) return false;
         const caller = callerOf(acting(live));
         const file = await options.documents.find(caller, id);
-        if (!file || file.trashedAt || file.protected || !(await options.documents.capabilities(caller, id))?.canRead)
-          return false;
+        if (!file || file.trashedAt || file.protected) return false;
+        const access = await options.documents.capabilities(caller, id);
+        if (!access?.canRead || (file.kind === "upload" && !access.canDownload)) return false;
         // An internal follow-up can retry a missed search with a subject shared by the
         // preceding user request and its still-readable file. Never use assistant prose.
         if (prior?.input.id === id && last) {
@@ -5264,6 +5290,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       };
       const dependencies = (run: StoredRun) => [
         ...(run.context?.historyFiles ?? []),
+        ...(recordAttachments(run) ?? []).map((file) => file.id),
         ...run.steps.flatMap((step) =>
           step.outcome === "done" && step.readReference ? [step.readReference.input.id] : [],
         ),
@@ -5271,7 +5298,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const checked = new Map<string, boolean>();
       const authorizedHistory: StoredRun[] = [];
       for (const turn of recent) {
-        const files = dependencies(turn);
+        const files = [...new Set(dependencies(turn))];
         // Fail closed rather than carrying an unbounded chain of file references into another turn.
         if (files.length > 64) continue;
         for (const id of files) if (!checked.has(id)) checked.set(id, !!(await readable(id).catch(() => false)));
@@ -5350,7 +5377,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const images = storedAttachments?.length
             ? await loadAttachmentImages(
                 { documents: options.documents, blobs: options.blobs },
-                context,
+                acting(live),
                 storedAttachments,
                 true,
               )
@@ -5364,7 +5391,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             !turn.skills?.length &&
             turn.steps.every((step) => step.capability === DEVICE_ACT);
           const turns = sees ? authorizedHistory : authorizedHistory.filter(typed);
+          const inherited = [...new Set(turns.flatMap(dependencies))];
+          // A recap of a conversation is still workspace material, even without a file or a new chip.
+          if (turns.some((turn) => !typed(turn))) record.context = { ...record.context, historyFiles: inherited };
           const language = timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined;
+          // A weekday typed in reply may be literal wording for a draft. The server still
+          // checks the original time frame before any action with a date or time.
+          const conversation = Boolean(device.asked || material);
+          let time = timing.time;
+          if (conversation && device.reach === "read") time = undefined;
+          else if (device.asked && time) time = { ...time, mentions: time.mentions.filter(pendingTime) };
           const system = (
             sees
               ? [
@@ -5378,7 +5414,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                     device.reach === "full" ? "general" : "recap",
                   ),
                   `You run on ${context.actor.name}'s own computer ${device.deviceName} as ${device.name}. What is in the workspace you reach through the workspace's tools alone.${device.reach === "read" ? " They only read: say what to change instead of changing it." : ""} Each step you take on the computer is shown to ${context.actor.name}, who knows who you are: do not introduce yourself and do not sign.`,
-                  situation(resolved, target, new Date(at), context.localization?.timeZone, timing.time),
+                  situation(resolved, target, new Date(at), context.localization?.timeZone, time),
                   storedAttachments?.length
                     ? attachmentsBlock(storedAttachments, images?.inlineIds, images?.omittedReasons)
                     : "",
@@ -5389,7 +5425,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                         tools.some((tool) => tool.capability === MEMORY_SAVE),
                       )
                     : "",
-                  answerFormat(storedAttachments, images?.inlineIds),
+                  // A mention has its own review UI. The panel's draft, gallery and page blocks
+                  // would compete with the private question or the text that goes to the room.
+                  device.asked ? "" : answerFormat(storedAttachments, images?.inlineIds, conversation),
                 ]
               : [
                   `You are ${context.actor.name}'s assistant in Open Workspace and run on their own computer ${device.deviceName} as ${device.name}. Their organization lets you have only what they write here: you see no file, message or page of the workspace. When a question needs one, say so.`,
@@ -5407,13 +5445,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             {
               run: record.id,
               session: sessionId,
-              ...(last && last.provider === record.provider && turns.at(-1)?.id === last.id && { previous: last.id }),
+              ...(last && last.provider === record.provider && turns.length === recent.length && { previous: last.id }),
               system,
               history: turns.map((turn) => ({ prompt: turn.prompt, answer: turn.answer })),
               prompt,
               use: CHAT_USE,
               maxTurns,
               context,
+              ...(material && { material: material.text }),
               ...(images?.images.length && { images: images.images }),
             },
             { tools, ...(first && { first }), act: actTool(live), hooks: hooks(live) },

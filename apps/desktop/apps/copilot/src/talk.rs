@@ -374,7 +374,7 @@ impl Talk {
         match &answers {
             Answers::Unread => return self.asks_who_answers(message, window, cx),
             // What was asked without the field is kept in it, and over it stands why.
-            Answers::Program(..) if self.composer.read(cx).is_barred(cx) => {
+            _ if self.composer.read(cx).is_barred(cx) => {
                 return self.gives_back(message, window, cx);
             }
             _ => {}
@@ -465,7 +465,9 @@ impl Talk {
             || self.sets_up().is_some()
             || composer.asks_organization(cx);
         match composer.answerer.computer() {
-            Some(computer) if !bound => computer.read(cx).answers(),
+            Some(computer) if !bound => computer
+                .read(cx)
+                .answers(composer.answerer.picked.as_deref()),
             _ => Answers::Organization,
         }
     }

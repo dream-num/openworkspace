@@ -26,6 +26,7 @@ export default {
   "chat.secretary.unfinished": "{name} no ho ha pogut acabar",
   "chat.secretary.given": "{count, plural, one {Segons # missatge} other {Segons # missatges}}",
   "chat.secretary.givenGone": "Aquest missatge ja no és aquí",
+  "chat.secretary.waiting": "{count, plural, one {# resposta pendent} other {# respostes pendents}}",
   "chat.secretary.pending": "{count, plural, one {# esborrany per revisar} other {# esborranys per revisar}}",
   "chat.secretary.onlyYou": "Només tu pots veure aquest esborrany",
   "chat.secretary.anonymous": "Anònim",
@@ -35,6 +36,10 @@ export default {
   "chat.secretary.closes": "Acaba d’aquí a {minutes} min",
   "chat.secretary.threadDestination": "Respon al fil de {destination}",
   "chat.secretary.destination": "A {destination}",
+  "chat.secretary.continue": "Continua",
+  "chat.secretary.revise": "Demana canvis",
+  "chat.secretary.privateQuestion": "Només tu pots veure aquesta pregunta",
+  "chat.secretary.feedback": "Respon a l’assistent en privat",
   "chat.secretary.discard": "Descarta",
   "chat.secretary.startSurvey": "Inicia una enquesta",
   "chat.secretary.startPoll": "Inicia una votació",
@@ -1616,7 +1621,8 @@ export default {
     "L’accés es concedeix immediatament. La resposta es queda als esborranys fins que l’enviïs.",
   "chat.post.restricted":
     "{count, plural, one {# recurs té l’accés restringit} other {# recursos tenen l’accés restringit}}",
-  "chat.secretary.invalidPost": "L’assistent no ha pogut crear la targeta. Torna-ho a demanar.",
+  "chat.secretary.invalidPost":
+    "L’assistent no ha pogut crear la targeta. Respon a sota del missatge original per continuar.",
   "chat.widget.messages.description": "El que t’han escrit, una bafarada per persona, amb la resposta allà mateix.",
   "chat.widget.messages.label": "Xat",
   "chat.shared.commenter": "Pot comentar",

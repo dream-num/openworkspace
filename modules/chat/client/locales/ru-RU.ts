@@ -27,6 +27,8 @@ export default {
   "chat.secretary.unfinished": "{name}: не удалось завершить",
   "chat.secretary.given": "{count, plural, one {На основе # сообщения} other {На основе # сообщений}}",
   "chat.secretary.givenGone": "Этого сообщения больше нет",
+  "chat.secretary.waiting":
+    "{count, plural, one {# запрос ждёт ответа} few {# запроса ждут ответа} many {# запросов ждут ответа} other {# запроса ждут ответа}}",
   "chat.secretary.pending":
     "{count, plural, one {# черновик на проверку} few {# черновика на проверку} other {# черновиков на проверку}}",
   "chat.secretary.onlyYou": "Этот черновик виден только вам",
@@ -37,6 +39,10 @@ export default {
   "chat.secretary.closes": "До окончания: {minutes} мин.",
   "chat.secretary.threadDestination": "Ответить в ветке в «{destination}»",
   "chat.secretary.destination": "Кому: {destination}",
+  "chat.secretary.continue": "Продолжить",
+  "chat.secretary.revise": "Попросить исправить",
+  "chat.secretary.privateQuestion": "Этот вопрос виден только вам",
+  "chat.secretary.feedback": "Ответить секретарю лично",
   "chat.secretary.discard": "Отменить изменения",
   "chat.secretary.startSurvey": "Начать анкетирование",
   "chat.secretary.startPoll": "Начать голосование",
@@ -1623,7 +1629,8 @@ export default {
   "chat.secretary.backToDraft": "Вернуться к черновику",
   "chat.secretary.shareNote": "Доступ предоставляется сразу. Ответ остаётся в черновиках, пока вы его не отправите.",
   "chat.post.restricted": "{count, plural, one {Ограничен доступ к # ресурсу} other {Ограничен доступ к # ресурсам}}",
-  "chat.secretary.invalidPost": "Секретарю не удалось создать карточку. Повторите запрос.",
+  "chat.secretary.invalidPost":
+    "Секретарю не удалось создать карточку. Чтобы продолжить, ответьте под исходным сообщением.",
   "chat.widget.messages.description": "Что вам написали: по пузырьку на человека, ответить можно прямо здесь.",
   "chat.widget.messages.label": "Чат",
   "chat.shared.commenter": "Может комментировать",

@@ -2,7 +2,7 @@
 //! app, as under their message in Chat. The assistant's app draws the window of it. The app where it was asked reads the
 //! work, gives each its place, and reads it again when the window says so. On the page it is `AppManifest.ProgramWork`.
 
-use gpui::{AnyView, App};
+use gpui::{AnyView, App, Window};
 pub use ows_api::copilot::device_work_list::WorkItem as Work;
 use std::{
     rc::Rc,
@@ -40,4 +40,17 @@ pub fn draws(how: Draws) {
 /// How the window is drawn, where the client has the assistant.
 pub fn drawn() -> Option<Draws> {
     *DRAWS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A choice or form can only write into the host's private field. The host owns the decision.
+pub type Insert = Rc<dyn Fn(&str, &mut Window, &mut App)>;
+pub type Control = fn(&str, Insert, &mut Window, &mut App) -> Option<AnyView>;
+static CONTROL: Mutex<Option<Control>> = Mutex::new(None);
+
+pub fn draws_control(how: Control) {
+    *CONTROL.lock().unwrap_or_else(PoisonError::into_inner) = Some(how);
+}
+
+pub fn control() -> Option<Control> {
+    *CONTROL.lock().unwrap_or_else(PoisonError::into_inner)
 }

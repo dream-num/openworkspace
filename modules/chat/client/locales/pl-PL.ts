@@ -28,6 +28,8 @@ export default {
   "chat.secretary.unfinished": "{name}: nie udało się ukończyć",
   "chat.secretary.given": "{count, plural, one {Na podstawie # wiadomości} other {Na podstawie # wiadomości}}",
   "chat.secretary.givenGone": "Tej wiadomości już tu nie ma",
+  "chat.secretary.waiting":
+    "{count, plural, one {# prośba czeka na odpowiedź} few {# prośby czekają na odpowiedź} many {# próśb czeka na odpowiedź} other {# prośby czeka na odpowiedź}}",
   "chat.secretary.pending":
     "{count, plural, one {# szkic do sprawdzenia} few {# szkice do sprawdzenia} other {# szkiców do sprawdzenia}}",
   "chat.secretary.onlyYou": "Tylko Ty widzisz ten szkic",
@@ -38,6 +40,10 @@ export default {
   "chat.secretary.closes": "Koniec za {minutes} min",
   "chat.secretary.threadDestination": "Odpowiedz w wątku w: {destination}",
   "chat.secretary.destination": "Do: {destination}",
+  "chat.secretary.continue": "Kontynuuj",
+  "chat.secretary.revise": "Poproś o zmiany",
+  "chat.secretary.privateQuestion": "Tylko Ty widzisz to pytanie",
+  "chat.secretary.feedback": "Odpowiedz prywatnie asystentowi",
   "chat.secretary.discard": "Odrzuć",
   "chat.secretary.startSurvey": "Rozpocznij ankietę",
   "chat.secretary.startPoll": "Rozpocznij głosowanie",
@@ -1628,7 +1634,8 @@ export default {
     "Udostępnienie działa od razu. Odpowiedź pozostanie w wersjach roboczych do czasu wysłania.",
   "chat.post.restricted":
     "{count, plural, one {Ograniczony dostęp do # zasobu} other {Ograniczony dostęp do # zasobów}}",
-  "chat.secretary.invalidPost": "Asystent nie mógł utworzyć karty. Ponów prośbę.",
+  "chat.secretary.invalidPost":
+    "Asystent nie mógł utworzyć karty. Aby kontynuować, odpowiedz pod pierwotną wiadomością.",
   "chat.widget.messages.description": "To, co do Ciebie napisano, po jednym dymku na osobę, z odpowiedzią na miejscu.",
   "chat.widget.messages.label": "Czat",
   "chat.shared.commenter": "Może komentować",

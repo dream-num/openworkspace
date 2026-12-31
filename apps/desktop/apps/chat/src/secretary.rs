@@ -11,12 +11,13 @@ use crate::{
     wire::{Post, Presentation, Room},
 };
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Role, SharedString, Styled,
-    Task, Window, div, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement,
+    Role, SharedString, Styled, Subscription, Task, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
     button::ButtonVariants,
+    input::TextareaState,
     popover::{Popover, PopoverState},
 };
 use ows_api::chat;
@@ -24,27 +25,33 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Sides, Words, Workspace, open,
     parts::{
-        Parts, Pressed, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol,
-        tiny_button,
+        Off, Parts, Pressed, Waits, Worded, area, bare, button, column, glyph, quiet, row,
+        small_button, symbol, tiny_button,
     },
     people::{self, Owner},
+    program,
     texts::Given,
     tip::Tip,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
+    cell::RefCell,
     collections::BTreeSet,
+    rc::Rc,
     time::{Duration, Instant},
 };
 
 /// The action under which a secretary asks for a decision.
 const PREPARED: &str = "chat.secretary.prepare";
+const QUESTION: &str = "chat.secretary.question";
+const CONTINUE: &str = "chat.secretary.continue\n";
 
 /// Something a secretary wrote for its owner to decide on.
 #[derive(Clone)]
 pub struct Prepared {
     request: String,
+    question: bool,
     /// The secretary's name.
     name: String,
     input: Input,
@@ -65,6 +72,9 @@ struct Input {
     destination: String,
     thread: Option<String>,
     text: Option<String>,
+    control: Option<String>,
+    #[serde(default, rename = "controlOnly")]
+    control_only: bool,
     preview: Option<String>,
     survey: Option<Value>,
     poll: Option<Choices>,
@@ -81,6 +91,60 @@ struct Choices {
     close_in_minutes: Option<i64>,
 }
 
+/// Keep the owner's unsent words and any form across list redraws, only for the pending review.
+pub struct Reply {
+    field: Entity<TextareaState>,
+    control: Option<AnyView>,
+    _changed: Subscription,
+}
+
+impl Reply {
+    fn new(
+        post: String,
+        source: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Timeline>,
+    ) -> Self {
+        let hint = cx.text("chat.secretary.feedback");
+        let field = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .placeholder(hint)
+                .auto_grow(2, 6)
+        });
+        let changed = cx.observe(&field, move |this, _, cx| this.measure(&post, cx));
+        let control = source.and_then(|source| {
+            let draw = program::control()?;
+            let field = field.clone();
+            let filled = RefCell::new((String::new(), String::new()));
+            let insert: program::Insert = Rc::new(move |text, window, cx| {
+                field.update(cx, |field, cx| {
+                    let typed = field.value();
+                    let (prefix, last) = &mut *filled.borrow_mut();
+                    if typed.as_ref() != last.as_str() {
+                        *prefix = typed.trim_end().to_owned();
+                    }
+                    let value = if prefix.is_empty() {
+                        text.to_owned()
+                    } else {
+                        format!("{prefix}\n{text}")
+                    };
+                    last.clone_from(&value);
+                    let end = value.len();
+                    field.set_value(value, window, cx);
+                    field.set_selected_range(end..end, cx);
+                    field.focus(window, cx);
+                });
+            });
+            draw(source, insert, window, cx)
+        });
+        Self {
+            field,
+            control,
+            _changed: changed,
+        }
+    }
+}
+
 impl Prepared {
     pub fn room(&self) -> &str {
         &self.input.conversation
@@ -91,7 +155,8 @@ impl Prepared {
         place.message(&self.input.message)
     }
     fn of(request: &Value, me: &str) -> Option<Self> {
-        if request["action"] != PREPARED || request["mayDecide"] != true {
+        let question = request["action"] == QUESTION;
+        if (!question && request["action"] != PREPARED) || request["mayDecide"] != true {
             return None;
         }
         let input = Input::deserialize(&request["input"]).ok();
@@ -102,6 +167,7 @@ impl Prepared {
             input.text.clone()
         };
         Some(Self {
+            question,
             request: request["id"].as_str()?.to_owned(),
             name: request["app"]["name"]
                 .as_str()
@@ -127,7 +193,8 @@ pub fn prepared(api: &Api, me: &str) -> Answer<Vec<Prepared>> {
         let places = text::addresses(&one.text).into_iter();
         let urls = places.map(|place| one.text[place].to_owned());
         let urls: Vec<_> = urls.filter(|url| url.starts_with(&address)).collect();
-        if one.input.survey.is_some() || one.input.poll.is_some() || urls.is_empty() {
+        if one.question || one.input.survey.is_some() || one.input.poll.is_some() || urls.is_empty()
+        {
             continue;
         }
         let input = json!({ "urls": urls, "conversation": one.room() });
@@ -148,7 +215,12 @@ pub fn waiting_in(room: &str, drafts: &[Prepared], cx: &App) -> Option<(SharedSt
     let here = drafts.iter().filter(|draft| draft.room() == room);
     let here: Vec<_> = here.collect();
     let count = i64::try_from(here.len()).unwrap_or(i64::MAX);
-    let words = cx.text_with("chat.secretary.pending", &[("count", count.into())]);
+    let label = if here.iter().any(|draft| draft.question) {
+        "chat.secretary.waiting"
+    } else {
+        "chat.secretary.pending"
+    };
+    let words = cx.text_with(label, &[("count", count.into())]);
     here.first().map(|first| (words, first.place()))
 }
 
@@ -389,6 +461,10 @@ impl Timeline {
 
     /// Lays the messages out again that a draft came to, or went from.
     pub fn drafts_changed(&mut self, cx: &mut Context<Self>) {
+        let pending = &self.book.read(cx).prepared;
+        self.replies
+            .get_mut()
+            .retain(|id, _| pending.iter().any(|draft| draft.request == *id));
         let asking = self.root.iter().chain(self.posts());
         let asking = asking.filter(|post| asked(post).is_some());
         let asking: Vec<_> = asking.map(|post| post.id.clone()).collect();
@@ -428,13 +504,23 @@ impl Timeline {
             .filter_map(|card| card.url.as_deref())
             .collect();
         let only_links = !links.is_empty() && draft.text.split_whitespace().eq(links);
+        let request = draft.request.clone();
+        let message = post.id.clone();
+        let mut replies = self.replies.borrow_mut();
+        if draft.question {
+            replies.entry(request.clone()).or_insert_with(|| {
+                Reply::new(message.clone(), input.control.as_deref(), window, cx)
+            });
+        }
+        let reply = replies.get(&request);
+        let control = reply.and_then(|reply| reply.control.as_ref());
         let words = if let Some(shown) = presentation {
             let opens = |card: &chat::message_get::Card, window: &mut Window, cx: &mut App| {
                 links::follow(card, window, cx);
             };
             let room = self.room_for_cards();
             Some(shown.draw(&draft.request, &draft.cards, room, opens, window, cx))
-        } else if only_links {
+        } else if only_links || (input.control_only && control.is_some()) {
             None
         } else if input.poll.is_some() || input.survey.is_some() {
             Some(div().says(draft.text.clone()).into_any_element())
@@ -467,15 +553,11 @@ impl Timeline {
             true => (None, Some(quiet(destination, cx).into_any_element())),
             false => (Some(quiet(destination, cx)), None),
         };
-        lines.extend(below);
+        if !draft.question {
+            lines.extend(below);
+        }
         lines.extend(self.refusal(&post.id, cx));
         let busy = self.busy.contains(&post.id);
-        let decide = |decision: &'static str| {
-            let (request, post) = (draft.request.clone(), post.id.clone());
-            cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, window, cx| {
-                this.decide_draft(&request, &post, decision, window, cx);
-            })
-        };
         let send = if input.survey.is_some() {
             "chat.secretary.startSurvey"
         } else if input.poll.is_some() {
@@ -483,17 +565,83 @@ impl Timeline {
         } else {
             "chat.secretary.send"
         };
-        let discard = button(SharedString::from(format!("discard {}", draft.request)))
-            .ghost()
-            .text_color(paint.primary)
-            .label(cx.text("chat.secretary.discard"))
-            .disabled(busy)
-            .on_click(decide("decline"));
-        let send = button(SharedString::from(format!("send {}", draft.request)))
-            .primary()
-            .label(cx.text(send))
-            .waits(busy, cx)
-            .on_click(decide("approve"));
+        let decide = |decision: &'static str| {
+            let (request, post) = (draft.request.clone(), post.id.clone());
+            cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, window, cx| {
+                this.decide_draft(&request, &post, decision, None, window, cx);
+            })
+        };
+        let cancel = reply.is_some() && !draft.question;
+        let discard = bare(button(SharedString::from(format!("discard {request}"))), cx)
+            .label(cx.text(if cancel {
+                "chat.cancel"
+            } else {
+                "chat.secretary.discard"
+            }))
+            .disabled(busy);
+        let discard = if cancel {
+            let request = request.clone();
+            let message = message.clone();
+            discard.on_click(cx.listener(move |this, _, _, cx| {
+                this.replies.get_mut().remove(&request);
+                this.measure(&message, cx);
+            }))
+        } else {
+            discard.on_click(decide("decline"))
+        };
+        let mut actions = row()
+            .flex_wrap()
+            .justify_to_end()
+            .gap(px(8.))
+            .child(discard.named("draft-discard"));
+        if let Some(reply) = reply {
+            lines.extend(control.cloned().map(IntoElement::into_any_element));
+            let field = reply.field.clone();
+            let entry = area(&field, cx)
+                .aria_label(cx.text("chat.secretary.feedback"))
+                .min_h(px(68.))
+                .off(busy, cx);
+            lines.push(
+                div()
+                    .relative()
+                    .child(entry)
+                    .named("secretary-feedback")
+                    .into_any_element(),
+            );
+            let value = field.read(cx).value();
+            let length = value.trim().encode_utf16().count();
+            let limit = 1000 - CONTINUE.len();
+            if length > limit {
+                lines.push(quiet(format!("{length} / {limit}"), cx).into_any_element());
+            }
+            let resume = button(SharedString::from(format!("continue {request}")))
+                .primary()
+                .label(cx.text("chat.secretary.continue"))
+                .waits(busy || length == 0 || length > limit, cx)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let text = field.read(cx).value().trim().to_owned();
+                    this.decide_draft(&request, &message, "decline", Some(text), window, cx);
+                }));
+            actions = actions.child(resume.named("draft-continue"));
+        } else {
+            let send = button(SharedString::from(format!("send {request}")))
+                .primary()
+                .label(cx.text(send))
+                .waits(busy, cx)
+                .on_click(decide("approve"));
+            let change = button(SharedString::from(format!("change {request}")))
+                .label(cx.text("chat.secretary.revise"))
+                .disabled(busy)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let reply = Reply::new(message.clone(), None, window, cx);
+                    reply.field.update(cx, |field, cx| field.focus(window, cx));
+                    this.replies.get_mut().insert(request.clone(), reply);
+                    this.measure(&message, cx);
+                }));
+            actions = actions
+                .child(change.named("draft-change"))
+                .child(send.named("draft-send"));
+        }
         let name = div()
             .text_size(px(12.))
             .font_weight(FontWeight::SEMIBOLD)
@@ -502,7 +650,19 @@ impl Timeline {
             .flex_wrap()
             .gap(px(8.))
             .child(name)
-            .child(quiet(cx.text("chat.secretary.onlyYou"), cx))
+            .child(
+                symbol("lock")
+                    .size(px(14.))
+                    .text_color(paint.on_surface_variant),
+            )
+            .child(quiet(
+                cx.text(if draft.question {
+                    "chat.secretary.privateQuestion"
+                } else {
+                    "chat.secretary.onlyYou"
+                }),
+                cx,
+            ))
             .children(above.map(|above| above.ms_auto()));
         Some(
             column()
@@ -523,13 +683,7 @@ impl Timeline {
                 })
                 .child(head)
                 .children(lines)
-                .child(
-                    row()
-                        .justify_to_end()
-                        .gap(px(8.))
-                        .child(discard.named("draft-discard"))
-                        .child(send.named("draft-send")),
-                )
+                .child(actions)
                 .named("draft-review")
                 .into_any_element(),
         )
@@ -584,10 +738,14 @@ impl Timeline {
         request: &str,
         post: &str,
         decision: &'static str,
+        reply: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let input = json!({ "id": request, "decision": decision });
+        let mut input = json!({ "id": request, "decision": decision });
+        if let Some(reply) = reply {
+            input["reason"] = Value::String(format!("{CONTINUE}{reply}"));
+        }
         let post = post.to_owned();
         self.begins(&post, cx);
         cx.work_in(

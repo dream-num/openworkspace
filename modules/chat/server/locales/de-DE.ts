@@ -104,13 +104,20 @@ export default {
   "chat.secretary.failed":
     "Ihr Sekretariat konnte die Antwort nicht vorbereiten. Prüfen Sie die Zugriffsrechte und versuchen Sie es erneut.",
   "chat.secretary.freeText": "Freitext",
-  "chat.secretary.invalidPost": "Ihr Sekretariat konnte die Karte nicht erstellen. Stellen Sie die Anfrage erneut.",
+  "chat.secretary.invalidPost":
+    "Ihr Sekretariat konnte die Karte nicht erstellen. Antworten Sie unter der ursprünglichen Nachricht, um fortzufahren.",
   "chat.secretary.multiple": "Mehrfachauswahl",
   "chat.secretary.named": "Namentliche Abstimmung",
   "chat.secretary.namedSurvey": "Namentliche Antworten",
   "chat.secretary.optional": "Optional",
   "chat.secretary.poll": "Abstimmung von {name} in {destination} starten",
   "chat.secretary.required": "Erforderlich",
+  "chat.secretary.details": "Können Sie die fehlenden Angaben ergänzen?",
+  "chat.secretary.question": "Frage von {name}",
+  "chat.secretary.omitSecret":
+    "Bitte gib keine Passwörter oder Zugangscodes ein. Soll ich im Entwurf einen Platzhalter lassen oder die Angabe weglassen?",
+  "chat.secretary.retry":
+    "Ich konnte die Aufgabe nicht abschließen. Was soll ich ändern oder soll ich es noch einmal versuchen?",
   "chat.secretary.send": "Antwort von {name} an {destination} senden",
   "chat.secretary.single": "Einfachauswahl",
   "chat.secretary.survey": "Umfrage von {name} in {destination} starten",

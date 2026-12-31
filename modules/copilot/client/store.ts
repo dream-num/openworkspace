@@ -1,4 +1,4 @@
-import { currentSession, session as whoIsHere } from "@open-workspace/client-core/account";
+import { currentSession, sessionScope, session as whoIsHere } from "@open-workspace/client-core/account";
 import { callCapability, capabilityLabelKey, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { describeSurface, surfaceDraftTarget, surfaceGeneration } from "@open-workspace/client-core/surface";
 import type { SurfaceDescription } from "@open-workspace/client-core/surface";
@@ -69,6 +69,9 @@ export interface Turn {
 }
 export interface Conversation {
   session?: string;
+  /** Explicit program and context choices last until a different conversation opens. */
+  program?: string;
+  omitChat?: boolean;
   turns: Turn[];
   binding?: Binding;
   opening?: boolean;
@@ -363,12 +366,9 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       return;
     const sourceSelection = options?.sourceSelection?.length ? options.sourceSelection : undefined;
     if (sourceSelection && (action || mode === "setup" || mode === "identity")) return;
-    if (
-      !text ||
-      (mode === "private" && (!state.session || action)) ||
-      (action && surfaceGeneration() !== checkedGeneration)
-    )
-      return;
+    // An upload can finish after the user moved to a different room. Keep the unsent prompt in that case.
+    const changedPage = () => (action || checkedGeneration !== undefined) && surfaceGeneration() !== checkedGeneration;
+    if (!text || (mode === "private" && (!state.session || action)) || changedPage()) return;
     const chatSummary =
       action === "summarizeChat" || action === "summarizeChatWithDocuments" || action === "summarizeUnreadChat"
         ? action
@@ -397,12 +397,16 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const device =
         personal || setup || action || sourceSelection || summaryRequest || options?.organization
           ? undefined
-          : await answeringDevice();
+          : (state.program ?? (await answeringDevice())?.id);
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
       const captured =
-        personal || mode === "private" || sourceSelection || summaryRequest
+        personal ||
+        mode === "private" ||
+        sourceSelection ||
+        summaryRequest ||
+        (device && state.omitChat && !fixed && describeSurface().moduleId === "chat")
           ? undefined
           : await captureContext(setup, fixed);
       // A project is admitted through its checked source selection. Exiting that
@@ -413,7 +417,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         captured.resources.some((item) => item.type === PROJECT_RESOURCE_TYPE)
           ? undefined
           : captured;
-      if (revision !== generation || (action && surfaceGeneration() !== checkedGeneration)) return;
+      if (revision !== generation || changedPage()) return;
       let session = state.session ?? upcoming;
       if (lookup) {
         const source = summaryRequest ? attachments?.[0] : context;
@@ -455,7 +459,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         : device
           ? await callCapability<RunView>("copilot.device.start", {
               prompt: text,
-              device: device.id,
+              device,
               ...(session && { session }),
               ...(context && { context }),
               ...(attachments && { attachments: attachments.map((item) => item.id) }),
@@ -485,6 +489,8 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       if (!state.turns.some((turn) => turn.run.id === startedRun.id))
         set({
           session: startedRun.session,
+          program: state.program,
+          omitChat: state.omitChat,
           binding,
           turns: [
             ...state.turns,
@@ -562,6 +568,40 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
   const readSession = (id: string) =>
     callCapability<SessionView>("copilot.session.read", { id, deferSourceAnswers: true });
 
+  function fromHistory(run: RunView): Turn {
+    return ended(run) ? keptTurn(run) : { run, parts: [], asks: [], seq: 0 };
+  }
+
+  /** Another client continued the open conversation. Keep this tab's draft, program and source choices. */
+  async function catchUp(session: string, run?: string): Promise<void> {
+    if (mode !== "regular" || state.session !== session || state.opening) return;
+    if (run && state.turns.some((turn) => turn.run.id === run)) return;
+    const revision = generation;
+    const scope = sessionScope(currentSession());
+    if (!scope) return;
+    // A start can arrive before our own send returns, or while it is losing a race to another client.
+    if (state.pending) {
+      const stop = subscribe(() => {
+        if (state.pending) return;
+        stop();
+        if (revision === generation && scope === sessionScope(currentSession())) void catchUp(session, run);
+      });
+      return;
+    }
+    const kept = await readSession(session).catch(() => undefined);
+    if (!kept || revision !== generation || scope !== sessionScope(currentSession())) return;
+    if (state.session !== session || state.opening) return;
+    if (state.pending) return catchUp(session, run);
+    // Keep local streams and newer turns that the read hasn't seen yet, in server order where known.
+    const current = new Map(state.turns.map((turn) => [turn.run.id, turn]));
+    const added = kept.turns.filter((turn) => !current.has(turn.id));
+    if (!added.length) return;
+    const turns = kept.turns.map((turn) => current.get(turn.id) ?? fromHistory(turn));
+    for (const turn of kept.turns) current.delete(turn.id);
+    set({ ...state, turns: [...turns, ...current.values()] });
+    for (const turn of added) if (!ended(turn)) follow(turn.id);
+  }
+
   function restore(kept: SessionView, before = state.turns) {
     // A turn still going is replayed from its first event, so that its text is not shown twice.
     const turns = kept.turns.map((turn) => {
@@ -572,7 +612,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       // Reopening a run needs its earlier events, including a pending confirmation.
       following.get(turn.id)?.close();
       following.delete(turn.id);
-      return ended(turn) ? keptTurn(turn) : { run: turn, parts: [], asks: [], seq: 0 };
+      return fromHistory(turn);
     });
     // A typed or spoken turn may have been accepted while the private thread was reloading.
     if (mode === "private")
@@ -585,6 +625,8 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       turns,
       ...(mode === "regular" && { binding: historyBinding(kept, workspace()) }),
       ...(mode === "private" && { pending: state.pending }),
+      // The private thread reloads on reconnect and when another view starts a turn.
+      ...(mode === "private" && state.session === kept.id && { program: state.program, omitChat: state.omitChat }),
     });
     for (const turn of kept.turns) if (!ended(turn)) follow(turn.id);
   }
@@ -663,11 +705,18 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       return generation;
     },
     useConversation,
+    pickProgram(program: string) {
+      set({ ...state, program });
+    },
+    includeChat(include: boolean) {
+      set({ ...state, omitChat: !include });
+    },
     say,
     stop,
     answer,
     startOver,
     open,
+    catchUp,
     remove,
     pin,
     refreshSummary,

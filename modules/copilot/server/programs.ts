@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { DEVICE_ACT, DEVICE_LIMITS } from "@open-workspace/copilot-contracts";
-import type { DeviceStart, RunView } from "@open-workspace/copilot-contracts";
+import type { DeviceStart, ResolvedContext, RunView } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { PROGRAM_WORK_LIST } from "@open-workspace/core/program-work";
 import type { ProgramWork, ProgramWorkAsk, ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { OwnProgramMaterial, OwnPrograms } from "@open-workspace/server-core/own-programs";
+import type { OwnProgramMaterial, OwnPrograms, ProgramConversation } from "@open-workspace/server-core/own-programs";
 import type { Devices, DeviceTurn } from "./devices.ts";
 import { programIn } from "./program-names.ts";
 import type { CopilotRepository, StoredDevice, StoredDeviceTask } from "./repository.ts";
@@ -32,13 +32,51 @@ export const MATERIAL = 24_000;
 const WRITTEN = 2_000;
 
 /** What a program is given of it, with the items that are in it. Of too much the oldest goes, and first what the words do not point to. */
-export function materialOf(material: OwnProgramMaterial, most = MATERIAL): { text: string; items: string[] } {
+export function materialOf(material: OwnProgramMaterial, most = MATERIAL) {
   const pointed = [...material.pointed],
     around = [...material.around];
-  const written = () => JSON.stringify({ ...material, pointed, around });
-  while (written().length > most && (around.length || pointed.length)) (around.length ? around : pointed).shift();
-  const items = [...pointed, ...around].sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
-  return { text: written(), items: items.map(({ id }) => id) };
+  const serialize = () => JSON.stringify({ ...material, pointed, around });
+  while (serialize().length > most && (around.length || pointed.length)) (around.length ? around : pointed).shift();
+  const items = [...pointed, ...around].toSorted((left, right) => Date.parse(left.at) - Date.parse(right.at));
+  const files = [material.request, ...pointed, ...around.toReversed()].flatMap(
+    (item) => item?.attachments?.map(({ id }) => id) ?? [],
+  );
+  return { text: serialize(), items: items.map(({ id }) => id), attachments: [...new Set(files)] };
+}
+
+/** Only the verified, single conversation read from a Chat composer supplies ambient material. */
+export async function openProgramMaterial(
+  provider: ProgramConversation | undefined,
+  context: ExecutionContext,
+  open: ResolvedContext,
+  attached: string[],
+) {
+  if (!provider || open.moduleId !== "chat" || open.providerId !== "chat.conversation" || open.refused.length) return;
+  const [source] = open.contentRefs;
+  if (
+    open.resources.length !== 1 ||
+    open.contentRefs.length !== 1 ||
+    source.resource.type !== "chat.conversation" ||
+    source.capability !== "chat.message.list" ||
+    source.input.forAssistant !== true ||
+    source.input.conversation !== source.resource.id
+  )
+    return;
+  const { thread } = source.input;
+  if (thread !== undefined && (typeof thread !== "string" || !thread)) return;
+  if (open.surfaceId !== (thread ? "chat:thread" : "chat:conversation")) return;
+  const material = await provider.read(context, { conversation: source.resource.id, thread, attached });
+  return material && materialOf(material);
+}
+
+/** Without the earlier session keep the original request and the latest complete corrections that fit. */
+function promptWithReplies(prompt: string, replies: string[]) {
+  let suffix = "";
+  for (const reply of replies.toReversed()) {
+    if (prompt.length + 1 + reply.length + suffix.length > DEVICE_LIMITS.prompt) break;
+    suffix = "\n" + reply + suffix;
+  }
+  return (prompt + suffix).slice(0, DEVICE_LIMITS.prompt);
 }
 
 type Runs = Pick<ReturnType<typeof createRuns>, "start" | "read">;
@@ -79,21 +117,26 @@ export function createOwnPrograms({
       .sort((left, right) => right.createdAt - left.createdAt);
   }
   /** The last work asked for in the same thread, which may have begun it. */
-  const before = async (context: ExecutionContext, { app, place, thread }: ProgramWorkPlace) =>
-    thread === undefined
-      ? undefined
-      : (await works(context.workspace, context.actor.id, app, place)).find(
-          ({ from }) => from!.thread === thread || from!.item === thread,
-        );
+  const before = async (context: ExecutionContext, { app, place, thread, item }: ProgramWorkPlace) => {
+    const recent = await works(context.workspace, context.actor.id, app, place);
+    return (
+      recent.find(({ from }) => from!.item === item) ??
+      (thread ? recent.find(({ from }) => from!.thread === thread || from!.item === thread) : undefined)
+    );
+  };
   const going = (task: StoredDeviceTask) => task.state === "waiting" || task.state === "running";
 
   return {
-    async named(context, words, from) {
+    async primary(context) {
+      return (await programs(context.workspace, context.actor.id)).find((device) => device.main)?.id;
+    },
+
+    async named(context, words, from, resume) {
       const all = await programs(context.workspace, context.actor.id);
       if (!all.length) return;
-      const spoken = programIn(words, all);
+      const spoken = resume ? undefined : programIn(words, all);
       // In a thread the work goes on with the program that did it, unless the words name another.
-      const earlier = spoken ? undefined : (await before(context, from))?.device;
+      const earlier = spoken ? undefined : (resume ?? (from.thread && (await before(context, from))?.device));
       const found = spoken ?? all.find((device) => device.id === earlier);
       if (!found) return;
       const allowed = await devices.allowance(context.workspace, context.actor.id);
@@ -105,23 +148,32 @@ export function createOwnPrograms({
       };
     },
 
-    async start(context, program, { prompt, material, from }) {
+    async start(context, program, { prompt, replies = [], material, from }) {
       const { workspace, actor } = context;
       const known = await localization?.(workspace, actor.id);
       const own = themself(context, known);
       try {
-        const words = prompt.slice(0, DEVICE_LIMITS.prompt);
-        const last = await before(own, from);
+        const last = await before(own, from.previousRequest ? { ...from, thread: undefined } : from);
         // The same program goes on where it was, unless it still works on that.
         const session = last && last.device === program.id && !going(last) ? last.from!.session : undefined;
         const kept = session === undefined ? undefined : await repository.session(workspace, session);
-        const input: DeviceStart = { device: program.id, prompt: words };
+        // Another request in the thread may have advanced the program since this question.
+        // Only resume the exact turn. Otherwise rebuild the request with its own replies.
+        const latest =
+          kept?.user === actor.id ? (await repository.runs(workspace, kept.id, actor.id)).at(-1) : undefined;
+        const resume = latest && latest.id === last?.from?.run ? latest.session : undefined;
+        // The session already holds the request. Repeating it can repeat an action the program took.
+        const words =
+          resume && last?.state === "done" && replies.length ? replies.at(-1)! : promptWithReplies(prompt, replies);
+        const given = material && materialOf(material);
+        const attachments = given?.attachments.length ? given.attachments : undefined;
+        const input: DeviceStart = { device: program.id, prompt: words, attachments };
         const turn: DeviceTurn = await devices.turn(input, own, {
           from,
-          ...(material && { material: materialOf(material) }),
+          ...(given && { material: given }),
         });
         await runs.start(
-          { prompt: words, ...(kept?.user === actor.id && { session: kept.id }) },
+          { prompt: words, attachments, ...(resume && { session: resume }) },
           own,
           undefined,
           undefined,
@@ -153,12 +205,16 @@ export function createOwnPrograms({
     async ended(workspace, run) {
       const record = await repository.run(workspace, run);
       if (!record?.provider.startsWith(DEVICE_PROVIDER) || !record.endedAt) return;
-      const from = (
+      const task = (
         await repository.recentDeviceTasks(workspace, record.provider.slice(DEVICE_PROVIDER.length), LOOKED)
-      ).find((task) => task.from?.run === run)?.from;
-      if (!from) return;
-      const { app, place, item, thread } = from;
+      ).find(({ from }) => from?.run === run);
+      if (!task?.from) return;
+      const { app, place, item, thread, revision, previousRequest } = task.from;
       return {
+        program: task.device,
+        startedAt: record.startedAt,
+        revision,
+        previousRequest,
         app,
         place,
         item,

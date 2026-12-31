@@ -112,6 +112,8 @@ pub struct Composer {
     pub left: Option<String>,
     /// What the person had open before they came here, and its address. Beside another app it is what they look at now.
     pub before: Option<(Route, Option<OnScreen>)>,
+    /// The person removed the open chat from the side panel for this conversation.
+    pub omit_chat: bool,
     pub beside: Option<Entity<Now>>,
     skills: Vec<Skill2>,
     known: Vec<Source>,
@@ -178,6 +180,7 @@ impl Composer {
             kept: None,
             left: None,
             before: None,
+            omit_chat: false,
             beside: None,
             skills: vec![],
             known: vec![],
@@ -356,10 +359,13 @@ impl Composer {
         cx: &mut Context<Self>,
     ) {
         self.session = session;
+        self.answerer.picked = None;
+        self.answerer.asked();
         self.place = Arc::default();
         self.files.clear();
         self.sources.clear();
         self.about = None;
+        self.omit_chat = false;
         self.kept = None;
         self.left = None;
         self.editor = None;
@@ -423,7 +429,10 @@ impl Composer {
             sources.extend_from_slice(self.stays_with());
         }
         // An answer from chosen sources alone is not about what was open.
-        let about = self.about.clone().filter(|_| sources.is_empty());
+        let about = self
+            .question_about(cx)
+            .filter(|_| sources.is_empty())
+            .cloned();
         let place = self.place.lock().unwrap();
         let begun = place.as_ref().map(|place| place.conversation.clone());
         let spoken = self.dictates.as_ref().is_some_and(|it| it.spoken);

@@ -77,6 +77,9 @@ export const CONVERSATION = "chat.conversation";
 /** A message as a source of the content index, found by its id (KG1); what may read it is its conversation's matter. */
 export const MESSAGE = "chat.message";
 export const SECRETARY_TASK = "chat.secretary.prepare";
+export const SECRETARY_QUESTION = "chat.secretary.question";
+/** Only an explicit revision declines the old draft and starts another turn. Ordinary declines stop here. */
+export const SECRETARY_CONTINUE = "chat.secretary.continue\n";
 export const MESSAGE_CREATED = "chat.message.created";
 /** A person's own part of Chat: their read positions, notifications and preferences, which only they read (CHAT-081). */
 export const INBOX = "chat.inbox";

@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { matchesPostText, SECRETARY_TASK } from "@open-workspace/chat-contracts";
 import { parsePost, preparePost, publishedPost, wantsPost } from "./secretary-post.ts";
-import { secretaryReplyPreview } from "./secretary.ts";
+import { asksForCredential, secretaryReplyPreview } from "./secretary.ts";
+
+test("private follow-ups avoid asking for credentials in text or form fields", () => {
+  assert.ok(asksForCredential("请问仓库门禁口令是什么？"));
+  assert.ok(asksForCredential("Please paste your API key."));
+  assert.ok(asksForCredential("Complete this form.", '{"label":"Password","type":"text"}'));
+  assert.ok(!asksForCredential("Which password reset method should I describe?"));
+  assert.ok(!asksForCredential("请提供冷链签收码。"));
+});
 
 test("an agent's Chat activity requires its full private review, including the choices (AGP-031)", () => {
   const action = SECRETARY_TASK;

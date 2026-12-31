@@ -102,13 +102,20 @@ export default {
   "chat.secretary.closes": "Termina tra {minutes} min",
   "chat.secretary.failed": "Il tuo assistente non ha potuto preparare la risposta. Controlla i permessi e riprova.",
   "chat.secretary.freeText": "Testo libero",
-  "chat.secretary.invalidPost": "Il tuo assistente non ha potuto creare la scheda. Ripeti la richiesta.",
+  "chat.secretary.invalidPost":
+    "Il tuo assistente non ha potuto creare la scheda. Rispondi sotto il messaggio originale per continuare.",
   "chat.secretary.multiple": "Scelta multipla",
   "chat.secretary.named": "Voto nominativo",
   "chat.secretary.namedSurvey": "Risposte nominative",
   "chat.secretary.optional": "Facoltativo",
   "chat.secretary.poll": "Avvia una votazione di {name} in {destination}",
   "chat.secretary.required": "Obbligatorio",
+  "chat.secretary.details": "Puoi aggiungere i dettagli mancanti?",
+  "chat.secretary.question": "Domanda di {name}",
+  "chat.secretary.omitSecret":
+    "Non inserire password o codici di accesso. Lascio un segnaposto nella bozza oppure ometto questo dato?",
+  "chat.secretary.retry":
+    "Non ho potuto completare la richiesta. Che cosa devo cambiare? Vuoi che riprovi senza modifiche?",
   "chat.secretary.send": "Invia una risposta di {name} a {destination}",
   "chat.secretary.single": "Scelta singola",
   "chat.secretary.survey": "Avvia un sondaggio di {name} in {destination}",

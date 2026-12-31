@@ -25,8 +25,9 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { answerMarkdown, illustrateSections, indentJson, isJsonContainer, recoverControl } from "./answer-code";
 import { isImageAttachment } from "./AttachmentCards";
+import { ReplyChoices } from "./ReplyControl";
 
-export const InsertReply = createContext<((reply: string) => void) | undefined>(undefined);
+export { InsertReply } from "./ReplyControl";
 
 export function CopyText({ text, kind, onCopy }: { text: string; kind: "answer" | "draft"; onCopy?: () => void }) {
   const t = useT();
@@ -80,23 +81,6 @@ function EditableDraft({ initial }: { initial: string }) {
       />
       <CopyText kind="draft" text={text} />
     </Card>
-  );
-}
-
-function ReplyChoices({ options }: { options: string[] }) {
-  const t = useT();
-  const insert = useContext(InsertReply);
-  return (
-    <div className="cp-choices">
-      <span>{t("copilot.answer.choices")}</span>
-      <div className="cp-card-actions">
-        {options.map((option) => (
-          <Button key={option} variant="outlined" disabled={!insert} onClick={() => insert?.(option)}>
-            <bdi>{option}</bdi>
-          </Button>
-        ))}
-      </div>
-    </div>
   );
 }
 

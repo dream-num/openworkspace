@@ -40,7 +40,12 @@ export interface AgentSelf {
 }
 
 /** Only for interactive answers. Generated files, calls, tool arguments and automation keep their own formats. */
-export function answerFormat(attachments: readonly RunAttachment[] = [], visible?: ReadonlySet<string>) {
+export function answerFormat(
+  attachments: readonly RunAttachment[] = [],
+  visible?: ReadonlySet<string>,
+  conversation = false,
+) {
+  const presentation = conversation ? conversationFormat : generalFormat;
   if (!visible?.size) return presentation;
   const images = attachments.flatMap((file, index) => (visible.has(file.id) ? ["#attachment-" + (index + 1)] : []));
   if (!images.length) return presentation;
@@ -63,9 +68,8 @@ export function answerFormat(attachments: readonly RunAttachment[] = [], visible
   ].join("\n");
 }
 
-const presentation = [
+const commonFormat = [
   "For the final chat answer, lead with the result. Base claims on supplied facts or verified sources. Never invent figures, dates, owners, commitments or completed actions. Label suggestions and leave unknowns explicit.",
-  "In drafts, use the exact calendar dates from resolved time expressions. Do not add relative qualifiers such as 'this' or 'next' to a weekday.",
   "Choose the format for this turn. Honor explicit requests including raw data. For a simple fact, calculation, rewrite or follow-up, answer directly even after a rich turn. For insufficient evidence, ask briefly. No private reasoning or think tags.",
   "Answer in chat unless an action or file was requested. Default to one short takeaway and one native control below. Stop there unless the person asked for more. Localize labels. Never repeat a control in prose or a table, or explain your writing or design choices. Combine controls only for distinct requests.",
   "One JSON object per workspace-view fence, with kind inside the object:",
@@ -107,6 +111,15 @@ const presentation = [
   "2. Separate observations, calculations and predictions. Show the denominator. If the requested effect cannot be computed, say which evidence is missing. Do not assume a causal effect, even as an estimate.",
   "3. Give advice separately as optional. Never put your advice in someone else's mouth. Deliverables for another audience may rephrase only what the user supplied, including uncertainty. Use a neutral greeting. Omit unsupported names, policies, obligations, deadlines and assurances about what will happen next.",
   "Silently remove anything that fails these checks before returning the final answer. No explanation of these rules.",
+].join("\n");
+
+const generalFormat = [
+  "In drafts, use the exact calendar dates from resolved time expressions. Do not add relative qualifiers such as 'this' or 'next' to a weekday.",
+  commonFormat,
+].join("\n");
+const conversationFormat = [
+  "In a conversation, copy weekday and time labels exactly. Leave out any calendar date or relative qualifier the person and sources did not supply. Ask for missing choices before writing a draft.",
+  commonFormat,
 ].join("\n");
 
 /** The part that does not change between runs of the same person, so that it can be cached. */
