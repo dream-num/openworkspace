@@ -231,6 +231,9 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   let voice = "one";
   let profile = "current";
   let complete = true;
+  let stall = false;
+  let refuse = false;
+  let released = false;
   const speech = speechCapabilities({
     models: () =>
       ({
@@ -238,11 +241,23 @@ test("a prepared greeting never speaks by itself and is checked again for each p
         async speakStream(input) {
           await input.authorize?.();
           const id = rendered.push(input.text);
+          const stalled = stall;
+          stall = false;
           return {
             format: "pcm",
             sampleRate: 24000,
             audio: (async function* () {
-              yield Buffer.of(id, 0);
+              if (stalled) {
+                await new Promise<void>((resolve) =>
+                  input.signal!.addEventListener("abort", () => resolve(), { once: true }),
+                );
+                input.signal!.throwIfAborted();
+              }
+              try {
+                yield Buffer.of(id, 0);
+              } finally {
+                if (refuse) released = true;
+              }
               if (id === 1) {
                 // The first sound must reach RTC before the provider has finished the introduction.
                 await t.waitFor(() => assert.equal(played[0], 1));
@@ -259,6 +274,7 @@ test("a prepared greeting never speaks by itself and is checked again for each p
           return { held, state: "listening", participant: { user: delegation.agent } as never };
         },
         async say(_workspace, _call, _delegation, utterance) {
+          if (refuse) throw new Error("Playback refused");
           for await (const chunk of utterance.audio) {
             played.push(chunk[0]);
             chunk[0] = 0;
@@ -304,4 +320,15 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   await say();
   assert.equal(played.at(-1), 8);
   assert.match(rendered.at(-1)!, /AI assistant/);
+
+  // No sample from the stalled attempt is replayed, even if speech never arrived after the headers.
+  stall = true;
+  await say();
+  assert.deepEqual(played.slice(-2), [8, 10]);
+  assert.equal(rendered[8], rendered[9]);
+  refuse = true;
+  await assert.rejects(async () => say(), /Playback refused/);
+  await t.waitFor(() => assert.ok(released));
+  assert.equal(rendered.length, 11);
+  assert.equal(played.at(-1), 10);
 });

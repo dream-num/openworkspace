@@ -121,6 +121,45 @@ function bufferGreeting(stream: SpokenStream, started: () => void): SpokenStream
   };
 }
 
+// A stalled provider can leave an answered question silent for the whole model timeout.
+// Retry once through the metered, authorized path, only before any audio reaches RTC.
+async function startReply(
+  signal: AbortSignal,
+  render: (signal: AbortSignal) => Promise<SpokenStream>,
+): Promise<SpokenStream> {
+  const start = new AbortController();
+  const timer = setTimeout(() => start.abort(), CALL_AGENT_BOUNDS.turnP95Ms);
+  try {
+    const stream = await render(AbortSignal.any([signal, start.signal]));
+    const chunks = stream.audio[Symbol.asyncIterator]();
+    const first = await chunks.next();
+    if (first.done) throw new WorkspaceError("unavailable", "Speech ended before the first sample.");
+    // RTC can refuse playback before reading the stream. Release the model slot even then.
+    const abandon = () => void chunks.return?.().catch(() => undefined);
+    if (signal.aborted) {
+      abandon();
+      signal.throwIfAborted();
+    }
+    signal.addEventListener("abort", abandon, { once: true });
+    async function* audio() {
+      signal.removeEventListener("abort", abandon);
+      try {
+        signal.throwIfAborted();
+        yield first.value;
+        for (let part = await chunks.next(); !part.done; part = await chunks.next()) yield part.value;
+      } finally {
+        await chunks.return?.();
+      }
+    }
+    return { ...stream, audio: audio() };
+  } catch (error) {
+    if (!start.signal.aborted || signal.aborted) throw error;
+    return render(signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function speechCapabilities(options: SpeechCapabilityOptions): {
   capabilities: Capability[];
   prepare: CallWakeSpeech["prepare"];
@@ -425,9 +464,15 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     }
     if (prepareOnly) return { utterance: utteranceId };
     signal?.throwIfAborted();
+    const render = async () => {
+      // Only a single stable synthesis profile can be restarted without changing voices.
+      if (hosting && !live && !prefix && (await models.speechProfile?.(speech.use, context)))
+        return startReply(speech.signal!, (attempt) => synthesize({ ...speech, signal: attempt }, context));
+      return synthesize(speech, context);
+    };
     const synth =
       prepared ??
-      (await synthesize(speech, context).catch((error) => {
+      (await render().catch((error) => {
         if (
           live &&
           (beyond ||
