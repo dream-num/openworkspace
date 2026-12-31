@@ -326,7 +326,7 @@ impl Answers {
         let link = self.notice.link.clone().unwrap_or_default();
         let open = small_button("open-file")
             .child(mark(kind, 16., cx))
-            .worded(name.to_owned())
+            .shows_name(name.to_owned())
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.seen(window, cx);
                 open_link(&link, window, cx);

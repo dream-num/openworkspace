@@ -7,7 +7,8 @@ test("Chat apps, Mentions and Drive activity share one alert and open its docume
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = pages;
-  const id = await make(ada, "doc", "Feed notes " + Date.now());
+  const name = `Feed notes ${"Open Workspace 团队迁入与上手指南 ".repeat(4)}${Date.now()}`;
+  const id = await make(ada, "doc", name);
   const person = await sessionUserId(grace);
   try {
     await call(ada, "drive.access.grant", {
@@ -31,6 +32,11 @@ test("Chat apps, Mentions and Drive activity share one alert and open its docume
     await visit(grace, "#/chat/mentions");
     const card = grace.locator(`[data-notice="${entry.id}"]`);
     await expect(card).toBeVisible({ timeout: 15_000 });
+    const checkFile = async () => {
+      await expect(card.getByRole("link", { name, exact: true })).toBeVisible();
+      expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    };
+    await checkFile();
     const nav = grace.getByRole("navigation", { name: "Chat" });
     for (const app of ["drive", "tasks", "calendar", "approvals", "forms", "flows"]) {
       await expect(nav.locator(`a[href="#/chat/apps/${app}"]`)).toBeVisible();
@@ -43,7 +49,7 @@ test("Chat apps, Mentions and Drive activity share one alert and open its docume
     await expect(card).toBeVisible();
     await expect.poll(async () => (await entries())[0].readAt).toBeDefined();
     await expect(card).toHaveAttribute("data-unread", "false");
-    await expect(card.getByRole("link", { name: /Feed notes/ })).toBeVisible();
+    await checkFile();
     const popup = grace.waitForEvent("popup");
     await card.locator("a.nt-stream-link").click();
     const doc = await popup;
@@ -53,6 +59,7 @@ test("Chat apps, Mentions and Drive activity share one alert and open its docume
     await doc.close();
     await visit(grace, "#/activity");
     await expect(card).toBeVisible();
+    await checkFile();
     await card.getByRole("button", { name: "Mark as unread" }).click();
     await expect.poll(async () => (await entries())[0].readAt).toBeUndefined();
     await visit(grace, "#/chat/mentions");

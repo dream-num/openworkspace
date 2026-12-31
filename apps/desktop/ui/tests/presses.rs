@@ -2,18 +2,79 @@
 //! press for a screen reader, so that nothing but the mouse and the keyboard opened it.
 
 use gpui::{
-    AppContext, Context, Entity, IntoElement, ParentElement, Render, TestAppContext,
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, TestAppContext,
     VisualTestContext, Window, div, point, px,
 };
 use gpui_component::{input::InputState, menu::DropdownMenu};
 use ows_ui::{
-    Language, Named,
-    parts::{Ask, button, icon_button, input, small_button},
+    Language, Named, Sides, kind,
+    parts::{Ask, Worded, button, column, icon_button, input, row, small_button},
     tour::Tour,
     written::seeks,
 };
 use serde_json::Value;
 use std::{cell::RefCell, rc::Rc, time::Duration};
+
+struct Names;
+impl Render for Names {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let long = "Open Workspace 团队迁入与上手指南".repeat(3);
+        let file = |id: &'static str, name: String| {
+            small_button(id)
+                .child(kind::mark("doc", 16., cx))
+                .shows_name(name)
+                .named(id)
+        };
+        column()
+            .relative()
+            .w_full()
+            .px(px(28.))
+            .child(
+                column()
+                    .items_to_start()
+                    .child(file("mention", long.clone())),
+            )
+            .child(row().child(file("activity", long)))
+            .child(row().child(file("short", "Plan".into())))
+            .child(
+                row()
+                    .flex_wrap()
+                    .gap(px(8.))
+                    .child(small_button("state").worded("Open"))
+                    .child(
+                        small_button("assignee")
+                            .shows_name("Alexandra".repeat(10))
+                            .named("assignee"),
+                    )
+                    .child(small_button("note").worded("Add note").named("note")),
+            )
+    }
+}
+
+#[test]
+fn long_names_fit_their_cards_and_short_names_keep_their_width() {
+    let mut tour = Tour::open(
+        "names",
+        "clear:light",
+        Language::Chinese,
+        (280., 200.),
+        |_, cx| cx.new(|_| Names),
+    );
+    let short = tour.wait("short").size.width;
+    for width in [280., 520., 340.] {
+        tour.resize(width, 200.);
+        for id in ["mention", "activity", "assignee"] {
+            let file = tour.wait(id);
+            assert!(
+                file.left() >= px(28.) && file.right() <= px(width - 28.),
+                "{id} {file:?}"
+            );
+            assert!(file.size.width > short);
+        }
+        assert!(tour.wait("note").right() <= px(width - 28.));
+        assert_eq!(tour.wait("short").size.width, short);
+    }
+}
 
 struct Bar;
 impl Render for Bar {
