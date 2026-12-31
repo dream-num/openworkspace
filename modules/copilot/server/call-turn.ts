@@ -1,3 +1,4 @@
+import { CALL_AGENT_BOUNDS, CALL_AGENT_DEFAULTS } from "@open-workspace/core/call-agent";
 import type { Caption } from "@open-workspace/core/call-agent";
 import { lecturePhrases } from "@open-workspace/core/call-presentation";
 import { addressedHost } from "@open-workspace/core/wake-name";
@@ -40,11 +41,23 @@ export function lectureQuestion(text: string): boolean {
   );
 }
 
-// A finalized name can arrive while its speaker is already saying the request.
-// In that case keep the normal pause for the next transcript, even in quiet mode.
-export function completedRequest(request: string | undefined, receivedAt: number, endedAt?: number): boolean {
-  if (request === undefined || endedAt === undefined || receivedAt < endedAt) return false;
-  if (!request) return true;
+/** The pause starts at the end of voice. A newer caption replaces the pending turn immediately. */
+export function requestPauseMs(
+  request: string | undefined,
+  receivedAt: number,
+  endedAt: number | undefined,
+  { pauseMs, bargeInMs }: { pauseMs: number; bargeInMs: number },
+): number {
+  if (request === undefined || endedAt === undefined || pauseMs !== CALL_AGENT_DEFAULTS.turnPauseMs) return pauseMs;
+  if (receivedAt < endedAt) {
+    // Hearing continued after the name. Allow the recognizer its final and one retry before greeting.
+    if (!request && endedAt - receivedAt >= bargeInMs) return 2 * CALL_AGENT_BOUNDS.captionFinalMs;
+    return pauseMs;
+  }
+  return !request || completeQuestion(request) ? Math.min(pauseMs, bargeInMs) : pauseMs;
+}
+
+function completeQuestion(request: string): boolean {
   // A final ASR segment can be just an opener ("how many"). Only shorten a pause
   // for a question mark or a clear spoken ending when ASR omitted the mark.
   if (/[?\uff1f]$/u.test(request)) return true;

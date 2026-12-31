@@ -46,10 +46,10 @@ import type { PlaceMemoryService } from "@open-workspace/server-core/place-memor
 import type { ResolvedRoleSkill, Skills as SkillsPort } from "@open-workspace/server-core/skills";
 import { citationFromPassage } from "./call-answers.ts";
 import {
-  completedRequest,
   decideTurn,
   lectureQuestion,
   parseSpokenHostCommand,
+  requestPauseMs,
   spokenCalculation,
   SpeakingTracker,
 } from "./call-turn.ts";
@@ -65,7 +65,7 @@ import type { Work } from "./work.ts";
  * The hosting agent's conversational loop inside a call (MA3; requirements-agent-host, AGH-010 to AGH-013,
  * AGH-120 to AGH-125, AGH-300, AGH-301; docs/design/agent-host.md, sections 4, 5, 6 and 9).
  *
- * - Waits for human silence plus `copilot.callTurnPauseMs` (default 700 ms), with a shorter default for a name alone (AGH-123).
+ * - Waits for human silence plus `copilot.callTurnPauseMs` (default 700 ms), with a shorter default for a name or clear question (AGH-123).
  *   Pause and recognition run concurrently from the speaker's last voice end so we never double-wait (AGH-300).
  * - Runs deterministic rules first (`decideTurn`); only asks `copilot.callTurn` when unaddressed speech is ambiguous.
  * - A bare name gets a fixed greeting. Requests use `runs.background` with AX1 run binding and AX2 `shared`
@@ -1327,10 +1327,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
         // pause for fragments, background conversation and explicit pause preferences.
         const address = addressedHost(session.delegation.agent.name, item.caption.text);
         const request = address ?? (item.wakeLanguage ? item.caption.text : undefined);
-        const pauseMs =
-          limits.pauseMs === CALL_AGENT_DEFAULTS.turnPauseMs && completedRequest(request, item.receivedAt, endedAt)
-            ? Math.min(limits.pauseMs, limits.bargeInMs)
-            : limits.pauseMs;
+        const pauseMs = requestPauseMs(request, item.receivedAt, endedAt, limits);
         // Pause and recognition overlap from when the speaker stopped talking (AGH-300).
         const remaining = endedAt !== undefined ? Math.max(0, pauseMs - (performance.now() - endedAt)) : pauseMs;
         const run = () => {

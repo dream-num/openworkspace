@@ -7,10 +7,10 @@ import { interfaceLanguages } from "@open-workspace/core/localization";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import { callAgentLoop } from "./call-loop.ts";
 import {
-  completedRequest,
   decideTurn,
   lectureQuestion,
   parseSpokenHostCommand,
+  requestPauseMs,
   spokenCalculation,
   SpeakingTracker,
   splitSentences,
@@ -27,14 +27,17 @@ const caption = (overrides: Partial<Caption> = {}): Caption => ({
 
 describe("call turn-taking rules", () => {
   it("waits for the request when the name is finalized during a second voice segment", () => {
-    assert.equal(completedRequest("", 1200, 1100), true);
-    assert.equal(completedRequest("", 1200, 3400), false);
-    assert.equal(completedRequest("出勤率是多少。", 3600, 3400), true);
+    const limits = { pauseMs: 700, bargeInMs: 200 };
+    assert.equal(requestPauseMs("", 1200, 1100, limits), 200);
+    assert.equal(requestPauseMs("", 1200, 3400, limits), 2000);
+    assert.equal(requestPauseMs("", 1200, 1300, limits), 700);
+    assert.equal(requestPauseMs("", 1200, 3400, { ...limits, pauseMs: 900 }), 900);
+    assert.equal(requestPauseMs("出勤率是多少。", 3600, 3400, limits), 200);
     for (const part of ["What if we moved it,", "how many", "How many.", "请问", "请问。", "如何", "能不能"]) {
-      assert.equal(completedRequest(part, 3600, 3400), false, part);
+      assert.equal(requestPauseMs(part, 3600, 3400, limits), 700, part);
     }
-    assert.equal(completedRequest(undefined, 3600, 3400), false);
-    assert.equal(completedRequest("What time?", 3600), false);
+    assert.equal(requestPauseMs(undefined, 3600, 3400, limits), 700);
+    assert.equal(requestPauseMs("What time?", 3600, undefined, limits), 700);
   });
 
   it("keeps host actions and incomplete calculations on the ordinary path", () => {
