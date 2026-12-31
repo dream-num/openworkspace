@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { interfaceLanguages } from "../platform/core/src/localization";
 import { openSettingChoices } from "./support/admin";
 import { preferences, resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
-import { openAccountSettings, row, SERVER, startEmpty, tool } from "./support/workspace";
+import { menu, openAccountSettings, row, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 test.beforeEach(resetOrganizationLanguage);
@@ -88,6 +88,22 @@ test("Simplified Chinese region names keep the saved format and calling codes (G
   const english = page.getByLabel("Format region", { exact: true });
   await expect(english).toHaveValue("zh-TW");
   await expect(english.locator("option:checked")).toHaveText("Taiwan");
+});
+
+test("document translation uses the same regional names for built-in and glossary targets", async ({
+  page,
+  request,
+}) => {
+  await setLanguage(request, "zh-CN");
+  const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Regional translation" });
+  await page.route("**/workspace-api/capabilities/translation.glossary.list", (route) =>
+    route.fulfill({ json: { glossaries: [{ id: "travel", from: "en", to: "zh-HK", termCount: 3, version: 1 }] } }),
+  );
+  await page.goto(`/#/file/${id}`);
+  await menu(page, "工具", "翻译文档");
+  const targets = page.getByRole("dialog", { name: "翻译文档" }).getByLabel("目标语言");
+  await expect(targets.locator('option[value="zh-CN"]')).toHaveText("中文（中国大陆）");
+  await expect(targets.locator('option[value="zh-HK"]')).toHaveText("中文（香港）");
 });
 
 test("Drive selection counts follow the saved format region in the same interface language (GAT-09)", async ({
