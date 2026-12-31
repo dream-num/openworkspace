@@ -24,7 +24,7 @@ import type {
 } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
@@ -1318,7 +1318,7 @@ export function MessageView(props: MessageProps) {
 function languageName(tag: string | undefined, locale: string) {
   if (!tag) return undefined;
   try {
-    return new Intl.DisplayNames([locale], { type: "language" }).of(tag);
+    return displayNames(locale, "language").of(tag);
   } catch {
     return undefined;
   }

@@ -306,7 +306,7 @@ impl Timeline {
             return None;
         }
         let paint = cx.paint();
-        let quick = self.book.read(cx).quick_reactions();
+        let quick = self.book.read(cx).quick_reactions(cx.language());
         let reacts = self.room.allows("react");
         let id = &post.id;
         let quick = quick

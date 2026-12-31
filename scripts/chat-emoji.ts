@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import chineseRegions from "../platform/client-core/src/i18n/regions.zh-CN.ts";
 
 // Run with node scripts/chat-emoji.ts when updating Unicode. See public/emoji/LICENSE.txt.
 // The keyboard order and spellings come from UTS #51. CLDR supplies searchable names and synonyms.
@@ -48,6 +49,9 @@ const chineseNames: Record<string, string> = {
   "🦕": "蜥脚类恐龙",
   "🦑": "鱿鱼",
   "🇨🇶": "旗: 萨克岛",
+  "🇭🇰": `旗: ${chineseRegions.HK}`,
+  "🇲🇴": `旗: ${chineseRegions.MO}`,
+  "🇹🇼": `旗: ${chineseRegions.TW}`,
   "🦺": "反光安全背心",
   "🪮": "宽齿梳",
   "🪠": "马桶吸盘",
@@ -56,7 +60,7 @@ const chineseNames: Record<string, string> = {
   "🌯": "墨西哥卷饼",
   "🍤": "炸虾",
 };
-const keepPreviousName = new Set(["🐿", "🦑", "🥞", "🌮", "🌯", "🍤"]);
+const keepPreviousName = new Set(["🐿", "🦑", "🥞", "🌮", "🌯", "🍤", "🇭🇰", "🇲🇴"]);
 const catalog: Record<string, string[][]> = {};
 for (const [glyph, { group, name }] of entries) {
   if (/\p{Emoji_Modifier}/u.test(glyph)) continue;

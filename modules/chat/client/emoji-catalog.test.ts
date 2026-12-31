@@ -64,7 +64,26 @@ test("emoji search crosses categories, ranks exact names first and accepts both 
   assert.equal(zh.emojiName("🐿️"), "花栗鼠");
   assert.ok(zh.findEmoji("nature", "松鼠").includes("🐿️"));
   assert.equal(zh.emojiName("🇨🇶"), "旗: 萨克岛");
+  assert.equal(zh.emojiName("🇨🇳"), "旗: 中国");
+  assert.equal(zh.emojiName("🇭🇰"), "旗: 香港");
+  assert.equal(zh.emojiName("🇲🇴"), "旗: 澳门");
+  assert.equal(zh.emojiName("🇹🇼"), "旗: 台湾");
+  const english = await emojiCatalog("en-US");
+  assert.ok(english.findEmoji("flags", "中国香港特别行政区").includes("🇭🇰"));
+  assert.ok(english.findEmoji("flags", "中国澳门特别行政区").includes("🇲🇴"));
   assert.deepEqual(findEmoji("flags", "zzzzzzzzzz"), []);
+});
+
+test("only Simplified Chinese omits the Taiwan flag from browsing, search and inline suggestions", async () => {
+  const flags = findEmoji("flags", "");
+  for (const { tag } of interfaceLanguages) {
+    const catalog = await emojiCatalog(tag);
+    const offered = tag !== "zh-CN";
+    assert.deepEqual(catalog.findEmoji("flags", ""), offered ? flags : flags.filter((glyph) => glyph !== "🇹🇼"), tag);
+    for (const query of ["🇹🇼", "台湾", "Taiwan", "flag"]) {
+      assert.equal(catalog.findEmoji("featured", query).includes("🇹🇼"), offered, tag + " " + query);
+    }
+  }
 });
 
 test("CHAT-010: every picker language searches localized names, flags and matching artwork", async () => {

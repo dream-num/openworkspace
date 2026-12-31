@@ -1,6 +1,7 @@
 import { emojiPacks } from "@open-workspace/chat-contracts";
 import type { ImageCategory, ImagePack } from "@open-workspace/chat-contracts";
 import { interfaceLanguageTag } from "@open-workspace/core/localization";
+import { emojiChoices } from "./emoji-choices.ts";
 import data from "./emoji-data.json" with { type: "json" };
 
 // The picker and inline suggestions share the index generated from scripts/chat-emoji.ts.
@@ -71,7 +72,7 @@ async function loadCatalog(locale: string) {
     imagePage,
     withTone,
     emojiName: (glyph: string) => names.get(images.get(glyph) ?? glyph) ?? glyph,
-    findEmoji: (group: EmojiGroup | "featured", query: string) => findEmoji(group, query, search),
+    findEmoji: (group: EmojiGroup | "featured", query: string) => emojiChoices(locale, findEmoji(group, query, search)),
   };
 }
 

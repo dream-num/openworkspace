@@ -68,7 +68,7 @@ export default {
   "meet.phone.charges": "服务商可能对此通话收费",
   "meet.phone.dial": "拨打 {number}",
   "meet.phone.denied": "请检查号码格式和允许拨打的范围。",
-  "meet.phone.hint": "输入分机号或带国家区号的电话号码。",
+  "meet.phone.hint": "输入分机号或带国际区号的电话号码。",
   "meet.phone.erase": "退格",
   "meet.phone.review": "查看号码",
   "meet.phone.failure": "通话无法继续，请检查线路后重试。",

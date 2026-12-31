@@ -41,11 +41,21 @@ use ows_ui::{
 use serde::Deserialize;
 use serde_json::{Map, json};
 
-/// The regions the page offers, in its order: the languages of the interface, and British English.
-const REGIONS: [&str; 20] = [
-    "en-US", "zh-CN", "zh-TW", "zh-HK", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES", "ca-ES",
-    "it-IT", "pt-BR", "ru-RU", "pl-PL", "sk-SK", "id-ID", "vi-VN", "ar-SA", "fa-IR", "en-GB",
-];
+/// Keep the same order as the page's formatRegionChoices, independently of language packs.
+fn region_tags(language: Language) -> Vec<&'static str> {
+    let mut tags = Vec::new();
+    for item in Language::ALL {
+        if !tags.contains(&item.tag()) {
+            tags.push(item.tag());
+        }
+        if language == Language::Chinese && item == Language::Chinese {
+            tags.extend(["zh-HK", "zh-MO"]);
+        }
+    }
+    tags.push("en-GB");
+    tags
+}
+
 /// The apps a person can start on, in the page's order.
 const STARTS: [&str; 8] = [
     "calendar",
@@ -713,12 +723,13 @@ impl Region {
             let shown = follows.then(|| language.tag().to_owned());
             shown.unwrap_or_else(|| now.format_locale.value.clone())
         });
-        let is_other = self.is_other || !REGIONS.contains(&format.as_str());
+        let tags = region_tags(cx.language());
+        let is_other = self.is_other || !tags.contains(&format.as_str());
         let off = self.busy || now.format_locale.locked.is_some();
         let value = if is_other { "" } else { format.as_str() };
-        let mut regions: Vec<_> = REGIONS
-            .iter()
-            .map(|tag| ((*tag).to_owned(), region_name(tag, cx)))
+        let mut regions: Vec<_> = tags
+            .into_iter()
+            .map(|tag| (tag.to_owned(), region_name(tag, cx)))
             .collect();
         regions.push((String::new(), cx.text("shell.region.otherFormatRegion")));
         let choose = {
@@ -1037,11 +1048,22 @@ mod tests {
             include_str!("../../texts/en.json"),
             include_str!("../../texts/zh-CN.json"),
         ] {
-            for tag in REGIONS {
+            for tag in region_tags(Language::Chinese) {
                 let id = format!("shell.regionName.{tag}");
                 assert!(texts.contains(&format!("\"{id}\"")), "{id}");
             }
         }
+    }
+
+    #[test]
+    fn simplified_chinese_groups_the_four_formats_without_duplicates() {
+        let tags = region_tags(Language::Chinese);
+        assert_eq!(&tags[1..5], ["zh-CN", "zh-HK", "zh-MO", "zh-TW"]);
+        assert_eq!(tags.len(), Language::ALL.len() + 2);
+        assert_eq!(
+            region_tags(Language::English).len(),
+            Language::ALL.len() + 1
+        );
     }
 
     #[gpui::test]

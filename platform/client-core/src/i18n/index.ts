@@ -19,6 +19,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 export type Locale = LocaleTag;
 export type { MessageParams };
+export { displayNames } from "./display-names.ts";
 
 /** The languages a person can choose: those with texts of their own. */
 export const locales: readonly Locale[] = interfaceLanguages

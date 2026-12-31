@@ -110,8 +110,13 @@ test("the menus and shortcut lists have labels in every interface language", () 
 test("a region and a language have the names of the page", () => {
   for (const id of Object.keys(texts.english)) {
     // The names of the client's own two languages stand in its catalogs.
-    const name = named("en-US", id);
-    if (name) assert.equal(texts.english[id], name, id);
+    for (const [tag, catalog] of [
+      ["en-US", texts.english],
+      ["zh-CN", texts.chinese],
+    ]) {
+      const name = named(tag, id);
+      if (name) assert.equal(catalog[id], name, tag + " " + id);
+    }
   }
   assert.equal(named("fr-FR", "contacts.region.JP"), "Japon");
   assert.equal(named("de-DE", "shell.regionName.pt-BR"), "Brasilien");

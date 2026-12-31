@@ -1,5 +1,5 @@
 import { AVATAR_ACCEPT, cropAndEncodeAvatar } from "@open-workspace/client-core/avatar";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ChevronLeft, Plus, Star } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
@@ -29,7 +29,7 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
   const t = useT(),
     locale = useLocale();
   const regions = useMemo(() => {
-    const names = new Intl.DisplayNames(locale, { type: "region" });
+    const names = displayNames(locale, "region");
     return Object.entries(callingCodes)
       .map(([id, code]) => ({ id, code, name: names.of(id) ?? id }))
       .sort((a, b) => a.name.localeCompare(b.name, locale));

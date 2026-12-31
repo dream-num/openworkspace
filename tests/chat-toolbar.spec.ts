@@ -760,6 +760,60 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
     }
   });
 
+  test("the Taiwan flag follows the interface language without changing messages or saved reactions (CHAT-139)", async () => {
+    const [, ada, grace] = accounts;
+    const previous = await call<{ quickReactions: string[] }>(grace, "chat.status.get", {});
+    const preferences = () =>
+      call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
+    const initial = (await preferences()).preferences.uiLocale;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: "Regional emoji",
+      people: [ids.grace],
+    });
+    try {
+      await call(ada, "chat.message.send", { conversation: room.id, text: "Flag 🇹🇼" });
+      await call(grace, "chat.preference.update", { quickReactions: ["🇹🇼", "👍", "🚀"] });
+      await call(grace, "localization.preferences.update", {
+        changes: { uiLocale: { value: "zh-CN", expectedVersion: initial.version } },
+      });
+      await visit(grace, `#/chat/c/${room.id}`);
+      const post = grace.getByRole("article").filter({ hasText: "Flag 🇹🇼" });
+      await post.locator("[data-message-content]").hover();
+      await expect(post.getByTestId("chat-quick-reaction")).toHaveText(["👍", "🚀", "😂"]);
+      const box = grace.getByRole("textbox", { name: "消息", exact: true });
+      const suggestions = grace.locator(".ch-emoji-suggestions");
+      await box.fill(":hong_kong");
+      await expect(suggestions).toContainText("香港");
+      await box.fill(":taiwan");
+      await expect(suggestions).toHaveCount(0);
+      await box.fill("");
+      await grace.getByRole("button", { name: "添加表情符号", exact: true }).click();
+      const picker = grace.getByRole("dialog", { name: "表情符号", exact: true });
+      await picker.getByRole("searchbox").fill("香港");
+      await expect(picker.getByRole("button", { name: "🇭🇰", exact: true })).toBeVisible();
+      await picker.getByRole("searchbox").fill("Taiwan");
+      await expect(picker.getByText("没有匹配的表情")).toBeVisible();
+
+      await setAccountLanguage(grace, "en-US");
+      await openConversation(grace, room.id);
+      await post.locator("[data-message-content]").hover();
+      await expect(post.getByTestId("chat-quick-reaction")).toHaveText(["🇹🇼", "👍", "🚀"]);
+      await grace.getByRole("button", { name: "Add emoji", exact: true }).click();
+      const english = grace.getByRole("dialog", { name: "Emoji", exact: true });
+      await english.getByRole("searchbox").fill("Taiwan");
+      await expect(english.getByRole("button", { name: "🇹🇼", exact: true })).toBeVisible();
+    } finally {
+      await call(grace, "chat.preference.update", { quickReactions: previous.quickReactions });
+      if (initial.own) await setAccountLanguage(grace, initial.own);
+      else {
+        const { version } = (await preferences()).preferences.uiLocale;
+        await call(grace, "localization.preferences.reset", { expectedVersions: { uiLocale: version } });
+      }
+      await call(ada, "chat.conversation.delete", { conversation: room.id });
+    }
+  });
+
   test("emoji categories in Chinese load one page of artwork at a time on desktop and phone", async ({ browser }) => {
     const [, ada, grace] = accounts;
     const preferences = () =>

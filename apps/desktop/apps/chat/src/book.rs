@@ -13,7 +13,7 @@ use gpui::{
 };
 use ows_api::{chat, copilot, translation};
 use ows_ui::{
-    Calls, Loaded, News, Workspace, collect::ask_collects, parts::toast_problem,
+    Calls, Language, Loaded, News, Workspace, collect::ask_collects, parts::toast_problem,
     workspace::Organization,
 };
 use serde_json::json;
@@ -342,14 +342,16 @@ impl Book {
         let mentions = self.all().iter().map(|room| room.mentions);
         usize::try_from(mentions.sum::<i64>()).unwrap_or(0)
     }
-    pub fn quick_reactions(&self) -> Vec<String> {
+    pub fn quick_reactions(&self, language: Language) -> Vec<String> {
         let own = self
             .settings
             .quick_reactions
             .clone()
             .filter(|own| !own.is_empty());
-        own.or_else(|| self.status.quick_reactions.clone())
-            .unwrap_or_default()
+        let recent = own
+            .or_else(|| self.status.quick_reactions.clone())
+            .unwrap_or_default();
+        crate::emoji::quick_reactions(recent, language)
     }
 
     /// Changes how the person keeps one conversation: muted, pinned, hidden, starred. What the list shows follows at

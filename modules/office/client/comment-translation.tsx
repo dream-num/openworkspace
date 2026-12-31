@@ -1,5 +1,5 @@
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { ChevronRight, X } from "@open-workspace/client-core/ui/icons";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -56,14 +56,14 @@ function translate(comment: Comment, to: string) {
 
 // Keep the three Chinese targets distinct while omitting redundant regions for other languages.
 const displayTags: Record<string, string> = { "zh-CN": "zh-Hans", "zh-TW": "zh-Hant", "zh-HK": "zh-HK" };
-function languageName(tag: string, names: Intl.DisplayNames) {
+function languageName(tag: string, names: Pick<Intl.DisplayNames, "of">) {
   return names.of(displayTags[tag] ?? tag.split("-")[0]) ?? tag;
 }
 
 export function CommentTranslationMenu(comment: Comment) {
   const t = useT();
   const locale = useLocale();
-  const names = useMemo(() => new Intl.DisplayNames([locale], { type: "language" }), [locale]);
+  const names = useMemo(() => displayNames(locale, "language"), [locale]);
   const target = interfaceLanguages.find((item) => item.tag === locale)?.tag ?? "en-US";
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -195,7 +195,7 @@ export function CommentTranslationResult({ unitId, subUnitId, threadId, commentI
   else if (answer?.sameLanguage) label = t("office.comments.sameLanguage");
   else if (answer)
     label = t("office.comments.translated", {
-      language: languageName(to, new Intl.DisplayNames([locale], { type: "language" })),
+      language: languageName(to, displayNames(locale, "language")),
     });
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The translation groups its language, dismiss control and translated block.

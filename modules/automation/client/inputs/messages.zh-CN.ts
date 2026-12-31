@@ -6057,7 +6057,7 @@ export default {
   "flows.actionInput.option.wrong": "错误",
   "flows.actionInput.option.xiaomi": "小米",
   "flows.actionInput.option.xlsx": "电子表格（XLSX）",
-  "flows.actionInput.option.zh-CN": "简体中文（中国）",
+  "flows.actionInput.option.zh-CN": "简体中文（中国大陆）",
   "flows.actionInput.option.zh-HK": "繁体中文（香港）",
   "flows.actionInput.option.zh-TW": "繁体中文（台湾）",
   "flows.actionInput.option.zoned": "指定时区",

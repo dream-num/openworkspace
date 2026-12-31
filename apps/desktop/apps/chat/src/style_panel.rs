@@ -304,7 +304,7 @@ impl Render for StylePanel {
         if !view.personal || self.customizing != Some((view.preset, view.chosen)) {
             self.customizing = None;
         }
-        let quick = self.book.read(cx).quick_reactions();
+        let quick = self.book.read(cx).quick_reactions(cx.language());
         let paint = cx.paint();
         let locked = (!view.personal).then(|| {
             let locked = cx.text("chat.style.locked");

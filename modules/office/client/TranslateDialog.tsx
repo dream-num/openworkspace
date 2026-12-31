@@ -2,7 +2,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import type { EditorDialogProps } from "@open-workspace/client-core/editor/session";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
-import { translate, useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNames, translate, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { can } from "@open-workspace/client-core/model";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Availability } from "@open-workspace/core/capability";
@@ -48,7 +48,7 @@ const TARGET_LANGUAGES = [
 
 function languageLabel(tag: string, locale: string): string {
   try {
-    const names = new Intl.DisplayNames([locale], { type: "language" });
+    const names = displayNames(locale, "language");
     const display = names.of(tag);
     if (display && display !== tag) return display;
   } catch {

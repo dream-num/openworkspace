@@ -157,7 +157,7 @@ impl Composer {
             named(&self.room, query, self.is_editing(), cx)
         } else {
             let language = cx.language();
-            let found = emoji::find(query).into_iter().take(MOST);
+            let found = emoji::find(query, language).into_iter().take(MOST);
             found
                 .map(|emoji| Offer {
                     id: None,
