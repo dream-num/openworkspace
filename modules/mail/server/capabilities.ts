@@ -4,6 +4,7 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { SENDING_ROLES } from "@open-workspace/core/file-sending";
+import { attachmentRangeFields } from "@open-workspace/core/files";
 import { passageAnchorQuoteSchema } from "@open-workspace/core/knowledge";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import {
@@ -1703,7 +1704,7 @@ export function mailCapabilities(
         id: "mail.attachment.get",
         acts: [{ act: "read", resource: "mail.attachment", target: "attachment", reaches: ["outside"] }],
         description:
-          "Reads a file attached to a message of one of the caller's mailboxes, checked against the message each time (MAIL-061): its name, media type, size and bytes in base64. With part, reads a file of an attached .eml or Outlook .msg message instead, by its place as mail.attachment.preview names it.",
+          "Reads a file attached to a message of one of the caller's mailboxes, checked against the message each time (MAIL-061): its name, media type, size and bytes in base64. With offset and length, returns that range and the total size. With part, reads a file of an attached .eml or Outlook .msg message instead, by its place as mail.attachment.preview names it.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -1712,6 +1713,7 @@ export function mailCapabilities(
             mailbox: mailboxField,
             message: messageField,
             attachment: attachmentField,
+            ...attachmentRangeFields,
             part: {
               type: "string",
               minLength: 1,
@@ -1727,6 +1729,7 @@ export function mailCapabilities(
           properties: {
             ...(attachmentSchema.properties as Record<string, JsonSchema>),
             part: { type: "string" },
+            offset: { type: "integer" },
             content: { type: "string", description: "The file's bytes in base64." },
           },
         },

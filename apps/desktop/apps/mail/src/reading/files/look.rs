@@ -72,6 +72,9 @@ impl Look {
         }
         cx.work(
             move |api| {
+                if file.is_text() {
+                    return file.text(&api).map(Plain::Text);
+                }
                 let (kind, bytes) = file.get(&api)?;
                 let markdown = ows_ui::kind::is_markdown(&file.kind, &file.name)
                     || ows_ui::kind::is_markdown(&kind, &file.name);

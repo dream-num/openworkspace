@@ -52,6 +52,8 @@ For an existing provider that still receives a hosted domain's mail, select that
 
 ## Offers to others
 
+The web and desktop readers pass `offset` and `length` to `mail.attachment.get` for Markdown and text. Each read checks the mailbox and message. The response includes the start offset, total size and only the requested bytes in base64. Omit both fields for a download. The maximum length is 65,537 bytes, including the desktop reader's lookahead.
+
 Workspace and agent searches (`knowledge.search`) query the caller's current mail provider. A Mail-only query skips the workspace keyword index. Mixed searches combine the live results with indexed content from other products. The search replicas keep no copy of a mailbox. A citation reopens its message with the caller's current access and excludes trash, spam and junk.
 
 For an interactive search, native Mail can read up to one page of 20 message originals at a time through its private `POST /internal/v1/mailboxes/{id}/search/details` endpoint. The read checks each message's access, checks the mailbox again after the provider responds and omits blind recipients from received copies. Knowledge requests fresh originals before returning the page. Programs, external accounts and older native servers continue through individual `mail.thread.get` calls.

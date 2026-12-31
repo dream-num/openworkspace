@@ -24,6 +24,7 @@ import {
   visit,
 } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
+import { longAttachment, watchAttachment } from "./support/attachment-ranges";
 import { signaturePage } from "./support/signature-page";
 import { trackPosition } from "./support/track-position";
 import { vacationPage } from "./support/vacation-page";
@@ -806,12 +807,13 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     await call(grace, "mail.label.create", { mailbox: BOB, name: "Reviewed card" });
 
     // Grace writes to Alice with notes; Ada forwards that message whole to Grace, with the sheet as a card.
+    const notes = longAttachment("step one");
     await call(grace, "mail.message.send", {
       mailbox: BOB,
       to: [ALICE],
       subject: "Notes",
       text: "The notes.",
-      attachments: [{ name: "notes.txt", type: "text/plain", content: Buffer.from("step one").toString("base64") }],
+      attachments: [{ name: "notes.txt", type: "text/plain", content: notes.toString("base64") }],
     });
     await visit(ada, "#/mail");
     await ada.getByRole("list", { name: "Messages" }).getByRole("link", { name: /Notes/ }).click();
@@ -820,6 +822,13 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
         "Ordinary mail: encrypted between servers only where both support it, and not end-to-end encrypted.",
       ),
     ).toBeVisible();
+    const readNotes = watchAttachment(ada, "mail.attachment.get");
+    await ada.getByRole("button", { name: "Open notes.txt" }).click();
+    const textDialog = ada.getByRole("dialog", { name: "notes.txt" });
+    await expect(textDialog).toContainText("step one");
+    await readNotes(textDialog, notes);
+    await ada.keyboard.press("Escape");
+    await expect(ada.getByRole("button", { name: "Open notes.txt" })).toBeFocused();
     await ada.getByRole("button", { name: "Forward as attachment" }).click();
     const composer = ada.getByRole("dialog", { name: "Fwd: Notes" });
     await expect(composer.getByText("Notes.eml", { exact: true })).toBeVisible();
@@ -932,6 +941,14 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     const attached = grace.getByRole("dialog", { name: "Notes" });
     await expect(attached.getByText("The notes.")).toBeVisible();
     await expect(attached.getByRole("list", { name: "Attachments" })).toContainText("notes.txt");
+    const readPart = watchAttachment(grace, "mail.attachment.get");
+    await attached.getByRole("button", { name: "Open notes.txt" }).click();
+    const nested = grace.getByRole("dialog", { name: "notes.txt" });
+    await expect(nested).toContainText("step one");
+    await readPart(nested, notes);
+    await grace.keyboard.press("Escape");
+    await expect(nested).toHaveCount(0);
+    await expect(attached).toBeVisible();
     await attached.getByRole("button", { name: "Close" }).click();
 
     // Shared through Drive, the card shows the sheet and opens it in a new tab; taken back, it is restricted again (MAT-09).
@@ -2015,6 +2032,8 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     const subject = "April receipts and forecast";
     const text = "Please find the April receipts attached. ".repeat(12) + PAGE + "/#/file/" + sheet;
     const note = "Procurement approved the April total.";
+    const plain = longAttachment(note);
+    const markdown = longAttachment("# Totals\n\n| Month | Total |\n| --- | --- |\n| April | 400 |");
     await call(sender, "mail.message.send", {
       mailbox: BOB,
       to: [ALICE],
@@ -2025,12 +2044,12 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
         {
           name: "Approval-for-the-quarter-ending-April.txt",
           type: "text/plain",
-          content: Buffer.from(note).toString("base64"),
+          content: plain.toString("base64"),
         },
         {
           name: "Totals.md",
           type: "text/markdown",
-          content: Buffer.from("# Totals\n\n| Month | Total |\n| --- | --- |\n| April | 400 |").toString("base64"),
+          content: markdown.toString("base64"),
         },
         { name: "Invalid.pdf", type: "application/pdf", content: Buffer.from("Not a PDF").toString("base64") },
       ],
@@ -2132,6 +2151,7 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
       },
       { times: 1 },
     );
+    const readPlain = watchAttachment(owner, "mail.attachment.get");
     const dialog = owner.getByRole("dialog", { name: /Approval-for-the-quarter/ });
     const loading = dialog.getByRole("progressbar");
     try {
@@ -2146,13 +2166,28 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     }
     await expect(dialog).toContainText(note);
     await expect(loading).toHaveCount(0);
+    await readPlain(dialog, plain);
+    const downloadNotes = dialog.getByRole("button", { name: /Download Approval-for-the-quarter/ });
+    await owner.route(api("capabilities/mail.attachment.get"), (route) => route.abort(), { times: 1 });
+    await downloadNotes.click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.locator(".ow-text-reader")).toContainText("End of attachment");
+    const saved = owner.waitForEvent("download");
+    await downloadNotes.click();
+    const file = await saved;
+    const stream = await file.createReadStream();
+    const contents: Buffer[] = [];
+    for await (const chunk of stream) contents.push(chunk);
+    expect(Buffer.concat(contents).equals(plain)).toBe(true);
     await owner.keyboard.press("Escape");
     await expect(notes).toBeFocused();
     await expect(row).toHaveClass(/unread/);
     await more.click();
+    const readMarkdown = watchAttachment(owner, "mail.attachment.get");
     await row.getByRole("button", { name: "Totals.md" }).click();
     const totals = owner.getByRole("dialog", { name: "Totals.md" });
     await expect(totals.getByRole("cell", { name: "400" })).toBeVisible();
+    await readMarkdown(totals, markdown);
     await owner.keyboard.press("Escape");
     const invalid = row.getByRole("button", { name: "Invalid.pdf" });
     await invalid.press("Enter");

@@ -1,5 +1,7 @@
 // English comes from the registry. Specific fields can override shared labels and choices.
 export default {
+  "flows.actionInput.projects.material.read.length.hint": "填写最多读取的字节数，同时指定偏移量。",
+  "flows.actionInput.projects.material.read.offset.hint": "从第几个字节开始读取，从 0 计数，同时指定长度。",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "撤回",
   "flows.actionInput.projects.progress.change.action.option.publish": "发布",
   "flows.actionInput.projects.progress.change.action.option.team": "指定团队和空间",
@@ -3726,8 +3728,10 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint": "引用段落在规范化分段文本中的 UTF-16 起始偏移量。",
   "flows.actionInput.mail.app.password.revoke.id.hint": "要撤销的应用专用密码标识。",
   "flows.actionInput.mail.attachment.get.attachment.hint": "填写邮件话题中附件的二进制对象标识。",
+  "flows.actionInput.mail.attachment.get.length.hint": "填写最多读取的字节数，同时指定偏移量。",
   "flows.actionInput.mail.attachment.get.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.attachment.get.message.hint": "填写搜索结果中的邮箱内消息标识。",
+  "flows.actionInput.mail.attachment.get.offset.hint": "从第几个字节开始读取，从 0 计数，同时指定长度。",
   "flows.actionInput.mail.attachment.get.part.hint": "对于 EML 或 MSG 邮件附件，填写预览中内嵌文件的位置。",
   "flows.actionInput.mail.attachment.get.part.label": "内嵌附件位置",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "填写邮件话题中附件的二进制对象标识。",

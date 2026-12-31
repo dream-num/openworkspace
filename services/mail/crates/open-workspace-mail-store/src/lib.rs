@@ -29,6 +29,10 @@ pub fn should_compress_blob(content_type: &str, raw_size: usize) -> bool {
         return false;
     }
     let ct = content_type.trim().to_ascii_lowercase();
+    // Large text attachments are read at arbitrary byte offsets. Keep them seekable on disk and S3.
+    if raw_size > 64 * 1024 && (ct.starts_with("text/") || ct.starts_with("application/markdown")) {
+        return false;
+    }
     !(ct.starts_with("image/jpeg")
         || ct.starts_with("image/png")
         || ct.starts_with("image/webp")
@@ -47,6 +51,11 @@ mod tests {
     #[test]
     fn skips_compression_for_small_or_already_compressed_blobs() {
         assert!(!should_compress_blob("text/plain", 128));
+        assert!(!should_compress_blob(
+            "text/markdown; charset=utf-8",
+            131072
+        ));
+        assert!(!should_compress_blob("text/plain", 65537));
         assert!(should_compress_blob("message/rfc822", 4096));
         assert!(!should_compress_blob("application/pdf", 100_000));
     }

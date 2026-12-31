@@ -8,7 +8,7 @@ mod segments;
 mod syntax;
 
 pub use diagram::Diagram;
-pub use pages::Document;
+pub use pages::{AttachmentPart, Document, RANGE_LENGTH};
 pub(crate) use syntax::install;
 
 use crate::{

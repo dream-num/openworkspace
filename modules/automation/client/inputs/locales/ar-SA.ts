@@ -33,6 +33,8 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "استخدام الأصول فقط",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "اعرض ملخص النطاق المصرح به دون تصفية المجموعات أو إرجاع المحتوى المسجل.",
+  "flows.actionInput.projects.material.read.length.hint": "الحد الأقصى لعدد البايتات المطلوب قراءتها. حدّد الإزاحة أيضًا.",
+  "flows.actionInput.projects.material.read.offset.hint": "موضع أول بايت للقراءة، بدءًا من 0. حدّد الطول أيضًا.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "سحب",
   "flows.actionInput.projects.progress.change.action.option.publish": "نشر",
   "flows.actionInput.projects.progress.change.action.option.team": "اختيار الفريق والمساحة",
@@ -4082,6 +4084,8 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "إزاحة بداية الفقرة المقتبسة بوحدات UTF-16 في النص المطبّع لجزء MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "معرّف كلمة مرور التطبيق المراد إبطالها.",
+  "flows.actionInput.mail.attachment.get.length.hint": "الحد الأقصى لعدد البايتات المطلوب قراءتها. حدّد الإزاحة أيضًا.",
+  "flows.actionInput.mail.attachment.get.offset.hint": "موضع أول بايت للقراءة، بدءًا من 0. حدّد الطول أيضًا.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "أدخل blobId للمرفق في سلسلة الرسائل.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",

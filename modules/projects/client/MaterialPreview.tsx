@@ -5,7 +5,8 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { CONTENT_KIND, CONTENT_REVISION, routes } from "@open-workspace/client-core/server";
-import { readTextSource } from "@open-workspace/client-core/storage";
+import type { TextSource } from "@open-workspace/client-core/storage";
+import { attachmentText, READ_SIZE, readTextSource } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
@@ -25,30 +26,54 @@ interface PreviewProps {
 }
 
 interface Retained {
+  text?: TextSource;
   fileId: string;
   kind: string;
   name: string;
   revision: string;
   nativeRevision?: number;
   snapshot?: unknown;
+  size?: number;
+  offset?: number;
   dataBase64?: string;
   mediaType?: string;
 }
 
 async function readRetained(item: GoalBinding, source: MaterialSource | undefined, signal: AbortSignal) {
-  const result = await callCapability<Retained>(
-    "projects.material.read",
-    {
-      projectId: item.projectId,
-      bindingId: item.id,
+  async function read(signal: AbortSignal, range?: { offset: number; length: number }) {
+    const result = await callCapability<Retained>(
+      "projects.material.read",
+      {
+        projectId: item.projectId,
+        bindingId: item.id,
+        ...range,
+      },
+      { signal },
+    );
+    if (result.fileId !== item.resource.id || (source && source.file.kind !== result.kind)) return null;
+    if (!result.revision || result.nativeRevision !== nativePin(item)) return null;
+    if (item.pinnedRevision && result.revision !== item.pinnedRevision) return null;
+    if (result.nativeRevision !== undefined && !result.snapshot) return null;
+    return result;
+  }
+
+  const first = await read(signal, { offset: 0, length: READ_SIZE });
+  if (!first || first.dataBase64 === undefined) return first;
+  const info = { name: first.name, mediaType: first.mediaType };
+  const viewer = viewerFor(info);
+  if (isOfficePreviewable(info) || (viewer !== "text" && viewer !== "markdown")) {
+    return first.size !== undefined && first.size > READ_SIZE ? read(signal) : first;
+  }
+  const text = attachmentText(
+    { size: first.size, offset: first.offset, content: first.dataBase64 },
+    async (offset, length, signal) => {
+      const result = await read(signal, { offset, length });
+      if (!result || result.revision !== first.revision || result.dataBase64 === undefined)
+        throw new Error("The retained upload is unavailable.");
+      return { offset: result.offset, size: result.size, content: result.dataBase64 };
     },
-    { signal },
   );
-  if (result.fileId !== item.resource.id || (source && source.file.kind !== result.kind)) return null;
-  if (!result.revision || result.nativeRevision !== nativePin(item)) return null;
-  if (item.pinnedRevision && result.revision !== item.pinnedRevision) return null;
-  if (result.nativeRevision !== undefined && !result.snapshot) return null;
-  return result;
+  return { ...first, dataBase64: undefined, text };
 }
 
 export default function MaterialPreview({ item, source, compare, onClose }: PreviewProps) {
@@ -133,6 +158,7 @@ function RetainedContent({ data }: { data: Retained }) {
       return;
     }
   });
+  if (data.text) return <TextPreview source={data.text} markdown={viewerFor(data) === "markdown"} />;
   if (bytes) return <Upload name={data.name} blob={bytes} />;
   const kind = kindById(data.kind);
   if (!data.snapshot || !kind?.editor || (!kind.revisions && data.kind !== "pdf"))

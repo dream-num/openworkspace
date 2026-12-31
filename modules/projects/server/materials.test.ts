@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { test } from "node:test";
+import { gzipSync } from "node:zlib";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { GoalBinding } from "@open-workspace/core/projects";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -31,9 +33,22 @@ test("a project checks delegated export rights and bounds uploads before reading
   let allowed = false;
   let size = MAX_MATERIAL_BYTES + 1;
   let reads = 0;
+  let content = Buffer.from("1234");
+  let chunks: string[] = [];
+  let fetched = 0;
   const repository: ProjectMaterials = {
-    async insert(row) {
+    async insert(row, parts) {
       saved = row;
+      chunks = parts ?? [];
+    },
+    async repack(row, previous, parts) {
+      assert.equal(previous, saved?.digest);
+      saved = row;
+      chunks = parts;
+    },
+    async chunks(_workspace, _project, _binding, start, count) {
+      fetched += count;
+      return chunks.slice(start, start + count);
     },
     async find() {
       return saved;
@@ -73,7 +88,7 @@ test("a project checks delegated export rights and bounds uploads before reading
       ({
         async read() {
           reads++;
-          return Readable.from([Buffer.from("1234")]);
+          return Readable.from([content.subarray(0, 2), content.subarray(2)]);
         },
       }) as unknown as BlobStorage,
   });
@@ -86,7 +101,53 @@ test("a project checks delegated export rights and bounds uploads before reading
   size = 4;
   await materials.preserve(context, binding);
   assert.equal((await materials.read(context, binding)).dataBase64, "MTIzNA==");
+  content = Buffer.from("abc\u{1F30D}".repeat(128 * 1024));
+  size = content.length;
+  await materials.preserve(context, binding);
+  const offset = 128 * 1024 - 2;
+  const range = { offset, length: 65537 };
+  fetched = 0;
+  assert.equal(
+    (await materials.read(context, binding, range)).dataBase64,
+    content.subarray(offset, offset + range.length).toString("base64"),
+  );
+  assert.equal(fetched, 2);
+  assert.equal(
+    (await materials.read(context, binding, { offset: size - 2, length: 10 })).dataBase64,
+    content.subarray(-2).toString("base64"),
+  );
+  assert.equal(fetched, 3);
+  assert.equal((await materials.read(context, binding)).dataBase64, content.toString("base64"));
+  for (const bad of [{ offset: 1 }, { length: 10 }, { offset: -1, length: 2 }, { offset: 0, length: 65538 }])
+    await assert.rejects(materials.read(context, binding, bad), { code: "invalid_input" });
+  chunks[0] = chunks[1];
+  await assert.rejects(materials.read(context, binding, range), { code: "not_found" });
+  assert.ok(saved);
+  const legacy = Buffer.from(
+    JSON.stringify({
+      fileId: "file",
+      kind: "upload",
+      name: "Contract",
+      revision: "2",
+      dataBase64: content.toString("base64"),
+    }),
+  );
+  saved = {
+    ...saved,
+    payload: gzipSync(legacy).toString("base64"),
+    digest: createHash("sha256").update(legacy).digest("hex"),
+  };
+  chunks = [];
+  assert.equal(
+    (await materials.read(context, binding, range)).dataBase64,
+    content.subarray(offset, offset + range.length).toString("base64"),
+  );
+  assert.ok(chunks.length > 1);
+  assert.equal((await materials.read(context, binding)).dataBase64, content.toString("base64"));
+  fetched = 0;
   allowed = false;
+  await assert.rejects(materials.read(context, binding, range), { code: "not_found" });
+  assert.equal(fetched, 0);
   await assert.rejects(materials.read(context, binding), { code: "not_found" });
   assert.deepEqual(await materials.retentionTarget(context, binding), {
     app: "drive",

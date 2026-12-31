@@ -12,6 +12,7 @@ meet.translation.captions
 office.doc.read
 office.slide.read
 office.version.snapshot
+projects.material.read
 recording.recording.get
 transcription.transcript.export
 transcription.transcript.find

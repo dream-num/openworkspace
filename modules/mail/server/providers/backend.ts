@@ -1,3 +1,4 @@
+import type { AttachmentRange } from "@open-workspace/core/files";
 import type {
   MailAttachment,
   MailFolderList,
@@ -139,6 +140,13 @@ export interface SelfHostedMailboxClient {
   ): Promise<{ id: string; attachments: MailAttachment[] }>;
   discardDraft(access: MailboxAccess, id: string): Promise<void>;
   download(access: MailboxAccess, attachment: MailAttachment): Promise<Uint8Array>;
+  /** Validate membership against the message metadata without decoding its MIME body. */
+  attachmentRange(
+    access: MailboxAccess,
+    message: string,
+    blobId: string,
+    range: AttachmentRange,
+  ): Promise<{ file: MailAttachment; bytes: Uint8Array }>;
   send(
     mailbox: string | MailboxAccess,
     message: OutgoingMessage,

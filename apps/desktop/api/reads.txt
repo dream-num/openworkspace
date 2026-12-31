@@ -360,6 +360,7 @@ organization.starterpack.list
 organization.trusteddomain.list
 organization.welcome.get
 projects.identity.me
+projects.material.read
 projects.policy.answerForDate
 projects.policy.get
 projects.policy.mine

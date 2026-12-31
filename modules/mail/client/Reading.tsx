@@ -9,9 +9,9 @@ import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { download, errorText } from "@open-workspace/client-core/shell";
 import { fileAsNow } from "@open-workspace/client-core/storage";
-import { CalendarDays, Download, Lock, X } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, Download, Eye, Lock, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { extension, uploadFormatLabel, uploadIcon } from "@open-workspace/client-core/uploads";
+import { extension, uploadFormatLabel, uploadIcon, viewerFor } from "@open-workspace/client-core/uploads";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import {
   extractSafeHtmlText,
@@ -28,10 +28,11 @@ import type {
   MailMessage,
   MailPreview,
 } from "@open-workspace/mail-contracts";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { blobOf, mailApi } from "./api";
 import type { DeliveryAnswer, RemoteImage } from "./api";
+import type { AttachmentTarget } from "./attachment";
 import { cardIcon } from "./cards";
 import { deliveryDetail } from "./delivery";
 import { stripTrailingCardLinksHtml } from "./rich-text";
@@ -760,6 +761,50 @@ function Dialog({
   );
 }
 
+const FileDialog = lazy(() => import("./AttachmentPreview"));
+
+/** Whether a file is a whole message Web Mail opens in place (MAIL-040): an .eml, or an Outlook .msg the server reads. */
+const opensInPlace = (file: MailMessage["attachments"][number]) =>
+  ["message/rfc822", "application/vnd.ms-outlook"].includes(file.type.toLowerCase()) || /\.(eml|msg)$/i.test(file.name);
+
+export function OpenAttachment({ target, open }: { target: AttachmentTarget; open(target: AttachmentTarget): void }) {
+  const t = useT();
+  const { file, part } = target;
+  const viewer = viewerFor({ name: file.name, mediaType: file.type });
+  if (opensInPlace(file) ? part !== undefined : viewer !== "text" && viewer !== "markdown") return null;
+  const label = t("mail.read.openMessage", { name: file.name });
+  return (
+    <button
+      type="button"
+      className="ml-round small"
+      aria-label={label}
+      title={label}
+      onClick={(event) => open({ ...target, opener: event.currentTarget })}
+    >
+      <Eye size={16} />
+    </button>
+  );
+}
+
+export function AttachmentPreview({ target, close }: { target: AttachmentTarget; close(): void }) {
+  const { file, mailbox, message } = target;
+  const dismiss = () => {
+    close();
+    requestAnimationFrame(() => {
+      if (target.opener?.isConnected) target.opener.focus({ preventScroll: true });
+    });
+  };
+  if (opensInPlace(file))
+    return (
+      <MessagePreview mailbox={mailbox} message={message} attachment={file.blobId} name={file.name} onClose={dismiss} />
+    );
+  return (
+    <Suspense fallback={<LoadingBar placement="dialog" />}>
+      <FileDialog target={target} close={dismiss} />
+    </Suspense>
+  );
+}
+
 /** An attached message opened in place (MAIL-040), under the same cleaning as any message. */
 export function MessagePreview({
   mailbox,
@@ -778,6 +823,7 @@ export function MessagePreview({
   const locale = useLocale();
   const zone = useReaderZone();
   const [preview, setPreview] = useState<MailPreview>();
+  const [opened, setOpened] = useState<AttachmentTarget>();
   const [problem, setProblem] = useState("");
   useEffect(() => {
     void mailApi.preview(mailbox, message, attachment).then(setPreview, (failure) => setProblem(errorText(failure)));
@@ -824,6 +870,10 @@ export function MessagePreview({
               {preview.attachments.map((file) => (
                 <li key={file.part}>
                   <MailAttachmentName file={file} />
+                  <OpenAttachment
+                    target={{ mailbox, message, file: { ...file, blobId: attachment }, part: file.part }}
+                    open={setOpened}
+                  />
                   <button
                     type="button"
                     className="ml-round small"
@@ -839,6 +889,7 @@ export function MessagePreview({
           )}
         </article>
       )}
+      {opened && <AttachmentPreview target={opened} close={() => setOpened(undefined)} />}
     </Dialog>
   );
 }

@@ -358,59 +358,110 @@ impl MailStore {
         Ok((Bytes::from(out), "zstd".to_string()))
     }
 
+    pub async fn blob_length(&self, key: &str) -> Result<u64, MailError> {
+        let sql = "SELECT raw_size FROM mail_blobs WHERE blob_key = $1";
+        let size: Option<i64> = match &self.db {
+            DbPool::Sqlite(pool) => sqlx::query_scalar(sql).bind(key).fetch_optional(pool).await,
+            DbPool::Postgres(pool) => sqlx::query_scalar(sql).bind(key).fetch_optional(pool).await,
+        }
+        .map_err(db_err)?;
+        let size = size.ok_or_else(|| MailError::new(ErrorCode::NotFound, "Blob not found."))?;
+        if !(0..=MAX_DECOMPRESSED_BLOB_BYTES as i64).contains(&size) {
+            return Err(MailError::new(
+                ErrorCode::InvalidInput,
+                "Invalid blob length.",
+            ));
+        }
+        Ok(size as u64)
+    }
+
     pub async fn get_blob_range(
         &self,
         blob_key: &str,
         start: u64,
         end_inclusive: Option<u64>,
     ) -> Result<Bytes, MailError> {
-        let compression: Option<String> = match &self.db {
+        let sql = "SELECT compression, raw_size, stored_size FROM mail_blobs WHERE blob_key = $1";
+        let meta: Option<(String, i64, i64)> = match &self.db {
             DbPool::Sqlite(pool) => {
-                sqlx::query_scalar("SELECT compression FROM mail_blobs WHERE blob_key = $1")
+                sqlx::query_as(sql)
                     .bind(blob_key)
                     .fetch_optional(pool)
                     .await
-                    .map_err(db_err)?
             }
             DbPool::Postgres(pool) => {
-                sqlx::query_scalar("SELECT compression FROM mail_blobs WHERE blob_key = $1")
+                sqlx::query_as(sql)
                     .bind(blob_key)
                     .fetch_optional(pool)
                     .await
-                    .map_err(db_err)?
-            }
-        };
-        let is_zstd = compression
-            .as_deref()
-            .map(|c| c == "zstd")
-            .unwrap_or_else(|| blob_key.ends_with(".zst"));
-        if !is_zstd {
-            return self.blobs.get_range(blob_key, start, end_inclusive).await;
-        }
-        if let Some(end) = end_inclusive {
-            if end < start {
-                return Err(MailError::new(
-                    ErrorCode::InvalidInput,
-                    "Invalid byte range: end < start.",
-                ));
             }
         }
-        let (raw, _) = self.get_blob_raw(blob_key).await?;
-        let start_idx = start as usize;
-        if raw.is_empty() && start_idx == 0 {
+        .map_err(db_err)?;
+        let (compression, raw, stored) =
+            meta.ok_or_else(|| MailError::new(ErrorCode::NotFound, "Blob not found."))?;
+        let invalid = || MailError::new(ErrorCode::InvalidInput, "Invalid blob size or range.");
+        if !(0..=MAX_DECOMPRESSED_BLOB_BYTES as i64).contains(&raw) {
+            return Err(invalid());
+        }
+        if raw == 0 && start == 0 {
             return Ok(Bytes::new());
         }
-        if start_idx >= raw.len() {
-            return Err(MailError::new(
-                ErrorCode::InvalidInput,
-                "Requested byte range exceeds blob length.",
-            ));
+        let end = end_inclusive.map_or(raw as u64, |end| end.saturating_add(1).min(raw as u64));
+        if start >= end {
+            return Err(invalid());
         }
-        let end_idx = match end_inclusive {
-            Some(end) => (end as usize + 1).min(raw.len()),
-            None => raw.len(),
-        };
-        Ok(raw.slice(start_idx..end_idx))
+        if compression != "zstd" {
+            return self.blobs.get_range(blob_key, start, Some(end - 1)).await;
+        }
+        // Older attachments may be a single Zstd frame. Decode only through the requested end,
+        // discarding the prefix, with the same expansion limit as a complete download.
+        use zstd::stream::raw::{Decoder, Operation};
+        if stored <= 0
+            || stored > MAX_DECOMPRESSED_BLOB_BYTES as i64
+            || (raw > 64 * 1024 && raw > stored * MAX_DECOMPRESSION_RATIO as i64)
+        {
+            return Err(invalid());
+        }
+        let mut decoder = Decoder::new().map_err(|_| invalid())?;
+        let mut result = Vec::with_capacity((end - start) as usize);
+        let mut buffer = vec![0; 64 * 1024];
+        let mut compressed = 0;
+        let mut decoded = 0;
+        let mut input = Bytes::new();
+        let mut at = 0;
+        while decoded < end {
+            if at == input.len() && compressed < stored as u64 {
+                let until = (compressed + 65536).min(stored as u64);
+                input = self
+                    .blobs
+                    .get_range(blob_key, compressed, Some(until - 1))
+                    .await?;
+                if input.len() as u64 != until - compressed {
+                    return Err(invalid());
+                }
+                compressed = until;
+                at = 0;
+            }
+            let status = decoder
+                .run_on_buffers(&input[at..], &mut buffer)
+                .map_err(|_| invalid())?;
+            if status.bytes_read == 0 && status.bytes_written == 0 {
+                return Err(invalid());
+            }
+            at += status.bytes_read;
+            let next = decoded + status.bytes_written as u64;
+            if next > raw as u64 {
+                return Err(invalid());
+            }
+            if next > start {
+                result.extend_from_slice(
+                    &buffer[start.saturating_sub(decoded) as usize
+                        ..(end.min(next) - decoded) as usize],
+                );
+            }
+            decoded = next;
+        }
+        Ok(Bytes::from(result))
     }
 
     pub async fn gc_sweep_unreferenced(

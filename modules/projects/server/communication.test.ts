@@ -32,7 +32,7 @@ async function fixture() {
     },
   } as unknown as Events;
   const store = new Map<string, PreservedMaterial>();
-  const repository: ProjectMaterials = {
+  const repository: Omit<ProjectMaterials, "chunks" | "repack"> = {
     async insert(item) {
       store.set(item.bindingId, item);
     },

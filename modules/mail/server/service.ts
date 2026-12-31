@@ -8,7 +8,10 @@ import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { markdownUpload } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { attachmentRange } from "@open-workspace/core/files";
+import type { AttachmentRange } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import type {
@@ -2477,6 +2480,13 @@ export function createMail(deps: {
     }
     return cards;
   }
+  const deferredText = (file: MailAttachment) =>
+    file.size > 65536 &&
+    (markdownUpload(file.name, file.type) ||
+      /\.(mdx?|markdown|txt)$/i.test(file.name) ||
+      /^text\/plain\b/i.test(file.type));
+  const nativeFileKey = (message: string, file: MailAttachment) => `${message}:${file.blobId}`;
+
   // IMAP UIDs are local to a folder. Scope externally inspected attachments to the provider and mailbox.
   const externalFileKey = (mailbox: Mailbox, message: string, file: MailAttachment) =>
     createHash("sha256")
@@ -2520,8 +2530,21 @@ export function createMail(deps: {
           return summary?.containsAiGenerated ? { ...file, aiDisclosure: summary } : file;
         });
       } else if (deps.aiDisclosure && rest.attachments.length) {
+        // Opening a conversation must not silently download a large text attachment for inspection.
+        // Reuse existing disclosures, then inspect the complete bytes on an explicit download.
+        const deferred = rest.attachments.filter(deferredText).map((file) => nativeFileKey(message.id, file));
+        const known = deferred.length
+          ? await deps.aiDisclosure
+              .summariesFor(context.workspace, "mail.attachment", deferred)
+              .catch(() => new Map<string, FileAiDisclosureSummary>())
+          : undefined;
         const inspected: MailAttachment[] = [];
         for (const [index, file] of rest.attachments.entries()) {
+          if (deferredText(file)) {
+            const summary = known?.get(nativeFileKey(message.id, file));
+            inspected.push(summary?.containsAiGenerated ? { ...file, aiDisclosure: summary } : file);
+            continue;
+          }
           if (index >= 10 || file.size > 10 * 1024 * 1024) {
             inspected.push(file);
             continue;
@@ -2537,7 +2560,7 @@ export function createMail(deps: {
             .inspectAndRecord({
               workspace: context.workspace,
               resourceType: "mail.attachment",
-              resourceId: `${message.id}:${file.blobId}`,
+              resourceId: nativeFileKey(message.id, file),
               bytes,
               mediaType: file.type,
               filename: file.name,
@@ -2593,20 +2616,101 @@ export function createMail(deps: {
     for (const id of [...new Set(ids)].slice(0, 20)) found.push(await emlOf(context, mailbox, access, id));
     return found;
   }
+  // Some providers expose only complete MIME parts. Reuse that decode briefly across adjacent reads,
+  // in memory only, after checking the caller's live message and binding again.
+  const decoded = new Map<string, { file: MailAttachment; bytes: Uint8Array; timer: NodeJS.Timeout }>();
+  const decodedLimit = 32 * 1024 * 1024;
+  let held = 0;
+  function forget(key: string) {
+    const entry = decoded.get(key);
+    if (!entry) return;
+    clearTimeout(entry.timer);
+    held -= entry.bytes.length;
+    decoded.delete(key);
+  }
+
   /** A file of a message with its bytes, checked against the message each time (MAIL-061). */
-  async function fileOf(context: ExecutionContext, input: { mailbox: string; message: string; attachment: string }) {
+  async function fileOf(
+    context: ExecutionContext,
+    input: { mailbox: string; message: string; attachment: string },
+    range?: AttachmentRange,
+    part?: string,
+  ) {
     const { mailbox, access } = await openMailbox(context, input.mailbox);
-    const found = (await original(context, mailbox, access, input.message)).attachments.find(
-      (file) => file.blobId === input.attachment,
-    );
+    const provider = providerFor(mailbox.provider);
+    if (range && part === undefined && provider.attachmentRange) {
+      const result = await provider.attachmentRange(context.workspace, access, input.message, input.attachment, range);
+      return { mailbox, access, ...result };
+    }
+    const message = await original(context, mailbox, access, input.message);
+    const found = message.attachments.find((file) => file.blobId === input.attachment);
     if (!found) throw new WorkspaceError("not_found", `The message has no file ${input.attachment}.`);
+    const key =
+      range && !message.draft && (mailbox.cacheScope || isSelfHostedProvider(mailbox.provider))
+        ? version([
+            context.workspace,
+            context.actor.id,
+            mailbox.cacheScope,
+            mailbox.provider,
+            mailbox.address,
+            input.message,
+            found,
+            part,
+          ])
+        : undefined;
+    const cached = key && decoded.get(key);
+    let data: { file: MailAttachment; bytes: Uint8Array };
+    if (cached) {
+      cached.timer.refresh();
+      data = cached;
+    } else {
+      data = await downloadFile(context, mailbox, access, input.message, found);
+      if (part !== undefined) {
+        // E4: the outer message grants access to this specific inner attachment (MAIL-040).
+        const inner = (await readAttached(data.file, data.bytes)).attachments.find((entry) => entry.part === part);
+        if (!inner) throw new WorkspaceError("not_found", `The attached message has no part ${part}.`);
+        data = {
+          file: { blobId: found.blobId, name: inner.name, type: inner.type, size: inner.bytes.length },
+          bytes: inner.bytes,
+        };
+      }
+      if (key && data.bytes.length > 65536 && data.bytes.length <= decodedLimit) {
+        forget(key);
+        for (const oldest of decoded.keys()) {
+          if (held + data.bytes.length <= decodedLimit) break;
+          forget(oldest);
+        }
+        // MIME decoders can return a view of the entire message. Keep only the chosen attachment.
+        const bytes = Uint8Array.from(data.bytes);
+        held += bytes.length;
+        decoded.set(key, { file: data.file, bytes, timer: setTimeout(() => forget(key), 60000).unref() });
+      }
+    }
+    if (range && range.offset > data.bytes.length)
+      throw new WorkspaceError("invalid_input", "The range exceeds the file.");
+    return {
+      mailbox,
+      access,
+      file: { ...data.file, size: data.bytes.length },
+      bytes: range ? data.bytes.subarray(range.offset, range.offset + range.length) : data.bytes,
+    };
+  }
+
+  async function downloadFile(
+    context: ExecutionContext,
+    mailbox: Mailbox,
+    access: MailboxAccess,
+    message: string,
+    found: MailAttachment,
+  ) {
     const bytes = await providerFor(mailbox.provider).download(context.workspace, access, found);
-    if (deps.aiDisclosure && !isSelfHostedProvider(mailbox.provider) && bytes.byteLength <= 10 * 1024 * 1024) {
+    const native = isSelfHostedProvider(mailbox.provider);
+    if (deps.aiDisclosure && (!native || deferredText(found)) && bytes.byteLength <= 10 * 1024 * 1024) {
       const result = await deps.aiDisclosure
         .inspectAndRecord({
           workspace: context.workspace,
           resourceType: "mail.attachment",
-          resourceId: externalFileKey(mailbox, input.message, found),
+          resourceId: native ? nativeFileKey(message, found) : externalFileKey(mailbox, message, found),
           bytes,
           mediaType: found.type,
           filename: found.name,
@@ -2616,10 +2720,10 @@ export function createMail(deps: {
       if (result?.containsAiGenerated) {
         const { standards, modelUse, generatedAt, humanEdited } = result;
         const aiDisclosure = { containsAiGenerated: true, standards, modelUse, generatedAt, humanEdited };
-        return { mailbox, access, file: { ...found, aiDisclosure }, bytes };
+        return { file: { ...found, aiDisclosure }, bytes };
       }
     }
-    return { mailbox, access, file: found, bytes };
+    return { file: found, bytes };
   }
   /**
    * An attached message read, or why it is not (MAIL-040): an .eml with the platform's MIME reader, an Outlook .msg
@@ -3323,23 +3427,16 @@ export function createMail(deps: {
     /** A file of a message, checked against the message each time it is read (MAIL-061). */
     async attachment(
       context: ExecutionContext,
-      input: { mailbox: string; message: string; attachment: string; part?: string },
+      input: { mailbox: string; message: string; attachment: string; part?: string } & Partial<AttachmentRange>,
     ) {
-      const { file, bytes } = await fileOf(context, input);
-      if (input.part !== undefined) {
-        // E4: a file of an attached message, read from it under the outer message's authorization (MAIL-040, MAIL-061).
-        const inner = (await readAttached(file, bytes)).attachments.find((entry) => entry.part === input.part);
-        if (!inner) throw new WorkspaceError("not_found", `The attached message has no part ${input.part}.`);
-        return {
-          blobId: file.blobId,
-          part: inner.part,
-          name: inner.name,
-          type: inner.type,
-          size: inner.bytes.byteLength,
-          content: Buffer.from(inner.bytes).toString("base64"),
-        };
-      }
-      return { ...file, size: bytes.byteLength, content: Buffer.from(bytes).toString("base64") };
+      const range = attachmentRange(input);
+      const { file, bytes } = await fileOf(context, input, range, input.part);
+      return {
+        ...file,
+        ...(input.part && { part: input.part }),
+        ...(range && { offset: range.offset }),
+        content: Buffer.from(bytes).toString("base64"),
+      };
     },
 
     /** E4: a message as it is, an .eml file (MAIL-040), read with the caller's right to read its mailbox. */

@@ -4549,17 +4549,20 @@ async function seeded() {
   );
   assert.ok(await goalRepo.saveProgress("default", "goal-move-1", 0, JSON.stringify({ updates: [], pending: [] })));
   assert.ok(await goalRepo.attachThread("default", { taskId: "task-move", conversation: "room", root: "message" }));
-  await sqliteProjectMaterials(database).insert({
-    workspace: "default",
-    projectId: "goal-move-1",
-    bindingId: "bind-move-1",
-    fileId: "sheet",
-    revision: "v1",
-    sourceOwner: "u-ada",
-    sourceDrive: "shared",
-    digest: "digest",
-    payload: "payload",
-  });
+  await sqliteProjectMaterials(database).insert(
+    {
+      workspace: "default",
+      projectId: "goal-move-1",
+      bindingId: "bind-move-1",
+      fileId: "sheet",
+      revision: "v1",
+      sourceOwner: "u-ada",
+      sourceDrive: "shared",
+      digest: "digest",
+      payload: "payload",
+    },
+    ["chunk-0", "chunk-1"],
+  );
   await goalRepo.insertFinding({
     id: "find-move-1",
     workspaceId: "default",
@@ -5098,6 +5101,7 @@ function expectedTables() {
     { table: "decision_goal_watches", rows: 1 },
     { table: "decision_goal_reports", rows: 1 },
     { table: "project_material_versions", rows: 1 },
+    { table: "project_material_chunks", rows: 2 },
     { table: "evidence_extraction_places", rows: 1 },
     { table: "evidence_extraction_runs", rows: 1 },
     { table: "evidence_extraction_batches", rows: 1 },
@@ -5193,6 +5197,9 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
     await postgresProjectInitiationPolicy(target).get("default"),
     await sqliteProjectInitiationPolicy(source).get("default"),
   );
+  assert.deepEqual(await postgresProjectMaterials(target).chunks("default", "goal-move-1", "bind-move-1", 1, 1), [
+    "chunk-1",
+  ]);
   assert.deepEqual(
     await postgresProjectMaterials(target).find("default", "goal-move-1", "bind-move-1"),
     await sqliteProjectMaterials(source).find("default", "goal-move-1", "bind-move-1"),

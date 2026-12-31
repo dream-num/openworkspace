@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Tylko użycie zasobów",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Podsumuj dozwolony zakres bez filtrów grup i bez zarejestrowanych treści.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Maksymalna liczba bajtów do odczytania. Podaj też przesunięcie.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Pozycja pierwszego bajtu do odczytania, liczona od 0. Podaj też długość.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Wycofaj",
   "flows.actionInput.projects.progress.change.action.option.publish": "Opublikuj",
   "flows.actionInput.projects.progress.change.action.option.team": "Wybierz zespół i przestrzeń",
@@ -4368,6 +4372,10 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Początkowe przesunięcie UTF-16 cytowanego akapitu w znormalizowanym tekście części MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID hasła aplikacji do unieważnienia.",
+  "flows.actionInput.mail.attachment.get.length.hint":
+    "Maksymalna liczba bajtów do odczytania. Podaj też przesunięcie.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Pozycja pierwszego bajtu do odczytania, liczona od 0. Podaj też długość.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Podaj blobId załącznika w wątku wiadomości.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Wpisz swój adres e-mail lub adres wspólnej skrzynki, do której masz dostęp.",

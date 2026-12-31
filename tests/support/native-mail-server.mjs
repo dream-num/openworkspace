@@ -1313,6 +1313,19 @@ const server = createServer(async (req, res) => {
           sendError(res, 404, "not_found", `Blob ${blobId} not found.`);
           return;
         }
+        const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range ?? "");
+        if (range) {
+          const start = Number(range[1]);
+          const end = Math.min(Number(range[2]), blob.bytes.length - 1);
+          if (start > end) {
+            res.writeHead(416);
+            res.end();
+            return;
+          }
+          res.writeHead(206, { "content-range": `bytes ${start}-${end}/${blob.bytes.length}` });
+          res.end(blob.bytes.subarray(start, end + 1));
+          return;
+        }
         res.writeHead(200, { "content-type": blob.contentType, "content-length": blob.bytes.byteLength });
         res.end(blob.bytes);
         return;

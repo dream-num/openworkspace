@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Только использование ресурсов",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Сводка в пределах разрешённой области без фильтров групп и записанных данных.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Максимальное число байтов для чтения. Укажите также смещение.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Позиция первого байта для чтения, начиная с 0. Укажите также длину.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Отозвать",
   "flows.actionInput.projects.progress.change.action.option.publish": "Опубликовать",
   "flows.actionInput.projects.progress.change.action.option.team": "Выбрать команду и пространство",
@@ -4372,6 +4376,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Смещение начала цитируемого абзаца в UTF-16 в нормализованном тексте части MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID отзываемого пароля приложения.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Максимальное число байтов для чтения. Укажите также смещение.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Позиция первого байта для чтения, начиная с 0. Укажите также длину.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Укажите blobId вложения в цепочке писем.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",

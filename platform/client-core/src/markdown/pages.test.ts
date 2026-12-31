@@ -1,6 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beginning, READ_SIZE, scrollFrame, split, textReader } from "./pages.ts";
+import { attachmentText, beginning, READ_SIZE, scrollFrame, split, textReader } from "./pages.ts";
+
+test("attachment reads reuse the head and reject incomplete or changed responses", async () => {
+  const data = Buffer.from("abc".repeat(READ_SIZE));
+  const first = { offset: 0, size: data.length, content: data.subarray(0, READ_SIZE).toString("base64") };
+  const signal = AbortSignal.timeout(5000);
+  let calls = 0;
+  const source = attachmentText(first, async (offset, length, received) => {
+    assert.equal(received, signal);
+    const content = data.subarray(offset, offset + length).toString("base64");
+    calls++;
+    if (calls === 1) return { offset, size: data.length + 1, content };
+    if (calls === 2) return { offset: 0, size: data.length, content };
+    if (calls === 3) return { offset, size: data.length, content: "" };
+    return { offset, size: data.length, content };
+  });
+  assert.equal((await source.read(0, READ_SIZE, signal)).size, READ_SIZE);
+  assert.equal(calls, 0);
+  for (let i = 0; i < 3; i++) await assert.rejects(source.read(READ_SIZE, READ_SIZE + 10, signal));
+  assert.equal(
+    await (await source.read(READ_SIZE, READ_SIZE + 10, signal)).text(),
+    data.subarray(READ_SIZE, READ_SIZE + 10).toString(),
+  );
+});
 
 function sourceFor(text: string) {
   const file = new Blob([text]);

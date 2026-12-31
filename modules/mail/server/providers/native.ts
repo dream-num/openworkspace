@@ -1322,6 +1322,29 @@ export function nativeClient(
         throw error;
       }
     },
+    async attachmentRange(access, message, blobId, { offset, length }) {
+      const { mailboxId } = await resolveMailbox(access);
+      const root = `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}`;
+      const metadata = await requestJson<NativeMessageDetail>(
+        `${root}/messages/${encodeURIComponent(message)}?attachmentsOnly=true`,
+      );
+      const file = metadata.attachments?.find((entry) => entry.blobId === blobId);
+      if (metadata.id !== message || !file || !Number.isSafeInteger(file.size) || offset > file.size)
+        throw new WorkspaceError("not_found", "The message attachment is unavailable.");
+      if (offset === file.size) return { file, bytes: new Uint8Array() };
+      const end = Math.min(file.size, offset + length) - 1;
+      const res = await requestRaw(`${root}/blobs/${encodeURIComponent(blobId)}`, {
+        headers: { accept: "*/*", range: `bytes=${offset}-${end}` },
+      });
+      if (res.status < 200 || res.status >= 300) throw toWorkspaceError(res.status, res.bytes);
+      if (
+        res.status !== 206 ||
+        res.headers["content-range"] !== `bytes ${offset}-${end}/${file.size}` ||
+        res.bytes.length !== end - offset + 1
+      )
+        throw unavailable("The mail server returned an inconsistent attachment range.");
+      return { file, bytes: res.bytes };
+    },
     async download(access: MailboxAccess, attachment: MailAttachment): Promise<Uint8Array> {
       const { mailboxId } = await resolveMailbox(access);
       const qs = new URLSearchParams({ filename: attachment.name, contentType: attachment.type });
@@ -1506,6 +1529,9 @@ export function nativeProvider(
     },
     async mark(workspace, mailbox, ids, seen) {
       return (await client(workspace)).mark(mailbox, ids, seen);
+    },
+    async attachmentRange(workspace, mailbox, message, blobId, range) {
+      return (await client(workspace)).attachmentRange(mailbox, message, blobId, range);
     },
     async download(workspace, mailbox, attachment) {
       return (await client(workspace)).download(mailbox, attachment);

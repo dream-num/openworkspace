@@ -4,6 +4,7 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
+import { attachmentRangeFields } from "@open-workspace/core/files";
 import { passageAnchorSchema } from "@open-workspace/core/knowledge";
 import {
   PROJECT_CAPABILITIES,
@@ -610,7 +611,7 @@ export function createProjectCapabilities(options: {
       () => ({ state: "ready" }),
     ),
 
-    define<{ projectId: string; bindingId: string }>(
+    define<{ projectId: string; bindingId: string; offset?: number; length?: number }>(
       {
         ...base,
         id: PROJECT_CAPABILITIES.materialRead,
@@ -622,20 +623,29 @@ export function createProjectCapabilities(options: {
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
         description:
-          "Open the exact saved file version from a project binding. The caller needs current access to both the project and original file.",
-        input: eventObj({ projectId: idProp, bindingId: idProp }, ["projectId", "bindingId"]),
+          "Open the exact saved file version from a project binding. The caller needs current access to both the project and original file. For uploads, offset and length request a byte range with the total size. Native snapshots are unchanged.",
+        input: eventObj({ projectId: idProp, bindingId: idProp, ...attachmentRangeFields }, ["projectId", "bindingId"]),
         output: {
           type: "object",
           additionalProperties: true,
           required: ["fileId", "kind", "revision"],
-          properties: { fileId: idProp, kind: idProp, revision: idProp },
+          properties: {
+            fileId: idProp,
+            kind: idProp,
+            revision: idProp,
+            name: { type: "string" },
+            mediaType: { type: "string" },
+            size: { type: "integer" },
+            offset: { type: "integer" },
+            dataBase64: { type: "string" },
+          },
         },
       },
-      async ({ projectId, bindingId }, context) => {
+      async ({ projectId, bindingId, offset, length }, context) => {
         const record = await goalsService.getGoal(context, projectId);
         const binding = record.bindings.find((b) => b.id === bindingId);
         if (!binding) throw new WorkspaceError("not_found", "The linked material is unavailable.");
-        return options.materials.read(context, binding);
+        return options.materials.read(context, binding, { offset, length });
       },
     ),
 

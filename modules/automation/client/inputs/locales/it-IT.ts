@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Solo uso delle risorse",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Riepiloga l’ambito autorizzato senza filtri per gruppo né dati acquisiti.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Numero massimo di byte da leggere. Specifica anche lo scostamento.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Posizione del primo byte da leggere, a partire da 0. Specifica anche la lunghezza.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Ritira",
   "flows.actionInput.projects.progress.change.action.option.publish": "Pubblica",
   "flows.actionInput.projects.progress.change.action.option.team": "Scegli team e spazio",
@@ -4511,6 +4515,10 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Offset iniziale UTF-16 del paragrafo citato nel testo normalizzato della parte MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID della password per app da revocare.",
+  "flows.actionInput.mail.attachment.get.length.hint":
+    "Numero massimo di byte da leggere. Specifica anche lo scostamento.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Posizione del primo byte da leggere, a partire da 0. Specifica anche la lunghezza.",
   "flows.actionInput.mail.attachment.get.attachment.hint":
     "Inserisci il blobId dell’allegato nella conversazione email.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":

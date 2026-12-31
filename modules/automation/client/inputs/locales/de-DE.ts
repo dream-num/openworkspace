@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Nur Ressourcennutzung",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Nur den zulässigen Bereich ohne Gruppenfilter oder erfasste Inhalte zusammenfassen.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Maximale Anzahl der zu lesenden Bytes. Geben Sie auch den Versatz an.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Position des ersten zu lesenden Bytes, gezählt ab 0. Geben Sie auch die Länge an.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Zurückziehen",
   "flows.actionInput.projects.progress.change.action.option.publish": "Veröffentlichen",
   "flows.actionInput.projects.progress.change.action.option.team": "Team und Bereich festlegen",
@@ -4460,6 +4464,10 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "UTF-16-Startposition des zitierten Absatzes im normalisierten Text des MIME-Teils.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID des zu widerrufenden App-Passworts.",
+  "flows.actionInput.mail.attachment.get.length.hint":
+    "Maximale Anzahl der zu lesenden Bytes. Geben Sie auch den Versatz an.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Position des ersten zu lesenden Bytes, gezählt ab 0. Geben Sie auch die Länge an.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",

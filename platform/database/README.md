@@ -65,6 +65,8 @@ Projects resolve the current sources. See [decision 0136](../../docs/decisions/0
 
 Set a step's state here when it is merged (`planned`, `in progress`, `done`), and keep the "Today" line true.
 
+Migration 894 adds `project_material_chunks` below retained versions for [independent reads of project uploads](../../modules/projects/DESIGN.md#revision-identity-and-retention). Both engines copy these chunks after their parent versions and remove them with the parent.
+
 ## Rules here
 
 - Authorization may open a transaction read scope for the repository methods listed in the [database design](DESIGN.md#how-it-works). Use transaction-bound repositories for writes.

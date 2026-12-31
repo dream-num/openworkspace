@@ -263,7 +263,7 @@ Mail settings › Undo Send opens a compact dialog using the same header, action
 
 ## Files and actions in the message list
 
-Markdown attachments use the [shared Markdown preview](drive.md#markdown-previews). A diagram or formula comes from the attachment itself. Opening the preview does not fetch remote images.
+Markdown and plain text attachments use the [shared reader](drive.md#markdown-previews). The attachment list of a conversation or attached message offers the same 16 px Open action beside Download as an attached message. Scrolling requests more bytes. Download saves the entire file. A failed download leaves the reader at the same place. A diagram or formula comes from the attachment itself. Opening the preview does not fetch remote images.
 
 In the Gmail reference the file chips start at the subject’s left edge on a second line. The date gives way to a horizontal set of round buttons on hover. Web Mail uses the same subject column for the chips. A plain desktop row is 40 CSS px high. A file chip is 30 px high with a 20 px type icon, 8 px between the icon and the name and between adjacent chips. Long names use an ellipsis. Two files are initially visible. A count reveals the rest in place.
 

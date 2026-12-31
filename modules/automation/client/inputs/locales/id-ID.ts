@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Hanya penggunaan aset",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Ringkas cakupan yang diizinkan tanpa filter kelompok atau data rekaman.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Jumlah maksimum byte yang akan dibaca. Tentukan juga offset.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Posisi byte pertama yang akan dibaca, dihitung dari 0. Tentukan juga panjangnya.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Tarik",
   "flows.actionInput.projects.progress.change.action.option.publish": "Terbitkan",
   "flows.actionInput.projects.progress.change.action.option.team": "Pilih tim dan ruang",
@@ -4351,6 +4355,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Offset awal UTF-16 paragraf kutipan dalam teks bagian MIME yang dinormalisasi.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID sandi aplikasi yang akan dicabut.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Jumlah maksimum byte yang akan dibaca. Tentukan juga offset.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Posisi byte pertama yang akan dibaca, dihitung dari 0. Tentukan juga panjangnya.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",

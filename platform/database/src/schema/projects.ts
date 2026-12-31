@@ -39,3 +39,23 @@ export const projectMaterialMigration: Migration = {
   sqlite: materials,
   postgres: materials,
 };
+
+const chunks = `
+  CREATE TABLE project_material_chunks (
+    workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL,
+    binding_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY (workspace_id, project_id, binding_id, position),
+    FOREIGN KEY (workspace_id, project_id, binding_id)
+      REFERENCES project_material_versions (workspace_id, project_id, binding_id) ON DELETE CASCADE
+  );
+`;
+
+export const projectMaterialChunksMigration: Migration = {
+  id: 894,
+  name: "projects: read retained uploads in independently verified chunks",
+  sqlite: chunks,
+  postgres: chunks,
+};

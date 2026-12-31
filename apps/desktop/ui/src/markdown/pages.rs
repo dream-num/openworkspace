@@ -7,6 +7,7 @@ use crate::{
     parts::{failed, waiting},
     prose::Prose,
 };
+use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::{
     AnyElement, App, Context, IntoElement, ListAlignment, ListState, ParentElement, Render,
     RenderOnce, Styled, Window, div, list, prelude::*, px,
@@ -21,7 +22,40 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+/// The extra byte lets the splitter distinguish an exact final window from a continuing block.
+pub const RANGE_LENGTH: i64 = READ_SIZE as i64 + 1;
+
+pub struct AttachmentPart {
+    pub offset: Option<i64>,
+    pub size: i64,
+    pub content: String,
+}
+
+impl AttachmentPart {
+    fn bytes(self, start: i64, size: i64) -> Answer<Vec<u8>> {
+        let invalid = || CallError::Unreadable("Invalid attachment range".into());
+        if start < 0 || start > size || self.offset != Some(start) || self.size != size {
+            return Err(invalid());
+        }
+        let expected = (size - start).min(RANGE_LENGTH) as usize;
+        if self.content.len() != expected.div_ceil(3) * 4 {
+            return Err(invalid());
+        }
+        let bytes = STANDARD.decode(self.content).map_err(|_| invalid())?;
+        if bytes.len() != expected {
+            return Err(invalid());
+        }
+        Ok(bytes)
+    }
+}
+
+type ReadPart = dyn Fn(&Api, i64) -> Answer<AttachmentPart> + Send + Sync;
+
 enum Source {
+    Ranges {
+        size: i64,
+        read: Box<ReadPart>,
+    },
     Upload {
         id: String,
         version: Option<String>,
@@ -86,6 +120,7 @@ impl Source {
     fn batch(&self, api: &Api, cursor: &Cursor, markdown: bool) -> Answer<Batch> {
         let start = cursor.byte;
         let bytes = match self {
+            Self::Ranges { size, read } => read(api, start as i64)?.bytes(start as i64, *size)?,
             Self::Attachment(bytes) => {
                 return Ok(split(&bytes[start as usize..], markdown, cursor));
             }
@@ -191,6 +226,24 @@ impl Document {
         Ok(Self {
             first: Arc::new(split(&bytes, markdown, &Cursor::default())),
             source: Arc::new(Source::Local(Mutex::new(file))),
+            markdown,
+            code: None,
+        })
+    }
+
+    pub fn ranged(
+        first: AttachmentPart,
+        markdown: bool,
+        read: impl Fn(&Api, i64) -> Answer<AttachmentPart> + Send + Sync + 'static,
+    ) -> Answer<Self> {
+        let size = first.size;
+        let bytes = first.bytes(0, size)?;
+        Ok(Self {
+            first: Arc::new(split(&bytes, markdown, &Cursor::default())),
+            source: Arc::new(Source::Ranges {
+                size,
+                read: Box::new(read),
+            }),
             markdown,
             code: None,
         })
@@ -379,6 +432,42 @@ impl Render for Viewport {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn attachment_reads_start_at_the_split_and_reject_mixed_responses() {
+        use ows_client::{Client, testing};
+        let (address, _) = testing::workspace(vec![]);
+        let api = Api::with_cookie(&Client::default(), address, "", "en-US");
+        let data = "first paragraph\n\n".repeat(6000);
+        let size = data.len() as i64;
+        let first = AttachmentPart {
+            offset: Some(0),
+            size,
+            content: STANDARD.encode(&data.as_bytes()[..RANGE_LENGTH as usize]),
+        };
+        let (sent, requested) = std::sync::mpsc::channel();
+        let doc = Document::ranged(first, true, move |_, offset| {
+            sent.send(offset).unwrap();
+            Ok(AttachmentPart {
+                offset: Some(offset),
+                size,
+                content: STANDARD.encode(&data.as_bytes()[offset as usize..]),
+            })
+        })
+        .unwrap();
+        assert!(requested.try_recv().is_err());
+        let next = doc.first.next.as_ref().unwrap();
+        assert!(doc.source.batch(&api, next, true).unwrap().next.is_none());
+        assert_eq!(requested.recv().unwrap(), next.byte as i64);
+        let tail = || AttachmentPart {
+            offset: Some(size - 1),
+            size,
+            content: STANDARD.encode(b"x"),
+        };
+        assert!(tail().bytes(size - 2, size).is_err());
+        assert!(tail().bytes(size - 1, size + 1).is_err());
+        assert!(tail().bytes(size - 1, size).is_ok());
+    }
 
     #[test]
     fn a_forward_only_response_keeps_only_the_unconsumed_tail_and_next_window() {

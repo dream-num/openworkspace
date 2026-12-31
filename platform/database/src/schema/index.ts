@@ -140,7 +140,7 @@ import { performanceMigration } from "./performance.ts";
 import { processOpsMigrations, processOpsTables } from "./process-ops.ts";
 import { projectEvidenceMigrations, projectEvidenceTables } from "./project-evidence.ts";
 import { projectRecordsMigrations, projectRecordsTables } from "./project-records.ts";
-import { projectMaterialMigration } from "./projects.ts";
+import { projectMaterialChunksMigration, projectMaterialMigration } from "./projects.ts";
 import {
   recordingDriveMigration,
   recordingMigration,
@@ -295,6 +295,7 @@ export const workspaceMigrations = [
   ...projectInitiationPolicyMigrations,
   ...projectsMigrations,
   projectMaterialMigration,
+  projectMaterialChunksMigration,
 ].sort((a, b) => a.id - b.id);
 /** The workspace's own tables, in an order that keeps their references: what a row points at is copied first. */
 export const workspaceTables = [
@@ -517,6 +518,7 @@ export const workspaceTables = [
   ...projectPoliciesTables,
   ...projectsTables,
   "project_material_versions",
+  "project_material_chunks",
   ...evidenceExtractionTables,
   ...featureSuitesTables,
   ...productFeedbackTables,
