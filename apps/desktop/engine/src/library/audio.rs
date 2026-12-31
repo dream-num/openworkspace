@@ -3,8 +3,8 @@
 //! - The library has one device for all sound in and one for all sound out, and cancels the echo of the second in the
 //!   first. Both are taken when something first needs them, and given back after the last: a person who is in no call
 //!   has no microphone open and no speaker held.
-//! - What the system says of a device that came or went is not passed on by the library, so the lists are read again
-//!   every few seconds while they are in use.
+//! - On a Mac Core Audio wakes the watcher when devices change. The periodic check also covers missed notifications,
+//!   changes of format and devices which are still busy when they first appear.
 
 use super::{
     camera, name,
@@ -22,20 +22,26 @@ use std::{
 
 const LOOKED_AT: Duration = Duration::from_secs(3);
 
+#[cfg(target_os = "macos")]
+mod mac;
+mod output;
+use output::{Output, Speakers};
+
 pub struct Audio {
     factory: PeerConnectionFactory,
     /// Whether this computer's devices are used at all.
     real: bool,
     held: Mutex<Held>,
+    /// Serialize the person's choice with device changes on the watcher thread.
+    output: Mutex<Output>,
 }
+
 #[derive(Default)]
 struct Held {
     holds: usize,
     /// Whether a thread looks at the lists already.
     looked_at: bool,
     microphone: Option<Open>,
-    /// The speaker that was chosen, or nothing for the system's choice.
-    speaker: Option<String>,
     next: u64,
     listeners: Vec<(u64, Arc<Tell<()>>)>,
 }
@@ -72,16 +78,23 @@ impl Audio {
             factory,
             real,
             held: Mutex::default(),
+            output: Mutex::default(),
         })
     }
 
     pub fn hold(self: &Arc<Self>) -> Hold {
         let mut held = self.held.lock().unwrap();
         held.holds += 1;
-        if self.real {
-            // Without any device the library goes on in silence.
-            self.factory.acquire_platform_adm();
-            self.factory.set_adm_playout_enabled(true);
+        if !self.real {
+            return Hold(self.clone());
+        }
+        if held.holds == 1 {
+            // The library remembers an index across calls. It may now belong to a different speaker.
+            self.factory.set_adm_playout_enabled(false);
+        }
+        self.factory.acquire_platform_adm();
+        if held.holds == 1 {
+            let _ = self.output.lock().unwrap().acquire(&**self);
         }
         if !held.looked_at {
             held.looked_at = true;
@@ -164,7 +177,9 @@ impl Audio {
     fn place(&self, kind: DeviceKind, wish: Option<&str>) -> Result<u16, Failure> {
         let all = self.counted(kind);
         let found = match wish {
-            Some(id) => all.iter().find(|device| device.id == id),
+            Some(id) => all
+                .iter()
+                .find(|device| device.id == id && !Self::system(&device.name)),
             None => all.first(),
         };
         found.map(|device| device.index).ok_or(Failure::Missing)
@@ -220,6 +235,9 @@ impl Audio {
             && factory.init_recording()
             && factory.start_recording()
         {
+            // Opening a Bluetooth microphone can change the format of an already playing speaker.
+            #[cfg(target_os = "macos")]
+            self.output.lock().unwrap().check_format(self);
             return Ok(());
         }
         factory.set_adm_recording_enabled(false);
@@ -227,50 +245,92 @@ impl Audio {
     }
 
     pub fn speaker(self: &Arc<Self>, wish: Option<&str>) -> Result<(), Failure> {
-        let _hold = self.hold();
-        self.play_on(wish)?;
-        self.held.lock().unwrap().speaker = wish.map(str::to_owned);
-        Ok(())
-    }
-    fn play_on(&self, wish: Option<&str>) -> Result<(), Failure> {
         if !self.real {
             return Ok(());
         }
-        let factory = &self.factory;
-        let place = self.place(DeviceKind::Speaker, wish)?;
-        let playing = factory.playout_is_initialized();
-        if playing {
-            factory.stop_playout();
-        }
-        let chosen = factory.set_playout_device(place);
-        let goes_on = !playing || (factory.init_playout() && factory.start_playout());
-        if chosen && goes_on {
-            Ok(())
-        } else {
-            Err(Failure::Busy)
-        }
+        let _hold = self.hold();
+        let mut output = self.output.lock().unwrap();
+        output.choose(&**self, wish)
+    }
+
+    pub fn can_play(&self, speaker: Option<&str>) -> bool {
+        !self.real || self.output.lock().unwrap().can_play(speaker)
     }
 }
 
-/// Everything that can be chosen, and what the system chooses by itself.
-fn seen(audio: &Audio) -> (Vec<String>, [Option<String>; 2]) {
-    let mut names = Vec::new();
-    let chosen = [DeviceKind::Microphone, DeviceKind::Speaker].map(|kind| {
+impl Speakers for Audio {
+    fn enable(&self, enabled: bool) {
+        self.factory.set_adm_playout_enabled(enabled);
+    }
+
+    fn initialized(&self) -> bool {
+        self.factory.playout_is_initialized()
+    }
+
+    fn select(&self, speaker: Option<&str>) -> Result<u16, Failure> {
+        let place = self.place(DeviceKind::Speaker, speaker)?;
+        if !self.factory.set_playout_device(place) {
+            return Err(Failure::Busy);
+        }
+        // A device can leave or change its number during selection. Verify it before opening the output.
+        if speaker.is_some() && self.place(DeviceKind::Speaker, speaker)? != place {
+            return Err(Failure::Missing);
+        }
+        Ok(place)
+    }
+
+    #[cfg(target_os = "macos")]
+    fn format(&self, speaker: Option<&str>) -> Option<output::Format> {
+        mac::read(speaker)
+    }
+}
+
+/// A headset can have the same name for its input and output. Each list changes independently.
+#[derive(PartialEq)]
+struct Seen {
+    microphones: Vec<String>,
+    speakers: Vec<String>,
+    cameras: Vec<String>,
+    input: Option<String>,
+    output: Option<String>,
+}
+
+fn seen(audio: &Audio, before: Option<&Seen>) -> Seen {
+    let devices = |kind| {
         let all = audio.counted(kind);
-        names.extend(all.iter().map(|device| device.id.clone()));
-        all.into_iter().next().map(|device| device.name)
-    });
-    names.extend(camera::list().into_iter().map(|device| device.id));
-    (names, chosen)
+        let default = all.first().map(|device| device.name.clone());
+        (
+            all.into_iter().map(|device| device.id).collect::<Vec<_>>(),
+            default,
+        )
+    };
+    // Check playback before enumerating cameras. A manual choice cannot race an older snapshot.
+    let (speakers, output) = {
+        let mut selected = audio.output.lock().unwrap();
+        let (speakers, output) = devices(DeviceKind::Speaker);
+        let changed = before.is_some_and(|before| before.output != output);
+        selected.follow(audio, &speakers, changed);
+        (speakers, output)
+    };
+    let (microphones, input) = devices(DeviceKind::Microphone);
+    Seen {
+        microphones,
+        speakers,
+        cameras: camera::list().into_iter().map(|device| device.id).collect(),
+        input,
+        output,
+    }
 }
 
 /// Notices the devices that come and go while somebody uses them.
 fn look(audio: &Weak<Audio>) {
-    let Some(mut before) = audio.upgrade().map(|audio| seen(&audio)) else {
+    #[cfg(target_os = "macos")]
+    let _notifications = mac::notifications();
+    let Some(mut before) = audio.upgrade().map(|audio| seen(&audio, None)) else {
         return;
     };
     loop {
-        std::thread::sleep(LOOKED_AT);
+        std::thread::park_timeout(LOOKED_AT);
         let Some(audio) = audio.upgrade() else { return };
         let mut held = audio.held.lock().unwrap();
         if held.holds == 0 {
@@ -278,7 +338,7 @@ fn look(audio: &Weak<Audio>) {
             return;
         }
         drop(held);
-        let now = seen(&audio);
+        let now = seen(&audio, Some(&before));
         if now == before {
             continue;
         }
@@ -290,23 +350,15 @@ fn look(audio: &Weak<Audio>) {
             .collect();
         let open = held.microphone.as_ref();
         let microphone = open.map(|open| (open.device.clone(), open.end.clone()));
-        let speaker = held.speaker.clone();
         drop(held);
         match microphone {
             // The one that was chosen is gone: whoever uses it is told, and closes it.
-            Some((Some(device), end)) if !now.0.contains(&device) => end.tell(),
+            Some((Some(device), end)) if !now.microphones.contains(&device) => end.tell(),
             // The system chose another one, and this goes with it.
-            Some((None, end)) if now.1[0] != before.1[0] && audio.record(None).is_err() => {
+            Some((None, end)) if now.input != before.input && audio.record(None).is_err() => {
                 end.tell();
             }
             _ => {}
-        }
-        let gone = speaker.is_some_and(|device| !now.0.contains(&device));
-        if gone {
-            audio.held.lock().unwrap().speaker = None;
-        }
-        if gone || (audio.held.lock().unwrap().speaker.is_none() && now.1[1] != before.1[1]) {
-            let _ = audio.play_on(None);
         }
         before = now;
         for told in listeners {

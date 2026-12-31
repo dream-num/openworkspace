@@ -27,6 +27,7 @@ pub struct Pretended {
     devices: StandIn,
     colour: [u8; 3],
     hertz: f32,
+    pauses: bool,
 }
 
 /// Somebody before a wall of this colour, who hums this note.
@@ -57,7 +58,15 @@ impl Pretended {
             devices: StandIn::default(),
             colour,
             hertz,
+            pauses: true,
         }
+    }
+
+    /// Let the test control the pauses instead of racing a timer on a busy machine.
+    #[cfg(test)]
+    pub fn continuous(mut self) -> Self {
+        self.pauses = false;
+        self
     }
 
     fn picture(
@@ -110,11 +119,13 @@ impl Engine for Pretended {
     fn microphone(&self, _: Microphone) -> Later<Arc<dyn Track>> {
         let (source, hertz) = (own::source(), self.hertz);
         let track = super::sound(&self.library.factory, source.clone());
+        let pauses = self.pauses;
         let stop = each(own::PIECE, move |step| {
             // Two seconds of a tone twice, as somebody who speaks and pauses, and then four for the others.
-            let loud = match step % 900 {
-                0..200 | 300..500 => 0.3,
-                _ => 0.,
+            let loud = if !pauses || matches!(step % 900, 0..200 | 300..500) {
+                0.3
+            } else {
+                0.
             };
             let frame = own::tone(hertz, loud, step * 480);
             let _ = super::wait(source.capture_frame(&frame));

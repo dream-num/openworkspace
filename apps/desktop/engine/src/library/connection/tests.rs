@@ -7,9 +7,10 @@
 //! copy of the test's program in a folder of its own.
 
 use super::{Line, RtcStats, State};
-use crate::library::{pretended::Pretended, wait};
+use crate::library::{own, pretended::Pretended, wait};
+use futures_util::{FutureExt, StreamExt};
 use ows_calls::{
-    engine::{Camera, Connection, Described, Engine, Frame, Microphone, Sending, Track},
+    engine::{Camera, Connection, Described, Engine, Frame, HEARD, Microphone, Sending, Track},
     rtp::Kind,
 };
 use std::{
@@ -165,15 +166,61 @@ fn shows(frame: &Frame, wall: [u8; 3]) -> bool {
     seen.into_iter().zip(wall).all(near)
 }
 
+/// Fraction of the energy at one frequency, independent of phase. The test tones have a whole number
+/// of periods in each ten millisecond frame. Silence, noise and another person's tone must not pass.
+fn tone_fraction(samples: &[i16], hz: f64) -> f64 {
+    let mut energy = 0.;
+    let (mut sine, mut cosine) = (0., 0.);
+    for (index, &sample) in samples.iter().enumerate() {
+        let sample = f64::from(sample);
+        let angle = std::f64::consts::TAU * hz * index as f64 / f64::from(HEARD);
+        energy += sample * sample;
+        sine += sample * angle.sin();
+        cosine += sample * angle.cos();
+    }
+    if energy < 1_000_000. * samples.len() as f64 {
+        return 0.;
+    }
+    2. * (sine * sine + cosine * cosine) / (samples.len() as f64 * energy)
+}
+
+/// Check the decoded incoming voice before the OS mixer. The local voice is 400 Hz and the other
+/// person's voice is 800 Hz, so hearing one's own voice or a notification alone cannot pass.
+fn check_voice(way: &Way, count: usize) {
+    let mut received = own::samples(&way.to.line.peer).unwrap();
+    let (mut clear, mut total) = (0, 0);
+    until("decoded sound", || {
+        while let Some(Some(frame)) = received.next().now_or_never() {
+            if tone_fraction(&frame.data, 800.) > 0.85 {
+                clear += 1;
+            }
+            total += 1;
+        }
+        total >= count
+    });
+    assert!(clear * 10 >= total * 9, "{clear} clear frames of {total}");
+}
+
 /// Both people send their picture and their sound to the other, in this format.
 fn two_people(format: &str) {
-    let people = WALLS.map(|wall| Pretended::new(wall, 440.));
+    let people = [
+        Pretended::new(WALLS[0], 400.).continuous(),
+        Pretended::new(WALLS[1], 800.).continuous(),
+    ];
     let ways = [
         Way::between(&people[0], &people[1], format),
         Way::between(&people[1], &people[0], format),
     ];
-    for (way, wall) in ways.iter().zip(WALLS) {
+    for way in &ways {
         way.connects();
+    }
+    let outgoing = ways[0].received(Kind::Audio);
+    let incoming = ways[1].received(Kind::Audio);
+    until("both people speak", || {
+        outgoing.level() > 0.1 && incoming.level() > 0.1
+    });
+    check_voice(&ways[1], 30);
+    for (way, wall) in ways.iter().zip(WALLS) {
         let (picture, sound) = (way.received(Kind::Video), way.received(Kind::Audio));
         let seen = Arc::new(Mutex::new((0, None::<Frame>)));
         let sees = seen.clone();
@@ -191,6 +238,24 @@ fn two_people(format: &str) {
         until("the sound is heard", || sound.level() > 0.1);
         assert_eq!(way.format(), Some(format!("video/{format}")));
     }
+    // Wait through a pause in the other person's tone so a level from before the mute cannot pass.
+    ways[0].own[0].enable(false);
+    ways[1].own[0].enable(false);
+    until("the other person pauses", || incoming.level() < 0.01);
+    ways[1].own[0].enable(true);
+    until("their next words arrive while muted", || {
+        incoming.level() > 0.1
+    });
+    // Play a competing sound on the receiving library while the microphone is muted.
+    let library = &people[0].library;
+    own::chime(library.factory.clone(), library.hold());
+    check_voice(&ways[1], 100);
+    assert!(outgoing.level() < 0.01);
+    ways[0].own[0].enable(true);
+    until("the other end hears the microphone again", || {
+        outgoing.level() > 0.1
+    });
+    check_voice(&ways[1], 20);
     for way in ways {
         way.ends();
     }
