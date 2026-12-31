@@ -1083,7 +1083,12 @@ export interface ChatRepository {
   setHuddle(workspace: string, conversation: string, call: string | null): Promise<void>;
   /** Spaces the organization's members may find and join (CHAT-006). */
   discoverable(workspace: string): Promise<StoredConversation[]>;
-  /** Every conversation that is not deleted, by id, for Admin. */
+  /** Active groups and spaces only, including when Admin opens a single roster. */
+  adminConversations(
+    workspace: string,
+    page: { conversation?: string; query?: string; after?: string; limit: number },
+  ): Promise<StoredConversation[]>;
+  /** Every conversation that is not deleted, by id, for data exports. */
   allConversations(workspace: string, limit: number, after?: string): Promise<StoredConversation[]>;
   /** The organizations that have conversations: whose provider events are read and whose retention is kept. */
   workspaces(): Promise<string[]>;

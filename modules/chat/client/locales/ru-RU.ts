@@ -55,7 +55,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Выберите, как выглядят сообщения и могут ли люди менять это сами.",
   "chat.admin.tabs.spaces": "Беседы",
   "chat.admin.tabs.spacesHelp":
-    "Откройте беседу, чтобы загрузить список участников и управлять ролями. Содержимое сообщений остаётся скрытым.",
+    "Разверните групповую беседу или пространство для управления участниками. Личные сообщения и содержимое сообщений здесь не отображаются.",
+  "chat.admin.search": "Поиск по названию или идентификатору",
   "chat.admin.tabs.connections": "Внешние подключения",
   "chat.admin.tabs.connectionsHelp":
     "Подключите платформы чата и укажите, из каких бесед на них можно пересылать сообщения.",
@@ -290,11 +291,9 @@ export default {
     "{name} ({email}) ещё не входит в эту рабочую область. Перед началом чата пригласите этого пользователя как гостя.",
   "chat.adminActivity": "Последняя активность",
   "chat.adminBackup": "Последняя резервная копия",
-  "chat.adminConversations": "Беседы",
+  "chat.adminConversations": "Групповые беседы и пространства",
   "chat.adminCounts":
     "{conversations, plural, one {# беседа} few {# беседы} other {# бесед}}, {messages, plural, one {# сообщение} few {# сообщения} other {# сообщений}}",
-  "chat.adminDirect": "Личное сообщение",
-  "chat.adminSelf": "Чат с собой",
   "chat.adminGroup": "Групповая беседа",
   "chat.adminHolds": "Сохранённые данные",
   "chat.adminKind": "Тип",
@@ -302,7 +301,7 @@ export default {
   "chat.adminMembers": "Участники",
   "chat.adminName": "Название",
   "chat.adminNoBackup": "Пока не зафиксировано",
-  "chat.adminNone": "Бесед пока нет",
+  "chat.adminNone": "Групповых бесед и пространств пока нет",
   "chat.adminNotAnswering": "Не отвечает",
   "chat.adminNotConfigured": "Не настроено",
   "chat.adminRunning": "Выполняется",

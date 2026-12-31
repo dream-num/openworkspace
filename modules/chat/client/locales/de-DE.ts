@@ -57,7 +57,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Legen Sie fest, wie Nachrichten aussehen und ob jede Person selbst wählen darf.",
   "chat.admin.tabs.spaces": "Unterhaltungen",
   "chat.admin.tabs.spacesHelp":
-    "Öffnen Sie eine Unterhaltung, um Mitglieder zu laden und Rollen zu verwalten. Nachrichteninhalte bleiben privat.",
+    "Klappen Sie eine Gruppenunterhaltung oder einen Bereich auf, um die Mitglieder zu verwalten. Direktnachrichten und Nachrichteninhalte werden hier nicht angezeigt.",
+  "chat.admin.search": "Nach Name oder ID suchen",
   "chat.admin.tabs.connections": "Externe Verbindungen",
   "chat.admin.tabs.connectionsHelp":
     "Verbinden Sie Chatplattformen und legen Sie fest, aus welchen Unterhaltungen Nachrichten dorthin weitergeleitet werden dürfen.",
@@ -294,11 +295,9 @@ export default {
     "{name} ({email}) ist noch kein Mitglied dieses Arbeitsbereichs. Laden Sie die Person zuerst als Gast ein, bevor Sie einen Chat starten.",
   "chat.adminActivity": "Letzte Aktivität",
   "chat.adminBackup": "Letzte Sicherung",
-  "chat.adminConversations": "Unterhaltungen",
+  "chat.adminConversations": "Gruppenunterhaltungen und Bereiche",
   "chat.adminCounts":
     "{conversations, plural, one {# Unterhaltung} other {# Unterhaltungen}}, {messages, plural, one {# Nachricht} other {# Nachrichten}}",
-  "chat.adminDirect": "Direktnachricht",
-  "chat.adminSelf": "Unterhaltung mit sich selbst",
   "chat.adminGroup": "Gruppenunterhaltung",
   "chat.adminHolds": "Gespeicherte Inhalte",
   "chat.adminKind": "Typ",
@@ -307,7 +306,7 @@ export default {
   "chat.adminMembers": "Mitglieder",
   "chat.adminName": "Name",
   "chat.adminNoBackup": "Noch nicht erfasst",
-  "chat.adminNone": "Noch keine Unterhaltungen",
+  "chat.adminNone": "Noch keine Gruppenunterhaltungen oder Bereiche",
   "chat.adminNotAnswering": "Keine Antwort",
   "chat.adminNotConfigured": "Nicht eingerichtet",
   "chat.adminRunning": "Wird ausgeführt",
