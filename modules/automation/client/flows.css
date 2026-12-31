@@ -4086,7 +4086,7 @@ label.fl-field,
   }
   .fl-collapsed .fl-links > a {
     justify-content: center;
-    margin-inline-start: 4px;
+    margin-inline: auto;
     width: 44px;
     padding: 0;
   }

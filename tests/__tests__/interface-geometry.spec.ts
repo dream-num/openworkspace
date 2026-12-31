@@ -87,6 +87,28 @@ for (const route of ["chat", "mail", "calendar", "doc"]) {
   });
 }
 
+for (const [route, panel, action, role, destination] of [
+  ["tasks", "Tasks", "Create", "button", "All tasks"],
+  ["contacts", "My contacts", "Create contact", "button", "My contacts"],
+  ["chat", "Chat", "New chat", "link", "Home"],
+] as const) {
+  test(`Google ${route} aligns the create icon with the navigation icons in both directions`, async ({ page }) => {
+    await page.goto(`/?pack=google#/${route}`);
+    const sidebar = page.getByRole(route === "tasks" ? "complementary" : "navigation", { name: panel, exact: true });
+    const create = sidebar.getByRole("button", { name: action, exact: true });
+    const item = sidebar.getByRole(role, { name: destination, exact: true });
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate((dir) => {
+        document.documentElement.dir = dir;
+      }, dir);
+      const icon = await box(create.locator("svg"));
+      const reference = await box(item.locator("svg"));
+      expect(icon.x + icon.width / 2).toBeCloseTo(reference.x + reference.width / 2, 0);
+      expect((await box(create)).height).toBe(56);
+    }
+  });
+}
+
 test("Studio separates the rail, work area and assistant as the panel resizes", async ({ page }) => {
   await offerCapabilities(page, "copilot.run.start");
   await page.setViewportSize({ width: 1440, height: 900 });

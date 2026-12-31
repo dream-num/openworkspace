@@ -321,7 +321,8 @@
   gap: 12px;
   height: var(--ow-control-height-56);
   margin: 4px 0 12px;
-  padding: 0 20px 0 16px;
+  padding-block: 0;
+  padding-inline: 11px 25px;
   border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent);
   border-radius: var(--ow-radius-16);
   background: var(--ow-color-surface);
