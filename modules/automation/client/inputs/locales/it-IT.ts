@@ -4780,6 +4780,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Da",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Scegli con o senza allegati.",
   "flows.actionInput.mail.message.search.label.hint": "Limita la ricerca per ID etichetta anziché per cartella.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Invia un array vuoto la prima volta, poi fino a 100 versioni dei messaggi in cache. Ometti il campo per ottenere il risultato completo.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versioni dei messaggi in cache",
   "flows.actionInput.mail.message.search.limit.hint": "50 risultati per impostazione predefinita.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
@@ -4867,6 +4870,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID della persona nell’organizzazione.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Invia un array vuoto la prima volta, poi fino a 100 versioni dei messaggi in cache. Ometti il campo per ottenere il risultato completo.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versioni dei messaggi in cache",
   "flows.actionInput.mail.thread.get.message.hint":
     "Inserisci l’ID del messaggio nella casella di posta riportato nei risultati di ricerca.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Tempo per annullare l’invio (secondi)",

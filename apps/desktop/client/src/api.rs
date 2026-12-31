@@ -221,6 +221,37 @@ impl Api {
         let kept = self.0.kept.as_ref()?;
         json(C::ID, Ok(kept.last(C::ID, &named(C::ID, name))?)).ok()
     }
+    /// Read a delta against the exact snapshot given to the view. Only the reconstructed
+    /// answer can go into the offline store. The transfer itself bypasses the response cache.
+    pub fn reconcile<C: Capability>(
+        &self,
+        name: &str,
+        input: C::Input,
+        previous: Option<C::Output>,
+        update: impl FnOnce(&Api, C::Input, Option<C::Output>) -> Answer<C::Output>,
+        retain: fn(&C::Output) -> bool,
+    ) -> Answer<C::Output>
+    where
+        C::Output: Serialize,
+    {
+        let body = body_of(C::ID, &input)?;
+        let answer = update(&self.fresh(), input, previous);
+        if let Some(kept) = self.kept()
+            && kept::may_be_kept(C::ID, &body)
+        {
+            let name = named(C::ID, name);
+            match &answer {
+                Ok(value) if retain(value) => {
+                    if let Ok(text) = serde_json::to_string(value) {
+                        kept.heard(C::ID, &name, &text);
+                    }
+                }
+                Err(error) if error.passes() => {}
+                _ => kept.store().drop_answer(kept.account(), &name),
+            }
+        }
+        answer
+    }
 
     /// The last answer of a plain route, without asking.
     pub fn last_of<T: DeserializeOwned>(&self, path: &str) -> Option<T> {

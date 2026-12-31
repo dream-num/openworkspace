@@ -1,11 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
 import { addDraftAttachments, addressList, draftHtml, draftsOf, draftText, reopenDraftBody } from "./drafts.ts";
 import type { Draft } from "./drafts.ts";
-import { mailboxAnswers } from "./scope.ts";
+import { placeOf, routeOf, selectMailbox } from "./place.ts";
+import { folderPages, mailboxAnswers, mergeChanges } from "./scope.ts";
 import { asksSomething, parseSearch, searchText } from "./search.ts";
 
 /* Web Mail's rules in the page (E2): what the search box means, answers kept to their mailbox, drafts per mailbox. */
+
+test("startup and navigation agree on the mailbox and distinguish folders from deep links (MAIL-023)", () => {
+  const mailbox = "ada+news@example.test";
+  const sent = { mailbox, view: "sent", query: "" } as const;
+  const route = routeOf(sent).slice(1);
+  const place = placeOf(route);
+  assert.deepEqual(place, sent);
+  assert.equal(selectMailbox(place, undefined, "ada").address, mailbox);
+  assert.equal(placeOf("/mail").view, "inbox");
+  assert.equal(placeOf(`${route}/thread%2F1`).message, "thread/1");
+  assert.equal(placeOf("/mail//search/is%3Aunread").view, "search");
+  assert.equal(placeOf("/mail//label/priority").label, "priority");
+});
 
 test("the search box reads Gmail's operators into the conditions the server answers (MAIL-027)", () => {
   const query = parseSearch(
@@ -78,6 +93,50 @@ test("an answer is kept only by the mailbox that asked, and only when it is the 
     }),
     /forbidden/,
   );
+});
+
+test("a folder reuses its empty page, then shows it during a single fresh read (MAIL-090)", async () => {
+  let now = 0;
+  const mailbox = "alice@openworkspace.test";
+  const empty = { mailbox, messages: [], total: 0, position: 0 };
+  let calls = 0;
+  const pages = folderPages(
+    mailbox,
+    async () => {
+      if (++calls === 1) return empty;
+      throw new Error("forbidden");
+    },
+    () => now,
+  );
+  assert.equal(await pages.read("inbox"), empty);
+  now = 14_999;
+  assert.equal(await pages.read("inbox"), empty);
+  assert.equal(calls, 1);
+  now++;
+  const refresh = pages.read("inbox");
+  assert.equal(pages.reading("inbox"), true);
+  assert.equal(pages.reading("sent"), false);
+  assert.equal(pages.read("inbox"), refresh);
+  assert.equal(calls, 2);
+  assert.equal(pages.shown("inbox"), empty);
+  await assert.rejects(refresh, /forbidden/);
+  assert.equal(pages.reading("inbox"), false);
+  assert.equal(pages.shown("inbox"), undefined);
+});
+
+test("an invalidated folder read cannot replace a newer answer (MAIL-023)", async () => {
+  const mailbox = "alice@openworkspace.test";
+  const fresh = { mailbox, messages: [], total: 0, position: 0 };
+  let calls = 0;
+  const pages = folderPages(mailbox, () =>
+    ++calls === 1 ? setImmediate({ ...fresh, total: 1 }) : Promise.resolve(fresh),
+  );
+  const pending = pages.read("sent");
+  pages.clear();
+  assert.equal(pages.reading("sent"), false);
+  assert.equal(await pages.read("sent"), fresh);
+  await pending;
+  assert.equal(pages.shown("sent"), fresh);
 });
 
 test("a draft keeps the mailbox it was started from, and each mailbox shows only its own (MAIL-023)", () => {
@@ -198,4 +257,34 @@ test("provider drafts keep editable Drive cards and preserve ordinary message te
 test("out-of-range dates in a search URL stay searchable text", () => {
   const text = "after:0001/01/01 before:9999/12/31 after:2026/02/29";
   assert.deepEqual(parseSearch(text, "Asia/Tokyo"), { folder: "all", text });
+});
+
+test("an updated page follows the server order, dropping moved mail and replacing changed rows (MAIL-023)", () => {
+  const held = { versions: ["a", "b", "c"], messages: ["A", "B", "C"] };
+  const next = { versions: ["new", "c", "b2"], messages: ["New", "B read"] };
+  assert.deepEqual(mergeChanges(held, next), ["New", "C", "B read"]);
+  assert.deepEqual(mergeChanges(held, { versions: [], messages: [] }), []);
+  assert.equal(mergeChanges(undefined, next), undefined);
+  assert.equal(mergeChanges(held, { versions: ["a"], messages: ["extra"] }), undefined);
+  assert.deepEqual(mergeChanges(held, { messages: ["full"] }), ["full"]);
+});
+
+test("rapid return to a loading folder receives the local preview on the latest visit", async () => {
+  const mailbox = "alice@openworkspace.test";
+  const local = { mailbox, messages: [], total: 0, position: 0 };
+  const visits: string[] = [];
+  const pages = folderPages(mailbox, async (_mailbox, _query, preview) => {
+    await setImmediate();
+    preview(local);
+    return setImmediate(local);
+  });
+  const read = pages.read("inbox", () => visits.push("previous"));
+  assert.equal(
+    pages.read("inbox", () => visits.push("current")),
+    read,
+  );
+  await setImmediate();
+  assert.deepEqual(visits, ["current"]);
+  assert.equal(pages.shown("inbox"), local);
+  await read;
 });

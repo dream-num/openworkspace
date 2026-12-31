@@ -16,7 +16,8 @@ A sketch of the shape, not a published interface. Names are settled when the ste
 
 ## How it works
 
-- The entry renders the shell and hands it the manifests. Nothing else.
+- The entry renders the shell and hands it the manifests.
+- The shell loads the installed apps' top-level message catalogs together. The production build groups them by language so those requests leave room for the active page. Other languages and app-specific features still load on demand.
 
 ## Interface
 

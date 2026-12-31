@@ -6,7 +6,7 @@ use crate::known::Listed;
 use crate::{
     Mail, View,
     act::{Act, acts},
-    pages::Key,
+    pages::{Key, PAGE},
     side::able,
     told,
 };
@@ -19,7 +19,7 @@ use ows_ui::{
     Named, Paints, Sides, When, Words,
     checkbox::Checkbox,
     cut::{self, Said},
-    parts::{avatar, chip, column, failed, icon_button, row, symbol, waiting_rows},
+    parts::{chip, column, failed, icon_button, row, symbol, waiting_rows},
     who::Knows,
 };
 use std::rc::Rc;
@@ -51,10 +51,55 @@ impl Rows {
         };
         (from, self.room - from - end)
     }
-    fn high(self, message: Option<&Listed>, unrolled: bool, cx: &App) -> f32 {
-        let line = if self.narrow { LINES } else { LINE };
-        let files = message.map(|message| files::high(message, unrolled, self.files().1, cx));
-        line + files.unwrap_or(0.)
+}
+
+/// The virtual list needs one size per row, but only rows with files can vary in height.
+#[derive(Default)]
+pub(crate) struct Heights {
+    sizes: Rc<Vec<Size<Pixels>>>,
+    line: Pixels,
+    extra: Vec<(usize, Pixels)>,
+    ends: Vec<Pixels>,
+}
+
+impl Heights {
+    pub(super) fn update(&mut self, count: usize, line: Pixels, extra: Vec<(usize, Pixels)>) {
+        if self.sizes.len() == count && self.line == line && self.extra == extra {
+            return;
+        }
+        let mut sizes = vec![size(px(0.), line); count];
+        self.ends.clear();
+        self.ends.resize(count.div_ceil(PAGE), px(0.));
+        for &(at, more) in &extra {
+            sizes[at].height += more;
+            self.ends[at / PAGE] += more;
+        }
+        let mut added = px(0.);
+        for (page, end) in self.ends.iter_mut().enumerate() {
+            added += *end;
+            *end = line * ((page + 1) * PAGE).min(count) as f32 + added;
+        }
+        self.line = line;
+        self.extra = extra;
+        self.sizes = Rc::new(sizes);
+    }
+
+    pub(super) fn start(&self, page: usize) -> Pixels {
+        page.checked_sub(1)
+            .and_then(|i| self.ends.get(i))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    pub(super) fn page(&self, down: Pixels, room: Pixels) -> usize {
+        let Some(&bottom) = self.ends.last() else {
+            return 0;
+        };
+        // The final page can be shorter than the viewport. Allow a pixel for rounding at page boundaries.
+        if down > px(0.) && down + room >= bottom - px(1.) {
+            return self.ends.len() - 1;
+        }
+        self.ends.partition_point(|end| *end <= down + px(1.))
     }
 }
 
@@ -74,27 +119,36 @@ fn grown(before: &[Size<Pixels>], now: &[Size<Pixels>], down: Pixels) -> Pixels 
 impl Mail {
     /// Finds how high each row is, which says as well which of them stand on the screen.
     pub(super) fn lay_out(&mut self, rows: Rows, cx: &App) {
-        let high = |at| {
-            let message = self.pages.get(at);
-            let unrolled = !self.unrolled.is_empty()
-                && self
-                    .pages
-                    .key(at)
-                    .is_some_and(|key| self.unrolled.contains(&key));
-            let high = rows.high(message.map(|(_, message)| message), unrolled, cx);
-            size(px(0.), px(high))
-        };
-        let heights: Vec<_> = (0..self.pages.len()).map(high).collect();
+        let line = px(if rows.narrow { LINES } else { LINE });
+        let width = rows.files().1;
+        let extra = self
+            .pages
+            .loaded()
+            .filter_map(|at| {
+                let (mailbox, message) = self.pages.get(at)?;
+                if message.attachments.is_none() && message.cards.is_none() {
+                    return None;
+                }
+                let unrolled = !self.unrolled.is_empty()
+                    && self
+                        .unrolled
+                        .contains(&(mailbox.to_owned(), message.id.clone()));
+                let high = files::high(message, unrolled, width, cx);
+                (high > 0.).then_some((at, px(high)))
+            })
+            .collect();
+        let before = self.heights.sizes.clone();
+        self.heights.update(self.pages.len(), line, extra);
+        let heights = &self.heights.sizes;
         // The rows on the screen stay where they are when those over them turn out to have files, and are higher then.
-        if heights.len() == self.heights.len() {
+        if !Rc::ptr_eq(&before, heights) && heights.len() == before.len() {
             let mut at = self.scroll.offset();
-            let grown = grown(&self.heights, &heights, -at.y);
+            let grown = grown(&before, heights, -at.y);
             if grown != px(0.) {
                 at.y -= grown;
                 self.scroll.set_offset(at);
             }
         }
-        self.heights = Rc::new(heights);
     }
 
     pub(super) fn draw_rows(&mut self, rows: Rows, cx: &mut Context<Self>) -> AnyElement {
@@ -133,7 +187,7 @@ impl Mail {
         let list = v_virtual_list(
             cx.entity(),
             "messages",
-            self.heights.clone(),
+            self.heights.sizes.clone(),
             move |this: &mut Self, range, _, cx| {
                 this.read_rows(range.clone(), cx);
                 range
@@ -156,7 +210,11 @@ impl Mail {
 
     fn draw_row(&self, at: usize, rows: Rows, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let height = self.heights.get(at).map_or(px(LINE), |size| size.height);
+        let height = self
+            .heights
+            .sizes
+            .get(at)
+            .map_or(px(LINE), |size| size.height);
         // The hairline between two rows is drawn in the row above it.
         let line = div()
             .id(at)
@@ -194,7 +252,10 @@ impl Mail {
         } else if message.unread {
             (paint.surface, paint.on_surface)
         } else {
-            (paint.surface_tonal, paint.on_surface)
+            (
+                paint.surface.blend(paint.on_surface.opacity(0.025)),
+                paint.on_surface,
+            )
         };
         let line = line
             .group("message")
@@ -288,20 +349,16 @@ impl Mail {
             .to_string()
     }
 
-    /// Who wrote it, with their face: both show their card under the pointer, and a press stays the row's. What was
-    /// written here says whom it went to, and has no face.
+    /// The sender's name shows their card on hover. A press still opens the message.
     fn draw_who(&self, message: &Listed, cx: &App) -> Div {
         let name = Said::new(&self.who(message, cx)).weight(weight(message));
         if matches!(self.view, View::Sent | View::Drafts) {
             return cut::line([name]);
         }
         let card = told::card(&message.from);
-        let face = avatar(card.name.clone(), None::<String>, 20.).on_card(1.);
         let shown = row()
             .relative()
             .min_w_0()
-            .gap(px(8.))
-            .child(face)
             .child(div().min_w_0().child(cut::cut_of([name])))
             .knows(card)
             .named(format!("sender {}", message.subject));
@@ -577,6 +634,24 @@ fn preview(message: &Listed) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn large_lists_reuse_their_sizes_and_account_for_files_across_page_breaks() {
+        let mut heights = Heights::default();
+        heights.update(100_000, px(LINE), vec![]);
+        let sizes = heights.sizes.clone();
+        heights.update(100_000, px(LINE), vec![]);
+        assert!(Rc::ptr_eq(&sizes, &heights.sizes));
+        assert_eq!(heights.start(1999), px(3_998_000.));
+        heights.update(100_000, px(LINE), vec![(49, px(40.)), (50, px(60.))]);
+        assert_eq!(heights.start(1), px(2040.));
+        assert_eq!(heights.start(2), px(4100.));
+        assert_eq!(heights.page(px(2038.), px(800.)), 0);
+        assert_eq!(heights.page(px(2040.), px(800.)), 1);
+        assert_eq!(heights.page(px(3_998_100.), px(800.)), 1999);
+        heights.update(100_000, px(LINES), vec![]);
+        assert_eq!(heights.start(1), px(2800.));
+    }
 
     #[test]
     fn rows_over_the_room_do_not_push_it_down() {

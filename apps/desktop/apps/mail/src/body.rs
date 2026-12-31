@@ -1,10 +1,11 @@
 //! What a message says, as paragraphs, lists, quotes, tables of data and pictures that the client draws itself. The
 //! server has cleaned the HTML before; here nothing of it is run, loaded or opened, it is only read. What ordinary
-//! text cannot carry, such as columns, colored grounds and sheets of styles that place things, is `TooComplex`.
+//! text cannot carry, the reader can sometimes show as panels without changing what the composer can edit.
 
 mod css;
 pub mod draw;
 pub mod find;
+mod layout;
 pub mod parts;
 mod plain;
 mod read;
@@ -13,6 +14,7 @@ pub use plain::plain;
 
 use css::{Rules, Sheet};
 use html5ever::{parse_document, tendril::TendrilSink};
+use layout::Panel;
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 
 /// The most one body may hold and still be drawn as text.
@@ -36,6 +38,7 @@ pub struct Style {
     pub bold: bool,
     pub italic: bool,
     pub underline: bool,
+    pub plain_link: bool,
     pub strike: bool,
     pub code: bool,
     pub color: Option<u32>,
@@ -55,6 +58,7 @@ pub struct Run {
 pub struct Text {
     pub runs: Vec<Run>,
     pub align: Align,
+    pub leading: Option<f32>,
     /// 1 to 6 for a heading.
     pub heading: Option<u8>,
     /// Whether it keeps a distance from what stands around it, as a paragraph does and a line does not.
@@ -110,6 +114,10 @@ pub enum Block {
     },
     Code(String),
     Table(Vec<Vec<Cell>>),
+    Panel {
+        panel: Panel,
+        blocks: Vec<Block>,
+    },
     Pictures(Vec<Picture>),
     Rule,
 }
@@ -134,6 +142,45 @@ pub enum TooComplex {
     Long,
 }
 
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Layout {
+    Ordinary,
+    Designed,
+    Flattened,
+}
+
+/// Parse the cleaned document once. Only the reader needs panels. Composing and quoting
+/// keep the stricter text model so they cannot silently rewrite a sender's layout.
+pub(crate) fn display(html: &str) -> (Body, Layout) {
+    use read::Mode;
+    let page = parse_document(RcDom::default(), Default::default()).one(html);
+    let mut sheet = Sheet::default();
+    if collect(&page.document, &mut sheet, 0).is_err() {
+        return (Body::default(), Layout::Flattened);
+    }
+    if html.len() <= LONGEST * 4 && sheet.check(&used(&page.document)).is_ok() {
+        for mode in [Mode::Detect, Mode::Panels] {
+            let (mut blocks, result) = read::read(&page.document, &sheet, mode);
+            match result {
+                Ok(()) => {
+                    trim(&mut blocks);
+                    let layout = if mode == Mode::Panels {
+                        Layout::Designed
+                    } else {
+                        Layout::Ordinary
+                    };
+                    return (Body { blocks }, layout);
+                }
+                Err(TooComplex::Layout | TooComplex::Ground) if mode == Mode::Detect => continue,
+                Err(_) => break,
+            }
+        }
+    }
+    let (mut blocks, _) = read::read(&page.document, &sheet, Mode::Readable);
+    trim(&mut blocks);
+    (Body { blocks }, Layout::Flattened)
+}
+
 /// Reads cleaned HTML as text that can be drawn, or says why it cannot.
 pub fn simple(html: &str) -> Result<Body, TooComplex> {
     let mut body = whole(html)?;
@@ -149,7 +196,7 @@ fn whole(html: &str) -> Result<Body, TooComplex> {
     let mut sheet = Sheet::default();
     collect(&page.document, &mut sheet, 0)?;
     sheet.check(&used(&page.document))?;
-    let (blocks, read) = read::read(&page.document, sheet, false);
+    let (blocks, read) = read::read(&page.document, &sheet, read::Mode::Simple);
     read?;
     Ok(Body { blocks })
 }
@@ -161,7 +208,7 @@ pub fn readable(html: &str) -> Body {
     let mut blocks = vec![];
     // Where even that goes too deep or on too long, what was read until then is shown.
     if collect(&page.document, &mut sheet, 0).is_ok() {
-        blocks = read::read(&page.document, sheet, true).0;
+        blocks = read::read(&page.document, &sheet, read::Mode::Readable).0;
     }
     trim(&mut blocks);
     Body { blocks }
@@ -204,7 +251,9 @@ impl Body {
                             }
                         }
                     }
-                    Block::Quote { blocks, .. } => within(blocks, out),
+                    Block::Panel { blocks, .. } | Block::Quote { blocks, .. } => {
+                        within(blocks, out)
+                    }
                     Block::List { items, .. } => {
                         items.iter().for_each(|item| within(item, out));
                     }
@@ -307,7 +356,7 @@ pub fn with_pictures(html: &str, pictures: &draw::Pictures) -> String {
         let carried = value_of(rest, "data-cid=\"")
             .and_then(|cid| Some((cid, pictures.carried.get(&unescaped(cid))?)));
         let remote = value_of(rest, "data-remote=\"")
-            .and_then(|at| Some((at, pictures.remote.get(&at.parse::<i64>().ok()?)?)));
+            .and_then(|at| Some((at, &pictures.remote.get(&at.parse::<i64>().ok()?)?.address)));
         let named = if carried.is_some() {
             "data-cid"
         } else {

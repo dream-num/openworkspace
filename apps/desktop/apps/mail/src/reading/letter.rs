@@ -2,7 +2,7 @@
 //! it. Pictures from elsewhere stay there until the reader asks, for asking tells the sender that the mail was read.
 
 use crate::body::{
-    self, Body, TooComplex,
+    self, Body, Layout,
     draw::{self, Pictures, Shown},
     find::{self, Mark},
 };
@@ -20,7 +20,11 @@ use ows_ui::{
     parts::{Worded, banner, column, quiet, small_button, toast_problem},
 };
 use ows_web::WebText;
-use std::{collections::HashMap, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, VecDeque},
+    rc::Rc,
+};
 
 /// Which message a letter is of, or which one attached to it.
 #[derive(Clone, Default, PartialEq)]
@@ -46,14 +50,77 @@ enum Remote {
     },
 }
 
+/// Pictures fetched at the reader's request stay in this Mail window only. A different
+/// connection replaces the whole set, even when the address is the same.
+#[derive(Clone, Default)]
+pub(crate) struct Recent {
+    pub scope: String,
+    entries: Rc<RefCell<VecDeque<LoadedPictures>>>,
+}
+
+struct LoadedPictures {
+    source: Source,
+    html: String,
+    images: HashMap<i64, draw::RemotePicture>,
+    missing: usize,
+    bytes: usize,
+}
+
+impl Recent {
+    pub fn for_scope(&mut self, scope: String) -> Self {
+        if self.scope != scope {
+            *self = Self {
+                scope,
+                ..Default::default()
+            };
+        }
+        self.clone()
+    }
+
+    fn restore(&self, letter: &mut Letter) {
+        let mut entries = self.entries.borrow_mut();
+        if let Some(index) = entries.iter().position(|entry| {
+            entry.source == letter.source && Some(entry.html.as_str()) == letter.html.as_deref()
+        }) && let Some(entry) = entries.remove(index)
+        {
+            letter.pictures.remote = entry.images.clone();
+            letter.remote = Remote::Here {
+                missing: entry.missing,
+            };
+            entries.push_back(entry);
+        }
+    }
+
+    fn remember(&self, letter: &Letter, missing: usize) {
+        const LIMIT: usize = 16 * 1024 * 1024;
+        let Some(html) = &letter.html else { return };
+        let images = &letter.pictures.remote;
+        let bytes = html.len() + images.values().map(|one| one.address.len()).sum::<usize>();
+        if images.is_empty() || bytes > LIMIT {
+            return;
+        }
+        let mut entries = self.entries.borrow_mut();
+        entries.retain(|entry| entry.source != letter.source);
+        entries.push_back(LoadedPictures {
+            source: letter.source.clone(),
+            html: html.clone(),
+            images: images.clone(),
+            missing,
+            bytes,
+        });
+        while entries.len() > 6 || entries.iter().map(|entry| entry.bytes).sum::<usize>() > LIMIT {
+            entries.pop_front();
+        }
+    }
+}
+
 pub struct Letter {
+    recent: Option<Recent>,
     source: Source,
     html: Option<String>,
     text: String,
-    /// The body as it was laid out, or why that takes more than text.
-    laid: Option<Result<Rc<Body>, TooComplex>>,
-    /// What is shown where the layout cannot be, and of a message that is plain text.
-    plain: Rc<Body>,
+    body: Body,
+    layout: Layout,
     /// What of a message can be added to a project. An attached one has none.
     pub paragraphs: Rc<[Paragraph]>,
     pictures: Pictures,
@@ -67,7 +134,12 @@ impl EventEmitter<Over> for Letter {}
 impl EventEmitter<Stands> for Letter {}
 
 impl Letter {
-    pub fn of(mailbox: &str, message: &Message, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn of(
+        mailbox: &str,
+        message: &Message,
+        recent: Option<Recent>,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let source = Source {
             mailbox: mailbox.into(),
             message: message.id.clone(),
@@ -75,6 +147,12 @@ impl Letter {
         };
         let remote = message.remote.unwrap_or(0);
         let mut this = Self::new(source, message.html.clone(), message.text.clone(), remote);
+        if remote > 0
+            && let Some(recent) = recent
+        {
+            recent.restore(&mut this);
+            this.recent = Some(recent);
+        }
         this.paragraphs = paragraphs(&message.text, message.html.as_deref()).into();
         // The files of the workspace stand under the letter as cards: their links at its end say nothing more.
         let links: Vec<&str> = message
@@ -83,11 +161,8 @@ impl Letter {
             .flatten()
             .map(|card| card.link.as_str())
             .collect();
-        if let Some(Ok(body)) = &this.laid
-            && !links.is_empty()
-        {
-            let body = Body::clone(body).without_links(&links);
-            this.laid = Some(Ok(Rc::new(body)));
+        if this.layout != Layout::Flattened && message.html.is_some() && !links.is_empty() {
+            this.body = this.body.without_links(&links);
         }
         this.get_pictures(&message.attachments, cx);
         this
@@ -95,19 +170,24 @@ impl Letter {
 
     pub fn new(source: Source, html: Option<String>, text: String, remote: i64) -> Self {
         let written = html.as_deref().filter(|html| !html.trim().is_empty());
-        let laid = written.map(|html| body::simple(html).map(Rc::new));
-        let plain = match (&laid, written) {
-            (Some(Err(_)), Some(html)) => body::readable(html),
-            _ => body::plain(&text),
+        let (body, layout) = match written {
+            Some(html) => body::display(html),
+            None => (body::plain(&text), Layout::Ordinary),
+        };
+        let body = if layout == Layout::Flattened && body.blocks.is_empty() {
+            body::plain(&text)
+        } else {
+            body
         };
         Self {
             source,
-            laid,
-            plain: Rc::new(plain),
+            layout,
+            body,
             paragraphs: Rc::default(),
             html,
             text,
             pictures: Pictures::default(),
+            recent: None,
             remote: if remote > 0 {
                 Remote::Held(remote)
             } else {
@@ -126,35 +206,28 @@ impl Letter {
     /// Marks words that have the same ones `before` times ahead of them, and opens what they are folded under. False
     /// where the letter does not show them.
     pub fn mark(&mut self, words: &str, before: usize) -> bool {
-        let marks = find::find(self.body(), words, before);
+        let marks = find::find(&self.body, words, before);
         let Some(first) = marks.first().map(|mark| mark.block) else {
             return false;
         };
         // Read again, the letter stays as folded as the reader left it.
         if marks != self.marks {
-            let quoted = self.body().quoted_from();
+            let quoted = self.body.quoted_from();
             self.quoted |= quoted.is_some_and(|from| first >= from);
             self.whole |= first >= draw::FIRST;
             self.marks = marks;
         }
         true
     }
-    fn body(&self) -> &Rc<Body> {
-        match &self.laid {
-            Some(Ok(body)) => body,
-            _ => &self.plain,
-        }
-    }
     /// Whether a file of the message is one of the pictures in it.
     pub fn draws(&self, file: &Attachment) -> bool {
         let cid = file.cid.as_deref().filter(|_| file.inline == Some(true));
-        cid.is_some_and(|cid| self.body().carried().contains(&cid))
+        cid.is_some_and(|cid| self.body.carried().contains(&cid))
     }
 
     /// The pictures that came with the message itself.
     fn get_pictures(&mut self, files: &[Attachment], cx: &mut Context<Self>) {
-        let body = self.body().clone();
-        let carried = body.carried();
+        let carried = self.body.carried();
         for file in files {
             let Some(cid) = file
                 .cid
@@ -200,12 +273,15 @@ impl Letter {
                             given.and_then(|(kind, content)| draw::address(&kind, &content));
                         match address {
                             Some(address) => {
-                                _ = this.pictures.remote.insert(image.index, address);
+                                _ = this.pictures.remote.insert(image.index, address.into());
                             }
                             None => missing += 1,
                         }
                     }
                     this.remote = Remote::Here { missing };
+                    if let Some(recent) = &this.recent {
+                        recent.remember(this, missing);
+                    }
                 }
                 Err(error) => {
                     this.remote = held;
@@ -244,21 +320,36 @@ impl Letter {
         )
     }
 
-    /// A letter whose layout is more than text: its words, links and pictures one under the other, and the way to it as
-    /// its sender laid it out.
-    fn draw_complex(&self, shown: &Shown, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    fn layout_control(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let remote = self.draw_remote(cx);
+        if self.layout == Layout::Ordinary {
+            return remote;
+        }
         let open = small_button("show-layout")
             .worded(cx.text("mail.body.showLayout"))
             .on_click(cx.listener(|this, _, window, cx| this.show_layout(window, cx)))
             .named("show-layout");
-        column()
-            .gap(px(12.))
-            .child(
-                banner("web", cx.text("mail.body.complex"), cx)
-                    .rounded(px(8.))
-                    .child(open),
-            )
-            .child(draw::body(&self.plain, shown, window, cx))
+        if self.layout == Layout::Flattened {
+            let line = banner("web", cx.text("mail.body.complex"), cx)
+                .rounded(px(8.))
+                .flex_wrap()
+                .child(open);
+            return Some(column().gap(px(12.)).children(remote).child(line));
+        }
+        let line = match remote {
+            Some(banner) if matches!(self.remote, Remote::Held(_) | Remote::Asked) => {
+                banner.flex_wrap().child(div().flex_1()).child(open)
+            }
+            other => div()
+                .along()
+                .items_center()
+                .flex_wrap()
+                .gap(px(8.))
+                .children(other)
+                .child(div().flex_1())
+                .child(open),
+        };
+        Some(line.named("native-layout"))
     }
 
     /// Shows the letter as its sender laid it out, over the window: a web view in the midst of the conversation would
@@ -346,16 +437,13 @@ impl Render for Letter {
                 let _ = stands.update(cx, |_, cx| cx.emit(Stands(bounds)));
             }),
         };
-        let body = match &self.laid {
-            Some(Err(_)) => self.draw_complex(&shown, window, cx),
-            _ => draw::body(self.body(), &shown, window, cx),
-        };
+        let body = draw::body(&self.body, &shown, window, cx);
         column()
             .w_full()
             .min_w_0()
             .gap(px(12.))
             .text_color(cx.paint().on_surface)
-            .children(self.draw_remote(cx))
+            .children(self.layout_control(cx))
             .child(div().w_full().min_w_0().child(body))
     }
 }
@@ -393,7 +481,7 @@ mod tests {
         let html = "<p>Hello <img data-remote=\"0\"> <img data-cid=\"logo\"></p>";
         let letter = Letter::new(source, Some(html.into()), String::new(), 1);
         assert!(letter.remote == Remote::Held(1));
-        assert_eq!(letter.body().carried(), ["logo"]);
+        assert_eq!(letter.body.carried(), ["logo"]);
         let mut logo = Attachment {
             cid: Some("logo".into()),
             inline: Some(true),

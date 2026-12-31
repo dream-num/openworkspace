@@ -736,7 +736,9 @@ function WorkspacePage({ route: requested }: { route: string }) {
         <a href="#/files">{t("workspace.backToFiles")}</a>
       </main>
     ) : undefined;
-  if (!files || (landing && !error))
+  // A direct app link can be ready before Drive. File links and landing decisions still need the catalog.
+  const independent = who?.principal?.workspace && !landing && app?.id === first && app.independentOfFiles;
+  if ((!files && !independent) || (landing && !error))
     return error ? (
       <main className="message" role="alert">
         {t(error)}

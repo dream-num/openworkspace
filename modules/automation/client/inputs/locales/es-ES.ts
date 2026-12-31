@@ -4739,6 +4739,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "De",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Elige con o sin adjuntos.",
   "flows.actionInput.mail.message.search.label.hint": "Limita la búsqueda por ID de etiqueta en vez de por carpeta.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Envía un array vacío la primera vez y después hasta 100 versiones de mensajes en caché. Omite el campo para obtener el resultado completo.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versiones de mensajes en caché",
   "flows.actionInput.mail.message.search.limit.hint": "50 resultados por defecto.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Introduce tu dirección de correo o la de un buzón compartido que tengas permiso para usar.",
@@ -4825,6 +4828,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID de la persona en la organización.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Introduce tu dirección de correo o la de un buzón compartido que tengas permiso para usar.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Envía un array vacío la primera vez y después hasta 100 versiones de mensajes en caché. Omite el campo para obtener el resultado completo.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versiones de mensajes en caché",
   "flows.actionInput.mail.thread.get.message.hint":
     "Introduce el ID del mensaje en el buzón que aparece en los resultados de búsqueda.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Plazo para deshacer el envío (segundos)",

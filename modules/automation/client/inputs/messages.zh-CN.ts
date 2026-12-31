@@ -3910,6 +3910,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "发件人",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "选择有附件或无附件。",
   "flows.actionInput.mail.message.search.label.hint": "用标签标识代替文件夹限定搜索范围。",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "首次传入空数组，之后传入本页已缓存的邮件版本号，最多 100 个。留空可获取完整结果。",
+  "flows.actionInput.mail.message.search.knownVersions.label": "已缓存的邮件版本",
   "flows.actionInput.mail.message.search.limit.hint": "默认返回 50 条。",
   "flows.actionInput.mail.message.search.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.message.search.position.hint": "翻页时要跳过的条数。",
@@ -3976,6 +3979,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.shared.member.set.user.hint": "组织内的人员标识。",
   "flows.actionInput.mail.thread.get.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "首次传入空数组，之后传入此会话已缓存的邮件版本号，最多 100 个。留空可获取完整结果。",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "已缓存的邮件版本",
   "flows.actionInput.mail.thread.get.message.hint": "填写搜索结果中的邮箱内消息标识。",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "撤回时限",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 秒",

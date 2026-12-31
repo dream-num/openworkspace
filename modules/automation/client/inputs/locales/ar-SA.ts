@@ -4321,6 +4321,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "من",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "اختر مع مرفقات أو بدونها.",
   "flows.actionInput.mail.message.search.label.hint": "قيّد البحث بمعرّف التصنيف بدلًا من المجلد.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "أرسل مصفوفة فارغة في المرة الأولى، ثم أرسل ما يصل إلى 100 إصدار مخزّن مؤقتًا. للحصول على النتيجة كاملة، احذف هذا الحقل.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "إصدارات الرسائل المخزّنة مؤقتًا",
   "flows.actionInput.mail.message.search.limit.hint": "50 نتيجة افتراضيًا.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
@@ -4403,6 +4406,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "معرّف الشخص داخل المؤسسة.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "أرسل مصفوفة فارغة في المرة الأولى، ثم أرسل ما يصل إلى 100 إصدار مخزّن مؤقتًا. للحصول على النتيجة كاملة، احذف هذا الحقل.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "إصدارات الرسائل المخزّنة مؤقتًا",
   "flows.actionInput.mail.thread.get.message.hint": "أدخل معرّف الرسالة في صندوق البريد من نتائج البحث.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "مهلة التراجع عن الإرسال (بالثواني)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "١٠ ثوانٍ",

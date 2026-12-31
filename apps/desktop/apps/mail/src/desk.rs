@@ -183,6 +183,7 @@ fn thread_of(mailbox: &str, message: &str) -> ThreadGetInput {
     ThreadGetInput {
         mailbox: mailbox.to_owned(),
         message: message.to_owned(),
+        ..Default::default()
     }
 }
 

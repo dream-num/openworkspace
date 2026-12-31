@@ -3879,6 +3879,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "寄件者",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "選取有附件或無附件。",
   "flows.actionInput.mail.message.search.label.hint": "以標籤 ID 代替資料夾來限定搜尋範圍。",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "首次傳入空陣列，之後傳入最多 100 個已快取的郵件版本號。如需完整結果，請省略此欄位。",
+  "flows.actionInput.mail.message.search.knownVersions.label": "已快取的訊息版本",
   "flows.actionInput.mail.message.search.limit.hint": "預設傳回 50 筆。",
   "flows.actionInput.mail.message.search.mailbox.hint": "輸入自己的信箱地址，或你有權使用的共用信箱地址。",
   "flows.actionInput.mail.message.search.position.hint": "翻到下一頁時要略過的筆數。",
@@ -3947,6 +3950,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.mailbox.hint": "輸入自己的信箱地址，或你有權使用的共用信箱地址。",
   "flows.actionInput.mail.shared.member.set.user.hint": "機構內的人員 ID。",
   "flows.actionInput.mail.thread.get.mailbox.hint": "輸入自己的信箱地址，或你有權使用的共用信箱地址。",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "首次傳入空陣列，之後傳入最多 100 個已快取的郵件版本號。如需完整結果，請省略此欄位。",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "已快取的訊息版本",
   "flows.actionInput.mail.thread.get.message.hint": "輸入搜尋結果中該信箱的郵件 ID。",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "取消傳送時限（秒）",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 秒",

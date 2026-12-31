@@ -4525,6 +4525,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Từ",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Chọn có hoặc không có tệp đính kèm.",
   "flows.actionInput.mail.message.search.label.hint": "Giới hạn tìm kiếm theo mã nhãn thay cho thư mục.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Lần đầu, hãy gửi một mảng trống. Sau đó, gửi tối đa 100 phiên bản thư trong bộ nhớ đệm. Bỏ qua trường này để nhận toàn bộ kết quả.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Phiên bản tin nhắn trong bộ nhớ đệm",
   "flows.actionInput.mail.message.search.limit.hint": "Mặc định trả về 50 kết quả.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
@@ -4610,6 +4613,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "Mã người trong tổ chức.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Lần đầu, hãy gửi một mảng trống. Sau đó, gửi tối đa 100 phiên bản thư trong bộ nhớ đệm. Bỏ qua trường này để nhận toàn bộ kết quả.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Phiên bản tin nhắn trong bộ nhớ đệm",
   "flows.actionInput.mail.thread.get.message.hint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Thời hạn huỷ gửi (giây)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 giây",

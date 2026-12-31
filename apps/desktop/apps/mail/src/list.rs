@@ -11,8 +11,8 @@ use crate::{
     pages::{Key, PAGE},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, IntoElement, Pixels, SharedString, Size, Window,
-    div, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, IntoElement, SharedString, Window, div, prelude::*,
+    px,
 };
 use gpui_component::WindowExt;
 use gpui_component::{Disableable, Selectable, button::ButtonVariants};
@@ -26,6 +26,7 @@ use ows_ui::{
     },
     pieces,
 };
+pub(crate) use rows::Heights;
 use rows::Rows;
 
 /// The assistant's panel beside the mail.
@@ -258,12 +259,11 @@ impl Mail {
     /// The list has no pages to turn: it is read on as it is scrolled. The bar says which fifty are on the screen.
     fn page(&self) -> usize {
         let (down, room) = (-self.scroll.offset().y, self.scroll.bounds().size.height);
-        page(&self.heights, down, room)
+        self.heights.page(down, room)
     }
     fn turn_to(&mut self, page: usize, cx: &mut Context<Self>) {
-        let at = (page * PAGE).min(self.pages.len().saturating_sub(1));
         // Set here and not by `scroll_to_item`, which moves the list only after the bar was drawn with the old place.
-        let down: Pixels = self.heights[..at].iter().map(|row| row.height).sum();
+        let down = self.heights.start(page);
         self.scroll.set_offset(gpui::point(px(0.), -down));
         cx.notify();
     }
@@ -505,27 +505,6 @@ impl Mail {
     }
 }
 
-/// Which fifty of the list are on the screen: those of its first row, and the last ones at the end of the list, where
-/// their first may never come to the top.
-fn page(heights: &[Size<Pixels>], down: Pixels, room: Pixels) -> usize {
-    let mut under = px(0.);
-    let mut first = None;
-    for (at, row) in heights.iter().enumerate() {
-        under += row.height;
-        // A row that ends where the room begins is not seen; sums of heights are off by less than a pixel.
-        if first.is_none() && under > down + px(1.) {
-            first = Some(at);
-        }
-    }
-    let ends = down > px(0.) && down + room >= under - px(1.);
-    let at = if ends {
-        heights.len().saturating_sub(1)
-    } else {
-        first.unwrap_or(0)
-    };
-    at / PAGE
-}
-
 pub(crate) fn subject(subject: &str, cx: &App) -> SharedString {
     if subject.trim().is_empty() {
         cx.text("mail.web.noSubject")
@@ -567,8 +546,12 @@ mod tests {
 
     #[test]
     fn the_bar_says_which_fifty_are_seen() {
-        let rows = vec![gpui::size(px(0.), px(40.)); 120];
-        let page = |down: f32| page(&rows, px(down), px(800.));
+        let mut rows = Heights::default();
+        assert_eq!(rows.page(px(0.), px(800.)), 0);
+        rows.update(10, px(40.), vec![]);
+        assert_eq!(rows.page(px(0.), px(800.)), 0);
+        rows.update(120, px(40.), vec![]);
+        let page = |down: f32| rows.page(px(down), px(800.));
         assert_eq!(page(0.), 0);
         assert_eq!(page(1990.), 0);
         // The bar turns to the fifty-first row by the sum of those before it, which is not exact.
@@ -576,7 +559,5 @@ mod tests {
         assert_eq!(page(2000.), 1);
         // The hundredth row comes no higher than here.
         assert_eq!(page(4000.), 2);
-        assert_eq!(super::page(&[], px(0.), px(800.)), 0);
-        assert_eq!(super::page(&rows[..10], px(0.), px(800.)), 0);
     }
 }

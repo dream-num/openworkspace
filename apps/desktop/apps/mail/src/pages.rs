@@ -2,10 +2,16 @@
 
 use crate::known::Listed;
 use ows_api::mail::MessageSearchOutput;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    time::{Duration, Instant},
+};
 
 /// How many messages one call answers.
 pub const PAGE: usize = 50;
+
+/// Match the mailbox watch's fallback interval. Returning to a folder does not renew it.
+const FRESH: Duration = Duration::from_secs(15);
 
 /// A message, by its mailbox and its id there.
 pub type Key = (String, String);
@@ -44,6 +50,56 @@ pub struct Pages {
     pub parts: Vec<Part>,
     /// For several mailboxes: the messages that are here in the order of their time, by part and place.
     merged: Vec<(usize, usize)>,
+    /// Follows the first page even when its folder is put aside while the read is in flight.
+    pub turn: usize,
+    received: Option<Instant>,
+}
+
+/// Only the six standard folders of the open personal mailbox. The active list owns its pages.
+#[derive(Default)]
+pub struct FirstPages(BTreeMap<&'static str, Pages>);
+
+impl FirstPages {
+    pub fn keep(&mut self, folder: &'static str, mut pages: Pages) {
+        let [part] = pages.parts.as_mut_slice() else {
+            return;
+        };
+        part.pages.retain(|page, _| *page == 0);
+        part.fresh.retain(|page| *page == 0);
+        if part.fresh.contains(&0) && !pages.has_cards() {
+            self.0.insert(folder, pages);
+        }
+    }
+
+    pub fn open(&mut self, folder: &'static str, now: Instant) -> Option<Pages> {
+        let mut pages = self.0.remove(folder)?;
+        if pages
+            .received
+            .is_some_and(|at| now.duration_since(at) >= FRESH)
+        {
+            pages.age();
+        }
+        Some(pages)
+    }
+
+    /// A late answer belongs only to the request that left it here. A refresh drops that request.
+    pub fn finish(
+        &mut self,
+        folder: &'static str,
+        turn: usize,
+        answer: Option<MessageSearchOutput>,
+    ) {
+        let Some(pages) = self.0.get_mut(folder).filter(|pages| pages.turn == turn) else {
+            return;
+        };
+        if let Some(answer) = answer {
+            pages.take(0, 0, answer);
+            if !pages.has_cards() {
+                return;
+            }
+        }
+        self.0.remove(folder);
+    }
 }
 
 impl Pages {
@@ -54,8 +110,17 @@ impl Pages {
         });
         Self {
             parts: parts.collect(),
-            merged: vec![],
+            ..Default::default()
         }
+    }
+    // File names and access on Drive need a new check when the folder opens again.
+    fn has_cards(&self) -> bool {
+        self.here().any(|(_, message)| {
+            message
+                .cards
+                .as_ref()
+                .is_some_and(|cards| !cards.is_empty())
+        })
     }
     fn is_merged(&self) -> bool {
         self.parts.len() > 1
@@ -75,6 +140,11 @@ impl Pages {
     pub fn is_known(&self) -> bool {
         self.parts.iter().all(|part| part.known)
     }
+    pub fn has_page(&self, part: usize, page: usize) -> bool {
+        self.parts
+            .get(part)
+            .is_some_and(|part| part.pages.contains_key(&page))
+    }
 
     pub fn get(&self, at: usize) -> Option<(&str, &Listed)> {
         let (part, at) = if self.is_merged() {
@@ -89,8 +159,19 @@ impl Pages {
         let (mailbox, message) = self.get(at)?;
         Some((mailbox.to_owned(), message.id.clone()))
     }
+    /// A single mailbox reserves space for unread pages. A merged list contains only rows already here.
+    pub fn loaded(&self) -> impl Iterator<Item = usize> {
+        let single = self.parts.first().filter(|_| !self.is_merged());
+        let positions = single.into_iter().flat_map(|part| {
+            part.pages.iter().flat_map(|(page, messages)| {
+                let start = page * PAGE;
+                start..(start + messages.len()).min(part.total)
+            })
+        });
+        (0..self.merged.len()).chain(positions)
+    }
     pub fn place(&self, key: &Key) -> Option<usize> {
-        (0..self.len()).find(|at| {
+        self.loaded().find(|at| {
             self.get(*at)
                 .is_some_and(|(mailbox, message)| mailbox == key.0 && message.id == key.1)
         })
@@ -175,6 +256,7 @@ impl Pages {
     }
     /// What is here may be out of date: it stays until it is read again.
     pub fn age(&mut self) {
+        self.received = None;
         for part in &mut self.parts {
             part.fresh.clear();
         }
@@ -190,6 +272,9 @@ impl Pages {
         let Some(part) = self.parts.get_mut(part) else {
             return;
         };
+        if page == 0 {
+            self.received = Some(Instant::now());
+        }
         part.known = true;
         part.total = usize::try_from(answer.total).unwrap_or(0);
         part.pages.insert(page, answer.messages);
@@ -244,6 +329,60 @@ mod tests {
     }
 
     #[test]
+    fn returning_keeps_only_the_first_page_and_rechecks_it_when_old() {
+        let mut folders = FirstPages::default();
+        let mut inbox = Pages::of(["a".into()]);
+        assert_eq!(inbox.wanted(0..0), [(0, 0)]);
+        inbox.take(0, 0, answer(0..50, 80));
+        inbox.take(0, 1, answer(50..80, 80));
+        let now = inbox.received.unwrap();
+        folders.keep("inbox", inbox);
+        let mut inbox = folders.open("inbox", now).unwrap();
+        assert_eq!(inbox.total(), 80);
+        assert_eq!(inbox.here().count(), PAGE);
+        assert_eq!(inbox.wanted(0..60), [(0, 1)]);
+        folders.keep("inbox", inbox);
+        let mut inbox = folders.open("inbox", now + FRESH).unwrap();
+        assert_eq!(inbox.wanted(0..20), [(0, 0)]);
+        assert_eq!(inbox.key(0).unwrap().1, "0");
+    }
+
+    #[test]
+    fn a_pending_page_follows_its_folder_and_a_refusal_is_not_kept() {
+        let mut folders = FirstPages::default();
+        let mut sent = Pages::of(["a".into()]);
+        sent.turn = 2;
+        assert_eq!(sent.wanted(0..0), [(0, 0)]);
+        folders.keep("sent", sent);
+        folders.finish("sent", 1, Some(answer(1..2, 1)));
+        let mut sent = folders.open("sent", Instant::now()).unwrap();
+        assert!(!sent.is_known());
+        assert!(sent.wanted(0..0).is_empty());
+        folders.keep("sent", sent);
+        folders.finish("sent", 2, None);
+        assert!(folders.open("sent", Instant::now()).is_none());
+    }
+
+    #[test]
+    fn a_late_page_is_ready_on_return_unless_it_needs_a_drive_access_check() {
+        let mut folders = FirstPages::default();
+        for folder in ["sent", "inbox"] {
+            let mut pages = Pages::of(["a".into()]);
+            pages.wanted(0..0);
+            folders.keep(folder, pages);
+            let mut page = answer(1..2, 1);
+            if folder == "inbox" {
+                page.messages[0].cards = Some(vec![Default::default()]);
+            }
+            folders.finish(folder, 0, Some(page));
+        }
+        let mut sent = folders.open("sent", Instant::now()).unwrap();
+        assert!(sent.wanted(0..1).is_empty());
+        assert_eq!(sent.key(0).unwrap().1, "1");
+        assert!(folders.open("inbox", Instant::now()).is_none());
+    }
+
+    #[test]
     fn rows_are_asked_for_when_they_are_seen() {
         let mut pages = Pages::of(["a".to_owned()]);
         assert_eq!(pages.wanted(0..0), [(0, 0)]);
@@ -256,6 +395,17 @@ mod tests {
         pages.age();
         assert_eq!(pages.wanted(0..20), [(0, 0)]);
         assert!(pages.get(3).is_some());
+    }
+
+    #[test]
+    fn a_large_folder_only_visits_loaded_positions_even_after_a_jump() {
+        let mut pages = Pages::of(["a".into()]);
+        pages.take(0, 0, answer(0..50, 100_000));
+        assert_eq!(pages.wanted(99_980..100_000), [(0, 1999)]);
+        pages.take(0, 1999, answer(99_950..100_000, 100_000));
+        assert!(pages.loaded().eq((0..50).chain(99_950..100_000)));
+        assert_eq!(pages.place(&("a".into(), "99999".into())), Some(99_999));
+        assert_eq!(pages.place(&("a".into(), "50000".into())), None);
     }
 
     #[test]
@@ -277,6 +427,7 @@ mod tests {
         pages.take(1, 0, answer([990, 500, 10].into_iter(), 3));
         // The ten of the first that are not here yet may be newer than 500.
         assert_eq!(pages.len(), 51);
+        assert!(pages.loaded().eq(0..51));
         assert_eq!(pages.get(11).unwrap().0, "b");
         assert_eq!(pages.wanted(40..51), [(0, 1)]);
         pages.take(0, 1, answer((50..60).map(|at| 1000 - at), 60));

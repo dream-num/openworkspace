@@ -16,7 +16,7 @@ import {
 } from "./i18n";
 import { changeLanguage } from "./language-change";
 import { deviceTimeZone, publishLocalization, setSignInLocales } from "./localization";
-import { serverStatus } from "./server";
+import type { serverStatus } from "./server";
 
 let readSequence = 0;
 let appliedSequence = 0;
@@ -120,8 +120,7 @@ export async function saveLanguage(locale: string, expectedVersion: number, expe
   });
 }
 
-export async function load() {
-  const [who, server] = await Promise.all([session(), serverStatus()]);
+export async function load(who: Awaited<ReturnType<typeof session>>, server: Awaited<ReturnType<typeof serverStatus>>) {
   const choices = server?.modules.localization;
   if (choices) {
     setSignInLocales(choices.allowedUiLocales);

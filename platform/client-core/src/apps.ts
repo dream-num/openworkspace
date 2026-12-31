@@ -466,6 +466,8 @@ export interface AppManifest {
   namedLabel?: string;
   /** The page at the app's addresses. */
   Page: ComponentType<AppPageProps>;
+  /** Can render with an empty files prop while Drive loads the catalog in the background. */
+  independentOfFiles?: boolean;
   Schedule?: ComponentType<ScheduleSurfaceProps>;
   AvailabilityCard?: ComponentType<AvailabilityCardProps>;
   meetingScheduler?: { requires: readonly string[]; Dialog: ComponentType<MeetingSchedulerProps> };

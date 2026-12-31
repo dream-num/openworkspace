@@ -1025,6 +1025,14 @@ test("MAT-03, MAT-04, MAT-09, MAT-10: a sheet card, a message forwarded whole, e
     await grace.getByRole("button", { name: "Display images below" }).click();
     await expect(body.getByRole("img", { name: "Logo" })).toHaveAttribute("src", /^data:image\/png;base64,/);
     expect(asked.map((request) => request.url).sort()).toEqual(["/logo.png", "/open.gif?u=grace"]);
+    await grace.getByRole("link", { name: "Back to the list" }).click();
+    await grace
+      .getByRole("list", { name: "Messages" })
+      .getByRole("link", { name: /Our news/ })
+      .click();
+    await expect(body.getByRole("img", { name: "Logo" })).toHaveAttribute("src", /^data:image\/png;base64,/);
+    await expect(grace.getByText("Images are not displayed.")).toHaveCount(0);
+    expect(asked).toHaveLength(2);
     for (const request of asked) {
       expect(request.headers["user-agent"]).toBe("Open Workspace image proxy");
       expect(request.headers.cookie).toBeUndefined();
@@ -1641,7 +1649,8 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     const dialog = ada.getByRole("dialog", { name: "Add a mailbox" });
     await dialog.getByRole("button", { name: "Other mail (IMAP)" }).click();
     await dialog.getByLabel("Email address").fill("grace@imap.test");
-    await dialog.getByLabel("Password for apps").fill("not-the-password");
+    const password = dialog.getByLabel("Password for apps", { exact: true });
+    await password.fill("not-the-password");
     for (const [group, port] of [
       ["Incoming mail (IMAP)", stand.imap],
       ["Outgoing mail (SMTP)", stand.smtp],
@@ -1654,7 +1663,7 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await dialog.getByRole("button", { name: "Add mailbox" }).click();
     await expect(dialog.getByRole("alert")).toContainText("refused the user name or the password");
     await expect(dialog.getByRole("alert")).not.toContainText("not-the-password");
-    await dialog.getByLabel("Password for apps").fill("imap-app-password");
+    await password.fill("imap-app-password");
     await dialog.getByRole("button", { name: "Add mailbox" }).click();
     await expect(ada).toHaveURL(/#\/mail\/grace%40imap\.test\/inbox$/);
     await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Plan by IMAP");
@@ -1714,16 +1723,33 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await switchTo(ada, "ada@gmail.test", "grace@imap.test");
 
     // Revoked at Google, the mailbox says reconnect, and signing in again brings it back.
+    // The cached row appears before the background read. Revoke only once that read
+    // has finished, so this case exercises the explicit Refresh action.
+    const checked = ada.waitForResponse(
+      (response) =>
+        response.url().endsWith("/mail.message.search") &&
+        response.request().postDataJSON().mailbox === "ada@gmail.test",
+    );
     await switchTo(ada, "grace@imap.test", "ada@gmail.test");
     await expect(list).toContainText("Hello in Gmail");
+    expect((await checked).ok()).toBe(true);
     await control("revoke", { provider: "gmail", address: "ada@gmail.test" });
     await ada.getByRole("button", { name: "Refresh", exact: true }).click();
-    await expect(ada.getByRole("alert").filter({ hasText: "needs to be reconnected" })).toBeVisible();
-    await expect(ada.getByRole("button", { name: "Refresh", exact: true })).toBeDisabled();
-    await ada.getByRole("button", { name: "Reconnect", exact: true }).click();
-    await ada.getByRole("dialog", { name: "Reconnect a mailbox" }).getByRole("button", { name: "Gmail" }).click();
-    await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
-    await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Hello in Gmail");
+    const reconnect = async () => {
+      await expect(ada.getByRole("alert").filter({ hasText: "needs to be reconnected" })).toBeVisible();
+      await expect(ada.getByRole("button", { name: "Refresh", exact: true })).toBeDisabled();
+      await ada.getByRole("button", { name: "Reconnect", exact: true }).click();
+      await ada.getByRole("dialog", { name: "Reconnect a mailbox" }).getByRole("button", { name: "Gmail" }).click();
+      await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
+      await expect(list).toContainText("Hello in Gmail");
+    };
+    await reconnect();
+
+    // Reopening a cached folder can discover a revoked sign-in without a click on Refresh.
+    await switchTo(ada, "ada@gmail.test", "grace@imap.test");
+    await control("revoke", { provider: "gmail", address: "ada@gmail.test" });
+    await switchTo(ada, "grace@imap.test", "ada@gmail.test");
+    await reconnect();
 
     // MAT-07: Microsoft 365, and a shared mailbox it gives her where she may read and not send as.
     await ada.getByRole("button", { name: "Mailbox: ada@gmail.test" }).click();
@@ -2332,9 +2358,9 @@ for (const pack of ["google", "slack"]) {
       await expect(rail).toBeVisible();
       const link = (name: string) => rail.getByRole("link", { name, exact: true });
       const checkRail = await trackPosition(rail, "navigation");
-      // Hold each status read until the loading layout has painted, even on a fast local server.
+      // Mail can paint before status arrives, but must wait for the mailbox access check.
       async function openWhileLoading(name: "Mail" | "Chat") {
-        const capability = name === "Mail" ? "mail.status.get" : "chat.status.get";
+        const capability = name === "Mail" ? "mail.mailbox.list" : "chat.status.get";
         const panel = page.locator(name === "Mail" ? ".ml-panel" : ".ch-content");
         const release = Promise.withResolvers<void>();
         await page.route(
@@ -2348,6 +2374,7 @@ for (const pack of ["google", "slack"]) {
         try {
           await link(name).click();
           await expect(panel.getByRole("progressbar").first()).toBeVisible();
+          if (name === "Mail") await expect(inbox).toBeHidden();
           await expect(rail).toBeVisible();
           const left = (await panel.boundingBox())!.x;
           release.resolve();

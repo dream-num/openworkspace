@@ -4726,6 +4726,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Von",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Mit oder ohne Anhänge wählen.",
   "flows.actionInput.mail.message.search.label.hint": "Suche per Label-ID statt nach Ordner eingrenzen.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Beim ersten Abruf ein leeres Array übergeben, danach bis zu 100 zwischengespeicherte Nachrichtenversionen. Für das vollständige Ergebnis das Feld weglassen.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Zwischengespeicherte Nachrichtenversionen",
   "flows.actionInput.mail.message.search.limit.hint": "Standardmäßig 50 Ergebnisse.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
@@ -4815,6 +4818,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID der Person in der Organisation.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Beim ersten Abruf ein leeres Array übergeben, danach bis zu 100 zwischengespeicherte Nachrichtenversionen. Für das vollständige Ergebnis das Feld weglassen.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Zwischengespeicherte Nachrichtenversionen",
   "flows.actionInput.mail.thread.get.message.hint":
     "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Frist für Rückruf (Sekunden)",

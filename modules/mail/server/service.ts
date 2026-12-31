@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
+import { once } from "node:events";
 import { isIP } from "node:net";
 import type { LookupFunction } from "node:net";
 import { defaultExplicitLabel, hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
@@ -140,7 +141,7 @@ import { SignInRefused } from "./providers/imap-client.ts";
 import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
-import { privateAddress, remoteFetcher } from "./remote.ts";
+import { privateAddress, REMOTE_PICTURE_MS, remoteFetcher } from "./remote.ts";
 import type { RemoteFetch } from "./remote.ts";
 import { hashAppPassword } from "./repository.ts";
 import type {
@@ -362,6 +363,20 @@ const REMOTE_PICTURES = 50;
 const REMOTE_TOTAL = 20 * 1024 * 1024;
 /** How many sends of an Admin search ask the mail server again for deliveries still under way. */
 const REFRESHED = 20;
+
+function version(value: unknown) {
+  return createHash("sha256").update(JSON.stringify(value)).digest("base64url");
+}
+
+// Compare only the authorized, rendered result. The order also describes moves and deletions,
+// so no provider cursor or per-client history needs to survive on the API server.
+function delta<T>(messages: T[], known?: string[]): { messages: T[]; versions?: string[] } {
+  if (!known || messages.length > 100) return { messages };
+  const held = new Set(known);
+  const versions = messages.map(version);
+  return { versions, messages: messages.filter((_, index) => !held.has(versions[index])) };
+}
+
 type SenderAuthority = { grant: string; review: OrganizationTaskReview };
 /**
  * What a send sends, as its confirmation shows and binds it (AGP-031): every recipient, the files with a version each,
@@ -750,6 +765,18 @@ export function createMail(deps: {
         state: binding.state,
         ...(sync ? { sync } : {}),
       });
+    }
+    for (const mailbox of found) {
+      if (mailbox.kind !== "personal" || mailbox.state === "reconnect") continue;
+      const binding = bindings.find((row) => row.address === mailbox.address);
+      mailbox.cacheScope = version([
+        context.workspace,
+        context.actor.id,
+        mailbox.provider,
+        mailbox.address,
+        binding?.createdAt,
+        binding?.secret,
+      ]);
     }
     return found;
   }
@@ -2631,29 +2658,36 @@ export function createMail(deps: {
   }
   /** Fetches the given pictures through the workspace, a few at a time, within what they may weigh together. */
   async function fetchPictures(addresses: string[]) {
-    const images: ({ index: number; type: string; content: string } | { index: number; problem: string })[] = [];
+    if (!addresses.length) return [];
+    // A slow host must not cost another full timeout for each group of six. DNS may outlive
+    // cancellation, so return the pictures already in hand even if a lookup is still pending.
+    const signal = AbortSignal.timeout(REMOTE_PICTURE_MS);
+    const images: ({ index: number; type: string; content: string } | { index: number; problem: string })[] =
+      addresses.map((_, index) => ({ index, problem: "The sender's server did not give the picture in time." }));
     let total = 0;
     let next = 0;
     const worker = async () => {
-      for (let index = next++; index < addresses.length; index = next++) {
+      for (let index = next++; index < addresses.length && !signal.aborted; index = next++) {
         try {
-          const picture = await fetchRemote(addresses[index]);
+          const picture = await fetchRemote(addresses[index], signal);
+          if (signal.aborted) return;
           total += picture.bytes.byteLength;
           if (total > REMOTE_TOTAL) {
-            images.push({
+            images[index] = {
               index,
               problem: `The message's pictures weigh more than ${REMOTE_TOTAL / 1024 / 1024} MB together.`,
-            });
+            };
             continue;
           }
-          images.push({ index, type: picture.type, content: Buffer.from(picture.bytes).toString("base64") });
+          images[index] = { index, type: picture.type, content: Buffer.from(picture.bytes).toString("base64") };
         } catch (error) {
-          images.push({ index, problem: (error as Error).message });
+          if (!signal.aborted) images[index] = { index, problem: (error as Error).message };
         }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(6, addresses.length) }, worker));
-    return images.sort((left, right) => left.index - right.index);
+    const workers = Array.from({ length: Math.min(6, addresses.length) }, worker);
+    await Promise.race([Promise.all(workers), once(signal, "abort")]);
+    return images;
   }
 
   /** What the caller may manage of a shared mailbox: administrators all of them, members with the right theirs. */
@@ -3086,7 +3120,10 @@ export function createMail(deps: {
     use: openMailbox,
 
     /** Finds mail in a folder or the whole mailbox, by any conditions together, on the provider's server (MAIL-027). */
-    async search(context: ExecutionContext, input: Omit<MailSearch, "limit"> & { mailbox: string; limit?: number }) {
+    async search(
+      context: ExecutionContext,
+      input: Omit<MailSearch, "limit"> & { mailbox: string; limit?: number; knownVersions?: string[] },
+    ) {
       const { mailbox, access } = await openMailbox(context, input.mailbox);
       const unavailable = (mailbox.conditions ?? []).filter(
         (state) => !state.available && input[state.condition] !== undefined && input[state.condition] !== "",
@@ -3099,7 +3136,7 @@ export function createMail(deps: {
         throw new WorkspaceError("invalid_input", "after comes before before.");
       if (input.label && !providerFor(mailbox.provider).abilities.labels)
         throw await unsupportedAbility(context, mailbox, "labels");
-      const { mailbox: _mailbox, ...query } = input;
+      const { mailbox: _mailbox, knownVersions, ...query } = input;
       // The inbox unless another folder is named, for every provider alike.
       const effectiveFolder = query.folder ?? "inbox";
       const { fileLinkHeaders, ...page } = await providerFor(mailbox.provider).search(context.workspace, access, {
@@ -3178,7 +3215,7 @@ export function createMail(deps: {
           return cards.length ? { ...message, cards } : message;
         }),
       );
-      return { mailbox: mailbox.address, ...page, messages };
+      return { mailbox: mailbox.address, ...page, ...delta(messages, knownVersions) };
     },
 
     /** A live projection of the fields Knowledge uses. Keep the HTML identical to a thread read. */
@@ -3203,7 +3240,7 @@ export function createMail(deps: {
     },
 
     /** A conversation of a mailbox, oldest first. */
-    async thread(context: ExecutionContext, input: { mailbox: string; message: string }) {
+    async thread(context: ExecutionContext, input: { mailbox: string; message: string; knownVersions?: string[] }) {
       const { mailbox, access } = await openMailbox(context, input.mailbox);
       const thread = await providerFor(mailbox.provider).thread(context.workspace, access, input.message);
       if (!thread)
@@ -3247,7 +3284,7 @@ export function createMail(deps: {
         }
         messages.push({ ...shown, groupAddresses, ...(replyFrom && { replyFrom }) });
       }
-      return { mailbox: mailbox.address, ...thread, messages };
+      return { mailbox: mailbox.address, ...thread, ...delta(messages, input.knownVersions) };
     },
 
     async mark(context: ExecutionContext, input: { mailbox: string; messages: string[]; seen: boolean }) {

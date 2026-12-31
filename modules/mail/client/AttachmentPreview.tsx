@@ -1,26 +1,18 @@
 import { useOfficePreview } from "@open-workspace/client-core/editor/office-preview";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
-import { download, errorText } from "@open-workspace/client-core/shell";
+import { download } from "@open-workspace/client-core/shell";
 import { Download, X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
-import { editorsFor, isOfficePreviewable, pdfForPreview, viewerFor } from "@open-workspace/client-core/uploads";
-import type { MailAttachment } from "@open-workspace/mail-contracts";
+import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { blobOf, mailApi } from "./api";
+import { useAttachment } from "./attachment";
+import type { AttachmentTarget } from "./attachment";
 import { MessagePreview } from "./Reading";
 
 const TEXT_PREVIEW_BYTES = 2 * 1024 * 1024;
-
-export type AttachmentTarget = {
-  mailbox: string;
-  message: string;
-  file: MailAttachment;
-  opener?: HTMLElement;
-  read?: () => Promise<Blob>;
-};
 
 function OfficeAttachment({ file, blob, kind }: { file: WorkspaceFile; blob: Blob; kind: Kind }) {
   const t = useT();
@@ -32,46 +24,6 @@ function OfficeAttachment({ file, blob, kind }: { file: WorkspaceFile; blob: Blo
       {state === "error" && <p role="alert">{errorDetail || t("mail.files.noPreview")}</p>}
     </>
   );
-}
-
-export async function attachmentBlob({ mailbox, message, file }: AttachmentTarget): Promise<Blob> {
-  const answer = await mailApi.attachment(mailbox, message, file);
-  const blob = blobOf(answer.content, answer.type);
-  if (viewerFor({ name: file.name, mediaType: blob.type }) === "pdf") {
-    return (await pdfForPreview(blob)) ?? blob.slice(0, blob.size, "application/octet-stream");
-  }
-  return blob;
-}
-
-/** A user-initiated read of this specific message and file. Revoke its object URL as soon as the consumer closes. */
-export function useAttachment(target: AttachmentTarget) {
-  const [loaded, setLoaded] = useState<{ blob: Blob; url: string; type: string }>();
-  const [error, setError] = useState("");
-  const { mailbox, message, file, read } = target;
-  useEffect(
-    () =>
-      scheduleLoad(() => {
-        let active = true,
-          url: string | undefined;
-        setLoaded(undefined);
-        setError("");
-        void (read ? read() : attachmentBlob(target))
-          .then((blob) => {
-            if (!active) return;
-            url = URL.createObjectURL(blob);
-            setLoaded({ blob, url, type: blob.type });
-          })
-          .catch((failure) => {
-            if (active) setError(errorText(failure));
-          });
-        return () => {
-          active = false;
-          if (url) URL.revokeObjectURL(url);
-        };
-      }),
-    [mailbox, message, file.blobId, file.name, read],
-  );
-  return { loaded, error };
 }
 
 function FileDialog({ target, close }: { target: AttachmentTarget; close(): void }) {

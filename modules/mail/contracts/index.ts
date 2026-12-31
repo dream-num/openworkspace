@@ -141,6 +141,8 @@ export interface Mailbox {
   name: string;
   provider: MailProviderKind;
   kind: "personal" | "shared" | "delegated";
+  /** Opaque identity of a personal mailbox binding. A new binding must never inherit a local snapshot. */
+  cacheScope?: string;
   /** The current person owns a real, active organization mailbox binding for personal settings. */
   personalSettings?: boolean;
   /** What the person may do here: reading, sending as the address, managing members (MAIL-024). */

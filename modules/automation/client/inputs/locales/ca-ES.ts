@@ -4743,6 +4743,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "De",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Tria amb adjunts o sense.",
   "flows.actionInput.mail.message.search.label.hint": "Limita la cerca per ID d’etiqueta en lloc de per carpeta.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Envia una matriu buida el primer cop i després fins a 100 versions de missatges de la memòria cau. Omet el camp per obtenir el resultat complet.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versions de missatges a la memòria cau",
   "flows.actionInput.mail.message.search.limit.hint": "50 resultats per defecte.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
@@ -4831,6 +4834,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID de la persona a l’organització.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Envia una matriu buida el primer cop i després fins a 100 versions de missatges de la memòria cau. Omet el camp per obtenir el resultat complet.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versions de missatges a la memòria cau",
   "flows.actionInput.mail.thread.get.message.hint":
     "Introdueix l’ID del missatge dins de la bústia que apareix als resultats de la cerca.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Termini per desfer l’enviament (segons)",
