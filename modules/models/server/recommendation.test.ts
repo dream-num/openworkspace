@@ -5,11 +5,13 @@ import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
 import {
   deferWeeklyPurpose,
   equivalentMethodKey,
+  feedbackWeight,
   preferenceGroup,
   rankOffers,
   routineSignal,
   subjectSignal,
   suggestedSkills,
+  weeklyJob,
   workEvidence,
 } from "./recommendation.ts";
 
@@ -50,6 +52,21 @@ test("a matching method needs the same scope, business object, cadence and order
   assert.equal(other({}), other({ label: " budget " }));
   assert.notEqual(other({}), other({ suggestedLocalTime: "10:00" }));
   assert.notEqual(other({}), other({ label: "Expenses" }));
+  const scheduled = (changes: Record<string, unknown>) =>
+    weeklyJob({ ...weekly, draftPayload: { ...weekly.draftPayload, timeZone: "UTC", ...changes } });
+  const weeklyKey = scheduled({});
+  assert.ok(weeklyKey);
+  assert.equal(scheduled({ weekday: "Friday", suggestedLocalTime: "10:00", label: " BUDGET " }), weeklyKey);
+  for (const change of [
+    { label: "Expenses" },
+    { observedDuties: "finance" },
+    { observedProject: "expansion" },
+    { documentStamp: "new" },
+    { approvalRoute: {} },
+    { timeZone: "Asia/Shanghai" },
+    { capabilityIds: ids.toReversed() },
+  ])
+    assert.notEqual(scheduled(change), weeklyKey);
 });
 
 function proposal(id: string, payload: Record<string, unknown> = {}): LearningProposalRecord {
@@ -243,7 +260,14 @@ test("a new assignment starts with one variant until the owner confirms a relate
   const older = declines.map((c) => ({ ...c, createdAt: now - 40 * day }));
   assert.deepEqual(show([short], [older[0], declines[1]]), []);
   assert.deepEqual(show([short], [declines[0], older[1]]), []);
-  assert.deepEqual(show([short], older), ["short"]);
+  assert.deepEqual(show([short], older), []);
+  assert.deepEqual(
+    show(
+      [short],
+      older.map((c) => ({ ...c, createdAt: now - 70 * day })),
+    ),
+    ["short"],
+  );
   const returns = proposal("returns", { ...short.draftPayload, objectTypes: ["Harbor returns"] });
   const repairs = proposal("repairs", { ...long.draftPayload, objectTypes: ["Harbor repairs"] });
   const extra = proposal("extended", { ...long.draftPayload, objectTypes: ["  HARBOR RETURNS"] });
@@ -350,8 +374,28 @@ test("a recent refusal is scoped to the routine and a single refusal never vetoe
   assert.deepEqual(rank([first, second]), ["other"]);
   assert.deepEqual(rank([first, { ...second, createdAt: now - 45 * day }]), ["other"]);
   assert.deepEqual(rank([first, { ...second, createdAt: now - 91 * day }]), ["other", "different"]);
-  assert.deepEqual(rank([first, second].map((c) => ({ ...c, createdAt: now - 31 * day }))), ["different", "other"]);
+  assert.deepEqual(rank([first, second].map((c) => ({ ...c, createdAt: now - 31 * day }))), ["other"]);
+  assert.deepEqual(rank([first, second].map((c) => ({ ...c, createdAt: now - 90 * day }))), ["different", "other"]);
   assert.deepEqual(rank([first, { ...second, deletedSinceCapture: true }]), ["other", "different"]);
+});
+
+test("a monthly review does not release declined work when the clock crosses 30 days", () => {
+  const p = proposal("renewal", { objectTypes: ["Accounts"], capabilityIds: ["todos.list.list", "todos.item.list"] });
+  const votes = [30, 60].map((age) => ({
+    ...choice(String(age), p),
+    objectTypes: [preferenceGroup(p)!, routineSignal(p)!, subjectSignal(p)!],
+    createdAt: now - age * day,
+  }));
+  const evidence = new Map([
+    [p.id, { cleanDays: 5, editedDays: 0, fewerRequests: 1, verifiedSources: 0, continued: true }],
+  ]);
+  for (const delta of [-day, -1, 0, 1, day]) {
+    const ranked = rankOffers([p], evidence, "ada", now + delta, votes, [], new Map());
+    assert.equal(suggestedSkills(ranked).length, 0);
+  }
+  assert.equal(feedbackWeight(now + 1, now), 0);
+  assert.equal(feedbackWeight(now - 90 * day, now), 0);
+  assert.ok(feedbackWeight(now - 30 * day, now) - feedbackWeight(now - 30 * day - 1, now) < 0.000001);
 });
 
 test("a clean related method cannot override a correction on the same sequence", () => {
@@ -508,13 +552,13 @@ test("a returning employee needs fresh work and cannot inherit prior delivery or
   assert.equal(suggestedSkills(review(3, 1)).length, 1);
 });
 
-test("a sustained extension after reassignment needs an independently continuing routine in the same scope", () => {
+test("a sustained extension after reassignment needs continuing work on the same subject and in the same scope", () => {
   const ids = ["calendar.calendar.list", "todos.list.list"];
   const short = proposal("short", { afterTransfer: true, capabilityIds: ids, objectTypes: ["Exceptions"] });
   const extended = proposal("long", {
     afterTransfer: true,
     capabilityIds: [...ids, "todos.item.list"],
-    objectTypes: ["Escalations"],
+    objectTypes: [" EXCEPTIONS "],
   });
   function review(changes: Record<string, unknown> = {}, sustained = true, continued = true) {
     const work = { cleanDays: 4, editedDays: 0, fewerRequests: 1, verifiedSources: 0, sustained: true };
@@ -536,6 +580,8 @@ test("a sustained extension after reassignment needs an independently continuing
   assert.equal(review({}, false), false);
   assert.equal(review({}, true, false), false);
   for (const changes of [
+    { objectTypes: ["Escalations"] },
+    { objectTypes: [] },
     { observedDepartment: "elsewhere" },
     { observedDuties: "new" },
     { observedProject: "other" },
@@ -555,20 +601,23 @@ test("fresh repeated work on a different subject can recover from tool-level fat
     ...choice(id, previous),
     objectTypes: [preferenceGroup(previous)!, routineSignal(previous)!, subjectSignal(previous)!],
   }));
-  const consider = (p: LearningProposalRecord, history: LearningCapture[], days: number[]) => {
+  const consider = (p: LearningProposalRecord, history: LearningCapture[], days: number[], reduction = 1) => {
     const observations = days.map((d) => ({
       ...choice(String(d), p),
       createdAt: now - d * day,
       outcome: "accepted" as const,
     }));
-    const work = workEvidence(observations, String, 1, 0);
-    return suggestedSkills(rankOffers([p], new Map([[p.id, work]]), "ada", now, history, [], new Map()));
+    const work = workEvidence(observations, String, reduction, 0);
+    return suggestedSkills(rankOffers([p], new Map([[p.id, work]]), "ada", now, history, [], new Map()), now);
   };
   const days = [24, 20, 16, 6, 2];
   assert.equal(consider(previous, votes, days).length, 0);
   assert.equal(consider(method("  ROAD repairs "), votes, days).length, 0);
   assert.equal(consider(fresh, votes, days).length, 1);
   assert.equal(consider(fresh, votes, [24, 20, 16, 6, 6]).length, 0);
+  assert.equal(consider(fresh, votes, [24, 20, 16, 12, 6], 2).length, 1);
+  assert.equal(consider(previous, votes, [24, 20, 16, 12, 6], 2).length, 0);
+  assert.equal(consider({ ...fresh, createdAt: now - 30 * day }, votes, days).length, 0);
   assert.equal(
     consider(
       fresh,

@@ -16,6 +16,14 @@ export interface WorkEvidence {
 }
 
 const day = 86_400_000;
+// Monthly jobs recur on either side of an exact 30-day duration. Taper
+// personal feedback over the whole retention window, including its end.
+export function feedbackWeight(decidedAt: number, at: number) {
+  if (!Number.isFinite(decidedAt) || decidedAt > at) return 0;
+  const age = (at - decidedAt) / (90 * day);
+  return Math.max(0, 1 - age * age);
+}
+
 export const preferencePrefix = "proposal-signal:";
 
 // A series of personal choices may transfer between comparable methods.
@@ -103,6 +111,33 @@ export function routineSignal(p: Proposal, match: "direct" | "shorter" | "longer
       .update(JSON.stringify([key, shorten ? ids.slice(0, -1) : ids]))
       .digest("hex")
   );
+}
+
+// Compare a confirmed job with the same ordered, live calls. Changing
+// cadence does not authorize another copy or an edit of the active flow.
+export function weeklyJob(p: Proposal) {
+  const d = p.draftPayload;
+  if (!preferenceGroup(p) || d.approvalRoute || d.documentStamp || !d.timeZone) return;
+  const label =
+    p.kind === "flow" && d.preserveSteps
+      ? d.label
+      : p.kind === "skill" && d.discovered && Array.isArray(d.objectTypes) && d.objectTypes.length === 1
+        ? d.objectTypes[0]
+        : undefined;
+  if (typeof label !== "string" || !label.trim()) return;
+  if (!Array.isArray(d.capabilityIds) || !d.capabilityIds.length) return;
+  return JSON.stringify([
+    p.workspace,
+    p.targetUserId,
+    d.observedDepartment,
+    d.observedRole,
+    d.observedDuties,
+    d.observedProject,
+    d.app,
+    d.timeZone,
+    label.normalize("NFKC").trim().toLowerCase().replace(/\s+/gu, " "),
+    d.capabilityIds,
+  ]);
 }
 
 // A change of hour or a different ordering of the same checks is weak
@@ -334,10 +369,12 @@ function continuingRoutines(ranked: Proposal[]) {
       (evidence.editedDays && !evidence.recovered)
     )
       continue;
+    const subject = subjectKey(p);
+    if (!subject) continue;
     const direct = routineSignal(p);
     const extension = routineSignal(p, "extension");
-    if (direct) supporting.add(direct);
-    if (extension) supporting.add(extension);
+    if (direct) supporting.add(subject + direct);
+    if (extension) supporting.add(subject + extension);
   }
   return supporting;
 }
@@ -345,7 +382,7 @@ function continuingRoutines(ranked: Proposal[]) {
 // Only narrow unsolicited offers. Listing a candidate directly still gives
 // the owner the full set of available methods. An extra operation or a
 // different purpose can materially change what the work achieves.
-export function suggestedSkills(ranked: Proposal[]) {
+export function suggestedSkills(ranked: Proposal[], at?: number) {
   const retained = new Map<string, Proposal[]>();
   const continuing = continuingRoutines(ranked);
   return ranked.filter((p) => {
@@ -353,6 +390,9 @@ export function suggestedSkills(ranked: Proposal[]) {
     // Explicit discovery is already a request to inspect these methods.
     // Keep its results and legacy records available in the same drawer.
     if (!p.draftPayload.discovered) return true;
+    // Silence is not a refusal. Age only the unsolicited card, leaving
+    // direct review and the employee's saved methods untouched.
+    if (at !== undefined && at - p.createdAt >= 30 * day) return false;
     const rank = p.draftPayload.recommendation as SkillRank | undefined;
     const group = preferenceGroup(p);
     if (!rank || !group || rank.cleanDays === undefined) return false;
@@ -373,7 +413,12 @@ export function suggestedSkills(ranked: Proposal[]) {
       if (rank.cleanDays < 4 || !rank.sustained) return false;
       const shorter = routineSignal(p, "shorter");
       const longer = routineSignal(p, "longer");
-      if (!(shorter && continuing.has(shorter)) && !(longer && continuing.has(longer))) return false;
+      const subject = subjectKey(p);
+      if (
+        !subject ||
+        (!(shorter && continuing.has(subject + shorter)) && !(longer && continuing.has(subject + longer)))
+      )
+        return false;
     }
     const siblings = retained.get(group) ?? [];
     const key = equivalentMethodKey(p);
@@ -412,14 +457,11 @@ export function rankOffers(
   accepted: Proposal[],
   outcomes: Map<string, MethodResult>,
 ): Proposal[] {
-  const history = new Map<
-    string,
-    { choices: number; balance: number; recentDeclines: number; methods: MethodVote[] }
-  >();
+  const history = new Map<string, { choices: number; balance: number; methods: MethodVote[] }>();
   function feedbackFor(id: string) {
     let g = history.get(id);
     if (!g) {
-      g = { choices: 0, balance: 0, recentDeclines: 0, methods: [] };
+      g = { choices: 0, balance: 0, methods: [] };
       history.set(id, g);
     }
     return g;
@@ -434,6 +476,7 @@ export function rankOffers(
   const seen = new Set<string>();
   const unscopedRefusals = new Set<string>();
   for (const c of captures) {
+    const weight = feedbackWeight(c.createdAt, at);
     if (
       c.userId !== owner ||
       c.workspace !== proposals[0]?.workspace ||
@@ -442,8 +485,7 @@ export function rankOffers(
       c.audience !== "private" ||
       c.deletedSinceCapture ||
       c.sensitivityLabels.some(isRestrictedLabel) ||
-      c.createdAt < at - 90 * day ||
-      c.createdAt > at ||
+      !weight ||
       !c.capabilityIds.includes("models.learning.proposals.decide") ||
       (c.outcome !== "accepted" && c.outcome !== "rejected") ||
       seen.has(c.id)
@@ -459,7 +501,6 @@ export function rankOffers(
     if (!key || c.createdAt <= (starts.get(key) ?? -Infinity)) continue;
     seen.add(c.id);
     const routine = c.objectTypes.find((t) => t.startsWith(routinePrefix));
-    const weight = c.createdAt < at - 30 * day ? 0.5 : 1;
     const extension = c.objectTypes.find((t) => t.startsWith(extensionPrefix));
     const subject = c.objectTypes.find((t) => t.startsWith(subjectPrefix));
     if (routine && !subject && c.outcome === "rejected") unscopedRefusals.add(routine);
@@ -468,7 +509,6 @@ export function rankOffers(
       const g = feedbackFor(signal);
       g.choices++;
       g.balance += c.outcome === "accepted" ? weight : -weight;
-      if (weight === 1 && c.outcome === "rejected") g.recentDeclines++;
     }
   }
   const counted = new Set<string>();
@@ -509,7 +549,7 @@ export function rankOffers(
     let preference = group && group.choices >= 2 ? Math.round((6 * group.balance) / (group.choices + 2)) : 0;
     // Consistent recent refusals can offset one extra clean day. A single
     // verified method still carries more weight than two refusals.
-    if (group && group.recentDeclines >= 2 && group.balance <= -2) preference = Math.min(preference, -4);
+    if (group && group.balance <= -2) preference = Math.min(preference, -4);
     const work = evidence.get(p.id);
     const results = group ? deliveryAdjustment(p, group.methods, work) : 0;
     // Saving a draft is not proof it works. Do not let willingness to
@@ -536,10 +576,10 @@ export function rankOffers(
     // cannot veto the next suggestion or become a standing preference.
     const routineKey = routineSignal(p);
     const routine = work && history.get(routineKey ?? "");
-    // Monthly work can have only one decision in the last 30 days.
-    // An older refusal can corroborate it, but cannot extend it alone.
-    const cooling = !!routine && routine.recentDeclines > 0 && routine.balance < -1;
-    if (routine && routine.recentDeclines && routine.balance < 0 && sequence !== "verified") quality -= cooling ? 8 : 4;
+    // A single refusal can reduce priority but cannot suppress a method.
+    const cooling = !!routine && routine.balance < -1;
+    if (routine && routine.balance < 0 && sequence !== "verified")
+      quality -= Math.min(8, Math.round(-4 * routine.balance));
     // A new job starts without a personal prior. A scoped affirmative
     // decision only releases a hold. It never counts as successful reuse.
     const adjacent = ["shorter", "longer"] as const;
@@ -549,9 +589,7 @@ export function rankOffers(
     // decision precisely when its variant had been deferred.
     const confirmed = (routine?.balance ?? 0) > 0 || neighbors.some((g) => g && g.balance > 0);
     const corroborated =
-      routine &&
-      routine.balance < 0 &&
-      neighbors.some((g) => g && g.balance < 0 && (g.recentDeclines || routine.recentDeclines));
+      routine && routine.balance < 0 && neighbors.some((g) => g && g.balance < 0 && g.balance + routine.balance < -1);
     const related = confirmed ? "accepted" : corroborated ? "declined" : undefined;
     const subject = subjectSignal(p);
     // Tool-level refusals still lower placement. A new, sustained purpose
@@ -563,7 +601,7 @@ export function rankOffers(
       routineKey &&
       !unscopedRefusals.has(routineKey) &&
       !history.has(subject) &&
-      work?.continued &&
+      (work?.continued || (work?.sustained && work.cleanDays >= 5 && work.fewerRequests >= 2)) &&
       work.cleanDays >= 4 &&
       work.fewerRequests > 0 &&
       (!work.editedDays || work.recovered);
