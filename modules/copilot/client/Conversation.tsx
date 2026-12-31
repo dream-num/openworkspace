@@ -109,6 +109,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -845,6 +846,19 @@ function Activity({ turn, scoped }: { turn?: Turn; scoped?: boolean }) {
   );
 }
 
+/** Put the original words back for editing. A failed turn may have performed some actions already. */
+function RestoreQuestion({ text }: { text: string }) {
+  const insert = useContext(InsertReply);
+  const t = useT();
+  return (
+    <div className="cp-card-actions">
+      <Button variant="outlined" disabled={!insert} onClick={() => insert?.(text)}>
+        {t("copilot.visual.insert")}
+      </Button>
+    </div>
+  );
+}
+
 function TurnView({
   turn,
   target,
@@ -1344,6 +1358,7 @@ function TurnView({
                 <code className="cp-step-diagnostic">{run.error}</code>
               </details>
             ))}
+          {!scoped && run.context?.moduleId === "chat" && run.prompt.trim() && <RestoreQuestion text={run.prompt} />}
         </div>
       )}
       {run.state === "done" && run.error && (

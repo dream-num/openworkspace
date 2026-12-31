@@ -829,7 +829,6 @@
 .cp-mail-reply p,
 .cp-code-bar,
 .cp-checklist > span,
-.cp-choices > span,
 .cp-recap-heading {
   color: var(--ow-color-on-surface-variant);
   font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
@@ -1180,8 +1179,7 @@
 .cp-text :is(p, ul, ol, h1, h2, h3, h4, h5, h6, pre) {
   margin: 0;
 }
-.cp-text > :is(p, h1, h2, h3, h4, h5, h6, .cp-plain-block),
-.cp-choices > span {
+.cp-text > :is(p, h1, h2, h3, h4, h5, h6, .cp-plain-block) {
   padding-inline: 4px;
 }
 .cp-text p:not(:has(br)) {
@@ -1335,10 +1333,6 @@
 }
 .cp-answer-draft > .ow-ui-btn {
   align-self: flex-end;
-}
-.cp-choices {
-  display: grid;
-  gap: 6px;
 }
 .cp-text .task-list-item {
   list-style: none;

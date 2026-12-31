@@ -405,6 +405,8 @@ pub fn draw(
         Menu::Row => (Some(point_at(&id)), None),
         _ => (None, Some(point_at(&id))),
     };
+    let review = timeline.review(post, window, cx);
+    let has_review = review.is_some();
     let body = column()
         .id(SharedString::from(format!("body {id}")))
         .relative()
@@ -425,7 +427,7 @@ pub fn draw(
         .children(reactions(timeline, post, window, cx))
         .children(receipt)
         .children(timeline.work_under(post, cx))
-        .children(timeline.review(post, window, cx))
+        .children(review)
         .children(replies(timeline, post, cx))
         .named(format!("message {}", post.line(cx)));
     div()
@@ -438,7 +440,10 @@ pub fn draw(
                 .rounded(px(12.))
                 .track_focus(&focus)
                 .focus_visible(|row| row.shadow(vec![ring]))
-                .capture_any_mouse_down(|_, window, _| window.prevent_default())
+                // A private reply or form must be able to take focus from the public composer.
+                .when(!has_review, |row| {
+                    row.capture_any_mouse_down(|_, window, _| window.prevent_default())
+                })
                 .on_key_down(cx.listener({
                     let id = id.clone();
                     move |this, event: &gpui::KeyDownEvent, window, cx| {

@@ -27,6 +27,7 @@ export default {
   "chat.secretary.unfinished": "{name} tidak dapat menyelesaikannya",
   "chat.secretary.given": "Berdasarkan {count, number} pesan",
   "chat.secretary.givenGone": "Pesan ini sudah tidak ada di sini",
+  "chat.secretary.waiting": "{count, number} permintaan menunggu jawaban",
   "chat.secretary.pending": "{count, number} draf untuk ditinjau",
   "chat.secretary.onlyYou": "Hanya Anda yang dapat melihat draf ini",
   "chat.secretary.anonymous": "Anonim",
@@ -36,6 +37,10 @@ export default {
   "chat.secretary.closes": "Ditutup dalam {minutes} menit",
   "chat.secretary.threadDestination": "Balas dalam rangkaian pesan di {destination}",
   "chat.secretary.destination": "Ke {destination}",
+  "chat.secretary.continue": "Lanjutkan",
+  "chat.secretary.revise": "Minta perubahan",
+  "chat.secretary.privateQuestion": "Hanya Anda yang dapat melihat pertanyaan ini",
+  "chat.secretary.feedback": "Balas sekretaris secara pribadi",
   "chat.secretary.discard": "Buang",
   "chat.secretary.startSurvey": "Mulai survei",
   "chat.secretary.startPoll": "Mulai jajak pendapat",
@@ -1590,7 +1595,8 @@ export default {
   "chat.secretary.backToDraft": "Kembali ke draf",
   "chat.secretary.shareNote": "Berbagi langsung berlaku. Balasan tetap ada di draf hingga Anda mengirimnya.",
   "chat.post.restricted": "Akses ke {count, number} referensi dibatasi",
-  "chat.secretary.invalidPost": "Sekretaris Anda tidak dapat membuat kartu. Ajukan permintaan lagi.",
+  "chat.secretary.invalidPost":
+    "Sekretaris Anda tidak dapat membuat kartu. Balas di bawah pesan awal untuk melanjutkan.",
   "chat.widget.messages.description":
     "Apa yang ditulis orang kepada Anda, satu gelembung untuk tiap orang, dengan balasan langsung di tempatnya.",
   "chat.widget.messages.label": "Chat",

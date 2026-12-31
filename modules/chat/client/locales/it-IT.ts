@@ -26,6 +26,7 @@ export default {
   "chat.secretary.unfinished": "{name} non è riuscito a terminare",
   "chat.secretary.given": "{count, plural, one {In base a # messaggio} other {In base a # messaggi}}",
   "chat.secretary.givenGone": "Questo messaggio non è più qui",
+  "chat.secretary.waiting": "{count, plural, one {# risposta in sospeso} other {# risposte in sospeso}}",
   "chat.secretary.pending": "{count, plural, one {# bozza da rivedere} other {# bozze da rivedere}}",
   "chat.secretary.onlyYou": "Solo tu puoi vedere questa bozza",
   "chat.secretary.anonymous": "Anonimo",
@@ -35,6 +36,10 @@ export default {
   "chat.secretary.closes": "Termina tra {minutes} min",
   "chat.secretary.threadDestination": "Rispondi nel thread in {destination}",
   "chat.secretary.destination": "A {destination}",
+  "chat.secretary.continue": "Continua",
+  "chat.secretary.revise": "Richiedi modifiche",
+  "chat.secretary.privateQuestion": "Solo tu puoi vedere questa domanda",
+  "chat.secretary.feedback": "Rispondi in privato al tuo assistente",
   "chat.secretary.discard": "Ignora",
   "chat.secretary.startSurvey": "Avvia questionario",
   "chat.secretary.startPoll": "Avvia sondaggio",
@@ -1618,7 +1623,8 @@ export default {
     "La condivisione ha effetto immediato. La risposta rimane nelle bozze finché non la invii.",
   "chat.post.restricted":
     "{count, plural, one {# risorsa ha accesso limitato} other {# risorse hanno accesso limitato}}",
-  "chat.secretary.invalidPost": "Il tuo assistente non ha potuto creare la scheda. Ripeti la richiesta.",
+  "chat.secretary.invalidPost":
+    "Il tuo assistente non ha potuto creare la scheda. Rispondi sotto il messaggio originale per continuare.",
   "chat.widget.messages.description": "Quello che ti hanno scritto, un fumetto per persona, con la risposta sul posto.",
   "chat.widget.messages.label": "Chat",
   "chat.shared.commenter": "Può commentare",

@@ -101,13 +101,20 @@ export default {
   "chat.secretary.closes": "Acaba d’aquí a {minutes} min",
   "chat.secretary.failed": "L’assistent no ha pogut preparar la resposta. Comprova els permisos i torna-ho a provar.",
   "chat.secretary.freeText": "Text lliure",
-  "chat.secretary.invalidPost": "L’assistent no ha pogut crear la targeta. Torna-ho a demanar.",
+  "chat.secretary.invalidPost":
+    "L’assistent no ha pogut crear la targeta. Respon a sota del missatge original per continuar.",
   "chat.secretary.multiple": "Selecció múltiple",
   "chat.secretary.named": "Votació nominal",
   "chat.secretary.namedSurvey": "Respostes identificades",
   "chat.secretary.optional": "Opcional",
   "chat.secretary.poll": "Inicia una votació de {name} a {destination}",
   "chat.secretary.required": "Obligatori",
+  "chat.secretary.details": "Pots afegir les dades que falten?",
+  "chat.secretary.question": "Pregunta de {name}",
+  "chat.secretary.omitSecret":
+    "No introdueixis contrasenyes ni codis de verificació. Vols que deixi un espai a l’esborrany o que ometi aquesta dada?",
+  "chat.secretary.retry":
+    "No he pogut completar la tasca. Què hauria de canviar? Vols que ho torni a provar sense canvis?",
   "chat.secretary.send": "Envia una resposta de {name} a {destination}",
   "chat.secretary.single": "Selecció única",
   "chat.secretary.survey": "Inicia una enquesta de {name} a {destination}",

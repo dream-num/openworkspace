@@ -9,6 +9,7 @@ import type {
   DeviceChoice,
   DeviceModel,
   DeviceProblem,
+  DeviceReach,
   DeviceSaid,
   DeviceTold,
   DeviceWork,
@@ -37,6 +38,7 @@ import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
 import type { AssetUsageTotals } from "@open-workspace/server-core/ai-feedback";
 import { token } from "@open-workspace/server-core/module";
+import type { OwnProgramPlace } from "@open-workspace/server-core/own-programs";
 import type { AssetLink, AssetTerm } from "./assets.ts";
 import type { LearningReview } from "./learning-review.ts";
 import type { PriorRead } from "./lookup.ts";
@@ -391,13 +393,15 @@ export interface StoredDeviceTask {
   endedAt?: number;
   /** When the process that serves it last said so. Without it for a while nobody listens to the program any more. */
   servedAt?: number;
+  /** Recheck at claim time, before handing out material assembled under an earlier policy. */
+  reach?: DeviceReach;
   /** What the program is given, until the turn ended. */
   work?: Omit<DeviceWork, "attempt">;
   /** Kept for work that was handed over, whose answer may be read later. */
   answer?: string;
   error?: string;
   /** The place in another app that it was asked for in. Without a run it could not begin. */
-  from?: ProgramWorkPlace & { run?: string; session?: string; given?: string[] };
+  from?: OwnProgramPlace & { run?: string; session?: string; given?: string[] };
 }
 export type DeviceSide = "said" | "told";
 export interface StoredDeviceMessage {

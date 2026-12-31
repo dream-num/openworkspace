@@ -68,7 +68,7 @@ import { translateFeatures, MODELS } from "@open-workspace/server-core/models";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { MENTION_ALERTS, MENTION_DELAY, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
-import { OWN_PROGRAMS } from "@open-workspace/server-core/own-programs";
+import { OWN_PROGRAMS, PROGRAM_CONVERSATION } from "@open-workspace/server-core/own-programs";
 import { PLACE_MEMORY, SPACE_MEMORY_POLICY } from "@open-workspace/server-core/place-memory";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { REQUESTS } from "@open-workspace/server-core/requests";
@@ -137,6 +137,7 @@ import { normalizeMessageLinks } from "./resource-cards.ts";
 import { chatResourceLinkResolver, chatResourceLinks } from "./resource-links.ts";
 import { serveChatSearch } from "./search-replica.ts";
 import { chatSearch } from "./search.ts";
+import { openConversation } from "./secretary-material.ts";
 import { personalSecretaries } from "./secretary.ts";
 import type { SecretaryTask } from "./secretary.ts";
 import { createChat } from "./service.ts";
@@ -218,6 +219,7 @@ export const chat: ServerModule = {
       },
     ],
     provides: [
+      PROGRAM_CONVERSATION,
       CHAT_ANNOUNCEMENTS,
       CHAT_POSTS,
       DEPARTMENT_CHAT_SPACES,
@@ -729,6 +731,16 @@ export const chat: ServerModule = {
     }
     const reportChatAvailable = async (workspace: string) =>
       (await isOn(workspace, { fresh: true })) && (await settings.configured(workspace));
+    services.provide(
+      PROGRAM_CONVERSATION,
+      openConversation({
+        chat: service,
+        audiences: () => services.find(AUDIENCES),
+        turns: () => services.find(ASSISTANT_TURNS),
+        registry: services.find(CAPABILITIES),
+        now: Date.now,
+      }),
+    );
     services.provide(PERSONAL_REPORT_CHAT, {
       available: reportChatAvailable,
       send: (context, input, authorize) =>
@@ -1404,7 +1416,9 @@ export const chat: ServerModule = {
         programs: () => services.find(OWN_PROGRAMS),
         turns: () => services.find(ASSISTANT_TURNS),
         async enqueue(context, task) {
-          await queue.enqueue(SECRETARY_TASK, task, context, { idempotencyKey: SECRETARY_TASK + ":" + task.message });
+          await queue.enqueue(SECRETARY_TASK, task, context, {
+            idempotencyKey: SECRETARY_TASK + ":" + (task.previousRequest ?? task.message),
+          });
         },
       });
       secretary = personal;
@@ -1458,6 +1472,11 @@ export const chat: ServerModule = {
           const task = await queue.stoppedTask((event.data as { id: string }).id, event.workspace, SECRETARY_TASK);
           if (task) await personal.ended(event.workspace, task.input as SecretaryTask);
         },
+      });
+      events.subscribe({
+        name: "chat.secretary.continued",
+        types: ["workspace.request.declined"],
+        handle: personal.continued,
       });
       events.subscribe({
         name: "chat.secretary.approved",

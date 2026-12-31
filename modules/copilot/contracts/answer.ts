@@ -1,9 +1,15 @@
+import type { RunState } from "./runs.ts";
 import { visual, visualText } from "./visual.ts";
 
 /** Optional, text-only Markdown extensions. The client owns the controls and all their actions. */
 export const draftFence = "workspace-draft";
 export const choicesFence = "workspace-choices";
 export const maxReplyLength = 80;
+
+/** A weekday in a finished Chat draft is wording, not a choice to replay as a calendar date. */
+export function isChatDraft(moduleId: string | undefined, state: RunState, answer: string) {
+  return moduleId === "chat" && state === "done" && answerBlock(answer.trim())?.kind === "draft";
+}
 
 export function answerBlock(source: string) {
   // Markdown also makes a code node for an unfinished fence. Only upgrade an explicitly closed block.

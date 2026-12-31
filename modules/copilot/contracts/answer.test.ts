@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerBlock, answerText } from "./answer.ts";
+import { answerBlock, answerText, isChatDraft } from "./answer.ts";
 import { spokenText } from "./speech.ts";
 
 test("complete answer blocks keep editable lines and short distinct replies across copy and speech", () => {
@@ -15,6 +15,14 @@ test("complete answer blocks keep editable lines and short distinct replies acro
   const subject = "```workspace-draft\n**Room change**\n\nMeet at **3**.\n```";
   assert.equal(answerText(subject), "Room change\n\nMeet at **3**.");
   assert.equal(spokenText("```ts\n```\nStill here."), "Still here.");
+});
+
+test("only the final draft in Chat suppresses a second date question", () => {
+  const message = "```workspace-draft\nSee you on Friday!\n```";
+  assert.ok(isChatDraft("chat", "done", message));
+  assert.ok(!isChatDraft("chat", "running", message));
+  assert.ok(!isChatDraft("calendar", "done", message));
+  assert.ok(!isChatDraft("chat", "done", "Which Friday?"));
 });
 
 test("an unfinished, unknown, empty or ambiguous block offers no controls", () => {

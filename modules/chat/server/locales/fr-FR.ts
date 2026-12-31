@@ -104,13 +104,20 @@ export default {
   "chat.secretary.closes": "Clôture dans {minutes} min",
   "chat.secretary.failed": "Votre secrétaire n’a pas pu préparer la réponse. Vérifiez les accès et réessayez.",
   "chat.secretary.freeText": "Texte libre",
-  "chat.secretary.invalidPost": "Votre secrétaire n’a pas pu créer la fiche. Renouvelez votre demande.",
+  "chat.secretary.invalidPost":
+    "Votre secrétaire n’a pas pu créer la fiche. Répondez sous le message d’origine pour continuer.",
   "chat.secretary.multiple": "Choix multiples",
   "chat.secretary.named": "Vote nominatif",
   "chat.secretary.namedSurvey": "Réponses nominatives",
   "chat.secretary.optional": "Facultatif",
   "chat.secretary.poll": "Lancer un vote de {name} dans {destination}",
   "chat.secretary.required": "Obligatoire",
+  "chat.secretary.details": "Pouvez-vous préciser les éléments manquants ?",
+  "chat.secretary.question": "Question de {name}",
+  "chat.secretary.omitSecret":
+    "Ne saisissez pas de mot de passe ni de code d’accès. Dois-je laisser un espace dans le brouillon ou omettre cette information ?",
+  "chat.secretary.retry":
+    "Je n’ai pas pu terminer. Que dois-je modifier ? Dois-je réessayer avec les mêmes consignes ?",
   "chat.secretary.send": "Envoyer une réponse de {name} à {destination}",
   "chat.secretary.single": "Choix unique",
   "chat.secretary.survey": "Lancer une enquête de {name} dans {destination}",

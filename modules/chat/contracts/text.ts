@@ -343,12 +343,19 @@ export const mentionsFit = (text: string, mentions: Mention[]) =>
       mention.start + mention.length <= text.length,
   );
 
-function inlineHasLink(nodes: readonly Inline[]): boolean {
+function* inlineLinks(nodes: readonly Inline[]): Generator<string> {
   for (const node of nodes) {
-    if (node.type === "link") return true;
-    if ("children" in node && inlineHasLink(node.children)) return true;
+    if (node.type === "link") yield node.href;
+    if ("children" in node) yield* inlineLinks(node.children);
   }
-  return false;
+}
+
+export function* linksIn(text: string, mentions: Mention[] = [], everyone = false): Generator<string> {
+  if (!text || (!text.includes("http://") && !text.includes("https://"))) return;
+  for (const block of blocks(text, mentions, everyone)) {
+    if (block.type === "paragraph") yield* inlineLinks(block.children);
+    if (block.type === "list") for (const item of block.items) yield* inlineLinks(item);
+  }
 }
 
 /**
@@ -356,10 +363,5 @@ function inlineHasLink(nodes: readonly Inline[]): boolean {
  * (CHAT-070, CHAT-153). Reuses the canonical `blocks()` parser so search classification matches rendering exactly.
  */
 export function hasLinks(text: string, mentions: Mention[] = [], everyone = false): boolean {
-  if (!text || (!text.includes("http://") && !text.includes("https://"))) return false;
-  for (const block of blocks(text, mentions, everyone)) {
-    if (block.type === "paragraph" && inlineHasLink(block.children)) return true;
-    if (block.type === "list" && block.items.some(inlineHasLink)) return true;
-  }
-  return false;
+  return !linksIn(text, mentions, everyone).next().done;
 }

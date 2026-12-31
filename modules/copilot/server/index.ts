@@ -69,7 +69,7 @@ import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
-import { OWN_PROGRAMS } from "@open-workspace/server-core/own-programs";
+import { OWN_PROGRAMS, PROGRAM_CONVERSATION } from "@open-workspace/server-core/own-programs";
 import {
   PENDING_CHANGES_PORT,
   PENDING_CHANGES_REPOSITORY,
@@ -134,7 +134,7 @@ import { createPlaceMemory } from "./place-memory.ts";
 import { createPolicy, policySettings } from "./policy.ts";
 import { processContextCapabilities } from "./process-context.ts";
 import { POLICY, createProfiles, profileSettings } from "./profile.ts";
-import { createOwnPrograms, programCapabilities } from "./programs.ts";
+import { createOwnPrograms, openProgramMaterial, programCapabilities } from "./programs.ts";
 import { piProvider } from "./providers/pi.ts";
 import { COPILOT_REPOSITORY } from "./repository.ts";
 import { createResearch, researchEvents } from "./research.ts";
@@ -355,6 +355,7 @@ export const copilot: ServerModule = {
       SETUP,
       AUDIENCES,
       { ...AUDIENCE_ANSWERS, lookup: "on-use" },
+      PROGRAM_CONVERSATION,
       MEETING_SERIES_MEMORY_POLICY,
       SPACE_MEMORY_POLICY,
       REGION_POLICY,
@@ -1098,6 +1099,8 @@ export const copilot: ServerModule = {
       learningCapture: services.find(LEARNING_CAPTURE),
       learningGovernance: () => services.find(LEARNING_GOVERNANCE),
       contexts,
+      programMaterial: (context, open, attached) =>
+        openProgramMaterial(services.find(PROGRAM_CONVERSATION), context, open, attached),
       profiles,
       events,
       memberships,
@@ -1193,6 +1196,9 @@ export const copilot: ServerModule = {
     const turns = createAssistantTurns({
       repository,
       runs,
+      registry,
+      documents: services.find(DOCUMENTS),
+      blobs: storage?.area("blobs"),
       localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
     });
     services.provide(ASSISTANT_TURNS, turns);

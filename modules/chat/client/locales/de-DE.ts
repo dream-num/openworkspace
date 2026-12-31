@@ -29,6 +29,7 @@ export default {
   "chat.secretary.given":
     "{count, plural, one {Auf Grundlage von # Nachricht} other {Auf Grundlage von # Nachrichten}}",
   "chat.secretary.givenGone": "Diese Nachricht ist nicht mehr vorhanden",
+  "chat.secretary.waiting": "{count, plural, one {# Antwort ausstehend} other {# Antworten ausstehend}}",
   "chat.secretary.pending": "{count, plural, one {# Entwurf zu prüfen} other {# Entwürfe zu prüfen}}",
   "chat.secretary.onlyYou": "Nur Sie sehen diesen Entwurf",
   "chat.secretary.anonymous": "Anonym",
@@ -38,6 +39,10 @@ export default {
   "chat.secretary.closes": "Endet in {minutes} Min.",
   "chat.secretary.threadDestination": "Im Thread in {destination} antworten",
   "chat.secretary.destination": "An {destination}",
+  "chat.secretary.continue": "Weiter",
+  "chat.secretary.revise": "Änderung anfordern",
+  "chat.secretary.privateQuestion": "Nur Sie sehen diese Frage",
+  "chat.secretary.feedback": "Dem Sekretariat privat antworten",
   "chat.secretary.discard": "Verwerfen",
   "chat.secretary.startSurvey": "Umfrage starten",
   "chat.secretary.startPoll": "Abstimmung starten",
@@ -1636,7 +1641,8 @@ export default {
   "chat.secretary.shareNote": "Die Freigabe gilt sofort. Ihre Antwort bleibt bis zum Senden in den Entwürfen.",
   "chat.post.restricted":
     "{count, plural, one {Zugriff auf # Ressource eingeschränkt} other {Zugriff auf # Ressourcen eingeschränkt}}",
-  "chat.secretary.invalidPost": "Ihr Sekretariat konnte die Karte nicht erstellen. Stellen Sie die Anfrage erneut.",
+  "chat.secretary.invalidPost":
+    "Ihr Sekretariat konnte die Karte nicht erstellen. Antworten Sie unter der ursprünglichen Nachricht, um fortzufahren.",
   "chat.widget.messages.description":
     "Was man Ihnen geschrieben hat, eine Sprechblase pro Person, mit Antwort direkt an Ort und Stelle.",
   "chat.widget.messages.label": "Chat",

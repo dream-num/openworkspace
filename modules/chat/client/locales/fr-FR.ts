@@ -28,6 +28,7 @@ export default {
   "chat.secretary.unfinished": "{name} n’a pas pu terminer",
   "chat.secretary.given": "{count, plural, one {D’après # message} other {D’après # messages}}",
   "chat.secretary.givenGone": "Ce message n’est plus disponible",
+  "chat.secretary.waiting": "{count, plural, one {# réponse attendue} other {# réponses attendues}}",
   "chat.secretary.pending": "{count, plural, one {# brouillon à relire} other {# brouillons à relire}}",
   "chat.secretary.onlyYou": "Vous seul pouvez voir ce brouillon",
   "chat.secretary.anonymous": "Anonyme",
@@ -37,6 +38,10 @@ export default {
   "chat.secretary.closes": "Clôture dans {minutes} min",
   "chat.secretary.threadDestination": "Répondre dans le fil de {destination}",
   "chat.secretary.destination": "À {destination}",
+  "chat.secretary.continue": "Continuer",
+  "chat.secretary.revise": "Demander une modification",
+  "chat.secretary.privateQuestion": "Vous seul voyez cette question",
+  "chat.secretary.feedback": "Répondre en privé à votre secrétaire",
   "chat.secretary.discard": "Ignorer",
   "chat.secretary.startSurvey": "Lancer une enquête",
   "chat.secretary.startPoll": "Lancer un sondage",
@@ -1635,7 +1640,8 @@ export default {
     "Le partage prend effet immédiatement. Votre réponse reste dans les brouillons jusqu’à son envoi.",
   "chat.post.restricted":
     "{count, plural, one {# ressource est à accès limité} other {# ressources sont à accès limité}}",
-  "chat.secretary.invalidPost": "Votre secrétaire n’a pas pu créer la fiche. Renouvelez votre demande.",
+  "chat.secretary.invalidPost":
+    "Votre secrétaire n’a pas pu créer la fiche. Répondez sous le message d’origine pour continuer.",
   "chat.widget.messages.description": "Ce qu’on vous a écrit, une bulle par personne, avec la réponse sur place.",
   "chat.widget.messages.label": "Chat",
   "chat.shared.commenter": "Commentaires autorisés",

@@ -92,6 +92,11 @@ export default {
   "chat.cardKind.task": "Tasks",
   "chat.cardKind.upload": "File",
   "chat.cardKind.folder": "Folder",
+  "chat.secretary.details": "Could you fill in the missing details?",
+  "chat.secretary.question": "A question from {name}",
+  "chat.secretary.omitSecret":
+    "Keep passwords and access codes private. Should I leave a placeholder or omit this detail?",
+  "chat.secretary.retry": "I couldn’t finish this request. What should I change or try again?",
   "chat.secretary.send": "Send a reply from {name} to {destination}",
   "chat.secretary.survey": "Start a survey from {name} in {destination}",
   "chat.secretary.namedSurvey": "Named responses",
@@ -105,7 +110,8 @@ export default {
   "chat.secretary.single": "Single choice",
   "chat.secretary.closes": "Closes in {minutes} min",
   "chat.secretary.failed": "Your secretary could not prepare this reply. Check access and try again.",
-  "chat.secretary.invalidPost": "Your secretary could not create the card. Try asking again.",
+  "chat.secretary.invalidPost":
+    "Your secretary could not create the card. Reply under the original message to continue.",
   "chat.server.notConfigured":
     "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.",
   "chat.summary.membership": "Your place in this space changed while the catch-up was made. Ask again.",

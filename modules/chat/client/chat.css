@@ -3069,6 +3069,30 @@ h2.ch-section-title {
 .ch-secretary-caption strong {
   color: var(--ow-color-on-surface);
 }
+.ch-secretary-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ch-secretary-reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-block-start: 12px;
+}
+.ch-secretary-reply .ow-ui-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  field-sizing: content;
+  min-height: 68px;
+  max-height: 180px;
+  resize: vertical;
+}
+.ch-secretary-reply [role="alert"] {
+  font-size: var(--ow-font-size-12);
+  color: var(--ow-color-error);
+  text-align: end;
+}
 .ch-secretary-content {
   margin-block: 8px;
   white-space: pre-wrap;

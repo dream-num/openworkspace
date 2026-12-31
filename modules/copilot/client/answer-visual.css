@@ -453,3 +453,30 @@
 .cp-preview-dialog iframe {
   flex: 1 1 60vh;
 }
+
+.cp-choices {
+  display: grid;
+  gap: 6px;
+}
+.cp-choices > span {
+  padding-inline: 4px;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.cp-reply-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cp-reply-options .ow-ui-btn {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--ow-control-height-36);
+  overflow-wrap: anywhere;
+}
+.cp-visual.cp-reply-form {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+}

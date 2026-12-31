@@ -2,7 +2,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { Clock3 } from "@open-workspace/client-core/ui/icons";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { pendingTime } from "@open-workspace/copilot-contracts";
+import { isChatDraft, pendingTime } from "@open-workspace/copilot-contracts";
 import type { RunView, TimeValue } from "@open-workspace/copilot-contracts";
 import { addDays } from "@open-workspace/intl/time";
 
@@ -47,7 +47,7 @@ export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: strin
   const t = useT();
   const choices = usePendingAction();
   const time = run.time;
-  if (!time?.mentions.length) return null;
+  if (!time?.mentions.length || isChatDraft(run.context?.moduleId, run.state, run.answer)) return null;
   const { frame } = time;
   const working = run.state === "running" || run.state === "waiting";
   const readings = (

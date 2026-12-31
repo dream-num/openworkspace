@@ -89,3 +89,26 @@ test("a message says who wrote it, when, whether it is the asker's own and how m
   ])
     assert.equal(says(message("e", 1, more)), false);
 });
+
+test("a link past the text limit survives, and per-reader cards and previews never leave with it", () => {
+  const url = "https://example.test/plan?phase=2";
+  const shared = { id: "plan", kind: "doc", name: "Plan", revision: 5 };
+  const item = itemOf(
+    message("links", 1, {
+      text: "x".repeat(2100) + " [Plan](" + url + ") " + url + " `https://example.test/code`",
+      files: [
+        { id: "plan", state: "ok", preview: "data:image/png;base64,not-a-source" },
+        { id: "private", state: "restricted", name: "Private" },
+      ],
+    }),
+    "grace",
+    [shared, { ...shared, id: "private" }],
+  );
+  assert.equal(item.text.includes(url), false);
+  assert.deepEqual(item.links, [url]);
+  assert.deepEqual(item.attachments, [shared]);
+  const offered = choosing("Read the plan", [], [item]);
+  assert.ok(offered.includes(url));
+  assert.ok(offered.includes("Plan"));
+  assert.doesNotMatch(JSON.stringify(item) + offered, /Private|not-a-source/);
+});

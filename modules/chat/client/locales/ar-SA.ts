@@ -28,6 +28,8 @@ export default {
   "chat.secretary.given":
     "{count, plural, one {استنادًا إلى رسالة واحدة} two {استنادًا إلى رسالتين} few {استنادًا إلى # رسائل} many {استنادًا إلى # رسالة} other {استنادًا إلى # رسالة}}",
   "chat.secretary.givenGone": "لم تعد هذه الرسالة موجودة هنا",
+  "chat.secretary.waiting":
+    "{count, plural, zero {لا طلبات تنتظر ردك} one {طلب واحد ينتظر ردك} two {طلبان ينتظران ردك} few {# طلبات تنتظر ردك} many {# طلبًا ينتظر ردك} other {# طلب ينتظر ردك}}",
   "chat.secretary.pending":
     "{count, plural, one {مسودة واحدة للمراجعة} two {مسودتان للمراجعة} few {# مسودات للمراجعة} other {# مسودة للمراجعة}}",
   "chat.secretary.onlyYou": "أنت وحدك من يمكنه رؤية هذه المسودة",
@@ -38,6 +40,10 @@ export default {
   "chat.secretary.closes": "ينتهي خلال {minutes} دقيقة",
   "chat.secretary.threadDestination": "الرد في سلسلة المحادثات في {destination}",
   "chat.secretary.destination": "إلى {destination}",
+  "chat.secretary.continue": "متابعة",
+  "chat.secretary.revise": "طلب تعديل",
+  "chat.secretary.privateQuestion": "أنت وحدك من يمكنه رؤية هذا السؤال",
+  "chat.secretary.feedback": "الرد على السكرتير على انفراد",
   "chat.secretary.discard": "تجاهل",
   "chat.secretary.startSurvey": "بدء استطلاع",
   "chat.secretary.startPoll": "بدء تصويت",
@@ -1592,7 +1598,7 @@ export default {
   "chat.secretary.backToDraft": "العودة إلى المسودة",
   "chat.secretary.shareNote": "تسري المشاركة فورًا. يظل ردّك في المسودات إلى أن ترسله.",
   "chat.post.restricted": "الموارد ذات الوصول المقيّد: {count, number}",
-  "chat.secretary.invalidPost": "تعذّر على سكرتيرك إنشاء البطاقة. أعِد طلبك.",
+  "chat.secretary.invalidPost": "تعذّر على سكرتيرك إنشاء البطاقة. للمتابعة، أجب أسفل الرسالة الأصلية.",
   "chat.widget.messages.description": "ما كتبه الناس إليك، فقاعة لكل شخص، مع إمكانية الرد في مكانها.",
   "chat.widget.messages.label": "الدردشة",
   "chat.shared.commenter": "يمكنه التعليق",

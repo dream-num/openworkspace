@@ -103,13 +103,20 @@ export default {
   "chat.secretary.failed":
     "Tu asistente no ha podido preparar esta respuesta. Comprueba los permisos y vuelve a intentarlo.",
   "chat.secretary.freeText": "Texto libre",
-  "chat.secretary.invalidPost": "Tu asistente no ha podido crear la tarjeta. Vuelve a solicitarlo.",
+  "chat.secretary.invalidPost":
+    "Tu asistente no ha podido crear la tarjeta. Responde debajo del mensaje original para continuar.",
   "chat.secretary.multiple": "Selección múltiple",
   "chat.secretary.named": "Votación con nombre",
   "chat.secretary.namedSurvey": "Respuestas con nombre",
   "chat.secretary.optional": "Opcional",
   "chat.secretary.poll": "Iniciar una votación de {name} en {destination}",
   "chat.secretary.required": "Obligatorio",
+  "chat.secretary.details": "¿Puedes completar los datos que faltan?",
+  "chat.secretary.question": "Pregunta de {name}",
+  "chat.secretary.omitSecret":
+    "No introduzcas contraseñas ni códigos de acceso. ¿Dejo un espacio en el borrador u omito este dato?",
+  "chat.secretary.retry":
+    "No he podido completar la tarea. ¿Qué debería cambiar? ¿Quieres que vuelva a intentarlo igual?",
   "chat.secretary.send": "Enviar una respuesta de {name} a {destination}",
   "chat.secretary.single": "Selección única",
   "chat.secretary.survey": "Iniciar una encuesta de {name} en {destination}",

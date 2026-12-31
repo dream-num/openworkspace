@@ -4,7 +4,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
 import type { PdfReadResult } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isContainer } from "@open-workspace/core/files";
+import { contentRevision, isContainer } from "@open-workspace/core/files";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
@@ -178,11 +178,11 @@ export async function resolveTurnAttachments(
   deps: { documents?: Partial<Pick<Documents, "find" | "capabilities">> },
   context: ExecutionContext,
   fileIds: readonly string[],
-): Promise<{ attachments: RunAttachment[]; fileIds: string[] }> {
+): Promise<{ attachments: RunAttachment[]; fileIds: string[]; revisions: number[] }> {
   if (!Array.isArray(fileIds)) {
     throw new WorkspaceError("invalid_input", "Attachments must be an array of Drive file ids.");
   }
-  if (!fileIds.length) return { attachments: [], fileIds: [] };
+  if (!fileIds.length) return { attachments: [], fileIds: [], revisions: [] };
   if (fileIds.length > MAX_ATTACHMENTS) {
     throw new WorkspaceError("invalid_input", `Attach at most ${MAX_ATTACHMENTS} files per message.`);
   }
@@ -205,6 +205,7 @@ export async function resolveTurnAttachments(
 
   const caller = callerOf(context);
   const attachments: RunAttachment[] = [];
+  const revisions: number[] = [];
   for (const id of uniqueIds) {
     const file = await deps.documents.find(caller, id);
     if (!file || file.trashedAt !== undefined) {
@@ -230,6 +231,7 @@ export async function resolveTurnAttachments(
     if (file.kind === "upload" && !caps.canDownload) {
       throw new WorkspaceError("forbidden", "The upload cannot be copied to the assistant.");
     }
+    revisions.push(contentRevision(file));
     attachments.push({
       id: file.id,
       name: file.name,
@@ -239,7 +241,7 @@ export async function resolveTurnAttachments(
       state: "ok",
     });
   }
-  return { attachments, fileIds: uniqueIds };
+  return { attachments, fileIds: uniqueIds, revisions };
 }
 
 /**

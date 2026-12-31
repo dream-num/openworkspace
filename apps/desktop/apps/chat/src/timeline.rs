@@ -39,7 +39,7 @@ use ows_ui::{
     voice::Player,
 };
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     collections::{HashMap, HashSet},
     rc::Rc,
 };
@@ -127,6 +127,7 @@ pub struct Timeline {
     pub catchup: Option<(Entity<CatchUp>, Subscription)>,
     /// What a program on the person's computer does for them, under the messages that asked for it.
     pub windows: Windows,
+    pub replies: RefCell<HashMap<String, crate::secretary::Reply>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -227,6 +228,7 @@ impl Timeline {
             receipts: Receipts::default(),
             catchup: None,
             windows: Windows::default(),
+            replies: RefCell::default(),
             _subscriptions: vec![written, extra, spoken, live, back],
         };
         let drafts = cx.observe(&this.book, |this, _, cx| {

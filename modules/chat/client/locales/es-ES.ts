@@ -27,6 +27,7 @@ export default {
   "chat.secretary.unfinished": "{name} no pudo terminar",
   "chat.secretary.given": "{count, plural, one {Según # mensaje} other {Según # mensajes}}",
   "chat.secretary.givenGone": "Este mensaje ya no está aquí",
+  "chat.secretary.waiting": "{count, plural, one {# respuesta pendiente} other {# respuestas pendientes}}",
   "chat.secretary.pending": "{count, plural, one {# borrador por revisar} other {# borradores por revisar}}",
   "chat.secretary.onlyYou": "Solo tú puedes ver este borrador",
   "chat.secretary.anonymous": "Anónimo",
@@ -36,6 +37,10 @@ export default {
   "chat.secretary.closes": "Termina en {minutes} min",
   "chat.secretary.threadDestination": "Responder en el hilo de {destination}",
   "chat.secretary.destination": "Para {destination}",
+  "chat.secretary.continue": "Continuar",
+  "chat.secretary.revise": "Pedir cambios",
+  "chat.secretary.privateQuestion": "Solo tú puedes ver esta pregunta",
+  "chat.secretary.feedback": "Responder en privado a tu asistente",
   "chat.secretary.discard": "Descartar",
   "chat.secretary.startSurvey": "Iniciar encuesta",
   "chat.secretary.startPoll": "Iniciar votación",
@@ -1628,7 +1633,8 @@ export default {
     "El acceso se concede de inmediato. La respuesta se queda en Borradores hasta que la envíes.",
   "chat.post.restricted":
     "{count, plural, one {# recurso tiene acceso restringido} other {# recursos tienen acceso restringido}}",
-  "chat.secretary.invalidPost": "Tu asistente no ha podido crear la tarjeta. Vuelve a solicitarlo.",
+  "chat.secretary.invalidPost":
+    "Tu asistente no ha podido crear la tarjeta. Responde debajo del mensaje original para continuar.",
   "chat.widget.messages.description": "Lo que te han escrito, una burbuja por persona, con respuesta ahí mismo.",
   "chat.widget.messages.label": "Chat",
   "chat.shared.commenter": "Puede comentar",

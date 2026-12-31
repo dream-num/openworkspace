@@ -27,6 +27,7 @@ export default {
   "chat.secretary.unfinished": "{name} não conseguiu terminar",
   "chat.secretary.given": "{count, plural, one {Com base em # mensagem} other {Com base em # mensagens}}",
   "chat.secretary.givenGone": "Esta mensagem não está mais aqui",
+  "chat.secretary.waiting": "{count, plural, one {# resposta pendente} other {# respostas pendentes}}",
   "chat.secretary.pending": "{count, plural, one {# rascunho para revisar} other {# rascunhos para revisar}}",
   "chat.secretary.onlyYou": "Só você pode ver este rascunho",
   "chat.secretary.anonymous": "Anônimo",
@@ -36,6 +37,10 @@ export default {
   "chat.secretary.closes": "Encerra em {minutes} min",
   "chat.secretary.threadDestination": "Responder na conversa encadeada de {destination}",
   "chat.secretary.destination": "Para {destination}",
+  "chat.secretary.continue": "Continuar",
+  "chat.secretary.revise": "Pedir alterações",
+  "chat.secretary.privateQuestion": "Só você pode ver esta pergunta",
+  "chat.secretary.feedback": "Responder em particular ao assistente",
   "chat.secretary.discard": "Descartar",
   "chat.secretary.startSurvey": "Iniciar pesquisa",
   "chat.secretary.startPoll": "Iniciar enquete",
@@ -1615,7 +1620,8 @@ export default {
   "chat.secretary.shareNote":
     "O compartilhamento entra em vigor imediatamente. A resposta fica nos rascunhos até você enviá-la.",
   "chat.post.restricted": "{count, plural, one {# recurso tem acesso restrito} other {# recursos têm acesso restrito}}",
-  "chat.secretary.invalidPost": "Seu assistente não conseguiu criar o cartão. Faça o pedido novamente.",
+  "chat.secretary.invalidPost":
+    "Seu assistente não conseguiu criar o cartão. Responda abaixo da mensagem original para continuar.",
   "chat.widget.messages.description": "O que escreveram para você, um balão por pessoa, com resposta ali mesmo.",
   "chat.widget.messages.label": "Chat",
   "chat.shared.commenter": "Pode comentar",

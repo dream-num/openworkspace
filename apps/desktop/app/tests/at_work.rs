@@ -506,6 +506,56 @@ fn prepares(look: &str, language: Language) {
     walk.tour.shot("prepared-sent");
 }
 
+/// A choice fills only the private field. The same mention also receives edits to the draft.
+fn continues(look: &str, language: Language) {
+    let Ok(stub) = std::env::var("OWS_TOUR_MODEL") else {
+        return;
+    };
+    let Some(mut walk) = Walk::begin("private-reply", look, language) else {
+        return;
+    };
+    let address = Address::parse(&stub).unwrap().unencrypted();
+    let stub = Api::with_cookie(&Client::default(), address, "", "en-US");
+    let question = "Which entrance?\n```workspace-choices\nEast gate\nWest gate\n```";
+    let answers = json!([
+        { "promptIncludes": "Include Ada", "text": "Meet Ada at the east gate." },
+        { "promptIncludes": "East gate", "text": "Meet at the east gate." },
+        { "promptIncludes": "Where should we meet", "text": question },
+    ]);
+    stub.post::<Value>(
+        "/stub/script",
+        &json!({ "model": "gpt-4.1", "responses": answers }),
+    )
+    .unwrap();
+    let room = walk.room("Visitors", "The tour starts at nine.");
+    walk.asks("Where should we meet?");
+    walk.tour.wait("reply East gate");
+    assert!(!walk.tour.sees("draft-send"));
+    walk.tour.click("reply East gate");
+    walk.tour.pass(Duration::from_millis(500));
+    walk.tour.shot("private-choice");
+    walk.tour.click("draft-continue");
+    walk.tour.wait("draft-change");
+    walk.tour.click("draft-change");
+    walk.tour.wait("secretary-feedback");
+    // Return from the public message field before writing a private correction.
+    walk.tour.click("field");
+    walk.tour.click("secretary-feedback");
+    walk.tour.write("Include Ada");
+    walk.tour.shot("request-changes");
+    walk.tour.click("draft-continue");
+    walk.tour.wait("draft-send");
+    let seen = ask(
+        &walk.other,
+        "chat.message.list",
+        json!({ "conversation": room }),
+    );
+    assert!(!seen.to_string().contains("East gate"));
+    assert!(!seen.to_string().contains("Include Ada"));
+    walk.tour.click("draft-send");
+    walk.tour.wait("message Meet Ada at the east gate.");
+}
+
 macro_rules! looks {
     ($($name:ident: $walk:ident;)*) => {$(
         mod $name {
@@ -528,4 +578,5 @@ looks! {
     at_fault: goes_wrong;
     at_writing: writes_there;
     preparing: prepares;
+    continuing: continues;
 }
