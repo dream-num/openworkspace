@@ -2310,7 +2310,7 @@ export function Conversation({
           effectiveText,
           input,
           reference ? "referenceDocuments" : undefined,
-          reference ? active.generation : undefined,
+          reference || answering ? active.generation : undefined,
           {
             attachments: outgoingAttachments,
             ...(currentDoc && documents.length && !driveSelection ? { documents } : {}),
@@ -2333,7 +2333,7 @@ export function Conversation({
       // The computer can have gone away since the page last heard of it. What was written stays until it was taken.
       const generation = store.generation;
       void requests.run("send", async () => {
-        const sent = await say(effectiveText, input, undefined, undefined, { organization: once });
+        const sent = await say(effectiveText, input, undefined, active.generation, { organization: once });
         if (sent && store.generation === generation) {
           setOnceFor(undefined);
           resetComposer("");

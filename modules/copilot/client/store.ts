@@ -366,12 +366,9 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       return;
     const sourceSelection = options?.sourceSelection?.length ? options.sourceSelection : undefined;
     if (sourceSelection && (action || mode === "setup" || mode === "identity")) return;
-    if (
-      !text ||
-      (mode === "private" && (!state.session || action)) ||
-      (action && surfaceGeneration() !== checkedGeneration)
-    )
-      return;
+    // An upload can finish after the user moved to a different room. Keep the unsent prompt in that case.
+    const changedPage = () => (action || checkedGeneration !== undefined) && surfaceGeneration() !== checkedGeneration;
+    if (!text || (mode === "private" && (!state.session || action)) || changedPage()) return;
     const chatSummary =
       action === "summarizeChat" || action === "summarizeChatWithDocuments" || action === "summarizeUnreadChat"
         ? action
@@ -420,7 +417,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         captured.resources.some((item) => item.type === PROJECT_RESOURCE_TYPE)
           ? undefined
           : captured;
-      if (revision !== generation || (action && surfaceGeneration() !== checkedGeneration)) return;
+      if (revision !== generation || changedPage()) return;
       let session = state.session ?? upcoming;
       if (lookup) {
         const source = summaryRequest ? attachments?.[0] : context;
