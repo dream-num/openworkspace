@@ -1409,6 +1409,7 @@ const q = (sql: string, ...params: unknown[]): Query => ({
   params: params.map((value) => (value === undefined ? null : typeof value === "boolean" ? flag(value) : value)),
 });
 const list = (values: readonly unknown[]) => values.map(() => "?").join(", ");
+const likePattern = (token: string) => `%${token.replace(/[\\%_]/g, "\\$&")}%`;
 
 /** Portable statements. PostgreSQL supplies its own scoped writer and page lookup. */
 export type ChatStatements = {
@@ -3062,6 +3063,54 @@ export const chatStatements: ChatStatements = {
       workspace,
     )).map(conversationRow);
   },
+  *adminConversations(workspace, { conversation, query, after, limit }) {
+    const where = ["workspace_id = ?", "deleted_at IS NULL", "kind IN ('group', 'space')"];
+    const params = [workspace];
+    if (conversation) {
+      where.push("id = ?");
+      params.push(conversation);
+    }
+    // SQLite lower() folds only ASCII. For other cased scripts, match bounded batches
+    // of room names and IDs like the in-memory store, then fetch only the matching rooms.
+    if (query && Array.from(query).some((c) => c.charCodeAt(0) > 127 && c.toUpperCase() !== c.toLowerCase())) {
+      const term = query.toLowerCase();
+      const ids: string[] = [];
+      const batchSize = 200;
+      let cursor = after ?? "";
+      while (ids.length < limit) {
+        const batch = yield q(
+          `SELECT id, name FROM chat_conversations WHERE ${where.join(" AND ")} AND id > ? ORDER BY id LIMIT ?`,
+          ...params,
+          cursor,
+          batchSize,
+        );
+        for (const row of batch) {
+          cursor = String(row.id);
+          if (String(row.name).toLowerCase().includes(term) || cursor.toLowerCase().includes(term)) ids.push(cursor);
+          if (ids.length === limit) break;
+        }
+        if (batch.length < batchSize) break;
+      }
+      if (!ids.length) return [];
+      where.push(`id IN (${list(ids)})`);
+      params.push(...ids);
+    } else {
+      if (after) {
+        where.push("id > ?");
+        params.push(after);
+      }
+      if (query) {
+        const pattern = likePattern(query);
+        where.push("(lower(name) LIKE lower(?) ESCAPE '\\' OR lower(id) LIKE lower(?) ESCAPE '\\')");
+        params.push(pattern, pattern);
+      }
+    }
+    return (yield q(
+      `SELECT * FROM chat_conversations WHERE ${where.join(" AND ")} ORDER BY id LIMIT ?`,
+      ...params,
+      limit,
+    )).map(conversationRow);
+  },
   *allConversations(workspace, limit, after) {
     return (yield after === undefined
       ? q(
@@ -4407,7 +4456,6 @@ export const chatStatements: ChatStatements = {
   },
   *searchProviderEvents(workspace, rooms, tokens, beforeSeq, limit) {
     if (!rooms.length || !tokens.length) return [];
-    const likePattern = (token: string) => `%${token.replace(/[\\%_]/g, "\\$&")}%`;
     const conditions = tokens.map(() => "search_text LIKE ? ESCAPE '\\'").join(" AND ");
     const rows = yield q(
       `SELECT room_id, event_id, seq FROM chat_provider_events

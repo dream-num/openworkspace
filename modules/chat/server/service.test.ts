@@ -2685,6 +2685,42 @@ test("CAT-41: retention removes edits left behind when the author removed the or
   );
 });
 
+test("CAT-42: Admin can only list or open rosters for groups and spaces", async () => {
+  const setup = chatFor(homeserver.url);
+  const { call } = setup;
+  const owner = { ...as("ada"), scopes: ["read", "write", "admin"] as never };
+  const list = (input: object) =>
+    call<{ id: string; members: { id: string }[] }[]>("chat.admin.conversation.list", input, owner);
+  const direct = await call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "direct", people: ["grace"] },
+    as("ada"),
+  );
+  const self = await call<ConversationView>("chat.conversation.self", {}, as("ada"));
+  assert.deepEqual(await list({ summary: true }), []);
+  for (const conversation of [direct.id, self.id]) {
+    assert.deepEqual(await list({ conversation }), []);
+    assert.deepEqual(await list({ query: conversation }), []);
+    assert.equal((await call<ConversationView>("chat.conversation.get", { conversation }, as("ada"))).id, conversation);
+  }
+  const group = await call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "group", people: ["grace", "bob"] },
+    as("ada"),
+  );
+  const room = await space(setup, ["grace"]);
+  assert.deepEqual(
+    (await list({})).map((row) => row.id),
+    [group.id, room.id].toSorted(),
+  );
+  const [match] = await list({ query: "  budget  ", summary: true });
+  assert.equal(match.id, room.id);
+  assert.deepEqual(match.members, []);
+  const [roster] = await list({ conversation: group.id, memberLimit: 2 });
+  assert.equal(roster.members.length, 2);
+  assert.equal(await refusal(call("chat.admin.conversation.list", {}, as("grace"))), "forbidden");
+});
+
 test("CAT-42: Admin sees conversations and their members, never their text, and the provider's state", async () => {
   const setup = chatFor(homeserver.url);
   const { call } = setup;

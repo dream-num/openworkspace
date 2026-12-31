@@ -3459,9 +3459,10 @@ export function chatCapabilities(
         audited: true,
         acts: [{ act: "read", resource: "chat.conversation" }],
         description:
-          "For the organization's administrators: the conversations of the organization with their kind, name and members with roles, never their messages; `after` pages on from an id. Use summary to omit member details, or conversation and memberOffset with memberLimit to read one roster.",
+          "List the organization's group conversations and spaces without messages. Search by name or ID with query, and page after an ID with after. Use summary to omit members, or conversation and memberOffset with memberLimit to read one roster.",
         input: object({
           summary: { type: "boolean" },
+          query: { type: "string", maxLength: 128 },
           conversation: { type: "string", minLength: 1 },
           memberOffset: { type: "integer", minimum: 0 },
           memberLimit: { type: "integer", minimum: 1, maximum: 200 },
@@ -3475,7 +3476,7 @@ export function chatCapabilities(
             required: ["id", "kind", "name", "members"],
             properties: {
               id: { type: "string" },
-              kind: { type: "string" },
+              kind: { type: "string", enum: ["group", "space"] },
               name: { type: "string" },
               department: { type: "string" },
               allowsGuests: { type: "boolean" },
@@ -3499,16 +3500,12 @@ export function chatCapabilities(
         },
       },
       async (input, context) => {
-        const target = input.conversation as string | undefined;
-        const room = target ? await deps.repository.conversation(context.workspace, target) : undefined;
-        if (target && !room) return [];
-        const found = room
-          ? [room]
-          : await deps.repository.allConversations(
-              context.workspace,
-              Number(input.limit ?? 100),
-              input.after as string | undefined,
-            );
+        const found = await deps.repository.adminConversations(context.workspace, {
+          conversation: input.conversation as string | undefined,
+          query: (input.query as string | undefined)?.trim(),
+          after: input.after as string | undefined,
+          limit: Number(input.limit ?? 100),
+        });
         return Promise.all(
           found.map(async (entry) => {
             const fields = {

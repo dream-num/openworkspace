@@ -56,7 +56,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Wybierz wygląd wiadomości i to, czy każdy może wybrać własny.",
   "chat.admin.tabs.spaces": "Rozmowy",
   "chat.admin.tabs.spacesHelp":
-    "Otwórz rozmowę, aby wczytać listę członków i zarządzać rolami. Treść wiadomości pozostaje prywatna.",
+    "Rozwiń rozmowę grupową lub pokój, aby zarządzać uczestnikami. Wiadomości prywatne i treść wiadomości nie są tu wyświetlane.",
+  "chat.admin.search": "Szukaj według nazwy lub identyfikatora",
   "chat.admin.tabs.connections": "Połączenia zewnętrzne",
   "chat.admin.tabs.connectionsHelp":
     "Połącz platformy czatu i określ, z których rozmów można na nie przekazywać wiadomości.",
@@ -293,11 +294,9 @@ export default {
     "Osoba {name} ({email}) nie należy jeszcze do tego obszaru roboczego. Przed rozpoczęciem czatu zaproś ją jako gościa.",
   "chat.adminActivity": "Ostatnia aktywność",
   "chat.adminBackup": "Ostatnia kopia zapasowa",
-  "chat.adminConversations": "Rozmowy",
+  "chat.adminConversations": "Rozmowy grupowe i pokoje",
   "chat.adminCounts":
     "{conversations, plural, one {# rozmowa} few {# rozmowy} other {# rozmów}}, {messages, plural, one {# wiadomość} few {# wiadomości} other {# wiadomości}}",
-  "chat.adminDirect": "Wiadomość prywatna",
-  "chat.adminSelf": "Rozmowa ze sobą",
   "chat.adminGroup": "Rozmowa grupowa",
   "chat.adminHolds": "Przechowywane dane",
   "chat.adminKind": "Rodzaj",
@@ -306,7 +305,7 @@ export default {
   "chat.adminMembers": "Członkowie",
   "chat.adminName": "Nazwa",
   "chat.adminNoBackup": "Jeszcze nie zarejestrowano",
-  "chat.adminNone": "Brak rozmów",
+  "chat.adminNone": "Nie ma jeszcze rozmów grupowych ani pokoi",
   "chat.adminNotAnswering": "Brak odpowiedzi",
   "chat.adminNotConfigured": "Nie skonfigurowano",
   "chat.adminRunning": "W toku",
