@@ -69,7 +69,19 @@ test("AGP-031: use the connected program beside Chat with no organization model 
     await turn.say({ type: "call", id: "read-plan", tool: "office_doc_read", input: { id: plan.id } });
     expect((await turn.told("result")).text).toContain("4172");
     await turn.answer("Dock 4172.");
-    await expect(panel.locator(".cp-turn").last()).toContainText("Dock 4172.");
+    const completed = panel.locator('.cp-turn[data-state="done"]');
+    await expect(completed).toContainText(["Dock 4172."]);
+    await field.fill("My unsent correction");
+    await call("copilot.device.start", {
+      device: computer.id,
+      session: turn.work.session,
+      prompt: "What time should we arrive?",
+    });
+    const next = await computer.take();
+    await next.answer("Arrive by noon.");
+    await expect(completed).toHaveCount(2);
+    await expect(completed).toContainText(["Dock 4172.", "Arrive by noon."]);
+    await expect(field).toHaveValue("My unsent correction");
     expect(JSON.stringify(await call("chat.message.list", { conversation }))).not.toContain("Dock 4172.");
     await page.screenshot({ path: info.outputPath("direct-program.png"), animations: "disabled" });
   } finally {

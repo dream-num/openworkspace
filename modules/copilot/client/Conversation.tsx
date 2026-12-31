@@ -59,6 +59,7 @@ import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import {
   delivery,
+  copilotRunStarted,
   COPILOT_VOICE_USE,
   DEVICE_ACT,
   DEVICE_ASK,
@@ -1529,6 +1530,17 @@ export function Conversation({
   const plusOpen = menu?.view === "root" || menu?.view === "connection";
   const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
+  const liveSession = store === conversationStore && identity ? conversation.session : undefined;
+  useLiveEvents(
+    liveSession ? [copilotRunStarted] : [],
+    (event) => {
+      if (liveSession && event.subject === liveSession)
+        void store.catchUp(liveSession, (event.data as { run: string }).run);
+    },
+    () => {
+      if (liveSession) void store.catchUp(liveSession);
+    },
+  );
   const scope =
     !setupStore && identity && who?.principal?.workspace?.role !== "guest"
       ? JSON.stringify([identity, privateThread?.session ?? "regular", privateThread?.generation ?? 0])
@@ -1996,8 +2008,9 @@ export function Conversation({
   const attachmentsAllowed = !setupStore && !limited;
   const canAttach = attachmentsAllowed && !blocked && !submitting && !going;
   useEffect(() => {
-    if (!attachmentsAllowed && attachmentsRef.current.length > 0) clearAttachments();
-  }, [attachmentsAllowed]);
+    // Another client can continue this conversation in a project. Let the person resolve that conflict.
+    if (!attachmentsAllowed && !inherited.length && attachmentsRef.current.length > 0) clearAttachments();
+  }, [attachmentsAllowed, inherited.length]);
 
   const existingAttachmentIds = useMemo(
     () => new Set(attachments.map((item) => item.id).filter((id): id is string => Boolean(id))),

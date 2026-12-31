@@ -1,4 +1,4 @@
-import { currentSession, session as whoIsHere } from "@open-workspace/client-core/account";
+import { currentSession, sessionScope, session as whoIsHere } from "@open-workspace/client-core/account";
 import { callCapability, capabilityLabelKey, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { describeSurface, surfaceDraftTarget, surfaceGeneration } from "@open-workspace/client-core/surface";
 import type { SurfaceDescription } from "@open-workspace/client-core/surface";
@@ -568,6 +568,40 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
   const readSession = (id: string) =>
     callCapability<SessionView>("copilot.session.read", { id, deferSourceAnswers: true });
 
+  function fromHistory(run: RunView): Turn {
+    return ended(run) ? keptTurn(run) : { run, parts: [], asks: [], seq: 0 };
+  }
+
+  /** Another client continued the open conversation. Keep this tab's draft, program and source choices. */
+  async function catchUp(session: string, run?: string): Promise<void> {
+    if (mode !== "regular" || state.session !== session || state.opening) return;
+    if (run && state.turns.some((turn) => turn.run.id === run)) return;
+    const revision = generation;
+    const scope = sessionScope(currentSession());
+    if (!scope) return;
+    // A start can arrive before our own send returns, or while it is losing a race to another client.
+    if (state.pending) {
+      const stop = subscribe(() => {
+        if (state.pending) return;
+        stop();
+        if (revision === generation && scope === sessionScope(currentSession())) void catchUp(session, run);
+      });
+      return;
+    }
+    const kept = await readSession(session).catch(() => undefined);
+    if (!kept || revision !== generation || scope !== sessionScope(currentSession())) return;
+    if (state.session !== session || state.opening) return;
+    if (state.pending) return catchUp(session, run);
+    // Keep local streams and newer turns that the read hasn't seen yet, in server order where known.
+    const current = new Map(state.turns.map((turn) => [turn.run.id, turn]));
+    const added = kept.turns.filter((turn) => !current.has(turn.id));
+    if (!added.length) return;
+    const turns = kept.turns.map((turn) => current.get(turn.id) ?? fromHistory(turn));
+    for (const turn of kept.turns) current.delete(turn.id);
+    set({ ...state, turns: [...turns, ...current.values()] });
+    for (const turn of added) if (!ended(turn)) follow(turn.id);
+  }
+
   function restore(kept: SessionView, before = state.turns) {
     // A turn still going is replayed from its first event, so that its text is not shown twice.
     const turns = kept.turns.map((turn) => {
@@ -578,7 +612,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       // Reopening a run needs its earlier events, including a pending confirmation.
       following.get(turn.id)?.close();
       following.delete(turn.id);
-      return ended(turn) ? keptTurn(turn) : { run: turn, parts: [], asks: [], seq: 0 };
+      return fromHistory(turn);
     });
     // A typed or spoken turn may have been accepted while the private thread was reloading.
     if (mode === "private")
@@ -682,6 +716,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     answer,
     startOver,
     open,
+    catchUp,
     remove,
     pin,
     refreshSummary,
