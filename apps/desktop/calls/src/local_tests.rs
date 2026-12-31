@@ -70,7 +70,17 @@ impl Publishes for Session {
         }
         self.answered(done)
     }
-    fn replace(&self, source: Source, _: Arc<dyn Track>) -> Soon<Result<(), Trouble>> {
+    fn replace(&self, source: Source, track: Arc<dyn Track>) -> Soon<Result<(), Trouble>> {
+        if self
+            .0
+            .media
+            .borrow()
+            .local
+            .get(&source)
+            .is_some_and(|it| it.paused)
+        {
+            assert!(!track.enabled(), "a muted track must arrive disabled");
+        }
         let done = self.0.act("replace", source);
         self.answered(done)
     }
@@ -153,6 +163,51 @@ fn a_device_is_opened_by_the_persons_own_act_once_the_call_is_there() {
     scene.say(|media| media.phase = Phase::Reconnecting);
     scene.say(|media| media.phase = Phase::Live);
     assert!(scene.engine.asked().is_empty());
+}
+
+#[test]
+fn joining_routes_sound_even_before_the_microphone_opens() {
+    let scene = scene(Phase::Connecting, &ALL);
+    let choice = Choice {
+        speaker: Some("headset".into()),
+        ..Choice::default()
+    };
+    scene.local.join(&[], choice);
+    let output = || scene.engine.speaker.lock().unwrap().clone();
+    assert_eq!(output().as_deref(), Some("headset"));
+    scene.say(|media| media.phase = Phase::Live);
+    assert!(scene.engine.asked().is_empty());
+    scene.toggle(Control::Microphone);
+    scene.toggle(Control::Microphone);
+    assert_eq!(scene.local.own().microphone, Held::Muted);
+    assert_eq!(output().as_deref(), Some("headset"));
+    // The library outlives a call. A later join with the system default must clear the previous output.
+    scene.local.join(&[], Choice::default());
+    assert_eq!(output(), None);
+}
+
+#[test]
+fn a_listen_only_join_reports_the_missing_speaker_until_it_recovers() {
+    let scene = scene(Phase::Live, &ALL);
+    scene.engine.speaker_fails(Some(Failure::Missing));
+    let choice = Choice {
+        speaker: Some("headset".into()),
+        ..Choice::default()
+    };
+    scene.local.join(&[], choice);
+    assert_eq!(scene.local.own().speaker_problem, Some(Failure::Missing));
+    assert_eq!(scene.local.own().chosen.speaker.as_deref(), Some("headset"));
+    assert_eq!(scene.why(), None);
+    for failure in [Some(Failure::Busy), None] {
+        scene.engine.speaker_fails(failure.clone());
+        scene.turns.settle();
+        assert_eq!(scene.local.own().speaker_problem, failure);
+        assert_eq!(scene.local.own().microphone, Held::Off);
+    }
+    scene.local.stop();
+    scene.engine.speaker_fails(Some(Failure::Missing));
+    scene.turns.settle();
+    assert_eq!(scene.local.own().speaker_problem, None);
 }
 
 #[test]
@@ -296,6 +351,83 @@ fn another_device_goes_out_in_the_same_place() {
     assert_eq!(own.chosen.microphone.as_deref(), Some("headset"));
     assert_eq!(scene.why(), Some(Why::Device(Failure::Busy)));
     assert_eq!(scene.call.done(), ["unpublish microphone"]);
+}
+
+#[test]
+fn changing_inputs_during_a_call_does_not_change_the_speaker_or_the_mute_state() {
+    let inputs = [None, Some("headset"), Some("built-in-microphone")];
+    for speaker in [None, Some("headset"), Some("built-in-speakers")] {
+        for microphone in inputs {
+            for state in [Held::Off, Held::On, Held::Muted] {
+                let scene = scene(Phase::Live, &ALL);
+                let choice = Choice {
+                    microphone: microphone.map(str::to_owned),
+                    speaker: speaker.map(str::to_owned),
+                    ..Choice::default()
+                };
+                scene.local.join(&[], choice);
+                if state != Held::Off {
+                    scene.toggle(Control::Microphone);
+                }
+                if state == Held::Muted {
+                    scene.toggle(Control::Microphone);
+                }
+                for next in inputs.into_iter().chain([microphone]) {
+                    scene.do_it(move |local| async move {
+                        local
+                            .choose(Control::Microphone, next.map(str::to_owned))
+                            .await;
+                    });
+                    let own = scene.local.own();
+                    assert_eq!(own.microphone, state);
+                    if state == Held::Muted {
+                        assert!(!own.tracks[&Source::Microphone].enabled());
+                    }
+                    assert_eq!(own.chosen.microphone.as_deref(), next);
+                    assert_eq!(own.chosen.speaker.as_deref(), speaker);
+                    assert_eq!(own.chosen.speaker, *scene.engine.speaker.lock().unwrap());
+                }
+                scene.local.stop();
+                assert!(scene.local.own().tracks.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn a_late_microphone_failure_cannot_undo_a_new_speaker_choice() {
+    let scene = scene(Phase::Live, &ALL);
+    scene.toggle(Control::Microphone);
+    scene.toggle(Control::Microphone);
+    let opened = scene.engine.hold();
+    *scene.engine.refuses.lock().unwrap() = Some(Failure::Busy);
+    scene.do_it(|local| async move {
+        local
+            .choose(Control::Microphone, Some("headset".into()))
+            .await;
+    });
+    assert!(scene.local.own().busy.contains(&Control::Microphone));
+    scene.local.play_on(Some("headset".into()));
+    let _ = opened.send(());
+    scene.turns.settle();
+    let own = scene.local.own();
+    assert_eq!(own.microphone, Held::Off);
+    assert_eq!(own.chosen.microphone, None);
+    assert_eq!(own.chosen.speaker.as_deref(), Some("headset"));
+    assert_eq!(own.chosen.speaker, *scene.engine.speaker.lock().unwrap());
+}
+
+#[test]
+fn ending_a_call_while_a_microphone_opens_cannot_publish_it_later() {
+    let scene = scene(Phase::Live, &ALL);
+    let opened = scene.engine.hold();
+    scene.toggle(Control::Microphone);
+    assert!(scene.local.own().busy.contains(&Control::Microphone));
+    scene.say(|media| media.phase = Phase::Ended);
+    let _ = opened.send(());
+    scene.turns.settle();
+    assert!(scene.call.done().is_empty());
+    assert_eq!(scene.local.own().microphone, Held::Off);
 }
 
 #[test]

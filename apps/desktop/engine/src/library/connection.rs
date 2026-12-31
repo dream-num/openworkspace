@@ -1,7 +1,7 @@
 //! One peer connection of the library, and its sections.
 
 use super::{
-    audio::Hold,
+    audio::{Hold, Incoming},
     levels::{self, Levels},
     track::{Captured, Received},
 };
@@ -48,6 +48,7 @@ pub struct Line {
     levels: Arc<Levels>,
     /// The speaker, for as long as there is a connection.
     hold: Mutex<Option<Hold>>,
+    incoming: Incoming,
 }
 
 pub fn configuration(servers: &[IceServer], relay_only: bool) -> RtcConfiguration {
@@ -97,6 +98,7 @@ impl Line {
             levels: levels::follow(peer.clone()),
             peer,
             local: Mutex::default(),
+            incoming: hold.incoming(),
             hold: Mutex::new(Some(hold)),
         })
     }
@@ -114,6 +116,7 @@ impl Line {
         Arc::new(Section {
             transceiver,
             levels: self.levels.clone(),
+            incoming: self.incoming.clone(),
         })
     }
 }
@@ -269,6 +272,7 @@ fn native(encoding: &Encoding) -> RtpEncodingParameters {
 struct Section {
     transceiver: RtpTransceiver,
     levels: Arc<Levels>,
+    incoming: Incoming,
 }
 impl Transceiver for Section {
     fn mid(&self) -> Option<String> {
@@ -286,7 +290,7 @@ impl Transceiver for Section {
     }
     fn received(&self) -> Arc<dyn Track> {
         let track = self.transceiver.receiver().track();
-        Arc::new(Received::new(track, self.levels.clone()))
+        Arc::new(Received::new(track, self.levels.clone(), &self.incoming))
     }
     fn encodings(&self) -> Vec<Encoding> {
         let now = self.transceiver.sender().parameters().encodings;

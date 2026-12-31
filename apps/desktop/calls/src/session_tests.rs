@@ -772,6 +772,93 @@ fn a_place_in_a_call_is_kept_without_any_media() {
 }
 
 #[test]
+fn muting_and_changing_microphones_leave_everyone_else_playing() {
+    let call = Call::with(
+        vec![
+            bob("mic", Microphone),
+            bob("slides", Screen),
+            producer("other", Microphone, "grace-desk"),
+        ],
+        true,
+        ALL,
+        |_| {},
+    );
+    call.publish(Microphone, "headset").unwrap();
+    let before = call.did().len();
+    let playing = call.playing();
+    assert_eq!(playing, ["mic", "slides", "other"]);
+    call.done(call.media.pause(Microphone)).unwrap();
+    assert_eq!(call.playing(), playing);
+    for device in ["built-in", "headset"] {
+        call.done(call.media.replace(Microphone, track(device)))
+            .unwrap();
+        assert_eq!(call.local(), [(Microphone, true)]);
+        assert_eq!(call.playing(), playing);
+    }
+    call.done(call.media.resume(Microphone)).unwrap();
+    assert_eq!(
+        call.did()[before..],
+        [
+            "pause microphone",
+            "replace microphone built-in",
+            "replace microphone headset",
+            "resume microphone",
+        ]
+    );
+}
+
+#[test]
+fn a_muted_microphone_stays_muted_through_reconnects_while_others_share() {
+    for replace_first in [true, false] {
+        for fresh_transport in [true, false] {
+            let call = Call::with(
+                vec![
+                    bob("mic", Microphone),
+                    bob("screen", Screen),
+                    producer("other", Microphone, "grace-desk"),
+                ],
+                true,
+                ALL,
+                |_| {},
+            );
+            call.publish(Microphone, "headset").unwrap();
+            let playing = call.playing();
+            assert_eq!(playing, ["mic", "screen", "other"]);
+            call.done(call.media.pause(Microphone)).unwrap();
+            let change = || {
+                call.done(call.media.replace(Microphone, track("built-in")))
+                    .unwrap()
+            };
+            if replace_first {
+                change();
+            }
+            if fresh_transport {
+                call.placed_again();
+            } else {
+                call.drop(None);
+            }
+            assert_eq!(call.phase(), Phase::Reconnecting);
+            if !replace_first {
+                change();
+            }
+            call.turns.pass(seconds(1));
+            assert_eq!(call.phase(), Phase::Live);
+            assert_eq!(call.playing(), playing);
+            assert_eq!(call.local(), [(Microphone, true)]);
+            assert!(
+                !call
+                    .did()
+                    .iter()
+                    .any(|action| action == "resume microphone")
+            );
+            call.done(call.media.resume(Microphone)).unwrap();
+            assert_eq!(call.local(), [(Microphone, false)]);
+            assert_eq!(call.playing(), playing);
+        }
+    }
+}
+
+#[test]
 fn muting_is_done_at_once_and_unmuting_when_the_server_agrees() {
     let call = Call::new(vec![]);
     call.publish(Microphone, "local").unwrap();

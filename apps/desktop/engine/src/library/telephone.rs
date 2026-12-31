@@ -1,7 +1,7 @@
 //! A connection for a call to a telephone: the microphone one way, the other person the other way.
 
 use super::{
-    audio::Hold,
+    audio::{Heard, Hold},
     connection::{self, failed, theirs},
     own::{self, PIECE},
 };
@@ -34,7 +34,12 @@ pub struct Line {
     peer: PeerConnection,
     mouth: Arc<Mouth>,
     /// The speaker, for as long as there is a connection.
-    hold: Mutex<Option<Hold>>,
+    listening: Arc<Mutex<Option<Listening>>>,
+}
+
+struct Listening {
+    hold: Hold,
+    _heard: Option<Heard>,
 }
 
 /// What is sent: the microphone, or the notes of keys that were pressed.
@@ -91,7 +96,7 @@ impl Line {
                     plays: false,
                 }),
             }),
-            hold: Mutex::new(Some(hold)),
+            listening: Arc::new(Mutex::new(Some(Listening { hold, _heard: None }))),
         })
     }
 }
@@ -132,7 +137,14 @@ impl Telephone for Line {
     fn answered(&self, answer: &str) -> Later<()> {
         let answer = SessionDescription::parse(answer, SdpType::Answer).map_err(failed);
         let peer = self.peer.clone();
-        Box::pin(async move { peer.set_remote_description(answer?).await.map_err(failed) })
+        let listening = self.listening.clone();
+        Box::pin(async move {
+            peer.set_remote_description(answer?).await.map_err(failed)?;
+            if let Some(active) = listening.lock().unwrap().as_mut() {
+                active._heard = active.hold.incoming().hear(&peer);
+            }
+            Ok(())
+        })
     }
 
     fn speak(&self, microphone: Arc<dyn Track>) -> Result<(), Failure> {
@@ -175,8 +187,8 @@ impl Telephone for Line {
     }
 
     fn close(&self) {
-        let hold = self.hold.lock().unwrap().take();
-        if hold.is_some() {
+        let listening = self.listening.lock().unwrap().take();
+        if listening.is_some() {
             self.peer.close();
         }
     }

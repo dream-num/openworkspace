@@ -15,9 +15,11 @@ webrtc = [
   "dep:tokio",
   "dep:zune-jpeg",
   "dep:block2",
+  "dep:cpal",
   "dep:dispatch2",
   "dep:objc2",
   "dep:objc2-av-foundation",
+  "dep:objc2-core-audio",
   "dep:objc2-core-media",
   "dep:objc2-core-video",
   "dep:objc2-foundation",
@@ -36,6 +38,7 @@ tokio = { version = "1", features = ["rt-multi-thread", "time"], optional = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = { version = "0.6", optional = true }
+cpal = { workspace = true, optional = true }
 dispatch2 = { version = "0.3", optional = true }
 objc2 = { version = "0.6", optional = true }
 objc2-av-foundation = { workspace = true, features = [
@@ -49,6 +52,13 @@ objc2-av-foundation = { workspace = true, features = [
   "AVCaptureSessionPreset",
   "AVCaptureVideoDataOutput",
   "AVMediaFormat",
+  "std",
+], optional = true }
+objc2-core-audio = { version = "0.3", default-features = false, features = [
+  "AudioHardware",
+  "block2",
+  "dispatch2",
+  "objc2",
   "std",
 ], optional = true }
 objc2-core-media = { version = "0.3", default-features = false, features = [

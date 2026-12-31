@@ -164,6 +164,9 @@ impl Engine for Library {
     fn speaker(&self, device: Option<&str>) -> Result<(), Failure> {
         self.audio.speaker(device)
     }
+    fn speaker_problem(&self) -> Option<Failure> {
+        self.audio.speaker_problem()
+    }
 
     fn chime(&self, device: Option<&str>) -> Result<(), Failure> {
         self.audio.speaker(device)?;
@@ -172,7 +175,9 @@ impl Engine for Library {
     }
 
     fn say(&self, sound: Sound, device: Option<&str>, over: Tell<()>) -> Result<Watch, Failure> {
-        self.audio.speaker(device)?;
+        if !self.audio.can_play(device) {
+            return Err(Failure::Missing);
+        }
         Ok(own::say(self.factory.clone(), self.hold(), sound, over))
     }
 

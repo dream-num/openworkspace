@@ -13,7 +13,7 @@
 use crate::{
     contract::{Refused, Source},
     device::Trouble,
-    engine::{Camera, Engine, Failure, Microphone, Screen, Track},
+    engine::{Camera, Engine, Failure, Microphone, Screen, Track, Watch},
     run::Turns,
     session::{Media, Phase, Session},
     signaling::Soon,
@@ -75,6 +75,17 @@ pub struct Choice {
     pub speaker: Option<String>,
 }
 
+impl Choice {
+    fn replace(&mut self, control: Control, device: Option<String>) -> Option<String> {
+        let previous = match control {
+            Control::Microphone => &mut self.microphone,
+            Control::Camera => &mut self.camera,
+            Control::Screen => return None,
+        };
+        std::mem::replace(previous, device)
+    }
+}
+
 /// Why something of this device did not work.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
@@ -104,6 +115,7 @@ pub struct Own {
     pub tracks: BTreeMap<Source, Arc<dyn Track>>,
     pub chosen: Choice,
     pub problem: Option<Problem>,
+    pub speaker_problem: Option<Failure>,
 }
 impl Own {
     pub fn held(&self, control: Control) -> Held {
@@ -156,6 +168,8 @@ struct Known {
     wanted: Vec<Control>,
     choice: Choice,
     problem: Option<Problem>,
+    speaker_problem: Option<Failure>,
+    devices: Option<Watch>,
     /// What the call's rules let this person publish, where that is known better than when the session opened.
     allowed: Option<Vec<Source>>,
     over: bool,
@@ -258,6 +272,7 @@ impl Local {
             tracks: known.tracks.clone(),
             chosen: known.choice.clone(),
             problem: known.problem.clone(),
+            speaker_problem: known.speaker_problem.clone(),
         }
     }
 
@@ -267,12 +282,32 @@ impl Local {
 
     /// The person joins with these turned on and these devices chosen.
     pub fn join(&self, on: &[Control], choice: Choice) {
+        let (tell, mut updates) = unbounded();
+        let watch = self.0.engine.on_devices(Box::new(move |()| {
+            let _ = tell.unbounded_send(());
+        }));
+        let own = Rc::downgrade(&self.0);
+        self.beside(async move {
+            while updates.next().await.is_some() {
+                let Some(own) = own.upgrade() else { return };
+                let problem = own.engine.speaker_problem();
+                let mut known = own.known.borrow_mut();
+                if !known.over && known.speaker_problem != problem {
+                    known.speaker_problem = problem;
+                    drop(known);
+                    (own.changed)();
+                }
+            }
+        });
+        let speaker = choice.speaker.clone();
         {
             let mut known = self.0.known.borrow_mut();
             known.wanted = on.to_vec();
             known.choice = choice;
+            known.devices = Some(watch);
         }
-        self.changed();
+        // The engine is shared across calls. Route even a listen-only join before the first remote track arrives.
+        self.play_on(speaker);
         self.follow();
     }
 
@@ -284,6 +319,13 @@ impl Local {
     /// Looks at the session, which said that it changed.
     pub fn follow(&self) {
         let media = self.0.session.media();
+        // A device may still be opening when the server ends the call.
+        if media.phase == Phase::Ended {
+            if !self.0.known.borrow().over {
+                self.stop();
+            }
+            return;
+        }
         let mut released = false;
         for source in Source::ALL {
             let reason = media.stopped.get(&source);
@@ -303,11 +345,6 @@ impl Local {
                 self.release(Control::of(source));
                 released = true;
             }
-        }
-        // Nothing is sent any more: nothing is captured any more.
-        if media.phase == Phase::Ended && !self.0.known.borrow().tracks.is_empty() {
-            self.release_all();
-            released = true;
         }
         if released {
             self.changed();
@@ -408,13 +445,7 @@ impl Local {
     pub async fn choose(&self, control: Control, device: Option<String>) {
         let open = self.0.known.borrow().tracks.contains_key(&control.source());
         if !open {
-            let mut known = self.0.known.borrow_mut();
-            match control {
-                Control::Microphone => known.choice.microphone = device,
-                Control::Camera => known.choice.camera = device,
-                Control::Screen => {}
-            }
-            drop(known);
+            self.0.known.borrow_mut().choice.replace(control, device);
             return self.changed();
         }
         self.act(control, |local| async move {
@@ -425,22 +456,20 @@ impl Local {
     pub fn play_on(&self, speaker: Option<String>) {
         let played = self.0.engine.speaker(speaker.as_deref());
         let mut known = self.0.known.borrow_mut();
-        match played {
-            Ok(()) => known.choice.speaker = speaker,
-            Err(failure) => {
-                known.problem = Some(Problem {
-                    control: Control::Microphone,
-                    why: Why::Device(failure),
-                });
-            }
-        }
+        // A missing speaker stays selected while the engine waits for it. It must never look like
+        // the person chose the system default.
+        known.choice.speaker = speaker;
+        known.speaker_problem = played.err();
         drop(known);
         self.changed();
     }
 
     /// A person read what went wrong.
     pub fn forgive(&self) {
-        self.0.known.borrow_mut().problem = None;
+        let mut known = self.0.known.borrow_mut();
+        known.problem = None;
+        known.speaker_problem = None;
+        drop(known);
         self.changed();
     }
 
@@ -449,6 +478,7 @@ impl Local {
         let mut known = self.0.known.borrow_mut();
         known.over = true;
         known.wanted.clear();
+        known.devices = None;
         drop(known);
         self.release_all();
         self.changed();
@@ -620,15 +650,7 @@ impl Local {
         let before = self.0.known.borrow().tracks.get(&source).cloned();
         let Some(before) = before else { return Ok(()) };
         before.stop();
-        let choice = self.0.known.borrow().choice.clone();
-        {
-            let mut known = self.0.known.borrow_mut();
-            match control {
-                Control::Microphone => known.choice.microphone = device,
-                Control::Camera => known.choice.camera = device,
-                Control::Screen => {}
-            }
-        }
+        let previous = self.0.known.borrow_mut().choice.replace(control, device);
         let captured = self.capture(control, None).await;
         let current = {
             let known = self.0.known.borrow();
@@ -646,12 +668,17 @@ impl Local {
             Ok(next) => next,
             Err(failure) => {
                 // The chosen device could not be opened, and the one before is closed: the source is off.
-                self.0.known.borrow_mut().choice = choice;
+                // Another control, including the speaker, may have changed while this one opened.
+                self.0.known.borrow_mut().choice.replace(control, previous);
                 self.release(control);
                 let _ = self.0.session.unpublish(source).await;
                 return Err(failure.into());
             }
         };
+        // The new track starts enabled. Silence it before handing it to the sender or any observer.
+        if control == Control::Microphone && self.0.known.borrow().muted {
+            next.enable(false);
+        }
         self.keep(source, &next);
         self.changed();
         if let Err(trouble) = self.0.session.replace(source, next).await {

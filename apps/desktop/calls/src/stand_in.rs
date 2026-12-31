@@ -321,6 +321,10 @@ fn through(effects: Option<(Effects, Arc<Open>)>, sink: Tell<Frame>) -> impl Fn(
 #[derive(Default)]
 pub struct StandIn {
     effects: Effects,
+    /// The output selected on the shared engine, including between calls.
+    pub speaker: Mutex<Option<String>>,
+    speaker_problem: Mutex<Option<Failure>>,
+    listeners: Mutex<Vec<std::sync::Weak<Tell<()>>>>,
     /// What tells the person from their room, where a test wants it to be slow or to fail.
     pub eye: Mutex<Option<Arc<Open>>>,
     /// The ways this computer is reached by, or why none are looked for.
@@ -331,6 +335,17 @@ pub struct StandIn {
     held: Mutex<Option<oneshot::Receiver<()>>>,
 }
 impl StandIn {
+    pub fn speaker_fails(&self, failure: Option<Failure>) {
+        *self.speaker_problem.lock().unwrap() = failure;
+        let mut listeners = self.listeners.lock().unwrap();
+        listeners.retain(|listener| {
+            let Some(tell) = listener.upgrade() else {
+                return false;
+            };
+            tell(());
+            true
+        });
+    }
     /// Which devices were asked for since this was read last.
     pub fn asked(&self) -> Vec<String> {
         std::mem::take(&mut *self.asked.lock().unwrap())
@@ -383,8 +398,10 @@ impl Engine for StandIn {
         })
         .collect()
     }
-    fn on_devices(&self, _: Tell<()>) -> Watch {
-        Watch::none()
+    fn on_devices(&self, told: Tell<()>) -> Watch {
+        let told = Arc::new(told);
+        self.listeners.lock().unwrap().push(Arc::downgrade(&told));
+        Watch::new(Arc::default(), move || drop(told))
     }
     fn screens(&self) -> Later<Vec<Shareable>> {
         let screen = |id: &str, name: &str, window| Shareable {
@@ -434,8 +451,12 @@ impl Engine for StandIn {
         };
         self.open("screen", wish.id, shared)
     }
-    fn speaker(&self, _: Option<&str>) -> Result<(), Failure> {
-        Ok(())
+    fn speaker(&self, device: Option<&str>) -> Result<(), Failure> {
+        *self.speaker.lock().unwrap() = device.map(str::to_owned);
+        self.speaker_problem().map_or(Ok(()), Err)
+    }
+    fn speaker_problem(&self) -> Option<Failure> {
+        self.speaker_problem.lock().unwrap().clone()
     }
     fn chime(&self, _: Option<&str>) -> Result<(), Failure> {
         Ok(())

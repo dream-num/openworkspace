@@ -104,6 +104,10 @@ pub trait Engine: Send + Sync {
     }
     /// Plays what is received on this speaker, or on the system's choice.
     fn speaker(&self, device: Option<&str>) -> Result<(), Failure>;
+    /// Why playback is paused. Changes are announced by `on_devices`, including automatic recovery.
+    fn speaker_problem(&self) -> Option<Failure> {
+        None
+    }
     /// Plays a short tone, for whoever wants to know that they will hear the others.
     fn chime(&self, device: Option<&str>) -> Result<(), Failure>;
     /// Plays a sound there, until what is answered is dropped. `over` is told when it has come to its end.

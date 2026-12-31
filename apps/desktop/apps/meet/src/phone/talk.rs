@@ -87,6 +87,11 @@ pub async fn begin(
     };
     let microphone = engine.microphone(wish).await;
     let microphone = microphone.map_err(|_| Problem::Microphone)?;
+    // A new phone call starts on the system speaker. A retune keeps the person's choice.
+    if engine.speaker(None).is_err() {
+        microphone.stop();
+        return Err(Problem::Failure);
+    }
     let id = order.call.clone();
     match again(engine, api, device, order, microphone.clone()).await {
         Ok((line, format, states)) => Ok((

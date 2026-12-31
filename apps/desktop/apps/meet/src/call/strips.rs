@@ -105,18 +105,33 @@ impl CallView {
         let elsewhere = room.elsewhere();
         let stopped = room.stopped_by_host() && elsewhere.is_none();
         let problem = room.problem.clone();
-        let device = room.own.problem.as_ref().map(|problem| {
-            let what = cx.text(match problem.control {
-                Control::Microphone => "meet.devices.microphone",
-                Control::Camera => "meet.devices.camera",
-                Control::Screen => "meet.share.name",
+        let device = room
+            .own
+            .problem
+            .as_ref()
+            .map(|problem| {
+                let what = match problem.control {
+                    Control::Microphone => "meet.devices.microphone",
+                    Control::Camera => "meet.devices.camera",
+                    Control::Screen => "meet.share.name",
+                };
+                (what, look::reason(problem, cx))
+            })
+            .or_else(|| {
+                room.own.speaker_problem.as_ref().map(|failure| {
+                    (
+                        "meet.devices.speaker",
+                        cx.text(look::failed(failure, false)),
+                    )
+                })
+            })
+            .map(|(device, why)| {
+                let what = cx.text(device);
+                cx.text_with(
+                    "meet.device.problem",
+                    &[("what", what.as_ref().into()), ("why", why.as_ref().into())],
+                )
             });
-            let why = look::reason(problem, cx);
-            cx.text_with(
-                "meet.device.problem",
-                &[("what", what.as_ref().into()), ("why", why.as_ref().into())],
-            )
-        });
         let shares = room.own.screen != Held::Off;
         let rings = room.rings().map(|it| it.name.clone());
         let waits: Vec<_> = room

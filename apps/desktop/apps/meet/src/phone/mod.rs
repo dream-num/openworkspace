@@ -505,10 +505,11 @@ impl Phone {
         let (Some(engine), Some(talk)) = (crate::call::library(cx), &mut self.talk) else {
             return;
         };
-        match engine.speaker(device.as_deref()) {
-            Ok(()) => talk.speaker = device,
-            Err(_) => self.problem = Some(Problem::Failure),
-        }
+        self.problem = engine
+            .speaker(device.as_deref())
+            .err()
+            .map(|_| Problem::Failure);
+        talk.speaker = device;
         cx.notify();
     }
 

@@ -276,8 +276,15 @@ test.describe("UI polish, layout & interactive health audit", () => {
       // Meet home: centered agenda column (1052px), unified pill code capsule, 40×40 Calendar link, 3D Hairline illustration, and 56px empty-state New pill
       await page.goto("/#/meet");
       await expect(page.getByRole("button", { name: "New meeting", exact: true })).toBeVisible();
-      // Meetings made for later by other tests are shown on today's agenda.
+      // Another test can leave a weekly meeting on this weekday. Find an empty day in the next week.
       await page.getByRole("button", { name: "Next week", exact: true }).click();
+      const agenda = page.getByRole("region", { name: "Meetings", exact: true });
+      await expect(agenda.locator(".mh-date.today")).toHaveCount(0);
+      await expect(agenda.locator(".mh-empty, .mh-list")).toBeVisible();
+      for (const date of await agenda.locator(".mh-date").all()) {
+        if (!(await agenda.locator(".mh-list").isVisible())) break;
+        await date.click();
+      }
       await expect(page.locator(".mh-illustration .atmo-hairline-svg")).toBeVisible();
       await assertNoOverflowOrRawKeys(page, "Meet 1440x900");
       for (const vp of [

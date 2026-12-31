@@ -116,17 +116,9 @@ pub fn listen(
             Ok(own) => own,
             Err(error) => return eprintln!("the microphone cannot be heard: {error}"),
         };
-        let tracks = own
-            .there
-            .receivers()
-            .into_iter()
-            .filter_map(|it| it.track());
-        let sound = tracks.into_iter().find_map(|track| match track {
-            MediaStreamTrack::Audio(track) => Some(track),
-            MediaStreamTrack::Video(_) => None,
-        });
-        let Some(sound) = sound else { return };
-        let mut heard = NativeAudioStream::new(sound, HEARD as i32, 1);
+        let Some(mut heard) = samples(&own.there) else {
+            return;
+        };
         while let Either::Left((Some(frame), _)) = super::wait(select(heard.next(), &mut ended)) {
             told(frame.data.into_owned());
         }
@@ -135,6 +127,16 @@ pub fn listen(
         return Watch::none();
     }
     Watch::new(Arc::default(), move || drop(end))
+}
+
+/// The first received audio track, decoded to the same mono samples on every platform.
+pub(super) fn samples(peer: &PeerConnection) -> Option<NativeAudioStream> {
+    let tracks = peer.receivers().into_iter().filter_map(|it| it.track());
+    let sound = tracks.into_iter().find_map(|track| match track {
+        MediaStreamTrack::Audio(track) => Some(track),
+        MediaStreamTrack::Video(_) => None,
+    })?;
+    Some(NativeAudioStream::new(sound, HEARD as i32, 1))
 }
 
 const RATE: u32 = 48_000;
@@ -204,6 +206,7 @@ fn play(
                 return over();
             }
         };
+        let _heard = _hold.incoming().hear(&own.there);
         let long = (rate / 100) as usize;
         let silence = |pieces| std::iter::repeat_n(&[][..], pieces);
         // Silence first, while the two sides find each other, and at the end, for what is still on its way.
