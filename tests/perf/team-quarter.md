@@ -358,7 +358,8 @@ quarter. This is one execution probe per accepted job, not another vote.
 
 Run each arm in a fresh process with the local connection and the same settings
 as the independent cohort test. Use a clean `.ref/team-learning/ac/` directory
-for a new series. Keep only the local credential in the test process. Do not
+for a new series or append the same `--series=<name>` to all commands to keep
+earlier results. Keep only the local credential in the test process. Do not
 commit the artifacts.
 
 ```sh
@@ -367,6 +368,81 @@ node --experimental-strip-types tests/perf/team-isolated.mts C active
 node --experimental-strip-types tests/perf/team-active-score.mts
 ```
 
+### Business time and a matched start
+
+Append `--temporal --series=<fresh-name>` to all three commands above. This
+uses the same 50 people, initial checklists, active preflight flows, eligible
+private preferences and business records in separate databases. Verify the
+seeds from the applied checklist, active flow steps and saved notes.
+Check the enabled revision against its own draft. Drive's save timestamps
+are local to each database and cannot identify equivalent steps.
+Physical identifiers must be disjoint. A windows only the personal proposal
+and observation paths at the start of each month. C keeps cumulative history.
+Both can use authorized saved assets. The unequal initial endowments
+described for the original study below apply only without `--temporal`.
+
+Use 30-day business periods. A deterministic permutation assigns 240 of
+the 400 potential slots to continuing jobs, 100 to revised rules or duties
+and 60 to new work. Transfers change the scope even for a continuing job.
+Evidence must qualify on its own. Each day has a fixed observation checkpoint.
+Review and record decisions at 06:00 UTC on day 23. Wall time spent waiting
+for the model does not advance business time. Disable the timer's digest
+slots in the fixture and request the ordinary digest on day 30 for every
+employee. Count every delivered notification, including test controls and
+withdrawn items. This is a controlled monthly digest cadence.
+
+Each month 15 separately seeded temporary assignments exercise expiry,
+withdrawal and extension. Check historical knowledge at the same business
+date as known on day seven and at the checkpoint. Apply the enabled skill
+through its ordinary eligibility check on days 8, 12 and 18. Report wrongful
+application among expired or withdrawn probes and successful application
+among still-current controls. These probes test access to a method. They
+do not simulate granting an actual approval privilege.
+
+Repeated errors are previous conflicts for the same employee, department,
+occupation, business purpose and reason divided by all displayed cards.
+The first month has no prior period. Count only in-scope prior skills that
+were selected without an ID and completed with matching evidence, previously
+enabled reports with a current marker, and still-applicable prior preferences
+on completed handovers. Divide by the corresponding opportunities. Also
+report previously successful methods offered again and distinct new results.
+Count an undecided proposal displayed again as another exposure, retaining
+one proposal identity. A different arm, owner, purpose or a prior decision
+invalidates a repeated ID. Separate skill checks by original job type
+(attempts, successes). Report an additional sensitivity estimate weighted
+by the original 60/25/15 opportunity mix only when all groups have observations.
+The aggregate history rate includes automatic reports and preferences.
+For the fixed composition rate, give the standardized skill rate six slots,
+previously enabled reports one and previously saved preferences one. These
+are the original eight opportunities per employee. Do not publish a fixed
+rate when a stratum is empty. A knowledge validity check supplies evidence
+for eligibility and is scored separately. Keep the raw counts alongside the
+estimates. A second sensitivity check weights the six task slots equally
+in place of the continuing, revised and new job weights. Neither weighting
+fixes both distributions at once. Neither isolates model variation,
+queue pressure or selection.
+In both groups, the owner can check the provenance of an active skill
+before being offered an equivalent one. A cannot use that provenance
+query to restore prior votes to its ranking history.
+
+The temporal scorer also writes `content-coverage.csv`. This retrospective
+audit requires a content read for a follow-up that asks for message text or
+booking details. A directory entry and a matching task code alone cannot
+pass it. This is a necessary condition, not proof of every factual claim.
+Keep the primary score for comparability. For the separate investigation,
+run `team-source-check.mts` in a fresh process per `--origin=1` and
+`--origin=2` with the same series and temporal flags. It repeats the selected
+failed lookups in a disposable workspace before and after adding the missing
+records. Use `--directories` for one previously passing directory case per
+paraphrase. These probes never contribute votes or successes to the main run.
+
+The scorer checks each archived synthetic prompt, options, model, batch
+and output before replaying decisions. It compares a shared frozen five-vote
+vector on matching cards and distinguishes exact batch matches. It never
+counts a replayed decision as an actual execution. A separate workspace
+rerun with `--replay` fails on a changed ballot in temporal mode. The
+following fallback applies only to the older comparison.
+
 For a second run, append `--replay` to each command. The new workspaces
 write to `.ref/team-learning/ac-replay/`. The panel reuses a recorded ballot
 only for an exact hash match of arm, model, round, batch, reviewer, prompt
@@ -374,6 +450,20 @@ and options. Missing or changed batches require the configured model. Never
 copy an asset, database, task outcome or a different arm's answers.
 The scheduled workers and business checks run again, including fresh model
 calls for automatic skill selection and execution.
+
+After an interrupted live arm, preserve its folder as `<arm>-interrupted`
+and append `--resume` to the live command for that arm. The workspace
+starts empty. Only matching ballots from the same arm can be restored.
+The scorer checks their hashes and votes against the original archive.
+A read still waiting at the five-minute deadline is cancelled and
+scored as a failed attempt. It cannot erase other employees' results.
+
+For an optional diagnostic, run `team-source-check.mts` with the live
+series name. It reconstructs first-month methods whose next-month chat
+search failed despite correct selection and ordered steps. It checks the
+same request before and after adding corroborating chat messages and
+calendar events where relevant. A direct request tests the method alone.
+These paired cases use a fresh workspace and never enter the cohort scores.
 
 All 50 personal agents receive normal scheduled wakes in each database. The
 same enterprise policies, revisions and draft distractors are posted separately.
@@ -414,9 +504,17 @@ report must contain the current exception marker. A saved preference must
 match the format of an approved and completed handover. Measure these as
 simulated business outcomes. They cannot establish human satisfaction,
 reading time or money saved. An asset qualifies only if every in-month
-case passes. Divide the distinct qualifying assets by listed recommendation
-notifications, including reminders, and report the yield including asset
-review notifications separately. Cross-month retention additionally requires
+case passes. Divide the distinct qualifying assets by all notifications created
+for the 50 people. Count each successful notification insert once after the
+transaction, including unrelated work, reviews, reminders, initial setup,
+and items withdrawn before month end. A single notification and its paired
+attention item, push or email count once. Retries that insert nothing do not
+count. This measures notification volume, not confirmed human attention.
+Check all listed IDs against the cumulative delivery history, use the new
+deliveries in each month and export counts by application and category in
+`notifications.csv`. Runs without a delivery history cannot recreate this
+denominator from a snapshot. Report recommendation-only yield separately.
+Cross-month retention additionally requires
 a successful use in the following month. Reassignments are negative controls.
 The last cohort has no subsequent observation period.
 

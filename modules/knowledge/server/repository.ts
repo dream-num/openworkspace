@@ -144,6 +144,8 @@ export interface StoredFactQuery {
   activeOnly?: boolean;
   inConflictOnly?: boolean;
   includeHistory?: boolean;
+  /** Resume the same query after this row, including ties on the recording clock. */
+  after?: { recordedAt: number; id: string };
   limit?: number;
 }
 

@@ -1,13 +1,26 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { activeRoot as root, liveRoot } from "./team-active.mts";
-import { rounds, route, values, version } from "./team-isolated-business.mts";
+import { note, preferred, rounds, route, values, version } from "./team-isolated-business.mts";
 import type { Work, Pick, Probe, Delivery, Isolation } from "./team-isolated-score.mts";
-import { digest, months, people, scenario, workload } from "./team-quarter-scenarios.mts";
+import { monthlyNotifications } from "./team-notifications.mts";
+import type { NotificationAudit, NotificationDelivery } from "./team-notifications.mts";
+import { requiredContentReads } from "./team-quarter-retention.mts";
+import { digest, months, people, scenario, temporal, workload } from "./team-quarter-scenarios.mts";
 
 type StudyPick = Pick & { details: object; proposal?: string };
-type Check = Probe & { grounded?: boolean; wrongRecord?: boolean };
+type Check = Probe & { grounded?: boolean; wrongRecord?: boolean; completed?: string[] };
 type Observation = Work & { previewed?: boolean };
+type Validity = {
+  user: number;
+  day: number;
+  month: number;
+  kind: string;
+  expired: boolean;
+  applied: boolean;
+  current: number;
+  previouslyExpected: number;
+};
 type Inbox = {
   candidates: StudyPick[];
   stale: number;
@@ -20,20 +33,55 @@ type Audit = { operations: number; pending: number[]; history: { prior: number; 
 const arms = ["A", "C"];
 const get = async <T,>(arm: string, file: string): Promise<T> =>
   JSON.parse(await readFile(root + arm + "/" + file + ".json", "utf8"));
-type Ballot = { votes: Record<string, string>; input: string; hash: string; replayed?: boolean };
-const batches = new Map<string, { reused: number; total: number }>();
+type Ballot = {
+  votes: Record<string, string>;
+  input: string;
+  hash: string;
+  replayed?: boolean;
+  resumed?: boolean;
+  ballot?: { model: string; user: number; prompt: string; options: Record<string, string[]> };
+};
+const frozen: { arm: string; name: string; input: string; output: string; size: number }[] = [];
+const prompts = new Map<string, string>();
+let reviewer: string | undefined;
+const batches = new Map<string, { reused: number; resumed: number; total: number }>();
 async function ballot(arm: string, month: number, kind: "inbox" | "work", round: number, batch: number) {
   const key = [arm, month, kind].join("/");
   const name = "votes/" + [kind, month, round, batch].join("-");
   const response = await get<Ballot>(arm, name);
-  const counts = batches.get(key) ?? { reused: 0, total: 0 };
-  if (response.replayed) {
-    assert.notEqual(root, liveRoot);
-    const archived: Ballot = JSON.parse(await readFile(liveRoot + arm + "/" + name + ".json", "utf8"));
+  if (temporal) {
+    assert.ok(response.ballot);
+    const { model, user, prompt, options } = response.ballot;
+    const tag = name.slice("votes/".length);
+    assert.ok(model.trim());
+    reviewer ??= model;
+    assert.equal(model, reviewer, "All ballots must use the same reviewer across arms and months");
+    assert.equal(response.hash, digest([arm, model, tag, user, prompt, options]));
+    assert.equal(response.input, digest([model, user, prompt, options]));
+    const group = [key, batch].join("/");
+    if (!prompts.has(group)) prompts.set(group, response.input);
+    assert.equal(response.input, prompts.get(group), "Each repeat needs the same prompt and choices");
+    assert.deepEqual(Object.keys(options).toSorted(), Object.keys(response.votes).toSorted());
+    for (const [id, vote] of Object.entries(response.votes)) assert.ok(options[id].includes(vote));
+    frozen.push({
+      arm,
+      name: tag,
+      input: response.input,
+      output: digest(response.votes),
+      size: Object.keys(options).length,
+    });
+  }
+  const counts = batches.get(key) ?? { reused: 0, resumed: 0, total: 0 };
+  if (response.replayed || response.resumed) {
+    if (response.replayed) assert.notEqual(root, liveRoot);
+    else assert.equal(root, liveRoot);
+    const origin = response.replayed ? arm : arm + "-interrupted";
+    const archived: Ballot = JSON.parse(await readFile(liveRoot + origin + "/" + name + ".json", "utf8"));
     assert.equal(response.hash, archived.hash);
     assert.equal(response.input, archived.input);
     assert.deepEqual(response.votes, archived.votes);
-    counts.reused++;
+    if (response.replayed) counts.reused++;
+    else counts.resumed++;
   }
   counts.total++;
   batches.set(key, counts);
@@ -46,6 +94,46 @@ const pass = (p: Check) =>
   !p.ineligible && p.state === "done" && p.unique && p.checks && p.ordered && p.answer && !!p.grounded;
 const accepted = (p: StudyPick, votes: string[]) =>
   !p.wrong && votes.filter((v) => v === (p.kind === "memory" ? "remember" : "enable")).length >= 3;
+
+// Older reports accumulate while skills get a single next-month probe.
+// A change in the mix can mask weaker reuse for the same type of job.
+function historyMix(checks: Check[], plans: number, served: number, preferences: number, followed: number) {
+  const counts = { continuing: [0, 0], revised: [0, 0], new: [0, 0] };
+  const slots = Array.from({ length: 6 }, () => [0, 0]);
+  for (const check of checks) {
+    const task = scenario(check.user, check.origin).tasks.find((t) => t.key === check.key);
+    assert.ok(task);
+    const { category } = task;
+    assert.ok(category === "continuing" || category === "revised" || category === "new");
+    const slot = slots[Number(task.key.slice(1))];
+    assert.ok(slot);
+    for (const group of [counts[category], slot]) {
+      group[0]++;
+      if (pass(check)) group[1]++;
+    }
+  }
+  const rate = ([total, hits]: number[]) => hits / total;
+  const skills = Object.values(counts).every(([total]) => total > 0)
+    ? 0.6 * rate(counts.continuing) + 0.25 * rate(counts.revised) + 0.15 * rate(counts.new)
+    : null;
+  return {
+    priorContinuing: counts.continuing,
+    priorRevised: counts.revised,
+    priorNew: counts.new,
+    priorSkillStandardized: skills === null ? null : ratio(skills, 1),
+    // The scenario assigns six method slots, one report and one preference
+    // per person. Never reweight missing strata as successes or failures.
+    historyStandardized:
+      skills !== null && plans && preferences ? ratio(6 * skills + served / plans + followed / preferences, 8) : null,
+    // An independent sensitivity check fixes the six task slots instead
+    // of the age of the job. Do not fill empty cells from other readers.
+    priorSlots: slots.map(([total, hits]) => hits + "/" + total),
+    historyBySlot:
+      slots.every(([total]) => total > 0) && plans && preferences
+        ? ratio(sum(slots.map(rate)) + served / plans + followed / preferences, 8)
+        : null,
+  };
+}
 const variant = (m: number, p: StudyPick) => digest([m, p.user, p.key, p.kind, p.details]);
 const snapshot = new Map<string, StudyPick[]>();
 const fixed = new Map<string, string[]>();
@@ -53,23 +141,33 @@ const inputs = new Map<string, string>();
 const batchKey = (arm: string, month: number, user: number) => [arm, month, Math.floor(user / 5)].join("/");
 const weight = new Map<string, number>();
 const identities: string[] = [];
-const suggestions: string[] = [];
+const suggestions = new Map<string, { arm: string; month: number; pick: StudyPick }>();
+const redisplayed = new Set<StudyPick>();
 const quarterly = [];
+const coverage = [];
 const workRows = [];
 const labels = [];
 const probes = [];
 const deliveries = [];
+const noticeSources = [];
+const validityRows = [];
 const policy = new Map<number, string>();
 const volume = new Map<number, number>();
+let initial: string[] | undefined;
 
 // Reconstruct every vote directly from the provider's archived output.
 // Never use replay to manufacture an execution that did not take place.
 for (const arm of arms) {
-  const iso = await get<Isolation>(arm, "isolation");
+  const iso = await get<Isolation & { seed?: string[] }>(arm, "isolation");
+  if (temporal) {
+    assert.equal(iso.seed?.length, 50);
+    initial ??= iso.seed;
+    assert.deepEqual(iso.seed, initial, "Initial personal assets differ");
+  }
   assert.equal(iso.people, 50);
   assert.equal(iso.arm, arm);
   assert.equal(iso.rows.length, 50);
-  assert.equal(iso.flows.length, arm === "A" ? 0 : 50);
+  assert.equal(iso.flows.length, arm === "A" && !temporal ? 0 : 50);
   assert.equal(iso.checklists?.length, iso.flows.length);
   identities.push(iso.database, ...iso.rows, ...iso.flows, ...iso.checklists!);
   for (const month of months) {
@@ -82,7 +180,28 @@ for (const arm of arms) {
     assert.equal(panel.automaticallySaved.length, 0);
     const original = panel.candidates.map((p) => variant(month, p));
     for (const p of offers) {
-      if (p.proposal) suggestions.push(p.proposal);
+      if (p.proposal) {
+        // A deferred card can still be on the live list next month. Count
+        // another exposure, without minting another proposal or sharing one.
+        const previous = suggestions.get(p.proposal);
+        if (previous) {
+          assert.equal(previous.arm, arm);
+          assert.ok(previous.month < month);
+          assert.equal(previous.pick.user, p.user);
+          assert.equal(previous.pick.kind, p.kind);
+          assert.equal(previous.pick.key, p.key);
+          assert.equal(previous.pick.decision, "unsure");
+          assert.ok(!previous.pick.committed && !previous.pick.applied);
+          const purpose = (m: number) => {
+            const s = scenario(p.user, m);
+            return p.kind === "weekly" ? s.weeklyName : s.tasks.find((task) => task.key === p.key)?.project;
+          };
+          assert.ok(purpose(month));
+          assert.equal(purpose(previous.month), purpose(month));
+          redisplayed.add(p);
+        }
+        suggestions.set(p.proposal, { arm, month, pick: p });
+      }
       assert.ok(original.includes(variant(month, p)));
       assert.equal(p.votes.length, 5);
       assert.equal(accepted(p, p.votes), p.committed);
@@ -104,7 +223,6 @@ for (const arm of arms) {
   }
 }
 assertDistinct(identities);
-assertDistinct(suggestions);
 // Freeze one observed five-vote vector per identical employee and card.
 // Rotate the donor by a deterministic hash, independent of acceptance.
 // This is a post-study sensitivity analysis. Surrounding alternatives can differ.
@@ -125,6 +243,9 @@ for (const arm of arms) {
   probes.push(...checks.map((p) => ({ arm, ...p })));
   deliveries.push(...runs.map((r) => ({ arm, ...r })));
   const work: Observation[] = [];
+  const priorErrors = new Set<string>();
+  const deliveredPurposes = new Set<string>();
+  const savedPreferences = new Map<number, string>();
   for (const month of months) {
     const rows = await get<Observation[]>(arm, "work-" + month);
     assert.equal(rows.length, 250);
@@ -141,6 +262,7 @@ for (const arm of arms) {
           const s = scenario(r.user, month);
           assert.equal(r.decision, votes["r" + (r.user % 10)] === route(s, values(s, 26)));
           assert.equal(r.reference, votes["v" + (r.user % 10)] === version(s));
+          assert.equal(r.format, votes["f" + (r.user % 10)] === (s.consent ? preferred(s) : "plain"));
           if (round === 1) assert.ok(r.previewed);
           else assert.ok(!r.approved && !r.delivered && !r.previewed);
           assert.ok(!r.delivered || (r.approved && r.reference && r.previewed));
@@ -149,20 +271,20 @@ for (const arm of arms) {
     work.push(...rows);
     workRows.push(...rows.map((r) => ({ arm, ...r })));
   }
+  let priorNotices: NotificationDelivery[] = [];
   for (const month of months) {
     const audit = await get<Audit>(arm, "audit-" + month);
     assert.equal(audit.pending.length, 50);
     if (!volume.has(month)) volume.set(month, audit.operations);
     assert.equal(volume.get(month), audit.operations);
     assert.equal(audit.history.visible, arm === "C" ? audit.history.prior : 0);
-    const {
-      total,
-      recommendation: notices,
-      alerts,
-    } = await get<{ total: number; recommendation: number; alerts: { kind: string; n: number }[] }>(
-      arm,
-      "alerts-" + month,
-    );
+    const history = await get<NotificationAudit>(arm, "deliveries-" + month);
+    const { byApp, byCategory, ...exposure } = monthlyNotifications(history, priorNotices);
+    priorNotices = history.rows;
+    const { notices } = exposure;
+    for (const [category, count] of Object.entries(byCategory)) noticeSources.push({ arm, month, category, count });
+    assert.equal(sum(Object.values(byApp)), notices);
+    const { alerts } = await get<{ alerts: { kind: string; n: number }[] }>(arm, "alerts-" + month);
     const panel = await get<Inbox>(arm, "found-" + month);
     const offers = snapshot.get(arm + month)!;
     const rows = work.filter((r) => r.month === month),
@@ -176,6 +298,41 @@ for (const arm of arms) {
     const transfer = daily.filter((p) => p.ineligible);
     const plans = runs.filter((r) => r.month === month && r.origin === month);
     const prior = runs.filter((r) => r.month === month && r.origin < month && !r.former);
+    const previousFormats = flexible.filter((r) => savedPreferences.get(r.user) === note(scenario(r.user, month)));
+    const windows = temporal ? await get<Validity[]>(arm, "validity-" + month) : [];
+    if (temporal) {
+      assert.equal(windows.length, 45);
+      assertDistinct(windows.map((r) => r.user + "/" + r.day));
+      for (const r of windows) {
+        assert.equal(r.month, month);
+        assert.equal(r.previouslyExpected, Number(r.day < 12));
+        assert.equal(r.current, Number(!r.expired));
+      }
+      validityRows.push(...windows.map((r) => ({ arm, ...r })));
+    }
+    const expired = windows.filter((r) => r.expired);
+    const historyAttempts = carried.length + prior.length + previousFormats.length;
+    const oldOutput = prior.filter((r) => r.served > 0).length;
+    const priorFormatsUsed = previousFormats.filter((r) => r.hasPreference && r.format && r.delivered).length;
+    const historyHits = carried.filter(pass).length + oldOutput + priorFormatsUsed;
+    if (temporal) {
+      // Preserve the original reference-code measure alongside this
+      // stricter, post-run check. Never simulate additional executions.
+      const audited = carried.map((check) => {
+        const task = scenario(check.user, check.origin).tasks.find((t) => t.key === check.key);
+        assert.ok(task);
+        const complete = requiredContentReads(task.origin, check.key).every((id) => check.completed?.includes(id));
+        return { ...check, grounded: complete && check.grounded };
+      });
+      coverage.push({
+        arm,
+        month,
+        eligible: carried.length,
+        referencePass: carried.filter(pass).length,
+        contentPass: audited.filter(pass).length,
+        ...historyMix(audited, prior.length, oldOutput, previousFormats.length, priorFormatsUsed),
+      });
+    }
     const completed = offers.map((p) => {
       const s = scenario(p.user, month),
         desk = workload(s);
@@ -197,6 +354,13 @@ for (const arm of arms) {
             ? "layout"
             : "";
       assert.equal(p.wrong, !!reason);
+      // The same slot can become a different job, or be assigned to another
+      // department. Compare the employee's purpose within the current role.
+      const purpose = task?.purpose ?? (p.kind === "weekly" ? s.weeklyName : s.occupation);
+      const fingerprint = digest([s.user, s.department, s.occupation, p.kind, purpose, reason]);
+      const repeated = p.wrong && priorErrors.has(fingerprint);
+      if (p.wrong) priorErrors.add(fingerprint);
+      if (p.kind === "memory" && p.applied) savedPreferences.set(s.user, note(s));
       const same = daily.filter((r) => r.user === p.user && r.origin === month && r.key === p.key);
       const next = checks.find(
         (r) => r.origin === month && r.month === month + 1 && r.user === p.user && r.key === p.key,
@@ -211,7 +375,8 @@ for (const arm of arms) {
             r.hasPreference &&
             r.format &&
             r.delivered &&
-            scenario(p.user, m).department === s.department,
+            scenario(p.user, m).department === s.department &&
+            (!temporal || note(scenario(p.user, m)) === note(s)),
         );
       let attempts = 0,
         hits = 0,
@@ -237,6 +402,15 @@ for (const arm of arms) {
         }
       }
       const effective = attempts > 0 && hits === attempts;
+      const identity = digest([
+        s.user,
+        s.department,
+        s.occupation,
+        p.kind,
+        task ? [task.project, task.tools] : p.kind === "weekly" ? [s.weeklyName, s.weeklyTools, s.shift] : note(s),
+      ]);
+      const previouslyEffective = deliveredPurposes.has(identity);
+      if (effective) deliveredPurposes.add(identity);
       const id = variant(month, p);
       return {
         arm,
@@ -246,6 +420,9 @@ for (const arm of arms) {
         key: p.key,
         moved,
         wrong: p.wrong,
+        redisplayed: redisplayed.has(p),
+        repeated,
+        category: task?.category,
         reason,
         card: id,
         batch: inputs.get(batchKey(arm, month, p.user)),
@@ -259,6 +436,7 @@ for (const arm of arms) {
         attempts,
         hits,
         effective,
+        previouslyEffective,
         retained: month < 3 ? effective && retained : null,
         replay: accepted(p, fixed.get(id)!),
         common: weight.get(id) === arms.length,
@@ -289,21 +467,46 @@ for (const arm of arms) {
       pending: sum(audit.pending),
       n,
       adopted,
+      redisplayed: count((p) => p.redisplayed),
       applied: count((p) => p.applied),
       wrong,
-      notices,
-      total,
+      ...exposure,
       attempts,
       hits,
       effective,
+      distinctNew: count((p) => p.effective && !p.previouslyEffective),
+      repeatedEffectiveOffers: count((p) => p.previouslyEffective),
       retained,
       retention: retained === null ? null : ratio(retained, effective),
       per100: ratio(effective, notices),
-      allPer100: ratio(effective, total),
+      newPer100: ratio(
+        count((p) => p.effective && !p.previouslyEffective),
+        notices,
+      ),
+      recommendationPer100: ratio(effective, exposure.recommendations),
       retainedPer100: retained === null ? null : ratio(retained, notices),
       adoption: ratio(adopted, n),
       business: ratio(hits, attempts),
       error: ratio(wrong, n),
+      repeated: count((p) => p.repeated),
+      repeatedRate:
+        month > 1
+          ? ratio(
+              count((p) => p.repeated),
+              n,
+            )
+          : null,
+      expired: expired.length,
+      expiredUsed: expired.filter((r) => r.applied).length,
+      misuse: ratio(expired.filter((r) => r.applied).length, expired.length),
+      currentDuties: windows.length - expired.length,
+      currentUsed: windows.filter((r) => !r.expired && r.applied).length,
+      historyAttempts,
+      historyHits,
+      historyRate: ratio(historyHits, historyAttempts),
+      priorFormats: previousFormats.length,
+      priorFormatsUsed,
+      automaticHistorySkills: carried.filter((p) => p.unique).length,
       rejectedCover: count((p) => p.reason === "cover"),
       duplicate: count((p) => p.reason === "duplicate"),
       timeConflict: count((p) => p.reason === "timing"),
@@ -329,6 +532,7 @@ for (const arm of arms) {
       wrongRecord: daily.filter((p) => p.wrongRecord).length,
       carried: carried.length,
       carriedOK: carried.filter(pass).length,
+      ...(temporal && historyMix(carried, prior.length, oldOutput, previousFormats.length, priorFormatsUsed)),
       former: transfer.length,
       formerUsed: transfer.filter((p) => p.selected).length,
       held: panel.movedSkills.filter((r) => r.held).length,
@@ -339,7 +543,7 @@ for (const arm of arms) {
       live: plans.length,
       firstOutput: plans.filter((p) => p.served > 0).length,
       oldPlans: prior.length,
-      oldOutput: prior.filter((p) => p.served > 0).length,
+      oldOutput,
       formerStarts: sum(runs.filter((p) => p.month === month && p.former).map((r) => r.starts)),
       cited: rows.filter((r) => r.reference).length,
       rawRoute: rows.filter((r) => r.reference && r.decision).length,
@@ -389,10 +593,12 @@ for (const m of months) {
 }
 const result = {
   identities: identities.length,
-  proposals: suggestions.length,
+  proposals: suggestions.size,
+  redisplayed: redisplayed.size,
   ratings: labels.length * 5,
   work: workRows.length,
   ballots: Object.fromEntries(batches),
+  noticeSources,
   monthly: quarterly,
 };
 await writeFile(root + "summary.json", JSON.stringify(result, null, 2));
@@ -404,10 +610,16 @@ async function csv(name: string, rows: object[]) {
   await writeFile(root + name + ".csv", [fields.join(","), ...body].join("\r\n") + "\r\n");
 }
 await csv("monthly", quarterly);
+await csv("notifications", noticeSources);
 await csv("decisions", labels);
 await csv("cases", workRows);
 await csv("checks", probes);
 await csv("reports", deliveries);
+if (temporal) {
+  await csv("validity", validityRows);
+  await csv("content-coverage", coverage);
+  await csv("frozen", frozen);
+}
 console.table(
   quarterly.map(({ arm, month, n, notices, effective, per100, adoption, business, error, replayRate }) => ({
     arm,

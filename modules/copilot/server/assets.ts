@@ -9,6 +9,7 @@ import { administers } from "@open-workspace/core/organization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents, EditorSnapshots } from "@open-workspace/server-core/documents";
+import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort, MethodStatus } from "@open-workspace/server-core/learning";
 import {
   appliedRequest,
@@ -94,6 +95,7 @@ export function createAssets(options: {
   repository: CopilotRepository;
   documents?: Documents;
   snapshots?: () => EditorSnapshots | undefined;
+  knowledge?: () => BitemporalKnowledgePort | undefined;
   registry: CapabilityRegistry;
   learning?: LearningCapturePort;
   departmentChain?(workspace: string, target: { user: string }): Promise<string[]>;
@@ -188,7 +190,23 @@ export function createAssets(options: {
             .then((saved) => saved.revision)
             .catch(() => undefined);
       if (revision === undefined) continue;
-      result.set(k, { kind, id, name: file.name, revision: String(revision), mine: file.mine });
+      const knowledge = kind === "knowledge" && options.knowledge?.();
+      let version = String(revision);
+      if (knowledge && knowledge.sourceBasis) {
+        const basis = await knowledge
+          .sourceBasis(context, { workspace, type: "drive.file", id })
+          .catch(() => undefined);
+        if (basis === undefined) continue;
+        if (basis) version = digest([version, basis]);
+      }
+      result.set(k, {
+        kind,
+        id,
+        name: file.name,
+        revision: version,
+        mine: file.mine,
+        ...(kind === "knowledge" && { observedRevision: revision }),
+      });
     }
     return result;
   }
@@ -877,20 +895,20 @@ export function createAssets(options: {
     const docs = await resolve(context, sources, false);
     if (docs.size !== sources.length) return;
     const previews = sources.map((source) => {
-      const { id, name, revision } = docs.get(key(source))!;
-      return { id, name, revision };
+      const { id, name, observedRevision } = docs.get(key(source))!;
+      return { id, name, revision: String(observedRevision) };
     });
-    const revisions = previews.flatMap((doc) => [doc.id, doc.revision]);
+    const revisions = sources.flatMap((source) => [source.id, docs.get(key(source))!.revision]);
     return {
       stamp: digest([workspace, actor.id, ...revisions]),
       previews,
       async pin(target: { kind: "skill" | "flow"; id: string }, purpose?: DocumentPurpose) {
         if (actor.agent || !(await resolve(context, [target], false)).get(key(target))?.mine) throw inaccessible();
         const reviewedAt = now();
-        const links = sources.map((source, i) => ({
+        const links = sources.map((source) => ({
           target,
           source,
-          revision: previews[i].revision,
+          revision: docs.get(key(source))!.revision,
           observed: true,
           ...(purpose && { purpose }),
           reviewedAt,
@@ -902,6 +920,11 @@ export function createAssets(options: {
           if (prior.length + links.length > 128) throw new WorkspaceError("invalid_input", "Too many links.");
           return { ...current, assetLinks: [...prior, ...links] };
         });
+        // The file already exists. Persist the reviewed dependencies
+        // before a failed recheck can leave a detached, runnable draft.
+        const checked = await resolve(context, sources, false);
+        if (sources.some((source) => checked.get(key(source))?.revision !== docs.get(key(source))!.revision))
+          throw new WorkspaceError("conflict", "The evidence changed while the method was saved.");
       },
     };
   }
@@ -989,8 +1012,13 @@ export function createAssets(options: {
       actions.map(([id, value]) => [id, assets.get(id)?.revision, value.action]),
     ]);
     const count = blocked.size + actions.length;
+    const reasons = [
+      ...[...blocked].map((id) => digest(["blocked", id])),
+      ...affected.map((link) => digest([link, assets.get(key(link.source))?.revision])),
+      ...actions.map(([id, value]) => digest([id, assets.get(id)?.revision, value.action])),
+    ];
     if (status === work.assetValidation?.status && !assetUsage && !work.assetUsage)
-      return { alert: count > 0 ? status : undefined, idleSchedules };
+      return { alert: count > 0 ? status : undefined, reasons, idleSchedules };
     let alert = false;
     await change(context.workspace, context.actor.id, (current) => {
       alert = false;
@@ -1003,7 +1031,7 @@ export function createAssets(options: {
       alert = count > 0;
       return { ...current, assetUsage, assetValidation: { status, count } };
     });
-    return { alert: alert ? status : undefined, idleSchedules };
+    return { alert: alert ? status : undefined, reasons: alert ? reasons : [], idleSchedules };
   }
 
   // Reuse the review path. It resolves current revisions and permissions,

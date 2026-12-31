@@ -74,11 +74,13 @@ import type { ProcessOpsRepository } from "./process-ops-repository.ts";
 import {
   deferWeeklyPurpose,
   equivalentMethodKey,
+  feedbackWeight,
   preferenceGroup,
   rankOffers,
   routineSignal,
   subjectSignal,
   suggestedSkills,
+  weeklyJob,
   workEvidence,
 } from "./recommendation.ts";
 import type { WorkEvidence } from "./recommendation.ts";
@@ -318,7 +320,52 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     };
   }
 
-  function sameSchedule(proposal: LearningProposalRecord, active: Set<string>) {
+  async function scheduleInventory(context: ExecutionContext) {
+    const active = await activeSchedules(capabilitiesRegistry?.(), context);
+    if (!active) return;
+    const assets = [...new Set([...active.values()].flat().filter(Boolean))];
+    const saved = assets.length
+      ? await processOpsRepository.listProposals(context.workspace, {
+          targetScope: "personal",
+          targetUserId: context.actor.id,
+          assets,
+          limit: assets.length,
+        })
+      : [];
+    const jobs = new Set<string>();
+    for (const p of saved) {
+      const d = p.draftPayload;
+      if (
+        p.kind !== "flow" ||
+        p.status !== "accepted" ||
+        p.decidedBy !== context.actor.id ||
+        typeof d.assetId !== "string" ||
+        typeof d.timeZone !== "string" ||
+        !Array.isArray(d.capabilityIds)
+      )
+        continue;
+      const job = weeklyJob(p);
+      if (!job) continue;
+      // The employee can change the weekday in Flows. Recheck the actual
+      // operations and zone before relying on the accepted business purpose.
+      for (let day = 0; day < 7; day++) {
+        if (!active.get(scheduleKey(day, d.timeZone, d.capabilityIds))?.includes(d.assetId)) continue;
+        jobs.add(job);
+        break;
+      }
+    }
+    return {
+      size: active.size,
+      // Identical argument-free calls on the same day are already
+      // covered even if someone renamed the job or no receipt survives.
+      has: (key: string) => active.has(key),
+      covers: (p: LearningProposalRecord) => jobs.has(weeklyJob(p) ?? ""),
+    };
+  }
+
+  function sameSchedule(proposal: LearningProposalRecord, active: Awaited<ReturnType<typeof scheduleInventory>>) {
+    if (!active) return false;
+    if (active.covers(proposal)) return true;
     const data = proposal.draftPayload;
     if (
       proposal.kind === "skill" &&
@@ -424,9 +471,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     const registry = capabilitiesRegistry?.();
     const skills = pending.filter((p) => p.kind === "skill");
     const schedules =
-      skills.length || pending.some((p) => p.draftPayload.preserveSteps)
-        ? await activeSchedules(registry, context)
-        : new Set<string>();
+      skills.length || pending.some((p) => p.draftPayload.preserveSteps) ? await scheduleInventory(context) : undefined;
     // Recover a weekly cadence on older pending skills from their own evidence.
     // A job may still run after week one leaves the observation window.
     const observed = new Map<string, string[]>();
@@ -438,7 +483,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     const methods = showPreview ? pending.filter((p) => p.kind === "skill" || p.draftPayload.preserveSteps) : skills;
     if (methods.length && (showPreview || schedules?.size || skills.some((s) => s.draftPayload.discovered))) {
       history ??= await learningRepository.listCaptures(workspace, { userId: actor.id, limit: 2000 });
-      const at = now();
+      const at = checkedAt;
       const calendar = calendarDays(zone, at);
       const firstDay = addDays(calendar.today, -29);
       // A busy inbox can hold several pending skills against the same 2,000
@@ -510,7 +555,8 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         data.recurringDay === undefined &&
         Array.isArray(data.capabilityIds) &&
         consecutiveWeeks(new Set(dates)) === dates.length &&
-        schedules?.has(scheduleKey(weekDayOf(dates[0]) % 7, zone, data.capabilityIds))
+        (schedules?.has(scheduleKey(weekDayOf(dates[0]) % 7, zone, data.capabilityIds)) ||
+          schedules?.covers({ ...p, draftPayload: { ...data, timeZone: zone } }))
       )
         return false;
       return (!data.preserveSteps && data.recurringDay === undefined) || (!!schedules && !sameSchedule(p, schedules));
@@ -671,7 +717,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       !visible.some((p) => p.status === "proposed")
     )
       return visible;
-    const at = now();
+    const at = checkedAt;
     if (!resolveLayeredCapturePolicy(policies, chain, "models").structureCapture)
       return rankOffers(visible, evidenceById, actor.id, at, [], [], new Map());
     history ??= await learningRepository.listCaptures(workspace, { userId: actor.id, limit: 2000 });
@@ -1202,7 +1248,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       true,
     );
     const requested = new Set(ids);
-    return suggestedSkills(ranked)
+    return suggestedSkills(ranked, now())
       .filter((p) => p.kind === "skill" && requested.has(p.id))
       .map((p) => p.id);
   }
@@ -1372,7 +1418,10 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             byApp,
             byOutcome,
           },
-          pendingProposals: (_input.includeOffers && !_input.proposalId ? suggestedSkills(current) : current).map((p) =>
+          pendingProposals: (_input.includeOffers && !_input.proposalId
+            ? suggestedSkills(current, now())
+            : current
+          ).map((p) =>
             p.kind === "flow"
               ? {
                   ...p,
@@ -1498,12 +1547,12 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
 
         // Preserve the explicit scan's kind-level backoff. A busy employee's
         // older refusals must not permanently starve unrelated daily work.
-        const recentDeclines = new Set<string>();
+        const refusalStrength = new Map<string, number>();
         const declinesByKind: Record<LearningProposalKind, number> = { skill: 0, flow: 0 };
         const activePatternKeys = new Set<string>();
         const declinedAt = new Map<string, number>();
-        let schedules: ReturnType<typeof activeSchedules> | undefined;
-        const recurring = () => (schedules ??= activeSchedules(capabilitiesRegistry?.(), context));
+        let schedules: ReturnType<typeof scheduleInventory> | undefined;
+        const recurring = () => (schedules ??= scheduleInventory(context));
         const readScope = scopeReader(
           context,
           department,
@@ -1580,8 +1629,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             const registry = capabilitiesRegistry?.();
             const stale = route
               ? registry && !(await rehearseRoute(registry, context, route).catch(() => undefined))
-              : input.skipSchedules ||
-                (p.draftPayload.preserveSteps && sameSchedule(p, (await recurring()) ?? new Set()));
+              : input.skipSchedules || (p.draftPayload.preserveSteps && sameSchedule(p, await recurring()));
             if (stale)
               await notifications?.resolveDecision?.(
                 context,
@@ -1594,17 +1642,35 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           if (p.status === "declined") {
             const decision = p.decidedAt ?? p.createdAt;
             if (!automatic) declinesByKind[p.kind] += 1;
-            else if (
-              decision <= checkedAt &&
-              decision >= checkedAt - 30 * 86_400_000 &&
-              !changedRole &&
-              !changedDepartment(p, department)
-            )
-              recentDeclines.add(p.patternKey);
+            else if (!changedRole && !changedDepartment(p, department))
+              refusalStrength.set(
+                p.patternKey,
+                Math.max(refusalStrength.get(p.patternKey) ?? 0, feedbackWeight(decision, checkedAt)),
+              );
             declinedAt.set(p.patternKey, Math.max(declinedAt.get(p.patternKey) ?? 0, p.decidedAt ?? p.createdAt));
           }
           if (p.status === "proposed" || p.status === "accepted") activePatternKeys.add(p.patternKey);
           if (automatic && !changedRole) relevant.push(p);
+        }
+        // The feedback window is not an inventory. An older, enabled
+        // method can cover today's work even after its votes age out.
+        // Keep this evidence out of ranking and negative feedback.
+        if (automatic && targetUserId && scope === "personal") {
+          const known = new Set(existingProposals.map((p) => p.id));
+          const accepted = await processOpsRepository.listProposals(context.workspace, {
+            targetScope: "personal",
+            targetUserId,
+            kind: "skill",
+            status: "accepted",
+            limit: 500,
+          });
+          for (const p of accepted) {
+            if (known.has(p.id) || !equivalentMethodKey(p) || changedDepartment(p, department)) continue;
+            const { observedRole, observedDuties } = p.draftPayload;
+            if (observedRole !== undefined && observedRole !== context.role) continue;
+            if (observedDuties !== undefined && observedDuties !== duties) continue;
+            if (!(await readScope(p)).issue) relevant.push(p);
+          }
         }
         const covered = coverage(context, relevant);
 
@@ -1772,8 +1838,8 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               canSuggest(patternKey, previousKey, c.createdAt) &&
               (!automatic || (c.createdAt <= ts && calendar.day(c.createdAt) >= firstDay)),
           );
-          const declined = recentDeclines.has(patternKey) || recentDeclines.has(previousKey);
-          if (matching.length < skillThreshold + (declined ? 2 : 0) || (automatic && needsCorrection(matching)))
+          const reluctance = Math.max(refusalStrength.get(patternKey) ?? 0, refusalStrength.get(previousKey) ?? 0);
+          if (matching.length < skillThreshold + Math.round(2 * reluctance) || (automatic && needsCorrection(matching)))
             continue;
           let recurringDay: number | undefined;
           // A refresh burst is weak evidence for an unsolicited recommendation.
@@ -1827,6 +1893,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             status: "proposed",
             createdAt: ts,
           };
+          if (automatic && recurringDay !== undefined && (await recurring())?.covers(proposal)) continue;
           if (automatic && (await covered(proposal))) continue;
           await processOpsRepository.putProposal(proposal);
           created.push(proposal);
@@ -1911,7 +1978,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             : [];
           for (const [patternKey, group] of rhythmGroups) {
             const weeks = consecutiveWeeks(group.dates);
-            const requiredWeeks = flowThreshold + Number(recentDeclines.has(patternKey));
+            const requiredWeeks = flowThreshold + Math.round(refusalStrength.get(patternKey) ?? 0);
             if (weeks < requiredWeeks || (automatic && needsCorrection(group.evidence))) continue;
             if (
               automatic &&
@@ -1980,7 +2047,11 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               status: "proposed",
               createdAt: ts,
             };
-            if (deferWeeklyPurpose(proposal, idle) || (automatic && (await covered(proposal)))) continue;
+            if (
+              deferWeeklyPurpose(proposal, idle) ||
+              (automatic && (active.covers(proposal) || (await covered(proposal))))
+            )
+              continue;
             await processOpsRepository.putProposal(proposal);
             created.push(proposal);
 

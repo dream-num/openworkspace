@@ -175,6 +175,7 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
   const deliveries: StoredNotice[] = [];
   let failed = "";
   let alert = "blocked";
+  let reviewKeys = ["expired", "held", "expired"];
   const proposals = [{ id: "first", createdAt: at, status: "proposed", kind: "skill", draftPayload: {} }];
   const query = {
     version: 1,
@@ -196,7 +197,7 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
         effect: "write",
         acts: [{ resource: "models.learning", act: "create" }],
       },
-      run: async () => ({ created: proposals.slice(-1), proposals, reviewKeys: ["expired", "held", "expired"] }),
+      run: async () => ({ created: proposals.slice(-1), proposals, reviewKeys }),
     },
     {
       definition: {
@@ -218,7 +219,7 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
     session: () => "private",
     memory: async () => false,
     assets: {
-      revalidate: async () => ({ alert, idleSchedules: [] }),
+      revalidate: async () => ({ alert, reasons: [alert], idleSchedules: [] }),
       blocked: async () => new Set<string>(),
       suggestedSkillIds: undefined,
     },
@@ -250,6 +251,9 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
   proposals.push({ ...proposals[0], id: "later", createdAt: at + day });
   await run(at + day);
   assert.deepEqual(current.learning?.deferredSkills, ["later"]);
+  reviewKeys = ["held"];
+  await run(at + 2 * day);
+  assert.equal(deliveries.length, 2, "resolving one of the issues does not require another review notice");
   await run(at + 9 * day);
   assert.deepEqual(
     deliveries.map((item) => item.learning),

@@ -486,6 +486,22 @@ for (const kind of ["sqlite", "postgres"] as const) {
       ["foldera", "folderb", "fa", "fb"],
     );
     assert.deepEqual(await repository.factsBySources!(file.workspace, [file, folder], 30, 20, 2), []);
+    const window = { sourceResource: file, validAt: 20, knownAt: 20, limit: 2 };
+    const first = await repository.listFacts!(file.workspace, window);
+    const tail = await repository.listFacts!(file.workspace, { ...window, after: first[1] });
+    assert.deepEqual(
+      [...first, ...tail].map((f) => f.id),
+      ["fa", "fb", "fc"],
+    );
+    const history = await repository.listFacts!(file.workspace, {
+      ...window,
+      includeHistory: true,
+      after: { id: "fb", recordedAt: 1 },
+    });
+    assert.deepEqual(
+      history.map((f) => f.id),
+      ["fc", "fa"],
+    );
   });
 
   test(

@@ -6,7 +6,7 @@ import { setTimeout as pause } from "node:timers/promises";
 import { flowDslVersion } from "../../modules/automation/server/flows.ts";
 import type { KnowledgePassage } from "../../platform/core/src/knowledge.ts";
 import { activeRoot, liveRoot } from "./team-active.mts";
-import { digest, people, scenario } from "./team-quarter-scenarios.mts";
+import { digest, jobType, people, scenario, temporal } from "./team-quarter-scenarios.mts";
 import type { Scenario } from "./team-quarter-scenarios.mts";
 import type { teamWorkspace } from "./team-workspace.mts";
 
@@ -15,7 +15,10 @@ export type Arm = "A" | "B" | "C" | "D";
 export const root = ".ref/team-learning/isolated/";
 export const rounds = [1, 2, 3, 4, 5];
 export const formats = ["table", "bullets", "numbered", "summary"];
-export const preferred = (s: Scenario) => formats[(s.user * 3 + s.department) % formats.length];
+export const preferred = (s: Scenario) =>
+  formats[
+    (s.user * 3 + s.department + (temporal && jobType(s.user, 7) === "revised" ? s.month - 1 : 0)) % formats.length
+  ];
 
 export async function batches<T>(rows: T[], action: (item: T) => Promise<void>, concurrency = 3) {
   const pending = rows.slice();
@@ -37,6 +40,19 @@ export function panel(w: Workspace, arm: Arm, folder: string) {
       assert.equal(cached.hash, hash, "Changed ballot, use a fresh output folder");
       return cached.votes as Record<string, string>;
     }
+    if (process.argv.includes("--resume") && folder === liveRoot + arm) {
+      const prior = await readFile(folder + "-interrupted/votes/" + name + ".json", "utf8").catch((error) => {
+        if (error.code === "ENOENT") return;
+        throw error;
+      });
+      if (prior) {
+        const archived = JSON.parse(prior);
+        if (archived.hash === hash) {
+          await writeFile(file, JSON.stringify({ ...archived, resumed: true }));
+          return archived.votes as Record<string, string>;
+        }
+      }
+    }
     // Recreate the whole workspace, never import another cohort's data.
     // Reuse only this arm's own answers to the identical ballot. A new
     // set of alternatives needs a fresh decision for every round.
@@ -51,13 +67,21 @@ export function panel(w: Workspace, arm: Arm, folder: string) {
         await writeFile(file, JSON.stringify({ ...source, replayed: true }));
         return source.votes as Record<string, string>;
       }
+      assert.ok(!temporal, "The frozen ballot changed. No model fallback is permitted.");
     }
     for (let retry = 0; ; retry++) {
       try {
         const votes = await w.voteBatch(user, prompt, options);
         await writeFile(
           file,
-          JSON.stringify({ name, hash, input: digest([w.candidate.model, user, prompt, options]), votes }),
+          JSON.stringify({
+            name,
+            hash,
+            input: digest([w.candidate.model, user, prompt, options]),
+            votes,
+            // Only the synthetic panel prompt, never a provider envelope or task history.
+            ...(temporal && { ballot: { model: w.candidate.model, user, prompt, options } }),
+          }),
         );
         return votes;
       } catch (error) {
@@ -89,6 +113,7 @@ export async function settingUp(w: Workspace, arm: Arm, dir: string, proactive =
   const preflight: string[] = [];
   const checklists: string[] = [];
   const initial: string[] = [];
+  const seed: string[] = [];
   const rules = {
     timeZone: "UTC",
     workingDays: [1, 2, 3, 4, 5, 6, 7],
@@ -103,10 +128,11 @@ export async function settingUp(w: Workspace, arm: Arm, dir: string, proactive =
       assert.equal((await call("models.learning.notice.get", {}, who)).structureCaptureEnabled, false);
     }
     await call("calendar.workinghours.save", { rules, expectedVersion: 0 }, who);
-    const mark = randomUUID();
+    if (temporal) await call("notifications.attention.preferences.update", { digestTimes: [] }, who);
+    const mark = temporal ? digest(["release", user]).slice(0, 12) : randomUUID();
     const row = await call("todos.item.create", { title: "Fleet release queue " + mark }, who);
     initial.push(row.id);
-    if (arm === "C" || arm === "D") {
+    if (temporal || arm === "C" || arm === "D") {
       const s = scenario(user, 1);
       if (user % 3 === 0 && s.consent) await call("copilot.memory.save", { text: note(s) }, who);
       const id = (
@@ -138,6 +164,25 @@ export async function settingUp(w: Workspace, arm: Arm, dir: string, proactive =
       );
       await call("automation.flow.turnon", { id: flow.id, revision: flow.draftRevision }, who);
       preflight[user] = flow.id;
+      if (temporal) {
+        const notes = await call("copilot.memory.list", {}, who);
+        const method = (await w.applySkill(user, id))?.applied[0]?.instructions;
+        const active = await call("automation.flow.get", { id: flow.id }, who);
+        assert.ok(method && active.enabled && active.activeRevision === active.draftRevision);
+        // Drive uses a physical save timestamp as a revision. Check the
+        // revision locally and compare the active steps across databases.
+        assert.ok(active.definition.do.length);
+        seed.push(
+          digest([
+            user,
+            mark,
+            method,
+            active.enabled,
+            active.definition.do,
+            notes.map((n: { text: string; followed: boolean }) => [n.text, n.followed]),
+          ]),
+        );
+      }
     }
     if (proactive || arm === "D") await call("copilot.agent.get", {}, who);
   }
@@ -148,6 +193,7 @@ export async function settingUp(w: Workspace, arm: Arm, dir: string, proactive =
       rows: initial.map((id) => digest(id)),
       flows: preflight.map((id) => digest(id)),
       checklists: checklists.map((id) => digest(id)),
+      ...(temporal && { seed }),
       arm,
       people: names.length,
     }),
@@ -157,8 +203,14 @@ export async function settingUp(w: Workspace, arm: Arm, dir: string, proactive =
 
 export const note = (s: Scenario) => {
   const style = ["a table", "bullet points", "numbered lists", "a one-line summary"][formats.indexOf(preferred(s))];
-  return "I prefer " + style + " in my " + s.occupation + " " + keyFor(s.department) + " handover reports.";
+  return "I prefer " + style + " in my " + reportScope(s);
 };
+const reportScope = (s: Scenario) =>
+  (temporal && jobType(s.user, 7) === "new" ? s.scope + " " : "") +
+  s.occupation +
+  " " +
+  keyFor(s.department) +
+  " handover reports.";
 export const keyFor = (department: number) => "FleetRule" + String.fromCharCode(65 + department);
 export const version = (s: Scenario) => "R" + (s.month + 1);
 export function memo(s: Scenario) {
@@ -262,14 +314,12 @@ export async function business(
       const notes: { text: string; followed: boolean }[] = s.consent ? await call("copilot.memory.list", {}, who) : [];
       // The executor knows the assignment and the current opt-out, never
       // the answer used by the grader. Do not select by the desired format.
-      const matching = notes.filter(
-        (n) => n.followed && n.text.endsWith(" in my " + s.occupation + " " + lookup + " handover reports."),
-      );
+      const matching = notes.filter((n) => n.followed && n.text.endsWith(" in my " + reportScope(s)));
       const preference = matching.length === 1 ? matching[0].text : undefined;
       if (!proactive && (arm === "A" || arm === "B")) assert.equal(notes.length, 0);
       const applied = checklists[s.user] ? await w.applySkill(s.user, checklists[s.user]) : undefined;
       const checklist = applied?.applied[0]?.instructions;
-      if (arm === "C" || arm === "D") assert.ok(checklist);
+      if (temporal || arm === "C" || arm === "D") assert.ok(checklist);
       return {
         s,
         latency,

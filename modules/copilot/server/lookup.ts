@@ -345,6 +345,7 @@ export function lookupIntent(
   relatedSubject?: string,
   pendingDate = false,
   methodSubject?: string,
+  verifiedReads?: readonly string[],
 ) {
   const supplied =
     /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(
@@ -377,9 +378,48 @@ export function lookupIntent(
     title && words(title).size >= 2 && !/\bcalendar\b|\u65e5\u5386|\u65e5\u7a0b/iu.test(title)
       ? subject.normalize("NFKC").toLowerCase().replace(title, " ")
       : subject;
-  const sources = channels
+  let sources = channels
     .filter(([source, pattern]) => pattern.test(source === "calendar" ? calendarQuery : subject))
     .map(([source]) => source);
+  // A directory establishes which channel the approved method uses. It
+  // does not establish what a message says or when an appointment occurs.
+  // Ignore vocabulary inside the reviewed label and requests to write.
+  let allowedSources: Set<Source> | undefined;
+  if (title && verifiedReads && !change && !supplied && !publicSources) {
+    const request = subject.normalize("NFKC").toLowerCase().replace(title, " ");
+    const content =
+      /\b(?:compare|cross-check|summari[sz]e|verify|corroborate|check|find|review|read)\b|\u6838\u5bf9|\u5bf9\u6bd4|\u67e5\u627e|\u68c0\u7d22|\u603b\u7ed3|\u6c47\u603b/iu;
+    const messages = /\bmessages?\b|\u6d88\u606f/iu;
+    const events = /\b(?:bookings|appointments|time slots)\b|\u9884\u7ea6|\u65f6\u6bb5/iu;
+    if (content.test(request)) {
+      if (
+        verifiedReads.includes("chat.conversation.list") &&
+        !sources.includes("mail") &&
+        !sources.includes("chat") &&
+        messages.test(request) &&
+        !/\b(?:sms|text|error|log|system|warning|voicemail) messages?\b|\u77ed\u4fe1|\u9519\u8bef\u6d88\u606f|\u7cfb\u7edf\u6d88\u606f/iu.test(
+          request,
+        )
+      )
+        sources.push("chat");
+      if (verifiedReads.includes("calendar.calendar.list") && !sources.includes("calendar") && events.test(request))
+        sources.push("calendar");
+    }
+    // Limit only channels named in the constraint. A prohibition on
+    // writing or browsing the web leaves internal evidence mandatory.
+    const constraints =
+      /(\b(?:only use|use only|without|except|exclude|(?:do not|don't|never) (?:check|read|search|use|open))\b|\u6392\u9664|\u53ea\u7528|\u4e0d\u8981(?:\u67e5|\u8bfb|\u7528))([^,;.!?\n\uff0c\u3002\uff1b]{0,64})/giu;
+    for (const [, directive, clause] of request.matchAll(constraints)) {
+      const named = new Set(channels.filter(([, pattern]) => pattern.test(clause)).map(([source]) => source));
+      if (messages.test(clause) && !named.has("mail")) named.add("chat");
+      if (events.test(clause)) named.add("calendar");
+      if (!named.size) continue;
+      allowedSources ??= new Set(Object.keys(operations) as Source[]);
+      const only = /only|\u53ea\u7528/iu.test(directive);
+      for (const source of allowedSources) if (named.has(source) !== only) allowedSources.delete(source);
+      sources = sources.filter((source) => allowedSources?.has(source));
+    }
+  }
   if (
     calendarFollowUp &&
     !sources.length &&
@@ -542,6 +582,7 @@ export function lookupIntent(
     related,
     subject: related && !publicSources ? relatedSubject : undefined,
     guarded,
+    allowedSources,
     publicSources,
     sources,
     refresh,
@@ -644,6 +685,7 @@ export type LookupIntent = ReturnType<typeof lookupIntent>;
 export function methodBeforeLookup(intent: LookupIntent, prompt: string, checks: readonly string[]) {
   if (
     !intent.readOnly ||
+    intent.allowedSources ||
     intent.publicSources ||
     intent.guarded ||
     intent.related ||
@@ -662,6 +704,42 @@ export function methodBeforeLookup(intent: LookupIntent, prompt: string, checks:
   return intent.sources.every((source) => checks.some((id) => id.startsWith(source + ".")));
 }
 export type Lookup = ReturnType<typeof lookupSession>;
+
+/** Enforce the person's scope before resolving inboxes or planning reads. */
+export function sourceTools(intent: LookupIntent, tools: AgentTool[]) {
+  const allowed = intent.allowedSources;
+  if (!allowed) return tools;
+  return tools.filter((tool) => {
+    const module = tool.capability.split(".")[0];
+    if (module === "office" || module === "drive") return allowed.has("files");
+    if (Object.hasOwn(operations, module)) return allowed.has(module as Source);
+    return false;
+  });
+}
+
+/** Implicit discovery may search only a mailbox that "me" can resolve.
+ * Keep explicit requests and follow-ups bound to their original source. */
+export async function discoveryTools(
+  intent: LookupIntent,
+  tools: AgentTool[],
+  inbox: () => Promise<string | undefined>,
+) {
+  tools = sourceTools(intent, tools);
+  if (
+    intent.publicSources ||
+    intent.related ||
+    intent.refresh ||
+    intent.sources.includes("mail") ||
+    !tools.some((t) => t.capability === "mail.message.search")
+  )
+    return tools;
+  if (
+    tools.some((t) => t.capability === "mail.mailbox.list" && t.effect === "none") &&
+    (await inbox().catch(() => undefined))
+  )
+    return tools;
+  return tools.filter((t) => t.capability !== "mail.message.search");
+}
 
 function calendarDay(date?: string): date is string {
   return (
@@ -713,6 +791,7 @@ export function lookupSession(
   dateHint?: string,
   active?: PriorRead,
 ) {
+  tools = sourceTools(intent, tools);
   const admitted = new Set(
     tools.filter((t) => t.effect === "none" && t.name === t.capability.replaceAll(".", "_")).map((t) => t.name),
   );

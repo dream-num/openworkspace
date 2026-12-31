@@ -398,6 +398,13 @@ export function bitemporalRepository(
         }
       }
 
+      if (filter.after) {
+        const time = bind(filter.after.recordedAt);
+        const direction = filter.includeHistory ? ">" : "<";
+        clauses.push(
+          `(recorded_at${direction}${time} OR (recorded_at=${time} AND ${cOrd("id")}>${bind(filter.after.id)}))`,
+        );
+      }
       const limit = Math.max(1, Math.min(500, filter.limit ?? 200));
       const orderBy = filter.includeHistory
         ? `recorded_at ASC, ${cOrd("id")} ASC`

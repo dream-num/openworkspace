@@ -819,6 +819,7 @@ export const knowledge: ServerModule = {
       erasePerson: (ctx, userId, options) => bitemporal.erasePerson(ctx, userId, { ...options, trusted: true }),
     });
     services.provide(BITEMPORAL_KNOWLEDGE_PORT, {
+      sourceBasis: bitemporal.sourceBasis,
       async searchAsKnown(context, input) {
         const window = resolveBitemporalWindow({ asOf: input.asOf ?? input.knownAt, knownAt: input.knownAt }, now());
         const page = await index.search(

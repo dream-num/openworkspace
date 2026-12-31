@@ -6,8 +6,10 @@ import { handover } from "./team-handover.mts";
 import { business, keyFor, memo, root, settingUp } from "./team-isolated-business.mts";
 import type { Arm } from "./team-isolated-business.mts";
 import { learning } from "./team-isolated-learning.mts";
+import type { NotificationDelivery } from "./team-notifications.mts";
 import { prepareTemplates } from "./team-quarter-flows.mts";
-import { months, people, scenario, time } from "./team-quarter-scenarios.mts";
+import { months, people, scenario, temporal, time } from "./team-quarter-scenarios.mts";
+import { dutyWindow } from "./team-validity.mts";
 import { teamWorkspace } from "./team-workspace.mts";
 
 test("isolate each employee cohort, persist decisions and check real work", { timeout: 21_600_000 }, async (t) => {
@@ -19,13 +21,34 @@ test("isolate each employee cohort, persist decisions and check real work", { ti
   const dir = (proactive ? activeRoot : root) + arm;
   let anchor = time(1, 1),
     wall = Date.now();
-  const clock = () => anchor + Date.now() - wall;
+  const clock = () => (temporal ? anchor : anchor + Date.now() - wall);
   function advance(ts: number) {
     if (ts <= clock()) return;
     anchor = ts;
     wall = Date.now();
   }
-  const w = await teamWorkspace(t, clock, "votes", undefined, proactive ? "D" : arm);
+  const deliveries: NotificationDelivery[] = [];
+  const w = await teamWorkspace(
+    t,
+    clock,
+    "votes",
+    undefined,
+    proactive ? "D" : arm,
+    proactive
+      ? (item) => {
+          if (item.workspace !== "default") return;
+          deliveries.push({
+            id: item.id,
+            user: item.user,
+            app: item.app,
+            category: item.category,
+            type: item.resource?.type ?? "",
+            listed: item.listed !== false,
+            day: 1 + Math.floor((clock() - time(1, 1)) / 86_400_000),
+          });
+        }
+      : undefined,
+  );
   const history = proactive ? recommendationWindow(w, arm) : undefined;
   const { call, names, team } = w;
   const rooms: string[] = [];
@@ -62,11 +85,19 @@ test("isolate each employee cohort, persist decisions and check real work", { ti
         team[d * 10 + 4],
       );
     }
+    const checkDuties = temporal ? await dutyWindow(w, dir, month) : undefined;
     let operations = 0;
     const start = Date.now();
     for (let day = 1; day <= 30; day++) {
       advance(time(month, day) + 5 * 3600000);
       await learner?.ready(month, day);
+      if (temporal) {
+        // Give processing a fixed checkpoint. Waiting on the provider must
+        // never age a decision, change a shift or earn an extra clean day.
+        advance(time(month, day) + 6 * 3600000);
+        assert.equal(clock(), time(month, day) + 6 * 3600000);
+        await checkDuties?.(day);
+      }
       for (const s of scenarios) {
         const who = team[s.user];
         await call("todos.item.list", {}, who);
@@ -131,8 +162,17 @@ test("isolate each employee cohort, persist decisions and check real work", { ti
             who,
           );
         }
+      if (temporal && day === 23) assert.equal(clock(), time(month, 23) + 6 * 3600000);
       await learner?.day(scenarios, day);
-      if (day === 5 && history) console.log("History", arm, month, history.verify(month));
+      if (temporal && day === 23) assert.equal(clock(), time(month, 23) + 6 * 3600000);
+      if (temporal && day === 30) {
+        for (const who of team) await call("notifications.attention.digest", {}, who);
+      }
+      if (day === 5 && history) {
+        console.log("History", arm, month, history.verify(month));
+        assert.ok(deliveries.length > 0, "The secretary must deliver through the observed repository");
+        console.log("Notifications to date", arm, month, deliveries.length);
+      }
       if (day === 26) {
         if (proactive) await auditKnowledge(w, month, dir, keyFor, memo);
         await business(t, w, arm, dir, scenarios, rooms, templates, preflight, proactive);
@@ -150,10 +190,12 @@ test("isolate each employee cohort, persist decisions and check real work", { ti
     if (proactive || arm === "D") {
       const alerts = new Map<string, number>();
       const skillDays = new Map<number, number>();
+      const visible = new Set<string>();
       for (const user of names) {
         const items = await w.api.database.notifications.list("default", user, { since: time(month, 1), limit: 1000 });
         assert.ok(items.length < 1000, "Inbox counts truncated");
         for (const item of items) {
+          visible.add(item.id);
           const type = item.resource?.type;
           if (!type || !(type.startsWith("copilot.learning.") || type === "models.learning")) continue;
           alerts.set(type, (alerts.get(type) ?? 0) + 1);
@@ -165,6 +207,16 @@ test("isolate each employee cohort, persist decisions and check real work", { ti
       }
       const total = [...alerts.values()].reduce((a, b) => a + b, 0);
       const recommendation = total - (alerts.get("copilot.learning.assets") ?? 0);
+      if (proactive) {
+        const rows = deliveries.filter((d) => names.includes(d.user));
+        const observed = new Set(rows.filter((d) => d.listed).map((d) => d.id));
+        const unmatched = [...visible].filter((id) => !observed.has(id)).length;
+        console.log("Notifications", arm, month, rows.length, "listed at close", visible.size, "unmatched", unmatched);
+        await writeFile(
+          dir + "/deliveries-" + month + ".json",
+          JSON.stringify({ rows, unmatched, visible: visible.size }),
+        );
+      }
       await writeFile(
         dir + "/alerts-" + month + ".json",
         JSON.stringify({

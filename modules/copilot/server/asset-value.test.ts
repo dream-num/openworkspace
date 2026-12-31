@@ -165,7 +165,9 @@ test("review repeated errors across days, then recover on verified executions", 
   assert.equal(decide([failed[0], event(3, "failed", "retry")])?.action, "keep");
   assert.equal(decide(failed.slice(0, 2))?.action, "update");
   assert.equal(decide(failed)?.action, "retire");
-  assert.equal(decide([...failed, event(1, "completed"), event(2, "completed")])?.action, "keep");
+  assert.equal(decide([...failed, event(1, "completed"), event(2, "completed")])?.action, "retire");
+  const delivered = [1, 2].map((n) => ({ ...event(n, "completed"), delivery: "unchanged" as const }));
+  assert.equal(decide([...failed, ...delivered])?.action, "keep");
   assert.equal(assetValue(skill, "1", failed, now + 31 * day, true)?.action, "keep");
   withFeedback(failed, [rating("3", "good", now)]);
   assert.equal(decide(failed)?.failed, 3);
@@ -266,6 +268,10 @@ test("promotion requires a human endorsement and eligible personal work across d
   ]);
   assert.equal(decide(uses)?.action, "keep", "a frequent single lookup has no demonstrated reduction");
   uses[0].combinedActions = 3;
+  assert.equal(decide(uses)?.action, "keep", "bare completions cannot establish repeat value");
+  uses[1].outcome = "opened";
+  assert.equal(decide(uses)?.action, "keep");
+  uses[2].outcome = "applied";
   assert.equal(decide(uses)?.action, "promote");
   assert.equal(decide([...uses, uses[0]])?.fewerRequests, 2);
   assert.equal(assetValue(skill, "1", uses, now, false)?.action, "keep");

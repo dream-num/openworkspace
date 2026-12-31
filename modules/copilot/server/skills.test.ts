@@ -16,7 +16,8 @@ import {
 } from "@open-workspace/core/skills";
 import { words } from "@open-workspace/server-core/agent-access";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import { serverSkills } from "@open-workspace/server-core/server-skills";
+import { observedOperation, serverSkills } from "@open-workspace/server-core/server-skills";
+import { createAssets } from "./assets.ts";
 import { memoryCopilot } from "./memory.ts";
 import { roleSkillBlock } from "./prompt.ts";
 import { agentStep } from "./setup.ts";
@@ -71,17 +72,45 @@ function fakeDocuments() {
   };
 }
 
-function makeHarness(catalog: () => Promise<unknown[]> = async () => []) {
+function makeHarness(
+  catalog: () => Promise<unknown[]> = async () => [],
+  method?: {
+    subject: string | ((id: string) => string);
+    checks: string[];
+    select(): string;
+    now?(): number;
+  },
+) {
   const repository = memoryCopilot();
   const docs = fakeDocuments();
+  const registry = { execute: async () => undefined, catalog } as never;
   const skills = createSkills({
     repository,
     documents: docs as never,
-    registry: { execute: async () => undefined, catalog } as never,
+    registry,
+    assets:
+      method &&
+      createAssets({
+        repository,
+        registry,
+        now: method.now,
+        memory: async () => true,
+        learning: {
+          methodStatus: async (_: ExecutionContext, ids: string[]) =>
+            new Map(
+              ids.map((id) => {
+                const subject = typeof method.subject === "string" ? method.subject : method.subject(id);
+                return [id, { origin: "recorded", learnedSkill: { subject, checks: method.checks, revision: 1 } }];
+              }),
+            ),
+        } as never,
+      }),
     configuration: { value: async () => true } as never,
     models: {
       generate: async () =>
-        ({ text: skillMarkdown({ name: "Draft", description: "When drafted.", instructions: "Do it." }) }) as never,
+        (method
+          ? { output: { method: method.select() } }
+          : { text: skillMarkdown({ name: "Draft", description: "When drafted.", instructions: "Do it." }) }) as never,
     },
     draftUse: "copilot.chat",
   });
@@ -648,6 +677,126 @@ test("two readers sharing a department and verb do not both match the more speci
   const names = async (prompt: string) => (await skills.forRun(member, prompt)).used.map((s) => s.name);
   assert.deepEqual(await names("Finance Project review"), ["Finance Project review"]);
   assert.equal((await names("Finance Project and Channel review")).length, 2);
+});
+
+test("one shared subject term needs a positive read decision and a complete authorized sequence", async () => {
+  const checks = ["chat.conversation.list", "todos.item.list"];
+  const member = ctx("org-a", "lin", "member");
+  let decision = "none";
+  let available = checks;
+  let decisions = 0;
+  const { skills } = makeHarness(
+    async () => available.map((id) => ({ id, kind: "query", effect: "none", availability: { state: "ready" } })),
+    {
+      subject: "Rentals dispatch backlog",
+      checks,
+      select() {
+        decisions++;
+        return decision;
+      },
+    },
+  );
+  for (const name of ["Roadside", "Saved copy"]) {
+    const skill = await skills.create(member, {
+      name,
+      description: "Review open events.",
+      instructions: observedOperation(checks),
+    });
+    await skills.turnOn(member, skill.id);
+  }
+  const question = "Revisit Rentals. Which stranded customers still need a tow? Use read-only checks.";
+  assert.deepEqual((await skills.forRun(member, question)).used, []);
+  decision = "1";
+  const match = await skills.forRun(member, question);
+  assert.equal(match.used.length, 1);
+  assert.deepEqual(match.verifiedReads, checks);
+  available = checks.slice(1);
+  assert.deepEqual((await skills.forRun(member, question)).used, []);
+  assert.equal(decisions, 2);
+});
+
+test("a draft retains its reviewed dependencies when evidence expires during creation", async () => {
+  const member = ctx("org-a", "lin", "member");
+  const repository = memoryCopilot();
+  let basis: string | undefined = "current";
+  const assets = createAssets({
+    repository,
+    registry: { execute: async () => undefined } as never,
+    memory: async () => false,
+    documents: {
+      metadata: async (_: unknown, id: string) => ({ name: id, mine: true, kind: id === "draft" ? "flow" : "doc" }),
+      read: async () => ({ revision: 1 }),
+    } as never,
+    knowledge: () => ({ sourceBasis: async () => basis }) as never,
+    governance: () => ({ fileSensitivityLabels: async () => [] }) as never,
+  });
+  const source = await assets.methodSource(member, ["policy", "guide"], async (workspace, person, update) => {
+    const work = update({ workspace, person, version: 0, day: "1970-01-01", calls: 0 });
+    assert.ok(work);
+    assert.ok(await repository.putWork({ ...work, version: 1 }, 0));
+    return work;
+  });
+  assert.ok(source);
+  basis = undefined;
+  await assert.rejects(source.pin({ kind: "flow", id: "draft" }), { code: "conflict" });
+  assert.equal((await repository.work(member.workspace, member.actor.id))?.assetLinks?.length, 2);
+  const blocked = async () => (await assets.blocked(member, "flow", ["draft"])).has("draft");
+  assert.ok(await blocked());
+  basis = "replacement";
+  assert.ok(await blocked());
+  basis = "current";
+  assert.equal(await blocked(), false);
+});
+
+test("ambiguous revisions abstain and an explicit revision never selects a longer number", async () => {
+  const checks = ["chat.conversation.list", "todos.item.list"];
+  const member = ctx("org-a", "lin", "member");
+  const subjects = new Map<string, string>();
+  let at = 99;
+  const { skills, repository } = makeHarness(
+    async () => checks.map((id) => ({ id, kind: "query", effect: "none", availability: { state: "ready" } })),
+    { subject: (id) => subjects.get(id)!, checks, select: () => "1", now: () => at },
+  );
+  for (const version of ["R2", "R20"]) {
+    const skill = await skills.create(member, {
+      name: "Audit " + version,
+      description: "Review work.",
+      instructions: observedOperation(checks),
+    });
+    subjects.set(skill.id, "Dispatch backlog " + version);
+    await skills.turnOn(member, skill.id);
+  }
+  const run = (version = "") =>
+    skills.forRun(member, "Check dispatch backlog " + version + " for pending customer requests.");
+  assert.deepEqual((await run()).used, []);
+  assert.deepEqual((await run("R3")).used, []);
+  assert.equal((await run("R20")).verifiedSubject, "Dispatch backlog R20");
+  assert.equal((await run("R2")).verifiedSubject, "Dispatch backlog R2");
+  // A higher revision number can expire first. The reviewed boundary
+  // determines which version is eligible, even on the same business day.
+  const id = [...subjects.keys()][1];
+  subjects.set(id, "Dispatch backlog");
+  assert.deepEqual((await run()).used, []);
+  assert.deepEqual((await run("R3")).used, []);
+  assert.equal((await run("R2")).verifiedSubject, "Dispatch backlog R2");
+  subjects.set(id, "Dispatch backlog R20");
+  assert.ok(
+    await repository.putWork(
+      {
+        workspace: member.workspace,
+        person: member.actor.id,
+        day: "1970-01-01",
+        calls: 0,
+        version: 1,
+        assetTerms: [{ target: { kind: "skill", id }, reviewedAt: 90, validUntil: 100 }],
+      },
+      0,
+    ),
+  );
+  assert.deepEqual((await run()).used, []);
+  at = 100;
+  assert.equal((await run()).verifiedSubject, "Dispatch backlog R2");
+  assert.deepEqual((await run("R20")).used, []);
 });
 
 test("an enabled method does not consume a later personal preference", async () => {

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { randomInt } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import type { Workspace, Arm } from "./team-isolated-business.mts";
 import { people, time, digest, scenario } from "./team-quarter-scenarios.mts";
 
-export const liveRoot = ".ref/team-learning/ac/";
-export const activeRoot = process.argv.includes("--replay") ? ".ref/team-learning/ac-replay/" : liveRoot;
+const series = process.argv.find((a) => a.startsWith("--series="))?.slice(9) ?? "ac";
+assert.match(series, /^[a-z0-9][a-z0-9-]*$/);
+export const liveRoot = ".ref/team-learning/" + series + "/";
+export const activeRoot = process.argv.includes("--replay") ? liveRoot.slice(0, -1) + "-replay/" : liveRoot;
 
 // The controls can execute everything they save. Only personal recommendation
 // history is windowed. Direct asset lookups must still see provenance for
@@ -23,6 +24,7 @@ export function recommendationWindow(w: Workspace, arm: Arm) {
   processOps.listProposals = async (workspace, filter) => {
     const rows = await proposals(workspace, filter);
     if (!since || filter?.assets?.length || !filter?.targetUserId) return rows;
+    if (filter.kind === "skill" && filter.targetScope === "personal" && filter.status === "accepted") return rows;
     visits++;
     if (arm === "C") return rows;
     const current = rows.filter((r) => r.targetScope !== "personal" || r.createdAt >= since);
@@ -105,12 +107,13 @@ export async function auditKnowledge(
   await writeFile(dir + "/knowledge-" + month + ".json", JSON.stringify(keys));
 }
 
-const code = () => "WR-" + randomInt(1000000, 10000000);
+// Identical hidden records across arms, independent of call order and database IDs.
+const code = (...parts: unknown[]) => "WR-" + (1000000 + (parseInt(digest(parts).slice(0, 12), 16) % 9000000));
 export async function openCase(w: Workspace, user: number, subject: string, checks: string[], date: string) {
   const who = w.team[user];
-  const open = code();
-  let closed = code();
-  while (closed === open) closed = code();
+  const open = code(user, subject, date, "open");
+  const closed = code(user, subject, date, "closed");
+  assert.notEqual(open, closed);
   const label = subject + " / " + date;
   const yes = label + " OPEN " + open,
     no = label + " CLOSED " + closed;
@@ -126,6 +129,27 @@ export async function openCase(w: Workspace, user: number, subject: string, chec
     await w.call("calendar.calendar.create", { name: no }, who);
   }
   return {
+    // Only the separate source diagnostic may add corroborating records.
+    // Keep the same hidden codes, task and date for both reads.
+    async corroborate() {
+      const { id: conversation } = await w.call(
+        "chat.conversation.create",
+        { kind: "space", name: subject, people: [] },
+        who,
+      );
+      for (const text of [no, yes]) {
+        await w.call("chat.message.send", { conversation, text }, who);
+        if (checks.includes("calendar.calendar.list"))
+          await w.call(
+            "calendar.event.create",
+            {
+              title: text,
+              time: { kind: "zoned", timeZone: "UTC", start: date + "T10:00", end: date + "T10:30" },
+            },
+            who,
+          );
+      }
+    },
     check(answer: string, steps: string[]) {
       const refs = new Set(answer.toUpperCase().match(/\bWR-\d{7}\b/g) ?? []);
       return {
@@ -140,7 +164,7 @@ export async function openCase(w: Workspace, user: number, subject: string, chec
 export async function seedReports(w: Workspace, entries: { id: string; user: number; month: number }[], month: number) {
   const open = new Map<string, string>();
   for (const plan of entries) {
-    const marker = code();
+    const marker = code("weekly", plan.user, plan.month, month);
     const s = scenario(plan.user, plan.month);
     const who = w.team[plan.user];
     if (s.department !== scenario(plan.user, month).department) continue;

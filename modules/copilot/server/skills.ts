@@ -857,39 +857,69 @@ export function createSkills(options: SkillsOptions) {
     asked: Set<string>,
     signal?: AbortSignal,
   ) {
+    const prompt = selection.prompt;
+    const intent = lookupIntent(prompt);
+    const identities = new Set<string>();
     const methods = available.flatMap((skill) => {
       const method = selection.recorded.get(skill.id);
       if (!method?.subject || method.checks.length < 2 || skill.revision !== method.revision) return [];
       if (!skill.instructions.endsWith(observedOperation(method.checks))) return [];
       const terms = words(method.subject);
       const shared = [...terms].filter((word) => asked.has(word)).length;
-      if (shared < Math.min(FIT_WORDS, terms.size) || !shared) return [];
+      // One subject term can survive a paraphrase. It admits a candidate
+      // for disambiguation only, never a keyword-based execution.
+      if (!shared || (shared < Math.min(FIT_WORDS, terms.size) && (!intent.readOnly || asked.size < 4))) return [];
+      const key = JSON.stringify([method.subject, method.checks, skill.instructions]);
+      if (identities.has(key)) return [];
+      identities.add(key);
       return [{ skill, subject: method.subject, checks: method.checks, shared }];
     });
     // Undefined means there is no relevant recorded subject. Once the
     // request entered this scope, an ambiguous or failed selection (null)
     // must not fall through to a different method by keyword overlap.
     if (!methods.length) return;
-    const prompt = selection.prompt;
     const normalized = prompt.normalize("NFKC").toLowerCase();
-    const named = methods.filter((m) => normalized.includes(m.subject.normalize("NFKC").toLowerCase()));
+    // active() already removed expired and superseded dependencies. A
+    // revision label can constrain a request, never decide which term is
+    // current. Do not delegate unresolved alternatives to the model.
+    const revision = /\b(?:r(?:ev(?:ision)?)?|v(?:ersion)?)\s*\d+(?:\.\d+)*\b/gu;
+    const requested: string[] = normalized.match(revision) ?? [];
+    const candidates = methods.filter((m) => {
+      const versions = m.subject.normalize("NFKC").toLowerCase().match(revision);
+      return (
+        !requested.length || (versions?.length === requested.length && versions.every((v) => requested.includes(v)))
+      );
+    });
+    const named = candidates.filter((m) => normalized.includes(m.subject.normalize("NFKC").toLowerCase()));
     if (!personInPerson(context) || context.flowStep) return;
     if (named.length > 1) return null;
-    if (!named.length && (methods.length > 12 || asked.size < 4)) return null;
-    const intent = lookupIntent(prompt);
+    if (!named.length && (!candidates.length || candidates.length > 12 || asked.size < 4)) return null;
     if (intent.publicSources || intent.tutorial || intent.chatDraft || (!named.length && !intent.readOnly)) return;
-    const ids = [...new Set(methods.flatMap((m) => m.checks))];
+    const ids = [...new Set(candidates.flatMap((m) => m.checks))];
     const catalog = await options.registry.catalog(context, ids);
     const allowed = new Set(
       catalog
         .filter((c) => c.kind === "query" && c.effect === "none" && c.availability.state === "ready")
         .map((c) => c.id),
     );
-    const eligible = methods
+    const eligible = candidates
       .filter((m) => m.checks.every((id) => allowed.has(id)))
       .sort((a, b) => a.subject.localeCompare(b.subject));
-    if (named.length === 1) return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
     if (!eligible.length) return null;
+    const family = (subject: string) =>
+      subject.normalize("NFKC").toLowerCase().replace(revision, " ").trim().replace(/\s+/gu, " ");
+    const ambiguous = new Set<string>();
+    const seen = new Set<string>();
+    for (const method of candidates) {
+      const purpose = family(method.subject);
+      if (seen.has(purpose)) ambiguous.add(purpose);
+      seen.add(purpose);
+    }
+    if (named.length === 1) {
+      if (ambiguous.has(family(named[0].subject))) return null;
+      return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
+    }
+    if (eligible.every((m) => ambiguous.has(family(m.subject)))) return null;
     const choices = eligible.map(({ subject, checks }, i) => ({ key: String(i + 1), subject, checks }));
     const result = await options.models.generate(
       {
@@ -919,7 +949,7 @@ export function createSkills(options: SkillsOptions) {
     );
     const key = (result.output as { method?: unknown } | undefined)?.method;
     const index = choices.findIndex((c) => c.key === key);
-    if (index < 0) return null;
+    if (index < 0 || ambiguous.has(family(eligible[index].subject))) return null;
     const selected = eligible[index].skill;
     // A transfer, edit or deactivation can race the model response.
     const [current] = await active(context, [selected.id]);

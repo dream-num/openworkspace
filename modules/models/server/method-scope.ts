@@ -298,6 +298,7 @@ export function methodScope(
 }
 
 interface Schedule {
+  id?: string;
   definition: {
     document: { metadata?: { schedule?: { timeZone?: string } } };
     schedule?: { cron?: string };
@@ -312,8 +313,8 @@ export function scheduleKey(weekday: number, zone: string, ids: string[]) {
 }
 
 export function recurringCalls(flows: Schedule[]) {
-  const keys = new Set<string>();
-  for (const { definition } of flows) {
+  const keys = new Map<string, string[]>();
+  for (const { id, definition } of flows) {
     const day = /^\d+ \d+ \* \* ([0-7])$/.exec(definition.schedule?.cron ?? "");
     const zone = definition.document.metadata?.schedule?.timeZone;
     if (!day || !zone) continue;
@@ -330,7 +331,12 @@ export function recurringCalls(flows: Schedule[]) {
         break;
       ids.push(step.call.split(":")[0]);
     }
-    if (ids.length && ids.length === definition.do.length) keys.add(scheduleKey(Number(day[1]) % 7, zone, ids));
+    if (ids.length && ids.length === definition.do.length) {
+      const key = scheduleKey(Number(day[1]) % 7, zone, ids);
+      const matches = keys.get(key) ?? [];
+      matches.push(id ?? "");
+      keys.set(key, matches);
+    }
   }
   return keys;
 }
@@ -339,7 +345,7 @@ export async function activeSchedules(registry: CapabilityRegistry | undefined, 
   const id = "automation.flow.list";
   const def = registry?.definitions().find((d) => d.id === id);
   const input = { format: "document", starter: "schedule", activeAsCaller: true };
-  if (!registry || !def || def.kind !== "query" || def.effect !== "none") return new Set<string>();
+  if (!registry || !def || def.kind !== "query" || def.effect !== "none") return recurringCalls([]);
   if (context.actor.agent && (await registry.agentDecision(context, def)).decision !== "allowed") return;
   if ((await registry.check(id, input, context)).refusal) return;
   return recurringCalls((await registry.execute(id, input, context)) as Schedule[]);

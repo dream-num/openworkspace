@@ -354,6 +354,8 @@ export interface BitemporalKnowledgeQuery {
 }
 
 export interface BitemporalKnowledgePort {
+  /** Opaque in-force evidence for an authorized source. Empty means no facts, undefined means unsafe to reuse. */
+  sourceBasis?(context: ExecutionContext, source: ResourceRef): Promise<string | undefined>;
   searchAsKnown(
     context: ExecutionContext,
     input: BitemporalKnowledgeQuery,

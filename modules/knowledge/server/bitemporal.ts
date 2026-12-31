@@ -33,7 +33,12 @@ import type { IndexedSource, KnowledgeErasurePort } from "@open-workspace/server
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { entityOf } from "./ontology.ts";
-import type { KnowledgeRepository, StoredBitemporalFact, StoredKnowledgeConflict } from "./repository.ts";
+import type {
+  KnowledgeRepository,
+  StoredBitemporalFact,
+  StoredFactQuery,
+  StoredKnowledgeConflict,
+} from "./repository.ts";
 
 /*
  * Bitemporal Knowledge Engine (BP68; Requirement U.1 – U.6).
@@ -229,7 +234,8 @@ export function extractTemporalValidity(
   }
 
   const resolvedFrom = validFrom ?? fallbackValidFrom;
-  if (validTo !== null && validTo <= resolvedFrom) validTo = null;
+  // A document can arrive after its deadline. Keep that boundary until the
+  // caller's structured start and the source timestamp have been resolved.
   return {
     validFrom: resolvedFrom,
     validTo,
@@ -255,6 +261,24 @@ export function validIntervalsOverlap(
 
 const resourceKeyOf = (ref: ResourceRef) =>
   JSON.stringify([ref.type, ref.id, ref.source?.connection ?? null, ref.source?.id ?? null]);
+
+// Drive can index the document's creator after a person has already
+// reviewed its terms. Only ignore the native, undated attribution edge.
+export function isSourceAttribution(
+  fact: Pick<
+    StoredBitemporalFact,
+    "relationId" | "origin" | "predicate" | "evidence" | "validFrom" | "validTo" | "recordedAt"
+  >,
+) {
+  return (
+    !!fact.relationId &&
+    fact.origin === "module" &&
+    fact.predicate === "authorOf" &&
+    !fact.evidence &&
+    fact.validTo === null &&
+    fact.validFrom <= fact.recordedAt
+  );
+}
 
 function normalizeFactValue(fact: Pick<StoredBitemporalFact, "valueText" | "valueJson" | "objectId">): string {
   if (fact.valueText !== undefined && fact.valueText !== null) return fact.valueText.trim().toLowerCase();
@@ -723,7 +747,7 @@ export function createBitemporalKnowledge({
           ? null
           : parseTemporalPoint(input.validTo, "start");
 
-    if (validTo !== null && mode !== "retract" && validTo <= validFrom) {
+    if (validTo !== null && mode !== "retract" && mode !== "correct" && validTo <= validFrom) {
       throw new WorkspaceError("invalid_input", "validTo must be strictly after validFrom.");
     }
 
@@ -821,6 +845,12 @@ export function createBitemporalKnowledge({
           targets = sameSource.length ? sameSource : admin || typeOwner ? modifiable : [];
         }
         const effectiveValidFrom = input.validFrom !== undefined ? validFrom : (targets[0]?.validFrom ?? validFrom);
+        // Correcting a value does not silently renew a temporary assignment.
+        // An explicit null still removes the deadline.
+        const effectiveValidTo =
+          input.validTo === undefined && !parsedFromText?.explicitValidTo ? (targets[0]?.validTo ?? null) : validTo;
+        if (effectiveValidTo !== null && effectiveValidTo <= effectiveValidFrom)
+          throw new WorkspaceError("invalid_input", "validTo must be strictly after validFrom.");
         if (targets.length) {
           await tx.supersedeFacts!(
             context.workspace,
@@ -844,7 +874,7 @@ export function createBitemporalKnowledge({
           ...(Object.keys(evidence).length && { evidence }),
           sourceTime: sourceTime ?? effectiveValidFrom,
           validFrom: effectiveValidFrom,
-          validTo,
+          validTo: effectiveValidTo,
           recordedAt,
           supersededAt: null,
           extracted: Boolean(input.extracted),
@@ -1163,6 +1193,57 @@ export function createBitemporalKnowledge({
       }
     }
     return { fact: projectedFact, ...(projectedConflict ? { conflict: projectedConflict } : {}) };
+  }
+
+  async function* evidencePages(workspace: string, filter: StoredFactQuery) {
+    let after: StoredFactQuery["after"];
+    for (;;) {
+      const page = await store.listFacts!(workspace, { ...filter, after, limit: 500 });
+      yield page;
+      if (page.length < 500) return;
+      const { recordedAt, id } = page[page.length - 1];
+      if (after?.id === id) throw new WorkspaceError("unavailable", "The evidence cursor did not advance.");
+      after = { recordedAt, id };
+    }
+  }
+
+  // Time alone can change a dependency without changing its Drive revision.
+  // Pin the meaning, so a renewal of the same terms needs no new decision.
+  async function sourceBasis(context: ExecutionContext, source: ResourceRef) {
+    if (source.workspace !== context.workspace || !store.listFacts) return;
+    if (!(await readableResourceKeys(context, [source])).has(resourceKeyOf(source))) return;
+    const at = now();
+    const inForce = (f: BitemporalFact) =>
+      f.validFrom <= at &&
+      (f.validTo === null || at < f.validTo) &&
+      f.recordedAt <= at &&
+      (f.supersededAt === null || at < f.supersededAt);
+    let dated = false;
+    const current: BitemporalFact[] = [];
+    for await (const page of evidencePages(context.workspace, { sourceResource: source, knownAt: at })) {
+      const facts = page.filter((f) => !f.factKey.startsWith("source-history:") && !isSourceAttribution(f));
+      if (!facts.length) continue;
+      dated = true;
+      current.push(...(await filterReadableFacts(context, facts)).filter(inForce));
+    }
+    if (!dated) return "";
+    if (!current.length) return;
+    // A correction replaces the row named by a conflict. Look up competing
+    // values by business key at both coordinates, then check live access.
+    // A private or future term must not reveal itself by disabling a method.
+    const values = new Map(current.map((f) => [f.factKey, normalizeFactValue({ ...f, valueText: f.value })]));
+    for (const [factKey, value] of values) {
+      for await (const page of evidencePages(context.workspace, { factKey, validAt: at, knownAt: at })) {
+        const different = page.filter((f) => normalizeFactValue(f) !== value);
+        if (different.length && (await filterReadableFacts(context, different)).length) return;
+      }
+    }
+    const terms = current.map((f) =>
+      JSON.stringify([f.factKey, f.subjectId, f.predicate, f.objectId, f.value, f.valueJson]),
+    );
+    return createHash("sha256")
+      .update(JSON.stringify([...new Set(terms)].toSorted()))
+      .digest("hex");
   }
 
   async function listFacts(input: FactsListInput, context: ExecutionContext): Promise<FactsListResult> {
@@ -1875,6 +1956,7 @@ export function createBitemporalKnowledge({
   ];
 
   return {
+    sourceBasis,
     recordFact,
     listFacts,
     factHistory,

@@ -2,10 +2,29 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   extractTemporalValidity,
+  isSourceAttribution,
   parseTemporalPoint,
   resolveBitemporalWindow,
   validIntervalsOverlap,
 } from "./bitemporal.ts";
+
+test("late indexing of native authorship does not change a reviewed dependency", () => {
+  const author = {
+    relationId: "author",
+    origin: "module" as const,
+    predicate: "authorOf",
+    validFrom: 1,
+    recordedAt: 2,
+    validTo: null,
+  };
+  assert.ok(isSourceAttribution(author));
+  assert.ok(!isSourceAttribution({ ...author, predicate: "assignedTo" }));
+  assert.ok(!isSourceAttribution({ ...author, validTo: 3 }));
+  assert.ok(!isSourceAttribution({ ...author, validFrom: 3 }));
+  assert.ok(!isSourceAttribution({ ...author, origin: "model" }));
+  assert.ok(!isSourceAttribution({ ...author, evidence: { quote: "Only the author may sign" } }));
+  assert.ok(!isSourceAttribution({ ...author, relationId: undefined }));
+});
 
 test("parseTemporalPoint accepts ISO-8601 dates, timestamps, and epoch ms while rejecting invalid values", () => {
   assert.equal(parseTemporalPoint("2026-10-01", "start"), Date.UTC(2026, 9, 1, 0, 0, 0));
@@ -92,6 +111,13 @@ test("extractTemporalValidity parses English, ISO, and Chinese effective/until e
     assert.equal(res.explicitValidTo, false, `Unexpected validTo for: "${text}"`);
     assert.equal(res.validTo, null, `Unexpected validTo for: "${text}"`);
   }
+});
+
+test("a deadline that predates import survives until the structured start is resolved", () => {
+  const late = extractTemporalValidity("临时值班代理有效期至2027年1月15日。", Date.UTC(2027, 0, 20));
+  assert.equal(late.validTo, Date.UTC(2027, 0, 16));
+  assert.equal(late.explicitValidTo, true);
+  assert.equal(late.explicitValidFrom, false);
 });
 
 test("validIntervalsOverlap detects half-open overlaps accurately (BP68 U.5)", () => {

@@ -29,7 +29,7 @@ const limited = (seconds: number) =>
     ),
   );
 
-async function chat(t: TestContext, generate: Provider["generate"]) {
+async function chat(t: TestContext, generate: Provider["generate"], timeoutMs = 5000, defaultWait = false) {
   const repository = memoryModels();
   await repository.putConnection({
     id: ref.connection,
@@ -38,7 +38,7 @@ async function chat(t: TestContext, generate: Provider["generate"]) {
     address: "http://127.0.0.1:9/v1",
     private: true,
     enabled: true,
-    limits: { concurrency: 8, timeoutMs: 5000 },
+    limits: { concurrency: 8, timeoutMs },
     version: 1,
     createdAt: 1,
     changedAt: 1,
@@ -71,7 +71,7 @@ async function chat(t: TestContext, generate: Provider["generate"]) {
         },
       ],
     ]),
-    waitMs: { interactive: 2000, batch: 2000 },
+    waitMs: defaultWait ? undefined : { interactive: 2000, batch: 2000 },
     restMs: 100,
     providerFor: () => ({
       generate,
@@ -99,6 +99,28 @@ async function chat(t: TestContext, generate: Provider["generate"]) {
     return service.generate({ use, messages: [{ role: "user", content: id }], signal, onText }, context);
   }
   return { repository, ask, notices };
+}
+
+for (const [timeout, expected] of [
+  [5000, 30_000],
+  [75_000, 75_000],
+  [180_000, 120_000],
+]) {
+  test("bounded interactive queue admission for the final generator with timeout " + timeout, async (t) => {
+    const { ask } = await chat(
+      t,
+      async () => ({ text: "ready", toolCalls: [], finish: "stop", usage: {} }),
+      timeout,
+      true,
+    );
+    const timer = t.mock.method(globalThis, "setTimeout");
+    assert.equal((await ask("ada")).text, "ready");
+    const delays = timer.mock.calls.map(({ arguments: args }) => Number(args[1]));
+    assert.ok(
+      delays.some((delay) => delay <= expected && delay > expected - 1000),
+      String(delays),
+    );
+  });
 }
 
 test("one caller checks recovery after a shared 429 and a renewed limit reaches each caller (AI-02)", async (t) => {

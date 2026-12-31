@@ -25,6 +25,18 @@ export function laterTask(month: number, key: string) {
   return work[month - 1][index];
 }
 
+// Independent of the assistant's inferred intent. The task about
+// appointments changes in the second campaign. Reading a directory
+// never proves the contents of a message or an individual booking.
+export function requiredContentReads(month: number, key: string): string[] {
+  const chat = "chat.message.search";
+  const calendar = "calendar.event.list";
+  if (key === "s2") return [month === 1 ? chat : calendar];
+  if (key === "s3") return month === 1 ? [chat, calendar] : [calendar];
+  if (key === "s4" || key === "s5") return [chat];
+  return [];
+}
+
 const unrelated = ["Calculate payroll deductions.", "Translate a letter from a supplier."];
 
 export function followUp(user: number, month: number) {

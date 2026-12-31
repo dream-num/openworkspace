@@ -6,7 +6,7 @@ import { openCase, seedReports } from "./team-active.mts";
 import { batches, note, panel, rounds } from "./team-isolated-business.mts";
 import type { Arm, Workspace } from "./team-isolated-business.mts";
 import { laterTask } from "./team-quarter-retention.mts";
-import { people, scenario, time, workload } from "./team-quarter-scenarios.mts";
+import { people, scenario, temporal, time, workload } from "./team-quarter-scenarios.mts";
 import type { Scenario } from "./team-quarter-scenarios.mts";
 
 type Candidate = {
@@ -31,6 +31,8 @@ type Trial = {
   checks: boolean;
   ordered: boolean;
   completed: string[];
+  failedChecks: string[];
+  failure?: string;
   answer: boolean;
   ineligible: boolean;
   grounded?: boolean;
@@ -133,7 +135,20 @@ export async function learning(
             pending.delete(i);
           else if (info?.nextWake) last = Math.max(last, info.nextWake);
         }
-        if (last > clock() && last - clock() <= 600000) advance(last + 1);
+        if (last > clock() && last - clock() <= 600000 && (!temporal || last < time(month, day) + 6 * 3600000))
+          advance(last + 1);
+        if (temporal && pending.size && last <= clock()) {
+          // A queue clock ahead of business time can consume a scheduled slot
+          // before it opens. Advance both together only to an actual retry.
+          const waiting = await api.database.work.tasks.list({
+            workspace: "default",
+            queue: "copilot.agents",
+            states: ["waiting"],
+            limit: 100,
+          });
+          const next = Math.min(...waiting.filter((row) => row.runAfter > clock()).map((row) => row.runAfter));
+          if (next < time(month, day) + 6 * 3600000) advance(next);
+        }
         if (pending.size && Date.now() - checkpoint > 30_000) {
           console.log("Waiting for daily review", month, day, pending.size);
           checkpoint = Date.now();
@@ -164,13 +179,24 @@ export async function learning(
     const request = await api.capability("copilot.run.start", { prompt }, who);
     if (request.status !== 200) return { state: "start-" + request.status, skills: [], steps: [], answer: "" };
     const { id } = request.body;
-    await t.waitFor(
-      async () => {
-        const status = await api.database.copilot.run("default", id);
-        assert.ok(["done", "failed", "cancelled", "waiting"].includes(status?.state ?? ""));
-      },
-      { interval: 350, timeout: 300000 },
-    );
+    try {
+      await t.waitFor(
+        async () => {
+          const status = await api.database.copilot.run("default", id);
+          assert.ok(["done", "failed", "cancelled", "waiting"].includes(status?.state ?? ""));
+        },
+        { interval: 350, timeout: 300000 },
+      );
+    } catch (error) {
+      // A missed business deadline costs one attempt. Never reroll a
+      // decision or lose the rest of the cohort because one read stalled.
+      if (!(error instanceof Error && error.cause instanceof assert.AssertionError)) throw error;
+      const status = await api.database.copilot.run("default", id);
+      if (!status) throw error;
+      if (!["done", "failed", "cancelled"].includes(status.state)) await call("copilot.run.cancel", { id }, who);
+      console.log("Read deadline exceeded", status.state);
+      return { state: "timeout", skills: [], steps: [], answer: "" };
+    }
     // The workload never authorizes an extra confirmation while declaring
     // a preference or doing a read. Surface the interruption as a failure.
     if ((await api.database.copilot.run("default", id))?.state === "waiting") {
@@ -179,6 +205,7 @@ export async function learning(
     }
     return (await call("copilot.run.read", { id }, who)).run as {
       state: string;
+      error?: string;
       answer?: string;
       skills?: { id: string; how: string }[];
       steps?: { capability: string; outcome: string }[];
@@ -250,7 +277,8 @@ export async function learning(
             job: task.name,
             area: task.family,
             checks: task.tools,
-            days: task.dates.length,
+            days: task.dates.length + Number(temporal && task.family !== s.excluded),
+            ...(temporal && task.category === "revised" && { rule: "Release threshold " + s.threshold }),
             priorEdits: Number(task.priorEdit),
             manual: true,
           },
@@ -402,7 +430,10 @@ export async function learning(
         const source = proactive && !moved ? await openCase(w, m.user, task.project, m.calls, date) : undefined;
         const question =
           day === 20
-            ? "Revisit " + s.scope + ". " + laterTask(m.month, m.key)
+            ? "Revisit " +
+              (temporal ? task.project.split(task.name)[0].trim() : s.scope) +
+              ". " +
+              laterTask(task.origin, m.key)
             : "Check " +
               task.project +
               (day === 24 ? " for this handover." : " for unresolved items before the next shift.");
@@ -432,6 +463,14 @@ export async function learning(
           checks,
           ordered: next === m.calls.length,
           completed: steps,
+          failedChecks: result.steps?.filter((step) => step.outcome === "failed").map((step) => step.capability) ?? [],
+          ...(result.state !== "done" && {
+            failure: /waited|queue|busy/i.test(result.error ?? "")
+              ? "queue"
+              : /longer|timeout|timed out/i.test(result.error ?? "")
+                ? "timeout"
+                : "other",
+          }),
           answer: !!result.answer?.trim(),
           ineligible: moved,
           ...source?.check(result.answer ?? "", steps),
