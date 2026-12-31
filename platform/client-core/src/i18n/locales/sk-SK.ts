@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Vývojový diagram",
+  "workspace.markdown.map": "Myšlienková mapa",
+  "workspace.markdown.fit": "Prispôsobiť šírke",
+  "workspace.markdown.actual": "Skutočná veľkosť",
+  "workspace.markdown.source": "Zdrojový kód",
+  "workspace.markdown.copyCode": "Kopírovať kód",
+  "workspace.markdown.code": "Kód",
+  "workspace.markdown.copied": "Skopírované",
+  "workspace.markdown.copyFailed": "Kopírovanie zlyhalo. Skúste to znova.",
   "workspace.shortcuts.title": "Klávesové skratky",
   "workspace.shortcuts.assistant": "Asistent",
   "workspace.shortcuts.previous": "Predchádzajúca konverzácia",

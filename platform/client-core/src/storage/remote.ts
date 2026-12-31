@@ -1,5 +1,7 @@
 import { sessionEnded } from "../account";
 import { CapabilityRefusal } from "../capabilities";
+import { READ_SIZE } from "../markdown/pages";
+import type { TextSource } from "../markdown/pages";
 import { isMine } from "../model";
 import type { WorkspaceFile } from "../model";
 import { CONTENT_KIND, CONTENT_REVISION, routes } from "../server";
@@ -71,6 +73,60 @@ export async function remoteUpload(id: string, version?: number): Promise<Blob |
   if (!response) return undefined;
   if (response.headers.get(CONTENT_KIND) !== "bytes") throw new Error("The uploaded file is unavailable.");
   return response.blob();
+}
+
+/** Pin every part to the identity from the first reply. Mounted sources can instead return one Blob. */
+export async function remoteText(
+  id: string,
+  signal: AbortSignal,
+  version?: number,
+  expectedRevision?: number,
+): Promise<Blob | TextSource | undefined> {
+  const url = at(routes.fileContent(id) + (version ? "?docVersion=" + version : ""));
+  const part = async (start: number, end: number, signal: AbortSignal) => {
+    const response = turnedAway(
+      await fetch(url, {
+        cache: "no-store",
+        signal,
+        headers: { Range: "bytes=" + start + "-" + (end - 1) },
+      }),
+    );
+    return response;
+  };
+  const first = await part(0, READ_SIZE, signal);
+  if (first.status === 204) return;
+  const revision = first.headers.get(CONTENT_REVISION);
+  const digest = first.headers.get("Repr-Digest");
+  const unavailable = () => new Error("The uploaded file is unavailable or has changed.");
+  if (expectedRevision !== undefined && revision !== String(expectedRevision)) throw unavailable();
+  if (first.status === 416 && first.headers.get("Content-Range") === "bytes */0") return new Blob();
+  if (!first.ok || first.headers.get(CONTENT_KIND) !== "bytes") throw unavailable();
+  if (first.status === 200) return first.blob();
+  const size = Number(first.headers.get("Content-Range")?.split("/")[1]);
+  if (!Number.isSafeInteger(size) || size <= 0) throw unavailable();
+  function checked(response: Response, start: number, end: number) {
+    if (
+      response.status !== 206 ||
+      response.headers.get(CONTENT_KIND) !== "bytes" ||
+      response.headers.get(CONTENT_REVISION) !== revision ||
+      response.headers.get("Repr-Digest") !== digest ||
+      response.headers.get("Content-Range") !== "bytes " + start + "-" + (end - 1) + "/" + size
+    ) {
+      void response.body?.cancel();
+      throw unavailable();
+    }
+    return response.blob();
+  }
+  const head = await checked(first, 0, Math.min(size, READ_SIZE));
+  if (size <= READ_SIZE) return head;
+  if (!revision && !digest) throw unavailable();
+  return {
+    size,
+    async read(start, end, signal) {
+      if (start === 0 && end === head.size) return head;
+      return checked(await part(start, end, signal), start, end);
+    },
+  };
 }
 
 export const remote: FileStore = {

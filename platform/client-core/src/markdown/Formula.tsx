@@ -6,7 +6,9 @@ export default function Formula({ expression, display }: { expression: string; d
   const host = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const element = host.current;
-    if (!element || expression.length > 1500) return;
+    if (!element) return;
+    element.textContent = expression;
+    if (expression.length > 1500) return;
     try {
       temml.render(expression, element, {
         displayMode: display,

@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Diagrama de flux",
+  "workspace.markdown.map": "Mapa mental",
+  "workspace.markdown.fit": "Ajusta a l’amplada",
+  "workspace.markdown.actual": "Mida real",
+  "workspace.markdown.source": "Codi font",
+  "workspace.markdown.copyCode": "Copia el codi",
+  "workspace.markdown.code": "Codi",
+  "workspace.markdown.copied": "Copiat",
+  "workspace.markdown.copyFailed": "No s’ha pogut copiar. Torna-ho a provar.",
   "workspace.shortcuts.title": "Dreceres de teclat",
   "workspace.shortcuts.assistant": "Assistent",
   "workspace.shortcuts.previous": "Conversa anterior",

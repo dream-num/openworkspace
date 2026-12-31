@@ -1,0 +1,149 @@
+/** The server can return a byte range. Local attachments are already Blobs. */
+export interface TextSource {
+  size: number;
+  read(start: number, end: number, signal: AbortSignal): Promise<Blob>;
+}
+
+export const READ_SIZE = 64 * 1024;
+const BLOCK_LIMIT = 32768;
+const target = 4096;
+export interface Cursor {
+  byte: number;
+  fence: string;
+  literal: boolean;
+  continuation: boolean;
+}
+
+export const beginning: Cursor = { byte: 0, fence: "", literal: false, continuation: false };
+
+export interface Block {
+  text: string;
+  literal: boolean;
+}
+
+/** Index one window only. Keep the last unfinished paragraph for the next read.
+ * Offsets refer to the original bytes, even when decoding replaces malformed UTF-8. */
+export function split(bytes: Uint8Array, markdown: boolean, cursor: Cursor, last: boolean) {
+  const blocks: Block[] = [];
+  const decode = new TextDecoder("utf-8", { ignoreBOM: true });
+  let { fence, literal, continuation } = cursor;
+  let start = 0;
+  let lines = 0;
+  let next = cursor;
+  function finish(end: number) {
+    let text = decode.decode(bytes.subarray(start, end));
+    if (!start && !cursor.byte) text = text.replace(/^\uFEFF/, "");
+    blocks.push({ text, literal: !markdown || literal });
+    next = { byte: cursor.byte + end, fence, literal, continuation };
+    start = end;
+    lines = 0;
+  }
+  for (let at = 0; at < bytes.length;) {
+    const newline = bytes.indexOf(10, at);
+    let end = newline < 0 ? bytes.length : newline + 1;
+    // A giant line must not become one enormous layout, or split a character or CRLF.
+    const long = end - at > BLOCK_LIMIT;
+    if (long) {
+      end = at + (markdown ? BLOCK_LIMIT : target);
+      const cut = end;
+      while (cut - end < 3 && (bytes[end] & 0xc0) === 0x80) end--;
+      if (bytes[end - 1] === 13) end--;
+    } else if (!last && newline < 0) break;
+    const line = markdown ? decode.decode(bytes.subarray(at, end)).trimEnd() : "";
+    const marker = !continuation && /^ {0,3}(\x60{3,}|~{3,}|[$]{2,})/.exec(line)?.[1];
+    const item = !fence && !continuation && (marker || /^(?:#{1,6}|[-+*]|\d{1,9}[.)])[ \t]/.test(line));
+    if (at > start && (long || (item && (at - start >= target || lines >= 48)))) {
+      if (long && fence) literal = true;
+      finish(at);
+    }
+    if (marker) {
+      if (fence) {
+        if (marker.startsWith(fence) && line.trimStart() === marker) fence = "";
+      } else if (!marker.startsWith("$") || !line.slice(line.indexOf(marker) + marker.length).includes("$")) {
+        fence = marker;
+      }
+    }
+    continuation = long;
+    lines++;
+    const boundary = !long && !fence && (!line || marker);
+    if (long || end - start >= BLOCK_LIMIT || lines >= 512) literal = true;
+    if (
+      long ||
+      end - start >= BLOCK_LIMIT ||
+      lines >= 512 ||
+      (boundary && (literal || end - start >= target || lines >= 48))
+    ) {
+      finish(end);
+      if (boundary) next.literal = literal = false;
+    }
+    at = end;
+  }
+  if (last && start < bytes.length) finish(bytes.length);
+  return { blocks, next };
+}
+
+/** Keep only the byte cursor of cold windows. Backward scrolling re-reads the same revision. */
+export function textReader(source: Blob | TextSource, markdown: boolean) {
+  const windows = [{ cursor: beginning, first: 0 }];
+  const cache = new Map<number, Block[]>();
+  let count = 0;
+  let done = source.size === 0;
+  let characters = 0;
+  const offsets: number[] = [];
+  function windowOf(row: number) {
+    let lo = 0,
+      hi = windows.length;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (windows[mid].first <= row) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+  return {
+    get count() {
+      return count;
+    },
+    get done() {
+      return done;
+    },
+    get characters() {
+      return characters;
+    },
+    offset(row: number) {
+      return offsets[row];
+    },
+    block(row: number) {
+      const index = windowOf(row);
+      return cache.get(index)?.[row - windows[index].first];
+    },
+    async load(row: number, signal: AbortSignal, visible?: { start: number; end: number }) {
+      const index = windowOf(row);
+      const { cursor, first } = windows[index];
+      const end = Math.min(source.size, cursor.byte + READ_SIZE);
+      const blob =
+        source instanceof Blob ? source.slice(cursor.byte, end) : await source.read(cursor.byte, end, signal);
+      const buffer = await blob.arrayBuffer();
+      signal.throwIfAborted();
+      if (buffer.byteLength !== end - cursor.byte) throw new Error("Incomplete preview range");
+      const { blocks, next } = split(new Uint8Array(buffer), markdown, cursor, end === source.size);
+      if (next.byte <= cursor.byte) throw new Error("Empty preview range");
+      if (first === count) {
+        for (const block of blocks) {
+          offsets.push(characters);
+          characters += block.text.length;
+        }
+        count += blocks.length;
+        done = next.byte === source.size;
+        if (!done) windows.push({ cursor: next, first: count });
+      }
+      cache.set(index, blocks);
+      // A viewport full of short blocks may span several windows. Do not evict a visible row.
+      for (const [key, entries] of cache) {
+        const from = windows[key].first;
+        if (visible && from < visible.end && from + entries.length > visible.start) continue;
+        if (Math.abs(key - index) > 1) cache.delete(key);
+      }
+    },
+  };
+}
