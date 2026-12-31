@@ -1,19 +1,19 @@
 //! A flowchart or a mind map in an answer, drawn from the code it was written as. The page's is
-//! `modules/copilot/client/Diagram.tsx`.
+//! `platform/client-core/src/markdown/Diagram.tsx`.
 
 mod plan;
 mod read;
 
-use crate::{panel::fold, prose::code, shown::framed};
-use gpui::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, PathBuilder, Pixels, Render, Role,
-    SharedString, Styled, Window, canvas, div, point, prelude::*, px,
-};
-use ows_ui::{
+use crate::{
     Named, Paints, Sides, Words,
-    parts::{Worded, bare, measured, row, small_button, tonal},
+    parts::{Worded, bare, column, measured, row, small_button, tonal},
     sides,
 };
+use gpui::{
+    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, PathBuilder, Pixels, Render,
+    Role, SharedString, Styled, Window, canvas, div, point, prelude::*, px,
+};
+use gpui_component::text::{MarkdownNode, MarkdownParseContext, MarkdownPlugin, markdown_ast};
 use plan::{Place, Plan, plan};
 use read::{Drawing, read};
 
@@ -34,8 +34,10 @@ pub struct Diagram {
 impl Diagram {
     /// Nothing where the source is more than can be drawn.
     pub fn new(id: String, source: &str) -> Option<Self> {
-        let drawing = read(source)?;
-        Some(Self {
+        Some(Self::from_drawing(id, source, read(source)?))
+    }
+    fn from_drawing(id: String, source: &str, drawing: Drawing) -> Self {
+        Self {
             id,
             source: source.to_owned(),
             plan: plan(&drawing),
@@ -43,7 +45,7 @@ impl Diagram {
             room: None,
             large: false,
             shows_source: false,
-        })
+        }
     }
 
     fn graph(&self, scale: f32, cx: &Context<Self>) -> AnyElement {
@@ -127,7 +129,6 @@ impl Diagram {
         });
         let edges = self.drawing.edges.iter().zip(&self.plan.edges);
         let words = edges.filter(|(edge, _)| !edge.label.is_empty());
-        // Of the card, `framed`.
         let ground = paint.surface;
         let words = words.map(|(edge, (_, (x, y)))| {
             // As wide as it may be, so that its middle is where it belongs.
@@ -169,8 +170,8 @@ impl Diagram {
 impl Render for Diagram {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let title = match self.drawing.tree {
-            true => cx.text("copilot.visual.map"),
-            false => cx.text("copilot.visual.flow"),
+            true => cx.text("ui.markdown.map"),
+            false => cx.text("ui.markdown.flow"),
         };
         let width = px(self.plan.size.0);
         let too_wide = self.room.is_some_and(|room| width > room + px(1.));
@@ -180,8 +181,8 @@ impl Render for Diagram {
         };
         let turn = too_wide.then(|| {
             let words = match self.large {
-                true => "copilot.visual.fit",
-                false => "copilot.visual.actual",
+                true => "ui.markdown.fit",
+                false => "ui.markdown.actual",
             };
             let button = small_button("diagram-size").worded(cx.text(words));
             let button = match self.large {
@@ -200,7 +201,7 @@ impl Render for Diagram {
             .gap(px(8.))
             .child(div().font_weight(FontWeight::BOLD).says(title.clone()))
             .children(turn);
-        let most = px(520.).min(ows_ui::frame::inner(window).size.height * 0.6);
+        let most = px(520.).min(crate::frame::inner(window).size.height * 0.6);
         let view = div()
             .id(SharedString::from(format!("{} graph", self.id)))
             .role(Role::Group)
@@ -231,13 +232,26 @@ impl Render for Diagram {
             cx,
         );
         let open = self.shows_source;
-        let source = fold("diagram-source", cx.text("copilot.visual.source"), open, cx)
-            .text_color(cx.paint().on_surface_variant)
+        let source = bare(small_button("diagram-source"), cx)
+            .icon(crate::parts::glyph(if open {
+                "arrow_drop_down"
+            } else {
+                "chevron_right"
+            }))
+            .worded(cx.text("ui.markdown.source"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.shows_source = !this.shows_source;
                 cx.notify();
             }));
-        framed(cx)
+        column()
+            .w_full()
+            .min_w_0()
+            .p(px(16.))
+            .rounded(px(16.))
+            .border_1()
+            .border_color(cx.paint().outline_variant)
+            .bg(cx.paint().surface)
+            .text_color(cx.paint().on_surface)
             .gap(px(14.))
             .child(head)
             .child(
@@ -249,6 +263,64 @@ impl Render for Diagram {
                     .named("diagram"),
             )
             .child(source.named("diagram-source"))
-            .children(open.then(|| code(&self.id, "mermaid", &self.source, true, cx)))
+            .children(
+                open.then(|| super::markdown("diagram-text", super::fenced(&self.source, ""), cx)),
+            )
+    }
+}
+
+/// A complete, supported Mermaid fence replaces the code block. Everything else stays selectable code.
+pub(super) struct Mermaid;
+
+impl MarkdownPlugin for Mermaid {
+    fn is_block(&self) -> bool {
+        true
+    }
+    fn name(&self) -> &str {
+        "mermaid"
+    }
+
+    fn parse(
+        &self,
+        node: &markdown_ast::Node,
+        cx: &MarkdownParseContext<'_>,
+    ) -> Option<MarkdownNode> {
+        let markdown_ast::Node::Code(code) = node else {
+            return None;
+        };
+        if !code.lang.as_deref()?.eq_ignore_ascii_case("mermaid") {
+            return None;
+        }
+        let source = cx.node_source(node)?;
+        let start = source.trim_start();
+        let mark = start.chars().next()?;
+        let count = start.len() - start.trim_start_matches(mark).len();
+        let end = source.lines().last()?.trim();
+        if !matches!(mark, '\x60' | '~')
+            || count < 3
+            || end.len() < count
+            || !end.trim_start_matches(mark).is_empty()
+        {
+            return None;
+        }
+        let data = (code.value.clone(), read(&code.value)?);
+        Some(
+            MarkdownNode::new("mermaid", data)
+                .text(source.to_owned())
+                .markdown(source.to_owned()),
+        )
+    }
+
+    fn render(&self, node: &MarkdownNode, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Some((text, drawing)) = node.data::<(String, Drawing)>() else {
+            return div().into_any_element();
+        };
+        let start = node.source_range().map_or(0, |range| range.start);
+        let id = format!("diagram-{start}-{text}");
+        window
+            .use_keyed_state(SharedString::from(id.clone()), cx, |_, _| {
+                Diagram::from_drawing(id, text, drawing.clone())
+            })
+            .into_any_element()
     }
 }

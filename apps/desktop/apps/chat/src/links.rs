@@ -4,13 +4,14 @@
 use crate::{
     card::route_of,
     frame, kinds,
+    menus::{MenuAt, trigger},
     resource::{self, is_file},
     timeline::Timeline,
     wire::{Post, Room},
 };
 use gpui::{
-    AnyElement, App, Context, IntoElement, ObjectFit, ParentElement, Pixels, Point, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ObjectFit, ParentElement, SharedString, Styled, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -207,6 +208,7 @@ impl Timeline {
         };
         let (card, message) = (card.clone(), post.id.clone());
         let paint = cx.paint();
+        let (measure, at) = trigger();
         let button = tiny_button(SharedString::from(format!("access {}", card.r#ref.id)))
             .h(px(26.))
             .px(px(10.))
@@ -214,12 +216,11 @@ impl Timeline {
             .bg(paint.surface_container_low)
             .label(label)
             .child(symbol("keyboard_arrow_down").size(px(14.)))
-            .on_click(
-                cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
-                    cx.stop_propagation();
-                    this.access_menu(&card, &message, event.position(), window, cx);
-                }),
-            )
+            .child(measure)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                cx.stop_propagation();
+                this.access_menu(&card, &message, at(), window, cx);
+            }))
             .named("card-access");
         Some(button.into_any_element())
     }
@@ -227,7 +228,7 @@ impl Timeline {
         &mut self,
         card: &chat::message_get::Card,
         message: &str,
-        at: Point<Pixels>,
+        at: MenuAt,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -279,7 +280,8 @@ impl Timeline {
         );
         let settings = settings.on_click(move |_, window, cx| manage(shared.clone(), window, cx));
         let items: Vec<PopupMenuItem> = roles.into_iter().chain(remove).collect();
-        let menu = PopupMenu::build(window, cx, move |menu, _, _| {
+        let menu = PopupMenu::build(window, cx, move |menu, window, _| {
+            let menu = at.fit(menu, window);
             let menu = items.into_iter().fold(menu, PopupMenu::item);
             menu.separator().item(settings)
         });

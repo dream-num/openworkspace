@@ -1687,6 +1687,11 @@ export function createCallVoice(options: CallVoiceOptions) {
             return ps.filter((p) => p.admission === "admitted").map((p) => participantView(p, eps));
           },
           listening: () => handle.listening,
+          listeningLease() {
+            if (!handle.listening || handle.held || delegation.role !== "host") return;
+            handle.voiceLease ??= new AbortController();
+            return handle.voiceLease.signal;
+          },
           enableLiveVoice() {
             if (delegation.role === "host") handle.liveVoice = true;
           },

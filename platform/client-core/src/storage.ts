@@ -8,7 +8,7 @@ import type { FilePatch, Kind, WorkspaceFile } from "./model";
 import { routes, serverStatus } from "./server";
 import { copyCover, dropCovers, local } from "./storage/local";
 import type { NewPartOptions } from "./storage/parts";
-import { moveIn, remote, remoteUpload } from "./storage/remote";
+import { moveIn, remote, remoteText, remoteUpload } from "./storage/remote";
 import type { NewIds } from "./storage/remote";
 import type { ConvertOptions, FileStore } from "./storage/store";
 
@@ -173,6 +173,12 @@ export function subscribe(listener: () => void) {
 export const listFiles = async () => (await store()).list();
 export const readFile = async (id: string) => (await listFiles()).find((file) => file.id === id);
 export const readContent = async (id: string) => (await store()).content(id);
+
+/** Use range reads only for a server upload. Local stores already own a Blob. */
+export async function readTextSource(id: string, signal: AbortSignal, version?: number, expectedRevision?: number) {
+  if ((await store()) === remote) return remoteText(id, signal, version, expectedRevision);
+  return readUpload(id, version);
+}
 
 /** Uploaded bytes, or undefined while the server has an entry awaiting its first upload. */
 export async function readUpload(id: string, version?: number): Promise<Blob | undefined> {

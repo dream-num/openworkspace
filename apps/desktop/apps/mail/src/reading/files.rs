@@ -27,8 +27,8 @@ const VIEWED: [&str; 14] = [
     "pdf", "mp4", "webm", "mov", "m4v", "ogv", "mp3", "wav", "ogg", "oga", "m4a", "aac", "flac",
     "opus",
 ];
-const WRITING: [&str; 12] = [
-    "txt", "log", "csv", "tsv", "json", "xml", "yaml", "yml", "md", "markdown", "ini", "ics",
+const WRITING: [&str; 10] = [
+    "txt", "log", "csv", "tsv", "json", "xml", "yaml", "yml", "ini", "ics",
 ];
 
 /// A file of a message, or of a message that is attached to it.
@@ -75,7 +75,8 @@ impl Wanted {
             || ["eml", "msg"].contains(&self.extension().as_str())
     }
     fn is_text(&self) -> bool {
-        self.kind.starts_with("text/") && !self.kind.starts_with("text/html")
+        kind::is_markdown(&self.kind, &self.name)
+            || self.kind.starts_with("text/") && !self.kind.starts_with("text/html")
             || WRITING.contains(&self.extension().as_str())
     }
     /// Its icon and its color.

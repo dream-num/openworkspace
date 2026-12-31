@@ -285,7 +285,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Start the workspace server (pnpm serve) to use this",
   "drive.storageUsed": "{used} of {quota} used",
   "drive.suggestedFiles": "Suggested files",
-  "drive.thePreviewShowsTheBeginningOf": "The preview shows the beginning of this file. Download it to see the rest.",
   "drive.thisFileHasNoSavedContent": "This file has no saved content yet. Open it once first.",
   "drive.thisYear": "This year ({year})",
   "drive.today": "Today",

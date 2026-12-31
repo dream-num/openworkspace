@@ -397,6 +397,7 @@ export function streamOver(
     | "sourceRead"
     | "authorizeSources"
     | "authorizeHistory"
+    | "draft"
     | "lookup"
     | "beforeLookup"
     | "maxTurns"
@@ -951,7 +952,7 @@ export function streamOver(
               await task.authorizeSources?.();
             },
           }),
-          priority: "interactive" as const,
+          priority: task.draft ? ("batch" as const) : ("interactive" as const),
           ...(options?.signal ? { signal: options.signal } : {}),
         };
         const budget = task.maxTurns - modelCalls - documentReads;

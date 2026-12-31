@@ -12,7 +12,7 @@ import { memoryModels } from "./memory.ts";
 import { modelNetwork } from "./network.ts";
 import { providerFor } from "./providers/index.ts";
 
-test("only deployment admins choose a named route, and a legacy edit keeps it", async (t) => {
+test("only deployment admins choose routes and provider quotas, and legacy edits keep both", async (t) => {
   const network = modelNetwork({
     profiles: JSON.stringify({
       office: Object.assign(new URL("http://127.0.0.1:8080"), { username: "operator", password: "private-password" })
@@ -52,7 +52,9 @@ test("only deployment admins choose a named route, and a legacy edit keeps it", 
   assert.match(presets, /"office"/);
   assert.doesNotMatch(presets, /private-password|127\.0\.0\.1:8080/);
   assert.doesNotMatch(JSON.stringify(await registry.execute("models.preset.list", {}, person(false))), /"office"/);
-  const input = { preset: "openrouter", route: "office", key: "test-value" };
+  const quota = { account: "team-a", models: [{ model: "voice", requestsPerSecond: 2, concurrency: 3 }] };
+  const limits = { concurrency: 5, timeoutMs: 5000, quota };
+  const input = { preset: "openrouter", route: "office", key: "test-value", limits };
   const create = (route: string, admin = true) =>
     registry.execute("models.connection.create", { ...input, route }, person(admin));
   await assert.rejects(create("office", false));
@@ -71,8 +73,24 @@ test("only deployment admins choose a named route, and a legacy edit keeps it", 
   assert.equal((await repository.connection(connection.id))?.limits.route, "office");
   assert.doesNotMatch(
     JSON.stringify(await registry.execute("models.connection.list", {}, person(false))),
-    /office|private-password|test-value/,
+    /office|private-password|test-value|team-a/,
   );
+  const edited = (await repository.connection(connection.id))!;
+  assert.deepEqual(edited.limits.quota, quota);
+  const patch = { id: connection.id, expectedVersion: edited.version };
+  await assert.rejects(
+    registry.execute(
+      "models.connection.update",
+      {
+        ...patch,
+        limits: { ...limits, quota: { models: [...quota.models, ...quota.models] } },
+      },
+      person(true),
+    ),
+    /only once/,
+  );
+  await registry.execute("models.connection.update", { ...patch, limits: { ...limits, quota: {} } }, person(true));
+  assert.equal((await repository.connection(connection.id))?.limits.quota, undefined);
   const second = (await create("direct")) as { id: string };
   assert.equal((await repository.connection(second.id))?.limits.route, "direct");
   assert.equal((await repository.connection(connection.id))?.limits.route, "office");

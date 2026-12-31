@@ -27,7 +27,10 @@
   margin: auto;
   color: var(--ow-color-on-surface-variant);
 }
-.dr-review-canvas pre {
+.dr-review-canvas > .ow-text-reader {
+  padding: 16px;
+}
+.dr-review-canvas > pre {
   padding: 16px;
   margin: 0;
   font: inherit;

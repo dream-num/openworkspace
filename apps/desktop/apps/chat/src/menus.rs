@@ -2,26 +2,96 @@
 
 use crate::{Chat, place::Place, side::Shown, wire::Room};
 use gpui::{
-    AnyElement, App, Context, DismissEvent, Entity, Focusable, IntoElement, ParentElement, Pixels,
-    Point, SharedString, Subscription, Window, anchored, deferred, px,
+    Anchor, Anchored, AnyElement, App, Bounds, Canvas, Context, DismissEvent, Entity, Focusable,
+    IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Subscription, Window,
+    anchored, canvas, deferred, point, px,
 };
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 use ows_api::chat;
 use ows_ui::{
-    Calls, When, Words, open,
+    Calls, Sides, When, Words,
+    frame::inner,
+    open,
     parts::{confirm, menu_item, toast_problem},
+    sides,
 };
+use std::{cell::Cell, rc::Rc};
+
+const GAP: Pixels = px(4.);
+const EDGE: Pixels = px(8.);
+
+/// A button leaves the menu room to flip to its other side. A context menu stays at the pointer.
+#[derive(Clone, Copy)]
+pub enum MenuAt {
+    Button(Bounds<Pixels>),
+    Fixed(Point<Pixels>, Anchor),
+}
+
+impl From<Point<Pixels>> for MenuAt {
+    fn from(at: Point<Pixels>) -> Self {
+        Self::Fixed(at, Anchor::TopLeft)
+    }
+}
+
+impl MenuAt {
+    /// Leave the button visible even when neither side can show all the entries at once.
+    pub fn room(self, window: &Window) -> Option<Pixels> {
+        let Self::Button(button) = self else {
+            return None;
+        };
+        let screen = inner(window);
+        let above = button.top() - screen.top();
+        let below = screen.bottom() - button.bottom();
+        Some(above.max(below) - EDGE - GAP)
+    }
+
+    pub fn fit(self, menu: PopupMenu, window: &Window) -> PopupMenu {
+        match self.room(window) {
+            // The height limit applies to the list inside the popup's border.
+            Some(height) => menu.scrollable(true).max_h(height - px(2.)),
+            None => menu,
+        }
+    }
+
+    pub fn place(self) -> Anchored {
+        let place = match self {
+            Self::Fixed(at, by) => anchored().anchor(by).position(at),
+            Self::Button(bounds) => {
+                let (by, corner) = if sides::from_the_right() {
+                    (Anchor::TopRight, Anchor::BottomRight)
+                } else {
+                    (Anchor::TopLeft, Anchor::BottomLeft)
+                };
+                anchored()
+                    .anchor(by)
+                    .attach(bounds, corner)
+                    .offset(point(px(0.), GAP))
+            }
+        };
+        place.snap_to_window_with_margin(EDGE)
+    }
+}
+
+/// The menu is drawn outside the row, which may no longer be under the pointer when the menu opens.
+pub fn trigger() -> (Canvas<()>, impl Fn() -> MenuAt) {
+    let bounds: Rc<Cell<Bounds<Pixels>>> = Rc::default();
+    let kept = bounds.clone();
+    let measure = canvas(move |bounds, _, _| kept.set(bounds), |_, _, _, _| {});
+    (
+        measure.absolute().top_0().at_start().size_full(),
+        move || MenuAt::Button(bounds.get()),
+    )
+}
 
 /// A menu that stands where it was asked for.
 pub struct Popped {
-    at: Point<Pixels>,
+    at: MenuAt,
     menu: Entity<PopupMenu>,
     _gone: Subscription,
 }
 impl Popped {
     pub fn draw(&self) -> AnyElement {
-        let place = anchored().position(self.at);
-        let place = place.snap_to_window_with_margin(px(8.));
+        let place = self.at.place();
         deferred(place.child(self.menu.clone()))
             .with_priority(2)
             .into_any_element()
@@ -44,13 +114,14 @@ pub fn item(
 impl Chat {
     pub fn pop(
         &mut self,
-        at: Point<Pixels>,
+        at: MenuAt,
         groups: Vec<Vec<Item>>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let view = cx.entity();
-        let menu = PopupMenu::build(window, cx, |menu, _, _| {
+        let menu = PopupMenu::build(window, cx, |menu, window, _| {
+            let menu = at.fit(menu, window);
             let groups = groups.into_iter().filter(|group| !group.is_empty());
             groups.enumerate().fold(menu, |menu, (at, group)| {
                 let menu = if at > 0 { menu.separator() } else { menu };
@@ -79,7 +150,7 @@ impl Chat {
     }
 
     /// What begins something new.
-    pub fn new_menu(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn new_menu(&mut self, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let vanishing = self.book.read(cx).status.ephemeral.as_ref();
         let vanishing = vanishing.is_some_and(|limits| limits.enabled);
         let mut chats = vec![item(
@@ -126,13 +197,7 @@ impl Chat {
     }
 
     /// What a person can do with a conversation of the list.
-    pub fn room_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn room_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let book = self.book.read(cx);
         let Some(room) = book.room(id).cloned() else {
             return;
@@ -209,7 +274,7 @@ impl Chat {
     }
 
     /// What there is to say about the notifications of a conversation.
-    pub fn news_items(&self, room: &Room, at: Point<Pixels>, cx: &Context<Self>) -> Vec<Item> {
+    pub fn news_items(&self, room: &Room, at: MenuAt, cx: &Context<Self>) -> Vec<Item> {
         let to = |change: chat::PreferenceUpdateInput| {
             let id = room.id.clone();
             move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
@@ -356,13 +421,7 @@ impl Chat {
         });
     }
 
-    fn pause_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn pause_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let offered = self.book.read(cx).status.notification_pause_minutes.clone();
         let offered = offered.unwrap_or_else(|| vec![30, 60, 120, 480, 1440]);
         let items = offered.into_iter().map(|minutes| {
@@ -395,13 +454,7 @@ impl Chat {
         self.pop(at, vec![items], window, cx);
     }
 
-    fn notify_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn notify_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let Some(room) = self.book.read(cx).room(id) else {
             return;
         };
@@ -430,13 +483,7 @@ impl Chat {
         self.pop(at, vec![items], window, cx);
     }
 
-    fn move_menu(
-        &mut self,
-        id: &str,
-        at: Point<Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn move_menu(&mut self, id: &str, at: MenuAt, window: &mut Window, cx: &mut Context<Self>) {
         let book = self.book.read(cx);
         let now = book.place_of(id);
         let own = book
@@ -482,7 +529,7 @@ impl Chat {
     pub fn section_menu(
         &mut self,
         id: &str,
-        at: Point<Pixels>,
+        at: MenuAt,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {

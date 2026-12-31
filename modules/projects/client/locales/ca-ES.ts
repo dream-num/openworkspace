@@ -915,7 +915,6 @@ export default {
   "projects.linkedSide": "Versió vinculada",
   "projects.latestSide": "Última versió",
   "projects.noPreview": "No hi ha previsualització d’aquesta versió.",
-  "projects.previewLimited": "Només es mostra el principi del fitxer.",
   "projects.panel.title.progress": "Tasques i horari",
   "projects.communication.add": "Afegeix al projecte",
   "projects.communication.choose": "Projecte",

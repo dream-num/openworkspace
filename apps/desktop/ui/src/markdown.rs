@@ -1,6 +1,16 @@
 //! Markdown as it is read: headings, lists, tables, code that can be copied, and links to places of the workspace. The
 //! text may be anyone's, so no picture is fetched for it and a link goes only where `open_link` lets it go.
 
+mod diagram;
+mod math;
+mod pages;
+mod segments;
+mod syntax;
+
+pub use diagram::Diagram;
+pub use pages::Document;
+pub(crate) use syntax::install;
+
 use crate::{
     look::Paints,
     open_link,
@@ -108,9 +118,25 @@ fn addresses(line: &str) -> Cow<'_, str> {
     said.into()
 }
 
+/// Text as a block of code, in a fence no line of it can end.
+pub fn fenced(text: &str, language: &str) -> String {
+    let longest = text
+        .split(|letter| letter != '`')
+        .map(str::len)
+        .max()
+        .unwrap_or_default();
+    let fence = "`".repeat(longest.max(2) + 1);
+    format!("{fence}{language}\n{text}\n{fence}")
+}
+
 /// `id` tells the text from others on the screen, and stays while the text grows.
 pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &App) -> TextView {
     let text: SharedString = text.into();
+    let text = if text.contains('$') {
+        math::prices(&text).into()
+    } else {
+        text
+    };
     let text = match apart(&text) {
         Cow::Owned(text) => text.into(),
         Cow::Borrowed(_) => text,
@@ -123,6 +149,9 @@ pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &Ap
     let marks = StyleRefinement::default().text_color(paint.on_surface);
     TextView::markdown(id, text)
         .selectable(true)
+        .plugin(math::Math { block: false })
+        .plugin(math::Math { block: true })
+        .plugin(diagram::Mermaid)
         .list_style(marks)
         .style(TextViewStyle::default().table(table).table_head(head))
         .image_source(|_| ImageSource::Resource(Resource::Embedded("symbols/image.svg".into())))

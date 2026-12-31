@@ -104,6 +104,10 @@ test("a Nextcloud file is mounted in Drive and opens for viewing only, in the vi
     await expect(editor.getByText("View only", { exact: true })).toBeVisible({ timeout: 90_000 });
     await expect(editor.getByRole("textbox", { name: "File name" })).toHaveValue("prices");
     await expect(editor.getByRole("textbox", { name: "File name" })).not.toBeEditable();
+    // The editor header can appear before the mounted workbook has been requested.
+    await expect(editor.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible({
+      timeout: 90_000,
+    });
     await editor.close();
 
     // The server says the same to whoever asks it directly, and kept nothing of the file: it is still to be read from Nextcloud.

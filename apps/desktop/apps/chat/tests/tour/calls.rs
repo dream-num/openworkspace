@@ -28,6 +28,7 @@ fn calls(look: &str, language: Language, mark: &str) {
     tour.click("call-options");
     tour.wait("plan-meeting");
     tour.shot("ways");
+    assert!(tour.wait("start-call").top() > tour.wait("call-options").bottom());
     tour.click("plan-meeting");
     let title = sample.name.replace(' ', "%20");
     let planned = format!("title={title}&conversation={}", sample.room);

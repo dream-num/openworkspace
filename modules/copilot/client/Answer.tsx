@@ -1,4 +1,12 @@
 import { useT } from "@open-workspace/client-core/i18n";
+import {
+  closedFence,
+  CodeBlock as MarkdownCode,
+  Diagram,
+  Formula,
+  inlineMath,
+  useCopyText,
+} from "@open-workspace/client-core/markdown/blocks";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
@@ -10,7 +18,7 @@ import { answerBlock, answerBody, answerText, visualText } from "@open-workspace
 import type { RunAttachment, Visual } from "@open-workspace/copilot-contracts";
 import { routes } from "@open-workspace/core/api";
 import { documentRoute } from "@open-workspace/core/navigation";
-import { Children, createContext, lazy, memo, Suspense, useContext, useEffect, useId, useMemo, useState } from "react";
+import { Children, createContext, lazy, memo, Suspense, useContext, useId, useMemo, useState } from "react";
 import Markdown from "react-markdown";
 import type { Components, ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -21,38 +29,10 @@ import { ReplyChoices } from "./ReplyControl";
 
 export { InsertReply } from "./ReplyControl";
 
-export function CopyText({
-  text,
-  kind,
-  onCopy,
-}: {
-  text: string;
-  kind: "answer" | "code" | "draft";
-  onCopy?: () => void;
-}) {
+export function CopyText({ text, kind, onCopy }: { text: string; kind: "answer" | "draft"; onCopy?: () => void }) {
   const t = useT();
-  const [state, setState] = useState<"copied" | "failed">();
-  useEffect(() => {
-    if (!state) return;
-    const timer = window.setTimeout(() => setState(undefined), 2000);
-    return () => window.clearTimeout(timer);
-  }, [state]);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(kind === "answer" ? answerText(text) : text);
-      setState("copied");
-      onCopy?.();
-    } catch {
-      setState("failed");
-    }
-  }
-  const label = t(
-    kind === "answer"
-      ? "copilot.answer.copy"
-      : kind === "code"
-        ? "copilot.answer.copyCode"
-        : "copilot.answer.copyDraft",
-  );
+  const { state, copy } = useCopyText(() => (kind === "answer" ? answerText(text) : text), onCopy);
+  const label = t(kind === "answer" ? "copilot.answer.copy" : "copilot.answer.copyDraft");
   const hint = state === "failed" ? t("copilot.answer.copyFailed") : state ? t("copilot.answer.copied") : label;
   const Icon = state === "copied" ? Check : Copy;
   if (kind === "answer")
@@ -82,59 +62,9 @@ export function CopyText({
   );
 }
 
-const CodeSyntax = lazy(() => import("./CodeSyntax").catch(() => ({ default: ({ text }: { text: string }) => text })));
-const languageNames = new Map([
-  ["ts", "TypeScript"],
-  ["typescript", "TypeScript"],
-  ["js", "JavaScript"],
-  ["javascript", "JavaScript"],
-  ["json", "JSON"],
-  ["html", "HTML"],
-  ["xml", "XML"],
-  ["yaml", "YAML"],
-  ["yml", "YAML"],
-  ["css", "CSS"],
-  ["tsx", "TSX"],
-  ["jsx", "JSX"],
-  ["sql", "SQL"],
-  ["python", "Python"],
-  ["py", "Python"],
-  ["go", "Go"],
-  ["java", "Java"],
-  ["rust", "Rust"],
-  ["cpp", "C++"],
-  ["csharp", "C#"],
-  ["bash", "Bash"],
-  ["shell", "Shell"],
-]);
-
 export function CodeBlock({ language, source, complete }: { language: string; source: string; complete: boolean }) {
-  const t = useT();
-  const syntax = language.toLowerCase();
-  const text = complete && syntax === "json" ? indentJson(source) : source;
-  const label = languageNames.get(syntax) ?? (language || t("copilot.answer.code"));
-  // Avoid tokenizing a partial stream or locking up the thread on a large generated file.
-  const highlight = complete && syntax && text.length <= 32_000;
-  return (
-    <div className="cp-code" dir="ltr">
-      <div className="cp-code-bar">
-        <span>{label}</span>
-        {complete && <CopyText kind="code" text={source} />}
-      </div>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling. */}
-      <pre tabIndex={0}>
-        <code>
-          {highlight ? (
-            <Suspense fallback={text}>
-              <CodeSyntax language={syntax} text={text} />
-            </Suspense>
-          ) : (
-            text
-          )}
-        </code>
-      </pre>
-    </div>
-  );
+  const text = complete && language.toLowerCase() === "json" ? indentJson(source) : source;
+  return <MarkdownCode language={language} source={source} complete={complete} text={text} />;
 }
 
 function EditableDraft({ initial }: { initial: string }) {
@@ -156,12 +86,6 @@ function EditableDraft({ initial }: { initial: string }) {
 
 const TaskLabel = createContext("");
 const Illustrations = createContext<RunAttachment[] | undefined>(undefined);
-const Formula = lazy(() =>
-  import("./Formula").catch(() => ({ default: ({ expression }: { expression: string }) => <>{expression}</> })),
-);
-const Diagram = lazy(() =>
-  import("./Diagram").catch(() => ({ default: ({ fallback }: { fallback: React.ReactNode }) => <>{fallback}</> })),
-);
 const AnswerVisual = lazy(() =>
   import("./AnswerVisual").catch(() => ({
     default: ({ view }: { view: Visual }) => <div className="cp-plain-block">{visualText(view)}</div>,
@@ -243,16 +167,6 @@ const checklist: Components = {
     return <Checkbox aria-labelledby={id} defaultChecked={checked} />;
   },
 };
-
-function inlineMath(expression: string) {
-  // Currency ranges like "$5 to $9" must keep both signs.
-  if (!expression || /\s$/.test(expression)) return "$" + expression + "$";
-  return (
-    <Suspense fallback={expression}>
-      <Formula expression={expression} />
-    </Suspense>
-  );
-}
 
 // A model may decorate a standalone file link with an icon or emphasis.
 // Keep paragraphs that add an explanation or refer to a different file.
@@ -342,7 +256,7 @@ export const Answer = memo(function Answer({
             </Suspense>
           );
         }
-        if (complete && language === "mermaid" && fenced?.endsWith("\n```")) {
+        if (complete && language.toLowerCase() === "mermaid" && fenced && closedFence(fenced)) {
           return (
             <Suspense fallback={fallback}>
               <Diagram source={source} fallback={fallback} />

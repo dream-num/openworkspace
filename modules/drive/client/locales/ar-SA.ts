@@ -268,7 +268,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "شغّل خادم مساحة العمل (pnpm serve) لاستخدام هذه الميزة",
   "drive.storageUsed": "تم استخدام {used} من {quota}",
   "drive.suggestedFiles": "الملفات المقترحة",
-  "drive.thePreviewShowsTheBeginningOf": "تعرض المعاينة بداية الملف. نزّله لرؤية الباقي.",
   "drive.thisFileHasNoSavedContent": "لا يحتوي الملف على محتوى محفوظ بعد. افتحه مرة أولًا.",
   "drive.thisYear": "هذا العام ({year})",
   "drive.today": "اليوم",

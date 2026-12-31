@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "フローチャート",
+  "workspace.markdown.map": "マインドマップ",
+  "workspace.markdown.fit": "幅に合わせる",
+  "workspace.markdown.actual": "実際のサイズ",
+  "workspace.markdown.source": "ソースコード",
+  "workspace.markdown.copyCode": "コードをコピー",
+  "workspace.markdown.code": "コード",
+  "workspace.markdown.copied": "コピーしました",
+  "workspace.markdown.copyFailed": "コピーできませんでした。もう一度お試しください。",
   "workspace.shortcuts.title": "キーボードショートカット",
   "workspace.shortcuts.assistant": "アシスタント",
   "workspace.shortcuts.previous": "前の会話",

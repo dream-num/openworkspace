@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "流程圖",
+  "workspace.markdown.map": "心智圖",
+  "workspace.markdown.fit": "符合寬度",
+  "workspace.markdown.actual": "原始大小",
+  "workspace.markdown.source": "原始碼",
+  "workspace.markdown.copyCode": "複製程式碼",
+  "workspace.markdown.code": "程式碼",
+  "workspace.markdown.copied": "已複製",
+  "workspace.markdown.copyFailed": "無法複製，請再試一次。",
   "workspace.shortcuts.title": "鍵盤快速鍵",
   "workspace.shortcuts.assistant": "秘書",
   "workspace.shortcuts.previous": "上一個對話",

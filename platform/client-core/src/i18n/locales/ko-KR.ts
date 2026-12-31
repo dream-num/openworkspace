@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "순서도",
+  "workspace.markdown.map": "마인드맵",
+  "workspace.markdown.fit": "너비에 맞춤",
+  "workspace.markdown.actual": "실제 크기",
+  "workspace.markdown.source": "소스 코드",
+  "workspace.markdown.copyCode": "코드 복사",
+  "workspace.markdown.code": "코드",
+  "workspace.markdown.copied": "복사됨",
+  "workspace.markdown.copyFailed": "복사하지 못했습니다. 다시 시도하세요.",
   "workspace.shortcuts.title": "키보드 단축키",
   "workspace.shortcuts.assistant": "비서",
   "workspace.shortcuts.previous": "이전 대화",

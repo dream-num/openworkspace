@@ -218,7 +218,7 @@ Each call an agent is in is one write to `cluster_leases` per renewal, every 2 s
 
 ## MA2: hearing a call
 
-How a call is heard, for the captions a person reads for themselves and, in the step that follows, for an agent that hears the room ([the agent as a call participant](../../docs/design/agent-host.md), sections 2 to 4 and 7; AGH-111 to AGH-114, AGH-304). RTC moves the audio and keeps who hears; it calls no model. The transcription module's part recognizes what is heard (`CALL_VOICE_SESSIONS.hearing`), and Meet offers the capabilities.
+How a call is heard, for the captions a person reads for themselves and, in the step that follows, for an agent that hears the room ([the agent as a call participant](../../docs/design/agent-host.md), sections 2 to 4 and 7; AGH-111 to AGH-114, AGH-304). RTC moves the audio and keeps who hears. It supplies recognition hints for admitted participants, including the full “Hey” phrase for present agents so a short foreign name is easier to recognize. Only the existing address matcher can wake the agent. RTC calls no model. The transcription module's part recognizes what is heard (`CALL_VOICE_SESSIONS.hearing`), and Meet offers the capabilities.
 
 | Part | File | Does |
 | --- | --- | --- |

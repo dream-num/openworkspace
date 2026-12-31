@@ -1,8 +1,52 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
 import type { CallHearingSession } from "@open-workspace/server-core/call-agents";
 import type { ModelService, StreamTranscribeInput, TranscribeInput } from "@open-workspace/server-core/models";
 import { liveRecognition } from "./live.ts";
+
+test("a delayed final preserves word order on its microphone without blocking other speakers", async (t) => {
+  const shown: string[] = [];
+  const errors: unknown[] = [];
+  const models = {
+    async hearing() {
+      return { streams: true };
+    },
+    async streamTranscribe(input: StreamTranscribeInput) {
+      async function* text() {
+        let part = 0;
+        for await (const frame of input.audio) part = frame[0];
+        if (part === 1) await setImmediate();
+        if (part === 2) yield { text: "when", final: false };
+        yield { text: ["", "ninety minutes", "when does it end?", "another speaker"][part], final: true };
+      }
+      return { text: text(), done: Promise.resolve({ text: "" }) };
+    },
+  } as unknown as ModelService;
+  await liveRecognition(models, (error) => errors.push(error)).run({
+    workspace: "ws",
+    call: { id: "call" } as CallHearingSession["call"],
+    fence: 1,
+    signal: t.signal,
+    canHearPcm: true,
+    async hearIn() {},
+    async *heard() {
+      for (const part of [1, 2, 3]) {
+        const track = part === 3 ? { track: "b", participant: "bob" } : { track: "a", participant: "ada" };
+        const payload = Buffer.alloc(640, part);
+        yield { ...track, type: "audio", format: "pcm16", payload, timestamp: part * 20, voice: true };
+        yield { ...track, type: "voice", speaking: false, at: part * 20 + 20 };
+      }
+    },
+    async caption(caption) {
+      shown.push(caption.text);
+    },
+    kept: () => undefined,
+    timed() {},
+  });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(shown, ["when", "another speaker", "ninety minutes", "when does it end?"]);
+});
 
 test("a stalled final retries once after the microphone stops and cannot publish a late wake", async (t) => {
   let attempts = 0;

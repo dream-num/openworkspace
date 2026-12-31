@@ -623,7 +623,6 @@
   "projects.plan.zoomOut": "Narrow day columns",
   "projects.policies.effectiveFromLabel": "Effective {date}",
   "projects.policies.versionBadge": "v{version}",
-  "projects.previewLimited": "Only the beginning of this file is shown.",
   "projects.pulse.blank": "Start blank",
   "projects.pulse.clarify": "Needs information",
   "projects.pulse.copied": "Link copied",

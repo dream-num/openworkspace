@@ -27,6 +27,7 @@ import {
   sharedSources,
 } from "./shared-place.ts";
 import type { SharedRun, SharedTurn } from "./shared-place.ts";
+import { predictQuestion } from "./spoken-draft.ts";
 
 /*
  * A run whose answer others hear or read (AX2; AGH-010 to AGH-013; HAT-08), with a provider of the test's own that
@@ -269,6 +270,86 @@ function world(
   return { runs, run, turn, played, executed, recorded, room, repository, catalogReads: () => catalogReads };
 }
 const bob = { id: "bob", name: "Bob" };
+
+test("a draft can propose an ending but never authorize a command", () => {
+  assert.equal(predictQuestion("2小时有多少分"), "2小时有多少分钟");
+  assert.equal(predictQuestion("一小时有"), "1小时有多少分钟");
+  assert.equal(predictQuestion("十二小时有多少分"), "十二小时有多少分钟");
+  assert.equal(predictQuestion("5分钟有多少"), "5分钟有多少秒");
+  assert.equal(predictQuestion("帮我查文件有多少"), undefined);
+  assert.equal(predictQuestion("How many files?"), undefined);
+  assert.equal(predictQuestion("Open the slides"), undefined);
+});
+
+test("only a matching final public turn can use the private opening once (AGH-012, AGH-300)", async (t) => {
+  for (const mode of ["same", "corrected", "speaker", "history", "policy", "sources", "revoked", "language"] as const) {
+    const { runs, turn, played } = world((records) => ({ ...obedient([], "Five.", records), id: "pi" }), {
+      noSources: mode !== "sources",
+      policy: mode === "policy" ? "Use metric units." : undefined,
+    });
+    const agent = { id: "agent-ada", name: "Mochi" };
+    const initial = turn({ by: bob, text: "Mochi, how many" }, false);
+    const ready: string[] = [],
+      spoken: string[] = [];
+    let permitted = true;
+    const draft = await runs.prepareSpoken(
+      {
+        turn: initial.turn,
+        agent,
+        language: "en",
+        signal: t.signal,
+        prepare: async (text) => {
+          ready.push(text);
+        },
+        allowed: async () => permitted,
+      },
+      ada,
+    );
+    if (mode === "policy" || mode === "sources") {
+      assert.equal(draft, undefined);
+      assert.equal(played.length, 0);
+      continue;
+    }
+    assert.ok(draft);
+    await t.waitFor(() => assert.deepEqual(ready, ["Five."]));
+    assert.equal(spoken.length, 0);
+    assert.deepEqual(played[0].offered, []);
+    permitted = mode !== "revoked";
+    const shared = turn(
+      {
+        by: mode === "speaker" ? { ...bob, id: "carol" } : bob,
+        text: mode === "corrected" ? "Mochi, how many days?" : "Mochi, how many?",
+      },
+      false,
+      mode === "history" ? [{ by: bob, text: "Wait." }] : [],
+    );
+    delete shared.forEveryone;
+    const answer = () =>
+      runs.background(
+        {
+          use: "copilot.callHost",
+          prompt: "",
+          source: { kind: "conversation", resource: call },
+          shared,
+          spokenQuestion: {
+            agent,
+            language: mode === "language" ? "de" : "en",
+            draft,
+            onDelta: (_, text) => spoken.push(text),
+          },
+        },
+        ada,
+        t.signal,
+      );
+    await answer();
+    assert.equal(played.length, mode === "same" ? 1 : 2, mode);
+    assert.deepEqual(spoken, ["Five."]);
+    if (mode === "same") {
+      await answer();
+      assert.equal(played.length, 2);
+    }
+  }
+});
 
 test("only ordinary tool-free listener questions use the shorter public prompt (AGH-012, AGH-300)", async (t) => {
   for (const mode of ["plain", "policy", "tools", "instructs", "sources"] as const) {

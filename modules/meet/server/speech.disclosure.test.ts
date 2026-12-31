@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { withSpeechDraft } from "@open-workspace/server-core/call-agents";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { speechCapabilities } from "./speech.ts";
@@ -349,4 +350,24 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   );
   assert.equal(readable, false);
   assert.equal(played.at(-1), 10);
+
+  // No prepared answer can play without the confirming lifetime, even for identical text.
+  revoke = false;
+  const reply = { ...input, text: "Five." };
+  const turn = withSpeechDraft(host, t.signal);
+  const before = played.length;
+  await speech.prepare(turn, reply, t.signal);
+  await t.waitFor(() => assert.equal(rendered.at(-1), reply.text));
+  const prepared = rendered.length;
+  assert.equal(played.length, before);
+  await speech.capabilities[0].run(reply, host);
+  assert.equal(played.at(-1), prepared + 1);
+  await speech.capabilities[0].run(reply, turn);
+  assert.equal(played.at(-1), prepared);
+  await speech.capabilities[0].run(reply, turn);
+  assert.equal(played.at(-1), prepared + 2);
+  await speech.prepare(turn, reply, t.signal);
+  voice = "changed";
+  await speech.capabilities[0].run(reply, turn);
+  assert.equal(played.at(-1), prepared + 4);
 });

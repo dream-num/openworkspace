@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Bagan alur",
+  "workspace.markdown.map": "Peta pikiran",
+  "workspace.markdown.fit": "Sesuaikan dengan lebar",
+  "workspace.markdown.actual": "Ukuran sebenarnya",
+  "workspace.markdown.source": "Kode sumber",
+  "workspace.markdown.copyCode": "Salin kode",
+  "workspace.markdown.code": "Kode",
+  "workspace.markdown.copied": "Disalin",
+  "workspace.markdown.copyFailed": "Gagal menyalin. Coba lagi.",
   "workspace.shortcuts.title": "Pintasan keyboard",
   "workspace.shortcuts.assistant": "Asisten",
   "workspace.shortcuts.previous": "Percakapan sebelumnya",

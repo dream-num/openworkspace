@@ -921,7 +921,6 @@ export default {
   "projects.linkedSide": "Versione collegata",
   "projects.latestSide": "Ultima versione",
   "projects.noPreview": "Anteprima non disponibile per questa versione.",
-  "projects.previewLimited": "È mostrato solo l’inizio di questo file.",
   "projects.panel.title.progress": "Attività e pianificazione",
   "projects.communication.add": "Aggiungi al progetto",
   "projects.communication.choose": "Progetto",

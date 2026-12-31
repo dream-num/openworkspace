@@ -4,7 +4,6 @@
 use crate::{
     composer::{Action, Composer, Message, Wish},
     computer::{Answers, Start, or_none},
-    diagram::Diagram,
     editors::Follows,
     mode::{self, Mode},
     notices::Notices,
@@ -42,6 +41,7 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, Sides, Words, Workspace,
     beside::{self, Now},
+    markdown::Diagram,
     parts::{column, failed, quiet, symbol, toast_problem, waiting_rows},
     work,
 };

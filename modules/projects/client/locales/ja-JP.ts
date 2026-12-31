@@ -904,7 +904,6 @@ export default {
   "projects.linkedSide": "関連付けた版",
   "projects.latestSide": "最新版",
   "projects.noPreview": "この版はプレビューできません。",
-  "projects.previewLimited": "ファイルの冒頭のみ表示しています。",
   "projects.panel.title.progress": "タスクと予定",
   "projects.communication.add": "プロジェクトに追加",
   "projects.communication.choose": "プロジェクト",

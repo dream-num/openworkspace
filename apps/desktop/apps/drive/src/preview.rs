@@ -7,7 +7,7 @@ mod zoom;
 use crate::{
     Drive,
     acts::open_in_the_browser,
-    content::{Archive, Content, Packed, SELECTABLE, Way, fenced, fetch, path_of, read, way_of},
+    content::{Archive, Content, Packed, Way, fenced, fetch, path_of, read, way_of},
     convert::{ask_for_copy, edit_in},
     disk::name_on_disk,
     file::{File, documents, editors},
@@ -17,12 +17,9 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, Image, IntoElement, ObjectFit,
-    Pixels, Render, Role, SharedString, UniformListScrollHandle, Window, div, img, prelude::*, px,
-    uniform_list,
+    Pixels, Render, Role, SharedString, Window, div, img, prelude::*, px,
 };
-use gpui_component::{
-    ActiveTheme, Disableable, button::ButtonVariants, menu::DropdownMenu, scroll::ScrollableElement,
-};
+use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{Capability, drive::ArchiveRead, knowledge::PassageGet};
 use ows_client::CallError;
 use ows_ui::{
@@ -39,14 +36,11 @@ use ows_ui::{
     when,
 };
 use serde_json::json;
-use std::{collections::HashMap, rc::Rc, sync::Arc};
+use std::{collections::HashMap, sync::Arc};
 
 enum Shown {
     Picture(Arc<Image>),
-    Markdown(SharedString),
-    /// Text that can be selected, as Markdown draws code.
-    Code(SharedString),
-    Lines(Rc<Vec<SharedString>>),
+    Text(ows_ui::markdown::Document),
     Pages(Entity<Pages>),
     Archive(Archive),
     Played(play::Played),
@@ -62,7 +56,6 @@ pub struct Preview {
     outdated: bool,
     drive: Entity<Drive>,
     shown: Loaded<Shown>,
-    more: bool,
     /// A picture is drawn at its own size, and not as large as there is room.
     whole: bool,
     /// Set where it stands in a review, which has the name and the version over it: how large a picture is, in percent
@@ -73,7 +66,6 @@ pub struct Preview {
     room: gpui::Size<Pixels>,
     /// The files of an archive whose text is shown, or nothing for one that has none.
     unfolded: HashMap<String, Loaded<Option<SharedString>>>,
-    lines: UniformListScrollHandle,
     /// The file is on its way to the system's player.
     fetching: bool,
     problem: Option<SharedString>,
@@ -95,13 +87,11 @@ impl Preview {
             outdated: false,
             drive,
             shown: Loaded::Waiting,
-            more: false,
             whole: false,
             zoom: None,
             natural: None,
             room: gpui::Size::default(),
             unfolded: HashMap::new(),
-            lines: UniformListScrollHandle::new(),
             fetching: false,
             problem: None,
             focus: cx.focus_handle(),
@@ -172,17 +162,7 @@ impl Preview {
                 self.natural = zoom::natural(picture.bytes());
                 Shown::Picture(Arc::new(picture))
             }
-            Content::Text(text, more) => {
-                self.more = more;
-                if text.len() > SELECTABLE {
-                    let lines = text.lines().map(|line| line.to_owned().into());
-                    Shown::Lines(Rc::new(lines.collect()))
-                } else if way_of(&self.file) == Way::Markdown {
-                    Shown::Markdown(text.into())
-                } else {
-                    Shown::Code(fenced(&text, &self.file.extension()).into())
-                }
-            }
+            Content::Text(document) => Shown::Text(document),
             Content::Pages(pdf) => {
                 let first = self.page.map(|page| page.saturating_sub(1));
                 let focus = self.focus.clone();
@@ -463,45 +443,6 @@ impl Preview {
             .into_any_element()
     }
 
-    fn draw_lines(&self, lines: Rc<Vec<SharedString>>, cx: &App) -> AnyElement {
-        let faint = cx.paint().on_surface_variant;
-        let font = cx.theme().mono_font_family.clone();
-        div()
-            .size_full()
-            .relative()
-            .child(
-                uniform_list("lines", lines.len(), move |range, _, _| {
-                    range
-                        .map(|at| {
-                            // The text of a program, with its numbers before it, in every language.
-                            let _fixed = ows_ui::sides::fixed();
-                            row()
-                                .items_start()
-                                .gap(px(16.))
-                                .px(px(16.))
-                                .font_family(font.clone())
-                                .text_size(px(12.))
-                                .line_height(px(18.))
-                                .child(
-                                    div()
-                                        .w(px(48.))
-                                        .flex_none()
-                                        .text_end()
-                                        .text_color(faint)
-                                        .child((at + 1).to_string()),
-                                )
-                                .child(div().whitespace_nowrap().child(lines[at].clone()))
-                        })
-                        .collect()
-                })
-                .track_scroll(&self.lines)
-                .size_full(),
-            )
-            .vertical_scrollbar(&self.lines)
-            .named("text")
-            .into_any_element()
-    }
-
     fn draw_content(&self, shown: &Shown, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         match shown {
@@ -530,18 +471,7 @@ impl Preview {
                     .named("picture")
                     .into_any_element()
             }
-            Shown::Markdown(text) | Shown::Code(text) => div()
-                .id("text")
-                .size_full()
-                .overflow_y_scroll()
-                .child(div().max_w(px(860.)).mx_auto().p(px(24.)).child(markdown(
-                    "text-view",
-                    text.clone(),
-                    cx,
-                )))
-                .named("text")
-                .into_any_element(),
-            Shown::Lines(lines) => self.draw_lines(lines.clone(), cx),
+            Shown::Text(document) => document.view("drive-text").into_any_element(),
             Shown::Pages(pages) => pages.clone().into_any_element(),
             Shown::Archive(archive) => self.draw_archive(archive, cx),
             Shown::Played(played) => self.draw_played(played, cx),
@@ -553,6 +483,9 @@ impl Preview {
 
 /// The text of a file in an archive, as it is drawn.
 fn written(path: &str, text: &str) -> SharedString {
+    if ows_ui::kind::is_markdown("", path) {
+        return text.to_owned().into();
+    }
     fenced(text, &crate::file::extension(path)).into()
 }
 
@@ -593,13 +526,6 @@ impl Render for Preview {
             .children(has_bar.then(|| self.draw_bar(window, cx)))
             .when(self.outdated, |view| {
                 view.child(banner("info", cx.text("drive.citationChanged"), cx).named("outdated"))
-            })
-            .when(self.more, |view| {
-                view.child(
-                    hint(cx.text("drive.thePreviewShowsTheBeginningOf"), cx)
-                        .px(px(16.))
-                        .py(px(6.)),
-                )
             })
             .child(div().flex_1().min_h_0().child(body))
             .named("preview")

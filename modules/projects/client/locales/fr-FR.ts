@@ -923,7 +923,6 @@ export default {
   "projects.linkedSide": "Version liée",
   "projects.latestSide": "Dernière version",
   "projects.noPreview": "Aucun aperçu disponible pour cette version.",
-  "projects.previewLimited": "Seul le début de ce fichier est affiché.",
   "projects.panel.title.progress": "Tâches et planning",
   "projects.communication.add": "Ajouter au projet",
   "projects.communication.choose": "Projet",

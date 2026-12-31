@@ -3,6 +3,15 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.markdown.flow": "流程图",
+  "workspace.markdown.map": "思维导图",
+  "workspace.markdown.fit": "适应宽度",
+  "workspace.markdown.actual": "原始大小",
+  "workspace.markdown.source": "源代码",
+  "workspace.markdown.copyCode": "复制代码",
+  "workspace.markdown.code": "代码",
+  "workspace.markdown.copied": "已复制",
+  "workspace.markdown.copyFailed": "复制失败，请重试。",
   "workspace.shortcuts.title": "快捷键一览",
   "workspace.shortcuts.assistant": "秘书",
   "workspace.shortcuts.previous": "上一个会话",

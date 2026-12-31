@@ -6,7 +6,7 @@ use crate::{
     compose::rich::{self, Kind, Look},
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight,
+    Anchor, AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight,
     IntoElement, SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -221,7 +221,7 @@ impl Editor {
         let is_changed = linking.is_some_and(|linking| linking.is_changed);
         div().relative().named(name).child(
             Popover::new(name)
-                .anchor(gpui::Anchor::BottomLeft)
+                .anchor(Anchor::BottomLeft)
                 .open(open)
                 .overlay_closable(!is_changed)
                 .on_open_change(turn)
@@ -417,7 +417,7 @@ impl Editor {
             .tip(cx.text("mail.compose.fontSize"))
             .child(quiet(words(now, cx), cx).font_weight(MEDIUM))
             .child(symbol("arrow_drop_down").size(px(16.)));
-        let button = button.dropdown_menu(move |menu, _, _| {
+        let button = button.dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, _| {
             sizes.iter().fold(menu, |menu, (name, label, on, scale)| {
                 let (view, scale) = (view.clone(), *scale);
                 let entry = menu_choice(*name, label.clone(), *on);

@@ -280,7 +280,6 @@ export default {
     "Inicia el servidor de l’espai de treball (pnpm serve) per fer servir aquesta funció",
   "drive.storageUsed": "{used} de {quota} utilitzats",
   "drive.suggestedFiles": "Fitxers suggerits",
-  "drive.thePreviewShowsTheBeginningOf": "La previsualització mostra l’inici del fitxer. Baixa’l per veure’n la resta.",
   "drive.thisFileHasNoSavedContent": "El fitxer encara no té contingut desat. Obre’l primer una vegada.",
   "drive.thisYear": "Aquest any ({year})",
   "drive.today": "Avui",

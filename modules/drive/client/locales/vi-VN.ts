@@ -272,7 +272,6 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "Khởi động máy chủ không gian làm việc (pnpm serve) để dùng tính năng này",
   "drive.storageUsed": "Đã dùng {used} trên {quota}",
   "drive.suggestedFiles": "Tệp đề xuất",
-  "drive.thePreviewShowsTheBeginningOf": "Bản xem trước hiển thị phần đầu tệp. Hãy tải xuống để xem phần còn lại.",
   "drive.thisFileHasNoSavedContent": "Tệp chưa có nội dung đã lưu. Hãy mở tệp một lần trước.",
   "drive.thisYear": "Năm nay ({year})",
   "drive.today": "Hôm nay",

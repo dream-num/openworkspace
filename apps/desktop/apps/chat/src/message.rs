@@ -452,7 +452,7 @@ pub fn draw(
                             || key.key == "f10" && key.modifiers.shift;
                         if asks && focus.is_focused(window) {
                             cx.stop_propagation();
-                            this.open_menu(&id, at.get(), window, cx);
+                            this.open_menu(&id, at.get().into(), window, cx);
                         }
                     }
                 }))
@@ -463,7 +463,7 @@ pub fn draw(
                     cx.listener({
                         let id = id.clone();
                         move |this, event: &gpui::MouseDownEvent, window, cx| {
-                            this.open_menu(&id, event.position, window, cx);
+                            this.open_menu(&id, event.position.into(), window, cx);
                         }
                     }),
                 )

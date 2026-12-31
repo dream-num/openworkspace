@@ -3,6 +3,7 @@
 
 use crate::{
     marks::outside,
+    menus::MenuAt,
     new::reach,
     style::Fill,
     timeline::{Row, Timeline},
@@ -197,8 +198,13 @@ impl Timeline {
         let gone = cx.subscribe(&readers, |this, _, _: &gpui::DismissEvent, cx| {
             this.let_go(cx)
         });
-        self.hold(id, stand.at, readers.into(), vec![gone], cx);
-        self.held_by(stand.by);
+        self.hold(
+            id,
+            MenuAt::Fixed(stand.at, stand.by),
+            readers.into(),
+            vec![gone],
+            cx,
+        );
     }
 }
 

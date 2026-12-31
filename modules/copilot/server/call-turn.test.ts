@@ -40,6 +40,19 @@ describe("call turn-taking rules", () => {
     assert.equal(requestPauseMs("What time?", 3600, undefined, limits), 700);
   });
 
+  it("waits for a spoken correction on retry but releases the finished question immediately", () => {
+    const limits = { pauseMs: 700, bargeInMs: 200 };
+    const earlier = "1小时有多少分钟？不对。";
+    const corrected = earlier + "我问的是2分钟有多少秒。";
+    const end = 3000;
+    const final = end + 1566;
+    assert.ok(end + requestPauseMs(earlier, end - 2119, end, limits) > final);
+    assert.ok(end + requestPauseMs(corrected, final, end, limits) <= final);
+    assert.equal(requestPauseMs(earlier, end - 100, end, limits), 700);
+    assert.equal(requestPauseMs(undefined, end - 2119, end, limits), 700);
+    assert.equal(requestPauseMs(earlier, end - 2119, end, { ...limits, pauseMs: 900 }), 900);
+  });
+
   it("keeps host actions and incomplete calculations on the ordinary path", () => {
     for (const question of [
       "20 人中 5 人请假，出勤率是多少？",
@@ -269,6 +282,73 @@ describe("call turn-taking rules", () => {
     } as any);
     assert.deepEqual(errors, []);
     assert.deepEqual(greetings, [{ call: "call", language: "ja-JP", text: "はい、何をお手伝いしましょうか？" }]);
+  });
+
+  it("waits for the correction when both voice intervals precede the first final on retry", async (t) => {
+    let at = 1000;
+    let ended = false;
+    const questions: string[] = [];
+    const replies: string[] = [];
+    const errors: unknown[] = [];
+    const loop = callAgentLoop({
+      now: () => at,
+      configuration: { value: async (key: string) => (key === "copilot.callTurnPauseMs" ? 0 : undefined) } as any,
+      registry: {
+        execute: async (id: string, input: { text: string }) => {
+          if (id === "meet.agent.get") return { settings: { quiet: true } };
+          if (id === "meet.agent.say") {
+            replies.push(input.text);
+            return { playedMs: 100 };
+          }
+        },
+      } as any,
+      runs: {
+        background: async (input) => {
+          questions.push(input.shared!.turn.said.text);
+          return { id: "run", state: "done", said: "120 minutes." } as never;
+        },
+      },
+      models: {} as any,
+      log: (error) => errors.push(error),
+    });
+    await loop.run({
+      workspace: "default",
+      call: { id: "call" },
+      participant: { id: "agent" },
+      delegation: { id: "dlg", appointedBy: "ada", agent: { id: "mochi", name: "Mochi" } },
+      signal: AbortSignal.timeout(3000),
+      held: () => false,
+      listening: () => true,
+      acting: async () => ({ workspace: "default", actor: { id: "ada", kind: "person" } }),
+      roster: async () => [{ id: "p-bob", user: { id: "bob", name: "Bob" }, admission: "admitted" }],
+      state() {},
+      timed() {},
+      started() {},
+      async *voices() {
+        for (const start of [1000, 1580]) {
+          at = start;
+          yield { participant: "p-bob", speaking: true, at };
+          at += 400;
+          yield { participant: "p-bob", speaking: false, at };
+        }
+        ended = true;
+      },
+      async *spoken() {},
+      captionsAfter: async () => [],
+      async *captions() {
+        await t.waitFor(() => assert.ok(ended));
+        at = 2466;
+        yield caption({ text: "Mochi, how many minutes in one hour?" });
+        await setImmediate();
+        assert.equal(questions.length, 0);
+        at = 2868;
+        yield caption({ id: "second", text: "No, two hours.", startAt: 1580 });
+        await t.waitFor(() => assert.equal(replies.length, 1));
+      },
+    } as any);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(questions, ["Mochi, how many minutes in one hour? No, two hours."]);
+    assert.deepEqual(replies, ["120 minutes."]);
   });
 
   it("speaks once if a calculation fails before dispatch or a requested slide is missing", async (t) => {

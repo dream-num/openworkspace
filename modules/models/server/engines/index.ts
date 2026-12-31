@@ -71,7 +71,7 @@ export interface SpeechEngine {
 }
 
 /** A file-only engine keeps the input in memory while its caller holds the queue slot. */
-export function bufferedSpeech(engine: SpeechEngine, request: SpeechRequest): SpeechStream {
+export function bufferedSpeech(transcribe: SpeechEngine["transcribe"], request: SpeechRequest): SpeechStream {
   const parts: Uint8Array[] = [];
   let finish!: () => void;
   const ended = new Promise<void>((resolve) => {
@@ -90,7 +90,7 @@ export function bufferedSpeech(engine: SpeechEngine, request: SpeechRequest): Sp
       const pcm = Buffer.concat(parts);
       parts.length = 0;
       if (!pcm.length) return;
-      const result = await engine.transcribe({ ...request, pcm });
+      const result = await transcribe({ ...request, pcm });
       if (result.text.trim()) yield { type: "final", segment: 0, text: result.text };
     } finally {
       request.signal.removeEventListener("abort", stop);

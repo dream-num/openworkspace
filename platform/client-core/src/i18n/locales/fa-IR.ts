@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "فلوچارت",
+  "workspace.markdown.map": "نقشهٔ ذهنی",
+  "workspace.markdown.fit": "تناسب با عرض",
+  "workspace.markdown.actual": "اندازهٔ واقعی",
+  "workspace.markdown.source": "کد منبع",
+  "workspace.markdown.copyCode": "کپی کد",
+  "workspace.markdown.code": "کد",
+  "workspace.markdown.copied": "کپی شد",
+  "workspace.markdown.copyFailed": "کپی نشد. دوباره تلاش کنید.",
   "workspace.shortcuts.title": "میان‌برهای صفحه‌کلید",
   "workspace.shortcuts.assistant": "دستیار",
   "workspace.shortcuts.previous": "گفتگوی قبلی",

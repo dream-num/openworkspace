@@ -902,7 +902,6 @@ export default {
   "projects.linkedSide": "Phiên bản đã liên kết",
   "projects.latestSide": "Phiên bản mới nhất",
   "projects.noPreview": "Không có bản xem trước cho phiên bản này.",
-  "projects.previewLimited": "Chỉ hiển thị phần đầu tệp này.",
   "projects.panel.title.progress": "Nhiệm vụ và lịch",
   "projects.communication.add": "Thêm vào dự án",
   "projects.communication.choose": "Dự án",

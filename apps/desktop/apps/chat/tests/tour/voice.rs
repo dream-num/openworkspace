@@ -120,6 +120,7 @@ fn dictates(sample: &Sample, tour: &mut Tour) {
     tour.click("voice-mode");
     tour.wait("mode-dictate");
     tour.shot("choice");
+    assert!(tour.wait("mode-dictate").bottom() < tour.wait("voice-mode").top());
     tour.click("mode-dictate");
     tour.wait("dictate");
     tour.click("field");

@@ -1,4 +1,13 @@
 export default {
+  "workspace.markdown.flow": "Lưu đồ",
+  "workspace.markdown.map": "Sơ đồ tư duy",
+  "workspace.markdown.fit": "Vừa chiều rộng",
+  "workspace.markdown.actual": "Kích thước thực",
+  "workspace.markdown.source": "Mã nguồn",
+  "workspace.markdown.copyCode": "Sao chép mã",
+  "workspace.markdown.code": "Mã",
+  "workspace.markdown.copied": "Đã sao chép",
+  "workspace.markdown.copyFailed": "Không sao chép được. Hãy thử lại.",
   "workspace.shortcuts.title": "Phím tắt",
   "workspace.shortcuts.assistant": "Trợ lý",
   "workspace.shortcuts.previous": "Cuộc trò chuyện trước",

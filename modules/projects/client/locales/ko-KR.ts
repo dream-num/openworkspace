@@ -893,7 +893,6 @@ export default {
   "projects.linkedSide": "연결된 버전",
   "projects.latestSide": "최신 버전",
   "projects.noPreview": "이 버전은 미리 볼 수 없습니다.",
-  "projects.previewLimited": "파일의 앞부분만 표시됩니다.",
   "projects.panel.title.progress": "작업 및 일정",
   "projects.communication.add": "프로젝트에 추가",
   "projects.communication.choose": "프로젝트",

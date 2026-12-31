@@ -1008,7 +1008,6 @@
   "drive.template.department": "Department",
   "drive.template.deployment": "Everyone",
   "drive.template.organization": "Organization",
-  "drive.thePreviewShowsTheBeginningOf": "The preview shows the beginning of this file. Download it to see the rest.",
   "drive.transfers.both": "Moving {count, plural, one {# file} other {# files}}",
   "drive.transfers.done": "{count, plural, =0 {Nothing on its way} one {# file done} other {# files done}}",
   "drive.transfers.down": "Downloading {count, plural, one {# file} other {# files}}",

@@ -280,7 +280,6 @@ export default {
     "Inicia el servidor del espacio de trabajo (pnpm serve) para usar esta función",
   "drive.storageUsed": "{used} de {quota} en uso",
   "drive.suggestedFiles": "Archivos sugeridos",
-  "drive.thePreviewShowsTheBeginningOf": "La vista previa muestra el inicio del archivo. Descárgalo para ver el resto.",
   "drive.thisFileHasNoSavedContent": "El archivo aún no tiene contenido guardado. Ábrelo una vez primero.",
   "drive.thisYear": "Este año ({year})",
   "drive.today": "Hoy",

@@ -877,7 +877,6 @@ export default {
   "projects.linkedSide": "已連結版本",
   "projects.latestSide": "最新版本",
   "projects.noPreview": "此版本無法預覽。",
-  "projects.previewLimited": "僅顯示此檔案的開頭部分。",
   "projects.panel.title.progress": "工作與排程",
   "projects.communication.add": "加入專案",
   "projects.communication.choose": "專案",

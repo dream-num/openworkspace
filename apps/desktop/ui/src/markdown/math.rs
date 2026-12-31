@@ -1,4 +1,4 @@
-//! Formulas in an answer. The page has Temml make MathML of them (`modules/copilot/client/Formula.tsx`). Here the part of
+//! Formulas in an answer. The page has Temml make MathML of them (`platform/client-core/src/markdown/Formula.tsx`). Here the part of
 //! LaTeX that answers are written in is read, and `math::set` sets it. What it does not know stays the text it is.
 
 mod set;

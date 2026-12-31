@@ -2,10 +2,10 @@
 //! one of its tools behind it. Each is as wide as one draws it between a least and a most, and as it was after two
 //! clicks on its edge. The groups can be put away. How the columns stand is kept on this computer.
 
-use crate::{Chat, place::Group};
+use crate::{Chat, menus::trigger, place::Group};
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, DragMoveEvent, IntoElement, ParentElement, Pixels,
-    SharedString, Stateful, Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, DragMoveEvent, IntoElement, ParentElement, Pixels, SharedString,
+    Stateful, Styled, Window, div, prelude::*, px,
 };
 use ows_ui::{
     Named, Paints, Sides, Words, Workspace,
@@ -276,9 +276,11 @@ impl Chat {
                 .on_click(cx.listener(|this, _, window, cx| this.settings(window, cx)))
                 .named("chat-settings")
         });
+        let (measure, at) = trigger();
         let new = icon_button("new-chat", "add_comment", cx.text("chat.newChat"))
-            .on_click(cx.listener(|this, event: &ClickEvent, window, cx| {
-                this.new_menu(event.position(), window, cx);
+            .child(measure)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.new_menu(at(), window, cx);
             }))
             .named("new-chat");
         let absent = self.book.read(cx).absent;

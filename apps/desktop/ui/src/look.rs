@@ -257,6 +257,7 @@ impl Look {
         });
         cx.set_global(self);
         cx.set_global(Painted(paint));
+        crate::markdown::install(cx);
         cx.refresh_windows();
     }
 }

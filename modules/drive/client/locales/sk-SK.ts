@@ -276,7 +276,6 @@ export default {
     "Ak chcete použiť túto funkciu, spustite server pracovného priestoru (pnpm serve)",
   "drive.storageUsed": "Využité {used} z {quota}",
   "drive.suggestedFiles": "Navrhované súbory",
-  "drive.thePreviewShowsTheBeginningOf": "Náhľad zobrazuje začiatok súboru. Ak chcete vidieť zvyšok, stiahnite si ho.",
   "drive.thisFileHasNoSavedContent": "V súbore zatiaľ nie je uložený obsah. Najprv ho raz otvorte.",
   "drive.thisYear": "Tento rok ({year})",
   "drive.today": "Dnes",

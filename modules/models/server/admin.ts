@@ -110,6 +110,38 @@ const limitsSchema: JsonSchema = {
   additionalProperties: false,
   required: ["concurrency", "timeoutMs"],
   properties: {
+    quota: {
+      type: "object",
+      additionalProperties: false,
+      description: "Shared provider quotas. Omit to keep them, or pass an empty object to reset.",
+      properties: {
+        account: {
+          type: "string",
+          pattern: "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          description: "Non-secret alias shared by connections to the same provider account. Never supply a key.",
+        },
+        models: {
+          type: "array",
+          maxItems: 256,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["model"],
+            properties: {
+              model: { type: "string", minLength: 1, maxLength: 512 },
+              concurrency: { type: "integer", minimum: 1 },
+              requestsPerSecond: { type: "integer", minimum: 1 },
+              requestsPerMinute: { type: "integer", minimum: 1 },
+              tokensPerMinute: {
+                type: "integer",
+                minimum: 1,
+                description: "Estimated input and reserved output tokens for generation and embedding.",
+              },
+            },
+          },
+        },
+      },
+    },
     concurrency: {
       type: "integer",
       minimum: 1,
@@ -400,14 +432,14 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
     const {
       keyRef,
       health,
-      limits: { route, ...limits },
+      limits: { route, quota, ...limits },
       ...rest
     } = connection;
     // A key whose secret cannot be opened, or was emptied, reads as not set.
     const keySet = Boolean(keyRef && (await secrets.read(keyRef)));
     return {
       ...rest,
-      limits,
+      limits: showRoute && quota ? { ...limits, quota } : limits,
       ...(showRoute && route ? { route } : {}),
       keySet,
       models: (await repository.models(connection.id)).length,
@@ -507,7 +539,12 @@ export function modelCapabilitiesOf(options: AdminOptions): Capability[] {
   }
   function checkedLimits(limits: ConnectionLimits | undefined, fallback: ConnectionLimits): ConnectionLimits {
     const chosen = limits ?? fallback;
+    const quota = chosen.quota ?? fallback.quota;
+    const models = quota?.models ?? [];
+    if (new Set(models.map((entry) => entry.model)).size !== models.length)
+      throw new WorkspaceError("invalid_input", "Specify each model quota only once.");
     return {
+      ...(quota && (quota.account || models.length) ? { quota } : {}),
       concurrency: chosen.concurrency,
       timeoutMs: chosen.timeoutMs,
       ...(chosen.requestsPerMinute ? { requestsPerMinute: chosen.requestsPerMinute } : {}),

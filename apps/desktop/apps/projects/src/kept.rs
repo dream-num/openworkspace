@@ -7,22 +7,20 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Image, IntoElement, Render, SharedString, Window,
     div, img, prelude::*, px,
 };
-use gpui_component::{ActiveTheme, WindowExt, scroll::ScrollableElement};
+use gpui_component::WindowExt;
 use ows_api::{Value, projects::project_get::Binding};
 use ows_client::{Api, steps};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     capture::{Capture, capture},
     kind::{Viewer, viewer},
-    parts::{bare, button, column, empty, framed, glyph, quiet, row, waiting},
+    parts::{bare, button, column, empty, framed, glyph, row, waiting},
     picture,
     workspace::open_in_browser,
 };
 
 use crate::files::Source;
 
-/// How much of a long text is shown, as in Drive, Chat and Mail.
-const TEXT: usize = 2 * 1024 * 1024;
 /// The largest file that is taken into memory.
 const WHOLE: u64 = 200 * 1024 * 1024;
 /// Under this both versions stand below each other.
@@ -65,19 +63,16 @@ pub fn show(binding: &Binding, now: Option<&Source>, window: &mut Window, cx: &m
 
 /// What is seen of a version. Nothing where there is no viewer for it here.
 enum Seen {
-    Words(SharedString, bool),
+    Text(ows_ui::markdown::Document),
     Picture(Arc<Image>),
     Nothing,
 }
-fn seen(name: &str, media: &str, mut bytes: Vec<u8>, system: Option<&dyn Capture>) -> Seen {
+fn seen(name: &str, media: &str, bytes: Vec<u8>, system: Option<&dyn Capture>) -> Seen {
     match viewer(media, name) {
-        Viewer::Text => {
-            let more = bytes.len() > TEXT;
-            bytes.truncate(TEXT);
-            let words = String::from_utf8_lossy(&bytes);
-            let words = words.trim_start_matches('\u{feff}').to_owned();
-            Seen::Words(words.into(), more)
-        }
+        Viewer::Text => Seen::Text(ows_ui::markdown::Document::attachment(
+            bytes,
+            ows_ui::kind::is_markdown(media, name),
+        )),
         Viewer::Image => {
             let is_svg = name.to_lowercase().ends_with(".svg");
             let media = if is_svg { "image/svg+xml" } else { media };
@@ -121,17 +116,24 @@ impl Version {
     }
     fn now(api: &Api, file: &str, source: &Source, system: Option<&dyn Capture>) -> Self {
         let read = || {
+            if viewer("", &source.name) == Viewer::Text {
+                return ows_ui::markdown::Document::upload(
+                    api,
+                    file,
+                    None,
+                    Some(source.current),
+                    ows_ui::kind::is_markdown("", &source.name),
+                )
+                .ok()
+                .map(Seen::Text);
+            }
             let content = steps::content(api, file, 0).ok()??;
             // The file may have gone on since the comparison was asked for.
             if content.revision != Some(source.current) {
                 return None;
             }
-            let most = match viewer("", &source.name) {
-                Viewer::Text => TEXT as u64 + 1,
-                _ => WHOLE,
-            };
             let mut bytes = vec![];
-            content.bytes.take(most).read_to_end(&mut bytes).ok()?;
+            content.bytes.take(WHOLE).read_to_end(&mut bytes).ok()?;
             Some(seen(&source.name, "", bytes, system))
         };
         Self {
@@ -179,22 +181,7 @@ impl Kept {
         let inside: AnyElement = match version.ready().map(|version| &version.seen) {
             None => waiting(cx).into_any_element(),
             Some(None) => said(cx.text("projects.unavailable")).into_any_element(),
-            Some(Some(Seen::Words(words, more))) => column()
-                .size_full()
-                .overflow_y_scrollbar()
-                .child(
-                    column()
-                        .p(px(16.))
-                        .gap(px(12.))
-                        .child(
-                            div()
-                                .font_family(cx.theme().mono_font_family.clone())
-                                .text_size(px(13.))
-                                .says(words.clone()),
-                        )
-                        .children(more.then(|| quiet(cx.text("projects.previewLimited"), cx))),
-                )
-                .into_any_element(),
+            Some(Some(Seen::Text(document))) => document.view(side).into_any_element(),
             Some(Some(Seen::Picture(picture))) => row()
                 .size_full()
                 .justify_center()
@@ -271,15 +258,15 @@ mod tests {
     fn the_name_says_how_a_version_is_seen() {
         // Who sent it gave no type.
         let rules = b"\xef\xbb\xbfNo cranes".to_vec();
-        let Seen::Words(words, more) = seen("Rules.TXT", "application/octet-stream", rules, None)
-        else {
-            panic!("these are words");
-        };
-        assert_eq!((&*words, more), ("No cranes", false));
-        let long = vec![b'a'; TEXT + 1];
-        assert!(
-            matches!(seen("a.log", "", long, None), Seen::Words(words, true) if words.len() == TEXT)
-        );
+        for (name, bytes) in [
+            ("Rules.TXT", rules),
+            ("notes.MD", b"# Heading".to_vec()),
+            ("a.log", vec![b'a'; 2 * 1024 * 1024 + 1]),
+        ] {
+            assert!(
+                matches!(seen(name, "application/octet-stream",bytes,None), Seen::Text(doc) if !doc.is_empty())
+            );
+        }
         let png = b"\x89PNG\r\n".to_vec();
         assert!(matches!(seen("a.png", "", png, None), Seen::Picture(_)));
         for name in ["a.zip", "a.pdf", "a.docx"] {

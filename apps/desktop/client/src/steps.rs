@@ -197,6 +197,8 @@ impl<R: Read + ?Sized> Read for Part<'_, R> {
 
 /// A file's content as it arrives.
 pub struct Content {
+    /// Whether the server honored the range, including a range starting at zero.
+    pub partial: bool,
     /// The version of the content, as the server counts it. The bytes are of this one or, where it was replaced at
     /// that moment, of a later one.
     pub revision: Option<i64>,
@@ -213,7 +215,7 @@ pub struct Content {
 pub fn content(api: &Api, file: &str, from: u64) -> Answer<Option<Content>> {
     asked(
         api,
-        file,
+        &crate::transfer::content_of(file),
         from,
         (from > 0).then(|| format!("bytes={from}-")),
     )
@@ -222,14 +224,28 @@ pub fn content(api: &Api, file: &str, from: u64) -> Answer<Option<Content>> {
 /// The same for a part of the file, which `part` says as the first byte and the one behind the last. The answer may
 /// be the whole file, from a workspace that gives no parts of it.
 pub fn content_in(api: &Api, file: &str, part: Range<u64>) -> Answer<Option<Content>> {
-    let last = part.end.saturating_sub(1).max(part.start);
-    let range = format!("bytes={}-{last}", part.start);
-    asked(api, file, part.start, Some(range))
+    version_content_in(api, file, None, part)
 }
 
-fn asked(api: &Api, file: &str, from: u64, range: Option<String>) -> Answer<Option<Content>> {
+/// Read the same byte range from an explicitly retained version, when one is selected.
+pub fn version_content_in(
+    api: &Api,
+    file: &str,
+    version: Option<&str>,
+    part: Range<u64>,
+) -> Answer<Option<Content>> {
+    let mut path = crate::transfer::content_of(file);
+    if let Some(version) = version {
+        path.push_str(&format!("?docVersion={version}"));
+    }
+    let last = part.end.saturating_sub(1).max(part.start);
+    let range = format!("bytes={}-{last}", part.start);
+    asked(api, &path, part.start, Some(range))
+}
+
+fn asked(api: &Api, path: &str, from: u64, range: Option<String>) -> Answer<Option<Content>> {
     let mut request = api
-        .request("GET", &crate::transfer::content_of(file))
+        .request("GET", path)
         .header("Accept-Encoding", "identity");
     if let Some(range) = range {
         request = request.header("Range", range);
@@ -247,6 +263,7 @@ fn asked(api: &Api, file: &str, from: u64, range: Option<String>) -> Answer<Opti
     let left: Option<u64> = number("content-length");
     let sha256 = header(&response, "repr-digest").and_then(|digests| sha256_in(&digests));
     Ok(Some(Content {
+        partial: status == 206,
         sha256,
         revision: number("x-content-revision").map(|revision: u64| revision as i64),
         length: left.map(|left| left + from),
@@ -396,9 +413,11 @@ mod tests {
             (rest.revision, rest.length, rest.from),
             (Some(7), Some(10), 4)
         );
+        assert!(rest.partial);
         assert_eq!(text, "456789");
         assert!(asked.recv().unwrap().contains("range: bytes=4-\r\n"));
         let whole = content(&api, "f", 4).unwrap().unwrap();
+        assert!(!whole.partial);
         assert_eq!(
             (whole.revision, whole.length, whole.from),
             (Some(8), Some(5), 0)
@@ -408,14 +427,24 @@ mod tests {
 
     #[test]
     fn a_part_in_the_middle_is_asked_for_by_its_first_and_last_byte() {
-        let (address, asked) = workspace(vec![answer(
-            "206 Partial Content",
-            "X-Content-Revision: 7\r\nContent-Range: bytes 4-6/10\r\n",
-            "456",
-        )]);
+        let reply = || {
+            answer(
+                "206 Partial Content",
+                "X-Content-Revision: 7\r\nContent-Range: bytes 4-6/10\r\n",
+                "456",
+            )
+        };
+        let (address, asked) = workspace(vec![reply(), reply()]);
         let api = Api::new(&Client::default(), address, None, "en-US");
         let part = content_in(&api, "f", 4..7).unwrap().unwrap();
         assert_eq!((part.from, part.length), (4, Some(7)));
         assert!(asked.recv().unwrap().contains("range: bytes=4-6\r\n"));
+        let part = version_content_in(&api, "f", Some("7"), 4..7)
+            .unwrap()
+            .unwrap();
+        assert_eq!(part.revision, Some(7));
+        let request = asked.recv().unwrap();
+        assert!(request.contains("/content?docVersion=7 "));
+        assert!(request.contains("range: bytes=4-6\r\n"));
     }
 }

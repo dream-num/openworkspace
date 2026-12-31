@@ -666,6 +666,8 @@ mod tests {
                 include_str!("fields.rs"),
                 include_str!("report.rs"),
                 include_str!("markdown.rs"),
+                include_str!("markdown/pages.rs"),
+                include_str!("markdown/diagram.rs"),
                 include_str!("parts.rs"),
                 include_str!("passage.rs"),
                 include_str!("quiet.rs"),

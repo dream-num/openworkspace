@@ -168,9 +168,9 @@ interface QueuedUtterance {
   packets: { payload: Uint8Array; durationMs: number }[];
   ended: boolean;
   playedMs: number;
-  nextSendAt?: number;
 }
 interface VoiceOutput {
+  nextSendAt?: number;
   state: "allocated" | "ready";
   port: number;
   socket: Socket;
@@ -525,11 +525,22 @@ export function createCallVoice(options: CallVoiceOptions) {
         });
         continue;
       }
-      if (current.nextSendAt !== undefined && at < current.nextSendAt) break;
+      if (voice.nextSendAt !== undefined && at < voice.nextSendAt) break;
+      // Keep the RTP clock running through silence, including provider stalls.
+      // Otherwise a receiver can interpret the gap as hundreds of ms of jitter
+      // and keep that delay for later answers. Opus timestamps advance in
+      // multiples of 120 samples at 48 kHz (RFC 7587, sections 3 and 4.1).
+      const late = at - (voice.nextSendAt ?? at);
+      const resumed = late > TICK_MS;
+      if (resumed) {
+        const samples = late * (OPUS_CLOCK / 1000);
+        voice.timestamp = (voice.timestamp + Math.round(samples / 120) * 120) >>> 0;
+        voice.nextSendAt = at;
+      }
       const packet = current.packets.shift()!;
       voice.queuedBytes = Math.max(0, voice.queuedBytes - packet.payload.byteLength);
       const rtp = writeRtp({
-        marker: current.playedMs === 0,
+        marker: current.playedMs === 0 || resumed,
         payloadType: voice.payloadType,
         sequence: voice.sequence++ & 0xffff,
         timestamp: voice.timestamp >>> 0,
@@ -542,7 +553,7 @@ export function createCallVoice(options: CallVoiceOptions) {
         if (error) log(`Sending voice RTP for session ${session.sessionId} failed: ${error.message}`);
       });
       current.playedMs += packet.durationMs;
-      current.nextSendAt = (current.nextSendAt ?? at) + packet.durationMs;
+      voice.nextSendAt = (voice.nextSendAt ?? at) + packet.durationMs;
     }
   }
 

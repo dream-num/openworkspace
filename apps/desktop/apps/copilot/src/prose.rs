@@ -1,7 +1,6 @@
 //! The words of an answer as the page sets them (`cp-text`, `cp-code` and `CopyText` in `modules/copilot/client`): its
 //! tables, quotes and code have the looks of the conversation, and not those of a note.
 
-use crate::math::{Math, prices};
 use gpui::{
     AnyElement, App, ClipboardItem, HighlightStyle, IntoElement, ParentElement, RenderOnce,
     SharedString, StyleRefinement, Styled, Task, Window, div, px,
@@ -48,16 +47,9 @@ pub fn prose(id: impl Into<SharedString>, text: impl Into<SharedString>, cx: &Ap
         .rounded_s(px(4.))
         .bg(paint.surface_container_low)
         .text_color(paint.on_surface);
-    let text: SharedString = text.into();
-    let text = match text.contains('$') {
-        true => prices(&text).into(),
-        false => text,
-    };
     markdown(id.into(), text, cx)
         .style(style)
         .blockquote_style(quote)
-        .plugin(Math { block: false })
-        .plugin(Math { block: true })
 }
 
 /// The languages whose name is not how a block calls them.
@@ -123,10 +115,13 @@ pub fn code(id: &str, name: &str, source: &str, whole: bool, cx: &App) -> AnyEle
         .bg(gpui::transparent_black())
         .text_size(px(13.))
         .line_height(px(22.));
-    // The mark around the text is longer than any in it.
-    let longest = source.split(|letter| letter != '`').map(str::len).max();
-    let mark = "`".repeat(longest.unwrap_or(0).max(2) + 1);
-    let text = format!("{mark}{name}\n{source}\n{mark}");
+    // A partial or unsupported diagram is already the source fallback.
+    let language = if name.eq_ignore_ascii_case("mermaid") {
+        ""
+    } else {
+        name
+    };
+    let text = ows_ui::markdown::fenced(source, language);
     let text = markdown(SharedString::from(format!("{id}-code")), text, cx)
         .style(TextViewStyle::default().code_block(bare))
         .code_block_actions(|_, _, _| gpui::Empty);

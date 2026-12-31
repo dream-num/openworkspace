@@ -140,8 +140,9 @@ impl Walk {
         tour.shot("compose-emoji");
         tour.click("emoji 2");
         tour.click("size");
-        tour.pass(Duration::from_millis(300));
+        tour.wait("huge");
         tour.shot("compose-size");
+        assert!(tour.wait("huge").bottom() < tour.wait("size").top());
         tour.keys("escape");
         tour.wait("body");
         tour.shot("compose-rich");

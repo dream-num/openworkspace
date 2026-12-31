@@ -317,6 +317,8 @@ export interface CallAgentSession extends SessionBase {
   /** Opt in for this listening lease. No microphone samples enter the caption or event bus. */
   enableLiveVoice?(): void;
   listening?(): boolean;
+  /** Aborted on hold, listening off or removal, even if the host later resumes. */
+  listeningLease?(): AbortSignal | undefined;
   takeQuestion?(id: string, participant: string): LiveQuestion | undefined;
   /** The final captions kept after a position: the loop's context after it took a session over. */
   captionsAfter(after?: number, limit?: number): Promise<Caption[]>;
@@ -365,6 +367,16 @@ export function withSpokenPrefix(context: ExecutionContext, prefix?: SpokenPrefi
 }
 export function spokenPrefixOf(context: ExecutionContext): SpokenPrefix | undefined {
   return (context as ExecutionContext & { [spokenPrefix]?: SpokenPrefix })[spokenPrefix];
+}
+
+// A draft never crosses the wire. Only the confirming turn can hand its own
+// lifetime back to Meet, and a cancelled lifetime cannot authorize playback.
+const speechDraft = Symbol("unplayed first phrase");
+export function withSpeechDraft(context: ExecutionContext, lifetime?: AbortSignal): ExecutionContext {
+  return lifetime ? Object.assign({ ...context }, { [speechDraft]: lifetime }) : context;
+}
+export function speechDraftOf(context: ExecutionContext): AbortSignal | undefined {
+  return (context as ExecutionContext & { [speechDraft]?: AbortSignal })[speechDraft];
 }
 
 export interface CallAgentLoop {
@@ -623,7 +635,7 @@ export const CALL_MEETING_INFO = token<CallMeetingInfo>(
   "on-use",
 );
 
-/** A hosting loop can prepare its fixed greeting. Only meet.agent.say may play it (AGH-121, AGH-300). */
+/** A hosting loop can prepare a greeting or a turn's opening. Only meet.agent.say may play it (AGH-121, AGH-300). */
 export interface CallWakeSpeech {
   prepare(
     context: ExecutionContext,
