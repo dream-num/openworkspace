@@ -32,6 +32,8 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "只查看資產使用摘要",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "只顯示授權範圍的統計，不支援群組篩選，亦不傳回擷取內容。",
+  "flows.actionInput.projects.material.read.length.hint": "填寫要讀取的位元組數目上限，並指定偏移量。",
+  "flows.actionInput.projects.material.read.offset.hint": "填寫開始讀取的位元組位置，從 0 起計，並指定長度。",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "撤回",
   "flows.actionInput.projects.progress.change.action.option.publish": "發佈",
   "flows.actionInput.projects.progress.change.action.option.team": "指定團隊和空間",
@@ -3693,6 +3695,8 @@ export default {
   "flows.actionInput.mail.anchor.resolve.revision.hint": "可指定建立引用時固定的電郵修訂版。",
   "flows.actionInput.mail.anchor.resolve.startOffset.hint": "引用段落在 MIME 部分標準化文字中的 UTF-16 起始偏移量。",
   "flows.actionInput.mail.app.password.revoke.id.hint": "要撤銷的應用程式專用密碼 ID。",
+  "flows.actionInput.mail.attachment.get.length.hint": "填寫要讀取的位元組數目上限，並指定偏移量。",
+  "flows.actionInput.mail.attachment.get.offset.hint": "填寫開始讀取的位元組位置，從 0 起計，並指定長度。",
   "flows.actionInput.mail.attachment.get.attachment.hint": "填寫電郵對話中附件的 blobId。",
   "flows.actionInput.mail.attachment.get.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.attachment.get.message.hint": "輸入搜尋結果中該郵箱的郵件 ID。",

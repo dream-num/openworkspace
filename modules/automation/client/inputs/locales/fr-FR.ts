@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Utilisation des ressources uniquement",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Résumer le périmètre autorisé sans filtre de population ni données capturées.",
+  "flows.actionInput.projects.material.read.length.hint": "Nombre maximal d’octets à lire. Indiquez aussi le décalage.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Position du premier octet à lire, à partir de 0. Indiquez aussi la longueur.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retirer",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publier",
   "flows.actionInput.projects.progress.change.action.option.team": "Choisir l’équipe et l’espace",
@@ -4521,6 +4524,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Décalage initial UTF-16 du paragraphe cité dans le texte normalisé de la partie MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID du mot de passe d’application à révoquer.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Nombre maximal d’octets à lire. Indiquez aussi le décalage.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Position du premier octet à lire, à partir de 0. Indiquez aussi la longueur.",
   "flows.actionInput.mail.attachment.get.attachment.hint":
     "Saisissez le blobId de la pièce jointe dans le fil de messages.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":

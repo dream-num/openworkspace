@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "자산 사용량만",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "대상 필터나 수집한 내용 없이 허용된 범위의 요약만 반환합니다.",
+  "flows.actionInput.projects.material.read.length.hint": "읽을 수 있는 최대 바이트 수입니다. 오프셋도 지정하세요.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "읽기를 시작할 바이트 위치를 0부터 셉니다. 길이도 지정하세요.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "철회",
   "flows.actionInput.projects.progress.change.action.option.publish": "게시",
   "flows.actionInput.projects.progress.change.action.option.team": "팀 및 스페이스 지정",
@@ -4148,6 +4151,8 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "정규화된 MIME 부분 텍스트에서 인용 문단의 UTF-16 시작 오프셋입니다.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "취소할 앱 전용 비밀번호의 ID입니다.",
+  "flows.actionInput.mail.attachment.get.length.hint": "읽을 수 있는 최대 바이트 수입니다. 오프셋도 지정하세요.",
+  "flows.actionInput.mail.attachment.get.offset.hint": "읽기를 시작할 바이트 위치를 0부터 셉니다. 길이도 지정하세요.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",

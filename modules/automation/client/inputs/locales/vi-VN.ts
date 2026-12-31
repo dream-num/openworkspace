@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Chỉ mức sử dụng tài sản",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Tóm tắt phạm vi được phép mà không lọc nhóm hoặc trả về nội dung đã ghi nhận.",
+  "flows.actionInput.projects.material.read.length.hint": "Số byte tối đa cần đọc. Hãy nhập cả độ lệch.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Vị trí byte đầu tiên cần đọc, tính từ 0. Hãy nhập cả độ dài.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Rút lại",
   "flows.actionInput.projects.progress.change.action.option.publish": "Đăng",
   "flows.actionInput.projects.progress.change.action.option.team": "Chọn nhóm và không gian",
@@ -4282,6 +4285,8 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Độ lệch bắt đầu UTF-16 của đoạn trích trong văn bản chuẩn hoá của phần MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "Mã mật khẩu ứng dụng cần thu hồi.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Số byte tối đa cần đọc. Hãy nhập cả độ lệch.",
+  "flows.actionInput.mail.attachment.get.offset.hint": "Vị trí byte đầu tiên cần đọc, tính từ 0. Hãy nhập cả độ dài.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Nhập blobId của tệp đính kèm trong chuỗi thư.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",

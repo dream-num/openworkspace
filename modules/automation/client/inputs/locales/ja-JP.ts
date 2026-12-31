@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "アセットの利用状況のみ",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "対象者の絞り込みを行わず、記録内容を除いた権限範囲内の集計のみを返します。",
+  "flows.actionInput.projects.material.read.length.hint": "読み込む最大バイト数です。オフセットも指定してください。",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "読み込みを開始するバイト位置を 0 から数えて指定します。長さも指定してください。",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "取り下げる",
   "flows.actionInput.projects.progress.change.action.option.publish": "公開する",
   "flows.actionInput.projects.progress.change.action.option.team": "チームとスペースを指定",
@@ -4193,6 +4196,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "正規化された MIME パートのテキスト内での引用段落の UTF-16 開始オフセット。",
   "flows.actionInput.mail.app.password.revoke.id.hint": "取り消すアプリ用パスワードの ID。",
+  "flows.actionInput.mail.attachment.get.length.hint": "読み込む最大バイト数です。オフセットも指定してください。",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "読み込みを開始するバイト位置を 0 から数えて指定します。長さも指定してください。",
   "flows.actionInput.mail.attachment.get.attachment.hint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",

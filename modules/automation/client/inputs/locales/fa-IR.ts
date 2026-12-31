@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "فقط استفاده از دارایی‌ها",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "خلاصهٔ محدودهٔ مجاز بدون فیلتر گروه یا محتوای ثبت‌شده نمایش داده شود.",
+  "flows.actionInput.projects.material.read.length.hint": "حداکثر تعداد بایت‌ها برای خواندن. جابه‌جایی را نیز مشخص کنید.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "موقعیت اولین بایت برای خواندن، از صفر شروع می‌شود. طول را نیز مشخص کنید.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "پس گرفتن",
   "flows.actionInput.projects.progress.change.action.option.publish": "انتشار",
   "flows.actionInput.projects.progress.change.action.option.team": "انتخاب تیم و فضا",
@@ -4232,6 +4235,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "فاصلهٔ آغاز بند نقل‌شده بر حسب UTF-16 در متن نرمال‌شدهٔ بخش MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "شناسهٔ گذرواژهٔ برنامه برای لغو.",
+  "flows.actionInput.mail.attachment.get.length.hint": "حداکثر تعداد بایت‌ها برای خواندن. جابه‌جایی را نیز مشخص کنید.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "موقعیت اولین بایت برای خواندن، از صفر شروع می‌شود. طول را نیز مشخص کنید.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",

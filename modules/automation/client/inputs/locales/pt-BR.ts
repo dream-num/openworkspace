@@ -33,6 +33,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Apenas uso dos recursos",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Resuma o escopo autorizado sem filtros de grupo nem conteúdo capturado.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Número máximo de bytes a ler. Informe também o deslocamento.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Posição do primeiro byte a ler, contando a partir de 0. Informe também o comprimento.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retirar",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publicar",
   "flows.actionInput.projects.progress.change.action.option.team": "Escolher equipe e espaço",
@@ -4423,6 +4427,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Deslocamento inicial UTF-16 do parágrafo citado no texto normalizado da parte MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID da senha de app a revogar.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Número máximo de bytes a ler. Informe também o deslocamento.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Posição do primeiro byte a ler, contando a partir de 0. Informe também o comprimento.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Informe o blobId do anexo na conversa de e-mail.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Insira seu endereço de e-mail ou o de uma caixa compartilhada que você tem permissão para usar.",

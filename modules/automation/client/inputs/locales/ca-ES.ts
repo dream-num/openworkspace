@@ -34,6 +34,10 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Només ús de recursos",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Resumeix l’àmbit autoritzat sense filtres de població ni dades capturades.",
+  "flows.actionInput.projects.material.read.length.hint":
+    "Nombre màxim de bytes que es llegiran. Indica també el desplaçament.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Posició del primer byte que es llegirà, a partir de 0. Indica també la longitud.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retira",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publica",
   "flows.actionInput.projects.progress.change.action.option.team": "Tria l’equip i l’espai",
@@ -4479,6 +4483,10 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Desplaçament inicial UTF-16 del paràgraf citat al text normalitzat de la part MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID de la contrasenya d’aplicació que es revocarà.",
+  "flows.actionInput.mail.attachment.get.length.hint":
+    "Nombre màxim de bytes que es llegiran. Indica també el desplaçament.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Posició del primer byte que es llegirà, a partir de 0. Indica també la longitud.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Introdueix el blobId de l’adjunt del fil de correu.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",

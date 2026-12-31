@@ -33,6 +33,9 @@ export default {
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Iba používanie zdrojov",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Zhrnúť povolený rozsah bez filtrov skupín a zachyteného obsahu.",
+  "flows.actionInput.projects.material.read.length.hint": "Maximálny počet bajtov na čítanie. Zadajte aj posun.",
+  "flows.actionInput.projects.material.read.offset.hint":
+    "Pozícia prvého bajtu na čítanie, počítaná od 0. Zadajte aj dĺžku.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Stiahnuť",
   "flows.actionInput.projects.progress.change.action.option.publish": "Zverejniť",
   "flows.actionInput.projects.progress.change.action.option.team": "Vybrať tím a priestor",
@@ -4328,6 +4331,9 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "Počiatočný posun UTF-16 citovaného odseku v normalizovanom texte časti MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID hesla aplikácie na zrušenie.",
+  "flows.actionInput.mail.attachment.get.length.hint": "Maximálny počet bajtov na čítanie. Zadajte aj posun.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "Pozícia prvého bajtu na čítanie, počítaná od 0. Zadajte aj dĺžku.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Zadajte blobId prílohy vo vlákne správ.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
     "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
