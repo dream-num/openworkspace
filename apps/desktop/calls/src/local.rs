@@ -13,7 +13,7 @@
 use crate::{
     contract::{Refused, Source},
     device::Trouble,
-    engine::{Camera, Engine, Failure, Microphone, Screen, Track},
+    engine::{Camera, Engine, Failure, Microphone, Screen, Track, Watch},
     run::Turns,
     session::{Media, Phase, Session},
     signaling::Soon,
@@ -115,6 +115,7 @@ pub struct Own {
     pub tracks: BTreeMap<Source, Arc<dyn Track>>,
     pub chosen: Choice,
     pub problem: Option<Problem>,
+    pub speaker_problem: Option<Failure>,
 }
 impl Own {
     pub fn held(&self, control: Control) -> Held {
@@ -167,6 +168,8 @@ struct Known {
     wanted: Vec<Control>,
     choice: Choice,
     problem: Option<Problem>,
+    speaker_problem: Option<Failure>,
+    devices: Option<Watch>,
     /// What the call's rules let this person publish, where that is known better than when the session opened.
     allowed: Option<Vec<Source>>,
     over: bool,
@@ -269,6 +272,7 @@ impl Local {
             tracks: known.tracks.clone(),
             chosen: known.choice.clone(),
             problem: known.problem.clone(),
+            speaker_problem: known.speaker_problem.clone(),
         }
     }
 
@@ -278,11 +282,29 @@ impl Local {
 
     /// The person joins with these turned on and these devices chosen.
     pub fn join(&self, on: &[Control], choice: Choice) {
+        let (tell, mut updates) = unbounded();
+        let watch = self.0.engine.on_devices(Box::new(move |()| {
+            let _ = tell.unbounded_send(());
+        }));
+        let own = Rc::downgrade(&self.0);
+        self.beside(async move {
+            while updates.next().await.is_some() {
+                let Some(own) = own.upgrade() else { return };
+                let problem = own.engine.speaker_problem();
+                let mut known = own.known.borrow_mut();
+                if !known.over && known.speaker_problem != problem {
+                    known.speaker_problem = problem;
+                    drop(known);
+                    (own.changed)();
+                }
+            }
+        });
         let speaker = choice.speaker.clone();
         {
             let mut known = self.0.known.borrow_mut();
             known.wanted = on.to_vec();
             known.choice = choice;
+            known.devices = Some(watch);
         }
         // The engine is shared across calls. Route even a listen-only join before the first remote track arrives.
         self.play_on(speaker);
@@ -437,19 +459,17 @@ impl Local {
         // A missing speaker stays selected while the engine waits for it. It must never look like
         // the person chose the system default.
         known.choice.speaker = speaker;
-        if let Err(failure) = played {
-            known.problem = Some(Problem {
-                control: Control::Microphone,
-                why: Why::Device(failure),
-            });
-        }
+        known.speaker_problem = played.err();
         drop(known);
         self.changed();
     }
 
     /// A person read what went wrong.
     pub fn forgive(&self) {
-        self.0.known.borrow_mut().problem = None;
+        let mut known = self.0.known.borrow_mut();
+        known.problem = None;
+        known.speaker_problem = None;
+        drop(known);
         self.changed();
     }
 
@@ -458,6 +478,7 @@ impl Local {
         let mut known = self.0.known.borrow_mut();
         known.over = true;
         known.wanted.clear();
+        known.devices = None;
         drop(known);
         self.release_all();
         self.changed();

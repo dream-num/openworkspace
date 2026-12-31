@@ -45,7 +45,7 @@ pub fn list(
         })
 }
 
-/// What the one in use is called: the system's choice where nobody chose, or where the chosen one is gone.
+/// A missing speaker is still selected while playback waits for it to return.
 pub fn name(kind: DeviceKind, now: Option<&str>, cx: &mut App) -> SharedString {
     let desk = Desk::of(cx);
     let found = desk
@@ -53,5 +53,11 @@ pub fn name(kind: DeviceKind, now: Option<&str>, cx: &mut App) -> SharedString {
         .devices(kind)
         .find(|it| Some(it.id.as_str()) == now);
     let found = found.map(|it| it.name.clone().into());
-    found.unwrap_or_else(|| cx.text("meet.devices.system"))
+    found.unwrap_or_else(|| {
+        if kind == DeviceKind::Speaker && now.is_some() {
+            cx.text("meet.device.missing")
+        } else {
+            cx.text("meet.devices.system")
+        }
+    })
 }

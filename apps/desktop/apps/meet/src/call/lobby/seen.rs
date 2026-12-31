@@ -2,21 +2,18 @@
 
 use super::Lobby;
 use crate::call::{
-    Desk, devices,
+    devices,
     effects::{Backgrounds, told},
     look::{CONTROL, Tone, dark, filled, icon_of, round},
     network::check,
 };
-use gpui::{Anchor, App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{Anchor, App, Context, Div, Window, div, prelude::*, px};
 use gpui_component::{
     Sizable,
     button::ButtonVariants,
     menu::{DropdownMenu, PopupMenu},
 };
-use ows_calls::{
-    engine::{Device, DeviceKind},
-    local::Control,
-};
+use ows_calls::{engine::DeviceKind, local::Control};
 use ows_ui::{
     Named, Paints, Sides, Words, Workspace,
     parts::{Worded, button, column, glyph, menu_item, row, small_button, symbol},
@@ -181,11 +178,7 @@ impl Lobby {
             DeviceKind::Speaker => &self.choice.speaker,
         }
         .clone();
-        let desk = Desk::of(cx);
-        let chosen = |device: &&Device| Some(&device.id) == now.as_ref();
-        let name = desk.read(cx).devices(kind).find(chosen);
-        let name = name.map(|device| device.name.clone().into());
-        let name: SharedString = name.unwrap_or_else(|| cx.text("meet.devices.system"));
+        let name = devices::name(kind, now.as_deref(), cx);
         let turns = match kind {
             DeviceKind::Microphone => {
                 Some(self.draw_toggle(Control::Microphone, self.microphone.on, cx))

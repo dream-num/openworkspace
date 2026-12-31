@@ -187,6 +187,30 @@ fn joining_routes_sound_even_before_the_microphone_opens() {
 }
 
 #[test]
+fn a_listen_only_join_reports_the_missing_speaker_until_it_recovers() {
+    let scene = scene(Phase::Live, &ALL);
+    scene.engine.speaker_fails(Some(Failure::Missing));
+    let choice = Choice {
+        speaker: Some("headset".into()),
+        ..Choice::default()
+    };
+    scene.local.join(&[], choice);
+    assert_eq!(scene.local.own().speaker_problem, Some(Failure::Missing));
+    assert_eq!(scene.local.own().chosen.speaker.as_deref(), Some("headset"));
+    assert_eq!(scene.why(), None);
+    for failure in [Some(Failure::Busy), None] {
+        scene.engine.speaker_fails(failure.clone());
+        scene.turns.settle();
+        assert_eq!(scene.local.own().speaker_problem, failure);
+        assert_eq!(scene.local.own().microphone, Held::Off);
+    }
+    scene.local.stop();
+    scene.engine.speaker_fails(Some(Failure::Missing));
+    scene.turns.settle();
+    assert_eq!(scene.local.own().speaker_problem, None);
+}
+
+#[test]
 fn what_the_rules_forbid_is_not_even_opened() {
     let first = scene(Phase::Live, &ALL[..1]);
     first
