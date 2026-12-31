@@ -115,16 +115,17 @@ jobs:
             throw new Error(`GitHub API returned HTTP ${ffiRes.status} for univer-exchange-import@${ffiTag}`);
           } else {
             const ffiRelease = await ffiRes.json();
-            if (ffiRelease?.draft) {
-              missing.push(`dream-num/univer-exchange-import@${ffiTag} (draft)`);
+            const hasChecksums = Array.isArray(ffiRelease?.assets) && ffiRelease.assets.some((a) => a?.name === "SHA256SUMS");
+            if (ffiRelease?.draft || !hasChecksums) {
+              missing.push(`dream-num/univer-exchange-import@${ffiTag} (${ffiRelease?.draft ? "draft" : "assets incomplete"})`);
             }
           }
 
           const outputPath = process.env.GITHUB_OUTPUT;
           if (missing.length > 0) {
-            const detail = `Public npm packages not yet all available for ${version}: ${missing.join(", ")}`;
+            const detail = `Required public release artifacts not yet all available for ${version}: ${missing.join(", ")}`;
             if (isAutomatedRoute) {
-              console.log(`${detail} — skipping automated route run until all upstream SDKs finish promoting.`);
+              console.log(`${detail} — skipping automated route run until all upstream artifacts finish promoting.`);
               if (outputPath) fs.appendFileSync(outputPath, "ready=false\n", "utf8");
               process.exit(0);
             }
@@ -132,7 +133,7 @@ jobs:
             process.exit(1);
           }
 
-          console.log(`All required public npm packages are visible for ${version}.`);
+          console.log(`All required public release artifacts are visible for ${version}.`);
           if (outputPath) fs.appendFileSync(outputPath, "ready=true\n", "utf8");
           EOF
 
