@@ -8,7 +8,7 @@ import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { TextPreview } from "@open-workspace/client-core/ui/TextPreview";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAttachment } from "./attachment";
+import { attachmentBlob, useAttachment } from "./attachment";
 import type { AttachmentTarget } from "./attachment";
 import { MessagePreview } from "./Reading";
 
@@ -27,7 +27,6 @@ function OfficeAttachment({ file, blob, kind }: { file: WorkspaceFile; blob: Blo
 function FileDialog({ target, close }: { target: AttachmentTarget; close(): void }) {
   const t = useT(),
     dialog = useRef<HTMLDialogElement>(null);
-  const { loaded, error } = useAttachment(target);
   const { file } = target;
   const info = useMemo<WorkspaceFile>(
     () => ({
@@ -43,7 +42,20 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
   );
   const viewer = viewerFor(info),
     office = isOfficePreviewable(info) ? editorsFor(info)[0] : undefined;
+  const { loaded, source, error } = useAttachment(target, !office && (viewer === "text" || viewer === "markdown"));
+  const [downloading, setDownloading] = useState(false);
   const [failed, setFailed] = useState(false);
+  async function save() {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      download(loaded?.blob ?? (await attachmentBlob(target)), file.name);
+    } catch {
+      setFailed(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
   useEffect(() => {
     const modal = dialog.current;
     modal?.showModal();
@@ -65,8 +77,8 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
           <strong>{file.name}</strong>
           <button
             className="ml-round"
-            disabled={!loaded}
-            onClick={() => loaded && download(loaded.blob, file.name)}
+            disabled={downloading || (!loaded && !source)}
+            onClick={() => void save()}
             aria-label={t("mail.web.download", { name: file.name })}
             title={t("mail.web.download", { name: file.name })}
           >
@@ -79,6 +91,8 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
         <div className="ml-file-stage">
           {error || failed ? (
             <p role="alert">{error || t("mail.files.noPreview")}</p>
+          ) : source ? (
+            <TextPreview className="ml-file-text" source={source} markdown={viewer === "markdown"} />
           ) : !loaded ? (
             <LoadingBar placement="overlay" label={t("mail.web.loading")} />
           ) : office ? (
@@ -88,8 +102,6 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
             viewer === "audio" ||
             (viewer === "pdf" && loaded.type.toLowerCase().split(";")[0] === "application/pdf") ? (
             <PreviewMedia kind={viewer} src={loaded.url} name={file.name} onError={() => setFailed(true)} />
-          ) : viewer === "markdown" || viewer === "text" ? (
-            <TextPreview className="ml-file-text" source={loaded.blob} markdown={viewer === "markdown"} />
           ) : (
             <p role="alert">{t("mail.files.noPreview")}</p>
           )}

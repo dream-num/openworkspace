@@ -24,6 +24,7 @@ import {
   visit,
 } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
+import { longAttachment, watchAttachment } from "./support/attachment-ranges";
 import { signaturePage } from "./support/signature-page";
 import { trackPosition } from "./support/track-position";
 import { vacationPage } from "./support/vacation-page";
@@ -2015,6 +2016,8 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     const subject = "April receipts and forecast";
     const text = "Please find the April receipts attached. ".repeat(12) + PAGE + "/#/file/" + sheet;
     const note = "Procurement approved the April total.";
+    const plain = longAttachment(note);
+    const markdown = longAttachment("# Totals\n\n| Month | Total |\n| --- | --- |\n| April | 400 |");
     await call(sender, "mail.message.send", {
       mailbox: BOB,
       to: [ALICE],
@@ -2025,12 +2028,12 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
         {
           name: "Approval-for-the-quarter-ending-April.txt",
           type: "text/plain",
-          content: Buffer.from(note).toString("base64"),
+          content: plain.toString("base64"),
         },
         {
           name: "Totals.md",
           type: "text/markdown",
-          content: Buffer.from("# Totals\n\n| Month | Total |\n| --- | --- |\n| April | 400 |").toString("base64"),
+          content: markdown.toString("base64"),
         },
         { name: "Invalid.pdf", type: "application/pdf", content: Buffer.from("Not a PDF").toString("base64") },
       ],
@@ -2132,6 +2135,7 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
       },
       { times: 1 },
     );
+    const readPlain = watchAttachment(owner, "mail.attachment.get");
     const dialog = owner.getByRole("dialog", { name: /Approval-for-the-quarter/ });
     const loading = dialog.getByRole("progressbar");
     try {
@@ -2146,13 +2150,23 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     }
     await expect(dialog).toContainText(note);
     await expect(loading).toHaveCount(0);
+    await readPlain(dialog, plain);
+    const saved = owner.waitForEvent("download");
+    await dialog.getByRole("button", { name: /Download Approval-for-the-quarter/ }).click();
+    const file = await saved;
+    const stream = await file.createReadStream();
+    const contents: Buffer[] = [];
+    for await (const chunk of stream) contents.push(chunk);
+    expect(Buffer.concat(contents).equals(plain)).toBe(true);
     await owner.keyboard.press("Escape");
     await expect(notes).toBeFocused();
     await expect(row).toHaveClass(/unread/);
     await more.click();
+    const readMarkdown = watchAttachment(owner, "mail.attachment.get");
     await row.getByRole("button", { name: "Totals.md" }).click();
     const totals = owner.getByRole("dialog", { name: "Totals.md" });
     await expect(totals.getByRole("cell", { name: "400" })).toBeVisible();
+    await readMarkdown(totals, markdown);
     await owner.keyboard.press("Escape");
     const invalid = row.getByRole("button", { name: "Invalid.pdf" });
     await invalid.press("Enter");

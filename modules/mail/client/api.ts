@@ -183,6 +183,25 @@ export const mailApi = {
     callCapability("mail.message.star", { mailbox, message, starred }),
   mark: (mailbox: string, messages: string[], seen: boolean) =>
     callCapability("mail.message.mark", { mailbox, messages, seen }),
+  attachmentPart: (
+    mailbox: string,
+    message: string,
+    attachment: string,
+    offset: number,
+    length: number,
+    signal: AbortSignal,
+  ) =>
+    callCapability<MailAttachment & { offset: number; content: string }>(
+      "mail.attachment.get",
+      {
+        mailbox,
+        message,
+        attachment,
+        offset,
+        length,
+      },
+      { signal },
+    ),
   attachment: (mailbox: string, message: string, attachment: MailAttachment) =>
     callCapability<MailAttachment & { content: string }>("mail.attachment.get", {
       mailbox,

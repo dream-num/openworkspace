@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { knowledgePdf } from "../../apps/api/src/knowledge-pdf.testing";
 import { documentRoute, withReturn } from "../../platform/core/src/navigation";
 import { instant } from "../../platform/intl/src/time";
+import { longAttachment, watchAttachment } from "../support/attachment-ranges";
 import { expectReadableHover } from "../support/contrast";
 import { clickOnceWhilePending } from "../support/pending-action";
 import { chooseLayout } from "../support/project-work";
@@ -307,6 +308,56 @@ test("Slides keeps Projects in the header actions without moving the canvas", as
     for (const project of [first, second]) await tool(request, "projects_project_archive", { projectId: project.id });
   }
 });
+
+for (const suffix of ["md", "txt"]) {
+  test("an archived project streams a retained " + suffix + " after the file changes", async ({ page, request }) => {
+    const project = await tool(request, "projects_project_create", { title: "Report archive" });
+    const data = longAttachment("# Reviewed version");
+    const file = await request.post("/workspace-api/files", {
+      data: {
+        kind: "upload",
+        name: "Review." + suffix,
+        mediaType: "application/octet-stream",
+        parentId: null,
+        size: data.length,
+      },
+    });
+    const { id } = await file.json();
+    const save = async (bytes: Buffer) => {
+      const response = await request.put(`/workspace-api/files/${id}/bytes`, {
+        headers: { "content-type": "application/octet-stream" },
+        data: bytes,
+      });
+      expect(response.ok()).toBe(true);
+      return response.json();
+    };
+    const { savedAt } = await save(data);
+    await tool(request, "projects_project_bind", {
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "drive.file", id },
+      bindingRole: "supporting",
+      pinnedRevision: String(savedAt),
+    });
+    await save(Buffer.from("Unreviewed revision"));
+    await tool(request, "projects_project_archive", { projectId: project.id });
+    const { bindings } = await tool(request, "projects_project_get", { projectId: project.id });
+    const bindingId = bindings.find((entry: { resource: { id: string } }) => entry.resource.id === id).id;
+    const part = await tool(request, "projects_material_read", {
+      projectId: project.id,
+      bindingId,
+      offset: 131070,
+      length: 9,
+    });
+    expect(part.dataBase64).toBe(data.subarray(131070, 131079).toString("base64"));
+    await page.goto("/#/projects/p/" + project.id);
+    const read = watchAttachment(page, "projects.material.read");
+    await page.getByRole("button", { name: "View linked version", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "View linked version" });
+    await expect(dialog).toContainText("Reviewed version");
+    if (suffix === "md") await expect(dialog.locator("h1")).toHaveText("Reviewed version");
+    await read(dialog, data);
+  });
+}
 
 test("Slides can pin separate project revisions and lock the file against further edits", async ({ page, request }) => {
   test.setTimeout(90_000);
