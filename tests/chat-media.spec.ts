@@ -785,6 +785,83 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
+  test("CHAT-AT-152: page through pictures in a draft and across messages, then copy the current full image", async () => {
+    test.setTimeout(120_000);
+    const [, ada, grace] = accounts;
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Gallery ${Date.now()}`,
+      people: [ids.grace],
+    });
+    try {
+      await openConversation(ada, room.id);
+      const one = { name: "first.png", type: "image/png", bytes: await createPngBytes(ada, 640, 420) };
+      const two = { name: "second.png", type: "image/png", bytes: await createPngBytes(ada, 820, 560, "#137333") };
+      const notes = { name: "notes.txt", type: "text/plain", bytes: [...Buffer.from("Notes")] };
+      const queue = ada.getByRole("list", { name: "Queued attachments" });
+      await dispatchComposerDrag(ada, [one, notes, two], "drop");
+      await expect(queue.locator(".ch-queue-item.ready")).toHaveCount(3, { timeout: 15_000 });
+      await queue.getByRole("button", { name: "View image first.png" }).click();
+      await ada.getByRole("button", { name: "Next image" }).click();
+      await expect(ada.getByRole("dialog", { name: "Image viewer: second.png" })).toBeVisible();
+      await ada.keyboard.press("Escape");
+      await ada.getByRole("textbox", { name: "Message", exact: true }).fill("Two pictures");
+      await ada.getByRole("button", { name: "Send message", exact: true }).click();
+      const share = ada.getByRole("dialog", { name: "Some people can't open these files" });
+      await share.getByRole("radio", { name: /Share with this conversation/ }).check();
+      await share.getByRole("button", { name: "Share and send" }).click();
+      await expect(message(timeline(ada), "Two pictures")).toBeVisible();
+      const { messages } = await call<{ messages: ChatMessage[] }>(ada, "chat.message.list", { conversation: room.id });
+      const first = messages
+        .find((entry) => entry.text === "Two pictures")!
+        .files.find((file) => file.name === one.name)!;
+      await call(ada, "chat.message.send", { conversation: room.id, text: "Again", files: [first.id] });
+
+      await openConversation(grace, room.id);
+      // Keep writes in this test page. Inspect the PNG a browser would put on the clipboard.
+      await grace.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            async write([item]: ClipboardItem[]) {
+              const image = await createImageBitmap(await item.getType("image/png"));
+              document.body.dataset.copiedImage = `${image.width}x${image.height}`;
+              image.close();
+            },
+          },
+        });
+      });
+      const opener = message(timeline(grace), "Two pictures").getByRole("button", { name: "View image first.png" });
+      await opener.click();
+      const viewer = grace.getByRole("dialog", { name: /^Image viewer:/ });
+      const previous = viewer.getByRole("button", { name: "Previous image" });
+      const next = viewer.getByRole("button", { name: "Next image" });
+      await expect(previous).toBeDisabled();
+      await expect(viewer).toContainText("1 / 3");
+      await viewer.getByRole("button", { name: "Zoom in" }).click();
+      await grace.keyboard.press("ArrowRight");
+      await expect(viewer).toHaveAccessibleName("Image viewer: first.png");
+      await next.click();
+      await expect(viewer).toHaveAccessibleName("Image viewer: second.png");
+      await expect(viewer.getByTestId("lightbox-zoom-level")).toHaveText("100%");
+      await viewer.getByRole("button", { name: "Copy image" }).click();
+      await expect(viewer.getByText("Image copied")).toBeVisible();
+      await expect(grace.locator("body")).toHaveAttribute("data-copied-image", "820x560");
+      await grace.keyboard.press("ArrowRight");
+      await expect(viewer).toContainText("3 / 3");
+      await expect(next).toBeDisabled();
+      await grace.keyboard.press("ArrowLeft");
+      await expect(viewer).toHaveAccessibleName("Image viewer: second.png");
+      await previous.click();
+      await expect(previous).toBeDisabled();
+      await grace.keyboard.press("Escape");
+      await expect(opener).toBeFocused();
+    } finally {
+      await grace.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+      await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
+    }
+  });
+
   test("CHAT-AT-152 (image & non-media): in-chat zoom/pan lightbox preserves route, focus & scroll; non-media opens in a new tab with a return link", async () => {
     test.setTimeout(180_000);
     const [, ada, grace] = accounts;
@@ -871,6 +948,8 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       const lightbox = grace.getByRole("dialog", { name: `Image viewer: ${imageName}` });
       await expect(lightbox).toBeVisible();
       await expect(lightbox).toHaveAttribute("aria-modal", "true");
+      await expect(lightbox.getByRole("button", { name: "Next image" })).toHaveCount(0);
+      await expect(lightbox.getByRole("button", { name: "Previous image" })).toHaveCount(0);
       expect(await grace.evaluate(() => location.hash)).toBe(hashBefore);
 
       const fullImg = lightbox.locator(".ch-lightbox-image");

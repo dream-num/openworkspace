@@ -109,6 +109,14 @@ impl New {
     }
 }
 impl Attached {
+    fn source(&self) -> Option<From> {
+        match (&self.path, &self.step) {
+            (_, Step::There(id)) => Some(From::Workspace(id.clone())),
+            (Some(path), _) => Some(From::Computer(path.clone())),
+            (None, _) => None,
+        }
+    }
+
     /// One that was taken from Drive, or that a draft brings back. `now` is the time, in milliseconds since 1970.
     pub fn there(file: File, now: i64) -> Self {
         Self {
@@ -646,12 +654,7 @@ impl Composer {
                     }))
                     .named(format!("to-drive {name}"))
             });
-            let from = match (&file.path, &file.step) {
-                (_, Step::There(id)) => Some(From::Workspace(id.clone())),
-                (Some(path), _) => Some(From::Computer(path.clone())),
-                (None, _) => None,
-            };
-            let shown = from.filter(|_| viewer::shows(&name, None));
+            let shown = file.source().filter(|_| viewer::shows(&name, None));
             let title = gpui::SharedString::from(name.clone());
             let words = column()
                 .id(("look", key))
@@ -659,9 +662,28 @@ impl Composer {
                 .flex_1()
                 .min_w_0()
                 .when_some(shown, |words, from| {
-                    words.cursor_pointer().on_click(move |_, window, cx| {
-                        viewer::show(from.clone(), title.clone(), None, window, cx);
-                    })
+                    words
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            let image = |name: &str| {
+                                media_type(name).is_some_and(|kind| kind.starts_with("image/"))
+                            };
+                            if !image(&title) {
+                                return viewer::show(from.clone(), title.clone(), None, window, cx);
+                            }
+                            let pictures = this
+                                .files
+                                .iter()
+                                .filter(|file| image(&file.name))
+                                .filter_map(|file| {
+                                    Some((
+                                        file.key == key,
+                                        file.source()?,
+                                        file.name.clone().into(),
+                                    ))
+                                });
+                            viewer::pictures(pictures, window, cx);
+                        }))
                 })
                 .child(div().truncate().child(ows_ui::cut::cut(name.clone())))
                 .child(

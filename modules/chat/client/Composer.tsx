@@ -1848,11 +1848,7 @@ export function Composer({
                   data-upload-state={entry.state}
                   data-file-name={entry.name}
                 >
-                  <AttachmentButton
-                    entry={entry}
-                    viewers={pictureViewers}
-                    onEdit={(picture) => void editPicture(entry, picture)}
-                  />
+                  <AttachmentButton entry={entry} entries={attached} viewers={pictureViewers} onEdit={editPicture} />
                   {entry.state === "failed" && (entry.file || entry.staged) && (
                     <button
                       type="button"

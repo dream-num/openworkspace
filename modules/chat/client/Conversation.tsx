@@ -1580,8 +1580,10 @@ export function Conversation({
   );
   const threadLink = (root: ChatMessage) => conversationHref({ conversation: id, thread: root.id }, inHome);
   const actions = (inThread: boolean): MessageActions => {
+    const imageMessages = () => (inThread ? (root ? [root, ...replies] : replies) : messages);
     if (view?.kind === "ephemeral") {
       return {
+        imageMessages,
         react: (entry, emoji, on) =>
           void chatApi.react(id, entry.id, emoji, on).then(
             (fresh) => {
@@ -1600,6 +1602,7 @@ export function Conversation({
       };
     }
     return {
+      imageMessages,
       openCall,
       // An end-to-end encrypted conversation is never sent to a translator.
       ...(translation && !view?.encrypted

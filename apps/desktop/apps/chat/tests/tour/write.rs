@@ -6,6 +6,65 @@ use serde_json::json;
 
 tours!(write);
 
+mod gallery {
+    use super::*;
+
+    tours!(gallery);
+
+    fn gallery(look: &str, language: Language, mark: &str) {
+        let Some(sample) = Sample::new(mark) else {
+            return;
+        };
+        let mut tour = open("chat-gallery", look, language).unwrap();
+        let room = ows_ui::Route::of(["chat", "c", &sample.room]);
+        tour.update(|window, cx| ows_ui::open(room, window, cx));
+        tour.wait("field");
+        let files = files(mark);
+        tour.drop_files(files.clone(), "composer", |_| {});
+        tour.wait("to-drive van.png");
+        tour.wait("to-drive notes.txt");
+        tour.wait("to-drive plan.svg");
+        tour.click("look plan.svg");
+        tour.wait("picture 1 / 2");
+        tour.click("next-picture");
+        tour.wait("picture 2 / 2");
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
+        tour.click("field");
+        tour.write("Pictures");
+        tour.keys("enter");
+        tour.wait("access");
+        tour.click("confirm");
+        tour.wait("picture plan.svg");
+        tour.wait("picture van.png");
+        tour.click("picture plan.svg");
+        tour.wait("picture 1 / 2");
+        tour.click("zoom-in");
+        tour.wait("zoom 150%");
+        tour.keys("right");
+        assert!(tour.sees("picture 1 / 2"));
+        tour.click("next-picture");
+        tour.wait("picture 2 / 2");
+        tour.wait("zoom 100%");
+        tour.keys("left");
+        tour.wait("picture 1 / 2");
+        tour.keys("right");
+        tour.wait("picture 2 / 2");
+        tour.wait("copy-picture");
+        tour.shot("current");
+        tour.click("copy-picture");
+        tour.until("the current picture on the clipboard", |cx| {
+            let item = cx.read_from_clipboard()?;
+            let images = ows_ui::picture::pasted(&item);
+            (images.first()?.bytes() == include_bytes!("van.png")).then_some(())
+        });
+        tour.click("previous-picture");
+        tour.wait("picture 1 / 2");
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
+    }
+}
+
 /// Writes messages in every way the field offers.
 fn write(look: &str, language: Language, mark: &str) {
     let Some(sample) = Sample::new(mark) else {

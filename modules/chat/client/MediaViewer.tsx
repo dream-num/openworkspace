@@ -1,7 +1,20 @@
 import type { FileCard } from "@open-workspace/chat-contracts";
+import { workspaceClipboard } from "@open-workspace/client-core/clipboard";
 import { useT } from "@open-workspace/client-core/i18n";
 import { formatBytes } from "@open-workspace/client-core/model";
-import { Crop, ExternalLink, Fit, Play, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Crop,
+  ExternalLink,
+  Fit,
+  Play,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { routes } from "@open-workspace/core/api";
 import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
@@ -36,10 +49,69 @@ export function releaseMediaElement(media: HTMLMediaElement | null) {
   }
 }
 
+/** Copy the full picture already loaded by the viewer, independent of zoom and pan. */
+async function asPng(image: HTMLImageElement) {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas unavailable.");
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not encode image."))), "image/png");
+  });
+}
+
+function CopyImage({ image }: { image?: HTMLImageElement }) {
+  const t = useT();
+  const [result, setResult] = useState<boolean>();
+  useEffect(() => {
+    if (result === undefined) return;
+    const timer = window.setTimeout(() => setResult(undefined), 2500);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  async function copy() {
+    if (!image) return;
+    const clipboard = workspaceClipboard();
+    if (!clipboard.capabilities().image) return setResult(false);
+    const png = asPng(image);
+    // Hand over the promise during the click, while the browser permits a clipboard write.
+    const copied = await Promise.all([clipboard.copyImage(png), png]).then(
+      ([ok]) => ok,
+      () => false,
+    );
+    setResult(copied);
+  }
+
+  const label = t("chat.media.copyImage");
+  return (
+    <>
+      <button
+        type="button"
+        className="ch-lightbox-btn ch-lightbox-copy"
+        aria-label={label}
+        title={label}
+        disabled={!image}
+        onClick={() => void copy()}
+      >
+        {result ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        <span>{label}</span>
+      </button>
+      {result !== undefined && (
+        <output className="ch-lightbox-feedback">
+          {t(result ? "chat.media.imageCopied" : "chat.media.imageCopyFailed")}
+        </output>
+      )}
+    </>
+  );
+}
+
 export function ImageLightbox({
   name,
   src,
   driveHref,
+  navigation,
   triggerRef,
   onClose,
   onEdit,
@@ -47,6 +119,7 @@ export function ImageLightbox({
   name: string;
   src: string;
   driveHref?: string;
+  navigation?: { index: number; count: number; go(index: number): void };
   triggerRef: RefObject<HTMLButtonElement | null>;
   onClose(): void;
   onEdit?(image: HTMLImageElement): void;
@@ -81,6 +154,23 @@ export function ImageLightbox({
     onBackdrop: boolean;
   } | null>(null);
   const pinchState = useRef<{ startDistance: number; startScale: number } | null>(null);
+
+  const [previousSrc, setPreviousSrc] = useState(src);
+  if (previousSrc !== src) {
+    setPreviousSrc(src);
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+    setDragging(false);
+    setLoaded(undefined);
+    setFailed(false);
+  }
+  useLayoutEffect(() => {
+    pointers.current.clear();
+    dragState.current = null;
+    pinchState.current = null;
+  }, [src]);
+
+  const gallery = navigation && navigation.count > 1 ? navigation : undefined;
 
   const zoomIn = useCallback((step = ZOOM_STEP) => {
     setScale((current) => clampZoom(current + step));
@@ -148,6 +238,19 @@ export function ImageLightbox({
         }));
         return;
       }
+      if (
+        gallery &&
+        (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+        !event.altKey &&
+        !event.metaKey &&
+        !event.ctrlKey
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        const next = gallery.index + (event.key === "ArrowLeft" ? -1 : 1);
+        if (next >= 0 && next < gallery.count) gallery.go(next);
+        return;
+      }
       if (event.key === "Tab" && dialogRef.current) {
         const focusables = [
           ...dialogRef.current.querySelectorAll<HTMLElement>(
@@ -168,7 +271,7 @@ export function ImageLightbox({
     }
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose, zoomIn, zoomOut, resetView]);
+  }, [onClose, zoomIn, zoomOut, resetView, gallery]);
 
   // Non-passive wheel zoom so page/timeline scrolling behind the dialog never moves.
   useEffect(() => {
@@ -257,55 +360,63 @@ export function ImageLightbox({
       aria-modal="true"
       aria-label={t("chat.media.imageViewer", { name })}
       data-zoom={percent}
+      data-gallery={gallery ? "" : undefined}
     >
       <header className="ch-lightbox-bar">
         <span className="ch-lightbox-title" title={name}>
           {name}
         </span>
-        <div className="ch-lightbox-controls">
-          <button
-            type="button"
-            className="ch-lightbox-btn"
-            aria-label={t("chat.media.zoomOut")}
-            title={t("chat.media.zoomOut")}
-            disabled={scale <= ZOOM_MIN}
-            onClick={() => zoomOut()}
-          >
-            <ZoomOut size={20} aria-hidden="true" />
-          </button>
-          <span className="ch-lightbox-zoom" aria-live="polite" data-testid="lightbox-zoom-level">
-            {percent}%
+        {gallery && (
+          <span className="ch-lightbox-position" aria-live="polite">
+            {gallery.index + 1} / {gallery.count}
           </span>
-          <button
-            type="button"
-            className="ch-lightbox-btn"
-            aria-label={t("chat.media.zoomIn")}
-            title={t("chat.media.zoomIn")}
-            disabled={scale >= ZOOM_MAX}
-            onClick={() => zoomIn()}
-          >
-            <ZoomIn size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="ch-lightbox-btn ch-lightbox-reset"
-            aria-label={t("chat.media.reset")}
-            title={t("chat.media.reset")}
-            onClick={resetView}
-          >
-            <Fit size={18} aria-hidden="true" />
-            <span>{t("chat.media.reset")}</span>
-          </button>
+        )}
+        <div className="ch-lightbox-controls">
+          <div className="ch-lightbox-scale">
+            <button
+              type="button"
+              className="ch-lightbox-btn"
+              aria-label={t("chat.media.zoomOut")}
+              title={t("chat.media.zoomOut")}
+              disabled={scale <= ZOOM_MIN}
+              onClick={() => zoomOut()}
+            >
+              <ZoomOut size={20} aria-hidden="true" />
+            </button>
+            <span className="ch-lightbox-zoom" aria-live="polite" data-testid="lightbox-zoom-level">
+              {percent}%
+            </span>
+            <button
+              type="button"
+              className="ch-lightbox-btn"
+              aria-label={t("chat.media.zoomIn")}
+              title={t("chat.media.zoomIn")}
+              disabled={scale >= ZOOM_MAX}
+              onClick={() => zoomIn()}
+            >
+              <ZoomIn size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ch-lightbox-btn ch-lightbox-reset"
+              aria-label={t("chat.media.reset")}
+              title={t("chat.media.reset")}
+              onClick={resetView}
+            >
+              <Fit size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <CopyImage key={src} image={failed ? undefined : loaded} />
           {onEdit && (
             <button
               type="button"
               className="ch-lightbox-btn"
+              aria-label={t("chat.media.edit")}
               title={t("chat.capture.editPicture", { name })}
               disabled={!loaded || failed}
               onClick={() => loaded && onEdit(loaded)}
             >
               <Crop size={18} aria-hidden="true" />
-              <span>{t("chat.media.edit")}</span>
             </button>
           )}
           {driveHref && (
@@ -314,11 +425,11 @@ export function ImageLightbox({
               href={driveHref}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={t("chat.media.openInDrive")}
               title={t("chat.media.openInDrive")}
               onClick={onClose}
             >
               <ExternalLink size={18} aria-hidden="true" />
-              <span>{t("chat.media.openInDrive")}</span>
             </a>
           )}
           <button
@@ -361,6 +472,7 @@ export function ImageLightbox({
         ) : (
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Double-click is a pointer shortcut for the separate keyboard-accessible zoom controls.
           <img
+            key={src}
             className="ch-lightbox-image"
             src={src}
             onLoad={(event) => setLoaded(event.currentTarget)}
@@ -378,6 +490,30 @@ export function ImageLightbox({
           />
         )}
       </div>
+      {gallery && (
+        <>
+          <button
+            type="button"
+            className="ch-lightbox-btn ch-lightbox-prev"
+            aria-label={t("chat.media.previousImage")}
+            title={t("chat.media.previousImage")}
+            disabled={gallery.index === 0}
+            onClick={() => gallery.go(gallery.index - 1)}
+          >
+            <ChevronLeft size={24} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="ch-lightbox-btn ch-lightbox-next"
+            aria-label={t("chat.media.nextImage")}
+            title={t("chat.media.nextImage")}
+            disabled={gallery.index === gallery.count - 1}
+            onClick={() => gallery.go(gallery.index + 1)}
+          >
+            <ChevronRight size={24} aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>,
     document.body,
   );
