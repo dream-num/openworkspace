@@ -338,7 +338,11 @@ impl Render for Data {
         let head = heading(front_icon("link", cx), title)
             .child(lead)
             .children(rule.map(|rule| quiet(rule, cx)));
-        framed(cx).child(head).child(list).children(more)
+        framed(cx)
+            .child(head)
+            .child(list)
+            .children(more)
+            .named("personal-data")
     }
 }
 

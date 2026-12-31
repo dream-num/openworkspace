@@ -143,7 +143,7 @@ const CONNECTIONS: &[Place] = &[
         "connections",
         "link",
         "shell.settings.connections",
-        To::App("flows", "connections"),
+        To::Added("connections"),
     ),
     place(
         "agent-apps",
@@ -190,7 +190,7 @@ pub fn named(id: &str) -> &str {
 /// Whether an app is nothing but settings, as the page has it: its places stand beside this list, and it is no app of its
 /// own on the rail or among all of them.
 pub fn among(app: &str) -> bool {
-    app != "flows" && every().any(|place| matches!(place.to, To::App(of, _) if of == app))
+    every().any(|place| matches!(place.to, To::App(of, _) if of == app))
 }
 /// Which of these an address is, and else the one that the rest of its app belongs to.
 pub fn at(route: &Route) -> Option<Place> {
@@ -262,7 +262,7 @@ pub fn groups(
     let of = |places: &'static [Place]| places.iter().filter(|place| offered(place)).copied();
     // What an app adds and the page has no place for is about this computer, as the folder is.
     let known =
-        |id: &'static str| id == ATTENTION || ACCOUNT.iter().any(|place| place.to == To::Added(id));
+        |id: &'static str| id == ATTENTION || every().any(|place| place.to == To::Added(id));
     let others = added.iter().filter(|part| !known(part.id));
     let others = others.map(|part| place(part.id, part.icon, part.name, To::Added(part.id)));
     let groups: [(_, Vec<_>); 5] = [
@@ -318,7 +318,12 @@ mod tests {
             entry("agents", &["agents"]),
             entry("security", &["security"]),
         ];
-        let added = [part("sync"), part(ATTENTION), part("message-style")];
+        let added = [
+            part("sync"),
+            part(ATTENTION),
+            part("message-style"),
+            part("connections"),
+        ];
         let person = Whom {
             guest: false,
             models: Models {
@@ -347,7 +352,7 @@ mod tests {
                     "agent-voice",
                     "agent-skills",
                 ],
-                vec!["agents-shared", "agent-apps", "agent-models"],
+                vec!["agents-shared", "connections", "agent-apps", "agent-models"],
                 vec!["computer", "sync"],
             ]
         );

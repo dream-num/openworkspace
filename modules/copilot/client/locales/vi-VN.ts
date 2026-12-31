@@ -2154,7 +2154,18 @@ export default {
   "copilot.work.failures": "Cần bạn chú ý",
   "copilot.work.flowSuggestion": "Đề xuất của Studio",
   "copilot.work.hoursCalendar": "Giờ làm việc theo lịch của bạn: {hours} ({zone})",
-  "copilot.work.hoursDefault": "Giờ làm việc: {hours}, từ thứ Hai đến thứ Sáu ({zone}). Đặt giờ riêng trong Lịch.",
+  "copilot.work.hoursDefault": "Từ thứ Hai đến thứ Sáu, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Chỉnh sửa giờ làm việc",
+  "copilot.work.hoursHelp":
+    "Giờ làm việc này cũng áp dụng cho thời gian bạn có thể tham gia cuộc hẹn trong Lịch ({zone}).",
+  "copilot.work.hoursDays": "Ngày làm việc",
+  "copilot.work.hoursStart": "Giờ bắt đầu",
+  "copilot.work.hoursEnd": "Giờ kết thúc",
+  "copilot.work.hoursAdd": "Thêm khung giờ",
+  "copilot.work.hoursRemove": "Xóa khung giờ",
+  "copilot.work.hoursInvalid":
+    "Chọn ít nhất một ngày làm việc. Giờ kết thúc phải sau giờ bắt đầu và các khung giờ không được trùng nhau.",
+  "copilot.work.hoursEmpty": "Chưa đặt giờ làm việc cố định",
   "copilot.work.lightPreparation":
     "Hiển thị tối đa ba ý trong cuộc trò chuyện riêng và để tôi chọn có tạo tài liệu hay không",
   "copilot.work.meetingTitle": "Chuẩn bị cuộc họp",

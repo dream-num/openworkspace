@@ -4,13 +4,11 @@ import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { ChevronRight, Keyboard, Mic, ShieldCheck, Volume2 } from "@open-workspace/client-core/ui/icons";
+import { Keyboard, Mic, Volume2 } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
-import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
-import type { AdminMeResult } from "@open-workspace/core/admin-roles";
 import { DEFAULT_VOICE_SHORTCUT, VOICE_SHORTCUT_OFF } from "@open-workspace/core/voice";
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { useId, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -357,53 +355,6 @@ function VoiceSpeechSettings() {
   );
 }
 
-function ConnectedAccessSettings() {
-  const t = useT();
-  const session = useSession();
-  const connections = appById("connections");
-  const available = Boolean(connections && !turnedOff(connections, session?.servicesOff));
-  const [access, setAccess] = useState<AdminMeResult>();
-  const principal = session?.principal;
-  useEffect(() => {
-    if (!available || !principal?.workspace || !appById("admin")) return;
-    let live = true;
-    void callCapability<AdminMeResult>("admin.me").then(
-      (me) => {
-        if (live) setAccess(me);
-      },
-      () => {
-        if (live) setAccess(undefined);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [available, principal?.workspace?.id, principal?.user.id]);
-  const manageOrganization =
-    available &&
-    access &&
-    access.workspace === principal?.workspace?.id &&
-    access.userId === principal.user.id &&
-    (access.isUnrestrictedAdmin || access.orgWidePrivileges.includes(adminPrivilegeIds.automationConnectionsManage));
-  return (
-    <div className="cp-settings-pane">
-      <WorkspaceAppsCard />
-      {manageOrganization && (
-        <a href="#/admin/p/automation.connectors" className="cp-settings-link-card">
-          <span className="cp-settings-link-icon" aria-hidden="true">
-            <ShieldCheck size={20} />
-          </span>
-          <span className="cp-settings-link-body">
-            <strong>{t("copilot.settings.connected.organizationTitle")}</strong>
-            <span>{t("copilot.settings.connected.organizationDesc")}</span>
-          </span>
-          <ChevronRight size={18} aria-hidden className="cp-settings-link-arrow" />
-        </a>
-      )}
-    </div>
-  );
-}
-
 export default function AssistantSettings({ app, route }: AppPageProps) {
   const t = useT();
   const session = useSession();
@@ -436,7 +387,11 @@ export default function AssistantSettings({ app, route }: AppPageProps) {
         </>
       )}
       {section === "voice" && <VoiceSpeechSettings />}
-      {section === "apps" && <ConnectedAccessSettings />}
+      {section === "apps" && (
+        <div className="cp-settings-pane">
+          <WorkspaceAppsCard />
+        </div>
+      )}
     </main>
   );
 }

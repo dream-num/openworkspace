@@ -33,6 +33,10 @@ fn is_member(cx: &gpui::App) -> bool {
     workspace.is_some_and(|workspace| workspace.role != "guest")
 }
 
+pub(crate) fn reviews_in_assistant(cx: &gpui::App) -> bool {
+    is_member(cx) && Workspace::of(cx).has("copilot")
+}
+
 impl Agents {
     pub fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
         Self {
@@ -91,10 +95,11 @@ impl Page for Agents {
                     board.update(cx, |board, cx| Shared::show(board, id, window, cx));
                 }
             }
-            // The page lists what waits for a decision here where there is no assistant. The client has one place.
-            Some("pending") => {
+            // Keep old links usable for people who have no assistant.
+            Some("pending") if reviews_in_assistant(cx) => {
                 open(Route::of(["copilot", "approvals"]), window, cx);
             }
+            Some("pending") => ows_ui::workspace::open_in_browser(route, cx),
             _ => {
                 self.open = Open::Access;
                 self.access
@@ -131,14 +136,6 @@ impl Render for Agents {
                 cx.text("agents.tab.activity"),
                 Route::of(["agents", "activity"]),
                 self.open == Open::Activity,
-                cx,
-            ),
-            self.row(
-                "pending",
-                "fact_check",
-                cx.text("agents.tab.pending"),
-                Route::of(["copilot", "approvals"]),
-                false,
                 cx,
             ),
         ];

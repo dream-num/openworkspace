@@ -989,13 +989,15 @@ export default function AgentsPage({ app, route }: AppPageProps) {
         </h1>
         {tab === "permissions" && (
           <p className="ac-lead">
-            {t("identity.agents.lead")}{" "}
-            <a
-              className="ma-link"
-              href={assistantAvailable && current?.role !== "guest" ? "#/copilot/approvals" : "#/agents/pending"}
-            >
-              {t("identity.agents.tab.pending")}
-            </a>
+            {t("identity.agents.lead")}
+            {(!assistantAvailable || current?.role === "guest") && (
+              <>
+                {" "}
+                <a className="ma-link" href="#/agents/pending">
+                  {t("identity.agents.tab.pending")}
+                </a>
+              </>
+            )}
           </p>
         )}
         {tab === "permissions" && !withAccounts && (

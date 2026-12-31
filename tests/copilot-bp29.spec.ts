@@ -175,7 +175,8 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     // A previously bookmarked overview now opens the same settings pane.
     await page.goto(site.origin + "/#/copilot/connectors");
     await expect(settings.getByRole("link", { name: "Workspace apps" })).toHaveAttribute("aria-current", "page");
-    await settings.getByRole("link", { name: /Organization connectors/ }).click();
+    await expect(settings.getByRole("link", { name: /Organization connectors/ })).toHaveCount(0);
+    await page.goto(site.origin + "/#/admin/p/automation.connectors");
     await expect(page.getByRole("heading", { name: "Outside services and agents", level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Acme CRM");
     await expect(page.getByRole("main")).toContainText("Platform GitHub");

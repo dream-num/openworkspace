@@ -11,6 +11,7 @@ calendar.appointment.withdraw
 calendar.booking.cancel
 calendar.booking.get
 calendar.building.list
+calendar.businesscalendar.list
 calendar.calendar.create
 calendar.calendar.delete
 calendar.calendar.discover
@@ -46,6 +47,7 @@ calendar.reminder.set
 calendar.resource.list
 calendar.scheduling.suggest
 calendar.timezone.list
+calendar.workinghours.save
 calendar.worklocation.clear
 calendar.worklocation.list
 calendar.worklocation.set

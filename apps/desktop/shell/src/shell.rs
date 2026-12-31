@@ -539,7 +539,7 @@ impl Shell {
         match (route.part(0), route.part(1)) {
             (Some("message-style"), _) => Route::of(["settings", "message-style"]),
             (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
-            (Some("connections"), _) if has("flows") => Route::of(["flows", "connections"]),
+            (Some("connections"), _) if has("flows") => Route::of(["settings", "connections"]),
             // The conversation with the person's own agent is one of Chat's.
             (Some("agent"), Some("talk")) if has("chat") => {
                 let mut route = route;

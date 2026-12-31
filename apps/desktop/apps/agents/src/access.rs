@@ -2,6 +2,7 @@
 //! do. Permissions are narrowed and taken back here, apps disconnected, and the agent paused.
 
 use crate::{
+    agents::reviews_in_assistant,
     draw::{nothing, section},
     narrow, phrase,
 };
@@ -33,6 +34,7 @@ use ows_ui::{
         small_button, symbol,
     },
     people::{Face, Owner, agent as face},
+    workspace::open_in_browser,
 };
 use serde_json::Value;
 
@@ -99,10 +101,16 @@ impl Sheet for Access {
         let connect = press("connect-one", "agents.own.connect", cx)
             .primary()
             .on_click(|_, window, cx| open(Route::of(["connect"]), window, cx));
-        // As beside the lead of the page: what waits for a decision is a place of the assistant's.
-        let pending = bare(press("pending-changes", "agents.tab.pending", cx), cx)
-            .on_click(|_, window, cx| open(Route::of(["copilot", "approvals"]), window, cx));
-        vec![pending.into_any_element(), connect.into_any_element()]
+        let mut actions = vec![];
+        if !reviews_in_assistant(cx) {
+            let pending = bare(press("pending-changes", "agents.tab.pending", cx), cx)
+                .icon(glyph("open_in_new"))
+                .tooltip(cx.text("ui.window.browser"))
+                .on_click(|_, _, cx| open_in_browser(&Route::of(["agents", "pending"]), cx));
+            actions.push(pending.into_any_element());
+        }
+        actions.push(connect.into_any_element());
+        actions
     }
 
     fn draw(
