@@ -106,8 +106,15 @@ const availability = createAvailabilityCache(async (ids) => {
 subscribeSession(availability.clear);
 
 export async function capabilityAvailability(id: string, options: { refresh?: boolean } = {}) {
-  if (!(await session())?.principal) return undefined;
-  return availability.read(id, options.refresh);
+  const checking = session();
+  const who = await checking;
+  if (!who?.principal) return undefined;
+  const answer = await availability.read(id, options.refresh);
+  if (answer) return answer;
+  // Connecting the live channel refreshes the session and discards in-flight checks. A rail
+  // mounted before that refresh must retry once, only for the same confirmed identity and policy.
+  const latest = session();
+  if (latest !== checking && (await latest) === who) return availability.read(id);
 }
 
 /** Full definitions for catalog browsing only. Use capabilityAvailability for individual controls. */

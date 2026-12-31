@@ -4,8 +4,10 @@ import { formatInputNumber, formatMoney } from "@open-workspace/intl/format";
 import type { Formatters } from "@open-workspace/intl/format";
 import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/time";
 import { useSyncExternalStore } from "react";
+import { session } from "./account";
 import { applyLoadedLocale, getLocale, locales, useLocale } from "./i18n";
 import { changeLanguage } from "./language-change";
+import { serverStatus } from "./server";
 
 export { cancelLanguageChange, changeLanguage, useLanguageChange } from "./language-change";
 export { browserFormatLocale, formatRegionChoices } from "./format-regions";
@@ -64,7 +66,11 @@ export const setSignInLocales = (choices: readonly string[]) => {
   signInLocales = choices;
 };
 const requests = () => import("./localization-requests");
-export const loadWorkspaceLocalization = () => requests().then(({ load }) => load());
+// Start the two shared reads before the browser queues the active app's lazy chunks.
+export async function loadWorkspaceLocalization() {
+  const [who, server, { load }] = await Promise.all([session(), serverStatus(), requests()]);
+  return load(who, server);
+}
 export const applyLocalization = (view: LocalizationPreferencesView) => requests().then(({ apply }) => apply(view));
 export const refreshLocalization = (options?: { languageChange?: boolean }) =>
   requests()
