@@ -321,6 +321,8 @@ fn through(effects: Option<(Effects, Arc<Open>)>, sink: Tell<Frame>) -> impl Fn(
 #[derive(Default)]
 pub struct StandIn {
     effects: Effects,
+    /// The output selected on the shared engine, including between calls.
+    pub speaker: Mutex<Option<String>>,
     /// What tells the person from their room, where a test wants it to be slow or to fail.
     pub eye: Mutex<Option<Arc<Open>>>,
     /// The ways this computer is reached by, or why none are looked for.
@@ -434,7 +436,8 @@ impl Engine for StandIn {
         };
         self.open("screen", wish.id, shared)
     }
-    fn speaker(&self, _: Option<&str>) -> Result<(), Failure> {
+    fn speaker(&self, device: Option<&str>) -> Result<(), Failure> {
+        *self.speaker.lock().unwrap() = device.map(str::to_owned);
         Ok(())
     }
     fn chime(&self, _: Option<&str>) -> Result<(), Failure> {
