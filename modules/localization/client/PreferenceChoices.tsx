@@ -1,4 +1,4 @@
-import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNames, localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { browserFormatLocale, formatRegionChoices } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -21,7 +21,7 @@ export function LanguageChooser({
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState(value);
-  const names = new Intl.DisplayNames(locale, { type: "language" });
+  const names = displayNames(locale, "language");
   const needle = query.trim().toLocaleLowerCase(locale);
   const matches = options.filter((tag) =>
     [tag, localeNames[tag], names.of(tag)].some((name) => name?.toLocaleLowerCase(locale).includes(needle)),

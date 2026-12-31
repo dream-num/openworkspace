@@ -57,6 +57,39 @@ test("every offered interface language loads its own settings, direction and acc
   expect(titles.size).toBeGreaterThanOrEqual(interfaceLanguages.length - 1);
 });
 
+test("Simplified Chinese region names keep the saved format and calling codes (GLB-004)", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  await page.goto("/#/settings");
+  const format = page.getByLabel("地区格式", { exact: true });
+  await expect(format.locator('option[value^="zh-"]')).toHaveText(["中国大陆", "香港", "澳门", "台湾"]);
+  await format.selectOption({ label: "其他国家或地区…" });
+  await expect(page.getByLabel("自定义地区格式（BCP 47）")).toBeVisible();
+  await format.selectOption({ label: "澳门" });
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect.poll(async () => (await preferences(request)).context.formatLocale).toBe("zh-MO");
+  await page.reload();
+  await expect(format).toHaveValue("zh-MO");
+  await format.selectOption({ label: "台湾" });
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(format).toHaveValue("zh-TW");
+  await expect.poll(async () => (await preferences(request)).context.formatLocale).toBe("zh-TW");
+
+  await page.goto("/#/contacts");
+  await page.getByRole("button", { name: "创建联系人", exact: true }).first().click();
+  const codes = page.getByRole("dialog").getByLabel("国际区号");
+  await expect(codes.locator('option[value=""]')).toHaveText("国家或地区");
+  await expect(codes.locator('option[value="CN"]')).toHaveText("中国大陆 (+86)");
+  await expect(codes.locator('option[value="HK"]')).toHaveText("香港 (+852)");
+  await expect(codes.locator('option[value="MO"]')).toHaveText("澳门 (+853)");
+  await expect(codes.locator('option[value="TW"]')).toHaveText("台湾 (+886)");
+
+  await setLanguage(request, "en-US");
+  await page.goto("/?languageTest=en-US#/settings");
+  const english = page.getByLabel("Format region", { exact: true });
+  await expect(english).toHaveValue("zh-TW");
+  await expect(english.locator("option:checked")).toHaveText("Taiwan");
+});
+
 test("Drive selection counts follow the saved format region in the same interface language (GAT-09)", async ({
   page,
   request,

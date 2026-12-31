@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { displayNames } from "../platform/client-core/src/i18n/display-names.ts";
 import { interfaceLanguages } from "../platform/core/src/localization.ts";
 import { nounParams } from "../platform/intl/src/messages.ts";
 
@@ -161,7 +162,7 @@ export function casesOf(text: string): [string, string][] {
 export function named(language: string, id: string): string | undefined {
   const [, kind, code] = /^(contacts\.region|shell\.regionName|chat\.language)\.([\w-]+)$/.exec(id) ?? [];
   if (!kind) return undefined;
-  const names = (type: "region" | "language") => new Intl.DisplayNames(language, { type });
+  const names = (type: "region" | "language") => displayNames(language, type);
   if (kind === "contacts.region") return names("region").of(code);
   if (kind === "chat.language") return names("language").of(code);
   // A region that several languages write another way is named by the language, as the page does.
