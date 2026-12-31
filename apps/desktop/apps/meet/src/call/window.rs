@@ -4,17 +4,17 @@
 use super::{
     CallView, Desk, Room, Stand,
     bar::{sounds, turn_sounds},
-    look::{Tone, round},
+    look::{filled, icon_of},
 };
 use gpui::{
     App, AppContext, Bounds, Context, Entity, Render, Window, WindowBounds, WindowKind,
     WindowOptions, point, prelude::*, px, size,
 };
-use gpui_component::{ActiveTheme, Root};
+use gpui_component::{ActiveTheme, Root, Sizable};
 use ows_ui::{
     Named, Words, Workspace,
     frame::{on_close, window_bar, window_options},
-    parts::column,
+    parts::{column, icon_button},
     voice::cues::Cues,
 };
 
@@ -182,11 +182,16 @@ pub fn returns(cx: &mut App) {
 
 impl Render for Apart {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let fills = self.view.read(cx).fills(window, cx);
-        let paint = super::look::dark(cx);
+        let view = self.view.read(cx);
+        let fills = view.fills(window, cx);
+        let paint = view.paint(cx);
         let title = self.room.read(cx).title(cx);
         let (id, icon, text) = sounds(cx);
-        let sounds = round(id, icon, cx.text(text), Tone::Bare, (32., 32.), cx)
+        let sounds = icon_button(id, icon, cx.text(text));
+        let sounds = filled(sounds, gpui::transparent_black(), paint.on_surface, cx)
+            .with_size(icon_of(20.))
+            .size(px(32.))
+            .rounded_full()
             .on_click(|_, _, cx| turn_sounds(cx));
         column()
             .size_full()
