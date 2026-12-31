@@ -742,6 +742,9 @@ test("Publish an approval template and route a request to a group member", async
     await expect(other.page.getByRole("link", { name })).toHaveCount(0);
     await visit(reviewer.page, "#/approvals");
     await reviewer.page.getByRole("link", { name }).click();
+    // The request's own notification can cover the decision buttons during working hours.
+    const dismiss = reviewer.page.getByTestId("attention-card").getByRole("button", { name: "Dismiss", exact: true });
+    await reviewer.page.addLocatorHandler(dismiss, () => dismiss.click());
     await reviewer.page.getByRole("main").getByRole("button", { name: "Approve", exact: true }).click();
     await reviewer.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.page.locator(".ap-pill-status-approved").first()).toBeVisible();

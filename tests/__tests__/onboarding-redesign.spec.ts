@@ -276,7 +276,11 @@ test.describe("First administrator regional defaults", () => {
       await expect(page.getByLabel("时区", { exact: true })).toHaveValue("Asia/Tokyo");
       await page.getByRole("checkbox", { name: "跟随此设备的时区" }).uncheck();
       await page.getByLabel("时区", { exact: true }).fill("America/Los_Angeles");
+      // The sample team can send several notices over Save. Dismiss each one as it appears.
+      const dismiss = page.getByTestId("attention-card").getByRole("button", { name: "忽略", exact: true });
+      await page.addLocatorHandler(dismiss, () => dismiss.click(), { noWaitAfter: true });
       await page.getByRole("button", { name: "保存", exact: true }).click();
+      await page.removeLocatorHandler(dismiss);
       await expect(page.getByText("偏好已保存。")).toBeVisible();
       await page.reload();
       await expect(page.getByLabel("地区格式", { exact: true })).toHaveValue("en-US");
