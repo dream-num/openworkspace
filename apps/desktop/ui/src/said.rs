@@ -217,7 +217,11 @@ impl Foot {
                 .id::<Self>()
                 .autohide(false)
                 .closable(false)
-                .content(move |_, _, _| foot.clone().into_any_element())
+                .content(move |note, _, cx| {
+                    // A problem can stay open across a theme change, so resolve the background on each render.
+                    note.style().background = Some(cx.paint().inverse_surface.into());
+                    foot.clone().into_any_element()
+                })
                 .on_close({
                     let foot = cx.weak_entity();
                     move |_, cx| {
@@ -226,8 +230,7 @@ impl Foot {
                 })
                 .p_0()
                 .border_0()
-                .rounded(px(6.))
-                .bg(cx.paint().inverse_surface);
+                .rounded(px(6.));
             window.push_notification(note, cx);
         }
         self.count(window, cx);
@@ -395,9 +398,10 @@ impl Render for Foot {
 #[cfg(all(test, feature = "testing"))]
 mod tests {
     use super::*;
-    use crate::look::Look;
-    use gpui::{Empty, TestAppContext, WindowHandle};
+    use crate::{look::Look, parts::toast_problem, tour::Stands};
+    use gpui::{Empty, TestAppContext, VisualTestContext, WindowAppearance, WindowHandle};
     use gpui_component::Root;
+    use ows_client::CallError;
     use std::cell::Cell;
 
     fn window(cx: &mut TestAppContext) -> WindowHandle<Root> {
@@ -433,6 +437,30 @@ mod tests {
         cx.read_entity(&foot, |foot, _| {
             foot.said.iter().map(|said| said.text.to_string()).collect()
         })
+    }
+
+    #[gpui::test]
+    fn an_open_problem_follows_the_system_appearance(cx: &mut TestAppContext) {
+        let mut view = VisualTestContext::from_window(window(cx).into(), cx);
+        view.update(|window, cx| {
+            cx.set_reduce_motion(true);
+            Look::of_system(WindowAppearance::Dark).apply(cx);
+            toast_problem(&CallError::Offline, window, cx);
+            window.draw(cx).clear(cx);
+        });
+        for appearance in [WindowAppearance::Light, WindowAppearance::Dark] {
+            cx.update(|cx| Look::of_system(appearance).apply(cx));
+            view.update(|window, cx| {
+                Stands::begin_drawing(window.window_handle());
+                window.draw(cx).clear(cx);
+                let toast = Stands::place("toast").expect("the problem is still visible");
+                let center = toast.center().scale(window.scale_factor());
+                assert!(window.painted_quads().iter().any(|quad| {
+                    quad.bounds.contains(&center)
+                        && quad.background.as_solid() == Some(cx.paint().inverse_surface)
+                }));
+            });
+        }
     }
 
     #[gpui::test]
