@@ -299,9 +299,13 @@ impl Speakers for Audio {
         if let Some(id) = _speaker {
             if self.receiving() {
                 let incoming = self.incoming.clone();
-                let (stream, rate) =
-                    mac::Pinned::open(id, move |out, channels| incoming.render(out, channels))?;
-                self.incoming.bind(Some(rate));
+                let watcher = self.incoming.clone();
+                let (stream, rate, buffer) = mac::Pinned::open(
+                    id,
+                    move |out, channels| incoming.render(out, channels),
+                    move || watcher.wake(),
+                )?;
+                self.incoming.bind(Some((rate, buffer)));
                 *self.pinned.lock().unwrap() = Some(stream);
             }
             return Ok(());

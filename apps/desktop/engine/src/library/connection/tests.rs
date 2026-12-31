@@ -206,7 +206,7 @@ fn check_voice(way: &Way, count: usize) {
 fn check_speaker(way: &Way, incoming: &dyn Track) {
     let voices = &way.to.line.incoming;
     for (rate, channels) in [(48_000, 2), (16_000, 1), (48_000, 2)] {
-        voices.bind(Some(rate));
+        voices.bind(Some((rate, rate / 100)));
         let mut out = vec![0.; rate as usize / 100 * channels];
         until("the chosen speaker plays the other person", || {
             voices.render(&mut out, channels);
@@ -217,7 +217,7 @@ fn check_speaker(way: &Way, incoming: &dyn Track) {
                     (frame[0] * 32768.) as i16
                 })
                 .collect();
-            tone_fraction(&mono, rate as u32, 800.) > 0.85
+            tone_fraction(&mono, rate, 800.) > 0.85
         });
         until("part of a frame", || {
             voices.render(&mut out[..channels * 8], channels);

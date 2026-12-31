@@ -135,6 +135,14 @@ pub(super) struct Pinned {
     failed: Arc<AtomicBool>,
 }
 
+/// CPAL pauses a device-bound stream on a disconnect or nominal rate change. An overload
+/// merely drops some frames and is reported on the realtime thread. Leave that stream alone.
+fn on_error(failed: &AtomicBool, error: cpal::Error, wake: &impl Fn()) {
+    if error.kind() != cpal::ErrorKind::Xrun && !failed.swap(true, Ordering::Relaxed) {
+        wake();
+    }
+}
+
 impl Pinned {
     pub fn ready(&self) -> bool {
         !self.failed.load(Ordering::Relaxed)
@@ -143,7 +151,8 @@ impl Pinned {
     pub fn open(
         id: &str,
         render: impl Fn(&mut [f32], usize) + Send + 'static,
-    ) -> Result<(Self, i32), Failure> {
+        wake: impl Fn() + Send + 'static,
+    ) -> Result<(Self, u32, u32), Failure> {
         let device = device(Some(id)).ok_or(Failure::Missing)?;
         let config = device
             .default_output_config()
@@ -160,17 +169,43 @@ impl Pinned {
             .build_output_stream(
                 config,
                 move |out: &mut [f32], _| render(out, channels),
-                move |_| ended.store(true, Ordering::Relaxed),
+                move |error| on_error(&ended, error, &wake),
                 None,
             )
             .map_err(|_| Failure::Busy)?;
+        let buffer = stream.buffer_size().unwrap_or(rate / 10);
         stream.play().map_err(|_| Failure::Busy)?;
         Ok((
             Self {
                 _stream: stream,
                 failed,
             },
-            rate as i32,
+            rate,
+            buffer,
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cpal::ErrorKind;
+    use std::cell::Cell;
+
+    #[test]
+    fn a_stopped_stream_wakes_the_watcher_once_and_an_overload_does_not() {
+        for reason in [ErrorKind::StreamInvalidated, ErrorKind::DeviceNotAvailable] {
+            let failed = AtomicBool::default();
+            let wakes = Cell::new(0);
+            let wake = || wakes.set(wakes.get() + 1);
+            on_error(&failed, ErrorKind::Xrun.into(), &wake);
+            assert!(!failed.load(Ordering::Relaxed));
+            assert_eq!(wakes.get(), 0);
+            for _ in 0..2 {
+                on_error(&failed, reason.into(), &wake);
+            }
+            assert!(failed.load(Ordering::Relaxed));
+            assert_eq!(wakes.get(), 1);
+        }
     }
 }

@@ -17,7 +17,7 @@ struct Group {
     next: u64,
     tracks: Vec<Voice>,
     #[cfg(any(target_os = "macos", test))]
-    rate: Option<i32>,
+    format: Option<(u32, u32)>,
 }
 
 struct Voice {
@@ -36,6 +36,14 @@ pub(crate) struct Heard {
 impl Incoming {
     pub fn watch(&self) {
         self.0.lock().unwrap().watcher = Some(std::thread::current());
+    }
+
+    #[cfg(target_os = "macos")]
+    pub fn wake(&self) {
+        // A stream can be opened by the call thread or the watcher.
+        if let Some(watcher) = &self.0.lock().unwrap().watcher {
+            watcher.unpark();
+        }
     }
 
     pub fn active(&self) -> bool {
@@ -59,9 +67,9 @@ impl Incoming {
         let _ = track;
         #[cfg(any(target_os = "macos", test))]
         let samples = group
-            .rate
+            .format
             .filter(|_| track.enabled())
-            .map(|rate| Samples::of(&track, rate));
+            .map(|format| Samples::of(&track, format));
         group.tracks.push(Voice {
             number,
             #[cfg(any(target_os = "macos", test))]
@@ -111,15 +119,29 @@ mod pinned {
         offset: usize,
     }
 
+    /// Queue at least one device callback plus a spare ten-millisecond WebRTC frame.
+    /// Voice mode can request more than 40 ms at once. Bound excessive driver reports.
+    fn capacity(rate: u32, buffer: u32) -> usize {
+        (buffer.div_ceil(rate / 100) + 1).clamp(4, 32) as usize
+    }
+
+    #[test]
+    fn the_queue_covers_large_voice_buffers_and_stays_bounded() {
+        assert_eq!(capacity(48_000, 512), 4);
+        assert_eq!(capacity(16_000, 1024), 8);
+        assert_eq!(capacity(8_000, 512), 8);
+        assert_eq!(capacity(8_000, u32::MAX), 32);
+    }
+
     impl Samples {
-        pub(super) fn of(track: &RtcAudioTrack, rate: i32) -> Self {
+        pub(super) fn of(track: &RtcAudioTrack, (rate, buffer): (u32, u32)) -> Self {
             // Let WebRTC resample and downmix to the device rate. A stalled device must not
             // accumulate an unbounded delay or replay a conversation on reconnect.
             let options = NativeAudioStreamOptions {
-                queue_size_frames: Some(4),
+                queue_size_frames: Some(capacity(rate, buffer)),
             };
             Self {
-                stream: NativeAudioStream::with_options(track.clone(), rate, 1, options),
+                stream: NativeAudioStream::with_options(track.clone(), rate as i32, 1, options),
                 frame: None,
                 offset: 0,
             }
@@ -150,24 +172,24 @@ mod pinned {
     impl Heard {
         pub fn enable(&self, enabled: bool) {
             let mut group = self.group.0.lock().unwrap();
-            let rate = group.rate;
+            let format = group.format;
             if let Some(voice) = group.tracks.iter_mut().find(|it| it.number == self.number) {
-                voice.samples = rate
+                voice.samples = format
                     .filter(|_| enabled)
-                    .map(|rate| Samples::of(&voice.track, rate));
+                    .map(|format| Samples::of(&voice.track, format));
             }
         }
     }
 
     impl Incoming {
         /// Discard even partially played frames when the route changes.
-        pub fn bind(&self, rate: Option<i32>) {
+        pub fn bind(&self, format: Option<(u32, u32)>) {
             let mut group = self.0.lock().unwrap();
-            group.rate = rate;
+            group.format = format;
             for voice in &mut group.tracks {
-                voice.samples = rate
+                voice.samples = format
                     .filter(|_| voice.track.enabled())
-                    .map(|rate| Samples::of(&voice.track, rate));
+                    .map(|format| Samples::of(&voice.track, format));
             }
         }
 
