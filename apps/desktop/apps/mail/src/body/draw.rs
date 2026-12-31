@@ -6,8 +6,9 @@ use super::{
     layout::{Panel, Width},
 };
 use gpui::{
-    App, Bounds, Div, FontStyle, FontWeight, HighlightStyle, Hsla, Pixels, Rgba, SharedString,
-    StrikethroughStyle, UnderlineStyle, Window, div, prelude::*, px, relative,
+    App, Bounds, Div, Element, ElementId, FontStyle, FontWeight, GlobalElementId, HighlightStyle,
+    Hsla, InspectorElementId, LayoutId, Pixels, Rgba, SharedString, StrikethroughStyle,
+    UnderlineStyle, Window, div, prelude::*, px, relative,
 };
 use gpui_component::ActiveTheme;
 use ows_ui::{
@@ -319,10 +320,74 @@ fn group(
         // Two neighbors keep the larger distance either of them asks for.
         let gap = space.unwrap_or(if apart { 12. } else { 0. });
         let spaced = at > 0 && !across && gap > 0. && !matches!(block, Block::Panel { .. });
-        out = out.child(drawn.when(spaced, |drawn| drawn.mt(px(gap))));
+        let drawn = drawn.when(spaced, |drawn| drawn.mt(px(gap)));
+        out = if shown.marks.is_empty() && matches!(block, Block::Panel { .. }) {
+            out.child(VisiblePanel(drawn.into_any_element()))
+        } else {
+            out.child(drawn)
+        };
         apart = next;
     }
     out
+}
+
+/// A newsletter can be many screens long. Keep the exact layout for scrolling, but
+/// skip hit testing and painting whole sections outside the reader. A search target
+/// still needs its position before the reader can scroll to it.
+struct VisiblePanel(gpui::AnyElement);
+
+impl Element for VisiblePanel {
+    type RequestLayoutState = ();
+    type PrepaintState = bool;
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        (self.0.request_layout(window, cx), ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        _: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) -> bool {
+        let visible = window.content_mask().bounds.intersects(&bounds);
+        if visible {
+            self.0.prepaint(window, cx);
+        }
+        visible
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut (),
+        visible: &mut bool,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        if *visible {
+            self.0.paint(window, cx);
+        }
+    }
 }
 
 fn framed(child: Div, panel: &Panel, in_row: bool, cx: &App) -> Div {

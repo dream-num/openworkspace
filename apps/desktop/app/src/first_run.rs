@@ -92,6 +92,41 @@ pub struct Connected {
 }
 impl EventEmitter<Connected> for FirstRun {}
 
+impl Connected {
+    fn anonymous(address: Address) -> Self {
+        Self {
+            address,
+            session: None,
+            local: false,
+            notice: None,
+            lost: false,
+        }
+    }
+}
+
+impl Services {
+    /// Reuse the same session checks whether the window is already open or still being built.
+    pub fn restore(&self, known: Known, unlocked: oneshot::Sender<()>) -> Option<Connected> {
+        if known.account.is_none() {
+            return Some(Connected::anonymous(known.address));
+        }
+        let session = self.vault.kept(&known.address).ok().flatten()?;
+        // The network check can take much longer than the keychain itself.
+        let _ = unlocked.send(());
+        let stands = self.client.stands(&session);
+        if stands == Ok(false) {
+            return None;
+        }
+        Some(Connected {
+            address: session.address().clone(),
+            session: Some(session),
+            local: false,
+            notice: None,
+            lost: stands.is_err(),
+        })
+    }
+}
+
 /// An error: a text, and the address it names where it names one.
 #[derive(Clone)]
 struct Problem {
@@ -285,7 +320,12 @@ impl FirstRun {
         this.known = this.offered();
         // A saved workspace without accounts connects synchronously. Give Home
         // time to subscribe before it emits the connection that opens queued files.
-        cx.defer_in(window, |this, _, cx| this.resume(cx));
+        cx.defer_in(window, |this, _, cx| {
+            // Home may already have taken the connection prepared while the window opened.
+            if this.turn == 0 {
+                this.resume(cx);
+            }
+        });
         this
     }
 
@@ -461,6 +501,11 @@ impl FirstRun {
             self.go(Step::waiting("working"), cx);
             return self.resumed(cx);
         };
+        self.wait_quietly(cx);
+        self.open_known(last, cx);
+    }
+
+    fn wait_quietly(&self, cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(QUIET).await;
             this.update(cx, |this, cx| {
@@ -469,7 +514,6 @@ impl FirstRun {
             })
         })
         .detach_and_log_err(cx);
-        self.open_known(last, cx);
     }
 
     /// Opens a workspace the person was signed in to.
@@ -479,64 +523,74 @@ impl FirstRun {
             return self.resumed(cx);
         }
         self.go(Step::waiting("working"), cx);
-        let address = known.address.clone();
         if known.account.is_none() {
-            // A workspace without accounts: whoever opens it is the person there.
-            let connected = Connected {
-                address,
-                session: None,
-                local: false,
-                notice: None,
-                lost: false,
-            };
-            self.connected(connected, cx);
+            self.connected(Connected::anonymous(known.address), cx);
             return self.resumed(cx);
         }
+        let (unlocked, keys) = oneshot::channel();
+        self.wait_for_keychain(keys, cx);
+        let address = known.address.clone();
+        self.aside(
+            move |services| services.restore(known, unlocked),
+            move |this, connection, cx| {
+                if let Some(connection) = connection {
+                    this.connected(connection, cx);
+                } else {
+                    this.lost_session(address, cx);
+                }
+                this.resumed(cx);
+            },
+            cx,
+        );
+    }
+
+    fn wait_for_keychain(&self, mut keys: oneshot::Receiver<()>, cx: &mut Context<Self>) {
         let turn = self.turn;
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(ASKS).await;
+            if !matches!(keys.try_recv(), Ok(None)) {
+                return Ok(());
+            }
             this.update(cx, |this, cx| {
                 if this.turn == turn {
                     this.keychain_asks(cx);
                 }
+            })?;
+            let _ = keys.await;
+            this.update(cx, |this, cx| {
+                if this.turn == turn {
+                    this.step = Step::waiting("working");
+                    cx.notify();
+                }
             })
         })
         .detach_and_log_err(cx);
-        let of = address.clone();
-        self.aside(
-            move |services| services.vault.kept(&of).ok().flatten(),
-            |this, kept, cx| {
-                let Some(session) = kept else {
-                    this.lost_session(address, cx);
-                    return this.resumed(cx);
-                };
-                this.go(Step::waiting("working"), cx);
-                this.aside(
-                    |services| {
-                        let stands = services.client.stands(&session);
-                        (session, stands)
-                    },
-                    |this, (session, stands), cx| {
-                        if stands == Ok(false) {
-                            this.lost_session(session.address().clone(), cx);
-                        } else {
-                            let connected = Connected {
-                                address: session.address().clone(),
-                                session: Some(session),
-                                local: false,
-                                notice: None,
-                                // Whether anything was kept to show is known once the workspace is read.
-                                lost: stands.is_err(),
-                            };
-                            this.connected(connected, cx);
-                        }
-                        this.resumed(cx);
-                    },
-                    cx,
-                );
-            },
-            cx,
-        );
+    }
+
+    pub fn restoring(&mut self, keys: oneshot::Receiver<()>, cx: &mut Context<Self>) -> usize {
+        self.go(Step::waiting("working"), cx);
+        self.wait_quietly(cx);
+        self.wait_for_keychain(keys, cx);
+        self.turn
+    }
+
+    /// Home already owns this opening, so there is no second Connected event.
+    pub fn restored(
+        &mut self,
+        turn: usize,
+        address: Address,
+        connection: Option<&Connected>,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.turn != turn {
+            return false;
+        }
+        match connection {
+            Some(connection) => self.remember(connection.clone(), cx),
+            None => self.lost_session(address, cx),
+        }
+        self.resumed(cx);
+        connection.is_some()
     }
 
     /// Nobody is signed in at an address any more. It is the one that is offered, with a word about why.
@@ -737,7 +791,12 @@ impl FirstRun {
     }
 
     /// Opens a workspace. Whoever is signed in elsewhere stays so, and goes back there by the menu under their picture.
-    fn connected(&mut self, mut connected: Connected, cx: &mut Context<Self>) {
+    fn connected(&mut self, connected: Connected, cx: &mut Context<Self>) {
+        cx.emit(connected.clone());
+        self.remember(connected, cx);
+    }
+
+    fn remember(&mut self, mut connected: Connected, cx: &mut Context<Self>) {
         self.before = None;
         self.known = None;
         let known = Known {
@@ -748,7 +807,6 @@ impl FirstRun {
         if !connected.local {
             Here::of(cx).update(cx, |here, cx| here.stop(cx));
         }
-        cx.emit(connected.clone());
         connected.lost = false;
         self.go(Step::Connected(Box::new(connected)), cx);
     }

@@ -623,6 +623,42 @@ test("MAT-10: one slow host cannot hold up a newsletter for several rounds of ti
   }
 });
 
+test("MAT-10: a picture can use another checked address without a second lookup or a second GET", async (t) => {
+  let requests = 0;
+  const sender = createServer((_, response) => {
+    requests++;
+    response.writeHead(200, { "content-type": "image/png" });
+    response.end("logo");
+  });
+  sender.listen(0, "127.0.0.1");
+  await once(sender, "listening");
+  t.after(() => sender.close());
+  const address = `http://pictures.example:${(sender.address() as AddressInfo).port}/logo.png`;
+  let lookups = 0;
+  const fetchPicture = remoteFetcher({
+    allowHosts: () => ["pictures.example"],
+    resolve: async () => {
+      lookups++;
+      return [
+        { address: "::1", family: 6 },
+        { address: "127.0.0.1", family: 4 },
+      ];
+    },
+  });
+  assert.equal(Buffer.from((await fetchPicture(address)).bytes).toString(), "logo");
+  assert.equal(lookups, 1);
+  assert.equal(requests, 1);
+
+  const mixed = remoteFetcher({
+    resolve: async () => [
+      { address: "8.8.8.8", family: 4 },
+      { address: "127.0.0.1", family: 4 },
+    ],
+  });
+  await assert.rejects(mixed(address), { code: "forbidden" });
+  assert.equal(requests, 1);
+});
+
 test("MAT-10: remote pictures and a tracking pixel are held back, and fetched by the workspace only when asked", async (t) => {
   const seen: { url: string; headers: IncomingHttpHeaders }[] = [];
   const sender = createServer((request, response) => {

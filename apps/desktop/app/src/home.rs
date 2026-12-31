@@ -5,9 +5,10 @@ use crate::{
     arriving::Arriving,
     first_run::{Connected, FirstRun, Services},
 };
-use gpui::{AnyView, App, Context, Entity, Render, Subscription, Window, div, prelude::*};
+use futures_channel::oneshot;
+use gpui::{AnyView, App, Context, Entity, Render, Subscription, Task, Window, div, prelude::*};
 use gpui_component::WindowExt;
-use ows_client::{Address, Api, Link, Store, workspaces};
+use ows_client::{Address, Api, CallError, Link, Store, workspaces};
 use ows_computer::preview::Library;
 use ows_computer::{again, reports::Report};
 use ows_shell::{
@@ -19,7 +20,7 @@ use ows_shell::{
 use ows_sync::link::DocumentLink;
 use ows_ui::files::LocalFiles;
 use ows_ui::{
-    Paints, Route, Words, Workspace,
+    Entry, Paints, Route, Words, Workspace,
     frame::window_bar,
     offer::leave,
     parts::{column, toast_note},
@@ -30,6 +31,60 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 
 /// How long the start waits for the workspace before it asks about the last run without one.
 const PATIENCE: Duration = Duration::from_secs(5);
+
+/// The OS can create the native window while the saved workspace is checked. Never
+/// wait for the network in the window builder. A slow answer continues on the usual
+/// opening screen, with the same worker and the same session.
+pub struct Opening {
+    address: Address,
+    keys: oneshot::Receiver<()>,
+    entries: Vec<Entry>,
+    connection: oneshot::Receiver<Option<(Connected, Start)>>,
+}
+
+struct Start {
+    api: Api,
+    begun: oneshot::Receiver<Result<Begin, CallError>>,
+}
+
+impl Start {
+    fn read(services: &Services, connected: &Connected, language: &str) -> Self {
+        let api = Api::new(
+            &services.client,
+            connected.address.clone(),
+            connected.session.as_ref(),
+            language,
+        );
+        let (asked, kept, lost) = (api.clone(), services.store.clone(), connected.lost);
+        let begun = work::aside(move || Begin::read(&asked, &kept, lost));
+        Self { api, begun }
+    }
+}
+
+impl Opening {
+    pub fn start(services: &Services) -> Option<Self> {
+        let last = workspaces::all(&services.store).into_iter().next()?;
+        if last.local {
+            return None;
+        }
+        let address = last.address.clone();
+        let (unlocked, keys) = oneshot::channel();
+        let services = services.clone();
+        // Register app contributions before Begin asks which of them are available.
+        let entries = apps::all();
+        let connection = work::aside(move || {
+            let connected = services.restore(last, unlocked)?;
+            let start = Start::read(&services, &connected, services.language.tag());
+            Some((connected, start))
+        });
+        Some(Self {
+            address,
+            keys,
+            entries,
+            connection,
+        })
+    }
+}
 
 /// What stands in the window: the client, or what it says first where the last run ended unexpectedly.
 pub struct Front {
@@ -50,6 +105,7 @@ impl Front {
         services: Services,
         store: Store,
         ended: Option<Option<Report>>,
+        opening: Option<Opening>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -65,7 +121,7 @@ impl Front {
             None => {
                 again::goes_on();
                 let (services, store) = (services.clone(), store.clone());
-                Shown::Home(cx.new(|cx| Home::new(services, store, window, cx)))
+                Shown::Home(cx.new(|cx| Home::new(services, store, opening, window, cx)))
             }
         };
         Self {
@@ -79,7 +135,7 @@ impl Front {
     fn go_on(&mut self, report: Option<Report>, window: &mut Window, cx: &mut Context<Self>) {
         again::goes_on();
         let (services, store) = (self.services.clone(), self.store.clone());
-        let home = cx.new(|cx| Home::new(services, store, window, cx));
+        let home = cx.new(|cx| Home::new(services, store, None, window, cx));
         let waiting = std::mem::take(&mut self.waiting);
         home.update(cx, |home, cx| {
             if let Some(report) = report {
@@ -123,6 +179,7 @@ pub struct Home {
     services: Services,
     store: Store,
     first_run: Entity<FirstRun>,
+    opening: Option<Task<()>>,
     shell: Option<(Entity<Shell>, Subscription)>,
     /// What is offered once on a new computer, over the workspace that is open already.
     setup: Option<(Entity<Setup>, Subscription)>,
@@ -143,6 +200,7 @@ impl Home {
     pub fn new(
         services: Services,
         store: Store,
+        opening: Option<Opening>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -150,10 +208,11 @@ impl Home {
         let _connected = cx.subscribe_in(&first_run, window, |this, _, connected, window, cx| {
             this.enter(connected, window, cx)
         });
-        Self {
+        let mut home = Self {
             services,
             store,
             first_run,
+            opening: None,
             shell: None,
             setup: None,
             report: None,
@@ -163,7 +222,54 @@ impl Home {
             local_files: Vec::new(),
             previews: None,
             _connected,
+        };
+        if let Some(opening) = opening {
+            home.restore(opening, window, cx);
         }
+        home
+    }
+
+    fn restore(&mut self, opening: Opening, window: &mut Window, cx: &mut Context<Self>) {
+        let Opening {
+            address,
+            keys,
+            entries,
+            connection,
+        } = opening;
+        let turn = self
+            .first_run
+            .update(cx, |first, cx| first.restoring(keys, cx));
+        self.receive(connection, window, cx, move |this, answer, window, cx| {
+            let accepted = this.first_run.update(cx, |first, cx| {
+                first.restored(
+                    turn,
+                    address,
+                    answer.as_ref().map(|(connected, _)| connected),
+                    cx,
+                )
+            });
+            if accepted && let Some((connected, start)) = answer {
+                this.open_workspace(start, entries, &connected, window, cx);
+            }
+        });
+    }
+
+    /// Take a ready answer on the first draw without blocking the UI for a slow one.
+    fn receive<T: 'static>(
+        &mut self,
+        mut work: oneshot::Receiver<T>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        finish: impl FnOnce(&mut Self, T, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        if let Ok(Some(value)) = work.try_recv() {
+            finish(self, value, window, cx);
+            return;
+        }
+        self.opening = Some(cx.spawn_in(window, async move |this, cx| {
+            let Ok(value) = work.await else { return };
+            let _ = this.update_in(cx, |this, window, cx| finish(this, value, window, cx));
+        }));
     }
 
     /// Asks about the last run once the workspace is open, where the report can be sent, or soon after the start where
@@ -189,22 +295,27 @@ impl Home {
     fn enter(&mut self, connected: &Connected, window: &mut Window, cx: &mut Context<Self>) {
         // The person stays signed in to the one that was open.
         self.close(None, window, cx);
-        let api = Api::new(
-            &self.services.client,
-            connected.address.clone(),
-            connected.session.as_ref(),
-            cx.language().tag(),
-        );
-        let (notice, lost) = (connected.notice, connected.lost);
-        let is_local = connected.local;
-        let store = self.store.clone();
-        let (asked, kept) = (api.clone(), store.clone());
-        // The apps come first: some have the workspace asked whether they are for the person.
         let entries = apps::all();
-        let begun = work::aside(move || Begin::read(&asked, &kept, lost));
-        cx.spawn_in(window, async move |this, cx| {
-            let Ok(begun) = begun.await else { return };
-            let _ = this.update_in(cx, |this, window, cx| match begun {
+        let start = Start::read(&self.services, connected, cx.language().tag());
+        self.open_workspace(start, entries, connected, window, cx);
+    }
+
+    fn open_workspace(
+        &mut self,
+        start: Start,
+        entries: Vec<Entry>,
+        connected: &Connected,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Start { api, begun } = start;
+        let (notice, is_local) = (connected.notice, connected.local);
+        let store = self.store.clone();
+        self.receive(
+            begun,
+            window,
+            cx,
+            move |this, result, window, cx| match result {
                 Ok(begin) => {
                     let api = api.speaking(begin.language(cx).tag());
                     let shell = cx.new(|cx| Shell::new(api, store, begin, entries, window, cx));
@@ -258,9 +369,8 @@ impl Home {
                 Err(error) => this
                     .first_run
                     .update(cx, |first_run, cx| first_run.not_opened(&error, cx)),
-            });
-        })
-        .detach();
+            },
+        );
     }
 
     /// Ends what is open, and with it what this computer kept: all of it where the person signs out, and the answers of
@@ -273,6 +383,9 @@ impl Home {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        // A link can change workspaces before the previous one has a shell. Its
+        // late success or signed-out response must never apply to the next one.
+        self.opening = None;
         if self.shell.take().is_none() {
             return false;
         }

@@ -77,6 +77,7 @@ pub fn entry() -> Entry {
         about: "mail.widget.inbox.description",
         view: ows_ui::tile!(desk::Inbox),
     }]);
+    ows_ui::offer::prepare("mail", cache::inbox);
     count(Count {
         app: "mail",
         ask: unread,
@@ -341,6 +342,17 @@ impl Mail {
             Self::read,
         ));
         self.read(cx);
+        // A restored list already owns its rows. Start its first delta once the live
+        // subscription is listening, just as for a newly opened mailbox.
+        if !self.mailbox.is_empty() {
+            self.follow_mail(cx);
+            self.refresh(cx);
+        }
+    }
+
+    fn follow_mail(&mut self, cx: &mut Context<Self>) {
+        self._subscriptions
+            .push(cx.follow(&["mail."], |this, cx| this.refresh(cx)));
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
@@ -471,9 +483,8 @@ impl Mail {
         self.uncover();
         // A live reconnect before the first list read is covered by that read. Subscribing
         // sooner would queue a second read after the live channel's debounce period.
-        if self.mailbox.is_empty() && !mailbox.is_empty() {
-            self._subscriptions
-                .push(cx.follow(&["mail."], |this, cx| this.refresh(cx)));
+        if self.mailbox.is_empty() && !mailbox.is_empty() && self.accounts.is_some() {
+            self.follow_mail(cx);
         }
         let changed = self.mailbox != mailbox;
         let personal = !changed
@@ -656,7 +667,7 @@ impl Mail {
                 }
             };
             if let Some((scope, folder)) = scope {
-                let name = format!("{scope} {folder} {page}");
+                let name = cache::page_name(scope, folder, page);
                 cx.read_delta::<MessageSearch>(name, input, cache::keep_page, cache::page, then);
             } else {
                 let name = format!("{mailbox} {:?} {page}", self.view);

@@ -1,3 +1,4 @@
+import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
 import type { IncomingMessage } from "node:http";
@@ -10,7 +11,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
  * workspace's address and a request without the reader's cookies, language or browser, not the reader. Only the
  * pictures a message names are fetched (the service checks that), only pictures are answered, each within a size and
  * a time, and never from this machine or a private network, so that a message cannot make the workspace reach what
- * stands behind it. The address a name resolves to is the one connected to, checked before the connection is made.
+ * stands behind it. Every address offered to the connection is checked before the request is made.
  */
 
 /** What a picture may weigh and how long fetching it may take. Gmail's image proxy gives no figure; these are the workspace's. */
@@ -135,7 +136,10 @@ export interface RemotePicture {
 export type RemoteFetch = (address: string, signal?: AbortSignal) => Promise<RemotePicture>;
 
 /** Fetches one picture as the workspace, refusing what is not a picture, too large, too slow or not on the internet. */
-export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): RemoteFetch {
+export function remoteFetcher(
+  options: { allowHosts?: () => string[]; resolve?: (host: string) => Promise<LookupAddress[]> } = {},
+): RemoteFetch {
+  const resolveHost = options.resolve ?? ((host: string) => lookup(host, { all: true }));
   const allowed = (host: string) => (options.allowHosts?.() ?? testRemoteHosts).includes(host.toLowerCase());
   async function once(address: string, redirects: number, signal?: AbortSignal): Promise<RemotePicture> {
     signal?.throwIfAborted();
@@ -149,13 +153,15 @@ export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): Re
       throw new WorkspaceError("forbidden", "Only pictures on the web are fetched.");
     const host = url.hostname.replace(/^\[|\]$/g, "");
     const open = allowed(host);
-    let resolved: { address: string; family: number };
+    let resolved: LookupAddress[];
     try {
-      resolved = isIP(host) ? { address: host, family: isIP(host) } : await lookup(host);
+      const family = isIP(host);
+      resolved = family ? [{ address: host, family }] : await resolveHost(host);
     } catch {
       throw new WorkspaceError("not_found", `The sender's server ${host} could not be found.`);
     }
-    if (!open && privateAddress(resolved.address))
+    if (!resolved.length) throw new WorkspaceError("not_found", `The sender's server ${host} could not be found.`);
+    if (!open && resolved.some((candidate) => privateAddress(candidate.address)))
       throw new WorkspaceError(
         "forbidden",
         "The picture is on this machine or a private network, which a message may not make the workspace reach.",
@@ -168,13 +174,12 @@ export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): Re
           method: "GET",
           signal,
           headers: { "user-agent": REMOTE_USER_AGENT, accept: "image/*" },
-          // The connection goes to the address checked above, whatever the name resolves to by then.
+          // A CDN can refuse a connection on one address. Let Node try the others
+          // for the same request, pinned to this lookup even if DNS changes.
           lookup: (_name, lookupOptions, callback) => {
             if ((lookupOptions as { all?: boolean }).all)
-              (callback as unknown as (error: null, addresses: { address: string; family: number }[]) => void)(null, [
-                resolved,
-              ]);
-            else callback(null, resolved.address, resolved.family);
+              (callback as unknown as (error: null, addresses: LookupAddress[]) => void)(null, resolved);
+            else callback(null, resolved[0].address, resolved[0].family);
           },
           timeout: REMOTE_PICTURE_MS,
         },

@@ -36,6 +36,37 @@ pub fn asking() -> Vec<Asks> {
     ASKS.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
+/// Build the selected page with data read on the workspace worker. The factory belongs
+/// to that opening alone. No account data lives in the registry.
+pub type PreparedPage =
+    Box<dyn FnOnce(&mut Window, &mut App) -> Box<dyn crate::workspace::Opened> + Send>;
+type Prepare = fn(&ows_client::Api, &ows_client::Store) -> Option<PreparedPage>;
+static PREPARE: Mutex<Vec<(&str, Prepare)>> = Mutex::new(Vec::new());
+
+pub fn prepare(app: &'static str, read: Prepare) {
+    let mut all = PREPARE.lock().unwrap_or_else(PoisonError::into_inner);
+    if !all.iter().any(|(id, _)| *id == app) {
+        all.push((app, read));
+    }
+}
+
+pub fn prepared(
+    app: &str,
+    api: &ows_client::Api,
+    store: &ows_client::Store,
+    me: &crate::workspace::Me,
+) -> Option<PreparedPage> {
+    let read = PREPARE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|(id, _)| *id == app)?
+        .1;
+    let account = crate::workspace::account(api, me);
+    let local = api.keeping(ows_client::Kept::new(store.clone(), account, || {}));
+    read(&local, store)
+}
+
 type Leaves = fn(&mut Window, &mut App) -> Task<bool>;
 struct Leaving(Leaves);
 impl Global for Leaving {}

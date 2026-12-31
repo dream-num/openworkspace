@@ -152,9 +152,14 @@ impl Reading {
         let sends = self.sends(cx);
         let own = address(&message.from).eq_ignore_ascii_case(&self.mailbox);
         let act = |name: &'static str, icon, text: SharedString, act: Done, cx: &Context<Self>| {
-            let message = message.clone();
+            let id = message.id.clone();
             icon_button(name, icon, text)
-                .on_click(cx.listener(move |this, _, window, cx| act(this, &message, window, cx)))
+                .on_click(cx.listener(move |this: &mut Self, _, window, cx| {
+                    if let Some(message) = this.messages().iter().find(|one| one.id == id).cloned()
+                    {
+                        act(this, &message, window, cx);
+                    }
+                }))
                 .named(format!("{name} {at}"))
                 .into_any_element()
         };

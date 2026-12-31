@@ -5,14 +5,20 @@ use std::{
     collections::HashMap,
     io::{Read, Write, copy},
     net::{Shutdown, TcpListener, TcpStream},
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, mpsc},
     thread,
 };
+
+struct Answer {
+    status: u16,
+    body: Value,
+    held: Option<mpsc::Receiver<()>>,
+}
 
 #[derive(Default)]
 struct Board {
     /// What is answered to a method and a path.
-    answers: HashMap<String, (u16, Value)>,
+    answers: HashMap<String, Answer>,
     /// What was sent there last.
     asked: HashMap<String, Value>,
 }
@@ -87,9 +93,18 @@ fn serve(mut stream: TcpStream, to: &str, board: &Mutex<Board>) {
     let line = text.lines().next().unwrap_or_default();
     let key: Vec<_> = line.split(' ').take(2).collect();
     let key = key.join(" ");
-    let answer = board.lock().unwrap().answers.get(&key).cloned();
-    if let Some((status, body)) = answer {
+    let answer = {
+        let mut board = board.lock().unwrap();
+        board
+            .answers
+            .get_mut(&key)
+            .map(|answer| (answer.status, answer.body.clone(), answer.held.take()))
+    };
+    if let Some((status, body, held)) = answer {
         board.lock().unwrap().asked.insert(key, sent(&text));
+        if let Some(held) = held {
+            let _ = held.recv();
+        }
         let body = body.to_string();
         let head = format!(
             "HTTP/1.1 {status} Said\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
@@ -131,8 +146,21 @@ impl Door {
         &self.address
     }
     pub fn answers(&self, what: &str, status: u16, answer: Value) {
-        let mut board = self.board.lock().unwrap();
-        board.answers.insert(what.to_owned(), (status, answer));
+        self.answers_after(what, status, answer, None);
+    }
+    /// Dropping the sender releases the first response without blocking unrelated requests.
+    pub fn answers_after(
+        &self,
+        what: &str,
+        status: u16,
+        body: Value,
+        held: Option<mpsc::Receiver<()>>,
+    ) {
+        self.board
+            .lock()
+            .unwrap()
+            .answers
+            .insert(what.to_owned(), Answer { status, body, held });
     }
     /// What was sent to an address last.
     pub fn asked(&self, what: &str) -> Value {

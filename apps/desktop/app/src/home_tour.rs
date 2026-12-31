@@ -71,18 +71,46 @@ fn open_where(
         preset: None,
         device: "Mac".into(),
     };
+    let opening = Opening::start(&services);
     let (store, mut home) = (store.clone(), None);
     let made = &mut home;
     let build = move |window: &mut Window, cx: &mut App| {
         ows_shell::keys(cx);
         crate::begin(cx);
-        let view = cx.new(|cx| Home::new(services, store, window, cx));
+        let view = cx.new(|cx| Home::new(services, store, opening, window, cx));
         *made = Some(view.clone());
         view
     };
     let (build, system) = with_system(allowed, build);
     let tour = Tour::open(name, "clear:light", language, (1180., 760.), build);
     (tour, home.unwrap(), system)
+}
+
+#[test]
+fn changing_workspaces_drops_the_first_opening_before_either_shell_exists() {
+    let store = Store::in_memory();
+    let (mut tour, home) = open("opening", Language::English, &Arc::default(), &store);
+    let (late, pending) = oneshot::channel::<Result<(), CallError>>();
+    tour.update(|window, cx| {
+        home.update(cx, |home, cx| {
+            home.receive(pending, window, cx, |_, _, _, _| {
+                panic!("the first workspace answered after the switch")
+            });
+        });
+    });
+    let (next, ready) = oneshot::channel();
+    next.send(()).unwrap();
+    let (done, mut opened) = oneshot::channel();
+    tour.update(|window, cx| {
+        home.update(cx, |home, cx| {
+            assert!(!home.close(None, window, cx));
+            home.receive(ready, window, cx, move |_, (), _, _| {
+                done.send(()).unwrap();
+            });
+        });
+    });
+    assert_eq!(opened.try_recv().unwrap(), Some(()));
+    assert!(late.send(Err(CallError::SignedOut)).is_err());
 }
 
 #[test]
@@ -455,7 +483,7 @@ fn it_comes_back() {
             ows_shell::init();
             ows_shell::keys(cx);
             crate::begin(cx);
-            cx.new(|cx| Front::new(services, store, Some(left), window, cx))
+            cx.new(|cx| Front::new(services, store, Some(left), None, window, cx))
         };
         let (build, system) = with_system(Allowed::Yes, build);
         let mut tour = Tour::open(name, look, language, (1180., 760.), build);
