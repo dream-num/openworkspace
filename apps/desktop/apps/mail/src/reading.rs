@@ -10,7 +10,9 @@ mod message;
 mod paragraphs;
 
 use crate::known::{Mailbox, Message, Thread};
-use crate::{ALL, Mail, View, act::Act, compose::Start, help::Help, list, pages::Key, side::able};
+use crate::{
+    ALL, Mail, View, act::Act, cache, compose::Start, help::Help, list, pages::Key, side::able,
+};
 use cited::Cited;
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, ScrollHandle,
@@ -55,6 +57,8 @@ pub struct Reading {
     /// The message that was opened: the conversation is the one it is in.
     message: String,
     thread: Loaded<Thread>,
+    scope: Option<String>,
+    turn: usize,
     letters: HashMap<String, (Entity<Letter>, [Subscription; 2])>,
     /// What became of the messages the person sent. One that could not be read says why.
     delivery: HashMap<String, Answer<DeliveryGetOutput>>,
@@ -75,8 +79,8 @@ pub struct Reading {
 impl Reading {
     pub(crate) fn new(
         mail: WeakEntity<Mail>,
-        mailbox: String,
-        message: String,
+        (mailbox, message): Key,
+        scope: Option<String>,
         cited: Option<Cited>,
         status: Option<StatusGetOutput>,
         _: &mut Window,
@@ -94,6 +98,8 @@ impl Reading {
             mailbox,
             message,
             thread: Loaded::Waiting,
+            scope,
+            turn: 0,
             letters: HashMap::new(),
             delivery: HashMap::new(),
             invites: HashMap::new(),
@@ -148,16 +154,47 @@ impl Reading {
         let input = ThreadGetInput {
             mailbox: self.mailbox.clone(),
             message: self.message.clone(),
+            ..Default::default()
         };
+        self.turn += 1;
+        let turn = self.turn;
+        if let Some(scope) = &self.scope
+            && self.cited.is_none()
+        {
+            let name = format!("{scope} {}", self.message);
+            cx.read_delta::<ThreadGet>(
+                name,
+                input,
+                cache::keep_thread,
+                cache::thread,
+                move |this, local, answer, cx| {
+                    if this.turn != turn || (local && this.thread.ready().is_some()) {
+                        return;
+                    }
+                    if let Err(error) = &answer {
+                        if error.passes() && this.thread.ready().is_some() {
+                            return;
+                        }
+                        this.thread = Loaded::Failed(error.clone());
+                        this.letters.clear();
+                        cx.notify();
+                        return;
+                    }
+                    this.thread.take(answer);
+                    this.took(local, cx);
+                },
+            );
+            return;
+        }
         let name = format!("{} {}", self.mailbox, self.message);
         cx.read::<ThreadGet>(&name, input, |this, answer, cx| {
             this.thread.take(answer);
-            this.took(cx);
+            this.took(false, cx);
         });
     }
 
     /// Opens what came, and tells the server what is read now.
-    fn took(&mut self, cx: &mut Context<Self>) {
+    fn took(&mut self, local: bool, cx: &mut Context<Self>) {
         let messages = self.messages().to_vec();
         for message in &messages {
             let known = self.letters.get(&message.id);
@@ -174,12 +211,14 @@ impl Reading {
                     .insert(message.id.clone(), (letter, [over, stands]));
             }
             let sent = message.folders.iter().any(|folder| folder == "sent");
-            if sent && message.draft != Some(true) {
+            if !local && sent && message.draft != Some(true) {
                 self.read_delivery(message.id.clone(), cx);
             }
         }
         self.mark_cited(cx);
-        self.mark_read(&messages, cx);
+        if !local {
+            self.mark_read(&messages, cx);
+        }
         cx.notify();
     }
 

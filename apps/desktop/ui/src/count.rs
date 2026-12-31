@@ -43,11 +43,22 @@ impl Counts {
             known: BTreeMap::new(),
             follows: BTreeMap::new(),
         };
-        for one in all {
-            this.ask(one, cx);
+        for &one in &all {
             let again = move |this: &mut Self, cx: &mut Context<Self>| this.ask(one, cx);
             this.follows.insert(one.app, cx.follow(one.changes, again));
         }
+        // Opening the start page in the same update hands its count to the page. Asking here
+        // as well would fetch every mailbox and its folder list twice on the way into Mail.
+        let counts = cx.weak_entity();
+        cx.defer(move |cx| {
+            let _ = counts.update(cx, |this, cx| {
+                for one in all {
+                    if this.follows.contains_key(one.app) {
+                        this.ask(one, cx);
+                    }
+                }
+            });
+        });
         this
     }
     fn ask(&mut self, one: Count, cx: &mut Context<Self>) {

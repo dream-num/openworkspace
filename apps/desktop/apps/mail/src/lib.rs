@@ -5,6 +5,7 @@ mod act;
 mod add;
 mod assist;
 mod body;
+mod cache;
 mod compose;
 mod desk;
 mod help;
@@ -26,8 +27,8 @@ use assist::Offered;
 use compose::{Composer, Start};
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Context, Div, Entity, FocusHandle, IntoElement,
-    MouseDownEvent, Pixels, Render, SharedString, Size, Stateful, Subscription, Task, WeakEntity,
-    Window, div, prelude::*, px,
+    MouseDownEvent, Render, SharedString, Stateful, Subscription, Task, WeakEntity, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     VirtualListScrollHandle,
@@ -52,15 +53,14 @@ use ows_ui::{
     page,
     pane::{Pane, Room},
     parts::{column, row, symbol, toast, toast_note},
-    workspace::Opened,
+    workspace::{Opened, REREAD_DELAY},
 };
-use pages::{Key, Pages};
+use pages::{FirstPages, Key, Pages};
 use reading::{Reading, cited::Cited};
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     ops::Range,
-    rc::Rc,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub fn entry() -> Entry {
@@ -161,6 +161,7 @@ pub struct Mail {
     /// How many unread messages wait in the inbox of each mailbox.
     unread: HashMap<String, i64>,
     pages: Pages,
+    first_pages: FirstPages,
     /// Why the list could not be read.
     problem: Option<CallError>,
     chosen: BTreeSet<Key>,
@@ -191,7 +192,7 @@ pub struct Mail {
     syncing: Option<String>,
     scroll: VirtualListScrollHandle,
     /// How high each row is, as the list was last drawn.
-    heights: Rc<Vec<Size<Pixels>>>,
+    heights: list::Heights,
     /// The messages all of whose files show in the list.
     unrolled: HashSet<Key>,
     focus: FocusHandle,
@@ -199,6 +200,7 @@ pub struct Mail {
     window: AnyWindowHandle,
     /// Raised whenever another list is asked for, so that an answer that comes late is left alone.
     turn: usize,
+    accounts: Option<Subscription>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -226,17 +228,14 @@ impl Mail {
                     _ => {}
                 }
             }),
-            cx.follow(&["mail."], |this, cx| this.refresh(cx)),
-            // A mailbox can be added and connected again on the page as well.
-            cx.follow(
-                &["mail.account.", "mail.binding.", "mail.external."],
-                Self::read,
-            ),
             // The questions are opened and closed in the assistant as well.
             cx.observe(&ows_ui::beside::now(window, cx), |_, _, cx| cx.notify()),
             // The first project may come later than Mail, and so may the line.
             cx.follow(&["projects."], Self::ask_collects),
             cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
+                if matches!(news, News::Reread | News::Online(false)) {
+                    this.start_accounts(cx);
+                }
                 if matches!(news, News::Online(true)) {
                     this.ask_collects(cx);
                 }
@@ -253,6 +252,7 @@ impl Mail {
             labels: vec![],
             unread: HashMap::new(),
             pages: Pages::default(),
+            first_pages: FirstPages::default(),
             problem: None,
             chosen: BTreeSet::new(),
             cursor: None,
@@ -273,14 +273,25 @@ impl Mail {
             asked: None,
             syncing: None,
             scroll: VirtualListScrollHandle::new(),
-            heights: Rc::default(),
+            heights: list::Heights::default(),
             unrolled: HashSet::new(),
             focus: cx.focus_handle(),
             window: window.window_handle(),
             turn: 0,
+            accounts: None,
             _subscriptions: subscriptions,
         };
-        this.read(cx);
+        // The initial subscription asks every open page to read again. Use that signal
+        // for the first read, with a bounded fallback when a proxy stalls the connection.
+        if Workspace::hub(cx).read(cx).connecting {
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(REREAD_DELAY).await;
+                let _ = this.update(cx, Self::start_accounts);
+            })
+            .detach();
+        } else {
+            this.start_accounts(cx);
+        }
         this.ask_collects(cx);
         compose::draw::keys(cx);
         this
@@ -319,6 +330,17 @@ impl Mail {
         self.take_out(&key, window, cx);
     }
 
+    fn start_accounts(&mut self, cx: &mut Context<Self>) {
+        if self.accounts.is_some() {
+            return;
+        }
+        self.accounts = Some(cx.follow(
+            &["mail.account.", "mail.binding.", "mail.external."],
+            Self::read,
+        ));
+        self.read(cx);
+    }
+
     fn read(&mut self, cx: &mut Context<Self>) {
         cx.read::<StatusGet>("", StatusGetInput {}, |this, answer, cx| {
             this.status.take(answer);
@@ -328,7 +350,21 @@ impl Mail {
     }
     fn read_mailboxes(&mut self, cx: &mut Context<Self>) {
         cx.read::<MailboxList>("", MailboxListInput {}, |this, answer, cx| {
-            this.mailboxes.take(answer.map(|answer| answer.mailboxes));
+            let previous = this.current().and_then(cache::scope).map(str::to_owned);
+            match answer {
+                Err(error) if !error.passes() => this.mailboxes = Loaded::Failed(error),
+                answer => this.mailboxes.take(answer.map(|answer| answer.mailboxes)),
+            }
+            // A new connection can have the same address as the one that was removed.
+            if previous.as_deref() != this.current().and_then(cache::scope) {
+                this.turn += 1;
+                this.first_pages = FirstPages::default();
+                this.pages = Pages::default();
+                this.reading = None;
+                this.chosen.clear();
+                this.folders.clear();
+                this.labels.clear();
+            }
             // The mailbox to open is chosen with the window, for what the link that waits may open in it.
             this.soon(Self::begin, cx);
         });
@@ -365,7 +401,6 @@ impl Mail {
         } else if self.pages.parts.iter().map(|part| &part.mailbox).ne(&asked) {
             // One was added, or waits no longer to be connected again. What is read stays open.
             self.pages = Pages::of(asked);
-            self.turn += 1;
             self.refresh(cx);
         }
         if let Some(route) = self.asked.take() {
@@ -431,14 +466,48 @@ impl Mail {
         cx: &mut Context<Self>,
     ) {
         self.uncover();
-        if self.mailbox != mailbox {
+        // A live reconnect before the first list read is covered by that read. Subscribing
+        // sooner would queue a second read after the live channel's debounce period.
+        if self.mailbox.is_empty() && !mailbox.is_empty() {
+            self._subscriptions
+                .push(cx.follow(&["mail."], |this, cx| this.refresh(cx)));
+        }
+        let changed = self.mailbox != mailbox;
+        let personal = !changed
+            && self
+                .current()
+                .is_some_and(|one| one.kind == "personal" && can_read(one) && !waits(one));
+        let same_folder =
+            personal && self.view == view && view.folder().is_some() && self.problem.is_none();
+        if changed {
             self.folders.clear();
             self.labels.clear();
+            if self.from.is_none() {
+                Workspace::of(cx).store.choose(LAST, &mailbox);
+            }
+        } else if same_folder
+            && self.reading.is_none()
+            && self.options.is_none()
+            && self.search.read(cx).value().is_empty()
+        {
+            cx.notify();
+            return;
         }
-        if self.from.is_none() {
-            Workspace::of(cx).store.choose(LAST, &mailbox);
+        if !same_folder {
+            if !personal {
+                self.first_pages = FirstPages::default();
+            } else if self.problem.is_none()
+                && let Some(folder) = self.view.folder()
+            {
+                self.first_pages
+                    .keep(folder, std::mem::take(&mut self.pages));
+            }
+            self.pages = view
+                .folder()
+                .and_then(|folder| self.first_pages.open(folder, Instant::now()))
+                .unwrap_or_else(|| Pages::of(mailboxes::asked(self.known(), &mailbox)));
+            self.turn += 1;
         }
-        self.pages = Pages::of(mailboxes::asked(self.known(), &mailbox));
         self.mailbox = mailbox;
         let typed = match &view {
             View::Search(query) => query.clone(),
@@ -456,8 +525,10 @@ impl Mail {
         self.options = None;
         self.reading = None;
         self.scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
-        self.turn += 1;
-        self.refresh(cx);
+        self.read_rows(0..0, cx);
+        if changed {
+            self.read_folders(cx);
+        }
         cx.notify();
     }
     pub(crate) fn search_for(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -483,9 +554,11 @@ impl Mail {
         if self.mailbox.is_empty() {
             return;
         }
-        self.read_folders(cx);
+        self.first_pages = FirstPages::default();
+        self.turn += 1;
         self.pages.age();
         self.read_rows(0..0, cx);
+        self.read_folders(cx);
         if let Some(reading) = &self.reading {
             reading.clone().update(cx, |reading, cx| reading.read(cx));
         }
@@ -537,23 +610,57 @@ impl Mail {
             input.limit = Some(pages::PAGE as i64);
             input.position = Some((page * pages::PAGE) as i64);
             let turn = self.turn;
-            let name = format!("{mailbox} {:?} {page}", self.view);
-            cx.read::<MessageSearch>(&name, input, move |this, answer, cx| {
-                if this.turn != turn {
+            let folder = self.view.folder();
+            if page == 0 {
+                self.pages.turn = turn;
+            }
+            let scope = self.current().and_then(cache::scope).zip(folder);
+            let then = move |this: &mut Self,
+                             local: bool,
+                             answer: Answer<ows_api::mail::MessageSearchOutput>,
+                             cx: &mut Context<Self>| {
+                if page == 0 && this.pages.turn != turn {
+                    if let Some(folder) = folder {
+                        this.first_pages.finish(folder, turn, answer.ok());
+                    }
+                    return;
+                }
+                if page != 0 && this.turn != turn {
                     return;
                 }
                 match answer {
                     Ok(answer) => {
+                        if local && this.pages.has_page(part, page) {
+                            return;
+                        }
                         this.problem = None;
-                        this.tell_new(part, page, &answer, cx);
+                        if !local {
+                            this.tell_new(part, page, &answer, cx);
+                        }
                         this.pages.take(part, page, answer);
                     }
                     Err(error) => {
+                        if error.passes() && this.pages.has_page(part, page) {
+                            return;
+                        }
+                        if page == 0 && !error.passes() && this.current().is_some() {
+                            this.first_pages = FirstPages::default();
+                            this.pages = Pages::of(mailboxes::asked(this.known(), &this.mailbox));
+                        }
                         this.pages.missed(part, page);
                         this.problem = Some(error);
                     }
                 }
-            });
+            };
+            if let Some((scope, folder)) = scope {
+                let name = format!("{scope} {folder} {page}");
+                cx.read_delta::<MessageSearch>(name, input, cache::keep_page, cache::page, then);
+            } else {
+                let name = format!("{mailbox} {:?} {page}", self.view);
+                cx.read::<MessageSearch>(&name, input, move |this, answer, cx| {
+                    then(this, false, answer, cx)
+                });
+            }
         }
     }
 
@@ -636,7 +743,11 @@ impl Mail {
             return self.compose(Start::Draft(key.1), Some(key.0), window, cx);
         }
         let (this, status) = (cx.entity().downgrade(), self.status.ready().cloned());
-        let reading = cx.new(|cx| Reading::new(this, key.0, key.1, cited, status, window, cx));
+        let scope = self
+            .mailbox_of(&key.0)
+            .and_then(cache::scope)
+            .map(str::to_owned);
+        let reading = cx.new(|cx| Reading::new(this, key, scope, cited, status, window, cx));
         cx.observe(&reading, |this, _, cx| this.heed(cx)).detach();
         self.reading = Some(reading);
         cx.notify();

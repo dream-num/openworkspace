@@ -29,6 +29,7 @@ use ows_ui::{
         Ask, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side, side_button,
         side_head, side_main, side_row, side_row_button, side_section, symbol, toast_problem,
     },
+    texts::grouped,
     tip::Tip,
 };
 
@@ -206,7 +207,7 @@ fn filled(icon: &str, open: bool) -> Icon {
 
 /// How many wait in a folder, a label or a mailbox.
 fn waiting(count: i64) -> Option<Div> {
-    (count > 0).then(|| div().flex_none().text_size(px(12.)).says(count.to_string()))
+    (count > 0).then(|| div().flex_none().text_size(px(12.)).says(grouped(count)))
 }
 /// The words of a row, as heavy as it is drawn, so that they end where its room does.
 fn weight(unread: bool, open: bool) -> FontWeight {
@@ -704,7 +705,9 @@ impl Mail {
                     cx.call_in::<LabelDelete>(window, input, move |this, answer, window, cx| {
                         match answer {
                             Ok(_) if this.view == View::Label(id) => {
+                                this.first_pages = Default::default();
                                 this.show(this.mailbox.clone(), View::Inbox, window, cx);
+                                this.read_folders(cx);
                             }
                             Ok(_) => this.refresh(cx),
                             Err(error) => toast_problem(&error, window, cx),

@@ -84,6 +84,8 @@ pub enum News {
 /// Where the news is told. An app subscribes to it: `cx.subscribe(&Workspace::hub(cx), …)`.
 pub struct Hub {
     pub online: bool,
+    /// True until the first attempt to subscribe succeeds or fails.
+    pub connecting: bool,
     /// How often the connection came back.
     pub(crate) returns: usize,
     /// What is looked for since an old answer was given: that the workspace answers again.
@@ -203,6 +205,7 @@ impl Workspace {
             cx.spawn(async move |hub, cx| {
                 while let Some(live) = heard.next().await {
                     let told = hub.update(cx, |hub, cx| {
+                        hub.connecting = false;
                         let online = !matches!(live, Live::Lost);
                         if hub.online != online {
                             hub.online = online;
@@ -234,6 +237,7 @@ impl Workspace {
             .detach();
             Hub {
                 online: true,
+                connecting: true,
                 returns: 0,
                 looks: None,
                 pause: PAUSE.0,
@@ -718,6 +722,17 @@ pub trait Calls<V: 'static> {
         input: C::Input,
         then: impl FnMut(&mut V, Answer<C::Output>, &mut Context<V>) + 'static,
     );
+    /// Like read, with a local snapshot for the background update. The first callback
+    /// argument after the view distinguishes an immediate preview from a verified answer.
+    fn read_delta<C: Capability>(
+        &mut self,
+        name: String,
+        input: C::Input,
+        retain: fn(&C::Output) -> bool,
+        update: impl FnOnce(&Api, C::Input, Option<C::Output>) -> Answer<C::Output> + Send + 'static,
+        then: impl FnMut(&mut V, bool, Answer<C::Output>, &mut Context<V>) + 'static,
+    ) where
+        C::Output: Clone + Serialize;
     /// Reads again when something changed: `again` is called once for a burst of events whose kinds begin with one of
     /// `kinds`, and whenever something may have been missed. It lasts as long as what it answers is kept.
     fn follow(
@@ -804,6 +819,9 @@ fn tell_in<V: 'static>(work: work::Finds, then: ThenIn<V>, window: &Window, cx: 
     hand_in(work::aside(work), Box::new(then), window, cx);
 }
 
+/// How long to group related changes before asking for a fresh view.
+pub const REREAD_DELAY: Duration = Duration::from_millis(150);
+
 /// Calls `again` once for a burst of what concerns it.
 fn heeds<V: 'static>(
     kinds: &'static [&'static str],
@@ -823,9 +841,7 @@ fn heeds<V: 'static>(
         }
         let (again, soon) = (again.clone(), soon.clone());
         cx.spawn(async move |view: WeakEntity<V>, cx| {
-            cx.background_executor()
-                .timer(Duration::from_millis(150))
-                .await;
+            cx.background_executor().timer(REREAD_DELAY).await;
             soon.set(false);
             let _ = view.update(cx, |view, cx| again(view, cx));
         })
@@ -884,6 +900,33 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
             let answer: Answer<C::Output> = found(answer);
             heed(&answer, cx);
             then(view, answer, cx);
+        };
+        tell(Box::new(work), Box::new(then), self);
+    }
+
+    fn read_delta<C: Capability>(
+        &mut self,
+        name: String,
+        input: C::Input,
+        retain: fn(&C::Output) -> bool,
+        update: impl FnOnce(&Api, C::Input, Option<C::Output>) -> Answer<C::Output> + Send + 'static,
+        mut then: impl FnMut(&mut V, bool, Answer<C::Output>, &mut Context<V>) + 'static,
+    ) where
+        C::Output: Clone + Serialize,
+    {
+        let api = Workspace::of(self).api.clone();
+        let work = move |send: &mpsc::UnboundedSender<Found>| {
+            let previous = api.last::<C>(&name).filter(retain);
+            if let Some(last) = &previous {
+                let _ = send.unbounded_send(Box::new((true, Answer::Ok(last.clone()))));
+            }
+            let answer = api.reconcile::<C>(&name, input, previous, update, retain);
+            let _ = send.unbounded_send(Box::new((false, answer)));
+        };
+        let then = move |view: &mut V, answer, cx: &mut Context<V>| {
+            let (local, answer): (bool, Answer<C::Output>) = found(answer);
+            heed(&answer, cx);
+            then(view, local, answer, cx);
         };
         tell(Box::new(work), Box::new(then), self);
     }
