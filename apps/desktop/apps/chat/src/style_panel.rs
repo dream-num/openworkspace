@@ -14,7 +14,7 @@ use gpui::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, SettingsPart, Sides, When, Words, Workspace,
-    parts::{card, column, measured, quiet, row, small_button, symbol},
+    parts::{Pressed, card, column, measured, quiet, row, small_button, symbol},
     people::person,
     pieces,
 };
@@ -56,6 +56,8 @@ impl Render for StylePage {
 pub struct StylePanel {
     book: Entity<Book>,
     wide: Pixels,
+    /// The preset being inspected and whether it was chosen here. Opening Custom saves nothing.
+    customizing: Option<(Preset, bool)>,
     _follows: Subscription,
 }
 /// Under this width the cards stand two by two, and a choice stands under its name.
@@ -67,12 +69,21 @@ impl StylePanel {
         Self {
             book,
             wide: px(0.),
+            customizing: None,
             _follows: follows,
         }
     }
     fn choose(&self, change: Change, window: &Window, cx: &mut Context<Self>) {
         self.book
             .update(cx, |book, cx| book.restyle(change, window, cx));
+    }
+
+    fn current(&self, view: &View) -> Preset {
+        if self.customizing.is_some() {
+            Preset::Custom
+        } else {
+            view.preset
+        }
     }
 
     fn cards(&self, view: &View, cx: &mut Context<Self>) -> Div {
@@ -83,7 +94,8 @@ impl StylePanel {
     }
     fn card(&self, preset: Preset, view: &View, cx: &mut Context<Self>) -> Stateful<Div> {
         let paint = cx.paint();
-        let chosen = view.preset == preset;
+        let chosen = self.current(view) == preset;
+        let (active, personal) = (view.preset, view.chosen);
         let (id, name, hint) = match preset {
             Preset::Google => ("google", "chat.style.google", "chat.style.googleHint"),
             Preset::Slack => ("slack", "chat.style.slack", "chat.style.slackHint"),
@@ -92,7 +104,7 @@ impl StylePanel {
         };
         // One's own mix is made by the choices below. Until then its card shows some mix that is no preset.
         let shown = Style::of(preset).unwrap_or(if chosen { view.style } else { MIX });
-        let open = view.personal && !chosen && preset != Preset::Custom;
+        let open = view.personal && !chosen;
         let check = chosen.then(|| symbol("check").size(px(18.)).text_color(paint.primary));
         column()
             .id(id)
@@ -103,6 +115,7 @@ impl StylePanel {
             .pb(px(if chosen { 9. } else { 10. }))
             .rounded(px(12.))
             .role(Role::RadioButton)
+            .when(open, |card| card.pressed(paint.focus_ring))
             .aria_label(cx.text(name))
             .aria_selected(chosen)
             .map(|card| match chosen {
@@ -111,12 +124,17 @@ impl StylePanel {
             })
             .when(!chosen && !open, |card| card.opacity(0.6))
             .when(open, |card| {
-                card.cursor_pointer()
-                    .tab_index(0)
-                    .hover(|card| card.bg(paint.state_hover))
-                    .focus_visible(|card| card.border_color(paint.focus_ring))
+                card.hover(|card| card.bg(paint.state_hover))
                     .on_click(cx.listener(move |this, _, window, cx| {
-                        this.choose(Change::Preset(preset), window, cx);
+                        if preset == Preset::Custom {
+                            this.customizing = Some((active, personal));
+                        } else {
+                            this.customizing = None;
+                            if preset != active {
+                                this.choose(Change::Preset(preset), window, cx);
+                            }
+                        }
+                        cx.notify();
                     }))
             })
             .child(drawing(shown, cx))
@@ -283,6 +301,9 @@ impl StylePanel {
 impl Render for StylePanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = self.book.read(cx).style.clone();
+        if !view.personal || self.customizing != Some((view.preset, view.chosen)) {
+            self.customizing = None;
+        }
         let quick = self.book.read(cx).quick_reactions();
         let paint = cx.paint();
         let locked = (!view.personal).then(|| {
@@ -319,7 +340,9 @@ impl Render for StylePanel {
             .children(locked)
             .child(picture(view.style, self.wide, &quick, cx))
             .child(self.cards(&view, cx))
-            .child(self.choices(&view, cx))
+            .when(self.current(&view) == Preset::Custom, |panel| {
+                panel.child(self.choices(&view, cx))
+            })
             .child(self.source(&view, cx))
             .named("style-panel")
     }
