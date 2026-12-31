@@ -317,6 +317,8 @@ export interface CallAgentSession extends SessionBase {
   /** Opt in for this listening lease. No microphone samples enter the caption or event bus. */
   enableLiveVoice?(): void;
   listening?(): boolean;
+  /** Aborted on hold, listening off or removal, even if the host later resumes. */
+  listeningLease?(): AbortSignal | undefined;
   takeQuestion?(id: string, participant: string): LiveQuestion | undefined;
   /** The final captions kept after a position: the loop's context after it took a session over. */
   captionsAfter(after?: number, limit?: number): Promise<Caption[]>;
