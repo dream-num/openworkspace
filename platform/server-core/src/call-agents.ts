@@ -367,6 +367,16 @@ export function spokenPrefixOf(context: ExecutionContext): SpokenPrefix | undefi
   return (context as ExecutionContext & { [spokenPrefix]?: SpokenPrefix })[spokenPrefix];
 }
 
+// A draft never crosses the wire. Only the confirming turn can hand its own
+// lifetime back to Meet, and a cancelled lifetime cannot authorize playback.
+const speechDraft = Symbol("unplayed first phrase");
+export function withSpeechDraft(context: ExecutionContext, lifetime?: AbortSignal): ExecutionContext {
+  return lifetime ? Object.assign({ ...context }, { [speechDraft]: lifetime }) : context;
+}
+export function speechDraftOf(context: ExecutionContext): AbortSignal | undefined {
+  return (context as ExecutionContext & { [speechDraft]?: AbortSignal })[speechDraft];
+}
+
 export interface CallAgentLoop {
   /** Runs for as long as the session is held; returning or throwing gives the session back to be taken again. */
   run(session: CallAgentSession): Promise<void>;
@@ -623,7 +633,7 @@ export const CALL_MEETING_INFO = token<CallMeetingInfo>(
   "on-use",
 );
 
-/** A hosting loop can prepare its fixed greeting. Only meet.agent.say may play it (AGH-121, AGH-300). */
+/** A hosting loop can prepare a greeting or a turn's opening. Only meet.agent.say may play it (AGH-121, AGH-300). */
 export interface CallWakeSpeech {
   prepare(
     context: ExecutionContext,
