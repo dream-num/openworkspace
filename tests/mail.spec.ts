@@ -2358,9 +2358,9 @@ for (const pack of ["google", "slack"]) {
       await expect(rail).toBeVisible();
       const link = (name: string) => rail.getByRole("link", { name, exact: true });
       const checkRail = await trackPosition(rail, "navigation");
-      // Hold each status read until the loading layout has painted, even on a fast local server.
+      // Mail can paint before status arrives, but must wait for the mailbox access check.
       async function openWhileLoading(name: "Mail" | "Chat") {
-        const capability = name === "Mail" ? "mail.status.get" : "chat.status.get";
+        const capability = name === "Mail" ? "mail.mailbox.list" : "chat.status.get";
         const panel = page.locator(name === "Mail" ? ".ml-panel" : ".ch-content");
         const release = Promise.withResolvers<void>();
         await page.route(
@@ -2374,6 +2374,7 @@ for (const pack of ["google", "slack"]) {
         try {
           await link(name).click();
           await expect(panel.getByRole("progressbar").first()).toBeVisible();
+          if (name === "Mail") await expect(inbox).toBeHidden();
           await expect(rail).toBeVisible();
           const left = (await panel.boundingBox())!.x;
           release.resolve();
