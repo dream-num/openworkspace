@@ -429,15 +429,16 @@ function PrivateReview({ review }: { review: Review }) {
     }
   }
   // A reply is shown as it will stand in the conversation, with its marks drawn.
-  const body = (
-    <div dir="auto" className="ch-secretary-content">
-      {review.poll || review.survey ? (
-        review.text
-      ) : (
-        <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me="" />
-      )}
-    </div>
-  );
+  const body =
+    Control && review.request.input?.controlOnly ? null : (
+      <div dir="auto" className="ch-secretary-content">
+        {review.poll || review.survey ? (
+          review.text
+        ) : (
+          <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me="" />
+        )}
+      </div>
+    );
   const destination = t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", {
     destination: review.destination,
   });

@@ -537,7 +537,7 @@ impl Shown {
                         .placeholder("")
                         .accessibility_label(field.label.clone()),
                 ),
-                Entry::Line(line) => div().child(input(line, cx)),
+                Entry::Line(line) => div().child(input(line, cx).aria_label(field.label.clone())),
             };
             let entry = entry.relative().named(format!("form {}", field.label));
             // Two stand beside each other where there is room, and the last of an odd number takes the whole line.

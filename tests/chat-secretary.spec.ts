@@ -521,12 +521,11 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
         { label: "Host", type: "text" },
       ],
     };
-    await propose(
-      ["Which entrance? Who will greet visitors?", "```workspace-view", JSON.stringify(form), "```"].join("\n"),
-    );
+    await propose(["```workspace-view", JSON.stringify(form), "```"].join("\n"));
     await reply.fill("Use the original date");
     await resume.click();
-    await expect(review).toContainText("Which entrance?");
+    await expect(review).toContainText(form.title);
+    await expect(review).not.toContainText("Could you fill in the missing details?");
     await expect(reply).toHaveValue("");
     await expect(member.locator(".ch-secretary-review")).toHaveCount(0);
     const add = review.getByRole("button", { name: "Add to message" });
@@ -557,7 +556,7 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await review.getByRole("button", { name: "Discard" }).click();
     await expect(review).toHaveCount(0);
     expect(JSON.stringify(await api(member)("chat.message.list", { conversation }))).not.toMatch(
-      /Which entrance|Use West gate instead/,
+      /Visitor instructions|Use West gate instead/,
     );
     const root = await api(member)("chat.message.send", { conversation, text: "Thread about the launch" });
     await propose("This stays inside the thread.");

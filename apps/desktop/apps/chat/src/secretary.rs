@@ -73,6 +73,8 @@ struct Input {
     thread: Option<String>,
     text: Option<String>,
     control: Option<String>,
+    #[serde(default, rename = "controlOnly")]
+    control_only: bool,
     preview: Option<String>,
     survey: Option<Value>,
     poll: Option<Choices>,
@@ -502,13 +504,23 @@ impl Timeline {
             .filter_map(|card| card.url.as_deref())
             .collect();
         let only_links = !links.is_empty() && draft.text.split_whitespace().eq(links);
+        let request = draft.request.clone();
+        let message = post.id.clone();
+        let mut replies = self.replies.borrow_mut();
+        if draft.question {
+            replies.entry(request.clone()).or_insert_with(|| {
+                Reply::new(message.clone(), input.control.as_deref(), window, cx)
+            });
+        }
+        let reply = replies.get(&request);
+        let control = reply.and_then(|reply| reply.control.as_ref());
         let words = if let Some(shown) = presentation {
             let opens = |card: &chat::message_get::Card, window: &mut Window, cx: &mut App| {
                 links::follow(card, window, cx);
             };
             let room = self.room_for_cards();
             Some(shown.draw(&draft.request, &draft.cards, room, opens, window, cx))
-        } else if only_links {
+        } else if only_links || (input.control_only && control.is_some()) {
             None
         } else if input.poll.is_some() || input.survey.is_some() {
             Some(div().says(draft.text.clone()).into_any_element())
@@ -553,21 +565,12 @@ impl Timeline {
         } else {
             "chat.secretary.send"
         };
-        let request = draft.request.clone();
-        let message = post.id.clone();
-        let mut replies = self.replies.borrow_mut();
-        if draft.question {
-            replies.entry(request.clone()).or_insert_with(|| {
-                Reply::new(message.clone(), input.control.as_deref(), window, cx)
-            });
-        }
         let decide = |decision: &'static str| {
             let (request, post) = (draft.request.clone(), post.id.clone());
             cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, window, cx| {
                 this.decide_draft(&request, &post, decision, None, window, cx);
             })
         };
-        let reply = replies.get(&request);
         let cancel = reply.is_some() && !draft.question;
         let discard = bare(button(SharedString::from(format!("discard {request}"))), cx)
             .label(cx.text(if cancel {
@@ -592,7 +595,7 @@ impl Timeline {
             .gap(px(8.))
             .child(discard.named("draft-discard"));
         if let Some(reply) = reply {
-            lines.extend(reply.control.clone().map(IntoElement::into_any_element));
+            lines.extend(control.cloned().map(IntoElement::into_any_element));
             let field = reply.field.clone();
             let entry = area(&field, cx)
                 .aria_label(cx.text("chat.secretary.feedback"))

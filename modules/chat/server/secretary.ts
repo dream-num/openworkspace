@@ -605,6 +605,8 @@ export function personalSecretaries(deps: {
     if (!requests) throw stale();
     const acting = { ...context, actor: { ...context.actor, agent: { id: agent.id, name: agent.name } } };
     const t = await chatMessages({ localization: await deps.localization(workspace, task.owner) });
+    // Keep a readable fallback for clients that cannot show the control.
+    const controlOnly = isQuestion && !text.trim();
     if (isQuestion) {
       if (asksForCredential(text, control)) {
         text = t("chat.secretary.omitSecret");
@@ -644,12 +646,15 @@ export function personalSecretaries(deps: {
       destination,
       ...(thread && { thread }),
       text,
-      ...(isQuestion && control && { control }),
+      ...(isQuestion && control && { control, ...(controlOnly && { controlOnly: true }) }),
       ...(post && { post }),
       ...(poll && { poll, preview }),
       ...(survey && { survey, preview }),
     };
-    if (input.control && JSON.stringify(input).length > REQUEST_INPUT_MAX) delete input.control;
+    if (input.control && JSON.stringify(input).length > REQUEST_INPUT_MAX) {
+      delete input.control;
+      delete input.controlOnly;
+    }
     if (JSON.stringify(input).length > REQUEST_INPUT_MAX) {
       if (post) return { prepared: false };
       throw stale();
