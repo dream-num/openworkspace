@@ -6,6 +6,109 @@ use serde_json::json;
 
 tours!(write);
 
+mod gallery {
+    use super::*;
+    use gpui::{PinchEvent, PlatformInput};
+
+    tours!(gallery);
+
+    fn gallery(look: &str, language: Language, mark: &str) {
+        let Some(sample) = Sample::new(mark) else {
+            return;
+        };
+        let mut tour = open("chat-gallery", look, language).unwrap();
+        let room = ows_ui::Route::of(["chat", "c", &sample.room]);
+        tour.update(|window, cx| ows_ui::open(room, window, cx));
+        tour.wait("field");
+        let files = files(mark);
+        tour.drop_files(files.clone(), "composer", |_| {});
+        tour.wait("to-drive van.png");
+        tour.wait("to-drive notes.txt");
+        tour.wait("to-drive plan.svg");
+        tour.click("look plan.svg");
+        tour.wait("picture 1 / 2");
+        tour.click("next-picture");
+        tour.wait("picture 2 / 2");
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
+        tour.click("field");
+        tour.write("Pictures");
+        tour.keys("enter");
+        tour.wait("access");
+        tour.click("confirm");
+        tour.wait("picture plan.svg");
+        tour.wait("picture van.png");
+        tour.click("picture plan.svg");
+        tour.wait("picture 1 / 2");
+        tour.wait("copy-picture");
+        let position = tour.wait("picture-viewer").center();
+        tour.scroll("picture-viewer", 40.);
+        assert!(tour.sees("zoom 100%"));
+        tour.update(|window, cx| {
+            let pinch = PinchEvent {
+                position,
+                delta: 3.,
+                ..Default::default()
+            };
+            window.dispatch_event(PlatformInput::Pinch(pinch), cx);
+        });
+        tour.wait("zoom 400%");
+        // Tour bounds are clipped to the viewport, so follow the scrolled content inside it.
+        let before = tour.first("picture-offset ").unwrap();
+        tour.scroll("picture-viewer", 30.);
+        let down = tour.first("picture-offset ").unwrap();
+        assert_ne!(before, down);
+        tour.scroll_across("picture-viewer", 20.);
+        assert_ne!(down, tour.first("picture-offset ").unwrap());
+        assert!(tour.sees("zoom 400%"));
+        tour.click("zoom-reset");
+        tour.click("zoom-in");
+        tour.wait("zoom 150%");
+        tour.keys("right");
+        assert!(tour.sees("picture 1 / 2"));
+        tour.click("next-picture");
+        tour.wait("picture 2 / 2");
+        tour.wait("zoom 100%");
+        tour.keys("left");
+        tour.wait("picture 1 / 2");
+        tour.keys("right");
+        tour.wait("picture 2 / 2");
+        tour.wait("copy-picture");
+        tour.shot("current");
+        tour.click("copy-picture");
+        tour.until("the current picture on the clipboard", |cx| {
+            let item = cx.read_from_clipboard()?;
+            let images = ows_ui::picture::pasted(&item);
+            (images.first()?.bytes() == include_bytes!("van.png")).then_some(())
+        });
+        tour.click("previous-picture");
+        tour.wait("picture 1 / 2");
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
+
+        // Grace lets Ada see the picture and then restricts copying while it is open.
+        let maker = crate::kinds::made::Maker::new(&sample);
+        let other = &sample.other;
+        let file = maker.uploaded(other, files.last().unwrap());
+        maker.share(other, &file, &sample.ada, "viewer");
+        maker.send(other, "Look", &[&file]);
+        let picture = format!("picture {}.png", maker.named("van"));
+        tour.wait(&picture);
+        tour.click(&picture);
+        tour.wait("copy-picture");
+        let setting = json!({ "id": file, "key": "copy", "value": "editor", "expectedVersion": 0 });
+        ask(other, "drive.access.settings.update", setting);
+        tour.wait_gone("toast");
+        tour.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("Keep".into())));
+        tour.click("copy-picture");
+        tour.wait("toast");
+        let kept = tour.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+        assert_eq!(kept.as_deref(), Some("Keep"));
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
+    }
+}
+
 /// Writes messages in every way the field offers.
 fn write(look: &str, language: Language, mark: &str) {
     let Some(sample) = Sample::new(mark) else {

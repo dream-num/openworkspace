@@ -3,6 +3,7 @@
 use crate::{
     actions::who,
     agent::agent_mark,
+    capture::draw::From,
     card,
     frame::inline_action,
     kinds, links,
@@ -13,7 +14,8 @@ use crate::{
     stickers,
     style::{Fill, Layout, Menu, Names, TOOLS},
     timeline::Timeline,
-    wire::Post,
+    viewer,
+    wire::{Attachment, Post},
 };
 use gpui::{
     AnyElement, App, BoxShadow, Context, Div, FontWeight, Hsla, IntoElement, ParentElement,
@@ -544,6 +546,33 @@ fn carded(post: &Post) -> Vec<&str> {
     all.filter(|id| !id.is_empty()).collect()
 }
 
+fn shared_files(post: &Post) -> impl Iterator<Item = &Attachment> {
+    // An app shows a file only where it was shared with the conversation.
+    post.files.iter().filter(|file| {
+        post.sender.kind != "app" || post.agent_answer.is_some() || file.shared.is_some()
+    })
+}
+
+fn pictures(timeline: &Timeline, message: &str, file: &str, window: &mut Window, cx: &mut App) {
+    let posts = timeline.root.iter().chain(timeline.posts()).filter(|post| {
+        post.is_whole()
+            && (!timeline.room.blocks(&post.sender.id) || timeline.revealed.contains(&post.id))
+    });
+    let pictures = posts.flat_map(|post| {
+        shared_files(post)
+            .filter(|item| card::is_picture(item))
+            .map(move |item| {
+                let selected = post.id == message && item.id == file;
+                (
+                    selected,
+                    From::Workspace(item.id.clone()),
+                    item.name.clone().unwrap_or_default().into(),
+                )
+            })
+    });
+    viewer::pictures(pictures, window, cx);
+}
+
 fn files(
     timeline: &Timeline,
     post: &Post,
@@ -551,11 +580,7 @@ fn files(
     cx: &mut Context<Timeline>,
 ) -> Option<Div> {
     let clip = post.clip.as_ref().map(|clip| clip.seconds);
-    // An app shows a file only where it was shared with the conversation. The others stay between it and Drive.
-    let told = |file: &&crate::wire::Attachment| {
-        post.sender.kind != "app" || post.agent_answer.is_some() || file.shared.is_some()
-    };
-    let shown: Vec<_> = post.files.iter().filter(told).collect();
+    let shown: Vec<_> = shared_files(post).collect();
     (post.is_whole() && !shown.is_empty()).then(|| {
         let among = crate::resource::are_among(post);
         let room = timeline.room_for_cards();
@@ -572,7 +597,10 @@ fn files(
                 room: room.into(),
                 player: player.map(|(player, _)| player.clone()),
             };
-            card::draw(file, more, window, cx)
+            let (message, id) = (post.id.clone(), file.id.clone());
+            let open =
+                cx.listener(move |this, _, window, cx| pictures(this, &message, &id, window, cx));
+            card::draw(file, more, open, window, cx)
         });
         let files: Vec<_> = files.collect();
         // Four files stand two by two, as on the page.

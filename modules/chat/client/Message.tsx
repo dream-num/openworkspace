@@ -385,6 +385,32 @@ export function MessageResourceCard({
   );
 }
 
+function sharedFiles(message: ChatMessage) {
+  return message.files.filter((card) => message.sender.kind !== "app" || message.agentAnswer || card.shared);
+}
+
+/** Only look through this timeline while a picture is open. Never request the other pictures here. */
+function picturesOf(messages: readonly ChatMessage[], opened: ChatMessage, conversation?: ConversationView) {
+  return messages.flatMap((message) => {
+    if (message.removed || message.unavailable || message.notice || message.conversation !== opened.conversation)
+      return [];
+    if (
+      message.id !== opened.id &&
+      message.sender.kind === "person" &&
+      conversation?.blockedSenders?.includes(message.sender.id)
+    )
+      return [];
+    return sharedFiles(message)
+      .filter(
+        (card) =>
+          card.state === "ok" &&
+          card.kind === "upload" &&
+          viewerFor({ name: card.name ?? "", mediaType: card.mediaType }) === "image",
+      )
+      .map((card) => ({ message, card }));
+  });
+}
+
 /**
  * Renders an uploaded media attachment (image with in-chat lightbox or video with click-to-play 206 Range streaming;
  * CHAT-043, CHAT-152), or falls back to the unified LK3 ResourceCard for documents, non-media uploads, and restricted/
@@ -396,15 +422,17 @@ function MediaAttachmentCard({
   conversation,
   me,
   viewer,
+  imageMessages,
 }: {
   card: FileCard;
   message: ChatMessage;
   conversation?: ConversationView;
   me?: string;
   viewer: "image" | "video" | "audio";
+  imageMessages?: MessageActions["imageMessages"];
 }) {
   const t = useT();
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selected, setSelected] = useState<{ message: string; file: string }>();
   const [live, setLive] = useState<ResolvedCard>(() => cardFromFile(card));
   const [originalCard, setOriginalCard] = useState(card);
   if (!Object.is(originalCard, card)) {
@@ -416,6 +444,11 @@ function MediaAttachmentCard({
   const video = viewer === "video";
   const inHome = useHomePane();
   const driveHref = fileLink(message, card.id, inHome);
+  const pictures = selected
+    ? picturesOf(imageMessages?.() ?? (message.files ? [message] : []), message, conversation)
+    : [];
+  const index = pictures.findIndex((item) => item.message.id === selected?.message && item.card.id === selected.file);
+  const current = pictures[index] ?? { card, message };
   const name = card.name ?? "";
   return (
     <fieldset
@@ -428,7 +461,7 @@ function MediaAttachmentCard({
           type="button"
           className="ch-preview ch-preview-button"
           aria-label={t("chat.media.viewImage", { name })}
-          onClick={() => setLightboxOpen(true)}
+          onClick={() => setSelected({ message: message.id, file: card.id })}
         >
           <img src={card.preview ?? routes.fileContent(card.id)} alt={name} loading="lazy" draggable={false} />
         </button>
@@ -464,13 +497,27 @@ function MediaAttachmentCard({
           <FileCardAccess card={live as ResolvedCardOk} conversation={conversation} me={me} onCardUpdated={setLive} />
         </div>
       )}
-      {lightboxOpen && image && (
+      {selected && image && (
         <ImageLightbox
-          name={name}
-          src={routes.fileContent(card.id)}
-          driveHref={driveHref}
+          name={current.card.name ?? ""}
+          src={routes.fileContent(current.card.id)}
+          fileId={current.card.id}
+          driveHref={fileLink(current.message, current.card.id, inHome)}
           triggerRef={imageTriggerRef}
-          onClose={() => setLightboxOpen(false)}
+          navigation={
+            index < 0
+              ? undefined
+              : {
+                  occurrence: current.message.id,
+                  index,
+                  count: pictures.length,
+                  go(at) {
+                    const next = pictures[at];
+                    if (next) setSelected({ message: next.message.id, file: next.card.id });
+                  },
+                }
+          }
+          onClose={() => setSelected(undefined)}
         />
       )}
     </fieldset>
@@ -478,6 +525,7 @@ function MediaAttachmentCard({
 }
 
 export function Card({
+  imageMessages,
   card,
   message,
   conversation,
@@ -487,11 +535,21 @@ export function Card({
   message: ChatMessage;
   conversation?: ConversationView;
   me?: string;
+  imageMessages?: MessageActions["imageMessages"];
 }) {
   if (card.state === "ok" && card.kind === "upload") {
     const viewer = viewerFor({ name: card.name ?? "", mediaType: card.mediaType });
     if (viewer === "image" || viewer === "video" || viewer === "audio") {
-      return <MediaAttachmentCard card={card} message={message} conversation={conversation} me={me} viewer={viewer} />;
+      return (
+        <MediaAttachmentCard
+          card={card}
+          message={message}
+          conversation={conversation}
+          me={me}
+          viewer={viewer}
+          imageMessages={imageMessages}
+        />
+      );
     }
   }
   return (
@@ -1055,6 +1113,7 @@ export interface Translation {
 }
 
 export interface MessageActions {
+  imageMessages?(): readonly ChatMessage[];
   openCall?(call: string): void;
   /** Translates the message by hand for its reader, where a translator is offered (CHAT-016). */
   translate?(message: ChatMessage): Promise<Translation>;
@@ -1861,7 +1920,7 @@ function MessageRow({
     message.sender.kind === "person" && message.sender.state === "erased" ? t("chat.deletedUser") : message.sender.name;
   const senderCard = senderCardOf(message.sender);
   const clickableSender = Boolean(senderCard);
-  const files = message.files.filter((card) => !app || message.agentAnswer || card.shared);
+  const files = sharedFiles(message);
   const outside =
     !app &&
     !message.meeting &&
@@ -1896,7 +1955,14 @@ function MessageRow({
         </div>
       )}
       {files.map((card) => (
-        <Card key={`file:${card.id}`} card={card} message={message} conversation={conversation} me={me} />
+        <Card
+          key={`file:${card.id}`}
+          imageMessages={actions.imageMessages}
+          card={card}
+          message={message}
+          conversation={conversation}
+          me={me}
+        />
       ))}
       {taskLink ? (
         <SpaceTaskCard key={taskLink.ref.id} card={taskLink} message={message} people={people} me={me} />

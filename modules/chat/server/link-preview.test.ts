@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Readable } from "node:stream";
 import { test } from "node:test";
 import {
   CHAT_LINK_PREVIEW_IMAGE_KEY,
@@ -11,8 +12,10 @@ import { parseLinkPreviewHtml } from "./link-preview-worker.ts";
 import {
   createLinkPreviewService,
   domainMatches,
+  LINK_PREVIEW_MAX_HTML_BYTES,
   parseHtmlInWorker,
   parseOutsideHttpsUrl,
+  readOutsideBody,
   sanitizePreviewImage,
 } from "./link-preview.ts";
 import type { LinkPreviewTransport } from "./link-preview.ts";
@@ -206,6 +209,97 @@ test("the isolated page reader skips raw script and style text without consuming
     <main>Article<script>const s = "</main><article>fake";</SCRIPT> A < B</main></body>`;
   const page = await parseHtmlInWorker(html, "https://news.example.com/article", undefined, true);
   assert.equal(page?.body, "Article A < B");
+});
+
+function pageService(contentType: string, body: Buffer) {
+  const transport: LinkPreviewTransport = async (_request) => ({
+    status: 200,
+    headers: { "content-type": contentType },
+    body,
+  });
+  return createLinkPreviewService({ repository: memoryChat(), settings: makeSettings(), transport });
+}
+
+test("previews and page reads use the response charset before HTML declarations", async () => {
+  const url = "https://mail.example.org/login";
+  const title = Buffer.from("ccdad1b6c6f3d2b5d3cacfe4", "hex");
+  const login = Buffer.from("b5c7c2bc", "hex");
+  const html = Buffer.concat([
+    Buffer.from('<head><meta charset="utf-8"><title>'),
+    title,
+    Buffer.from('</title><meta name="description" content="'),
+    login,
+    Buffer.from('"></head><body><main>'),
+    login,
+    Buffer.from("</main></body>"),
+  ]);
+  const service = pageService('text/html; Charset="GB18030"', html);
+  const { preview } = await service.preview(ctx(), { url });
+  assert.equal(preview?.title, "腾讯企业邮箱");
+  assert.equal(preview?.description, "登录");
+  assert.deepEqual(await service.read(ctx(), url), { url, title: "腾讯企业邮箱", text: "登录", truncated: false });
+  assert.equal((await pageService("text/markdown; charset=GBK", login).read(ctx(), url)).text, "登录");
+});
+
+test("HTML sniffing respects a BOM, real meta tags and the UTF-8 default", async () => {
+  const url = "https://news.example.org/";
+  for (const meta of ["<meta charset=gb2312>", '<META content="text/html; charset=GBK" http-equiv="Content-Type">']) {
+    const html = Buffer.concat([
+      Buffer.from(`<head><!-- <meta charset=utf-8> --><script>"<meta charset=utf-8>"</script>${meta}<title>`),
+      Buffer.from("d6d0cec4", "hex"),
+      Buffer.from("</title></head>"),
+    ]);
+    const service = pageService("text/html; charset=unknown", html);
+    assert.equal((await service.preview(ctx(), { url })).preview?.title, "中文");
+  }
+  const bom = pageService("text/html; charset=gbk", Buffer.from("\ufeff<title>Café</title>", "utf16le"));
+  assert.equal((await bom.preview(ctx(), { url })).preview?.title, "Café");
+  const utf8 = pageService(
+    "text/html",
+    Buffer.from('<meta name="description" content="charset=gbk"><title>中文</title>'),
+  );
+  assert.equal((await utf8.preview(ctx(), { url })).preview?.title, "中文");
+});
+
+test("the page limit counts source bytes even when the decoded text expands in UTF-8", async () => {
+  const url = "https://news.example.org/";
+  const html = Buffer.alloc(LINK_PREVIEW_MAX_HTML_BYTES, 0xe9);
+  html.write("<head><title>News</title></head><body><main>");
+  const service = pageService("text/html; charset=windows-1252", html);
+  assert.equal((await service.preview(ctx(), { url })).preview?.title, "News");
+  const page = await service.read(ctx(), url);
+  assert.equal(page.text, "é".repeat(12_000));
+  assert.equal(page.truncated, true);
+});
+
+test("only previews stop at a split closing head tag before a large response body", async () => {
+  const url = "https://code.example.org/project";
+  let bodyRequests = 0;
+  async function* largePage() {
+    yield Buffer.from("<html><head><title>Project</title></HE");
+    yield Buffer.from("AD><body>");
+    bodyRequests++;
+    yield Buffer.alloc(LINK_PREVIEW_MAX_HTML_BYTES);
+  }
+  const transport: LinkPreviewTransport = async (request) => ({
+    status: 200,
+    headers: { "content-type": "text/html" },
+    body: await readOutsideBody(largePage(), request),
+  });
+  const service = createLinkPreviewService({ repository: memoryChat(), settings: makeSettings(), transport });
+  assert.equal((await service.preview(ctx(), { url })).preview?.title, "Project");
+  assert.equal(bodyRequests, 0);
+  await assert.rejects(service.read(ctx(), url), /No readable public page/);
+  assert.equal(bodyRequests, 1);
+});
+
+test("a missing closing head tag never allows a preview to exceed its byte budget", async () => {
+  const chunks = [Buffer.from("123"), Buffer.from("456789")];
+  const stream = Readable.from(chunks);
+  const prefix = await readOutsideBody(stream, { maxBytes: 5, headOnly: true });
+  assert.equal(prefix.toString(), "12345");
+  assert.equal(stream.destroyed, true);
+  await assert.rejects(readOutsideBody(Readable.from(chunks), { maxBytes: 5 }), /byte limit/);
 });
 
 test("extractFirstOutsideUrl skips workspace origin and http links and trims trailing punctuation", () => {

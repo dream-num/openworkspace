@@ -7601,11 +7601,35 @@ h2.ch-section-title {
   white-space: nowrap;
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-lightbox-controls {
+.ch-lightbox .ch-lightbox-title {
+  flex: 0 1 auto;
+}
+.ch-lightbox-controls,
+.ch-lightbox-scale {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex: none;
+}
+.ch-lightbox-controls {
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.ch-lightbox-scale {
+  border-radius: var(--ow-radius-full);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.ch-lightbox-scale::after,
+.ch-lightbox-controls::after {
+  content: "";
+  width: 1px;
+  height: 18px;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  margin-inline: 4px;
+  order: 1;
+}
+.ch-lightbox-reset,
+.ch-lightbox-close {
+  order: 2;
 }
 .ch-lightbox-zoom {
   min-width: 48px;
@@ -7641,6 +7665,56 @@ h2.ch-section-title {
   outline: 2px solid var(--ow-color-primary-container);
   outline-offset: 2px;
 }
+.ch-lightbox-controls .ch-lightbox-btn {
+  padding: 0;
+  border-radius: var(--ow-radius-full);
+  background: transparent;
+}
+.ch-lightbox-controls .ch-lightbox-copy {
+  padding-inline: 14px;
+  font-weight: var(--ow-font-weight-medium);
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.ch-lightbox-position {
+  flex: none;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: var(--ow-font-size-13);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ch-lightbox-btn.ch-lightbox-prev,
+.ch-lightbox-btn.ch-lightbox-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ow-color-preview-video) 75%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+}
+.ch-lightbox-btn.ch-lightbox-prev:hover:not(:disabled),
+.ch-lightbox-btn.ch-lightbox-next:hover:not(:disabled) {
+  background: var(--ow-color-preview-video);
+}
+.ch-lightbox-prev {
+  left: 12px;
+}
+.ch-lightbox-next {
+  right: 12px;
+}
+.ch-lightbox-feedback {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 8px 16px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-preview-video);
+  pointer-events: none;
+}
 .ch-lightbox-stage {
   position: relative;
   flex: 1;
@@ -7651,6 +7725,9 @@ h2.ch-section-title {
   padding: 24px;
   touch-action: none;
   user-select: none;
+}
+.ch-lightbox[data-gallery] .ch-lightbox-stage {
+  padding-inline: 64px;
 }
 .ch-lightbox-stage.zoomed {
   cursor: grab;
@@ -7663,11 +7740,7 @@ h2.ch-section-title {
   max-height: 100%;
   object-fit: contain;
   transform-origin: center center;
-  transition: transform 80ms ease-out;
   will-change: transform;
-}
-.ch-lightbox-stage.dragging .ch-lightbox-image {
-  transition: none;
 }
 .ch-lightbox-error {
   display: flex;
@@ -7887,12 +7960,35 @@ h2.ch-section-title {
     min-width: 44px;
     min-height: 44px;
   }
-  .ch-lightbox-reset span,
+  .ch-lightbox .ch-lightbox-title {
+    flex: 1;
+  }
+  .ch-lightbox-controls {
+    flex-basis: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ch-lightbox-controls .ch-lightbox-copy {
+    padding: 0;
+  }
+  .ch-lightbox-controls::after,
+  .ch-lightbox-scale::after,
+  .ch-lightbox-copy span,
   .ch-lightbox-drive span {
     display: none;
   }
   .ch-lightbox-stage {
     padding: 12px;
+  }
+  .ch-lightbox[data-gallery] .ch-lightbox-stage {
+    padding: 12px 12px 72px;
+  }
+  .ch-lightbox-btn.ch-lightbox-prev,
+  .ch-lightbox-btn.ch-lightbox-next {
+    top: auto;
+    bottom: 14px;
+    transform: none;
   }
   .ch-video-play {
     width: 56px;

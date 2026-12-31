@@ -210,25 +210,32 @@ function PreviewDialog({
   );
 }
 
+function attachmentViewer({ drive, file, name }: QueuedAttachment) {
+  if (drive && drive.kind !== "upload") return "none";
+  return viewerFor(drive ?? { name, mediaType: file?.type });
+}
+
 /** Drafts preview the exact local selection even while uploading. Drive bytes are requested only on open. */
 export function AttachmentButton({
   entry,
+  entries,
   viewers,
   onEdit,
 }: {
   entry: QueuedAttachment;
+  entries: readonly QueuedAttachment[];
   viewers?: number;
-  onEdit(image: HTMLImageElement): void;
+  onEdit(entry: QueuedAttachment, image: HTMLImageElement): void;
 }) {
   const t = useT();
   const trigger = useRef<HTMLButtonElement>(null);
   const statusId = useId();
-  const [preview, setPreview] = useState<Preview>();
+  const [preview, setPreview] = useState<Preview & { entry: QueuedAttachment }>();
   // Escape can make a pointer-opened dialog restore :focus-visible. Keep focus without implying a selection.
   const [pointerPreview, setPointerPreview] = useState(false);
   const { drive, file, name } = entry;
   const info = drive ?? { name, mediaType: file?.type };
-  const viewer = drive && drive.kind !== "upload" ? "none" : viewerFor(info);
+  const viewer = attachmentViewer(entry);
   const Icon = (drive && drive.kind !== "upload" ? kindById(drive.kind)?.icon : undefined) ?? uploadIcon(info);
   const image = viewer === "image",
     video = viewer === "video";
@@ -240,33 +247,40 @@ export function AttachmentButton({
   const thumbnail = drive && !canPreview(drive) ? undefined : entry.preview;
   const showingImage = preview?.src && viewerFor(preview.file) === "image";
 
-  async function open() {
-    if (drive) {
+  const pictures = showingImage
+    ? entries.filter((item) => (item.drive ? canPreview(item.drive) : item.file) && attachmentViewer(item) === "image")
+    : [];
+  const index = pictures.findIndex((item) => item.key === preview?.entry.key);
+
+  async function open(item: QueuedAttachment) {
+    if (item.drive) {
       // Permissions can change while a draft is open. A late reply must not reopen a dismissed dialog.
-      const pending: Preview = { file: drive, state: "checking" };
+      const pending = { entry: item, file: item.drive, state: "checking" } as const;
       setPreview(pending);
-      const current = await fileAsNow(drive.id).catch(() => null);
+      const current = await fileAsNow(item.drive.id).catch(() => null);
       setPreview((active) => {
         if (active !== pending) return active;
-        if (!current || !canPreview(current)) return { file: drive, state: "unavailable" };
+        if (!current || !canPreview(current)) return { ...pending, state: "unavailable" };
         const media = current.kind === "upload" && ["image", "video", "audio"].includes(viewerFor(current));
-        return { file: current, state: "ready", src: media ? routes.fileContent(current.id) : undefined };
+        return { entry: item, file: current, state: "ready", src: media ? routes.fileContent(current.id) : undefined };
       });
       return;
     }
-    if (!file) return;
+    if (!item.file) return;
     const source = {
-      id: entry.key,
+      id: item.key,
       kind: "upload",
-      name,
-      mediaType: file.type,
-      size: file.size,
+      name: item.name,
+      mediaType: item.file.type,
+      size: item.file.size,
       parentId: null,
       createdAt: 0,
       modifiedAt: 0,
     };
-    const src = image || video || viewer === "audio" ? URL.createObjectURL(file) : undefined;
-    setPreview({ file: source, state: "ready", src });
+    const media = attachmentViewer(item);
+    const src =
+      media === "image" || media === "video" || media === "audio" ? URL.createObjectURL(item.file) : undefined;
+    setPreview({ entry: item, file: source, state: "ready", src });
   }
   function close() {
     setPreview(undefined);
@@ -275,9 +289,9 @@ export function AttachmentButton({
   }
   useEffect(
     () => () => {
-      if (preview?.src && file) URL.revokeObjectURL(preview.src);
+      if (preview?.src && preview.entry.file) URL.revokeObjectURL(preview.src);
     },
-    [preview, file],
+    [preview],
   );
 
   return (
@@ -294,7 +308,7 @@ export function AttachmentButton({
         data-pointer-preview={pointerPreview || undefined}
         onClick={(event) => {
           setPointerPreview(event.detail > 0);
-          void open();
+          void open(entry);
         }}
         onBlur={() => {
           if (!preview) setPointerPreview(false);
@@ -343,18 +357,26 @@ export function AttachmentButton({
           <ImageLightbox
             name={preview.file.name}
             src={preview.src}
+            fileId={preview.entry.drive?.id}
             triggerRef={trigger}
+            navigation={
+              index < 0
+                ? undefined
+                : { occurrence: preview.entry.key, index, count: pictures.length, go: (at) => void open(pictures[at]) }
+            }
             onClose={close}
             onEdit={(picture) => {
-              onEdit(picture);
+              onEdit(preview.entry, picture);
               close();
             }}
           />
         ) : (
           <PreviewDialog
             {...preview}
-            local={file}
-            driveHref={entry.id && !entry.staged ? `#/file/${encodeURIComponent(entry.id)}` : undefined}
+            local={preview.entry.file}
+            driveHref={
+              preview.entry.id && !preview.entry.staged ? `#/file/${encodeURIComponent(preview.entry.id)}` : undefined
+            }
             onClose={close}
           />
         ))}

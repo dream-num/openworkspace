@@ -41,11 +41,13 @@ pub fn name_of(file: &chat::message_get::File, cx: &App) -> SharedString {
 fn is_upload(file: &chat::message_get::File) -> bool {
     file.kind.as_deref() == Some("upload")
 }
+pub fn is_picture(file: &chat::message_get::File) -> bool {
+    let kind = file.media_type.as_deref().unwrap_or_default();
+    has(file) && is_upload(file) && kind.starts_with("image/")
+}
 /// The path of a file's picture, where it is one.
 pub fn picture_of(file: &chat::message_get::File) -> Option<String> {
-    let kind = file.media_type.as_deref().unwrap_or_default();
-    let is_picture = has(file) && is_upload(file) && kind.starts_with("image/");
-    is_picture.then(|| {
+    is_picture(file).then(|| {
         file.preview
             .clone()
             .unwrap_or_else(|| transfer::content_of(&file.id))
@@ -369,7 +371,13 @@ fn deck(player: Entity<Player>, cx: &App) -> AnyElement {
 }
 
 /// A file as it stands in a message, alone or among others.
-pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) -> AnyElement {
+pub fn draw(
+    file: &Attachment,
+    more: Beside,
+    open_picture: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
     let Beside {
         clip,
         access,
@@ -420,7 +428,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
                     .child(tools)
                     .aria_label(name.clone())
                     .tip(name.clone())
-                    .on_click(move |_, window, cx| open_file(&opened, window, cx)),
+                    .on_click(open_picture),
             )
             .children(notes)
             .children(access)
