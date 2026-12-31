@@ -10,7 +10,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px 6px 16px;
+  padding-block: 6px;
+  padding-inline: 16px 8px;
   border-block-end: 1px solid var(--ow-color-outline-variant);
 }
 .cp-code-bar > span {

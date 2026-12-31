@@ -168,7 +168,10 @@ export function TextPreview({ source, markdown, className, offset, images }: Pro
         if (target !== undefined) el.scrollTop = target - frame.origin;
         return;
       }
-      restore.current = y;
+      // A pending render must never overwrite a newer wheel or scrollbar event.
+      // Ordinary scrolling already has the correct native scrollTop.
+      const next = scrollFrame(positions.top(first), positions.top(last), positions.top(count));
+      restore.current = target !== undefined || next.origin !== frame.origin ? y : undefined;
       show({ start: first, end: last });
     }
     update.current = windowChanged;
