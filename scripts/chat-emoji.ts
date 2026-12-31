@@ -60,7 +60,7 @@ const chineseNames: Record<string, string> = {
   "🌯": "墨西哥卷饼",
   "🍤": "炸虾",
 };
-const keepPreviousName = new Set(["🐿", "🦑", "🥞", "🌮", "🌯", "🍤"]);
+const keepPreviousName = new Set(["🐿", "🦑", "🥞", "🌮", "🌯", "🍤", "🇭🇰", "🇲🇴"]);
 const catalog: Record<string, string[][]> = {};
 for (const [glyph, { group, name }] of entries) {
   if (/\p{Emoji_Modifier}/u.test(glyph)) continue;

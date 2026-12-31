@@ -68,6 +68,9 @@ test("emoji search crosses categories, ranks exact names first and accepts both 
   assert.equal(zh.emojiName("🇭🇰"), "旗: 香港");
   assert.equal(zh.emojiName("🇲🇴"), "旗: 澳门");
   assert.equal(zh.emojiName("🇹🇼"), "旗: 台湾");
+  const english = await emojiCatalog("en-US");
+  assert.ok(english.findEmoji("flags", "中国香港特别行政区").includes("🇭🇰"));
+  assert.ok(english.findEmoji("flags", "中国澳门特别行政区").includes("🇲🇴"));
   assert.deepEqual(findEmoji("flags", "zzzzzzzzzz"), []);
 });
 
