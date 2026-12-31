@@ -190,8 +190,20 @@ fn conversations(look: Look) {
     tour.click("inbox");
     agree(&mut tour);
     tour.click("tab conversations");
-    tour.click(&format!("topic {subject}"));
+    // The middle of an inbox row opens the author's contact card.
+    tour.click(&format!("subject {subject}"));
     tour.wait("assignee");
+    tour.take_up("pane-grip");
+    tour.carry_by(500., 0.);
+    tour.let_go();
+    let controls = tour.wait("inbox-controls");
+    for name in ["status", "assignee", "note"] {
+        let button = tour.wait(name);
+        assert!(
+            button.left() >= controls.left() && button.right() <= controls.right(),
+            "{name} {button:?} in {controls:?}"
+        );
+    }
     step(&mut tour, "status", "status resolved", "status");
     tour.click("status resolved");
     later(&mut tour, "resolved");

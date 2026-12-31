@@ -268,11 +268,13 @@ impl Thread {
             .gap(px(8.))
             .child(
                 row()
+                    .relative()
                     .flex_wrap()
                     .gap(px(8.))
                     .child(state)
                     .child(assignee)
-                    .children(edit),
+                    .children(edit)
+                    .named("inbox-controls"),
             )
             .children(
                 (!note.is_empty())
