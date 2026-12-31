@@ -11,8 +11,9 @@ use gpui::{
 };
 use gpui_component::WindowExt;
 use look::Look;
-use ows_api::mail::{AttachmentGet, AttachmentGetInput};
+use ows_api::mail::{AttachmentGet, AttachmentGetInput, AttachmentGetOutput};
 use ows_client::{Api, CallError};
+use ows_ui::markdown::{AttachmentPart, Document, RANGE_LENGTH};
 use ows_ui::{
     Answer, MEDIUM, Named, Paints, Sides, Words, Workspace, kind, open_link,
     parts::{column, icon_button, quiet, row, toast, toast_problem},
@@ -52,14 +53,36 @@ impl Wanted {
             kind: file.r#type.to_lowercase(),
         }
     }
-    fn get(&self, api: &Api) -> Answer<(String, Vec<u8>)> {
+    fn read(&self, api: &Api, offset: Option<i64>) -> Answer<AttachmentGetOutput> {
         let input = AttachmentGetInput {
             mailbox: self.mailbox.clone(),
             message: self.message.clone(),
             attachment: self.attachment.clone(),
             part: self.part.clone(),
+            offset,
+            length: offset.map(|_| RANGE_LENGTH),
         };
         let file = api.call::<AttachmentGet>(&input)?;
+        if file.blob_id != self.attachment || file.part != self.part {
+            return Err(CallError::Unreadable(self.name.clone()));
+        }
+        Ok(file)
+    }
+    fn text(self, api: &Api) -> Answer<Document> {
+        let part = |file: AttachmentGetOutput| AttachmentPart {
+            size: file.size,
+            offset: file.offset,
+            content: file.content,
+        };
+        let first = self.read(api, Some(0))?;
+        let markdown = kind::is_markdown(&self.kind, &self.name)
+            || kind::is_markdown(&first.r#type, &self.name);
+        Document::ranged(part(first), markdown, move |api, offset| {
+            self.read(api, Some(offset)).map(part)
+        })
+    }
+    fn get(&self, api: &Api) -> Answer<(String, Vec<u8>)> {
+        let file = self.read(api, None)?;
         Ok((file.r#type, bytes(&file.content)?))
     }
     fn extension(&self) -> String {

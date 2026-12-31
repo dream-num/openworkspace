@@ -8,8 +8,11 @@ use gpui::{
     div, img, prelude::*, px,
 };
 use gpui_component::WindowExt;
-use ows_api::{Value, projects::project_get::Binding};
-use ows_client::{Api, steps};
+use ows_api::projects::{
+    MaterialRead, MaterialReadInput, MaterialReadOutput, project_get::Binding,
+};
+use ows_client::{Api, CallError, steps};
+use ows_ui::markdown::{AttachmentPart, Document, RANGE_LENGTH};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Sides, Words,
     capture::{Capture, capture},
@@ -91,24 +94,66 @@ struct Version {
 impl Version {
     fn kept(api: &Api, of: &Binding, system: Option<&dyn Capture>) -> Self {
         use base64::Engine;
-        let input = serde_json::json!({ "projectId": of.project_id, "bindingId": of.id });
-        let id = format!("{}.read", concat!("projects", ".material"));
-        let kept = api.call_value(&id, &input).unwrap_or(Value::Null);
-        let word = |key: &str| kept[key].as_str().unwrap_or_default().to_owned();
-        let is_it = word("fileId") == of.resource.id
-            && of
-                .pinned_revision
-                .as_ref()
-                .is_none_or(|pin| *pin == word("revision"));
-        let name = word("name");
-        let seen = is_it.then(|| {
-            let data = kept["dataBase64"].as_str();
-            let bytes =
-                data.and_then(|data| base64::engine::general_purpose::STANDARD.decode(data).ok());
-            bytes.map_or(Seen::Nothing, |bytes| {
-                seen(&name, &word("mediaType"), bytes, system)
-            })
-        });
+        let project = of.project_id.clone();
+        let binding = of.id.clone();
+        let file = of.resource.id.clone();
+        let revision = of.pinned_revision.clone();
+        let read = move |api: &Api, offset: Option<i64>| {
+            let value = api.call::<MaterialRead>(&MaterialReadInput {
+                project_id: project.clone(),
+                binding_id: binding.clone(),
+                offset,
+                length: offset.map(|_| RANGE_LENGTH),
+            })?;
+            if value.file_id != file || revision.as_ref().is_some_and(|pin| *pin != value.revision)
+            {
+                return Err(CallError::Unreadable(file.clone()));
+            }
+            Ok(value)
+        };
+        let Ok(first) = read(api, Some(0)) else {
+            return Self {
+                name: SharedString::default(),
+                seen: None,
+            };
+        };
+        let name = first.name.clone().unwrap_or_default();
+        let media = first.media_type.clone().unwrap_or_default();
+        let seen = match viewer(&media, &name) {
+            Viewer::Text => {
+                let part = |value: MaterialReadOutput| AttachmentPart {
+                    size: value.size.unwrap_or(-1),
+                    offset: value.offset,
+                    content: value.data_base64.unwrap_or_default(),
+                };
+                let pinned = first.revision.clone();
+                Document::ranged(
+                    part(first),
+                    ows_ui::kind::is_markdown(&media, &name),
+                    move |api, offset| {
+                        let next = read(api, Some(offset))?;
+                        if next.revision != pinned {
+                            return Err(CallError::Unreadable(next.file_id));
+                        }
+                        Ok(part(next))
+                    },
+                )
+                .ok()
+                .map(Seen::Text)
+            }
+            Viewer::Image => {
+                let image = if first.size.is_some_and(|size| size > RANGE_LENGTH) {
+                    read(api, None).ok()
+                } else {
+                    Some(first)
+                };
+                image
+                    .and_then(|value| value.data_base64)
+                    .and_then(|data| base64::engine::general_purpose::STANDARD.decode(data).ok())
+                    .map(|bytes| seen(&name, &media, bytes, system))
+            }
+            _ => Some(Seen::Nothing),
+        };
         Self {
             name: name.into(),
             seen,

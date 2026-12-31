@@ -1,4 +1,5 @@
 projects.identity.me
+projects.material.read
 projects.policy.answerForDate
 projects.policy.get
 projects.policy.markOpened

@@ -241,6 +241,8 @@ impl Letter {
                 message: self.source.message.clone(),
                 attachment: file.blob_id.clone(),
                 part: None,
+                offset: None,
+                length: None,
             };
             cx.call::<AttachmentGet>(input, move |this, answer, _| {
                 if let Ok(file) = answer
@@ -399,6 +401,8 @@ pub fn carried(
             message: message.into(),
             attachment: file.blob_id.clone(),
             part: None,
+            offset: None,
+            length: None,
         };
         let read = api.call::<AttachmentGet>(&input).ok()?;
         Some((
