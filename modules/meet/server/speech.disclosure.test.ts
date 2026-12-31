@@ -234,6 +234,8 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   let stall = false;
   let refuse = false;
   let released = false;
+  let readable = true;
+  let revoke = false;
   const speech = speechCapabilities({
     models: () =>
       ({
@@ -254,6 +256,7 @@ test("a prepared greeting never speaks by itself and is checked again for each p
                 input.signal!.throwIfAborted();
               }
               try {
+                if (revoke) readable = false;
                 yield Buffer.of(id, 0);
               } finally {
                 if (refuse) released = true;
@@ -282,7 +285,11 @@ test("a prepared greeting never speaks by itself and is checked again for each p
           return { utterance: utterance.id, playedMs: 100 };
         },
       }) satisfies Pick<CallAgents, "get" | "say"> as unknown as CallAgents,
-    audiences: () => undefined,
+    audiences: () =>
+      ({
+        of: async () => ({ revision: "room" }),
+        readable: async () => [{ readable }],
+      }) as never,
     async inForce() {
       return { delegation: delegation as never, row: { settings: { voice } } as never, meeting: undefined };
     },
@@ -330,5 +337,16 @@ test("a prepared greeting never speaks by itself and is checked again for each p
   await assert.rejects(async () => say(), /Playback refused/);
   await t.waitFor(() => assert.ok(released));
   assert.equal(rendered.length, 11);
+  refuse = false;
+  revoke = true;
+  await assert.rejects(
+    async () =>
+      speech.capabilities[0].run(
+        { ...input, sources: [{ workspace: "default", type: "drive.file", id: "plan" }] },
+        host,
+      ),
+    /Not everyone present/,
+  );
+  assert.equal(readable, false);
   assert.equal(played.at(-1), 10);
 });

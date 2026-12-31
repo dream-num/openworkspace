@@ -488,11 +488,10 @@ export function speechCapabilities(options: SpeechCapabilityOptions): {
     // Never speak out of order or across a hold, interruption or lost appointment.
     try {
       if (await live?.beyond) throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
-      if (live) await authorize();
-      if (prefix) {
-        if (!(await prefix.completed)) throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");
-        await authorize();
-      }
+      if (prefix && !(await prefix.completed))
+        throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");
+      // Membership or source access can change while the first sample or preceding phrase is pending.
+      if (hosting) await authorize();
       signal?.throwIfAborted();
     } catch (error) {
       cancelAudio();
