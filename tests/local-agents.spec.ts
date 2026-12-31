@@ -648,6 +648,8 @@ test("an organization without a model opens it in Admin, and a person's program 
     await setLanguage(request, "zh-CN");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/copilot");
+    // A hash change keeps the Admin page's language. Read the saved preference on a fresh load.
+    await page.reload();
     // A choice here is private to this conversation. It does not change the default in Settings.
     const pick = page.getByRole("button", { name: /改用.*Mac mini.*Codex/ });
     await expect(pick).toBeVisible();

@@ -86,8 +86,13 @@ export function asksForCredential(text: string, control?: string) {
   );
 }
 
+// A structured draft may ask a question first. Keep the fence that identifies a form or choices.
+function unwrapJson(text: string) {
+  return text.trim().replace(/^```(?:json)?\s*((?:\{|\[)[\s\S]+?)\s*```$/i, "$1");
+}
+
 function questionOf(text: string) {
-  const json = text.trim().replace(/^```(?:json)?\s*([\s\S]+?)\s*```$/i, "$1");
+  const json = unwrapJson(text);
   if (!json.startsWith("{")) return;
   try {
     const question = JSON.parse(json)?.needsInput;
@@ -539,8 +544,7 @@ export function personalSecretaries(deps: {
         },
         acting,
       );
-      text = result.text.trim();
-      if (format) text = text.replace(/^```(?:json)?\s*([\s\S]+?)\s*```$/i, "$1");
+      text = format ? unwrapJson(result.text) : result.text.trim();
       const question =
         needsInput(text) ?? (format && !text.startsWith("{") && !text.startsWith("[") ? { text } : undefined);
       if (question) {
