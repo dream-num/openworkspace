@@ -1857,6 +1857,64 @@ test("a request to rewrite this slide keeps the other slide intact (COP-03, COP-
   expect(result[1].elements).toEqual(expect.arrayContaining([expect.objectContaining({ text: revised })]));
 });
 
+for (const pack of ["google", "slack"]) {
+  test(`${pack} keeps Tools and an urgent notification usable beside each other`, async ({ page, request }) => {
+    const api = ok(request);
+    const { allowP0OutsideHours } = await api("notifications.attention.preferences.get", {});
+    let ids: string[] = [];
+    try {
+      await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
+      ({ ids } = await api("notifications.attention.create", {
+        kind: "admin.incident.open",
+        title: "Review service health",
+        level: "P0",
+        levelReason: "Delivery is blocked",
+        decision: false,
+      }));
+      await page.goto(`/?pack=${pack}#/sites`);
+      const card = page.getByTestId("attention-card");
+      await expect(card).toContainText("Review service health");
+      const side = await openPanel(page);
+      const later = card.getByTestId("attention-card-later");
+      await later.click();
+      const tomorrow = card.getByRole("button", { name: "Tomorrow" });
+      await expect(tomorrow).toBeVisible();
+      const tools = side.getByRole("button", { name: "Tools", exact: true });
+      await tools.click();
+      await side.getByRole("menuitem", { name: "Settings" }).click({ trial: true });
+      await tools.click();
+
+      await page.setViewportSize({ width: 940, height: 600 });
+      await side.getByRole("separator", { name: "Resize side panel" }).press("End");
+      await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
+      const rail = page.getByRole("navigation", { name: "Workspace navigation" });
+      for (const dir of ["ltr", "rtl"]) {
+        await page.evaluate((dir) => {
+          document.documentElement.dir = dir;
+        }, dir);
+        await expect(card).toBeInViewport({ ratio: 1 });
+        const notice = (await card.boundingBox())!;
+        const panel = (await side.boundingBox())!;
+        if (dir === "ltr") expect(notice.x + notice.width).toBeLessThanOrEqual(panel.x);
+        else expect(notice.x).toBeGreaterThanOrEqual(panel.x + panel.width);
+        if (pack === "slack") {
+          const nav = (await rail.boundingBox())!;
+          if (dir === "ltr") expect(notice.x).toBeGreaterThanOrEqual(nav.x + nav.width);
+          else expect(notice.x + notice.width).toBeLessThanOrEqual(nav.x);
+        }
+        expect(await card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+        await tomorrow.click({ trial: true });
+      }
+      await side.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(side).toHaveCount(0);
+      await expect(tomorrow).toBeVisible();
+    } finally {
+      if (ids.length) await api("notifications.notification.remove", { ids });
+      await api("notifications.attention.preferences.update", { allowP0OutsideHours });
+    }
+  });
+}
+
 test("a call that leaves the workspace waits for Allow; moving to another app keeps the task on its sheet; Stop ends a run (SAT-02)", async ({
   page,
   request,
