@@ -4,7 +4,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { DEVICE_SEEN_SECONDS, deviceChanged } from "@open-workspace/copilot-contracts";
 import type { DeviceList, DeviceUpdate, DeviceView } from "@open-workspace/copilot-contracts";
 import { useEffect, useSyncExternalStore } from "react";
-import { trouble } from "./device-choice";
+import { obstacle, trouble } from "./device-choice";
 
 /*
  * The programs a person connected on their computers (decision 0152), as the settings, the composer and the
@@ -80,7 +80,7 @@ export function useDevices({ watched = false, off = false }: { watched?: boolean
   useLiveEvents(key ? [deviceChanged] : [], refresh, refresh);
   const view = key && key === scope ? snapshot : empty;
   const main = view.list?.devices.find((device) => device.main);
-  const watching = watched && Boolean(main);
+  const watching = watched && Boolean(view.list?.devices.length);
   useEffect(() => {
     if (!watching) return;
     const look = () => {
@@ -106,10 +106,11 @@ export async function answeringDevice(refresh = false): Promise<DeviceView | und
   return current.list.devices.find((device) => device.main);
 }
 
-/** Whether a program that the organization still allows is the person's assistant, for one that has no model of its own. */
+/** Offer the panel for a default or a connected program the person can explicitly pick here. */
 export async function ownProgramAnswers(refresh: boolean): Promise<boolean> {
   const device = await answeringDevice(refresh);
-  return Boolean(device) && trouble(device!, current.list?.allowed) !== "refused";
+  if (device) return trouble(device, current.list?.allowed) !== "refused";
+  return current.list?.devices.some((entry) => !obstacle(entry, current.list?.allowed)) ?? false;
 }
 
 // Changes go one after the other, so that the last one said is the one that is kept.

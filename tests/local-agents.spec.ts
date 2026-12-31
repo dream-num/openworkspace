@@ -648,7 +648,20 @@ test("an organization without a model opens it in Admin, and a person's program 
     await setLanguage(request, "zh-CN");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/copilot");
-    await expect(page.locator(".cp-composer")).toHaveCount(0);
+    // A choice here is private to this conversation. It does not change the default in Settings.
+    const pick = page.getByRole("button", { name: /改用.*Mac mini.*Codex/ });
+    await expect(pick).toBeVisible();
+    await expect(page.locator(".cp-send")).toBeDisabled();
+    await pick.click();
+    await expect(page.getByRole("button", { name: /^由谁回答：Codex/ })).toBeVisible();
+    const composer = page.locator(".cp-composer").getByRole("textbox").first();
+    await composer.fill("今天有什么安排？");
+    await composer.press("Enter");
+    const direct = await computer.take();
+    await direct.answer("今天没有安排。");
+    await expect(page.locator(".cp-turn").last()).toContainText("今天没有安排。");
+    await page.reload();
+    await expect(pick).toBeVisible();
     await ok(request)("copilot.device.update", {
       id: computer.id,
       main: true,

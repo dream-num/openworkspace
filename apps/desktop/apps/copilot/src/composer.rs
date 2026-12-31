@@ -359,6 +359,8 @@ impl Composer {
         cx: &mut Context<Self>,
     ) {
         self.session = session;
+        self.answerer.picked = None;
+        self.answerer.asked();
         self.place = Arc::default();
         self.files.clear();
         self.sources.clear();

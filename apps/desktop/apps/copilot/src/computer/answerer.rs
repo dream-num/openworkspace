@@ -1,6 +1,6 @@
 //! In the composer: the model, the effort and the speed of the program that answers as the person's assistant, and over
-//! it why that program cannot take this question. Which program it is, is set up in the settings and not chosen in a
-//! conversation, and nobody else answers in its place by themselves. The page's `Answerer.tsx`.
+//! it why that program cannot take this question. Without a default the person can explicitly choose a connected
+//! program for this conversation. The page's `Answerer.tsx`.
 
 use super::{
     Computer,
@@ -32,6 +32,7 @@ const OTHERS: f32 = 32. + 8. + 38. + 38.;
 #[derive(Default)]
 pub struct Answerer {
     computer: Option<Entity<Computer>>,
+    pub(crate) picked: Option<String>,
     /// The program that does not answer the next question, because the person asked for the organization's model.
     once: Option<String>,
     /// How wide the row of buttons is.
@@ -60,7 +61,64 @@ impl Composer {
     fn assistant<'a>(&self, cx: &'a App) -> Option<(&'a Computer, &'a Device)> {
         let computer = self.answerer.computer().filter(|_| !self.plain)?;
         let computer = computer.read(cx);
-        Some((computer, computer.main()?))
+        Some((
+            computer,
+            computer.answering(self.answerer.picked.as_deref())?,
+        ))
+    }
+
+    fn needs_program(&self, cx: &App) -> bool {
+        let Some(computer) = self.answerer.computer().filter(|_| !self.plain) else {
+            return false;
+        };
+        let computer = computer.read(cx);
+        if let Some(id) = self.answerer.picked.as_deref() {
+            return computer.answering(Some(id)).is_none();
+        }
+        // Keep the question in the field until we know the organization can take it.
+        computer.organization != Some(true)
+            && computer.main().is_none()
+            && computer
+                .list
+                .ready()
+                .is_some_and(|list| !list.devices.is_empty())
+    }
+
+    fn choose_program(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let computer = self.answerer.computer()?.read(cx);
+        let devices = &computer.list.ready()?.devices;
+        let mut line = row()
+            .w_full()
+            .flex_wrap()
+            .gap(px(8.))
+            .px(px(8.))
+            .text_size(px(13.));
+        for device in devices {
+            if computer.obstacle(device).is_some() {
+                continue;
+            }
+            let id = device.id.clone();
+            let name = cx.text_with("copilot.device.on", &named(device));
+            let words = cx.text_with("copilot.device.onceOff", &[("name", name.into())]);
+            let button = link(format!("answer-with-{id}"), Some("computer"), words, cx).on_click(
+                cx.listener(move |this, _, window, cx| {
+                    this.answerer.picked = Some(id.clone());
+                    this.focus(window, cx);
+                    cx.notify();
+                }),
+            );
+            line = line.child(button);
+        }
+        line = line.child(
+            link(
+                "answerer-settings",
+                None,
+                cx.text("copilot.own.settings"),
+                cx,
+            )
+            .on_click(|_, window, cx| settings(window, cx)),
+        );
+        Some(line.into_any_element())
     }
     /// Whether the question is about chosen sources, which only the organization's model is given.
     fn is_scoped(&self) -> bool {
@@ -76,7 +134,8 @@ impl Composer {
     /// shortcuts of the apps, is not offered then.
     pub fn is_program_alone(&self, cx: &App) -> bool {
         let assistant = self.assistant(cx);
-        assistant.is_some_and(|(computer, _)| computer.organization == Some(false))
+        self.needs_program(cx)
+            || assistant.is_some_and(|(computer, _)| computer.organization == Some(false))
     }
 
     /// Whether a program answers what would be asked now, and not the organization's model.
@@ -86,6 +145,9 @@ impl Composer {
 
     /// Whether nobody can answer what would be asked now. It stays in the field.
     pub fn is_barred(&self, cx: &App) -> bool {
+        if !self.busy && self.needs_program(cx) {
+            return true;
+        }
         let Some((computer, device)) = self.assistant(cx).filter(|_| !self.busy) else {
             return false;
         };
@@ -97,6 +159,9 @@ impl Composer {
 
     /// Where the program cannot take this question, or another answers it this once.
     pub fn answerer_line(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.busy && self.needs_program(cx) {
+            return self.choose_program(cx);
+        }
         let (computer, device) = self.assistant(cx).filter(|_| !self.busy)?;
         let (scoped, once) = (self.is_scoped(), self.asks_organization(cx));
         let why = computer.obstacle(device).filter(|_| !scoped && !once);
@@ -217,12 +282,13 @@ impl Composer {
                     })),
             );
         let computer = self.answerer.computer()?.clone();
+        let picked = self.answerer.picked.clone();
         let menu = Popover::new("answerer-menu")
             .anchor(Anchor::BottomRight)
             .p_0()
             .rounded(px(12.))
             .trigger(button)
-            .content(move |_, _, cx| menu(&computer, cx));
+            .content(move |_, _, cx| menu(&computer, picked.as_deref(), cx));
         let button = div().relative().flex_none().child(menu);
         Some(button.named("answerer").into_any_element())
     }
@@ -234,9 +300,9 @@ fn settings(window: &mut Window, cx: &mut App) {
 }
 
 /// What the program offers: its models under each other, and how hard and how fast one of them works beside each other.
-fn menu(computer: &Entity<Computer>, cx: &mut App) -> AnyElement {
+fn menu(computer: &Entity<Computer>, picked: Option<&str>, cx: &mut App) -> AnyElement {
     let this = computer.read(cx);
-    let Some(device) = this.main().cloned() else {
+    let Some(device) = this.answering(picked).cloned() else {
         return div().into_any_element();
     };
     let wrong = this.wrong.clone().filter(|(id, _)| *id == device.id);

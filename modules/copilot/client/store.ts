@@ -69,6 +69,9 @@ export interface Turn {
 }
 export interface Conversation {
   session?: string;
+  /** Explicit program and context choices last until a different conversation opens. */
+  program?: string;
+  omitChat?: boolean;
   turns: Turn[];
   binding?: Binding;
   opening?: boolean;
@@ -397,12 +400,16 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const device =
         personal || setup || action || sourceSelection || summaryRequest || options?.organization
           ? undefined
-          : await answeringDevice();
+          : (state.program ?? (await answeringDevice())?.id);
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
       const captured =
-        personal || mode === "private" || sourceSelection || summaryRequest
+        personal ||
+        mode === "private" ||
+        sourceSelection ||
+        summaryRequest ||
+        (device && state.omitChat && !fixed && describeSurface().moduleId === "chat")
           ? undefined
           : await captureContext(setup, fixed);
       // A project is admitted through its checked source selection. Exiting that
@@ -455,7 +462,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         : device
           ? await callCapability<RunView>("copilot.device.start", {
               prompt: text,
-              device: device.id,
+              device,
               ...(session && { session }),
               ...(context && { context }),
               ...(attachments && { attachments: attachments.map((item) => item.id) }),
@@ -485,6 +492,8 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       if (!state.turns.some((turn) => turn.run.id === startedRun.id))
         set({
           session: startedRun.session,
+          program: state.program,
+          omitChat: state.omitChat,
           binding,
           turns: [
             ...state.turns,
@@ -663,6 +672,12 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       return generation;
     },
     useConversation,
+    pickProgram(program: string) {
+      set({ ...state, program });
+    },
+    includeChat(include: boolean) {
+      set({ ...state, omitChat: !include });
+    },
     say,
     stop,
     answer,

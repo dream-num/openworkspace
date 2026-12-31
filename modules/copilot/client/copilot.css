@@ -6820,6 +6820,18 @@ a.cp-turn-att-card:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.cp-link.cp-program-pick {
+  align-self: flex-start;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
 
 .cp-device-list {
   display: flex;
