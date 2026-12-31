@@ -665,7 +665,11 @@ export interface ModelService {
   /** Opaque identity of the admitted synthesis settings for a reusable short phrase, if supported. */
   speechProfile?(use: string, context: ExecutionContext): Promise<string | undefined>;
   /** Reserve spare capacity for one public spoken question. Recheck the same model and policy before use. */
-  reserveDraft?(use: string, context: ExecutionContext, lifetime: AbortSignal): Promise<(() => Promise<boolean>) | undefined>;
+  reserveDraft?(
+    use: string,
+    context: ExecutionContext,
+    lifetime: AbortSignal,
+  ): Promise<(() => Promise<boolean>) | undefined>;
   /**
    * Draws one picture from a description through a use of the kind `image`: the file comes back in memory and is
    * kept nowhere. Only the description is sent to the model, with the picture to change when the caller gives one, and
