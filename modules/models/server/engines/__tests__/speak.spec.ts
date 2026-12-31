@@ -304,6 +304,26 @@ test("OpenRouter refuses stereo speech before the call can play it as mono", asy
   );
 });
 
+test("Bailian skips leading padding but preserves quiet onsets and pauses in streamed speech", async (t) => {
+  const padded = Buffer.alloc(4800);
+  padded.writeInt16LE(-9, 3840);
+  const event = (last: boolean) =>
+    `data:${JSON.stringify({ output: { audio: { data: padded.toString("base64") }, finish_reason: last ? "stop" : "null" } })}\n\n`;
+  const engine = synthesisEngineFor(
+    { preset: "qwen", family: "openai", address: "https://dashscope.aliyuncs.com/compatible-mode/v1", key: "test-key" },
+    async () => new Response(event(false) + event(true)),
+  );
+  const spoken = await engine.speakStream!({
+    model: "qwen3-tts-flash",
+    text: "Hello.",
+    formats: ["pcm"],
+    signal: t.signal,
+  });
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of spoken.audio) chunks.push(chunk);
+  assert.deepEqual(chunks, [padded.subarray(2880), padded]);
+});
+
 test("Bailian's speech models answer PCM events at an address of their own", async () => {
   const requests: { url: string; body: { model: string; input: Record<string, unknown> } }[] = [];
   const engine = synthesisEngineFor(
