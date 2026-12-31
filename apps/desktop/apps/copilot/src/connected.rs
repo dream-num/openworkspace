@@ -4,11 +4,11 @@
 use crate::{
     computer::Programs,
     own_model::{bound, reach},
-    setting::{WIDE, card, says},
+    setting::{WIDE, says},
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Role, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, px,
 };
 use gpui_component::{
     Disableable,
@@ -23,13 +23,12 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Sides, Words, Workspace,
+    MEDIUM, Named, Paints, Route, Sides, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, block_with, note, state},
     open,
     parts::{Off, Waits, column, field, input, row, symbol, toast},
     pick::choice_field,
-    workspace::open_in_browser,
 };
 use serde_json::json;
 
@@ -90,56 +89,8 @@ impl Sheet for Connected {
             .child(row().flex_wrap().gap(px(6.)).children(names))
             .child(says(connectors, cx))
             .children(bound);
-        let me = &Workspace::of(cx).me;
-        let role = me.workspace.as_ref().map(|one| one.role.as_str());
-        let admin = matches!(role, Some("owner" | "admin")).then(|| organization(cx));
-        let parts = std::iter::once(apps.into_any_element()).chain(admin);
-        Body::Parts(parts.collect())
+        Body::Parts(vec![apps.named("workspace-apps").into_any_element()])
     }
-}
-
-/// Leads to the page where what the organization connected is set.
-fn organization(cx: &App) -> AnyElement {
-    let paint = cx.paint();
-    let title = cx.text("copilot.settings.connected.organizationTitle");
-    let words = column()
-        .flex_1()
-        .min_w_0()
-        .gap(px(2.))
-        .child(div().font_weight(MEDIUM).says(title.clone()))
-        .child(says(cx.text("copilot.settings.connected.organizationDesc"), cx).text_size(px(13.)));
-    let sign = row()
-        .flex_none()
-        .justify_center()
-        .size(px(38.))
-        .rounded(px(12.))
-        .bg(paint.primary_container)
-        .text_color(paint.primary)
-        .child(symbol("admin_panel_settings").size(px(20.)));
-    let to = symbol("chevron_right").size(px(18.)).flex_none();
-    card(cx)
-        .id("manage-connectors")
-        .role(Role::Link)
-        .aria_label(title)
-        .tab_index(0)
-        .relative()
-        .cursor_pointer()
-        .hover(|card| card.bg(paint.card_hover).border_color(paint.outline))
-        .focus_visible(|card| card.border_color(paint.focus_ring))
-        .child(
-            row()
-                .px(px(16.))
-                .py(px(14.))
-                .gap(px(14.))
-                .child(sign)
-                .child(words)
-                .child(to.text_color(paint.on_surface_variant)),
-        )
-        .on_click(|_, _, cx| {
-            open_in_browser(&Route::of(["admin", "p", "automation.connectors"]), cx);
-        })
-        .named("manage-connectors")
-        .into_any_element()
 }
 
 pub struct Models {

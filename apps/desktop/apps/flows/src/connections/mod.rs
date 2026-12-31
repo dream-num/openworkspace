@@ -21,12 +21,12 @@ use ows_api::automation::{
     DatanodeListInput, connection_list::Connection, connector_list::Connector, datanode_list::Node,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Sides, Words, open, open_link,
+    Calls, Loaded, Named, Paints, Route, SettingsPart, Sides, Words, open, open_link,
     parts::{
         Ask, Worded, bare, button, chip, column, confirm, failed, field, large, quiet, row,
         small_button, toast_problem, waiting_rows,
     },
-    pieces::{tab, tabs},
+    pieces::{page, tab, tabs},
 };
 use std::{
     collections::HashMap,
@@ -37,6 +37,18 @@ use std::{
 const TABS: [&str; 4] = ["mine", "shared", "catalog", "nodes"];
 /// In place of a tab, over a flow: every service with its accounts, the person's own and the organization's.
 const ALL: &str = "";
+/// Personal settings show all offered services and personal data together, without Studio's tabs.
+const SETTINGS: &str = "settings";
+
+pub fn settings() -> SettingsPart {
+    SettingsPart {
+        id: "connections",
+        name: "flows.connectors.title",
+        icon: "link",
+        module: "automation",
+        view: |_, cx| cx.new(|cx| Connections::new(SETTINGS, cx)).into(),
+    }
+}
 
 /// The list of services was read, also after something was done with one.
 pub struct Listed;
@@ -86,7 +98,7 @@ impl Connections {
             listed: Loaded::Waiting,
             services: Loaded::Waiting,
             nodes: Loaded::Waiting,
-            data: (tab == "mine").then(|| cx.new(Data::new)),
+            data: matches!(tab, "mine" | SETTINGS).then(|| cx.new(Data::new)),
             checked: HashMap::new(),
             busy: None,
             signing_in: None,
@@ -141,9 +153,14 @@ impl Connections {
     }
     /// The service asks the person to sign in on its own page, in their browser.
     fn authorize(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        let return_to = if self.tab == SETTINGS {
+            "/#/connections"
+        } else {
+            "/#/flows/connections"
+        };
         let input = ConnectorConnectInput {
             connector: id.clone(),
-            return_to: Some("/#/flows/connections".into()),
+            return_to: Some(return_to.into()),
             ..Default::default()
         };
         self.busy = Some(id.clone());
@@ -719,6 +736,17 @@ impl Render for Connections {
             .text_color(cx.paint().on_surface_variant)
             .says(cx.text("flows.connectors.lead"));
         let shown = move |body: Div, cx: &mut Context<Self>| {
+            if open_tab == SETTINGS {
+                let content = page(832.).child(lead.px_0().pt_0().pb_0()).child(body);
+                let scroll = div()
+                    .id("personal-connections")
+                    .relative()
+                    .size_full()
+                    .overflow_y_scroll()
+                    .child(content)
+                    .named("personal-connections");
+                return column().size_full().child(scroll);
+            }
             if open_tab != ALL {
                 return place(title, Some(column().child(lead).child(tabs)), body, cx);
             }
@@ -755,8 +783,9 @@ impl Render for Connections {
         let connectors = connectors.filter(|connector| match self.tab {
             "mine" => connector.own || connector.connection.is_some(),
             "shared" => !connector.organization.is_empty(),
+            "catalog" => !connector.own,
             ALL => connector.kind == "mcp",
-            _ => !connector.own,
+            _ => true,
         });
         let connectors: Vec<_> = connectors.map(|one| self.connector(one, cx)).collect();
         let is_told = self.tab != ALL || !listed.may_add;

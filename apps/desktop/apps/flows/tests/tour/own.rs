@@ -144,4 +144,45 @@ fn data(look: &str, language: Language) {
     assert!(connection(&renamed).is_none());
 }
 
-walks!(accounts, data);
+fn personal_connections(look: &str, language: Language) {
+    let Some(mut tour) = begin("flows-settings", look, language) else {
+        return;
+    };
+    tour.update(|_, cx| ows_flows::settings().add(cx));
+    go(&mut tour, ["settings", "personal"]);
+    tour.click("settings connections");
+    tour.wait("personal-connections");
+    tour.bring("personal-data");
+    tour.wait("personal-data");
+    assert!(!tour.sees("tab connections/mine"));
+    tour.shot("settings");
+    let server = Server(tour.update(|_, cx| ows_ui::Workspace::of(cx).api.clone()));
+    let listed = server.call("automation.connector.list", json!({}));
+    let connectors = listed["connectors"].as_array().unwrap();
+    if let Some(own) = connectors.iter().find(|one| one["own"] == true) {
+        let card = format!("connector {}", own["name"].as_str().unwrap());
+        tour.bring(&card);
+        tour.wait(&card);
+    }
+    if listed["mayAdd"] == true {
+        tour.bring("provider github");
+        tour.click("provider github");
+        tour.wait("key");
+        tour.keys("escape");
+        tour.wait_gone("key");
+    } else {
+        assert!(!tour.sees("add-server"));
+    }
+    tour.click("settings language");
+    tour.wait("save-region");
+    go(&mut tour, ["connections"]);
+    tour.wait("personal-connections");
+    assert!(tour.sees("settings connections"));
+
+    go(&mut tour, ["flows", "connections"]);
+    tour.wait("tab connections/mine");
+    tour.click("tab connections/shared");
+    assert!(!tour.sees("personal-connections"));
+}
+
+walks!(accounts, data, personal_connections);

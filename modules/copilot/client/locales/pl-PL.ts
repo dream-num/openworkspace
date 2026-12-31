@@ -2188,7 +2188,17 @@ export default {
   "copilot.work.failures": "Wymaga Twojej uwagi",
   "copilot.work.flowSuggestion": "Sugestia Studio",
   "copilot.work.hoursCalendar": "Godziny pracy z kalendarza: {hours} ({zone})",
-  "copilot.work.hoursDefault": "Godziny pracy: {hours}, od poniedziałku do piątku ({zone}). Ustaw własne w Kalendarzu.",
+  "copilot.work.hoursDefault": "Od poniedziałku do piątku, {hours} ({zone})",
+  "copilot.work.hoursEdit": "Edytuj godziny pracy",
+  "copilot.work.hoursHelp": "Te godziny określają też Twoją dostępność w Kalendarzu ({zone}).",
+  "copilot.work.hoursDays": "Dni pracy",
+  "copilot.work.hoursStart": "Godzina rozpoczęcia",
+  "copilot.work.hoursEnd": "Godzina zakończenia",
+  "copilot.work.hoursAdd": "Dodaj przedział czasu",
+  "copilot.work.hoursRemove": "Usuń przedział czasu",
+  "copilot.work.hoursInvalid":
+    "Wybierz co najmniej jeden dzień pracy. Koniec musi przypadać po początku, a przedziały nie mogą się nakładać.",
+  "copilot.work.hoursEmpty": "Brak stałych godzin pracy",
   "copilot.work.lightPreparation":
     "Pokaż do trzech punktów na czacie prywatnym i pozwól mi wybrać, czy utworzyć dokument",
   "copilot.work.meetingTitle": "Przygotowanie do spotkania",

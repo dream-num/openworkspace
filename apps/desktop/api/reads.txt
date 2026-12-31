@@ -58,6 +58,7 @@ calendar.appointment.get
 calendar.appointment.list
 calendar.booking.get
 calendar.building.list
+calendar.businesscalendar.list
 calendar.calendar.discover
 calendar.calendar.list
 calendar.conflict.get

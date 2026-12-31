@@ -4283,6 +4283,23 @@ button.cp-skill-flow:hover {
 .ag-setting-row > .ag-check {
   flex: none;
 }
+.ag-hours {
+  display: grid;
+  gap: 12px;
+}
+.ag-hours fieldset {
+  column-gap: 16px;
+}
+.ag-hours-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: end;
+}
+.ag-hours-slot > :not(button) {
+  flex: 1 1 128px;
+  min-width: 0;
+}
 .ag-check {
   display: flex;
   align-items: center;
@@ -4310,7 +4327,7 @@ button.cp-skill-flow:hover {
   box-sizing: border-box;
   width: min(568px, calc(100vw - 32px));
 }
-:root[data-theme="dark"] :is(.ag-daily-form, .ag-scheduled-form) input:is([type="time"], [type="date"]) {
+:root[data-theme="dark"] :is(.ag-hours, .ag-daily-form, .ag-scheduled-form) input:is([type="time"], [type="date"]) {
   color-scheme: dark;
 }
 .ag-daily-dialog .ow-ui-dialog-body {
@@ -6135,63 +6152,6 @@ button.cp-skill-flow:hover {
   font-size: var(--ow-font-size-12);
   color: var(--ow-color-on-surface-variant);
 }
-.cp-settings-links {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cp-settings-link-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-block: 14px;
-  padding-inline: 16px;
-  border: 1px solid var(--ow-color-outline-variant);
-  border-radius: var(--ow-radius-12);
-  background: var(--ow-color-surface);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
-    border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
-}
-.cp-settings-link-card:hover {
-  background: var(--ow-color-surface-container-low);
-  border-color: var(--ow-color-outline);
-}
-.cp-settings-link-card:focus-visible {
-  outline: 2px solid var(--ow-color-focus-ring);
-  outline-offset: 2px;
-}
-.cp-settings-link-icon {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--ow-radius-12);
-  background: var(--ow-color-surface-container);
-  color: var(--ow-color-primary);
-}
-.cp-settings-link-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-.cp-settings-link-body strong {
-  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
-  color: var(--ow-color-on-surface);
-}
-.cp-settings-link-body span {
-  font: var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body);
-  color: var(--ow-color-on-surface-variant);
-}
-.cp-settings-link-arrow {
-  flex: 0 0 auto;
-  color: var(--ow-color-on-surface-variant);
-}
 
 /* GWS-aligned file & image attachments: pending tray inside composer, sent cards above prompt bubble, drop overlay, Drive picker modal. */
 .cp-attachments-tray,
@@ -6488,7 +6448,6 @@ a.cp-turn-att-card:focus-visible {
   .cp-plus-trigger,
   .cp-round,
   .cp-turn-actions,
-  .cp-settings-link-card,
   .cp-swatch,
   .cp-shuffle-btn,
   .cp-segmented button,

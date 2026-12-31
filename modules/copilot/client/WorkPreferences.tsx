@@ -4,7 +4,7 @@ import { displayMoney } from "@open-workspace/client-core/localization";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { ChartColumn, Clock3, FactCheck, SlidersHorizontal, Video } from "@open-workspace/client-core/ui/icons";
+import { ChartColumn, Clock3, FactCheck, Video } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
@@ -15,6 +15,7 @@ import { repeatIntervalLabel } from "@open-workspace/intl/recurrence";
 import { useCallback, useEffect, useState } from "react";
 import { DailyReport } from "./DailyReport";
 import { useWorkStatus } from "./work-store";
+import { WorkingHours } from "./WorkingHours";
 
 /** A flow's approval addressed to the person, as automation.decision.list answers it: enough to name the flow. */
 interface Asked {
@@ -367,16 +368,7 @@ export default function WorkPreferences() {
       )}
       {status && (
         <section className="ag-setting" aria-labelledby="ag-settings">
-          <h3 id="ag-settings">
-            <SlidersHorizontal size={20} aria-hidden />
-            {t("copilot.work.settingsTitle")}
-          </h3>
-          <p>
-            {t(status.hours.source === "calendar" ? "copilot.work.hoursCalendar" : "copilot.work.hoursDefault", {
-              hours: status.hours.hours.map((segment) => `${segment.start}–${segment.end}`).join(", "),
-              zone: status.hours.timeZone,
-            })}
-          </p>
+          <WorkingHours hours={status.hours} refresh={load} />
           {status.wakeSchedule && (
             <p>{t("copilot.work.checkInterval", { interval: repeatIntervalLabel(status.wakeSchedule, locale) })}</p>
           )}

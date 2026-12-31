@@ -1,5 +1,7 @@
 //! How the agent works on its own: whether it does, in which hours, how often it looks, and what that costs.
 
+mod hours;
+
 use crate::{
     rules::{BACKGROUND, Groups, groups, name, rule, rules},
     setting::{WIDE, says, setting, settings, under},
@@ -22,7 +24,6 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, block, meter},
     fields::problem,
-    open,
     parts::{Off, field, input, row},
 };
 
@@ -35,6 +36,7 @@ pub struct Background {
     kept: Option<i64>,
     /// What the written minutes come to in a month.
     cost: Option<(i64, SharedString)>,
+    hours: Option<hours::Editor>,
 }
 
 impl Background {
@@ -54,6 +56,7 @@ impl Background {
             minutes,
             kept: None,
             cost: None,
+            hours: None,
         }
     }
     fn written(&self, cx: &App) -> Option<i64> {
@@ -137,7 +140,7 @@ fn source(wake: &WakeGetOutput, cx: &App) -> SharedString {
 
 impl Sheet for Background {
     type Read = Working;
-    const FOLLOWS: &'static [&'static str] = &["copilot."];
+    const FOLLOWS: &'static [&'static str] = &["copilot.", "calendar.businesscalendar.updated"];
 
     fn read(&self, _: &Route, _: &App) -> Reading<Working> {
         reading(|api| {
@@ -185,7 +188,7 @@ impl Sheet for Background {
                 .children(on)
                 .into_any_element(),
         ];
-        let mut own = vec![hours(status, cx)];
+        let mut own = vec![hours::draw(board, status, cx)];
         own.extend(read.wake.as_ref().map(|wake| cadence(board, wake, cx)));
         let budget = &status.budget;
         if status.state != "notConfigured" || budget.used > 0 {
@@ -207,35 +210,6 @@ impl Sheet for Background {
         parts.push(settings(own, cx));
         Body::Parts(parts)
     }
-}
-
-fn hours(status: &AgentStatusOutput, cx: &App) -> AnyElement {
-    let hours = &status.hours;
-    let spans = hours.hours.iter().filter_map(|span| {
-        Some(format!(
-            "{}\u{2013}{}",
-            span.start.as_ref()?,
-            span.end.as_ref()?
-        ))
-    });
-    let given = [
-        ("hours", spans.collect::<Vec<_>>().join(", ").into()),
-        ("zone", (&hours.time_zone).into()),
-    ];
-    let own = hours.source == "calendar";
-    let which = if own { "hoursCalendar" } else { "hoursDefault" };
-    let text = cx.text_with(&format!("copilot.work.{which}"), &given);
-    let calendar = press("set-hours", "copilot.work.hoursOpen", cx)
-        .on_click(|_, window, cx| open(Route::of(["calendar"]), window, cx));
-    let title = cx.text("copilot.work.settingsTitle");
-    setting(
-        "tune",
-        title,
-        Some(text),
-        vec![calendar.into_any_element()],
-        cx,
-    )
-    .into_any_element()
 }
 
 fn set(

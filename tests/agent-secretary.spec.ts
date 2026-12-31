@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { expectContrast } from "./support/contrast";
 import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -36,6 +37,97 @@ async function prepareSecretary(
   await call("copilot.agent.get");
   return call;
 }
+
+test("personal settings edit Calendar working hours without leaving the page (WSA-014)", async ({ page }) => {
+  test.setTimeout(150_000);
+  const server = await freshServer(WITH_AI + ",automation,calendar", "embedded");
+  const model = await startModelStub();
+  try {
+    const call = await prepareSecretary(page, server, model);
+    const own = async () => {
+      const calendars = await call("calendar.businesscalendar.list");
+      return calendars.find((item: { owner: { kind: string } }) => item.owner.kind === "person");
+    };
+    await page.goto(server.origin + "/?pack=google#/agent/background");
+    const settings = page.locator(".ac-shell");
+    const hours = settings.getByRole("region", { name: "Working hours", exact: true });
+    const edit = hours.getByRole("button", { name: "Edit working hours" });
+    await edit.hover();
+    await expectContrast(edit);
+    await clickOnceWhilePending(edit, "calendar.businesscalendar.list");
+    await expect(hours.getByRole("checkbox").first()).toBeFocused();
+    const save = hours.getByRole("button", { name: "Save", exact: true });
+    await hours.getByLabel("Start time").fill("10:30");
+    await hours.getByLabel("End time").fill("10:00");
+    await expect(save).toBeDisabled();
+    await hours.getByLabel("End time").fill("16:00");
+    await hours.getByRole("checkbox").last().check();
+    await clickOnceWhilePending(save, "calendar.workinghours.save", async () => {
+      await expect(hours.getByLabel("Start time")).toBeDisabled();
+      await expect(hours.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    });
+    await expect(edit).toBeFocused();
+    const initial = await own();
+    expect(initial.rules.workingDays).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(initial.rules.hours).toEqual([{ start: "10:30:00", end: "16:00:00" }]);
+
+    // Another client changed the calendar while the draft was open.
+    await edit.click();
+    await hours.getByLabel("Start time").fill("09:00");
+    const exceptions = [{ date: "2031-05-12", working: false, reason: "Office closed" }];
+    await call("calendar.workinghours.save", {
+      expectedVersion: initial.version,
+      rules: { ...initial.rules, timeZone: "Europe/London", exceptions },
+    });
+    await save.click();
+    await expect(hours.getByRole("alert")).toBeVisible();
+    await hours.getByRole("button", { name: "Cancel" }).click();
+    await expect(edit).toBeFocused();
+    await expect(hours).toContainText("Europe/London");
+    await expect(page).toHaveURL(/#\/agent\/background$/);
+    await settings.getByRole("link", { name: "Permissions & approvals", exact: true }).click();
+    await expect(settings.getByRole("heading", { name: "Permissions & approvals" })).toBeVisible();
+    await expect(settings.locator('a[href="#/copilot/approvals"]')).toHaveCount(0);
+
+    const preferences = await call("localization.preferences.get");
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.preferences.uiLocale.version } },
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(server.origin + "/?pack=slack#/agent/background");
+    const chinese = settings.getByRole("region", { name: "工作时间", exact: true });
+    const change = chinese.getByRole("button", { name: "编辑工作时间" });
+    await expect(change).toBeVisible();
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
+    await change.hover();
+    await expectContrast(change);
+    await change.click();
+    await expect(chinese.getByLabel("开始时间")).toHaveValue("10:30");
+    await expect(chinese.getByLabel("开始时间")).toHaveCSS("color-scheme", "dark");
+    await chinese.getByRole("button", { name: "添加时段" }).click();
+    await chinese.getByLabel("开始时间").last().fill("15:00");
+    await chinese.getByLabel("结束时间").last().fill("19:00");
+    const submit = chinese.getByRole("button", { name: "保存", exact: true });
+    await expect(submit).toBeDisabled();
+    await chinese.getByLabel("开始时间").last().fill("17:00");
+    expect(await chinese.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await submit.click();
+    await expect(change).toBeVisible();
+    const updated = await own();
+    expect(updated.rules).toEqual({
+      ...initial.rules,
+      timeZone: "Europe/London",
+      hours: [...initial.rules.hours, { start: "17:00:00", end: "19:00:00" }],
+      exceptions,
+    });
+    expect((await call("copilot.agent.status")).hours.hours).toEqual(updated.rules.hours);
+  } finally {
+    await model.close();
+    await server.stop();
+  }
+});
 
 test("the employee opens their weekly report and edits a mail reply before reviewing the recipient (WSA-024, WSA-025)", async ({
   page,

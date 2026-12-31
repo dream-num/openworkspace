@@ -149,11 +149,59 @@ fn works(look: &str, language: Language) {
     until("the setting is back", || aloud() == before);
 
     go(&mut tour, "agent/apps");
-    tour.pass(SOON);
+    tour.wait("workspace-apps");
+    assert!(!tour.sees("manage-connectors"));
     tour.shot("apps");
     go(&mut tour, "agent/models");
     tour.wait("model");
     tour.shot("models");
+}
+
+fn working_hours(look: &str, language: Language) {
+    let Some(mut tour) = start("agent-hours", look, language) else {
+        return;
+    };
+    let own = || {
+        let calendars = call("calendar.businesscalendar.list", json!({}));
+        calendars
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|one| one["owner"]["kind"] == "person")
+            .cloned()
+    };
+    let before = own();
+    go(&mut tour, "agent/background");
+    tour.click("set-hours");
+    tour.wait("working-day-7");
+    tour.shot("edit");
+    assert!(tour.sees("settings agent-background"));
+    tour.click("working-day-7");
+    tour.click("cancel-hours");
+    tour.wait("set-hours");
+    assert_eq!(own(), before);
+
+    // A first calendar cannot be deleted. Only change a test calendar we can restore.
+    if let Some(before) = before.filter(|_| std::env::var_os("OWS_TOUR_ALONE").is_some()) {
+        tour.click("set-hours");
+        tour.click("working-day-7");
+        tour.bring("save-hours");
+        tour.click("save-hours");
+        tour.wait("set-hours");
+        let after = own().unwrap();
+        let rules = &before["rules"];
+        call(
+            "calendar.workinghours.save",
+            json!({ "expectedVersion": after["version"], "rules": rules }),
+        );
+        assert_ne!(after["rules"]["workingDays"], rules["workingDays"]);
+        assert_eq!(after["rules"]["exceptions"], rules["exceptions"]);
+        assert_eq!(after["rules"]["hours"], rules["hours"]);
+    }
+
+    tour.click("settings agent-apps");
+    tour.wait("workspace-apps");
+    assert!(!tour.sees("manage-connectors"));
 }
 
 fn learns(look: &str, language: Language) {
@@ -594,6 +642,7 @@ macro_rules! looks {
 looks! {
     own_knows: knows;
     own_works: works;
+    own_hours: working_hours;
     own_learns: learns;
     own_talks: talks;
     own_forgets: forgets;
