@@ -24,7 +24,6 @@ struct Desk {
     selections: Cell<usize>,
     starts: Cell<usize>,
     fail_start: Cell<bool>,
-    failed: Cell<bool>,
 }
 
 fn desk() -> Desk {
@@ -36,12 +35,21 @@ fn desk() -> Desk {
 }
 
 impl Speakers for Desk {
-    fn enable(&self, enabled: bool) {
-        self.enabled.set(enabled);
-        if enabled && !self.idle {
+    fn pause(&self) {
+        self.enabled.set(false);
+    }
+    fn receiving(&self) -> bool {
+        !self.idle
+    }
+    fn start(&self, _: Option<&str>) -> Result<(), Failure> {
+        self.enabled.set(true);
+        if self.receiving() {
             self.starts.set(self.starts.get() + 1);
-            self.failed.set(self.fail_start.take());
+            if self.fail_start.take() {
+                return Err(Failure::Busy);
+            }
         }
+        Ok(())
     }
     fn select(&self, speaker: Option<&str>) -> Result<u16, Failure> {
         assert!(!self.enabled.get(), "selection must happen in silence");
@@ -58,7 +66,7 @@ impl Speakers for Desk {
         Ok(index as u16)
     }
     fn initialized(&self) -> bool {
-        self.enabled.get() && !self.idle && !self.failed.get()
+        self.enabled.get() && !self.idle
     }
     fn format(&self, speaker: Option<&str>) -> Option<Format> {
         assert_eq!(self.selected.borrow().as_deref(), speaker);
@@ -134,12 +142,31 @@ fn acquiring_devices_between_calls_keeps_the_choice_but_forgets_the_old_stream()
     desk.speakers.pop();
     output.follow(&desk, &desk.speakers, true);
     desk.idle = true;
-    assert_eq!(output.acquire(&desk), Err(Failure::Missing));
+    assert_eq!(output.open(&desk), Err(Failure::Missing));
     assert!(!desk.enabled.get());
     desk.speakers.push(HEADSET.into());
     output.follow(&desk, &desk.speakers, true);
     assert!(output.can_play(Some(HEADSET)));
     assert_eq!(desk.starts.get(), 1);
+}
+
+#[test]
+fn a_first_listener_can_join_while_the_speaker_is_missing() {
+    let mut desk = desk();
+    desk.idle = true;
+    desk.speakers.pop();
+    let mut output = Output::default();
+    assert_eq!(output.choose(&desk, Some(HEADSET)), Err(Failure::Missing));
+    assert_eq!(output.problem, Some(Failure::Missing));
+    desk.idle = false;
+    desk.speakers.push(HEADSET.into());
+    desk.fail_start.set(true);
+    output.follow(&desk, &desk.speakers, false);
+    assert_eq!(output.problem, Some(Failure::Busy));
+    assert!(!desk.enabled.get());
+    output.follow(&desk, &desk.speakers, false);
+    assert!(desk.initialized() && output.can_play(Some(HEADSET)));
+    assert!(output.problem.is_none());
 }
 
 #[test]

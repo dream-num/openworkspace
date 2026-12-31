@@ -168,12 +168,12 @@ fn shows(frame: &Frame, wall: [u8; 3]) -> bool {
 
 /// Fraction of the energy at one frequency, independent of phase. The test tones have a whole number
 /// of periods in each ten millisecond frame. Silence, noise and another person's tone must not pass.
-fn tone_fraction(samples: &[i16], hz: f64) -> f64 {
+fn tone_fraction(samples: &[i16], rate: u32, hz: f64) -> f64 {
     let mut energy = 0.;
     let (mut sine, mut cosine) = (0., 0.);
     for (index, &sample) in samples.iter().enumerate() {
         let sample = f64::from(sample);
-        let angle = std::f64::consts::TAU * hz * index as f64 / f64::from(HEARD);
+        let angle = std::f64::consts::TAU * hz * index as f64 / f64::from(rate);
         energy += sample * sample;
         sine += sample * angle.sin();
         cosine += sample * angle.cos();
@@ -191,7 +191,7 @@ fn check_voice(way: &Way, count: usize) {
     let (mut clear, mut total) = (0, 0);
     until("decoded sound", || {
         while let Some(Some(frame)) = received.next().now_or_never() {
-            if tone_fraction(&frame.data, 800.) > 0.85 {
+            if tone_fraction(&frame.data, HEARD, 800.) > 0.85 {
                 clear += 1;
             }
             total += 1;
@@ -199,6 +199,40 @@ fn check_voice(way: &Way, count: usize) {
         total >= count
     });
     assert!(clear * 10 >= total * 9, "{clear} clear frames of {total}");
+}
+
+/// Drive the same render callback as a named Mac speaker with real decoded frames. Disconnecting
+/// or disabling a track must also silence the portion of a frame still buffered for the next call.
+fn check_speaker(way: &Way, incoming: &dyn Track) {
+    let voices = &way.to.line.incoming;
+    for (rate, channels) in [(48_000, 2), (16_000, 1), (48_000, 2)] {
+        voices.bind(Some(rate));
+        let mut out = vec![0.; rate as usize / 100 * channels];
+        until("the chosen speaker plays the other person", || {
+            voices.render(&mut out, channels);
+            let mono: Vec<_> = out
+                .chunks_exact(channels)
+                .map(|frame| {
+                    assert!(frame.iter().all(|sample| *sample == frame[0]));
+                    (frame[0] * 32768.) as i16
+                })
+                .collect();
+            tone_fraction(&mono, rate as u32, 800.) > 0.85
+        });
+        until("part of a frame", || {
+            voices.render(&mut out[..channels * 8], channels);
+            out[..channels * 8].iter().any(|value| *value != 0.)
+        });
+        if channels == 1 {
+            incoming.enable(false);
+        } else {
+            voices.bind(None);
+        }
+        voices.render(&mut out, channels);
+        assert!(out.iter().all(|value| *value == 0.));
+        incoming.enable(true);
+        voices.bind(None);
+    }
 }
 
 /// Both people send their picture and their sound to the other, in this format.
@@ -246,6 +280,7 @@ fn two_people(format: &str) {
     until("their next words arrive while muted", || {
         incoming.level() > 0.1
     });
+    check_speaker(&ways[1], &*incoming);
     // Play a competing sound on the receiving library while the microphone is muted.
     let library = &people[0].library;
     own::chime(library.factory.clone(), library.hold());

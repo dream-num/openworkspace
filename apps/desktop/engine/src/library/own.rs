@@ -206,6 +206,7 @@ fn play(
                 return over();
             }
         };
+        let _heard = _hold.incoming().hear(&own.there);
         let long = (rate / 100) as usize;
         let silence = |pieces| std::iter::repeat_n(&[][..], pieces);
         // Silence first, while the two sides find each other, and at the end, for what is still on its way.

@@ -1,6 +1,7 @@
 //! Tracks of the library: what this computer captures, and what is received.
 
 use super::{
+    audio::{Heard, Incoming},
     levels::{self, Levels},
     way::Way,
 };
@@ -149,10 +150,19 @@ pub struct Received {
     /// Nothing where the section receives nothing.
     track: Option<MediaStreamTrack>,
     levels: Arc<Levels>,
+    _heard: Option<Heard>,
 }
 impl Received {
-    pub fn new(track: Option<MediaStreamTrack>, levels: Arc<Levels>) -> Self {
-        Self { track, levels }
+    pub fn new(track: Option<MediaStreamTrack>, levels: Arc<Levels>, incoming: &Incoming) -> Self {
+        let heard = match &track {
+            Some(MediaStreamTrack::Audio(track)) => Some(incoming.add(track.clone())),
+            _ => None,
+        };
+        Self {
+            track,
+            levels,
+            _heard: heard,
+        }
     }
 }
 impl Track for Received {
@@ -168,6 +178,10 @@ impl Track for Received {
     fn enable(&self, on: bool) {
         if let Some(track) = &self.track {
             enable(track, on);
+            #[cfg(any(target_os = "macos", test))]
+            if let Some(heard) = &self._heard {
+                heard.enable(on);
+            }
         }
     }
     fn size(&self) -> Option<(u32, u32)> {

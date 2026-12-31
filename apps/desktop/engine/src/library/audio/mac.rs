@@ -1,13 +1,21 @@
 //! Core Audio notifies the existing device watcher. It never calls into WebRTC from an audio callback.
 use super::output::Format;
 use block2::RcBlock;
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use objc2_core_audio::{
     AudioObjectAddPropertyListenerBlock, AudioObjectPropertyAddress,
     AudioObjectRemovePropertyListenerBlock, kAudioHardwarePropertyDefaultInputDevice,
     kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices,
     kAudioObjectPropertyElementMain, kAudioObjectPropertyScopeGlobal, kAudioObjectSystemObject,
 };
-use std::ptr::NonNull;
+use ows_calls::engine::Failure;
+use std::{
+    ptr::NonNull,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 
 pub(super) struct Notifications {
     wake: RcBlock<dyn Fn(u32, NonNull<AudioObjectPropertyAddress>)>,
@@ -63,20 +71,54 @@ impl Drop for Notifications {
     }
 }
 
-/// Read the format without opening a stream. WebRTC uses the device identifier where provided,
-/// falling back to its display name. The default output must follow the system instead.
-pub(super) fn read(speaker: Option<&str>) -> Option<Format> {
-    use cpal::traits::{DeviceTrait, HostTrait};
-
-    let host = cpal::default_host();
-    let device = match speaker {
-        None => host.default_output_device()?,
-        Some(id) => host.output_devices().ok()?.find(|device| {
-            device.id().is_ok_and(|it| it.id() == id)
-                || device.description().is_ok_and(|it| it.name() == id)
-        })?,
+/// WebRTC returns an AudioDeviceID in its GUID field. That number may be different after
+/// reconnecting. Use the same persistent UID Core Audio gives CPAL for both input and output.
+pub(super) fn identifier(number: &str) -> Option<String> {
+    use objc2::rc::Retained;
+    use objc2_core_audio::{AudioObjectGetPropertyData, kAudioDevicePropertyDeviceUID};
+    use objc2_foundation::NSString;
+    let device = number.parse().ok()?;
+    let address = AudioObjectPropertyAddress {
+        mSelector: kAudioDevicePropertyDeviceUID,
+        mScope: kAudioObjectPropertyScopeGlobal,
+        mElement: kAudioObjectPropertyElementMain,
     };
-    let config = device.default_output_config().ok()?;
+    let mut uid: *mut NSString = std::ptr::null_mut();
+    let mut size = size_of_val(&uid) as u32;
+    // SAFETY: This property returns one retained CFString, toll-free bridged to NSString.
+    // Both the pointer-sized output and its size live until the call returns.
+    let status = unsafe {
+        AudioObjectGetPropertyData(
+            device,
+            NonNull::from(&address),
+            0,
+            std::ptr::null(),
+            NonNull::from(&mut size),
+            NonNull::from(&mut uid).cast(),
+        )
+    };
+    if status != 0 {
+        return None;
+    }
+    // SAFETY: Take ownership of that +1 reference, if present.
+    unsafe { Retained::from_raw(uid) }.map(|uid| uid.to_string())
+}
+
+fn device(speaker: Option<&str>) -> Option<cpal::Device> {
+    let host = cpal::default_host();
+    match speaker {
+        None => host.default_output_device(),
+        // An enumerated device uses an output unit bound to that device, even when it happens
+        // to be the current default. A default output unit would silently follow a route change.
+        Some(id) => host
+            .output_devices()
+            .ok()?
+            .find(|device| device.id().is_ok_and(|it| it.id() == id)),
+    }
+}
+
+pub(super) fn read(speaker: Option<&str>) -> Option<Format> {
+    let config = device(speaker)?.default_output_config().ok()?;
     if config.sample_rate() == 0 || config.channels() == 0 {
         return None;
     }
@@ -84,4 +126,51 @@ pub(super) fn read(speaker: Option<&str>) -> Option<Format> {
         rate: config.sample_rate(),
         channels: config.channels(),
     })
+}
+
+/// The library's Mac output switches to the default on unplug, even without a new selection.
+/// Keep it in silent mode throughout a named route. Only this device-bound stream is audible.
+pub(super) struct Pinned {
+    _stream: cpal::Stream,
+    failed: Arc<AtomicBool>,
+}
+
+impl Pinned {
+    pub fn ready(&self) -> bool {
+        !self.failed.load(Ordering::Relaxed)
+    }
+
+    pub fn open(
+        id: &str,
+        render: impl Fn(&mut [f32], usize) + Send + 'static,
+    ) -> Result<(Self, i32), Failure> {
+        let device = device(Some(id)).ok_or(Failure::Missing)?;
+        let config = device
+            .default_output_config()
+            .map_err(|_| Failure::Busy)?
+            .config();
+        let channels = usize::from(config.channels);
+        let rate = config.sample_rate;
+        if channels == 0 || !(8_000..=192_000).contains(&rate) || !rate.is_multiple_of(100) {
+            return Err(Failure::Unsupported);
+        }
+        let failed = Arc::new(AtomicBool::default());
+        let ended = failed.clone();
+        let stream = device
+            .build_output_stream(
+                config,
+                move |out: &mut [f32], _| render(out, channels),
+                move |_| ended.store(true, Ordering::Relaxed),
+                None,
+            )
+            .map_err(|_| Failure::Busy)?;
+        stream.play().map_err(|_| Failure::Busy)?;
+        Ok((
+            Self {
+                _stream: stream,
+                failed,
+            },
+            rate as i32,
+        ))
+    }
 }

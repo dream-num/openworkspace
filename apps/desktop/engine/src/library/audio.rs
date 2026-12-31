@@ -22,8 +22,10 @@ use std::{
 
 const LOOKED_AT: Duration = Duration::from_secs(3);
 
+mod incoming;
 #[cfg(target_os = "macos")]
 mod mac;
+pub(super) use incoming::{Heard, Incoming};
 mod output;
 use output::{Output, Speakers};
 
@@ -34,6 +36,9 @@ pub struct Audio {
     held: Mutex<Held>,
     /// Serialize the person's choice with device changes on the watcher thread.
     output: Mutex<Output>,
+    incoming: Incoming,
+    #[cfg(target_os = "macos")]
+    pinned: Mutex<Option<mac::Pinned>>,
 }
 
 #[derive(Default)]
@@ -54,11 +59,20 @@ struct Open {
 
 /// Keeps the devices of sound taken.
 pub struct Hold(Arc<Audio>);
+
+impl Hold {
+    pub fn incoming(&self) -> Incoming {
+        self.0.incoming.clone()
+    }
+}
 impl Drop for Hold {
     fn drop(&mut self) {
         let mut held = self.0.held.lock().unwrap();
         held.holds -= 1;
         if self.0.real {
+            if held.holds == 0 {
+                self.0.pause();
+            }
             self.0.factory.release_platform_adm();
         }
     }
@@ -79,6 +93,9 @@ impl Audio {
             real,
             held: Mutex::default(),
             output: Mutex::default(),
+            incoming: Incoming::default(),
+            #[cfg(target_os = "macos")]
+            pinned: Mutex::default(),
         })
     }
 
@@ -94,7 +111,7 @@ impl Audio {
         }
         self.factory.acquire_platform_adm();
         if held.holds == 1 {
-            let _ = self.output.lock().unwrap().acquire(&**self);
+            let _ = self.output.lock().unwrap().open(&**self);
         }
         if !held.looked_at {
             held.looked_at = true;
@@ -128,6 +145,8 @@ impl Audio {
                 };
                 // A place in the list changes with every device that comes or goes.
                 let known = !guid.is_empty() && !guid.starts_with("index:");
+                #[cfg(target_os = "macos")]
+                let guid = mac::identifier(&guid).unwrap_or(guid);
                 Counted {
                     index,
                     id: if known { guid } else { name.clone() },
@@ -256,19 +275,66 @@ impl Audio {
     pub fn can_play(&self, speaker: Option<&str>) -> bool {
         !self.real || self.output.lock().unwrap().can_play(speaker)
     }
+
+    pub fn speaker_problem(&self) -> Option<Failure> {
+        self.output.lock().unwrap().problem.clone()
+    }
 }
 
 impl Speakers for Audio {
-    fn enable(&self, enabled: bool) {
-        self.factory.set_adm_playout_enabled(enabled);
+    fn pause(&self) {
+        self.factory.set_adm_playout_enabled(false);
+        #[cfg(target_os = "macos")]
+        if self.pinned.lock().unwrap().take().is_some() {
+            self.incoming.bind(None);
+        }
+    }
+
+    fn receiving(&self) -> bool {
+        self.incoming.active()
+    }
+
+    fn start(&self, _speaker: Option<&str>) -> Result<(), Failure> {
+        #[cfg(target_os = "macos")]
+        if let Some(id) = _speaker {
+            if self.receiving() {
+                let incoming = self.incoming.clone();
+                let (stream, rate) =
+                    mac::Pinned::open(id, move |out, channels| incoming.render(out, channels))?;
+                self.incoming.bind(Some(rate));
+                *self.pinned.lock().unwrap() = Some(stream);
+            }
+            return Ok(());
+        }
+        let receiving = self.receiving();
+        // When the proxy switches a playing stream automatically it discards both return
+        // codes. Start explicitly so a failed initialization or start is retried.
+        if receiving {
+            self.factory.stop_playout();
+        }
+        self.factory.set_adm_playout_enabled(true);
+        if receiving && !(self.factory.init_playout() && self.factory.start_playout()) {
+            self.factory.set_adm_playout_enabled(false);
+            self.factory.start_playout();
+            return Err(Failure::Busy);
+        }
+        Ok(())
     }
 
     fn initialized(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        if let Some(stream) = self.pinned.lock().unwrap().as_ref() {
+            return stream.ready();
+        }
         self.factory.playout_is_initialized()
     }
 
     fn select(&self, speaker: Option<&str>) -> Result<u16, Failure> {
         let place = self.place(DeviceKind::Speaker, speaker)?;
+        #[cfg(target_os = "macos")]
+        if speaker.is_some() {
+            return Ok(place);
+        }
         if !self.factory.set_playout_device(place) {
             return Err(Failure::Busy);
         }
@@ -293,9 +359,10 @@ struct Seen {
     cameras: Vec<String>,
     input: Option<String>,
     output: Option<String>,
+    problem: Option<Failure>,
 }
 
-fn seen(audio: &Audio, before: Option<&Seen>) -> Seen {
+fn seen(audio: &Audio, before: Option<&Seen>) -> (Seen, bool) {
     let devices = |kind| {
         let all = audio.counted(kind);
         let default = all.first().map(|device| device.name.clone());
@@ -305,41 +372,65 @@ fn seen(audio: &Audio, before: Option<&Seen>) -> Seen {
         )
     };
     // Check playback before enumerating cameras. A manual choice cannot race an older snapshot.
-    let (speakers, output) = {
+    let (speakers, output, problem, changed) = {
         let mut selected = audio.output.lock().unwrap();
         let (speakers, output) = devices(DeviceKind::Speaker);
         let changed = before.is_some_and(|before| before.output != output);
+        #[cfg(target_os = "macos")]
+        if !audio.receiving() && audio.pinned.lock().unwrap().is_some() {
+            audio.pause();
+        }
+        // A manual choice may have failed since the previous scan. Announce recovery even
+        // when the lists and the problem looked identical on the two scans.
+        let previous = selected.problem.clone();
         selected.follow(audio, &speakers, changed);
-        (speakers, output)
+        (
+            speakers,
+            output,
+            selected.problem.clone(),
+            previous != selected.problem,
+        )
     };
     let (microphones, input) = devices(DeviceKind::Microphone);
-    Seen {
-        microphones,
-        speakers,
-        cameras: camera::list().into_iter().map(|device| device.id).collect(),
-        input,
-        output,
-    }
+    (
+        Seen {
+            microphones,
+            speakers,
+            cameras: camera::list().into_iter().map(|device| device.id).collect(),
+            input,
+            output,
+            problem,
+        },
+        changed,
+    )
 }
 
 /// Notices the devices that come and go while somebody uses them.
 fn look(audio: &Weak<Audio>) {
     #[cfg(target_os = "macos")]
     let _notifications = mac::notifications();
-    let Some(mut before) = audio.upgrade().map(|audio| seen(&audio, None)) else {
-        return;
-    };
+    let mut before: Option<Seen> = None;
     loop {
-        std::thread::park_timeout(LOOKED_AT);
+        if before.is_some() {
+            std::thread::park_timeout(LOOKED_AT);
+        }
         let Some(audio) = audio.upgrade() else { return };
+        if before.is_none() {
+            audio.incoming.watch();
+        }
         let mut held = audio.held.lock().unwrap();
         if held.holds == 0 {
             held.looked_at = false;
             return;
         }
         drop(held);
-        let now = seen(&audio, Some(&before));
-        if now == before {
+        let (now, changed) = seen(&audio, before.as_ref());
+        let input_changed = before.as_ref().is_some_and(|old| old.input != now.input);
+        if !changed && before.as_ref() == Some(&now) {
+            continue;
+        }
+        if before.is_none() && !changed {
+            before = Some(now);
             continue;
         }
         let held = audio.held.lock().unwrap();
@@ -355,12 +446,12 @@ fn look(audio: &Weak<Audio>) {
             // The one that was chosen is gone: whoever uses it is told, and closes it.
             Some((Some(device), end)) if !now.microphones.contains(&device) => end.tell(),
             // The system chose another one, and this goes with it.
-            Some((None, end)) if now.input != before.input && audio.record(None).is_err() => {
+            Some((None, end)) if input_changed && audio.record(None).is_err() => {
                 end.tell();
             }
             _ => {}
         }
-        before = now;
+        before = Some(now);
         for told in listeners {
             told(());
         }

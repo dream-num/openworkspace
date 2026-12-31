@@ -164,6 +164,9 @@ impl Engine for Library {
     fn speaker(&self, device: Option<&str>) -> Result<(), Failure> {
         self.audio.speaker(device)
     }
+    fn speaker_problem(&self) -> Option<Failure> {
+        self.audio.speaker_problem()
+    }
 
     fn chime(&self, device: Option<&str>) -> Result<(), Failure> {
         self.audio.speaker(device)?;
