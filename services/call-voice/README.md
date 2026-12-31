@@ -38,6 +38,8 @@ In a container, from the repository root: `docker build -f services/call-voice/D
 
 ## Protocol
 
+The agent's output uses one 48 kHz RTP clock per voice. A pause between answers or a stall in synthesis advances the timestamp without adding packets or counting silence as spoken time. The first packet after a gap carries the marker bit ([RFC 3551 section 4.1](https://www.rfc-editor.org/rfc/rfc3551#section-4.1), [RFC 7587](https://www.rfc-editor.org/rfc/rfc7587)).
+
 The contract is [`platform/core/src/call-voice-service.ts`](../../platform/core/src/call-voice-service.ts), version 1.
 
 | Request | Answer |
