@@ -1,12 +1,14 @@
 //! The places on the left, and starting and joining meetings.
 
 use super::{Style, ask, begin, moment, prepared, until_told, walks};
-use ows_ui::{When, tour::Tour};
+use gpui::{point, px};
+use ows_ui::{Paints, When, tour::Tour};
 use serde_json::json;
 
 walks! {
     places: places_in_chinese, places_in_english;
     starting: starting_in_chinese, starting_in_english;
+    rejoining: rejoining_in_chinese, rejoining_in_english;
     finding: finding_in_chinese, finding_in_english;
     keys: keys_in_chinese, keys_in_english;
 }
@@ -75,6 +77,41 @@ fn starting(style: Style) {
     assert_ne!(newest(&mut tour), later);
     tour.click("back");
     tour.wait("new-meeting");
+}
+
+/// Rejoining in the call's own window brings back the same lobby as in the app.
+fn rejoining(style: Style) {
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    tour.click("new-meeting");
+    tour.click("instant");
+    tour.click("join");
+    tour.click("more");
+    tour.click("more window");
+    tour.wait("show-window");
+    tour.turn_to(1);
+    tour.click("leave");
+    tour.click("rejoin");
+    tour.wait("join");
+    tour.shot("rejoin");
+
+    // The lobby inherits its text color from the window, so both backgrounds must follow the app.
+    let lobby = tour.wait("lobby");
+    let bar = point(lobby.center().x, tour.wait("sounds").center().y);
+    let margin = lobby.origin + point(px(8.), px(8.));
+    tour.update(|window, cx| {
+        let quads = window.painted_quads();
+        for at in [bar, margin] {
+            let at = at.scale(window.scale_factor());
+            let background = quads
+                .iter()
+                .filter(|quad| quad.bounds.contains(&at))
+                .max_by_key(|quad| quad.order)
+                .and_then(|quad| quad.background.as_solid());
+            assert_eq!(background, Some(cx.paint().page));
+        }
+    });
 }
 
 /// The list is gone through by keys, and what someone else changes shows by itself.

@@ -340,9 +340,13 @@ impl CallView {
             )
     }
 
-    /// The call's own window is dark in every palette.
-    fn paint(&self, cx: &App) -> Paint {
-        if self.apart { dark(cx) } else { cx.paint() }
+    /// The lobby's cards and device controls use the app palette, even when rejoining in the call's own window.
+    pub(super) fn paint(&self, cx: &App) -> Paint {
+        if self.apart && self.lobby.is_none() {
+            dark(cx)
+        } else {
+            cx.paint()
+        }
     }
 
     fn quiet_middle(&self, cx: &App) -> Div {
