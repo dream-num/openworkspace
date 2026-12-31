@@ -6,7 +6,7 @@ use crate::{
     first_run::{Connected, FirstRun, Services},
 };
 use futures_channel::oneshot;
-use gpui::{AnyView, App, Context, Entity, Render, Subscription, Window, div, prelude::*};
+use gpui::{AnyView, App, Context, Entity, Render, Subscription, Task, Window, div, prelude::*};
 use gpui_component::WindowExt;
 use ows_client::{Address, Api, CallError, Link, Store, workspaces};
 use ows_computer::preview::Library;
@@ -37,7 +37,7 @@ const PATIENCE: Duration = Duration::from_secs(5);
 /// opening screen, with the same worker and the same session.
 pub struct Opening {
     address: Address,
-    account: bool,
+    keys: oneshot::Receiver<()>,
     entries: Vec<Entry>,
     connection: oneshot::Receiver<Option<(Connected, Start)>>,
 }
@@ -68,18 +68,18 @@ impl Opening {
             return None;
         }
         let address = last.address.clone();
-        let account = last.account.is_some();
+        let (unlocked, keys) = oneshot::channel();
         let services = services.clone();
         // Register app contributions before Begin asks which of them are available.
         let entries = apps::all();
         let connection = work::aside(move || {
-            let connected = services.restore(last)?;
+            let connected = services.restore(last, unlocked)?;
             let start = Start::read(&services, &connected, services.language.tag());
             Some((connected, start))
         });
         Some(Self {
             address,
-            account,
+            keys,
             entries,
             connection,
         })
@@ -179,6 +179,7 @@ pub struct Home {
     services: Services,
     store: Store,
     first_run: Entity<FirstRun>,
+    opening: Option<Task<()>>,
     shell: Option<(Entity<Shell>, Subscription)>,
     /// What is offered once on a new computer, over the workspace that is open already.
     setup: Option<(Entity<Setup>, Subscription)>,
@@ -211,6 +212,7 @@ impl Home {
             services,
             store,
             first_run,
+            opening: None,
             shell: None,
             setup: None,
             report: None,
@@ -230,13 +232,13 @@ impl Home {
     fn restore(&mut self, opening: Opening, window: &mut Window, cx: &mut Context<Self>) {
         let Opening {
             address,
-            account,
+            keys,
             entries,
             connection,
         } = opening;
         let turn = self
             .first_run
-            .update(cx, |first, cx| first.restoring(account, cx));
+            .update(cx, |first, cx| first.restoring(keys, cx));
         self.receive(connection, window, cx, move |this, answer, window, cx| {
             let accepted = this.first_run.update(cx, |first, cx| {
                 first.restored(
@@ -264,11 +266,10 @@ impl Home {
             finish(self, value, window, cx);
             return;
         }
-        cx.spawn_in(window, async move |this, cx| {
+        self.opening = Some(cx.spawn_in(window, async move |this, cx| {
             let Ok(value) = work.await else { return };
             let _ = this.update_in(cx, |this, window, cx| finish(this, value, window, cx));
-        })
-        .detach();
+        }));
     }
 
     /// Asks about the last run once the workspace is open, where the report can be sent, or soon after the start where
@@ -382,6 +383,9 @@ impl Home {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        // A link can change workspaces before the previous one has a shell. Its
+        // late success or signed-out response must never apply to the next one.
+        self.opening = None;
         if self.shell.take().is_none() {
             return false;
         }

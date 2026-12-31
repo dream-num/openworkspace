@@ -87,6 +87,33 @@ fn open_where(
 }
 
 #[test]
+fn changing_workspaces_drops_the_first_opening_before_either_shell_exists() {
+    let store = Store::in_memory();
+    let (mut tour, home) = open("opening", Language::English, &Arc::default(), &store);
+    let (late, pending) = oneshot::channel::<Result<(), CallError>>();
+    tour.update(|window, cx| {
+        home.update(cx, |home, cx| {
+            home.receive(pending, window, cx, |_, _, _, _| {
+                panic!("the first workspace answered after the switch")
+            });
+        });
+    });
+    let (next, ready) = oneshot::channel();
+    next.send(()).unwrap();
+    let (done, mut opened) = oneshot::channel();
+    tour.update(|window, cx| {
+        home.update(cx, |home, cx| {
+            assert!(!home.close(None, window, cx));
+            home.receive(ready, window, cx, move |_, (), _, _| {
+                done.send(()).unwrap();
+            });
+        });
+    });
+    assert_eq!(opened.try_recv().unwrap(), Some(()));
+    assert!(late.send(Err(CallError::SignedOut)).is_err());
+}
+
+#[test]
 #[ignore = "needs a workspace that runs, and a browser"]
 fn from_the_address_to_the_workspace_and_out() {
     let Ok(address) = std::env::var("OWS_TOUR") else {

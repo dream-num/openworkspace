@@ -444,13 +444,42 @@ fn a_keychain_that_asks_is_named_and_can_be_left(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_slow_server_does_not_keep_the_keychain_hint(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    let hinted = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |view, _| {
+            matches!(view.step, Step::Waiting { hint: Some(_), .. })
+        })
+    };
+    let (unlocked, keys) = oneshot::channel();
+    view.update(cx, |view, cx| view.restoring(keys, cx));
+    cx.run_until_parked();
+    unlocked.send(()).unwrap();
+    cx.executor().advance_clock(ASKS);
+    cx.run_until_parked();
+    assert!(!hinted(cx));
+
+    let (unlocked, keys) = oneshot::channel();
+    view.update(cx, |view, cx| view.restoring(keys, cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(ASKS);
+    cx.run_until_parked();
+    assert!(hinted(cx));
+    unlocked.send(()).unwrap();
+    cx.run_until_parked();
+    assert!(!hinted(cx));
+}
+
+#[gpui::test]
 fn a_late_startup_answer_cannot_replace_a_cancelled_connection(cx: &mut TestAppContext) {
     let (address, _asked) = workspace(vec![]);
     let (view, cx) = open(cx, Arc::default(), Language::English);
     until(&view, cx, |view| matches!(view.step, Step::Address));
+    let (_unlocked, keys) = oneshot::channel();
     let turn = view.update(cx, |view, cx| {
         view.resuming = true;
-        let turn = view.restoring(true, cx);
+        let turn = view.restoring(keys, cx);
         view.quiet = false;
         view.keychain_asks(cx);
         turn

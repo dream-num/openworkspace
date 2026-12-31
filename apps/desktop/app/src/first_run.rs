@@ -106,11 +106,13 @@ impl Connected {
 
 impl Services {
     /// Reuse the same session checks whether the window is already open or still being built.
-    pub fn restore(&self, known: Known) -> Option<Connected> {
+    pub fn restore(&self, known: Known, unlocked: oneshot::Sender<()>) -> Option<Connected> {
         if known.account.is_none() {
             return Some(Connected::anonymous(known.address));
         }
         let session = self.vault.kept(&known.address).ok().flatten()?;
+        // The network check can take much longer than the keychain itself.
+        let _ = unlocked.send(());
         let stands = self.client.stands(&session);
         if stands == Ok(false) {
             return None;
@@ -525,10 +527,11 @@ impl FirstRun {
             self.connected(Connected::anonymous(known.address), cx);
             return self.resumed(cx);
         }
-        self.wait_for_keychain(cx);
+        let (unlocked, keys) = oneshot::channel();
+        self.wait_for_keychain(keys, cx);
         let address = known.address.clone();
         self.aside(
-            move |services| services.restore(known),
+            move |services| services.restore(known, unlocked),
             move |this, connection, cx| {
                 if let Some(connection) = connection {
                     this.connected(connection, cx);
@@ -541,25 +544,33 @@ impl FirstRun {
         );
     }
 
-    fn wait_for_keychain(&self, cx: &mut Context<Self>) {
+    fn wait_for_keychain(&self, mut keys: oneshot::Receiver<()>, cx: &mut Context<Self>) {
         let turn = self.turn;
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(ASKS).await;
+            if !matches!(keys.try_recv(), Ok(None)) {
+                return Ok(());
+            }
             this.update(cx, |this, cx| {
                 if this.turn == turn {
                     this.keychain_asks(cx);
+                }
+            })?;
+            let _ = keys.await;
+            this.update(cx, |this, cx| {
+                if this.turn == turn {
+                    this.step = Step::waiting("working");
+                    cx.notify();
                 }
             })
         })
         .detach_and_log_err(cx);
     }
 
-    pub fn restoring(&mut self, account: bool, cx: &mut Context<Self>) -> usize {
+    pub fn restoring(&mut self, keys: oneshot::Receiver<()>, cx: &mut Context<Self>) -> usize {
         self.go(Step::waiting("working"), cx);
         self.wait_quietly(cx);
-        if account {
-            self.wait_for_keychain(cx);
-        }
+        self.wait_for_keychain(keys, cx);
         self.turn
     }
 
