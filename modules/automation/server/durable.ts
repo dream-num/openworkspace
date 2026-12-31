@@ -264,9 +264,16 @@ export function startDurable(options: DurableOptions) {
       ...(body?.note ? { note: body.note } : {}),
     };
   };
-  /** Whether a pending decision's run still waits for it: a cancelled or ended run asks nobody any more. */
-  const live = async (wait: RunWait) =>
-    wait.state !== "pending" || (await repository.documentRun(wait.workspace, wait.run))?.state === "waiting";
+  /**
+   * Whether a pending decision's run has not ended: a cancelled or ended run asks nobody any more. The run reads
+   * running between the ask step storing its wait (and notifying its approvers) and the runner keeping the run as
+   * waiting, so listing and answering must not depend on that later write (#1309).
+   */
+  const live = async (wait: RunWait) => {
+    if (wait.state !== "pending") return true;
+    const run = await repository.documentRun(wait.workspace, wait.run);
+    return !!run && !["done", "failed", "cancelled", "suppressed"].includes(run.state);
+  };
 
   /** The step "Ask for approval": asks once, waits, and answers what was decided (FLW-013). */
   const ask = async (
@@ -445,7 +452,7 @@ export function startDurable(options: DurableOptions) {
           state === "pending" ? "pending" : state === "approved" || state === "declined" ? "received" : state;
         for await (const wait of decisionWaits(context.workspace, stored, { reviewer: context.actor.id })) {
           if (wait.announcement && (context.actor.kind !== "person" || agentCall(context))) continue;
-          if (wait.state === "pending" && !wait.inbox?.waiting) continue;
+          if (wait.state === "pending" && !wait.inbox?.live) continue;
           const approvers = await approversOf(wait);
           if (!approvers.some((entry) => entry.id === context.actor.id)) continue;
           const decision = shown(wait, approvers, wait.inbox?.name);

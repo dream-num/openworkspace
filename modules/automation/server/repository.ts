@@ -672,7 +672,12 @@ export interface AutomationRepository {
   /** The wait of one step of a run. */
   waitOf(run: string, step: string): Promise<RunWait | undefined>;
   wait(workspace: string, id: string): Promise<RunWait | undefined>;
-  /** Reviewer pages include run state and flow name. Announcements still need a live task-owner check. */
+  /**
+   * Reviewer pages include whether the wait's run has not ended yet (`inbox.live`) and the flow name. A pending
+   * decision is live from the stored wait until its run ends, not only once the runner keeps the run as waiting:
+   * approvers are notified when the wait is stored, before that later write (#1309). Announcements still need a
+   * live task-owner check.
+   */
   waits(
     workspace: string,
     filter: {
@@ -685,7 +690,7 @@ export interface AutomationRepository {
       before?: { at: number; id: string };
       limit: number;
     },
-  ): Promise<(RunWait & { inbox?: { waiting: boolean; name?: string } })[]>;
+  ): Promise<(RunWait & { inbox?: { live: boolean; name?: string } })[]>;
   /** Ends a wait that is still pending: answers whether this call ended it. Two answers at once end it once. */
   settleWait(
     id: string,

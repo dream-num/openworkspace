@@ -412,7 +412,8 @@ export function memoryAutomation(): AutomationRepository {
           return {
             ...copy(entry),
             inbox: {
-              waiting: run?.workspace === workspace && run.state === "waiting",
+              // Live until the run ends, running included: see waitRow in the database schema (#1309).
+              live: run?.workspace === workspace && !["done", "failed", "cancelled", "suppressed"].includes(run.state),
               ...(flow?.workspace === workspace ? { name: flow.name } : {}),
             },
           };

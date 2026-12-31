@@ -660,11 +660,22 @@ export function automationRepositoryContract(
     await store.addWait(wait("d", { workspace: "other" }));
     const filter = { kind: "decision", state: "pending", reviewer: "bob", limit: 1 } as const;
     const page = await store.waits("default", filter);
-    assert.deepEqual(page[0].inbox, { waiting: false });
+    assert.deepEqual(page[0].inbox, { live: false });
     await store.putDocumentFlow(documentFlow("d1"));
     await store.addDocumentRun(documentRun("r1", { state: "waiting" }));
-    assert.deepEqual((await store.waits("default", filter))[0].inbox, { waiting: true, name: "Flow d1" });
-    assert.deepEqual((await store.waits("other", filter))[0].inbox, { waiting: false });
+    assert.deepEqual((await store.waits("default", filter))[0].inbox, { live: true, name: "Flow d1" });
+    assert.deepEqual((await store.waits("other", filter))[0].inbox, { live: false });
+    // A decision is its approvers' from the stored wait until the run ends: the runner keeps the run as waiting
+    // only after the ask step returns, so running, queued and retrying are live in between (#1309).
+    for (const state of ["running", "queued", "retrying"] as const) {
+      await store.putDocumentRun(documentRun("r1", { state }));
+      assert.deepEqual((await store.waits("default", filter))[0].inbox, { live: true, name: "Flow d1" });
+    }
+    for (const state of ["done", "failed", "cancelled", "suppressed"] as const) {
+      await store.putDocumentRun(documentRun("r1", { state }));
+      assert.deepEqual((await store.waits("default", filter))[0].inbox, { live: false, name: "Flow d1" });
+    }
+    await store.putDocumentRun(documentRun("r1", { state: "waiting" }));
     assert.deepEqual(
       (await store.waits("default", { ...filter, state: "expired" })).map((row) => row.id),
       ["zero"],

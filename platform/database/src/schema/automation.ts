@@ -1084,7 +1084,7 @@ export const callbackRow = (row: CallbackRow): CallbackWait => {
   };
 };
 
-/** Enrich only the bounded reviewer page. A missing run cannot have a live decision. */
+/** Enrich only the bounded reviewer page. A missing or ended run cannot have a live decision. */
 export const inboxPageSql = (page: string) => `
   SELECT w.*, r.state AS run_state, f.name AS flow_name FROM (${page}) w
   LEFT JOIN automation_document_runs r ON r.workspace_id = w.workspace_id AND r.id = w.run_id
@@ -1138,13 +1138,20 @@ export const waitValues = (wait: RunWait) => {
     json(wait.settledBy),
   ];
 };
-export const waitRow = (row: WaitRow): RunWait & { inbox?: { waiting: boolean; name?: string } } => {
+export const waitRow = (row: WaitRow): RunWait & { inbox?: { live: boolean; name?: string } } => {
   const details = parsed<WaitDetails>(row.details) ?? {};
   const settledAt = number(row.settled_at);
   const settledBy = parsed<RunWait["settledBy"]>(row.settled_by);
   return {
+    // Live until the run ends: the runner keeps the run as waiting only after the ask step stored this wait and
+    // notified its approvers, so "running" in between is live too (#1309).
     ...(row.run_state !== undefined
-      ? { inbox: { waiting: row.run_state === "waiting", ...(row.flow_name != null ? { name: row.flow_name } : {}) } }
+      ? {
+          inbox: {
+            live: row.run_state !== null && !["done", "failed", "cancelled", "suppressed"].includes(row.run_state),
+            ...(row.flow_name != null ? { name: row.flow_name } : {}),
+          },
+        }
       : {}),
     id: row.id,
     workspace: row.workspace_id,
