@@ -16,7 +16,7 @@ import { memoryMail } from "./memory.ts";
 import { parseMessage } from "./mime.ts";
 import { writeMsg } from "./msg-fixture.ts";
 import { nativeProvider } from "./providers/native.ts";
-import { REMOTE_USER_AGENT, remoteFetcher, testRemoteHosts } from "./remote.ts";
+import { REMOTE_PICTURE_MS, REMOTE_USER_AGENT, remoteFetcher, testRemoteHosts } from "./remote.ts";
 import { createMail } from "./service.ts";
 import { mailSettingsOf } from "./settings.ts";
 
@@ -592,6 +592,35 @@ test("MAIL-050: bound mailboxes take precedence and only visible directory membe
       ["outside", undefined],
     ],
   );
+});
+
+test("MAT-10: one slow host cannot hold up a newsletter for several rounds of timeouts", async (t) => {
+  const url = await launch(t);
+  const calls: string[] = [];
+  const { mail } = setUp(url, {
+    fetchRemote: async (address, signal) => {
+      calls.push(address);
+      if (address.endsWith("/0.png")) return { type: "image/png", bytes: Buffer.from("first") };
+      await once(signal!, "abort");
+      throw signal!.reason;
+    },
+  });
+  const id = await seed(url, BOB, {
+    from: "news@sender.example",
+    subject: "Pictures",
+    text: "News.",
+    html: Array.from({ length: 20 }, (_, index) => `<img src="https://sender.example/${index}.png">`).join(""),
+  });
+  const timeout = AbortSignal.timeout;
+  t.mock.method(AbortSignal, "timeout", (ms: number) => timeout(ms === REMOTE_PICTURE_MS ? 50 : ms));
+  const { images } = await mail.remote(as("hedy", "owner"), { mailbox: BOB, message: id });
+  assert.equal(calls.length, 7);
+  assert.equal(images.length, 20);
+  assert.ok("content" in images[0]);
+  for (const [index, image] of images.entries()) {
+    assert.equal(image.index, index);
+    if (index > 0) assert.ok("problem" in image);
+  }
 });
 
 test("MAT-10: remote pictures and a tracking pixel are held back, and fetched by the workspace only when asked", async (t) => {

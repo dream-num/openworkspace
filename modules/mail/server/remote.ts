@@ -132,12 +132,13 @@ export interface RemotePicture {
   type: string;
   bytes: Uint8Array;
 }
-export type RemoteFetch = (address: string) => Promise<RemotePicture>;
+export type RemoteFetch = (address: string, signal?: AbortSignal) => Promise<RemotePicture>;
 
 /** Fetches one picture as the workspace, refusing what is not a picture, too large, too slow or not on the internet. */
 export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): RemoteFetch {
   const allowed = (host: string) => (options.allowHosts?.() ?? testRemoteHosts).includes(host.toLowerCase());
-  async function once(address: string, redirects: number): Promise<RemotePicture> {
+  async function once(address: string, redirects: number, signal?: AbortSignal): Promise<RemotePicture> {
+    signal?.throwIfAborted();
     let url: URL;
     try {
       url = new URL(address);
@@ -159,11 +160,13 @@ export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): Re
         "forbidden",
         "The picture is on this machine or a private network, which a message may not make the workspace reach.",
       );
+    signal?.throwIfAborted();
     const response = await new Promise<IncomingMessage>((resolve, reject) => {
       const made = (url.protocol === "https:" ? httpsRequest : httpRequest)(
         url,
         {
           method: "GET",
+          signal,
           headers: { "user-agent": REMOTE_USER_AGENT, accept: "image/*" },
           // The connection goes to the address checked above, whatever the name resolves to by then.
           lookup: (_name, lookupOptions, callback) => {
@@ -189,7 +192,7 @@ export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): Re
       response.resume();
       if (redirects >= REDIRECTS)
         throw new WorkspaceError("unavailable", "The sender's server sent the picture elsewhere too many times.");
-      return once(new URL(response.headers.location, url).href, redirects + 1);
+      return once(new URL(response.headers.location, url).href, redirects + 1, signal);
     }
     const type = String(response.headers["content-type"] ?? "")
       .split(";")[0]
@@ -231,5 +234,5 @@ export function remoteFetcher(options: { allowHosts?: () => string[] } = {}): Re
     }
     return { type: type === "image/jpg" ? "image/jpeg" : type, bytes: new Uint8Array(Buffer.concat(chunks)) };
   }
-  return (address) => once(address, 0);
+  return (address, signal) => once(address, 0, signal);
 }

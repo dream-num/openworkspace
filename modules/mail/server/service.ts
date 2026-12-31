@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
+import { once } from "node:events";
 import { isIP } from "node:net";
 import type { LookupFunction } from "node:net";
 import { defaultExplicitLabel, hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
@@ -140,7 +141,7 @@ import { SignInRefused } from "./providers/imap-client.ts";
 import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
-import { privateAddress, remoteFetcher } from "./remote.ts";
+import { privateAddress, REMOTE_PICTURE_MS, remoteFetcher } from "./remote.ts";
 import type { RemoteFetch } from "./remote.ts";
 import { hashAppPassword } from "./repository.ts";
 import type {
@@ -2657,29 +2658,36 @@ export function createMail(deps: {
   }
   /** Fetches the given pictures through the workspace, a few at a time, within what they may weigh together. */
   async function fetchPictures(addresses: string[]) {
-    const images: ({ index: number; type: string; content: string } | { index: number; problem: string })[] = [];
+    if (!addresses.length) return [];
+    // A slow host must not cost another full timeout for each group of six. DNS may outlive
+    // cancellation, so return the pictures already in hand even if a lookup is still pending.
+    const signal = AbortSignal.timeout(REMOTE_PICTURE_MS);
+    const images: ({ index: number; type: string; content: string } | { index: number; problem: string })[] =
+      addresses.map((_, index) => ({ index, problem: "The sender's server did not give the picture in time." }));
     let total = 0;
     let next = 0;
     const worker = async () => {
-      for (let index = next++; index < addresses.length; index = next++) {
+      for (let index = next++; index < addresses.length && !signal.aborted; index = next++) {
         try {
-          const picture = await fetchRemote(addresses[index]);
+          const picture = await fetchRemote(addresses[index], signal);
+          if (signal.aborted) return;
           total += picture.bytes.byteLength;
           if (total > REMOTE_TOTAL) {
-            images.push({
+            images[index] = {
               index,
               problem: `The message's pictures weigh more than ${REMOTE_TOTAL / 1024 / 1024} MB together.`,
-            });
+            };
             continue;
           }
-          images.push({ index, type: picture.type, content: Buffer.from(picture.bytes).toString("base64") });
+          images[index] = { index, type: picture.type, content: Buffer.from(picture.bytes).toString("base64") };
         } catch (error) {
-          images.push({ index, problem: (error as Error).message });
+          if (!signal.aborted) images[index] = { index, problem: (error as Error).message };
         }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(6, addresses.length) }, worker));
-    return images.sort((left, right) => left.index - right.index);
+    const workers = Array.from({ length: Math.min(6, addresses.length) }, worker);
+    await Promise.race([Promise.all(workers), once(signal, "abort")]);
+    return images;
   }
 
   /** What the caller may manage of a shared mailbox: administrators all of them, members with the right theirs. */
