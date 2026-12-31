@@ -4573,6 +4573,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Od",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Vyberte s prílohami alebo bez nich.",
   "flows.actionInput.mail.message.search.label.hint": "Obmedzte vyhľadávanie podľa ID štítka namiesto priečinka.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Prvýkrát odošlite prázdne pole, potom najviac 100 verzií správ z vyrovnávacej pamäte. Ak chcete získať úplný výsledok, tento údaj vynechajte.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Verzie správ vo vyrovnávacej pamäti",
   "flows.actionInput.mail.message.search.limit.hint": "Predvolene 50 výsledkov.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
@@ -4656,6 +4659,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID osoby v organizácii.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Prvýkrát odošlite prázdne pole, potom najviac 100 verzií správ z vyrovnávacej pamäte. Ak chcete získať úplný výsledok, tento údaj vynechajte.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Verzie správ vo vyrovnávacej pamäti",
   "flows.actionInput.mail.thread.get.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Lehota na zrušenie odoslania (sekundy)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 sekúnd",

@@ -4449,6 +4449,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "差出人",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "添付ファイルの有無を選択します。",
   "flows.actionInput.mail.message.search.label.hint": "フォルダの代わりにラベル ID で検索範囲を指定します。",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "初回は空の配列を送信し、次回からはキャッシュしたメールのバージョンを最大 100 件送信します。すべての結果を取得するにはこの項目を省略します。",
+  "flows.actionInput.mail.message.search.knownVersions.label": "キャッシュ済みのメッセージのバージョン",
   "flows.actionInput.mail.message.search.limit.hint": "既定では 50 件を返します。",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
@@ -4536,6 +4539,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "組織内のユーザー ID。",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "初回は空の配列を送信し、次回からはキャッシュしたメールのバージョンを最大 100 件送信します。すべての結果を取得するにはこの項目を省略します。",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "キャッシュ済みのメッセージのバージョン",
   "flows.actionInput.mail.thread.get.message.hint":
     "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "送信取り消し期限（秒）",

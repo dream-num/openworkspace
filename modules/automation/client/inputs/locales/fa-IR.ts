@@ -4477,6 +4477,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "از",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "با پیوست یا بدون پیوست را انتخاب کنید.",
   "flows.actionInput.mail.message.search.label.hint": "جستجو را به‌جای پوشه با شناسهٔ برچسب محدود کنید.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "بار اول یک آرایهٔ خالی و سپس حداکثر ۱۰۰ نسخهٔ پیام از حافظهٔ پنهان بفرستید. برای دریافت نتیجهٔ کامل، این فیلد را حذف کنید.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "نسخه‌های پیام در حافظهٔ پنهان",
   "flows.actionInput.mail.message.search.limit.hint": "پیش‌فرض 50 نتیجه است.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
@@ -4562,6 +4565,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "شناسهٔ فرد در سازمان.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "بار اول یک آرایهٔ خالی و سپس حداکثر ۱۰۰ نسخهٔ پیام از حافظهٔ پنهان بفرستید. برای دریافت نتیجهٔ کامل، این فیلد را حذف کنید.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "نسخه‌های پیام در حافظهٔ پنهان",
   "flows.actionInput.mail.thread.get.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "مهلت لغو ارسال (ثانیه)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "۱۰ ثانیه",

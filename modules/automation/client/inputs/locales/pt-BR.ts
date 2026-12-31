@@ -4682,6 +4682,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "De",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Selecione com ou sem anexos.",
   "flows.actionInput.mail.message.search.label.hint": "Limite a busca pelo ID do marcador em vez da pasta.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Envie uma matriz vazia na primeira solicitação e depois até 100 versões de mensagens em cache. Omita o campo para receber o resultado completo.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versões de mensagens em cache",
   "flows.actionInput.mail.message.search.limit.hint": "50 resultados por padrão.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Insira seu endereço de e-mail ou o de uma caixa compartilhada que você tem permissão para usar.",
@@ -4769,6 +4772,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID da pessoa na organização.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Insira seu endereço de e-mail ou o de uma caixa compartilhada que você tem permissão para usar.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Envie uma matriz vazia na primeira solicitação e depois até 100 versões de mensagens em cache. Omita o campo para receber o resultado completo.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versões de mensagens em cache",
   "flows.actionInput.mail.thread.get.message.hint":
     "Insira o ID da mensagem na caixa de correio exibido nos resultados da pesquisa.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Prazo para desfazer o envio (segundos)",

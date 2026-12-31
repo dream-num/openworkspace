@@ -4629,6 +4629,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "От",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Выберите письма с вложениями или без.",
   "flows.actionInput.mail.message.search.label.hint": "Ограничьте поиск ID ярлыка вместо папки.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кеша. Чтобы получить полный результат, пропустите это поле.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Версии сообщений в кеше",
   "flows.actionInput.mail.message.search.limit.hint": "По умолчанию 50 результатов.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
@@ -4715,6 +4718,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID человека в организации.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кеша. Чтобы получить полный результат, пропустите это поле.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Версии сообщений в кеше",
   "flows.actionInput.mail.thread.get.message.hint":
     "Введите идентификатор сообщения в почтовом ящике из результатов поиска.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Срок отмены отправки (секунды)",

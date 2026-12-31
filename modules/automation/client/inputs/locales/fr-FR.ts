@@ -4793,6 +4793,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "De",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Choisissez avec ou sans pièce jointe.",
   "flows.actionInput.mail.message.search.label.hint": "Limitez la recherche par ID de libellé à la place du dossier.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Envoyez un tableau vide au premier appel, puis jusqu’à 100 versions de messages en cache. Omettez ce champ pour obtenir le résultat complet.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versions des messages en cache",
   "flows.actionInput.mail.message.search.limit.hint": "50 résultats par défaut.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Saisissez votre adresse e-mail ou celle d’une boîte partagée que vous êtes autorisé à utiliser.",
@@ -4883,6 +4886,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID de la personne dans l’organisation.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Saisissez votre adresse e-mail ou celle d’une boîte partagée que vous êtes autorisé à utiliser.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Envoyez un tableau vide au premier appel, puis jusqu’à 100 versions de messages en cache. Omettez ce champ pour obtenir le résultat complet.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versions des messages en cache",
   "flows.actionInput.mail.thread.get.message.hint":
     "Saisissez l’ID du message dans la boîte aux lettres indiqué dans les résultats de recherche.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Délai d’annulation de l’envoi (secondes)",

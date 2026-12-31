@@ -4599,6 +4599,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Dari",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Pilih dengan atau tanpa lampiran.",
   "flows.actionInput.mail.message.search.label.hint": "Batasi pencarian dengan ID label sebagai pengganti folder.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Kirim array kosong pada permintaan pertama, lalu kirim hingga 100 versi pesan dari cache. Hapus kolom ini untuk mendapatkan hasil lengkap.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Versi pesan dalam cache",
   "flows.actionInput.mail.message.search.limit.hint": "Defaultnya 50 hasil.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
@@ -4684,6 +4687,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID orang dalam organisasi.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Kirim array kosong pada permintaan pertama, lalu kirim hingga 100 versi pesan dari cache. Hapus kolom ini untuk mendapatkan hasil lengkap.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Versi pesan dalam cache",
   "flows.actionInput.mail.thread.get.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Batas waktu urungkan kirim (detik)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 detik",

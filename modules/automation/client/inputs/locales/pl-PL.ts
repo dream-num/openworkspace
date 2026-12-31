@@ -4623,6 +4623,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "Od",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Wybierz z załącznikami lub bez.",
   "flows.actionInput.mail.message.search.label.hint": "Ogranicz wyszukiwanie według ID etykiety zamiast folderu.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "Za pierwszym razem wyślij pustą tablicę, a potem do 100 wersji wiadomości z pamięci podręcznej. Aby uzyskać pełny wynik, pomiń to pole.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Wersje wiadomości w pamięci podręcznej",
   "flows.actionInput.mail.message.search.limit.hint": "Domyślnie 50 wyników.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Wpisz swój adres e-mail lub adres wspólnej skrzynki, do której masz dostęp.",
@@ -4710,6 +4713,9 @@ export default {
   "flows.actionInput.mail.shared.member.set.user.hint": "ID osoby w organizacji.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Wpisz swój adres e-mail lub adres wspólnej skrzynki, do której masz dostęp.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "Za pierwszym razem wyślij pustą tablicę, a potem do 100 wersji wiadomości z pamięci podręcznej. Aby uzyskać pełny wynik, pomiń to pole.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Wersje wiadomości w pamięci podręcznej",
   "flows.actionInput.mail.thread.get.message.hint": "Wpisz identyfikator wiadomości w skrzynce z wyników wyszukiwania.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Czas na cofnięcie wysyłania (sekundy)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 sekund",

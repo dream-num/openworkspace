@@ -4383,6 +4383,9 @@ export default {
   "flows.actionInput.mail.message.search.from.label": "보낸사람",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "첨부파일 유무를 선택하세요.",
   "flows.actionInput.mail.message.search.label.hint": "폴더 대신 라벨 ID로 검색 범위를 제한합니다.",
+  "flows.actionInput.mail.message.search.knownVersions.hint":
+    "처음에는 빈 배열을 보내고 이후에는 캐시된 메일 버전을 최대 100개까지 보냅니다. 전체 결과를 받으려면 이 필드를 생략하세요.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "캐시된 메시지 버전",
   "flows.actionInput.mail.message.search.limit.hint": "기본적으로 50개를 반환합니다.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
@@ -4462,6 +4465,9 @@ export default {
     "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
   "flows.actionInput.mail.shared.member.set.user.hint": "조직 내 사용자 ID입니다.",
   "flows.actionInput.mail.thread.get.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.thread.get.knownVersions.hint":
+    "처음에는 빈 배열을 보내고 이후에는 캐시된 메일 버전을 최대 100개까지 보냅니다. 전체 결과를 받으려면 이 필드를 생략하세요.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "캐시된 메시지 버전",
   "flows.actionInput.mail.thread.get.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "보내기 취소 제한 시간(초)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10초",
