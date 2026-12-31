@@ -13,7 +13,10 @@ export interface PreservedMaterial {
 }
 
 export interface ProjectMaterials {
-  insert(material: PreservedMaterial): Promise<void>;
+  insert(material: PreservedMaterial, chunks?: string[]): Promise<void>;
+  /** Replace only the encoding of a verified legacy upload, unless it has already changed or gone away. */
+  repack(material: PreservedMaterial, previousDigest: string, chunks: string[]): Promise<void>;
+  chunks(workspace: string, projectId: string, bindingId: string, start: number, count: number): Promise<string[]>;
   find(workspace: string, projectId: string, bindingId: string): Promise<PreservedMaterial | undefined>;
   savedIds(workspace: string, projectId: string): Promise<string[]>;
   release(workspace: string, projectId: string, bindingId: string): Promise<void>;

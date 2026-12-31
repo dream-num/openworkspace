@@ -1,7 +1,7 @@
 {
   "engine": "postgres",
-  "lastMigrationId": 893,
-  "migrationCount": 390,
+  "lastMigrationId": 894,
+  "migrationCount": 391,
   "migrations": {
     "1": {
       "name": "files",
@@ -1562,9 +1562,13 @@
     "893": {
       "name": "model catalog preset and context window origins",
       "sha256": "17775789595661ab6e36bda28084f681b517311f26f7d746da21b96cd21dc439"
+    },
+    "894": {
+      "name": "projects: read retained uploads in independently verified chunks",
+      "sha256": "8bf121d956fab2f45642c35aefb87a59a42fbd8ef0ed3dbf617b5eeb21594087"
     }
   },
-  "migrationsHash": "b3fdf61469418d8b2ac23a2ebac981a447fb0986d36cf75802e2ddcc83741624",
+  "migrationsHash": "7d95000482425ffba0e95676065c2182e5cc0844646337af884c1cc207d75b18",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -45204,6 +45208,81 @@
       "primaryKey": [
         "workspace_id",
         "id"
+      ],
+      "uniqueConstraints": []
+    },
+    "project_material_chunks": {
+      "columns": {
+        "binding_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 3,
+          "type": "text"
+        },
+        "payload": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "position": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 4,
+          "type": "integer"
+        },
+        "project_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "text"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "text"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id",
+            "project_id",
+            "binding_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "project_material_versions",
+          "to": [
+            "workspace_id",
+            "project_id",
+            "binding_id"
+          ]
+        },
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {},
+      "primaryKey": [
+        "workspace_id",
+        "project_id",
+        "binding_id",
+        "position"
       ],
       "uniqueConstraints": []
     },

@@ -44,7 +44,7 @@ interface Thread {
 }
 
 export function projectCommunication(options: {
-  repository: ProjectMaterials;
+  repository: Pick<ProjectMaterials, "insert" | "find">;
   registry(): CapabilityRegistry | undefined;
   documents(): Documents | undefined;
 }) {
