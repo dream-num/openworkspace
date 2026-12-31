@@ -174,6 +174,9 @@ export const listFiles = async () => (await store()).list();
 export const readFile = async (id: string) => (await listFiles()).find((file) => file.id === id);
 export const readContent = async (id: string) => (await store()).content(id);
 
+export { attachmentText, READ_SIZE } from "./markdown/pages";
+export type { TextSource } from "./markdown/pages";
+
 /** Use range reads only for a server upload. Local stores already own a Blob. */
 export async function readTextSource(id: string, signal: AbortSignal, version?: number, expectedRevision?: number) {
   if ((await store()) === remote) return remoteText(id, signal, version, expectedRevision);

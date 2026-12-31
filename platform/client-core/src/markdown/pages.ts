@@ -5,6 +5,36 @@ export interface TextSource {
 }
 
 export const READ_SIZE = 64 * 1024;
+interface AttachmentPart {
+  size?: number;
+  offset?: number;
+  content: string;
+}
+
+/** Reuse the discovery read and retain no later ranges. Reject whole-file replies from incompatible servers. */
+export function attachmentText(
+  first: AttachmentPart,
+  fetchPart: (offset: number, length: number, signal: AbortSignal) => Promise<AttachmentPart>,
+): TextSource {
+  const { size } = first;
+  if (size === undefined || !Number.isSafeInteger(size) || size < 0) throw new Error("Invalid attachment size.");
+  function decode(part: AttachmentPart, start: number, length: number) {
+    if (part.offset !== start || part.size !== size || part.content.length !== Math.ceil(length / 3) * 4)
+      throw new Error("Unexpected attachment range.");
+    const bytes = Uint8Array.from(atob(part.content), (char) => char.charCodeAt(0));
+    if (bytes.length !== length) throw new Error("Incomplete attachment range.");
+    return new Blob([bytes]);
+  }
+  const head = decode(first, 0, Math.min(size, READ_SIZE));
+  return {
+    size,
+    async read(start, end, signal) {
+      if (end <= head.size) return head.slice(start, end);
+      return decode(await fetchPart(start, end - start, signal), start, end - start);
+    },
+  };
+}
+
 const BLOCK_LIMIT = 32768;
 const target = 4096;
 export interface Cursor {
