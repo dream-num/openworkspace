@@ -62,6 +62,27 @@ mod gallery {
         tour.wait("picture 1 / 2");
         tour.keys("escape");
         tour.wait_gone("picture-viewer");
+
+        // Grace lets Ada see the picture and then restricts copying while it is open.
+        let maker = crate::kinds::made::Maker::new(&sample);
+        let other = &sample.other;
+        let file = maker.uploaded(other, files.last().unwrap());
+        maker.share(other, &file, &sample.ada, "viewer");
+        maker.send(other, "Look", &[&file]);
+        let picture = format!("picture {}.png", maker.named("van"));
+        tour.wait(&picture);
+        tour.click(&picture);
+        tour.wait("copy-picture");
+        let setting = json!({ "id": file, "key": "copy", "value": "editor", "expectedVersion": 0 });
+        ask(other, "drive.access.settings.update", setting);
+        tour.wait_gone("toast");
+        tour.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("Keep".into())));
+        tour.click("copy-picture");
+        tour.wait("toast");
+        let kept = tour.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+        assert_eq!(kept.as_deref(), Some("Keep"));
+        tour.keys("escape");
+        tour.wait_gone("picture-viewer");
     }
 }
 

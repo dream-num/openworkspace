@@ -2,6 +2,7 @@ import type { FileCard } from "@open-workspace/chat-contracts";
 import { workspaceClipboard } from "@open-workspace/client-core/clipboard";
 import { useT } from "@open-workspace/client-core/i18n";
 import { formatBytes } from "@open-workspace/client-core/model";
+import { fileAsNow } from "@open-workspace/client-core/storage";
 import {
   Check,
   ChevronLeft,
@@ -50,7 +51,12 @@ export function releaseMediaElement(media: HTMLMediaElement | null) {
 }
 
 /** Copy the full picture already loaded by the viewer, independent of zoom and pan. */
-async function asPng(image: HTMLImageElement) {
+async function asPng(image: HTMLImageElement, fileId: string | undefined) {
+  // Drive can allow viewing and downloading but forbid copying, even after the picture was opened.
+  if (fileId !== undefined) {
+    const file = await fileAsNow(fileId);
+    if (!file?.capabilities?.canRead || !file.capabilities.canCopy) throw new Error("Copy unavailable.");
+  }
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
@@ -62,7 +68,7 @@ async function asPng(image: HTMLImageElement) {
   });
 }
 
-function CopyImage({ image }: { image?: HTMLImageElement }) {
+function CopyImage({ image, fileId }: { image?: HTMLImageElement; fileId: string | undefined }) {
   const t = useT();
   const [result, setResult] = useState<boolean>();
   useEffect(() => {
@@ -75,7 +81,7 @@ function CopyImage({ image }: { image?: HTMLImageElement }) {
     if (!image) return;
     const clipboard = workspaceClipboard();
     if (!clipboard.capabilities().image) return setResult(false);
-    const png = asPng(image);
+    const png = asPng(image, fileId);
     // Hand over the promise during the click, while the browser permits a clipboard write.
     const copied = await Promise.all([clipboard.copyImage(png), png]).then(
       ([ok]) => ok,
@@ -110,6 +116,7 @@ function CopyImage({ image }: { image?: HTMLImageElement }) {
 export function ImageLightbox({
   name,
   src,
+  fileId,
   driveHref,
   navigation,
   triggerRef,
@@ -118,8 +125,10 @@ export function ImageLightbox({
 }: {
   name: string;
   src: string;
+  /** Only an unsent local file has no Drive id. */
+  fileId: string | undefined;
   driveHref?: string;
-  navigation?: { index: number; count: number; go(index: number): void };
+  navigation?: { occurrence: string; index: number; count: number; go(index: number): void };
   triggerRef: RefObject<HTMLButtonElement | null>;
   onClose(): void;
   onEdit?(image: HTMLImageElement): void;
@@ -155,9 +164,11 @@ export function ImageLightbox({
   } | null>(null);
   const pinchState = useRef<{ startDistance: number; startScale: number } | null>(null);
 
-  const [previousSrc, setPreviousSrc] = useState(src);
-  if (previousSrc !== src) {
-    setPreviousSrc(src);
+  // The same file can appear in consecutive messages.
+  const picture = `${navigation?.occurrence ?? ""}:${src}`;
+  const [previousPicture, setPreviousPicture] = useState(picture);
+  if (previousPicture !== picture) {
+    setPreviousPicture(picture);
     setScale(1);
     setOffset({ x: 0, y: 0 });
     setDragging(false);
@@ -168,7 +179,7 @@ export function ImageLightbox({
     pointers.current.clear();
     dragState.current = null;
     pinchState.current = null;
-  }, [src]);
+  }, [picture]);
 
   const gallery = navigation && navigation.count > 1 ? navigation : undefined;
 
@@ -260,12 +271,11 @@ export function ImageLightbox({
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        // At either end an arrow can become disabled and leave focus on the document body.
+        const active = document.activeElement;
+        if (!focusables.some((item) => item === active) || active === (event.shiftKey ? first : last)) {
           event.preventDefault();
-          last.focus({ preventScroll: true });
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus({ preventScroll: true });
+          (event.shiftKey ? last : first).focus({ preventScroll: true });
         }
       }
     }
@@ -406,7 +416,7 @@ export function ImageLightbox({
               <Fit size={18} aria-hidden="true" />
             </button>
           </div>
-          <CopyImage key={src} image={failed ? undefined : loaded} />
+          <CopyImage key={picture} fileId={fileId} image={failed ? undefined : loaded} />
           {onEdit && (
             <button
               type="button"
@@ -472,7 +482,7 @@ export function ImageLightbox({
         ) : (
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Double-click is a pointer shortcut for the separate keyboard-accessible zoom controls.
           <img
-            key={src}
+            key={picture}
             className="ch-lightbox-image"
             src={src}
             onLoad={(event) => setLoaded(event.currentTarget)}

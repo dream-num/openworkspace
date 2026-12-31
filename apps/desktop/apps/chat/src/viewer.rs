@@ -22,6 +22,7 @@ use ows_ui::{
         tonal, waiting,
     },
     picture::{drawn, known},
+    route::encode,
 };
 use std::{fs, io::Read, path::Path, sync::Arc};
 
@@ -238,12 +239,34 @@ impl Viewer {
         }
     }
 
-    fn copy(image: Option<&Image>, window: &mut Window, cx: &mut App) {
-        let Some(image) = image else {
-            return toast_note(cx.text("chat.media.imageCopyFailed"), window, cx);
+    fn copy(&self, image: Arc<Image>, window: &mut Window, cx: &mut Context<Self>) {
+        let write = move |window: &mut Window, cx: &mut App| {
+            cx.write_to_clipboard(ClipboardItem::new_image(&image));
+            toast(cx.text("chat.media.imageCopied"), window, cx);
         };
-        cx.write_to_clipboard(ClipboardItem::new_image(image));
-        toast(cx.text("chat.media.imageCopied"), window, cx);
+        let From::Workspace(id) = &self.current().from else {
+            return write(window, cx);
+        };
+        // Permission to copy can change independently of the download that filled the image cache.
+        let path = format!("/workspace-api/files/{}", encode(id));
+        let at = self.at;
+        cx.work_in(
+            window,
+            move |api| api.fresh().get::<serde_json::Value>(&path),
+            move |this, answer, window, cx| {
+                if this.at != at {
+                    return;
+                }
+                if answer.is_ok_and(|file| {
+                    let rights = &file["capabilities"];
+                    rights["canRead"] == true && rights["canCopy"] == true
+                }) {
+                    write(window, cx);
+                } else {
+                    toast_note(cx.text("chat.media.imageCopyFailed"), window, cx);
+                }
+            },
+        );
     }
 
     fn head(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -315,12 +338,19 @@ impl Viewer {
             // Window assets can only be read during rendering. Reuse the picture on display.
             let image = self.image(window, cx).flatten();
             let ready = image.is_some();
+            let at = self.at;
             tonal(small_button("copy-picture"), cx)
                 .rounded_full()
                 .icon(glyph("content_copy"))
                 .worded(cx.text("chat.media.copyImage"))
                 .disabled(!ready)
-                .on_click(move |_, window, cx| Self::copy(image.as_deref(), window, cx))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if this.at == at
+                        && let Some(image) = &image
+                    {
+                        this.copy(image.clone(), window, cx);
+                    }
+                }))
                 .named(if ready {
                     "copy-picture"
                 } else {

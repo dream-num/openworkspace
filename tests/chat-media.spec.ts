@@ -816,6 +816,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
         .find((entry) => entry.text === "Two pictures")!
         .files.find((file) => file.name === one.name)!;
       await call(ada, "chat.message.send", { conversation: room.id, text: "Again", files: [first.id] });
+      await call(ada, "chat.message.send", { conversation: room.id, text: "Same picture", files: [first.id] });
 
       await openConversation(grace, room.id);
       // Keep writes in this test page. Inspect the PNG a browser would put on the clipboard.
@@ -837,7 +838,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       const previous = viewer.getByRole("button", { name: "Previous image" });
       const next = viewer.getByRole("button", { name: "Next image" });
       await expect(previous).toBeDisabled();
-      await expect(viewer).toContainText("1 / 3");
+      await expect(viewer).toContainText("1 / 4");
       await viewer.getByRole("button", { name: "Zoom in" }).click();
       await grace.keyboard.press("ArrowRight");
       await expect(viewer).toHaveAccessibleName("Image viewer: first.png");
@@ -848,12 +849,36 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(viewer.getByText("Image copied")).toBeVisible();
       await expect(grace.locator("body")).toHaveAttribute("data-copied-image", "820x560");
       await grace.keyboard.press("ArrowRight");
-      await expect(viewer).toContainText("3 / 3");
+      await expect(viewer).toContainText("3 / 4");
+      const copy = viewer.getByRole("button", { name: "Copy image" });
+      await expect(copy).toBeEnabled();
+      // The current image stays visible when its owner restricts copying. Keep the prior clipboard intact.
+      await call(ada, "drive.access.settings.update", {
+        id: first.id,
+        key: "copy",
+        value: "editor",
+        expectedVersion: 0,
+      });
+      await copy.click();
+      await expect(viewer.getByText("Couldn't copy the image.")).toBeVisible();
+      await expect(grace.locator("body")).toHaveAttribute("data-copied-image", "820x560");
+      await viewer.getByRole("button", { name: "Zoom in" }).click();
+      await next.press("Enter");
+      await expect(viewer).toContainText("4 / 4");
+      await expect(viewer.getByTestId("lightbox-zoom-level")).toHaveText("100%");
       await expect(next).toBeDisabled();
+      await grace.keyboard.press("Shift+Tab");
+      await expect(previous).toBeFocused();
       await grace.keyboard.press("ArrowLeft");
+      await expect(viewer).toContainText("3 / 4");
+      await previous.click();
       await expect(viewer).toHaveAccessibleName("Image viewer: second.png");
+      await copy.click();
+      await expect(viewer.getByText("Image copied")).toBeVisible();
       await previous.click();
       await expect(previous).toBeDisabled();
+      await grace.keyboard.press("Tab");
+      await expect(viewer.locator(":focus")).toHaveCount(1);
       await grace.keyboard.press("Escape");
       await expect(opener).toBeFocused();
     } finally {

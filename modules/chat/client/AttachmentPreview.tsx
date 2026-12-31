@@ -357,8 +357,13 @@ export function AttachmentButton({
           <ImageLightbox
             name={preview.file.name}
             src={preview.src}
+            fileId={preview.entry.drive?.id}
             triggerRef={trigger}
-            navigation={index < 0 ? undefined : { index, count: pictures.length, go: (at) => void open(pictures[at]) }}
+            navigation={
+              index < 0
+                ? undefined
+                : { occurrence: preview.entry.key, index, count: pictures.length, go: (at) => void open(pictures[at]) }
+            }
             onClose={close}
             onEdit={(picture) => {
               onEdit(preview.entry, picture);

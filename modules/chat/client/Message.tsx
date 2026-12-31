@@ -501,12 +501,14 @@ function MediaAttachmentCard({
         <ImageLightbox
           name={current.card.name ?? ""}
           src={routes.fileContent(current.card.id)}
+          fileId={current.card.id}
           driveHref={fileLink(current.message, current.card.id, inHome)}
           triggerRef={imageTriggerRef}
           navigation={
             index < 0
               ? undefined
               : {
+                  occurrence: current.message.id,
                   index,
                   count: pictures.length,
                   go(at) {
