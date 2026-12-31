@@ -545,13 +545,11 @@ impl RequestView {
         });
         Some(
             column()
-                .relative()
                 .gap(px(8.))
                 .children(first)
                 .children(others)
                 .children(self.draw_return(cx))
-                .children(self.draw_approver(cx))
-                .child(ows_ui::clear::foot()),
+                .children(self.draw_approver(cx)),
         )
     }
     /// Shows what else can be done, beside the decision.

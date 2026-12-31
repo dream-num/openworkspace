@@ -17,6 +17,7 @@ import {
   verifySecretaryOutputs,
 } from "../support/secretary-harness";
 import { SPEECH_KEY, startSpeechStub } from "../support/speech-stub.mjs";
+import { trackPosition } from "../support/track-position";
 import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "../support/workspace";
 
 /*
@@ -1856,6 +1857,63 @@ test("a request to rewrite this slide keeps the other slide intact (COP-03, COP-
   expect(result[0].elements).toEqual(expect.arrayContaining([expect.objectContaining({ text: original })]));
   expect(result[1].elements).toEqual(expect.arrayContaining([expect.objectContaining({ text: revised })]));
 });
+
+for (const pack of ["google", "slack"]) {
+  test(`${pack} keeps a floating notification over the assistant and raises it only for the composer`, async ({
+    page,
+    request,
+  }, info) => {
+    const api = ok(request);
+    const prefs = await api("notifications.attention.preferences.get", {});
+    await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
+    let ids: string[] = [];
+    try {
+      await page.goto(`/?pack=${pack}#/sites`);
+      const notice = await api("notifications.attention.create", {
+        kind: "admin.incident.open",
+        title: "Review service health",
+        level: "P0",
+        levelReason: "Delivery is blocked",
+        decision: false,
+      });
+      ids = notice.ids;
+      const card = page.getByTestId("attention-card");
+      await card.getByTestId("attention-card-later").click();
+      await expect(card.getByRole("button", { name: "Tomorrow" })).toBeVisible();
+      const rest = (await card.boundingBox())!;
+      const { width, height } = page.viewportSize()!;
+      expect(rest.x + rest.width).toBe(width - 16);
+      expect(rest.y + rest.height).toBe(height - 144);
+
+      await script([{ toolCalls: [{ name: "modelsfixture_text_summarize", arguments: { text: "Rent 1000." } }] }]);
+      const checkPosition = await trackPosition(card);
+      const side = await openPanel(page);
+      const field = side.locator(".cp-composer");
+      await composer(page).fill("Use the summary service.");
+      await composer(page).press("Enter");
+      const ask = side.getByRole("alertdialog");
+      await expect(ask).toBeVisible();
+      await expect(ask).toContainText("modelsfixture.text.summarize");
+      await checkPosition();
+      await info.attach("notification-over-assistant", { body: await page.screenshot(), contentType: "image/png" });
+
+      const during = side.getByRole("textbox", { name: "Add something while Copilot works" });
+      await during.fill("Rent\nFood\nUtilities\nTravel\nOther");
+      await expect.poll(async () => (await card.boundingBox())!.y).toBeLessThan(rest.y);
+      const raised = (await card.boundingBox())!;
+      expect(raised.x).toBe(rest.x);
+      expect(raised.y + raised.height).toBe((await field.boundingBox())!.y - 4);
+      await during.fill("");
+      await expect.poll(() => card.boundingBox()).toEqual(rest);
+      await side.getByRole("button", { name: "Stop", exact: true }).click();
+      await expect(ask).toBeHidden();
+      await expect.poll(() => card.boundingBox()).toEqual(rest);
+    } finally {
+      if (ids.length) await api("notifications.notification.remove", { ids });
+      await api("notifications.attention.preferences.update", { allowP0OutsideHours: prefs.allowP0OutsideHours });
+    }
+  });
+}
 
 test("a call that leaves the workspace waits for Allow; moving to another app keeps the task on its sheet; Stop ends a run (SAT-02)", async ({
   page,

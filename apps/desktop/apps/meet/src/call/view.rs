@@ -333,11 +333,7 @@ impl CallView {
                     .children(panel),
             )
             // A panel that covers the stage leaves the controls where they are.
-            .child(
-                self.bar(self.width, cx)
-                    .relative()
-                    .child(ows_ui::clear::foot()),
-            )
+            .child(self.bar(self.width, cx))
     }
 
     /// The call's own window is dark in every palette.

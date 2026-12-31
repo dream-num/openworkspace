@@ -18,8 +18,15 @@ fn urgency(how: How) {
     let (ada, mut made) = (api(tour), Made::default());
     nothing_waits(tour, &ada, &mut made);
     let id = tell(&ada, &mut made, urgent(&own("export"), "P0"));
-    tour.wait("card P0");
+    let corner = tour.wait("card P0").bottom_right();
     tour.shot("urgent");
+    tour.click("card-later");
+    tour.wait("card later 15");
+    assert_eq!(tour.wait("card P0").bottom_right(), corner);
+    tour.shot("urgent-later");
+    tour.keys("escape");
+    tour.wait_gone("card later 15");
+    assert_eq!(tour.wait("card P0").bottom_right(), corner);
     // Escape does not put it away.
     tour.keys("escape");
     tour.pass(Duration::from_millis(300));

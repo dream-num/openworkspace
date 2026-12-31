@@ -195,7 +195,6 @@ export function SecretaryReviews({
   const observe = useCallback((node: HTMLElement, id: string) => {
     let active = true;
     function update(shown: boolean) {
-      node.toggleAttribute("data-visible", shown);
       setVisible((previous) => {
         if (previous.has(node) === shown) return previous;
         const next = new Map(previous);

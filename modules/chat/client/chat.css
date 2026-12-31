@@ -3059,9 +3059,6 @@ h2.ch-section-title {
   color: var(--ow-color-on-surface-variant);
   font-size: var(--ow-font-size-12);
 }
-.ch-secretary-review[data-visible] {
-  anchor-name: --ow-attention-review;
-}
 .ch-secretary-caption,
 .ch-secretary-destination {
   color: var(--ow-color-on-surface-variant);
@@ -3401,9 +3398,7 @@ h2.ch-section-title {
   container: chat-column message-column / inline-size;
 }
 .ch-composer {
-  anchor-name: --ow-attention-dock;
-}
-.ch-composer {
+  anchor-name: --ow-attention-composer;
   position: relative;
   flex: 0 0 auto;
   padding: 0 24px 16px;
@@ -6332,9 +6327,6 @@ h2.ch-section-title {
 .ch-create-panel .ch-async-form > * {
   flex-shrink: 0;
   min-width: 0;
-}
-.ch-create-panel .ch-async-form > .dialog-actions {
-  anchor-name: --ow-attention-review;
 }
 .ch-create-panel .ch-async-fieldset {
   min-width: 0;

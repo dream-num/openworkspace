@@ -1,7 +1,5 @@
-//! Where a notice that comes by itself stands: at one place at the lower right of the window, whatever is open there. It
-//! only goes up where it would lie over the field of a conversation, the bar of a call or the answers to a request,
-//! which somebody may be about to press. What must stay free says so with [`foot`] as its child, and has to be
-//! `.relative()`.
+//! A floating notice stays at the lower right of the window, over any open panel.
+//! Only a conversation composer that grows into its space can raise it.
 
 use crate::sides;
 use gpui::{
@@ -14,21 +12,21 @@ use std::{cell::RefCell, rc::Rc};
 /// page.
 const FOOT: f32 = 144.;
 const EDGE: f32 = 16.;
-const APART: f32 = 12.;
+const APART: f32 = 4.;
 const WIDE: f32 = 384.;
 
-/// What has to stay free in a window, as it was said while the window was drawn, as long as a card needs to know it.
+/// Visible composers in the window being drawn while a notice is open.
 #[derive(Default)]
 struct Marks {
     window: Option<WindowId>,
-    parts: Vec<Bounds<Pixels>>,
+    composers: Vec<Bounds<Pixels>>,
 }
 #[derive(Clone, Default)]
 struct Kept(Rc<RefCell<Marks>>);
 impl Global for Kept {}
 
-/// The field of a conversation, the bar of a call, or what is asked and how it is answered.
-pub fn foot() -> impl IntoElement {
+/// Place inside the composer's `.relative()` frame so nearby requests cannot move the notice.
+pub fn composer() -> impl IntoElement {
     canvas(
         move |bounds, window, cx| {
             let Some(kept) = cx.try_global::<Kept>() else {
@@ -37,7 +35,7 @@ pub fn foot() -> impl IntoElement {
             let mut marks = kept.0.borrow_mut();
             let seen = window.content_mask().bounds.intersects(&bounds);
             if seen && marks.window == Some(window.window_handle().window_id()) {
-                marks.parts.push(bounds);
+                marks.composers.push(bounds);
             }
         },
         |_, _, _, _| {},
@@ -52,7 +50,7 @@ pub fn over(card: Option<AnyElement>, window: &Window, cx: &mut App) -> Option<i
     let kept = cx.default_global::<Kept>().clone();
     *kept.0.borrow_mut() = Marks {
         window: card.is_some().then(|| window.window_handle().window_id()),
-        parts: vec![],
+        composers: vec![],
     };
     let mut card = card?;
     let placed = canvas(
@@ -62,7 +60,7 @@ pub fn over(card: Option<AnyElement>, window: &Window, cx: &mut App) -> Option<i
             let most = size(AvailableSpace::Definite(wide), AvailableSpace::MinContent);
             let high = card.layout_as_root(most, window, cx).height;
             let at = place(
-                &kept.0.borrow().parts,
+                &kept.0.borrow().composers,
                 room,
                 size(wide, high),
                 sides::from_the_right(),
@@ -77,7 +75,7 @@ pub fn over(card: Option<AnyElement>, window: &Window, cx: &mut App) -> Option<i
 
 /// Where a card of that size stands. One that is too high for the window keeps its head in it.
 fn place(
-    parts: &[Bounds<Pixels>],
+    composers: &[Bounds<Pixels>],
     room: Size<Pixels>,
     card: Size<Pixels>,
     from_the_right: bool,
@@ -92,22 +90,14 @@ fn place(
         Bounds::new(point(left, top), size(card.width, high))
     };
     let most = room.height - px(FOOT);
-    let mut foot = px(FOOT).min(most);
-    // Over one of them it may lie over the next.
-    while foot < most {
-        let mut near = at(foot);
-        near.size.height += px(APART);
-        let Some(top) = parts
-            .iter()
-            .filter(|part| part.intersects(&near))
-            .map(|part| part.top())
-            .reduce(Pixels::min)
-        else {
-            break;
-        };
-        foot = (room.height - top + px(APART)).max(foot + px(1.)).min(most);
-    }
-    at(foot)
+    let mut near = at(px(FOOT).min(most));
+    near.size.height += px(APART);
+    let foot = composers
+        .iter()
+        .filter(|field| field.intersects(&near))
+        .map(|field| room.height - field.top() + px(APART))
+        .fold(px(FOOT), Pixels::max);
+    at(foot.min(most))
 }
 
 #[cfg(test)]
@@ -128,6 +118,8 @@ mod tests {
         assert_eq!(at(&[]), rest);
         // Neither a field of one line, nor what is beside it or above it, moves it.
         assert_eq!(at(&[part(600., 790., 820., 60.)]), rest);
+        assert_eq!(at(&[part(1096., 764., 328., 88.)]), rest);
+        assert_eq!(at(&[part(1092., 760., 328., 88.)]), rest);
         assert_eq!(at(&[part(300., 500., 700., 300.)]), rest);
         assert_eq!(at(&[part(600., 200., 820., 160.)]), rest);
         // Where one reads from the right it has the other corner.
@@ -136,12 +128,12 @@ mod tests {
     }
 
     #[test]
-    fn a_notice_covers_no_field_and_no_answer() {
-        assert_eq!(at(&[part(600., 600., 820., 250.)]).bottom(), px(588.));
-        // Over a field of many lines it would lie over the draft above that.
-        let both = [part(600., 600., 820., 250.), part(1000., 420., 400., 160.)];
-        assert_eq!(at(&both).bottom(), px(408.));
-        // It stays in the window, whatever is asked, and with its head.
+    fn a_notice_rises_only_for_composers_in_its_corner() {
+        assert_eq!(at(&[part(600., 600., 820., 250.)]).bottom(), px(596.));
+        // A taller Chat field beside the assistant cannot push the card above the assistant's field.
+        let both = [part(300., 520., 720., 330.), part(1080., 680., 340., 172.)];
+        assert_eq!(at(&both).bottom(), px(676.));
+        // The card keeps its head in the window even with very little room.
         let whole = at(&[part(600., 20., 820., 860.)]);
         assert_eq!((whole.top(), whole.bottom()), (px(16.), px(144.)));
         let low = place(

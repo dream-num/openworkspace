@@ -194,7 +194,6 @@
   background: var(--ow-color-surface-container-low);
 }
 .lr-form .lr-save {
-  anchor-name: --ow-attention-review;
   min-height: var(--ow-control-height-40);
   padding: 0 24px;
   border: 0;

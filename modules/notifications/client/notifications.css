@@ -885,22 +885,16 @@
   gap: 8px;
   font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
 }
-/* One place at the lower right, whatever is open there, clear of a normal composer or call bar. It only goes up where
-   it would cover a taller one or a visible inline review, whose buttons somebody may be about to press. */
+/* Reserve room for a single line so opening a conversation keeps the card still.
+   Only a taller composer can lift it, even when the assistant has a request open. */
 .nt-at-card:not([data-inline]) {
   bottom: 144px;
   max-block-size: calc(100dvh - 160px);
 }
-@supports (bottom: anchor(--ow-attention-dock top)) and (max-height: stretch) {
+@supports (bottom: anchor(--ow-attention-composer top)) and (max-height: stretch) {
   .nt-at-card:not([data-inline]) {
-    /* Follow the review's scroll container when its position differs from the composer's. */
-    position-anchor: --ow-attention-review;
     top: 16px;
-    bottom: clamp(
-      144px,
-      max(anchor(--ow-attention-dock top, 0px), anchor(--ow-attention-review top, 0px)) + 12px,
-      100dvh - 144px
-    );
+    bottom: clamp(144px, anchor(--ow-attention-composer top, 0px) + 4px, 100dvh - 144px);
     block-size: fit-content;
     max-block-size: stretch;
     margin-block-start: auto;

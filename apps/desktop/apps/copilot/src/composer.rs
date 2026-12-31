@@ -674,6 +674,7 @@ impl Render for Composer {
             .child(self.buttons(cx))
             .children(self.offered(cx))
             .children(self.adding(cx))
+            .child(ows_ui::clear::composer())
             .named("composer");
         div()
             .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.walk(-1, cx)))

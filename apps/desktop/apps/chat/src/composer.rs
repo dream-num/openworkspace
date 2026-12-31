@@ -881,7 +881,7 @@ impl Render for Composer {
             .children(self.recording_panel(cx))
             .child(self.buttons(cx))
             .children(self.offered(window, cx))
-            .child(ows_ui::clear::foot())
+            .child(ows_ui::clear::composer())
             .named("composer");
         frame
             .key_context(format::CONTEXT)
