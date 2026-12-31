@@ -76,7 +76,7 @@ fn gather(block: &Block, name: String, out: &mut Vec<(usize, String, String)>) {
     match block {
         Block::Text(text) => out.push((0, name, text.words())),
         Block::Code(code) => out.push((0, name, code.clone())),
-        Block::Quote { blocks, .. } => within(blocks, &name, out),
+        Block::Panel { blocks, .. } | Block::Quote { blocks, .. } => within(blocks, &name, out),
         Block::List { items, .. } => {
             for (number, item) in items.iter().enumerate() {
                 within(item, &format!("{name}.{number}"), out);

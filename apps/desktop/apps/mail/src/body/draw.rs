@@ -1,6 +1,10 @@
 //! Draws a body. Its colors are the sender's as long as they can be read on the client's own ground.
 
-use super::{Align, Block, Body, Cell, Picture, Source, Style, Text, find::Mark};
+use super::{
+    Align, Block, Body, Cell, Picture, Source, Style, Text,
+    find::Mark,
+    layout::{Panel, Width},
+};
 use gpui::{
     App, Bounds, Div, FontStyle, FontWeight, HighlightStyle, Hsla, Pixels, Rgba, SharedString,
     StrikethroughStyle, UnderlineStyle, Window, div, prelude::*, px, relative,
@@ -155,8 +159,29 @@ pub fn body(body: &Body, shown: &Shown, window: &mut Window, cx: &mut App) -> Di
 }
 
 fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mut App) -> Div {
+    group(all, shown, path, None, window, cx)
+}
+
+fn group(
+    all: &[Block],
+    shown: &Shown,
+    path: &str,
+    panel: Option<&Panel>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
     let paint = cx.paint();
-    let mut out = column().min_w_0().w_full();
+    let across = panel.is_some_and(|p| p.across);
+    // A pair of flexible columns can wrap before either becomes narrower than the words.
+    let wrap = across
+        && all
+            .iter()
+            .all(|item| matches!(item, Block::Panel { panel, .. } if panel.width.is_none()));
+    let mut out = column()
+        .min_w_0()
+        .when(across, |row| row.flex_row())
+        .when(wrap, |row| row.flex_wrap())
+        .when(panel.is_none(), |out| out.w_full());
     let mut apart = false;
     for (at, block) in all.iter().enumerate() {
         let id = format!("{path}.{at}");
@@ -164,7 +189,12 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
             Block::Text(text) => {
                 let space = if text.heading.is_some() { 16. } else { 12. };
                 let apart = text.apart || text.heading.is_some();
-                (apart.then_some(space), apart, line(text, shown, &id, cx))
+                let button = panel.is_some_and(|panel| panel.button);
+                (
+                    apart.then_some(space),
+                    apart,
+                    line(text, shown, &id, button, cx),
+                )
             }
             Block::List { first, items } => {
                 let list = items
@@ -221,6 +251,25 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
                     .child(prose);
                 (Some(8.), true, code)
             }
+            Block::Panel { panel, blocks } => {
+                let child = group(blocks, shown, &id, Some(panel), window, cx);
+                let mut child = framed(child, panel, across, cx);
+                if panel.button
+                    && let [Block::Text(text)] = blocks.as_slice()
+                    && let Some(link) = text.runs.first().and_then(|run| run.style.link.clone())
+                {
+                    let over = shown.over.clone();
+                    let to = SharedString::from(link.clone());
+                    child = div().min_w_0().child(
+                        child
+                            .id(name(shown, &id))
+                            .cursor_pointer()
+                            .on_hover(move |on, window, cx| over(on.then_some(&to), window, cx))
+                            .on_click(move |_, window, cx| follow(&link, window, cx)),
+                    );
+                }
+                (Some(0.), false, child)
+            }
             Block::Table(rows) => (Some(12.), true, table(rows, shown, &id, cx)),
             Block::Pictures(pictures) => {
                 let drawn = pictures
@@ -240,17 +289,59 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
         };
         // Two neighbors keep the larger distance either of them asks for.
         let gap = space.unwrap_or(if apart { 12. } else { 0. });
-        out = out.child(drawn.mt(px(if at == 0 { 0. } else { gap })));
+        let spaced = at > 0 && !across && gap > 0. && !matches!(block, Block::Panel { .. });
+        out = out.child(drawn.when(spaced, |drawn| drawn.mt(px(gap))));
         apart = next;
     }
     out
+}
+
+fn framed(child: Div, panel: &Panel, in_row: bool, cx: &App) -> Div {
+    let [top, right, bottom, left] = panel.padding;
+    let [mt, mr, mb, ml] = panel.margin;
+    child
+        .pt(px(top))
+        .pr(px(right))
+        .pb(px(bottom))
+        .pl(px(left))
+        .mt(px(mt))
+        .mr(px(mr))
+        .mb(px(mb))
+        .ml(px(ml))
+        .rounded_ts(px(panel.radius[0]))
+        .rounded_te(px(panel.radius[1]))
+        .rounded_be(px(panel.radius[2]))
+        .rounded_bs(px(panel.radius[3]))
+        .when_some(panel.divider, |child, color| {
+            child.border_b_1().border_color(solid(color))
+        })
+        .when_some(panel.border, |child, border| {
+            child.border_1().border_color(solid(border))
+        })
+        .when_some(panel.ground, |child, ground| {
+            let on = solid(ground);
+            child.bg(on).text_color(legible(cx.paint().on_surface, on))
+        })
+        .when(panel.vertical == Align::End, |child| child.justify_end())
+        .when(panel.vertical == Align::Center, |child| {
+            child.justify_center()
+        })
+        .map(|child| match panel.width {
+            Some(Width::Pixels(size)) => child.w(px(size)).max_w_full(),
+            Some(Width::Fraction(part)) => child.w(relative(part)),
+            None if in_row => child.flex_grow(1.).flex_shrink_1().flex_basis(px(188.)),
+            None if panel.limit.is_some() => child.w_full(),
+            None => child,
+        })
+        .when_some(panel.limit, |child, limit| child.max_w(px(limit)))
+        .when(panel.center, |child| child.mx_auto())
 }
 
 fn name(shown: &Shown, id: &str) -> SharedString {
     format!("{} {id}", shown.id).into()
 }
 
-fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
+fn line(text: &Text, shown: &Shown, id: &str, button: bool, cx: &App) -> Div {
     let size = match text.heading {
         Some(1) => 24.,
         Some(2) => 20.,
@@ -262,7 +353,10 @@ fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
         .min_w_0()
         .min_h(px(21.))
         .text_size(px(size))
-        .line_height(px((size * 1.5).round()))
+        .line_height(px(text
+            .leading
+            .unwrap_or((size * 1.5).round())
+            .max(size * 1.1)))
         .map(|line| match text.align {
             Align::Start => line,
             Align::Center => line.text_center(),
@@ -271,7 +365,7 @@ fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
         .when(text.heading.is_some(), |line| {
             line.font_weight(FontWeight::BOLD)
         });
-    if text.words().is_empty() {
+    if text.runs.is_empty() {
         return line;
     }
     let mut whole = String::new();
@@ -279,11 +373,15 @@ fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
     for run in &text.runs {
         let place = whole.len()..whole.len() + run.text.len();
         whole.push_str(&run.text);
-        styles.push((place.clone(), dressed(&run.style, cx)));
+        let mut style = dressed(&run.style, cx);
+        if (button || run.style.plain_link) && !run.style.underline {
+            style.underline = None;
+        }
+        styles.push((place.clone(), style));
         if run.style.code {
             fonts.push((place.clone(), cx.theme().mono_font_family.clone()));
         }
-        if let Some(link) = &run.style.link {
+        if !button && let Some(link) = &run.style.link {
             join(&mut links, place, link);
         }
     }
@@ -459,7 +557,13 @@ fn table(rows: &[Vec<Cell>], shown: &Shown, id: &str, cx: &App) -> Div {
             at += cell.span;
             let ground = cell.ground.map(solid);
             let lines = cell.lines.iter().enumerate().map(|(line_at, text)| {
-                line(text, shown, &format!("{id}.{number}.{place}.{line_at}"), cx)
+                line(
+                    text,
+                    shown,
+                    &format!("{id}.{number}.{place}.{line_at}"),
+                    false,
+                    cx,
+                )
             });
             column()
                 .w(relative(width / all))

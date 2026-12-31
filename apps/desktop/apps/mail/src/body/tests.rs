@@ -251,3 +251,114 @@ fn a_layout_gets_the_pictures_that_are_here() {
          <img width=1 src=\"data:image/gif;base64,BB\" alt=\"data-remote\">"
     );
 }
+
+#[test]
+fn the_reader_keeps_newsletter_columns_links_and_visible_pictures() {
+    let html = r##"<div style="max-width:600px;margin:0 auto"><table cellpadding="0" width="100%">
+        <tr><td style="font-size:0;padding:8px 12px" width="96">Hidden<img data-cid="brand">
+        <span style="font-size:12px">Brand</span><img data-remote="3" width="1"></td>
+        <td bgcolor="#123456" style="background-image:linear-gradient(#123456,#123456)">
+        <a href="https://example.org/news" style="display:block;padding:12px 20px">Open news</a>
+        <div style="display:none"><img data-cid="hidden">Preview</div></td></tr></table></div>"##;
+    let (body, layout) = display(html);
+    assert_eq!(layout, Layout::Designed);
+    assert_eq!(body.carried(), ["brand"]);
+    assert!(find::find(&body, "Hidden", 0).is_empty());
+    assert!(find::find(&body, "Preview", 0).is_empty());
+    assert_eq!(find::find(&body, "Brand", 0).len(), 1);
+    let Block::Panel { panel, blocks } = &body.blocks[0] else {
+        panic!()
+    };
+    assert_eq!(panel.limit, Some(600.));
+    assert!(panel.center);
+    let Block::Panel { blocks, .. } = &blocks[0] else {
+        panic!()
+    };
+    let Block::Panel { panel, blocks } = &blocks[0] else {
+        panic!()
+    };
+    assert!(panel.across);
+    assert_eq!(blocks.len(), 2);
+    let Block::Panel {
+        panel,
+        blocks: first,
+    } = &blocks[0]
+    else {
+        panic!()
+    };
+    assert_eq!(panel.padding, [8., 12., 8., 12.]);
+    assert_eq!(first.len(), 2);
+    let Block::Panel { panel, blocks } = &blocks[1] else {
+        panic!()
+    };
+    assert_eq!(panel.ground, Some(0x12_34_56));
+    let Block::Panel { panel, blocks } = &blocks[0] else {
+        panic!()
+    };
+    assert!(panel.button);
+    let Block::Text(text) = &blocks[0] else {
+        panic!()
+    };
+    assert_eq!(
+        text.runs[0].style.link.as_deref(),
+        Some("https://example.org/news")
+    );
+    assert_eq!(find::find(&body, "Open news", 0)[0].text, ".0.0.0.1.0.0");
+}
+
+#[test]
+fn ordinary_mail_and_data_tables_keep_their_own_reader() {
+    let html = "<p>Order</p><table><tr><th>Item</th><th>Price</th></tr><tr><td>Desk</td><td>120</td></tr></table>";
+    let (body, layout) = display(html);
+    assert_eq!(layout, Layout::Ordinary);
+    assert_eq!(body, read(html));
+    assert!(matches!(body.blocks[1], Block::Table(_)));
+    let (body, layout) = display("<div style='display:flex'><div>Start</div><div>End</div></div>");
+    assert_eq!(layout, Layout::Designed);
+    assert_eq!(find::find(&body, "Start End", 0).len(), 2);
+}
+
+#[test]
+fn unsupported_and_excessive_layouts_keep_the_readable_message() {
+    for html in [
+        "<div style='position:absolute'>Visible</div>",
+        "<div style='background-image:url(https://example.org/x)'>Visible</div>",
+        "<div style='display:grid'>Visible</div>",
+        "<table role='presentation'><tr><td rowspan=2>Visible</td></tr></table>",
+        "<table role='presentation'><tr><td>Visible</td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td><td>g</td><td>h</td></tr></table>",
+    ] {
+        let (body, layout) = display(html);
+        assert_eq!(layout, Layout::Flattened, "{html}");
+        assert!(!find::find(&body, "Visible", 0).is_empty());
+    }
+    let html = format!(
+        "<div style='background:#123'>{}Visible{}",
+        "<div>".repeat(48),
+        "</div>".repeat(49)
+    );
+    let (body, layout) = display(&html);
+    assert_eq!(layout, Layout::Flattened);
+    assert!(!find::find(&body, "Visible", 0).is_empty());
+}
+
+#[test]
+fn a_designed_letter_bounds_its_dimensions_and_keeps_the_line_height() {
+    let html = r#"<div style="max-width:90000px;margin:0 auto;padding:999px -5px">
+        <a style="display:block;line-height:24px;text-decoration:none" href="https://example.org">Title</a>
+        <div style="border-bottom-style:solid;border-bottom-color:black"></div>
+        <div style="display:none">Hidden</div>
+    </div>"#;
+    let (body, layout) = display(html);
+    assert_eq!(layout, Layout::Designed);
+    let [Block::Panel { panel, blocks }] = body.blocks.as_slice() else {
+        panic!()
+    };
+    assert_eq!(panel.limit, Some(1200.));
+    assert_eq!(panel.padding, [80., 0., 80., 0.]);
+    let [Block::Text(title), Block::Panel { panel, .. }] = blocks.as_slice() else {
+        panic!()
+    };
+    assert_eq!(title.leading, Some(24.));
+    assert!(title.runs[0].style.plain_link);
+    assert_eq!(panel.divider, Some(0));
+}

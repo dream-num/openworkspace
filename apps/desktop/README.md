@@ -36,6 +36,8 @@ cd apps/desktop && cargo run -p ows-desktop
 | `ows` against the tests of the command line, in the repository's root | `cargo build -p ows-command` in `apps/desktop`, then `OWS_COMMAND=$PWD/apps/desktop/target/debug/ows node --test apps/cli/src/cli.test.ts` |
 | Licenses, advisories and sources | `cargo deny check licenses advisories bans sources` |
 
+When measuring startup on macOS, run the built tour executable from a directory of its own. The first Core Text lookup can spend seconds enumerating the build products in Cargo's `deps` directory. Measure the first visible item before any further click on the selected start page. A tour exercises a headless window and the apps it installs. Measure a packaged client separately for full application launch time.
+
 ## Preview a local Office file
 
 After signing in, use **Open local file** on the Sheets, Docs or Slides home, drop a file there, or choose Open Workspace in the system's **Open with** menu. The client can read `.xlsx`, `.docx` and `.pptx` files. It leaves the default app and original untouched. Only **Upload to Drive and open** sends the original to the workspace, creating a separate online file.

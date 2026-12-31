@@ -2,17 +2,25 @@
 
 use super::*;
 
-/// The blocks of a document, and why reading ended early if it did. `lenient` reads on where the layout is lost,
-/// instead of refusing.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Mode {
+    Simple,
+    Detect,
+    Panels,
+    Readable,
+}
+
 pub(super) fn read(
     document: &Handle,
-    sheet: Sheet,
-    lenient: bool,
+    sheet: &Sheet,
+    mode: Mode,
 ) -> (Vec<Block>, Result<(), TooComplex>) {
     let mut reader = Reader {
         sheet,
-        lenient,
-        ..Default::default()
+        mode,
+        out: Out::default(),
+        letters: 0,
+        blocks: 0,
     };
     let read = reader.children(document, &Place::default(), 0);
     (reader.out.finish(), read)
@@ -25,6 +33,8 @@ struct Place {
     align: Align,
     heading: Option<u8>,
     kept: bool,
+    silent: bool,
+    leading: Option<f32>,
 }
 
 /// The blocks read so far, and the paragraph that is being written.
@@ -60,6 +70,7 @@ impl Out {
         if !self.open {
             self.line = Text {
                 align: place.align,
+                leading: place.leading,
                 heading: place.heading,
                 ..Default::default()
             };
@@ -80,19 +91,21 @@ impl Out {
     }
 }
 
-#[derive(Default)]
-struct Reader {
-    sheet: Sheet,
+struct Reader<'a> {
+    sheet: &'a Sheet,
     out: Out,
     letters: usize,
     blocks: usize,
-    /// Reads on where the layout is lost, instead of refusing.
-    lenient: bool,
+    mode: Mode,
 }
 
-impl Reader {
+impl Reader<'_> {
     fn refuse(&self, reason: TooComplex) -> Result<(), TooComplex> {
-        if self.lenient { Ok(()) } else { Err(reason) }
+        if self.mode == Mode::Readable {
+            Ok(())
+        } else {
+            Err(reason)
+        }
     }
     fn children(&mut self, node: &Handle, place: &Place, depth: usize) -> Result<(), TooComplex> {
         if depth > DEEPEST {
@@ -112,6 +125,9 @@ impl Reader {
         self.letters += text.len();
         if self.letters > LONGEST {
             return Err(TooComplex::Long);
+        }
+        if place.silent {
+            return Ok(());
         }
         if place.kept {
             for (at, line) in text.split('\n').enumerate() {
@@ -156,10 +172,23 @@ impl Reader {
     fn element(&mut self, node: &Handle, above: &Place, depth: usize) -> Result<(), TooComplex> {
         let tag = name(node).unwrap_or_default().to_owned();
         let rules = self.rules(node, &tag);
-        if rules.hides() {
+        let panels = self.mode == Mode::Panels;
+        let hidden = if panels {
+            rules.hidden_box()
+        } else {
+            rules.hides()
+        };
+        if hidden {
             return Ok(());
         }
-        if let Err(reason) = rules.check(&tag) {
+        // Prefer ordinary data tables, unless the sender uses a table to size the page.
+        if self.mode == Mode::Detect && layout::designed(node, &tag, &rules) {
+            return Err(TooComplex::Layout);
+        }
+        if panels && (depth > 40 || self.blocks >= 1200) {
+            return Err(TooComplex::Long);
+        }
+        if let Err(reason) = rules.check_layout(&tag, panels) {
             self.refuse(reason)?;
         }
         if attribute(node, "dir").is_some_and(|dir| dir.eq_ignore_ascii_case("rtl"))
@@ -169,12 +198,29 @@ impl Reader {
         }
         let mut place = above.clone();
         rules.apply(&mut place.style);
+        if panels {
+            if tag == "a" {
+                place.style.plain_link = rules.get("text-decoration") == Some("none");
+            }
+            if let Some(height) = rules
+                .get("line-height")
+                .filter(|height| height.ends_with("px"))
+            {
+                place.leading = css::length(height).map(|height| height.clamp(12., 72.));
+            }
+            // Mail builders set a cell's type to zero to close the gap below an image.
+            // Hide its direct text, but keep the picture and children that restore their size.
+            if let Some(size) = rules.get("font-size").and_then(css::length) {
+                place.silent = size <= 0.;
+                place.style.scale = Some((size / 14.).clamp(0.75, 3.));
+            }
+        }
         place.kept = match rules.get("white-space") {
             Some(space) => space.starts_with("pre"),
             None => place.kept,
         };
         let aligned = attribute(node, "align").or(rules.get("text-align").map(str::to_owned));
-        if let Some(align) = aligned.filter(|_| tag != "img") {
+        if let Some(align) = aligned.filter(|_| tag != "img" && !(panels && tag == "table")) {
             place.align = match align.to_lowercase().as_str() {
                 "center" => Align::Center,
                 "right" | "end" => Align::End,
@@ -186,10 +232,40 @@ impl Reader {
             return Err(TooComplex::Long);
         }
         let deeper = depth + 1;
+        if panels {
+            match tag.as_str() {
+                "thead" | "tbody" | "tfoot" => return self.children(node, &place, deeper),
+                "table" | "tr" | "td" | "th" | "div" | "section" | "p" | "center" | "h1" | "h2"
+                | "h3" | "h4" | "h5" | "h6" => {
+                    if matches!(tag.as_str(), "td" | "th")
+                        && attribute(node, "rowspan").is_some_and(|span| span != "1")
+                    {
+                        return Err(TooComplex::Layout);
+                    }
+                    if tag == "center" {
+                        place.align = Align::Center;
+                    }
+                    if matches!(tag.as_str(), "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "th") {
+                        place.style.bold = true;
+                        if tag != "th" && rules.get("font-size").is_none() {
+                            place.heading = tag[1..].parse().ok();
+                        }
+                    }
+                    return self.panel(node, &tag, &rules, &place, deeper);
+                }
+                "a" if matches!(rules.get("display"), Some("block" | "inline-block")) => {
+                    place.style.link = attribute(node, "href");
+                    return self.panel(node, &tag, &rules, &place, deeper);
+                }
+                _ => {}
+            }
+        }
         match tag.as_str() {
             "head" | "style" | "title" | "col" | "colgroup" | "wbr" => Ok(()),
             "b" | "strong" => {
-                place.style.bold = true;
+                if !panels || rules.get("font-weight").is_none() {
+                    place.style.bold = true;
+                }
                 self.children(node, &place, deeper)
             }
             "i" | "em" | "cite" | "dfn" | "var" => {
@@ -243,7 +319,20 @@ impl Reader {
                 Ok(())
             }
             "img" => {
-                self.picture(node, &rules, &place);
+                if panels && (rules.get("display") == Some("block") || place.align == Align::Center)
+                {
+                    self.out.end();
+                    let outer = std::mem::take(&mut self.out);
+                    self.picture(node, &rules, &place);
+                    let blocks = std::mem::replace(&mut self.out, outer).finish();
+                    if !blocks.is_empty() {
+                        let mut panel = Panel::of(node, &tag, &rules);
+                        panel.center |= place.align == Align::Center;
+                        self.out.push(Block::Panel { panel, blocks });
+                    }
+                } else {
+                    self.picture(node, &rules, &place);
+                }
                 Ok(())
             }
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
@@ -262,7 +351,7 @@ impl Reader {
             "ul" | "ol" => self.list(node, &place, &tag, deeper),
             "table" => self.table(node, &place, deeper),
             "p" => self.block(node, &place, rules.is_apart().unwrap_or(true), deeper),
-            "dd" => {
+            "dd" | "li" if tag == "dd" || panels => {
                 let blocks = self.apart(node, &place, deeper)?;
                 self.out.push(Block::List {
                     first: None,
@@ -292,6 +381,58 @@ impl Reader {
                 self.block(node, &place, false, deeper)
             }
         }
+    }
+
+    fn panel(
+        &mut self,
+        node: &Handle,
+        tag: &str,
+        rules: &Rules,
+        place: &Place,
+        depth: usize,
+    ) -> Result<(), TooComplex> {
+        let mut panel = Panel::of(node, tag, rules);
+        let mut inner = place.clone();
+        if let Some(ground) = panel.ground {
+            inner.style.ground = Some(ground);
+        }
+        let blocks = self.apart(node, &inner, depth)?;
+        if tag == "a"
+            && panel.padding != [0.; 4]
+            && let [Block::Text(text)] = blocks.as_slice()
+        {
+            // Make the padding clickable only when the whole label has a single destination.
+            panel.button = place.style.link.is_some()
+                && text
+                    .runs
+                    .iter()
+                    .all(|run| run.style.link == place.style.link);
+        }
+        if blocks.is_empty() && panel.divider.is_none() {
+            return Ok(());
+        }
+        if blocks
+            .iter()
+            .all(|block| matches!(block, Block::Panel {panel, ..} if panel.inline))
+        {
+            panel.across = true;
+        }
+        if panel.across && blocks.len() > 8 {
+            return Err(TooComplex::Layout);
+        }
+        if blocks.len() <= 1 {
+            panel.across = false;
+        }
+        if tag == "p" && rules.is_apart().unwrap_or(true) && panel.margin == [0.; 4] {
+            panel.margin[2] = 12.;
+        }
+        // Keep cells distinct in a row, but omit empty wrappers around a single column.
+        if panel == Panel::default() && !matches!(tag, "td" | "th") {
+            self.out.blocks.extend(blocks);
+        } else {
+            self.out.push(Block::Panel { panel, blocks });
+        }
+        Ok(())
     }
 
     fn rules(&self, node: &Handle, tag: &str) -> Rules {
@@ -464,7 +605,7 @@ impl Reader {
         };
         let measure = |name: &str| {
             let given = rules.get(name).map(str::to_owned);
-            css::length(&given.or_else(|| attribute(node, name))?)
+            css::length(&given.or_else(|| attribute(node, name))?).map(|size| size.min(2400.))
         };
         let (width, height) = (measure("width"), measure("height"));
         // A picture nobody can see is there only to tell its sender that the message was opened.

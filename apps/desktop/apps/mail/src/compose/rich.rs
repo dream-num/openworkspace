@@ -534,6 +534,7 @@ impl Rich {
                         self.add_blocks(item, &deeper);
                     }
                 }
+                Block::Panel { blocks, .. } => self.add_blocks(blocks, before),
                 Block::Quote { blocks, .. } => {
                     self.add(QUOTE, Look::default());
                     self.add_blocks(blocks, &format!("{before}{QUOTE}"));
@@ -612,7 +613,9 @@ fn pieces_of(blocks: &[Block]) -> Vec<Piece<'_>> {
             Block::List { items, .. } => {
                 out.extend(items.iter().flat_map(|item| pieces_of(item)));
             }
-            Block::Quote { blocks, .. } => out.extend(pieces_of(blocks)),
+            Block::Panel { blocks, .. } | Block::Quote { blocks, .. } => {
+                out.extend(pieces_of(blocks))
+            }
             Block::Pictures(all) => out.extend(all.iter().map(Piece::Picture)),
             Block::Table(rows) => {
                 let cells = rows.iter().flatten().flat_map(|cell| &cell.lines);

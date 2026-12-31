@@ -32,6 +32,10 @@ impl Rules {
 
     /// Whether a browser would not show it.
     pub fn hides(&self) -> bool {
+        self.hidden_box() || self.get("font-size").and_then(length) == Some(0.)
+    }
+
+    pub fn hidden_box(&self) -> bool {
         let nothing = |name: &str| {
             self.get(name)
                 .and_then(length)
@@ -42,17 +46,23 @@ impl Rules {
             || self
                 .get("opacity")
                 .is_some_and(|value| value.parse() == Ok(0.))
-            || nothing("font-size")
             || nothing("max-height")
     }
 
     /// Refuses what places things beside or over one another, and grounds that are more than paper.
     pub fn check(&self, tag: &str) -> Result<(), TooComplex> {
+        self.check_layout(tag, false)
+    }
+
+    pub fn check_layout(&self, tag: &str, panels: bool) -> Result<(), TooComplex> {
         let in_line = IN_LINE.contains(&tag);
         if let Some(display) = self.get("display") {
             let beside = ["flex", "grid", "table", "inline-block"];
             let apart = !in_line && tag != "table" && tag != "td" && tag != "th" && tag != "li";
-            if apart && beside.iter().any(|kind| display.contains(kind)) {
+            let row = panels
+                && matches!(display, "flex" | "inline-block")
+                && matches!(tag, "div" | "section");
+            if apart && !row && beside.iter().any(|kind| display.contains(kind)) {
                 return Err(TooComplex::Layout);
             }
         }
@@ -65,7 +75,7 @@ impl Rules {
         if floats && tag != "img" && tag != "table" || placed || columned {
             return Err(TooComplex::Layout);
         }
-        if self.has_pictured_ground() {
+        if self.has_pictured_ground() && !(panels && self.flat_gradient()) {
             return Err(TooComplex::Ground);
         }
         let paper = in_line
@@ -73,7 +83,7 @@ impl Rules {
                 tag,
                 "html" | "body" | "blockquote" | "pre" | "td" | "th" | "tr"
             );
-        if !paper && self.ground().is_some() {
+        if !panels && !paper && self.ground().is_some() {
             return Err(TooComplex::Ground);
         }
         Ok(())
@@ -85,18 +95,34 @@ impl Rules {
         })
     }
 
+    // Some newsletters repeat one solid color in a gradient to keep it in dark mode.
+    fn flat_gradient(&self) -> bool {
+        let Some(ground) = self.background() else {
+            return false;
+        };
+        let image = self.get("background-image").unwrap_or_default();
+        let stops = image
+            .strip_prefix("linear-gradient(")
+            .and_then(|s| s.strip_suffix(')'));
+        stops.is_some_and(|s| s.split(',').all(|stop| color(stop) == Some(ground)))
+    }
+
     /// The ground, where it is another than the paper's.
     fn ground(&self) -> Option<u32> {
-        let given = self
-            .0
-            .iter()
-            .rev()
-            .find(|(name, _)| name == "background-color" || name == "background")?;
-        let ground = color(&given.1).or_else(|| given.1.split_whitespace().find_map(color))?;
+        let ground = self.background()?;
         let paper = [16, 8, 0]
             .iter()
             .all(|shift| ground >> shift & 0xff >= 0xee);
         (!paper).then_some(ground)
+    }
+
+    pub fn background(&self) -> Option<u32> {
+        let (_, value) = self
+            .0
+            .iter()
+            .rev()
+            .find(|(name, _)| name == "background-color" || name == "background")?;
+        color(value).or_else(|| value.split_whitespace().find_map(color))
     }
 
     /// Whether a paragraph keeps a distance from others, where the styles say.
@@ -193,7 +219,8 @@ pub fn length(given: &str) -> Option<f32> {
     ];
     let (unit, times) = units.iter().find(|(unit, _)| given.ends_with(unit))?;
     let number: f32 = given[..given.len() - unit.len()].trim().parse().ok()?;
-    number.is_finite().then_some(number * times)
+    let pixels = number * times;
+    pixels.is_finite().then_some(pixels)
 }
 
 /// `#abc`, `#aabbcc`, `rgb(…)` and the names senders use, as `0xRRGGBB`.

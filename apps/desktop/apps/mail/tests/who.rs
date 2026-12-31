@@ -6,8 +6,8 @@
 mod door;
 
 use door::Door;
-use ows_client::{Address, Api, Client};
-use ows_shell::testing::tour_at;
+use ows_client::{Address, Api, Client, Store};
+use ows_shell::testing::{tour_again, tour_at};
 use ows_ui::{Language, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -37,6 +37,7 @@ fn before(workspace: &str, colleague: &str) -> Door {
     let rights = json!({ "read": true, "sendAs": true, "manage": true });
     let mailbox = json!({
         "address": MINE, "name": "Ada", "provider": "native", "kind": "personal", "primary": true, "rights": rights,
+        "cacheScope": "personal-connection",
     });
     let status = json!({
         "selfHosted": true, "mode": "test", "configured": true, "ready": true, "abilities": [],
@@ -128,6 +129,129 @@ fn who_wrote(look: &str, language: Language) {
     tour.wait("to-list");
 }
 
+fn switch_folders(look: &str, language: Language) {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let door = before(&address, STRANGER);
+    let search = to("mail.message.search");
+    let inbox = |position: usize| {
+        let messages: Vec<_> = (position + 1..=position + 50)
+            .map(|id| {
+                let mut message = mail(&id.to_string(), STRANGER, &format!("Rollout {id}"));
+                message["unread"] = json!(id % 2 == 0);
+                message
+            })
+            .collect();
+        json!({ "mailbox": MINE, "messages": messages, "total": 100_000, "position": position })
+    };
+    door.answers(&search, 200, inbox(0));
+    let mut tour = tour_at(
+        door.address(),
+        &cookie,
+        "mail-folders",
+        look,
+        language,
+        (1360., 860.),
+        vec![ows_mail::entry()],
+    );
+    tour.click("app mail");
+    tour.wait("message Rollout 1");
+    door.answers(&search, 200, inbox(50));
+    tour.click("older");
+    tour.wait("message Rollout 51");
+    assert_eq!(door.asked(&search)["position"], 50);
+    tour.click("newer");
+    tour.wait("message Rollout 1");
+    tour.click("tick Rollout 1");
+    tour.wait("all unread");
+    tour.click("folder inbox");
+    assert!(tour.sees("all unread"));
+    let page = |subject| {
+        json!({
+            "mailbox": MINE, "messages": [mail("three", STRANGER, subject)], "total": 1, "position": 0,
+        })
+    };
+    door.answers(&search, 200, page("Sent copy"));
+    tour.click("folder sent");
+    tour.wait("message Sent copy");
+    assert!(!tour.sees("all unread"));
+    door.answers(&search, 200, page("Updated"));
+    tour.click("folder inbox");
+    assert!(tour.sees("message Rollout 1"));
+    tour.click("folder sent");
+    assert!(tour.sees("message Sent copy"));
+    tour.shot("sent");
+    tour.click("folder inbox");
+    tour.shot("inbox");
+    assert!(tour.sees("message Rollout 1"));
+    assert_eq!(door.asked(&search)["folder"], "sent");
+    tour.click("refresh");
+    tour.wait("message Updated");
+    assert_eq!(door.asked(&search)["folder"], "inbox");
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn returning_to_a_folder_after_reopening_the_store() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let door = before(&address, STRANGER);
+    let directory = tempfile::tempdir().unwrap();
+    let search = to("mail.message.search");
+    let open = || {
+        let store = Store::open(directory.path()).unwrap();
+        let mut tour = tour_again(
+            (door.address(), &cookie, store),
+            "mail-restart",
+            "clear:light",
+            Language::English,
+            (1360., 860.),
+            vec![ows_mail::entry()],
+        );
+        tour.click("app mail");
+        tour
+    };
+    door.answers(
+        &search,
+        200,
+        json!({
+            "mailbox": MINE, "total": 1, "position": 0, "versions": ["held"],
+            "messages": [mail("one", STRANGER, "Kept")],
+        }),
+    );
+    {
+        let mut tour = open();
+        tour.wait("message Kept");
+        assert_eq!(door.asked(&search)["knownVersions"], json!([]));
+    }
+    door.answers(
+        &search,
+        200,
+        json!({
+            "mailbox": MINE, "total": 2, "position": 0, "versions": ["new", "held"],
+            "messages": [mail("two", STRANGER, "Just arrived")],
+        }),
+    );
+    let mut tour = open();
+    tour.wait("message Just arrived");
+    assert_eq!(door.asked(&search)["knownVersions"], json!(["held"]));
+    assert!(tour.sees("message Kept"));
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn returning_to_a_folder_in_chinese() {
+    switch_folders("clear:light", Language::Chinese);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn returning_to_a_folder_in_english() {
+    switch_folders("slack.emerald:dark", Language::English);
+}
+
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
@@ -137,4 +261,62 @@ fn light_in_chinese() {
 #[ignore = "needs a workspace that runs"]
 fn dark_in_english() {
     who_wrote("slack.emerald:dark", Language::English);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn marketing_mail_keeps_the_layout_and_picture_controls_independent() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    for (look, language) in [
+        ("clear:light", Language::Chinese),
+        ("slack.emerald:dark", Language::English),
+    ] {
+        let door = before(&address, STRANGER);
+        let mut message = mail("one", STRANGER, "Rollout");
+        message["html"] = json!(
+            r##"<table width="100%" cellpadding="0" style="max-width:600px;margin:0 auto">
+            <tr><td style="font-size:0"><img width="90" data-remote="0" alt="Logo"></td>
+            <td bgcolor="#f9e6ce" style="padding:20px"><strong>Weekly digest</strong></td></tr></table>"##
+        );
+        message["remote"] = json!(1);
+        door.answers(
+            &to("mail.thread.get"),
+            200,
+            json!({ "mailbox": MINE, "id": "one", "subject": "Rollout", "messages": [message] }),
+        );
+        let mut tour = tour_at(
+            door.address(),
+            &cookie,
+            "mail-newsletter",
+            look,
+            language,
+            (1360., 860.),
+            vec![ows_mail::entry()],
+        );
+        tour.click("app mail");
+        tour.click("message Rollout");
+        tour.wait("native-layout");
+        tour.wait("show-images");
+        assert!(tour.first("held ").is_some());
+        assert!(!tour.sees("layout"));
+        tour.click("show-layout");
+        tour.wait("layout");
+        tour.keys("escape");
+        tour.wait_gone("layout");
+        tour.wait("show-images");
+        assert!(tour.first("held ").is_some());
+        let remote = to("mail.remote.get");
+        door.answers(
+            &remote,
+            200,
+            json!({"mailbox": MINE, "images": [{"index": 0, "problem": "unavailable"}]}),
+        );
+        tour.click("show-images");
+        tour.wait("images-missing");
+        assert_eq!(door.asked(&remote)["message"], "one");
+        assert!(tour.sees("show-layout"));
+        assert!(!tour.sees("layout"));
+    }
 }
