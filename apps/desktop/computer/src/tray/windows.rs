@@ -1,7 +1,7 @@
 //! The notification area of Windows. The sign belongs to a window that nobody sees, on a thread of its own: its menu
 //! waits there for the person, and the client goes on.
 
-use super::{Heard, Line, OPENED, Shown, Sign};
+use super::{Heard, Line, OPENED, Shown};
 use std::{
     cell::RefCell,
     mem::size_of,
@@ -213,7 +213,7 @@ fn put(window: HWND, how: NOTIFY_ICON_MESSAGE) {
         // only after the taskbar has the new one.
         unsafe {
             // 0x00030000 is the only version of icons there is.
-            let picture = picture(shown.sign);
+            let picture = shown.picture();
             let icon =
                 CreateIconFromResourceEx(picture, true, 0x0003_0000, 32, 32, LR_DEFAULTCOLOR);
             told.hIcon = icon.unwrap_or_default();
@@ -310,19 +310,20 @@ unsafe extern "system" fn hear(
     LRESULT(0)
 }
 
-fn picture(sign: Sign) -> &'static [u8] {
-    match sign {
-        Sign::Chat => include_bytes!("../../tray/chat-color.png"),
-        Sign::Even => include_bytes!("../../tray/even-color.png"),
-        Sign::Works => include_bytes!("../../tray/works-color.png"),
-        Sign::Paused => include_bytes!("../../tray/paused-color.png"),
-        Sign::Troubled => include_bytes!("../../tray/troubled-color.png"),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tray::Sign;
+
+    fn shown(sign: Sign) -> Shown {
+        Shown {
+            sign,
+            mark: None,
+            preview: false,
+            words: "Everything is up to date. ".repeat(12),
+            lines: vec![Line::Does("state", "Up to date".into()), Line::Apart],
+        }
+    }
 
     /// The pictures are ones Windows takes. Whether the taskbar draws them needs a person's own session.
     #[test]
@@ -337,7 +338,7 @@ mod tests {
             // SAFETY: The icon is given back at once.
             unsafe {
                 let icon = CreateIconFromResourceEx(
-                    picture(sign),
+                    shown(sign).picture(),
                     true,
                     0x0003_0000,
                     32,
@@ -351,12 +352,6 @@ mod tests {
 
     #[test]
     fn it_comes_changes_and_goes() {
-        let shown = |sign| Shown {
-            sign,
-            preview: false,
-            words: "Everything is up to date. ".repeat(12),
-            lines: vec![Line::Does("state", "Up to date".into()), Line::Apart],
-        };
         let (tell, told) = channel();
         let heard: Heard = Arc::new(move |name| {
             let _ = tell.send(name);

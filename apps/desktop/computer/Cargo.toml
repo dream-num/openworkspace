@@ -17,6 +17,8 @@ backtrace.workspace = true
 brotli-decompressor = "5"
 base64.workspace = true
 getrandom.workspace = true
+# The tray uses the same brand image formats as the desktop's apps.
+image = { workspace = true, features = ["gif", "jpeg", "webp"] }
 ring.workspace = true
 semver.workspace = true
 serde.workspace = true

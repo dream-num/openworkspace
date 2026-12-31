@@ -7,18 +7,20 @@ mod tour;
 use crate::home::AfterSetup;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
-use gpui::{App, BorrowAppContext, EntityId, Global, Subscription};
-use ows_computer::tray::{Line, OPENED, Shown, Sign, Tray};
+use gpui::{App, AppContext, BorrowAppContext, Context, Entity, EntityId, Global, Subscription};
+use ows_computer::tray::{Line, Mark, OPENED, Shown, Sign, Tray};
 use ows_drive::computer::{Folder, Stands, stands};
 use ows_shell::{GoesOn, announce};
 use ows_sync::report::{State, Status};
-use ows_ui::{Route, Words, Workspace, open};
+use ows_ui::{Calls, Look, News, Route, Words, Workspace, brand::Brand, open};
 use std::sync::Arc;
 
 struct Held {
     tray: Option<Tray>,
     pressed: mpsc::UnboundedSender<(Option<EntityId>, &'static str)>,
     workspace: Option<EntityId>,
+    logo: Option<(Entity<Logo>, Subscription)>,
+    _brand: Option<Subscription>,
     panel: Option<panel::Panel>,
     /// The client started with the computer, and its window waits on the taskbar until there is a sign.
     waits: bool,
@@ -26,11 +28,44 @@ struct Held {
 }
 impl Global for Held {}
 
+/// A request belongs to one image in one workspace. Dropping its entity discards late answers.
+struct Logo {
+    path: String,
+    mark: Option<Mark>,
+    retry: Option<Subscription>,
+}
+
+impl Logo {
+    fn read(&mut self, cx: &mut Context<Self>) {
+        self.retry = None;
+        let path = self.path.clone();
+        cx.work(
+            move |api| {
+                // The largest image the brand settings allow is 2048 KiB.
+                let (_, bytes) = api.small_file(&path, 2 * 1024 * 1024).ok()?;
+                Mark::from_bytes(&bytes)
+            },
+            |this, mark, cx| {
+                this.mark = mark;
+                if this.mark.is_none() {
+                    let hub = Workspace::hub(cx);
+                    this.retry = Some(cx.subscribe(&hub, |this, _, news, cx| {
+                        if matches!(news, News::Online(true) | News::Reread) {
+                            this.read(cx);
+                        }
+                    }));
+                }
+            },
+        );
+    }
+}
+
 /// Follows the folder of whoever is signed in. The client calls it once, when its window is there.
 pub fn begin(waits: bool, cx: &mut App) {
     listen(waits, cx);
     follow(cx);
     cx.observe_global::<Workspace>(follow).detach();
+    cx.observe_global::<Look>(draw).detach();
 }
 
 fn listen(waits: bool, cx: &mut App) {
@@ -39,6 +74,8 @@ fn listen(waits: bool, cx: &mut App) {
         tray: None,
         panel: None,
         workspace: None,
+        logo: None,
+        _brand: None,
         pressed,
         waits,
         _folder: None,
@@ -73,14 +110,52 @@ fn follow(cx: &mut App) {
     let workspace = Workspace::try_of(cx).map(|_| Workspace::hub(cx).entity_id());
     if workspace != cx.global::<Held>().workspace {
         panel::close(cx);
+        let brand = workspace.map(|_| {
+            let brand = Brand::of(cx);
+            cx.observe(&brand, |_, cx| draw(cx))
+        });
         let held = cx.global_mut::<Held>();
         held.workspace = workspace;
         held.tray = None;
+        held.logo = None;
+        held._brand = brand;
     }
     let folder = Folder::current(cx);
     let followed = folder.map(|folder| cx.observe(&folder, |_, cx| draw(cx)));
     cx.global_mut::<Held>()._folder = followed;
     draw(cx);
+}
+
+fn mark(cx: &mut App) -> Option<Mark> {
+    Workspace::try_of(cx)?;
+    let dark = cx.try_global::<Look>().is_some_and(|look| look.dark);
+    let brand = Brand::of(cx);
+    let Some(path) = brand.read(cx).tray(dark) else {
+        cx.global_mut::<Held>().logo = None;
+        return None;
+    };
+    if let Some((logo, _)) = &cx.global::<Held>().logo
+        && logo.read(cx).path == path
+    {
+        return logo.read(cx).mark.clone();
+    }
+    let path = path.to_owned();
+    let logo = cx.new(|cx| {
+        let mut logo = Logo {
+            path,
+            mark: None,
+            retry: None,
+        };
+        logo.read(cx);
+        logo
+    });
+    let ready = cx.observe(&logo, |_, cx| {
+        if cx.global::<Held>().tray.is_some() {
+            draw(cx);
+        }
+    });
+    cx.global_mut::<Held>().logo = Some((logo, ready));
+    None
 }
 
 fn chat(cx: &App) -> bool {
@@ -106,7 +181,12 @@ fn draw(cx: &mut App) {
     });
     let goes_on = sync.is_some();
     cx.set_global(GoesOn(goes_on));
-    let shown = with_chat(sync, chat(cx), cfg!(windows) && previews(cx), cx);
+    let mut shown = with_chat(sync, chat(cx), cfg!(windows) && previews(cx), cx);
+    if let Some(shown) = &mut shown {
+        shown.mark = mark(cx);
+    } else {
+        cx.global_mut::<Held>().logo = None;
+    }
     let name = cx.text("window.title");
     let hides = cx.update_global(|held: &mut Held, _| {
         match (shown, &mut held.tray) {
@@ -141,6 +221,7 @@ fn shown_as(status: &Status, cx: &App) -> Shown {
     };
     Shown {
         sign: sign_of(icon, status.conflicts.len()),
+        mark: None,
         preview: false,
         words: match lead {
             Some(lead) => format!("{words}\n{lead}"),
@@ -162,6 +243,7 @@ fn with_chat(sync: Option<Shown>, chat: bool, previews: bool, cx: &App) -> Optio
         Some(sync) => sync,
         None if chat => Shown {
             sign: Sign::Chat,
+            mark: None,
             words: cx.text("chat.name").into(),
             lines: vec![],
             preview: false,

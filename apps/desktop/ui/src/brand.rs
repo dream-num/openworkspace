@@ -60,6 +60,8 @@ struct Worn {
 pub enum Which {
     /// The small one, for a place where the logo does not fit.
     Mark,
+    /// The system tray follows the compact mark without borrowing a wide header.
+    Tray,
     /// The one of a page that somebody enters by.
     Entry,
 }
@@ -97,6 +99,7 @@ impl Worn {
                 &self.logo_dark,
                 dark,
             )),
+            Which::Tray => own(&self.mark, &self.mark_dark, dark).or(shared),
             Which::Entry => own(&self.sign_in_logo, &self.sign_in_logo_dark, dark).or(shared),
         };
         // It is the workspace's own, whatever the answer says.
@@ -178,6 +181,11 @@ impl Brand {
 
     pub fn pack(&self) -> Pack {
         Pack::named(self.worn.sound.as_deref().unwrap_or_default())
+    }
+
+    /// The tray can outlive every window. Its owner fetches this image without a window.
+    pub fn tray(&self, dark: bool) -> Option<&str> {
+        self.worn.picture(Which::Tray, dark)
     }
 }
 
@@ -266,6 +274,30 @@ mod tests {
         ] {
             let one = worn(json!({ "mark": of(elsewhere) }));
             assert_eq!(one.picture(Which::Mark, false), None);
+        }
+    }
+
+    #[test]
+    fn the_tray_follows_the_compact_mark_and_its_shared_default() {
+        let of = |url: &str| json!({ "url": url });
+        let mut brand = worn(json!({
+            "mark": of("/mark"), "markDark": of("/night"), "favicon": of("/tab"),
+            "sharedLogo": of("/all"), "sharedLogoDark": of("/dark"), "logo": of("/wide"),
+        }));
+        assert_eq!(brand.picture(Which::Tray, false), Some("/mark"));
+        assert_eq!(brand.picture(Which::Tray, true), Some("/night"));
+        brand.mark = None;
+        assert_eq!(brand.picture(Which::Tray, false), Some("/all"));
+        assert_eq!(brand.picture(Which::Tray, true), Some("/night"));
+        brand.mark_dark = None;
+        assert_eq!(brand.picture(Which::Tray, true), Some("/dark"));
+        brand.shared_logo = None;
+        assert_eq!(brand.picture(Which::Tray, false), Some("/dark"));
+        brand.shared_logo_dark = None;
+        assert_eq!(brand.picture(Which::Tray, false), None);
+        for url in ["//outside.example/icon", "https://outside.example/icon"] {
+            let brand = worn(json!({ "mark": of(url) }));
+            assert_eq!(brand.picture(Which::Tray, false), None);
         }
     }
 

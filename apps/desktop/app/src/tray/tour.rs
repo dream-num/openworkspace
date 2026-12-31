@@ -1,10 +1,70 @@
 //! Drive the same actions the operating system sends without installing a second icon on the test computer.
 use super::*;
 use ows_client::{Address, Api, Client};
-use ows_shell::testing::tour;
+use ows_shell::testing::{Says, tour, tour_at};
 use ows_ui::{Language, tour::Tour};
 use serde_json::json;
 use std::time::Duration;
+
+#[test]
+fn the_tray_follows_the_active_brand_and_recovers_a_missing_image() {
+    // Answer the rest of the shell immediately, including on Windows where a closed port takes seconds.
+    let missing = ows_client::testing::answer("404 Not Found", "", "");
+    let (address, _requests) = ows_client::testing::workspace(vec![missing; 32]);
+    let says = Says::to(&address.unencrypted().to_string(), "session=tray");
+    says.say(
+        "/workspace-api/session",
+        Some(json!({"principal":{"user":{"id":"person"}}})),
+    );
+    says.answer("localization.preferences.get", json!({}));
+    says.answer("workspace.module.list", json!([{"id":"chat"}]));
+    let light = "/workspace-api/brand/images/light.png";
+    let dark = "/workspace-api/brand/images/dark.png";
+    let image = include_bytes!("../../icons/48.png");
+    says.answer(
+        "admin.brand.get",
+        json!({"mark":{"url":light}, "markDark":{"url":dark}}),
+    );
+    says.shows(light, image.to_vec());
+    says.shows(dark, b"broken".to_vec());
+    let mut tour = tour_at(
+        &says.address,
+        "session=tray",
+        "tray-brand",
+        "google:light",
+        Language::English,
+        (1040., 760.),
+        vec![ows_chat::entry()],
+    );
+    tour.update(|_, cx| {
+        listen(false, cx);
+        assert!(mark(cx).is_none());
+    });
+    let first = tour.until("the light mark", mark);
+    assert!(Some(first) == Mark::from_bytes(image));
+    tour.update(|_, cx| {
+        Look::parse("slack:dark").unwrap().apply(cx);
+        assert!(mark(cx).is_none());
+    });
+    tour.until("the built-in mark after a failed read", |cx| {
+        let (logo, _) = cx.global::<Held>().logo.as_ref()?;
+        logo.read(cx).retry.as_ref().map(|_| ())
+    });
+    let other = include_bytes!("../../icons/mark.png");
+    says.shows(dark, other.to_vec());
+    tour.update(|_, cx| {
+        Workspace::hub(cx).update(cx, |_, cx| cx.emit(News::Online(true)));
+    });
+    let second = tour.until("the dark mark after reconnecting", mark);
+    assert!(Some(second) == Mark::from_bytes(other));
+    says.answer("admin.brand.get", json!({}));
+    tour.update(|_, cx| {
+        Workspace::hub(cx).update(cx, |_, cx| cx.emit(News::Reread));
+    });
+    tour.until("the product mark after removing the override", |cx| {
+        mark(cx).is_none().then_some(())
+    });
+}
 
 #[test]
 #[ignore = "needs a workspace and a second person"]

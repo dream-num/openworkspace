@@ -1,6 +1,6 @@
 //! The menu bar of macOS.
 
-use super::{Heard, Line, Shown, Sign};
+use super::{Heard, Line, Shown};
 use objc2::{
     AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send,
     rc::Retained, sel,
@@ -83,10 +83,10 @@ impl Tray {
     pub fn show(&self, shown: &Shown) {
         if let Some(button) = self.item.button(self.main) {
             let picture =
-                NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(picture(shown.sign)));
+                NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(shown.picture()));
             if let Some(picture) = &picture {
                 picture.setSize(NSSize::new(SIZE, SIZE));
-                picture.setTemplate(true);
+                picture.setTemplate(shown.mark.is_none());
             }
             button.setImage(picture.as_deref());
             button.setToolTip(Some(&NSString::from_str(&shown.words)));
@@ -134,16 +134,6 @@ impl Tray {
 impl Drop for Tray {
     fn drop(&mut self) {
         NSStatusBar::systemStatusBar().removeStatusItem(&self.item);
-    }
-}
-
-fn picture(sign: Sign) -> &'static [u8] {
-    match sign {
-        Sign::Chat => include_bytes!("../../tray/chat-template.png"),
-        Sign::Even => include_bytes!("../../tray/even-template.png"),
-        Sign::Works => include_bytes!("../../tray/works-template.png"),
-        Sign::Paused => include_bytes!("../../tray/paused-template.png"),
-        Sign::Troubled => include_bytes!("../../tray/troubled-template.png"),
     }
 }
 
