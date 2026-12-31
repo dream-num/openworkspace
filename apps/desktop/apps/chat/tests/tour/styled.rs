@@ -87,7 +87,12 @@ fn styled(look: &str, language: Language, mark: &str) {
 
     panel(&mut tour);
     tour.shot("panel-google");
+    tour.wait_gone("own neutral");
+    tour.click("style custom");
+    tour.wait("own neutral");
+    assert_eq!(style()["chosen"], false);
     tour.click("style slack");
+    tour.wait_gone("own neutral");
     tour.until("Slack's look on the server", |_| {
         (style()["preset"] == "slack").then_some(())
     });
@@ -120,6 +125,9 @@ fn styled(look: &str, language: Language, mark: &str) {
 
     // One's own mix is what differs from every preset. What cannot go together gives way.
     panel(&mut tour);
+    tour.wait_gone("own neutral");
+    tour.click("style custom");
+    tour.wait("own neutral");
     tour.click("own neutral");
     tour.click("is end");
     tour.until("a mix on the server", |_| {
@@ -133,12 +141,14 @@ fn styled(look: &str, language: Language, mark: &str) {
 
     // The organization decides. What the person chose is kept, and shows that it is.
     panel(&mut tour);
+    tour.wait("own neutral");
     ask(
         &sample.me,
         "chat.style.policy.update",
         json!({ "personal": false }),
     );
     tour.wait("style-locked");
+    tour.wait_gone("own neutral");
     tour.pass(Duration::from_millis(400));
     tour.shot("panel-locked");
     ask(
@@ -147,8 +157,11 @@ fn styled(look: &str, language: Language, mark: &str) {
         json!({ "personal": null }),
     );
     tour.wait_gone("style-locked");
+    // Restoring a custom style expands the panel. Longer labels can put the reset button below the fold.
+    tour.scroll("own neutral", 320.);
     tour.wait("from person");
     tour.click("reset-style");
+    tour.wait_gone("own neutral");
     tour.until("the default again", |_| {
         (style()["chosen"] == false).then_some(())
     });

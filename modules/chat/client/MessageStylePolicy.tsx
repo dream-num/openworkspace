@@ -76,7 +76,7 @@ function PolicyForm({ place }: { place: MessageStylePlace }) {
             {error}
           </p>
         )}
-        <MessageStyleChoices style={view.style} onChange={set} />
+        <MessageStyleChoices view={view} onChange={set} />
         <StyleSource
           text={source(view)}
           action={view.chosen ? inherit("chat.style.admin.inheritStyle") : undefined}

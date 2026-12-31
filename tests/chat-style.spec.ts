@@ -335,10 +335,20 @@ test.describe("CHAT-175: the message style", () => {
       const [here, there] = [panel(ada), panel(second)];
       for (const at of [here, there]) {
         await expect(choice(at, "Style", /^Google/)).toBeChecked();
-        await expect(choice(at, "Style", /^Custom/)).toBeDisabled();
+        await expect(choice(at, "Style", /^Custom/)).toBeEnabled();
+        await expect(at.getByRole("radiogroup")).toHaveCount(1);
         await expect(at).toContainText("Follows the workspace’s interface.");
         await expect(at.getByRole("button", { name: "Use the default style" })).toHaveCount(0);
       }
+
+      // Inspecting the default and returning to it leaves it inherited, even in the other window.
+      await choice(here, "Style", /^Custom/).check();
+      await expect(here.getByRole("radiogroup")).toHaveCount(6);
+      await expect(choice(here, "Your messages", "Right")).toBeChecked();
+      await expect(choice(there, "Style", /^Google/)).toBeChecked();
+      await choice(here, "Style", /^Google/).check();
+      await expect(here.getByRole("radiogroup")).toHaveCount(1);
+      expect((await call<MessageStyleView>(ada, "chat.style.get")).chosen).toBe(false);
 
       await choice(here, "Style", /^Lark/).check();
       await expect(here.getByRole("img", { name: "Preview of a group conversation" })).toHaveAttribute(
@@ -347,6 +357,8 @@ test.describe("CHAT-175: the message style", () => {
       );
       await expectStyle(ada, messageStylePresets.lark);
       await expect(choice(there, "Style", /^Lark/)).toBeChecked();
+      await expect(there.getByRole("radiogroup")).toHaveCount(1);
+      await choice(there, "Style", /^Custom/).check();
       await expect(choice(there, "Message menu", "Next to the bubble")).toBeChecked();
       await expect(there).toContainText("Your own style.");
 
@@ -370,7 +382,10 @@ test.describe("CHAT-175: the message style", () => {
       await expect(choice(here, "Other people’s bubbles", "Gray")).toBeChecked();
 
       await there.getByRole("button", { name: "Use the default style" }).click();
-      for (const at of [here, there]) await expect(choice(at, "Style", /^Google/)).toBeChecked();
+      for (const at of [here, there]) {
+        await expect(choice(at, "Style", /^Google/)).toBeChecked();
+        await expect(at.getByRole("radiogroup")).toHaveCount(1);
+      }
       await expectStyle(ada, messageStylePresets.google);
 
       // The next page opens in the style last seen here, before the server answers.
@@ -403,6 +418,11 @@ test.describe("CHAT-175: the message style", () => {
     await expect(choice(at, "Style", /^Slack/)).toBeChecked();
     await expect(choice(at, "Style", /^Slack/)).toBeFocused();
     await expectStyle(ada, messageStylePresets.slack);
+    await expect(at.getByRole("radiogroup")).toHaveCount(1);
+    await choice(at, "Style", /^Custom/).press("Space");
+    await expect(choice(at, "Style", /^Custom/)).toBeChecked();
+    await ada.keyboard.press("Tab");
+    await expect(choice(at, "Other people’s bubbles", "None")).toBeFocused();
     await choice(at, "Names and times", "Standard").focus();
     await ada.keyboard.press("ArrowRight");
     await expect(choice(at, "Names and times", "Compact")).toBeChecked();
@@ -424,6 +444,8 @@ test.describe("CHAT-175: the message style", () => {
       await expect(choice(panel(ada), "姓名和时间", "简约")).toBeChecked();
       await expect(panel(ada)).toContainText("您自己的样式。");
       await expect(panel(ada)).not.toContainText(/chat\.style|\b(Gray|None|Left|Above)\b/);
+      await choice(panel(ada), "样式", /^飞书/).check();
+      await expect(panel(ada).getByRole("radiogroup")).toHaveCount(1);
     } finally {
       await setAccountLanguage(ada, "en-US");
     }
@@ -454,6 +476,7 @@ test.describe("CHAT-175: the message style", () => {
     await expect(at).toContainText("Your organization sets the message style.");
     await expect(at).toContainText("Your own style is kept and returns when you can choose again.");
     await expect(choice(at, "Style", /^Lark/)).toBeChecked();
+    await expect(at.getByRole("radiogroup")).toHaveCount(1);
     for (const radio of await at.getByRole("radio").all()) await expect(radio).toBeDisabled();
     await expect(at.getByRole("button", { name: "Use the default style" })).toHaveCount(0);
 
@@ -463,12 +486,15 @@ test.describe("CHAT-175: the message style", () => {
     await hedy.getByRole("combobox", { name: "Department" }).selectOption(design.id);
     await expect(policy).toContainText("Inherited from the organization.");
     await expect(choice(policy, "Style", /^Lark/)).toBeChecked();
+    await choice(policy, "Style", /^Custom/).check();
+    await expect(policy.getByRole("button", { name: "Inherit the message style" })).toHaveCount(0);
     await choice(policy, "Your bubbles", "Gray").check();
     await expect(choice(policy, "Style", /^Custom/)).toBeChecked();
     await expect.poll(async () => (await call<MessageStyleView>(grace, "chat.style.get")).style.own).toBe("neutral");
     expect((await call<MessageStyleView>(ada, "chat.style.get")).style.own).toBe("accent");
     await policy.getByRole("button", { name: "Inherit the message style" }).click();
     await expect(choice(policy, "Style", /^Lark/)).toBeChecked();
+    await expect(policy.getByRole("radiogroup")).toHaveCount(1);
     await expect.poll(async () => (await call<MessageStyleView>(grace, "chat.style.get")).level).toBe("organization");
 
     // Allowed again, everyone's own returns.

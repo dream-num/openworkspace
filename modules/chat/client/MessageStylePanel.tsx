@@ -1,9 +1,10 @@
-import {
-  messageStylePreset,
-  messageStylePresetIds,
-  messageStylePresets,
+import { messageStylePresetIds, messageStylePresets } from "@open-workspace/chat-contracts/message-style";
+import type {
+  MessageStyle,
+  MessageStyleChange,
+  MessageStyleField,
+  MessageStyleView,
 } from "@open-workspace/chat-contracts/message-style";
-import type { MessageStyle, MessageStyleChange, MessageStyleField } from "@open-workspace/chat-contracts/message-style";
 import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -60,16 +61,17 @@ const someMix: MessageStyle = { others: "neutral", own: "none", side: "end", men
 
 function Cards({
   style,
+  current,
   disabled,
   onChange,
 }: {
   style: MessageStyle;
+  current: MessageStyleView["preset"];
   disabled: boolean;
-  onChange(change: MessageStyleChange): void;
+  onChange(preset: MessageStyleView["preset"]): void;
 }) {
   const t = useT();
   const group = useId();
-  const current = messageStylePreset(style);
   return (
     <div className="ch-style-cards" role="radiogroup" aria-label={t("chat.style.preset")}>
       {[...messageStylePresetIds, "custom" as const].map((preset) => {
@@ -82,11 +84,9 @@ function Cards({
               name={group}
               value={preset}
               checked={chosen}
-              disabled={disabled || (own && !chosen)}
+              disabled={disabled}
               aria-describedby={`${group}-${preset}`}
-              onChange={() => {
-                if (!own) onChange({ preset });
-              }}
+              onChange={() => onChange(preset)}
             />
             <Drawing style={own ? (chosen ? style : someMix) : messageStylePresets[preset]} />
             <span className="ch-style-name">
@@ -159,33 +159,50 @@ function Choice<Field extends MessageStyleField>({
 
 /** The picture, the presets and the five choices. What stands above and below them is the place's own. */
 export function MessageStyleChoices({
-  style,
+  view,
   disabled = false,
   onChange,
 }: {
-  style: MessageStyle;
+  view: Pick<MessageStyleView, "style" | "preset" | "chosen">;
   disabled?: boolean;
   onChange(change: MessageStyleChange): void;
 }) {
   const t = useT();
+  const { style, preset, chosen } = view;
+  // Opening Custom only reveals the current values. A reset or a change from another window takes precedence.
+  const [customizing, setCustomizing] = useState<Pick<MessageStyleView, "preset" | "chosen">>();
+  if (customizing && (disabled || customizing.preset !== preset || customizing.chosen !== chosen)) {
+    setCustomizing(undefined);
+  }
+  const current = customizing ? "custom" : preset;
+  function select(next: MessageStyleView["preset"]) {
+    if (next === "custom") {
+      setCustomizing({ preset, chosen });
+      return;
+    }
+    setCustomizing(undefined);
+    if (next !== preset) onChange({ preset: next });
+  }
   const row = { style, disabled, onChange };
   const blocked = style.side === "end";
   return (
     <>
       <MessageStylePreview style={style} />
-      <Cards {...row} />
-      <div className="ch-style-choices">
-        <Choice field="others" {...row} />
-        <Choice field="own" {...row} />
-        <Choice field="side" {...row} />
-        <Choice
-          field="menu"
-          {...row}
-          blocked={blocked ? "beside" : undefined}
-          hint={t(blocked ? "chat.style.besideNeeds" : "chat.style.menuHint")}
-        />
-        <Choice field="names" {...row} hint={t(`chat.style.${style.names}Hint`)} />
-      </div>
+      <Cards style={style} current={current} disabled={disabled} onChange={select} />
+      {current === "custom" && (
+        <div className="ch-style-choices">
+          <Choice field="others" {...row} />
+          <Choice field="own" {...row} />
+          <Choice field="side" {...row} />
+          <Choice
+            field="menu"
+            {...row}
+            blocked={blocked ? "beside" : undefined}
+            hint={t(blocked ? "chat.style.besideNeeds" : "chat.style.menuHint")}
+          />
+          <Choice field="names" {...row} hint={t(`chat.style.${style.names}Hint`)} />
+        </div>
+      )}
     </>
   );
 }
@@ -243,7 +260,7 @@ export function OwnMessageStyle() {
           {error}
         </p>
       )}
-      <MessageStyleChoices style={view.style} disabled={!view.personal} onChange={choose} />
+      <MessageStyleChoices view={view} disabled={!view.personal} onChange={choose} />
       <StyleSource
         text={t("chat.style.from", { level: view.level })}
         action={view.personal && view.chosen ? { label: t("chat.style.reset") } : undefined}
