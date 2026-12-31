@@ -25,6 +25,7 @@ import { formatting } from "./shortcuts";
 
 export function Formatting({
   id,
+  markdown,
   style,
   line,
   wrap,
@@ -32,6 +33,7 @@ export function Formatting({
   link,
 }: {
   id: string;
+  markdown: boolean;
   style: string;
   line?: LineFormat;
   wrap(mark: InlineMark): void;
@@ -73,22 +75,25 @@ export function Formatting({
     >
       {tool(t("chat.bold"), Bold, () => wrap("*"), style.includes("*"), formatting.bold.key)}
       {tool(t("chat.italic"), Italic, () => wrap("_"), style.includes("_"), formatting.italic.key)}
-      {tool(t("chat.underline"), Underline, () => wrap("U"), style.includes("U"), formatting.underline.key)}
-      <Popover className="ch-ink" label={t("chat.textColor")} icon={<Baseline size={20} />}>
-        {Object.entries(textColors).map(([mark, color]) => (
-          <button
-            type="button"
-            key={mark}
-            disabled={literal}
-            aria-label={t(`chat.color.${color}`)}
-            title={t(`chat.color.${color}`)}
-            aria-pressed={style.includes(mark)}
-            onClick={() => wrap(mark as InlineMark)}
-          >
-            <span data-chat-color={color} />
-          </button>
-        ))}
-      </Popover>
+      {!markdown &&
+        tool(t("chat.underline"), Underline, () => wrap("U"), style.includes("U"), formatting.underline.key)}
+      {!markdown && (
+        <Popover className="ch-ink" label={t("chat.textColor")} icon={<Baseline size={20} />}>
+          {Object.entries(textColors).map(([mark, color]) => (
+            <button
+              type="button"
+              key={mark}
+              disabled={literal}
+              aria-label={t(`chat.color.${color}`)}
+              title={t(`chat.color.${color}`)}
+              aria-pressed={style.includes(mark)}
+              onClick={() => wrap(mark as InlineMark)}
+            >
+              <span data-chat-color={color} />
+            </button>
+          ))}
+        </Popover>
+      )}
       {tool(t("chat.strikethrough"), Strikethrough, () => wrap("~"), style.includes("~"), formatting.strikethrough.key)}
       <hr />
       {tool(t("chat.bulletedList"), List, () => format("bullet"), line === "bullet", formatting.bulletedList.key)}

@@ -47,6 +47,7 @@ pub enum Inline {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Block {
+    Markdown(String),
     Paragraph(Vec<Inline>),
     Quote(Vec<Inline>),
     Code(String),
@@ -485,20 +486,19 @@ pub struct Stretch {
 /// The stretches of a text, in their order. The lines around code belong to none.
 pub fn stretches(text: &str) -> Vec<Stretch> {
     let mut out: Vec<Stretch> = vec![];
-    let is_fence = |line: &str| line.trim_matches(is_space) == "```";
     let mut offset = 0;
     let mut lines = text.split('\n');
     while let Some(line) = lines.next() {
         let start = offset;
         let end = start + line.len();
         offset = end + 1;
-        let (kind, sign) = if is_fence(line) {
+        let (kind, sign) = if let Some(fence) = crate::markdown::opening_fence(line) {
             let from = offset.min(text.len());
             let mut to = from;
             for line in lines.by_ref() {
                 let begins = offset;
                 offset += line.len() + 1;
-                if is_fence(line) {
+                if crate::markdown::closes_fence(line, fence) {
                     break;
                 }
                 to = begins + line.len();
@@ -528,7 +528,17 @@ pub fn stretches(text: &str) -> Vec<Stretch> {
     out
 }
 
-pub fn blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block> {
+/// Keep the original source together: a table, list or code fence may span many lines.
+pub fn message_blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block> {
+    // The Chat reader resolves picked identities against the room.
+    let addressed = !named.is_empty() || (everyone && text.contains(EVERYONE));
+    if !addressed && crate::markdown::source(text) {
+        return vec![Block::Markdown(text.to_owned())];
+    }
+    blocks(text, named, everyone)
+}
+
+fn blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block> {
     let read = |place: Range<usize>| inline(&text[place.clone()], place.start, named, everyone);
     let mut out: Vec<Block> = vec![];
     for stretch in stretches(text) {
@@ -645,6 +655,16 @@ pub fn snippet(text: &str, most: usize) -> String {
 pub fn first_outside(text: &str, address: &str) -> Option<String> {
     addresses(text)
         .into_iter()
+        .filter(|place| {
+            let before = &text[..place.start];
+            let image = before
+                .strip_suffix('<')
+                .unwrap_or(before)
+                .trim_end()
+                .strip_suffix("](")
+                .and_then(|prefix| prefix.rsplit_once("!["));
+            image.is_none_or(|(_, alt)| alt.contains(']')) && !crate::markdown::in_fence(before)
+        })
         .map(|place| &text[place])
         .find(|link| link.starts_with("https://") && !link.starts_with(address))
         .map(str::to_owned)
@@ -788,6 +808,7 @@ mod tests {
     }
     fn as_the_page_has_it(block: &Block) -> Value {
         match block {
+            Block::Markdown(text) => json!({ "type": "markdown", "text": text }),
             Block::Paragraph(nodes) => json!({ "type": "paragraph", "children": inlines(nodes) }),
             Block::Quote(nodes) => {
                 json!({ "type": "paragraph", "quote": true, "children": inlines(nodes) })
@@ -868,7 +889,9 @@ mod tests {
             kind: "person".into(),
             id: "a".into(),
         };
-        let Block::Paragraph(nodes) = blocks(source, &[named], false).remove(0) else {
+        let Block::Paragraph(nodes) =
+            message_blocks(&format!("{source}\n## Plan"), &[named], false).remove(0)
+        else {
             panic!()
         };
         assert_eq!(
@@ -879,6 +902,20 @@ mod tests {
                 text: "@Ada".into()
             }
         );
+    }
+
+    #[test]
+    fn picked_person_after_a_tagged_fence() {
+        let text = "````ts\n```\nconst n=1;\n````\n@Grace";
+        let grace = Named {
+            place: text.find('@').unwrap()..text.len(),
+            kind: "person".into(),
+            id: "g".into(),
+        };
+        let read = message_blocks(text, &[grace], false);
+        assert_eq!(read[0], Block::Code("```\nconst n=1;".into()));
+        assert!(matches!(&read[1], Block::Paragraph(nodes)
+            if matches!(&nodes[..], [Inline::Mention { id, .. }] if id == "g")));
     }
 
     #[test]
@@ -947,6 +984,8 @@ mod tests {
     }
     #[test]
     fn a_line_without_marks() {
+        let source = "```ts\nhttps://example.org/code\n```\n![alt](https://example.org/a.png)\n![photo]( <https://example.org/b.png>)";
+        assert_eq!(first_outside(source, "https://w"), None);
         assert_eq!(snippet("*Ship* it\n_now_", 40), "Ship it now");
         let named = "See [The plan](https://example.com/plan)";
         assert_eq!(snippet(named, 40), "See The plan");

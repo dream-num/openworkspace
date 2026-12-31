@@ -1,7 +1,28 @@
-import { hasInlineTag, inlineDelimiters, inlineTags, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
+import {
+  hasInlineTag,
+  inCodeFence,
+  inlineDelimiters,
+  inlineTags,
+  MESSAGE_LIMIT,
+} from "@open-workspace/chat-contracts/text";
 import type { InlineMark } from "@open-workspace/chat-contracts/text";
 import { replaceText } from "./mentions.ts";
 import type { ComposerDraft } from "./mentions.ts";
+
+/** In Markdown source, keep the selection between the marks, including an empty caret. */
+export function formatMarkdown(draft: ComposerDraft, start: number, end: number, mark: InlineMark) {
+  if (mark !== "*" && mark !== "~" && mark !== "_" && mark !== "`") return;
+  if (inCodeFence(draft.text.slice(0, start))) return;
+  const signs = mark === "*" || mark === "~" ? mark.repeat(2) : mark;
+  const remove = draft.text.slice(0, start).endsWith(signs) && draft.text.startsWith(signs, end);
+  const shift = remove ? -signs.length : signs.length;
+  if (draft.text.length + 2 * shift > MESSAGE_LIMIT) return;
+  const add = remove ? "" : signs;
+  const trim = remove ? signs.length : 0;
+  const next = replaceText(draft, end, end + trim, add, "format");
+  const result = replaceText(next, start - trim, start, add, "format");
+  return { draft: result, start: start + shift, end: end + shift };
+}
 
 /** The selection may include one or both visible delimiters, particularly across lines. */
 function enclosed(text: string, start: number, end: number, mark: InlineMark, open: string, close: string) {

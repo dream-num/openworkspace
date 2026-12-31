@@ -16,13 +16,16 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
-use gpui_component::ActiveTheme;
+use gpui_component::{
+    ActiveTheme,
+    text::{TextView, TextViewStyle},
+};
 use ows_ui::{
     Named, Paints, Sides, Words as _, Workspace,
     flow::Rich,
     look::hsla,
     open_link,
-    parts::{column, row},
+    parts::{column, icon_button, row},
     people,
     places::Places,
     who::{self, Card},
@@ -220,6 +223,49 @@ impl Laid<'_> {
     }
 }
 
+fn markdown(id: &str, source: &str, cx: &App) -> TextView {
+    let paint = cx.paint();
+    // Actions float over the top-right corner. Reserve a line for them even in a
+    // bubble as narrow as the first line of code.
+    let mut code = gpui::StyleRefinement::default()
+        .pt(px(40.))
+        .whitespace_nowrap();
+    code.overflow.x = Some(gpui::Overflow::Scroll);
+    let mut table = gpui::StyleRefinement::default();
+    table.overflow.x = Some(gpui::Overflow::Scroll);
+    let head = gpui::StyleRefinement::default()
+        .text_color(paint.on_surface)
+        .font_weight(ows_ui::MEDIUM);
+    let style = TextViewStyle::default()
+        .code_block(code)
+        .table(table)
+        .table_head(head);
+    ows_ui::markdown::markdown(
+        SharedString::from(format!("{id} markdown")),
+        source.to_owned(),
+        cx,
+    )
+    .style(style)
+    .code_block_actions(|block, _, cx| {
+        let text = block.code();
+        let copy = icon_button("copy-code", "content_copy", cx.text("ui.copyCode")).on_click(
+            move |_, _, cx| {
+                cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.to_string()))
+            },
+        );
+        row()
+            .gap(px(6.))
+            .text_size(px(12.))
+            .text_color(cx.paint().on_surface_variant)
+            .children(
+                block
+                    .lang()
+                    .map(|lang| div().max_w(px(88.)).truncate().says(lang)),
+            )
+            .child(copy)
+    })
+}
+
 /// The blocks of a message, one under the other, by the measures of the page (`modules/chat/client/chat.css`). `id`
 /// tells one message's text from another's, and `people` are those whose names are known here.
 pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx: &App) -> Div {
@@ -247,6 +293,7 @@ pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx
         let both = matches!((last, block), (Some(Block::Quote(_)), Block::Quote(_)));
         let apart = last.is_some_and(|last| !both && (set_off(last) || set_off(block)));
         let drawn = match block {
+            Block::Markdown(source) => div().min_w_0().max_w_full().child(markdown(id, source, cx)),
             Block::Paragraph(nodes) => div()
                 .min_w_0()
                 .when(follows, |words| words.mt(px(4.)))

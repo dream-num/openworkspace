@@ -3132,6 +3132,49 @@ test("CHAT-010: Enter continues a formatted draft, exits an empty item and sends
   await expect(message(timeline(ada), "Follow up").locator("li")).toHaveText("Follow up");
 });
 
+test("CHAT-010: type Markdown with Enter and read the same blocks in both accounts", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Markdown ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const lines = [
+    "## Review",
+    "| Stage | Count |",
+    "| :--- | ---: |",
+    "| **QA** | 12 |",
+    "```ts",
+    "const text = '**literal**';",
+    "```",
+    "```",
+    "- literal",
+    "> not a quote",
+    "```",
+    "Ready",
+  ];
+  for (const [i, line] of lines.entries()) {
+    if (i) await box.press("Enter");
+    await box.pressSequentially(line);
+  }
+  await expect(box).toHaveValue(lines.join("\n"));
+  for (let i = 0; i < "Ready".length; i++) await box.press("Shift+ArrowLeft");
+  await box.press("ControlOrMeta+b");
+  await expect(box).toHaveValue(lines.slice(0, -1).concat("**Ready**").join("\n"));
+  await box.press("ControlOrMeta+Enter");
+  for (const page of [ada, grace]) {
+    if (page === grace) await openConversation(page, room.id);
+    const post = message(timeline(page), "Review");
+    await expect(post.getByRole("heading", { level: 2 })).toHaveText("Review");
+    await expect(post.locator("th")).toHaveText(["Stage", "Count"]);
+    await expect(post.locator("td strong")).toHaveText("QA");
+    await expect(post.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
+    await expect(post.locator("p strong")).toHaveText("Ready");
+  }
+});
+
 test("CHAT-010: quotes, colored underlines, links and code blocks reach the reader", async () => {
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", {

@@ -526,7 +526,7 @@ impl Timeline {
             Some(div().says(draft.text.clone()).into_any_element())
         } else {
             // As it will stand in the conversation. It names nobody before it is sent.
-            let blocks = text::blocks(&draft.text, &[], false);
+            let blocks = text::message_blocks(&draft.text, &[], false);
             let words = rich::blocks(&draft.request, &blocks, &[], window, cx);
             Some(words.into_any_element())
         };

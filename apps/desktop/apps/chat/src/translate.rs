@@ -48,7 +48,7 @@ impl Timeline {
                 mentions,
                 original: false,
                 ..
-            }) => crate::text::blocks(text, &named(text, mentions), post.everyone),
+            }) => crate::text::message_blocks(text, &named(text, mentions), post.everyone),
             _ => post.blocks(),
         }
     }

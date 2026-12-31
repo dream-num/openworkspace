@@ -31,6 +31,7 @@ mod lists;
 mod long;
 mod looks;
 mod manage;
+mod markdown;
 mod marked;
 mod more;
 mod panes;

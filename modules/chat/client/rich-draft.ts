@@ -1,5 +1,6 @@
 import { blocks, inlineDelimiters, inlineTags, isColorMark, namedLinks } from "@open-workspace/chat-contracts/text";
 import type { Inline, InlineMark } from "@open-workspace/chat-contracts/text";
+import { markdownSource } from "./markdown.ts";
 import { replaceText } from "./mentions.ts";
 import type { ComposerDraft } from "./mentions.ts";
 
@@ -11,6 +12,7 @@ export interface RichDraft extends ComposerDraft {
 export function readRich(draft: ComposerDraft): RichDraft {
   const { text, picked } = draft;
   const plain: RichDraft = { ...draft, styles: [] };
+  if (markdownSource(text)) return plain;
   if (!/[*_~\x60]|\[(?:b|s|i|u|code|color=\w+)\]|\]\(https?:|^>|^(?:\s*[-•]|\s*\d+[.)])\s/m.test(text)) return plain;
   // The reader accepts an unfinished fence. While typing, keep its delimiters until it has a body and a closing line.
   if (text.includes("```")) {

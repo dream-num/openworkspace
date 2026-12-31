@@ -301,7 +301,7 @@ impl Post {
         if self.is_plain() {
             return text::as_written(&self.text);
         }
-        text::blocks(
+        text::message_blocks(
             &self.text,
             &named(&self.text, &self.mentions),
             self.everyone,

@@ -908,7 +908,7 @@ pub fn draw_unsent(
         })
     });
     let picks: Vec<_> = picks.collect();
-    let blocks = crate::text::blocks(&unsent.draft.text, &picks, true);
+    let blocks = crate::text::message_blocks(&unsent.draft.text, &picks, true);
     let files = unsent.draft.files.iter().map(|file| {
         let icon = kind::mark(kind::of("", &file.name), 18., cx);
         row().gap(px(6.)).child(icon).says(file.name.clone())

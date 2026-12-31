@@ -147,6 +147,7 @@ impl Composer {
                 .iter()
                 .any(|token| token.range().end == chosen.end)
             || self.look().is_code()
+            || crate::markdown::in_fence(&text[..chosen.end])
         {
             return;
         }

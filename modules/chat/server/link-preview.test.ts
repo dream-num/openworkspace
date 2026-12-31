@@ -305,6 +305,12 @@ test("a missing closing head tag never allows a preview to exceed its byte budge
 test("extractFirstOutsideUrl skips workspace origin and http links and trims trailing punctuation", () => {
   assert.equal(
     extractFirstOutsideUrl(
+      "```ts\nhttps://example.org/code\n```\n![alt](https://example.org/a.png)\n![photo]( <https://example.org/b.png>)",
+    ),
+    undefined,
+  );
+  assert.equal(
+    extractFirstOutsideUrl(
       "See http://insecure.example.com and https://ws.local/#/docs/1 then https://docs.example.org/a(b).",
       "https://ws.local",
     ),
