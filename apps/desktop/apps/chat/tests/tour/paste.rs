@@ -93,8 +93,8 @@ fn paste(look: &str, language: Language, mark: &str) {
     tour.keys("secondary-v");
     tour.shot("markdown");
     tour.click("send");
-    tour.until("Markdown in the page's message format", |_| {
-        (sample.last()["text"] == "*Changes*\n- *Ready*\n- ~Beta~\n```\nx = 2 * 3\n```")
+    tour.until("Markdown source kept for the page and the desktop", |_| {
+        (sample.last()["text"] == "## Changes\n- **Ready**\n- ~~Beta~~\n```ts\nx = 2 * 3\n```")
             .then_some(())
     });
     tour.shot("sent");
@@ -104,9 +104,11 @@ fn paste(look: &str, language: Language, mark: &str) {
         tour.write(word);
     }
     tour.keys("secondary-enter");
-    tour.wait("message done");
+    tour.until("double markers kept", |_| {
+        (sample.last()["text"] == "__done__").then_some(())
+    });
     let post = sample.last();
-    assert_eq!(post["text"], "*done*");
+
     tour.hover("message done");
     tour.click("button act edit");
     tour.wait("above-field");
@@ -115,7 +117,7 @@ fn paste(look: &str, language: Language, mark: &str) {
     let edited = sample.message(post["id"].as_str().unwrap());
     assert_eq!(
         edited["text"],
-        "*Changes*\n- *Ready*\n- ~Beta~\n```\nx = 2 * 3\n```"
+        "## Changes\n- **Ready**\n- ~~Beta~~\n```ts\nx = 2 * 3\n```"
     );
 
     // Excel can provide a row fragment with no surrounding table. Keep the cells literal.
@@ -133,6 +135,9 @@ fn paste(look: &str, language: Language, mark: &str) {
         (sample.last()["text"] == "# Plan\t\tStatus\nItem\t**SKU**\tReady").then_some(())
     });
 
+    // The Markdown bubbles can put the root above the visible part of the timeline.
+    tour.scroll("timeline", -900.);
+    tour.wait("message Send the notes");
     // Some applications offer only HTML. This must also work in the second composer.
     tour.hover("message Send the notes");
     tour.click("button act thread");

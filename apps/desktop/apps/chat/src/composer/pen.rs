@@ -194,7 +194,7 @@ impl Composer {
             // What is written in the place of what was taken away looks the same.
             self.pen.next = Some(before);
         }
-        let (looks, chosen, sent) = looks.typed(chosen);
+        let (looks, chosen, sent) = looks.settled(&chosen);
         self.present(looks, sent, chosen, window, cx);
     }
 
@@ -340,6 +340,17 @@ impl Composer {
     /// Gives what is selected a look, or takes it away. With nothing selected, what is typed next has it.
     pub fn mark(&mut self, mark: Mark, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
+        if crate::markdown::source(self.source()) {
+            self.moved(cx);
+            if let Some(signs) = crate::markdown::signs(mark)
+                && !crate::markdown::in_fence(&self.pen.looks.text[..self.pen.chosen.start])
+            {
+                self.change(window, cx, |looks, chosen| {
+                    (crate::markdown::toggle(looks, chosen, signs), None)
+                });
+            }
+            return;
+        }
         if !self.pen.chosen.is_empty() {
             self.change(window, cx, |looks, chosen| {
                 looks.turn(&chosen, mark);
@@ -401,7 +412,11 @@ impl Composer {
     }
     /// Whether the message has more than one plain line to it. Then Enter goes on writing, and does not send.
     pub fn goes_on(&self) -> bool {
-        self.formats || self.pen.next.is_some() || self.pen.looks.is_styled()
+        self.formats
+            || self.pen.next.is_some()
+            || self.pen.looks.is_styled()
+            || crate::markdown::source(self.source())
+            || crate::markdown::continues(self.source())
     }
 
     /// Copies what is selected with its looks, where it has any. Answers whether that was so.
@@ -445,7 +460,9 @@ impl Composer {
             .map_or("", |words| &words.text)
             .replace("\r\n", "\n")
             .replace('\r', "\n");
-        let formatted = !plain_only && !look.is_code() && self.room.kind() != "ephemeral";
+        let in_fence = crate::markdown::in_fence(&self.pen.looks.text[..self.pen.chosen.start]);
+        let formatted =
+            !plain_only && !look.is_code() && !in_fence && self.room.kind() != "ephemeral";
         let copied = words
             .and_then(|words| words.metadata.as_deref())
             .and_then(|words| words.strip_prefix(COPIED))
@@ -469,8 +486,6 @@ impl Composer {
             return;
         } else if look.is_code() {
             Looks::of(&plain, look)
-        } else if formatted {
-            Looks::markdown(&plain)
         } else {
             Looks::of(&plain, Look::default())
         };

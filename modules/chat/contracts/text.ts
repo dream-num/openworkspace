@@ -225,6 +225,30 @@ function marked(
   return out;
 }
 
+// An info string belongs to the opening fence. Only the same sign, at least as
+// long and on a line of its own, can end the block.
+function openingFence(line: string) {
+  const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line.trimEnd());
+  if (!match || (match[1][0] === "`" && match[2].includes("`"))) return undefined;
+  return match[1];
+}
+
+function closesFence(line: string, fence: string) {
+  const mark = line.trim();
+  return mark.startsWith(fence) && /^ {0,3}(?:`+|~+)\s*$/.test(line);
+}
+
+/** Do not turn a code example into a notification when typing or editing a message. */
+export function inCodeFence(before: string) {
+  if (!before.includes("```") && !before.includes("~~~")) return false;
+  let fence: string | undefined;
+  for (const line of before.split("\n")) {
+    if (!fence) fence = openingFence(line);
+    else if (closesFence(line, fence)) fence = undefined;
+  }
+  return Boolean(fence);
+}
+
 /** The blocks of a message: code blocks, lists and paragraphs, each with its inline parts. */
 export function blocks(text: string, mentions: Mention[] = [], everyone = false): Block[] {
   const out: Block[] = [];
@@ -246,13 +270,14 @@ export function blocks(text: string, mentions: Mention[] = [], everyone = false)
   };
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
-    if (line.trim() === "```") {
+    const fence = openingFence(line);
+    if (fence) {
       // A block of code runs to the next fence, or to the end.
       endParagraph();
       endList();
       const body: string[] = [];
       let end = index + 1;
-      for (; end < lines.length && lines[end].trim() !== "```"; end++) body.push(lines[end]);
+      for (; end < lines.length && !closesFence(lines[end], fence); end++) body.push(lines[end]);
       out.push({ type: "code", text: body.join("\n") });
       for (let skipped = index; skipped <= Math.min(end, lines.length - 1); skipped++)
         offset += lines[skipped].length + 1;

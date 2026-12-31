@@ -65,6 +65,9 @@ test("hasLinks classifies links using the canonical blocks parser and ignores co
   assert.equal(hasLinks("See https://example.com/docs for details"), true);
   assert.equal(hasLinks("Check `https://example.com/code` only"), false);
   assert.equal(hasLinks("```\nhttps://example.com/block\n```"), false);
+  assert.equal(hasLinks("```ts\nhttps://example.com/block\n```"), false);
+  assert.equal(hasLinks("~~~~js\n~~~\nhttps://example.com/block\n~~~~"), false);
+  assert.equal(hasLinks("~~~js\nx\n~~~\nhttps://example.com/after"), true);
   assert.equal(hasLinks("- Visit http://example.org/a"), true);
   assert.equal(hasLinks("Plain text without URLs"), false);
 });

@@ -16,7 +16,7 @@ import type {
   OutsideLinkPreview,
   RecalledText,
 } from "@open-workspace/chat-contracts";
-import { EVERYONE, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
+import { EVERYONE, inCodeFence, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { InlineMark } from "@open-workspace/chat-contracts/text";
 import { recordOutputInteraction } from "@open-workspace/client-core/ai-feedback";
 import type * as AnnotatorModule from "@open-workspace/client-core/annotator";
@@ -105,10 +105,11 @@ import { nameOf } from "./conversation-name";
 import { ConversationFileAccess } from "./Dialogs";
 import { draftPattern, emojiDraft, emojiSpace } from "./emoji-draft";
 import { useEmojiCompletion } from "./EmojiCompletion";
-import { formatSelection } from "./formatting";
+import { formatMarkdown, formatSelection } from "./formatting";
 import { Formatting, InsertLink } from "./FormattingToolbar";
 import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
+import { continuesMarkdown, markdownSource } from "./markdown";
 import { googleMeeting } from "./meeting-link";
 import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
 import type { ComposerDraft, TextSelection } from "./mentions";
@@ -355,8 +356,9 @@ export function Composer({
 
   const [linkRange, setLinkRange] = useState<EditorRange>();
   const model = useMemo(() => readRich(writing), [writing]);
-  const rich = styled(model) || pending !== undefined;
-  const multiline = formatting || rich;
+  const markdown = markdownSource(writing.text);
+  const rich = !markdown && (styled(model) || pending !== undefined);
+  const multiline = formatting || rich || markdown || continuesMarkdown(writing.text);
   const view = useMemo(() => emojiDraft(model.text, emojiPattern), [model.text]);
   const undo = useRef<ComposerDraft[]>([]);
   const redo = useRef<ComposerDraft[]>([]);
@@ -666,7 +668,7 @@ export function Composer({
   }, [active, pickerId]);
 
   function suggest(value: string, caret: number, end = caret) {
-    if (composingText.current || end !== caret) {
+    if (composingText.current || end !== caret || inCodeFence(value.slice(0, caret))) {
       setMention(undefined);
       completion.close();
       return;
@@ -751,6 +753,11 @@ export function Composer({
 
   function wrap(mark: InlineMark) {
     const { start, end, direction } = selection();
+    if (markdown) {
+      const result = formatMarkdown(writing, start, end, mark);
+      if (result) saveEdit(result.draft, { start: result.start, end: result.end, direction });
+      return;
+    }
     if (start === end) {
       const style = pending ?? styleAt(model, start, end);
       if (style === "pre") return;
@@ -1300,7 +1307,8 @@ export function Composer({
     }
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
     const sheet = plain.includes("\t") && fragment.querySelector("table");
-    const content = isEphemeral || sheet ? undefined : pastedRich(fragment);
+    const { start, end } = selection();
+    const content = isEphemeral || sheet || inCodeFence(text.slice(0, start)) ? undefined : pastedRich(fragment);
     const imported = content && (styled(content) || !plain || /https?:\/\//i.test(content.text)) ? content : undefined;
     const value = imported?.text ?? plain;
     setPaste(undefined);
@@ -1314,7 +1322,6 @@ export function Composer({
       return;
     event.preventDefault();
     if (busy) return;
-    const { start, end } = selection();
     const available = MESSAGE_LIMIT - model.text.length + (end - start);
     if (value.length > available) {
       setError(t("chat.tooLong"));
@@ -1451,7 +1458,8 @@ export function Composer({
   }, [activeUrlsKey, conversation.id]);
 
   function draftOf(from: ComposerDraft = writing): Draft {
-    const { text, picked } = from;
+    const { text } = from;
+    const picked = from.picked.filter((pick) => !inCodeFence(text.slice(0, pick.start)));
     const everyone = conversation.may.mentionEveryone.allowed && picked.some((entry) => entry.ref === undefined);
     const mentions = picked
       .flatMap(({ ref, start, length, secretary }) =>
@@ -1807,6 +1815,7 @@ export function Composer({
         {formatting && (
           <Formatting
             id={toolbarId}
+            markdown={markdown}
             style={currentStyle}
             line={currentLine}
             wrap={wrap}

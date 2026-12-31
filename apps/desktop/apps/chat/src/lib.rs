@@ -41,6 +41,7 @@ mod kinds;
 mod links;
 mod looks;
 mod manage;
+mod markdown;
 mod marks;
 mod mention;
 mod menus;

@@ -8,7 +8,6 @@ use crate::{
 };
 use std::ops::Range;
 
-mod markdown;
 mod paste;
 pub(crate) use paste::MAX_HTML;
 
@@ -138,6 +137,9 @@ impl Looks {
     }
     /// The same, and from which byte of the source each byte of the text is.
     fn placed(source: &str, picks: &[Pick]) -> (Self, Vec<usize>) {
+        if crate::markdown::source(source) {
+            return Self::plain(source, picks);
+        }
         let stretches = stretches(source);
         // A message may leave a block of code open, or empty. In the field its signs stay until there is something in
         // it and it is closed.
@@ -277,7 +279,7 @@ impl Looks {
         let picks = self.picks.iter().filter_map(|pick| {
             let place = pick.start..pick.start + pick.length;
             let looks = looks.get(place.clone())?;
-            if looks.iter().any(Look::is_code) {
+            if looks.iter().any(Look::is_code) || crate::markdown::in_fence(&text[..pick.start]) {
                 return None;
             }
             let start = places[pick.start];
@@ -353,6 +355,9 @@ impl Looks {
 
     /// What is drawn in place of the letters that say it.
     pub fn drawn(&self) -> Vec<(Range<usize>, Drawn)> {
+        if crate::markdown::source(&self.text) {
+            return Vec::new();
+        }
         let mut out = vec![];
         let mut start = 0;
         for line in self.text.split('\n') {
@@ -526,6 +531,10 @@ impl Looks {
     /// `soft` breaks the line alone. Answers where the cursor is then.
     pub fn break_line(&mut self, chosen: Range<usize>, soft: bool) -> usize {
         let Range { start, end } = chosen;
+        if crate::markdown::source(&self.text) {
+            self.replace(start..end, "\n", Look::default());
+            return start + 1;
+        }
         let row = self.row_at(start);
         let body = row.start + row.sign;
         if row.kind == Some(Line::Block) {

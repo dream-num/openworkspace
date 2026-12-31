@@ -13,10 +13,9 @@ gpui.workspace = true
 # Holds the selection of text for gpui-component, which does not hand it on.
 gpui-base = "=1.1.0"
 gpui-component.workspace = true
-# The same inert HTML and Markdown parsers that the components already use.
+# The same inert HTML parser that the components already use.
 html5ever = "0.27"
 jiff.workspace = true
-markdown = "1"
 markup5ever_rcdom = "0.3"
 ows-api.workspace = true
 ows-client.workspace = true

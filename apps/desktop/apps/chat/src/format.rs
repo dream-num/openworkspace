@@ -8,7 +8,7 @@ use crate::{
 };
 use gpui::{
     Anchor, AnyElement, App, AppContext, Context, IntoElement, ParentElement, Styled, Window,
-    actions, div, px,
+    actions, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{Disableable, button::Button, input::InputState, popover::Popover};
 use ows_ui::{
@@ -228,8 +228,10 @@ impl Composer {
         row()
             .relative()
             .flex_wrap()
-            .children([bold, italic, under])
-            .child(self.colors(cx))
+            .children([bold, italic])
+            .when(!crate::markdown::source(self.source()), |bar| {
+                bar.child(under).child(self.colors(cx))
+            })
             .child(strike)
             .child(first)
             .children([bullets, numbers])

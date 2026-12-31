@@ -1,10 +1,14 @@
 import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import type { ChatPerson } from "@open-workspace/chat-contracts";
-import { blocks, textColors } from "@open-workspace/chat-contracts/text";
+import { blocks, EVERYONE, textColors } from "@open-workspace/chat-contracts/text";
 import type { Inline, Mention } from "@open-workspace/chat-contracts/text";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import { animatedEmoji, emojiText } from "./AnimatedEmoji";
+import { markdownSource } from "./markdown";
+
+const MarkdownMessage = lazy(() => import("./MarkdownMessage"));
 
 /*
  * A message's text, drawn from the fixed set of marks (CHAT-015): elements of the page's own, never HTML from the
@@ -72,6 +76,20 @@ export function MessageText({
   people: Map<string, ChatPerson>;
   me: string;
 }) {
+  // A picked identity must be resolved against the room, even after a rename.
+  if (!mentions.length && !(everyone && text.includes(EVERYONE)) && markdownSource(text)) {
+    return (
+      <Suspense
+        fallback={
+          <div className="ch-text">
+            <p>{text}</p>
+          </div>
+        }
+      >
+        <MarkdownMessage text={text} />
+      </Suspense>
+    );
+  }
   // A rectangular spreadsheet selection stays interoperable tab-separated text on the wire.
   const parts = blocks(text, mentions, everyone);
   const first = parts[0];

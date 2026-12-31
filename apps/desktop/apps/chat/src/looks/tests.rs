@@ -286,47 +286,48 @@ fn plain_text_wins_for_sheet_cells_and_unsupported_or_excessive_html() {
 }
 
 #[test]
-fn markdown_paste_uses_chat_syntax_in_drafts_and_sent_messages() {
-    let original = "## Release \u{1f680}\n\n- **Ready** and __done__\n- ~~late~~\n> [Plan](https://example.org)\n```rust\nlet n = **p;\n```";
-    let looks = Looks::markdown(original);
-    let sent = looks.sent();
-    assert_eq!(
-        sent.text,
-        "*Release \u{1f680}*\n\n- *Ready* and *done*\n- ~late~\n> [Plan](https://example.org)\n```\nlet n = **p;\n```"
-    );
-    assert_eq!(Looks::read(&sent.text, &[]), looks);
-    for text in [
-        "2*3*4",
-        "a_b_c",
-        "`**literal**`",
-        "```ts\nunfinished",
-        "[a](https://example.org/a_b)",
-    ] {
-        assert_eq!(Looks::markdown(text).sent().text, text);
+fn the_same_messages_use_markdown_on_the_page_and_the_desktop() {
+    let cases = include_str!("../../../../../../modules/chat/client/markdown-cases.json");
+    let cases: Vec<(String, bool)> = serde_json::from_str(cases).unwrap();
+    for (text, markdown) in cases {
+        assert_eq!(crate::markdown::source(&text), markdown, "{text}");
+        let blocks = text::message_blocks(&text, &[], false);
+        assert_eq!(
+            matches!(blocks.as_slice(), [text::Block::Markdown(_)]),
+            markdown,
+            "{text}"
+        );
+        if markdown {
+            let draft = Looks::read(&text, &[]);
+            assert_eq!(draft.text, text);
+            assert_eq!(draft.sent().text, text);
+        }
     }
 }
 
 #[test]
-fn typing_double_markers_leaves_the_same_look_as_pasting() {
+fn typing_preserves_markdown_source_and_caret() {
     for text in [
         "**bold**",
         "~~gone~~",
         "__strong__",
         "see **\u{4e2d}\u{6587}**",
         "some__id__",
+        "## Release \u{1f680}\n- **Ready**\n- ~~later~~",
+        "```rust\nlet x = **p;\n```",
+        "| Item | Cost |\n| :--- | ---: |\n| *Tea* | 10 |",
     ] {
         let mut looks = Looks::default();
         for letter in text.chars() {
             let now = format!("{}{letter}", looks.text);
             let end = now.len();
             looks.follow(&now, end, None);
-            let (next, cursor, sent) = looks.typed(end..end);
+            let (next, cursor, _) = looks.settled(&(end..end));
             assert_eq!(cursor.start, next.text.len());
-            if now == text {
-                assert_eq!(sent.text, Looks::markdown(text).sent().text);
-            }
             looks = next;
         }
-        assert_eq!(looks, Looks::markdown(text), "{text}");
+        assert_eq!(looks.sent().text, text);
     }
+    assert!(crate::markdown::continues("Name | Cost"));
+    assert!(crate::markdown::continues("```"));
 }

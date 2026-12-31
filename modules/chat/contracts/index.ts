@@ -20,7 +20,7 @@ import type { SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
 import { MESSAGE_STYLE_CHANGED, MESSAGE_STYLE_POLICY_CHANGED, MESSAGE_STYLE_RESOURCE } from "./message-style.ts";
 import type { ChatPost } from "./post.ts";
-import { snippet } from "./text.ts";
+import { inCodeFence, snippet } from "./text.ts";
 import type { Mention } from "./text.ts";
 
 /*
@@ -379,6 +379,10 @@ export function extractFirstOutsideUrl(text: string, publicOrigin?: string): str
   }
   candidates.sort((a, b) => a.index - b.index);
   for (const candidate of candidates) {
+    // A fenced example or an image reference is not a request for a link preview.
+    const before = text.slice(0, candidate.index);
+    const image = (before.endsWith("!") && text[candidate.index] === "[") || /!\[[^\]]*\]\(\s*<?$/.test(before);
+    if (image || inCodeFence(before)) continue;
     if (candidate.url.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(candidate.url)) continue;
     try {
       const parsed = new URL(candidate.url);
