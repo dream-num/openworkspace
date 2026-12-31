@@ -52,6 +52,8 @@ In Open Workspace, [search from split Home](../../tests/chat-sections.spec.ts) u
 
 ## Built from these measures
 
+In the Google pack in Chrome at 1440 × 900 and 390 × 900, the icon in the 56 px New chat button and the Home, Mentions and Starred icons shared a center line 34 px from the start of the drawer.
+
 New chat stays above the scrolling shortcuts and conversations. In a 1440×800 Chrome window, scrolling the drawer by 680px left the Google button at y=72px (56px tall) and the Slack header action at y=50px (28px tall). The [drawer test](../../tests/__tests__/scrollbars.spec.ts) checks that the list moves, the thumb starts below the action and the menu still opens.
 
 | Part | Built |
