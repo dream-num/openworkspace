@@ -969,6 +969,22 @@ test("a connected program reads the open Chat thread without a secretary or an o
   assert.deepEqual((await mac.send({ task: pending })).body, { told: [], over: true });
   await until(remote.id, "failed");
   await rule(["read", "everyone", "remote", "agent:codex"]);
+  // A file-free Chat turn followed by a recap without its chip is still workspace material.
+  const { id: other } = await send({ text: "Pickup at noon" });
+  const refs = context.contentRefs.map((ref) => ({ ...ref, input: { ...ref.input, thread: other } }));
+  const text = await ok<RunView>("copilot.device.start", {
+    ...request,
+    context: { ...context, contentRefs: refs },
+  });
+  const plain = await mac.claim();
+  assert.match(plain.work.material!, /Pickup at noon/);
+  await plain.say({ type: "done", state: "done", answer: "Noon." });
+  await until(text.id, "done");
+  const again = await ok<RunView>("copilot.device.start", { ...follow, session: text.session });
+  const summary = await mac.claim();
+  assert.equal(summary.work.previous, text.id);
+  await summary.say({ type: "done", state: "done", answer: "Noon again." });
+  await until(again.id, "done");
   // An already prepared turn must not escape after the administrator narrows the rule.
   const queued = await ok<RunView>("copilot.device.start", request);
   let task = "";
@@ -982,8 +998,9 @@ test("a connected program reads the open Chat thread without a secretary or an o
   await rule(["text", "everyone", "remote", "agent:codex"]);
   assert.deepEqual((await mac.send({ task })).body, { told: [], over: true });
   await until(queued.id, "failed");
-  const restricted = await ok<RunView>("copilot.device.start", { ...request, session: started.session });
+  const restricted = await ok<RunView>("copilot.device.start", { ...request, session: text.session });
   const typed = await mac.claim();
+  assert.equal(typed.work.previous, undefined);
   assert.equal(typed.work.material, undefined);
   assert.equal(typed.work.images, undefined);
   assert.deepEqual(typed.work.tools, []);

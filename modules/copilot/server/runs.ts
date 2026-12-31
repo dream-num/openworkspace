@@ -5388,7 +5388,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             turn.steps.every((step) => step.capability === DEVICE_ACT);
           const turns = sees ? authorizedHistory : authorizedHistory.filter(typed);
           const inherited = [...new Set(turns.flatMap(dependencies))];
-          if (inherited.length) record.context = { ...record.context, historyFiles: inherited };
+          // A recap of a conversation is still workspace material, even without a file or a new chip.
+          if (turns.some((turn) => !typed(turn))) record.context = { ...record.context, historyFiles: inherited };
           const language = timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined;
           // A weekday typed in reply may be literal wording for a draft. The server still
           // checks the original time frame before any action with a date or time.
