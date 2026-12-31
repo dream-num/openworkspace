@@ -293,6 +293,18 @@ const externalSyncSchema: JsonSchema = {
     updatedAt: { type: "integer" },
   },
 };
+const versions: JsonSchema = {
+  type: "array",
+  items: { type: "string", maxLength: 64 },
+  description:
+    "In delta mode, the complete current order. Messages contains only entries missing from knownVersions, in this order. Discard entries no longer listed.",
+};
+const knownVersions: JsonSchema = {
+  ...versions,
+  maxItems: 100,
+  description:
+    "Opt into deltas by sending up to 100 versions held locally for this page or conversation. Start with an empty array. Omit for the full answer.",
+};
 const mailbox: JsonSchema = {
   type: "object",
   required: ["address", "name", "provider", "kind", "rights"],
@@ -302,6 +314,10 @@ const mailbox: JsonSchema = {
     provider: { type: "string", enum: [...mailProviderKinds] },
     kind: { type: "string", enum: ["personal", "shared", "delegated"] },
     primary: { type: "boolean" },
+    cacheScope: {
+      type: "string",
+      description: "Opaque identity for local snapshots of this personal mailbox binding.",
+    },
     personalSettings: {
       type: "boolean",
       description:
@@ -1494,6 +1510,7 @@ export function mailCapabilities(
             },
             limit: { type: "integer", minimum: 1, maximum: 100, description: "How many to answer, 50 when left out." },
             position: { type: "integer", minimum: 0, description: "How many to skip, for the next page." },
+            knownVersions,
           },
         },
         output: {
@@ -1502,6 +1519,7 @@ export function mailCapabilities(
           properties: {
             mailbox: { type: "string" },
             messages: { type: "array", items: summarySchema },
+            versions,
             total: { type: "integer", description: "How many there are in all." },
             position: { type: "integer" },
           },
@@ -1524,7 +1542,7 @@ export function mailCapabilities(
           type: "object",
           additionalProperties: false,
           required: ["mailbox", "message"],
-          properties: { mailbox: mailboxField, message: messageField },
+          properties: { mailbox: mailboxField, message: messageField, knownVersions },
         },
         output: {
           type: "object",
@@ -1534,6 +1552,7 @@ export function mailCapabilities(
             id: { type: "string" },
             subject: { type: "string" },
             messages: { type: "array", items: messageSchema },
+            versions,
             historyComplete: {
               type: "boolean",
               description:

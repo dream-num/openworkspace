@@ -271,10 +271,27 @@ test("folders and labels count their mail, labels are made, put on, taken off an
     await mail.send(hedy, { mailbox: ALICE, to: [BOB], subject, text: subject });
   const inbox = async () => (await mail.search(hedy, { mailbox: BOB })).messages;
   const [three, two, one] = await inbox();
+  const first = await mail.search(hedy, { mailbox: BOB, knownVersions: [] });
+  assert.deepEqual(first.messages, [three, two, one]);
+  assert.equal(first.versions?.length, 3);
+  const same = await mail.search(hedy, { mailbox: BOB, knownVersions: first.versions });
+  assert.deepEqual(same.messages, []);
+  assert.deepEqual(same.versions, first.versions);
+  assert.equal(same.total, 3);
+  const read = { mailbox: BOB, message: one.id };
+  const original = await mail.thread(hedy, { ...read, knownVersions: [] });
+  assert.equal(original.messages.length, 1);
+  assert.deepEqual((await mail.thread(hedy, { ...read, knownVersions: original.versions })).messages, []);
   const count = async (folder: string) =>
     (await mail.folders(hedy, { mailbox: BOB })).folders.find((entry) => entry.folder === folder);
   assert.deepEqual(await count("inbox"), { folder: "inbox", total: 3, unread: 3 });
   await mail.mark(hedy, { mailbox: BOB, messages: [one.id], seen: true });
+  const changed = await mail.search(hedy, { mailbox: BOB, knownVersions: first.versions });
+  assert.deepEqual(
+    changed.messages.map((message) => [message.id, message.unread]),
+    [[one.id, false]],
+  );
+  assert.equal((await mail.thread(hedy, { ...read, knownVersions: original.versions })).messages[0].unread, false);
   assert.equal((await count("inbox"))?.unread, 2);
 
   // Labels: made once by name, renamed, put on several messages, found by.
@@ -301,7 +318,11 @@ test("folders and labels count their mail, labels are made, put on, taken off an
   await assert.rejects(mail.label(hedy, { mailbox: BOB, messages: [two.id] }), code("invalid_input"));
 
   // Archived, a message leaves the inbox and stays in All Mail with its label.
+  const before = await mail.search(hedy, { mailbox: BOB, knownVersions: [] });
   await mail.move(hedy, { mailbox: BOB, messages: [one.id], to: "archive" });
+  const after = await mail.search(hedy, { mailbox: BOB, knownVersions: before.versions });
+  assert.deepEqual(after.versions, before.versions?.slice(0, 2));
+  assert.deepEqual(after.messages, []);
   assert.deepEqual(
     (await inbox()).map((message) => message.subject),
     ["Three", "Two"],
