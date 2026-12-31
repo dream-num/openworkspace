@@ -144,6 +144,7 @@ import { DrivePdfPanel } from "./DrivePdfPanel";
 import type { SelectedPdf } from "./DrivePdfPanel";
 import { IllustrationDraft } from "./IllustrationDraft";
 import { ImageIsolate } from "./ImageIsolate";
+import { useInlineRequest } from "./inline-request";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
 import { NoticeCard } from "./NoticeCard";
 import { OutputFile } from "./OutputFile";
@@ -879,6 +880,7 @@ function TurnView({
   const t = useT();
   const { run } = turn;
   const [ask] = turn.asks;
+  const question = useInlineRequest(ask?.id);
   const input = ask?.input;
   const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
   const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
@@ -1328,7 +1330,7 @@ function TurnView({
             <summary>{t("copilot.source.details")}</summary>
             <code>{ask.capability}</code>
           </details>
-          <div className="cp-ask-actions">
+          <div ref={question} className="cp-ask-actions">
             <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>
               {t("copilot.ask.deny")}
             </Button>
