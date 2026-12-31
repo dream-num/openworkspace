@@ -71,12 +71,13 @@ fn open_where(
         preset: None,
         device: "Mac".into(),
     };
+    let opening = Opening::start(&services);
     let (store, mut home) = (store.clone(), None);
     let made = &mut home;
     let build = move |window: &mut Window, cx: &mut App| {
         ows_shell::keys(cx);
         crate::begin(cx);
-        let view = cx.new(|cx| Home::new(services, store, window, cx));
+        let view = cx.new(|cx| Home::new(services, store, opening, window, cx));
         *made = Some(view.clone());
         view
     };
@@ -455,7 +456,7 @@ fn it_comes_back() {
             ows_shell::init();
             ows_shell::keys(cx);
             crate::begin(cx);
-            cx.new(|cx| Front::new(services, store, Some(left), window, cx))
+            cx.new(|cx| Front::new(services, store, Some(left), None, window, cx))
         };
         let (build, system) = with_system(Allowed::Yes, build);
         let mut tour = Tour::open(name, look, language, (1180., 760.), build);

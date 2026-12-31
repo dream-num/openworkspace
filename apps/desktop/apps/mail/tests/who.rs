@@ -198,20 +198,23 @@ fn returning_to_a_folder_after_reopening_the_store() {
         return;
     };
     let door = before(&address, STRANGER);
+    door.answers(
+        &to("workspace.startpage.get"),
+        200,
+        json!({ "startPage": "mail", "personalChoice": "mail" }),
+    );
     let directory = tempfile::tempdir().unwrap();
     let search = to("mail.message.search");
     let open = || {
         let store = Store::open(directory.path()).unwrap();
-        let mut tour = tour_again(
+        tour_again(
             (door.address(), &cookie, store),
             "mail-restart",
             "clear:light",
             Language::English,
             (1360., 860.),
             vec![ows_mail::entry()],
-        );
-        tour.click("app mail");
-        tour
+        )
     };
     door.answers(
         &search,
@@ -226,15 +229,21 @@ fn returning_to_a_folder_after_reopening_the_store() {
         tour.wait("message Kept");
         assert_eq!(door.asked(&search)["knownVersions"], json!([]));
     }
-    door.answers(
+    let (pending, held) = std::sync::mpsc::channel();
+    door.answers_after(
         &search,
         200,
         json!({
             "mailbox": MINE, "total": 2, "position": 0, "versions": ["new", "held"],
             "messages": [mail("two", STRANGER, "Just arrived")],
         }),
+        Some(held),
     );
     let mut tour = open();
+    // The list is visible before any click and while the server still holds the delta.
+    assert!(tour.sees("message Kept"));
+    assert!(!tour.sees("message Just arrived"));
+    drop(pending);
     tour.wait("message Just arrived");
     assert_eq!(door.asked(&search)["knownVersions"], json!(["held"]));
     assert!(tour.sees("message Kept"));

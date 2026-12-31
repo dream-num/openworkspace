@@ -3,6 +3,7 @@
 
 use crate::known::{Mailbox, Thread};
 use crate::mailboxes::{can_read, waits};
+use gpui::AppContext;
 use ows_api::mail::{
     MessageSearch, MessageSearchInput, MessageSearchOutput, ThreadGet, ThreadGetInput,
 };
@@ -16,6 +17,40 @@ pub fn scope(mailbox: &Mailbox) -> Option<&str> {
     } else {
         None
     }
+}
+
+pub fn page_name(scope: &str, folder: &str, page: usize) -> String {
+    format!("{scope} {folder} {page}")
+}
+
+/// Restore only the selected personal mailbox. Merged and shared views need fresh access checks.
+pub fn inbox(api: &Api, store: &ows_client::Store) -> Option<ows_ui::offer::PreparedPage> {
+    let boxes = api.last::<ows_api::mail::MailboxList>("")?.mailboxes;
+    let last = store.choice::<String>(crate::LAST);
+    let address = crate::mailboxes::to_open(&boxes, "", last.as_deref())?;
+    let mailbox = boxes.iter().find(|one| one.address == address)?;
+    let key = page_name(scope(mailbox)?, "inbox", 0);
+    let page = api.last::<MessageSearch>(&key)?;
+    if page.mailbox != address || page.position != 0 || !keep_page(&page) {
+        return None;
+    }
+    Some(Box::new(move |window, cx| {
+        Box::new(cx.new(|cx| {
+            let mut mail = crate::Mail::new(window, cx);
+            mail.mailboxes = ows_ui::Loaded::Ready(boxes);
+            mail.pages = crate::pages::Pages::of([address.clone()]);
+            mail.mailbox = address;
+            mail.pages.take(0, 0, page);
+            if mail.accounts.is_some() {
+                mail.follow_mail(cx);
+                mail.refresh(cx);
+            } else {
+                // Reserve the first read until the live connection or its timeout starts it.
+                mail.pages.wanted(0..0);
+            }
+            mail
+        }))
+    }))
 }
 
 fn merge<T>(

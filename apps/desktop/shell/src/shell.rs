@@ -34,7 +34,7 @@ use ows_ui::{
     formats,
     frame::{inner, window_bar},
     look::over,
-    offer::{Offer, asking},
+    offer::{Offer, PreparedPage, asking, prepared},
     palette::PALETTES,
     parts::{
         Pressed, bar_button, bar_mark, card, column, count, heading, lifted, main_head, on_row,
@@ -88,6 +88,7 @@ pub struct Begin {
     models: Models,
     /// The app that the person, their groups or the organization chose to start on.
     start: Option<String>,
+    prepared: Option<PreparedPage>,
     /// How the organization looks, and what it says in its own words.
     brand: Option<serde_json::Value>,
     wording: Option<wording::Pack>,
@@ -184,6 +185,13 @@ impl Begin {
             Some(language) => tongue::read(api, store, language).ok().flatten(),
             None => None,
         };
+        let brand = kept("brand", &|| call(brand::READ)).ok();
+        let start = kept("startpage", &|| call("workspace.startpage.get"))
+            .ok()
+            .and_then(|answer| chosen_start(&answer));
+        let prepared = start
+            .as_deref()
+            .and_then(|app| prepared(app, api, store, &me));
         let may_be_given = !me.administers() && role != Some("guest") && !lost.get();
         Ok(Self {
             delegated: may_be_given && is_delegated(api),
@@ -203,10 +211,9 @@ impl Begin {
                     .enabled_suites
                     .is_some_and(|on| on.iter().any(|suite| suite == LEARNS)),
             },
-            brand: kept("brand", &|| call(brand::READ)).ok(),
-            start: kept("startpage", &|| call("workspace.startpage.get"))
-                .ok()
-                .and_then(|answer| chosen_start(&answer)),
+            brand,
+            start,
+            prepared,
         })
     }
 
@@ -317,6 +324,7 @@ pub struct Shell {
     at: At,
     /// The address each app was last opened with.
     places: HashMap<usize, Route>,
+    prepared: Option<(usize, PreparedPage)>,
     /// Where the person was, and where in that they are.
     trail: Vec<(At, Option<Route>)>,
     step: usize,
@@ -498,6 +506,7 @@ impl Shell {
             pressed: None,
             at: At::All,
             places: HashMap::new(),
+            prepared: None,
             trail: vec![],
             step: 0,
             telling,
@@ -525,6 +534,7 @@ impl Shell {
         let offered = |entry: &Entry| begin.offers.get(entry.id).is_some_and(|offer| offer.first);
         let chosen = |entry: &Entry| begin.start.as_deref() == Some(entry.id);
         let first = this.entries.iter().position(chosen);
+        this.prepared = first.zip(begin.prepared);
         let first = first.or_else(|| this.entries.iter().position(offered));
         match first.or_else(|| this.entries.iter().position(|entry| entry.pinned)) {
             Some(first) => this.open(At::App(first), None, window, cx),
@@ -683,7 +693,12 @@ impl Shell {
     ) -> &dyn Opened {
         let page = self.entries[entry].page;
         let new = !self.pages.contains_key(&entry);
-        let page = self.pages.entry(entry).or_insert_with(|| page(window, cx));
+        let page = self.pages.entry(entry).or_insert_with(|| {
+            match self.prepared.take_if(|(at, _)| *at == entry) {
+                Some((_, make)) => make(window, cx),
+                None => page(window, cx),
+            }
+        });
         if new {
             let app = self.entries[entry].id;
             self.counts.update(cx, |counts, _| counts.is_open(app));

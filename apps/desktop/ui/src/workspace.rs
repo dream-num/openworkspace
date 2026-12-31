@@ -402,7 +402,7 @@ impl Workspace {
     }
 }
 
-fn account(api: &Api, me: &Me) -> String {
+pub(crate) fn account(api: &Api, me: &Me) -> String {
     let organization = me.workspace.as_ref().map_or("", |here| &here.id);
     format!("{} {} {organization}", api.address(), me.user.id)
 }

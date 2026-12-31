@@ -444,6 +444,27 @@ fn a_keychain_that_asks_is_named_and_can_be_left(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_late_startup_answer_cannot_replace_a_cancelled_connection(cx: &mut TestAppContext) {
+    let (address, _asked) = workspace(vec![]);
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    let turn = view.update(cx, |view, cx| {
+        view.resuming = true;
+        let turn = view.restoring(true, cx);
+        view.quiet = false;
+        view.keychain_asks(cx);
+        turn
+    });
+    cx.run_until_parked();
+    click(cx, "cancel");
+    let connection = Connected::anonymous(address.clone());
+    view.update(cx, |view, cx| {
+        assert!(!view.restored(turn, address, Some(&connection), cx));
+        assert!(view.connected_to().is_none());
+    });
+}
+
+#[gpui::test]
 fn an_address_that_is_known_is_shown_and_only_pressed(cx: &mut TestAppContext) {
     let (address, asked) = workspace(vec![answer("200 OK", "", INFO)]);
     let mut given = services(Arc::default(), Store::in_memory(), Language::Chinese);

@@ -211,6 +211,25 @@ fn main() {
     application.run(move |cx: &mut App| {
         // Kept here, so that the channel stays open while the client runs.
         let _links = &links;
+        // A computer whose disk takes nothing still runs the client: it only forgets.
+        let store = Store::open(&folder).unwrap_or_else(|_| Store::in_memory());
+        let language = start.language;
+        let language = language.unwrap_or_else(|| first_run::language(&store));
+        let services = Services {
+            client: Client::default(),
+            vault: Arc::new(Keychain),
+            store: store.clone(),
+            language,
+            preset: ows_computer::preset::address(),
+            device: device(),
+        };
+        texts();
+        ows_shell::init();
+        let opening = if ended.is_none() {
+            home::Opening::start(&services)
+        } else {
+            None
+        };
         gpui_component::init(cx);
         ows_ui::written::begin(cx);
         #[cfg(windows)]
@@ -223,8 +242,6 @@ fn main() {
         cx.set_app_identity(ID, NAME);
         // After the components, which would hear the clicks on the system's notifications otherwise.
         ows_shell::announce::begin(ID, NAME, cx);
-        texts();
-        ows_shell::init();
         ows_ui::voice::use_sound(ows_sound::devices(), cx);
         ows_ui::voice::summon::use_keys(ows_sound::keys(), cx);
         ows_ui::capture::use_capture(ows_capture::devices(), cx);
@@ -238,14 +255,10 @@ fn main() {
         if let Some(memory) = ows_computer::memory() {
             ows_ui::apart::has_memory(memory);
         }
-        // A computer whose disk takes nothing still runs the client: it only forgets.
-        let store = Store::open(&folder).unwrap_or_else(|_| Store::in_memory());
         match start.look {
             Some(look) => look.apply(cx),
             None => Appearance::kept(&store).apply(cx),
         }
-        let language = start.language;
-        let language = language.unwrap_or_else(|| first_run::language(&store));
         ows_ui::begin_in(language, cx);
         let title = language.text("window.title");
         cx.on_action(|_: &Quit, cx| quit(cx));
@@ -278,14 +291,6 @@ fn main() {
         };
         let quits = folder.clone();
         let (once, look, background) = (start.once, start.look, start.background);
-        let services = Services {
-            client: Client::default(),
-            vault: Arc::new(Keychain),
-            store: store.clone(),
-            language,
-            preset: ows_computer::preset::address(),
-            device: device(),
-        };
         let opened = cx.open_window(options, move |window, cx| {
             window.set_window_title(&title);
             let kept = store.clone();
@@ -300,7 +305,7 @@ fn main() {
                 ows_web::may_close(window, cx, |window, _| window.remove_window())
             });
             let places = store.clone();
-            let home = cx.new(|cx| Front::new(services, store, ended, window, cx));
+            let home = cx.new(|cx| Front::new(services, store, ended, opening, window, cx));
             if is_whole {
                 place::fills(window, cx);
             }
