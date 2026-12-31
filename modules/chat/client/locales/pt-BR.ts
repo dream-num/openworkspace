@@ -54,7 +54,8 @@ export default {
   "chat.admin.tabs.styleHelp": "Escolha a aparência das mensagens e se cada pessoa pode escolher a sua.",
   "chat.admin.tabs.spaces": "Conversas",
   "chat.admin.tabs.spacesHelp":
-    "Abra uma conversa para carregar os membros e gerenciar funções. O conteúdo das mensagens continua privado.",
+    "Expanda uma conversa em grupo ou um espaço para gerenciar os membros. As mensagens diretas e o conteúdo das mensagens não aparecem aqui.",
+  "chat.admin.search": "Pesquisar por nome ou ID",
   "chat.admin.tabs.connections": "Conexões externas",
   "chat.admin.tabs.connectionsHelp":
     "Conecte plataformas de chat e controle quais conversas podem encaminhar mensagens para elas.",
@@ -290,11 +291,9 @@ export default {
     "{name} ({email}) ainda não faz parte deste espaço de trabalho. Convide essa pessoa como visitante antes de iniciar um chat.",
   "chat.adminActivity": "Última atividade",
   "chat.adminBackup": "Último backup",
-  "chat.adminConversations": "Conversas",
+  "chat.adminConversations": "Conversas em grupo e espaços",
   "chat.adminCounts":
     "{conversations, plural, one {# conversa} other {# conversas}}, {messages, plural, one {# mensagem} other {# mensagens}}",
-  "chat.adminDirect": "Mensagem direta",
-  "chat.adminSelf": "Conversa consigo mesmo",
   "chat.adminGroup": "Conversa em grupo",
   "chat.adminHolds": "Conteúdo armazenado",
   "chat.adminKind": "Tipo",
@@ -303,7 +302,7 @@ export default {
   "chat.adminMembers": "Membros",
   "chat.adminName": "Nome",
   "chat.adminNoBackup": "Ainda sem registro",
-  "chat.adminNone": "Ainda não há conversas",
+  "chat.adminNone": "Ainda não há conversas em grupo nem espaços",
   "chat.adminNotAnswering": "Sem resposta",
   "chat.adminNotConfigured": "Não configurado",
   "chat.adminRunning": "Em execução",

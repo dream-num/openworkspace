@@ -16,7 +16,6 @@ import {
   visit,
   workIn,
 } from "../support/accounts";
-import { loadAdminConversation } from "../support/admin";
 import { expectContrast, expectReadableHover } from "../support/contrast";
 import { clearAttention, offerCapabilities, openProduct } from "../support/workspace";
 
@@ -2971,8 +2970,10 @@ test("CAT-42: Admin shows the message server and the conversations with their me
   await hedy.getByRole("tab", { name: "Chat service" }).click();
   await expect(hedy.getByText("Running")).toBeVisible();
   await hedy.getByRole("tab", { name: "Conversations" }).click();
-  const row = hedy.getByRole("table", { name: "Conversations" }).getByRole("row", { name: new RegExp(room.name) });
-  await loadAdminConversation(hedy, row);
+  await hedy.getByRole("searchbox", { name: "Search by name or ID" }).fill(room.name);
+  const row = hedy
+    .getByRole("table", { name: "Group conversations and spaces" })
+    .getByRole("row", { name: new RegExp(room.name) });
   await expect(row).toBeVisible();
   await row.getByText("View members").click();
   await expect(row).toContainText("Grace Hopper");
