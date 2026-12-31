@@ -9,13 +9,13 @@ use crate::{
     text::{LIMIT, Mark, named_links, units},
 };
 use gpui::{
-    AnyElement, App, Bounds, ClipboardItem, ClipboardString, ContentMask, Context, HighlightStyle,
-    IntoElement, ParentElement, Pixels, Styled, Window, div, fill, point, px, size,
+    AnyElement, App, Bounds, ClipboardEntry, ClipboardItem, ClipboardString, ContentMask, Context,
+    HighlightStyle, IntoElement, ParentElement, Pixels, Styled, Window, div, fill, point, px, size,
 };
 use gpui_component::input::{
     InlineToken, InlineTokenContext, InputContent, TextDecoration, TextareaState,
 };
-use ows_ui::{Paints, Sides};
+use ows_ui::{Paints, Sides, Words, parts::toast};
 use std::{
     ops::Range,
     time::{Duration, Instant},
@@ -35,6 +35,19 @@ struct Step {
     chosen: Range<usize>,
 }
 
+/// Keep the alternatives for just the last paste. Changing the clipboard must not change them.
+pub(super) struct Paste {
+    pub plain: Option<String>,
+    pub picture: Option<ClipboardItem>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum PasteAs {
+    Original,
+    Plain,
+    Picture,
+}
+
 #[derive(Default)]
 pub struct Pen {
     looks: Looks,
@@ -47,6 +60,7 @@ pub struct Pen {
     next: Option<Look>,
     past: Vec<Step>,
     future: Vec<Step>,
+    pub(super) paste: Option<Paste>,
     /// Whether letters were added or taken away last, and when.
     typed: Option<(bool, Instant)>,
 }
@@ -180,7 +194,7 @@ impl Composer {
             // What is written in the place of what was taken away looks the same.
             self.pen.next = Some(before);
         }
-        let (looks, chosen, sent) = looks.settled(&chosen);
+        let (looks, chosen, sent) = looks.typed(chosen);
         self.present(looks, sent, chosen, window, cx);
     }
 
@@ -241,6 +255,7 @@ impl Composer {
             // It takes none while a word is put together. That comes here again.
             field.set_tokens(content, cx).ok();
         });
+        self.pen.paste = None;
         self.pen.looks = looks;
         self.pen.source = sent.text;
         self.pen.picks = sent.picks;
@@ -279,22 +294,26 @@ impl Composer {
         window: &mut Window,
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut Looks, Range<usize>) -> (Range<usize>, Option<Look>),
-    ) {
+    ) -> bool {
         self.settle(window, cx);
         let mut looks = self.pen.looks.clone();
         let (chosen, next) = change(&mut looks, self.pen.chosen.clone());
         let (looks, chosen, sent) = looks.settled(&chosen);
         // A look takes room as well. One that has none left is not given.
         let long = units(&sent.text);
-        if long <= LIMIT || long <= units(&self.pen.source) {
+        let accepted = long <= LIMIT || long <= units(&self.pen.source);
+        if accepted {
             self.remember();
             self.pen.future.clear();
             self.pen.typed = None;
             self.pen.next = next;
             self.present(looks, sent, chosen, window, cx);
+        } else {
+            toast(cx.text("chat.tooLong"), window, cx);
         }
         self.field.update(cx, |field, cx| field.focus(window, cx));
         self.changed(window, cx);
+        accepted
     }
 
     /// Takes the last step back, or does it again.
@@ -322,10 +341,11 @@ impl Composer {
     pub fn mark(&mut self, mark: Mark, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
         if !self.pen.chosen.is_empty() {
-            return self.change(window, cx, |looks, chosen| {
+            self.change(window, cx, |looks, chosen| {
                 looks.turn(&chosen, mark);
                 (chosen, None)
             });
+            return;
         }
         let look = self.look();
         if !look.block {
@@ -405,28 +425,120 @@ impl Composer {
         }
         true
     }
-    /// Puts words in that were copied: with their looks where they are from a message, else as they are.
-    pub fn paste_words(
+    /// Insert one edit. In code the original plain text wins, including any Markdown signs.
+    pub(super) fn paste_words(
         &mut self,
-        words: &ClipboardString,
+        item: ClipboardItem,
+        plain_only: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let copied = words.metadata.as_deref();
-        let copied = copied.and_then(|words| words.strip_prefix(COPIED));
-        let plain = words.text.replace("\r\n", "\n").replace('\r', "\n");
-        self.change(window, cx, |looks, chosen| {
-            let look = looks.look_at(&chosen);
-            let part = match copied {
-                // In code everything is code.
-                _ if look.is_code() => Looks::of(&plain, look),
-                Some(source) => Looks::read(source, &[]),
-                None => Looks::of(&plain, Look::default()),
-            };
+        self.settle(window, cx);
+        self.moved(cx);
+        self.pen.paste = None;
+        let words = item.entries.iter().find_map(|entry| match entry {
+            ClipboardEntry::String(words) if !words.text.is_empty() => Some(words),
+            _ => None,
+        });
+        let look = self.look();
+        let plain = words
+            .map_or("", |words| &words.text)
+            .replace("\r\n", "\n")
+            .replace('\r', "\n");
+        let formatted = !plain_only && !look.is_code() && self.room.kind() != "ephemeral";
+        let copied = words
+            .and_then(|words| words.metadata.as_deref())
+            .and_then(|words| words.strip_prefix(COPIED))
+            .filter(|source| formatted && units(source) <= LIMIT);
+        let rich = if let Some(source) = copied {
+            Some(Looks::read(source, &[]))
+        } else if formatted {
+            super::HtmlClipboard::read(cx).and_then(|html| Looks::html(&html, &plain))
+        } else {
+            None
+        };
+        let part = if let Some(rich) = rich {
+            rich
+        } else if plain.is_empty() {
+            if !plain_only {
+                self.attach_pictures(&ows_ui::picture::pasted(&item), window, cx);
+            }
+            return;
+        } else if units(&plain) > LIMIT {
+            toast(cx.text("chat.tooLong"), window, cx);
+            return;
+        } else if look.is_code() {
+            Looks::of(&plain, look)
+        } else if formatted {
+            Looks::markdown(&plain)
+        } else {
+            Looks::of(&plain, Look::default())
+        };
+        let inserted = self.change(window, cx, |looks, chosen| {
             let end = chosen.start + part.text.len();
             looks.put(chosen, &part);
             (end..end, None)
         });
+        if !inserted || !formatted {
+            return;
+        }
+        let plain = if plain.is_empty() {
+            part.text.clone()
+        } else {
+            plain
+        };
+        let plain = (units(&plain) <= LIMIT && part.sent().text != plain).then_some(plain);
+        // Office often supplies a bitmap of the same selection. Only encode and upload it on request.
+        let picture = !self.is_editing()
+            && self.room.allows("shareFiles")
+            && item
+                .entries
+                .iter()
+                .any(|entry| matches!(entry, ClipboardEntry::Image(_)));
+        if plain.is_some() || picture {
+            self.pen.paste = Some(Paste {
+                plain,
+                picture: picture.then_some(item),
+            });
+        }
+    }
+
+    /// Reapply the chosen flavor to the original selection, keeping a single undo step.
+    pub(super) fn paste_as(&mut self, mode: PasteAs, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        let Some(paste) = self.pen.paste.take() else {
+            return;
+        };
+        match mode {
+            PasteAs::Original => {}
+            PasteAs::Plain => {
+                let (Some(plain), Some(before)) = (paste.plain, self.pen.past.last()) else {
+                    return;
+                };
+                let mut looks = before.looks.clone();
+                let end = before.chosen.start + plain.len();
+                looks.replace(before.chosen.clone(), &plain, Look::default());
+                let (looks, chosen, sent) = looks.settled(&(end..end));
+                if units(&sent.text) > LIMIT {
+                    toast(cx.text("chat.tooLong"), window, cx);
+                } else {
+                    self.present(looks, sent, chosen, window, cx);
+                }
+            }
+            PasteAs::Picture => {
+                let Some(item) = paste.picture else { return };
+                let count = self.files.len();
+                self.attach_pictures(&ows_ui::picture::pasted(&item), window, cx);
+                if self.files.len() > count
+                    && let Some(before) = self.pen.past.pop()
+                {
+                    let sent = before.looks.sent();
+                    self.present(before.looks, sent, before.chosen, window, cx);
+                }
+            }
+        }
+        self.field.update(cx, |field, cx| field.focus(window, cx));
+        self.changed(window, cx);
     }
 
     /// The grounds of code, drawn behind the field: it draws none itself where a piece of the text is drawn as one.
