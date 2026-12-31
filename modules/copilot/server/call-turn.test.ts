@@ -40,6 +40,19 @@ describe("call turn-taking rules", () => {
     assert.equal(requestPauseMs("What time?", 3600, undefined, limits), 700);
   });
 
+  it("waits for a spoken correction on retry but releases the finished question immediately", () => {
+    const limits = { pauseMs: 700, bargeInMs: 200 };
+    const earlier = "1小时有多少分钟？不对。";
+    const corrected = earlier + "我问的是2分钟有多少秒。";
+    const end = 3000;
+    const final = end + 1566;
+    assert.ok(end + requestPauseMs(earlier, end - 2119, end, limits) > final);
+    assert.ok(end + requestPauseMs(corrected, final, end, limits) <= final);
+    assert.equal(requestPauseMs(earlier, end - 100, end, limits), 700);
+    assert.equal(requestPauseMs(undefined, end - 2119, end, limits), 700);
+    assert.equal(requestPauseMs(earlier, end - 2119, end, { ...limits, pauseMs: 900 }), 900);
+  });
+
   it("keeps host actions and incomplete calculations on the ordinary path", () => {
     for (const question of [
       "20 人中 5 人请假，出勤率是多少？",

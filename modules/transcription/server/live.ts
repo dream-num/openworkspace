@@ -86,6 +86,8 @@ interface Utterance {
   /** The PCM of an utterance streamed. */
   stream?: ReturnType<typeof pieces>;
   reading?: Promise<void>;
+  /** Earlier finals from this microphone still waiting for delivery. */
+  delivery?: Promise<void>;
   /** What was streamed so far, and whether anything final was made of it. */
   heard?: Uint8Array[];
   told?: boolean;
@@ -152,10 +154,15 @@ export function liveRecognition(
         hints = names.slice(0, VOICE_LIMITS.hints);
       };
       await learnNames();
-      const pending = new Set<Promise<void>>();
-      const show = async (caption: Caption, track: string, pcm?: Uint8Array, lease?: AbortSignal) => {
+      const finishing = new Map<string, Promise<void>>();
+      const publish = async (caption: Caption, track: string, pcm?: Uint8Array, lease?: AbortSignal) => {
+        if (signal.aborted) return;
         try {
-          await session.caption(caption, pcm, { questions: !!questions, interpret: !!interpret, lease });
+          await session.caption(caption, lease?.aborted ? undefined : pcm, {
+            questions: !!questions,
+            interpret: !!interpret,
+            lease,
+          });
         } catch (error) {
           log(error, "Showing a caption failed");
           return;
@@ -180,6 +187,16 @@ export function liveRecognition(
           .append(workspace, source, segment)
           .catch((error) => log(error, "Keeping a live transcript passage failed"));
       };
+
+      function show(caption: Caption, utterance: Utterance, pcm?: Uint8Array, lease?: AbortSignal) {
+        const { track } = utterance;
+        const deliver = () => publish(caption, track, pcm, lease);
+        if (!caption.final || !utterance.delivery) return deliver();
+        // A retry can finish after the next clause. Order finals without holding a
+        // model slot while we wait, and keep partial captions live.
+        utterance.delivery = utterance.delivery.then(deliver);
+        return undefined;
+      }
 
       /** Recognizes an utterance sent whole, once its voice ended: one final caption. */
       async function whole(utterance: Utterance) {
@@ -220,7 +237,7 @@ export function liveRecognition(
               endAt: now(),
               ...(language ? { language } : {}),
             },
-            utterance.track,
+            utterance,
             utterance.lease && !utterance.lease.aborted ? pcm : undefined,
             utterance.lease,
           );
@@ -241,7 +258,7 @@ export function liveRecognition(
           // segment before attaching audio. Otherwise publish ordinary text captions throughout.
           if (final) {
             utterance.told = true;
-            await show(final, utterance.track);
+            await show(final, utterance);
             final = undefined;
             utterance.pcm = undefined;
           }
@@ -261,7 +278,7 @@ export function liveRecognition(
               utterance.pcm = undefined;
               utterance.told = true;
             }
-            await show(caption, utterance.track);
+            await show(caption, utterance);
           }
         }
         await stream.done;
@@ -270,7 +287,7 @@ export function liveRecognition(
           utterance.told = true;
           await show(
             final,
-            utterance.track,
+            utterance,
             utterance.pcm && !utterance.lease?.aborted ? Buffer.concat(utterance.pcm) : undefined,
             utterance.lease,
           );
@@ -281,6 +298,7 @@ export function liveRecognition(
           id: randomUUID(),
           participant: heard.participant,
           track: heard.track,
+          delivery: finishing.get(heard.track),
           startAt: now(),
           packets: [],
         };
@@ -340,8 +358,11 @@ export function liveRecognition(
           : whole(utterance).catch((error) => {
               if (!signal.aborted) log(error, "Recognizing an utterance failed");
             });
-        pending.add(work);
-        void work.finally(() => pending.delete(work));
+        const finished = work.then(() => utterance.delivery);
+        finishing.set(track, finished);
+        void finished.finally(() => {
+          if (finishing.get(track) === finished) finishing.delete(track);
+        });
       }
 
       for await (const heard of session.heard()) {
@@ -361,7 +382,7 @@ export function liveRecognition(
         }
       }
       for (const track of Array.from(speaking.keys())) end(track);
-      await Promise.all(pending);
+      await Promise.all(finishing.values());
     },
   };
 }

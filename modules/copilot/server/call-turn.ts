@@ -50,8 +50,9 @@ export function requestPauseMs(
 ): number {
   if (request === undefined || endedAt === undefined || pauseMs !== CALL_AGENT_DEFAULTS.turnPauseMs) return pauseMs;
   if (receivedAt < endedAt) {
-    // Hearing continued after the name. Allow the recognizer its final and one retry before greeting.
-    if (!request && endedAt - receivedAt >= bargeInMs) return 2 * CALL_AGENT_BOUNDS.captionFinalMs;
+    // Speech continued after the name or an earlier clause. A correction can still
+    // be in recognition. Its final replaces this wait immediately, even on retry.
+    if (endedAt - receivedAt >= bargeInMs) return 2 * CALL_AGENT_BOUNDS.captionFinalMs;
     return pauseMs;
   }
   return !request || completeQuestion(request) ? Math.min(pauseMs, bargeInMs) : pauseMs;
