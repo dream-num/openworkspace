@@ -1196,7 +1196,7 @@ export function createCalls(options: CallsOptions): Calls {
   }
 
   /** One attempt: waits for the connection's queue to give it a slot, then calls. */
-  async function attempt(call: Call, candidate: Candidate, index: number): Promise<Attempted> {
+  async function attempt(call: Call, candidate: Candidate, index: number, last = true): Promise<Attempted> {
     const { connection, model } = candidate;
     const started = now();
     // Admission happens before queueing or reserving spend. Check each permitted fallback independently.
@@ -1220,9 +1220,15 @@ export function createCalls(options: CallsOptions): Calls {
         };
       }
     }
-    const budget = waitMs[call.priority];
     const quota = await quotas(connection, model.model);
     let until = Math.max((await repository.resting(model)) ?? 0, quota.until);
+    // Share one deadline across quota admission and queueing. A final
+    // generator may wait for a long inference ahead of it, without
+    // extending an explicit limit, a cooldown or the path to a fallback.
+    const budget =
+      last && call.generate && call.priority === "interactive" && !options.waitMs && !until
+        ? Math.max(waitMs.interactive, Math.min(connection.limits.timeoutMs, 120_000))
+        : waitMs[call.priority];
     async function submit(): Promise<Attempted> {
       const permit = await quota.acquire(call.priority, started + budget, call.signal, tokens);
       if ("refused" in permit) {
@@ -1505,7 +1511,7 @@ export function createCalls(options: CallsOptions): Calls {
       const index = position;
       // A model that asked to be left alone for less than the use waits is asked again once it may be; twice at most.
       for (let waited = 0; ; waited += 1) {
-        const outcome = await attempt(current, candidate, index);
+        const outcome = await attempt(current, candidate, index, position === list.length - 1);
         if (outcome.ok) {
           const { result } = outcome;
           // Part M.7 / L.3: When a specialist call returns structured confidence below `minConfidence` and a fallback
