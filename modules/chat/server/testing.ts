@@ -769,6 +769,11 @@ export function chatRepositoryContract(name: string, make: () => ChatRepository 
     assert.deepEqual(await page("%"), ["s1"]);
     assert.deepEqual(await page("_1"), ["group_1"]);
     assert.deepEqual(await page("预算"), ["s3"]);
+    await store.putConversation(conversation("s4", { name: "Équipe БЮДЖЕТ" }));
+    await store.putConversation(conversation("s5", { name: "Équipe Support" }));
+    assert.deepEqual(await page("équipe"), ["s4", "s5"]);
+    assert.deepEqual(await page("ÉQUIPE", "s4"), ["s5"]);
+    assert.deepEqual(await page("бюджет"), ["s4"]);
     assert.deepEqual(await store.adminConversations("default", { conversation: "b", limit: 1 }), []);
   });
 

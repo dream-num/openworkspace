@@ -3070,14 +3070,40 @@ export const chatStatements: ChatStatements = {
       where.push("id = ?");
       params.push(conversation);
     }
-    if (after) {
-      where.push("id > ?");
-      params.push(after);
-    }
-    if (query) {
-      const pattern = likePattern(query);
-      where.push("(lower(name) LIKE lower(?) ESCAPE '\\' OR lower(id) LIKE lower(?) ESCAPE '\\')");
-      params.push(pattern, pattern);
+    // SQLite lower() folds only ASCII. For other cased scripts, match bounded batches
+    // of room names and IDs like the in-memory store, then fetch only the matching rooms.
+    if (query && Array.from(query).some((c) => c.charCodeAt(0) > 127 && c.toUpperCase() !== c.toLowerCase())) {
+      const term = query.toLowerCase();
+      const ids: string[] = [];
+      const batchSize = 200;
+      let cursor = after ?? "";
+      while (ids.length < limit) {
+        const batch = yield q(
+          `SELECT id, name FROM chat_conversations WHERE ${where.join(" AND ")} AND id > ? ORDER BY id LIMIT ?`,
+          ...params,
+          cursor,
+          batchSize,
+        );
+        for (const row of batch) {
+          cursor = String(row.id);
+          if (String(row.name).toLowerCase().includes(term) || cursor.toLowerCase().includes(term)) ids.push(cursor);
+          if (ids.length === limit) break;
+        }
+        if (batch.length < batchSize) break;
+      }
+      if (!ids.length) return [];
+      where.push(`id IN (${list(ids)})`);
+      params.push(...ids);
+    } else {
+      if (after) {
+        where.push("id > ?");
+        params.push(after);
+      }
+      if (query) {
+        const pattern = likePattern(query);
+        where.push("(lower(name) LIKE lower(?) ESCAPE '\\' OR lower(id) LIKE lower(?) ESCAPE '\\')");
+        params.push(pattern, pattern);
+      }
     }
     return (yield q(
       `SELECT * FROM chat_conversations WHERE ${where.join(" AND ")} ORDER BY id LIMIT ?`,
