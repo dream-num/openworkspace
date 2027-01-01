@@ -4,6 +4,8 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Service availability (EXT-11)
 
+Project identity readers release their live subscription and cached permissions when Projects becomes unavailable. They read again when it returns. Only the current request can publish a result, including after a rapid off/on change in the same workspace.
+
 The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint and each connection prompt a session read. An unanswered check gets one retry after one second. A reset waits for a confirmed session in the same workspace before refreshing readers. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.
 
 An app can claim a nested path with `routeAliases`. Matching a complete path segment checks the owning service for availability. The host presents the page while available. Otherwise the owner can present it directly, including Tasks under Calendar and the assistant conversation under Chat. The page receives the original route including any query and keeps its state when switching views of the same component under that path.
