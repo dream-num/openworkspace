@@ -1,3 +1,4 @@
+import { PEOPLE_ADD_SERVERS } from "@open-workspace/automation-contracts/connectors";
 import type { AdminPage } from "@open-workspace/client-core/admin";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
@@ -32,7 +33,9 @@ export const flowsPages: AdminPage[] = [
     id: "automation.connectors",
     section: "connections",
     topic: 1,
-    aliases: "外部服务和智能体 MCP 服务连接 外部智能体 external agents",
+    aliases:
+      "外部服务和智能体 接入外部 MCP 服务器 添加连接器 MCP 服务连接 外部智能体 external agents MCP server connector",
+    managedSettings: [PEOPLE_ADD_SERVERS],
     name: "Outside services and agents",
     messages: "flows",
     order: 20,

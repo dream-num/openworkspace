@@ -37,6 +37,24 @@ test("Admin keeps precise tab destinations within the conversation budget withou
   assert.equal(page.keys.length, 600);
 });
 
+test("Admin preserves an explicitly managed setting before the generic module form fills the directory", () => {
+  const form = {
+    href: "#/admin/automation",
+    path: ["应用", "流程设置"],
+    modules: ["automation"],
+    keys: Array.from({ length: 676 }, (_, index) => "automation.setting" + index),
+  };
+  const connectors = {
+    href: "#/admin/p/automation.connectors",
+    path: ["连接与集成", "MCP 服务与外部智能体"],
+    aliases: "接入外部 MCP 服务器",
+    keys: ["automation.peopleAddServers"],
+  };
+  const compact = directoryForSecretary([form, connectors])!;
+  assert.deepEqual(compact[1].keys, connectors.keys);
+  assert.equal(compact[0].keys, undefined);
+});
+
 test("Admin keeps a small directory intact and declines an oversized menu even after dropping optional links", () => {
   const rows = [{ path: ["应用", "通知"], href: "#/admin/p/notifications.settings" }];
   assert.equal(directoryForSecretary(rows), rows);

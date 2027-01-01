@@ -12,9 +12,13 @@ const encoder = new TextEncoder();
 const size = (value: unknown) => encoder.encode(JSON.stringify(value)).length;
 const budget = CONTEXT_MAX_BYTES / 2;
 
+const isTab = (row: Destination) => row.href.split("/").length > 4;
+
 function priority(row: Destination) {
-  if (row.href.split("/").length <= 4) return 0;
-  return row.aliases ? 2 : 1;
+  // A page that manages a setting from another module or section is as
+  // important as a tab. Without its mapping, the generic module form wins.
+  if (row.aliases) return isTab(row) ? 3 : 2;
+  return isTab(row) ? 1 : 0;
 }
 
 export function directoryForSecretary(rows: Destination[]) {
@@ -25,7 +29,7 @@ export function directoryForSecretary(rows: Destination[]) {
   let compact: Destination[] = rows.map(({ path, href, modules, aliases }) => ({ path, href, modules, aliases }));
   let remaining = budget - size(compact);
   if (remaining < 0) {
-    compact = compact.filter((row) => row.aliases || row.modules || priority(row) === 0);
+    compact = compact.filter((row) => row.aliases || row.modules || !isTab(row));
     remaining = budget - size(compact);
     if (remaining < 0) return undefined;
   }
