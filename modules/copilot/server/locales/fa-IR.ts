@@ -406,6 +406,16 @@ export default {
   "copilot.device.refused.administrator": "فقط مدیران می‌توانند ببینند کدام نسخه‌ها استفاده می‌شوند.",
   "copilot.device.refused.task": "این کار دیگر نگهداری نمی‌شود.",
   "copilot.device.offline": "{device} آفلاین است. Open Workspace را در آن رایانه باز کنید و دوباره امتحان کنید.",
+  "copilot.review.capacity":
+    "برای {amount} با حداکثر {limit} در هر گروه و {reserve} گروه ذخیره، حداقل {minimum} گروه لازم است. دوباره محاسبه کنم؟",
+  "copilot.review.equation": "محاسبه درست نیست. {left} {op} {right} = {value}. دوباره محاسبه کنم؟",
+  "copilot.review.recalculate": "محاسبه دوباره و اصلاح پاسخ",
+  "copilot.review.showInputs": "ابتدا اعداد و منابع را نشان بده",
+  "copilot.review.file":
+    "بررسی یکی از فایل‌های نام‌برده ممکن نبود. می‌توانید نسخه‌ای خوانا به اشتراک بگذارید یا راه ادامه را بگویید؟",
+  "copilot.review.missing": "چطور ادامه دهم؟ می‌توانید جزئیات را اینجا اضافه کنید.",
+  "copilot.review.readAgain": "منابع مشترک را دوباره بخوان",
+  "copilot.review.partial": "فقط از اطلاعات تأییدشده استفاده کن و کمبودها را مشخص کن",
   "copilot.device.failed": "{name} در {device} نتوانست کار را تمام کند.",
   "copilot.device.removed": "{name} در {device} دیگر متصل نیست.",
   "copilot.device.lost": "دسترسی به {device} قطع شد، پس {name} متوقف شد.",

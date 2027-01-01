@@ -60,7 +60,11 @@ import { DIRECTORY } from "@open-workspace/server-core/directory";
 import { DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { IDENTITY } from "@open-workspace/server-core/identity";
-import { AUDIENCE_ANSWERS, BITEMPORAL_KNOWLEDGE_PORT } from "@open-workspace/server-core/knowledge";
+import {
+  AUDIENCE_ANSWERS,
+  BITEMPORAL_KNOWLEDGE_PORT,
+  OFFICE_UPLOAD_PASSAGES,
+} from "@open-workspace/server-core/knowledge";
 import { LEARNING_CAPTURE, LEARNING_GOVERNANCE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
@@ -354,6 +358,7 @@ export const copilot: ServerModule = {
       REQUESTS,
       SETUP,
       AUDIENCES,
+      OFFICE_UPLOAD_PASSAGES,
       { ...AUDIENCE_ANSWERS, lookup: "on-use" },
       PROGRAM_CONVERSATION,
       MEETING_SERIES_MEMORY_POLICY,
@@ -1072,6 +1077,7 @@ export const copilot: ServerModule = {
     // The agent programs people connect on their own computers (decision 0152): a turn that one answers is a run here.
     const devices = createDevices({
       repository,
+      documents: services.find(DOCUMENTS),
       configuration,
       registry,
       memberships,
@@ -1132,6 +1138,7 @@ export const copilot: ServerModule = {
       audienceAnswers: () => services.find(AUDIENCE_ANSWERS),
       documents: services.find(DOCUMENTS),
       blobs: storage?.area("blobs"),
+      officeUploads: () => services.find(OFFICE_UPLOAD_PASSAGES),
       supportsImages: (context) =>
         models.supports ? models.supports(CHAT_USE, "images-in", context) : Promise.resolve(false),
       fileLabels,
@@ -1200,6 +1207,7 @@ export const copilot: ServerModule = {
       registry,
       documents: services.find(DOCUMENTS),
       blobs: storage?.area("blobs"),
+      officeUploads: () => services.find(OFFICE_UPLOAD_PASSAGES),
       localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
     });
     services.provide(ASSISTANT_TURNS, turns);

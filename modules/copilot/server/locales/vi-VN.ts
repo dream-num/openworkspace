@@ -407,6 +407,16 @@ export default {
   "copilot.device.refused.administrator": "Chỉ quản trị viên mới xem được phiên bản nào đang được dùng.",
   "copilot.device.refused.task": "Công việc này không còn được lưu giữ.",
   "copilot.device.offline": "{device} đang ngoại tuyến. Hãy mở Open Workspace trên máy tính đó rồi thử lại.",
+  "copilot.review.capacity":
+    "Với tổng số {amount}, mỗi nhóm tối đa {limit} và {reserve} nhóm dự phòng, cần ít nhất {minimum} nhóm. Tính lại nhé?",
+  "copilot.review.equation": "Kết quả chưa khớp. {left} {op} {right} = {value}. Tính lại nhé?",
+  "copilot.review.recalculate": "Tính lại và sửa câu trả lời",
+  "copilot.review.showInputs": "Xem số liệu và nguồn trước",
+  "copilot.review.file":
+    "Không xác minh được tệp bạn nêu. Bạn có thể chia sẻ bản đọc được hoặc cho biết cách tiếp tục không?",
+  "copilot.review.missing": "Tiếp tục thế nào? Bạn cũng có thể bổ sung thông tin tại đây.",
+  "copilot.review.readAgain": "Đọc lại nguồn đã chia sẻ",
+  "copilot.review.partial": "Chỉ dùng dữ liệu đã xác minh và nêu phần còn thiếu",
   "copilot.device.failed": "{name} trên {device} không thể hoàn tất.",
   "copilot.device.removed": "{name} trên {device} không còn được kết nối.",
   "copilot.device.lost": "Không còn kết nối được với {device} nên {name} đã dừng.",

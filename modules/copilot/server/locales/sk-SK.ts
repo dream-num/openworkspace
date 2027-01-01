@@ -412,6 +412,16 @@ export default {
   "copilot.device.refused.administrator": "Používané verzie môžu vidieť iba správcovia.",
   "copilot.device.refused.task": "Táto práca sa už neuchováva.",
   "copilot.device.offline": "{device} je offline. Otvorte v ňom Open Workspace a skúste to znova.",
+  "copilot.review.capacity":
+    "Spolu {amount}, najviac {limit} na skupinu, počet skupín v zálohe {reserve}. Treba aspoň {minimum} skupín. Prepočítať?",
+  "copilot.review.equation": "Výpočet nesedí. {left} {op} {right} = {value}. Prepočítať?",
+  "copilot.review.recalculate": "Prepočítať a opraviť odpoveď",
+  "copilot.review.showInputs": "Najprv zobraziť údaje a zdroje",
+  "copilot.review.file":
+    "Uvedený súbor sa nepodarilo overiť. Môžete zdieľať čitateľnú kópiu alebo uviesť ďalší postup?",
+  "copilot.review.missing": "Ako pokračovať? Chýbajúce údaje môžete doplniť tu.",
+  "copilot.review.readAgain": "Znova prečítať zdieľané zdroje",
+  "copilot.review.partial": "Použiť iba overené údaje a označiť medzery",
   "copilot.device.failed": "{name} v počítači {device} nedokázal prácu dokončiť.",
   "copilot.device.removed": "{name} v počítači {device} už nie je pripojený.",
   "copilot.device.lost": "Počítač {device} prestal byť dostupný, preto sa {name} zastavil.",

@@ -50,7 +50,7 @@ import type { Availability, CatalogEntry, Channel, JsonSchema } from "@open-work
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { AgentActor, ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
+import { contentRevision, FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { passageFields } from "@open-workspace/core/knowledge";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { LearningApprovalStep } from "@open-workspace/core/learning";
@@ -101,7 +101,7 @@ import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
-import type { AudienceAnswers } from "@open-workspace/server-core/knowledge";
+import type { AudienceAnswers, OfficeUploadPassages } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
@@ -138,6 +138,7 @@ import {
   attachmentReadCapability,
   enrichRunAttachments,
   isRasterImageType,
+  attachmentExcerpts,
   loadAttachmentImages,
   recordAttachments,
   resolveTurnAttachments,
@@ -954,6 +955,7 @@ export interface RunsOptions {
   /** The audience service and Knowledge's answers for a place (AX2): what a run that answers in public reads through. */
   audiences?: () => Audiences | undefined;
   audienceAnswers?: () => Pick<AudienceAnswers, "search"> | undefined;
+  officeUploads?(): OfficeUploadPassages | undefined;
   /** Optional Drive lookup for naming already audience-approved files in spoken citations (MA6; AGH-151) and resolving/reading turn attachments. */
   documents?: Pick<Documents, "entry"> & AttachmentDocuments & Partial<Pick<Documents, "sent">>;
   /** Optional blob storage area ("blobs") for loading raster image attachments as multimodal vision parts. */
@@ -5280,6 +5282,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         [];
       const prior = priorReads.length === 1 ? priorReads[0] : undefined;
       let relatedSubject: string | undefined;
+      const historyChecks = new Map<string, { id: string; revision: number; reader?: string }>();
       const readable = async (id: string) => {
         if (!options.documents?.find || !options.documents.capabilities) return false;
         const caller = callerOf(acting(live));
@@ -5287,6 +5290,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (!file || file.trashedAt || file.protected) return false;
         const access = await options.documents.capabilities(caller, id);
         if (!access?.canRead || (file.kind === "upload" && !access.canDownload)) return false;
+        if (device)
+          historyChecks.set(id, {
+            id,
+            revision: contentRevision(file),
+            reader: attachmentReadCapability(file) ?? "drive.file.read",
+          });
         // An internal follow-up can retry a missed search with a subject shared by the
         // preceding user request and its still-readable file. Never use assistant prose.
         if (prior?.input.id === id && last) {
@@ -5386,14 +5395,22 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                   ]),
                 ].slice(0, DEVICE_TOOLS)
               : undefined;
-          const images = storedAttachments?.length
-            ? await loadAttachmentImages(
-                { documents: options.documents, blobs: options.blobs },
-                acting(live),
-                storedAttachments,
-                true,
-              )
-            : undefined;
+          const images =
+            sees && storedAttachments?.length
+              ? await loadAttachmentImages(
+                  { documents: options.documents, blobs: options.blobs },
+                  acting(live),
+                  storedAttachments,
+                  true,
+                )
+              : undefined;
+          const excerpts =
+            images && storedAttachments?.length
+              ? await attachmentExcerpts(options, acting(live), storedAttachments, images.inlineIds, prompt, {
+                  program: true,
+                  signal,
+                })
+              : undefined;
           // Where it may have only what is typed, it gets only the turns that carried nothing else.
           const typed = (turn: StoredRun) =>
             turn.provider.startsWith(DEVICE_PROVIDER) &&
@@ -5404,6 +5421,18 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             turn.steps.every((step) => step.capability === DEVICE_ACT);
           const turns = sees ? authorizedHistory : authorizedHistory.filter(typed);
           const inherited = [...new Set(turns.flatMap(dependencies))];
+          const filesToCheck = inherited.map((id) => historyChecks.get(id)!);
+          if (turnAttachments) {
+            for (const [index, file] of turnAttachments.attachments.entries()) {
+              filesToCheck.push({
+                id: file.id,
+                revision: turnAttachments.revisions[index],
+                ...(excerpts?.some((entry) => entry.file === file.id && entry.excerpt) && {
+                  reader: attachmentReadCapability(file) ?? "drive.file.read",
+                }),
+              });
+            }
+          }
           // A recap of a conversation is still workspace material, even without a file or a new chip.
           if (turns.some((turn) => !typed(turn))) record.context = { ...record.context, historyFiles: inherited };
           const language = timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined;
@@ -5465,6 +5494,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               maxTurns,
               context,
               ...(material && { material: material.text }),
+              ...(excerpts?.length && { excerpts }),
+              ...(filesToCheck.length && { filesToCheck }),
               ...(images?.images.length && { images: images.images }),
             },
             { tools, ...(first && { first }), act: actTool(live), hooks: hooks(live) },

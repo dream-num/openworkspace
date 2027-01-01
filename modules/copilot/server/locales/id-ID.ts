@@ -421,6 +421,16 @@ export default {
   "copilot.device.refused.administrator": "Hanya administrator yang dapat melihat versi yang sedang digunakan.",
   "copilot.device.refused.task": "Pekerjaan ini tidak lagi disimpan.",
   "copilot.device.offline": "{device} sedang offline. Buka Open Workspace di sana, lalu coba lagi.",
+  "copilot.review.capacity":
+    "Untuk {amount}, dengan maksimum {limit} per grup dan {reserve} grup cadangan, perlu minimal {minimum} grup. Hitung ulang?",
+  "copilot.review.equation": "Hasilnya tidak cocok. {left} {op} {right} = {value}. Hitung ulang?",
+  "copilot.review.recalculate": "Hitung ulang dan perbaiki jawaban",
+  "copilot.review.showInputs": "Tampilkan angka dan sumbernya dahulu",
+  "copilot.review.file":
+    "File yang disebutkan tidak dapat diverifikasi. Bisakah Anda membagikan salinan yang terbaca atau memberi arahan?",
+  "copilot.review.missing": "Bagaimana selanjutnya? Anda juga bisa melengkapi detail di sini.",
+  "copilot.review.readAgain": "Baca ulang sumber yang dibagikan",
+  "copilot.review.partial": "Gunakan data terverifikasi dan tandai kekurangannya",
   "copilot.device.failed": "{name} di {device} tidak dapat menyelesaikannya.",
   "copilot.device.removed": "{name} di {device} tidak lagi terhubung.",
   "copilot.device.lost": "{device} tidak dapat dijangkau lagi sehingga {name} berhenti.",

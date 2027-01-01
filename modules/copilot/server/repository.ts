@@ -379,6 +379,12 @@ export interface StoredDevice {
   seenAt?: number;
 }
 export type DeviceTaskState = "waiting" | "running" | "done" | "failed" | "cancelled";
+export interface DeviceFileCheck {
+  id: string;
+  revision: number;
+  reader?: string;
+}
+
 /** A turn that waits for such a program, or that it works on. Its messages go with it, and its content once it ended. */
 export interface StoredDeviceTask {
   workspace: string;
@@ -398,7 +404,10 @@ export interface StoredDeviceTask {
   /** A panel on another client needs the remote switch separately from handovers. */
   remote?: true;
   /** What the program is given, until the turn ended. */
-  work?: Omit<DeviceWork, "attempt">;
+  work?: Omit<DeviceWork, "attempt"> & {
+    /** Private claim checks expire with the queued material. They never travel to the computer. */
+    filesToCheck?: DeviceFileCheck[];
+  };
   /** Kept for work that was handed over, whose answer may be read later. */
   answer?: string;
   error?: string;

@@ -3,22 +3,16 @@ import { answerBlock, endedStates } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { ProgramWork, ProgramWorkPlace } from "@open-workspace/core/program-work";
-import { words } from "@open-workspace/server-core/agent-access";
 import type { AssistantAttachment, AssistantTurn, AssistantTurns } from "@open-workspace/server-core/assistant-turns";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { OfficeUploadPassages } from "@open-workspace/server-core/knowledge";
 import type { MessagePart } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { AgentTool } from "./agent.ts";
-import {
-  attachmentReadCapability,
-  loadAttachmentImages,
-  MAX_ATTACHMENTS,
-  resolveTurnAttachments,
-  selectedAttachment,
-} from "./attachments.ts";
+import { unresolved } from "./answer-review.ts";
+import { attachmentExcerpts, loadAttachmentImages, MAX_ATTACHMENTS, resolveTurnAttachments } from "./attachments.ts";
 import type { AttachmentDocuments } from "./attachments.ts";
 import type { DeviceTurn } from "./devices.ts";
-import { excerptStart } from "./project-excerpts.ts";
 import type { CopilotRepository, StoredRun } from "./repository.ts";
 import { APP_PROVIDER } from "./runs.ts";
 import type { createRuns } from "./runs.ts";
@@ -54,7 +48,7 @@ export const themself = (
 export function questionWithControl(answer: string) {
   const source = answer.trim();
   const start = /^```workspace-(choices|form|view)\s*$/m.exec(source);
-  if (!start) return;
+  if (!start) return unresolved(source) ? { text: source } : undefined;
   const rest = source.slice(start.index);
   // Some programs put a closing sentence after the choice. Validate the block alone.
   const close = /^```[ \t]*\r?$/m.exec(rest);
@@ -74,11 +68,13 @@ export function createAssistantTurns({
   localization,
   documents,
   blobs,
+  officeUploads,
   registry,
 }: {
   repository: CopilotRepository;
   documents?: AttachmentDocuments;
   blobs?: BlobStorage;
+  officeUploads?(): OfficeUploadPassages | undefined;
   registry: CapabilityRegistry;
   runs: Pick<ReturnType<typeof createRuns>, "start" | "read">;
   localization?(workspace: string, person: string): Promise<ExecutionContext["localization"]>;
@@ -112,7 +108,15 @@ export function createAssistantTurns({
     async read(context, files, vision, turn, query) {
       const { images, inlineIds } = await loadAttachmentImages({ documents, blobs }, context, files, vision);
       const parts: MessagePart[] = [];
-      const terms = words(query);
+      const excerpts = await attachmentExcerpts(
+        { documents, blobs, registry, officeUploads },
+        context,
+        files,
+        inlineIds,
+        query,
+        turn,
+      );
+      let read = 0;
       let next = 0;
       for (const file of files) {
         turn.signal.throwIfAborted();
@@ -124,27 +128,7 @@ export function createAssistantTurns({
           );
           continue;
         }
-        const capability = attachmentReadCapability(file);
-        let excerpt: string | undefined;
-        let truncated = false;
-        if (capability) {
-          const selection = selectedAttachment(file);
-          try {
-            const output = await registry.execute(capability, selection.read.input, context, turn.signal);
-            turn.did(capability);
-            const material = selection.material(output);
-            const text = typeof material === "string" ? material : JSON.stringify(material);
-            if (text) {
-              // A question can point to the middle of a long file. Rank only the text this reader returned.
-              const start = excerptStart(text, terms, WRITTEN);
-              truncated = text.length > WRITTEN;
-              excerpt = text.slice(start, start + WRITTEN);
-            }
-          } catch (error) {
-            if (!isWorkspaceError(error)) throw error;
-          }
-        }
-        parts.push({ type: "text", text: JSON.stringify({ file: file.id, excerpt: excerpt || null, truncated }) });
+        parts.push({ type: "text", text: JSON.stringify(excerpts[read++]) });
       }
       return parts;
     },

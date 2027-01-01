@@ -660,7 +660,16 @@ export function Conversation({
       setUnavailable(failure.message);
     else setError(errorText(failure));
   };
-  const refreshView = useCallback(() => chatApi.conversation(id, { omitPreview: true }).then(setView, refuse), [id]);
+  const viewRevision = useRef(0);
+  const refreshView = useCallback(async () => {
+    const revision = ++viewRevision.current;
+    try {
+      const room = await chatApi.conversation(id, { omitPreview: true });
+      if (revision === viewRevision.current) setView(room);
+    } catch (error) {
+      if (revision === viewRevision.current) refuse(error);
+    }
+  }, [id]);
   async function saveShortcut(key: "pinned" | "starred", selected: boolean) {
     setSavingShortcut(true);
     try {
@@ -798,12 +807,13 @@ export function Conversation({
                 previous,
               );
             };
+            const revision = ++viewRevision.current;
             const [found, first] = await Promise.all([
               chatApi.conversation(id, { checkTimeline: cached?.checkTimeline, omitPreview: true }, signal),
               linked || cached?.checkTimeline ? undefined : latest(),
             ]);
             if (!live) return;
-            setView(found);
+            setView((current) => (revision === viewRevision.current || !current ? found : current));
             if (found.kind === "space") void openedPartnerPlace({ type: "chat.conversation", id });
             setUnreadFromState(found.readPosition);
             setUnreadExplicit(Boolean(found.markedUnread));
@@ -1206,7 +1216,7 @@ export function Conversation({
 
   // What others do arrives over the live channel (K2), for this conversation and the reader's own inbox.
   useLiveEvents(
-    ["chat.*", "approvals.request.*"],
+    ["chat.*", "approvals.request.*", "copilot.device.*", "copilot.agent.*", "copilot.profile.*"],
     (event: EventEnvelope, detail) => {
       if (event.module === "approvals") {
         if (event.subject) refreshApprovals(event.subject);
@@ -1214,7 +1224,7 @@ export function Conversation({
       }
       // The types are named without the module's prefix, which the page's message ids share.
       const kind = event.type.slice(event.module.length + 1);
-      if (kind === "policy.changed") {
+      if ((event.module === "copilot" && kind !== "device.asked") || kind === "policy.changed") {
         void refreshView();
         return;
       }
