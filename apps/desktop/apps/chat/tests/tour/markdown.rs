@@ -105,11 +105,21 @@ fn markdown(look: &str, language: Language, mark: &str) {
         |_| {},
     );
     tour.shot("table-wider");
-    assert!(tour.wait("cell 0 0").size.width > before + gpui::px(60.));
+    let resized = tour.wait("cell 0 0").size.width;
+    assert!(resized > before + gpui::px(60.));
     assert!(tour.wait("cell 0 1").size.width < before + gpui::px(4.));
+    tour.click("cell 0 0");
+    tour.keys("up");
+    tour.write("Before the table");
+    tour.wait("block 0");
+    tour.shot("table-after-insert");
+    assert_eq!(tour.wait("cell 0 0").size.width, resized);
+    tour.keys("shift-home backspace");
+    tour.shot("table-after-delete");
+    assert_eq!(tour.wait("cell 0 0").size.width, resized);
     tour.keys("secondary-enter");
     tour.until("dragging changes no cell text", |_| {
-        (sample.last()["text"] == wide).then_some(())
+        (sample.last()["text"].as_str()?.trim_start() == wide).then_some(())
     });
     tour.click("expand-table");
     tour.wait("table-preview");

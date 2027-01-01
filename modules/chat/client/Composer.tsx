@@ -2132,7 +2132,7 @@ export function Composer({
             <RichEditor
               editor={editor}
               draft={model}
-              markdown={visual?.root}
+              markdown={visual}
               slots={view.slots}
               label={label}
               disabled={!postPermission.allowed || busy}
