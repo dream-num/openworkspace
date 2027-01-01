@@ -227,7 +227,7 @@ export default function EditorShell({ file, back, returnTo }: FileViewProps) {
   const reviewOnPhone = form === "mobile" && hasReviewToolbar(file) && !can(file, "canEdit");
   return (
     <Editor
-      key={JSON.stringify([locale, form, reviewOnPhone, ...access])}
+      key={JSON.stringify([file.kind, locale, form, reviewOnPhone, ...access])}
       sharing={sharing}
       form={form}
       setDialogForm={setDialogForm}
