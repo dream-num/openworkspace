@@ -104,12 +104,20 @@ function EvidenceAccess({ minutes, onClose }: { minutes: MeetingSummary; onClose
     }
   }
   return (
-    <Dialog title={t("meet.minutes.evidenceAccess")} onClose={onClose}>
+    <Dialog className="mr-share-dialog" title={t("meet.minutes.evidenceAccess")} onClose={onClose}>
       <p>{t("meet.minutes.evidenceScope")}</p>
       <PeoplePicker
         kinds={["person"]}
         disabled={busy}
         label={t("meet.minutes.evidenceEmployee")}
+        placeholder={t("meet.minutes.evidenceEmployee")}
+        floating
+        searchOnFocus={false}
+        onValueChange={() => {
+          setPerson(undefined);
+          setNotice("");
+          setProblem("");
+        }}
         onPick={(entry) => {
           setPerson(entry);
           setNotice("");
@@ -117,14 +125,12 @@ function EvidenceAccess({ minutes, onClose }: { minutes: MeetingSummary; onClose
         }}
       />
       {person && (
-        <>
-          <Button disabled={busy} onClick={() => void change(true)}>
-            {t("meet.minutes.shareEvidence", { name: person.name })}
-          </Button>
-          <Button disabled={busy} onClick={() => void change(false)}>
+        <div className="mr-share-person">
+          <PersonChip id={person.id} name={person.name} />
+          <Button variant="text" disabled={busy} onClick={() => void change(false)}>
             {t("meet.minutes.unshareEvidence", { name: person.name })}
           </Button>
-        </>
+        </div>
       )}
       {problem && <p role="alert">{problem}</p>}
       {notice && (
@@ -132,6 +138,16 @@ function EvidenceAccess({ minutes, onClose }: { minutes: MeetingSummary; onClose
           <output>{notice}</output>
         </p>
       )}
+      <div className="mr-share-buttons">
+        <Button variant="text" onClick={onClose}>
+          {t("meet.close")}
+        </Button>
+        {person && (
+          <Button variant="filled" disabled={busy} onClick={() => void change(true)}>
+            {t("meet.minutes.shareEvidence", { name: person.name })}
+          </Button>
+        )}
+      </div>
     </Dialog>
   );
 }

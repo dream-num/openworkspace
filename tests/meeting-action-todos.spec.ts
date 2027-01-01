@@ -123,7 +123,10 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await page.getByRole("option", { name: /Bob/ }).click();
     await page.getByRole("button", { name: "Share with Bob", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Meeting evidence shared with Bob." })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await page
+      .getByRole("dialog", { name: "Share minutes, transcript and recording" })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
     await pending.getByRole("button", { name: "Deliver the weekly report" }).click();
     const panel = bob.getByRole("dialog", { name: "Task", exact: true });
     await panel.getByRole("link", { name: "Open where it came from" }).click();
