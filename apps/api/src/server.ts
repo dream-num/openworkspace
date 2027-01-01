@@ -38,7 +38,6 @@ import { DESKTOP_PROTOCOL, desktopRoutes } from "@open-workspace/core/desktop";
 import type { DesktopInfo } from "@open-workspace/core/desktop";
 import { developerCapabilities } from "@open-workspace/core/developer";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { knowledgeOcrSettings } from "@open-workspace/core/knowledge";
 import { LIVE_PROTOCOL } from "@open-workspace/core/live";
 import { operationsEvents } from "@open-workspace/core/operations";
 import { administers, consumesSeat } from "@open-workspace/core/organization";
@@ -46,7 +45,7 @@ import type { Member } from "@open-workspace/core/organization";
 import { DAY_MS, REQUEST_LIFE_DAYS, REQUEST_LIFE_SETTING, requestEvents } from "@open-workspace/core/request";
 import { taskEvents } from "@open-workspace/core/task";
 import { transportSettingKeys } from "@open-workspace/core/transport";
-import { databaseKinds, openWorkspaceDatabase } from "@open-workspace/database/open";
+import { databaseKinds } from "@open-workspace/database/open";
 import type { DatabaseKind } from "@open-workspace/database/open";
 import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
 import { FORMS_REPOSITORY } from "@open-workspace/forms-server/repository";
@@ -249,6 +248,7 @@ import { handOver, joinRoster, serveJoin } from "./cluster.ts";
 import { keepToAddress } from "./door.ts";
 import { serveEmbedding } from "./embedding.ts";
 import { enableCapability } from "./enable.ts";
+import { initialOrganizationSettings, openInstallationDatabase } from "./installation-database.ts";
 import { installationSignIn, servesInstallation } from "./installation.ts";
 import { installedInterfaces } from "./interfaces.ts";
 import { serveLive } from "./live.ts";
@@ -427,19 +427,17 @@ export async function compose(
   }
   // The workspace's data. A module that stores something is handed the database's answer to its repository
   // interface, so the module itself holds no SQL and another database is another set of answers.
-  let firstInstallation = false;
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
-    onCreate() {
-      firstInstallation = true;
+  const database = await openInstallationDatabase(
+    config,
+    {
+      replicaUrl: config.databaseReplicaUrl,
+      pool: config.databasePool,
+      liveDelivery: config.roles.length === 1 && config.roles.includes("live"),
+      failoverWait: config.databaseFailoverWait,
+      ...(config.node ? { self: config.node.node } : {}),
     },
-    directory: config.data,
-    url: config.databaseUrl,
-    replicaUrl: config.databaseReplicaUrl,
-    pool: config.databasePool,
-    liveDelivery: config.roles.length === 1 && config.roles.includes("live"),
-    failoverWait: config.databaseFailoverWait,
-    ...(config.node ? { self: config.node.node } : {}),
-  }).catch(async (error: unknown) => {
+    loaded,
+  ).catch(async (error: unknown) => {
     await storage.stores.close();
     // The address may hold a password, so the reason is the driver's and the address is not repeated.
     throw new SettingError(
@@ -551,11 +549,7 @@ export async function compose(
   try {
     configuration = createConfiguration({
       definitions,
-      // Installing a local service later must leave existing organizations alone, including untouched ones.
-      initialOrganizationSettings:
-        config.localOcr && loaded.some((module) => module.manifest.id === "knowledge")
-          ? [{ key: knowledgeOcrSettings.mode, value: "local" }]
-          : [],
+      initialOrganizationSettings: initialOrganizationSettings(config, loaded),
       deployment: loadDeployment(definitions, config.variables, config.deploymentFile),
       repository: database.config,
       secrets,
@@ -582,7 +576,6 @@ export async function compose(
           : lookup();
       },
     });
-    if (firstInstallation) await configuration.initializeOrganization(DEFAULT_WORKSPACE);
   } catch (error) {
     await closeData();
     throw new SettingError(error instanceof DeploymentError || error instanceof Error ? error.message : String(error));

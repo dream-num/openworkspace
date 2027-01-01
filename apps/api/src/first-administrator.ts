@@ -1,12 +1,11 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openWorkspaceDatabase } from "@open-workspace/database/open";
-import type { DatabaseKind } from "@open-workspace/database/open";
 import { setupLink } from "@open-workspace/identity-server/own-accounts";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { readConfig } from "@open-workspace/server-core/config";
 import type { Config } from "@open-workspace/server-core/config";
 import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
+import { openInstallationDatabase } from "./installation-database.ts";
 
 /*
  * Names the deployment's first administrator (ENV-05, AT-49), from the machine the server runs on: by the
@@ -28,10 +27,7 @@ export async function nameFirstAdministrator(config: Config, address: string): P
   const email = address.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Refused(`"${address}" is not an address to sign in with.`);
   config = await publicOriginForStartup(config);
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
-    directory: config.data,
-    url: config.databaseUrl,
-  });
+  const database = await openInstallationDatabase(config);
   try {
     return await database.accounts.atomically(async (store) => {
       if ((await store.administrators()).length)
