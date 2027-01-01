@@ -126,6 +126,8 @@
   "shell.local.starting": "起動しています",
   "shell.local.startsUp": "起動しています…",
   "shell.local.takes": "バージョン {version}。プログラムが {program}、あなたの内容が {data} を使用しています。",
+  "shell.local.team": "チームアクセス",
+  "shell.local.team.maintenance": "サーバーを更新または削除する前に、チームアクセスをオフにしてください。",
   "shell.local.title": "このパソコンのワークスペース",
   "shell.local.update": "バージョン {version} を利用できます",
   "shell.local.update.get": "更新",

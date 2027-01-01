@@ -38,13 +38,21 @@ For a quick look, choose **Quick demo**. The desktop app opens an example in the
 2. Pick an [industry example](trial-and-demo.md) with a sample team or choose **Clean Slate**. You can configure models later. The offline demo never contributes data to this workspace.
 3. Choose **Open in the desktop app**, check the account, organization and computer, then choose **Connect**. You can also stay in the browser. If you closed setup, open the workspace on this computer again. The server issues a new link on restart until an administrator exists.
 
-The server listens on this computer only. It keeps running when you switch workspaces and stops when you quit the desktop app. **Settings › This computer** manages updates and removal. Your data stays unless you choose to delete it. Older personal workspaces still open without accounts and stop when you switch away.
+By default the server listens on this computer only. It keeps running when you switch workspaces and stops when you quit the desktop app. **Settings › This computer** manages updates and removal. Your data stays unless you choose to delete it. Older personal workspaces still open without accounts and stop when you switch away.
 
 ### Let other computers connect
 
-A loopback address works only on the computer that owns it. To keep this workspace available independently of the desktop app, quit the app, back up the entire `Open Workspace Local/data/team` directory and copy it to a private data directory for a [server installation](installation.md) of the same version. Keep the original offline. Use that copy for the server's `--data` directory. Never run two installations against the same directory.
+The first administrator can invite colleagues without moving the workspace. The offline demo and older personal workspaces have no network option.
 
-Set up a [trusted HTTPS address on the local network](installation.md#https-on-a-private-ipv4-address) or use the organization's domain. Start the server as a service, verify the administrator can sign in and check the files before inviting anyone. Enter that HTTPS address on the desktop. Only share addresses and invitations for the reachable installation. [Set up permanent access](trial-and-demo.md) for sample members you want to keep before removing the example.
+1. Choose **Invite teammates** at the end of setup or **Invite new user** in Admin. You can also open **Settings › This computer › Local workspace › Team access**. **Maybe later** keeps everything local.
+2. Use a trusted private network. If more than one is listed, choose the one your teammates use. **Network settings** lets you change port 3443 if another program uses it. Choose **Enable team access**. If a firewall asks, allow only the private network.
+3. This computer checks the new HTTPS address. Open **Connect devices** to download the trust tool for each operating system or create a single-use QR code. Verify the certificate fingerprint with the administrator before accepting it. Check the address from a second device on the same network. A firewall, guest Wi-Fi or isolation between devices can still block the connection.
+4. Use **Invite teammates** to create an invitation. An address alone grants no access. The sample colleagues and your files are unchanged. [Set up permanent access](trial-and-demo.md) for sample members you want to keep.
+5. Keep this computer awake and signed in. You can quit the desktop client. After a restart open the workspace again. Turn off access before changing networks or maintaining the server. The saved adapter and subnet can match another network. If the address changes, check the new address and set up device trust again.
+
+Use **Manage access › Turn off team access** to disconnect other devices. You can continue working on this computer.
+
+For a service that starts before anyone signs in, turn off team access, quit the app and back up the entire `Open Workspace Local/data/team` directory. Follow the [server installation guide](installation.md) with a private copy of that directory and the same server version. Keep the original offline and verify sign-in and files before distributing a new address.
 
 ## On an organization's computers
 

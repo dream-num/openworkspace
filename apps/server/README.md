@@ -57,7 +57,7 @@ For a separate WebSocket pool, join a trusted machine with `--roles live`. It us
 
 ## On one's own computer
 
-The desktop client can run a whole workspace on the computer it is on, for one person and without accounts (DT9). It fetches an archive with everything in it: Node.js, this server and the page. How it starts and what is in it is in the [design](DESIGN.md#on-ones-own-computer-dt9).
+The desktop client can install a workspace with accounts, its own administrator and optional [team access](../../docs/guides/desktop.md#let-other-computers-connect) on a private network (DT9). The archive contains Node.js, this server and the page. Older personal workspaces remain local. See the [launcher design](DESIGN.md#on-ones-own-computer-dt9).
 
 Make and try the archive for the system you are on:
 

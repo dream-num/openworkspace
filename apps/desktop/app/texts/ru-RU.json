@@ -126,6 +126,8 @@
   "shell.local.starting": "Запуск",
   "shell.local.startsUp": "Запуск…",
   "shell.local.takes": "Версия {version}. Программа занимает {program}, ваши данные {data}.",
+  "shell.local.team": "Доступ команды",
+  "shell.local.team.maintenance": "Перед обновлением или удалением сервера отключите доступ команды.",
   "shell.local.title": "Рабочая область на этом компьютере",
   "shell.local.update": "Доступна версия {version}",
   "shell.local.update.get": "Обновить",

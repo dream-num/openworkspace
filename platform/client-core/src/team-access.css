@@ -1,0 +1,70 @@
+.ow-team-setup {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 12px;
+}
+.ow-ui-dialog.ow-team-access {
+  width: min(480px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
+.ow-team-content {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+.ow-team-access p {
+  margin: 0;
+  line-height: var(--ow-font-line-20);
+}
+.ow-team-content a,
+.ow-team-points svg {
+  color: var(--ow-color-primary);
+}
+.ow-team-muted {
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-13);
+}
+.ow-team-points,
+.ow-team-address {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  align-items: center;
+  gap: 16px 12px;
+  padding: 16px;
+  border-radius: var(--ow-radius-12);
+  background: var(--ow-color-surface-container-low);
+}
+.ow-team-points svg {
+  align-self: start;
+}
+.ow-team-address {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+.ow-team-address > svg {
+  color: var(--ow-color-primary);
+}
+.ow-team-address bdi {
+  font-weight: var(--ow-font-weight-medium);
+  user-select: all;
+}
+.ow-team-access [role="alert"] {
+  color: var(--ow-color-error);
+  margin-block-end: 12px;
+}
+.ow-team-access .ow-ui-dialog-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 420px) {
+  .ow-team-address {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .ow-team-address > svg {
+    display: none;
+  }
+}

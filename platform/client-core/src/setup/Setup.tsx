@@ -14,6 +14,9 @@ import { translateText, useT } from "../i18n";
 import { currentPack, installedPackDescriptors } from "../interface";
 import { WorkspaceMark } from "../shell";
 import { SignInField } from "../SignInCard";
+import { TeamAccess, teamInvite, useDesktopTeam } from "../TeamAccess";
+import { Button } from "../ui/Button";
+import { Users } from "../ui/icons";
 import { scheduleLoad, focusOnMount } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { Administrator } from "./Administrator";
@@ -164,6 +167,8 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   const [state, setState] = useState<SetupState | null>();
   const initialized = state?.administrator === true;
   const desktop = desktopQuery(route);
+  const offersTeam = useDesktopTeam();
+  const [sharing, setSharing] = useState(false);
   const [access, setAccess] = useState<SetupAccess>(() => {
     const token = readLink(route) ?? readStoredToken();
     return token ? { token } : undefined;
@@ -455,6 +460,24 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
             {t(desktop ? "workspace.desktop.open" : "workspace.setup.open")}
           </button>
         </div>
+        {offersTeam &&
+          principal.scopes.includes("admin") &&
+          adminPages().some((entry) => teamInvite.startsWith(`#/admin/p/${entry.id}/`)) && (
+            <div className="ow-team-setup">
+              <Button variant="text" icon={Users} onClick={() => setSharing(true)}>
+                {t("workspace.teamAccess.invite")}
+              </Button>
+              {sharing && (
+                <TeamAccess
+                  onClose={() => setSharing(false)}
+                  onInvite={() => {
+                    setSharing(false);
+                    window.open(teamInvite, "_blank", "noopener");
+                  }}
+                />
+              )}
+            </div>
+          )}
       </section>
     );
   } else {

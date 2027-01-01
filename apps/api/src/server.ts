@@ -95,7 +95,12 @@ import { REGION_REPOSITORY } from "@open-workspace/region-server/repository";
 import { clusterMediaNodes, RTC_MEDIA_NODES } from "@open-workspace/rtc-server/media-cluster";
 import { RTC_REPOSITORY } from "@open-workspace/rtc-server/repository";
 import { ACCESS_REASONS, accessReasons } from "@open-workspace/server-core/access-reasons";
-import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
+import {
+  workspaceAccess,
+  workspaceOrigin,
+  workspacePage,
+  workspaceSharePage,
+} from "@open-workspace/server-core/address";
 import {
   ADMIN_PRIVILEGES,
   ADMIN_ROLE_REPOSITORY,
@@ -245,6 +250,7 @@ import type { FastifyBaseLogger } from "fastify";
 import { admitCapabilities } from "./admission.ts";
 import { platformTaskPages } from "./chat-platform-task-page.ts";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
+import type { DesktopTeam } from "./desktop-team.ts";
 import { keepToAddress } from "./door.ts";
 import { serveEmbedding } from "./embedding.ts";
 import { enableCapability } from "./enable.ts";
@@ -333,6 +339,7 @@ export async function compose(
     version?: string;
     log?: Logger;
     outsideTransport?: GuardedOutsideTransport;
+    desktopTeam?: (config: Config, cancelEnrollment: () => void) => DesktopTeam;
     accounts?: (modules: ServerModule[]) => ServerModule[];
     liveChecks?: Parameters<typeof serveLive>[1]["checks"];
     liveTransport?: (attach: AttachLive) => void;
@@ -487,6 +494,7 @@ export async function compose(
   // models, and the secrets of outside subscriptions alike.
   const keys = sealer(() => secretKey(config.secretKey, join(config.data, "secret.key")));
   const certificates = publicHttps(config, keys);
+  const team = machine.desktopTeam?.(config, certificates.cancelEnrollment);
   const secrets = sealedSecrets(database.config, keys);
   // A server started on restored data is held until one of the deployment's administrators releases it, and one
   // restored apart, for a drill, never writes the production journal (EN3, decision 0045).
@@ -1581,7 +1589,8 @@ export async function compose(
   host.find(AUTHORIZATION)?.register(requestResourceResolver(requests));
 
   async function status() {
-    const report: ServerStatus = { ok: true, modules: {}, workspaceOrigin: workspacePage(config) };
+    const report: ServerStatus = { ok: true, modules: {}, workspaceOrigin: workspaceSharePage(config) };
+    if (team) report.desktopTeam = true;
     for (const { module, running } of host.started) {
       if (running.status) (report.modules as Record<string, unknown>)[module.manifest.id] = await running.status();
     }
@@ -1837,7 +1846,7 @@ export async function compose(
       ...clusterCapabilities(cluster),
       enableCapability(config, keys, () => events),
       ...certificateCapabilities(certificates),
-      ...addressCapabilities(config, events),
+      ...addressCapabilities(config, events, team),
       ...skillCapabilities(skills, version, hasSpecialistAdminAccess),
       ...resultCapabilities(() => registry, results),
     ]);

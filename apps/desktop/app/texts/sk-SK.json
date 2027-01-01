@@ -126,6 +126,8 @@
   "shell.local.starting": "Spúšťa sa",
   "shell.local.startsUp": "Spúšťa sa…",
   "shell.local.takes": "Verzia {version}. Program zaberá {program}, váš obsah {data}.",
+  "shell.local.team": "Prístup tímu",
+  "shell.local.team.maintenance": "Pred aktualizáciou alebo odstránením servera vypnite prístup tímu.",
   "shell.local.title": "Pracovný priestor v tomto počítači",
   "shell.local.update": "K dispozícii je verzia {version}",
   "shell.local.update.get": "Aktualizovať",

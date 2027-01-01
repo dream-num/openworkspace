@@ -126,6 +126,8 @@
   "shell.local.starting": "正在啟動",
   "shell.local.startsUp": "正在啟動…",
   "shell.local.takes": "版本 {version}。程式佔用 {program}，你的內容佔用 {data}。",
+  "shell.local.team": "團隊存取",
+  "shell.local.team.maintenance": "更新或移除伺服器前，請先關閉團隊存取。",
   "shell.local.title": "這部電腦上的工作區",
   "shell.local.update": "版本 {version} 已推出",
   "shell.local.update.get": "更新",

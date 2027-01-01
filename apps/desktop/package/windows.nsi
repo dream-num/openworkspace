@@ -175,7 +175,14 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNINSTALL}"
   RMDir /r "$INSTDIR"
   RMDir /r "$LOCALAPPDATA\Open Workspace"
-  ; It ended with the client. What the person made in it goes only when they say so.
+  ; A shared workspace can still be serving after the client exits. Preserve its program and data.
+  ${If} ${FileExists} "${LOCAL}\data\team\team-access.json"
+    Return
+  ${EndIf}
+  ${If} ${FileExists} "${LOCAL}\data\local-host.json"
+    Return
+  ${EndIf}
+  ; What the person made in it goes only when they say so.
   ${If} ${FileExists} "${LOCAL}\data\*.*"
     MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(CONTENT)" /SD IDNO IDNO keeps
     RMDir /r "${LOCAL}\data"

@@ -126,6 +126,8 @@
   "shell.local.starting": "S’està iniciant",
   "shell.local.startsUp": "S’està iniciant…",
   "shell.local.takes": "Versió {version}. El programa ocupa {program} i el teu contingut, {data}.",
+  "shell.local.team": "Accés de l’equip",
+  "shell.local.team.maintenance": "Desactiva l’accés de l’equip abans d’actualitzar o eliminar el servidor.",
   "shell.local.title": "Espai de treball en aquest ordinador",
   "shell.local.update": "La versió {version} està disponible",
   "shell.local.update.get": "Actualitza",

@@ -146,6 +146,8 @@ export interface GatewayOptions {
   passOverMs?: number;
   /** PEM files to serve TLS with; none serves plain HTTP. */
   tls?: { certificate: string; key: string } | { bundle: Buffer };
+  /** A private desktop listener must not forward requests for the loopback host. */
+  onlyHost?: string;
   /** Told of each request sent on, and to which process: for the tests and the logs. */
   onForward?(endpoint: Endpoint, request: IncomingMessage): void;
   /**
@@ -335,6 +337,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     request.method === "GET" && (request.url === gatewayHealth.live || request.url === gatewayHealth.ready);
 
   async function handle(request: IncomingMessage, response: ServerResponse, tally: { attempts: number }) {
+    if (options.onlyHost && request.headers.host !== options.onlyHost) return response.writeHead(421).end();
     const path = request.url ?? "/";
     if (isHealth(request)) {
       const ready = !closing && routes.api.length > 0;
@@ -459,6 +462,13 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
             )
               sent[name] = value;
           }
+          // The same backend can serve a local HTTP client and an HTTPS gateway. A session
+          // issued on the latter must never travel to an HTTP port on that machine.
+          if (options.tls && answer.headers["set-cookie"]) {
+            sent["set-cookie"] = answer.headers["set-cookie"].map((entry) =>
+              /;\s*secure\s*(?:;|$)/i.test(entry) ? entry : entry + "; Secure",
+            );
+          }
           response.writeHead(answer.statusCode ?? 502, answer.statusMessage, sent);
           answer.pipe(response);
           answer.on("error", () => response.destroy());
@@ -490,6 +500,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
 
   /** A WebSocket: sent to a process as any request is, then joined to it byte for byte until either side ends. */
   async function upgrade(request: IncomingMessage, socket: Duplex, head: Buffer) {
+    if (options.onlyHost && request.headers.host !== options.onlyHost) return socket.destroy();
     upgraded.add(socket);
     socket.on("close", () => upgraded.delete(socket));
     socket.on("error", () => socket.destroy());

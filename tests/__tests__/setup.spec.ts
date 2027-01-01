@@ -107,6 +107,25 @@ test("DT9: setup from the desktop keeps the request through a team example and a
   });
   let answer: URLSearchParams | undefined;
   try {
+    // Only the signed desktop host advertises this adapter. Keep CI's server on loopback.
+    const network = { name: "Office", ip: "192.168.1.20" };
+    const team = { networks: [network], port: 3443 };
+    let writes = 0;
+    await page.route("**/workspace-api/server", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), desktopTeam: true } });
+    });
+    await page.route("**/workspace-api/capabilities/workspace.address.get", (route) =>
+      route.fulfill({ json: { version: 0, team } }),
+    );
+    await page.route("**/workspace-api/capabilities/workspace.address.configure", (route) => {
+      writes++;
+      expect(route.request().postDataJSON()).toEqual({
+        version: 0,
+        team: { enabled: true, ip: network.ip, port: team.port },
+      });
+      return route.fulfill({ json: { version: 0, team: { ...team, origin: "https://192.168.1.20:3443" } } });
+    });
     await page.route("http://127.0.0.1:49152/connected**", (route) => {
       answer = new URL(route.request().url()).searchParams;
       return route.fulfill({ status: 302, headers: { location: server.origin + "/#/desktop?ended=connected" } });
@@ -120,6 +139,23 @@ test("DT9: setup from the desktop keeps the request through a team example and a
     await page.getByRole("button", { name: "Open sample workspace" }).click();
     const open = page.getByRole("button", { name: "Open in the desktop app", exact: true });
     await expect(open).toBeVisible({ timeout: 90_000 });
+    const invite = page.getByRole("button", { name: "Invite teammates", exact: true });
+    await invite.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Maybe later" }).click();
+    expect(writes).toBe(0);
+    await invite.click();
+    await dialog.getByRole("button", { name: "Network settings" }).click();
+    const port = dialog.getByRole("spinbutton");
+    const enable = dialog.getByRole("button", { name: "Enable team access" });
+    await port.fill("80");
+    await expect(enable).toBeDisabled();
+    await port.fill("3443");
+    await enable.click();
+    await expect(dialog).toContainText("https://192.168.1.20:3443");
+    expect(writes).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
     await open.click();
     await expect(page.getByLabel("Computer")).toHaveText("Studio");
     await expect(page.getByLabel("Organization")).toHaveText("Analytical Engines");

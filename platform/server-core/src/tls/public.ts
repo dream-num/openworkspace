@@ -143,6 +143,13 @@ export function publicHttps(
   const stop = new AbortController();
   let transfer: Awaited<ReturnType<typeof openLanEnrollment>> | undefined,
     enrolling = false;
+  let generation = 0;
+  const sharing = () => !config.address?.desktop || !!config.address.lan;
+  function cancelEnrollment() {
+    generation++;
+    transfer?.server.close();
+    transfer = undefined;
+  }
   async function read<T>(name: string, sealed = false) {
     try {
       const value = await readFile(join(dir, name), "utf8");
@@ -180,7 +187,7 @@ export function publicHttps(
             restartNeeded: workspacePage(config) !== httpsOrigin(active.domain, active.port),
           },
         }),
-      ...(lan && { lan }),
+      ...(lan && sharing() && { lan }),
       ...(report && { report }),
     };
   }
@@ -278,6 +285,7 @@ export function publicHttps(
   }
   return {
     view,
+    cancelEnrollment,
     async status() {
       lan = await readLanInfo(config.data);
       return view();
@@ -386,6 +394,8 @@ export function publicHttps(
       }
     },
     async enrollment(format: EnrollmentFormat) {
+      if (!sharing()) invalid("Enable team access before connecting a device.");
+      const current = generation;
       if (!supported) invalid("Device enrollment requires the account-based single-machine installation.");
       if (enrolling || closed) conflict("A device enrollment request is in progress.");
       enrolling = true;
@@ -398,7 +408,7 @@ export function publicHttps(
         }
         const next = await openLanEnrollment(config.data, ip!, format);
         lan = { ip: ip!, fingerprint: next.fingerprint };
-        if (closed) {
+        if (closed || current !== generation || !sharing()) {
           next.server.close();
           conflict("The installation is shutting down.");
         }
@@ -435,7 +445,7 @@ export function publicHttps(
     async close() {
       closed = true;
       stop.abort();
-      transfer?.server.close();
+      cancelEnrollment();
       if (timer) clearInterval(timer);
       await job;
       await listener?.close(0);

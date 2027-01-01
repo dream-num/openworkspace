@@ -31,6 +31,7 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { format, parseArgs } from "node:util";
+import { followHost, keepHost } from "./local-host.mjs";
 
 const HOST = "127.0.0.1";
 /** The case that shows most of the workspace: files, a team that talks, its calendar, tasks, projects and approvals. */
@@ -197,6 +198,10 @@ function say(sign) {
 /** `root` holds the page as `web` and the version in `package.json`. The process ends with the workspace. */
 export async function startLocal(root, args = process.argv.slice(2)) {
   let server;
+  let team;
+  let host;
+  let disconnect;
+  let detached = false;
   let ready = false;
   let leaving = false;
   /** Nothing the person did is here before the workspace was ready for the first time, so there is nothing to close. */
@@ -205,7 +210,10 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     if (leaving) return;
     leaving = true;
     setTimeout(() => process.exit(1), LAST_MS).unref();
+    disconnect?.();
+    await team?.close().catch((error) => console.error(error));
     if (server && !nothingYet) await server.close().catch((error) => console.error(error));
+    await host?.close().catch((error) => console.error(error));
     process.exit(code);
   }
   const refuse = (error) => {
@@ -216,7 +224,17 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     void leave(1);
   };
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(signal, () => void leave());
-  for (const event of ["end", "close", "error"]) process.stdin.once(event, () => void leave());
+  function idle() {
+    if (!detached || host?.attached()) return;
+    if (!ready || !team?.status().origin) void leave();
+  }
+  function detach() {
+    if (detached) return;
+    detached = true;
+    idle();
+    if (!leaving) setInterval(idle, 3000).unref();
+  }
+  for (const event of ["end", "close", "error"]) process.stdin.once(event, detach);
   process.stdin.resume();
 
   try {
@@ -225,6 +243,28 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     mkdirSync(data, { recursive: true });
     // Without accounts, whoever reads the folder reads everything.
     chmodSync(data, 0o700);
+    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const address = `http://${HOST}:${port}`;
+    if (requested && existsSync(join(data, "team", "team-access.json"))) {
+      const existing = await followHost(data, address, version);
+      if (existing) {
+        disconnect = () => {
+          existing.destroy();
+          // When sharing has just ended, wait for the host to drain before the client
+          // can replace its program or remove its data.
+          if (!existsSync(join(data, "team", "team-access.json"))) {
+            try {
+              holdFolder(data, LAST_MS).close();
+            } catch {
+              // Another client may still own the workspace. Its host marker blocks cleanup.
+            }
+          }
+        };
+        existing.once("close", () => void leave());
+        say({ ready: { address, version, accounts: true } });
+        return;
+      }
+    }
     const lock = holdFolder(data);
     // Held by name, so that it is not collected and given back.
     process.once("exit", () => lock.close());
@@ -242,7 +282,6 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     });
     await portIsFree(port);
 
-    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
     const about = join(data, "local.json");
     const { accounts, workspace } = localWorkspace(data, requested);
     let known = noted(about);
@@ -269,7 +308,6 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const { isTimeZone } = await import("../runtime/platform/intl/src/context.js");
     const ui = negotiate([language], availableLanguages, "en-US").locale;
     const region = canonicalize(language);
-    const address = `http://${HOST}:${port}`;
     Object.assign(process.env, {
       HOST,
       PORT: String(port),
@@ -297,7 +335,16 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const { createLogger } = await import("../runtime/apps/api/src/logs.js");
     const { compose } = await import("../runtime/apps/api/src/server.js");
     const config = readConfig();
-    server = await compose(config, undefined, undefined, { log: createLogger(config.log) });
+    const adapter = accounts ? await import("../runtime/apps/api/src/desktop-team.js") : undefined;
+    server = await compose(config, undefined, undefined, {
+      log: createLogger(config.log),
+      desktopTeam:
+        adapter &&
+        ((settings, cancel) => {
+          team = adapter.desktopTeam(settings, cancel);
+          return team;
+        }),
+    });
     await server.app.listen({ port, host: HOST }).catch((error) => {
       throw error.code === "EADDRINUSE" ? new Failed("port", error.message) : error;
     });
@@ -318,6 +365,10 @@ export async function startLocal(root, args = process.argv.slice(2)) {
       if (applied.statusCode !== 200) throw new Error(`The sample company could not be made: ${applied.body}`);
     }
     const access = accounts ? { accounts: true, setup: await localSetup(server, address) } : {};
+    if (team) {
+      host = await keepHost(data, { address, version }, idle);
+      if (!access.setup) await team.restore();
+    }
     if (leaving) return;
     note(about, { version, state: "ready" });
     nothingYet = false;
