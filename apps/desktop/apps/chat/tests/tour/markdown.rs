@@ -42,4 +42,26 @@ fn markdown(look: &str, language: Language, mark: &str) {
     tour.until("bold in Markdown uses two stars", |_| {
         (sample.last()["text"] == "## Review\n**Ready**").then_some(())
     });
+
+    if !tour.sees("formats") {
+        tour.click("format");
+    }
+    tour.wait("formats");
+    tour.click("field");
+    tour.write("| Stage | Status |");
+    tour.keys("enter");
+    tour.write("| --- | --- |");
+    tour.keys("enter");
+    tour.write("| QA | All ready now |");
+    tour.keys(
+        "left left left left left left shift-left shift-left shift-left shift-left shift-left",
+    );
+    tour.click("bold");
+    tour.shot("table-bold-draft");
+    tour.keys("secondary-enter");
+    tour.until("bold stays inside the selected table cell", |_| {
+        (sample.last()["text"] == "| Stage | Status |\n| --- | --- |\n| QA | All **ready** now |")
+            .then_some(())
+    });
+    tour.shot("table-bold");
 }
