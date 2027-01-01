@@ -21,7 +21,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{
     meet::{MeetingGet, MeetingGetInput},
-    minutes::{BriefGet, BriefGetInput, SummaryGet, SummaryGetInput, summary_get::Summary},
+    minutes::{SummaryGet, SummaryGetInput, summary_get::Summary},
     recording::{
         RecordingDelete, RecordingDeleteInput, RecordingGet, RecordingGetInput, RecordingShare,
         RecordingShareInput,
@@ -30,6 +30,7 @@ use ows_api::{
 use ows_client::api::Api;
 use ows_ui::{
     CallError, Calls, Loaded, Named, Paints, Sides, When, Words, Workspace,
+    minutes::Brief,
     pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
@@ -54,7 +55,7 @@ pub struct Reader {
     speech: Option<Entity<Speech>>,
     minutes: Option<Entity<Minutes>>,
     watch_minutes: Option<Subscription>,
-    brief: Option<Vec<String>>,
+    brief: Option<Brief>,
     minutes_at: Pane,
     chosen: Option<usize>,
     /// The role a person gets who the recording is shared with.
@@ -140,20 +141,12 @@ impl Reader {
                         this.show(found, window, cx);
                     }
                     None if item.is_none() => {
-                        cx.call_in::<BriefGet>(
+                        cx.work_in(
                             window,
-                            BriefGetInput { summary: fallback },
+                            move |api| Brief::load(api, fallback),
                             |this, answer, _, cx| {
                                 match answer {
-                                    Ok(brief) => {
-                                        let mut lines: Vec<_> =
-                                            brief.overview.into_iter().collect();
-                                        for point in brief.items {
-                                            lines.push(point.text);
-                                            lines.extend(point.due_date);
-                                        }
-                                        this.brief = Some(lines);
-                                    }
+                                    Ok(brief) => this.brief = Some(brief),
                                     Err(_) => this.gone = Some("meet.minutes.unavailable"),
                                 }
                                 cx.notify();
@@ -620,19 +613,11 @@ impl Render for Reader {
                 .relative()
                 .named("gone")
                 .into_any_element(),
-            _ if self.brief.is_some() => div()
+            _ if let Some(brief) = &self.brief => div()
                 .id("shared-minutes")
                 .size_full()
                 .overflow_y_scroll()
-                .child(
-                    column().gap(px(12.)).p(px(16.)).children(
-                        self.brief
-                            .iter()
-                            .flatten()
-                            .cloned()
-                            .map(|text| div().child(text)),
-                    ),
-                )
+                .child(brief.draw(cx).p(px(16.)))
                 .into_any_element(),
             (Loaded::Waiting, _) => waiting(cx).into_any_element(),
             (Loaded::Failed(error), _) => {

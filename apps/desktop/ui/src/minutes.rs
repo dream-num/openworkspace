@@ -4,6 +4,7 @@ use crate::{
     Calls, Named, Route, Sides, When, Words, open,
     parts::{Ask, Worded, column, field, input, quiet, small_button, toast_problem},
     pick::choice_field,
+    who::{self, Card},
 };
 use gpui::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Styled, Window, div,
@@ -13,7 +14,65 @@ use gpui_component::input::InputState;
 use ows_api::{
     meet::{MinutesRequest, MinutesRequestInput, minutes_status::Summary},
     minutes::{BriefGet, BriefGetInput},
+    organization::{MemberList, MemberListInput, member_list::Member},
 };
+
+use ows_client::api::{Answer, Api};
+use std::collections::HashMap;
+
+/// The same text and confirmed people in the Calendar dialog and a link opened from a notification.
+pub struct Brief {
+    text: <BriefGet as ows_api::Capability>::Output,
+    people: HashMap<String, Member>,
+}
+
+impl Brief {
+    pub fn load(api: Api, summary: String) -> Answer<Self> {
+        let text = api.call::<BriefGet>(&BriefGetInput { summary })?;
+        let mut ids: Vec<_> = text
+            .items
+            .iter()
+            .filter_map(|point| point.assignee_id.clone())
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        let mut people = HashMap::new();
+        for part in ids.chunks(50) {
+            let input = MemberListInput {
+                ids: Some(part.to_vec()),
+                ..Default::default()
+            };
+            for person in api.call::<MemberList>(&input).unwrap_or_default() {
+                people.insert(person.user_id.clone(), person);
+            }
+        }
+        Ok(Self { text, people })
+    }
+
+    pub fn draw(&self, cx: &App) -> Div {
+        let mut content = column().gap(px(12.));
+        if let Some(overview) = &self.text.overview {
+            content = content.child(div().child(overview.clone()));
+        }
+        for (index, point) in self.text.items.iter().enumerate() {
+            content = content.child(div().child(point.text.clone()));
+            if let Some(member) = point
+                .assignee_id
+                .as_ref()
+                .and_then(|id| self.people.get(id))
+            {
+                let card = Card::person(member.user_id.clone(), member.name.clone())
+                    .picture(member.picture.clone())
+                    .email(member.email.clone());
+                content = content.child(who::chip(("minutes-owner", index), card, 24., cx));
+            }
+            if let Some(due) = &point.due_date {
+                content = content.child(quiet(due.clone(), cx));
+            }
+        }
+        content
+    }
+}
 
 /// One read-only scope chooser for organizers and attendees.
 pub fn scope_field(scope: &Entity<String>, transcript_only: bool, cx: &App) -> Div {
@@ -210,69 +269,62 @@ fn read<V: 'static>(
     window: &mut Window,
     cx: &mut Context<V>,
 ) {
-    let query = BriefGetInput {
-        summary: summary.clone(),
-    };
-    cx.call_in::<BriefGet>(window, query, move |this, answer, window, cx| {
-        if !state(this)
-            .links
-            .iter()
-            .any(|link| link.summary == summary && link.access.as_deref() == Some("minutes"))
-        {
-            return;
-        }
-        let brief = match answer {
-            Ok(value) => value,
-            Err(error) => {
-                toast_problem(&error, window, cx);
+    let id = summary.clone();
+    cx.work_in(
+        window,
+        move |api| Brief::load(api, id),
+        move |this, answer, window, cx| {
+            if !state(this)
+                .links
+                .iter()
+                .any(|link| link.summary == summary && link.access.as_deref() == Some("minutes"))
+            {
                 return;
             }
-        };
-        let view = cx.entity();
-        let action = if request.is_some() {
-            "drive.askAccess.follow"
-        } else if transcript_only {
-            "meet.minutes.askTranscript"
-        } else {
-            "meet.minutes.askReplay"
-        };
-        Ask::new(cx.text("meet.minutes.title"), cx.text("meet.close"))
-            .closes()
-            .also(cx.text(action), move |window, cx| {
-                let (current, summary, request) = (view.clone(), summary.clone(), request.clone());
-                window.defer(cx, move |window, cx| {
-                    if let Some(id) = request {
-                        open(Route::of(["requests", &id]), window, cx);
-                    } else {
-                        current.update(cx, |_, cx| {
-                            ask(summary, true, transcript_only, state, window, cx)
-                        });
-                    }
-                });
-                true
-            })
-            .open(
-                move |_, cx| {
-                    let mut content = column().gap(px(12.));
-                    if let Some(overview) = &brief.overview {
-                        content = content.child(div().child(overview.clone()));
-                    }
-                    for item in &brief.items {
-                        content = content.child(div().child(item.text.clone()));
-                        if let Some(due) = &item.due_date {
-                            content = content.child(quiet(due.clone(), cx));
+            let brief = match answer {
+                Ok(value) => value,
+                Err(error) => {
+                    toast_problem(&error, window, cx);
+                    return;
+                }
+            };
+            let view = cx.entity();
+            let action = if request.is_some() {
+                "drive.askAccess.follow"
+            } else if transcript_only {
+                "meet.minutes.askTranscript"
+            } else {
+                "meet.minutes.askReplay"
+            };
+            Ask::new(cx.text("meet.minutes.title"), cx.text("meet.close"))
+                .closes()
+                .also(cx.text(action), move |window, cx| {
+                    let (current, summary, request) =
+                        (view.clone(), summary.clone(), request.clone());
+                    window.defer(cx, move |window, cx| {
+                        if let Some(id) = request {
+                            open(Route::of(["requests", &id]), window, cx);
+                        } else {
+                            current.update(cx, |_, cx| {
+                                ask(summary, true, transcript_only, state, window, cx)
+                            });
                         }
-                    }
-                    div()
-                        .id("meeting-brief")
-                        .max_h(px(360.))
-                        .overflow_y_scroll()
-                        .child(content)
-                        .into_any_element()
-                },
-                |_, _| true,
-                window,
-                cx,
-            );
-    });
+                    });
+                    true
+                })
+                .open(
+                    move |_, cx| {
+                        div()
+                            .id("meeting-brief")
+                            .max_h(px(360.))
+                            .overflow_y_scroll()
+                            .child(brief.draw(cx))
+                            .into_any_element()
+                    },
+                    |_, _| true,
+                    window,
+                    cx,
+                );
+        },
+    );
 }
