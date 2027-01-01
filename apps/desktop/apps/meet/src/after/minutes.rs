@@ -1,7 +1,13 @@
 //! The minutes of a meeting: drafted from its transcript, each point with the passages it rests on, and turned into a
 //! document and to-dos.
 
-use super::{Recording, files::save_text, has_notes, later, points::Draft, transcript::Speech};
+use super::{
+    Recording,
+    files::save_text,
+    has_notes, later,
+    points::{Draft, headline},
+    transcript::Speech,
+};
 use crate::page::{
     names::Names,
     parts::{link, note, section, trouble},
@@ -517,11 +523,15 @@ impl Minutes {
             )
         });
         let mut points: Vec<_> = summary.structured_result.iter().enumerate().collect();
-        points.sort_by_key(|(_, item)| match item.kind.as_str() {
-            "decision" => (0, 0),
-            "action" => (1, 0),
-            _ => (2, item.evidence.first().map_or(0, |source| source.start_ms)),
-        });
+        if points.iter().any(|(_, item)| headline(item).is_some()) {
+            points.sort_by_key(|(_, item)| item.kind == "action");
+        } else {
+            points.sort_by_key(|(_, item)| match item.kind.as_str() {
+                "decision" => (0, 0),
+                "action" => (1, 0),
+                _ => (2, item.evidence.first().map_or(0, |source| source.start_ms)),
+            });
+        }
         let items: Vec<_> = points
             .into_iter()
             .map(|(at, item)| self.draw_point(at, item, summary, cx))

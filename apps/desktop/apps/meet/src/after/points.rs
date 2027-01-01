@@ -5,7 +5,7 @@ use crate::{
     meeting::day_text,
     page::{
         names::chip as person_chip,
-        parts::{link, trouble},
+        parts::{link, section, trouble},
     },
 };
 use gpui::{
@@ -30,6 +30,15 @@ use ows_ui::{
     },
     pick::{Day, People, Someone, date_field},
 };
+
+pub(super) fn headline(item: &StructuredResultItem) -> Option<(&str, &str)> {
+    if item.kind == "action" {
+        return None;
+    }
+    let (title, body) = item.text.split_once("\n\n")?;
+    let (title, body) = (title.trim(), body.trim());
+    (!title.is_empty() && !body.is_empty()).then_some((title, body))
+}
 
 /// A point that is being changed.
 pub struct Draft {
@@ -187,11 +196,17 @@ impl Minutes {
                         .group_hover("point", |edits| edits.opacity(1.))
                 })
         });
+        let heading = headline(item);
         let body = match drafting {
             Some(draft) => self.draw_draft(draft, item, cx),
             None => column()
                 .gap(px(8.))
-                .says(item.text.clone())
+                .children(heading.map(|(title, _)| section(title.to_owned())))
+                .says(
+                    heading
+                        .map_or(item.text.as_str(), |(_, body)| body)
+                        .to_owned(),
+                )
                 .children(acts.then(|| self.draw_doing(item, cx)))
                 .children(self.draw_cited(&item.evidence, cx)),
         };

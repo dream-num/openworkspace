@@ -18,6 +18,11 @@ import { useRecordingResult } from "./recording-result";
 import { hasMeetingNotes, microphoneNumbers, passageTarget, voiceKey, recordingTimeLabel } from "./recording-timeline";
 import type { ReplayClocks, ReplayTarget } from "./recording-timeline";
 
+function jump(heading: HTMLElement | null) {
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ block: "start" });
+}
+
 export function RecordingTime({
   segment,
   target,
@@ -144,6 +149,9 @@ export function RecordingMinutes({
     [id, setId] = useState(target?.summary);
   const linkedItem = useRef<HTMLLIElement>(null),
     linkedSegment = useRef<HTMLSpanElement>(null);
+  const decisionHeading = useRef<HTMLHeadingElement>(null),
+    actionHeading = useRef<HTMLHeadingElement>(null),
+    discussionPanel = useRef<HTMLDetailsElement>(null);
   const [proposed, setProposed] = useState<number>();
   const [nativeEditor, setNativeEditor] = useState(false),
     [showUncited, setShowUncited] = useState(false);
@@ -295,29 +303,44 @@ export function RecordingMinutes({
   const speakers = microphoneNumbers(transcript.segments);
   const names = new Map(recording.tracks.map((track) => [track.id, track.user.name]));
   const passages = minutes?.state === "ready" ? reviewPassages(minutes, transcript) : undefined;
-  const points = minutes?.structuredResult.map((item, index) => ({ item, index })) ?? [];
-  const decisions = points.filter(({ item }) => item.kind === "decision");
+  const points =
+    minutes?.structuredResult.map((item, index) => {
+      // An optional standalone first paragraph is a headline. Keep the original text for editing and links.
+      const split = item.kind === "action" ? -1 : item.text.indexOf("\n\n");
+      const headline = split > 0 ? item.text.slice(0, split).trim() : "";
+      const body = headline ? item.text.slice(split + 2).trim() : "";
+      return { item, index, headline: body && headline, body: body || item.text };
+    }) ?? [];
+  const narrative = points.some(({ headline }) => headline);
+  const subjects = points.filter(({ item }) => item.kind !== "action");
   const actions = points.filter(({ item }) => item.kind === "action");
-  const discussion = points
-    .filter(({ item }) => item.kind === "topic" || item.kind === "disagreement")
-    .sort((a, b) => (a.item.evidence[0]?.startMs ?? 0) - (b.item.evidence[0]?.startMs ?? 0));
+  const decisions = narrative ? [] : subjects.filter(({ item }) => item.kind === "decision");
+  const discussion = narrative
+    ? []
+    : subjects
+        .filter(({ item }) => item.kind === "topic" || item.kind === "disagreement")
+        .sort((a, b) => (a.item.evidence[0]?.startMs ?? 0) - (b.item.evidence[0]?.startMs ?? 0));
   function list(entries: typeof points) {
     if (!minutes) return null;
     return (
       <ol className="mr-minutes-list">
-        {entries.map(({ item, index }) => (
+        {entries.map(({ item, index, headline, body }) => (
           <li
             key={index}
             ref={target?.item === index ? linkedItem : undefined}
             tabIndex={target?.item === index ? -1 : undefined}
           >
-            {(item.kind === "topic" || item.kind === "disagreement") && (
-              <strong>{t(`meet.minutes.kind.${item.kind}`)}</strong>
+            {headline ? (
+              <h3>{headline}</h3>
+            ) : (
+              (narrative ? item.kind !== "action" : item.kind === "topic" || item.kind === "disagreement") && (
+                <strong>{t(`meet.minutes.kind.${item.kind}`)}</strong>
+              )
             )}
-            <p>{item.text}</p>
+            <p>{body}</p>
             {item.edited && <span>{t("meet.minutes.edited")}</span>}
             {item.kind === "action" && (
-              <>
+              <div className="mr-action-details">
                 <p>
                   {item.assigneeId ? (
                     <>
@@ -334,22 +357,28 @@ export function RecordingMinutes({
                 {item.todo && (
                   <a href={`#/calendar/tasks/item/${encodeURIComponent(item.todo)}`}>{t("meet.minutes.openTask")}</a>
                 )}
-                <p>
-                  {item.dueDate ? (
-                    <>
-                      {t("meet.minutes.dueDate")} <time dateTime={item.dueDate}>{item.dueDate}</time>
-                    </>
-                  ) : (
-                    t("meet.minutes.noDate")
-                  )}
-                </p>
-                {item.suggestedDue && !item.dueDate && (
+                {(item.dueDate ||
+                  !item.suggestedDue ||
+                  item.suggestedDue.date ||
+                  !item.text.includes(item.suggestedDue.phrase)) && (
                   <p>
-                    {t("meet.minutes.quotedDate", { phrase: item.suggestedDue.phrase })}{" "}
-                    {item.suggestedDue.date && <time dateTime={item.suggestedDue.date}>{item.suggestedDue.date}</time>}
+                    {item.dueDate ? (
+                      <>
+                        {t("meet.minutes.dueDate")} <time dateTime={item.dueDate}>{item.dueDate}</time>
+                      </>
+                    ) : item.suggestedDue ? (
+                      <>
+                        {t("meet.minutes.quotedDate", { phrase: item.suggestedDue.phrase })}{" "}
+                        {item.suggestedDue.date && (
+                          <time dateTime={item.suggestedDue.date}>{item.suggestedDue.date}</time>
+                        )}
+                      </>
+                    ) : (
+                      t("meet.minutes.noDate")
+                    )}
                   </p>
                 )}
-              </>
+              </div>
             )}
             {passages && passages.cited[index].length > 0 && (
               <div className="mr-citations">
@@ -489,23 +518,60 @@ export function RecordingMinutes({
                   </div>
                 </section>
               )}
+              {points.length > 6 &&
+                (narrative
+                  ? actions.length > 0
+                  : [decisions, actions, discussion].filter((group) => group.length).length > 1) && (
+                  <nav className="mr-minutes-links" aria-label={t("meet.minutes.title")}>
+                    {decisions.length > 0 && (
+                      <Button onClick={() => jump(decisionHeading.current)}>
+                        {t("meet.minutes.decisions")} ({decisions.length})
+                      </Button>
+                    )}
+                    {actions.length > 0 && (
+                      <Button onClick={() => jump(actionHeading.current)}>
+                        {t("meet.minutes.actions")} ({actions.length})
+                      </Button>
+                    )}
+                    {discussion.length > 0 && (
+                      <Button
+                        onClick={() => {
+                          const panel = discussionPanel.current;
+                          if (!panel) return;
+                          panel.open = true;
+                          jump(panel.querySelector("summary"));
+                        }}
+                      >
+                        {t("meet.minutes.discussion", { count: discussion.length })}
+                      </Button>
+                    )}
+                  </nav>
+                )}
+              {narrative && list(subjects)}
               {decisions.length > 0 && (
                 <>
-                  <h3>{t("meet.minutes.decisions")}</h3>
+                  <h3 ref={decisionHeading} tabIndex={-1}>
+                    {t("meet.minutes.decisions")}
+                  </h3>
                   {list(decisions)}
                 </>
               )}
               {actions.length > 0 && (
                 <>
-                  <h3>{t("meet.minutes.actions")}</h3>
+                  <h3 ref={actionHeading} tabIndex={-1}>
+                    {t("meet.minutes.actions")}
+                  </h3>
                   {list(actions)}
                 </>
               )}
               {discussion.length > 0 && (
                 <details
+                  ref={discussionPanel}
                   className="mr-discussion"
                   open={
-                    discussion.some(({ index }) => index === target?.item) || (!decisions.length && !actions.length)
+                    discussion.length <= 3 ||
+                    discussion.some(({ index }) => index === target?.item) ||
+                    (!decisions.length && !actions.length)
                   }
                 >
                   <summary>{t("meet.minutes.discussion", { count: discussion.length })}</summary>

@@ -3691,6 +3691,14 @@ audio.mr-player {
 .mr-minutes-list > li + li {
   border-block-start: 1px solid var(--ow-color-outline-variant);
 }
+.mr-minutes-list > li > h3 {
+  margin: 0;
+}
+.mr-minutes-list > li > h3 + p {
+  margin-block: 6px 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
 .mr-minutes-list > li > strong {
   color: var(--ow-color-on-surface-variant);
   font: 500 14px/20px var(--ow-font-family-body);
@@ -3945,6 +3953,30 @@ audio.mr-player {
 .mr-overview p {
   line-height: 1.6;
   margin-block: 8px;
+}
+.mr-minutes-links,
+.mr-action-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.mr-minutes-links {
+  margin-block: 0 16px;
+  gap: 4px;
+}
+.mr-minutes-links button {
+  padding-inline: 8px;
+}
+.mr-minutes h3,
+.mr-discussion > summary {
+  scroll-margin-block-start: 12px;
+}
+.mr-action-details {
+  color: var(--ow-color-on-surface-variant);
+}
+.mr-minutes li .mr-action-details p {
+  margin-block: 0;
 }
 .mr-minutes h3,
 .mr-discussion > summary {

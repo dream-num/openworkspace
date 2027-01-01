@@ -34,9 +34,11 @@ Run `pnpm test:e2e tests/meeting-action-evidence.spec.ts` against a built worksp
 
 The [documents skill](../../protocols/mcp/skills/documents/SKILL.md) shows a person's agent how to make a separate native action tracker, presentation or whiteboard from minutes the person may export. Run `node --test --test-concurrency=1 tests/verification/meet/office-deliverables.mts` to exercise the employee's MCP connection, the supporting passages, and the resulting file contents and access on SQLite and PostgreSQL. This drill uses synthetic speech and model responses.
 
-## Reading the meeting overview
+## Reading meeting minutes
 
-A summary may include an overview with its own transcript evidence. Each model request can supply one opening paragraph and individual points. For a long recording, the service combines the paragraphs in chronological order and resolves their references to original transcript spans. It verifies segment IDs, revisions and times. People can follow those citations to check the wording.
+A short conversation can need only a paragraph and its follow-ups. Longer discussions can have their own headings. A launch review can explain why the scope changed and what still needs approval. A training session can follow the steps and examples. Each subject can use a different approach in the same meeting. Nobody needs to choose a template.
+
+The overview and each subject link to the original speech. For a long recording, the service shortlists original passages from each section and checks the choices together before drafting the narrative. It reviews assignments and deadlines separately. Each section has a share of the available space, so an early discussion cannot use the entire budget. The shortlist can still miss details. It verifies segment IDs, revisions and times. People can follow those citations to check the wording.
 
 The overview lives alongside the indexed points. Existing links, corrections and action slots keep their original indices. Older drafts, a corrected point or a resumed live draft can use a short selection of existing points without sending any of them back to the model. Changes to the assignee or due date alone retain the narrative. Markdown and private Docs use the same revision as the reader.
 

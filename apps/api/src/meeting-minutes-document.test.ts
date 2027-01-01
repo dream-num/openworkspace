@@ -121,7 +121,8 @@ for (const engine of ["sqlite", "postgres"] as const)
         "smartdoc",
       );
       assert.match(String(opening), /## Summary/);
-      assert.match(String(opening), /0:01\.010–0:01\.080 · mic-1:0/);
+      assert.match(String(opening), /0:01\.010–0:01\.080/);
+      assert.doesNotMatch(String(opening), /mic-1:0/);
       assert.notEqual((await app.capability("office.doc.read", { id: file }, viewer)).status, 200);
       await ok("office.doc.write", { id: file, text: "The organizer edited this document." });
       const edited = await ok("office.doc.read", { id: file });

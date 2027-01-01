@@ -13,12 +13,7 @@ function time(ms: number) {
 }
 
 export function summaryMarkdown(summary: MeetingSummary): string {
-  const lines = [
-    "# Meeting minutes",
-    "",
-    `Transcript ${literal(summary.transcriptRef.id)}, revision ${summary.sourceRevision}`,
-    "",
-  ];
+  const lines = ["# Meeting minutes", "", `Transcript revision ${summary.sourceRevision}`, ""];
   if (summary.overview) {
     lines.push("## Overview", "", literal(summary.overview.text), "");
     for (const cite of summary.overview.evidence) lines.push(`- \`${time(cite.startMs)}–${time(cite.endMs)}\``);
@@ -31,15 +26,19 @@ export function summaryMarkdown(summary: MeetingSummary): string {
     if (!items.length) continue;
     lines.push("## " + section, "");
     for (const item of items) {
-      lines.push(`- **${item.kind}** — ${literal(item.text)}`);
+      const split = item.kind === "action" ? -1 : item.text.indexOf("\n\n");
+      if (split > 0 && item.text.slice(split).trim()) {
+        lines.push("", "### " + literal(item.text.slice(0, split)), "", literal(item.text.slice(split)), "");
+      } else {
+        lines.push(`- **${item.kind}** — ${literal(item.text)}`);
+      }
       if (item.confirmedInMeeting) lines.push("  - Confirmed in meeting");
       if (item.acceptedInMeeting) lines.push("  - Accepted in the meeting (pending owner confirmation)");
       if (item.assigneeId) lines.push("  - Confirmed owner: " + literal(item.assigneeId));
       if (item.dueDate) lines.push("  - Confirmed due date: " + literal(item.dueDate));
-      for (const cite of item.evidence)
-        lines.push(
-          `  - \`${time(cite.startMs)}–${time(cite.endMs)}\` · ${literal(cite.segmentId)} · v${cite.transcriptRevision}`,
-        );
+      else if (item.suggestedDue && !item.text.includes(item.suggestedDue.phrase))
+        lines.push("  - Quoted deadline: " + literal(item.suggestedDue.phrase));
+      for (const cite of item.evidence) lines.push(`  - \`${time(cite.startMs)}–${time(cite.endMs)}\``);
     }
     lines.push("");
   }
