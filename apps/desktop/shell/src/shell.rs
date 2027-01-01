@@ -180,7 +180,7 @@ impl Begin {
         let language = chosen_language(&preferences);
         // The first window speaks the computer's, and whoever chose none keeps it.
         let language = language.or_else(|| Language::known(api.language()));
-        let tongue = match language.filter(|language| !language.is_brought()) {
+        let tongue = match language.filter(|language| !language.is_brought() && !api.is_offline()) {
             // Without it the client speaks English, and the settings say why.
             Some(language) => tongue::read(api, store, language).ok().flatten(),
             None => None,
@@ -308,6 +308,7 @@ enum At {
 }
 
 pub struct Shell {
+    pub(crate) demo: Option<crate::demo::Banner>,
     entries: Rc<Vec<Entry>>,
     pages: HashMap<usize, Box<dyn Opened>>,
     counts: Entity<Counts>,
@@ -371,7 +372,11 @@ impl Shell {
         cx: &mut Context<Self>,
     ) -> Self {
         menu::attach(window, cx);
-        let language = begin.language(cx);
+        let language = if api.is_offline() {
+            cx.language()
+        } else {
+            begin.language(cx)
+        };
         begin.tongue.into_iter().for_each(tongue::take);
         speak(language, cx);
         wording::wear(begin.wording, cx);
@@ -527,6 +532,7 @@ impl Shell {
             chosen: rail::chosen(&Workspace::of(cx).store),
             administers,
             over: vec![],
+            demo: None,
             focus,
             _subscriptions,
         };
@@ -547,6 +553,8 @@ impl Shell {
     fn moved(&self, route: Route) -> Route {
         let has = |id: &str| self.entries.iter().any(|entry| entry.id == id);
         match (route.part(0), route.part(1)) {
+            // The local examples are uploads which Drive can show without a web editor.
+            (Some("file"), Some(id)) if self.demo.is_some() => Route::of(["drive", "preview", id]),
             (Some("message-style"), _) => Route::of(["settings", "message-style"]),
             (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
             (Some("connections"), _) if has("flows") => Route::of(["settings", "connections"]),
@@ -1362,6 +1370,7 @@ impl Render for Shell {
                 Some(page) => shell.child(div().flex_1().min_h_0().child(page)),
                 None => shell
                     .children(bar.map(|(_, bar)| bar))
+                    .children(self.demo.as_ref().map(|banner| banner.draw(cx)))
                     .children(stopped::banner(cx))
                     .child(
                         self.with_panel(room, cx)

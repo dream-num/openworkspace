@@ -4,7 +4,7 @@
 use crate::{
     parts::{toast, toast_note},
     work,
-    workspace::Words,
+    workspace::{Online, Words},
 };
 use gpui::{App, Context, PathPromptOptions, Window};
 use std::path::{Path, PathBuf};
@@ -30,6 +30,17 @@ pub fn choose<V: 'static>(
     then: impl FnOnce(&mut V, Vec<PathBuf>, &mut Window, &mut Context<V>) + 'static,
 ) {
     ask(true, many, window, cx, then);
+}
+
+/// Check before asking for access to files that would be sent to the workspace.
+pub fn choose_upload<V: 'static>(
+    window: &Window,
+    cx: &mut Context<V>,
+    then: impl FnOnce(&mut V, Vec<PathBuf>, &mut Window, &mut Context<V>) + 'static,
+) {
+    if Online::Upload.allow(cx) {
+        choose(true, window, cx, then);
+    }
 }
 
 fn ask<V: 'static>(

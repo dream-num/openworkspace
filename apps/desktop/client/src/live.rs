@@ -71,6 +71,15 @@ impl Drop for Channel {
 /// Listens to every change the person may read, on a thread of its own, and hands each to `tell` until it answers false.
 pub fn listen(api: Api, tell: impl FnMut(Live) -> bool + Send + 'static) -> Channel {
     let ended = Arc::new(AtomicBool::new(false));
+    if let Some(source) = api.local_source() {
+        let mut tell = tell;
+        tell(Live::Connected { resumed: true });
+        let closed = ended.clone();
+        source.listen(Box::new(move |event| {
+            !closed.load(Ordering::Relaxed) && tell(event)
+        }));
+        return Channel { ended };
+    }
     let mut listener = Listener {
         api,
         ended: ended.clone(),

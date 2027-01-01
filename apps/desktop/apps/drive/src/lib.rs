@@ -216,7 +216,10 @@ impl Drive {
             lists: Lists::kept("drive", 0., cx),
             filter: Query::default(),
             sorts: HashMap::new(),
-            grid: Workspace::of(cx).store.choice(GRID).unwrap_or(false),
+            grid: Workspace::of(cx)
+                .store
+                .choice(GRID)
+                .unwrap_or_else(|| Workspace::of(cx).api.is_offline()),
             home: HOME,
             found: Found::default(),
             problem: None,

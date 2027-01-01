@@ -197,6 +197,11 @@ pub struct Home {
 }
 
 impl Home {
+    #[cfg(all(windows, test))]
+    pub(super) fn first_run(&self) -> Entity<FirstRun> {
+        self.first_run.clone()
+    }
+
     pub fn new(
         services: Services,
         store: Store,
@@ -205,6 +210,7 @@ impl Home {
         cx: &mut Context<Self>,
     ) -> Self {
         let first_run = cx.new(|cx| FirstRun::new(services.clone(), window, cx));
+        cx.observe(&first_run, |_, _, cx| cx.notify()).detach();
         let _connected = cx.subscribe_in(&first_run, window, |this, _, connected, window, cx| {
             this.enter(connected, window, cx)
         });
@@ -319,9 +325,10 @@ impl Home {
                 Ok(begin) => {
                     let api = api.speaking(begin.language(cx).tag());
                     let shell = cx.new(|cx| Shell::new(api, store, begin, entries, window, cx));
-                    let ended = cx.subscribe_in(&shell, window, |this, _, ended, window, cx| {
-                        this.leave(ended.clone(), window, cx)
-                    });
+                    let ended =
+                        cx.subscribe_in(&shell, window, |this, _, ended: &Ended, window, cx| {
+                            this.leave(ended.clone(), window, cx)
+                        });
                     this.shell = Some((shell, ended));
                     ows_web::get_editors(window, cx);
                     this.begin_previews(cx);
@@ -601,6 +608,9 @@ impl Home {
 
 impl Render for Home {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.first_run.read(cx).showing_demo() {
+            return div().size_full().child(self.first_run.clone());
+        }
         let asks = self.first_run.read(cx).asks();
         let page: AnyView = match (&self.shell, &self.setup) {
             (Some(_), Some((setup, _))) if !asks => setup.clone().into(),

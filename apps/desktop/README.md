@@ -2,6 +2,12 @@
 
 The workspace as an application on macOS, Windows and Linux, in Rust with GPUI.
 
+On a new computer, pick a language and choose **Quick demo** to explore a sample launch offline. Approve the budget in Chat and follow the reply to the project or rehearsal. Open Workbench to see the team's schedule, progress, tasks and files. Turn a meeting action into a task, follow its link in Chat and complete it. Pick a question in Copilot for an example answer based on the current tasks. **Reset** starts the story over. **Exit demo** brings back the address field. Neither keeps the changes.
+
+Try joining a call, sending mail, asking your own question, uploading a file or opening a preview in the browser. The client explains what needs a connection. **Keep exploring** leaves your work in place, including the question or draft. **Connect workspace** ends the demo, discards its changes and returns to the address field. Nothing is sent or queued for later.
+
+To save work on this computer, choose **Create a local workspace** in a client that offers the signed server download. To join a team, enter its workspace address. **Need the address?** offers a message to copy and send to the administrator.
+
 On macOS, open **Workspace** in the system menu bar for About, Check for updates, Settings, Workspaces, Services, the commands to hide or show apps, and Quit.
 
 On Windows and Linux the menu bar starts with File on the left of the title bar. File ends with Quit. Help includes Settings and Workspaces, followed by Check for updates and About. Press F10 and use the arrow keys to navigate the menus. In a narrow window a single button opens all six menus.

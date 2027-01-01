@@ -30,7 +30,7 @@ The sync folder and the calls know no window, so that their tests run without a 
 The first window is the first step ([decision 0154](../../docs/decisions/0154-from-installing-to-the-first-workspace.md)). It has two forms, and a choice of the 19 languages at its top right until somebody has signed in.
 
 - **An address is known**: it is shown, with one button that signs in there, in the browser. Nothing is sent before the person presses. The address is the workspace that was open last, or what came with the client (`computer/src/preset.rs`): `WorkspaceAddress` in a macOS configuration profile, in the Windows policy `Software\Policies\Open Workspace`, given to the installer as `/WORKSPACE=`, or in `/etc/open-workspace/desktop.conf`; and on Windows the installer's own name, as the server gives it out.
-- **None is known**: what the product is, in the two lines that the page's sign-in has too (`workspace.brand.headline`, `workspace.brand.positioning`), the field, and what whoever has no address can do: copy a message for an administrator, or get [a workspace on this computer](#a-workspace-on-this-computer).
+- **None is known.** The first window offers the address field with help beside it, [a quick demo](#quick-demo), and [a workspace on this computer](#a-workspace-on-this-computer) when a signed download is available.
 
 A person types a domain or an IP address, with or without a scheme and a port. What they paste may have words, quotes and marks around the address, or full-width characters: the client takes the address out of it and says under the field how it read it (`Address::in_text`). It never corrects a spelling. The client asks `GET /workspace-api/desktop` there and gets a `DesktopInfo` ([contract](../../platform/core/src/desktop.ts)):
 
@@ -77,6 +77,22 @@ The client keeps a list of the workspaces it knows (`client/src/workspaces.rs`):
 - Signing out ends the session of the open one, takes what was kept of it from this computer and opens the one before it.
 - Notices, calls and the sync folder are those of the open one alone, and the menu says so.
 - `This computer › Remove everything` signs out of all of them, takes away what the client keeps, with the workspace on this computer, and ends the client. On Windows the uninstaller does it.
+
+## Quick demo
+
+The first window opens the same shell and the same Workbench, Chat, Approvals, Tasks, Drive, Meet, Calendar, Mail, Projects and Copilot entries as a signed-in workspace. A banner below the title bar offers reset and exit. The demo never emits a connection, asks for an account or installs a service.
+
+Each visit has an in-memory store and a local source for the workspace API. The source answers the requests used by the sample, refuses unsupported operations and sends a live reset when the answers change. Approving the budget updates the request, adds the team's reply to Chat and completes the review in Tasks and Projects. The client blocks network requests for that API. Reset and exit end the workspace and discard the visit. The first window remembers the selected language as usual.
+
+The banner owns a single timer for the arrival of the approval request. The reply links to the project and rehearsal. Workbench uses its built-in landscape, glass and six live widgets. Its layout can be changed during the visit. The progress ring, project milestones and guided Copilot answers all use the same tasks. Copilot opens example questions through its conversation history and reads the answer anew on each selection.
+
+Meet and Calendar share a schedule in the computer's time zone. From the meeting notes, the transcript and minutes open through a regular minutes link. Proposing the action adds one task, links it to the minutes and project and notifies the group. A retry cannot duplicate it. Meeting attachments and project files open in Drive. The local source builds five Markdown files and borrows four built-in Forms covers. Drive previews them without an Office editor or a download. Mail can hold text drafts during a visit. Calling, delivering mail, running a model and collaborative editing require a workspace.
+
+The build packs the story in `shell/demo` separately for each language. For languages whose labels usually come from the workspace, `shell/demo-labels.json` maps the labels on the demo path to the existing desktop and page catalogs. The first window inflates just the selected language on a background thread. Its turn check ignores a late result after cancellation. These labels never mark a full workspace catalog as loaded.
+
+The desktop-only demo has two separate checks. The local source refuses unsupported requests with a translated reason. A refusal by itself never opens a dialog, since a background read may issue the same request as a person. The controls for calls, sending mail, asking Copilot, uploading and opening the browser check `workspace::Online` before starting work. A signed-in workspace follows its usual path, including its own permissions and network errors. Only the visit listens for these actions and owns the dialog, its translations and its lifetime. Meet can offer an explanation without enabling RTC. Dismissing the dialog preserves input. Connecting goes through the same exit as the banner and requires a deliberate choice.
+
+To capture the first window and the native apps on Windows, set `OWS_PICTURES` to a folder outside the repository and run `cargo test -p ows-desktop --bin ows-desktop --no-default-features --locked -- offline_demo_windows --ignored --nocapture --test-threads=1` in this directory. The tour needs a Windows graphics device and saves 46 views for each language. It checks control names, opens and dismisses the prompts, finds the saved draft, returns to setup and fails on missing translations or English fallback labels. Set `OWS_LANGUAGES` to space-separated language tags for a subset and `OWS_DEMO_LOOK` to a palette such as `slack.plum:dark` to repeat the walk in another theme.
 
 ## A workspace on this computer
 

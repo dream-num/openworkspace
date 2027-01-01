@@ -87,6 +87,13 @@ impl fmt::Display for CallError {
 
 pub type Answer<T> = Result<T, CallError>;
 
+/// An in-process workspace. There is no transport fallback, even for an unknown request.
+pub trait Offline: Send + Sync {
+    fn answer(&self, name: &str, input: &Value) -> Answer<Value>;
+    fn file(&self, path: &str) -> Answer<(String, Vec<u8>)>;
+    fn listen(&self, tell: Box<dyn FnMut(crate::live::Live) -> bool + Send>);
+}
+
 /// The session's `Set-Cookie`. It has no `Debug`, so that no log can hold it.
 pub struct ViewCookie(pub(crate) String);
 impl ViewCookie {
@@ -106,6 +113,7 @@ pub struct Api(Arc<Inner>);
 #[derive(Clone)]
 struct Inner {
     agent: Agent,
+    offline: Option<Arc<dyn Offline>>,
     address: Address,
     cookie: Option<String>,
     language: String,
@@ -130,6 +138,7 @@ impl Api {
     ) -> Self {
         Self(Arc::new(Inner {
             agent: client.agent().clone(),
+            offline: None,
             address,
             cookie: session.map(|session| session.cookie().to_owned()),
             language: language.into(),
@@ -138,11 +147,34 @@ impl Api {
         }))
     }
 
+    /// An isolated address gives in-memory caches their own account key.
+    pub fn offline(client: &Client, language: &str, workspace: impl Offline + 'static) -> Self {
+        let address = Address::parse("https://demo.invalid").expect("the demo address");
+        let api = Self::new(client, address, None, language);
+        Self(Arc::new(Inner {
+            offline: Some(Arc::new(workspace)),
+            ..Inner::clone(&api.0)
+        }))
+    }
+
+    pub fn is_offline(&self) -> bool {
+        self.0.offline.is_some()
+    }
+
+    pub(crate) fn can_connect(&self) -> bool {
+        !self.0.left && !self.is_offline()
+    }
+
+    pub(crate) fn local_source(&self) -> Option<&dyn Offline> {
+        self.0.offline.as_deref()
+    }
+
     /// For trying the client against a workspace of one's own, with a session made elsewhere.
     #[cfg(any(test, debug_assertions, feature = "testing"))]
     pub fn with_cookie(client: &Client, address: Address, cookie: &str, language: &str) -> Self {
         Self(Arc::new(Inner {
             agent: client.agent().clone(),
+            offline: None,
             address,
             cookie: Some(cookie.to_owned()),
             language: language.to_owned(),
@@ -182,6 +214,7 @@ impl Api {
         Self(Arc::new(Inner {
             cookie: None,
             kept: None,
+            offline: None,
             left: true,
             ..Inner::clone(&self.0)
         }))
@@ -302,6 +335,10 @@ impl Api {
         }
     }
     fn ask_it(&self, id: &str, body: Vec<u8>, key: Option<&str>) -> Answer<String> {
+        if let Some(source) = self.local_source() {
+            let input = serde_json::from_slice(&body).map_err(|error| unreadable(id, &error))?;
+            return source.answer(id, &input).map(|answer| answer.to_string());
+        }
         let path = format!("/workspace-api/capabilities/{id}");
         let mut request = self
             .request("POST", &path)
@@ -314,6 +351,9 @@ impl Api {
 
     /// One of the workspace's plain routes, such as `/workspace-api/session`.
     pub fn get<T: DeserializeOwned>(&self, path: &str) -> Answer<T> {
+        if self.is_offline() {
+            return self.call_as(path, &Value::Null, None);
+        }
         let ask = || {
             self.send(self.request("GET", path), SendBody::none())
                 .and_then(text)
@@ -383,6 +423,17 @@ impl Api {
         kept.bytes_or_last(path, || self.whole(path, most))
     }
     fn whole(&self, path: &str, most: u64) -> Answer<kept::Bytes> {
+        if let Some(source) = self.local_source() {
+            let (kind, bytes) = source.file(path)?;
+            if bytes.len() as u64 > most {
+                return Err(CallError::Unreadable(path.to_owned()));
+            }
+            return Ok(kept::Bytes {
+                kind,
+                bytes,
+                may: false,
+            });
+        }
         let mut response = self.send(self.request("GET", path), SendBody::none())?;
         let kind = header(&response, "content-type").unwrap_or_default();
         let rule = header(&response, "cache-control").unwrap_or_default();
@@ -429,6 +480,9 @@ impl Api {
     /// A picture that lies outside of the workspace, as a form or a message names one. It is asked for as a browser
     /// asks: without the session, and wherever it has moved to.
     pub fn outside(&self, address: &str, most: u64) -> Answer<(String, Vec<u8>)> {
+        if !self.can_connect() {
+            return Err(CallError::Offline);
+        }
         let unreadable = || CallError::Unreadable("a picture outside".to_owned());
         if !address.starts_with("https://") && !address.starts_with("http://") {
             return Err(unreadable());
@@ -447,6 +501,13 @@ impl Api {
 
     /// A file as it arrives, and its length where the server says it.
     pub fn open(&self, path: &str) -> Answer<(Option<u64>, Box<dyn Read + Send>)> {
+        if let Some(source) = self.local_source() {
+            let (_, bytes) = source.file(path)?;
+            return Ok((
+                Some(bytes.len() as u64),
+                Box::new(std::io::Cursor::new(bytes)),
+            ));
+        }
         let request = self.request("GET", path);
         let request = request.header("Accept-Encoding", "identity");
         let response = self.send(request, SendBody::none())?;
@@ -488,7 +549,7 @@ impl Api {
         body: SendBody<'_>,
         patience: Option<Duration>,
     ) -> Result<Response<Body>, ()> {
-        if self.0.left {
+        if !self.can_connect() {
             return Err(());
         }
         let asked = match self.cookie() {
@@ -517,6 +578,9 @@ impl Api {
     ) -> Answer<Response<Body>> {
         if self.0.left {
             return Err(CallError::SignedOut);
+        }
+        if self.is_offline() {
+            return Err(CallError::Offline);
         }
         let request = request
             .body(body)
