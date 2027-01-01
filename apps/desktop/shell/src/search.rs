@@ -298,6 +298,17 @@ impl Search {
         }
     }
 
+    pub fn services(&mut self, entries: Rc<Vec<Entry>>, cx: &mut Context<Self>) {
+        self.entries = entries;
+        if self.dialog.is_some() {
+            self.scope = Scope::All;
+            self.answers.clear();
+            self.own = own::all(&self.entries, self.administers, self.models, cx);
+            self.know(cx);
+            self.look(cx);
+        }
+    }
+
     /// Begins anew: nothing typed, everything looked through, and what is known read again.
     fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.scope = Scope::All;

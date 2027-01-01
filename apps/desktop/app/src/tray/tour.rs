@@ -17,7 +17,10 @@ fn the_tray_follows_the_active_brand_and_recovers_a_missing_image() {
         Some(json!({"principal":{"user":{"id":"person"}}})),
     );
     says.answer("localization.preferences.get", json!({}));
-    says.answer("workspace.module.list", json!([{"id":"chat"}]));
+    says.answer(
+        "workspace.module.list",
+        json!([{"id":"chat","state":"running"}]),
+    );
     let light = "/workspace-api/brand/images/light.png";
     let dark = "/workspace-api/brand/images/dark.png";
     let image = include_bytes!("../../icons/48.png");

@@ -2678,6 +2678,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Aby zacząć, wybierz pusty plik lub szablon powyżej.",
   "workspace.serviceOff": "Aplikacja {app} jest wyłączona w Twojej organizacji",
   "workspace.serviceOffHint": "Poproś administratora organizacji o jej włączenie.",
+  "workspace.serviceNotLoaded": "Aplikacja {app} jest niedostępna na tym serwerze",
+  "workspace.serviceNotLoadedHint": "Strona odświeży się, gdy usługa będzie dostępna.",
   "workspace.settings": "Ustawienia",
   "workspace.share.settings": "Ustawienia",
   "workspace.share": "Udostępnij",

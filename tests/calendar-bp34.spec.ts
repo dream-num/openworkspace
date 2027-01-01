@@ -439,7 +439,7 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
 }) => {
   test.setTimeout(120_000);
   page.setDefaultTimeout(12_000);
-  const server = await freshServer(CORE + ",files,drive,features,models,calendar", "embedded");
+  const server = await freshServer(CORE + ",files,drive,features,models,calendar,todos", "embedded");
   const guest = await browser.newPage();
   const model = await startModelStub();
   try {

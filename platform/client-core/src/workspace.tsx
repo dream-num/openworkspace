@@ -19,6 +19,7 @@ import { isSuiteEnabled, linkRoute, sessionScope, useSession } from "./account";
 import { AccountMenu } from "./AccountMenu";
 import {
   apps,
+  appAtAlias,
   appById,
   appIdentityName,
   appName,
@@ -491,7 +492,11 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const lost = opening && !candidate && opened && opened.scope === scope && opened.id === id;
   const unavailableTitle = lost ? "workspace.accessRemoved" : "workspace.fileUnavailable";
   const kind = file && kindById(file.kind);
-  const app = opening ? file && appOfKind(file.kind) : (appById(first) ?? homeApp());
+  const alias = !opening && segment ? appAtAlias(path) : undefined;
+  // Keep the host's layout while it is available. The owner can serve the nested page on its own.
+  const host = appById(first);
+  const pageApp = alias && (!host || turnedOff(host, servicesOff)) ? alias : host;
+  const app = opening ? file && appOfKind(file.kind) : (pageApp ?? homeApp());
   // The tab names the app, and before it what the app shows: the open file, or the page the app says it is on.
   const subject = opening ? (file?.name ?? t(unavailableTitle)) : app?.title?.(route, all, t);
   // What is open, for a reader such as Copilot: the app and the page, or the file, and nothing of what is inside them.
@@ -724,18 +729,22 @@ function WorkspacePage({ route: requested }: { route: string }) {
       </Suspense>
     );
   }
-  const off = (shown: AppManifest | undefined) =>
-    shown &&
-    (turnedOff(shown, who?.servicesOff) ||
-      (shown.requiresSuite &&
-        (!shown.requiresModel || Boolean(who?.modelsConfigured)) &&
-        !isSuiteEnabled(who, shown.requiresSuite))) ? (
+  const off = (shown: AppManifest | undefined) => {
+    if (!shown) return;
+    const suiteOff =
+      shown.requiresSuite &&
+      (!shown.requiresModel || Boolean(who?.modelsConfigured)) &&
+      !isSuiteEnabled(who, shown.requiresSuite);
+    if (!suiteOff && !turnedOff(shown, who?.servicesOff)) return;
+    const missing = turnedOff(shown, who?.servicesNotLoaded);
+    return (
       <main className="message">
-        <h1>{t("workspace.serviceOff", { app: appName(shown) })}</h1>
-        <p>{t("workspace.serviceOffHint")}</p>
+        <h1>{t(missing ? "workspace.serviceNotLoaded" : "workspace.serviceOff", { app: appName(shown) })}</h1>
+        <p>{t(missing ? "workspace.serviceNotLoadedHint" : "workspace.serviceOffHint")}</p>
         <a href="#/files">{t("workspace.backToFiles")}</a>
       </main>
-    ) : undefined;
+    );
+  };
   // A direct app link can be ready before Drive. File links and landing decisions still need the catalog.
   const independent = who?.principal?.workspace && !landing && app?.id === first && app.independentOfFiles;
   if ((!files && !independent) || (landing && !error))
@@ -804,11 +813,12 @@ function WorkspacePage({ route: requested }: { route: string }) {
     );
   }
   const shown = app ?? homeApp();
-  const refused = off(shown);
+  const refused = off(alias ?? shown);
   if (refused) return refused;
   // A dedicated mobile page has its own component type. A shared page keeps its state on resize.
   const Page = pageFor(shown, form);
-  const inAccountShell = Boolean(shown.account?.(who?.principal?.workspace)) || route === personalSettingsRoute;
+  const inAccountShell =
+    (!alias && Boolean(shown.account?.(who?.principal?.workspace))) || route === personalSettingsRoute;
   const pageProps = { app: shown, route, files: all };
   return (
     <WorkspaceAppShell
@@ -826,7 +836,8 @@ function WorkspacePage({ route: requested }: { route: string }) {
       {inAccountShell ? (
         <AccountShell Page={Page} {...pageProps} />
       ) : (
-        createElement(Page, { key: shown.id, ...pageProps })
+        // Shared pages keep their state while switching views under the same address.
+        createElement(Page, { key: alias ? first : shown.id, ...pageProps })
       )}
     </WorkspaceAppShell>
   );

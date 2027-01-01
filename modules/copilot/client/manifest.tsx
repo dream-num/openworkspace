@@ -92,6 +92,7 @@ export const copilot: AppManifest = {
 /** Individual settings pages remain available even when background work is off. */
 export const agent: AppManifest = {
   id: "agent",
+  routeAliases: ["/chat/agent"],
   name: "Agent profile",
   messages: "copilot",
   service: "copilot",
@@ -127,5 +128,7 @@ export const agent: AppManifest = {
   requestIdentity: (request) => (request.app?.client.startsWith("agent:") ? PersonalRequestIdentity : undefined),
   Page: lazy(() => import("./AgentPage")),
   title: (route, _files, t) =>
-    t(agent.accountPages?.find((page) => page.path === route)?.label ?? "workspace.settings"),
+    route.split("?")[0] === "/chat/agent"
+      ? t("copilot.pageTitle")
+      : t(agent.accountPages?.find((page) => page.path === route)?.label ?? "workspace.settings"),
 };

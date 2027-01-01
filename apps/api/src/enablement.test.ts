@@ -33,6 +33,28 @@ async function toolNames(mcp: Mcp, headers: Headers) {
   return found;
 }
 
+test("a smaller server reports unloaded services separately from organization switches (EXT-11)", async (context) => {
+  const { capability, call, person } = await accountsServer(context, {
+    WORKSPACE_MODULES: "admin,organization,authorization,region,localization,files,drive,todos",
+  });
+  const admin = await person("ada", "admin");
+  const modules = (await capability("workspace.module.list", {}, admin)).body as {
+    id: string;
+    state: string;
+    on: boolean;
+  }[];
+  const calendar = modules.find((module) => module.id === "calendar");
+  assert.equal(calendar?.state, "not_loaded");
+  assert.equal(calendar?.on, true);
+  const session = (await call("GET", "/workspace-api/session", undefined, admin)).body;
+  assert.equal(session.servicesOff, undefined);
+  assert.deepEqual(
+    session.servicesNotLoaded,
+    modules.filter((module) => module.state !== "running").map((m) => m.id),
+  );
+  assert.ok(!session.servicesNotLoaded.includes("todos"));
+});
+
 test("two organizations have different services: each discovers and may call only what it has on (AT-28, AT-29)", async (context) => {
   const { capability, mcp, call, person, organization, app } = await accountsServer(context);
   await organization("other", "Other organization");

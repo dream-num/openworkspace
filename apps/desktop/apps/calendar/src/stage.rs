@@ -353,6 +353,10 @@ impl Calendar {
                     this.saved(text, made, window, cx);
                 }
                 Said::Closed => this.leave(window, cx),
+                Said::TasksOff => {
+                    this.close(window, cx);
+                    this.over(cx);
+                }
                 Said::Held(at) => {
                     if let Some(float) = &mut this.float {
                         float.held = Some(*at - float.drawn.get().origin);
@@ -527,7 +531,7 @@ impl Calendar {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.may_create(cx) {
+        if !self.may_create(cx) || (kind == Kind::Task && !Workspace::of(cx).has("todos")) {
             return;
         }
         // A meeting that was asked for by a link is meant to begin soon, and so is what a project asks for.

@@ -2664,6 +2664,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Chọn tệp trống hoặc một mẫu ở trên để bắt đầu.",
   "workspace.serviceOff": "{app} đã bị tắt trong tổ chức của bạn",
   "workspace.serviceOffHint": "Hãy yêu cầu quản trị viên tổ chức bật ứng dụng.",
+  "workspace.serviceNotLoaded": "{app} không có trên máy chủ này",
+  "workspace.serviceNotLoadedHint": "Trang này sẽ tự động cập nhật khi dịch vụ hoạt động.",
   "workspace.settings": "Cài đặt",
   "workspace.share.settings": "Cài đặt",
   "workspace.share": "Chia sẻ",

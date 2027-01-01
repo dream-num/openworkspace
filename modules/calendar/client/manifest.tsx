@@ -1,18 +1,12 @@
 import type { AppManifest } from "@open-workspace/client-core/apps";
-import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerPersonAction } from "@open-workspace/client-core/people/actions";
 import { registerResourceCardBody } from "@open-workspace/client-core/resource-card-slot";
-import { CalendarDays, CircleCheckBig, Clock3, ListChecks } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, Clock3 } from "@open-workspace/client-core/ui/icons";
 import { lazy } from "react";
-import { ScheduleCard, TaskCard } from "./ScheduleCard";
+import { CalendarPage } from "./calendar-page";
+import { ScheduleCard } from "./ScheduleCard";
 
 registerResourceCardBody("event", ScheduleCard);
-registerResourceCardBody("todos.item", TaskCard);
-registerMessages(
-  "calendar",
-  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  (locale) => import(`./locales/${locale}.ts`),
-);
 
 registerPersonAction({
   id: ["calendar", "schedule"].join("."),
@@ -26,8 +20,6 @@ registerPersonAction({
     window.location.hash = `#/calendar?invite=${encodeURIComponent(entry.email)}`;
   },
 });
-
-const CalendarPage = lazy(() => import("./Calendar"));
 
 /**
  * Calendar: calendars, events, free and busy and sharing on the workspace's own store (L1), laid out as Google
@@ -61,40 +53,6 @@ export const calendar: AppManifest = {
       ],
       types: [["calendar", "event"].join(".")],
       idParam: "event",
-    },
-  ],
-};
-
-/**
- * Tasks: personal and shared to-dos, lists and filters at `#/tasks` (and `#/calendar/tasks` via the Calendar/Tasks
- * switch), served by the `todos` module.
- */
-export const tasks: AppManifest = {
-  id: "tasks",
-  notificationFeed: { sources: [{ app: "todos" }], Actions: lazy(() => import("./TaskActions")) },
-  name: "Tasks",
-  messages: "calendar",
-  service: "todos",
-  color: "#3267da",
-  icon: ListChecks,
-  description: "Personal and shared to-dos, due dates and task lists.",
-  startPage: true,
-  widgets: { "todos.tasks": { View: lazy(() => import("./TasksWidget")), icon: CircleCheckBig } },
-  Page: CalendarPage,
-  resourceLinks: [
-    {
-      module: "todos",
-      patterns: [
-        "#/tasks/item/:task",
-        "#/tasks?task=:task",
-        "#/tasks/:task",
-        "#/calendar/tasks/item/:task",
-        "#/calendar/tasks?task=:task",
-        "#/calendar/tasks/:task",
-        "#/todos/:task",
-      ],
-      types: [["todos", "item"].join(".")],
-      idParam: "task",
     },
   ],
 };

@@ -874,6 +874,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "选择空白文件或上方的模板即可开始。",
   "workspace.serviceOff": "你的组织已关闭{app}",
   "workspace.serviceOffHint": "请联系组织的管理员开启。",
+  "workspace.serviceNotLoaded": "当前服务器未运行{app}",
+  "workspace.serviceNotLoadedHint": "服务可用后，此页面会自动更新。",
   "workspace.settings": "设置",
   "workspace.share": "共享",
   "workspace.share.aFolder": "某个文件夹",

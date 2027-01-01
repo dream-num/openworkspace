@@ -2693,6 +2693,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Per començar, tria un fitxer en blanc o una plantilla de dalt.",
   "workspace.serviceOff": "{app} està desactivada a l’organització",
   "workspace.serviceOffHint": "Demana a l’administrador de l’organització que l’activi.",
+  "workspace.serviceNotLoaded": "{app} no està disponible en aquest servidor",
+  "workspace.serviceNotLoadedHint": "Aquesta pàgina s’actualitzarà quan el servei estigui disponible.",
   "workspace.settings": "Configuració",
   "workspace.share.settings": "Configuració",
   "workspace.share": "Comparteix",

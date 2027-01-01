@@ -118,6 +118,8 @@ export interface LiveHub {
   ): LiveConnection | undefined;
   /** Asks again who each connection is, and closes those that may no longer read the organization's events. */
   recheck(mode?: "due"): Promise<void>;
+  /** Invalidate the service list, including on devices without an Admin subscription. */
+  servicesChanged(workspace?: string): void;
   /** A person's connections in an organization, with what each was sent. Empty unless the hub records. */
   records(user: string, workspace: string): LiveRecord[];
   /** How many connections are open. */
@@ -228,6 +230,8 @@ export function createLiveHub(options: {
   const hintLimit = Math.min(scanLimit, 4096);
   const log = options.log ?? (() => {});
   const connections = new Set<Connection>();
+  const changedServices = new Set<string | undefined>();
+  let serviceTimer: ReturnType<typeof setTimeout> | undefined;
   let borrowed = 0;
   // A private inbox update can reach several devices but never needs the entire subscriber list.
   const byRecipient = new Map<string, Set<Connection>>();
@@ -818,7 +822,7 @@ export function createLiveHub(options: {
   function write(connection: Connection, message: LiveServerMessage, encoded?: string, broadcast?: object) {
     connection.peer.send(encoded ?? JSON.stringify(message), broadcast);
     if (message.type === "event" && delivery.hasSubscribers) observe("written", connection, message.event);
-    if (!connection.sent || message.type === "pong") return;
+    if (!connection.sent || message.type === "pong" || message.type === "services") return;
     connection.sent.push(
       message.type === "event"
         ? {
@@ -1338,6 +1342,19 @@ export function createLiveHub(options: {
         },
       };
     },
+    servicesChanged(workspace) {
+      if (!connections.size) return;
+      // Settings invalidate twice, at write and after commit. Combine nearby notices in one pass over the devices.
+      changedServices.add(workspace);
+      serviceTimer ??= setTimeout(() => {
+        serviceTimer = undefined;
+        for (const connection of connections) {
+          if (changedServices.has(undefined) || changedServices.has(connection.workspace))
+            send(connection, { type: "services" });
+        }
+        changedServices.clear();
+      }, 50);
+    },
     async recheck(mode) {
       const due = mode === "due";
       // Bound both the outstanding work and the new wave. Leave time to
@@ -1396,6 +1413,7 @@ export function createLiveHub(options: {
     },
     size: () => connections.size,
     close() {
+      clearTimeout(serviceTimer);
       for (const connection of Array.from(connections)) close(connection, undefined, CLOSE.goingAway);
     },
   };

@@ -36,6 +36,10 @@ export function createSessionReader(fetchSession: () => Promise<Response>, onCha
     if (!response.ok) throw new Error("The session could not be read.");
     const answer = understood(await response.json());
     if (!answer) throw new Error("The response has no workspace session.");
+    // Every app and contribution uses the same effective set, including when a full build serves a smaller workspace.
+    if (answer.servicesNotLoaded?.length) {
+      return { ...answer, servicesOff: [...new Set([...(answer.servicesOff ?? []), ...answer.servicesNotLoaded])] };
+    }
     return answer;
   }
 
