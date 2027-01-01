@@ -683,7 +683,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const isTasksApp = app.id === "tasks";
   const calendarApp = appById("calendar");
   const calendarOff = !who || !calendarApp || turnedOff(calendarApp, who.servicesOff);
-  const tasksBase = isTasksApp ? "#/tasks" : "#/calendar/tasks";
+  const tasksBase = isTasksApp && !route.startsWith("/calendar/") ? "#/tasks" : "#/calendar/tasks";
   const loadCalendars = useCallback(() => {
     if (isTasksApp || calendarOff) return;
     void calendarApi.calendars().then(
@@ -742,18 +742,21 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   }, [isTasksApp, calendarOff, from, to, zone, windowKey, request?.kind]);
   const showingTasks = tasks !== undefined;
   const loadTodos = useCallback(() => {
-    if (!tasksEnabled || showingTasks || request) return;
+    // Invalidate an earlier answer even when the new view no longer asks for tasks.
     const asked = ++todosAsked.current;
+    if (!tasksEnabled || showingTasks || request) return;
     void todosApi.items({ from, to, timeZone: zone }).then(
       (found) => {
         if (asked !== todosAsked.current) return;
         setTodos(found);
         setTodosProblem(undefined);
       },
-      (failure: { code?: string; message: string }) =>
+      (failure: { code?: string; message: string }) => {
+        if (asked !== todosAsked.current) return;
         setTodosProblem(
           failure.code === "not_found" || failure.code === "not_enabled" ? t("calendar.tasks.off") : failure.message,
-        ),
+        );
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, zone, tasksEnabled, showingTasks, request]);
@@ -762,9 +765,24 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   useEffect(load, [load]);
   useEffect(loadLocations, [loadLocations]);
   useEffect(loadTodos, [loadTodos]);
+  if (!tasksEnabled) {
+    if (todos.length) setTodos([]);
+    if (todoLists.length) setTodoLists([]);
+    if (todosProblem !== undefined) setTodosProblem(undefined);
+    if (dialog?.kind === "todo") setDialog(undefined);
+  }
   useEffect(() => {
     if (!tasksEnabled || showingTasks || request) return;
-    void todosApi.lists().then(setTodoLists, () => setTodoLists([]));
+    let live = true;
+    void todosApi
+      .lists()
+      .catch(() => [])
+      .then((lists) => {
+        if (live) setTodoLists(lists);
+      });
+    return () => {
+      live = false;
+    };
   }, [dialog?.kind, tasksEnabled, showingTasks, request]);
 
   const freeBusyCalendars = embedded
@@ -1427,6 +1445,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           anchor={dialog.anchor}
           calendars={destinations}
           todoLists={inline ? todoLists.filter((list) => list.id === scope) : todoLists}
+          tasksEnabled={tasksEnabled}
           todosOff={todosOff}
           zone={zone}
           onClose={closeDialog}
@@ -1589,7 +1608,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       {!inline && (
         <>
           <MentionNotice app="calendar" />
-          <TodoMentionNotice onChanged={loadTodos} />
+          {tasksEnabled && <TodoMentionNotice onChanged={loadTodos} />}
         </>
       )}
     </>

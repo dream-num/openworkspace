@@ -13,6 +13,7 @@ registerResourceCardBody("todos.item", TaskCard);
  */
 export const tasks: AppManifest = {
   id: "tasks",
+  routeAliases: ["/calendar/tasks"],
   notificationFeed: { sources: [{ app: "todos" }], Actions: lazy(() => import("./TaskActions")) },
   name: "Tasks",
   messages: "calendar",

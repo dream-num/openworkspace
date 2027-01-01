@@ -13,7 +13,7 @@ test("EXT-11: service switches update the open page and keep drafts in unaffecte
     expect(response.status()).toBe(200);
   };
   try {
-    await page.goto(server.origin + "/#/tasks");
+    await page.goto(server.origin + "/#/calendar/tasks");
     const switcher = page.locator(".cal-app-switch");
     await expect(switcher).toBeVisible();
     const document = await page.evaluateHandle(() => window.document);
@@ -39,6 +39,29 @@ test("EXT-11: service switches update the open page and keep drafts in unaffecte
     await expect(page.getByRole("heading", { name: "Tasks is turned off for your organization" })).toBeVisible();
     await turn("todos", true);
     await expect(saved).toBeVisible();
+    const created = await page.request.post(server.origin + "/workspace-api/capabilities/todos.item.create", {
+      headers: { origin: server.origin },
+      data: { title: "Send the update", due: "2037-11-26" },
+    });
+    expect(created.ok()).toBe(true);
+    await page.goto(server.origin + "/#/calendar/week/2037-11-26");
+    const deadline = page.getByRole("button", { name: /^Due: Send the update,/ });
+    await deadline.click();
+    const detail = page.getByRole("dialog", { name: "Task", exact: true });
+    await expect(detail).toBeVisible();
+    await turn("todos", false);
+    await expect(deadline).toHaveCount(0);
+    await expect(detail).toHaveCount(0);
+    await turn("todos", true);
+    await expect(deadline).toBeVisible();
+    await expect(detail).toHaveCount(0);
+    await page.locator('.cal-column[data-day="2037-11-26"]').click({ position: { x: 20, y: 10 * 48 } });
+    await page.getByRole("tab", { name: "Task", exact: true }).click();
+    const quick = page.getByRole("dialog", { name: "New task", exact: true });
+    await expect(quick).toBeVisible();
+    await turn("todos", false);
+    await expect(quick).toHaveCount(0);
+    await expect(switcher).toHaveCount(0);
     expect(await document.evaluate((before) => before === window.document)).toBe(true);
   } finally {
     await server.stop();
@@ -63,11 +86,16 @@ for (const service of ["todos", "calendar"]) {
         const card = page.getByRole("region", { name: "My Tasks" });
         await card.getByRole("button", { name: "Add a task" }).click();
         await card.getByLabel("Title").fill("Review the checklist");
+        const created = page.waitForResponse((response) => response.url().endsWith("/capabilities/todos.item.create"));
         await card.getByLabel("Title").press("Enter");
+        const { id } = await (await created).json();
         const item = card.getByRole("button", { name: "Review the checklist", exact: true });
         await expect(item).toBeVisible();
         await page.reload();
         await expect(item).toBeVisible();
+        await page.goto(server.origin + "/#/calendar/tasks/item/" + id + "?anchor=1");
+        await expect(page.getByRole("dialog", { name: "Task", exact: true })).toBeVisible();
+        await page.keyboard.press("Escape");
       } else {
         await page.getByRole("button", { name: "Create", exact: true }).click();
         await expect(page.getByRole("menuitem", { name: "Event", exact: true })).toBeVisible();
