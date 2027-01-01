@@ -176,7 +176,23 @@ impl Visual {
         if text.starts_with('\n') {
             visual.pieces.push(Piece::default());
         }
-        for node in root.children()? {
+        let blocks = root.children()?;
+        for (index, node) in blocks.iter().enumerate() {
+            // Markdown drops blank lines between blocks. Without an editable
+            // position there, Enter above a table moves into its first cell.
+            if matches!(node, Node::Table(_))
+                && (index == 0 || matches!(blocks[index - 1], Node::Paragraph(_)))
+                && let Some(piece) = visual.pieces.last_mut()
+            {
+                let end = span(node)?
+                    .start
+                    .saturating_sub(if index == 0 { 2 } else { 1 });
+                let gap = piece.span.end..end;
+                if !gap.is_empty() && display.get(gap.clone())?.bytes().all(|b| b == b'\n') {
+                    piece.append(display, gap, Look::default())?;
+                    piece.span.end = end;
+                }
+            }
             visual.block(display, node)?;
         }
         if let Some((_, added)) = normalized {
@@ -506,7 +522,11 @@ impl Composer {
         let Some(piece) = visual.pieces.get(index) else {
             return;
         };
-        let at = piece.looks.text.len();
+        let at = if piece.in_table() || piece.code {
+            piece.looks.text.len()
+        } else {
+            piece.looks.text.trim_end_matches('\n').len()
+        };
         self.pen.chosen = piece.source(at..at);
         visual.active = index;
         self.pen.next = None;
@@ -778,6 +798,20 @@ impl Composer {
             }
         }
         body.into_any_element()
+    }
+}
+
+#[test]
+fn editable_lines_above_a_table_keep_their_source_positions() {
+    for prefix in ["", "Overview"] {
+        let lines = format!("{prefix}\n\n\n\n");
+        let text = format!("{lines}| A | B |\n| --- | --- |\n| 1 | 2 |");
+        let at = prefix.len() + 2;
+        let visual = Visual::read(&Looks::read(&text, &[]), at).unwrap();
+        let piece = visual.active();
+        assert!(!piece.in_table());
+        assert_eq!(piece.source(piece.local(&(at..at))), at..at);
+        assert_eq!(visual.plain(&text).text, format!("{lines}A\tB\n1\t2"));
     }
 }
 
