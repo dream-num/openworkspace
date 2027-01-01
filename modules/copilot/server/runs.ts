@@ -4961,6 +4961,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         !member &&
         !setup &&
         !sources &&
+        // Reopening a pinned chat summary supplies the original message read,
+        // without repeating chatAction. Do not expand that read to its files.
+        !input.pinContext &&
         !lookupIntent(prompt)?.publicSources &&
         !input.chatAction &&
         !input.starterAction &&

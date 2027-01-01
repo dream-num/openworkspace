@@ -1184,6 +1184,7 @@ export function createDevices(options: DevicesOptions) {
       throw await refuse(context, "invalid_input", "copilot.device.refused.attachments");
     const choice = await checkChoice(context, device, input.choice ?? device.choice);
     const material = allowed.reach === "text" ? undefined : handed?.material;
+    const readAgain = (await copilotMessages(context))("copilot.review.readAgain");
     return {
       id: device.id,
       name: device.name,
@@ -1215,6 +1216,7 @@ export function createDevices(options: DevicesOptions) {
               task.excerpts,
               task.history.at(-1),
               task.inlineImages,
+              { prompt: task.prompt, first: task.history.length === 1, readAgain },
             ),
             history: task.history.map(({ prompt, answer }) => ({ prompt, answer })),
             prompt: task.prompt,

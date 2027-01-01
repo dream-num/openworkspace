@@ -46,6 +46,25 @@ test("image names stay with the ordered inputs when the client reuses the chat w
   assert.equal(sent.followUp.request, previous.prompt);
 });
 
+test("a deferred visual task and an explicit reread refresh pixels while unrelated replies reuse them", async () => {
+  const t = await copilotMessages({ localization: productLocalization });
+  const readAgain = t("copilot.review.readAgain");
+  const source = JSON.stringify({ around: [{ ...item("batch", 1), attachments: [file("chart.png")] }] });
+  const refresh = (answer: string, prompt: string, first: boolean, request = "Use the picture") => {
+    const previous = { prompt: request, answer };
+    const material = conversationMaterial(source, undefined, previous, ["chart.png"], { prompt, first, readAgain });
+    return JSON.parse(material!).refreshImages;
+  };
+  assert.equal(refresh('{"needsInput":"Which day?"}', "Tuesday", true), true);
+  assert.equal(refresh("Which day?", "Tuesday", true), true);
+  const question = "Which day?\n```workspace-choices\nMonday\nTuesday\n```";
+  assert.equal(refresh(question, "Tuesday", false, "Use chart.png"), true);
+  assert.equal(refresh(question, "Tuesday", false), undefined);
+  assert.equal(refresh("I cannot view the picture.", readAgain, false), true);
+  assert.equal(refresh("Done", "Inspect chart.png", false), true);
+  assert.equal(refresh("Done", "Recalculate the total", true), undefined);
+});
+
 test("a named input is evidence while an explicit output still selects its guide", () => {
   const files = [{ name: "summary.docx" }];
   const read = withoutSourceNames("Use summary.docx to answer in chat", files);

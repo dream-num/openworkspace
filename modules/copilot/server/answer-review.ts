@@ -72,6 +72,7 @@ export function conversationMaterial(
   excerpts: AttachmentExcerpt[] | undefined,
   previous?: { prompt: string; answer: string },
   inlineImages?: string[],
+  reply?: { prompt: string; first: boolean; readAgain: string },
 ) {
   const prior = source && previous ? questionHistory(previous, "", historyBudget) : undefined;
   const followUp = prior && { request: prior.prompt, question: prior.answer };
@@ -79,14 +80,27 @@ export function conversationMaterial(
   const data = JSON.parse(source ?? "{}");
   // A resumed program may omit the surrounding messages that originally named these images.
   const files = inlineImages?.length ? sharedFiles(data) : [];
+  const images = inlineImages?.map((file, index) => ({
+    file,
+    name: files.find((item) => item.id === file)?.name,
+    inputImage: index + 1,
+  }));
+  // The first answer can defer the visual work using plain text or needsInput JSON.
+  // A later retry can have no file name at all. Keep the ordered image mapping intact.
+  const refreshImages =
+    images?.length &&
+    reply &&
+    (reply.prompt === reply.readAgain ||
+      (reply.first && previous && asksForInput(previous.answer)) ||
+      images.some(
+        ({ name }) =>
+          name && [reply.prompt, followUp?.request, followUp?.question].some((text) => text?.includes(name)),
+      ));
   return JSON.stringify({
     ...data,
     excerpts,
-    inlineImages: inlineImages?.map((file, index) => ({
-      file,
-      name: files.find((item) => item.id === file)?.name,
-      inputImage: index + 1,
-    })),
+    inlineImages: images,
+    ...(refreshImages && { refreshImages: true }),
     followUp,
   });
 }
