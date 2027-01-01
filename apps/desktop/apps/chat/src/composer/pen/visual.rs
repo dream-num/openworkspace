@@ -162,7 +162,14 @@ impl Visual {
                 }
             }
         }
-        if text.ends_with('\n') {
+        // A single final newline is still part of an open table row. Only expose
+        // a writable empty paragraph once the table has a blank separator.
+        let last_table = visual.pieces.last().is_some_and(Piece::in_table);
+        let open_code = visual
+            .pieces
+            .last()
+            .is_some_and(|p| p.code && missing_fence(&text[p.span.clone()]).is_some());
+        if text.ends_with('\n') && (!last_table || text.ends_with("\n\n")) && !open_code {
             visual.pieces.push(Piece {
                 span: text.len()..text.len(),
                 empty: text.len(),
@@ -271,6 +278,26 @@ impl Visual {
         result.picks = plain.picks;
         result
     }
+}
+
+/// An unfinished fence consumes even blank lines. Close it only on an explicit exit.
+fn missing_fence(source: &str) -> Option<&str> {
+    let opening = source.trim_start_matches(' ');
+    let mark = opening.chars().next().filter(|c| matches!(c, '`' | '~'))?;
+    let width = opening.len() - opening.trim_start_matches(mark).len();
+    if width < 3 {
+        return None;
+    }
+    if let Some((_, last)) = source.rsplit_once('\n') {
+        let closing = last.trim();
+        if last.len() - last.trim_start_matches(' ').len() <= 3
+            && closing.len() >= width
+            && closing.trim_matches(mark).is_empty()
+        {
+            return None;
+        }
+    }
+    Some(&opening[..width])
 }
 
 /// Clipboard input follows the same escaping rules as typing in one cell.
@@ -500,8 +527,21 @@ impl Composer {
             if piece.cell.is_none() && !piece.code {
                 return false;
             }
-            // Keep the paragraph outside the GFM table when the next character arrives.
-            "\n\n"
+            let source = &self.pen.looks.text;
+            if down
+                && piece.code
+                && let Some(fence) = missing_fence(&source[span.clone()])
+            {
+                let end = source.len();
+                let newline = if source.ends_with('\n') { "" } else { "\n" };
+                self.write_at(end..end, &format!("{newline}{fence}\n\n"), window, cx);
+                return true;
+            }
+            if down && source.ends_with('\n') {
+                "\n"
+            } else {
+                "\n\n"
+            }
         } else {
             let edge = if down {
                 text.len().saturating_sub(1)
@@ -537,7 +577,12 @@ impl Composer {
             self.focus_piece(next, window, cx);
         } else if !back {
             let end = cell.table.end;
-            self.write_at(end..end, "\n\n", window, cx);
+            let breaks = if self.pen.looks.text[end..].starts_with('\n') {
+                "\n"
+            } else {
+                "\n\n"
+            };
+            self.write_at(end..end, breaks, window, cx);
         } else {
             return false;
         }

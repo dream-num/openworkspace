@@ -24,6 +24,19 @@ test("CHAT-010: vertical arrows leave only the outer lines and reuse nearby para
   }
 });
 
+test("CHAT-010: finish a partial separator or an open fence before typing below it", () => {
+  for (const [text, insert] of [
+    ["|A|B|\n|---|---|\n|C|D|\n", "\n"],
+    ["```ts\nD", "\n```\n\n"],
+    ["~~~~js\nD\n", "~~~~\n\n"],
+  ]) {
+    const { root } = visualDraft({ text, picked: [] });
+    assert.deepEqual(blockExit(text, root, text.indexOf("D"), true), { at: text.length, insert });
+    const result = visualDraft({ text: text + insert + "After", picked: [] });
+    assert.equal(result.root.children[1].type, "paragraph");
+  }
+});
+
 test("CHAT-151: a paste in one cell preserves its neighbors and Markdown marks", () => {
   const text = "|A|B|\n|---|---|\n|QA|UI|";
   const draft = { text, picked: [] };

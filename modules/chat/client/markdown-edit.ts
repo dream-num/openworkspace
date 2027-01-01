@@ -84,6 +84,15 @@ export function blockExit(text: string, root: Root, at: number, down: boolean) {
   } else if (block?.type === "code") {
     const { start, end } = literal(text, block);
     if (down ? text.slice(at, end).includes("\n") : text.slice(start, at).includes("\n")) return;
+    if (down && bounds(block).end === text.length) {
+      // The parser accepts an unfinished fence. Blank lines alone cannot leave it.
+      const raw = text.slice(bounds(block).start);
+      const fence = /^ {0,3}(`{3,}|~{3,})/.exec(raw)?.[1];
+      const closing = /\n {0,3}(`{3,}|~{3,})[ \t]*$/.exec(raw)?.[1];
+      if (fence && !closing?.startsWith(fence)) {
+        return { at: text.length, insert: (text.endsWith("\n") ? "" : "\n") + fence + "\n\n" };
+      }
+    }
   } else return;
 
   const next = root.children[i + (down ? 1 : -1)];

@@ -94,8 +94,11 @@ fn markdown(look: &str, language: Language, mark: &str) {
         (sample.last()["text"] == "New version").then_some(())
     });
     for (name, source) in [
-        ("table", "| Stage | Status |\n| --- | --- |\n| QA | Ready |"),
-        ("code", "```ts\nconst n = 2;\n```"),
+        (
+            "table",
+            "| Stage | Status |\n| --- | --- |\n| QA | Ready |\n",
+        ),
+        ("code", "```ts\nconst n = 2;"),
     ] {
         if tour.sees("formats") {
             tour.click("format");
@@ -117,8 +120,13 @@ fn markdown(look: &str, language: Language, mark: &str) {
         tour.write("Before");
         tour.shot(&format!("{name}-before"));
         tour.keys("secondary-enter");
+        let block = if name == "table" {
+            source.trim_end().to_owned()
+        } else {
+            format!("{source}\n```")
+        };
         tour.until("both paragraphs stay outside the block", |_| {
-            (sample.last()["text"] == format!("Before\n\n{source}\n\nAfter")).then_some(())
+            (sample.last()["text"] == format!("Before\n\n{block}\n\nAfter")).then_some(())
         });
     }
 }

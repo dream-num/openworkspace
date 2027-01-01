@@ -790,6 +790,9 @@ export function Composer({
     if (visual) {
       const table = tableAt(visual.tables, start);
       if (table) value = cellInput(value).text;
+      // Clicking the trailing line of a pasted table can bypass keyboard navigation.
+      const last = visual.tables.at(-1);
+      if (value && last && start === text.length && text.slice(bounds(last).end) === "\n") value = "\n" + value;
       if (!value && start !== end) {
         if (start <= (visual.root.children[0]?.position?.start.offset ?? 0) && end >= text.length) {
           saveEdit({ text: "", picked: [] }, { start: 0, end: 0, direction: "none" });
