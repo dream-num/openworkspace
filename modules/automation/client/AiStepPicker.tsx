@@ -106,7 +106,7 @@ export function AiStepPicker({
         functions={choices}
         suggestions={answer?.size ? answer : fallback}
         onChoose={({ choice }) => {
-          if (choice.kind !== "event") onChoose(choice);
+          if (choice.kind !== "event" && choice.kind !== "webhook") onChoose(choice);
         }}
       />
     </>

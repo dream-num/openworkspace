@@ -2205,6 +2205,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             return { action: "end" };
           const direct = single && !task.sourceRead && !task.lookup ? verified.get(single.id) : undefined;
           const reading =
+            (await task.starter?.readback?.()) ??
             task.stoppedEdit?.() ??
             (task.verifyNumber
               ? undefined
@@ -2329,6 +2330,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           if (task.lookup && !publishedRead) {
             const final = !limited && last?.stopReason === "stop" && answerBody(textOf(last.content)).trim();
             if (!final || !task.lookup.verify(final) || pending.size) {
+              task.onLookupFailure?.(final && !pending.size && task.lookup.complete() ? "unsupported" : "incomplete");
               const unavailable = (await copilotMessages(task.context))("copilot.lookup.sources");
               return { answer: "", state: "failed" as const, error: unavailable };
             }
@@ -2388,6 +2390,12 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             return { answer: value, state: "done" as const };
           }
           if (task.searchReadback && !publishedRead)
+            return {
+              answer: "",
+              state: "failed" as const,
+              error: (await copilotMessages(task.context))("copilot.lookup.sources"),
+            };
+          if (task.starter?.readback && !publishedRead)
             return {
               answer: "",
               state: "failed" as const,

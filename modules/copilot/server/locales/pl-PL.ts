@@ -1,4 +1,7 @@
 export default {
+  "copilot.lookup.missingReference":
+    "Brakuje zgodnego potwierdzenia. Nie mogę jednoznacznie ustalić numeru referencyjnego.",
+  "copilot.lookup.conflictingReferences": "Wpisy są sprzeczne. Nie mogę jednoznacznie ustalić numeru referencyjnego.",
   "copilot.skill.verifyFigures":
     "Przed podaniem liczby ponownie wykonaj wskazane kontrole tylko do odczytu dla bieżącego zakresu i okresu. Sprawdź źródło i jednostkę każdej wartości i podaj źródło. Wyjaśnij rozbieżności lub braki i oznacz wartość jako niepotwierdzoną. Nie używaj liczb z wcześniejszych odpowiedzi.",
   "copilot.notify.welcome": "{agent} planuje pierwsze sprawdzenie",

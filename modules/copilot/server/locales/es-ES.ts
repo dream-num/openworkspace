@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "Falta una confirmación que coincida. No puedo verificar una referencia única.",
+  "copilot.lookup.conflictingReferences": "Los registros se contradicen. No puedo verificar una referencia única.",
   "copilot.skill.verifyFigures":
     "Antes de dar una cifra, repite las comprobaciones de solo lectura para el ámbito y el período actuales. Verifica la fuente y la unidad de cada valor y cita la fuente. Explica cualquier discrepancia o dato ausente y deja la cifra sin confirmar. No reutilices cifras de respuestas anteriores.",
   "copilot.notify.welcome": "{agent} ha programado la primera comprobación",

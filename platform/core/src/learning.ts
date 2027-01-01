@@ -169,8 +169,20 @@ export interface DocumentPurpose {
   relation?: string;
 }
 
+/** A paired check on the same inputs. The opaque case key prevents repeat
+ * work from validating itself. Never retain queries, answers or arguments. */
+export interface LearningTrial {
+  version: 1;
+  caseKey: string;
+  goal: string;
+  candidate: string;
+  difference: "gain" | "equal" | "loss";
+  mode: "observed" | "applied";
+}
+
 /** A receipt tied to a server-observed use of a particular revision. */
 export interface AssetUseReceipt {
+  trial?: LearningTrial;
   /** Distinct expected operations completed together in one verified invocation. */
   combinedActions?: number;
   kind: "skill" | "memory" | "knowledge";

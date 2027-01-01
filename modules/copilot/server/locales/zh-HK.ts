@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "缺少相符的確認記錄，無法核實唯一的編號。",
+  "copilot.lookup.conflictingReferences": "記錄互相矛盾，無法核實唯一的編號。",
   "copilot.skill.verifyFigures":
     "匯報數字前，請按目前範圍和時段重新執行列出的唯讀檢查，逐一核對資料來源和單位，並註明出處。如有矛盾或缺漏，請說明並標示為待核實，切勿沿用先前回答的數字。",
   "copilot.notify.welcome": "{agent} 已安排首次檢查",

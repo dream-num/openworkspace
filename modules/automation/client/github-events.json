@@ -1,0 +1,175 @@
+[
+  {
+    "id": "github:issues.opened",
+    "label": "flows.webhook.githubIssue",
+    "schema": {
+      "type": "object",
+      "required": ["repository", "action", "issue"],
+      "properties": {
+        "repository": {
+          "type": "object",
+          "required": ["name", "owner"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "object",
+              "required": ["login"],
+              "properties": {
+                "login": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sender": {
+          "type": "object",
+          "properties": {
+            "login": {
+              "type": "string"
+            }
+          }
+        },
+        "action": {
+          "type": "string",
+          "const": "opened"
+        },
+        "issue": {
+          "type": "object",
+          "required": ["number"],
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "html_url": {
+              "type": "string"
+            },
+            "body": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "github:pull_request.opened",
+    "label": "flows.webhook.githubPull",
+    "schema": {
+      "type": "object",
+      "required": ["repository", "action", "number", "pull_request"],
+      "properties": {
+        "repository": {
+          "type": "object",
+          "required": ["name", "owner"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "object",
+              "required": ["login"],
+              "properties": {
+                "login": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sender": {
+          "type": "object",
+          "properties": {
+            "login": {
+              "type": "string"
+            }
+          }
+        },
+        "action": {
+          "type": "string",
+          "const": "opened"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "pull_request": {
+          "type": "object",
+          "required": ["number"],
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "html_url": {
+              "type": "string"
+            },
+            "body": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "github:push",
+    "label": "flows.webhook.githubPush",
+    "schema": {
+      "type": "object",
+      "required": ["repository", "ref", "before", "after"],
+      "properties": {
+        "repository": {
+          "type": "object",
+          "required": ["name", "owner"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "object",
+              "required": ["login"],
+              "properties": {
+                "login": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sender": {
+          "type": "object",
+          "properties": {
+            "login": {
+              "type": "string"
+            }
+          }
+        },
+        "ref": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]

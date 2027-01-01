@@ -1,7 +1,9 @@
 //! What a flow may start on and what its steps may call: the workspace's own list, for this person. Everything that
 //! names, offers or checks a step reads it here, so it is asked for once.
 
+pub mod external;
 use crate::{
+    flow::Plain,
     model::{
         expression::{Part, Reference},
         schedule::{CHAT_MESSAGE, OCCURRENCE_DUE, OWN_MENTION, Start, TABLE_RECORD, event},
@@ -12,10 +14,11 @@ use crate::{
 };
 use gpui::{App, AppContext, Context, Entity, Global, SharedString, WeakEntity};
 use ows_api::automation::{
-    FunctionList, StarterList, function_list::Function, starter_list::Starter as Event,
+    ConnectionOperations, ConnectorList, FunctionList, StarterList, function_list::Function,
+    starter_list::Starter as Event,
 };
 use ows_ui::{CallError, Language, Words, workspace::Calls};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{
     collections::{HashMap, HashSet},
     rc::Rc,
@@ -219,12 +222,14 @@ pub enum Choice {
     Control(Control, Option<String>),
     Call(Rc<Function>),
     Event(Rc<Event>),
+    Webhook(&'static external::Preset),
 }
 /// One thing that can be chosen, with the words it is found by.
 #[derive(Clone)]
 pub struct Entry {
     pub id: String,
     pub choice: Choice,
+    pub operation: Option<Rc<external::Operation>>,
     pub sort: Sort,
     pub module: String,
     pub app: SharedString,
@@ -236,6 +241,16 @@ pub struct Entry {
     terms: String,
 }
 impl Entry {
+    pub fn source_label(&self) -> SharedString {
+        if self.operation.is_some() {
+            self.group.clone()
+        } else {
+            self.app.clone()
+        }
+    }
+    pub fn is_watch(&self) -> bool {
+        self.sort == Sort::Event && self.operation.is_some()
+    }
     pub fn is_ready(&self) -> bool {
         match &self.choice {
             Choice::Call(function) => function.availability.state == "ready",
@@ -243,6 +258,9 @@ impl Entry {
         }
     }
     pub fn icon(&self) -> &'static str {
+        if self.is_watch() {
+            return "notifications";
+        }
         match &self.choice {
             Choice::Control(control, _) => match control {
                 Control::Choice => "call_split",
@@ -252,7 +270,7 @@ impl Entry {
                 Control::Listen => "notifications",
                 Control::Try => "admin_panel_settings",
             },
-            Choice::Event(_) => "notifications",
+            Choice::Event(_) | Choice::Webhook(_) => "notifications",
             Choice::Call(_) => match self.sort {
                 Sort::Ai => "app-agent-color",
                 Sort::Human => "back_hand",
@@ -290,6 +308,10 @@ impl Entry {
 pub struct Catalog {
     functions: Option<Vec<Rc<Function>>>,
     events: Option<Vec<Rc<Event>>>,
+    operations: Value,
+    connectors: Value,
+    generation: u64,
+    pub operation_problem: Option<CallError>,
     named: HashMap<String, usize>,
     pub entries: Rc<Vec<Entry>>,
     language: Option<(Language, bool)>,
@@ -298,6 +320,7 @@ pub struct Catalog {
     recent: Vec<String>,
     favorites: Vec<String>,
     _back: Option<gpui::Subscription>,
+    _connections: Option<gpui::Subscription>,
 }
 
 fn shortcuts(list: &str, cx: &App) -> String {
@@ -342,6 +365,10 @@ impl Catalog {
                 recent,
                 favorites,
                 _back: Some(back),
+                _connections: Some(cx.follow(
+                    &["automation.connection.", "automation.connector."],
+                    Self::read,
+                )),
                 ..Self::default()
             };
             this.read(cx);
@@ -350,25 +377,70 @@ impl Catalog {
     }
 
     pub fn read(&mut self, cx: &mut Context<Self>) {
+        self.generation += 1;
+        let generation = self.generation;
         self.problem = None;
-        cx.call::<FunctionList>(Default::default(), |this, answer, cx| match answer {
-            Ok(functions) => {
-                this.functions = Some(functions.into_iter().map(Rc::new).collect());
-                this.arrange(cx);
+        self.operation_problem = None;
+        self.operations = Value::Null;
+        self.connectors = Value::Null;
+        self.arrange(cx);
+        cx.call::<FunctionList>(Default::default(), move |this, answer, cx| {
+            if this.generation != generation {
+                return;
             }
-            Err(error) => {
-                this.problem = Some(error);
-                cx.notify();
+            match answer {
+                Ok(functions) => {
+                    this.functions = Some(functions.into_iter().map(Rc::new).collect());
+                    this.arrange(cx);
+                    if this.functions().any(|f| {
+                        matches!(
+                            f.id.as_str(),
+                            "automation.connection.read" | "automation.connection.write"
+                        ) && f.availability.state == "ready"
+                    }) {
+                        cx.call::<Plain<ConnectorList>>(json!({}), move |this, answer, cx| {
+                            if this.generation != generation {
+                                return;
+                            }
+                            if let Ok(list) = answer {
+                                this.connectors = list["connectors"].clone();
+                                this.arrange(cx);
+                            }
+                        });
+                        cx.call::<Plain<ConnectionOperations>>(
+                            json!({}),
+                            move |this, answer, cx| {
+                                if this.generation != generation {
+                                    return;
+                                }
+                                match answer {
+                                    Ok(items) => this.operations = items,
+                                    Err(error) => this.operation_problem = Some(error),
+                                }
+                                this.arrange(cx);
+                            },
+                        );
+                    }
+                }
+                Err(error) => {
+                    this.problem = Some(error);
+                    cx.notify();
+                }
             }
         });
-        cx.call::<StarterList>(Default::default(), |this, answer, cx| match answer {
-            Ok(events) => {
-                this.events = Some(events.into_iter().map(Rc::new).collect());
-                this.arrange(cx);
+        cx.call::<StarterList>(Default::default(), move |this, answer, cx| {
+            if this.generation != generation {
+                return;
             }
-            Err(error) => {
-                this.problem = Some(error);
-                cx.notify();
+            match answer {
+                Ok(events) => {
+                    this.events = Some(events.into_iter().map(Rc::new).collect());
+                    this.arrange(cx);
+                }
+                Err(error) => {
+                    this.problem = Some(error);
+                    cx.notify();
+                }
             }
         });
     }
@@ -420,6 +492,7 @@ impl Catalog {
                 id: id.to_owned(),
                 common: group == logic || sort == Sort::Ai || COMMON.contains(&id),
                 choice,
+                operation: None,
                 sort,
                 module: module.to_owned(),
                 app,
@@ -461,7 +534,11 @@ impl Catalog {
                 ),
             };
             let own = words::description(id, &function.description, cx);
-            let more = format!("{} {own}", function.description);
+            let more = format!(
+                "{} {own} {}",
+                function.description,
+                external::terms(&function.input)
+            );
             let module = id.split('.').next().unwrap_or_default();
             let choice = Choice::Call(function.clone());
             entries.push(entry(
@@ -475,6 +552,96 @@ impl Catalog {
                 &more,
             ));
         }
+        for item in self.operations.as_array().into_iter().flatten() {
+            let (id, sort) = match item["reads"].as_bool() {
+                Some(true) => ("automation.connection.read", Sort::Query),
+                Some(false) => ("automation.connection.write", Sort::Action),
+                None => continue,
+            };
+            let Some(function) = self
+                .functions()
+                .find(|f| f.id == id && f.availability.state == "ready")
+            else {
+                continue;
+            };
+            let Some(name) = item["operation"].as_str() else {
+                continue;
+            };
+            let app = item["connectorName"].as_str().unwrap_or_default();
+            let connector = self
+                .connectors
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|known| known["id"] == item["connector"])
+                .unwrap_or(&Value::Null);
+            let group = if item["kind"] == "organization" {
+                let account = connector["organization"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .find(|known| known["id"] == item["connection"])
+                    .and_then(|known| known["name"].as_str())
+                    .or_else(|| item["connection"].as_str())
+                    .unwrap_or_default();
+                cx.text_with(
+                    "flows.connectors.orgChoice",
+                    &[
+                        ("app", app.to_owned().into()),
+                        ("name", account.to_owned().into()),
+                    ],
+                )
+            } else if connector["signIn"] == "none" {
+                app.to_owned().into()
+            } else {
+                cx.text_with(
+                    "flows.connectors.runnerChoice",
+                    &[("app", app.to_owned().into())],
+                )
+            };
+            let operation = external::Operation::of(item);
+            let title = item["title"]
+                .as_str()
+                .filter(|title| !title.is_empty() && *title != name);
+            let label = title.map_or_else(|| name.to_owned(), |title| format!("{title} · {name}"));
+            let hint = item["description"].as_str().unwrap_or_default().to_owned();
+            let more = format!(
+                "{app} {group} {} {}",
+                name.replace('_', " "),
+                external::terms(&operation.schema)
+            );
+            let mut offered = entry(
+                Choice::Call(function.clone()),
+                &external::operation_id(&operation.binding),
+                sort,
+                "",
+                Some(group),
+                label.into(),
+                hint.into(),
+                &more,
+            );
+            offered.operation = Some(Rc::new(operation));
+            offered.app = app.to_owned().into();
+            if sort == Sort::Query {
+                let mut watch = entry(
+                    offered.choice.clone(),
+                    &format!("watch:{}", offered.id),
+                    Sort::Event,
+                    "",
+                    Some(offered.group.clone()),
+                    cx.text_with(
+                        "flows.connectors.watch",
+                        &[("operation", offered.label.clone().into())],
+                    ),
+                    cx.text("flows.connectors.watchHint"),
+                    &more,
+                );
+                watch.operation.clone_from(&offered.operation);
+                watch.app.clone_from(&offered.app);
+                entries.push(watch);
+            }
+            entries.push(offered);
+        }
         for event in self.events.iter().flatten() {
             let label = words::of_event(&event.r#type, Some(&event.description), cx);
             let hint = cx.text(Sort::Event.label());
@@ -487,8 +654,22 @@ impl Catalog {
                 None,
                 label,
                 hint,
-                &event.description,
+                &format!("{} {}", event.description, external::terms(&event.data)),
             ));
+        }
+        for preset in external::GITHUB.iter() {
+            let mut offered = entry(
+                Choice::Webhook(preset),
+                &preset.id,
+                Sort::Event,
+                "",
+                Some("GitHub".into()),
+                cx.text(&preset.label),
+                cx.text("flows.webhook.githubSetup"),
+                &external::terms(&preset.schema),
+            );
+            offered.app = "GitHub".into();
+            entries.push(offered);
         }
         entries
     }
@@ -692,6 +873,13 @@ impl Made {
             this.terms.push(' ');
             this.terms.push_str(&words::node_title(node, cx));
             this.calls.extend(node.capability().map(str::to_owned));
+            if matches!(
+                node.capability(),
+                Some("automation.connection.read" | "automation.connection.write")
+            ) {
+                this.calls
+                    .insert(external::operation_id(&node.task["with"]));
+            }
         }
         this.terms = this.terms.to_lowercase();
         this

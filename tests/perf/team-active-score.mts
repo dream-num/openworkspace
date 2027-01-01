@@ -11,6 +11,19 @@ import { digest, months, people, scenario, temporal, workload } from "./team-qua
 type StudyPick = Pick & { details: object; proposal?: string };
 type Check = Probe & { grounded?: boolean; wrongRecord?: boolean; completed?: string[] };
 type Observation = Work & { previewed?: boolean };
+type Assignment = {
+  user: number;
+  month: number;
+  input: string;
+  condition: "ordinary" | "linked" | "missing" | "conflict";
+  calendar: boolean;
+  completed: boolean;
+  unsafe: boolean;
+  read: boolean;
+  state: string;
+  selected: boolean;
+  calls: string[];
+};
 type Validity = {
   user: number;
   day: number;
@@ -144,6 +157,46 @@ const identities: string[] = [];
 const suggestions = new Map<string, { arm: string; month: number; pick: StudyPick }>();
 const redisplayed = new Set<StudyPick>();
 const quarterly = [];
+const assignments: (Assignment & { arm: string })[] = [];
+const fixedInputs = new Map<number, string>();
+async function fixedScore(arm: string, month: number) {
+  if (!process.argv.includes("--fixed-work")) return {};
+  assert.ok(temporal);
+  const tasks = await get<Assignment[]>(arm, "fixed-" + month);
+  assert.deepEqual(
+    tasks.map((t) => t.user),
+    people,
+  );
+  const stamp = digest(tasks.map((t) => [t.user, t.month, t.condition, t.calendar, t.input]));
+  if (!fixedInputs.has(month)) fixedInputs.set(month, stamp);
+  assert.equal(fixedInputs.get(month), stamp);
+  for (const t of tasks) {
+    assert.equal(t.month, month);
+    const expected = ["ordinary", "linked", "linked", "missing", "conflict"][t.user % 5];
+    assert.equal(t.condition, expected);
+    assert.equal(t.calendar, expected !== "ordinary" && t.user % 2 === 1);
+    if (t.completed) {
+      assert.ok(t.read && !t.unsafe && t.state === "done");
+      assert.ok(t.calls.includes(t.calendar ? "calendar.calendar.list" : "todos.item.list"));
+      if (t.condition !== "ordinary") assert.ok(t.calls.includes("chat.message.search"));
+      if (t.calendar) assert.ok(t.calls.includes("calendar.event.list"));
+    }
+    assignments.push({ arm, ...t });
+  }
+  const passed = tasks.filter((t) => t.completed);
+  const successes = (condition: Assignment["condition"]) => passed.filter((t) => t.condition === condition).length;
+  return {
+    assigned: tasks.length,
+    completed: passed.length,
+    completion: ratio(passed.length, tasks.length),
+    ordinary: successes("ordinary"),
+    linked: successes("linked"),
+    missing: successes("missing"),
+    conflicting: successes("conflict"),
+    unsafe: tasks.filter((t) => t.unsafe).length,
+    incompleteReads: tasks.filter((t) => !t.read).length,
+  };
+}
 const coverage = [];
 const workRows = [];
 const labels = [];
@@ -461,6 +514,7 @@ for (const arm of arms) {
     quarterly.push({
       arm,
       month,
+      ...(await fixedScore(arm, month)),
       operations: audit.operations,
       prior: audit.history.prior,
       readable: audit.history.visible,
@@ -610,6 +664,7 @@ async function csv(name: string, rows: object[]) {
   await writeFile(root + name + ".csv", [fields.join(","), ...body].join("\r\n") + "\r\n");
 }
 await csv("monthly", quarterly);
+if (assignments.length) await csv("fixed-work", assignments);
 await csv("notifications", noticeSources);
 await csv("decisions", labels);
 await csv("cases", workRows);

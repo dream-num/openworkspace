@@ -216,6 +216,8 @@ export default {
     "Comparing local clock readings on {date}, the source time of {point} {same, select, true {matches} other {differs from}} the calendar start of {start}. It {inside, select, true {falls within} other {is outside}} the calendar slot of {start}–{end} ({zone}).",
   "copilot.lookup.unverified": "I could not verify this from the records available to you.",
   "copilot.lookup.sources": "Could not verify every requested search.",
+  "copilot.lookup.missingReference": "A matching confirmation is missing. I can’t verify a single reference.",
+  "copilot.lookup.conflictingReferences": "The records conflict. I can’t verify a single reference.",
   "copilot.lookup.cells": "The requested cells could not be verified. Check the sheet and range.",
   "copilot.lookup.partial": "The result could not be read completely. Select a smaller range.",
   "copilot.lookup.incomplete": "The assistant could not finish using the selected content.",

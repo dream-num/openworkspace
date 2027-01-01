@@ -1,4 +1,7 @@
 export default {
+  "copilot.lookup.missingReference":
+    "Falta uma confirmação correspondente. Não consigo verificar uma única referência.",
+  "copilot.lookup.conflictingReferences": "Os registros são conflitantes. Não consigo verificar uma única referência.",
   "copilot.skill.verifyFigures":
     "Antes de informar um número, repita as verificações de somente leitura para o escopo e o período atuais. Confira a fonte e a unidade de cada valor e cite a fonte. Explique divergências ou dados ausentes e indique que o valor não foi confirmado. Não reutilize números de respostas anteriores.",
   "copilot.notify.welcome": "{agent} agendou a primeira verificação",

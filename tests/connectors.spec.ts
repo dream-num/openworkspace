@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { CLIENT_ID, CLIENT_SECRET, startMcpService } from "./support/mcp-service.mjs";
 import { startOutsideService } from "./support/outside-service";
 import { SERVER, startEmpty } from "./support/workspace";
@@ -327,6 +328,92 @@ test.describe("Connections for people and agents", () => {
       await card.getByRole("button", { name: "Remove GitHub" }).click();
       await expect(card).toHaveCount(0);
     } finally {
+      await restore();
+      await service.close();
+    }
+  });
+
+  test("AGF-024: find an allowed tool by its parameters and bind it to an event flow", async ({ page, request }) => {
+    const service = await startMcpService();
+    const restore = await enablePersonalServers(request);
+    try {
+      const connector = await capability<{ id: string }>(request, "automation.connector.add", {
+        name: "Workspace sales",
+        address: service.mcp,
+        signIn: { kind: "key" },
+        key: "key-ada",
+      });
+      await page.goto("/#/flows/catalog");
+      const search = page.getByRole("searchbox", { name: "Search events and steps" });
+      await search.fill("Workspace sales create_task");
+      await expect(page.locator(".fl-catalog-count")).toContainText("No matches.");
+      await expect(page.locator(".fl-option")).toHaveCount(0);
+      await search.fill("Workspace sales get_opportunity id");
+      await expect(page.locator(".fl-option")).toHaveCount(2);
+      await page.locator(".fl-option").filter({ hasNotText: "When" }).click();
+      const dialog = page.getByRole("dialog", { name: "get_opportunity" });
+      await expect(dialog.getByText("id", { exact: true })).toBeVisible();
+      await expect(dialog).toContainText("Required");
+      await dialog.getByRole("button", { name: "Create a flow with this" }).click();
+      await expect(page).toHaveURL(/#\/flows\/f\//);
+      const flows = await capability<{ definition: { do: Record<string, unknown>[] } }[]>(
+        request,
+        "automation.flow.list",
+        { format: "document" },
+      );
+      const step = Object.values(flows[0].definition.do[0])[0] as { call: string; with: object };
+      expect(step.call).toBe("automation.connection.read:1@default");
+      expect(step.with).toEqual({ connector: connector.id, operation: "get_opportunity" });
+      await page.locator('[data-pointer="/do/0/getOpportunity"]').click();
+      await expect(page.locator(".fl-panel-form").getByRole("textbox", { name: "id", exact: true })).toBeVisible();
+      await page.goto("/#/flows/catalog");
+      await search.fill("Workspace sales get_opportunity id");
+      await page.locator(".fl-option").filter({ hasText: "When" }).click();
+      await expect(page.getByRole("dialog")).toContainText("baseline");
+      await page.getByRole("button", { name: "Create a flow with this" }).click();
+      await expect(page).toHaveURL(/#\/flows\/f\//);
+      await page.locator('[data-pointer="starter"]').click();
+      await expect(page.locator(".fl-panel-form")).toContainText("baseline");
+      await expect(page.locator('[data-pointer="/do/0/getOpportunity"]')).toBeVisible();
+      await page.getByRole("button", { name: "Change event" }).click();
+      await page.getByRole("searchbox", { name: "Search events" }).fill("Workspace sales get_opportunity");
+      await expect(page.locator(".fl-option")).toHaveCount(1);
+      await expect(page.locator(".fl-option")).toContainText("When");
+      await page.locator(".fl-option").click();
+      await expect(page.locator('[data-pointer^="/do/"]')).toHaveCount(1);
+      await page.getByRole("button", { name: "Change event" }).click();
+      await page.getByRole("searchbox", { name: "Search events" }).fill("Workspace sales list_opportunities");
+      await page.locator(".fl-option").click();
+      await expect(page.locator('[data-pointer="starter"]')).toContainText("When list_opportunities changes");
+      await expect(page.locator('[data-pointer="/do/0/getOpportunity"]')).toBeVisible();
+      await page.goto("/#/flows/catalog");
+      await search.fill("github issue.number");
+      await page.locator(".fl-option").click();
+      await expect(page.getByRole("dialog")).toContainText("repository.owner.login");
+      await page.getByRole("button", { name: "Create a flow with this" }).click();
+      await expect(page).toHaveURL(/#\/flows\/f\//);
+      await page.locator('[data-pointer="starter"]').click();
+      await expect(page.locator(".fl-wh-panel")).toContainText("Incoming webhook template");
+      await expect(page.locator('input[value="X-GitHub-Delivery"]')).toHaveCount(1);
+      await page.getByRole("button", { name: "Create webhook endpoint" }).click();
+      await page.getByRole("button", { name: "Dismiss signing secret" }).click();
+      await page.getByRole("button", { name: "Save webhook settings" }).click();
+      await expect(page.locator(".fl-wh-panel")).toContainText("Webhook settings saved.");
+      await expect(page.locator(".fl-wh-panel")).toContainText("Incoming webhook template");
+      await page.getByRole("button", { name: "Choose a step" }).click();
+      await page.getByRole("searchbox", { name: "Search steps" }).fill("Workspace sales get_opportunity");
+      await page.locator(".fl-option").click();
+      await expect(page.locator(".fl-panel-form").getByRole("textbox", { name: "id", exact: true })).toBeVisible();
+      await setLanguage(request, "zh-CN");
+      await page.goto("/#/flows/catalog");
+      await page.reload();
+      await page.getByRole("searchbox", { name: "搜索事件和步骤" }).fill("GitHub pull_request.number");
+      await page.locator(".fl-option").click();
+      await expect(page.getByRole("dialog")).toContainText("GitHub · 新建拉取请求");
+      await expect(page.getByRole("dialog")).toContainText("事件字段");
+      await expect(page.getByRole("dialog")).toContainText("pull_request.number");
+    } finally {
+      await resetPreferences({ request });
       await restore();
       await service.close();
     }

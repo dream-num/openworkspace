@@ -631,6 +631,15 @@ pub fn starter_app(definition: &Value, cx: &App) -> Option<SharedString> {
 }
 
 pub fn node_title(node: &Node, cx: &App) -> SharedString {
+    if matches!(
+        node.capability(),
+        Some("automation.connection.read" | "automation.connection.write")
+    ) && let Some(name) = node.task["with"]["operation"]
+        .as_str()
+        .filter(|name| !name.starts_with("${"))
+    {
+        return name.to_owned().into();
+    }
     cx.text(match &node.kind {
         Kind::Call(function) => return step(function, cx),
         Kind::Group(_) | Kind::Unknown(_) => return node.name.clone().into(),

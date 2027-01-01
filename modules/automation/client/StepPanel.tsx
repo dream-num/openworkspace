@@ -108,9 +108,12 @@ import {
 } from "./conditions";
 import type { Condition, Operator, RuleGroup } from "./conditions";
 import { AddPersonalDataConnectionDialog, FlowAccounts } from "./Connections";
+import { startWithWatch } from "./discovery";
+import type { Choice } from "./discovery";
 import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { DriveField } from "./DriveField";
 import { MarkIcon, nodeMark, starterMark } from "./FlowMarks";
+import { githubStarters, startWithGithub } from "./github-starters";
 import { IncomingWebhookPanel } from "./IncomingWebhookPanel";
 import {
   actionDescription,
@@ -124,6 +127,7 @@ import {
   inputText,
 } from "./labels";
 import type { InputSchema as Schema } from "./labels";
+import { watchedOperation } from "./operation-fields";
 import { SheetFields } from "./SheetFields";
 import { SkillChoice } from "./SkillChoice";
 import { terminalPaths } from "./terminal-paths";
@@ -518,18 +522,7 @@ function Field({
   } else if (types.includes("array") && !chip) {
     control = (
       <>
-        <textarea
-          id={id}
-          rows={3}
-          value={value === undefined ? "" : JSON.stringify(value)}
-          onChange={(event) => {
-            try {
-              onChange(JSON.parse(event.target.value));
-            } catch {
-              /* kept until it reads */
-            }
-          }}
-        />
+        <JsonInput id={id} value={value} onChange={onChange} />
         {picker}
       </>
     );
@@ -730,12 +723,14 @@ function ConnectorChoice({
   onChange,
   variables,
   problem,
+  argumentProblem,
 }: {
   input: Record<string, unknown>;
   reads: boolean;
   onChange(next: Record<string, unknown>): void;
   variables: Variable[];
   problem?: FlowFinding;
+  argumentProblem?: FlowFinding;
 }) {
   const t = useT();
   const id = useId();
@@ -840,23 +835,24 @@ function ConnectorChoice({
           </button>
           {selected && (
             <ConnectionTest
-              key={selected.connection}
+              key={JSON.stringify([selected.connection, input.operation])}
               accessOnly={accessOnly}
               check={async () => {
-                if (accessOnly) {
-                  const fresh = await callCapability<typeof operations>("automation.connection.operations", {});
-                  return fresh.some(
+                if (!accessOnly)
+                  await callCapability("automation.connector.check", {
+                    connector: selected.connector,
+                    connection: selected.connection,
+                  });
+                const fresh = await catalog.reload();
+                return Boolean(
+                  fresh?.operations.some(
                     (item) =>
-                      item.reads === reads &&
+                      item.connection === selected.connection &&
                       item.connector === selected.connector &&
-                      item.connection === selected.connection,
-                  );
-                }
-                await callCapability("automation.connector.check", {
-                  connector: selected.connector,
-                  connection: selected.connection,
-                });
-                return true;
+                      item.reads === reads &&
+                      (!input.operation || item.operation === input.operation),
+                  ),
+                );
               }}
             />
           )}
@@ -918,10 +914,12 @@ function ConnectorChoice({
       {toggle}
       {(action || input.arguments !== undefined) && (
         <Field
+          key={JSON.stringify([selected?.connection, input.operation])}
           name={t("flows.connectors.parameters")}
           schema={action?.input ?? { type: "object" }}
           value={input.arguments}
           variables={variables}
+          problem={argumentProblem}
           onChange={(value) => onChange({ ...input, arguments: value })}
         />
       )}
@@ -941,16 +939,25 @@ function JsonField({
   value: unknown;
   onChange(value: unknown): void;
 }) {
-  const t = useT();
   const id = useId();
+  return (
+    <div className="fl-field">
+      <label htmlFor={id}>{name}</label>
+      {hint && <p className="fl-field-hint">{hint}</p>}
+      <JsonInput id={id} value={value} onChange={onChange} />
+    </div>
+  );
+}
+
+function JsonInput({ id, value, onChange }: { id: string; value: unknown; onChange(value: unknown): void }) {
+  const t = useT();
   const [text, setText] = useState(value === undefined ? "" : JSON.stringify(value, null, 2));
   const [invalid, setInvalid] = useState(false);
   return (
-    <div className={`fl-field ${invalid ? "invalid" : ""}`}>
-      <label htmlFor={id}>{name}</label>
-      {hint && <p className="fl-field-hint">{hint}</p>}
+    <>
       <textarea
         id={id}
+        aria-invalid={invalid}
         rows={4}
         value={text}
         onChange={(event) => {
@@ -973,7 +980,7 @@ function JsonField({
           {t("flows.panel.notJson")}
         </p>
       )}
-    </div>
+    </>
   );
 }
 
@@ -2468,6 +2475,7 @@ export function StepPanel(props: PanelProps) {
               variables={variables}
               onChange={change}
               problem={problemAt(`${node.pointer}/with/connector`) ?? problemAt(`${node.pointer}/with/operation`)}
+              argumentProblem={problemAt(`${node.pointer}/with/arguments`)}
             />
           )}
           {outside && (
@@ -2897,11 +2905,15 @@ type Starter = { condition?: string; window?: { hours?: number; until?: string }
 
 function EventDialog({
   starters,
+  functions,
+  includeWebhooks,
   onChange,
   onClose,
 }: {
   starters: FlowStarter[];
-  onChange(type: string): void;
+  functions?: FlowFunction[];
+  includeWebhooks?: boolean;
+  onChange(type: string, watch?: Extract<Choice, { kind: "call" }>): void;
   onClose(): void;
 }) {
   const t = useT();
@@ -2918,8 +2930,10 @@ function EventDialog({
       <CapabilityPicker
         searchRef={search}
         starters={starters}
+        functions={includeWebhooks ? functions : undefined}
+        includeWebhooks={includeWebhooks}
         onChoose={(entry) => {
-          onChange(entry.id);
+          onChange(entry.id, entry.choice.kind === "call" && entry.choice.watch ? entry.choice : undefined);
           onClose();
         }}
       />
@@ -3760,7 +3774,16 @@ function ScheduleStarterFields({
   );
 }
 
-function StarterPanel({ file, definition, starters, editable, onChange, findings, activeSchedule }: PanelProps) {
+function StarterPanel({
+  file,
+  definition,
+  starters,
+  functions,
+  editable,
+  onChange,
+  findings,
+  activeSchedule,
+}: PanelProps) {
   const t = useT();
   const schedule = definition.schedule as
     | { cron?: string; on?: { one?: { with?: Record<string, unknown> } } }
@@ -3769,7 +3792,16 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
   const timed = isTimed(definition);
   const judged = startsOnAgent(definition);
   const webhook = startsOnIncomingWebhook(definition);
-  const type = judged ? JUDGED : webhook ? INCOMING_WEBHOOK : timed ? TIMED : (filter?.type as string | undefined);
+  const watch = definition.document.metadata?.connectorWatch;
+  const type = judged
+    ? JUDGED
+    : webhook
+      ? INCOMING_WEBHOOK
+      : typeof watch === "string"
+        ? " watch"
+        : timed
+          ? TIMED
+          : (filter?.type as string | undefined);
   const starter = starters.find((entry) => entry.type === type);
   const details = starter && eventDetails(starter, t);
   const input = definition.input?.schema?.document as Schema | undefined;
@@ -3781,6 +3813,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
     (finding) =>
       finding.pointer?.startsWith("/schedule") ||
       finding.pointer?.startsWith("/document/metadata/schedule") ||
+      finding.pointer === "/document/metadata/connectorWatch" ||
       finding.pointer?.startsWith(`/document/metadata/${AGENT_STARTER_KEY}`) ||
       finding.pointer?.startsWith(`/document/metadata/${INCOMING_WEBHOOK_STARTER_KEY}`) ||
       finding.pointer === "/input" ||
@@ -3804,17 +3837,33 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
       },
     });
   const [choosing, setChoosing] = useState(false);
-  const selectStarter = (value: string) => {
+  const selectStarter = (value: string, read?: Extract<Choice, { kind: "call" }>) => {
     if (value === " event") {
       setChoosing(true);
       return;
     }
     if (!editable || value === type) return;
     const next = { ...definition };
-    // Only the agent starter keeps a condition beside the events it watches.
+    // Replacing a watch keeps references to its first step and the chosen interval intact.
+    if (read && typeof watch === "string") {
+      const first = definition.do[0]?.[watch];
+      if (first && "call" in first && first.call === read.fn.name) {
+        const previous = first.with;
+        if (
+          previous?.connector === read.operation?.connector &&
+          previous?.operation === read.operation?.operation &&
+          previous?.connection === read.operation?.connection
+        )
+          return;
+        next.do = [{ [watch]: { ...first, with: { ...read.operation } } }, ...definition.do.slice(1)];
+        onChange(next);
+        return;
+      }
+    }
     const {
       [AGENT_STARTER_KEY]: _agent,
       [INCOMING_WEBHOOK_STARTER_KEY]: _webhook,
+      connectorWatch: _watch,
       chatMessage: _chat,
       ownMention: _mention,
       sheetRange: _range,
@@ -3823,6 +3872,15 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
       ...metadata
     } = (definition.document.metadata ?? {}) as Record<string, unknown>;
     next.document = { ...definition.document, metadata };
+    if (read) {
+      onChange(startWithWatch(next, read, t));
+      return;
+    }
+    const github = githubStarters.find((item) => item.id === value);
+    if (github) {
+      onChange(startWithGithub(next, github));
+      return;
+    }
     if (value === JUDGED) {
       next.schedule = { on: { any: [] } };
       next.document = { ...next.document, metadata: { ...metadata, [AGENT_STARTER_KEY]: { condition: "" } } };
@@ -3871,17 +3929,30 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
           <SelectControl id="fl-starter" value={type ?? ""} onChange={(event) => selectStarter(event.target.value)}>
             <option value="">{t("flows.starter.manual")}</option>
             <option value={TIMED}>{t("flows.starter.schedule")}</option>
+            {typeof watch === "string" && (
+              <option value=" watch">
+                {t("flows.connectors.watch", { operation: watchedOperation(definition, watch) })}
+              </option>
+            )}
             <option value=" event">{t("flows.catalog.event")}</option>
             <option value={INCOMING_WEBHOOK}>{t("flows.starter.incomingWebhook")}</option>
             <option value={JUDGED}>{t("flows.starter.agent")}</option>
             {type && filter && <option value={type}>{eventName(type, t, starter?.description)}</option>}
           </SelectControl>
-          {filter && (
+          {(filter || typeof watch === "string") && (
             <button type="button" className="fl-text-button" onClick={() => setChoosing(true)}>
               {t("flows.catalog.changeEvent")}
             </button>
           )}
-          {choosing && <EventDialog starters={starters} onChange={selectStarter} onClose={() => setChoosing(false)} />}
+          {choosing && (
+            <EventDialog
+              starters={starters}
+              functions={[...functions.values()]}
+              includeWebhooks={!webhook}
+              onChange={selectStarter}
+              onClose={() => setChoosing(false)}
+            />
+          )}
           {starter && details && (
             <details className="fl-field-hint">
               <summary>{t("flows.panel.eventDetails")}</summary>
@@ -3896,6 +3967,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
             </details>
           )}
           {timed && <p className="fl-field-hint">{scheduleLine(definition, t)}</p>}
+          {typeof watch === "string" && <p className="fl-field-hint">{t("flows.connectors.watchHint")}</p>}
           {problem && (
             <p className="fl-field-problem" role="note">
               {problem.message} {problem.fix}

@@ -1,4 +1,8 @@
 export default {
+  "copilot.lookup.missingReference":
+    "Il manque une confirmation correspondante. Je ne peux pas vérifier une référence unique.",
+  "copilot.lookup.conflictingReferences":
+    "Les enregistrements se contredisent. Je ne peux pas vérifier une référence unique.",
   "copilot.skill.verifyFigures":
     "Avant de communiquer un chiffre, refaites les contrôles en lecture seule pour le périmètre et la période en cours. Vérifiez chaque valeur et son unité, puis citez la source. Expliquez toute divergence ou absence de valeur et indiquez que le chiffre reste à confirmer. Ne reprenez jamais celui d’une réponse antérieure.",
   "copilot.notify.welcome": "{agent} a planifié la première vérification",

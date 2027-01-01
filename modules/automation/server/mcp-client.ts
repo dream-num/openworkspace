@@ -81,7 +81,7 @@ export function guardedFetch(options: {
   transport?: OutsideTransport;
   search?: ReturnType<SearchGuard["operation"]>;
   timeoutMs: number;
-  seen?(status: number): void;
+  seen?(status: number, text: string): void;
   authorize?(): Promise<void>;
 }): FetchLike {
   const transport = options.transport ?? send;
@@ -125,7 +125,7 @@ export function guardedFetch(options: {
         ? error
         : new Unreachable(error instanceof Error ? error.message : String(error));
     }
-    options.seen?.(answer.status);
+    options.seen?.(answer.status, answer.text);
     const status = answer.status >= 200 && answer.status <= 599 ? answer.status : 502;
     const out = new Headers();
     for (const [name, value] of Object.entries(answer.headers)) {
@@ -203,14 +203,19 @@ export function createMcpClient(options: McpClientOptions) {
     // and invocation. Do not replay a POST on an ambiguous transport error.
     const operation = typeof searchGrant === "string" ? guard.operation(searchGrant, timeoutMs) : searchGrant;
     const budget = () => (operation ? { timeout: operation.remaining() } : undefined);
+    const github = mcpProviderFor({ kind: "mcp", address })?.id === "github";
     let refused = 0;
     const network: Parameters<typeof guardedFetch>[0] = {
       rules: options.rules,
       transport: sendRequest,
       search: operation,
       timeoutMs,
-      seen: (status) => {
+      seen: (status, text) => {
         if (status === 401 || status === 403) refused = status;
+        // GitHub rejects a malformed authorization header before the MCP handshake.
+        if (github && status === 400 && text.trim() === "bad request: Authorization header is badly formatted") {
+          refused = 401;
+        }
       },
     };
     const mergedHeaders: Record<string, string> = {
@@ -313,7 +318,7 @@ export function createMcpClient(options: McpClientOptions) {
         undefined,
         budget(),
       )) as {
-        content?: { type: string; text?: string }[];
+        content?: { type: string; text?: string; resource?: { text?: string } }[];
         structuredContent?: unknown;
         isError?: boolean;
         _meta?: Record<string, unknown>;
@@ -323,6 +328,12 @@ export function createMcpClient(options: McpClientOptions) {
         .map((part) => part.text)
         .join("\n");
       let data: unknown = result.structuredContent;
+      // GitHub puts the download receipt in a text block and the source in an embedded resource.
+      // Keep the original source even when it happens to be valid JSON.
+      if (data === undefined && github && name === "get_file_contents" && !result.isError) {
+        data = result.content?.find((part) => part.type === "resource" && typeof part.resource?.text === "string")
+          ?.resource?.text;
+      }
       if (data === undefined) {
         try {
           data = text ? JSON.parse(text) : null;
@@ -336,7 +347,7 @@ export function createMcpClient(options: McpClientOptions) {
       if (operation && (result._meta?.["ai.exa/rateLimited"] === true || (result.isError && quotaError(data, text)))) {
         return operation.defer();
       }
-      const records = result.isError ? [] : outsideRecords(data, result.content);
+      const records = result.isError ? [] : outsideRecords(data, result.content, github ? { name, args } : undefined);
       return { data, isError: result.isError === true, ...(records.length ? { records } : {}) };
     }
 

@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "一致する確認記録がないため、参照番号を一つに特定できません。",
+  "copilot.lookup.conflictingReferences": "記録に矛盾があるため、参照番号を一つに特定できません。",
   "copilot.skill.verifyFigures":
     "数値を報告する前に、現在の範囲と期間で記載の読み取り専用の確認を再実行し、各値の出典と単位を照合して出典を明記してください。矛盾や欠落があれば理由を示し、未確認としてください。以前の回答の数値を流用しないでください。",
   "copilot.notify.welcome": "{agent} が初回の確認を予約しました",

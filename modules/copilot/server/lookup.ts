@@ -123,6 +123,11 @@ export function messageTimes(result: unknown) {
 }
 
 const beijingTime = /\bBeijing time\b|\u5317\u4eac\u65f6\u95f4/iu;
+export function eventDay(prompt: string, date: string, zone: string, time: ITimeService) {
+  const timeZone = beijingTime.test(prompt) ? "Asia/Shanghai" : zone;
+  const range = time.dayBounds(date, timeZone);
+  return { from: range.start, to: range.end, timeZone };
+}
 
 /** Resolve clock changes from the actual occurrence, including DST, with the workspace time service. */
 export function eventTimes(result: unknown, prompt: string, time: ITimeService, reference?: string) {
@@ -646,9 +651,10 @@ export function appRead(
     clock.mentions[0].value?.kind === "date" &&
     /\b(?:meetings?|events?|calendar|appointments?)\b|\u4f1a\u8bae|\u65e5\u5386|\u65e5\u7a0b/iu.test(prompt)
   ) {
-    const timeZone = beijingTime.test(prompt) ? "Asia/Shanghai" : clock.frame.timeZone;
-    const range = time.dayBounds(clock.mentions[0].value.date, timeZone);
-    return { name: toolName("calendar.event.list"), input: { from: range.start, to: range.end, timeZone } };
+    return {
+      name: toolName("calendar.event.list"),
+      input: eventDay(prompt, clock.mentions[0].value.date, clock.frame.timeZone, time),
+    };
   }
   if (intent.sources.length) return;
   if (

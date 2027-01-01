@@ -71,6 +71,7 @@ import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/ser
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { agentCardRules, fetchAgentCard } from "./agent-card.ts";
 import type { Connections } from "./connections.ts";
+import { connectorArgumentFindings } from "./connector-arguments.ts";
 import { workspaceReturn } from "./connector-return.ts";
 import { dataKinds, notAllowed } from "./kinds.ts";
 import { createMcpClient, fingerprint, oauthSdk, SignInNeeded } from "./mcp-client.ts";
@@ -1387,6 +1388,7 @@ export function startConnectors(options: ConnectorsOptions) {
     maker: Maker,
     kinds: string[],
     dlp?: OutsideDlpContext,
+    onGrant?: (grant: string) => void,
   ) {
     const capability = kind === "read" ? connectorCalls.read.id : connectorCalls.write.id;
     let link: ConnectorLink | undefined;
@@ -1458,6 +1460,7 @@ export function startConnectors(options: ConnectorsOptions) {
       if (!connector.enabled)
         throw new WorkspaceError("not_enabled", `The connector ${connector.name} is turned off.`, { hint: ADMIN_HINT });
       link = await route(connector, context, input.connection, "flow" in maker ? maker.flow : undefined);
+      onGrant?.(grantOf(connector, link));
       const selected = context.privateSource;
       function checkGrant(current: Connector, through?: ConnectorLink) {
         if (
@@ -1576,6 +1579,8 @@ export function startConnectors(options: ConnectorsOptions) {
         );
       }
       const args = input.arguments ?? {};
+      const [invalid] = connectorArgumentFindings(operation.input, args, "run");
+      if (invalid) throw new WorkspaceError("invalid_input", invalid.message, { hint: invalid.fix });
       sentArguments = await enforceOutboundDlp({
         workspace: context.workspace,
         connectionName: connector.name,
@@ -1793,12 +1798,19 @@ export function startConnectors(options: ConnectorsOptions) {
       const kinds = dataKinds(given.definition, given.pointer, body);
       const callStarted = now();
       try {
+        let grant: string | undefined;
         const output = await call(
           context,
           kind,
           input,
           { flow: run.flow, flowName: flow?.name ?? run.flow, run: run.id },
           kinds,
+          undefined,
+          kind === "read" && given.definition.document.metadata?.connectorWatch === given.name
+            ? (value) => {
+                grant = value;
+              }
+            : undefined,
         );
         if (connector) {
           await options
@@ -1811,7 +1823,7 @@ export function startConnectors(options: ConnectorsOptions) {
             })
             .catch(() => undefined);
         }
-        return { output };
+        return { output, grant };
       } catch (error) {
         if (connector && !(error instanceof Held)) {
           await options
@@ -1891,6 +1903,8 @@ export function startConnectors(options: ConnectorsOptions) {
             ? `${operation.name} only reads: use Read through a connection.`
             : `${operation.name} writes: use Write through a connection.`,
         );
+      if (connector.kind === "mcp")
+        findings.push(...connectorArgumentFindings(operation.input, input.arguments ?? {}, "draft"));
     } catch (error) {
       if (!isWorkspaceError(error)) throw error;
       findings.push({

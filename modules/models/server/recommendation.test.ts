@@ -321,6 +321,25 @@ test("an idle weekly draft defers the same job, not a new source, assignment or 
   });
   assert.equal(deferWeeklyPurpose(independent, backlog), false);
   assert.equal(deferWeeklyPurpose({ ...independent, evidenceCount: 3 }, backlog), true);
+  const shared = flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[0]] });
+  const sameFinish = flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[1]] });
+  const saved = [{ ...idle, decidedAt: now - 30 * day }];
+  assert.equal(
+    deferWeeklyPurpose(sameFinish, saved, () => true),
+    true,
+  );
+  assert.equal(
+    deferWeeklyPurpose(shared, saved, (at) => at === now - 30 * day),
+    false,
+  );
+  assert.equal(
+    deferWeeklyPurpose(shared, saved, () => false),
+    true,
+  );
+  assert.equal(
+    deferWeeklyPurpose(flow({ suggestedLocalTime: "09:00" }), saved, () => true),
+    true,
+  );
   assert.equal(
     deferWeeklyPurpose(
       flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[0]] }),
@@ -552,6 +571,37 @@ test("a returning employee needs fresh work and cannot inherit prior delivery or
   assert.equal(suggestedSkills(review(3, 1)).length, 1);
 });
 
+test("two independent periods can confirm a transferred duty without inflating recent work or clearing a refusal", () => {
+  const item = proposal("review", {
+    afterTransfer: true,
+    objectTypes: ["Dispatch"],
+    capabilityIds: ["calendar.calendar.list", "todos.item.list"],
+  });
+  const work = (age: number): LearningCapture => ({
+    ...choice(String(age), item),
+    kind: "trajectory",
+    outcome: "accepted",
+    createdAt: now - age * day,
+  });
+  const recent = [1, 4, 8].map(work);
+  const eligible = (prior: LearningCapture[], refused = false) => {
+    const evidence = workEvidence(recent, (at) => String(Math.floor(at / day)), 1, 0, prior);
+    assert.equal(evidence.cleanDays, 3);
+    const vote = {
+      ...choice("refusal", item),
+      objectTypes: [preferenceGroup(item)!, routineSignal(item)!, subjectSignal(item)!],
+    };
+    return suggestedSkills(
+      rankOffers([item], new Map([[item.id, evidence]]), "ada", now, refused ? [vote] : [], [], new Map()),
+    ).length;
+  };
+  const earlier = [31, 34, 38].map(work);
+  assert.equal(eligible(earlier), 1);
+  assert.equal(eligible(earlier, true), 0);
+  assert.equal(eligible([work(31), work(31), work(35)]), 0);
+  assert.equal(eligible([...earlier, { ...work(37), outcome: "edited" }]), 0);
+});
+
 test("a sustained extension after reassignment needs continuing work on the same subject and in the same scope", () => {
   const ids = ["calendar.calendar.list", "todos.list.list"];
   const short = proposal("short", { afterTransfer: true, capabilityIds: ids, objectTypes: ["Exceptions"] });
@@ -611,6 +661,13 @@ test("fresh repeated work on a different subject can recover from tool-level fat
     return suggestedSkills(rankOffers([p], new Map([[p.id, work]]), "ada", now, history, [], new Map()), now);
   };
   const days = [24, 20, 16, 6, 2];
+  const recent = votes.slice(0, 1);
+  const burst = [12, 9, 7, 3, 1];
+  assert.equal(consider(previous, recent, burst).length, 0);
+  assert.equal(consider(previous, recent, days).length, 1);
+  assert.equal(consider(fresh, recent, burst).length, 1);
+  assert.equal(consider(previous, [{ ...recent[0], userId: "other" }], burst).length, 1);
+  assert.equal(consider(previous, [{ ...recent[0], createdAt: now - 91 * day }], burst).length, 1);
   assert.equal(consider(previous, votes, days).length, 0);
   assert.equal(consider(method("  ROAD repairs "), votes, days).length, 0);
   assert.equal(consider(fresh, votes, days).length, 1);

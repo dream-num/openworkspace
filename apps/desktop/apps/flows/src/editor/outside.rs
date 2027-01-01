@@ -105,6 +105,7 @@ impl Editor {
         cx.work(
             move |api| both.map(|id| api.call_value(id, &given)),
             move |this, answers, cx| {
+                this.catalog.update(cx, crate::catalog::Catalog::read);
                 let name = |id: &str| format!("{id} {}", json!({}));
                 let known = this.facts.get(&name(OPERATIONS));
                 let known = known.and_then(|fact| fact.ready().cloned());

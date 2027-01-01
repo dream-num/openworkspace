@@ -19,6 +19,7 @@ import {
   requiresOrganizationReview,
   slotOf,
   taskAt,
+  unescapePointer,
   walk,
 } from "@open-workspace/automation-contracts/tree";
 import type { FlowNode, Slot } from "@open-workspace/automation-contracts/tree";
@@ -293,13 +294,17 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     const [capability] = step.function.split(":");
     const path = `${capability}.${key}`;
     const target = driveTarget(capability, key);
-    const field = target ? driveLabel(target, key, t) : inputText(path, "label", key);
+    const field = key.startsWith("arguments/")
+      ? key.split("/").slice(1).map(unescapePointer).join(".")
+      : target
+        ? driveLabel(target, key, t)
+        : inputText(path, "label", key);
     const action = stepName(step.function, t);
     if (finding.code === "input_unknown") {
       return {
         ...finding,
-        message: t("flows.checks.unknownInput", { action, field: key }),
-        fix: t("flows.checks.removeInput", { field: key }),
+        message: t("flows.checks.unknownInput", { action, field }),
+        fix: t("flows.checks.removeInput", { field }),
       };
     }
     if (finding.code === "type_mismatch") {
@@ -1071,7 +1076,7 @@ function AddStep({
           functions={choices}
           suggestions={suggestions}
           onChoose={({ choice }) => {
-            if (choice.kind !== "event") onChoose(choice);
+            if (choice.kind !== "event" && choice.kind !== "webhook") onChoose(choice);
           }}
         />
       )}

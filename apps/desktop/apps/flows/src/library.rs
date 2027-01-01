@@ -1,7 +1,7 @@
 //! Everything a flow can start on or do here, with what each needs, gives and is used by.
 
 use crate::{
-    catalog::{Catalog, Choice, Entry, Made},
+    catalog::{Catalog, Choice, Entry, Made, external},
     draw::{code, marker, place},
     flow::{self, Flow, Plain},
     model::{schedule::Start, tree},
@@ -181,9 +181,10 @@ impl Render for Details {
         let (function, event) = match &entry.choice {
             Choice::Call(function) => (Some(function.clone()), None),
             Choice::Event(event) => (None, Some(event.clone())),
-            Choice::Control(..) => (None, None),
+            Choice::Control(..) | Choice::Webhook(_) => (None, None),
         };
         let (lead, in_english) = match (&function, &event) {
+            (Some(_), _) if entry.operation.is_some() => (entry.hint.clone(), None),
             (Some(function), _) => (
                 words::description(&entry.id, &function.description, cx),
                 None,
@@ -193,7 +194,7 @@ impl Render for Details {
         };
         let effect = function.as_ref();
         let kinds = [
-            Some(entry.app.clone()).filter(|app| !app.is_empty()),
+            Some(entry.source_label()).filter(|app| !app.is_empty()),
             Some(cx.text(entry.sort.label())),
             effect.map(|function| cx.text(&format!("flows.add.effect.{}", function.effect))),
         ];
@@ -208,18 +209,48 @@ impl Render for Details {
         let shape =
             |value: &Value| code(serde_json::to_string_pretty(value).unwrap_or_default(), cx);
         let output = function.as_ref().map(|one| &one.output);
-        let output = output.or(event.as_ref().map(|one| &one.data));
+        let output = match &entry.choice {
+            Choice::Webhook(preset) => Some(&preset.schema),
+            _ => output.or(event.as_ref().map(|one| &one.data)),
+        };
+        let input = entry
+            .operation
+            .as_ref()
+            .map(|one| &one.schema)
+            .or_else(|| function.as_ref().map(|one| &one.input));
+        let fields = input.or(output).map(external::fields).unwrap_or_default();
+        let parameters = (!fields.is_empty()).then(|| {
+            let heading = if input.is_some() {
+                "flows.panel.inputs"
+            } else {
+                "flows.catalog.eventFields"
+            };
+            column()
+                .gap(px(4.))
+                .child(part(heading))
+                .children(fields.into_iter().map(|field| {
+                    let text = if field.required {
+                        format!("{} · {}", field.text, cx.text("flows.panel.required"))
+                    } else {
+                        field.text
+                    };
+                    div().child(text)
+                }))
+        });
         let technical = self.technical.then(|| {
             let shaped = |id: &str, value: &Value| {
                 let part = column().gap(px(4.)).child(part(id));
                 part.child(shape(value))
             };
-            let input = function.as_ref();
+            let id = function
+                .as_ref()
+                .map_or_else(|| entry.id.clone(), |one| one.name.clone());
             column()
                 .gap(px(8.))
-                .child(code(entry.id.clone(), cx))
+                .child(code(id, cx))
+                .children(entry.operation.as_ref().map(|item| shape(&item.binding)))
                 .children(in_english.map(|words| quiet(words, cx)))
-                .children(input.map(|one| shaped("flows.panel.inputs", &one.input)))
+                .children(input.map(|schema| shaped("flows.panel.inputs", schema)))
                 .children(output.map(|output| shaped("flows.panel.availableOutputs", output)))
         });
         let fold = row()
@@ -246,7 +277,10 @@ impl Render for Details {
         };
         let flows = library.flows.as_ref().map(uses);
         let templates = uses(&library.templates);
-        let scopes = library.scopes.get(&entry.id).cloned();
+        let scopes = function
+            .as_ref()
+            .and_then(|one| library.scopes.get(&one.id))
+            .cloned();
         let access = function.is_some().then(|| {
             let scopes = scopes.unwrap_or_else(|| cx.text("flows.catalog.accessCheck").into());
             cx.text_with("flows.catalog.access", &[("scopes", scopes.into())])
@@ -291,6 +325,7 @@ impl Render for Details {
             .child(div().child(kinds.join(" \u{b7} ")))
             .child(div().text_color(paint.on_surface_variant).says(lead))
             .children(access)
+            .children(parameters)
             .child(
                 column()
                     .gap(px(8.))
@@ -322,8 +357,24 @@ fn used(definition: &Value, catalog: &Catalog, cx: &App) -> HashSet<String> {
     if let Some(event) = crate::model::schedule::event(definition) {
         used.insert(event.to_owned());
     }
+    if let Some(preset) = definition
+        .pointer("/document/metadata/incomingWebhook/preset")
+        .and_then(Value::as_str)
+    {
+        used.insert(preset.to_owned());
+    }
     let nodes = tree::read(definition);
     for node in tree::walk(&nodes) {
+        if definition
+            .pointer("/document/metadata/connectorWatch")
+            .and_then(Value::as_str)
+            == Some(&node.name)
+        {
+            used.insert(format!(
+                "watch:{}",
+                external::operation_id(&node.task["with"])
+            ));
+        }
         let block = match &node.kind {
             tree::Kind::Branch(..) => "checkIf",
             tree::Kind::Loop(_) => "loop",
@@ -344,7 +395,19 @@ fn used(definition: &Value, catalog: &Catalog, cx: &App) -> HashSet<String> {
 /// The step an entry stands for, with the name it takes in a definition.
 pub fn step_of(definition: &Value, entry: &Entry, cx: &App) -> Option<(String, Value)> {
     match &entry.choice {
-        Choice::Call(function) => Some(tree::call(definition, &function.name)),
+        Choice::Call(function) => {
+            let Some(operation) = &entry.operation else {
+                return Some(tree::call(definition, &function.name));
+            };
+            let base: String = operation.binding["operation"]
+                .as_str()?
+                .chars()
+                .take(50)
+                .collect();
+            let name = tree::unique_in(definition, &base);
+            let task = json!({"call": function.name, "with": operation.binding, "export": tree::export(&name)});
+            Some((name, task))
+        }
         Choice::Control(control, list) => {
             let (yes, no) = (
                 cx.text("flows.panel.yesPath"),
@@ -357,16 +420,41 @@ pub fn step_of(definition: &Value, entry: &Entry, cx: &App) -> Option<(String, V
                 (&yes, &no),
             ))
         }
-        Choice::Event(_) => None,
+        Choice::Event(_) | Choice::Webhook(_) => None,
     }
 }
 
-/// Puts what was chosen into an empty flow: its start, or its first step.
-fn begin(definition: &mut Value, entry: &Entry, cx: &App) {
-    if let Choice::Event(event) = &entry.choice {
+/// Puts the chosen starter or first step into the flow.
+pub(crate) fn begin(definition: &mut Value, entry: &Entry, cx: &App) {
+    if let Choice::Webhook(preset) = &entry.choice {
+        preset.start(definition);
+    } else if let Choice::Event(event) = &entry.choice {
         let zone = cx.time_zone();
         crate::model::schedule::choose(definition, Start::Event, Some(&event.r#type), &zone);
     } else if let Some((name, task)) = step_of(definition, entry, cx) {
+        if entry.is_watch() {
+            if let Some(key) = definition
+                .pointer("/document/metadata/connectorWatch")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                && let Some(first) = definition["do"]
+                    .get_mut(0)
+                    .and_then(|item| item.get_mut(&key))
+                && first["call"] == task["call"]
+            {
+                if ["connector", "operation", "connection"]
+                    .iter()
+                    .any(|field| first["with"][*field] != task["with"][*field])
+                {
+                    first["with"] = task["with"].clone();
+                }
+                return;
+            }
+            let zone = cx.time_zone();
+            crate::model::schedule::choose(definition, Start::Timed, None, &zone);
+            definition["schedule"] = json!({"every": "PT15M"});
+            definition["document"]["metadata"]["connectorWatch"] = json!(name);
+        }
         tree::insert(definition, &tree::slot(""), &name, task);
     }
 }

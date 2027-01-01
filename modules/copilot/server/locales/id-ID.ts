@@ -1,4 +1,8 @@
 export default {
+  "copilot.lookup.missingReference":
+    "Konfirmasi yang sesuai tidak ditemukan. Saya tidak dapat memastikan satu nomor referensi.",
+  "copilot.lookup.conflictingReferences":
+    "Catatan saling bertentangan. Saya tidak dapat memastikan satu nomor referensi.",
   "copilot.skill.verifyFigures":
     "Sebelum melaporkan angka, ulangi pemeriksaan hanya baca untuk cakupan dan periode saat ini. Periksa sumber dan satuan setiap nilai, lalu cantumkan sumbernya. Jelaskan perbedaan atau data yang hilang dan tandai nilai sebagai belum terkonfirmasi. Jangan gunakan angka dari jawaban sebelumnya.",
   "copilot.notify.welcome": "{agent} telah menjadwalkan pemeriksaan pertama",

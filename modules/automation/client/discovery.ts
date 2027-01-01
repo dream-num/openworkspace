@@ -1,6 +1,8 @@
 import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
 import { aiSteps, isAiStep } from "@open-workspace/automation-contracts/ai";
 import { chatMessageCreated } from "@open-workspace/automation-contracts/chat";
+import { connectorCalls } from "@open-workspace/automation-contracts/connectors";
+import type { OfferedConnector, UsableOperation } from "@open-workspace/automation-contracts/connectors";
 import { decisionSteps, waitUntilStep } from "@open-workspace/automation-contracts/durable";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { AGENT_STEP, startsOnAgent, watchedFilters } from "@open-workspace/automation-contracts/judgment";
@@ -8,6 +10,7 @@ import { ADD_RECORD, TABLE_RECORD_ADDED, tableSteps } from "@open-workspace/auto
 import {
   checkIfTask,
   exportAs,
+  insertTask,
   listFilterOf,
   listFilterTask,
   listenTask,
@@ -26,9 +29,11 @@ import { chatFlowSend } from "@open-workspace/core/recipient";
 import { translationCapabilities } from "@open-workspace/core/translation";
 import { isTimed, stepName, stepTitle } from "./Chart";
 import { appOfModule, moduleLabel } from "./FlowMarks";
+import { githubStarter, githubStarters } from "./github-starters";
 import { actionDescription, actionHint, eventName } from "./labels";
+import { fieldTerms, operationId, operationInput } from "./operation-fields";
 
-type Translate = (key: string) => string;
+type Translate = (key: string, values?: Record<string, string>) => string;
 export const types = {
   event: "flows.catalog.event",
   query: "flows.catalog.query",
@@ -74,8 +79,19 @@ export const controls = {
   try: ["logic", "flows.step.try", "flows.add.tryLine"],
 } as const;
 
-export type Choice = { kind: "call"; fn: FlowFunction } | { kind: keyof typeof controls; list?: string };
-export type Capability = Choice | { kind: "event"; starter: FlowStarter };
+export type Choice =
+  | {
+      kind: "call";
+      fn: FlowFunction;
+      operation?: ReturnType<typeof operationInput>;
+      watch?: true;
+      parameters?: UsableOperation["input"];
+    }
+  | { kind: keyof typeof controls; list?: string };
+export type Capability =
+  | Choice
+  | { kind: "event"; starter: FlowStarter }
+  | { kind: "webhook"; preset: (typeof githubStarters)[number] };
 
 export function taskFor(definition: FlowDocument, choice: Choice, t: Translate) {
   switch (choice.kind) {
@@ -92,13 +108,24 @@ export function taskFor(definition: FlowDocument, choice: Choice, t: Translate) 
     case "checkIf":
       return checkIfTask(definition, { yes: t("flows.panel.yesPath"), no: t("flows.panel.otherwisePath") });
     case "call": {
-      const name = uniqueName(definition, choice.fn.id.split(".").slice(1).join(" "));
-      return { name, task: { call: choice.fn.name, with: {}, export: exportAs(name) } };
+      const base = choice.operation?.operation.slice(0, 50) ?? choice.fn.id.split(".").slice(1).join(" ");
+      const name = uniqueName(definition, base);
+      return { name, task: { call: choice.fn.name, with: { ...choice.operation }, export: exportAs(name) } };
     }
   }
 }
 
 export const isIncomingMail = (capability?: string) => capability === "mail.message.arrived";
+
+/** Leave the read in the chart so its arguments, permissions and exported result work like any other step. */
+export function startWithWatch(definition: FlowDocument, choice: Extract<Choice, { kind: "call" }>, t: Translate) {
+  const { name, task } = taskFor(definition, choice, t);
+  const next = insertTask(definition, "/do", 0, name, task).document;
+  delete next.input;
+  next.schedule = { every: "PT15M" };
+  next.document = { ...next.document, metadata: { ...next.document.metadata, connectorWatch: name } };
+  return next;
+}
 
 /** Search terms use the control or published ID, independently of the Common filter. */
 const searchAliasKeys = new Map<string, string>([
@@ -188,7 +215,14 @@ export interface Entry {
   terms: string;
 }
 
-export function catalog(functions: FlowFunction[] | undefined, starters: FlowStarter[], t: Translate) {
+export function catalog(
+  functions: FlowFunction[] | undefined,
+  starters: FlowStarter[],
+  t: Translate,
+  connected?: { operations: UsableOperation[]; connectors: OfferedConnector[] },
+  includeWebhooks = false,
+  eventsOnly = false,
+) {
   const entries: Entry[] = [];
   const logic = t(types.logic);
   function add(
@@ -206,7 +240,7 @@ export function catalog(functions: FlowFunction[] | undefined, starters: FlowSta
     const common = group === logic || type === "ai" || commonChoice(id);
     entries.push({ choice, id, type, app, group, label, hint, common, names, terms });
   }
-  if (functions) {
+  if (functions && !eventsOnly) {
     for (const kind of Object.keys(controls) as (keyof typeof controls)[]) {
       const [type, label, hint] = controls[kind];
       add({ kind }, kind, type, "", logic, t(label), t(hint));
@@ -230,8 +264,52 @@ export function catalog(functions: FlowFunction[] | undefined, starters: FlowSta
         group,
         stepName(fn.name, t),
         hint,
-        [stepTitle(fn.name), fn.description, description].join(" "),
+        [stepTitle(fn.name), fn.description, description, fieldTerms(fn.input)].join(" "),
       );
+    }
+  }
+  if (functions && connected) {
+    const read = functions.find((fn) => fn.id === connectorCalls.read.id);
+    const write = functions.find((fn) => fn.id === connectorCalls.write.id);
+    const byId = new Map(connected.connectors.map((item) => [item.id, item]));
+    for (const item of connected.operations) {
+      const fn = item.reads ? read : write;
+      if (!fn || fn.availability.state !== "ready") continue;
+      const connector = byId.get(item.connector);
+      const app = item.connectorName;
+      const account = connector?.organization.find((each) => each.id === item.connection);
+      const group =
+        item.kind === "organization"
+          ? t("flows.connectors.orgChoice", { app, name: account?.name ?? item.connection })
+          : connector?.signIn === "none"
+            ? app
+            : t("flows.connectors.runnerChoice", { app });
+      const operation = operationInput(item);
+      const label = item.title && item.title !== item.operation ? item.title + " · " + item.operation : item.operation;
+      const terms = [group, item.operation.replaceAll("_", " "), fieldTerms(item.input)].join(" ");
+      const choice = { kind: "call" as const, fn, operation, parameters: item.input };
+      if (includeWebhooks && item.reads)
+        add(
+          { ...choice, watch: true },
+          "watch:" + operationId(operation),
+          "event",
+          app,
+          group,
+          t("flows.connectors.watch", { operation: label }),
+          t("flows.connectors.watchHint"),
+          terms,
+        );
+      if (!eventsOnly)
+        add(
+          choice,
+          operationId(operation),
+          item.reads ? "query" : "action",
+          app,
+          group,
+          label,
+          item.description || actionDescription(fn),
+          terms,
+        );
     }
   }
   for (const starter of starters) {
@@ -244,8 +322,22 @@ export function catalog(functions: FlowFunction[] | undefined, starters: FlowSta
       app,
       eventName(starter.type, t, starter.description),
       t(types.event),
-      starter.description,
+      starter.description + " " + fieldTerms(starter.data),
     );
+  }
+  if (includeWebhooks) {
+    for (const preset of githubStarters) {
+      add(
+        { kind: "webhook", preset },
+        preset.id,
+        "event",
+        "GitHub",
+        "GitHub",
+        t(preset.label),
+        t("flows.webhook.githubSetup"),
+        fieldTerms(preset.schema) + " webhook GitHub " + preset.id.replaceAll("_", " "),
+      );
+    }
   }
   return entries;
 }
@@ -293,11 +385,23 @@ export function describeFlow(definition: FlowDocument, t: Translate, effects?: M
   if (starter === "agent") {
     for (const filter of watchedFilters(definition)) if (typeof filter.type === "string") events.add(filter.type);
   } else if (definition.schedule?.on?.one?.with?.type) events.add(definition.schedule.on.one.with.type);
+  else if (starter === "webhook") {
+    const preset = githubStarter(definition);
+    if (preset) events.add(preset.id);
+  }
   for (const node of walk(readFlow(definition))) {
     if (node.kind === "call") {
       const id = node.function.split(":")[0];
       include(id);
       calls.add(id);
+      if (id === connectorCalls.read.id || id === connectorCalls.write.id) {
+        const input = (node.task as { with?: Record<string, unknown> }).with;
+        if (input && typeof input.operation === "string") {
+          calls.add(operationId(input));
+          if (definition.document.metadata?.connectorWatch === node.name) events.add("watch:" + operationId(input));
+          terms.push(input.operation);
+        }
+      }
       steps.add(callType(id, effects?.get(id)));
       terms.push(stepName(node.function, t), stepTitle(node.function));
     } else if (node.kind === "listen" || node.kind === "wait") {
