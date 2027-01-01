@@ -31,15 +31,18 @@ export function watchAttachment(page: Page, capability: string) {
     page.off("response", observe);
     expect(reads.length).toBeGreaterThan(2);
     expect(await reader.locator(".ow-text-block").count()).toBeLessThan(12);
-    for (const [i, response] of reads.entries()) {
+    let received = 0;
+    for (const response of reads) {
       const { offset, length } = response.request().postDataJSON();
-      if (i === 0) expect(offset).toBe(0);
+      expect(offset).toBe(received);
       expect(length).toBeGreaterThan(0);
       expect(length).toBeLessThanOrEqual(65536);
       const result = await response.json();
       expect(result.size).toBe(data.length);
       expect(result.offset).toBe(offset);
       expect(result.content ?? result.dataBase64).toBe(data.subarray(offset, offset + length).toString("base64"));
+      received += length;
     }
+    expect(received).toBe(data.length);
   };
 }
