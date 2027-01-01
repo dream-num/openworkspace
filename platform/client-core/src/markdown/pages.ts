@@ -21,8 +21,11 @@ export function attachmentText(
   function decode(part: AttachmentPart, start: number, length: number) {
     if (part.offset !== start || part.size !== size || part.content.length !== Math.ceil(length / 3) * 4)
       throw new Error("Unexpected attachment range.");
-    const bytes = Uint8Array.from(atob(part.content), (char) => char.charCodeAt(0));
-    if (bytes.length !== length) throw new Error("Incomplete attachment range.");
+    const binary = atob(part.content);
+    if (binary.length !== length) throw new Error("Incomplete attachment range.");
+    // Avoid materializing an intermediate array of single-character strings for every range.
+    const bytes = new Uint8Array(length);
+    for (let i = 0; i < length; i++) bytes[i] = binary.charCodeAt(i);
     return new Blob([bytes]);
   }
   const head = decode(first, 0, Math.min(size, READ_SIZE));
@@ -117,6 +120,7 @@ export function split(bytes: Uint8Array, markdown: boolean, cursor: Cursor, last
 export function textReader(source: Blob | TextSource, markdown: boolean) {
   const windows = [{ cursor: beginning, first: 0 }];
   const cache = new Map<number, Block[]>();
+  let tail: Uint8Array | undefined;
   let count = 0;
   let done = source.size === 0;
   let characters = 0;
@@ -150,17 +154,27 @@ export function textReader(source: Blob | TextSource, markdown: boolean) {
       return cache.get(index)?.[row - windows[index].first];
     },
     async load(row: number, signal: AbortSignal, visible?: { start: number; end: number }) {
+      signal.throwIfAborted();
       const index = windowOf(row);
       const { cursor, first } = windows[index];
       const end = Math.min(source.size, cursor.byte + READ_SIZE);
-      const blob =
-        source instanceof Blob ? source.slice(cursor.byte, end) : await source.read(cursor.byte, end, signal);
-      const buffer = await blob.arrayBuffer();
+      // Only the growing end owns the unfinished paragraph. A cold read must not consume it.
+      const prefix = first === count ? tail : undefined;
+      const start = cursor.byte + (prefix?.length ?? 0);
+      const blob = source instanceof Blob ? source.slice(start, end) : await source.read(start, end, signal);
+      const incoming = new Uint8Array(await blob.arrayBuffer());
       signal.throwIfAborted();
-      if (buffer.byteLength !== end - cursor.byte) throw new Error("Incomplete preview range");
-      const { blocks, next } = split(new Uint8Array(buffer), markdown, cursor, end === source.size);
+      if (incoming.length !== end - start) throw new Error("Incomplete preview range");
+      let bytes = incoming;
+      if (prefix) {
+        bytes = new Uint8Array(end - cursor.byte);
+        bytes.set(prefix);
+        bytes.set(incoming, prefix.length);
+      }
+      const { blocks, next } = split(bytes, markdown, cursor, end === source.size);
       if (next.byte <= cursor.byte) throw new Error("Empty preview range");
       if (first === count) {
+        tail = !(source instanceof Blob) && next.byte < end ? bytes.slice(next.byte - cursor.byte) : undefined;
         for (const block of blocks) {
           offsets.push(characters);
           characters += block.text.length;

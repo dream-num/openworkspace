@@ -253,13 +253,17 @@ for (const suffix of ["MD", "txt"]) {
         { intervals: [100] },
       )
       .toBeGreaterThan(5);
+    const second = [...new Set(ranges)][1];
+    expect(second).toMatch(/^bytes=65536-/);
     await expect(reader).not.toContainText("First section");
     await expect(reader).toContainText("Further reading");
     expect(await reader.locator(".ow-text-block").count()).toBeLessThan(12);
     // A failed reload of a cold range must be recoverable where the reader is,
     // even when the last block is many screens away.
     if (suffix === "txt") {
-      const cold = [...new Set(ranges)][1];
+      // The same window ends at the same byte, but a cold read needs its discarded prefix too.
+      const end = Number(second.split("-")[1]);
+      const cold = `bytes=${end + 1 - 65536}-${end}`;
       let offline = true;
       await page.route("**/content", (route) => {
         if (!offline || route.request().headers().range !== cold) return route.continue();
@@ -275,6 +279,7 @@ for (const suffix of ["MD", "txt"]) {
       await retry.click();
       await expect(retry).toHaveCount(0);
       await expect(reader).toContainText("Further reading");
+      expect(ranges.filter((range) => range === cold).length).toBeGreaterThanOrEqual(2);
     }
     await reader.evaluate((el) => {
       el.scrollTop = 0;
