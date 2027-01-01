@@ -158,6 +158,7 @@ The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/
 | `keyring-core` 1 with `apple-native-keyring-store` 1, `windows-native-keyring-store` 1 and `zbus-secret-service-keyring-store` 2 | The system's keychain | MIT or Apache-2.0 |
 | `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0146](decisions/0146-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
 | `gpui-webview` 1.1.0, `wry` 0.57, `webview2-com` 0.39, `webkit2gtk` 2.0, `gtk` 0.18, `gdkx11` 0.18, `x11` 2.21 | The system's web view on Windows and Linux, and the windows it stands in | Apache-2.0; Apache-2.0 or MIT; MIT for the rest |
+| `markdown` 1.0.0 | Keeps line breaks in desktop Chat prose without changing literal code or table syntax | MIT |
 | `html5ever` 0.27, `markup5ever_rcdom` 0.3, `tempfile` 3 | Reads the HTML of a mail so that the client can draw it itself, and of a page the assistant wrote so that nothing in it runs; attachments on their way to another program | MIT or Apache-2.0 |
 | `hayro` 0.10 | Draws the pages of a PDF in a file's preview | Apache-2.0 or MIT |
 | `notify` 9, `file-id` 0.2, `rustix` 1, `windows` 0.62 and `windows-sys` 0.61, `icu_normalizer` 2, `mime_guess` 2, `fastrand` 2 | The sync folder: what changes in it, which file is which after a move, files that Windows fetches when they are opened, file names as every system writes them, media types | CC0-1.0; MIT or Apache-2.0; MIT or Apache-2.0; MIT or Apache-2.0; Unicode-3.0; MIT; Apache-2.0 or MIT |

@@ -21,7 +21,7 @@ use gpui::{
     App, ClipboardItem, ElementId, ImageSource, Overflow, Resource, SharedString, StyleRefinement,
     div, prelude::*,
 };
-use gpui_component::text::{TextView, TextViewStyle};
+use gpui_component::text::{MarkdownExtensions, TextView, TextViewStyle};
 use std::borrow::Cow;
 
 /// What ends an address where Chinese or Japanese is written, as `SENTENCE_ENDS` in `platform/core` has it: their stops,
@@ -129,32 +129,59 @@ pub fn fenced(text: &str, language: &str) -> String {
     format!("{fence}{language}\n{text}\n{fence}")
 }
 
-/// `id` tells the text from others on the screen, and stays while the text grows.
-pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &App) -> TextView {
+/// Normalize prices and addresses before a reader parses the source.
+pub fn prepared(text: impl Into<SharedString>) -> SharedString {
     let text: SharedString = text.into();
     let text = if text.contains('$') {
         math::prices(&text).into()
     } else {
         text
     };
-    let text = match apart(&text) {
+    match apart(&text) {
         Cow::Owned(text) => text.into(),
         Cow::Borrowed(_) => text,
-    };
+    }
+}
+
+fn extensions() -> MarkdownExtensions {
+    MarkdownExtensions::default()
+        .plugin(math::Math { block: false })
+        .plugin(math::Math { block: true })
+        .plugin(diagram::Mermaid)
+}
+
+fn image(_: &gpui::SharedUri) -> ImageSource {
+    ImageSource::Resource(Resource::Embedded("symbols/image.svg".into()))
+}
+
+/// Show prepared source with heading spacing only Base exposes.
+pub fn styled(
+    id: impl Into<ElementId>,
+    text: SharedString,
+    style: gpui_base::TextViewStyle,
+) -> gpui_base::TextView {
+    gpui_base::TextView::markdown(id, text)
+        .selectable(true)
+        .markdown_extensions(extensions())
+        .style(style)
+        .image_source(image)
+        .on_link_click(|link, _, window, cx| open_link(link, window, cx))
+}
+
+/// `id` tells the text from others on the screen, and stays while the text grows.
+pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &App) -> TextView {
     let paint = cx.paint();
     let head = StyleRefinement::default().text_color(paint.on_surface_variant);
     let mut table = StyleRefinement::default();
     table.overflow.x = Some(Overflow::Scroll);
     // The points and numbers of a list are as dark as its words.
     let marks = StyleRefinement::default().text_color(paint.on_surface);
-    TextView::markdown(id, text)
+    TextView::markdown(id, prepared(text))
         .selectable(true)
-        .plugin(math::Math { block: false })
-        .plugin(math::Math { block: true })
-        .plugin(diagram::Mermaid)
+        .markdown_extensions(extensions())
         .list_style(marks)
         .style(TextViewStyle::default().table(table).table_head(head))
-        .image_source(|_| ImageSource::Resource(Resource::Embedded("symbols/image.svg".into())))
+        .image_source(image)
         .on_link_click(|link, _, window, cx| open_link(link, window, cx))
         .code_block_actions(|block, _, cx| {
             let code = block.code();

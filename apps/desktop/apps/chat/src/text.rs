@@ -47,7 +47,7 @@ pub enum Inline {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Block {
-    Markdown(String),
+    Markdown(gpui::SharedString),
     Paragraph(Vec<Inline>),
     Quote(Vec<Inline>),
     Code(String),
@@ -533,7 +533,7 @@ pub fn message_blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block>
     // The Chat reader resolves picked identities against the room.
     let addressed = !named.is_empty() || (everyone && text.contains(EVERYONE));
     if !addressed && crate::markdown::source(text) {
-        return vec![Block::Markdown(text.to_owned())];
+        return vec![Block::Markdown(crate::markdown::for_display(text))];
     }
     blocks(text, named, everyone)
 }

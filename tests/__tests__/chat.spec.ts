@@ -3173,6 +3173,22 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
     await expect(post.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
     await expect(post.locator("p strong")).toHaveText("Ready");
   }
+
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  if ((await formatting.getAttribute("aria-expanded")) !== "true") await formatting.click();
+  await box.pressSequentially("| Stage | Status |");
+  await box.press("Enter");
+  await box.pressSequentially("| --- | --- |");
+  await box.press("Enter");
+  await box.pressSequentially("| QA | All ready now |");
+  for (let i = 0; i < " now |".length; i++) await box.press("ArrowLeft");
+  for (let i = 0; i < "QA | All ready".length; i++) await box.press("Shift+ArrowLeft");
+  await ada.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect(box).toHaveValue("| Stage | Status |\n| --- | --- |\n| **QA** | **All ready** now |");
+  await box.press("ControlOrMeta+Enter");
+  const table = message(timeline(grace), "All ready now").getByRole("table");
+  await expect(table.locator("td")).toHaveText(["QA", "All ready now"]);
+  await expect(table.locator("td strong")).toHaveText(["QA", "All ready"]);
 });
 
 test("CHAT-010: quotes, colored underlines, links and code blocks reach the reader", async () => {
