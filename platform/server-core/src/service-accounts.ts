@@ -26,6 +26,10 @@ export interface ServiceAccounts {
       }
     | undefined
   >;
+  /** Names and delivery eligibility for administrators of app policies. Never includes credentials. */
+  publishers?(
+    workspace: string,
+  ): Promise<{ id: string; name: string; responsible: string; active: boolean; writable: boolean }[]>;
   /** Internal homepage candidates. Chat admits the viewer and resolves each current space binding before returning any. */
   homeSpaces?(workspace: string): Promise<{ account: string; conversation: string }[]>;
   /** The names of those of these ids that are service accounts of the organization, for where a member's would be shown. */

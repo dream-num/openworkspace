@@ -42,11 +42,14 @@ export interface ContentRef {
 
 /** Provider id used when an Admin console page publishes structured operational context (Part O.5). */
 export const ADMIN_CONTEXT_PROVIDER = "admin.console";
+export const serviceAccountPageId = "identity.serviceaccounts";
+export const pushPermissionsPageId = "chat.publishers";
 
 /** Structured operational context published by Admin console pages (Part O.5). */
 export interface AdminSurfaceContext {
   app: "admin";
   page: string;
+  selectedServiceAccountId?: string;
   selectedUserId?: string;
   selectedGroupId?: string;
   selectedDepartmentId?: string;
@@ -71,6 +74,7 @@ export const adminSurfaceContextSchema: JsonSchema = {
   properties: {
     app: { const: "admin" },
     page: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
+    selectedServiceAccountId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
     selectedUserId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
     selectedGroupId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
     selectedDepartmentId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },

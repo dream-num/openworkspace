@@ -177,6 +177,7 @@ const resourceKindFlags = {
   "chat.thread": true, // A reply thread rooted at a particular Chat message.
   "chat.message": true, // A Chat message, including its reactions, mentions and linked files.
   "chat.voice": true, // The audio of a Chat voice message.
+  "chat.pushscope": true, // The private notification audience of a single service account.
   "chat.preference": true, // The caller's Chat preferences.
   "chat.style": true, // How the organization's messages are drawn in Chat.
   "meet.meeting": true, // A scheduled or instant meeting, its guests and access rules.

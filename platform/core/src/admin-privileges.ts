@@ -34,6 +34,7 @@ export const adminPrivilegeIds = {
   automationFlowsManage: "automation.flows.manage",
   calendarProvidersManage: "calendar.providers.manage",
   calendarResourcesManage: "calendar.resources.manage",
+  chatPushManage: "chat.push.manage",
   chatPolicyManage: "chat.policy.manage",
   chatSpacesManage: "chat.spaces.manage",
   contactsExternalManage: "contacts.external.manage",

@@ -22,9 +22,7 @@ export {
 } from "./admin-access";
 
 /*
- * What modules add to the Admin console (ADM-02). The console is laid out as Google's: Home, then Directory, Devices,
- * Apps, Security, Reporting, Billing and Account, each a group of pages, with Connections after Apps for what the
- * workspace connects to outside it, which Google's console has no section for. A module contributes a page to a section by
+ * What modules add to the Admin console (ADM-02). A module contributes a page to a section by
  * saying so in its package.json (`"openWorkspace": { "admin": [...] }`, scripts/modules.mjs), and the console shows
  * it without being edited. The console itself keeps the pages Google's has and nothing here has built yet, greyed,
  * each naming the work package that brings it; a contributed page with the same id takes such a page's place.
@@ -34,6 +32,8 @@ export {
 export type AdminSection =
   | "directory"
   | "devices"
+  | "ai"
+  | "operations"
   | "apps"
   | "connections"
   | "security"
@@ -42,11 +42,13 @@ export type AdminSection =
   | "account";
 export const adminSections: readonly AdminSection[] = [
   "directory",
-  "devices",
   "apps",
+  "ai",
   "connections",
   "security",
+  "devices",
   "reporting",
+  "operations",
   "billing",
   "account",
 ];
@@ -133,16 +135,43 @@ export type AdminPrivileges =
   | "any"
   | { organization?: readonly AdminPrivilegeId[]; department?: readonly AdminPrivilegeId[] };
 
-export interface AdminPage {
+/** Shared placement contract for contributed pages and the forms generated from settings. */
+export const adminGroups = [
+  "documents",
+  "collaboration",
+  "meetings",
+  "automation",
+  "services",
+  "signIn",
+  "protection",
+  "access",
+] as const;
+export interface AdminPlacement {
+  section: AdminSection;
+  /** A disclosure within the section. Direct links precede disclosures. */
+  group?: (typeof adminGroups)[number];
+  /** Links in the same topic stay together. Topics are ordered within their group, starting at zero. */
+  topic?: number;
+  /** Order within a topic. */
+  order: number;
+  /** Extra search terms, shared with the assistant only when the destination is visible. */
+  aliases?: string;
+}
+
+/** A module may place its generated settings form without contributing a component. */
+export interface AdminSettingsPage extends AdminPlacement {
+  settingsFor: string;
+  /** Optional localized title instead of the service display name. */
+  label?: string;
+}
+
+export interface AdminPage extends AdminPlacement {
   /** `<module>.<page>`, such as organization.users. The page's address is `#/admin/p/<id>`. */
   id: string;
-  section: AdminSection;
   /** English; translated under `<messages>.admin.<id>.name` and `.description`, `messages` being the module's namespace. */
   name: string;
   description?: string;
   messages: string;
-  /** Its place in the section. */
-  order: number;
   /** For the deployment's administrators alone: the console does not offer it to an organization's. */
   deployment?: boolean;
   /**
@@ -162,6 +191,14 @@ export interface AdminPage {
   managedSettings?: readonly string[];
   /** Pass the console's generated form to the page for placement, instead of appending it. */
   settingsInPage?: true;
+  /** Searchable tabs rendered and routed by the page itself. Labels come from its own catalog. */
+  shortcuts?: readonly {
+    id: string;
+    label: string;
+    aliases?: string;
+    privileges?: AdminPrivileges;
+    requiresModel?: boolean;
+  }[];
   /** Each panel has its own address. The module groups its registered settings alongside its own controls. */
   panels?: {
     title: string;
@@ -169,6 +206,7 @@ export interface AdminPage {
       id: string;
       label: string;
       help: string;
+      aliases?: string;
       /** Who sees this panel, read as the page's own `privileges`. Without it, whoever opens the page. */
       privileges?: AdminPrivileges;
       /** Optional picker for mutually independent groups of credentials. Ungrouped settings stay visible. */
@@ -219,9 +257,11 @@ export const setupStepPages = () =>
   new Map(installed.flatMap((page) => page.setup ?? []).map((entry) => [entry.step, entry.Step]));
 
 let installed: AdminPage[] = [];
+let settingsPages = new Map<string, AdminSettingsPage>();
+export const adminSettingsPage = (module: string) => settingsPages.get(module);
 
 /** Sets the pages modules contribute. Called once, before the first page, beside the apps. */
-export function installAdminPages(pages: AdminPage[]) {
+export function installAdminPages(pages: AdminPage[], settings: AdminSettingsPage[] = []) {
   const ids = new Set<string>();
   for (const page of pages) {
     if (ids.has(page.id)) throw new Error(`Two Admin pages have the id ${page.id}.`);
@@ -229,6 +269,7 @@ export function installAdminPages(pages: AdminPage[]) {
       throw new Error(`The Admin page ${page.id} names the section ${page.section}, which the console does not have.`);
     ids.add(page.id);
   }
+  settingsPages = new Map(settings.map((page) => [page.settingsFor, page]));
   installed = [...pages];
 }
 
