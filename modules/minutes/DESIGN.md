@@ -22,6 +22,14 @@ Existing drafts use their exact readable transcript revision for citations, play
 
 The product contracts are in [Calls, Meet and meeting records](../../docs/requirements-rtc-meet.md).
 
+## Reviewing evidence and sending tasks
+
+The narrative review checks a few subjects at a time, separating the sentences within each subject. An unsupported lead removes its subject. Other unsupported sentences can be dropped independently. The action review checks the work and deadline against the cited words and later corrections separately. A model review can still miss an error. Keep the original passages accessible.
+
+For a direct English or Chinese first-person commitment, the reader can use a single matching citation to suggest its speaker. Quoted speech, ambiguous passages, a cleared owner and a shared microphone with an unconfirmed speaker label suppress that hint. The hint never populates the assignment used by a Flow. An editor must explicitly save a person.
+
+The optional selection on `minutes.summary.propose` addresses points in one revision. The server derives the full set of action identities before selecting the requested indices, checks the organizer and current source, and requires explicit active employees for the entire selection. Omitting the selection preserves whole-draft behavior for existing callers. Only tasks visible to the caller contribute links and states. Granting meeting access remains a separate action.
+
 ## Personal meeting flows
 
 The two Discover templates create disabled drafts. A person can enable either in their own session. The first uses the ready transcript ID and revision to request cited minutes. The second uses a ready summary ID and revision to create a Doc, then hands that particular file ID to `minutes.summary.notify`. These are ordinary flow steps with their own durable results. If the inbox is unavailable after the Doc has been saved, resuming the run repeats just the delivery. A separately delivered copy of the business event reuses the saved summary, the Doc and its edits, and the same notification.

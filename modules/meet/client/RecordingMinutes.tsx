@@ -3,6 +3,7 @@ import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackContro
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useLiveEvents } from "@open-workspace/client-core/live";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
@@ -15,8 +16,15 @@ import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } fro
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
-import { hasMeetingNotes, microphoneNumbers, passageTarget, voiceKey, recordingTimeLabel } from "./recording-timeline";
+import {
+  hasMeetingNotes,
+  microphoneNumbers,
+  passageTarget,
+  recordedSpeaker,
+  recordingTimeLabel,
+} from "./recording-timeline";
 import type { ReplayClocks, ReplayTarget } from "./recording-timeline";
+import { RecordingSpeaker } from "./RecordingSpeaker";
 
 function jump(heading: HTMLElement | null) {
   heading?.focus({ preventScroll: true });
@@ -201,7 +209,18 @@ export function RecordingMinutes({
   useEffect(() => {
     if (read.result?.state === "ready" && target) (linkedSegment.current ?? linkedItem.current)?.focus();
   }, [read.result?.id, read.result?.state, target]);
-  async function propose() {
+  useLiveEvents(
+    read.result?.state === "ready" ? ["todos.item.*", "minutes.summary.edited"] : [],
+    (event) => {
+      if (
+        event.subject === id ||
+        read.result?.structuredResult.some((item) => item.todo && event.subject === item.todo)
+      )
+        read.refresh();
+    },
+    read.refresh,
+  );
+  async function propose(items: number[]) {
     if (!read.result?.you?.proposeTodos || pending) return;
     setOperation("propose");
     setProblem(undefined);
@@ -209,6 +228,7 @@ export function RecordingMinutes({
       const result = await callCapability<{ actions: number }>(proposeMinutesTodos.id, {
         summary: read.result.id,
         expectedRevision: read.result.revision,
+        items,
       });
       if (mounted.current) setProposed(result.actions);
     } catch (error) {
@@ -235,18 +255,18 @@ export function RecordingMinutes({
       if (mounted.current) setOperation(undefined);
     }
   }
-  async function save() {
-    if (!id || !draft || pending) return;
+  async function save(change = draft) {
+    if (!id || !change || pending) return;
     setOperation("save");
     setProblem(undefined);
     try {
       await callCapability("minutes.summary.edit", {
         summary: id,
-        expectedRevision: draft.revision,
-        item: draft.item,
-        text: draft.text,
-        assigneeId: draft.assigneeId,
-        dueDate: draft.dueDate,
+        expectedRevision: change.revision,
+        item: change.item,
+        text: change.text,
+        assigneeId: change.assigneeId,
+        dueDate: change.dueDate,
       });
       if (mounted.current) setDraft(undefined);
     } catch (error) {
@@ -301,7 +321,6 @@ export function RecordingMinutes({
       ? found
       : undefined;
   const speakers = microphoneNumbers(transcript.segments);
-  const names = new Map(recording.tracks.map((track) => [track.id, track.user.name]));
   const passages = minutes?.state === "ready" ? reviewPassages(minutes, transcript) : undefined;
   const points =
     minutes?.structuredResult.map((item, index) => {
@@ -309,11 +328,15 @@ export function RecordingMinutes({
       const split = item.kind === "action" ? -1 : item.text.indexOf("\n\n");
       const headline = split > 0 ? item.text.slice(0, split).trim() : "";
       const body = headline ? item.text.slice(split + 2).trim() : "";
-      return { item, index, headline: body && headline, body: body || item.text };
+      const pledge =
+        item.commitmentSegment && passages?.cited[index].find((s) => s.segmentId === item.commitmentSegment);
+      const speaker = pledge ? recordedSpeaker(pledge, recording.tracks) : undefined;
+      return { item, index, headline: body && headline, body: body || item.text, speaker };
     }) ?? [];
   const narrative = points.some(({ headline }) => headline);
   const subjects = points.filter(({ item }) => item.kind !== "action");
   const actions = points.filter(({ item }) => item.kind === "action");
+  const ready = actions.filter(({ item }) => item.assigneeId && !item.todo).map(({ index }) => index);
   const decisions = narrative ? [] : subjects.filter(({ item }) => item.kind === "decision");
   const discussion = narrative
     ? []
@@ -324,7 +347,7 @@ export function RecordingMinutes({
     if (!minutes) return null;
     return (
       <ol className="mr-minutes-list">
-        {entries.map(({ item, index, headline, body }) => (
+        {entries.map(({ item, index, headline, body, speaker }) => (
           <li
             key={index}
             ref={target?.item === index ? linkedItem : undefined}
@@ -350,10 +373,15 @@ export function RecordingMinutes({
                     <>
                       {t("meet.minutes.proposedOwner")} <PersonChip id={item.suggestedOwner.user} />
                     </>
+                  ) : speaker ? (
+                    <>
+                      {t("meet.minutes.speakerHint")} <PersonChip {...speaker} />
+                    </>
                   ) : (
                     t("meet.minutes.noOwner")
                   )}
                 </p>
+                {item.todoState && <strong>{t(`meet.minutes.task.${item.todoState}`)}</strong>}
                 {item.todo && (
                   <a href={`#/calendar/tasks/item/${encodeURIComponent(item.todo)}`}>{t("meet.minutes.openTask")}</a>
                 )}
@@ -390,11 +418,44 @@ export function RecordingMinutes({
                     tabIndex={target?.item === index && target.segment === segment.segmentId ? -1 : undefined}
                   >
                     <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
-                    {target?.item === index && <q lang={segment.language}>{segment.text}</q>}
+                    {target?.item === index && (
+                      <>
+                        <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />{" "}
+                        <q lang={segment.language}>{segment.text}</q>
+                      </>
+                    )}
                   </span>
                 ))}
               </div>
             )}
+            {item.kind === "action" &&
+              minutes.you?.edit &&
+              !item.assigneeId &&
+              (!item.todo || item.todoState === "pending") &&
+              (speaker || item.suggestedOwner?.user) && (
+                <Button
+                  variant="tonal"
+                  disabled={pending || !!draft}
+                  onClick={() =>
+                    void save({
+                      item: index,
+                      text: item.text,
+                      revision: minutes.revision,
+                      assigneeId: speaker?.id ?? item.suggestedOwner?.user,
+                    })
+                  }
+                >
+                  {t("meet.minutes.confirmOwner")}
+                </Button>
+              )}
+            {item.kind === "action" &&
+              minutes.you?.proposeTodos &&
+              item.assigneeId &&
+              (!item.todo || item.todoNeedsUpdate) && (
+                <Button variant="tonal" disabled={pending || !!draft} onClick={() => void propose([index])}>
+                  {t(item.todo ? "meet.minutes.updateTask" : "meet.minutes.sendTask")}
+                </Button>
+              )}
             {minutes.you?.edit &&
               (draft?.item === index ? (
                 <div>
@@ -568,6 +629,16 @@ export function RecordingMinutes({
                   <h3 ref={actionHeading} tabIndex={-1}>
                     {t("meet.minutes.actions")}
                   </h3>
+                  {minutes.you?.proposeTodos && ready.length > 1 && (
+                    <Button variant="tonal" disabled={pending || !!draft} onClick={() => void propose(ready)}>
+                      {t("meet.minutes.proposeTasks")} ({ready.length})
+                    </Button>
+                  )}
+                  {proposed !== undefined && (
+                    <p>
+                      <output>{t("meet.minutes.tasksProposed", { count: proposed })}</output>
+                    </p>
+                  )}
                   {list(actions)}
                 </>
               )}
@@ -596,20 +667,8 @@ export function RecordingMinutes({
                   {passages.uncited.map((segment) => (
                     <li key={segment.segmentId}>
                       <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />{" "}
-                      {!segment.speaker.confirmedUserId && (
-                        <span>
-                          {(segment.speaker.label ? undefined : names.get(segment.sourceTrack)) ??
-                            t("meet.transcript.endpoint", {
-                              endpoint: String(speakers.get(voiceKey(segment))),
-                            })}
-                        </span>
-                      )}
+                      <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />
                       <p lang={segment.language}>{segment.text}</p>
-                      {segment.speaker.confirmedUserId && (
-                        <p>
-                          {t("meet.transcript.confirmedSpeaker")} <PersonChip id={segment.speaker.confirmedUserId} />
-                        </p>
-                      )}
                     </li>
                   ))}
                 </ol>
@@ -635,18 +694,8 @@ export function RecordingMinutes({
                 {t("meet.minutes.download")}
               </Button>
             )}
-            {minutes.you?.proposeTodos && (
-              <Button {...pendingButton(operation === "propose", pending)} onClick={() => void propose()}>
-                {t("meet.minutes.proposeTasks")}
-              </Button>
-            )}
           </div>
           {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes} />}
-          {proposed !== undefined && (
-            <p>
-              <output>{t("meet.minutes.tasksProposed", { count: proposed })}</output>
-            </p>
-          )}
           {minutes.state === "ready" && (
             <>
               <AiFeedbackControls outputId={minutes.id} outputKind="meeting_minutes" />
