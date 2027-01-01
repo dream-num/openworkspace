@@ -509,7 +509,7 @@ export function postgresRtc(database: PostgresDatabase): RtcRepository {
       readRules: (_on, read) => withTransactionReads(database, read),
       ...postgresHearing,
     },
-    { lock: "rtc", reads: ["chat", "meet", "organization"], readParts: ["chat"] },
+    { lock: "rtc", reads: ["chat", "meet", "organization"], readParts: ["chat"], readJoins: ["call"] },
   );
 }
 

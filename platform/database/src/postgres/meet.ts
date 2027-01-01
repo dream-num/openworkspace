@@ -652,7 +652,14 @@ export function postgresMeet(database: PostgresDatabase): MeetRepository {
     },
     {
       lock: "meet",
-      readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail", "externalInviteById"],
+      readJoins: [
+        "meeting",
+        "meetingByCode",
+        "minutesPosts",
+        "breakoutByRoom",
+        "externalInviteByEmail",
+        "externalInviteById",
+      ],
       joinMethods: ["insertMeeting", "projectSchedule", "putExternalInvite", "revokeExternalInvite"],
     },
   );
