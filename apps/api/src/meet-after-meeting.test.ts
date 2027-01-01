@@ -660,6 +660,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
       false,
       "recap disappears live when read access is revoked",
     );
+
+    // A live transcript has no recording. The meeting link offers only what actually exists.
+    const live = await w.as("bob")("meet.minutes.status", { call: ada.call });
+    assert.equal(live.body.summaries?.[0]?.transcriptOnly, true);
+    const ask = await w.as("bob")("meet.minutes.request", { summary: summaryId, scope: "replay" });
+    assert.equal(ask.status, 200, JSON.stringify(ask.body));
+    const approve = await w.as("ada")("workspace.request.decide", { id: ask.body.request, decision: "approve" });
+    assert.equal(approve.status, 200, JSON.stringify(approve.body));
+    assert.equal((await w.as("bob")("minutes.summary.get", { summary: summaryId })).status, 200);
+    assert.equal((await w.as("bob")("transcription.transcript.get", { transcript: transcriptId })).status, 200);
   });
 
   test(`${engine}: HAT-61 ("show me first"), HAT-63 & HAT-64 — host approval before post, accepted-in-meeting pending to-do, pre-due reminder, next occurrence opening, completion, overdue, mute & expiry over HTTP and MCP`, async (t) => {

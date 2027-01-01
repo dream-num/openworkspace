@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Perguntas em aberto:",
   "meet.minutesPost.ready": "A ata da reunião está disponível abaixo.",
   "meet.minutesPost.recap": "Resumo de {name}: {title}",
+  "meet.minutesAccess.transcript": "Ata e transcrição · {title}",
+  "meet.minutesAccess.replay": "Ata, transcrição e gravação · {title}",
   "meet.minutesPost.title": "Ata da reunião “{title}”",
   "meet.minutesPost.untitled": "Resumo da reunião de {name}",
   "meet.narration.empty":

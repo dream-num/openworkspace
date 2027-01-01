@@ -140,6 +140,8 @@ fn reading(style: Style) {
     // Letting someone else have it.
     open(&mut tour, &format!("recording/{ready}"));
     tour.wait("point 0");
+    tour.click("recording-options");
+    tour.wait("share");
     tour.click("share");
     tour.wait("share-person");
     moment(&mut tour);
@@ -207,17 +209,16 @@ fn minutes(style: Style) {
     assert!(kept.contains("Prepare the staffing forecast"), "{kept}");
     // Who may read what the minutes rest on.
     for shared in [true, false] {
-        press(&mut tour, "minutes", "minutes-share");
-        tour.wait("evidence");
-        moment(&mut tour);
-        tour.click("evidence");
+        tour.click("minutes-share");
+        tour.wait("minutes-scope");
         tour.wait("evidence-person");
         moment(&mut tour);
         tour.click("evidence-person");
         finds_grace(&mut tour);
-        tour.wait("unshare");
         if shared {
             tour.shot("evidence");
+        } else {
+            tour.wait("unshare");
         }
         press_settled(&mut tour, if shared { "confirm" } else { "unshare" });
         tour.wait_gone("evidence-person");

@@ -12,12 +12,12 @@ const shanghai = {
 
 test("minutes follow the scheduled occurrence when a call starts early or runs late", () => {
   const { start, end } = shanghai;
-  const early = { call: "weekly", startedAt: start - 120_000, endedAt: end - 60_000 };
+  const early = { summary: "notes", call: "weekly", startedAt: start - 120_000, endedAt: end - 60_000 };
   assert.ok(minutesInOccurrence(early, start, end));
   assert.ok(minutesInOccurrence({ ...early, occurrenceStart: start }, start, end));
   assert.equal(minutesInOccurrence({ ...early, endedAt: start }, start, end), false);
   assert.equal(minutesInOccurrence({ ...early, occurrenceStart: start - 3_600_000 }, start, end), false);
-  assert.equal(minutesInOccurrence({ call: "next", startedAt: end }, start, end), false);
+  assert.equal(minutesInOccurrence({ summary: "next-summary", call: "next", startedAt: end }, start, end), false);
 });
 
 test("a meeting falls on each reader's own day", () => {

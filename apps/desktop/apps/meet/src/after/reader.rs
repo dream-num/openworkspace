@@ -18,10 +18,10 @@ use gpui::{
     AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, InteractiveElement,
     IntoElement, ParentElement, Render, Styled, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::button::ButtonVariants;
+use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{
     meet::{MeetingGet, MeetingGetInput},
-    minutes::{SummaryGet, SummaryGetInput, summary_get::Summary},
+    minutes::{BriefGet, BriefGetInput, SummaryGet, SummaryGetInput, summary_get::Summary},
     recording::{
         RecordingDelete, RecordingDeleteInput, RecordingGet, RecordingGetInput, RecordingShare,
         RecordingShareInput,
@@ -33,7 +33,7 @@ use ows_ui::{
     pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
-        main_head, quiet, row, toast, toast_note, toast_problem, waiting,
+        main_head, menu_item, quiet, row, toast, toast_note, toast_problem, waiting,
     },
     pick::{People, choice_button},
     tip::Tip,
@@ -53,6 +53,8 @@ pub struct Reader {
     gone: Option<&'static str>,
     speech: Option<Entity<Speech>>,
     minutes: Option<Entity<Minutes>>,
+    watch_minutes: Option<Subscription>,
+    brief: Option<Vec<String>>,
     minutes_at: Pane,
     chosen: Option<usize>,
     /// The role a person gets who the recording is shared with.
@@ -80,6 +82,8 @@ impl Reader {
             gone: None,
             speech: None,
             minutes: None,
+            watch_minutes: None,
+            brief: None,
             minutes_at: Pane::kept("meet-minutes", Room::DETAILS, cx),
             chosen: None,
             role: "viewer".into(),
@@ -128,11 +132,33 @@ impl Reader {
                 revision,
                 evidence,
             } => {
+                let fallback = summary.clone();
                 let find = move |api: Api| find_point(&api, summary, item, revision, evidence);
                 cx.work_in(window, find, move |this, found, window, cx| match found {
                     Some((found, item)) => {
-                        this.chosen = Some(item);
+                        this.chosen = item;
                         this.show(found, window, cx);
+                    }
+                    None if item.is_none() => {
+                        cx.call_in::<BriefGet>(
+                            window,
+                            BriefGetInput { summary: fallback },
+                            |this, answer, _, cx| {
+                                match answer {
+                                    Ok(brief) => {
+                                        let mut lines: Vec<_> =
+                                            brief.overview.into_iter().collect();
+                                        for point in brief.items {
+                                            lines.push(point.text);
+                                            lines.extend(point.due_date);
+                                        }
+                                        this.brief = Some(lines);
+                                    }
+                                    Err(_) => this.gone = Some("meet.minutes.unavailable"),
+                                }
+                                cx.notify();
+                            },
+                        );
                     }
                     None => this.gone = Some("meet.minutes.unavailable"),
                 });
@@ -227,11 +253,18 @@ impl Reader {
         }
         let recording = self.recording.ready().cloned().flatten();
         let (names, chosen) = (self.names.clone(), self.chosen);
-        self.minutes = Some(cx.new(|cx| {
-            let mut minutes = Minutes::new(recording.as_ref(), &transcript, speech, names, cx);
+        let shared = match &self.source {
+            Source::Minutes { summary, .. } => Some(summary.clone()),
+            _ => None,
+        };
+        let minutes = cx.new(|cx| {
+            let mut minutes =
+                Minutes::new(recording.as_ref(), &transcript, speech, names, shared, cx);
             minutes.choose(chosen, cx);
             minutes
-        }));
+        });
+        self.watch_minutes = Some(cx.observe(&minutes, |_, _, cx| cx.notify()));
+        self.minutes = Some(minutes);
         cx.notify();
     }
 
@@ -355,8 +388,28 @@ impl Reader {
     ) -> Div {
         let title = recording.and_then(|recording| recording.title.clone());
         let title = title.or(self.meeting.clone());
-        let title = title.unwrap_or(cx.text("meet.recording.list").into());
-        let actions = recording.map(|recording| self.draw_actions(recording, narrow, cx));
+        let title = title.unwrap_or(
+            cx.text(if matches!(self.source, Source::Minutes { .. }) {
+                "meet.minutes.title"
+            } else {
+                "meet.recording.list"
+            })
+            .into(),
+        );
+        let minutes = self
+            .minutes
+            .as_ref()
+            .filter(|notes| notes.read(cx).may_share())
+            .cloned();
+        let header = minutes.map(|notes| {
+            icon_button("minutes-share", "group", cx.text("meet.minutes.shareTitle"))
+                .on_click(move |_, window, cx| {
+                    notes.update(cx, |this, cx| this.ask_share(window, cx))
+                })
+                .named("minutes-share")
+        });
+        let actions =
+            recording.map(|recording| self.draw_actions(recording, narrow, header.is_some(), cx));
         main_head(cx)
             .child(
                 icon_button("back", "arrow_back", cx.text("meet.recordingFile.back"))
@@ -364,10 +417,17 @@ impl Reader {
                     .named("back"),
             )
             .child(div().flex_1().min_w_0().child(heading(title).truncate()))
+            .children(header)
             .children(actions)
     }
 
-    fn draw_actions(&self, recording: &Recording, narrow: bool, cx: &mut Context<Self>) -> Div {
+    fn draw_actions(
+        &self,
+        recording: &Recording,
+        narrow: bool,
+        has_minutes: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let playable = matches!(recording.state.as_str(), "ready" | "partial")
             && !recording.objects.is_empty();
         let id = recording.id.clone();
@@ -403,11 +463,34 @@ impl Reader {
             });
         let shared = recording.clone();
         let shares = recording.you.share.then(|| {
+            if has_minutes {
+                let reader = cx.entity();
+                let menu = icon_button(
+                    "recording-options",
+                    "more_vert",
+                    cx.text("meet.home.options"),
+                )
+                .dropdown_menu(move |menu, _, cx| {
+                    let (reader, shared) = (reader.clone(), shared.clone());
+                    menu.item(
+                        menu_item("share", "person_add", cx.text("meet.detail.shareRecording"))
+                            .on_click(move |_, window, cx| {
+                                reader.update(cx, |this, cx| this.ask_share(&shared, window, cx))
+                            }),
+                    )
+                });
+                return div()
+                    .relative()
+                    .child(menu)
+                    .named("recording-options")
+                    .into_any_element();
+            }
             icon_button("share", "person_add", cx.text("meet.detail.shareRecording"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_share(&shared, window, cx);
                 }))
                 .named("share")
+                .into_any_element()
         });
         let (this, id) = (cx.entity(), recording.id.clone());
         let deletes = recording.you.delete.then(|| {
@@ -501,14 +584,24 @@ fn find_point(
     item: Option<usize>,
     revision: Option<i64>,
     evidence: Option<usize>,
-) -> Option<(Found, usize)> {
+) -> Option<(Found, Option<usize>)> {
     let input = SummaryGetInput { summary };
     let summary: Summary = api.call::<SummaryGet>(&input).ok()?;
     if revision.is_some_and(|revision| revision != summary.revision) {
         return None;
     }
-    let item = item?;
-    let point = summary.structured_result.get(item)?;
+    let Some(index) = item else {
+        return Some((
+            find_revision(
+                api,
+                &summary.transcript_ref.id,
+                summary.source_revision,
+                None,
+            )?,
+            None,
+        ));
+    };
+    let point = summary.structured_result.get(index)?;
     let segment = match evidence {
         Some(at) => Some(point.evidence.get(at)?.segment_id.clone()),
         None => point.evidence.first().map(|cite| cite.segment_id.clone()),
@@ -526,6 +619,20 @@ impl Render for Reader {
             (_, Some(gone)) => empty("error", cx.text(gone), None, cx)
                 .relative()
                 .named("gone")
+                .into_any_element(),
+            _ if self.brief.is_some() => div()
+                .id("shared-minutes")
+                .size_full()
+                .overflow_y_scroll()
+                .child(
+                    column().gap(px(12.)).p(px(16.)).children(
+                        self.brief
+                            .iter()
+                            .flatten()
+                            .cloned()
+                            .map(|text| div().child(text)),
+                    ),
+                )
                 .into_any_element(),
             (Loaded::Waiting, _) => waiting(cx).into_any_element(),
             (Loaded::Failed(error), _) => {

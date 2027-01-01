@@ -90,12 +90,12 @@ export default function Meet(props: AppPageProps) {
   const code = first ? meetingCodeOf(first) : undefined;
   const transcriptTarget = useMemo(() => parseTranscriptSegmentRoute(props.route), [props.route]);
   let page;
-  if (first === "minutes" && second && third && /^\d+$/.test(third))
+  if (first === "minutes" && second && (third === undefined || /^\d+$/.test(third)))
     page = (
       <MinutesSource
         key={[second, third, revision, evidence].join("/")}
         summary={second}
-        item={Number(third)}
+        item={third === undefined ? undefined : Number(third)}
         revision={revision === undefined ? undefined : Number(revision)}
         evidence={evidence === undefined ? undefined : Number(evidence)}
       />

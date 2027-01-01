@@ -344,7 +344,7 @@ export function meetingTranscripts(
         source: row.source ?? (row.liveSource ? "live" : "recording"),
         ...(row.recordingRef ? { recordingRef: row.recordingRef } : {}),
         ...(row.liveSource ? { liveSource: row.liveSource } : {}),
-        ...(row.driveFile ? { driveFile: row.driveFile } : {}),
+        ...(row.driveFile && row.owner === context.actor.id ? { driveFile: row.driveFile } : {}),
         state: await stateOf(row),
         revision: row.revision,
         language: row.language,

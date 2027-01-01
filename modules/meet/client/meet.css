@@ -7204,15 +7204,24 @@ audio.mr-player {
 .mr-share-buttons {
   justify-content: flex-end;
 }
-.mr-transcript-actions .mr-share-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: auto;
-  padding-inline: 12px;
-  border-radius: 20px;
-  color: var(--ow-color-primary);
-  font: 500 14px/20px var(--ow-font-family-body);
+.mr-file-share {
+  flex: none;
+}
+.mr-file-body > .mr-reader {
+  flex: 1;
+}
+.mr-file-head > .mr-file-back {
+  flex: none;
+}
+.mr-share-dialog .mr-brief {
+  min-height: 0;
+  max-height: 56dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.mr-brief p {
+  white-space: pre-wrap;
 }
 .mi-duration {
   font: 500 13px/18px var(--ow-font-family-body);

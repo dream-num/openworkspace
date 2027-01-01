@@ -107,7 +107,11 @@ impl Details {
                 Self::read_again,
             ),
             cx.follow(
-                &["workspace.request.", "minutes.summary.", "files.file."],
+                &[
+                    "workspace.request.",
+                    "minutes.summary.",
+                    "authorization.access.",
+                ],
                 Self::read_meeting,
             ),
         ];

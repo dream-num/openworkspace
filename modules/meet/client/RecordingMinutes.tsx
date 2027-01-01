@@ -2,7 +2,6 @@ import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-fee
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -16,6 +15,7 @@ import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/cor
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { MeetingShare } from "./MeetingAccess";
 import { MeetingDocument } from "./MeetingDocument";
 import { useRecordingResult } from "./recording-result";
 import {
@@ -78,80 +78,6 @@ function reviewPassages(minutes: MeetingSummary, transcript: Transcript) {
   };
 }
 
-function EvidenceAccess({ minutes, onClose }: { minutes: MeetingSummary; onClose(): void }) {
-  const t = useT();
-  const [person, setPerson] = useState<{ id: string; name: string }>();
-  const [busy, setBusy] = useState(false),
-    [problem, setProblem] = useState(""),
-    [notice, setNotice] = useState("");
-  async function change(shared: boolean) {
-    if (!person || busy) return;
-    setBusy(true);
-    setProblem("");
-    setNotice("");
-    try {
-      await callCapability("minutes.summary.share", {
-        summary: minutes.id,
-        expectedRevision: minutes.revision,
-        user: person.id,
-        shared,
-      });
-      setNotice(t(shared ? "meet.minutes.evidenceGranted" : "meet.minutes.evidenceRemoved", { name: person.name }));
-    } catch (error) {
-      setProblem(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Dialog className="mr-share-dialog" title={t("meet.minutes.evidenceAccess")} onClose={onClose}>
-      <p>{t("meet.minutes.evidenceScope")}</p>
-      <PeoplePicker
-        kinds={["person"]}
-        disabled={busy}
-        label={t("meet.minutes.evidenceEmployee")}
-        placeholder={t("meet.minutes.evidenceEmployee")}
-        floating
-        searchOnFocus={false}
-        onValueChange={() => {
-          setPerson(undefined);
-          setNotice("");
-          setProblem("");
-        }}
-        onPick={(entry) => {
-          setPerson(entry);
-          setNotice("");
-          setProblem("");
-        }}
-      />
-      {person && (
-        <div className="mr-share-person">
-          <PersonChip id={person.id} name={person.name} />
-          <Button variant="text" disabled={busy} onClick={() => void change(false)}>
-            {t("meet.minutes.unshareEvidence", { name: person.name })}
-          </Button>
-        </div>
-      )}
-      {problem && <p role="alert">{problem}</p>}
-      {notice && (
-        <p>
-          <output>{notice}</output>
-        </p>
-      )}
-      <div className="mr-share-buttons">
-        <Button variant="text" onClick={onClose}>
-          {t("meet.close")}
-        </Button>
-        {person && (
-          <Button variant="filled" disabled={busy} onClick={() => void change(true)}>
-            {t("meet.minutes.shareEvidence", { name: person.name })}
-          </Button>
-        )}
-      </div>
-    </Dialog>
-  );
-}
-
 export function RecordingMinutes({
   transcript,
   recording,
@@ -162,14 +88,14 @@ export function RecordingMinutes({
 }: {
   children?(panel?: ReactNode, hasSummary?: boolean): ReactNode;
   transcript: Transcript;
-  recording: RecordingView;
+  recording?: RecordingView;
   clocks: ReplayClocks;
   play(object: string, seconds: number): void;
-  target?: { summary: string; item: number; revision?: number; segment?: string };
+  target?: { summary: string; item?: number; revision?: number; segment?: string };
 }) {
   const t = useT(),
     mounted = useRef(false);
-  const requested = recording.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
+  const requested = recording?.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
   const [available, setAvailable] = useState(!!target),
     [id, setId] = useState(target?.summary);
   const linkedItem = useRef<HTMLLIElement>(null),
@@ -177,7 +103,6 @@ export function RecordingMinutes({
   const decisionHeading = useRef<HTMLHeadingElement>(null),
     actionHeading = useRef<HTMLHeadingElement>(null),
     discussionPanel = useRef<HTMLDetailsElement>(null);
-  const [sharing, setSharing] = useState<string>();
   const [proposed, setProposed] = useState<number>();
   const [nativeEditor, setNativeEditor] = useState(false),
     [showUncited, setShowUncited] = useState(false);
@@ -340,7 +265,7 @@ export function RecordingMinutes({
       const body = headline ? item.text.slice(split + 2).trim() : "";
       const pledge =
         item.commitmentSegment && passages?.cited[index].find((s) => s.segmentId === item.commitmentSegment);
-      const speaker = pledge ? recordedSpeaker(pledge, recording.tracks) : undefined;
+      const speaker = pledge ? recordedSpeaker(pledge, recording?.tracks ?? []) : undefined;
       return { item, index, headline: body && headline, body: body || item.text, speaker };
     }) ?? [];
   const narrative = points.some(({ headline }) => headline);
@@ -430,7 +355,7 @@ export function RecordingMinutes({
                     <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
                     {target?.item === index && (
                       <>
-                        <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />{" "}
+                        <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />{" "}
                         <q lang={segment.language}>{segment.text}</q>
                       </>
                     )}
@@ -580,13 +505,21 @@ export function RecordingMinutes({
           </p>
           {minutes.state === "ready" && (
             <>
+              {minutes.you?.shareEvidence && (
+                <MeetingShare
+                  key={minutes.id + ":" + minutes.revision}
+                  minutes={minutes}
+                  transcriptOnly={!transcript.recordingRef}
+                  refresh={read.refresh}
+                  disabled={pending || !!draft}
+                />
+              )}
               <MeetingDocument
                 key={minutes.id + ":" + minutes.revision}
                 kind="minutes"
                 file={nativeEditor ? minutes.documentRef?.id : undefined}
                 create={nativeEditor && minutes.you?.createDocument ? () => createDocument(minutes) : undefined}
                 disabled={pending || !!draft}
-                onShareMeeting={minutes.you?.shareEvidence ? () => setSharing(minutes.id) : undefined}
                 onDownload={minutes.you?.export ? () => void exportText() : undefined}
               />
               {points.length > 6 &&
@@ -686,16 +619,13 @@ export function RecordingMinutes({
                   {passages.uncited.map((segment) => (
                     <li key={segment.segmentId}>
                       <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />{" "}
-                      <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />
+                      <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />
                       <p lang={segment.language}>{segment.text}</p>
                     </li>
                   ))}
                 </ol>
               )}
             </details>
-          )}
-          {minutes.you?.shareEvidence && sharing === minutes.id && (
-            <EvidenceAccess minutes={minutes} onClose={() => setSharing(undefined)} />
           )}
           {minutes.state === "ready" && (
             <>

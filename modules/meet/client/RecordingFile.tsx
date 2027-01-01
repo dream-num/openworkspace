@@ -8,12 +8,18 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
+import type { MeetingBrief } from "@open-workspace/core/call-after-meeting";
 import type { MeetingSummary, RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { SessionMessages } from "./Attendance";
 import { loadTranscriptSegmentAnchor, parseRecordingFileAnchorQuery } from "./knowledge-navigation";
 import type { ResolvedTranscriptSegment, TranscriptAnchorRouteTarget } from "./knowledge-navigation";
+import { MeetingShareTarget } from "./MeetingAccess";
+import { BriefContent } from "./MeetingMinutes";
 import { useRecordingResult } from "./recording-result";
+import { RecordingMinutes } from "./RecordingMinutes";
 import { RecordingPlayback } from "./RecordingPlayback";
 import type { CitedMinutes, CitedSpeech } from "./RecordingPlayback";
 import { TranscriptPassages } from "./TranscriptPassages";
@@ -60,7 +66,7 @@ export function MinutesSource({
   evidence,
 }: {
   summary: string;
-  item: number;
+  item?: number;
   revision?: number;
   evidence?: number;
 }) {
@@ -72,16 +78,31 @@ export function MinutesSource({
     notes.result?.transcriptRef.id,
     notes.result?.sourceRevision,
   );
+  if (notes.problem && item === undefined) return <SharedBrief key={summary} summary={summary} />;
   if (notes.problem || source.problem) return <p role="alert">{t("meet.minutes.unavailable")}</p>;
   if (!notes.result || !source.result) return <LoadingBar label={t("meet.recordingFile.loading")} />;
+  if (!source.result.recordingRef)
+    return (
+      <LiveMinutes
+        summary={summary}
+        transcript={source.result}
+        item={item}
+        revision={revision}
+        refresh={source.refresh}
+      />
+    );
+  if (item === undefined)
+    return (
+      <RecordingReader
+        file={{ id: source.result.recordingRef.id, name: t("meet.minutes.title") }}
+        back="#/meet"
+        target={{ summary, transcript: source.result }}
+      />
+    );
+
   const point = notes.result.structuredResult[item];
   const segment = evidence === undefined ? undefined : point?.evidence[evidence]?.segmentId;
-  if (
-    !point ||
-    (evidence !== undefined && !segment) ||
-    (revision !== undefined && notes.result.revision !== revision) ||
-    !source.result.recordingRef
-  )
+  if (!point || (evidence !== undefined && !segment) || (revision !== undefined && notes.result.revision !== revision))
     return <p role="alert">{t("meet.minutes.unavailable")}</p>;
   return (
     <RecordingReader
@@ -95,6 +116,107 @@ export function MinutesSource({
       }
       target={{ transcript: source.result, summary, item, revision, segment }}
     />
+  );
+}
+
+function MinutesPage({ children }: { children: ReactNode }) {
+  const t = useT();
+  const [heading, setHeading] = useState<HTMLDivElement | null>(null);
+  return (
+    <PageSurface mode="file" app={appById("meet")!} title={t("meet.minutes.title")} className="ph mr-file">
+      <main className="mr-file-body">
+        <div className="mr-file-head">
+          <a className="mr-file-back" href="#/meet" aria-label={t("meet.recordingFile.back")}>
+            <ArrowLeft size={20} />
+          </a>
+          <h1>{t("meet.minutes.title")}</h1>
+          <div className="mr-file-share" ref={setHeading} />
+        </div>
+        <MeetingShareTarget.Provider value={heading}>{children}</MeetingShareTarget.Provider>
+      </main>
+    </PageSurface>
+  );
+}
+
+function SharedBrief({ summary }: { summary: string }) {
+  const t = useT();
+  const [result, setResult] = useState<MeetingBrief | null>();
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        void callCapability<MeetingBrief>("minutes.brief.get", { summary }).then(
+          (brief) => {
+            if (active) setResult(brief);
+          },
+          () => {
+            if (active) setResult(null);
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [summary],
+  );
+  return (
+    <MinutesPage>
+      {result ? (
+        <BriefContent brief={result} />
+      ) : result === null ? (
+        <p role="alert">{t("meet.minutes.unavailable")}</p>
+      ) : (
+        <LoadingBar />
+      )}
+    </MinutesPage>
+  );
+}
+
+function LiveMinutes({
+  summary,
+  item,
+  revision,
+  transcript,
+  refresh,
+}: {
+  summary: string;
+  item?: number;
+  revision?: number;
+  transcript: Transcript;
+  refresh(): void;
+}) {
+  const t = useT();
+  const clocks = new Map();
+  return (
+    <MinutesPage>
+      <RecordingMinutes transcript={transcript} target={{ summary, item, revision }} clocks={clocks} play={() => {}}>
+        {(panel) => (
+          <Tabs
+            aria-label={t("meet.recording.review")}
+            className="mr-reader"
+            keepMounted
+            items={[
+              { value: "minutes", label: t("meet.minutes.title"), panel },
+              {
+                value: "transcript",
+                label: t("meet.transcript.title"),
+                panel: (
+                  <section className="mr-transcript" aria-label={t("meet.transcript.title")}>
+                    <TranscriptPassages
+                      transcript={transcript}
+                      clocks={clocks}
+                      media={null}
+                      play={() => {}}
+                      refresh={refresh}
+                    />
+                  </section>
+                ),
+              },
+            ]}
+          />
+        )}
+      </RecordingMinutes>
+    </MinutesPage>
   );
 }
 
@@ -283,6 +405,7 @@ function RecordingReader({
     [anchorQueryKey, hasExplicitTarget, recording?.id, recording?.revision, recording?.callId],
   );
 
+  const [shareTarget, setShareTarget] = useState<HTMLDivElement | null>(null);
   const activeTarget = target ?? queryTarget;
   return (
     <PageSurface mode="file" app={appById("meet")!} title={file.name} className="ph mr-file">
@@ -296,7 +419,8 @@ function RecordingReader({
           >
             <ArrowLeft size={20} />
           </a>
-          <h1>{file.name}</h1>
+          <h1>{recording?.title || file.name}</h1>
+          <div className="mr-file-share" ref={setShareTarget} />
         </div>
         {!found && <LoadingBar label={t("meet.recordingFile.loading")} />}
         {found?.problem && (
@@ -316,16 +440,18 @@ function RecordingReader({
               {recording.state !== "ready" && (
                 <p className={`mr-state mr-state-${recording.state}`}>{t(`meet.recording.state.${recording.state}`)}</p>
               )}
-              {(activeTarget || !recording.objects.length || !["ready", "partial"].includes(recording.state)) && (
-                <SessionMessages call={recording.callId} />
-              )}
+              {((activeTarget && (!("summary" in activeTarget) || activeTarget.item !== undefined)) ||
+                !recording.objects.length ||
+                !["ready", "partial"].includes(recording.state)) && <SessionMessages call={recording.callId} />}
             </div>
             {recording.state === "partial" && <p className="mr-note">{t("meet.recording.partial")}</p>}
-            <RecordingPlayback
-              key={recording.id + ":" + recording.revision}
-              recording={recording}
-              target={activeTarget}
-            />
+            <MeetingShareTarget.Provider value={shareTarget}>
+              <RecordingPlayback
+                key={recording.id + ":" + recording.revision}
+                recording={recording}
+                target={activeTarget}
+              />
+            </MeetingShareTarget.Provider>
           </>
         )}
       </main>

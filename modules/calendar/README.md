@@ -1,6 +1,6 @@
 # Calendar
 
-When a Calendar event links to a Meet meeting, employees who joined can open the organizer’s minutes or request viewer access from the event details. For a recurring event, the link follows the corresponding occurrence even when participants joined early.
+When an event links to a meeting, employees who joined can open the minutes or ask the organizer for access from the event details. They can request the minutes, transcript and recording together or choose the minutes alone. Meet and Calendar track the same request. For recurring meetings the link follows the corresponding occurrence even when participants joined early.
 
 Calendar registers `calendar.occurrence.due` for Flow meeting offsets. Its payload identifies the calendar, event, recurrence and timing. The Flow worker schedules only subscribed occurrences and verifies the current Calendar view when each is due.
 

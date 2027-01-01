@@ -20,7 +20,7 @@ use ows_api::{
     },
     workspace::{TaskGet, TaskGetInput, task_get::Task},
 };
-use ows_ui::{Calls, Loaded, Words, Workspace, parts::toast_problem, share::Shared};
+use ows_ui::{Calls, Loaded, Words, Workspace, parts::toast_problem};
 use std::collections::HashSet;
 
 /// How often notes that are on their way are looked for, and how long between.
@@ -405,7 +405,7 @@ impl Speech {
         });
     }
 
-    fn file(&mut self, share: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }
@@ -424,12 +424,7 @@ impl Speech {
             this.busy = false;
             match answer {
                 Ok(answer) => {
-                    document(
-                        Shared::new(answer.file, "smartdoc", answer.name),
-                        share,
-                        window,
-                        cx,
-                    );
+                    document(&answer.file, window, cx);
                     this.read(cx);
                 }
                 Err(error) => toast_problem(&error, window, cx),

@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "پرسش‌های بی‌پاسخ:",
   "meet.minutesPost.ready": "صورت‌جلسه در ادامه آمده است.",
   "meet.minutesPost.recap": "خلاصهٔ {name}‎: {title}",
+  "meet.minutesAccess.transcript": "صورت‌جلسه و متن گفت‌وگو · {title}",
+  "meet.minutesAccess.replay": "صورت‌جلسه، رونوشت و ضبط جلسه · {title}",
   "meet.minutesPost.title": "صورت‌جلسهٔ «{title}»",
   "meet.minutesPost.untitled": "خلاصهٔ جلسهٔ {name}",
   "meet.narration.empty":

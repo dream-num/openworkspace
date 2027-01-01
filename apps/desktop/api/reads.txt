@@ -289,6 +289,7 @@ meet.session.list
 meet.sources.list
 meet.translation.captions
 meet.translation.get
+minutes.brief.get
 minutes.summary.export
 minutes.summary.find
 minutes.summary.get

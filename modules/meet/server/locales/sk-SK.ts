@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Otvorené otázky:",
   "meet.minutesPost.ready": "Zápisnica zo stretnutia je pripravená nižšie.",
   "meet.minutesPost.recap": "Zhrnutie od {name}: {title}",
+  "meet.minutesAccess.transcript": "Zápisnica a prepis · {title}",
+  "meet.minutesAccess.replay": "Zápisnica, prepis a nahrávka · {title}",
   "meet.minutesPost.title": "Zápisnica zo stretnutia „{title}“",
   "meet.minutesPost.untitled": "Zhrnutie stretnutia od {name}",
   "meet.narration.empty":

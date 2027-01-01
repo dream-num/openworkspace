@@ -20,7 +20,6 @@ use ows_ui::{
         Worded, button, column, empty, failed, icon_button, quiet, row, small_button, small_input,
         symbol, waiting_rows,
     },
-    share::Shared,
 };
 
 impl Speech {
@@ -53,10 +52,7 @@ impl Speech {
             return None;
         }
         let may = transcript.you.as_ref().is_some_and(|you| you.export);
-        let file = transcript
-            .drive_file
-            .as_ref()
-            .map(|file| Shared::new(&file.file, "smartdoc", &file.name));
+        let file = transcript.drive_file.as_ref().map(|file| file.file.clone());
         if !may && file.is_none() {
             return None;
         }
@@ -65,33 +61,21 @@ impl Speech {
         } else {
             "meet.document.edit"
         };
-        let action = |share, id: &'static str, label: &str, cx: &mut Context<Self>| {
-            let file = file.clone();
-            small_button(id)
-                .worded(cx.text(label))
-                .loading(self.busy)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    if let Some(file) = file.clone() {
-                        document(file, share, window, cx);
-                    } else {
-                        this.file(share, window, cx);
-                    }
-                }))
-                .named(id)
-        };
-        let edit = action(false, "edit-transcript-doc", label, cx);
-        let share = may.then(|| {
-            action(
-                true,
-                "share-transcript-doc",
-                "meet.transcript.shareDocument",
-                cx,
-            )
-        });
+        let edit = small_button("edit-transcript-doc")
+            .worded(cx.text(label))
+            .loading(self.busy)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if let Some(file) = &file {
+                    document(file, window, cx);
+                } else {
+                    this.file(window, cx);
+                }
+            }))
+            .named("edit-transcript-doc");
         Some(
             column()
                 .gap(px(4.))
-                .child(row().flex_wrap().gap(px(8.)).child(edit).children(share))
+                .child(row().flex_wrap().gap(px(8.)).child(edit))
                 .child(quiet(cx.text("meet.document.independent"), cx)),
         )
     }

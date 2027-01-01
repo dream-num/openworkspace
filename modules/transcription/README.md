@@ -2,7 +2,7 @@
 
 Transcripts of recordings, through the speech model an administrator chooses, with speakers and revisions.
 
-Choose **Edit in Docs** in the transcript to open an independent document with timestamps. Sharing that document leaves access to the meeting unchanged. Opening the document again keeps edits made in Docs. Correct passages in the transcript itself to change the source for minutes.
+Choose **Edit in Docs** in the transcript to open an independent document with timestamps. New copies are private. Use the document’s own **Share** action to give file access. This leaves meeting access unchanged. Opening the document again keeps edits made in Docs. Correct passages in the transcript itself to change the source for minutes.
 
 The reader and automatic filing pass `preserveExisting: true` to `transcription.transcript.file`. Programs that explicitly refile a corrected transcript can omit this flag to retain the existing update behavior.
 

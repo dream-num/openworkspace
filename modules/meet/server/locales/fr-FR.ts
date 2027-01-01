@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Questions en suspens :",
   "meet.minutesPost.ready": "Le compte rendu de la réunion est disponible ci-dessous.",
   "meet.minutesPost.recap": "Récapitulatif de {name} : {title}",
+  "meet.minutesAccess.transcript": "Compte rendu et transcription · {title}",
+  "meet.minutesAccess.replay": "Compte rendu, transcription et enregistrement · {title}",
   "meet.minutesPost.title": "Compte rendu de la réunion « {title} »",
   "meet.minutesPost.untitled": "Récapitulatif de réunion de {name}",
   "meet.narration.empty":

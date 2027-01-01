@@ -519,11 +519,7 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await page.goBack();
     const driveLink = page.getByRole("link", { name: "Open transcript document" });
     await expect(driveLink).toBeVisible({ timeout: 10_000 });
-    await page.getByRole("button", { name: "Share transcript document" }).click();
-    const sharing = page.getByRole("dialog", { name: /Share.*Transcript/i });
-    await expect(sharing).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(sharing).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Share transcript document" })).toHaveCount(0);
     await driveLink.click();
     await expect(page).toHaveURL(documentUrl);
     await page.goBack();

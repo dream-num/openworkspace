@@ -6,7 +6,7 @@ Meetings with audio, video and screen sharing. Built here, on the calls `modules
 
 In a replay, open a known speaker’s profile from their avatar and name. Anonymous speech keeps its label. Follow a citation to hear a commitment, confirm or correct its owner and send it to Tasks. The minutes show the current status of tasks you can open. [Meeting minutes](../minutes/README.md) explains sharing and automatic delivery.
 
-Employees who joined an ended meeting can open **Meeting minutes** in Meet or its Calendar event. If the organizer’s document is private, **Ask for access** sends a viewer request. **See your request** follows the same one in both places. Approval covers the document alone. Sharing a playback with its transcript remains an explicit choice under **Share**. For a manually drafted summary the organizer can create the document with **Edit in Docs** or share the document directly.
+Employees who joined a meeting can open **Meeting minutes** in Meet or its Calendar event after the meeting ends. **Ask for access** lets them choose what to view and send a message to the organizer. Both places show **See your request** while the decision is pending. The organizer can also choose **Share** beside the meeting title. Both actions start with the minutes, transcript and recording. Choose **Minutes only** to give or request the text alone. Neither scope includes a personal Office file, chat messages or attachments.
 
 Participants can reopen the chat and files from the end of a meeting or its recording. On the web, choose a session from the meeting list or open a past call from Calls. On desktop, open the session in the meeting history. The last 500 messages include their authors, times and attachments. A recording share alone grants no access to messages. Attachments keep their own access checks.
 
@@ -34,7 +34,7 @@ For recordings started outside the notes flow, the organizer can request private
 
 Meet details and the Drive recording reader can follow the current transcript while a person plays or seeks. Select a passage to stay on its video, or choose **Listen to original microphone**. [Playback and transcript](client/RecordingPlayback.tsx)
 
-In **Meeting minutes** or **Transcript**, **Edit in Docs** opens a separate Drive document. Each tab shares its own document. Edits to that copy stay in Docs, and sharing it leaves replay access unchanged. **Chat and files** offers a text download of the available messages with timestamps, names and attachment counts. Open shared files in place under their existing permissions.
+In **Meeting minutes** or **Transcript**, **Edit in Docs** opens a separate Drive document. Use the document’s own **Share** action to grant file access. Edits to that copy stay in Docs, and sharing it leaves replay access unchanged. **Chat and files** offers a text download of the available messages with timestamps, names and attachment counts. Open shared files in place under their existing permissions.
 
 During a discussion, **Present a file** lets participants search by name and filter by file type together. The [presentation picker](../../docs/ui/meet.md#presenting-a-workspace-file-ma4) shows Drive covers when available. Participants select a file and review the options before **Start presenting** shares it with the call (AGH-130, AGH-131).
 

@@ -80,6 +80,7 @@ export function RecordingTranscript({
   play,
   compact,
   onPassages,
+  shared,
   onCurrent,
   active,
   onSelect,
@@ -89,6 +90,7 @@ export function RecordingTranscript({
   clocks: ReplayClocks;
   media: ReplayMedia | null;
   compact?: boolean;
+  shared?: { summary: string; transcript: Transcript };
   active?: string;
   onSelect(tab: string): void;
   context: number;
@@ -119,8 +121,9 @@ export function RecordingTranscript({
   const [nativeEditor, setNativeEditor] = useState(false);
   const [installed, setInstalled] = useState(false),
     [loaded, setLoaded] = useState(false);
-  const [id, setId] = useState<string>();
-  const [revision, setRevision] = useState<number>();
+  // The organizer's authorized transcript may not be in this viewer's personal list.
+  const [id, setId] = useState<string | undefined>(shared?.transcript.id);
+  const [revision, setRevision] = useState<number | undefined>(shared?.transcript.revision);
   const {
     result,
     problem: readProblem,
@@ -156,7 +159,8 @@ export function RecordingTranscript({
         if (!live || !status?.modules || !("transcription" in status.modules)) return;
         setInstalled(true);
         setNativeEditor("exchange" in status.modules);
-        await find(0);
+        if (shared) setLoaded(true);
+        else await find(0);
       })
       .catch(() => {
         if (live) setInstalled(false);
@@ -165,7 +169,7 @@ export function RecordingTranscript({
       live = mounted.current = false;
       clearTimeout(timer);
     };
-  }, [recording.id, recording.revision, waiting]);
+  }, [recording.id, recording.revision, waiting, shared]);
   async function request() {
     setOperation("request");
     setProblem(undefined);
@@ -385,6 +389,7 @@ export function RecordingTranscript({
     <RecordingMinutes
       key={result.id + ":" + result.revision}
       transcript={result}
+      target={result.revision === shared?.transcript.revision ? shared : undefined}
       recording={recording}
       clocks={clocks}
       play={play}

@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Otwarte pytania:",
   "meet.minutesPost.ready": "Protokół spotkania jest gotowy i znajduje się poniżej.",
   "meet.minutesPost.recap": "Podsumowanie od {name}: {title}",
+  "meet.minutesAccess.transcript": "Protokół i transkrypcja · {title}",
+  "meet.minutesAccess.replay": "Protokół, transkrypcja i nagranie · {title}",
   "meet.minutesPost.title": "Protokół spotkania „{title}”",
   "meet.minutesPost.untitled": "Podsumowanie spotkania od {name}",
   "meet.narration.empty":

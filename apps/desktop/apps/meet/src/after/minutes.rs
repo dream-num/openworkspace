@@ -35,7 +35,6 @@ use ows_ui::{
         small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::People,
-    share::Shared,
 };
 use std::collections::HashSet;
 
@@ -50,6 +49,7 @@ pub struct Minutes {
     revision: i64,
     /// Whether they come by themselves, so that waiting for them makes sense.
     come: bool,
+    transcript_only: bool,
     id: Option<String>,
     may_generate: bool,
     looked: bool,
@@ -72,6 +72,7 @@ impl Minutes {
         transcript: &Transcript,
         speech: Entity<Speech>,
         names: Entity<Names>,
+        shared: Option<String>,
         cx: &mut Context<Self>,
     ) -> Self {
         let owns = |it: &Recording| it.you.role.as_deref() == Some("owner") && has_notes(it);
@@ -92,7 +93,8 @@ impl Minutes {
             transcript: transcript.id.clone(),
             revision: transcript.revision,
             come: transcript.edited.is_none() && recording.is_some_and(owns),
-            id: None,
+            transcript_only: transcript.recording_ref.is_none(),
+            id: shared,
             may_generate: false,
             looked: false,
             looks: 0,
@@ -104,7 +106,11 @@ impl Minutes {
             again: None,
             _subscriptions: subscriptions,
         };
-        this.look(cx);
+        if this.id.is_some() {
+            this.read(cx);
+        } else {
+            this.look(cx);
+        }
         this
     }
 
@@ -207,7 +213,7 @@ impl Minutes {
         });
     }
 
-    fn create_document(&mut self, share: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn create_document(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }
@@ -223,12 +229,7 @@ impl Minutes {
             this.busy = false;
             match answer {
                 Ok(answer) => {
-                    let file = Shared::new(
-                        answer.file,
-                        "smartdoc",
-                        cx.text("meet.minutes.title").to_string(),
-                    );
-                    document(file, share, window, cx);
+                    document(&answer.file, window, cx);
                 }
                 Err(error) => toast_problem(&error, window, cx),
             }
@@ -269,7 +270,14 @@ impl Minutes {
     }
 
     /// Asks whom to let read what the minutes rest on, or whom no longer.
-    fn ask_share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn may_share(&self) -> bool {
+        self.summary.ready().is_some_and(|summary| {
+            summary.state == "ready"
+                && summary.you.as_ref().and_then(|you| you.share_evidence) == Some(true)
+        })
+    }
+
+    pub(super) fn ask_share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let hint = cx.text("meet.minutes.evidenceEmployee");
         let me = Workspace::of(cx).me.user.id.clone();
         let person = cx.new(|cx| People::new(hint, window, cx).one().without([me]));
@@ -277,15 +285,32 @@ impl Minutes {
         let shown = person.clone();
         let (gave, took) = (this.clone(), this);
         let asked = person.clone();
+        let scope = cx.new(|_| "replay".to_owned());
+        let drawing = scope.clone();
+        let transcript_only = self.transcript_only;
+        let mut viewers = HashSet::new();
+        if let Some(you) = self
+            .summary
+            .ready()
+            .and_then(|summary| summary.you.as_ref())
+        {
+            for list in [&you.minutes_viewers, &you.replay_viewers]
+                .into_iter()
+                .flatten()
+            {
+                viewers.extend(list.iter().cloned());
+            }
+        }
         Ask::new(
-            cx.text("meet.minutes.evidenceAccess"),
+            cx.text("meet.minutes.shareTitle"),
             cx.text("meet.detail.share"),
         )
         .open(
             move |_, cx| {
                 let one = shown.read(cx).chosen().first().cloned();
                 let took = took.clone();
-                let removes = one.map(|one| {
+                let selected = drawing.clone();
+                let removes = one.filter(|one| viewers.contains(&one.id)).map(|one| {
                     let name = [("name", (&one.name).into())];
                     let label = cx.text_with("meet.minutes.unshareEvidence", &name);
                     let this = took.clone();
@@ -295,7 +320,8 @@ impl Minutes {
                         label,
                         move |_, window, cx| {
                             this.update(cx, |this, cx| {
-                                this.share(id.clone(), name.clone(), false, window, cx);
+                                let scope = selected.read(cx).clone();
+                                this.share(id.clone(), name.clone(), false, scope, window, cx);
                             });
                             gpui_component::WindowExt::close_dialog(window, cx);
                         },
@@ -305,7 +331,7 @@ impl Minutes {
                 });
                 column()
                     .gap(px(12.))
-                    .child(quiet(cx.text("meet.minutes.evidenceScope"), cx))
+                    .child(ows_ui::minutes::scope_field(&drawing, transcript_only, cx))
                     .child(
                         div()
                             .relative()
@@ -320,7 +346,8 @@ impl Minutes {
                     return false;
                 };
                 gave.update(cx, |this, cx| {
-                    this.share(one.id, one.name, true, window, cx);
+                    let selected = scope.read(cx).clone();
+                    this.share(one.id, one.name, true, selected, window, cx);
                 });
                 true
             },
@@ -334,6 +361,7 @@ impl Minutes {
         user: String,
         name: String,
         shared: bool,
+        scope: String,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -345,18 +373,36 @@ impl Minutes {
             expected_revision: summary.revision,
             user,
             shared,
+            scope: Some(scope.clone()),
         };
-        cx.call_in::<SummaryShare>(window, input, move |_, answer, window, cx| match answer {
-            Ok(_) => {
-                let id = if shared {
-                    "meet.minutes.evidenceGranted"
-                } else {
-                    "meet.minutes.evidenceRemoved"
-                };
-                toast(cx.text_with(id, &[("name", name.into())]), window, cx);
-            }
-            Err(error) => toast_problem(&error, window, cx),
-        });
+        cx.call_in::<SummaryShare>(
+            window,
+            input,
+            move |this, answer, window, cx| match answer {
+                Ok(_) => {
+                    this.read(cx);
+                    let id = if shared {
+                        "meet.minutes.sharedScope"
+                    } else {
+                        "meet.minutes.evidenceRemoved"
+                    };
+                    let label = if scope == "minutes" {
+                        "meet.minutes.only"
+                    } else if this.transcript_only {
+                        "meet.minutes.withTranscript"
+                    } else {
+                        "meet.minutes.withReplay"
+                    };
+                    let shown = cx.text(label).to_string();
+                    toast(
+                        cx.text_with(id, &[("name", name.into()), ("scope", shown.into())]),
+                        window,
+                        cx,
+                    );
+                }
+                Err(error) => toast_problem(&error, window, cx),
+            },
+        );
     }
 
     /// Says what the person thinks of the minutes. Saying the same again takes it back.
@@ -460,76 +506,10 @@ impl Minutes {
                 .icon(glyph("note_add").size(px(16.)))
                 .worded(cx.text("meet.document.edit"))
                 .loading(self.busy)
-                .on_click(
-                    cx.listener(|this, _, window, cx| this.create_document(false, window, cx)),
-                )
+                .on_click(cx.listener(|this, _, window, cx| this.create_document(window, cx)))
                 .named("create-doc")
         });
         let offer_document = existing.is_some() || creates.is_some();
-        let shares = you.share_evidence == Some(true);
-        let sharing = (offer_document || shares).then(|| {
-            let file = summary.document_ref.as_ref().map(|file| {
-                Shared::new(
-                    &file.id,
-                    "smartdoc",
-                    cx.text("meet.minutes.title").to_string(),
-                )
-            });
-            let button = small_button("minutes-share")
-                .icon(glyph("group").size(px(16.)))
-                .worded(cx.text("meet.detail.share"))
-                .loading(self.busy);
-            let share_doc = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
-                if let Some(file) = file.clone() {
-                    document(file, true, window, cx);
-                } else {
-                    this.create_document(true, window, cx);
-                }
-            };
-            if !offer_document || !shares {
-                return button
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        if offer_document {
-                            share_doc(this, window, cx);
-                        } else {
-                            this.ask_share(window, cx);
-                        }
-                    }))
-                    .named("minutes-share")
-                    .into_any_element();
-            }
-            let this = cx.entity();
-            let menu = button.dropdown_menu(move |menu, _, cx| {
-                let doc = this.clone();
-                let share_doc = share_doc.clone();
-                let meeting = this.clone();
-                menu.item(
-                    menu_item(
-                        "share-minutes-doc",
-                        "description",
-                        cx.text("meet.document.shareMinutes"),
-                    )
-                    .on_click(move |_, window, cx| {
-                        doc.update(cx, |this, cx| share_doc(this, window, cx))
-                    }),
-                )
-                .item(
-                    menu_item(
-                        "evidence",
-                        "person_add",
-                        cx.text("meet.minutes.evidenceAccess"),
-                    )
-                    .on_click(move |_, window, cx| {
-                        meeting.update(cx, |this, cx| this.ask_share(window, cx))
-                    }),
-                )
-            });
-            div()
-                .relative()
-                .child(menu)
-                .named("minutes-share")
-                .into_any_element()
-        });
         let ready: Vec<_> = summary
             .structured_result
             .iter()
@@ -559,7 +539,6 @@ impl Minutes {
                     .gap(px(8.))
                     .children(existing)
                     .children(creates)
-                    .children(sharing)
                     .children(proposes),
             )
             .children(hint)

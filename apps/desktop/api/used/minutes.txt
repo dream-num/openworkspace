@@ -1,3 +1,4 @@
+minutes.brief.get
 minutes.recording.request
 minutes.summary.edit
 minutes.summary.export

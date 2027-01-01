@@ -8,17 +8,12 @@ use ows_client::transfer;
 use ows_ui::{
     Calls, Route, Words, files, open,
     parts::{toast, toast_problem},
-    share::{Shared, manage},
 };
 use std::path::PathBuf;
 
-/// Work with the independent document. Neither action shares the meeting.
-pub(super) fn document(file: Shared, share: bool, window: &mut Window, cx: &mut App) {
-    if share {
-        manage(file.role("viewer"), window, cx);
-    } else {
-        open(Route::of(["file", &file.id]), window, cx);
-    }
+/// Open the personal file. Its own Share control manages document permissions.
+pub(super) fn document(id: &str, window: &mut Window, cx: &mut App) {
+    open(Route::of(["file", id]), window, cx);
 }
 
 /// One verified replay can be saved. For older recordings the player synchronizes

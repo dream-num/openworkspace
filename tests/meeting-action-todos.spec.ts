@@ -82,9 +82,9 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await expect(pending.getByRole("button", { name: "Deliver the weekly report" })).toBeVisible({ timeout: 30000 });
     await info.attach("bob-pending-report", { body: await pending.screenshot(), contentType: "image/png" });
     await call("minutes.summary.generate", { transcript });
-    // Meeting and Calendar share a single viewer request. Approval leaves the evidence private.
+    // Meet and Calendar share a single request. The organizer’s Office copy remains independent.
     const draft = (await call("minutes.summary.get", { summary })).body;
-    const { file } = (await call("office.minutes.create", { summary, expectedRevision: draft.revision })).body;
+    await call("office.minutes.create", { summary, expectedRevision: draft.revision });
     const day = "2026-12-02";
     const event = (
       await call(
@@ -100,33 +100,50 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     const details = server.origin + "/#/calendar/day/" + day + "?event=" + encodeURIComponent(event.id);
     await bob.goto(details);
     await bob.getByRole("button", { name: "Meeting minutes · Ask for access" }).click();
+    const ask = bob.getByRole("dialog", { name: "Meeting minutes · Ask for access" });
+    const access = ask.getByRole("combobox", { name: "Viewing access" });
+    await expect(access).toHaveValue("replay");
+    await access.selectOption("minutes");
+    await ask.getByRole("textbox", { name: "Message (optional)" }).fill("Check the action items");
+    await ask.getByRole("button", { name: "Ask for access", exact: true }).click();
     const follow = bob.getByRole("link", { name: "Meeting minutes · See your request" });
     await expect(follow).toBeVisible();
     const href = await follow.getAttribute("href");
     await bob.goto(server.origin + "/#/meet/" + meeting.code);
     await expect(follow).toHaveAttribute("href", href!);
     await call("workspace.request.decide", { id: decodeURIComponent(href!.split("/").at(-1)!), decision: "approve" });
-    const document = bob.getByRole("link", { name: "Meeting minutes", exact: true });
-    await expect(document).toHaveAttribute("href", "#/file/" + encodeURIComponent(file));
+    const open = bob.getByRole("button", { name: "Meeting minutes", exact: true });
+    await expect(open).toBeVisible();
     await bob.goto(details);
-    await expect(document).toHaveAttribute("href", "#/file/" + encodeURIComponent(file));
-    await document.click();
-    await expect(bob.locator("canvas:visible").first()).toBeVisible({ timeout: 20_000 });
-    await bob.goto(server.origin + "/#/calendar/tasks");
+    await open.click();
+    const brief = bob.getByRole("dialog", { name: "Meeting minutes", exact: true });
+    await expect(brief.getByText("Deliver the weekly report", { exact: true })).toBeVisible();
+    await expect(brief.getByText("Bob will deliver the weekly report by Friday.")).toHaveCount(0);
+    await expect(brief.getByRole("link")).toHaveCount(0);
+    await expect(brief.getByRole("button", { name: "Request transcript and recording" })).toBeVisible();
+    await brief.getByRole("button", { name: "Close", exact: true }).click();
+    await bob.goto(server.origin + "/#/meet/minutes/" + encodeURIComponent(summary));
+    await expect(bob.getByText("Deliver the weekly report", { exact: true })).toBeVisible();
+    await expect(bob.getByRole("tab", { name: "Transcript" })).toHaveCount(0);
     await page.goto(server.origin + "/#/meet/minutes/" + encodeURIComponent(summary) + "/0");
-    await page
-      .getByRole("region", { name: "Meeting minutes" })
-      .getByRole("button", { name: "Share", exact: true })
-      .click();
-    await page.getByRole("menuitem", { name: "Share minutes, transcript and recording" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    const sharing = page.getByRole("dialog", { name: "Share meeting content" });
+    await expect(sharing.getByRole("combobox", { name: "Viewing access" })).toHaveValue("replay");
     await page.getByRole("combobox", { name: "Choose an employee" }).fill("Bob");
     await page.getByRole("option", { name: /Bob/ }).click();
     await page.getByRole("button", { name: "Share with Bob", exact: true }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Meeting evidence shared with Bob." })).toBeVisible();
-    await page
-      .getByRole("dialog", { name: "Share minutes, transcript and recording" })
-      .getByRole("button", { name: "Close", exact: true })
-      .click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Bob can view Minutes, transcript and recording." }),
+    ).toBeVisible();
+    await sharing.getByRole("button", { name: "Close", exact: true }).click();
+    await bob.goto(server.origin + "/#/meet/" + meeting.code);
+    const full = bob.getByRole("link", { name: "Meeting minutes", exact: true });
+    await expect(full).toHaveAttribute("href", "#/meet/minutes/" + encodeURIComponent(summary));
+    await full.click();
+    await expect(bob.getByRole("tab", { name: "Transcript" })).toBeVisible();
+    await expect(bob.getByRole("link", { name: "Open minutes document" })).toHaveCount(0);
+    await expect(bob.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
+    await bob.goto(server.origin + "/#/calendar/tasks");
     await pending.getByRole("button", { name: "Deliver the weekly report" }).click();
     const panel = bob.getByRole("dialog", { name: "Task", exact: true });
     await panel.getByRole("link", { name: "Open where it came from" }).click();

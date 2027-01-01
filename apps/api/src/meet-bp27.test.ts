@@ -1095,33 +1095,87 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Calendar and the ended call lead to the same private minutes. Attendance alone grants no content.
     const byMeeting = () => ok("meet.minutes.status", { meeting: meeting.id }, bob);
     const byCall = () => ok("meet.minutes.status", { call: callId }, bob);
-    const available = await eventually(
-      byMeeting,
-      (s) => !!s.summaries?.[0]?.file,
+    const summary = foundSummary.summary!;
+    const privateDoc = await eventually(
+      () => ok("minutes.summary.get", { summary }, ada),
+      (result) => !!result.documentRef,
       "organizer filed the private minutes",
     );
-    const [link] = available.summaries;
+    const [link] = (await byMeeting()).summaries;
     assert.ok(link.endedAt >= link.startedAt);
     assert.deepEqual(link, {
       call: callId,
       startedAt: link.startedAt,
       endedAt: link.endedAt,
       occurrenceStart: Math.floor(now / 60_000) * 60_000 - 60_000,
-      file: link.file,
-      readable: false,
+      summary,
     });
     assert.deepEqual((await byCall()).summaries, [link]);
     assert.equal((await ok("meet.minutes.status", { call: callId }, outsider)).summaries, undefined);
-    assert.notEqual((await app.capability("office.doc.read", { id: link.file }, bob)).status, 200);
-    const ask = () => ok("drive.access.request", { id: link.file, role: "viewer" }, bob);
-    const request = await ask();
-    assert.equal((await ask()).id, request.id);
-    assert.deepEqual((await byMeeting()).summaries, [{ ...link, request: request.id }]);
-    await ok("workspace.request.decide", { id: request.id, decision: "approve" }, ada);
-    assert.deepEqual((await byCall()).summaries, [{ ...link, readable: true }]);
-    await ok("office.doc.read", { id: link.file }, bob);
-    assert.notEqual((await app.capability("minutes.summary.get", { summary: foundSummary.summary }, bob)).status, 200);
+    const requestAccess = (scope: string) =>
+      ok("meet.minutes.request", { summary, scope, message: "Review the decision" }, bob);
+    assert.notEqual((await app.capability("meet.minutes.request", { summary, scope: "replay" }, outsider)).status, 200);
+    assert.notEqual((await app.capability("meet.minutes.request", { summary, scope: "manager" }, bob)).status, 200);
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, bob)).status, 200);
+    const { request } = await requestAccess("minutes");
+    assert.equal((await requestAccess("minutes")).request, request);
+    assert.deepEqual((await byMeeting()).summaries, [{ ...link, request }]);
+    assert.notEqual(
+      (await app.capability("workspace.request.decide", { id: request, decision: "approve" }, bob)).status,
+      200,
+    );
+    await ok("workspace.request.decide", { id: request, decision: "approve" }, ada);
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes" }]);
+    const brief = await ok("minutes.brief.get", { summary }, bob);
+    assert.equal(brief.items[0].text, readySummary.structuredResult[0].text);
+    assert.doesNotMatch(JSON.stringify(brief), /transcriptRef|documentRef|evidence|segmentId|commitmentSegment/);
+    assert.notEqual((await app.capability("office.doc.read", { id: privateDoc.documentRef.id }, bob)).status, 200);
+    assert.notEqual((await app.capability("minutes.summary.get", { summary }, bob)).status, 200);
+    assert.notEqual(
+      (await app.capability("transcription.transcript.get", { transcript: transcriptId }, bob)).status,
+      200,
+    );
     assert.notEqual((await app.capability("recording.recording.get", { recording: recordingId }, bob)).status, 200);
+    const share = { summary, expectedRevision: readySummary.revision, user: "bob" };
+    const upgrade = await requestAccess("replay");
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes", request: upgrade.request }]);
+    await ok("workspace.request.decide", { id: upgrade.request, decision: "approve" }, ada);
+    assert.deepEqual((await byMeeting()).summaries, [{ ...link, access: "replay" }]);
+    await ok("minutes.summary.get", { summary }, bob);
+    assert.notEqual((await app.capability("office.doc.read", { id: privateDoc.documentRef.id }, bob)).status, 200);
+    assert.deepEqual((await ok("minutes.summary.get", { summary }, ada)).you.replayViewers, ["bob"]);
+    await ok("minutes.summary.share", { ...share, scope: "minutes", shared: true }, ada);
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes" }]);
+    assert.notEqual((await app.capability("recording.recording.get", { recording: recordingId }, bob)).status, 200);
+    assert.notEqual(
+      (await app.capability("transcription.transcript.get", { transcript: transcriptId }, bob)).status,
+      200,
+    );
+    assert.deepEqual((await ok("minutes.summary.get", { summary }, ada)).you.minutesViewers, ["bob"]);
+    await ok("minutes.summary.share", { ...share, scope: "replay", shared: false }, ada);
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, bob)).status, 200);
+    assert.deepEqual((await byCall()).summaries, [link]);
+
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, ada)).status, 200);
+    await ok("minutes.summary.share", { ...share, user: "outsider", scope: "minutes", shared: true }, ada);
+    assert.deepEqual(await ok("minutes.brief.get", { summary }, outsider), brief);
+    assert.notEqual((await app.capability("minutes.summary.get", { summary }, outsider)).status, 200);
+    await ok("minutes.summary.share", { ...share, user: "outsider", scope: "minutes", shared: false }, ada);
+    const stale = await requestAccess("minutes");
+    await ok(
+      "minutes.summary.edit",
+      { summary, expectedRevision: share.expectedRevision, item: 0, text: "Confirm the rollout budget on Friday." },
+      ada,
+    );
+    assert.deepEqual((await byCall()).summaries, [link]);
+    assert.notEqual(
+      (await app.capability("workspace.request.decide", { id: stale.request, decision: "approve" }, ada)).status,
+      200,
+    );
+    const fresh = await requestAccess("replay");
+    assert.notEqual(fresh.request, stale.request);
+    await ok("workspace.request.decide", { id: fresh.request, decision: "decline" }, ada);
+    assert.deepEqual((await byCall()).summaries, [link]);
 
     // Regression: Drive filing never corrupts transcript revision history — editing, re-filing, and reopening originalRevision works cleanly.
     const originalRevision = readyTranscript.revision;

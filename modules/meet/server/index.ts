@@ -40,7 +40,11 @@ import {
 } from "@open-workspace/server-core/call-agents";
 import type { CallVoiceSessions } from "@open-workspace/server-core/call-agents";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
-import { MEETING_MINUTES_SOURCE, MEETING_TODOS } from "@open-workspace/server-core/call-permissions";
+import {
+  ARTIFACT_PERMISSIONS,
+  MEETING_MINUTES_SOURCE,
+  MEETING_TODOS,
+} from "@open-workspace/server-core/call-permissions";
 import { CALL_PRESENTATIONS, PRESENTATION_COLLAB } from "@open-workspace/server-core/call-presentations";
 import {
   APPOINTMENT_MEETINGS,
@@ -359,6 +363,7 @@ export const meet: ServerModule = {
       { ...DELEGATION_POLICY, lookup: "on-use" },
       { ...INSIDE_AGENT_FEED, lookup: "on-use" },
       { ...SKILLS, lookup: "on-use" },
+      { ...ARTIFACT_PERMISSIONS, lookup: "on-use" },
       { ...MEETING_MINUTES_SOURCE, lookup: "on-use" },
       { ...MEETING_TODOS, lookup: "on-use" },
       { ...MEETING_CONVERSATION_POSTS, lookup: "on-use" },
@@ -929,6 +934,7 @@ export const meet: ServerModule = {
       feed: () => services.find(INSIDE_AGENT_FEED),
       minutesSource: () => services.find(MEETING_MINUTES_SOURCE),
       requests: () => services.find(REQUESTS),
+      permissions: () => services.find(ARTIFACT_PERMISSIONS),
       schedule: service.schedule,
       meetingTodos: () => services.find(MEETING_TODOS),
       conversationPosts: () => services.find(MEETING_CONVERSATION_POSTS),

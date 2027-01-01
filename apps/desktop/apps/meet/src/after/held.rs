@@ -84,7 +84,7 @@ impl Held {
                     "meet.minutes.",
                     "minutes.",
                     "workspace.request.",
-                    "files.file.",
+                    "authorization.access.",
                 ],
                 Self::read_posts,
             ),
@@ -165,13 +165,7 @@ impl Held {
         cx.read::<MinutesStatus>(&self.session.call.clone(), input, |this, answer, _| {
             if let Ok(answer) = answer {
                 this.posts = answer.posts;
-                let mut links = answer.summaries.unwrap_or_default();
-                links.retain(|link| {
-                    !this.posts.iter().any(|post| {
-                        post.file.is_some() && post.file == link.file && link.readable == Some(true)
-                    })
-                });
-                this.summaries.set(links);
+                this.summaries.set(answer.summaries.unwrap_or_default());
             }
         });
     }
