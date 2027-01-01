@@ -56,6 +56,7 @@ pub(super) enum PasteAs {
 
 #[derive(Default)]
 pub struct Pen {
+    automatic: bool,
     visual: Option<Visual>,
     alternate: Option<Step>,
     looks: Looks,
@@ -254,6 +255,9 @@ impl Composer {
         let looks = Looks::read(source, picks);
         let end = looks.text.len();
         let sent = looks.sent();
+        if self.pen.automatic {
+            self.formats = false;
+        }
         self.pen = Pen::default();
         self.present(looks, sent, end..end, window, cx);
         // It is sent as it was, as long as nothing is changed in it.
@@ -328,6 +332,7 @@ impl Composer {
         self.settle(window, cx);
         self.moved(cx);
         self.formats = !self.formats;
+        self.pen.automatic = false;
         self.pen.next = None;
         self.pen.typed = None;
         if self.formats {
@@ -593,7 +598,8 @@ impl Composer {
         } else {
             None
         };
-        let part = if let Some(rich) = rich {
+        let has_rich = rich.is_some();
+        let mut part = if let Some(rich) = rich {
             rich
         } else if plain.is_empty() {
             if !plain_only {
@@ -608,13 +614,10 @@ impl Composer {
         } else {
             Looks::of(&plain, Look::default())
         };
-        let mut part = part;
-        if formatted
+        if has_rich
             && plain.contains('\t')
             && let Some(grid) = visual::sheet(&plain)
             && part.text == plain
-            && words.is_some()
-            && super::HtmlClipboard::read(cx).is_some()
         {
             let start = self.pen.chosen.start;
             let end = self.pen.chosen.end;
@@ -633,7 +636,7 @@ impl Composer {
             part = Looks::of(&format!("{before}{grid}{after}"), Look::default());
         }
         let previous_mode = self.formats;
-        let automatic = formatted && (part.is_styled() || part.text != plain);
+        let automatic = has_rich && (part.is_styled() || part.text != plain);
         self.formats |= automatic;
         let inserted = self.change(window, cx, |looks, chosen| {
             let end = chosen.start + part.text.len();
@@ -646,6 +649,7 @@ impl Composer {
         if !inserted || !formatted {
             return;
         }
+        self.pen.automatic |= !previous_mode && automatic;
         let plain = if plain.is_empty() {
             part.text.clone()
         } else {

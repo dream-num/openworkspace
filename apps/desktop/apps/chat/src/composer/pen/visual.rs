@@ -82,11 +82,18 @@ impl Piece {
                 self.empty = range.end;
                 look.with(Mark::Bold)
             }
-            Node::Text(_) if source.contains("\\|") => {
+            Node::Text(_) if source.contains('\\') => {
                 let mut start = range.start;
-                for (at, _) in source.match_indices("\\|") {
-                    self.append(raw, start..range.start + at, look)?;
-                    start = range.start + at + 1;
+                let mut chars = source.char_indices().peekable();
+                while let Some((at, c)) = chars.next() {
+                    if c == '\\'
+                        && chars
+                            .next_if(|(_, next)| next.is_ascii_punctuation())
+                            .is_some()
+                    {
+                        self.append(raw, start..range.start + at, look)?;
+                        start = range.start + at + 1;
+                    }
                 }
                 return self.append(raw, start..range.end, look);
             }
@@ -434,10 +441,10 @@ impl Composer {
             .id("visual-draft")
             .w_full()
             .max_h(px(244.))
-            .overflow_y_scroll()
-            .gap(px(6.));
+            .overflow_scroll();
         let paint = cx.paint();
-        let mut line = row().w_full();
+        let table_row = || row().w_full().items_stretch().flex_none();
+        let mut line = table_row();
         for (index, piece) in visual.pieces.iter().enumerate() {
             let selected = visual.active == index;
             let mut part = div()
@@ -448,8 +455,9 @@ impl Composer {
                 .line_height(px(24.));
             if let Some(cell) = &piece.cell {
                 part = part
-                    .flex_1()
-                    .min_w(px(84.))
+                    .w(gpui::relative(1. / cell.width as f32))
+                    .flex_none()
+                    .min_h(px(36.))
                     .border_1()
                     .border_color(if selected {
                         paint.primary
@@ -485,7 +493,7 @@ impl Composer {
                 let words = StyledText::new(piece.looks.text.clone()).with_highlights(runs);
                 part.cursor_text()
                     .px(px(8.))
-                    .py(px(3.))
+                    .py(px(5.))
                     .child(words)
                     .on_click(
                         cx.listener(move |this, _, window, cx| this.focus_piece(index, window, cx)),
@@ -494,17 +502,44 @@ impl Composer {
             if let Some(cell) = &piece.cell {
                 line = line.child(part.named(format!("cell {} {}", cell.row, cell.column)));
                 if cell.column + 1 == cell.width {
-                    body = body.child(std::mem::replace(&mut line, row().w_full()).flex_none());
+                    let finished = std::mem::replace(&mut line, table_row());
+                    body = body.child(finished.min_w(px(84. * cell.width as f32)));
                 }
             } else {
-                body = body.child(part.flex_none().named(format!("block {index}")));
+                body = body.child(part.flex_none().my(px(2.)).named(format!("block {index}")));
             }
         }
-        div()
-            .id("draft-columns")
-            .w_full()
-            .overflow_x_scroll()
-            .child(body)
-            .into_any_element()
+        body.into_any_element()
     }
+}
+
+#[test]
+fn plain_has_no_heading_signs_or_delimiter_row_and_keeps_code() {
+    let source =
+        "## Plan\n**Done**\n**Next**\n| A | B |\n| --- | --- |\n| Ada |  |\n```ts\nlet n = 1;\n```";
+    let looks = Looks::read(source, &[]);
+    let visual = Visual::read(&looks, source.find("Ada").unwrap()).unwrap();
+    assert_eq!(
+        visual.plain(source).text,
+        "Plan\nDone\nNext\nA\tB\nAda\t\nlet n = 1;"
+    );
+    assert_eq!(visual.active().looks.text, "Ada");
+    assert_eq!(&source[visual.active().source(1..3)], "da");
+}
+
+#[test]
+fn table_sizes_include_the_header_and_never_discard_data() {
+    assert!(table(0, 4, &[], None).is_none());
+    assert!(table(usize::MAX, 4, &[], None).is_none());
+    assert!(table(1, 1, &[vec!["a".into(), "b".into()]], None).is_none());
+    let source = table(3, 4, &[], None).unwrap();
+    let mut looks = Looks::read(&source, &[]);
+    let visual = Visual::read(&looks, 2).unwrap();
+    assert_eq!(visual.pieces.len(), 12);
+    assert_eq!(visual.plain(&source).text, "\t\t\t\n\t\t\t\n\t\t\t");
+    let at = visual.pieces[11].source(0..0);
+    looks.replace(at, "Q4", Look::default());
+    let visual = Visual::read(&looks, looks.text.len()).unwrap();
+    assert_eq!(visual.active().looks.text, "Q4");
+    assert_eq!(visual.plain(&looks.text).text, "\t\t\t\n\t\t\t\n\t\t\tQ4");
 }

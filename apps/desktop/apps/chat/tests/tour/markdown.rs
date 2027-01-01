@@ -43,10 +43,10 @@ fn markdown(look: &str, language: Language, mark: &str) {
         (sample.last()["text"] == "## Review\n**Ready**").then_some(())
     });
 
-    if !tour.sees("formats") {
+    if tour.sees("formats") {
         tour.click("format");
     }
-    tour.wait("formats");
+    tour.wait_gone("formats");
     tour.click("field");
     tour.write("| Stage | Status |");
     tour.keys("enter");
@@ -57,8 +57,14 @@ fn markdown(look: &str, language: Language, mark: &str) {
     for _ in "QA | All ready".chars() {
         tour.keys("shift-left");
     }
-    tour.click("bold");
+    tour.keys("secondary-b");
+    tour.wait("cell 1 1");
     tour.shot("table-bold-draft");
+    tour.click("format");
+    tour.wait_gone("cell 1 1");
+    tour.shot("table-plain");
+    tour.click("format");
+    tour.wait("cell 1 1");
     tour.keys("secondary-enter");
     tour.until("bold stays inside each selected table cell", |_| {
         (sample.last()["text"]
@@ -66,4 +72,25 @@ fn markdown(look: &str, language: Language, mark: &str) {
             .then_some(())
     });
     tour.shot("table-bold");
+    tour.click("table");
+    tour.wait("table-rows");
+    tour.click("table-columns");
+    tour.keys("secondary-a");
+    tour.write("4");
+    tour.click("confirm");
+    tour.wait("cell 2 3");
+    tour.click("cell 0 0");
+    tour.write("Stage");
+    tour.keys("tab");
+    tour.write("Status");
+    tour.shot("sized");
+    tour.click("format");
+    tour.wait_gone("cell 2 3");
+    tour.keys("secondary-a");
+    tour.write("New version");
+    tour.click("format");
+    tour.keys("secondary-enter");
+    tour.until("new plain text takes precedence over the old table", |_| {
+        (sample.last()["text"] == "New version").then_some(())
+    });
 }

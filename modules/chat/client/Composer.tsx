@@ -312,6 +312,7 @@ export function Composer({
   const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(editing?.linkPreview);
   const [dismissedPreviewUrl, setDismissedPreviewUrl] = useState<string>();
   const [formatting, setFormatting] = useState(false);
+  const autoFormat = useRef(false);
   const emojiTrigger = useRef<HTMLButtonElement>(null);
   const [emoji, setEmoji] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -381,6 +382,7 @@ export function Composer({
   }
   function switchFormat() {
     const range = selection();
+    autoFormat.current = false;
     setPending(undefined);
     setFormatting(!formatting);
     if (formatting) {
@@ -1430,7 +1432,10 @@ export function Composer({
     const unformatted = plain || value;
     const stripped = unformatted.length > available ? undefined : insert(unformatted);
     const formatted = !!sheet || !!imported || stripped?.text !== after.text;
-    if (formatted) setFormatting(true);
+    if (formatted) {
+      if (!formatting) autoFormat.current = true;
+      setFormatting(true);
+    }
     const picture = canAttachFiles ? rendition : undefined;
     setPaste({
       before: writing,
@@ -1667,6 +1672,10 @@ export function Composer({
     undo.current = [];
     redo.current = [];
     setComposing({ text: "", picked: [] });
+    if (autoFormat.current) {
+      autoFormat.current = false;
+      setFormatting(false);
+    }
     completion.close();
     setMention(undefined);
     setAttached([]);

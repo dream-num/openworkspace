@@ -9,12 +9,13 @@ export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: strin
     const { start, end } = bounds(node);
     function leaf() {
       const span = literal(text, node);
-      if (node.type === "text" && span.value.includes("\\|")) {
-        return Array.from(span.value.matchAll(/\\\||[^\\]+|\\/g), (match) => {
-          const at = start + match.index + Number(match[0] === "\\|");
+      if (node.type === "text" && span.value.includes("\\")) {
+        return Array.from(span.value.matchAll(/\\[!-/:-@[-`{-~]|[^\\]+|\\/g), (match) => {
+          const escaped = match[0].startsWith("\\") && match[0].length === 2;
+          const at = start + match.index + Number(escaped);
           return (
             <span key={at} data-at={at} data-end={start + match.index + match[0].length}>
-              {match[0] === "\\|" ? "|" : match[0]}
+              {escaped ? match[0][1] : match[0]}
             </span>
           );
         });
@@ -25,8 +26,23 @@ export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: strin
         </span>
       );
     }
+    if (node.type === "table") {
+      const [header, ...rows] = node.children;
+      return (
+        <div className="ch-table">
+          <table>
+            <thead>{render(header, 0)}</thead>
+            <tbody>
+              {rows.map((row, at) => (
+                <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
     const children =
-      "children" in node && node.children.length
+      "children" in node && node.type !== "tableRow" && node.children.length
         ? node.children.map((child, at) => <Fragment key={bounds(child).start}>{render(child, at)}</Fragment>)
         : leaf();
     switch (node.type) {
@@ -71,14 +87,6 @@ export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: strin
         return <li>{children}</li>;
       case "thematicBreak":
         return <hr />;
-      case "table":
-        return (
-          <div className="ch-table">
-            <table>
-              <tbody>{children}</tbody>
-            </table>
-          </div>
-        );
       case "tableRow":
         return (
           <tr>

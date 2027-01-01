@@ -4,8 +4,35 @@ import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
 import cellCases from "./markdown-cell-cases.json" with { type: "json" };
+import { cellAt, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { readRich, writeRich } from "./rich-draft.ts";
+
+test("CHAT-010: visual drafts flatten headings and tables, keeping line breaks, code and mentions", () => {
+  const text = "## Plan\n**Done**\n**Next**\n| A | B |\n| --- | --- |\n| @Ada |  |\n```ts\nlet n = 1;\n```";
+  const { plain, tables } = visualDraft({ text, picked: [{ start: text.indexOf("@Ada"), length: 4 }] });
+  assert.equal(plain.text, "Plan\nDone\nNext\nA\tB\n@Ada\t\nlet n = 1;");
+  assert.equal(plain.picked[0].start, plain.text.indexOf("@Ada"));
+  assert.equal(cellAt(text, tables[0], text.indexOf("@Ada"), 1), text.indexOf("  |") + 1);
+  assert.deepEqual(tableData(text, tables[0]), [
+    ["A", "B"],
+    ["@Ada", ""],
+  ]);
+});
+
+test("CHAT-151: sheet data and custom sizes preserve empty and escaped cells", () => {
+  const text = sheetTable("A\tB\tC\r\n1\t\t**two**|three\r\n")!;
+  const { plain, tables } = visualDraft({ text, picked: [] });
+  assert.equal(plain.text, "A\tB\tC\n1\t\t**two**|three");
+  const data = tableData(text, tables[0]);
+  assert.equal(tableText(1, 3, data), undefined);
+  assert.equal(tableText(3, 2, data), undefined);
+  assert.equal(tableText(0, 4), undefined);
+  assert.equal(tableText(2.5, 4), undefined);
+  assert.equal(tableText(1e9, 1e9), undefined);
+  assert.equal(tableText(2, 3, data), text);
+  assert.equal(visualDraft({ text: tableText(3, 4)!, picked: [] }).plain.text, "\t\t\t\n\t\t\t\n\t\t\t");
+});
 
 test("CHAT-010: Markdown source survives a draft round trip, including code and table spacing", () => {
   for (const [source, markdown] of cases) {

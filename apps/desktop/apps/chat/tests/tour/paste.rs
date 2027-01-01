@@ -42,7 +42,12 @@ fn paste(look: &str, language: Language, mark: &str) {
     tour.wait("paste-plain");
     tour.shot("options");
     tour.click("paste-plain");
-    tour.wait_gone("paste-options");
+    tour.wait_gone("paste-plain");
+    tour.click("paste-options");
+    tour.click("paste-keep");
+    tour.wait("formats");
+    tour.click("paste-options");
+    tour.click("paste-plain");
     tour.keys("secondary-z secondary-shift-z secondary-enter");
     tour.until("the original plain text in one edit", |_| {
         (sample.last()["text"] == "Agenda: Launch notes for review").then_some(())
@@ -74,7 +79,7 @@ fn paste(look: &str, language: Language, mark: &str) {
     tour.wait("paste-picture");
     tour.shot("picture-options");
     tour.click("paste-picture");
-    tour.wait_gone("paste-options");
+    tour.wait_gone("paste-picture");
     let remove = tour.first("take-out ").expect("one attached image");
     tour.click(&remove);
     tour.wait_gone(&remove);
@@ -131,7 +136,14 @@ fn paste(look: &str, language: Language, mark: &str) {
         )));
     });
     tour.keys("secondary-v secondary-enter");
-    tour.until("cells preserved without Markdown conversion", |_| {
+    tour.until("sheet cells with Markdown punctuation stay literal", |_| {
+        (sample.last()["text"]
+            == "| # Plan |  | Status |\n| --- | --- | --- |\n| Item | \\*\\*SKU\\*\\* | Ready |")
+            .then_some(())
+    });
+    tour.click("field");
+    tour.keys("secondary-shift-v secondary-enter");
+    tour.until("plain paste keeps the tab-separated cells", |_| {
         (sample.last()["text"] == "# Plan\t\tStatus\nItem\t**SKU**\tReady").then_some(())
     });
 

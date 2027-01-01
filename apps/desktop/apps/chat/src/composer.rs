@@ -857,7 +857,11 @@ impl Composer {
 impl Render for Composer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The conversation may have another name by now.
-        let words = hint(&self.room, self.thread.is_some(), cx);
+        let words = if self.table_size().is_some() {
+            SharedString::default()
+        } else {
+            hint(&self.room, self.thread.is_some(), cx)
+        };
         if words != self.hint {
             self.hint = words.clone();
             self.field
