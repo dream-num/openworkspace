@@ -95,6 +95,7 @@ function translated(error: unknown): unknown {
 export type Queryable = Pick<pg.Pool, "query"> & { congested?(): boolean };
 
 export interface PostgresOptions {
+  onCreate?: () => void;
   /** An offline import checks the destination under the migration lock before creating or upgrading any schema. */
   beforeMigrate?: (client: pg.PoolClient) => Promise<void>;
   /** The connections this process keeps, at most. */
@@ -283,6 +284,7 @@ export async function openPostgres(
         ]);
       }
       await client.query("COMMIT");
+      if (!applied.size && migrations.length) options.onCreate?.();
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
       throw error;

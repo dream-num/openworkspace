@@ -390,6 +390,8 @@ export async function openWorkspaceDatabase(
   kind: DatabaseKind,
   options: {
     directory: string;
+    /** Signal the caller that created the schema, never a restart or upgrade. */
+    onCreate?: () => void;
     url?: string;
     replicaUrl?: string;
     pool?: number;
@@ -401,6 +403,7 @@ export async function openWorkspaceDatabase(
   if (kind === "postgres") {
     if (!options.url) throw new Error("PostgreSQL needs the address of its database.");
     const database = await openPostgres(options.url, workspaceMigrations, {
+      onCreate: options.onCreate,
       ...(options.pool ? { max: options.pool } : {}),
       ...(options.liveDelivery ? { liveDelivery: true } : {}),
       ...(options.replicaUrl ? { replica: options.replicaUrl } : {}),
@@ -505,7 +508,7 @@ export async function openWorkspaceDatabase(
       },
     };
   }
-  const database = openDatabase(options.directory, workspaceMigrations);
+  const database = openDatabase(options.directory, workspaceMigrations, options.onCreate);
   let collaboration: ReturnType<typeof sqliteCollaboration> | undefined;
   return {
     kind,
