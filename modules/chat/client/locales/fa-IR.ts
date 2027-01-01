@@ -473,6 +473,12 @@ export default {
   "chat.color.blue": "آبی",
   "chat.blockQuote": "بلوک نقل قول",
   "chat.insertLink": "درج پیوند",
+  "chat.insertTable": "درج جدول",
+  "chat.resizeTable": "تغییر اندازهٔ جدول",
+  "chat.tableRows": "ردیف‌ها (با احتساب عنوان)",
+  "chat.tableColumns": "ستون‌ها",
+  "chat.tableSizeError":
+    "از اعداد صحیح مثبت استفاده کنید، محدودیت طول پیام را رعایت کنید و همهٔ خانه‌های پر را نگه دارید.",
   "chat.webAddress": "نشانی وب (HTTP یا HTTPS)",
   "chat.codeBlock": "بلوک کد",
   "chat.formatting": "گزینه‌های قالب‌بندی",

@@ -481,6 +481,12 @@ export default {
   "chat.color.blue": "Blau",
   "chat.blockQuote": "Bloc de citació",
   "chat.insertLink": "Insereix un enllaç",
+  "chat.insertTable": "Insereix una taula",
+  "chat.resizeTable": "Canvia la mida de la taula",
+  "chat.tableRows": "Files (inclosa la capçalera)",
+  "chat.tableColumns": "Columnes",
+  "chat.tableSizeError":
+    "Utilitza enters positius, respecta el límit del missatge i conserva totes les cel·les amb contingut.",
   "chat.webAddress": "Adreça web (HTTP o HTTPS)",
   "chat.codeBlock": "Bloc de codi",
   "chat.formatting": "Opcions de format",

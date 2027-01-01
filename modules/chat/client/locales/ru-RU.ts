@@ -482,6 +482,12 @@ export default {
   "chat.color.blue": "Синий",
   "chat.blockQuote": "Блок цитаты",
   "chat.insertLink": "Вставить ссылку",
+  "chat.insertTable": "Вставить таблицу",
+  "chat.resizeTable": "Изменить размер таблицы",
+  "chat.tableRows": "Строки (включая заголовок)",
+  "chat.tableColumns": "Столбцы",
+  "chat.tableSizeError":
+    "Используйте целые положительные числа, соблюдайте ограничение длины сообщения и сохраните все заполненные ячейки.",
   "chat.webAddress": "Веб-адрес (HTTP или HTTPS)",
   "chat.codeBlock": "Блок кода",
   "chat.formatting": "Параметры форматирования",
