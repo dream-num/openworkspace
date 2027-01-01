@@ -8,7 +8,7 @@ import {
   skillRecords,
 } from "@open-workspace/server-core/agent-access";
 import type { ContextSources } from "@open-workspace/server-core/agent-access";
-import { textCost } from "@open-workspace/server-core/models";
+import { requestCost, textCost } from "@open-workspace/server-core/models";
 import type { Message } from "@open-workspace/server-core/models";
 import {
   fitConversation,
@@ -301,4 +301,46 @@ test("long HTML supports a literal search across chunk boundaries and at the tai
 test("an unsuccessful skill search never expands to the unfiltered directory", async () => {
   const skills = async () => skillRecords([{ name: "core", description: "Workspace" }]);
   assert.deepEqual(await readPage({ skills }, { source: "skills", query: "missing" }), { items: [] });
+});
+
+test("Pi keeps distinct evidence and both receipts when a large authorized read repeats", async () => {
+  const name = "drive_file_read";
+  const evidence = "a".repeat(4500);
+  const read = (id: string, file = "a", output = evidence, error = false): Message[] => [
+    { role: "assistant", content: [{ type: "tool-call", name, id, input: { id: file } }] },
+    { role: "tool", content: [{ type: "tool-result", name, id, output, error }] },
+  ];
+  const tools = new Map([[name, { effect: "none" as const }]]);
+  const messages = [...read("prior", "b", "b".repeat(4500)), ...read("first"), ...read("last")];
+  const full = structuredClone(messages);
+  const sources: ContextSources = {};
+  pageResults(messages, sources, new Set(["prior"]), tools);
+  assert.deepEqual(messages.slice(-2), full.slice(-2));
+  assert.deepEqual(messages.slice(0, 3), full.slice(0, 3));
+  assert.ok(requestCost({ messages }) < requestCost({ messages: full }) - 1200);
+  assert.match(JSON.stringify(messages[3]), /"identicalTo":"last"/);
+  assert.deepEqual(await sources["result/first"](), [{ text: evidence }]);
+  assert.equal(messages.length, full.length);
+  for (const barrier of [
+    [{ role: "user", content: "Check again." }] as Message[],
+    [{ role: "tool", content: [{ type: "tool-result", name: "save", id: "edit", output: "saved" }] }] as Message[],
+    read("failed", "a", "denied", true),
+    read("changed", "a", "updated"),
+    read("different", "b", "other"),
+  ]) {
+    const copy = [...read("first"), ...barrier, ...read("last")];
+    pageResults(copy, {}, undefined, tools);
+    assert.doesNotMatch(JSON.stringify(copy), /identicalTo/);
+  }
+  for (const later of [read("last", "b"), read("last", "a", "c".repeat(4500))]) {
+    const copy = [...read("first"), ...later];
+    pageResults(copy, {}, undefined, tools);
+    assert.doesNotMatch(JSON.stringify(copy), /identicalTo/);
+  }
+  const exact = [...read("first"), ...read("last")];
+  pageResults(exact, {}, new Set(["first"]), tools);
+  assert.deepEqual(exact, [...read("first"), ...read("last")]);
+  const edits = structuredClone(exact);
+  pageResults(edits, {}, undefined, new Map([[name, { effect: "write" as const }]]));
+  assert.deepEqual(edits, exact);
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { answerBlock, endedStates } from "@open-workspace/copilot-contracts";
+import { endedStates } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { ProgramWork, ProgramWorkPlace } from "@open-workspace/core/program-work";
@@ -9,7 +9,7 @@ import type { OfficeUploadPassages } from "@open-workspace/server-core/knowledge
 import type { MessagePart } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { AgentTool } from "./agent.ts";
-import { unresolved } from "./answer-review.ts";
+import { questionWithControl } from "./answer-review.ts";
 import { attachmentExcerpts, loadAttachmentImages, MAX_ATTACHMENTS, resolveTurnAttachments } from "./attachments.ts";
 import type { AttachmentDocuments } from "./attachments.ts";
 import type { DeviceTurn } from "./devices.ts";
@@ -43,24 +43,6 @@ export const themself = (
   scopes: ["read", "write"],
   ...(localization && { localization }),
 });
-
-/** Only the assistant's choices and forms can fill a reply. Code, pages and actions stay out of it. */
-export function questionWithControl(answer: string) {
-  const source = answer.trim();
-  const start = /^```workspace-(choices|form|view)\s*$/m.exec(source);
-  if (!start) return unresolved(source) ? { text: source } : undefined;
-  const rest = source.slice(start.index);
-  // Some programs put a closing sentence after the choice. Validate the block alone.
-  const close = /^```[ \t]*\r?$/m.exec(rest);
-  const control = close ? rest.slice(0, close.index + 3) : rest;
-  const block = answerBlock(control);
-  const text = [source.slice(0, start.index).trim(), rest.slice(control.length).trim()].filter(Boolean).join("\n\n");
-  if (block?.kind === "choices" || (block?.kind === "visual" && block.view.kind === "form")) {
-    return { text, control };
-  }
-  // An unfinished form or choice is still private. The owner can answer in words.
-  if (start[1] !== "view" || /"kind"\s*:\s*"form"/.test(control)) return { text };
-}
 
 export function createAssistantTurns({
   repository,

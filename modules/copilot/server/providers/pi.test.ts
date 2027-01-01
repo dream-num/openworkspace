@@ -2870,7 +2870,8 @@ test("a repeated tool batch with the same results gets one tool-free reply, even
     { toolCalls: [{ id: "two", name: sheetRead.name, input: { range: "A:B", id: "team" } }] },
     { text: "Only the first two columns were checked." },
   ]);
-  const tool = { ...sheetRead, execute: async () => ({ text: "[1, 2]", isError: false }) };
+  const rows = JSON.stringify(Array.from({ length: 100 }, () => [1, 2]));
+  const tool = { ...sheetRead, execute: async () => ({ text: rows, isError: false }) };
   const { hooks, after } = recorder();
   const result = await piProvider(models).start(
     {
@@ -2887,6 +2888,9 @@ test("a repeated tool batch with the same results gets one tool-free reply, even
   ).done;
   assert.equal(asked.length, 3);
   assert.equal(asked[2].tools, undefined);
+  assert.match(JSON.stringify(asked[2].messages), /"identicalTo":"two"/);
+  assert.equal(JSON.stringify(asked[2].messages).split(rows).length, 2);
+  assert.ok(JSON.stringify(asked[1].messages).includes(rows));
   assert.deepEqual(after, ["office.sheet.read:ok", "office.sheet.read:ok"]);
   assert.deepEqual(result, { state: "done", answer: "Only the first two columns were checked." });
 });

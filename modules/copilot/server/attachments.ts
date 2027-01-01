@@ -56,11 +56,20 @@ export function isRasterImageType(mediaType?: string): boolean {
 export { attachmentReadCapability };
 
 /** Only consult Knowledge for image turns. Drive still checks the live policy on every read. */
-export async function ocrAttachments(workspace: string, files: readonly RunAttachment[], reader?: UploadPassages) {
-  const candidates = files.filter((file) => attachmentReadCapability(file) === "drive.image.read");
-  if (!candidates.length) return;
-  const recognizes = await reader?.ocrPolicy?.(workspace).catch(() => undefined);
+export async function ocrAttachments(
+  workspace: string,
+  files: readonly RunAttachment[],
+  inline: ReadonlySet<string>,
+  reader?: () => Pick<UploadPassages, "ocrPolicy"> | undefined,
+) {
+  const images = files.filter((file) => inline.has(file.id) || attachmentReadCapability(file) === "drive.image.read");
+  if (!images.length) return;
   const eligible = new Set<string>();
+  const candidates = images.filter((file) => !inline.has(file.id));
+  if (!candidates.length) return eligible;
+  const recognizes = await reader?.()
+    ?.ocrPolicy?.(workspace)
+    .catch(() => undefined);
   for (const file of candidates) {
     const type = ocrImageType(file.mediaType);
     if (type && recognizes?.(type, file.size ?? 0)) eligible.add(file.id);

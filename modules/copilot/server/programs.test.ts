@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { productLocalization } from "@open-workspace/server-core/localization";
+import { textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
-import { conversationMaterial, reviewAnswer } from "./answer-review.ts";
+import { conversationMaterial, questionHistory, questionWithControl, reviewAnswer } from "./answer-review.ts";
+import { ocrAttachments } from "./attachments.ts";
 import { materialOf } from "./programs.ts";
 import { copilotMessages } from "./run-messages.ts";
-import { questionWithControl } from "./turns.ts";
 
 const file = (id: string) => ({ id, name: id, kind: "doc", revision: 7 });
 const item = (id: string, minute: number, text = "Text"): OwnProgramItem => ({
@@ -170,4 +171,43 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
   assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
   assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
+});
+
+test("a short reply keeps the last complete control inside the history budget, even after a long answer", () => {
+  for (const control of [
+    "```workspace-choices\nEast\nWest\n```",
+    '```workspace-form\n{"title":"Trip","fields":[{"label":"When","type":"date"}]}\n```',
+  ]) {
+    const prompt = "Book a trip.";
+    const answer = "Which route?\n" + control + "\n" + "Details. ".repeat(2000);
+    const last = { prompt, answer };
+    const preview = questionHistory(last, "West", 1200)!;
+    assert.equal(preview.prompt, prompt);
+    assert.ok(preview.answer.startsWith("[excerpt] Which route?"));
+    assert.equal(questionWithControl(preview.answer)?.control, control);
+    assert.ok(textCost(preview.prompt) + textCost(preview.answer) <= 1200);
+    assert.equal(last.answer, answer);
+    assert.equal(JSON.parse(conversationMaterial("{}", undefined, last)!).followUp.question, preview.answer);
+    assert.equal(questionHistory(last, "West", 20), undefined);
+    assert.equal(questionHistory({ prompt, answer: control.slice(0, -3) }, "West", 1200), undefined);
+  }
+});
+
+test("direct image input bypasses the OCR policy and omits the OCR tool even when the reader is installed", async () => {
+  const images = ["image/png", "image/webp"].map((mediaType) => ({
+    id: mediaType,
+    name: "Image",
+    kind: "upload",
+    mediaType,
+    size: 128,
+  }));
+  const inline = new Set(images.map(({ id }) => id));
+  const all = await ocrAttachments("default", images, inline, () => assert.fail("all images are already inline"));
+  assert.equal(all?.size, 0);
+  assert.equal(await ocrAttachments("default", [], inline), undefined);
+  const extra = { ...images[0], id: "extra" };
+  const rest = await ocrAttachments("default", [...images, extra], inline, () => ({
+    ocrPolicy: async () => (type) => type === "image/png",
+  }));
+  assert.deepEqual([...(rest ?? [])], ["extra"]);
 });

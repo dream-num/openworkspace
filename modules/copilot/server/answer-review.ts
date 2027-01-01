@@ -1,10 +1,45 @@
+import { answerBlock } from "@open-workspace/copilot-contracts";
 import type { DeviceWork } from "@open-workspace/copilot-contracts";
+import { excerpts as evidenceExcerpts, textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
 import type { AttachmentExcerpt } from "./attachments.ts";
 import type { copilotMessages } from "./run-messages.ts";
 
 type Translate = Awaited<ReturnType<typeof copilotMessages>>;
 type Conversation = Pick<DeviceWork, "prompt" | "history" | "material">;
+
+/** Only the assistant's choices and forms can fill a reply. Code, pages and actions stay out of it. */
+export function questionWithControl(answer: string) {
+  const source = answer.trim();
+  const start = /^```workspace-(choices|form|view)\s*$/m.exec(source);
+  if (!start) return unresolved(source) ? { text: source } : undefined;
+  const rest = source.slice(start.index);
+  // Some programs put a closing sentence after the choice. Validate the block alone.
+  const close = /^```[ \t]*\r?$/m.exec(rest);
+  const control = close ? rest.slice(0, close.index + 3) : rest;
+  const block = answerBlock(control);
+  const text = [source.slice(0, start.index).trim(), rest.slice(control.length).trim()].filter(Boolean).join("\n\n");
+  if (block?.kind === "choices" || (block?.kind === "visual" && block.view.kind === "form")) {
+    return { text, control };
+  }
+  // An unfinished form or choice is still private. The owner can answer in words.
+  if (start[1] !== "view" || /"kind"\s*:\s*"form"/.test(control)) return { text };
+}
+
+export const historyBudget = 1_200;
+
+/** Leave the control intact when the surrounding exchange overflows the history window.
+ * Keep roles separate. The full authorized turn remains available through history paging. */
+export function questionHistory(previous: { prompt: string; answer: string }, reply: string, budget: number) {
+  const question = questionWithControl(previous.answer);
+  if (!question?.control) return;
+  if (textCost(previous.prompt) + textCost(previous.answer) <= budget)
+    return { prompt: previous.prompt, answer: previous.answer };
+  const room = budget - textCost(question.control) - 2;
+  if (room < 64) return;
+  const [prompt, text] = evidenceExcerpts([previous.prompt, question.text], reply, room);
+  return { prompt, answer: text ? text + "\n" + question.control : question.control };
+}
 
 /** A resumed CLI thread knows its own output, but it never saw the question the server substituted.
  * Carry the visible question next to the sources, without promoting model output to instructions. */
@@ -14,10 +49,8 @@ export function conversationMaterial(
   previous?: { prompt: string; answer: string },
   inlineImages?: string[],
 ) {
-  const followUp =
-    source && previous && /^\x60\x60\x60workspace-(choices|form|view)\s*$/m.test(previous.answer)
-      ? { request: previous.prompt.slice(-2_000), question: previous.answer.slice(-2_000) }
-      : undefined;
+  const prior = source && previous ? questionHistory(previous, "", historyBudget) : undefined;
+  const followUp = prior && { request: prior.prompt, question: prior.answer };
   if (!excerpts && !followUp && !inlineImages?.length) return source;
   return JSON.stringify({
     ...JSON.parse(source ?? "{}"),
@@ -28,7 +61,7 @@ export function conversationMaterial(
 }
 
 // A request for evidence in ordinary prose must not turn into an approvable group post.
-export function unresolved(text: string) {
+function unresolved(text: string) {
   return text.split(/[\n.!?\u3002\uff01\uff1f]/u).some((sentence) => {
     const start = sentence.trimStart().slice(0, 150);
     return (

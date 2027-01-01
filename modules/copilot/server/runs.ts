@@ -134,6 +134,7 @@ import type {
   ReadSkill,
   ReportFormat,
 } from "./agent.ts";
+import { historyBudget, questionHistory } from "./answer-review.ts";
 import {
   attachmentReadCapability,
   enrichRunAttachments,
@@ -5380,8 +5381,30 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           watch(live, signal);
           return view(record, live);
         }
-        if (storedAttachments && !fileSummary && device?.reach !== "text")
-          live.ocrFiles = await ocrAttachments(context.workspace, storedAttachments, options.uploadReader?.());
+        // Decide vision before offering tools. An inline image needs neither OCR nor its policy lookup.
+        const canAttach = device ? device.reach !== "text" : !fileSummary;
+        const hasRasterImages = storedAttachments?.some(
+          (att) => att.kind === "upload" && isRasterImageType(att.mediaType),
+        );
+        const supportsImages = device
+          ? canAttach
+          : canAttach && hasRasterImages && (await options.supportsImages?.(context).catch(() => false));
+        const loadedImages =
+          canAttach && storedAttachments?.length
+            ? await loadAttachmentImages(
+                { documents: options.documents, blobs: options.blobs },
+                device ? acting(live) : context,
+                storedAttachments,
+                !!supportsImages,
+              )
+            : undefined;
+        if (storedAttachments && loadedImages && !fileSummary)
+          live.ocrFiles = await ocrAttachments(
+            context.workspace,
+            storedAttachments,
+            loadedImages.inlineIds,
+            options.uploadReader,
+          );
         if (device) {
           // The program thinks on its own, so it is given what it may have and nothing about how this server's model is led.
           const sees = device.reach !== "text";
@@ -5408,15 +5431,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                   ]),
                 ].slice(0, DEVICE_TOOLS)
               : undefined;
-          const images =
-            sees && storedAttachments?.length
-              ? await loadAttachmentImages(
-                  { documents: options.documents, blobs: options.blobs },
-                  acting(live),
-                  storedAttachments,
-                  true,
-                )
-              : undefined;
+          const images = loadedImages;
           const excerpts =
             images && storedAttachments?.length
               ? await attachmentExcerpts(options, acting(live), storedAttachments, images.inlineIds, prompt, {
@@ -5935,21 +5950,6 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           live.answer = { given: false };
           tools.push(answerTool(live, identityAnswerSchema));
         }
-        const hasRasterImages =
-          !fileSummary &&
-          Boolean(storedAttachments?.some((att) => att.kind === "upload" && isRasterImageType(att.mediaType)));
-        const supportsImages = hasRasterImages
-          ? await (options.supportsImages?.(context).catch(() => false) ?? Promise.resolve(false))
-          : false;
-        const loadedImages =
-          !fileSummary && storedAttachments?.length
-            ? await loadAttachmentImages(
-                { documents: options.documents, blobs: options.blobs },
-                context,
-                storedAttachments,
-                supportsImages,
-              )
-            : undefined;
         // Suppress model-only guesses before an explicit outside lookup, even if no read is attempted.
         if (
           searchable &&
@@ -6218,7 +6218,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (setup)
             pages.settings = async () =>
               (await readSetupSettings(registry, acting(live))).map((setting) => ({ text: JSON.stringify(setting) }));
-          let room = 1200;
+          let room = historyBudget;
           history = [];
           for (const turn of [...previous].reverse()) {
             room -= textCost(turn.prompt) + textCost(turn.answer);
@@ -6226,7 +6226,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             history.unshift(turn);
           }
           const omitted = history.length < previous.length;
-          if (
+          const question =
+            !history.length && !recap && last && previous.at(-1) === last
+              ? questionHistory(last, prompt, historyBudget)
+              : undefined;
+          if (question && last) history.push({ ...last, ...question });
+          else if (
             omitted &&
             /\b(?:above|previous(?:ly)?|earlier|history|last (?:message|turn)|so far)\b|\u4e0a\u6587|\u4e4b\u524d|\u521a\u624d|\u5386\u53f2/iu.test(
               prompt,
