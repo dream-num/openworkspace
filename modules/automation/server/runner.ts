@@ -218,7 +218,49 @@ export interface EngineWait extends FlowStepWait {
 export interface EngineAwait extends FlowStepAwait {
   came?(): Promise<boolean>;
 }
-export type EngineStepResult = { output: unknown } | { waiting: EngineWait } | { awaiting: EngineAwait };
+export type EngineStepResult =
+  | { output: unknown; grant?: string }
+  | { waiting: EngineWait }
+  | { awaiting: EngineAwait };
+
+/** Commit the comparison with the read. A resumed run takes the same path even after another poll. */
+async function recordObservation(
+  repository: AutomationRepository,
+  run: DocumentRun,
+  step: StepRecord,
+  at: string,
+  grant: string | undefined,
+) {
+  const result = step.output as { data?: unknown; injectionFlagged?: boolean } | undefined;
+  if (!grant || !result || !Object.hasOwn(result, "data") || result.injectionFlagged)
+    throw new WorkspaceError(
+      "precondition_failed",
+      "The connector returned no usable observation for this change event.",
+    );
+  const digest = fingerprintOf("automation.connection.read", { data: result.data });
+  // Steps are keyed by run ID, so this short transaction must include the unpartitioned step store.
+  return repository.atomically(async (store) => {
+    const flow = await store.documentFlow(run.workspace, run.flow, "update");
+    const schedule = flow?.schedule;
+    const previous = schedule?.observation;
+    let path = "stale";
+    if (
+      flow?.enabled &&
+      flow.activeRevision === run.revision &&
+      schedule?.revision === run.revision &&
+      schedule.armedAt <= run.at &&
+      schedule.armedAt <= Date.parse(at) &&
+      (!previous || previous.at < at)
+    ) {
+      if (previous?.grant !== grant) path = "baseline";
+      else path = previous.digest === digest ? "unchanged" : "changed";
+      await store.putDocumentFlow({ ...flow, schedule: { ...schedule, observation: { at, grant, digest } } });
+    }
+    const observed = { ...step, path };
+    await store.putStep(observed);
+    return observed;
+  });
+}
 export type EngineStep = (step: EngineStepInput) => Promise<EngineStepResult>;
 
 /**
@@ -1107,6 +1149,14 @@ export function startRunner(options: RunnerOptions) {
           if (assignments.length && (!("set" in task) || task.if !== undefined)) await flushAssignments();
           const pointer = taskPointer(at, index, name);
           const flow = await one(name, task, pointer, variables, iteration);
+          if (
+            at === "/do" &&
+            index === 0 &&
+            definition.document.metadata?.connectorWatch !== undefined &&
+            run.mode === "live" &&
+            recorded.get(pointer)?.path !== "changed"
+          )
+            return "end";
           const directive = flow.kind === "goto" ? flow.target : flow.kind === "next" ? task.then : flow.kind;
           if (directive === "end") return "end";
           if (directive === "exit") return "next";
@@ -1714,6 +1764,7 @@ export function startRunner(options: RunnerOptions) {
           // The step's own key: what a rule asks first about it is confirmed for this step of this run, and runs once.
           const once: ExecutionContext = { ...asked, idempotencyKey: `${run.id}:${key}` };
           let output: unknown;
+          let grant: string | undefined;
           if (engine) {
             // The pipeline is asked whether the call may be made as it is now, making the request a rule that asks
             // first makes and claiming an approved confirmation before the act (AGP-031); the engine then makes it. A
@@ -1748,6 +1799,7 @@ export function startRunner(options: RunnerOptions) {
               throw new Stop("waiting", undefined, undefined, result.awaiting);
             }
             output = result.output;
+            grant = result.grant;
           } else {
             const organizationAction = run.actor.kind === "service" && organizationActions.has(parsed.id);
             if (
@@ -1767,7 +1819,7 @@ export function startRunner(options: RunnerOptions) {
             });
           }
           const finishedAt = now();
-          await record({
+          const completed: StepRecord = {
             ...base,
             state: "done",
             attempt,
@@ -1776,7 +1828,14 @@ export function startRunner(options: RunnerOptions) {
             input,
             output: output === undefined ? null : JSON.parse(JSON.stringify(output)),
             ...(preview ? { preview: true as const } : {}),
-          });
+          };
+          if (
+            occurrence &&
+            flowDocument.document.metadata?.connectorWatch === name &&
+            pointer === taskPointer("/do", 0, name)
+          )
+            recorded.set(key, await recordObservation(repository, run, completed, occurrence, grant));
+          else await record(completed);
           // Record a correlated flow step span for steps that do not already emit their own outbound connection span.
           if (
             options.traces &&

@@ -85,6 +85,7 @@ pub fn choose(definition: &mut Value, start: Start, event: Option<&str>, zone: &
     for key in [
         "agentStarter",
         "incomingWebhook",
+        "connectorWatch",
         "chatMessage",
         "ownMention",
         "sheetRange",

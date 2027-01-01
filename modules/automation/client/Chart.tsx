@@ -62,6 +62,7 @@ import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { callMark, MarkIcon, moduleLabel, starterMark } from "./FlowMarks";
 import { displayProperties, eventName, inputChoices, inputOption, inputText } from "./labels";
 import type { InputSchema } from "./labels";
+import { watchedOperation } from "./operation-fields";
 import { terminalPaths } from "./terminal-paths";
 import { pathTitle, stageSummary } from "./TerminalPaths";
 
@@ -233,6 +234,7 @@ function findingsByCard(nodes: FlowNode[], findings: FlowFinding[]) {
       finding.pointer === "/schedule" ||
       finding.pointer?.startsWith("/schedule/") ||
       finding.pointer?.startsWith("/document/metadata/schedule") ||
+      finding.pointer === "/document/metadata/connectorWatch" ||
       finding.pointer?.startsWith("/document/metadata/agentStarter") ||
       finding.pointer?.startsWith(`/document/metadata/${INCOMING_WEBHOOK_STARTER_KEY}`) ||
       finding.pointer === "/input" ||
@@ -677,11 +679,22 @@ export function Chart(props: ChartProps) {
         return t("flows.panel.inputSummary", { label, value: shown });
       })
       .join(" · ");
+    const namedTool =
+      (id === connectorCalls.read.id || id === connectorCalls.write.id) &&
+      typeof input.operation === "string" &&
+      !isExpression(input.operation) &&
+      input.operation;
     return card(
       node,
       icon,
-      stepName(fn?.name ?? node.function, t),
-      ai ? t("flows.ai.group") : "app" in mark ? appName(mark.app) : moduleLabel(module),
+      namedTool || stepName(fn?.name ?? node.function, t),
+      namedTool
+        ? stepName(node.function, t)
+        : ai
+          ? t("flows.ai.group")
+          : "app" in mark
+            ? appName(mark.app)
+            : moduleLabel(module),
       line.slice(0, 120),
     );
   };
@@ -945,6 +958,7 @@ export function Chart(props: ChartProps) {
     | { cron?: string; on?: { one?: { with?: Record<string, unknown> } } }
     | undefined;
   const timed = isTimed(props.definition);
+  const watch = props.definition.document.metadata?.connectorWatch;
   const type = schedule?.on?.one?.with?.type as string | undefined;
   const starter = type ? props.starters.find((entry) => entry.type === type) : undefined;
   const starterProblems = findings.get(STARTER) ?? [];
@@ -1007,7 +1021,9 @@ export function Chart(props: ChartProps) {
                     : webhook
                       ? t("flows.starter.incomingWebhook")
                       : timed
-                        ? t("flows.starter.schedule")
+                        ? typeof watch === "string"
+                          ? t("flows.connectors.watch", { operation: watchedOperation(props.definition, watch) })
+                          : t("flows.starter.schedule")
                         : type
                           ? eventName(type, t, starter?.description)
                           : t("flows.starter.manual")}

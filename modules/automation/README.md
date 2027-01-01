@@ -52,6 +52,12 @@ The Studio editor accepts [Drive choices, workspace links and runtime variables]
 
 The editor groups a switch whose cases jump to distinct terminal steps into paths in execution order. Selecting the condition shows the complete guards. For learned approval paths, preview checks a sample against the current policy under the viewer's permissions. It displays reviewers and copy recipients without creating a request. The definition keeps no reviewer names. A real submission still requires the workflow's checks and the Approval Center's decisions.
 
+### Watch the result of a connected read
+
+Choose a read under **App event** or search the library for its operation and choose **When … changes**. Fill in the first step's parameters, choose a check interval and add the steps that should follow a change. Turning on the flow starts the schedule. By default it checks every 15 minutes. Turning it off cancels future checks.
+
+The first successful scheduled read establishes a baseline. A different result runs the following steps with the read's exported data. The comparison ignores JSON object key order and keeps array order. Signing in again or turning the flow back on starts a fresh baseline. Failed reads do not advance it. Manual live runs read without advancing the baseline or firing later steps. Scheduled checks count towards run and connector limits. Choose a stable query, since timestamps and reordered lists can change each time. Changes between checks can be missed.
+
 ## Owns
 
 - The flow definition and its schema; flows as a resource type
@@ -64,6 +70,9 @@ The editor groups a switch whose cases jump to distinct terminal steps into path
 - The flows that start on their owner's Workspace Agent's judgment: what each watches, what changed since the agent last looked and what it decided ([DESIGN.md](DESIGN.md#the-workspace-agent))
 - Connectors to outside MCP servers and the connections through them, a person's own and the organization's, with the tools read from each server and whether they are allowed; Settings › Connections and Admin › Connections › Outside services and agents ([DESIGN.md](DESIGN.md#connections-for-people-and-agents))
 - In Settings or a private secretary chat, a member can authorize, check, reconnect and disconnect an allowed personal MCP account. A new server can use OAuth with PKCE, a key or anonymous access. Admin and Settings share [service presets](../../docs/ui/flows.md#connections-for-people-and-agents). Settings and the private secretary list personal services by name, including GitHub with a fine-grained personal token. Supported providers can register a public OAuth client when the connector is created. Its first catalog enables tools explicitly marked read-only. Current credentials, operation review, audience and restrictions on outside data still govern every question.
+- The GitHub preset reads the text embedded in a file response and links to that revision. Code search links to the default branch when GitHub supplies a path without a browser URL. Issue, pull request and commit citations use GitHub's web pages. A malformed GitHub authorization header prompts the member to check the key.
+- The library and step picker combine ready functions from `automation.function.list` with allowed operations from `automation.connection.operations`. Search by service, operation, input field or declared choice. The step uses the runner's account unless an organization account was chosen. Before activation the verifier checks literal MCP arguments against the declared fields. At execution it checks the resolved values again against the refreshed tool before sending them.
+- `automation.starter.list` lists workspace events. The library also offers incoming webhook templates for GitHub issues opened, pull requests opened and pushes. Create a signed endpoint and configure the matching repository event with its HTTPS URL, JSON body and secret. A token alone does not subscribe to events. Insert the repository owner, name and issue or pull request number as variables in the next step.
 - Outside connections for flows: the services administrators authorize, the steps that call through them and wait for their callbacks, and the approvals before calling out ([DESIGN.md](DESIGN.md#outside-connections))
 - Studio, its launcher entry and quick panel in Chat, Discover, Flows and Activity, the flowchart editor and the checks before turning on ([decision 0034](../../docs/decisions/0034-flows.md))
 

@@ -1,4 +1,15 @@
 export default {
+  "flows.catalog.connections": "연결된 서비스",
+  "flows.catalog.retryConnections": "연결된 서비스 새로고침",
+  "flows.catalog.eventFields": "이벤트 필드",
+  "flows.webhook.githubIssue": "GitHub · 이슈 생성",
+  "flows.webhook.githubPull": "GitHub · 풀 리퀘스트 생성",
+  "flows.webhook.githubPush": "GitHub · 코드 푸시",
+  "flows.connectors.watch": "{operation} 결과가 변경될 때",
+  "flows.connectors.watchHint":
+    "첫 단계의 입력과 확인 간격을 설정하세요. 처음 읽기에 성공한 결과를 기준으로 결과가 달라질 때만 다음 단계를 실행합니다.",
+  "flows.webhook.githubSetup":
+    "수신 웹후크 템플릿입니다. 엔드포인트를 만든 뒤 GitHub 저장소에서 해당 이벤트를 선택하세요. HTTPS URL과 서명용 비밀 키를 입력하고 JSON 형식을 선택하세요.",
   "flows.admin.settingsTitle": "흐름 설정",
   "flows.event.identity.desktop.connected": "데스크톱 앱 연결됨",
   "flows.event.identity.desktop.ended": "데스크톱 앱 보고서 전송됨",

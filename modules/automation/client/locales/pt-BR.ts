@@ -1,4 +1,15 @@
 export default {
+  "flows.catalog.connections": "Serviços conectados",
+  "flows.catalog.retryConnections": "Recarregar serviços conectados",
+  "flows.catalog.eventFields": "Campos do evento",
+  "flows.webhook.githubIssue": "GitHub · Issue aberta",
+  "flows.webhook.githubPull": "GitHub · Pull request aberta",
+  "flows.webhook.githubPush": "GitHub · Envio de alterações",
+  "flows.connectors.watch": "Quando o resultado de {operation} mudar",
+  "flows.connectors.watchHint":
+    "Defina os parâmetros da primeira etapa e o intervalo de verificação. A primeira leitura bem-sucedida define a referência. As etapas seguintes só são executadas se o resultado mudar.",
+  "flows.webhook.githubSetup":
+    "Modelo de webhook de entrada. Crie o endpoint e configure o evento correspondente no repositório do GitHub com a URL HTTPS, o formato JSON e o segredo de assinatura.",
   "flows.admin.settingsTitle": "Configurações de fluxos",
   "flows.event.identity.desktop.connected": "App para computador conectado",
   "flows.event.identity.desktop.ended": "Relatório do app para computador enviado",

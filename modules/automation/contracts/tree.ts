@@ -618,7 +618,7 @@ export function starterVariables(document: FlowDocument, eventData?: Record<stri
       schema: schema ?? { type: "object" },
     });
     const visitPayload = (current: Record<string, unknown> | undefined, path: string[], depth: number) => {
-      if (!current || depth > 2) return;
+      if (!current || depth > 3) return;
       for (const [field, value] of Object.entries(
         (current.properties ?? {}) as Record<string, Record<string, unknown>>,
       )) {

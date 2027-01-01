@@ -10,10 +10,12 @@ import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
 import { useState } from "react";
 import { api, useLoaded } from "./api";
 import { CapabilityPicker, useShortcuts } from "./CapabilityPicker";
-import { describeFlow, taskFor, types } from "./discovery";
+import { describeFlow, startWithWatch, taskFor, types } from "./discovery";
 import type { Entry } from "./discovery";
+import { startWithGithub } from "./github-starters";
 import { emptyFlow, open } from "./Home";
-import { actionDescription, availabilityHint, eventDetails } from "./labels";
+import { actionDescription, availabilityHint, eventDetails, inputText } from "./labels";
+import { schemaFields } from "./operation-fields";
 
 type Reference = { id: string; name: string };
 
@@ -37,9 +39,9 @@ function usageIndex(items: (Reference & { definition?: FlowDocument })[], t: Ret
     add(index.events, events, item);
     add(index.controls, controls, item);
   }
-  function lookup({ choice, id }: Entry) {
+  function lookup({ choice, id, type }: Entry) {
+    if (type === "event") return index.events.get(id);
     if (choice.kind === "call") return index.calls.get(id);
-    if (choice.kind === "event") return index.events.get(id);
     return index.controls.get(id);
   }
   return { lookup };
@@ -125,7 +127,11 @@ function Details({
   const examples = data.examples.value?.lookup(entry) ?? [];
   const { choice, label, hint, id, type } = entry;
   const fn = choice.kind === "call" ? choice.fn : undefined;
+  const operation = choice.kind === "call" ? choice.operation : undefined;
+  const parameters = choice.kind === "call" ? (choice.parameters ?? choice.fn.input) : undefined;
   const event = choice.kind === "event" ? choice.starter : undefined;
+  const eventData = choice.kind === "webhook" ? choice.preset.schema : event?.data;
+  const fields = schemaFields(eventData ?? parameters ?? {});
   const details = event && eventDetails(event, t);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -135,6 +141,8 @@ function Details({
     try {
       let definition = emptyFlow(label);
       if (choice.kind === "event") definition.schedule = { on: { one: { with: { type: id } } } };
+      else if (choice.kind === "webhook") definition = startWithGithub(definition, choice.preset);
+      else if (choice.kind === "call" && choice.watch) definition = startWithWatch(definition, choice, t);
       else {
         const { name, task } = taskFor(definition, choice, t);
         definition = insertTask(definition, "/do", 0, name, task).document;
@@ -155,28 +163,53 @@ function Details({
           <X size={20} />
         </button>
       </div>
-      <div>{[entry.app, t(types[type]), fn && t(`flows.add.effect.${fn.effect}`)].filter(Boolean).join(" · ")}</div>
-      <p>{fn ? actionDescription(fn) : (details?.summary ?? hint)}</p>
+      <div>
+        {[operation ? entry.group : entry.app, t(types[type]), fn && t(`flows.add.effect.${fn.effect}`)]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <p>{operation ? hint : fn ? actionDescription(fn) : (details?.summary ?? hint)}</p>
       {fn && (
         <div>
-          {t("flows.catalog.access", { scopes: access.value?.get(id)?.join(", ") || t("flows.catalog.accessCheck") })}
+          {t("flows.catalog.access", {
+            scopes: access.value?.get(fn.id)?.join(", ") || t("flows.catalog.accessCheck"),
+          })}
         </div>
       )}
       {fn && Boolean(access.error) && <p role="alert">{errorText(access.error)}</p>}
+      {fields.length > 0 && (
+        <section className="fl-json-fields">
+          <h3>{t(eventData ? "flows.catalog.eventFields" : "flows.panel.inputs")}</h3>
+          <dl>
+            {fields.map(({ path, type: fieldType, required, hint: description, options }) => (
+              <div key={path}>
+                <dt>
+                  <code>{path}</code> {[fieldType, required && t("flows.panel.required")].filter(Boolean).join(" · ")}
+                </dt>
+                {description && (
+                  <dd>{inputText(fn && !operation ? `${fn.id}.${path}` : undefined, "hint", description)}</dd>
+                )}
+                {options.length > 0 && <dd>{options.join(" · ")}</dd>}
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <details>
         <summary>{t("flows.panel.technicalDetails")}</summary>
-        <code>{id}</code>
+        <code>{operation ? fn?.name : id}</code>
+        {operation && <pre>{JSON.stringify(operation, null, 2)}</pre>}
         {details?.technical && <p lang={FALLBACK_LANGUAGE}>{details.technical}</p>}
         {fn && (
           <>
             <h3>{t("flows.panel.inputs")}</h3>
-            <pre>{JSON.stringify(fn.input, null, 2)}</pre>
+            <pre>{JSON.stringify(parameters, null, 2)}</pre>
           </>
         )}
-        {(event || fn) && (
+        {(eventData || fn) && (
           <>
             <h3>{t("flows.panel.availableOutputs")}</h3>
-            <pre>{JSON.stringify(event?.data ?? fn?.output, null, 2)}</pre>
+            <pre>{JSON.stringify(eventData ?? fn?.output, null, 2)}</pre>
           </>
         )}
       </details>

@@ -4,7 +4,7 @@ import { mcpProviderFor, mcpProviders } from "@open-workspace/automation-contrac
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { memoryCluster, sharedCooldowns } from "@open-workspace/server-core/cluster/repository";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import { createMcpClient } from "./mcp-client.ts";
+import { createMcpClient, SignInNeeded } from "./mcp-client.ts";
 import { outsideRecords } from "./outside-records.ts";
 import { createSearchGuard, searchLimit } from "./search-guard.ts";
 
@@ -139,6 +139,92 @@ test("record citations use stable external ids and public navigation links", () 
     { label: "Renewal", recordId: "41", href: "https://crm.example/deals/41" },
     { label: "Renewal", recordId: "S-7" },
   ]);
+});
+
+test("only GitHub's malformed authorization response requires another sign-in", async () => {
+  const address = mcpProviders.find((entry) => entry.id === "github")!.address;
+  let text = "bad request: Authorization header is badly formatted\n";
+  const client = createMcpClient({
+    rules: async () => ({ privateNetworks: false, loopback: false }),
+    transport: async () => ({ status: 400, text, headers: { "content-type": "text/plain" }, truncated: false }),
+  });
+  const key = { header: "authorization", value: "Bearer fixture" };
+  await assert.rejects(client.tools(address, key), SignInNeeded);
+  await assert.rejects(client.tools("https://tools.example/mcp", key), WorkspaceError);
+  text = "bad request: invalid parameters";
+  await assert.rejects(client.tools(address, key), WorkspaceError);
+});
+
+test("GitHub file reads return source text and a revision link instead of the download receipt", async () => {
+  const address = mcpProviders.find((entry) => entry.id === "github")!.address;
+  const sha = "a".repeat(40);
+  const uri = "repo://acme/tools/sha/" + sha + "/contents/src/data%20file.json";
+  const source = '{ "enabled": true }\n';
+  const receipt = { type: "text", text: "Downloaded" };
+  let answer: object = { content: [receipt, { type: "resource", resource: { uri, text: source } }] };
+  const client = createMcpClient({
+    rules: async () => ({ privateNetworks: false, loopback: false }),
+    transport: async (request) => {
+      const { method, params, id } = JSON.parse(request.body!);
+      if (method === "notifications/initialized") return { status: 202, text: "", headers: {}, truncated: false };
+      let result: object;
+      if (method === "initialize") {
+        result = {
+          protocolVersion: params.protocolVersion,
+          serverInfo: { name: "GitHub", version: "1" },
+          capabilities: { tools: {} },
+        };
+      } else {
+        assert.equal(method, "tools/call");
+        assert.equal(params.name, "get_file_contents");
+        result = answer;
+      }
+      return {
+        status: 200,
+        text: JSON.stringify({ jsonrpc: "2.0", id, result }),
+        headers: { "content-type": "application/json" },
+        truncated: false,
+      };
+    },
+  });
+  const read = (url = address) => client.call(url, undefined, "get_file_contents", { path: "src/data file.json" });
+  const file = await read();
+  assert.equal(file.data, source);
+  assert.deepEqual(file.records, [
+    {
+      label: "src/data file.json",
+      recordId: uri,
+      href: "https://github.com/acme/tools/blob/" + sha + "/src/data%20file.json",
+    },
+  ]);
+  assert.equal((await read("https://tools.example/mcp")).data, receipt.text);
+  answer = { content: [receipt, { type: "resource", resource: { uri, text: "" } }] };
+  assert.equal((await read()).data, "");
+  answer = { content: [receipt, { type: "resource", resource: { uri, text: source } }], isError: true };
+  assert.deepEqual(await read(), { data: receipt.text, isError: true });
+  answer = { content: [{ type: "text", text: '[{"name":"src","type":"dir"}]' }] };
+  assert.deepEqual((await read()).data, [{ name: "src", type: "dir" }]);
+});
+
+test("GitHub citations open the record on the web and never infer another repository from unsafe paths", () => {
+  const args = { owner: "acme", repo: "tools" };
+  const issue = { title: "Export", number: 7 };
+  const url = "https://github.com/acme/tools/issues/7";
+  const list = { name: "list_issues", args };
+  assert.deepEqual(outsideRecords({ issues: [issue], warnings: [] }, [], list), [{ label: "Export", href: url }]);
+  assert.deepEqual(outsideRecords({ issues: [issue] }, [], { ...list, args: { ...args, repo: ".." } }), []);
+  const found = { ...issue, html_url: url, url: "https://api.github.com/repos/acme/tools/issues/7", labels: [] };
+  assert.deepEqual(outsideRecords(found, [], { name: "issue_read", args }), [{ label: "Export", href: url }]);
+  assert.deepEqual(outsideRecords({ items: [found] }, [], { name: "search_issues", args }), [
+    { label: "Export", href: url },
+  ]);
+  assert.deepEqual(outsideRecords({ items: [found] }), [{ label: "Export", href: found.url }]);
+  const code = { name: "search_code", args };
+  const items = ["a b/#1.ts", "../file", "\ud800"].map((path) => ({ path, repository: "acme/tools" }));
+  assert.deepEqual(outsideRecords({ items }, [], code), [
+    { label: "a b/#1.ts", href: "https://github.com/acme/tools/blob/HEAD/a%20b/%231.ts" },
+  ]);
+  assert.deepEqual(outsideRecords({ html_url: url + "?token=private" }, [], list), []);
 });
 
 test("each built-in MCP service is recognized after its address is serialized for storage", () => {

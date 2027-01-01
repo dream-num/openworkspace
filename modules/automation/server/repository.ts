@@ -156,6 +156,8 @@ export interface DocumentFlow {
 export interface ArmedSchedule extends FlowSchedule {
   armedAt: number;
   task?: string;
+  /** Last successful observation for this arming. The response stays in the normal step history. */
+  observation?: { at: string; grant: string; digest: string };
 }
 
 /** One saved revision of a flow's definition, as automation was shown it. */
