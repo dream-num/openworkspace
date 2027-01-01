@@ -17,7 +17,7 @@ export function DraftTable({
   setChosen,
   children,
 }: {
-  headers: ReactNode[];
+  headers: { start: number; content: ReactNode }[];
   chosen?: number[];
   setChosen(widths: number[] | undefined): void;
   children: ReactNode;
@@ -40,8 +40,8 @@ export function DraftTable({
       >
         <thead>
           <tr>
-            {headers.map((content, column) => (
-              <th key={column} style={{ width: widths?.[column] }}>
+            {headers.map(({ start, content }, column) => (
+              <th key={start} style={{ width: widths?.[column] }}>
                 {content}
                 <span
                   className="ch-column-grip"

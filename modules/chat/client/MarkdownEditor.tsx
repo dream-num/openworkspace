@@ -8,9 +8,8 @@ import type { MarkdownNode } from "./markdown-edit";
 export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; text: string; revision?: number }) {
   // Rebuild the editable DOM after IME composition, keeping the layout of
   // each table even when edits change the source offsets before it.
-  const [grids, setGrids] = useState<Record<number, number[] | undefined>>({});
-  let table = 0;
-  function render(node: MarkdownNode, index: number): React.ReactNode {
+  const [grids, setGrids] = useState<Record<string, number[] | undefined>>({});
+  function render(node: MarkdownNode, index: number, path = ""): React.ReactNode {
     const { start, end } = bounds(node);
     function leaf() {
       const span = literal(text, node);
@@ -35,12 +34,11 @@ export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; t
       const [header, ...rows] = node.children;
       const body = rows.map((row, at) => <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>);
       if (revision !== undefined) {
-        const id = table++;
         return (
           <DraftTable
-            headers={header.children.map(render)}
-            chosen={grids[id]}
-            setChosen={(widths) => setGrids((current) => ({ ...current, [id]: widths }))}
+            headers={header.children.map((cell, at) => ({ start: bounds(cell).start, content: render(cell, at) }))}
+            chosen={grids[path]}
+            setChosen={(widths) => setGrids((current) => ({ ...current, [path]: widths }))}
           >
             {body}
           </DraftTable>
@@ -57,7 +55,9 @@ export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; t
     }
     const children =
       "children" in node && node.type !== "tableRow" && node.children.length
-        ? node.children.map((child, at) => <Fragment key={bounds(child).start}>{render(child, at)}</Fragment>)
+        ? node.children.map((child, at) => (
+            <Fragment key={bounds(child).start}>{render(child, at, `${path}.${at}`)}</Fragment>
+          ))
         : leaf();
     switch (node.type) {
       case "root":
