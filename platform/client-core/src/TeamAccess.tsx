@@ -206,7 +206,7 @@ export function TeamAccess({ onClose, onInvite, initial, onChange, inviting }: P
         <div className="ow-team-content">
           <p>{t("workspace.teamAccess.readyLead")}</p>
           <div className="ow-team-address">
-            <CircleCheck aria-hidden size={22} />
+            <CircleCheck aria-hidden size={24} />
             <bdi ref={origin} dir="ltr">
               {active}
             </bdi>
@@ -237,11 +237,11 @@ export function TeamAccess({ onClose, onInvite, initial, onChange, inviting }: P
         <div className="ow-team-content">
           <p>{t("workspace.teamAccess.lead")}</p>
           <div className="ow-team-points">
-            <Lock aria-hidden size={19} />
+            <Lock aria-hidden size={20} />
             <span>{t("workspace.teamAccess.https")}</span>
-            <Monitor aria-hidden size={19} />
+            <Monitor aria-hidden size={20} />
             <span>{t("workspace.teamAccess.running")}</span>
-            <Users aria-hidden size={19} />
+            <Users aria-hidden size={20} />
             <span>{t("workspace.teamAccess.keep")}</span>
           </div>
           <p className="ow-team-muted">{t("workspace.teamAccess.power")}</p>
@@ -289,7 +289,7 @@ export function TeamAccess({ onClose, onInvite, initial, onChange, inviting }: P
                   />
                   <p className="ow-team-muted">
                     {t("workspace.teamAccess.other")}{" "}
-                    <a href={teamAdmin} target="_blank" rel="noopener">
+                    <a href={teamAdmin + "/public"} target="_blank" rel="noopener">
                       {t("workspace.teamAccess.manage")}
                     </a>
                   </p>

@@ -43,12 +43,16 @@ test("the desktop never suggests public, loopback, duplicate or point-to-point a
 
 test("desktop sharing stays opt-in, administrator-only and reversible, with a usable invitation origin", async (t) => {
   let closes = 0;
+  const enrollments: boolean[] = [];
   let adapters = [network];
   const host = {
     networks: () => adapters,
     async open() {
       return {
         origin,
+        async finishEnrollment(keep: boolean) {
+          enrollments.push(keep);
+        },
         async close() {
           closes++;
         },
@@ -83,6 +87,7 @@ test("desktop sharing stays opt-in, administrator-only and reversible, with a us
   assert.equal((await configure({ ...change, mode: "manual" })).status, 409);
   assert.equal((await configure({ ...change, team: { ...enable, ip: "10.0.0.2" } })).status, 400);
   assert.equal((await configure(change)).status, 200);
+  assert.deepEqual(enrollments, [true]);
   assert.equal((await read()).team.origin, origin);
   assert.equal((await report()).workspaceOrigin, origin);
   const optedIn = await app.capability(
@@ -126,4 +131,16 @@ test("desktop sharing stays opt-in, administrator-only and reversible, with a us
   assert.equal(reopened.status().paused, false);
   assert.equal(reopened.status().origin, undefined);
   await reopened.close();
+
+  const disconnected = desktopTeam(config, () => {}, {
+    networks: host.networks,
+    async open() {
+      adapters = [];
+      return host.open();
+    },
+  });
+  await assert.rejects(disconnected.configure(enable), /private listener/);
+  assert.equal(disconnected.status().origin, undefined);
+  assert.equal(enrollments.at(-1), false);
+  await disconnected.close();
 });

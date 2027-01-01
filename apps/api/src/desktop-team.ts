@@ -51,28 +51,35 @@ async function reachable(data: string, origin: string) {
   });
 }
 
-async function open(config: Config, network: Network, port: number, restore: boolean) {
+type Listener = Awaited<ReturnType<typeof listen>> & {
+  finishEnrollment?: (keep: boolean) => Promise<void>;
+};
+
+async function open(config: Config, network: Network, port: number, restore: boolean): Promise<Listener> {
   const { data } = config;
   const info = await readLanInfo(data);
   if (info?.ip === network.ip) return listen(config, network, port);
   if (restore) throw new Error("The saved device trust no longer matches.");
-  // A new address needs a new, IP-constrained issuer. Preserve the previous trust on failed binds.
+  // Keep the original issuer until both the bind and the durable selection succeed.
   const directory = join(data, "lan-https");
   const previous = info && join(data, ".previous-lan-" + randomUUID());
   if (previous) await rename(directory, previous);
-  try {
-    await initializeLanHttps(data, network.ip);
-    const live = await listen(config, network, port);
-    if (previous)
+  async function finishEnrollment(keep: boolean) {
+    if (!previous) return;
+    if (keep) {
       await rm(previous, { recursive: true, force: true }).catch(() =>
         console.warn("Check the previous LAN issuer directory."),
       );
-    return live;
-  } catch (error) {
-    if (previous) {
+    } else {
       await rm(directory, { recursive: true, force: true });
       await rename(previous, directory);
     }
+  }
+  try {
+    await initializeLanHttps(data, network.ip);
+    return { ...(await listen(config, network, port)), finishEnrollment };
+  } catch (error) {
+    await finishEnrollment(false);
     throw error;
   }
 }
@@ -117,7 +124,7 @@ export function desktopTeam(config: Config, cancelEnrollment: () => void, host =
   address.desktop = true;
   const file = join(config.data, "team-access.json");
   let saved: Selection | undefined;
-  let live: Awaited<ReturnType<typeof open>> | undefined;
+  let live: Listener | undefined;
   let changing = false;
   let closed = false;
   let watch: ReturnType<typeof setInterval> | undefined;
@@ -158,8 +165,10 @@ export function desktopTeam(config: Config, cancelEnrollment: () => void, host =
       watch.unref();
     } catch (error) {
       await next.close();
+      await next.finishEnrollment?.(false);
       throw error;
     }
+    await next.finishEnrollment?.(true);
   }
   return {
     status,
