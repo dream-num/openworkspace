@@ -946,6 +946,8 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "翻訳結果を自分だけが聞ける通訳音声に変換します。",
   "flows.actionDescription.meet.translation.set": "自分のリアルタイム字幕の翻訳先言語を設定します。",
   "flows.actionDescription.meet.upload.prepare": "会議中に自分がアップロードするファイルの保存先フォルダを用意します。",
+  "flows.actionDescription.minutes.brief.get":
+    "共有された議事録の本文だけを読み取ります。文字起こしや録画は含まれません。",
   "flows.actionDescription.minutes.recording.request": "録画から原文の引用を含む非公開メモの作成を依頼します。",
   "flows.actionDescription.minutes.summary.edit": "非公開の議事録の要点を 1 件編集します。",
   "flows.actionDescription.minutes.summary.export": "現在閲覧できる議事録を Markdown 形式でエクスポートします。",

@@ -1112,6 +1112,8 @@ export default {
   "flows.actionDescription.meet.translation.set": "Ustawia język docelowy Twoich napisów na żywo.",
   "flows.actionDescription.meet.upload.prepare":
     "Przygotowuje folder na pliki przesyłane przez Ciebie podczas spotkania.",
+  "flows.actionDescription.minutes.brief.get":
+    "Odczytaj wyłącznie tekst udostępnionego protokołu, bez transkrypcji i nagrania.",
   "flows.actionDescription.minutes.recording.request":
     "Prosi o prywatne notatki z nagrania zawierające dosłowne cytaty.",
   "flows.actionDescription.minutes.summary.edit": "Edytuje jeden punkt prywatnego protokołu spotkania.",

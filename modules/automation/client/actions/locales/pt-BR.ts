@@ -1117,6 +1117,7 @@ export default {
     "Converte a tradução em uma interpretação de áudio que só você pode ouvir.",
   "flows.actionDescription.meet.translation.set": "Define o idioma de destino das suas legendas ao vivo.",
   "flows.actionDescription.meet.upload.prepare": "Prepara uma pasta para os arquivos que você enviar na reunião.",
+  "flows.actionDescription.minutes.brief.get": "Ler apenas o texto da ata compartilhada, sem transcrição nem gravação.",
   "flows.actionDescription.minutes.recording.request": "Solicita notas privadas com citações da gravação.",
   "flows.actionDescription.minutes.summary.edit": "Edita um ponto da ata privada da reunião.",
   "flows.actionDescription.minutes.summary.export": "Exporta em Markdown a ata que você pode consultar no momento.",

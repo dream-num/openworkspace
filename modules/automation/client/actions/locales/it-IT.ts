@@ -1158,6 +1158,8 @@ export default {
     "Converte la traduzione in un’interpretazione vocale che solo tu puoi ascoltare.",
   "flows.actionDescription.meet.translation.set": "Imposta la lingua di destinazione dei sottotitoli in tempo reale.",
   "flows.actionDescription.meet.upload.prepare": "Prepara una cartella per i file che carichi in riunione.",
+  "flows.actionDescription.minutes.brief.get":
+    "Leggi solo il testo del verbale condiviso, senza trascrizione o registrazione.",
   "flows.actionDescription.minutes.recording.request":
     "Richiede note private con citazioni testuali tratte dalla registrazione.",
   "flows.actionDescription.minutes.summary.edit": "Modifica un punto del verbale privato della riunione.",

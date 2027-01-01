@@ -1180,6 +1180,8 @@ export default {
     "Convierte la traducción en una interpretación de audio que solo tú puedes oír.",
   "flows.actionDescription.meet.translation.set": "Establece el idioma de destino de tus subtítulos en directo.",
   "flows.actionDescription.meet.upload.prepare": "Prepara una carpeta para los archivos que subas en la reunión.",
+  "flows.actionDescription.minutes.brief.get":
+    "Leer solo el texto del acta compartida, sin transcripción ni grabación.",
   "flows.actionDescription.minutes.recording.request":
     "Solicita notas privadas con citas textuales a partir de la grabación.",
   "flows.actionDescription.minutes.summary.edit": "Modifica un punto del acta privada de la reunión.",

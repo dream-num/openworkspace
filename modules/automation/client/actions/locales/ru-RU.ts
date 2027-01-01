@@ -1102,6 +1102,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "Озвучивает перевод так, чтобы слышали только вы.",
   "flows.actionDescription.meet.translation.set": "Задаёт язык перевода ваших субтитров в реальном времени.",
   "flows.actionDescription.meet.upload.prepare": "Готовит папку для файлов, которые вы загружаете на встрече.",
+  "flows.actionDescription.minutes.brief.get": "Прочитать только текст общего протокола без расшифровки и записи.",
   "flows.actionDescription.minutes.recording.request": "Запрашивает личные заметки по записи с точными цитатами.",
   "flows.actionDescription.minutes.summary.edit": "Изменяет один пункт личного протокола встречи.",
   "flows.actionDescription.minutes.summary.export": "Экспортирует доступный вам протокол встречи в формате Markdown.",

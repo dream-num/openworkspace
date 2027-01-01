@@ -1024,6 +1024,7 @@ export default {
     "Prevedie preklad na hovorené tlmočenie, ktoré počujete len vy.",
   "flows.actionDescription.meet.translation.set": "Nastaví cieľový jazyk vašich živých titulkov.",
   "flows.actionDescription.meet.upload.prepare": "Pripraví priečinok na súbory, ktoré nahráte počas stretnutia.",
+  "flows.actionDescription.minutes.brief.get": "Prečítať len text zdieľanej zápisnice bez prepisu a nahrávky.",
   "flows.actionDescription.minutes.recording.request": "Vyžiada súkromné poznámky s doslovnými citáciami z nahrávky.",
   "flows.actionDescription.minutes.summary.edit": "Upraví jeden bod súkromnej zápisnice zo stretnutia.",
   "flows.actionDescription.minutes.summary.export":

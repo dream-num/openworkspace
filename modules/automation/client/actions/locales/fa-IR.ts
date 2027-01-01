@@ -1002,6 +1002,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "ترجمه را به گفتار تبدیل می‌کند تا فقط شما آن را بشنوید.",
   "flows.actionDescription.meet.translation.set": "زبان مقصد زیرنویس زندهٔ شما را تعیین می‌کند.",
   "flows.actionDescription.meet.upload.prepare": "پوشه‌ای برای ذخیرهٔ فایل‌هایی که در جلسه بارگذاری می‌کنید آماده می‌کند.",
+  "flows.actionDescription.minutes.brief.get": "فقط متن صورت‌جلسهٔ مشترک را بدون متن گفت‌وگو یا فایل ضبط‌شده بخوانید.",
   "flows.actionDescription.minutes.recording.request":
     "یادداشت‌های خصوصی همراه با نقل‌قول مستقیم از ضبط را درخواست می‌کند.",
   "flows.actionDescription.minutes.summary.edit": "یک مورد از صورت‌جلسهٔ خصوصی را ویرایش می‌کند.",

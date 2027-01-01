@@ -766,6 +766,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "将翻译结果合成为仅本人收听的口译语音。",
   "flows.actionDescription.meet.translation.set": "为本人设置实时字幕的目标语言。",
   "flows.actionDescription.meet.upload.prepare": "准备存放本人会议上传文件的文件夹。",
+  "flows.actionDescription.minutes.brief.get": "仅阅读共享的纪要正文，不含引用、逐字稿、回放和个人文档。",
   "flows.actionDescription.minutes.recording.request": "为录制内容申请带原文引用的私密笔记。",
   "flows.actionDescription.minutes.summary.edit": "修改个人会议纪要中的一条要点。",
   "flows.actionDescription.minutes.summary.export": "导出当前有权查看的会议纪要。",

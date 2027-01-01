@@ -898,6 +898,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "번역 결과를 나만 들을 수 있는 통역 음성으로 합성합니다.",
   "flows.actionDescription.meet.translation.set": "내 실시간 자막을 번역할 대상 언어를 설정합니다.",
   "flows.actionDescription.meet.upload.prepare": "회의에서 내가 업로드한 파일을 저장할 폴더를 준비합니다.",
+  "flows.actionDescription.minutes.brief.get": "대화 내용과 녹화본을 제외하고 공유된 회의록 본문만 읽습니다.",
   "flows.actionDescription.minutes.recording.request": "녹화본을 바탕으로 원문 인용이 포함된 비공개 메모를 요청합니다.",
   "flows.actionDescription.minutes.summary.edit": "비공개 회의록의 요점 하나를 수정합니다.",
   "flows.actionDescription.minutes.summary.export": "현재 열람할 수 있는 회의록을 Markdown으로 내보냅니다.",

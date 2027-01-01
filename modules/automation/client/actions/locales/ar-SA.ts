@@ -876,6 +876,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "يحوّل الترجمة إلى صوت ترجمة فورية لا يسمعه سواك.",
   "flows.actionDescription.meet.translation.set": "يضبط اللغة المستهدفة للنصوص التوضيحية المباشرة لديك.",
   "flows.actionDescription.meet.upload.prepare": "يجهّز مجلّدًا لحفظ الملفات التي ترفعها أثناء الاجتماع.",
+  "flows.actionDescription.minutes.brief.get": "اقرأ نص المحضر المشترك فقط، بدون النص الكامل أو التسجيل.",
   "flows.actionDescription.minutes.recording.request": "يطلب ملاحظات خاصة مستندة إلى التسجيل مع اقتباسات حرفية.",
   "flows.actionDescription.minutes.summary.edit": "يعدّل نقطة في محضر الاجتماع الخاص.",
   "flows.actionDescription.minutes.summary.export": "يصدّر محضر الاجتماع المتاح لك حاليًا بصيغة Markdown.",
