@@ -300,7 +300,7 @@ export function RecordingMinutes({
   const actions = points.filter(({ item }) => item.kind === "action");
   const discussion = points
     .filter(({ item }) => item.kind === "topic" || item.kind === "disagreement")
-    .toSorted((a, b) => (a.item.evidence[0]?.startMs ?? 0) - (b.item.evidence[0]?.startMs ?? 0));
+    .sort((a, b) => (a.item.evidence[0]?.startMs ?? 0) - (b.item.evidence[0]?.startMs ?? 0));
   function list(entries: typeof points) {
     if (!minutes) return null;
     return (
