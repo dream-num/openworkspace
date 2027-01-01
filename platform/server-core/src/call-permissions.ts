@@ -271,11 +271,13 @@ export interface MeetingTodos {
   status?(
     workspace: string,
     id: string,
+    proposal?: MeetingActionProposal,
   ): Promise<
     | {
         id: string;
         owner: string;
         title: string;
+        needsUpdate?: true;
         state: "pending" | "open" | "done" | "dismissed";
         dueDate?: string;
         dueAt?: number;

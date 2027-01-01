@@ -245,7 +245,6 @@ export function TranscriptPassages({
                 >
                   <div className="mr-passage-head">
                     <RecordingTime segment={segment} target={target} play={play} />
-                    {segment.speaker.confirmedUserId && <span>{t("meet.transcript.confirmedSpeaker")}</span>}
                     <RecordingSpeaker segment={segment} tracks={tracks} speakers={speakers} />
                     {active && <strong>{t("meet.transcript.current")}</strong>}
                   </div>

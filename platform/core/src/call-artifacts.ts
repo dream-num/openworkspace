@@ -133,6 +133,8 @@ export interface SummaryItem {
   dueCleared?: boolean;
   /** Present in the reader's view only while they may open the proposed to-do. */
   todo?: string;
+  /** The pending proposal differs from its last delivery. */
+  todoNeedsUpdate?: true;
   todoState?: "pending" | "open" | "done" | "dismissed";
   /** A first-person pledge. The reader can suggest its speaker, but it never assigns work by itself. */
   commitmentSegment?: string;
@@ -336,6 +338,7 @@ export const summarySchema = object(
           ownerCleared: { type: "boolean" },
           dueCleared: { type: "boolean" },
           todo: id,
+          todoNeedsUpdate: { type: "boolean" },
           todoState: { enum: ["pending", "open", "done", "dismissed"] },
           commitmentSegment: id,
           actionSlot: { type: "integer", minimum: 0 },

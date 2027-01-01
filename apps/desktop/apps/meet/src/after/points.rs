@@ -209,8 +209,7 @@ impl Minutes {
         });
         let can_send = acts
             && item.assignee_id.is_some()
-            && (item.todo.is_none()
-                || (item.todo_state.as_deref() == Some("pending") && item.edited.is_some()))
+            && (item.todo.is_none() || item.todo_needs_update == Some(true))
             && self.draft.is_none()
             && summary
                 .you

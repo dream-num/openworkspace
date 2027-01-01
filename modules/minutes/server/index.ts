@@ -394,7 +394,7 @@ export const minutes: ServerModule = {
     type Proposal = MinutesDocumentRequest & { items?: number[] };
     async function actions(
       context: ExecutionContext,
-      { summary, expectedRevision, items }: Pick<Proposal, "summary"> & Partial<Proposal>,
+      { summary, expectedRevision, items }: { summary: string; expectedRevision?: number; items?: number[] },
     ) {
       if (!(await server.isOn(context.workspace, { fresh: true })))
         throw new WorkspaceError("not_enabled", "Meeting minutes are turned off.");
@@ -650,11 +650,12 @@ export const minutes: ServerModule = {
           result.structuredResult = result.structuredResult.slice();
           for (const action of actions) {
             if (!visible.has(action.id)) continue;
-            const task = await todos.status?.(ctx.workspace, action.id);
+            const task = await todos.status?.(ctx.workspace, action.id, action);
             result.structuredResult[action.item] = {
               ...result.structuredResult[action.item],
               todo: action.id,
               ...(task && { todoState: task.state }),
+              ...(task?.needsUpdate && { todoNeedsUpdate: true }),
             };
           }
           if (

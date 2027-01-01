@@ -15,7 +15,15 @@ export function RecordingSpeaker({
   const t = useT();
   const locale = useLocale();
   const person = recordedSpeaker(segment, tracks ?? []);
-  if (person) return <PersonChip {...person} size={20} defer={!!person.name} />;
+  if (person) {
+    const chip = <PersonChip {...person} size={20} defer={!!person.name} />;
+    if (!segment.speaker.confirmedUserId) return chip;
+    return (
+      <span>
+        {t("meet.transcript.confirmedSpeaker")} {chip}
+      </span>
+    );
+  }
   const number = speakers.get(voiceKey(segment));
   return <span>{t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? "" })}</span>;
 }

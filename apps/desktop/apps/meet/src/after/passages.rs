@@ -39,43 +39,27 @@ fn microphone_number<'a>(inputs: impl Iterator<Item = Voice<'a>>, current: Voice
 }
 
 impl Speech {
-    /// Who a passage is put down to: the person that was confirmed, or whose microphone it came through.
-    fn speaker(&self, segment: &Segment, cx: &App) -> SharedString {
-        if let Some(id) = &segment.speaker.confirmed_user_id {
-            return self.names.read(cx).name(id, cx);
+    /// Keep unknown and shared voices distinct without naming the device owner.
+    fn anonymous_speaker(&self, segment: &Segment, cx: &App) -> SharedString {
+        fn source(item: &Segment) -> Voice<'_> {
+            let endpoint = item
+                .speaker
+                .endpoint_id
+                .as_deref()
+                .unwrap_or(&item.source_track);
+            (endpoint, item.speaker.label.as_deref())
         }
-        let endpoint = segment.speaker.endpoint_id.as_ref();
-        let tracks = self
-            .recording
-            .iter()
-            .flat_map(|recording| &recording.tracks);
-        let mut heard = tracks.filter(|track| track.source == "microphone");
-        let of = heard
-            .find(|track| track.id == segment.source_track || Some(&track.endpoint) == endpoint);
-        match of {
-            Some(track) if segment.speaker.label.is_none() => track.user.name.clone().into(),
-            _ => {
-                fn source(item: &Segment) -> Voice<'_> {
-                    let endpoint = item
-                        .speaker
-                        .endpoint_id
-                        .as_deref()
-                        .unwrap_or(&item.source_track);
-                    (endpoint, item.speaker.label.as_deref())
-                }
-                let inputs = self
-                    .transcript
-                    .ready()
-                    .into_iter()
-                    .flat_map(|it| &it.segments);
-                let number = microphone_number(inputs.map(source), source(segment));
-                let endpoint = [("endpoint", number.to_string().into())];
-                cx.text_with("meet.transcript.endpoint", &endpoint)
-            }
-        }
+        let inputs = self
+            .transcript
+            .ready()
+            .into_iter()
+            .flat_map(|it| &it.segments);
+        let number = microphone_number(inputs.map(source), source(segment));
+        let endpoint = [("endpoint", number.to_string().into())];
+        cx.text_with("meet.transcript.endpoint", &endpoint)
     }
 
-    /// Whose picture stands beside it. Who is not in the workspace has only a name.
+    /// The person confirmed by an editor or identified by a matching microphone.
     pub(super) fn face(&self, segment: &Segment) -> Option<String> {
         if let Some(id) = &segment.speaker.confirmed_user_id {
             return (!id.starts_with("meet-visitor:")).then(|| id.clone());
@@ -199,14 +183,12 @@ impl Speech {
         let id = segment.segment_id.clone();
         let focused = self.focused.as_ref() == Some(&id);
         let correcting = self.correcting.as_ref().filter(|it| it.segment == id);
-        let speaker = self.speaker(&segment, cx);
-        let who = self.face(&segment);
-        let byline = if let Some(user) = who {
+        let byline = if let Some(user) = self.face(&segment) {
             person_chip(&self.names, &id, &user, cx).into_any_element()
         } else {
             div()
                 .font_weight(ows_ui::MEDIUM)
-                .says(speaker)
+                .says(self.anonymous_speaker(&segment, cx))
                 .into_any_element()
         };
         let marks = segment.evidence.as_ref().and_then(|it| it.marks.clone());
@@ -272,12 +254,12 @@ impl Speech {
 
     /// What is known about a passage, and what can be done with it. Shown for the one that is chosen.
     fn draw_about(&self, segment: &Segment, cx: &mut Context<Self>) -> Div {
-        let confirmed = segment.speaker.confirmed_user_id.as_ref().map(|id| {
-            row()
-                .gap(px(8.))
-                .child(quiet(cx.text("meet.transcript.confirmedSpeaker"), cx))
-                .child(person_chip(&self.names, "speaker", id, cx))
-        });
+        let confirmed = segment
+            .speaker
+            .confirmed_user_id
+            .as_ref()
+            .filter(|id| !id.starts_with("meet-visitor:"))
+            .map(|_| quiet(cx.text("meet.transcript.confirmedSpeaker"), cx));
         let plays = self.recording.as_ref().map(|recording| {
             let (recording, segment) = (recording.id.clone(), segment.clone());
             small_button("play-passage")

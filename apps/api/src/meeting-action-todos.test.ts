@@ -245,6 +245,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.equal((await ok("minutes.summary.propose", one)).actions, 1);
       assert.equal((await ok("minutes.summary.propose", one)).actions, 1);
       assert.equal((await app.capability("minutes.summary.propose", { ...one, items: [1, 1] }, ada)).status, 400);
+      assert.equal((await ok("minutes.summary.get", generated)).structuredResult[1].todoNeedsUpdate, undefined);
       await t.waitFor(async () =>
         assert.deepEqual(
           (await pending(grace)).map((item: { id: string }) => item.id),

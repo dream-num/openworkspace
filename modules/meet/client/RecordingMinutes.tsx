@@ -431,7 +431,7 @@ export function RecordingMinutes({
             {item.kind === "action" &&
               minutes.you?.edit &&
               !item.assigneeId &&
-              !item.todo &&
+              (!item.todo || item.todoState === "pending") &&
               (speaker || item.suggestedOwner?.user) && (
                 <Button
                   variant="tonal"
@@ -451,7 +451,7 @@ export function RecordingMinutes({
             {item.kind === "action" &&
               minutes.you?.proposeTodos &&
               item.assigneeId &&
-              (!item.todo || (item.todoState === "pending" && item.edited)) && (
+              (!item.todo || item.todoNeedsUpdate) && (
                 <Button variant="tonal" disabled={pending || !!draft} onClick={() => void propose([index])}>
                   {t(item.todo ? "meet.minutes.updateTask" : "meet.minutes.sendTask")}
                 </Button>
