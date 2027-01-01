@@ -32,18 +32,24 @@ impl Notices {
             }
             _ => {}
         });
-        let there = Workspace::of(cx).has("notifications");
-        let list = inside::page("shell", "bell").filter(|_| there);
-        let list = list.map(|page| Rc::from(page(window, cx)));
         let mut this = Self {
             unread: 0,
-            list,
+            list: None,
             window: window.window_handle(),
             announcer: cx.new(|cx| Announcer::new(window, cx)),
             _heard,
         };
-        this.count(cx);
+        this.services(window, cx);
         this
+    }
+
+    pub fn services(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let there = Workspace::of(cx).has("notifications");
+        let list = inside::page("shell", "bell").filter(|_| there);
+        self.list = list.map(|page| Rc::from(page(window, cx)));
+        self.unread = 0;
+        self.count(cx);
+        cx.notify();
     }
 
     /// The bell was pressed.
@@ -56,8 +62,13 @@ impl Notices {
         });
     }
     fn count(&mut self, cx: &mut Context<Self>) {
+        if !Workspace::of(cx).has("notifications") {
+            return;
+        }
         cx.read::<NotificationCount>("", NotificationCountInput::default(), |this, count, cx| {
-            if let Ok(count) = count {
+            if let Ok(count) = count
+                && Workspace::of(cx).has("notifications")
+            {
                 this.unread = count.unread as usize;
                 let unread = this.unread;
                 this.announcer

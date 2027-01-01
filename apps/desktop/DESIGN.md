@@ -135,6 +135,10 @@ The client calls capabilities, as programs do: `POST /workspace-api/capabilities
 
 ## The shell
 
+Opening a workspace reads `workspace.module.list`. The same desktop build offers a module's entries only when its state is `running` and the organization has it on. Offline startup uses the last saved list. Without Notifications the shared inbox still opens Requests, and the shell omits the bell and unread count.
+
+For EXT-11, the shell checks again on a Live `services` hint and on every connection, including a resumed one. One background read runs at a time. A newer hint invalidates a pending result. A failed read leaves the last confirmed list in place. Pages and navigation history follow app ids when the rail changes. A removed destination leads to All apps. The shell never restarts the workspace to apply the change.
+
 One arrangement (decision 0139, item 6): a bar over the whole window with back, forward, search, the connection, the bell and the person; a rail of apps with their names; an app's own list beside it; and its content. "All apps" lists every app the organization has on. An app that this version does not draw opens in the browser. Two clicks on an app in the rail go on to what waits there, where the app says so (`Page::next_waiting`): Chat opens the next unread conversation after the open one, pinned ones first, and passes over what is muted, as its number on the rail does. An open app counts what waits for the person in it; for one that was not opened yet `ows_ui::count` asks the workspace, as the page does, so that the number on the rail is there from the start.
 
 - **Places are the page's addresses.** `#/chat/c/<id>` means the same in a notification, a search result, a message and a link from the browser. The shell gives it to the app that takes its first part, and to the browser where none does.

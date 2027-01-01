@@ -156,7 +156,7 @@ impl Notices {
                 .named(format!("list {id}"))
         });
         let roles: Vec<_> = roles.collect();
-        let until = self.quiet.read(cx).until(cx.clock());
+        let until = self.quiet.read(cx).until(cx.clock()).filter(|_| told);
         let actions = row().children(told.then(|| {
             row()
                 .child(
@@ -192,20 +192,25 @@ impl Notices {
                 .on_click(|_, window, cx| quiet::ask(window, cx))
                 .named("quiet-on")
         });
-        side(cx)
-            .child(side_head(cx.text("notices.title"), actions))
-            .child(
-                div().flex_1().min_h_0().child(
-                    column()
-                        .size_full()
-                        .overflow_y_scrollbar()
-                        .pb(px(12.))
-                        .children(quiet)
-                        .when(told, |side| side.children(states))
-                        .child(side_section(cx.text("notices.request.heading")))
-                        .children(roles),
-                ),
-            )
+        let title = if told {
+            "notices.title"
+        } else {
+            "notices.request.heading"
+        };
+        side(cx).child(side_head(cx.text(title), actions)).child(
+            div().flex_1().min_h_0().child(
+                column()
+                    .size_full()
+                    .overflow_y_scrollbar()
+                    .pb(px(12.))
+                    .children(quiet)
+                    .when(told, |side| side.children(states))
+                    .when(told, |side| {
+                        side.child(side_section(cx.text("notices.request.heading")))
+                    })
+                    .children(roles),
+            ),
+        )
     }
 }
 

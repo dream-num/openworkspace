@@ -227,10 +227,6 @@ impl Region {
                 }
             }),
         ];
-        let starts = STARTS.into_iter().filter_map(|id| {
-            let entry = entries.iter().find(|entry| entry.id == id)?;
-            Some((entry.id, entry.name))
-        });
         Self {
             seen: Loaded::Ready(seen),
             draft: Draft::default(),
@@ -238,7 +234,7 @@ impl Region {
             other,
             is_other: false,
             start: None,
-            starts: starts.collect(),
+            starts: Self::starts(entries),
             learning: None,
             busy: false,
             stale: false,
@@ -246,6 +242,21 @@ impl Region {
             missing: None,
             _heard: heard,
         }
+    }
+
+    fn starts(entries: &[ows_ui::Entry]) -> Vec<(&'static str, &'static str)> {
+        STARTS
+            .into_iter()
+            .filter_map(|id| {
+                let entry = entries.iter().find(|entry| entry.id == id)?;
+                Some((entry.id, entry.name))
+            })
+            .collect()
+    }
+
+    pub(super) fn services(&mut self, entries: &[ows_ui::Entry], cx: &mut Context<Self>) {
+        self.starts = Self::starts(entries);
+        cx.notify();
     }
 
     /// Asks again. What the person is changing stays as they see it, and is refused if somebody else changed it too.

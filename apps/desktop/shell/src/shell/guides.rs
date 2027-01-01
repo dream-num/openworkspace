@@ -32,7 +32,7 @@ impl Guide {
 /// Their pages, each made when it is first opened.
 #[derive(Default)]
 pub(super) struct Guides {
-    help: Option<Entity<Help>>,
+    pub(super) help: Option<Entity<Help>>,
     first: Option<(Entity<First>, Subscription)>,
 }
 impl Guides {

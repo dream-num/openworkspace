@@ -23,7 +23,7 @@ use ows_ui::{
     tour::Tour,
     workspace::UNSENT,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// A place that says its name and the last address it was led to, as an app and as a panel.
 struct Plain(&'static str, String);
@@ -58,6 +58,95 @@ fn plain() -> Entry {
         pinned: true,
         page: |_, cx| Box::new(cx.new(|_| Plain("app", String::new()))),
     }
+}
+
+#[test]
+fn the_shell_offers_only_running_services_enabled_for_the_organization() {
+    use ows_shell::testing::{Says, tour_at};
+
+    let missing = ows_client::testing::answer("404 Not Found", "", "");
+    let (address, _requests) = ows_client::testing::workspace(vec![missing; 32]);
+    let says = Says::to(&address.unencrypted().to_string(), "session=modules");
+    says.say(
+        "/workspace-api/session",
+        Some(json!({"principal":{"user":{"id":"person"}}})),
+    );
+    says.answer("localization.preferences.get", json!({}));
+    says.answer("notifications.notification.count", json!({"unread": 0}));
+    says.answer(
+        "workspace.module.list",
+        json!([
+            {"id":"todos","state":"running","on":true},
+            {"id":"chat","state":"not_loaded","on":true},
+            {"id":"meet","state":"planned","on":true},
+            {"id":"notifications","state":"running","on":false}
+        ]),
+    );
+    let app = |id, module, routes| Entry {
+        id,
+        module,
+        routes,
+        pinned: false,
+        ..plain()
+    };
+    let mut tour = tour_at(
+        &says.address,
+        "session=modules",
+        "modules",
+        "google:light",
+        Language::English,
+        (1040., 760.),
+        vec![
+            plain(),
+            app("tasks", "todos", &["tasks"]),
+            app("meet", "meet", &["meet"]),
+        ],
+    );
+    tour.wait("card tasks");
+    assert!(!tour.sees("card plain"));
+    assert!(!tour.sees("card meet"));
+    assert!(!tour.sees("bell"));
+    tour.click("card tasks");
+    tour.wait("app tasks");
+    assert!(says.heard("notifications.notification.count").is_empty());
+
+    let change = |tour: &mut Tour, modules: Value| {
+        says.answer("workspace.module.list", modules);
+        tour.update(|_, cx| {
+            Workspace::hub(cx).update(cx, |_, cx| cx.emit(ows_ui::workspace::ServicesChanged));
+        });
+    };
+    let reads = || says.heard("workspace.module.list").len();
+    let before = reads();
+    change(&mut tour, json!({"unreadable":true}));
+    tour.until("the retry", |_| (reads() >= before + 2).then_some(()));
+    assert!(tour.sees("app tasks"));
+    // Adding an earlier entry must not move the current page to the wrong app.
+    change(
+        &mut tour,
+        json!([
+            {"id":"chat","state":"running"},
+            {"id":"todos","state":"running"},
+            {"id":"notifications","state":"running"}
+        ]),
+    );
+    tour.wait("bell");
+    assert!(tour.sees("app tasks"));
+    change(
+        &mut tour,
+        json!([
+            {"id":"chat","state":"running"},
+            {"id":"todos","state":"running","on":false}
+        ]),
+    );
+    tour.wait_gone("bell");
+    tour.wait("card plain");
+    assert!(!tour.sees("card tasks"));
+    change(&mut tour, json!([{"id":"todos","state":"running"}]));
+    tour.wait_gone("card plain");
+    tour.wait("card tasks");
+    tour.click("card tasks");
+    tour.wait("app tasks");
 }
 
 /// The panel stays beside whatever is open, is drawn wider, gives way where there is no room, and closes.

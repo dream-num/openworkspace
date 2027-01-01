@@ -96,6 +96,10 @@ pub struct Hub {
 }
 impl EventEmitter<News> for Hub {}
 
+/// Settings notices are outside the replay log, so a resumed connection also needs a fresh list.
+pub struct ServicesChanged;
+impl EventEmitter<ServicesChanged> for Hub {}
+
 pub use ows_client::store::UNSENT;
 /// The first and the longest wait before the workspace is asked whether it answers again.
 const PAUSE: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(300));
@@ -256,6 +260,9 @@ impl Workspace {
                             kept.found();
                             hub.pause = PAUSE.0;
                         }
+                        if matches!(live, Live::Services | Live::Connected { .. }) {
+                            cx.emit(ServicesChanged);
+                        }
                         match live {
                             Live::Event(event) => cx.emit(News::Event(Rc::from(*event))),
                             Live::Reset | Live::Connected { resumed: false } => {
@@ -265,7 +272,7 @@ impl Workspace {
                             Live::Refused => cx.emit(News::SignedOut),
                             // The events that were missed follow, and what changed before them does not.
                             Live::Connected { resumed: true } => hub.is_back(cx),
-                            Live::Lost => {}
+                            Live::Lost | Live::Services => {}
                         }
                     });
                     if told.is_err() {
@@ -493,6 +500,7 @@ fn browse(address: &str, cx: &App) {
 }
 
 /// An app of the client. The shell makes its page once, when it is first opened, and keeps it.
+#[derive(Clone)]
 pub struct Entry {
     /// The app's name in the page's addresses, and in the client's own ids.
     pub id: &'static str,
