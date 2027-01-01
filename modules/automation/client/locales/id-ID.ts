@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "Layanan terhubung",
+  "flows.catalog.retryConnections": "Muat ulang layanan terhubung",
+  "flows.catalog.eventFields": "Kolom peristiwa",
+  "flows.webhook.githubIssue": "GitHub · Isu dibuka",
+  "flows.webhook.githubPull": "GitHub · Pull request dibuka",
+  "flows.webhook.githubPush": "GitHub · Perubahan dikirim",
+  "flows.webhook.githubSetup":
+    "Templat webhook masuk. Buat titik akhir, lalu pilih peristiwa yang sesuai di repositori GitHub. Masukkan URL HTTPS dan kunci rahasia penandatanganan, lalu pilih format JSON.",
   "flows.admin.settingsTitle": "Setelan alur",
   "flows.event.identity.desktop.connected": "Aplikasi desktop terhubung",
   "flows.event.identity.desktop.ended": "Laporan aplikasi desktop terkirim",

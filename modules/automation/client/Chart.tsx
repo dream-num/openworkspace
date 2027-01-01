@@ -677,11 +677,22 @@ export function Chart(props: ChartProps) {
         return t("flows.panel.inputSummary", { label, value: shown });
       })
       .join(" · ");
+    const namedTool =
+      (id === connectorCalls.read.id || id === connectorCalls.write.id) &&
+      typeof input.operation === "string" &&
+      !isExpression(input.operation) &&
+      input.operation;
     return card(
       node,
       icon,
-      stepName(fn?.name ?? node.function, t),
-      ai ? t("flows.ai.group") : "app" in mark ? appName(mark.app) : moduleLabel(module),
+      namedTool || stepName(fn?.name ?? node.function, t),
+      namedTool
+        ? stepName(node.function, t)
+        : ai
+          ? t("flows.ai.group")
+          : "app" in mark
+            ? appName(mark.app)
+            : moduleLabel(module),
       line.slice(0, 120),
     );
   };

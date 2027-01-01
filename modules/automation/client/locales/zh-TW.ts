@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "已連線的服務",
+  "flows.catalog.retryConnections": "重新載入已連線的服務",
+  "flows.catalog.eventFields": "事件欄位",
+  "flows.webhook.githubIssue": "GitHub · 建立 Issue",
+  "flows.webhook.githubPull": "GitHub · 建立提取要求",
+  "flows.webhook.githubPush": "GitHub · 推送程式碼",
+  "flows.webhook.githubSetup":
+    "傳入 Webhook 範本。建立接收端點後，請在 GitHub 存放庫選取對應事件，填入外部可存取的 HTTPS 網址和簽章密鑰，並使用 JSON 格式。",
   "flows.admin.settingsTitle": "流程設定",
   "flows.event.identity.desktop.connected": "電腦版應用程式已連結",
   "flows.event.identity.desktop.ended": "已傳送電腦版應用程式報告",

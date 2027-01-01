@@ -1,9 +1,10 @@
 import { Combobox } from "@base-ui/react/combobox";
 import type { FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
+import { connectorCalls } from "@open-workspace/automation-contracts/connectors";
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useT } from "@open-workspace/client-core/i18n";
-import { ProductIcon } from "@open-workspace/client-core/shell";
+import { errorText, ProductIcon } from "@open-workspace/client-core/shell";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
   Bell,
@@ -18,9 +19,11 @@ import {
   ShieldCheck,
   Star,
 } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
+import { api, useLoaded } from "./api";
 import { appGroup, catalog, rank, types } from "./discovery";
 import type { Entry } from "./discovery";
 import { appOfModule } from "./FlowMarks";
@@ -35,6 +38,7 @@ const icons = {
   listen: Bell,
   try: ShieldCheck,
   event: Bell,
+  webhook: Bell,
 };
 const pageSize = 36;
 
@@ -225,6 +229,7 @@ export function CapabilityPicker({
   functions,
   starters = noEvents,
   library,
+  includeWebhooks,
   suggestions,
   mode,
   searchRef,
@@ -236,12 +241,24 @@ export function CapabilityPicker({
   functions?: FlowFunction[];
   starters?: FlowStarter[];
   library?: boolean;
+  includeWebhooks?: boolean;
   suggestions?: Map<string, Suggestion>;
   mode?: "goal" | "results";
   onChoose(entry: Entry): void;
 }) {
   const t = useT();
-  const entries = useMemo(() => catalog(functions, starters, t), [functions, starters, t]);
+  const canConnect = functions?.some(
+    (fn) =>
+      (fn.id === connectorCalls.read.id || fn.id === connectorCalls.write.id) && fn.availability.state === "ready",
+  );
+  const connections = useLoaded(
+    async (signal) => (canConnect ? api.connectorChoices(signal) : undefined),
+    [canConnect],
+  );
+  const entries = useMemo(
+    () => catalog(functions, starters, t, canConnect ? connections.value : undefined, library || includeWebhooks),
+    [functions, starters, t, canConnect, connections.value, library, includeWebhooks],
+  );
   const favorites = useShortcuts("capabilities");
   const recent = useShortcuts("recent");
   const [query, setQuery] = useState("");
@@ -268,10 +285,16 @@ export function CapabilityPicker({
       if (!counts.has(app)) {
         const module =
           choice.kind === "event" ? choice.starter.module : choice.kind === "call" ? choice.fn.id.split(".")[0] : "";
-        counts.set(app, { product: appOfModule(module)?.id, group: appGroup(module), events: 0, steps: 0 });
+        const external = choice.kind === "webhook" || (choice.kind === "call" && choice.operation);
+        counts.set(app, {
+          product: external ? undefined : appOfModule(module)?.id,
+          group: external ? "flows.catalog.connections" : appGroup(module),
+          events: 0,
+          steps: 0,
+        });
       }
       const count = counts.get(app)!;
-      if (choice.kind === "event") count.events++;
+      if (choice.kind === "event" || choice.kind === "webhook") count.events++;
       else count.steps++;
     }
     return [...counts].sort(([, a], [, b]) => b.events + b.steps - a.events - a.steps);
@@ -435,11 +458,24 @@ export function CapabilityPicker({
           )}
         </section>
       )}
+      {canConnect &&
+        (connections.error ? (
+          <div role="alert" className="fl-field-problem">
+            {errorText(connections.error)}
+            <button type="button" className="fl-text-button" onClick={() => void connections.reload()}>
+              {t("flows.catalog.retryConnections")}
+            </button>
+          </div>
+        ) : (
+          !connections.value && <LoadingBar label={t("flows.loading")} />
+        ))}
       <div className="fl-catalog-count">
         <output>
           {results.length
             ? t("flows.catalog.results", { count: results.length })
-            : t(search === "flows.add.search" ? "flows.add.noMatches" : "flows.catalog.empty")}
+            : canConnect && !connections.value && !connections.error
+              ? null
+              : t(search === "flows.add.search" ? "flows.add.noMatches" : "flows.catalog.empty")}
         </output>
         {(app || type || view || query) && (
           <button type="button" className="fl-text-button" onClick={reset}>
@@ -481,7 +517,10 @@ export function CapabilityPicker({
                         : Bolt;
               const marked = favorites.ids.includes(id);
               const category = t(types[entry.type]);
-              const meta = [(flat || reason) && entry.app, fn && (reason || entry.group !== category) && category]
+              const meta = [
+                (flat || reason) && (choice.kind === "call" && choice.operation ? entry.group : entry.app),
+                fn && (reason || entry.group !== category) && category,
+              ]
                 .filter(Boolean)
                 .join(" · ");
               return (

@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "Pripojené služby",
+  "flows.catalog.retryConnections": "Znova načítať pripojené služby",
+  "flows.catalog.eventFields": "Polia udalosti",
+  "flows.webhook.githubIssue": "GitHub · Otvorenie problému",
+  "flows.webhook.githubPull": "GitHub · Otvorenie žiadosti o zlúčenie",
+  "flows.webhook.githubPush": "GitHub · Odoslanie zmien",
+  "flows.webhook.githubSetup":
+    "Šablóna prichádzajúceho webhooku. Vytvorte koncový bod a vyberte príslušnú udalosť v repozitári GitHub. Zadajte adresu HTTPS a tajný kľúč na podpisovanie a vyberte formát JSON.",
   "flows.admin.settingsTitle": "Nastavenia tokov",
   "flows.event.identity.desktop.connected": "Aplikácia pre počítač sa pripojila",
   "flows.event.identity.desktop.ended": "Hlásenie aplikácie pre počítač bolo odoslané",

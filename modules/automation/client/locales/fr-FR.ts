@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "Services connectés",
+  "flows.catalog.retryConnections": "Recharger les services connectés",
+  "flows.catalog.eventFields": "Champs de l’événement",
+  "flows.webhook.githubIssue": "GitHub · Ticket ouvert",
+  "flows.webhook.githubPull": "GitHub · Pull request ouverte",
+  "flows.webhook.githubPush": "GitHub · Envoi de modifications",
+  "flows.webhook.githubSetup":
+    "Modèle de webhook entrant. Créez le point de terminaison, puis configurez l’événement correspondant dans le dépôt GitHub avec son URL HTTPS, le format JSON et le secret de signature.",
   "flows.admin.settingsTitle": "Paramètres des flux",
   "flows.event.identity.desktop.connected": "Application de bureau connectée",
   "flows.event.identity.desktop.ended": "Rapport de l’application de bureau envoyé",

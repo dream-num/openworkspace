@@ -61,7 +61,7 @@ pub fn of_starter(definition: &Value, event: Option<&Value>) -> Vec<Variable> {
     let schema = definition.pointer("/input/schema/document");
     if schedule::is_webhook(definition) {
         let schema = schema.cloned().unwrap_or(json!({ "type": "object" }));
-        fields(&input(&[]), &schema, 2, &mut found);
+        fields(&input(&[]), &schema, 3, &mut found);
         return found;
     }
     for (field, schema) in schema.into_iter().flat_map(properties) {

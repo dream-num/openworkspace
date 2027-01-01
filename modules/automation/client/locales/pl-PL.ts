@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "Połączone usługi",
+  "flows.catalog.retryConnections": "Wczytaj ponownie połączone usługi",
+  "flows.catalog.eventFields": "Pola zdarzenia",
+  "flows.webhook.githubIssue": "GitHub · Otwarcie zgłoszenia",
+  "flows.webhook.githubPull": "GitHub · Otwarcie żądania ściągnięcia",
+  "flows.webhook.githubPush": "GitHub · Wysłanie zmian",
+  "flows.webhook.githubSetup":
+    "Szablon przychodzącego webhooka. Utwórz punkt końcowy i wybierz odpowiednie zdarzenie w repozytorium GitHub. Podaj adres HTTPS i klucz tajny podpisu oraz wybierz format JSON.",
   "flows.admin.settingsTitle": "Ustawienia przepływów",
   "flows.event.identity.desktop.connected": "Połączono aplikację na komputer",
   "flows.event.identity.desktop.ended": "Wysłano raport aplikacji na komputer",

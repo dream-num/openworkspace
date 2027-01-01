@@ -35,6 +35,7 @@ import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useId, useState } from "react";
 import { api, useAutomationAdminPrivileges, useLoaded } from "./api";
+import { githubStarter } from "./github-starters";
 
 const DEFAULT_SCHEMA_TEXT = JSON.stringify({ type: "object", properties: {} }, null, 2);
 
@@ -75,13 +76,14 @@ export function IncomingWebhookPanel({
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   // Editable form state synced from server webhook (or initial flow input schema).
-  const [hmacMode, setHmacMode] = useState<IncomingWebhookHmacMode>("standard_webhooks");
+  const preset = githubStarter(definition);
+  const [hmacMode, setHmacMode] = useState<IncomingWebhookHmacMode>(preset ? "provider_hmac" : "standard_webhooks");
   const [signatureHeader, setSignatureHeader] = useState("X-Hub-Signature-256");
   const [signaturePrefix, setSignaturePrefix] = useState("sha256=");
   const [encoding, setEncoding] = useState<IncomingWebhookEncoding>("hex");
   const [timestampHeader, setTimestampHeader] = useState("");
   const [timestampPayloadFormat, setTimestampPayloadFormat] = useState<ProviderTimestampFormat>("timestamp.raw");
-  const [replayIdHeader, setReplayIdHeader] = useState("");
+  const [replayIdHeader, setReplayIdHeader] = useState(preset ? "X-GitHub-Delivery" : "");
   const [schemaText, setSchemaText] = useState<string>(() => {
     const doc = definition.input?.schema?.document;
     return doc ? JSON.stringify(doc, null, 2) : DEFAULT_SCHEMA_TEXT;
@@ -269,6 +271,11 @@ export function IncomingWebhookPanel({
   return (
     <div className="fl-wh-panel">
       <p className="fl-field-hint">{t("flows.webhook.lead")}</p>
+      {preset && (
+        <p className="fl-field-hint">
+          {t(preset.label)} · {t("flows.webhook.githubSetup")}
+        </p>
+      )}
 
       {!policyAllowed && (
         <div className="fl-wh-policy-banner" role="alert">

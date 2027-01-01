@@ -49,6 +49,7 @@ pub struct Changed {
 
 pub struct Webhook {
     flow: String,
+    github: bool,
     editable: bool,
     known: Loaded<Value>,
     /// Shown until it is dismissed or the panel closes.
@@ -89,7 +90,11 @@ impl Editor {
         if self.webhook.is_none() {
             let asked = self.at("/input/schema/document");
             let (id, editable) = (self.id.clone(), self.is_editable());
-            let webhook = cx.new(|cx| Webhook::new(&id, &asked, editable, window, cx));
+            let preset = self.at("/document/metadata/incomingWebhook/preset");
+            let github = crate::catalog::external::GITHUB
+                .iter()
+                .any(|entry| preset == entry.id.as_str());
+            let webhook = cx.new(|cx| Webhook::new(&id, &asked, editable, github, window, cx));
             let heard = cx.subscribe(&webhook, |this, _, changed: &Changed, cx| {
                 this.change(
                     "",
@@ -121,6 +126,7 @@ impl Webhook {
         flow: &str,
         asked: &Value,
         editable: bool,
+        github: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -154,6 +160,7 @@ impl Webhook {
         }
         let this = Self {
             flow: flow.to_owned(),
+            github,
             editable,
             known: Loaded::Waiting,
             secret: None,
@@ -161,7 +168,7 @@ impl Webhook {
             notice: None,
             copied: None,
             busy: false,
-            mode: STANDARD.to_owned(),
+            mode: if github { PROVIDER } else { STANDARD }.to_owned(),
             encoding: "hex".to_owned(),
             layout: "timestamp.raw".to_owned(),
             run_as: "owner".to_owned(),
@@ -172,7 +179,12 @@ impl Webhook {
             signature,
             prefix: line("sha256=", "signaturePrefix", window, cx),
             stamp,
-            replay: line("", "replayIdHeader", window, cx),
+            replay: line(
+                if github { "X-GitHub-Delivery" } else { "" },
+                "replayIdHeader",
+                window,
+                cx,
+            ),
             schema,
             size: line(&SIZE.2.to_string(), "", window, cx),
             rate: line(&RATE.2.to_string(), "", window, cx),
@@ -793,6 +805,9 @@ impl Render for Webhook {
         let size = entered("max-body", &self.size, cx);
         let rate = entered("rate-limit", &self.rate, cx);
         form.child(hint(cx.text("flows.webhook.lead"), cx))
+            .when(self.github, |form| {
+                form.child(hint(cx.text("flows.webhook.githubSetup"), cx))
+            })
             .children(refused)
             .children(self.problem.clone().map(|problem| wrong(problem, cx)))
             .children(self.notice.clone().map(|notice| hint(notice, cx)))

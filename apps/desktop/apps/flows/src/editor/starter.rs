@@ -60,7 +60,7 @@ impl Editor {
                 let at: usize = chosen.parse().unwrap_or_default();
                 let next = Start::ALL.get(at).copied().unwrap_or(Start::ByHand);
                 if next == Start::Event {
-                    return this.choose_event(window, cx, |this, event, cx| {
+                    return this.choose_event(window, cx, true, |this, event, cx| {
                         this.start_on(event, cx);
                     });
                 }
@@ -81,7 +81,7 @@ impl Editor {
             let label = cx.text("flows.catalog.changeEvent");
             let change = link("change-event", "", label, cx);
             let change = change.on_click(cx.listener(|this, _, window, cx| {
-                this.choose_event(window, cx, |this, event, cx| this.start_on(event, cx));
+                this.choose_event(window, cx, true, |this, event, cx| this.start_on(event, cx));
             }));
             let change = self.is_editable().then(|| change.named("change-event"));
             field = field.children(change.map(|change| row().child(change)));
@@ -170,16 +170,27 @@ impl Editor {
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
+        starter: bool,
         chosen: impl Fn(&mut Self, String, &mut Context<Self>) + 'static,
     ) {
         let catalog = self.catalog.clone();
-        let picker = cx.new(|cx| Picker::new(catalog, What::Events, window, cx));
+        let what = if starter && !schedule::is_webhook(&self.definition) {
+            What::Starters
+        } else {
+            What::Events
+        };
+        let picker = cx.new(|cx| Picker::new(catalog, what, window, cx));
         let heard = cx.subscribe_in(
             &picker,
             window,
             move |this, _, picked: &Picked, window, cx| {
                 window.close_dialog(cx);
-                chosen(this, picked.0.id.clone(), cx);
+                if let crate::catalog::Choice::Webhook(preset) = &picked.0.choice {
+                    this.change("", |definition| preset.start(definition), cx);
+                    this.webhook = None;
+                } else {
+                    chosen(this, picked.0.id.clone(), cx);
+                }
             },
         );
         // Listened to for as long as the dialog is open.
@@ -422,7 +433,7 @@ impl Editor {
             };
             let choose =
                 self.event_field(format!("watch {at}"), name, cx, move |this, window, cx| {
-                    this.choose_event(window, cx, move |this, event, cx| {
+                    this.choose_event(window, cx, false, move |this, event, cx| {
                         let place = format!("{WATCHED}/{at}");
                         let next = json!({ "with": { "type": event } });
                         this.put(&place, Some(next), cx);

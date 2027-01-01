@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "سرویس‌های متصل",
+  "flows.catalog.retryConnections": "بارگیری دوبارهٔ سرویس‌های متصل",
+  "flows.catalog.eventFields": "فیلدهای رویداد",
+  "flows.webhook.githubIssue": "GitHub · باز شدن مسئله",
+  "flows.webhook.githubPull": "GitHub · باز شدن درخواست ادغام",
+  "flows.webhook.githubPush": "GitHub · ارسال تغییرات",
+  "flows.webhook.githubSetup":
+    "الگوی وب‌هوک ورودی. ابتدا نقطهٔ پایانی را بسازید. سپس رویداد مرتبط را در مخزن GitHub انتخاب کنید، نشانی HTTPS و کلید محرمانهٔ امضا را وارد کنید و قالب JSON را برگزینید.",
   "flows.admin.settingsTitle": "تنظیمات گردش کار",
   "flows.event.identity.desktop.connected": "برنامهٔ دسکتاپ متصل شد",
   "flows.event.identity.desktop.ended": "گزارش برنامهٔ دسکتاپ ارسال شد",

@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "接続済みサービス",
+  "flows.catalog.retryConnections": "接続済みサービスを再読み込み",
+  "flows.catalog.eventFields": "イベントのフィールド",
+  "flows.webhook.githubIssue": "GitHub · Issue の作成",
+  "flows.webhook.githubPull": "GitHub · プルリクエストの作成",
+  "flows.webhook.githubPush": "GitHub · プッシュ",
+  "flows.webhook.githubSetup":
+    "受信 Webhook のテンプレートです。エンドポイントを作成し、GitHub リポジトリで対応するイベントを選びます。HTTPS URL と署名用シークレットを入力し、JSON 形式を選択してください。",
   "flows.admin.settingsTitle": "フロー設定",
   "flows.event.identity.desktop.connected": "デスクトップ アプリが接続された",
   "flows.event.identity.desktop.ended": "デスクトップ アプリのレポートが送信された",

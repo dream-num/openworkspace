@@ -34,6 +34,7 @@ pub enum What {
     Library,
     Steps,
     Events,
+    Starters,
 }
 
 /// What was chosen.
@@ -90,7 +91,7 @@ impl Picker {
         let placeholder = cx.text(match what {
             What::Library => "flows.catalog.search",
             What::Steps => "flows.add.search",
-            What::Events => "flows.catalog.searchEvents",
+            What::Events | What::Starters => "flows.catalog.searchEvents",
         });
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         let subscriptions = [
@@ -138,7 +139,8 @@ impl Picker {
         let query = self.search.read(cx).value().trim().to_lowercase();
         let logic = cx.text(Sort::Logic.label());
         let offered = |entry: &&Entry| match (self.what, &entry.choice) {
-            (What::Steps, Choice::Event(_)) => false,
+            (What::Steps, Choice::Event(_) | Choice::Webhook(_)) => false,
+            (What::Starters, choice) => matches!(choice, Choice::Event(_) | Choice::Webhook(_)),
             (What::Events, choice) => matches!(choice, Choice::Event(_)),
             _ => true,
         };
@@ -287,7 +289,7 @@ impl Picker {
                 });
                 apps.len() - 1
             });
-            if matches!(entry.choice, Choice::Event(_)) {
+            if matches!(entry.choice, Choice::Event(_) | Choice::Webhook(_)) {
                 apps[at].events += 1;
             } else {
                 apps[at].steps += 1;
@@ -334,9 +336,10 @@ impl Picker {
         row()
             .gap(px(8.))
             .child(narrowed("picker-app", title, &holds, offers, by_app, cx))
-            .when(self.what != What::Events, |filters| {
-                filters.child(narrows("picker-type", &self.sort, sorts, cx, by_sort))
-            })
+            .when(
+                !matches!(self.what, What::Events | What::Starters),
+                |filters| filters.child(narrows("picker-type", &self.sort, sorts, cx, by_sort)),
+            )
             .child(narrows("picker-view", &self.view, views, cx, by_view))
     }
 
@@ -571,6 +574,10 @@ impl Render for Picker {
         if !catalog.is_ready() {
             return picker.child(waiting(cx));
         }
+        let picker = picker.when_some(catalog.operation_problem.clone(), |picker, problem| {
+            let again = cx.listener(|this, _, _, cx| this.catalog.update(cx, Catalog::read));
+            picker.child(failed(&problem, again, cx))
+        });
         let plain = self.search.read(cx).value().trim().is_empty() && !self.is_filtered();
         let count = if self.found.is_empty() {
             cx.text(if self.what == What::Steps {

@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "Dịch vụ đã kết nối",
+  "flows.catalog.retryConnections": "Tải lại các dịch vụ đã kết nối",
+  "flows.catalog.eventFields": "Trường sự kiện",
+  "flows.webhook.githubIssue": "GitHub · Mở vấn đề",
+  "flows.webhook.githubPull": "GitHub · Mở yêu cầu kéo",
+  "flows.webhook.githubPush": "GitHub · Đẩy mã",
+  "flows.webhook.githubSetup":
+    "Mẫu webhook đến. Tạo điểm cuối rồi chọn sự kiện tương ứng trong kho lưu trữ GitHub. Nhập URL HTTPS và khóa bí mật dùng để ký, sau đó chọn định dạng JSON.",
   "flows.admin.settingsTitle": "Cài đặt quy trình",
   "flows.event.identity.desktop.connected": "Đã kết nối ứng dụng máy tính",
   "flows.event.identity.desktop.ended": "Đã gửi báo cáo của ứng dụng máy tính",

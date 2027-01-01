@@ -1,4 +1,12 @@
 export default {
+  "flows.catalog.connections": "الخدمات المتصلة",
+  "flows.catalog.retryConnections": "إعادة تحميل الخدمات المتصلة",
+  "flows.catalog.eventFields": "حقول الحدث",
+  "flows.webhook.githubIssue": "GitHub · فتح مشكلة",
+  "flows.webhook.githubPull": "GitHub · فتح طلب سحب",
+  "flows.webhook.githubPush": "GitHub · دفع تغييرات",
+  "flows.webhook.githubSetup":
+    "قالب Webhook وارد. أنشئ نقطة الاستقبال، ثم اختر الحدث المطابق في مستودع GitHub وأدخل عنوان HTTPS وسر التوقيع واختر تنسيق JSON.",
   "flows.admin.settingsTitle": "إعدادات التدفقات",
   "flows.event.identity.desktop.connected": "تم ربط تطبيق الكمبيوتر",
   "flows.event.identity.desktop.ended": "أُرسل تقرير تطبيق الكمبيوتر",

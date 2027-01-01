@@ -357,7 +357,7 @@ impl Editor {
         };
         let which = self.event_field("listen-event", name, cx, move |this, window, cx| {
             let pointer = pointer.clone();
-            this.choose_event(window, cx, move |this, event, cx| {
+            this.choose_event(window, cx, false, move |this, event, cx| {
                 let listen = json!({ "to": { "one": { "with": { "type": event } } } });
                 this.put(&format!("{pointer}/listen"), Some(listen), cx);
             });
