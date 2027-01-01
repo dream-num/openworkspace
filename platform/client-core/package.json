@@ -80,6 +80,7 @@
     "./people/Collaborators": "./src/people/Collaborators.tsx",
     "./people/GroupCard": "./src/people/GroupCard.tsx",
     "./server": "./src/server.ts",
+    "./team-access": "./src/TeamAccess.tsx",
     "./sha256": "./src/sha256.ts",
     "./shell": "./src/shell.tsx",
     "./storage": "./src/storage.ts",

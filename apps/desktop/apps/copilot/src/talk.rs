@@ -184,6 +184,10 @@ impl Talk {
     /// Opens a conversation of the history, or a new one.
     pub fn show(&mut self, session: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         if self.session == session && (session.is_some() || self.rows.is_empty()) {
+            // A guided offline question reflects the tasks as they stand now.
+            if session.is_some() && Workspace::of(cx).api.is_offline() {
+                self.again(cx);
+            }
             return self.composer.update(cx, |one, cx| one.focus(window, cx));
         }
         self.stop_reading(cx);
@@ -376,6 +380,9 @@ impl Talk {
     pub fn send(&mut self, message: Message, window: &mut Window, cx: &mut Context<Self>) {
         if self.pending.is_some() {
             return;
+        }
+        if !ows_ui::workspace::Online::AskAssistant.allow(cx) {
+            return self.gives_back(message, window, cx);
         }
         self.stop_reading(cx);
         self.problem = None;

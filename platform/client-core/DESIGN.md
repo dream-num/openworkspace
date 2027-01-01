@@ -2,6 +2,16 @@
 
 How this part is built. What it owns and where it stands is in [README.md](README.md); the steps are in [PLAN.md](PLAN.md). Nothing here is built unless the README's "Today" line says so.
 
+## Service availability (EXT-11)
+
+An app's `service` (defaulting to its id) identifies the module that owns its actions. A separate `availabilityService` can gate its entry point. Drive opens with the `files` catalog alone, while its actions still belong to `drive`. Admin groups both module ids together for flow restrictions and uses the entry service for start page exclusions.
+
+Project identity readers release their live subscription and cached permissions when Projects becomes unavailable. They read again when it returns. Only the current request can publish a result, including after a rapid off/on change in the same workspace.
+
+The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint and each connection prompt a session read. An unanswered check gets one retry after one second. A reset waits for a confirmed session in the same workspace before refreshing readers. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.
+
+An app can claim a nested path with `routeAliases`. Matching a complete path segment checks the owning service for availability. The host presents the page while available. Otherwise the owner can present it directly, including Tasks under Calendar and the assistant conversation under Chat. The page receives the original route including any query and keeps its state when switching views of the same component under that path.
+
 ## Focused live views (RT1)
 
 A quiet channel probes after five to seven seconds, jittered to prevent synchronized bursts. Four seconds without a reply or another inbound frame retires that socket. A post-upgrade error follows the same path. The replacement subscribes after the last event seen, even if the stale connection still says it is open. Late frames and close callbacks from the old socket do not affect the new one. A reset still requires readers to refresh their state.

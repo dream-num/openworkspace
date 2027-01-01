@@ -1,6 +1,9 @@
 //! Draws the text of a message: paragraphs, lists, quotes and code. It can be selected across messages, and what it
 //! links to can be clicked.
 
+mod preview;
+pub use preview::with_preview;
+
 use crate::{
     moving::{Moving, WIDE, When},
     stickers::{self, Drawn},
@@ -15,11 +18,10 @@ use gpui::{
     StrikethroughStyle, Styled, Subscription, TextAlign, UnderlineStyle, Window, div, fill, point,
     prelude::*, px,
 };
-use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
-use gpui_component::{
-    ActiveTheme,
-    text::{TextView, TextViewStyle},
+use gpui_base::{
+    TextSelectionHandle, TextSelectionRegistration, TextSelectionRun, TextView, TextViewStyle,
 };
+use gpui_component::ActiveTheme;
 use ows_ui::{
     Named, Paints, Sides, Words as _, Workspace,
     flow::Rich,
@@ -223,29 +225,53 @@ impl Laid<'_> {
     }
 }
 
-fn markdown(id: &str, source: &str, cx: &App) -> TextView {
+fn markdown(id: &str, source: &SharedString, cx: &App) -> TextView {
     let paint = cx.paint();
+    let theme = cx.theme();
+    let radius = theme.semantic_tokens().radius.md;
     // Actions float over the top-right corner. Reserve a line for them even in a
     // bubble as narrow as the first line of code.
     let mut code = gpui::StyleRefinement::default()
+        .rounded(radius)
         .pt(px(40.))
         .whitespace_nowrap();
     code.overflow.x = Some(gpui::Overflow::Scroll);
-    let mut table = gpui::StyleRefinement::default();
+    let mut table = gpui::StyleRefinement::default().rounded(radius);
     table.overflow.x = Some(gpui::Overflow::Scroll);
     let head = gpui::StyleRefinement::default()
+        .bg(theme.table_head)
         .text_color(paint.on_surface)
         .font_weight(ows_ui::MEDIUM);
-    let style = TextViewStyle::default()
-        .code_block(code)
-        .table(table)
-        .table_head(head);
-    ows_ui::markdown::markdown(
+    // Match .ch-markdown. A heading in a bubble starts on the next line,
+    // without the space a document reserves for a new section.
+    let style = TextViewStyle::from_theme(&gpui_base::Theme::global(cx))
+        .with_paragraph_gap(gpui::rems(0.25))
+        .with_heading(|level| {
+            let scale = match level {
+                1 => 1.5,
+                2 => 1.3,
+                3 => 1.15,
+                _ => 1.,
+            };
+            gpui::StyleRefinement::default()
+                .pt(px(0.))
+                .text_size(px(14. * scale))
+                .line_height(gpui::relative(1.3))
+                .font_weight(FontWeight::BOLD)
+        })
+        .with_link(theme.link)
+        .with_link_hover(theme.link_hover)
+        .with_code_background(theme.muted)
+        .with_code_block(code)
+        .with_table(table)
+        .with_table_head(head)
+        .with_table_row_hover(theme.table_hover)
+        .with_list_style(gpui::StyleRefinement::default().text_color(paint.on_surface));
+    ows_ui::markdown::styled(
         SharedString::from(format!("{id} markdown")),
-        source.to_owned(),
-        cx,
+        source.clone(),
+        style,
     )
-    .style(style)
     .code_block_actions(|block, _, cx| {
         let text = block.code();
         let copy = icon_button("copy-code", "content_copy", cx.text("ui.copyCode")).on_click(

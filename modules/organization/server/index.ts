@@ -44,7 +44,7 @@ import { ORGANIZATION_PRIVACY_RESOURCE, privacyEvents } from "@open-workspace/co
 import { starterPackEvents } from "@open-workspace/core/starter-packs";
 import { trustedDomainEvents } from "@open-workspace/core/trusted-domains";
 import { formatters } from "@open-workspace/intl/format";
-import { workspacePage } from "@open-workspace/server-core/address";
+import { workspaceSharePage } from "@open-workspace/server-core/address";
 import { ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-core/address-book";
 import {
   ADMIN_PRIVILEGES,
@@ -2633,7 +2633,6 @@ export const organization: ServerModule = {
     // Its runbooks for administrators' agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("organization", new URL("../skills/", import.meta.url));
     const repository = services.get(ORGANIZATION_REPOSITORY);
-    const page = workspacePage(context.config);
     const events = services.find(EVENTS);
     const duties: MemberDuties[] = [];
     const news: MemberNews = async (context, type, data, directory) => {
@@ -3247,7 +3246,9 @@ export const organization: ServerModule = {
           news,
           organizationNews,
           configuration,
-          page,
+          get page() {
+            return workspaceSharePage(context.config);
+          },
           mail,
           localization,
           mayOpen,

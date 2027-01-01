@@ -126,6 +126,7 @@ function wholeBlocks(text: string, styles: string[]) {
 // Serialize only supported marks. Never send pasted HTML or trust a clipboard mention identity.
 export function writeRich({ text, picked, styles: raw }: RichDraft): ComposerDraft {
   const styles = wholeBlocks(text, raw);
+  const markdown = styles.some(Boolean) && markdownSource(text);
   let value = "";
   const offsets: number[] = [];
   for (let at = 0; at < text.length;) {
@@ -148,6 +149,15 @@ export function writeRich({ text, picked, styles: raw }: RichDraft): ComposerDra
       close = "\n```";
     } else if (to > from) {
       for (const mark of style as Iterable<InlineMark>) {
+        // Chat's single star means italic in a Markdown message. Its other
+        // private tags would show through as text in a pasted table cell.
+        if (markdown) {
+          if (mark === "U" || isColorMark(mark)) continue;
+          const signs = mark === "*" || mark === "~" ? mark.repeat(2) : mark;
+          open += signs;
+          close = signs + close;
+          continue;
+        }
         const tag = inlineDelimiters(text, from, to, mark);
         const pair = style.length > 1 || text.slice(from, to).includes(mark) ? inlineTags[mark] : tag;
         open += pair.open;

@@ -129,7 +129,7 @@ fn found(looked: &str, texts: &[SharedString]) -> bool {
 }
 
 pub struct Help {
-    entries: Rc<Vec<Entry>>,
+    pub(crate) entries: Rc<Vec<Entry>>,
     query: Entity<InputState>,
     whom: Audience,
     /// Whether a model is there, without which the assistant is not.

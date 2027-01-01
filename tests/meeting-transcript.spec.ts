@@ -236,9 +236,10 @@ test("a recording owner requests a private transcript and jumps to the correspon
     expect(await requests()).toHaveLength(2);
 
     const bounds = await panel.boundingBox();
-    expect(bounds?.width).toBe(960);
+    expect(bounds!.width).toBeGreaterThan(350);
+    expect(bounds!.x).toBeGreaterThan((await page.getByLabel("Play the recording").boundingBox())!.x);
     const screenshot = test.info().outputPath("recording-transcript-desktop.png");
-    await panel.screenshot({ path: screenshot });
+    await page.screenshot({ path: screenshot });
     await test.info().attach("recording-transcript-desktop", { path: screenshot, contentType: "image/png" });
 
     const audio = await readFile(new URL("./support/silent-microphone.ogg", import.meta.url));
@@ -417,7 +418,7 @@ test("a recording owner follows its queue position and the speech service's earl
       hourCycle: context.hourCycle,
     }).format(task.runAfter);
     await expect(status).toContainText(expected);
-    expect((await panel.boundingBox())?.width).toBe(960);
+    expect((await panel.boundingBox())!.width).toBeGreaterThan(350);
     await test
       .info()
       .attach("pending-recording-transcript", { body: await panel.screenshot(), contentType: "image/png" });

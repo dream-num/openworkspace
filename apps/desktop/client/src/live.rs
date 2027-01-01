@@ -50,6 +50,8 @@ pub enum Live {
         resumed: bool,
     },
     Event(Box<Event>),
+    /// Recheck the organization's services without disturbing event replay.
+    Services,
     /// More was missed than the server keeps: what is shown is read again.
     Reset,
     /// The channel broke. It comes back by itself.
@@ -71,6 +73,15 @@ impl Drop for Channel {
 /// Listens to every change the person may read, on a thread of its own, and hands each to `tell` until it answers false.
 pub fn listen(api: Api, tell: impl FnMut(Live) -> bool + Send + 'static) -> Channel {
     let ended = Arc::new(AtomicBool::new(false));
+    if let Some(source) = api.local_source() {
+        let mut tell = tell;
+        tell(Live::Connected { resumed: true });
+        let closed = ended.clone();
+        source.listen(Box::new(move |event| {
+            !closed.load(Ordering::Relaxed) && tell(event)
+        }));
+        return Channel { ended };
+    }
     let mut listener = Listener {
         api,
         ended: ended.clone(),
@@ -111,6 +122,7 @@ enum Said {
         code: String,
     },
     Pong,
+    Services,
     #[serde(other)]
     Later,
 }
@@ -232,6 +244,7 @@ impl Listener {
                 self.cursor = Some(event.id.clone());
                 Live::Event(event)
             }
+            Said::Services => Live::Services,
             Said::Reset => {
                 self.cursor = None;
                 self.seen.clear();
@@ -285,6 +298,11 @@ mod tests {
                 .unwrap();
                 asked.push(socket.read().unwrap().into_text().unwrap().to_string());
                 socket.send(events("one")).unwrap();
+                if turn == 0 {
+                    socket
+                        .send(Message::text(r#"{"type":"services"}"#))
+                        .unwrap();
+                }
                 socket
                     .send(Message::text(r#"{"type":"later","x":1}"#))
                     .unwrap();
@@ -316,6 +334,7 @@ mod tests {
             [
                 "Connected { resumed: false }",
                 "one",
+                "Services",
                 "Lost",
                 "Connected { resumed: true }",
                 "two",

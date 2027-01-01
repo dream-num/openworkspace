@@ -382,6 +382,8 @@ export interface Session {
    * the server refuses their capabilities whatever the page shows.
    */
   servicesOff?: string[];
+  /** Services absent from this deployment or not started. Independent of the organization's switches. */
+  servicesNotLoaded?: string[];
   /** Enabled deployment extensions for the signed-in organization. */
   extensions?: ExtensionManifest[];
   /** Effective visible Feature Suites for the signed-in organization (BP93). */
@@ -422,7 +424,17 @@ export interface WorkspaceAddressSettings {
   trustedProxies: string[];
 }
 
+/** Only the accounts server started by the desktop can offer a private network listener. */
+export interface DesktopTeamAccess {
+  networks: { ip: string; name: string }[];
+  ip?: string;
+  port: number;
+  origin?: string;
+  paused?: boolean;
+}
+
 export interface WorkspaceAddressStatus extends WorkspaceAddressSettings {
+  team?: DesktopTeamAccess;
   active: string;
   source: "deployment" | "manual" | "managed" | "confirmed" | "listener";
   locked: boolean;
@@ -433,6 +445,8 @@ export interface WorkspaceAddressStatus extends WorkspaceAddressSettings {
 
 export interface ServerStatus {
   ok: true;
+  /** Network details are only available to deployment administrators. */
+  desktopTeam?: boolean;
   /** The deployment's canonical address for links that leave the current browser. */
   workspaceOrigin?: string;
   modules: Partial<ModuleStatus>;

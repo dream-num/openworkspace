@@ -7,7 +7,10 @@ import type { Config } from "@open-workspace/server-core/config";
 import { readLanAddress } from "@open-workspace/server-core/tls/lan";
 import { localCertificates } from "./lan-certificate.ts";
 
-export async function prepareLanListener(config: Config) {
+export async function prepareLanListener(
+  config: Config,
+  desktop?: { ip: string; port: number; accepts: (peer: string) => boolean },
+) {
   if (config.node || config.worker === "only" || !config.roles.includes("api") || !config.roles.includes("collab")) {
     throw new Error("Start the API and collaboration together on a single machine for LAN HTTPS.");
   }
@@ -17,8 +20,13 @@ export async function prepareLanListener(config: Config) {
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535)
     throw new Error("LAN HTTPS needs a fixed TCP port between 1 and 65535.");
   const ip = await readLanAddress(config.data);
-  const origin = new URL(`https://${ip}:${config.port}`).origin;
+  if (desktop && (ip !== desktop.ip || config.url !== `http://127.0.0.1:${config.port}`)) {
+    throw new Error("The private listener does not belong to this desktop workspace.");
+  }
+  const port = desktop?.port ?? config.port;
+  const origin = new URL(`https://${ip}:${port}`).origin;
   if (
+    !desktop &&
     (config.address?.source === "manual" || config.address?.source === "deployment") &&
     !workspacePage(config)?.startsWith("https://")
   ) {
@@ -35,9 +43,15 @@ export async function prepareLanListener(config: Config) {
       const gateway = await startGateway({
         routes: async () => ({ api: [backend], collab: [backend] }),
         tls: { bundle: first.bytes },
+        ...(desktop && { onlyHost: new URL(origin).host }),
       });
       try {
-        await gateway.listen(config.port, ip);
+        if (desktop) {
+          gateway.server.prependListener("connection", (socket) => {
+            if (!socket.remoteAddress || !desktop.accepts(socket.remoteAddress)) socket.destroy();
+          });
+        }
+        await gateway.listen(port, ip);
       } catch (error) {
         await gateway.close(0);
         throw error;

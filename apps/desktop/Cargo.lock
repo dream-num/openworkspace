@@ -6473,6 +6473,7 @@ dependencies = [
  "gtk",
  "html5ever 0.27.0",
  "jiff 1.1.1",
+ "markdown",
  "markup5ever_rcdom",
  "objc2-app-kit 0.3.2",
  "ows-api",
@@ -6921,6 +6922,7 @@ name = "ows-shell"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "flate2",
  "futures-channel",
  "futures-util",
  "gpui",

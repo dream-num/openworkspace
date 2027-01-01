@@ -521,6 +521,8 @@ fn said(
             && quote.is_none()
             && origin.is_none();
         let words = rich::blocks(&post.id, &blocks, timeline.room.people(), window, cx);
+        let available = timeline.room_for_cards() - if ground.is_some() { px(24.) } else { px(0.) };
+        let words = rich::with_preview(&post.id, &blocks, words, available, window, cx);
         let words = words.when(large, |words| words.text_size(px(36.)).line_height(px(48.)));
         (words, large, blocks.is_empty())
     });

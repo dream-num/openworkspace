@@ -11,7 +11,12 @@ import type { WorkspaceSummary } from "@open-workspace/core/organization";
 import { serviceAccountEvents, SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
 import { personalOnboardingChanged, platformSteps } from "@open-workspace/core/setup";
 import type { SetupStepDeclaration } from "@open-workspace/core/setup";
-import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
+import {
+  workspaceAccess,
+  workspaceOrigin,
+  workspacePage,
+  workspaceSharePage,
+} from "@open-workspace/server-core/address";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import {
@@ -1166,6 +1171,7 @@ export function accounts(
   if (own && !extra.apps)
     throw new SettingError("WORKSPACE_AUTH=accounts needs the store of apps, where attempts to sign in are counted.");
   const page = new URL(installation?.origin ?? workspaceOrigin(config));
+  const linkOrigin = () => installation?.origin ?? workspaceSharePage(config) ?? page.origin;
   const providers: SignInProvider[] =
     installation || (own && !provided)
       ? []
@@ -1484,6 +1490,7 @@ export function accounts(
   const selfKept = own
     ? ownAccounts({
         page,
+        linkOrigin,
         pageOrigin: access.origin,
         repository,
         apps: extra.apps!,
@@ -1580,6 +1587,7 @@ export function accounts(
   const activations = !installation
     ? activationService({
         page,
+        linkOrigin,
         repository,
         memberships,
         mail: extra.mail,

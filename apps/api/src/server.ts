@@ -95,7 +95,12 @@ import { REGION_REPOSITORY } from "@open-workspace/region-server/repository";
 import { clusterMediaNodes, RTC_MEDIA_NODES } from "@open-workspace/rtc-server/media-cluster";
 import { RTC_REPOSITORY } from "@open-workspace/rtc-server/repository";
 import { ACCESS_REASONS, accessReasons } from "@open-workspace/server-core/access-reasons";
-import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
+import {
+  workspaceAccess,
+  workspaceOrigin,
+  workspacePage,
+  workspaceSharePage,
+} from "@open-workspace/server-core/address";
 import {
   ADMIN_PRIVILEGES,
   ADMIN_ROLE_REPOSITORY,
@@ -245,6 +250,7 @@ import type { FastifyBaseLogger } from "fastify";
 import { admitCapabilities } from "./admission.ts";
 import { platformTaskPages } from "./chat-platform-task-page.ts";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
+import type { DesktopTeam } from "./desktop-team.ts";
 import { keepToAddress } from "./door.ts";
 import { serveEmbedding } from "./embedding.ts";
 import { enableCapability } from "./enable.ts";
@@ -264,7 +270,7 @@ import {
   socketCounter,
   workspaceMetrics,
 } from "./metrics.ts";
-import { installed, serviceLabels } from "./modules.ts";
+import { installed, omittedFeatures, serviceLabels } from "./modules.ts";
 import { createMonitoring } from "./monitoring.ts";
 import { certificateCapabilities } from "./public-https.ts";
 import { keepToRoles } from "./roles.ts";
@@ -333,6 +339,7 @@ export async function compose(
     version?: string;
     log?: Logger;
     outsideTransport?: GuardedOutsideTransport;
+    desktopTeam?: (config: Config, cancelEnrollment: () => void) => DesktopTeam;
     accounts?: (modules: ServerModule[]) => ServerModule[];
     liveChecks?: Parameters<typeof serveLive>[1]["checks"];
     liveTransport?: (attach: AttachLive) => void;
@@ -487,6 +494,7 @@ export async function compose(
   // models, and the secrets of outside subscriptions alike.
   const keys = sealer(() => secretKey(config.secretKey, join(config.data, "secret.key")));
   const certificates = publicHttps(config, keys);
+  const team = machine.desktopTeam?.(config, certificates.cancelEnrollment);
   const secrets = sealedSecrets(database.config, keys);
   // A server started on restored data is held until one of the deployment's administrators releases it, and one
   // restored apart, for a drill, never writes the production journal (EN3, decision 0045).
@@ -1567,6 +1575,9 @@ export async function compose(
   });
   identity = heldIdentity(host.find(IDENTITY)!, hold);
   started = host;
+  const runningServices = new Set(host.started.map(({ module }) => module.manifest.id));
+  const knownServices = new Set([...available.map(({ manifest }) => manifest.id), ...omittedFeatures]);
+  const servicesNotLoaded = [...knownServices].filter((id) => !runningServices.has(id));
   featureSuitesModelsConfigured = async (workspace: string) => {
     const off = await modulesOff(workspace);
     if (off.has("models")) return false;
@@ -1581,7 +1592,8 @@ export async function compose(
   host.find(AUTHORIZATION)?.register(requestResourceResolver(requests));
 
   async function status() {
-    const report: ServerStatus = { ok: true, modules: {}, workspaceOrigin: workspacePage(config) };
+    const report: ServerStatus = { ok: true, modules: {}, workspaceOrigin: workspaceSharePage(config) };
+    if (team) report.desktopTeam = true;
     for (const { module, running } of host.started) {
       if (running.status) (report.modules as Record<string, unknown>)[module.manifest.id] = await running.status();
     }
@@ -1705,12 +1717,7 @@ export async function compose(
           version: manifest.version,
           revision,
           ...serviceLabels[manifest.id],
-          state:
-            manifest.state === "planned"
-              ? "planned"
-              : host.started.some(({ module }) => module.manifest.id === manifest.id)
-                ? "running"
-                : "not_loaded",
+          state: manifest.state === "planned" ? "planned" : runningServices.has(manifest.id) ? "running" : "not_loaded",
           requires: (manifest.requires ?? []).map((entry) => entry.key),
           provides: (manifest.provides ?? []).map((entry) => entry.key),
           events: (manifest.events ?? []).map((event) => event.type),
@@ -1837,7 +1844,7 @@ export async function compose(
       ...clusterCapabilities(cluster),
       enableCapability(config, keys, () => events),
       ...certificateCapabilities(certificates),
-      ...addressCapabilities(config, events),
+      ...addressCapabilities(config, events, team),
       ...skillCapabilities(skills, version, hasSpecialistAdminAccess),
       ...resultCapabilities(() => registry, results),
     ]);
@@ -1986,6 +1993,7 @@ export async function compose(
       return reply.header("Cache-Control", "no-store").send({
         ...session,
         ...(off.length ? { servicesOff: off } : {}),
+        ...(workspace && servicesNotLoaded.length ? { servicesNotLoaded } : {}),
         ...(enabledSuites ? { enabledSuites } : {}),
         ...(avatarStyle ? { defaultAvatarStyle: avatarStyle } : {}),
         ...(visible.length ? { extensions: visible } : {}),
@@ -2099,6 +2107,14 @@ export async function compose(
         localBinding: machine.liveBinding,
       })
     : undefined;
+  // A lost settings notice on the cluster bus invalidates all workspaces. No settings cross the socket.
+  if (live) {
+    notices.on(noticeTopics.settings, (key) => {
+      if (key === undefined) return live.hub.servicesChanged();
+      const changed = readSettingNotice(key);
+      if (changed.key === "workspace.servicesOff") live.hub.servicesChanged(changed.organization);
+    });
+  }
   // The worker, beside the API unless the deployment runs it apart.
   // Held, the worker waits for the release: what it would deliver, send or run waits in the queues.
   let worker: Worker | undefined;

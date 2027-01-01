@@ -59,6 +59,7 @@ mod guides;
 mod links;
 mod menu;
 mod rail;
+mod services;
 use alone::Alone;
 use guides::{Guide, Guides};
 pub use menu::signed_out_menus;
@@ -180,7 +181,7 @@ impl Begin {
         let language = chosen_language(&preferences);
         // The first window speaks the computer's, and whoever chose none keeps it.
         let language = language.or_else(|| Language::known(api.language()));
-        let tongue = match language.filter(|language| !language.is_brought()) {
+        let tongue = match language.filter(|language| !language.is_brought() && !api.is_offline()) {
             // Without it the client speaks English, and the settings say why.
             Some(language) => tongue::read(api, store, language).ok().flatten(),
             None => None,
@@ -308,6 +309,8 @@ enum At {
 }
 
 pub struct Shell {
+    pub(crate) demo: Option<crate::demo::Banner>,
+    services: services::Services,
     entries: Rc<Vec<Entry>>,
     pages: HashMap<usize, Box<dyn Opened>>,
     counts: Entity<Counts>,
@@ -371,16 +374,16 @@ impl Shell {
         cx: &mut Context<Self>,
     ) -> Self {
         menu::attach(window, cx);
-        let language = begin.language(cx);
+        let language = if api.is_offline() {
+            cx.language()
+        } else {
+            begin.language(cx)
+        };
         begin.tongue.into_iter().for_each(tongue::take);
         speak(language, cx);
         wording::wear(begin.wording, cx);
         let clock = clock(&begin.preferences, language);
-        let modules = begin
-            .modules
-            .iter()
-            .filter(|module| module.on != Some(false));
-        let modules = modules.map(|module| module.id.clone()).collect();
+        let modules = services::enabled(begin.modules);
         let (shell, own) = (cx.weak_entity(), window.window_handle());
         apart::stands_in(window, cx);
         let telling = Rc::new(Cell::new(false));
@@ -422,15 +425,8 @@ impl Shell {
         Brand::begin(begin.brand, cx);
         let workspace = Workspace::of(cx);
         let administers = workspace.me.administers() || begin.delegated;
-        let entries: Rc<Vec<Entry>> = Rc::new(
-            entries
-                .into_iter()
-                .filter(|entry| {
-                    (entry.module.is_empty() || workspace.has(entry.module))
-                        && begin.offers.get(entry.id).is_none_or(|offer| offer.there)
-                })
-                .collect(),
-        );
+        let services = services::Services::new(entries, begin.offers);
+        let entries = services.entries(workspace);
         let hub = Workspace::hub(cx);
         let search =
             cx.new(|cx| Search::new(entries.clone(), administers, begin.models, window, cx));
@@ -442,6 +438,13 @@ impl Shell {
         let counts = cx.new(Counts::new);
         let stopped = Stopped::begin(administers, cx);
         let _subscriptions = vec![
+            cx.subscribe_in(
+                &hub,
+                window,
+                |this, _, _: &ows_ui::workspace::ServicesChanged, window, cx| {
+                    this.check_services(window, cx);
+                },
+            ),
             cx.observe(&updates, |_, _, cx| cx.notify()),
             cx.subscribe(&hub, |_, _, news: &News, cx| match news {
                 News::SignedOut => cx.emit(Ended::SignedOut),
@@ -496,6 +499,7 @@ impl Shell {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let mut this = Self {
+            services,
             entries,
             pages: HashMap::new(),
             counts,
@@ -527,11 +531,17 @@ impl Shell {
             chosen: rail::chosen(&Workspace::of(cx).store),
             administers,
             over: vec![],
+            demo: None,
             focus,
             _subscriptions,
         };
         this.over = overs().into_iter().map(|make| make(window, cx)).collect();
-        let offered = |entry: &Entry| begin.offers.get(entry.id).is_some_and(|offer| offer.first);
+        let offered = |entry: &Entry| {
+            this.services
+                .offers
+                .get(entry.id)
+                .is_some_and(|offer| offer.first)
+        };
         let chosen = |entry: &Entry| begin.start.as_deref() == Some(entry.id);
         let first = this.entries.iter().position(chosen);
         this.prepared = first.zip(begin.prepared);
@@ -547,7 +557,15 @@ impl Shell {
     fn moved(&self, route: Route) -> Route {
         let has = |id: &str| self.entries.iter().any(|entry| entry.id == id);
         match (route.part(0), route.part(1)) {
+            // The local examples are uploads which Drive can show without a web editor.
+            (Some("file"), Some(id)) if self.demo.is_some() => Route::of(["drive", "preview", id]),
             (Some("message-style"), _) => Route::of(["settings", "message-style"]),
+            // Task reminders retain this address even on a workspace without Calendar.
+            (Some("calendar"), Some("tasks")) => {
+                let mut route = route;
+                route.path.remove(0);
+                route
+            }
             (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
             (Some("connections"), _) if has("flows") => Route::of(["settings", "connections"]),
             // The conversation with the person's own agent is one of Chat's.
@@ -896,7 +914,7 @@ impl Shell {
                     .child(self.connection(online, cx))
                     .children(aside.map(|aside| div().relative().occlude().child(aside)))
                     .children(buttons)
-                    .child(
+                    .children(Workspace::of(cx).has("notifications").then(|| {
                         div()
                             .relative()
                             .occlude()
@@ -926,8 +944,8 @@ impl Shell {
                             .children(
                                 self.badge(unread, cx)
                                     .map(|count| count.absolute().top(px(-4.)).starts_at(px(15.))),
-                            ),
-                    ),
+                            )
+                    })),
             );
         (first, bar)
     }
@@ -1106,7 +1124,10 @@ impl Shell {
                         }))
                         .named(format!("card {id}"))
                         .on_click(cx.listener(move |this, _, window, cx| match at {
-                            Some(at) => this.open(At::App(at), None, window, cx),
+                            Some(at) if this.entries.get(at).is_some_and(|one| one.id == id) => {
+                                this.open(At::App(at), None, window, cx)
+                            }
+                            Some(_) => {}
                             None => open_in_browser(&Route::of([id]), cx),
                         }));
                     if at.is_none() {
@@ -1362,6 +1383,7 @@ impl Render for Shell {
                 Some(page) => shell.child(div().flex_1().min_h_0().child(page)),
                 None => shell
                     .children(bar.map(|(_, bar)| bar))
+                    .children(self.demo.as_ref().map(|banner| banner.draw(cx)))
                     .children(stopped::banner(cx))
                     .child(
                         self.with_panel(room, cx)

@@ -1,15 +1,16 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Search } from "@open-workspace/client-core/ui/icons";
 import { searchTranscript } from "@open-workspace/core/call-artifacts";
 import type { RecordingTrack, Transcript, TranscriptMatches } from "@open-workspace/core/call-artifacts";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { currentPassages, microphoneNumbers, passageTarget, voiceKey } from "./recording-timeline";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { currentPassages, microphoneNumbers, passageTarget } from "./recording-timeline";
 import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
 import { RecordingTime } from "./RecordingMinutes";
+import { RecordingSpeaker } from "./RecordingSpeaker";
 import { TranscriptPassage } from "./TranscriptPassage";
 
 export function TranscriptPassages({
@@ -20,7 +21,13 @@ export function TranscriptPassages({
   refresh,
   highlightedSegmentId,
   tracks,
+  visible = true,
+  onCurrent,
+  context = 0,
 }: {
+  visible?: boolean;
+  context?: number;
+  onCurrent?(segment?: Transcript["segments"][number]): void;
   transcript: Transcript;
   clocks: ReplayClocks;
   media: ReplayMedia | null;
@@ -29,8 +36,7 @@ export function TranscriptPassages({
   highlightedSegmentId?: string;
   tracks?: RecordingTrack[];
 }) {
-  const t = useT(),
-    locale = useLocale();
+  const t = useT();
   const [query, setQuery] = useState(""),
     [page, setPage] = useState<TranscriptMatches & { query: string }>();
   const [pending, setPending] = useState(false),
@@ -38,9 +44,24 @@ export function TranscriptPassages({
   const list = useRef<HTMLOListElement>(null);
   const [follow, setFollow] = useState(!highlightedSegmentId),
     [current, setCurrent] = useState<string[]>();
+  const lastContext = useRef(context);
+  const searchVersion = useRef(0);
+  const resume = useCallback(() => {
+    searchVersion.current++;
+    setPending(false);
+    setQuery("");
+    setPage(undefined);
+    setProblem(undefined);
+    setFollow(true);
+  }, []);
+  useEffect(() => {
+    if (lastContext.current === context) return;
+    lastContext.current = context;
+    // oxlint-disable-next-line react/set-state-in-effect -- A request from the player also cancels an outstanding search.
+    resume();
+  }, [context, resume]);
   const selected = media?.dataset.object;
   const speakers = useMemo(() => microphoneNumbers(transcript.segments), [transcript.segments]);
-  const names = useMemo(() => new Map(tracks?.map((track) => [track.id, track.user.name])), [tracks]);
   useEffect(() => {
     if (!highlightedSegmentId) return;
     const panel = list.current;
@@ -54,37 +75,45 @@ export function TranscriptPassages({
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Refresh the highlighted passages when attaching a different playback element or clock.
     setCurrent(undefined);
+    onCurrent?.();
     if (!media || !selected) return;
     const clock = clocks.get(selected);
     function update() {
-      const ids = currentPassages(clock, media!.currentTime, transcript.segments).map((passage) => passage.segmentId);
+      const active = currentPassages(clock, media!.currentTime, transcript.segments);
+      onCurrent?.(active[0]);
+      const ids = active.map((passage) => passage.segmentId);
       setCurrent((previous) =>
         previous?.length === ids.length && previous.every((id, i) => id === ids[i]) ? previous : ids,
       );
     }
     if (!media.paused || media.currentTime > 0) update();
     const events = ["play", "timeupdate", "seeking", "seeked", "ended"];
-    const clear = () => setCurrent(undefined);
+    const clear = () => {
+      onCurrent?.();
+      setCurrent(undefined);
+    };
     for (const event of events) media.addEventListener(event, update);
     media.addEventListener("error", clear);
     media.addEventListener("emptied", clear);
     return () => {
+      onCurrent?.();
       for (const event of events) media.removeEventListener(event, update);
       media.removeEventListener("error", clear);
       media.removeEventListener("emptied", clear);
     };
-  }, [clocks, media, selected, transcript.segments]);
+  }, [clocks, media, selected, transcript.segments, onCurrent]);
   useEffect(() => {
     const panel = list.current,
       row = panel?.querySelector<HTMLElement>("[data-current='true']");
-    if (!panel || !row || !follow || page) return;
+    if (!visible || !panel || !row || !follow || page) return;
     const box = panel.getBoundingClientRect(),
       item = row.getBoundingClientRect();
     // Scroll only the transcript. Keep the player, search field and keyboard focus where the reader left them.
     if (item.top < box.top || item.bottom > box.bottom) panel.scrollTop += item.top - box.top - 4;
-  }, [current, follow, page]);
+  }, [current, follow, page, visible, context]);
   async function find(words: string, cursor?: string) {
     if (!words.trim() || pending) return;
+    const version = ++searchVersion.current;
     setPending(true);
     setProblem(undefined);
     if (!cursor) setPage({ query: words, revision: transcript.revision, segments: [] });
@@ -95,18 +124,20 @@ export function TranscriptPassages({
         query: words,
         cursor,
       });
+      if (version !== searchVersion.current) return;
       setPage({
         ...next,
         query: words,
         segments: cursor && page ? [...page.segments, ...next.segments] : next.segments,
       });
     } catch (error) {
+      if (version !== searchVersion.current) return;
       setPage({ query: words, revision: transcript.revision, segments: [] });
       setProblem(errorText(error));
       if (error instanceof CapabilityRefusal && ["forbidden", "not_found", "unauthenticated"].includes(error.code))
         refresh();
     } finally {
-      setPending(false);
+      if (version === searchVersion.current) setPending(false);
     }
   }
   const segments = page ? page.segments : transcript.segments;
@@ -163,6 +194,9 @@ export function TranscriptPassages({
           <output>{t("meet.transcript.noMatches")}</output>
         </p>
       )}
+      {(!follow || page) && !highlightedSegmentId && !!current?.length && (
+        <Button onClick={resume}>{t("meet.transcript.resume")}</Button>
+      )}
       {rows.length > 0 && (
         <>
           <div className="mr-follow">
@@ -199,11 +233,6 @@ export function TranscriptPassages({
             }}
           >
             {rows.map(({ segment, target }) => {
-              const input = voiceKey(segment);
-              const number = speakers.get(input);
-              const speaker =
-                (segment.speaker.label ? undefined : names.get(segment.sourceTrack)) ??
-                t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? "" });
               const active = current?.includes(segment.segmentId);
               const highlighted = highlightedSegmentId === segment.segmentId;
               return (
@@ -216,7 +245,7 @@ export function TranscriptPassages({
                 >
                   <div className="mr-passage-head">
                     <RecordingTime segment={segment} target={target} play={play} />
-                    {!segment.speaker.confirmedUserId && <span>{speaker}</span>}
+                    <RecordingSpeaker segment={segment} tracks={tracks} speakers={speakers} />
                     {active && <strong>{t("meet.transcript.current")}</strong>}
                   </div>
                   <TranscriptPassage

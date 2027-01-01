@@ -13,6 +13,7 @@ import type {
 import { SEARCH_LIMIT, peopleCapabilities } from "@open-workspace/core/people";
 import type { DirectoryCard, DirectoryEntry, PeopleSearchInput, PeopleSearchResult } from "@open-workspace/core/people";
 import { currentSession, sessionScope } from "../account";
+import { appById, turnedOff } from "../apps";
 import { callCapability, CapabilityRefusal } from "../capabilities";
 
 /*
@@ -32,6 +33,11 @@ const RECENT_LIMIT = 20;
 export const searchPeople = (input: PeopleSearchInput, signal?: AbortSignal) =>
   callCapability<PeopleSearchResult>(peopleCapabilities.search.id, input, { signal });
 
+function hasAddressBook() {
+  const contacts = appById("contacts");
+  return contacts && !turnedOff(contacts, currentSession()?.servicesOff);
+}
+
 function missingAddressBook(error: unknown) {
   return error instanceof CapabilityRefusal && ["not_found", "not_enabled", "not_configured"].includes(error.code);
 }
@@ -40,46 +46,50 @@ export async function searchAddressBook(
   input: AddressBookSearchInput,
   signal?: AbortSignal,
 ): Promise<AddressBookSearchResult> {
-  try {
-    return await callCapability<AddressBookSearchResult>(addressBookCapabilityIds.search, input, { signal });
-  } catch (error) {
-    if (signal?.aborted || !missingAddressBook(error)) throw error;
-    // Graceful fallback when Contacts is disabled or not installed in the workspace.
-    const kinds = (["person", "group", "agent"] as const).filter(
-      (kind) =>
-        (!input.kinds?.length || input.kinds.includes(kind)) &&
-        (!input.sources?.length || input.sources.includes(kind === "person" ? "directory" : kind)),
-    );
-    if (!kinds.length) return { results: [], more: false };
-    const fallback = await searchPeople(
-      {
-        query: input.query,
-        kinds,
-        ...(input.among?.length ? { among: input.among } : {}),
-        ...(input.recent?.length ? { recent: input.recent } : {}),
-        ...(input.limit ? { limit: input.limit } : {}),
-      },
-      signal,
-    );
-    return { results: fallback.results.map(fromDirectoryEntry), more: fallback.more };
+  if (hasAddressBook()) {
+    try {
+      return await callCapability<AddressBookSearchResult>(addressBookCapabilityIds.search, input, { signal });
+    } catch (error) {
+      if (signal?.aborted || !missingAddressBook(error)) throw error;
+    }
   }
+  // Graceful fallback when Contacts is disabled or not installed in the workspace.
+  const kinds = (["person", "group", "agent"] as const).filter(
+    (kind) =>
+      (!input.kinds?.length || input.kinds.includes(kind)) &&
+      (!input.sources?.length || input.sources.includes(kind === "person" ? "directory" : kind)),
+  );
+  if (!kinds.length) return { results: [], more: false };
+  const fallback = await searchPeople(
+    {
+      query: input.query,
+      kinds,
+      ...(input.among?.length ? { among: input.among } : {}),
+      ...(input.recent?.length ? { recent: input.recent } : {}),
+      ...(input.limit ? { limit: input.limit } : {}),
+    },
+    signal,
+  );
+  return { results: fallback.results.map(fromDirectoryEntry), more: fallback.more };
 }
 
 export async function resolveAddressBook(ids: string[]): Promise<AddressBookCard[]> {
   if (!ids.length) return [];
-  try {
-    const res = await callCapability<AddressBookResolveResult>(addressBookCapabilityIds.resolve, { ids });
-    return res.entries;
-  } catch (error) {
-    if (!missingAddressBook(error)) throw error;
-    const dirIds = ids.filter((id) => !id.includes(":"));
-    if (!dirIds.length) return [];
-    const { people } = await callCapability<{ people: DirectoryCard[] }>(peopleCapabilities.get.id, { ids: dirIds });
-    return people.map((card) => ({
-      ...card,
-      source: card.kind === "group" ? "group" : card.kind === "agent" ? "agent" : "directory",
-    }));
+  if (hasAddressBook()) {
+    try {
+      const res = await callCapability<AddressBookResolveResult>(addressBookCapabilityIds.resolve, { ids });
+      return res.entries;
+    } catch (error) {
+      if (!missingAddressBook(error)) throw error;
+    }
   }
+  const dirIds = ids.filter((id) => !id.includes(":"));
+  if (!dirIds.length) return [];
+  const { people } = await callCapability<{ people: DirectoryCard[] }>(peopleCapabilities.get.id, { ids: dirIds });
+  return people.map((card) => ({
+    ...card,
+    source: card.kind === "group" ? "group" : card.kind === "agent" ? "agent" : "directory",
+  }));
 }
 
 /** Resolve only the displayed subjects. Search by id avoids fetching reporting lines and group rosters. */

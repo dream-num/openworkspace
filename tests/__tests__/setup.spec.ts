@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { expectReadableHover } from "../support/contrast";
@@ -85,6 +86,91 @@ test("SET-002, SET-051: resume from a new tab without using the link until submi
     await expect(page.getByLabel("Pack language")).toBeVisible({ timeout: 30_000 });
     expect(starts).toBe(1);
     expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:pending-token"))).toBeNull();
+  } finally {
+    await server.stop();
+  }
+});
+
+test("DT9: setup from the desktop keeps the request through a team example and asks before connecting", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications`;
+  const server = await freshServer(modules, "embedded");
+  const verifier = randomBytes(32).toString("base64url");
+  const state = randomBytes(16).toString("base64url");
+  const query = new URLSearchParams({
+    port: "49152",
+    state,
+    challenge: createHash("sha256").update(verifier).digest("base64url"),
+    device: "Studio",
+  });
+  let answer: URLSearchParams | undefined;
+  try {
+    // Only the signed desktop host advertises this adapter. Keep CI's server on loopback.
+    const network = { name: "Office", ip: "192.168.1.20" };
+    const team = { networks: [network], port: 3443 };
+    let writes = 0;
+    await page.route("**/workspace-api/server", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), desktopTeam: true } });
+    });
+    await page.route("**/workspace-api/capabilities/workspace.address.get", (route) =>
+      route.fulfill({ json: { version: 0, team } }),
+    );
+    await page.route("**/workspace-api/capabilities/workspace.address.configure", (route) => {
+      writes++;
+      expect(route.request().postDataJSON()).toEqual({
+        version: 0,
+        team: { enabled: true, ip: network.ip, port: team.port },
+      });
+      return route.fulfill({ json: { version: 0, team: { ...team, origin: "https://192.168.1.20:3443" } } });
+    });
+    await page.route("http://127.0.0.1:49152/connected**", (route) => {
+      answer = new URL(route.request().url()).searchParams;
+      return route.fulfill({ status: 302, headers: { location: server.origin + "/#/desktop?ended=connected" } });
+    });
+    await page.goto(server.link + "?" + query);
+    await expect(page.getByTestId("setup-interface-continue")).toBeVisible();
+    await expect(page).toHaveURL(server.origin + "/#/setup?" + query);
+    await page.reload();
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    const open = page.getByRole("button", { name: "Open in the desktop app", exact: true });
+    await expect(open).toBeVisible({ timeout: 90_000 });
+    const invite = page.getByRole("button", { name: "Invite teammates", exact: true });
+    await invite.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Maybe later" }).click();
+    expect(writes).toBe(0);
+    await invite.click();
+    await dialog.getByRole("button", { name: "Network settings" }).click();
+    const port = dialog.getByRole("spinbutton");
+    const enable = dialog.getByRole("button", { name: "Enable team access" });
+    await port.fill("80");
+    await expect(enable).toBeDisabled();
+    await port.fill("3443");
+    await enable.click();
+    await expect(dialog).toContainText("https://192.168.1.20:3443");
+    expect(writes).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await open.click();
+    await expect(page.getByLabel("Computer")).toHaveText("Studio");
+    await expect(page.getByLabel("Organization")).toHaveText("Analytical Engines");
+    expect(answer).toBeUndefined();
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "This computer is connected" })).toBeVisible();
+    expect(answer?.get("state")).toBe(state);
+    const exchange = () =>
+      fetch(server.origin + "/workspace-api/desktop/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": "OpenWorkspaceDesktop/0.1.0" },
+        body: JSON.stringify({ code: answer?.get("code"), verifier, client: { version: "0.1.0", system: "linux" } }),
+      });
+    expect((await exchange()).status).toBe(200);
+    expect((await exchange()).ok).toBe(false);
   } finally {
     await server.stop();
   }
@@ -850,11 +936,11 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
-    const listed = page.waitForResponse(
-      (response) => response.url().endsWith("/workspace.module.list") && response.ok(),
-    );
+    // The session already rules out Office, so the samples panel need not request a module list.
+    const session = await page.request.get(server.origin + "/workspace-api/session");
+    expect((await session.json()).servicesNotLoaded).toContain("office");
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await listed;
+    await expect(page.getByRole("button", { name: "Open the workspace" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Samples in My Drive" })).toHaveCount(0);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await expect(page).toHaveURL(`${server.origin}/#/`);

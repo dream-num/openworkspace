@@ -323,6 +323,9 @@ impl Inbox {
         if text.is_empty() || self.busy.is_some() {
             return;
         }
+        if !ows_ui::workspace::Online::SendMail.allow(cx) {
+            return;
+        }
         self.busy = Some("send");
         cx.notify();
         let thread = self.thread.as_ref().filter(|(key, _)| *key == letter.key);

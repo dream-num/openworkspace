@@ -2,7 +2,11 @@ import { isColorMark, namedLinks, textColors } from "@open-workspace/chat-contra
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, RefObject } from "react";
 import { EmojiGlyph } from "./AnimatedEmoji";
+import { DraftBlock, selectedDraftBlock } from "./DraftBlock";
+import type { BlockControls } from "./DraftBlock";
 import type { emojiDraft } from "./emoji-draft";
+import type { visualDraft } from "./markdown-edit";
+import { MarkdownEditor } from "./MarkdownEditor";
 import type { RichDraft } from "./rich-draft";
 
 export interface EditorRange {
@@ -51,7 +55,8 @@ export function placeRange(root: HTMLElement, range: EditorRange) {
         const parent = leaf.parentNode!;
         return [parent, Array.prototype.indexOf.call(parent.childNodes, leaf) + Number(at > start)];
       }
-      return [leaf.firstChild!, Math.max(0, at - start)];
+      if (leaf.firstChild?.nodeType !== Node.TEXT_NODE) return [leaf, 0];
+      return [leaf.firstChild, Math.max(0, at - start)];
     }
     return [root, root.childNodes.length];
   }
@@ -68,7 +73,7 @@ export function placeRange(root: HTMLElement, range: EditorRange) {
   }
 }
 
-function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"]) {
+function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"], blocks?: BlockControls) {
   const { text, styles, picked } = draft;
   const breaks = new Set([0, text.length]);
   const images = new Map(slots.map((slot) => [slot.start, slot.token]));
@@ -97,6 +102,10 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
     breaks.add(end);
     for (let at = start + 1; at < end; at++) breaks.delete(at);
   }
+  // An emoji or mention inside literal code must not split its controls.
+  if (blocks) {
+    for (const at of breaks) if (styles[at] === "pre" && styles[at - 1] === "pre") breaks.delete(at);
+  }
   const positions = [...breaks].sort((a, b) => a - b);
   return positions.slice(1).map((end, i) => {
     const start = positions[i];
@@ -122,6 +131,13 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
       </span>
     );
     if (code) node = <code className={style === "pre" ? "ch-code-block" : undefined}>{node}</code>;
+    if (style === "pre" && blocks) {
+      return (
+        <DraftBlock inline key={start} block={{ start, end }} controls={blocks}>
+          {node}
+        </DraftBlock>
+      );
+    }
     if (color) node = <span data-chat-color={textColors[color]}>{node}</span>;
     if (style.includes("U")) node = <u>{node}</u>;
     if (style.includes("~")) node = <s>{node}</s>;
@@ -133,7 +149,9 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
 
 export function RichEditor({
   editor,
+  blocks,
   draft,
+  markdown,
   slots,
   label,
   disabled,
@@ -149,7 +167,9 @@ export function RichEditor({
   onComposing,
 }: {
   editor: RefObject<HTMLDivElement | null>;
+  blocks?: BlockControls;
   draft: RichDraft;
+  markdown?: ReturnType<typeof visualDraft>;
   slots: ReturnType<typeof emojiDraft>["slots"];
   label: string;
   disabled: boolean;
@@ -208,13 +228,17 @@ export function RichEditor({
       }
       ancestor = ancestor.parentNode;
     }
+    for (const grip of box.querySelectorAll(".ch-column-grip, .ch-block-controls")) grip.remove();
     for (const image of box.querySelectorAll("[contenteditable=false]")) {
       image.replaceWith(
         draft.text.slice(Number(image.getAttribute("data-at")), Number(image.getAttribute("data-end"))),
       );
     }
     event.preventDefault();
-    event.clipboardData.setData("text/plain", draft.text.slice(range.start, range.end));
+    event.clipboardData.setData(
+      "text/plain",
+      markdown ? selection.toString() : draft.text.slice(range.start, range.end),
+    );
     box.style.whiteSpace = "pre-wrap";
     event.clipboardData.setData("text/html", box.outerHTML);
     if (event.type === "cut") onEdit(range.start, range.end, "");
@@ -236,7 +260,26 @@ export function RichEditor({
       aria-controls={controls}
       aria-activedescendant={selected}
       data-length={draft.text.length}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => {
+        // Inspect the user's selection before the browser expands a collapsed
+        // Backspace into a deletion range across hidden Markdown separators.
+        if (
+          blocks &&
+          !disabled &&
+          !composing.current &&
+          !event.nativeEvent.isComposing &&
+          (event.key === "Backspace" || event.key === "Delete")
+        ) {
+          const range = readRange(event.currentTarget);
+          const block = range && selectedDraftBlock(event.currentTarget, range);
+          if (block) {
+            event.preventDefault();
+            blocks.remove(block);
+            return;
+          }
+        }
+        onKeyDown(event);
+      }}
       onPaste={onPaste}
       onBlur={onBlur}
       onCopy={copy}
@@ -259,8 +302,21 @@ export function RichEditor({
         if (range) onEdit(range.start, range.end, event.data);
       }}
     >
-      <span key={revision}>{contents(draft, slots)}</span>
-      {draft.text.endsWith("\n") && <br />}
+      {markdown ? (
+        <MarkdownEditor
+          controls={blocks}
+          revision={revision}
+          root={markdown.root}
+          tableOrder={markdown.tableOrder}
+          text={draft.text}
+        />
+      ) : (
+        <Fragment key={revision}>
+          {/* Keep the trailing break in the same line box as the last text run. */}
+          <span>{contents(draft, slots, blocks)}</span>
+          {draft.text.endsWith("\n") && <br />}
+        </Fragment>
+      )}
     </div>
   );
 }

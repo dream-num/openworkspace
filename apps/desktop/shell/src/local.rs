@@ -1,5 +1,5 @@
 //! The workspace on this computer (docs/decisions/0154) as the person meets it: what it takes, how far it is, whether it
-//! runs, and why it does not. There is one, whichever workspace is open, and it runs only while it is the open one.
+//! runs, and why it does not. Team access can keep an accounts workspace running after the client quits.
 
 use gpui::{App, Context, Entity, EventEmitter, Global, SharedString, Task, prelude::*};
 use ows_client::{Address, CallError, Client};
@@ -14,6 +14,7 @@ use std::{
 };
 
 pub mod part;
+pub use ows_computer::local::Access;
 
 /// How often what is done is looked at.
 const LOOKS: Duration = Duration::from_millis(200);
@@ -65,11 +66,13 @@ pub struct Ready(pub Address);
 
 pub struct Here {
     pub state: State,
+    pub access: Access,
     /// What is here takes this much of the disk. None until it was looked up.
     pub held: Option<Held>,
     /// The version that is here, where there is one.
     version: Option<String>,
     has_data: bool,
+    sharing: bool,
     /// Whether this build of the client can have one.
     offered: bool,
     place: Local,
@@ -138,9 +141,11 @@ impl Here {
         let here = cx.new(|_| {
             let mut this = Self {
                 state: State::Still,
+                access: Access::Personal,
                 held: None,
                 version: None,
                 has_data: false,
+                sharing: false,
                 offered: local::offered(),
                 place,
                 client: Client::default(),
@@ -188,11 +193,15 @@ impl Here {
     pub fn is_under_way(&self) -> bool {
         matches!(self.state, State::Asking | State::Under { .. })
     }
+    pub fn sharing(&self) -> bool {
+        self.place.sharing()
+    }
 
     fn look(&mut self) {
         let here = self.place.here();
         self.version = here.map(|here| here.version.to_string());
         self.has_data = self.place.has_data();
+        self.sharing = self.place.sharing();
     }
 
     /// Adds up what it takes, which looks at every file.
@@ -324,7 +333,9 @@ impl Here {
         &mut self,
         size: Option<u64>,
         cx: &mut Context<Self>,
-        does: impl FnOnce(&Way, &AtomicBool) -> Result<Option<Address>, Failed> + Send + 'static,
+        does: impl FnOnce(&Way, &AtomicBool) -> Result<Option<(Address, Access)>, Failed>
+        + Send
+        + 'static,
     ) {
         let (way, stop) = (Way::default(), Arc::new(AtomicBool::new(false)));
         self.stop = stop.clone();
@@ -375,7 +386,8 @@ impl Here {
                     this.look();
                     this.be(State::Still, cx);
                 }
-                Ok(Some(address)) => {
+                Ok(Some((address, access))) => {
+                    this.access = access;
                     this.look();
                     this.held = None;
                     this.began = Instant::now();
@@ -394,7 +406,12 @@ impl Here {
         self.work = Some(cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(WATCHES).await;
-                let Ok(ended) = this.update(cx, |this, _| {
+                let Ok(ended) = this.update(cx, |this, cx| {
+                    let sharing = this.place.sharing();
+                    if this.sharing != sharing {
+                        this.sharing = sharing;
+                        cx.notify();
+                    }
                     let mut running = this.running.try_lock().ok()?;
                     Some(running.as_mut().is_none_or(Running::has_ended))
                 }) else {
@@ -435,6 +452,7 @@ impl Here {
     /// It ends, because another workspace is open now.
     pub fn stop(&mut self, cx: &mut Context<Self>) {
         if matches!(self.state, State::Runs(_)) {
+            self.access = Access::Personal;
             self.work = None;
             self.end();
             self.be(State::Still, cx);
@@ -493,14 +511,14 @@ fn run(
     zone: &str,
     way: &Way,
     stop: &AtomicBool,
-) -> Result<Address, Failed> {
+) -> Result<(Address, Access), Failed> {
     if let Some(running) = running.as_mut()
         && !running.has_ended()
     {
-        return Ok(running.address().clone());
+        return Ok((running.address().clone(), running.access.clone()));
     }
     way.is(STARTS, 0);
-    let started = place.start(language, zone, |step| {
+    let mut started = place.start(language, zone, |step| {
         way.is(
             if step == Step::Sample {
                 SAMPLES
@@ -515,8 +533,13 @@ fn run(
         return Err(Failed::Stopped);
     }
     let address = started.address().clone();
+    let access = if matches!(started.access, Access::Setup(_)) {
+        std::mem::replace(&mut started.access, Access::SignIn)
+    } else {
+        started.access.clone()
+    };
     *running = Some(started);
-    Ok(address)
+    Ok((address, access))
 }
 
 /// How far it is, in words.

@@ -285,7 +285,9 @@ impl Computer {
     /// package manager of Linux tells it, so that all it kept would stay. The installer for Windows asks by itself.
     fn all_part(&self, cx: &mut Context<Self>) -> Div {
         let this = cx.entity();
+        let sharing = crate::local::Here::of(cx).read(cx).sharing();
         let remove = small_button("remove-all")
+            .disabled(sharing)
             .worded(cx.text("shell.computer.all.action"))
             .on_click(move |_, window, cx| {
                 let this = this.clone();
@@ -296,6 +298,9 @@ impl Computer {
                 ask.danger = true;
                 let lead = cx.text("shell.computer.all.ask");
                 let then = move |window: &mut Window, cx: &mut App| {
+                    if crate::local::Here::of(cx).read(cx).sharing() {
+                        return;
+                    }
                     let this = this.clone();
                     leave(window, cx, move |_, cx| {
                         this.update(cx, |_, cx| cx.emit(Ended::AllRemoved));
@@ -303,7 +308,11 @@ impl Computer {
                 };
                 ask.width(440.).sure(lead, then, window, cx);
             });
-        let lead = Some(cx.text("shell.computer.all.lead"));
+        let lead = Some(cx.text(if sharing {
+            "shell.local.team.maintenance"
+        } else {
+            "shell.computer.all.lead"
+        }));
         line(
             cx.text("shell.computer.all"),
             lead,

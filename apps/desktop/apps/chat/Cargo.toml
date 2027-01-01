@@ -16,6 +16,8 @@ gpui-component.workspace = true
 # The same inert HTML parser that the components already use.
 html5ever = "0.27"
 jiff.workspace = true
+# Read the same prose spans as GPUI without rewriting code or tables.
+markdown = "1.0.0"
 markup5ever_rcdom = "0.3"
 ows-api.workspace = true
 ows-client.workspace = true

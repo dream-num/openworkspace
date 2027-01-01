@@ -2,6 +2,9 @@ import { CodeBlock } from "@open-workspace/client-core/markdown/blocks";
 import Markdown from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { chatBold } from "./markdown-edit";
+import type { Root } from "./markdown-edit";
+import { MessageTable } from "./MessageTable";
 
 // A message never loads a remote image or runs the sender's HTML. Use the same code
 // control as the document reader, including keyboard scrolling and copying the source.
@@ -18,11 +21,7 @@ const components: Components = {
     return <>{alt}</>;
   },
   table({ children }) {
-    return (
-      <div className="ch-table">
-        <table>{children}</table>
-      </div>
-    );
+    return <MessageTable>{children}</MessageTable>;
   },
   pre({ node, children }) {
     const code = node?.children[0];
@@ -36,7 +35,7 @@ const components: Components = {
 export default function MarkdownMessage({ text }: { text: string }) {
   return (
     <div className="ch-text ch-markdown">
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      <Markdown remarkPlugins={[remarkGfm, () => (root: Root) => chatBold(text, root)]} components={components}>
         {text}
       </Markdown>
     </div>

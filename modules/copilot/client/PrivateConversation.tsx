@@ -1,3 +1,4 @@
+import { useSession } from "@open-workspace/client-core/account";
 import { appById } from "@open-workspace/client-core/apps";
 import { showAttentionInline } from "@open-workspace/client-core/attention";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -135,6 +136,7 @@ function DeleteHistory({ onRemove }: { onRemove(): Promise<void> }) {
 
 export default function PrivateConversation() {
   const t = useT();
+  const chatOff = useSession()?.servicesOff?.includes("chat");
   const { agent } = useAgent();
   const [conversation, setConversation] = useState<AgentConversation>();
   const [error, setError] = useState("");
@@ -204,7 +206,7 @@ export default function PrivateConversation() {
         </div>
         {conversation && (
           <div className="cp-agent-heading-actions">
-            {conversation.highlightPreferences && (
+            {!chatOff && conversation.highlightPreferences && (
               <HighlightSettings
                 key={conversation.highlightPreferences.version}
                 preferences={conversation.highlightPreferences}

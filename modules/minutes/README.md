@@ -10,6 +10,8 @@ Technical design and package boundaries are in [DESIGN.md](DESIGN.md). Delivery 
 
 In the minutes reader, **Share meeting evidence** gives a selected employee viewer access to the full minutes, transcript and recording. The person sharing needs permission on all three. Selecting **Remove viewer access** withdraws the employee's direct viewer grants. Existing editor and manager roles are preserved.
 
+For a direct promise such as “I’ll send the report”, compare the suggested speaker with the cited words. **Confirm owner** saves your choice. In the web reader, **Send task** sends just that action. You can also send all confirmed, unsent actions together. The recipient sees each proposal in Tasks and can accept it before working on it. If you change the title, owner or deadline of a pending proposal, **Update task** applies that change. A personal Flow you enabled can still propose actions automatically.
+
 If speech recognition misses an employee's name, play the cited recording, select **Choose an owner** and save the employee on the action. An open proposal moves to that employee. Clear a mistaken suggestion to leave the action with the organizer for review. Proofreading another passage and regenerating the same action preserves the choice and task. Changed action evidence or indistinguishable actions need a fresh review.
 
 | | |
@@ -24,7 +26,7 @@ The meeting organizer can also choose **Request private notes** in the active re
 
 An organization can enable **Automatically take meeting notes**. After the original organizer's automatic transcript is complete, the workspace rechecks its source revision and the organizer's access, drafts cited notes with the configured model and creates a private Smart Doc when Office and Drive are available. Editing or deleting that document keeps the user's changes on retries. A missing model leaves the recording and transcript available.
 
-With Tasks installed, the organizer can enable **Propose tasks from meetings I organize** in Flows or propose the current revision from the recording reader. An explicit owner must match a unique current employee. Other actions wait for the organizer. Employees can confirm a different title or due date, transfer the proposal or dismiss it. A task grants access only to its own content. Readers who already have access can go from the task to the cited words and recording time and back.
+With Tasks installed, the organizer can enable **Propose tasks from meetings I organize** in Flows or send selected actions from the recording reader. An explicit owner must match a unique current employee. Other actions wait for the organizer. Employees can confirm a different title or due date, transfer the proposal or dismiss it. A task grants access only to its own content. Readers who already have access can go from the task to the cited words and recording time and back.
 
 In a meeting decision's ontology example, **Speech cited by both items** opens the human-attributed statement cited by the decision and the action. Once the employee confirms the proposed task, its current owner, title and status link to Tasks. A transfer waits for the new owner to confirm. The employee can open their accepted report while its current text matches the digest they reviewed. A changed report requires a new review. The minutes, task and document each retain their own access.
 
@@ -33,6 +35,14 @@ Selecting Meeting minutes installs Transcription and AI models. Minutes refer to
 Run `pnpm test:e2e tests/meeting-action-evidence.spec.ts` against a built workspace to review [the two-person weekly report meeting](../../tests/support/weekly-report-meeting.ts). The organizer can correct Bob's speaker label, read his Friday commitment alongside an unassigned staffing action and play an omitted budget discussion. Desktop Chrome and a 390 × 844 viewport both replay the budget passage from its original recording. In the narrow reader, an edit to the unassigned action survives a reload and retains its source. The 8.2-second Opus fixture contains synthesized voices. The speech and minutes providers return fixed responses so repeated runs have the same evidence.
 
 The [documents skill](../../protocols/mcp/skills/documents/SKILL.md) shows a person's agent how to make a separate native action tracker, presentation or whiteboard from minutes the person may export. Run `node --test --test-concurrency=1 tests/verification/meet/office-deliverables.mts` to exercise the employee's MCP connection, the supporting passages, and the resulting file contents and access on SQLite and PostgreSQL. This drill uses synthetic speech and model responses.
+
+## Reading meeting minutes
+
+A short conversation can need only a paragraph and its follow-ups. Longer discussions can have their own headings. A launch review can explain why the scope changed and what still needs approval. A training session can follow the steps and examples. Each subject can use a different approach in the same meeting. Nobody needs to choose a template.
+
+The overview and each subject link to the original speech. For a long recording, the service shortlists original passages from each section and checks the choices together before drafting the narrative. It reviews assignments and deadlines separately. Each section has a share of the available space, so an early discussion cannot use the entire budget. The shortlist can still miss details. It verifies segment IDs, revisions and times. People can follow those citations to check the wording.
+
+The overview lives alongside the indexed points. Existing links, corrections and action slots keep their original indices. Older drafts, a corrected point or a resumed live draft can use a short selection of existing points without sending any of them back to the model. Changes to the assignee or due date alone retain the narrative. Markdown and private Docs use the same revision as the reader.
 
 ## Verify private model minutes
 

@@ -3145,9 +3145,9 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
     "## Review",
     "| Stage | Count |",
     "| :--- | ---: |",
-    "| **QA** | 12 |",
+    "| Use**C++**here | 12 |",
     "```ts",
-    "const text = '**literal**';",
+    "const text = 'a**C++**b';",
     "```",
     "```",
     "- literal",
@@ -3162,17 +3162,250 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   await expect(box).toHaveValue(lines.join("\n"));
   for (let i = 0; i < "Ready".length; i++) await box.press("Shift+ArrowLeft");
   await box.press("ControlOrMeta+b");
-  await expect(box).toHaveValue(lines.slice(0, -1).concat("**Ready**").join("\n"));
+  await expect(box.locator("h2")).toHaveText("Review");
+  await expect(box.locator("strong")).toHaveText(["C++", "Ready"]);
+  await expect(box.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
   await box.press("ControlOrMeta+Enter");
   for (const page of [ada, grace]) {
     if (page === grace) await openConversation(page, room.id);
     const post = message(timeline(page), "Review");
     await expect(post.getByRole("heading", { level: 2 })).toHaveText("Review");
     await expect(post.locator("th")).toHaveText(["Stage", "Count"]);
-    await expect(post.locator("td strong")).toHaveText("QA");
+    await expect(post.locator("td").first()).toHaveText("UseC++here");
+    await expect(post.locator("td strong")).toHaveText("C++");
     await expect(post.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
     await expect(post.locator("p strong")).toHaveText("Ready");
   }
+
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  if ((await formatting.getAttribute("aria-expanded")) === "true") await formatting.click();
+  await box.pressSequentially("| Stage | Status |");
+  await box.press("Enter");
+  await box.pressSequentially("| --- | --- |");
+  await box.press("Enter");
+  await box.pressSequentially("| QA | All ready now |");
+  for (let i = 0; i < " now |".length; i++) await box.press("ArrowLeft");
+  for (let i = 0; i < "QA | All ready".length; i++) await box.press("Shift+ArrowLeft");
+  await formatting.click();
+  await ada.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect(box.locator("td strong")).toHaveText(["QA", "All ready"]);
+  await formatting.click();
+  await expect(box).toHaveValue("Stage\tStatus\nQA\tAll ready now");
+  await formatting.click();
+  await expect(box.locator("td strong")).toHaveText(["QA", "All ready"]);
+  await box.press("ControlOrMeta+Enter");
+  const table = message(timeline(grace), "All ready now").getByRole("table");
+  await expect(table.locator("td")).toHaveText(["QA", "All ready now"]);
+  await expect(table.locator("td strong")).toHaveText(["QA", "All ready"]);
+
+  for (const [selector, source] of [
+    ["table", "| Stage | Status |\n| --- | --- |\n| QA | Ready |"],
+    ["pre", "```ts\nconst n = 2;\n```"],
+  ]) {
+    if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+    await box.fill(source);
+    await formatting.click();
+    await box
+      .locator(selector === "table" ? "td" : "pre code")
+      .last()
+      .click();
+    await box.press("ArrowDown");
+    await box.press("ArrowDown");
+    await ada.keyboard.insertText("After " + selector);
+    await box
+      .locator(selector === "table" ? "th" : "pre code")
+      .first()
+      .click();
+    await box.press("ArrowUp");
+    await box.press("ArrowUp");
+    await ada.keyboard.insertText("Before " + selector);
+    await box.press("ControlOrMeta+Enter");
+    const post = message(timeline(grace), "After " + selector);
+    await expect(post.locator("p")).toHaveText(["Before " + selector, "After " + selector]);
+    await expect(post.locator(selector)).toHaveCount(1);
+  }
+
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  await box.focus();
+  await ada.keyboard.insertText("```\nBulk code\n```");
+  await expect(box.locator("code")).toHaveText("Bulk code");
+  await formatting.click();
+  await box.press("ArrowDown");
+  await ada.keyboard.insertText("Outside code");
+  await box.press("ControlOrMeta+Enter");
+  const post = message(timeline(grace), "Outside code");
+  await expect(post.locator("pre code")).toHaveText("Bulk code");
+  await expect(post.locator("p")).toHaveText("Outside code");
+});
+
+test("CHAT-010: delete and restore whole tables and code without changing the surrounding text", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Draft blocks ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  const table = "| Team | Status |\n| --- | --- |\n| Design | Ready |";
+  const code = "```ts\nconst n = 2;\n```";
+  await box.fill(["**Release**", table, code, table, "_Keep_"].join("\n\n"));
+  await formatting.click();
+  const tables = box.locator("table");
+  await expect(tables).toHaveCount(2);
+  const width = (index: number) =>
+    tables
+      .nth(index)
+      .locator("th")
+      .first()
+      .evaluate((cell) => cell.getBoundingClientRect().width);
+  const before = await width(1);
+  await tables.nth(1).getByRole("separator").first().press("ArrowRight");
+  const resized = await width(1);
+  expect(resized).toBeGreaterThan(before);
+  for (const [name, key] of [
+    ["table", "Backspace"],
+    ["code block", "Delete"],
+  ]) {
+    const select = box.getByRole("button", { name: `Select ${name}`, exact: true });
+    const remove = box.getByRole("button", { name: `Delete ${name}`, exact: true });
+    const count = name === "table" ? 2 : 1;
+    await select.first().click();
+    await ada.keyboard.press(key);
+    await expect(remove).toHaveCount(count - 1);
+    expect(await width(name === "table" ? 0 : 1)).toEqual(resized);
+    await ada.keyboard.press("ControlOrMeta+z");
+    await expect(remove).toHaveCount(count);
+    await remove.first().click();
+    await expect(remove).toHaveCount(count - 1);
+    await ada.keyboard.press("ControlOrMeta+z");
+    await expect(remove).toHaveCount(count);
+    expect(await width(1)).toEqual(resized);
+  }
+  await ada.keyboard.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  for (const page of [ada, grace]) {
+    const post = message(timeline(page), "Release");
+    await expect(post.locator("table")).toHaveCount(2);
+    await expect(post.locator("strong")).toContainText("Release");
+    await expect(post.locator("pre")).toContainText("const n = 2;");
+    await expect(post.locator("em")).toContainText("Keep");
+    await expect(post.getByRole("button", { name: "Delete table" })).toHaveCount(0);
+  }
+  await formatting.click();
+  await expect(box).toHaveValue("");
+});
+
+test("CHAT-010: resize a draft column and expand a wide table in both accounts", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Wide table ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  const columns = Array.from({ length: 14 }, (_, i) => `Release stage ${i + 1}`);
+  await box.fill(`| ${columns.join(" | ")} |\n|${" --- |".repeat(14)}\n|${" Ready |".repeat(13)} **Complete** |`);
+  await formatting.click();
+  const headers = box.locator("th");
+  await expect(headers).toHaveCount(14);
+  const widths = () => headers.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width));
+  const before = await widths();
+  const divider = box.getByRole("separator").first();
+  await divider.scrollIntoViewIfNeeded();
+  const edge = await divider.boundingBox();
+  if (!edge) throw Error("Missing column divider");
+  await ada.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await ada.mouse.down();
+  await ada.mouse.move(edge.x + edge.width / 2 + 80, edge.y + edge.height / 2, { steps: 6 });
+  await ada.mouse.up();
+  await expect.poll(async () => (await widths())[0] - before[0]).toBeCloseTo(80, 0);
+  const after = await widths();
+  expect(after[1]).toBeCloseTo(before[1], 0);
+  const first = box.locator("td").first();
+  await first.click();
+  const ime = await ada.context().newCDPSession(ada);
+  try {
+    await ime.send("Input.imeSetComposition", { text: "yan", selectionStart: 3, selectionEnd: 3 });
+    await ime.send("Input.insertText", { text: "验" });
+  } finally {
+    await ime.detach();
+  }
+  await expect(first).toContainText("验");
+  expect(await widths()).toEqual(after);
+  await headers.first().click();
+  await ada.keyboard.press("ArrowUp");
+  await ada.keyboard.insertText("Overview");
+  await ada.keyboard.press("Enter");
+  await ada.keyboard.press("Enter");
+  await ada.keyboard.insertText("Before the table");
+  await expect(box.locator(".ch-markdown > div").nth(1)).toHaveText("Before the table");
+  await expect(headers).toHaveText(columns);
+  expect(await widths()).toEqual(after);
+  await ada.keyboard.press("Shift+Home");
+  await ada.keyboard.press("Backspace");
+  await ada.keyboard.press("Backspace");
+  await ada.keyboard.press("Backspace");
+  await expect(box).not.toContainText("Before the table");
+  await expect(headers).toHaveText(columns);
+  expect(await widths()).toEqual(after);
+  await ada.keyboard.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  for (const page of [ada, grace]) {
+    const post = message(timeline(page), "Release stage 14");
+    await expect(post).toContainText("Overview");
+    await expect(post).not.toContainText("Before the table");
+    const expand = post.getByRole("button", { name: "Expand table" });
+    await expand.click();
+    const preview = page.getByRole("dialog", { name: "Table preview" });
+    await expect(preview.locator("th")).toHaveText(columns);
+    await expect(preview.locator("td").first()).toContainText("验");
+    await expect(preview.locator("td").last().locator("strong")).toHaveText("Complete");
+    await page.keyboard.press("Escape");
+    await expect(preview).toHaveCount(0);
+    await expect(expand).toBeFocused();
+    await expect(post.locator("th")).toHaveCount(14);
+  }
+  await formatting.click();
+  await expect(box).toHaveValue("");
+});
+
+test("CHAT-010: insert a sized table, edit cells and send only the chosen draft", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Table ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  await formatting.click();
+  await ada.getByRole("button", { name: "Insert table" }).click();
+  const dialog = ada.getByRole("dialog", { name: "Insert table" });
+  await dialog.getByLabel("Rows (including header)").fill("3");
+  await dialog.getByLabel("Columns").fill("4");
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(box.locator("th")).toHaveCount(4);
+  await expect(box.locator("td")).toHaveCount(8);
+  await ada.keyboard.insertText("Stage");
+  await box.press("Tab");
+  await ada.keyboard.insertText("Status");
+  await formatting.click();
+  await expect(box).toHaveValue("Stage\tStatus\t\t\n\t\t\t\n\t\t\t");
+  await box.fill("New version");
+  await formatting.click();
+  await expect(box.locator("table")).toHaveCount(0);
+  await box.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  await expect(message(timeline(grace), "New version")).toBeVisible();
+  await formatting.click();
+  await expect(box).toHaveValue("");
 });
 
 test("CHAT-010: quotes, colored underlines, links and code blocks reach the reader", async () => {

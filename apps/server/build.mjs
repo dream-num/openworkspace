@@ -118,6 +118,7 @@ try {
     "apps/api/src/first-administrator.ts",
     "apps/api/src/cluster-cli.ts",
     "apps/api/src/lan-https.ts",
+    "apps/api/src/desktop-team.ts",
     "apps/cli/src/main.ts",
     "apps/cli/src/installer.ts",
     "apps/cli/src/start-addresses.ts",

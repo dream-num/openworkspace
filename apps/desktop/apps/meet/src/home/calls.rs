@@ -125,6 +125,9 @@ impl Calls {
         if users.is_empty() || self.calling {
             return;
         }
+        if !ows_ui::workspace::Online::Call.allow(cx) {
+            return;
+        }
         self.calling = true;
         cx.call_in::<CallStart>(
             window,
@@ -264,7 +267,7 @@ impl Calls {
         } else {
             cx.text("meet.calls.call")
         };
-        let on = super::Home::calls_on(cx);
+        let on = super::Home::offers_calls(cx);
         let keypad = (self.telephone && chosen == 0)
             .then(|| self.phone.update(cx, |phone, cx| phone.draw_toggle(cx)));
         // Who has a number types it, or opens the keys. People are called once somebody is chosen.

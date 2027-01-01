@@ -294,6 +294,8 @@
   "shell.local.starting": "正在启动",
   "shell.local.startsUp": "正在启动…",
   "shell.local.takes": "版本 {version}。程序占用 {program}，内容占用 {data}。",
+  "shell.local.team": "团队访问",
+  "shell.local.team.maintenance": "更新或删除服务器前，请先关闭团队访问。",
   "shell.local.title": "本机工作区",
   "shell.local.update": "可以更新到版本 {version}",
   "shell.local.update.get": "更新",

@@ -64,6 +64,53 @@ pub(crate) const COLORS: [(&str, Color); 6] = [
 ];
 
 impl Composer {
+    fn ask_table(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        self.moved(cx);
+        let size = self.table_size();
+        let (height, width) = size.unwrap_or((3, 3));
+        let rows = cx.new(|cx| InputState::new(window, cx).default_value(height.to_string()));
+        let columns = cx.new(|cx| InputState::new(window, cx).default_value(width.to_string()));
+        let (shown, view) = ((rows.clone(), columns.clone()), cx.entity());
+        let title = if size.is_some() {
+            "chat.resizeTable"
+        } else {
+            "chat.insertTable"
+        };
+        let apply = if size.is_some() { title } else { "chat.insert" };
+        Ask::new(cx.text(title), cx.text(apply)).open(
+            move |_, cx| {
+                let height = input(&shown.0, cx);
+                let width = input(&shown.1, cx);
+                column()
+                    .gap(px(12.))
+                    .child(field(
+                        cx.text("chat.tableRows"),
+                        row().relative().child(height).named("table-rows"),
+                        cx,
+                    ))
+                    .child(field(
+                        cx.text("chat.tableColumns"),
+                        row().relative().child(width).named("table-columns"),
+                        cx,
+                    ))
+                    .into_any_element()
+            },
+            move |window, cx| {
+                let height = rows.read(cx).value().trim().parse().unwrap_or(0);
+                let width = columns.read(cx).value().trim().parse().unwrap_or(0);
+                let inserted =
+                    view.update(cx, |this, cx| this.put_table(height, width, window, cx));
+                if !inserted {
+                    ows_ui::parts::toast(cx.text("chat.tableSizeError"), window, cx);
+                }
+                inserted
+            },
+            window,
+            cx,
+        );
+    }
+
     /// Asks for an address and what it is called.
     pub fn ask_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
@@ -222,6 +269,15 @@ impl Composer {
             )
             .on_click(cx.listener(|this, _, window, cx| this.ask_link(window, cx)))
             .named("link");
+        let name = if self.table_size().is_some() {
+            "chat.resizeTable"
+        } else {
+            "chat.insertTable"
+        };
+        let table = self
+            .tool("table", "grid_on", name, None, false, look.block, cx)
+            .on_click(cx.listener(|this, _, window, cx| this.ask_table(window, cx)))
+            .named("table");
         let code = mark("code", "code", "chat.code", Some(Key::Code), Mark::Code, cx);
         let label = "chat.codeBlock";
         let block = lines("code-block", "code_blocks", label, None, Line::Block, cx);
@@ -237,6 +293,7 @@ impl Composer {
             .children([bullets, numbers])
             .child(second)
             .children([quote, link])
+            .child(table)
             .child(third)
             .children([code, block])
             .named("formats")

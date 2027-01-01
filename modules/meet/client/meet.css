@@ -3691,6 +3691,14 @@ audio.mr-player {
 .mr-minutes-list > li + li {
   border-block-start: 1px solid var(--ow-color-outline-variant);
 }
+.mr-minutes-list > li > h3 {
+  margin: 0;
+}
+.mr-minutes-list > li > h3 + p {
+  margin-block: 6px 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
 .mr-minutes-list > li > strong {
   color: var(--ow-color-on-surface-variant);
   font: 500 14px/20px var(--ow-font-family-body);
@@ -3823,6 +3831,212 @@ audio.mr-player {
   border-radius: var(--ow-radius-6);
   padding: 6px 8px;
   font: inherit;
+}
+/* Only a full replay with readable notes has two panes. Keep the media mounted while the reader scrolls. */
+.mr-file:has(.mr-reader) {
+  height: var(--ow-frame-height, 100dvh);
+  min-height: 0;
+}
+.mr-file-body:has(.mr-reader) {
+  flex: 1;
+  min-height: 0;
+  width: min(1500px, 100% - 40px);
+}
+.mr-replay[data-review]:has(.mr-reader) {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.5fr) minmax(388px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+}
+.mr-replay[data-review] .mr-replay-player {
+  display: flex;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: center;
+  min-height: 0;
+}
+.mr-replay[data-review] :is(.mr-stage, .mr-caption, .mr-recovered) {
+  width: 100%;
+}
+.mr-replay[data-review] .mr-action {
+  margin-inline-start: auto;
+  min-height: var(--ow-control-height-36);
+  padding-inline: 16px;
+}
+.mr-replay:has(.mr-reader) :is(.mr-stage video, .mr-replay-player > .mr-people) {
+  max-height: min(58dvh, 100%);
+}
+.mr-replay:has(.mr-reader) .mr-replay-player > .mr-people {
+  max-height: 46dvh;
+}
+.mr-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-surface-container);
+}
+.mr-caption p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.mr-reader {
+  min-width: 0;
+  min-height: 0;
+}
+.mr-reader .ow-ui-tabs-list {
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.mr-reader .ow-ui-tab {
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+.mr-reader .ow-ui-tabs-panel {
+  flex: 1;
+  min-height: 0;
+  padding-block: 12px;
+  padding-inline-end: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.mr-reader .mr-transcript {
+  margin: 0;
+}
+.mr-reader .mr-transcript > h2 {
+  display: none;
+}
+.mr-reader .mr-transcript:not(.mr-minutes) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.mr-reader .mr-transcript .mr-passages {
+  flex: 1 0 156px;
+  max-height: none;
+}
+.mr-reader .mr-transcript search > form {
+  margin-block-start: 8px;
+}
+.mr-reader .mr-transcript search > form label {
+  flex: 1 1 116px;
+}
+.mr-reader .mr-follow {
+  margin-block: 4px;
+}
+.mr-chat-history {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mr-reader .mm-list {
+  max-height: none;
+  overflow: visible;
+}
+.mr-overview {
+  margin-block: 10px 20px;
+  border-radius: var(--ow-radius-8);
+  padding: 16px;
+  background: var(--ow-color-surface-container);
+}
+.mr-overview p {
+  line-height: 1.6;
+  margin-block: 8px;
+}
+.mr-minutes-links,
+.mr-action-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.mr-minutes-links {
+  margin-block: 0 16px;
+  gap: 4px;
+}
+.mr-minutes-links button {
+  padding-inline: 8px;
+}
+.mr-minutes h3,
+.mr-discussion > summary {
+  scroll-margin-block-start: 12px;
+}
+.mr-action-details {
+  color: var(--ow-color-on-surface-variant);
+}
+.mr-minutes li .mr-action-details p {
+  margin-block: 0;
+}
+.mr-minutes h3,
+.mr-discussion > summary {
+  font: 500 18px/24px var(--ow-font-family-display);
+  margin-block: 0 8px;
+}
+.mr-minutes details > summary {
+  padding-block: 8px;
+  cursor: pointer;
+}
+.mr-reader .mr-minutes-list {
+  margin-block: 8px 20px;
+}
+.mr-minutes-list > li > p:first-child {
+  margin-block: 0 8px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .mr-file-body:has(.mr-reader) {
+    margin-block: 6px;
+    width: calc(100% - 24px);
+    gap: 4px;
+  }
+  .mr-file-body:has(.mr-reader) .mr-file-head h1 {
+    font-size: var(--ow-font-size-16);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mr-file-body:has(.mr-reader) .mr-review {
+    margin: 0;
+  }
+  .mr-replay[data-review]:has(.mr-reader) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 4px;
+  }
+  .mr-replay:has(.mr-reader) .mr-replay-player {
+    gap: 4px;
+  }
+  .mr-replay:has(.mr-reader) .mr-stage video {
+    max-height: 30dvh;
+  }
+  .mr-replay:has(.mr-reader) .mr-replay-player > .mr-people {
+    max-height: 19dvh;
+  }
+  .mr-caption {
+    padding: 0 8px;
+  }
+  .mr-caption p {
+    -webkit-line-clamp: 1;
+  }
+  .mr-reader .ow-ui-tab {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 540px) {
+  .mr-file:has(.mr-reader) {
+    min-height: 650px;
+  }
 }
 @media (min-width: 1000px) {
   /* Keep the transcript next to either replay while the summary loads below the player. */

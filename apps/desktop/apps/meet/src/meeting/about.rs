@@ -77,7 +77,7 @@ impl Detail {
 
     fn draw_join(&self, meeting: &Meeting, cx: &mut Context<Self>) -> Div {
         let at = At::Meeting(meeting.code.clone());
-        let on = Home::calls_on(cx);
+        let on = Home::offers_calls(cx);
         let here = match &meeting.lobby {
             Some(lobby) if !lobby.people.is_empty() => Some(draw_lobby(lobby, cx)),
             _ if meeting.call.is_some() => {

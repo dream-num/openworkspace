@@ -138,7 +138,8 @@ for (const engine of ["sqlite", "postgres"] as const)
     assert.equal(exported.revision, minutes.revision);
     const { file: doc } = await tool("office.minutes.create", { summary, expectedRevision: minutes.revision });
     const docText = await text("office.doc.read", { id: doc });
-    for (const excerpt of [decision, action, "0:01.010–0:01.060 · mic-1:0", "0:01.070–0:01.110 · mic-1:1"]) {
+    assert.doesNotMatch(docText, /mic-1:/);
+    for (const excerpt of [decision, action, "0:01.010–0:01.060", "0:01.070–0:01.110"]) {
       assert.ok(docText.includes(excerpt), "Saved Smart Doc must include " + excerpt);
     }
     assert.match(exported.markdown, /`0:01\.010–0:01\.060`/);

@@ -92,6 +92,8 @@ pub enum Stand {
 pub enum Said {
     Saved(SharedString),
     Closed,
+    /// The task editor lost its service while it was open.
+    TasksOff,
     /// Its head was taken hold of at this place, to move the card.
     Held(Point<Pixels>),
     /// It wants all the room.
@@ -397,6 +399,14 @@ impl Form {
         let free = cx.new(|cx| Free::new(start.slot, cx));
         let helper = cx.new(|cx| crate::helper::Helper::new(window, cx));
         let heard = vec![
+            cx.follow_modules(&["todos"], Self::read_lists),
+            cx.follow_modules(&["meet", "drive", "office", "models"], |this, cx| {
+                this.services = Services::of(cx);
+                if !this.services.meet && this.meet == Meet::Wanted {
+                    this.meet = Meet::None;
+                }
+                cx.notify();
+            }),
             cx.subscribe_in(&title, window, |this, _, event, window, cx| match event {
                 InputEvent::Change => cx.emit(Said::Changed),
                 InputEvent::PressEnter { .. } => this.save(window, cx),
@@ -537,26 +547,38 @@ impl Form {
         }
     }
 
-    fn read(&mut self, cx: &mut Context<Self>) {
-        let workspace = Workspace::of(cx);
-        let (todos, rtc) = (workspace.has("todos"), workspace.has("rtc"));
-        if todos {
-            cx.call::<ListList>(ListListInput {}, |this, answer, _| {
-                let lists = answer.unwrap_or_default().into_iter();
-                let in_project = this.project.is_some();
-                this.lists = lists
-                    .filter(|one| one.access != "read")
-                    .filter(|one| !in_project || one.id == this.calendar)
-                    .collect();
-                let usual = this
-                    .lists
-                    .iter()
-                    .find(|one| one.primary)
-                    .or(this.lists.first());
-                this.list = usual.map(|one| one.id.clone()).unwrap_or_default();
-            });
+    fn read_lists(&mut self, cx: &mut Context<Self>) {
+        if !Workspace::of(cx).has("todos") {
+            self.lists.clear();
+            self.list.clear();
+            if self.kind == Kind::Task {
+                cx.emit(Said::TasksOff);
+            }
+            cx.notify();
+            return;
         }
-        if self.services.meet && rtc {
+        cx.call::<ListList>(ListListInput {}, |this, answer, cx| {
+            if !Workspace::of(cx).has("todos") {
+                return;
+            }
+            let lists = answer.unwrap_or_default().into_iter();
+            let in_project = this.project.is_some();
+            this.lists = lists
+                .filter(|one| one.access != "read")
+                .filter(|one| !in_project || one.id == this.calendar)
+                .collect();
+            let usual = this
+                .lists
+                .iter()
+                .find(|one| one.primary)
+                .or(this.lists.first());
+            this.list = usual.map(|one| one.id.clone()).unwrap_or_default();
+        });
+    }
+
+    fn read(&mut self, cx: &mut Context<Self>) {
+        self.read_lists(cx);
+        if self.services.meet && Workspace::of(cx).has("rtc") {
             cx.call::<ServiceGet>(ServiceGetInput {}, |this, answer, _| {
                 let longest = answer
                     .ok()
@@ -709,6 +731,9 @@ impl Form {
     }
 
     pub(crate) fn turn_kind(&mut self, kind: Kind, cx: &mut Context<Self>) {
+        if kind == Kind::Task && !Workspace::of(cx).has("todos") {
+            return;
+        }
         self.kind = kind;
         self.problem = None;
         if kind == Kind::OutOfOffice {

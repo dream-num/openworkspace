@@ -8,7 +8,7 @@ use gpui::{AnyElement, Context, Div, Image, SharedString, Window, div, prelude::
 use ows_client::transfer::media_type;
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Sides, When, Words,
-    files::choose,
+    files::choose_upload,
     parts::{chip, column, icon_button, quiet, row},
     pieces::{app_color, app_symbol},
     when::size,
@@ -85,9 +85,12 @@ fn name_of(path: &Path) -> String {
 
 impl Composer {
     pub(super) fn ask_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        choose(true, window, cx, Self::attach);
+        choose_upload(window, cx, Self::attach);
     }
     pub(super) fn attach(&mut self, paths: Vec<PathBuf>, _: &mut Window, cx: &mut Context<Self>) {
+        if !ows_ui::workspace::Online::Upload.allow(cx) {
+            return;
+        }
         self.problem = None;
         for path in paths.into_iter().filter(|path| path.is_file()) {
             let size = path.metadata().map_or(0, |about| about.len()) as i64;
@@ -152,6 +155,9 @@ impl Composer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !pictures.is_empty() && !ows_ui::workspace::Online::Upload.allow(cx) {
+            return;
+        }
         let stamp = cx.clock().now().strftime("%Y-%m-%d %H.%M.%S").to_string();
         for (at, picture) in pictures.iter().enumerate() {
             let end = picture.format().extension();
@@ -164,7 +170,7 @@ impl Composer {
         }
     }
     pub(super) fn ask_pictures(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        choose(true, window, cx, |this: &mut Self, paths, window, cx| {
+        choose_upload(window, cx, |this: &mut Self, paths, window, cx| {
             this.problem = None;
             for path in paths {
                 let name = name_of(&path);

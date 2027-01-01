@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 //   "openWorkspace": { "server": [{ "export": "files", "order": 30 }] }                        // modules/drive/server
 //   "openWorkspace": { "client": [{ "export": "office", "many": true, "order": 20 }] }        // modules/office/client
 //
+// A client package can supply apps for different features. Each such app names its own `feature`.
 // `export` names what the package (or its subpath `from`) exports: a ServerModule, an AppManifest or, under "admin",
 // an AdminPage (platform/client-core/src/admin.ts). An admin entry with settingsFor instead of export only positions
 // a generated form. It adds no code or routes. Use `many` for an array of exports. `order` places it: the server starts and reports modules in that order, and the launcher shows
@@ -46,7 +47,7 @@ const sides = {
 };
 
 // The deployment, including a server-only service, supplies the page with the names of the services it has.
-function serverLabels(root, selected, entries) {
+function serverLabels(definitions, selected, entries) {
   const label = ({ name, translations }) => ({
     name,
     translations: Object.fromEntries(
@@ -56,10 +57,9 @@ function serverLabels(root, selected, entries) {
     ),
   });
   const features = Object.fromEntries(
-    loadFeatures(root)
-      .filter(({ id }) => selected.has(id))
-      .map((feature) => [feature.id, label(feature)]),
+    definitions.filter(({ id }) => selected.has(id)).map((feature) => [feature.id, label(feature)]),
   );
+  const omitted = definitions.filter(({ id, kind }) => kind !== "interface" && !selected.has(id)).map(({ id }) => id);
   const rows = [];
   for (const entry of entries) {
     if (!entry.display && !features[entry.feature]) continue;
@@ -78,7 +78,7 @@ function serverLabels(root, selected, entries) {
         ? `  ...Object.fromEntries(${entry.export}.map(({ manifest }) => [manifest.id, ${JSON.stringify(entry.feature)}])),`
         : `  [${entry.export}.manifest.id]: ${JSON.stringify(entry.feature)},`,
     );
-  const catalog = loadFeatures(root)
+  const catalog = definitions
     .filter(({ id }) => selected.has(id))
     .map(({ id, name, description, order, core, requires, planned, translations }) => ({
       id,
@@ -95,6 +95,8 @@ function serverLabels(root, selected, entries) {
     "export const serviceLabels = { ...features,",
     ...rows,
     "};",
+    "/** A previously deployed client may still have these features. */",
+    `export const omittedFeatures: string[] = ${JSON.stringify(omitted)};`,
     "",
     "/** The feature each server module belongs to; a module of none is the platform's. */",
     "export const featureOf: Record<string, string> = {",
@@ -134,6 +136,7 @@ export function registeredImport(file, target, dir, manifest) {
 /** The server, client and Admin registries for one selection; tracked manifests and the lockfile belong to pnpm. */
 export function moduleLists(root, selected, mode = buildMode()) {
   const problems = [];
+  const definitions = loadFeatures(root);
   const entries = { server: [], client: [], admin: [] };
   const interfaces = [];
   const settings = new Map();
@@ -182,7 +185,12 @@ export function moduleLists(root, selected, mode = buildMode()) {
         continue;
       }
       for (const item of described[side]) {
-        const feature = /^modules\/([^/]+)\//.exec(dir)?.[1] ?? item.feature;
+        const owner = /^modules\/([^/]+)\//.exec(dir)?.[1];
+        const feature = side === "client" ? (item.feature ?? owner) : (owner ?? item.feature);
+        if (side === "client" && item.feature !== undefined && !definitions.some(({ id }) => id === item.feature)) {
+          problems.push(`${dir}: client entry ${item.export} names unknown feature "${item.feature}".`);
+          continue;
+        }
         if (side === "admin" && "settingsFor" in item) {
           const { settingsFor, section, group, topic, order, label, aliases } = item;
           if (item.export || !settingsFor || !section || !Number.isFinite(order)) {
@@ -250,7 +258,7 @@ export function moduleLists(root, selected, mode = buildMode()) {
             "",
           ]
         : []),
-      ...(side === "server" ? serverLabels(root, selected, list) : []),
+      ...(side === "server" ? serverLabels(definitions, selected, list) : []),
     ].join("\n");
     written.push({ file: rules.file, text });
   }

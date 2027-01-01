@@ -71,6 +71,7 @@ export function QuickCreatePopover({
   anchor,
   calendars,
   todoLists,
+  tasksEnabled,
   todosOff,
   zone,
   onClose,
@@ -87,6 +88,7 @@ export function QuickCreatePopover({
   services: EventServices;
   calendars: CalendarView[];
   todoLists: TodoList[];
+  tasksEnabled: boolean;
   todosOff?: string;
   zone: TimeZoneId;
   onClose: () => void;
@@ -112,6 +114,10 @@ export function QuickCreatePopover({
   const endMinutes = draft.endMinutes ?? startMinutes + (draft.addMeeting ? CALL_DEFAULTS.scheduledMinutes : 60);
 
   const [mode, setMode] = useState<"event" | "task">("event");
+  const taskUnavailable = mode === "task" && !tasksEnabled;
+  useEffect(() => {
+    if (taskUnavailable) onClose();
+  }, [taskUnavailable, onClose]);
   const [eventKind, setEventKind] = useState<EventKind>(draft.eventKind ?? "default");
   const title = draft.title ?? "";
   const [allDay, setAllDay] = useState(Boolean(draft.allDay));
@@ -316,7 +322,7 @@ export function QuickCreatePopover({
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (saving || overLimit) return;
+    if (saving || overLimit || taskUnavailable) return;
     setSaving(true);
     setProblem(undefined);
     try {

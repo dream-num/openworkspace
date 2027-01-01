@@ -85,8 +85,16 @@ test("a meeting organizer requests minutes, plays their original evidence and re
         })
       ).ok(),
     ).toBeTruthy();
+    const overview = "The report is due tomorrow. A volunteer will bring it to the meeting.";
     const notes = {
       items: [
+        { kind: "overview", text: overview, segments: ["mic-1:0"], due: null },
+        ...Array.from({ length: 32 }, (_, index) => ({
+          kind: "topic",
+          text: `Report section ${index + 1}`,
+          segments: ["mic-1:0"],
+          due: null,
+        })),
         {
           kind: "action",
           text: "Bring the report",
@@ -109,6 +117,9 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await page.goto("about:blank");
     await page.goto(server.origin + "/#/file/" + id);
     await page.getByRole("button", { name: "Generate transcript" }).click();
+    const notesTab = page.getByRole("tab", { name: "Meeting minutes" });
+    const transcriptTab = page.getByRole("tab", { name: "Transcript" });
+    await notesTab.click();
     const panel = page.getByRole("region", { name: "Meeting minutes" });
     const generate = panel.getByRole("button", { name: "Generate meeting minutes" });
     await expect(generate).toBeVisible();
@@ -116,7 +127,28 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await generate.click();
     await expect(panel.getByText("Meeting minutes ready")).toBeVisible();
     await expect(panel.getByText("Bring the report", { exact: true })).toBeVisible();
-    await panel.getByRole("button", { name: "0:01", exact: true }).click();
+    await expect(panel.getByText(overview, { exact: true })).toBeVisible();
+    const discussion = panel.locator("summary").filter({ hasText: "Discussion (32)" });
+    await expect(panel.getByText("Report section 32", { exact: true })).toBeHidden();
+    const shortcuts = panel.getByRole("navigation");
+    await shortcuts.getByRole("button", { name: "Action items (1)" }).click();
+    await expect(panel.getByRole("heading", { name: "Action items" })).toBeFocused();
+    await shortcuts.getByRole("button", { name: "Discussion (32)" }).click();
+    await expect(discussion).toBeFocused();
+    const reader = page.getByRole("tabpanel", { name: "Meeting minutes" });
+    const player = page.getByLabel("Play the recording");
+    const position = (await player.boundingBox())!.y;
+    await panel.getByText("Report section 32", { exact: true }).scrollIntoViewIfNeeded();
+    const scroll = await reader.evaluate((element) => element.scrollTop);
+    expect(scroll).toBeGreaterThan(0);
+    expect((await player.boundingBox())!.y).toBeCloseTo(position);
+    await transcriptTab.click();
+    const search = page.getByRole("searchbox");
+    await search.fill("report");
+    await notesTab.click();
+    await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBe(scroll);
+    await discussion.click();
+    await panel.locator(".mr-overview").getByRole("button", { name: "0:01", exact: true }).click();
     await expect
       .poll(() => page.getByLabel("Play the recording").evaluate((element: HTMLMediaElement) => element.currentTime))
       .toBeGreaterThanOrEqual(0.009);
@@ -151,7 +183,8 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await expect(panel.getByText(commitment, { exact: true })).toBeHidden();
     expect(await generations()).toBe(1);
     await expect(panel.getByText("Owner to be confirmed.")).toBeVisible();
-    await expect(panel.getByText("Due date to be confirmed.")).toBeVisible();
+    await expect(panel.getByText("Due date to be confirmed.")).toBeHidden();
+    await expect(panel.getByText(/Deadline in the transcript: .*tomorrow/)).toBeVisible();
     await expect(panel.getByText("2026-03-08")).toBeVisible();
     await panel.getByRole("button", { name: "Choose an owner" }).click();
     await panel.getByRole("button", { name: "Use suggested date" }).click();
@@ -160,6 +193,13 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await panel.getByRole("option").filter({ hasText: principal.user.name }).click();
     const revision = "Reviewed at the meeting: [link](https://example.invalid) <img>.";
     await panel.getByLabel("Point text").fill(revision);
+    await transcriptTab.click();
+    await search.fill("report");
+    await notesTab.click();
+    await expect(panel.getByLabel("Point text")).toHaveValue(revision);
+    await transcriptTab.click();
+    await expect(search).toHaveValue("report");
+    await notesTab.click();
     await panel.getByRole("button", { name: "Save changes" }).click();
     await expect(panel.getByText(revision, { exact: true })).toBeVisible();
     await expect(panel.getByText("Edited", { exact: true })).toBeVisible();
@@ -180,9 +220,12 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await page.reload();
     await expect(panel.getByText(revision, { exact: true })).toBeVisible();
     expect(await generations()).toBe(1);
-    expect((await panel.boundingBox())?.width).toBe(960);
+    const bounds = (await panel.boundingBox())!;
+    const mediaBox = (await player.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(mediaBox.x + mediaBox.width);
+    expect(bounds.width).toBeGreaterThan(350);
     const image = test.info().outputPath("meeting-minutes-desktop.png");
-    await panel.screenshot({ path: image });
+    await page.screenshot({ path: image });
     await test.info().attach("meeting-minutes-desktop", { path: image, contentType: "image/png" });
     await panel.getByRole("button", { name: "Create private Doc" }).click();
     const openDoc = panel.getByRole("link", { name: "Open minutes document" });
@@ -209,6 +252,7 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await page.goBack();
     await expect(openDoc).toHaveAttribute("href", link!);
     expect(await generations()).toBe(1);
+    await transcriptTab.click();
     const transcript = page.getByRole("region", { name: "Transcript" });
     await transcript
       .getByRole("listitem")
@@ -222,16 +266,21 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await expect(transcript.getByText("Bring the attendance report.", { exact: true })).toBeVisible();
     await expect(transcript.getByText("Confirmed speaker")).toContainText(principal.user.name);
     await expect(transcript.getByText(/room-mic/)).toHaveCount(0);
+    await notesTab.click();
     await expect(generate).toBeVisible();
     expect(await generations()).toBe(1);
+    await transcriptTab.click();
     await transcript.getByRole("button", { name: "Previous revision" }).click();
     await expect(transcript.getByText(speech, { exact: true })).toBeVisible();
     await expect(transcript.getByText("Original transcript")).toBeVisible();
     await expect(transcript.getByRole("button", { name: "Correct passage" })).toHaveCount(0);
+    await notesTab.click();
     await expect(panel.getByText(revision, { exact: true })).toBeVisible();
     await expect(openDoc).toHaveAttribute("href", link!);
+    await transcriptTab.click();
     await transcript.getByRole("button", { name: "Next revision" }).click();
     await expect(transcript.getByText("Bring the attendance report.")).toBeVisible();
+    await notesTab.click();
     await expect(generate).toBeVisible();
     expect(
       (
@@ -242,7 +291,12 @@ test("a meeting organizer requests minutes, plays their original evidence and re
               {
                 text: JSON.stringify({
                   items: [
-                    { kind: "topic", text: "Attendance report", segments: ["mic-1:0"], due: null },
+                    {
+                      kind: "topic",
+                      text: "What changed in attendance\n\nBring the attendance report.",
+                      segments: ["mic-1:0"],
+                      due: null,
+                    },
                     { kind: "action", text: "Send the revised budget", segments: ["mic-1:1"], due: null },
                   ],
                 }),
@@ -253,23 +307,28 @@ test("a meeting organizer requests minutes, plays their original evidence and re
       ).ok(),
     ).toBeTruthy();
     await generate.click();
-    await expect(panel.getByText("Attendance report", { exact: true })).toBeVisible();
+    await expect(panel.locator("summary").filter({ hasText: "Discussion (1)" })).toHaveCount(0);
+    await expect(panel.getByRole("heading", { name: "What changed in attendance" })).toBeVisible();
+    await expect(panel.getByText("Bring the attendance report.", { exact: true })).toBeVisible();
     await expect(panel.getByText("Send the revised budget", { exact: true })).toBeVisible();
     await expect(panel.getByText(/^Uncited transcript passages/)).toHaveCount(0);
     await expect(openDoc).toHaveCount(0);
     expect(await generations()).toBe(2);
+    await transcriptTab.click();
     await transcript.getByRole("button", { name: "Previous revision" }).click();
+    await notesTab.click();
     await expect(panel.getByText(revision, { exact: true })).toBeVisible();
     await expect(openDoc).toHaveAttribute("href", link!);
     await expect(uncited).toBeVisible();
     await expect(panel.getByText("Send the revised budget", { exact: true })).toHaveCount(0);
-    await panel.getByRole("button", { name: "0:01", exact: true }).click();
+    await panel.locator(".mr-minutes-list").getByRole("button", { name: "0:01", exact: true }).click();
     await expect
       .poll(() => page.getByLabel("Play the recording").evaluate((e: HTMLMediaElement) => e.currentTime))
       .toBeGreaterThanOrEqual(0.009);
     await test
       .info()
       .attach("proofread-original-and-cited-minutes", { body: await page.screenshot(), contentType: "image/png" });
+    await transcriptTab.click();
     await transcript.getByRole("button", { name: "Next revision" }).click();
     await transcript
       .getByRole("listitem")
@@ -289,7 +348,14 @@ test("a meeting organizer requests minutes, plays their original evidence and re
             responses: [
               {
                 text: JSON.stringify({
-                  items: [{ kind: "topic", text: "Attendance report", segments: ["mic-1:0"], due: null }],
+                  items: [
+                    {
+                      kind: "topic",
+                      text: "Attendance report",
+                      segments: ["mic-1:0"],
+                      due: null,
+                    },
+                  ],
                 }),
               },
             ],
@@ -297,6 +363,7 @@ test("a meeting organizer requests minutes, plays their original evidence and re
         })
       ).ok(),
     ).toBeTruthy();
+    await notesTab.click();
     await generate.click();
     await uncited.locator("summary").click();
     await expect(uncited.getByText(commitment, { exact: true })).toBeVisible();

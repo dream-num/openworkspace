@@ -2066,6 +2066,67 @@ a.ch-row:not([aria-current]):hover,
 .ch-table tr:nth-child(even) {
   background: var(--ow-color-state-hover);
 }
+.ch-table-tools,
+.ch-table-preview header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 4px;
+}
+.ch-table-tools button,
+.ch-table-preview button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ow-color-on-surface);
+  background: var(--ow-color-surface);
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ch-table-tools button:hover,
+.ch-table-preview button:hover {
+  background: var(--ow-color-surface-container-high);
+}
+.ch-table-preview {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ow-radius-16);
+  color: var(--ow-color-on-surface);
+  background: var(--ow-color-surface);
+  font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.ch-table-preview::backdrop {
+  background: var(--ow-color-scrim);
+}
+.ch-table-preview > div {
+  padding: 16px;
+}
+.ch-table-preview header {
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 12px;
+}
+.ch-table-preview .ch-table {
+  max-height: calc(100dvh - 120px);
+  max-width: calc(100vw - 64px);
+}
+.ch-table-preview th {
+  position: sticky;
+  top: 0;
+  background: var(--ow-color-surface-container);
+}
+@media (pointer: coarse) {
+  .ch-table-tools button,
+  .ch-table-preview button {
+    width: 44px;
+    height: 44px;
+  }
+}
 .ch-markdown {
   min-width: 0;
   max-width: 100%;
@@ -3490,6 +3551,100 @@ h2.ch-section-title {
 }
 .ch-draft {
   position: relative;
+}
+.ch-table-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ch-draft-block {
+  border-radius: var(--ow-radius-4);
+}
+.ch-draft-block[data-selected] {
+  outline: 2px solid var(--ow-color-primary);
+  background: var(--ow-color-secondary-container);
+}
+.ch-rich .ch-block-controls[contenteditable="false"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  user-select: none;
+}
+/* Keep toolbar code on the same text line as its editable run. */
+.ch-rich span.ch-draft-block .ch-block-controls {
+  float: inline-end;
+  margin-inline-start: 4px;
+}
+.ch-block-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--ow-color-on-surface-variant);
+  cursor: pointer;
+}
+.ch-block-controls button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--ow-color-on-secondary-container);
+  background: var(--ow-color-secondary-container);
+}
+.ch-block-controls button:last-child:hover {
+  color: var(--ow-color-error);
+}
+@media (pointer: coarse) {
+  .ch-block-controls button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.ch-rich .ch-table :is(th, td) {
+  min-width: 64px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: start;
+  cursor: text;
+}
+.ch-rich .ch-table table {
+  table-layout: fixed;
+}
+.ch-rich .ch-table th {
+  position: relative;
+  background: var(--ow-color-surface-container);
+}
+.ch-rich .ch-table [data-at]:only-child,
+.ch-rich .ch-table th > [data-at]:first-child:nth-last-child(2) {
+  display: inline-block;
+  min-width: 1px;
+}
+.ch-column-grip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.ch-column-grip::after {
+  content: "";
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-end: 2px;
+  width: 2px;
+  background: var(--ow-color-outline);
+}
+.ch-column-grip:is(:hover, :focus-visible, :active)::after {
+  background: var(--ow-color-primary);
+  inset-block: 0;
+}
+.ch-rich .ch-markdown pre {
+  white-space: pre-wrap;
+  margin-block-end: 0;
+  border-radius: var(--ow-radius-4);
+  background: var(--ow-color-surface-container);
 }
 .ch-field textarea:not([hidden]),
 .ch-draft-art,

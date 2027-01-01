@@ -143,6 +143,7 @@ interface StarterPackSummaryRow {
 
 interface StarterPackManagerProps {
   fromCalls?: string;
+  stayInSetup?: boolean;
   /** Present when rendered inside the first-run Setup frame. */
   onApplied?: (applied: AppliedStarterPack) => void;
   /** Optional "Later" handler from the Setup frame. */
@@ -206,7 +207,13 @@ function totalTrackedCount(applied: AppliedStarterPack): number {
  * Reusable starter pack selector, live component previewer, and applied-pack cleanup panel.
  * Used both inside the Setup wizard (`SetupStarterPack`) and in Admin › Account › Starter packs.
  */
-export function StarterPackManager({ onApplied, later, inSetup = false, fromCalls }: StarterPackManagerProps) {
+export function StarterPackManager({
+  onApplied,
+  later,
+  inSetup = false,
+  fromCalls,
+  stayInSetup,
+}: StarterPackManagerProps) {
   const controlId = useId();
   const t = useT();
   const [defaultLocale, setDefaultLocale] = useState<string>(DEFAULT_STARTER_PACK_LOCALE);
@@ -437,6 +444,10 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
         if (preparation.current !== controller) return;
       }
       if (withTeam && applied.resources.team?.spaceId) {
+        if (stayInSetup && onApplied) {
+          onApplied(applied);
+          return;
+        }
         window.location.hash = "#/chat/c/" + encodeURIComponent(applied.resources.team.spaceId);
         return;
       }
@@ -1124,10 +1135,10 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
 }
 
 /** First-run Setup wizard step for O5 Enterprise Starter Packs (platformSteps.starterPack). */
-export default function SetupStarterPack({ done, later }: SetupStepProps) {
+export default function SetupStarterPack({ done, later, stayInSetup }: SetupStepProps) {
   return (
     <section className="setup-step">
-      <StarterPackManager inSetup onApplied={() => done()} later={later} />
+      <StarterPackManager inSetup stayInSetup={stayInSetup} onApplied={() => done()} later={later} />
     </section>
   );
 }

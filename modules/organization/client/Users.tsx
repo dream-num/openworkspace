@@ -7,6 +7,7 @@ import { forgetCards } from "@open-workspace/client-core/people/directory";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { provideAdminSurface } from "@open-workspace/client-core/surface";
+import { TeamAccess, teamInvite, useDesktopTeam } from "@open-workspace/client-core/team-access";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Chip } from "@open-workspace/client-core/ui/Chip";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -104,6 +105,12 @@ export default function Users() {
   const customAttrs = useAnswer<DirectoryAttributeDefinition[]>("organization.directory.attribute.list");
 
   const [inviting, setInviting] = useState(false);
+  const offersTeam = useDesktopTeam();
+  const [sharing, setSharing] = useState(() => location.hash === teamInvite);
+  useEffect(() => {
+    if (!reader.administers || !offersTeam || location.hash !== teamInvite) return;
+    history.replaceState(history.state, "", "#/admin/p/organization.users");
+  }, [reader.administers, offersTeam]);
   const [tab, setTab] = useState<"active" | "former">("active");
   const former = useAnswer<{ total: number }>(reader.administers ? "organization.member.former.list" : undefined, {
     limit: 1,
@@ -369,7 +376,12 @@ export default function Users() {
             <a href="#/admin/p/organization.csvImport" className="ad-button">
               {t("organization.csv.title")}
             </a>
-            <button type="button" className="ad-button primary" onClick={() => setInviting(true)}>
+            <button
+              type="button"
+              className="ad-button primary"
+              disabled={offersTeam === undefined}
+              onClick={() => (offersTeam ? setSharing(true) : setInviting(true))}
+            >
               <MailPlus size={16} />
               {t("organization.users.invite")}
             </button>
@@ -809,6 +821,16 @@ export default function Users() {
         </>
       )}
 
+      {sharing && reader.administers && offersTeam && (
+        <TeamAccess
+          inviting
+          onClose={() => setSharing(false)}
+          onInvite={() => {
+            setSharing(false);
+            setInviting(true);
+          }}
+        />
+      )}
       {inviting && (
         <Invite
           roles={offered}

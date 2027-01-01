@@ -15,6 +15,14 @@ const signedIn = (id: string): Session => ({
   },
 });
 
+test("a session refresh replaces deployment exclusions and preserves organization switches", async () => {
+  const active = { ...signedIn("first"), servicesOff: ["chat"] };
+  const responses = [{ ...active, servicesNotLoaded: ["chat", "calendar"] }, active];
+  const reader = createSessionReader(async () => Response.json(responses.shift()));
+  assert.deepEqual((await reader.read())?.servicesOff, ["chat", "calendar"]);
+  assert.deepEqual(await reader.refresh(), active);
+});
+
 test("a temporary session error keeps the workspace open and the next call can recover", async () => {
   const responses = [
     () => Promise.resolve(Response.json(signedIn("first"))),

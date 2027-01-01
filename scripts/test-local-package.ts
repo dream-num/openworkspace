@@ -334,6 +334,30 @@ try {
   await plain.end();
   console.log("Without the sample it is empty.");
 
+  const managed = start("managed", port, "--accounts");
+  const firstSign = (await managed.signs()).last;
+  assert.ok(firstSign && "ready" in firstSign && firstSign.ready.accounts && firstSign.ready.setup);
+  const token = firstSign.ready.setup;
+  const begin = () =>
+    ask(
+      port,
+      "/workspace-api/setup/begin",
+      { "content-type": "application/json", origin: `http://${HOST}:${port}` },
+      JSON.stringify({ token }),
+    );
+  assert.equal((await begin()).status, 200);
+  assert.equal((await begin()).status, 404);
+  await managed.end();
+  for (const path of ["server.log", "local.json"]) {
+    assert.ok(!readFileSync(join(work, "managed", path), "utf8").includes(token));
+  }
+  const resumed = start("managed", port);
+  const resumedSign = (await resumed.signs()).last;
+  assert.ok(resumedSign && "ready" in resumedSign && resumedSign.ready.accounts && resumedSign.ready.setup);
+  assert.ok(resumedSign.ready.setup !== token);
+  await resumed.end();
+  console.log("An interrupted administrator setup resumes with a fresh one-use link.");
+
   const database = new DatabaseSync(join(work, "empty/workspace/workspace.sqlite"));
   database.exec("INSERT INTO schema_migrations (id, name, applied_at) VALUES (999999, 'later', 0)");
   database.close();

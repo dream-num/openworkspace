@@ -32,6 +32,7 @@ test("a sample workspace opens with work to do today, in the hours of the person
   assert.equal(refused.body.code, "invalid_input");
 
   const zone = "Pacific/Auckland";
+  await ok("admin.setting.change", { key: "localization.defaultCurrency", value: "CNY", expectedVersion: 0 });
   const { resources } = await ok<AppliedStarterPack>("organization.starterpack.apply", {
     packId: "simulated-company",
     withTeam: true,
@@ -47,8 +48,10 @@ test("a sample workspace opens with work to do today, in the hours of the person
   assert.equal((await waiting()).length, 4, "colleagues' requests wait for the person");
   const requests = () =>
     Promise.all(team.requestIds!.map((id) => ok<ApprovalRequestDetail>("approvals.request.get", { id })));
+  const pending = await requests();
+  for (const request of pending) assert.equal(request.formValues.currency, "CNY");
   assert.deepEqual(
-    (await requests()).map(({ title, status, requesterId }) => [title, status, team.memberIds.includes(requesterId)]),
+    pending.map(({ title, status, requesterId }) => [title, status, team.memberIds.includes(requesterId)]),
     [
       "Translate the Globex renewal slides",
       "Lunch for the workshop",
@@ -57,7 +60,7 @@ test("a sample workspace opens with work to do today, in the hours of the person
     ].map((title) => [title, "pending", true]),
     "the follow-up arrives last and is read first",
   );
-  const quote = (await requests()).at(-1)!;
+  const quote = pending.at(-1)!;
   assert.equal(quote.formValues.counterparty, "Pine Compute");
   assert.equal(quote.formValues.contractValue, 550);
 

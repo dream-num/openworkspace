@@ -14,13 +14,14 @@ The official headless factory has a type-only dependency on the optional cover r
 
 **Status.** Built, and tried from the archive on macOS ARM64. The [plan](PLAN.md) says what is still to be tried.
 
-The desktop client starts `runtime/node start.mjs` from an archive and reads one JSON sign in each line of its output. The contract is `LocalManifest` and `LocalSign` in [desktop.ts](../../platform/core/src/desktop.ts). The launcher, `bin/local.mjs`, gives the server's ordinary configuration its settings and starts it as `apps/api` does: SQLite, documents in the same process, every built feature, no accounts, 127.0.0.1 alone. It removes the settings of another workspace from its environment first.
+The desktop client starts `runtime/node start.mjs` from an archive and reads one JSON sign in each line of its output. The contract is `LocalManifest` and `LocalSign` in [desktop.ts](../../platform/core/src/desktop.ts). The launcher, `bin/local.mjs`, gives the server's ordinary configuration its settings and starts it as `apps/api` does: SQLite, documents in the same process, every built feature and a loopback address. It removes the settings of another workspace from its environment first.
 
 In the folder the client names, which only its person can read:
 
 | Path | Holds |
 | --- | --- |
-| `workspace/` | The data directory of any installation |
+| `team/` | An installation with accounts, created with `--accounts` |
+| `workspace/` | A legacy installation without accounts |
 | `local.json` | The version that last started it, and whether it was ever ready |
 | `server.log`, `server.log.1` | The server's log, 4 MB each at most |
 | `lock` | Held while a start uses the folder |
@@ -31,12 +32,14 @@ A start goes in this order, and each step decides what a failure is called:
 1. It takes the lock. A second start on the folder ends with `data`.
 2. It tries the port. One that something listens on ends the start with `port`.
 3. It compares the version in `local.json` and the migrations in the database with its own. What a newer version wrote ends with `data`, before anything is changed.
-4. A workspace that was never ready is removed and made anew. An interrupted first start, or half of a sample company, leaves nothing behind.
+4. A personal workspace that was never ready is removed and made anew. An interrupted first start, or half of a sample company, leaves nothing behind.
 5. It starts the server and asks it for the page and the API.
 6. With `--sample`, a new workspace gets the sample company `simulated-company` in the person's language.
-7. It notes that the workspace is ready, and says so.
+7. For an accounts workspace, it takes the first administrator token from the normal startup notes. Only the private ready message carries it to the client. Later starts use ordinary sign-in. The data directory determines the mode even if the launcher is reinstalled. A conflict between both folders stops startup.
 
-It ends when its input closes or it is asked to, and gives running work 3 seconds. After 8 it ends in any case. The client waits 10.
+A deployment administrator may open a second, private-network HTTPS listener after setup. The host checks its certificate and readiness before saving the adapter, address, subnet and port. Only matching local interfaces can resume it. The backend and desktop sign-in stay on loopback. Only links for teammates use the network address. Turning it off closes the listener and pending certificate transfer. No session moves between browsers.
+
+A shared host keeps the folder lock after standard input ends. A later launcher checks the version, address and private IPC handshake, then holds a connection instead of opening the database again. This lasts for the signed-in user's session. There is no system service. Without sharing or a connected client, the server shuts down. After 8 it ends in any case. The client waits 10.
 
 Without accounts, the address is what tells the person's requests from others'. Such a server on the loopback address answers only under its own addresses (`apps/api/src/door.ts`), and takes changes and live connections only from its own pages, as every installation does.
 

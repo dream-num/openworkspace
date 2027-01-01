@@ -2,13 +2,13 @@
  * The workspace of one person on their own computer, as the desktop client starts it (platform/core/src/desktop.ts,
  * `LocalManifest`; ../DESIGN.md, "On one's own computer"):
  *
- *   runtime/node start.mjs --data <folder> --port <number> --language <tag> --time-zone <zone> [--sample]
+ *   runtime/node start.mjs --data <folder> --port <number> --language <tag> --time-zone <zone> [--accounts | --sample]
  *
  * Whoever starts it holds its standard input and reads its standard output, where every line is one `LocalSign`. The
- * server is the one every other start runs, with settings of its own: no accounts, this computer alone, and nothing
+ * server is the one every other start runs, with settings of its own: this computer alone, and nothing
  * outside its folder.
  *
- *   <folder>/workspace    what the server keeps
+ *   <folder>/team         the regular accounts database and files, separate from legacy personal data in workspace/
  *   <folder>/local.json   which version wrote it, and whether it was ever ready
  *   <folder>/server.log   what the server says, and `server.log.1` before it
  *   <folder>/lock, tmp, cache
@@ -31,6 +31,7 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { format, parseArgs } from "node:util";
+import { followHost, keepHost } from "./local-host.mjs";
 
 const HOST = "127.0.0.1";
 /** The case that shows most of the workspace: files, a team that talks, its calendar, tasks, projects and approvals. */
@@ -54,6 +55,9 @@ export function boundedLog(path, most = LOG_BYTES) {
   let file = openSync(path, "a");
   let size = fstatSync(file).size;
   return {
+    close() {
+      closeSync(file);
+    },
     write(chunk) {
       const bytes = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
       try {
@@ -154,12 +158,33 @@ function options(args) {
       language: { type: "string", default: "en-US" },
       "time-zone": { type: "string", default: "UTC" },
       sample: { type: "boolean", default: false },
+      accounts: { type: "boolean", default: false },
     },
   });
   const port = /^\d{1,5}$/u.test(values.port ?? "") ? Number(values.port) : 0;
   if (!values.data) throw new Failed("other", "Name the folder with --data.");
+  if (values.accounts && values.sample) throw new Failed("other", "Choose a starter pack during setup.");
   if (port < 1 || port > 65535) throw new Failed("other", "Name a port from 1 to 65535 with --port.");
   return { ...values, data: resolve(values.data), port };
+}
+
+/** Never open an accounts database without accounts, even after reinstalling or losing local.json. */
+export function localWorkspace(data, requested) {
+  const team = join(data, "team");
+  const personal = join(data, "workspace");
+  if (existsSync(team) && existsSync(personal)) throw new Failed("data", "Two workspaces share this folder.");
+  const accounts = existsSync(team) || (requested && !existsSync(personal));
+  return { accounts, workspace: accounts ? team : personal };
+}
+
+/** Only the fragment travels on the private pipe. Never print the startup notes or persist the link. */
+export async function localSetup(server, address) {
+  const prefix = `Set up the workspace: ${address}/#/setup/`;
+  const line = (await server.notes()).find((note) => note.startsWith("Set up the workspace: "));
+  if (!line) return undefined;
+  const token = line.slice(prefix.length);
+  if (!line.startsWith(prefix) || !/^[\w-]{20,100}$/u.test(token)) throw new Failed("other", "Invalid setup link.");
+  return token;
 }
 
 function say(sign) {
@@ -173,6 +198,10 @@ function say(sign) {
 /** `root` holds the page as `web` and the version in `package.json`. The process ends with the workspace. */
 export async function startLocal(root, args = process.argv.slice(2)) {
   let server;
+  let team;
+  let host;
+  let disconnect;
+  let detached = false;
   let ready = false;
   let leaving = false;
   /** Nothing the person did is here before the workspace was ready for the first time, so there is nothing to close. */
@@ -181,7 +210,10 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     if (leaving) return;
     leaving = true;
     setTimeout(() => process.exit(1), LAST_MS).unref();
+    disconnect?.();
+    await team?.close().catch((error) => console.error(error));
     if (server && !nothingYet) await server.close().catch((error) => console.error(error));
+    await host?.close().catch((error) => console.error(error));
     process.exit(code);
   }
   const refuse = (error) => {
@@ -192,15 +224,47 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     void leave(1);
   };
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(signal, () => void leave());
-  for (const event of ["end", "close", "error"]) process.stdin.once(event, () => void leave());
+  function idle() {
+    if (!detached || host?.attached()) return;
+    if (!ready || !team?.status().origin) void leave();
+  }
+  function detach() {
+    if (detached) return;
+    detached = true;
+    idle();
+    if (!leaving) setInterval(idle, 3000).unref();
+  }
+  for (const event of ["end", "close", "error"]) process.stdin.once(event, detach);
   process.stdin.resume();
 
   try {
     say({ step: "starting" });
-    const { data, port, language, "time-zone": zone, sample } = options(args);
+    const { data, port, language, "time-zone": zone, sample, accounts: requested } = options(args);
     mkdirSync(data, { recursive: true });
     // Without accounts, whoever reads the folder reads everything.
     chmodSync(data, 0o700);
+    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const address = `http://${HOST}:${port}`;
+    if (requested && existsSync(join(data, "team", "team-access.json"))) {
+      const existing = await followHost(data, address, version);
+      if (existing) {
+        disconnect = () => {
+          existing.destroy();
+          // When sharing has just ended, wait for the host to drain before the client
+          // can replace its program or remove its data.
+          if (!existsSync(join(data, "team", "team-access.json"))) {
+            try {
+              holdFolder(data, LAST_MS).close();
+            } catch {
+              // Another client may still own the workspace. Its host marker blocks cleanup.
+            }
+          }
+        };
+        existing.once("close", () => void leave());
+        say({ ready: { address, version, accounts: true } });
+        return;
+      }
+    }
     const lock = holdFolder(data);
     // Held by name, so that it is not collected and given back.
     process.once("exit", () => lock.close());
@@ -218,14 +282,13 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     });
     await portIsFree(port);
 
-    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
     const about = join(data, "local.json");
-    const workspace = join(data, "workspace");
+    const { accounts, workspace } = localWorkspace(data, requested);
     let known = noted(about);
     if (known && isNewer(known.version, version))
       throw new Failed("data", `Version ${known.version} wrote this folder, and this is ${version}.`);
     // An earlier start that never got ready left something half made, the sample company perhaps.
-    if (known?.state === "new") rmSync(workspace, { recursive: true, force: true });
+    if (!accounts && known?.state === "new") rmSync(workspace, { recursive: true, force: true });
     if (!existsSync(workspace)) {
       known = { version, state: "new" };
       note(about, known);
@@ -245,14 +308,13 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const { isTimeZone } = await import("../runtime/platform/intl/src/context.js");
     const ui = negotiate([language], availableLanguages, "en-US").locale;
     const region = canonicalize(language);
-    const address = `http://${HOST}:${port}`;
     Object.assign(process.env, {
       HOST,
       PORT: String(port),
       TMPDIR: tmp,
       TEMP: tmp,
       TMP: tmp,
-      WORKSPACE_AUTH: "local",
+      WORKSPACE_AUTH: accounts ? "accounts" : "local",
       WORKSPACE_DATA: workspace,
       WORKSPACE_URL: address,
       WORKSPACE_TRUSTED_ORIGINS: `http://localhost:${port}`,
@@ -273,7 +335,16 @@ export async function startLocal(root, args = process.argv.slice(2)) {
     const { createLogger } = await import("../runtime/apps/api/src/logs.js");
     const { compose } = await import("../runtime/apps/api/src/server.js");
     const config = readConfig();
-    server = await compose(config, undefined, undefined, { log: createLogger(config.log) });
+    const adapter = accounts ? await import("../runtime/apps/api/src/desktop-team.js") : undefined;
+    server = await compose(config, undefined, undefined, {
+      log: createLogger(config.log),
+      desktopTeam:
+        adapter &&
+        ((settings, cancel) => {
+          team = adapter.desktopTeam(settings, cancel);
+          return team;
+        }),
+    });
     await server.app.listen({ port, host: HOST }).catch((error) => {
       throw error.code === "EADDRINUSE" ? new Failed("port", error.message) : error;
     });
@@ -283,7 +354,7 @@ export async function startLocal(root, args = process.argv.slice(2)) {
       if (!answer.ok) throw new Error(`The workspace answers ${path} with ${answer.status}.`);
     }
 
-    if (known?.state === "new" && sample) {
+    if (!accounts && known?.state === "new" && sample) {
       say({ step: "sample" });
       const applied = await server.app.inject({
         method: "POST",
@@ -293,11 +364,16 @@ export async function startLocal(root, args = process.argv.slice(2)) {
       });
       if (applied.statusCode !== 200) throw new Error(`The sample company could not be made: ${applied.body}`);
     }
+    const access = accounts ? { accounts: true, setup: await localSetup(server, address) } : {};
+    if (team) {
+      host = await keepHost(data, { address, version }, idle);
+      if (!access.setup) await team.restore();
+    }
     if (leaving) return;
     note(about, { version, state: "ready" });
     nothingYet = false;
     ready = true;
-    say({ ready: { address, version } });
+    say({ ready: { address, version, ...access } });
     flushCompileCache();
   } catch (error) {
     refuse(error);

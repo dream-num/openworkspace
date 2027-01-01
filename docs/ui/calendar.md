@@ -60,6 +60,8 @@ Read in a Business Plus test organization ([references.md](references.md), rule 
 
 ### Tasks
 
+When Tasks runs alone, the toolbar shows the current filter in place of the Calendar and Tasks switch. The Google layout keeps the same board and cards. At 390px the card fills the available 374px between 8px margins. With Calendar alone, the toolbar omits the switch and Create omits Task.
+
 | Part | Google Calendar |
 | --- | --- |
 | The switch | Calendar's Tasks switch shows Google Tasks itself in a frame (`tasks.google.com/…/embed/fullscreen/`), the same page as tasks.google.com with Calendar's bar. Page `#f8fafd`; a 256px column (padding 12px 8px 0) with "Create" 116×56, white, radius 16px, a shadow; "All tasks" chosen (240×32, `#c2e7ff`, radius 100px, 500 14px/20px `#001d35`) and "Starred"; "Lists" 500 14px/20px with a collapse button; each list with a checkbox (shown on the board or not) and its count; "+ Create new list" |

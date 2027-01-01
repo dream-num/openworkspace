@@ -183,6 +183,7 @@ struct Availability {
 pub struct Welcome {
     talk: Entity<Talk>,
     who: Entity<Who>,
+    examples: Option<Vec<ows_api::copilot::session_list::Session>>,
     /// The file that work is offered for, and what the workspace says of what that needs.
     works: Option<(String, Vec<Known>)>,
 }
@@ -238,8 +239,17 @@ impl Welcome {
         let mut welcome = Self {
             talk: talk.clone(),
             who,
+            examples: None,
             works: None,
         };
+        if Workspace::of(cx).api.is_offline() {
+            use ows_api::copilot::{SessionList, SessionListInput};
+            welcome.examples = Some(vec![]);
+            cx.read::<SessionList>("", SessionListInput::default(), |this, answer, cx| {
+                this.examples = Some(answer.unwrap_or_default());
+                cx.notify();
+            });
+        }
         welcome.ask_works(cx);
         welcome
     }
@@ -387,6 +397,26 @@ impl Welcome {
 
     /// What can be asked first, and what the parts of Copilot do with the place the person comes from.
     fn starts(&self, cx: &App) -> Vec<Start> {
+        if let Some(examples) = &self.examples {
+            // Each example reopens a guided conversation with fresh local data.
+            return examples
+                .iter()
+                .take(3)
+                .map(|session| {
+                    let id = session.id.clone();
+                    let talk = self.talk.clone();
+                    Start {
+                        name: id.clone().into(),
+                        words: session.title.clone().into(),
+                        icon: None,
+                        lead: SharedString::default(),
+                        press: Rc::new(move |window, cx| {
+                            talk.update(cx, |talk, cx| talk.show(Some(id.clone()), window, cx));
+                        }),
+                    }
+                })
+                .collect();
+        }
         let composer = self.talk.read(cx).composer.read(cx);
         let seen = composer.seen().cloned();
         let starters = composer.of_app(cx).and_then(|offers| offers.starters);

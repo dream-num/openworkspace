@@ -112,7 +112,8 @@ export const LOCAL_SIGNATURE = "local.json.sig";
  *
  * - `runtime/node`, or `runtime/node.exe`
  * - `start.mjs`, which the client runs with it: `--data <folder> --port <number> --language <tag> --time-zone <zone>`,
- *   and `--sample` for the sample company. It listens on 127.0.0.1 alone, writes one `LocalSign` in each line of its
+ *   and `--accounts` for a new workspace with an administrator. Existing folders retain their authentication mode.
+ *   The older `--sample` starts a personal workspace. It listens on 127.0.0.1 alone, writes one `LocalSign` in each line of its
  *   output, and ends when its input closes, so that it never outlives the client.
  */
 export interface LocalManifest {
@@ -134,7 +135,8 @@ export interface LocalPackage {
 export type LocalSign =
   /** The database is being made, the server starts, or the sample company is put in. */
   | { step: "starting" | "sample" }
-  | { ready: { address: string; version: string } }
+  /** setup is the one-use fragment token for the first administrator, only over the private child pipe. */
+  | { ready: { address: string; version: string; accounts?: true; setup?: string } }
   /** It could not start and ends. `port`: something else listens there. */
   | { failed: "port" | "data" | "other"; detail?: string };
 

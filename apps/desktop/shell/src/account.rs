@@ -243,9 +243,7 @@ fn menu(
             feedback::ask(window, cx);
         }));
     let leaving = own.clone();
-    // Nobody signs in to the one on this computer.
-    let is_local = here_is_local(cx);
-    let label = if is_local {
+    let label = if here_is_personal(cx) {
         "shell.local.leave"
     } else {
         "shell.account.signOut"
@@ -299,6 +297,13 @@ fn menu(
 pub(crate) fn here_is_local(cx: &App) -> bool {
     let here = Workspace::of(cx);
     workspaces::of(&here.store, here.api.address()).is_some_and(|here| here.local)
+}
+
+/// Only legacy workspaces have no account to sign out of.
+pub(crate) fn here_is_personal(cx: &App) -> bool {
+    let here = Workspace::of(cx);
+    workspaces::of(&here.store, here.api.address())
+        .is_some_and(|known| known.local && known.account.is_none())
 }
 
 /// One of a list of places the person can work in.

@@ -75,6 +75,15 @@ impl Handover {
 
     /// The page to open in the browser. `device` is how the page names this computer.
     pub fn page(&self, device: &str) -> io::Result<String> {
+        self.request_page(device, "desktop")
+    }
+
+    /// The same public challenge survives the administrator wizard. No callback URL is supplied by the caller.
+    pub fn setup_page(&self, device: &str, token: &str) -> io::Result<String> {
+        self.request_page(device, &format!("setup/{token}"))
+    }
+
+    fn request_page(&self, device: &str, route: &str) -> io::Result<String> {
         let mut query = url::form_urlencoded::Serializer::new(String::new());
         query
             .append_pair(
@@ -84,7 +93,7 @@ impl Handover {
             .append_pair("state", &self.state)
             .append_pair("port", &self.listener.local_addr()?.port().to_string())
             .append_pair("device", &device.chars().take(64).collect::<String>());
-        Ok(format!("{}/#/desktop?{}", self.address, query.finish()))
+        Ok(format!("{}/#/{route}?{}", self.address, query.finish()))
     }
 
     /// Waits for the browser. Whatever does not carry this request's state is answered and changes nothing.

@@ -419,6 +419,11 @@ impl Shell {
         let is_app = matches!(at, At::App(_));
         let button = button.named(format!("app {id}")).on_click(cx.listener(
             move |this, click: &ClickEvent, window, cx| {
+                if let At::App(entry) = at
+                    && this.entries.get(entry).is_none_or(|one| one.id != id)
+                {
+                    return;
+                }
                 // The first click opens the app, and the second goes on to the next of what waits there.
                 let again = click.click_count().is_multiple_of(2);
                 let next = match &at {

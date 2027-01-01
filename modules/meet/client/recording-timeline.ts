@@ -1,3 +1,4 @@
+import { meetingGuestPrefix } from "@open-workspace/core/call";
 import type {
   RecordingObject,
   RecordingTrack,
@@ -30,6 +31,17 @@ export interface ReplayTarget {
 
 export function hasMeetingNotes(recording: RecordingView) {
   return recording.marks.some((mark) => mark.kind === "notes" || mark.kind === "privateNotes");
+}
+
+/** A correction takes precedence. Never attribute a separated voice on a shared device to its owner. */
+export function recordedSpeaker(segment: TranscriptSegment, tracks: RecordingTrack[]) {
+  const confirmed = segment.speaker.confirmedUserId;
+  if (confirmed) return confirmed.startsWith(meetingGuestPrefix) ? undefined : { id: confirmed, name: undefined };
+  if (segment.speaker.label) return;
+  const track = tracks.find((entry) => entry.id === segment.sourceTrack && entry.source === "microphone");
+  if (!track?.user.id || track.user.id.startsWith(meetingGuestPrefix) || track.state === "failed") return;
+  if (segment.speaker.endpointId && track.endpoint !== segment.speaker.endpointId) return;
+  return track.user;
 }
 
 // A shared microphone may carry several anonymous voices. Never display the model's raw label.
@@ -87,9 +99,14 @@ export function hasReplayPicture(tracks: RecordingTrack[], ms: number) {
 }
 
 export function recordingTimeLabel(locale: string, seconds: number) {
-  const minutes = Math.floor(seconds / 60).toLocaleString(locale);
-  const remainder = Math.floor(seconds % 60).toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false });
-  return minutes + ":" + remainder;
+  const hours = Math.floor(seconds / 3600);
+  const pair = (value: number) =>
+    Math.floor(value).toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const minutes = Math.floor(seconds / 60);
+  const prefix = hours
+    ? hours.toLocaleString(locale, { useGrouping: false }) + ":" + pair(minutes % 60)
+    : minutes.toLocaleString(locale);
+  return prefix + ":" + pair(seconds % 60);
 }
 
 function spansOf(track: RecordingTrack, object: RecordingObject, playable: boolean): { part?: number; spans: Span[] } {

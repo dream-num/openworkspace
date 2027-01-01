@@ -130,6 +130,9 @@ pub struct Here {
     /// Whether the sample company was asked for and is not in it yet.
     #[serde(default)]
     sample: bool,
+    /// Only archives installed by a client that understands the account handoff support --accounts.
+    #[serde(default)]
+    accounts: bool,
 }
 
 /// What it takes of the disk, in bytes.
@@ -185,6 +188,16 @@ impl Local {
     fn data(&self) -> PathBuf {
         self.root.join("data")
     }
+    fn team_marker(&self) -> PathBuf {
+        self.data().join("team").join("team-access.json")
+    }
+    /// A shared host can outlive the window, including while this workspace is signed out.
+    pub fn sharing(&self) -> bool {
+        self.team_marker().is_file()
+    }
+    fn in_use(&self) -> bool {
+        self.sharing() || self.data().join("local-host.json").is_file()
+    }
     fn about(&self) -> PathBuf {
         self.root.join("local.json")
     }
@@ -217,6 +230,9 @@ impl Local {
 
     /// Takes it off this computer: the program, and with `data` everything the person made in it. It must not run.
     pub fn remove(&self, data: bool) -> io::Result<()> {
+        if self.in_use() {
+            return Err(io::ErrorKind::ResourceBusy.into());
+        }
         if data {
             return gone(fs::remove_dir_all(&self.root));
         }
@@ -300,6 +316,9 @@ impl Local {
         progress: impl FnMut(u64) -> bool,
     ) -> Result<(), Failed> {
         let new = self.root.join("program.new");
+        if self.in_use() {
+            return Err(Failed::Data);
+        }
         gone(fs::remove_dir_all(&new))?;
         fs::create_dir_all(&new)?;
         if let Err(error) = unpack(&self.part(), &new, progress) {
@@ -319,6 +338,7 @@ impl Local {
             version: offer.version.clone(),
             port,
             sample,
+            accounts: !sample,
         })?;
         Ok(())
     }
@@ -333,8 +353,13 @@ impl Local {
     ) -> Result<Running, Failed> {
         let mut here = self.here().ok_or(Failed::Missing)?;
         fs::create_dir_all(self.data())?;
-        for port in ports(here.port) {
-            match self.start_at(port, here.sample, language, zone, &mut said) {
+        // Ask the launcher to rejoin a background host before looking for another free port.
+        let shared = here.port.filter(|_| here.accounts && self.sharing());
+        for port in shared
+            .into_iter()
+            .chain(ports(here.port).filter(|port| Some(*port) != shared))
+        {
+            match self.start_at(port, &here, language, zone, &mut said) {
                 Err(Failed::Computer(error)) if error.kind() == io::ErrorKind::AddrInUse => {}
                 Ok(running) => {
                     if here.port != Some(port) || here.sample {
@@ -352,7 +377,7 @@ impl Local {
     fn start_at(
         &self,
         port: u16,
-        sample: bool,
+        here: &Here,
         language: &str,
         zone: &str,
         said: &mut impl FnMut(Step) -> bool,
@@ -365,7 +390,8 @@ impl Local {
             .arg(self.data())
             .args(["--port", &port.to_string()])
             .args(["--language", language, "--time-zone", zone])
-            .args(sample.then_some("--sample"))
+            .args(here.sample.then_some("--sample"))
+            .args(here.accounts.then_some("--accounts"))
             .current_dir(self.program())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -386,7 +412,9 @@ impl Local {
         let says = BufReader::new(child.stdout.take().expect("it was asked for"));
         let mut running = Running {
             child,
+            team_marker: self.team_marker(),
             address: None,
+            access: Access::Personal,
         };
         for line in says.lines() {
             let line = line?;
@@ -401,7 +429,12 @@ impl Local {
                     let address = Address::parse(&ready.address)
                         .ok()
                         .filter(Address::is_this_computer);
-                    running.address = Some(address.ok_or(Failed::Altered)?);
+                    let address = address.ok_or(Failed::Altered)?;
+                    if address.to_string() != format!("http://127.0.0.1:{port}") {
+                        return Err(Failed::Altered);
+                    }
+                    running.access = ready.access()?;
+                    running.address = Some(address);
                     return Ok(running);
                 }
                 Sign {
@@ -445,6 +478,46 @@ struct Sign {
 #[derive(Deserialize)]
 struct Ready {
     address: String,
+    #[serde(default)]
+    accounts: bool,
+    setup: Option<String>,
+}
+
+impl Ready {
+    fn access(self) -> Result<Access, Failed> {
+        match (self.accounts, self.setup) {
+            (false, None) => Ok(Access::Personal),
+            (true, None) => Ok(Access::SignIn),
+            (true, Some(token))
+                if (20..=100).contains(&token.len())
+                    && token
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_')) =>
+            {
+                Ok(Access::Setup(token))
+            }
+            _ => Err(Failed::Altered),
+        }
+    }
+}
+
+/// Private startup information. The setup link must never reach a log or a saved workspace.
+#[derive(Clone, Default)]
+pub enum Access {
+    #[default]
+    Personal,
+    SignIn,
+    Setup(String),
+}
+
+impl std::fmt::Debug for Access {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Personal => "Personal",
+            Self::SignIn => "SignIn",
+            Self::Setup(_) => "Setup",
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -453,12 +526,13 @@ pub enum Step {
     Sample,
 }
 
-/// The workspace while it runs. It ends with this value, and with the client in any case: it reads from the client, and
-/// ends when nobody is there any more.
+/// The launcher owns the accounts host's lifetime after the administrator opts into team access.
 #[derive(Debug)]
 pub struct Running {
     child: Child,
+    team_marker: PathBuf,
     address: Option<Address>,
+    pub access: Access,
 }
 
 impl Running {
@@ -475,6 +549,10 @@ impl Drop for Running {
     /// It may take a while, so this is done off the main thread.
     fn drop(&mut self) {
         drop(self.child.stdin.take());
+        if !matches!(self.access, Access::Personal) && self.team_marker.is_file() {
+            // The launcher either keeps serving the team or detaches from an existing host.
+            return;
+        }
         let until = Instant::now() + ENDS;
         while Instant::now() < until {
             if self.has_ended() {

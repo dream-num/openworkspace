@@ -14,6 +14,10 @@ use std::{
     sync::Mutex,
 };
 
+#[cfg(windows)]
+#[path = "demo_pictures.rs"]
+mod demo_pictures;
+
 /// A keychain of the test's own.
 #[derive(Default)]
 struct Memory {
@@ -150,7 +154,7 @@ fn problem(view: &Entity<FirstRun>, cx: &mut VisualTestContext) -> Option<&'stat
 /// The page's side: reads the question in the address that was opened, and answers it as the browser would.
 fn browser(cx: &VisualTestContext, answer: &str) -> String {
     let page = cx.opened_url().unwrap();
-    let query = page.split_once("/#/desktop?").unwrap().1;
+    let query = page.split_once('?').unwrap().1;
     let value = |name: &str| {
         query
             .split('&')
@@ -513,7 +517,8 @@ fn an_address_that_is_known_is_shown_and_only_pressed(cx: &mut TestAppContext) {
     click(cx, "cancel");
     click(cx, "other");
     view.read_with(cx, |view, _| assert!(matches!(view.step, Step::Address)));
-    assert!(cx.debug_bounds("ask-address").is_none(), "they have one");
+    assert!(cx.debug_bounds("address-help").is_none(), "they have one");
+    assert!(cx.debug_bounds("try-demo").is_none());
     // They may have pressed it only to look.
     click(cx, "cancel");
     view.read_with(cx, |view, _| assert!(matches!(view.step, Step::Known(_))));
@@ -631,6 +636,363 @@ fn the_workspace_of_this_computer_opens_once_it_answers(cx: &mut TestAppContext)
     assert_eq!((known.address, known.account), (address, None));
 }
 
+#[gpui::test]
+fn a_new_local_workspace_requests_consent_then_keeps_the_administrators_session(
+    cx: &mut TestAppContext,
+) {
+    let (address, asked) = workspace(vec![
+        session_answer(),
+        answer("200 OK", "", r#"{"principal":{"user":{"id":"grace"}}}"#),
+        answer("200 OK", "", "{}"),
+    ]);
+    let store = Store::in_memory();
+    let begun = services(Arc::default(), store.clone(), Language::English);
+    let (view, cx) = open_with(cx, begun, None);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    view.update(cx, |view, cx| view.go(Step::Local, cx));
+    cx.update(|_, cx| {
+        Here::pretend(local::State::Runs(address.clone()), Some("1.0.0"), cx);
+        Here::of(cx).update(cx, |here, cx| {
+            here.access = local::Access::Setup("test-setup-credential".into());
+            cx.emit(Ready(address.clone()));
+        });
+    });
+    until(&view, cx, |view| {
+        matches!(view.step, Step::Browser { setup: true, .. })
+    });
+    assert!(
+        cx.opened_url()
+            .unwrap()
+            .contains("/#/setup/test-setup-credential?challenge=")
+    );
+    assert!(workspaces::local(&store).is_none());
+    assert!(browser(cx, &format!("code={CODE}")).contains("ended=connected"));
+    until(&view, cx, is_connected);
+    assert!(asked.recv().unwrap().contains(CODE));
+    let known = workspaces::local(&store).unwrap();
+    assert_eq!(known.address, address);
+    assert!(known.account.is_some());
+    view.update(cx, |view, cx| view.switch(known, cx));
+    until(&view, cx, is_connected);
+    assert!(
+        asked
+            .recv()
+            .unwrap()
+            .starts_with("GET /workspace-api/session ")
+    );
+    assert!(workspaces::local(&store).unwrap().account.is_some());
+    view.update(cx, |view, cx| view.sign_out(cx));
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    assert!(
+        asked
+            .recv()
+            .unwrap()
+            .starts_with("POST /workspace-api/sign-out ")
+    );
+    assert!(workspaces::local(&store).is_none());
+    cx.update(|_, cx| {
+        assert!(matches!(
+            Here::of(cx).read(cx).access,
+            local::Access::SignIn
+        ))
+    });
+}
+
+#[gpui::test]
+fn the_offline_demo_is_a_fresh_visit_in_every_language(cx: &mut TestAppContext) {
+    let store = Store::in_memory();
+    let given = services(Arc::default(), store.clone(), Language::English);
+    let (view, cx) = observe_open(cx, given, None, |_| panic!("a demo must never connect"));
+    cx.update(|window, cx| {
+        ows_ui::apart::stands_in(window, cx);
+        ows_shell::keys(cx);
+        crate::begin(cx);
+    });
+    until(&view, cx, |first| matches!(first.step, Step::Address));
+    click(cx, "address-help");
+    assert!(cx.debug_bounds("ask-address").is_some());
+    click(cx, "cancel");
+    // An answer that arrives after leaving the loading step must not reopen the demo.
+    view.update(cx, |first, cx| {
+        first.demo(cx);
+        first.cancel(cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("try-demo").is_some());
+    for language in Language::ALL {
+        view.update(cx, |first, cx| first.speak(language, cx));
+        click(cx, "try-demo");
+        until(&view, cx, |first| matches!(first.step, Step::Demo(_)));
+        cx.update(|_, cx| {
+            let workspace = ows_ui::Workspace::of(cx);
+            assert!(workspace.api.is_offline());
+            assert!(workspace.api.view_cookie().is_none());
+            assert_eq!(workspace.api.language(), language.tag());
+        });
+        assert!(cx.debug_bounds("demo-reset").is_some());
+        // macOS builds the menu on entry. Elsewhere its labels are read on first use.
+        #[cfg(not(target_os = "macos"))]
+        {
+            let before = cx.update(|window, cx| window.focused(cx));
+            cx.simulate_keystrokes("f10");
+            cx.run_until_parked();
+            cx.update(|window, cx| assert!(window.focused(cx) != before));
+            cx.simulate_keystrokes("escape");
+        }
+        click(cx, "demo-exit");
+        cx.update(|_, cx| assert!(ows_ui::Workspace::try_of(cx).is_none()));
+        assert!(cx.debug_bounds("try-demo").is_some());
+        assert_eq!(super::language(&store), language);
+        assert!(workspaces::all(&store).is_empty());
+        assert!(cx.opened_url().is_none());
+        let foreign = ows_ui::texts::foreign();
+        assert!(foreign.is_empty(), "{language:?} lacks {foreign:?}");
+    }
+}
+
+#[gpui::test]
+fn only_an_interactive_action_asks_to_connect(cx: &mut TestAppContext) {
+    use ows_ui::workspace::Online;
+    let (view, cx) = open(cx, Arc::default(), Language::Chinese);
+    cx.update(|_, cx| crate::begin(cx));
+    until(&view, cx, |first| matches!(first.step, Step::Address));
+    click(cx, "try-demo");
+    until(&view, cx, FirstRun::showing_demo);
+    let api = cx.update(|_, cx| ows_ui::Workspace::of(cx).api.clone());
+    let error = api
+        .call_value("mail.message.send", &serde_json::json!({}))
+        .unwrap_err();
+    assert_eq!(error.code(), "demo.unavailable");
+    assert!(!error.passes());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("connection-required").is_none());
+    cx.update(|_, cx| {
+        ows_ui::workspace::open_in_browser(&ows_ui::Route::of(["drive"]), cx);
+        assert!(!Online::Call.allow(cx));
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("connection-required").is_some());
+    assert!(cx.opened_url().is_none());
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("connection-required").is_none());
+    assert!(cx.debug_bounds("demo-reset").is_some());
+    click(cx, "demo-reset");
+    until(&view, cx, FirstRun::showing_demo);
+    cx.update(|_, cx| assert!(!Online::SendMail.allow(cx)));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("connection-required").is_some());
+    cx.simulate_keystrokes("escape");
+    click(cx, "demo-exit");
+    assert!(cx.debug_bounds("try-demo").is_some());
+    cx.update(|_, cx| assert!(!Online::can_explain(cx)));
+}
+
+#[gpui::test]
+fn demo_edits_never_follow_the_next_visit(cx: &mut TestAppContext) {
+    use serde_json::json;
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    cx.update(|_, cx| crate::begin(cx));
+    until(&view, cx, |first| matches!(first.step, Step::Address));
+    click(cx, "try-demo");
+    for action in ["demo-reset", "demo-exit"] {
+        until(&view, cx, FirstRun::showing_demo);
+        let api = cx.update(|_, cx| ows_ui::Workspace::of(cx).api.clone());
+        let messages = || {
+            api.call_value("chat.message.list", &json!({"conversation":"launch"}))
+                .unwrap()
+        };
+        let tasks = || api.call_value("todos.item.list", &json!({})).unwrap();
+        let project = || {
+            api.call_value("projects.project.get", &json!({"id":"atlas"}))
+                .unwrap()
+        };
+        let drafts = || {
+            api.call_value("mail.message.search", &json!({"folder":"drafts"}))
+                .unwrap()
+        };
+        assert_eq!(drafts()["total"], 0);
+        let draft = api
+            .call_value(
+                "mail.draft.save",
+                &json!({"subject":"Agenda","text":"Only for today"}),
+            )
+            .unwrap();
+        assert_eq!(drafts()["total"], 1);
+        assert!(
+            api.call_value("mail.draft.send", &json!({"draft":draft["draft"]["id"]}))
+                .is_err()
+        );
+        assert_eq!(project()["plan"]["milestones"][0]["done"], false);
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(3));
+        cx.run_until_parked();
+        let posts = messages();
+        let card = &posts["messages"][2];
+        assert_eq!(card["approvalCard"]["status"], "pending");
+        assert_eq!(tasks()["items"][0]["state"], "open");
+        let decision = json!({"conversation":"launch","message":card["id"],"decision":"approved"});
+        api.call_value("chat.approval.card.decide", &decision)
+            .unwrap();
+        assert!(
+            api.call_value("chat.approval.card.decide", &decision)
+                .is_err()
+        );
+        assert_eq!(
+            messages()["messages"][2]["approvalCard"]["status"],
+            "approved"
+        );
+        assert_eq!(tasks()["items"][0]["state"], "done");
+        assert_eq!(project()["plan"]["milestones"][0]["done"], true);
+        api.call_value(
+            "chat.message.send",
+            &json!({"conversation":"launch","text":"Meet at the stage"}),
+        )
+        .unwrap();
+        assert_eq!(messages()["messages"][4]["text"], "Meet at the stage");
+        assert!(api.call_value("admin.setting.change", &json!({})).is_err());
+        assert!(api.outside("https://demo.invalid", 1).is_err());
+        click(cx, action);
+    }
+    assert!(cx.debug_bounds("try-demo").is_some());
+}
+
+#[gpui::test]
+fn one_launch_feeds_the_desk_minutes_and_guided_questions(cx: &mut TestAppContext) {
+    use serde_json::{Value, json};
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    cx.update(|_, cx| crate::begin(cx));
+    until(&view, cx, |first| matches!(first.step, Step::Address));
+    click(cx, "try-demo");
+    until(&view, cx, FirstRun::showing_demo);
+    let api = cx.update(|_, cx| ows_ui::Workspace::of(cx).api.clone());
+    let call = |name: &str, input: Value| api.call_value(name, &input).unwrap();
+    let ask = |id: &str| {
+        call("copilot.session.read", json!({"id":id}))["turns"][0]["answer"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let posts = || call("chat.message.list", json!({"conversation":"launch"}));
+    let desk = call("workbench.desk.get", json!({}));
+    assert_eq!(desk["widgets"].as_array().unwrap().len(), 6);
+    let edit = json!({"expectedVersion":desk["version"],"widgets":desk["widgets"],"backdrop":"lake","glass":false});
+    assert_eq!(
+        call("workbench.desk.update", edit.clone())["backdrop"],
+        "lake"
+    );
+    assert!(api.call_value("workbench.desk.update", &edit).is_err());
+    assert_eq!(call("workbench.desk.get", json!({}))["glass"], false);
+    assert!(posts()["messages"][2]["approvalCard"].is_null());
+    assert!(ask("progress").contains("33%"));
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(3));
+    cx.run_until_parked();
+    assert_eq!(posts()["messages"][2]["approvalCard"]["status"], "pending");
+    call(
+        "approvals.request.decide",
+        json!({"id":"budget","decision":"approved"}),
+    );
+    let changed = posts();
+    let links = &changed["messages"][3]["links"];
+    assert_eq!(links[0]["url"], "#/projects/p/atlas");
+    assert_eq!(links[1]["url"], "#/meet/join/rehearsal");
+    assert!(ask("progress").contains("67%"));
+    let propose = json!({"summary":"notes","expectedRevision":1});
+    assert_eq!(
+        call("minutes.summary.propose", propose.clone())["actions"],
+        1
+    );
+    assert!(api.call_value("minutes.summary.propose", &propose).is_err());
+    let summary = call("minutes.summary.get", json!({"summary":"notes"}));
+    let task = &summary["structuredResult"][1]["todo"];
+    assert_eq!(task, "sound");
+    assert_eq!(
+        call("projects.project.get", json!({"id":"atlas"}))["plan"]["milestones"][3]["id"],
+        *task
+    );
+    assert_eq!(posts()["messages"][4]["links"][0]["ref"]["id"], *task);
+    assert!(ask("today").contains("#/tasks/item/sound"));
+    assert!(ask("progress").contains("50%"));
+    call("todos.item.complete", json!({"item":task}));
+    assert!(!ask("today").contains("#/tasks/item/sound"));
+    assert!(ask("progress").contains("75%"));
+    click(cx, "demo-reset");
+    until(&view, cx, FirstRun::showing_demo);
+    let fresh = cx.update(|_, cx| ows_ui::Workspace::of(cx).api.clone());
+    assert_eq!(
+        fresh.call_value("workbench.desk.get", &json!({})).unwrap(),
+        desk
+    );
+    assert!(
+        fresh
+            .call_value("todos.item.get", &json!({"item":"sound"}))
+            .is_err()
+    );
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(3));
+    cx.run_until_parked();
+    fresh
+        .call_value(
+            "approvals.request.decide",
+            &json!({"id":"budget","decision":"declined"}),
+        )
+        .unwrap();
+    let reply = fresh
+        .call_value("copilot.session.read", &json!({"id":"progress"}))
+        .unwrap();
+    let text = reply["turns"][0]["answer"].as_str().unwrap();
+    assert!(text.contains("declined"));
+    assert!(!text.contains("venue is booked"));
+    click(cx, "demo-exit");
+}
+
+#[gpui::test]
+fn the_launch_has_the_same_files_and_schedule_across_apps(cx: &mut TestAppContext) {
+    use serde_json::{Value, json};
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    cx.update(|_, cx| crate::begin(cx));
+    until(&view, cx, |first| matches!(first.step, Step::Address));
+    click(cx, "try-demo");
+    until(&view, cx, FirstRun::showing_demo);
+    let api = cx.update(|_, cx| ows_ui::Workspace::of(cx).api.clone());
+    let files: Vec<Value> = api.get("/workspace-api/files").unwrap();
+    let meetings = api.call_value("meet.meeting.list", &json!({})).unwrap();
+    assert_eq!(meetings["meetings"].as_array().unwrap().len(), 3);
+    let previous = api
+        .call_value("calendar.event.list", &json!({"to":"2001-01-01T00:00:00Z"}))
+        .unwrap();
+    assert_eq!(previous["occurrences"], json!([]));
+    for meeting in meetings["meetings"].as_array().unwrap() {
+        let event = api
+            .call_value(
+                "calendar.event.get",
+                &json!({"event":meeting["calendarEventId"]}),
+            )
+            .unwrap();
+        assert_eq!(event["title"], meeting["title"]);
+        for id in meeting["files"].as_array().unwrap() {
+            assert!(files.iter().any(|file| file["id"] == *id));
+        }
+    }
+    let messages = api
+        .call_value("chat.message.list", &json!({"conversation":"launch"}))
+        .unwrap();
+    assert_eq!(messages["messages"][0]["files"][0]["id"], "poster");
+    let bytes = ows_forms::header_bytes("event-registration").unwrap();
+    let path = "/workspace-api/files/poster/content?v=123";
+    let (mime, poster) = api.small_file(path, bytes.len() as u64).unwrap();
+    assert_eq!(mime, "image/jpeg");
+    assert_eq!(poster, bytes);
+    assert!(api.small_file(path, 1).is_err());
+    assert!(api.open("/workspace-api/files/unknown/content").is_err());
+    let (_, mut budget) = api.open("/workspace-api/files/budget/content").unwrap();
+    let mut text = String::new();
+    budget.read_to_string(&mut text).unwrap();
+    assert!(text.contains("4,200"));
+    click(cx, "demo-exit");
+}
+
 /// The places of the first window with what may be wrong there, each with a name for its picture.
 fn steps(
     https: &Address,
@@ -644,6 +1006,7 @@ fn steps(
     let browser = Step::Browser {
         address: https.clone(),
         page: String::new(),
+        setup: false,
     };
     let connected = Connected {
         address: https.clone(),

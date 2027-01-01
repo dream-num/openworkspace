@@ -43,13 +43,30 @@ export function suggestedDeadline(
     }
   }
   if (locale.toLowerCase().startsWith("zh")) {
-    const named = match.replace(/^\u5728/u, "").replace(/(?:\u4e4b|\u4ee5)?\u524d$/u, "");
+    const named = match.replace(/^\u5728/u, "").replace(/(?:\u4e4b\u524d|\u4ee5\u524d|\u524d)$/u, "");
+    // Keep the exact quotation for the clock time. Tasks use only an unambiguous calendar day.
+    const datePart = named.replace(
+      /(?:\u4e0a\u5348|\u4e0b\u5348|\u665a\u4e0a|\u4e2d\u5348|\u4e0b\u73ed|\u65e9\u4e0a)(?:[\d\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u4e24]+\u70b9(?:\u534a|[\u96f6\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\d]+\u5206)?)?$/u,
+      "",
+    );
+    const absolute = /^(?:(\d{4})\u5e74)?(\d{1,2})\u6708(\d{1,2})[\u65e5\u53f7]$/u.exec(datePart);
+    if (absolute) {
+      const [, year, month, date] = absolute;
+      const value = (year ?? day.slice(0, 4)) + "-" + month.padStart(2, "0") + "-" + date.padStart(2, "0");
+      if (isPlainDate(value) && (year || (value >= day && value <= addDays(day, 180))))
+        return { ...result, date: value };
+      return result;
+    }
+    for (const offset of [0, 1, 2]) {
+      if (datePart === relative.format(offset, "day")) return { ...result, date: addDays(day, offset) };
+    }
     const forms = (["short", "long"] as const).map(
       (weekday) => new Intl.DateTimeFormat(locale, { weekday, timeZone: "UTC" }),
     );
     for (let offset = 0; offset < 7; offset++) {
       const date = addDays(day, offset);
-      if (forms.some((format) => format.format(Date.parse(date + "T12:00:00Z")) === named)) return { ...result, date };
+      if (forms.some((format) => format.format(Date.parse(date + "T12:00:00Z")) === datePart))
+        return { ...result, date };
     }
   }
   return result;

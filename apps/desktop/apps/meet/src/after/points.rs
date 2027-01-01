@@ -5,7 +5,7 @@ use crate::{
     meeting::day_text,
     page::{
         names::chip as person_chip,
-        parts::{link, trouble},
+        parts::{link, section, trouble},
     },
 };
 use gpui::{
@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::minutes::{
     SummaryEdit, SummaryEditInput,
-    summary_get::{StructuredResultItem, Summary},
+    summary_get::{EvidenceItem, StructuredResultItem, Summary},
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Sides, Words, open,
@@ -30,6 +30,15 @@ use ows_ui::{
     },
     pick::{Day, People, Someone, date_field},
 };
+
+pub(super) fn headline(item: &StructuredResultItem) -> Option<(&str, &str)> {
+    if item.kind == "action" {
+        return None;
+    }
+    let (title, body) = item.text.split_once("\n\n")?;
+    let (title, body) = (title.trim(), body.trim());
+    (!title.is_empty() && !body.is_empty()).then_some((title, body))
+}
 
 /// A point that is being changed.
 pub struct Draft {
@@ -51,6 +60,12 @@ fn owner_of(item: &StructuredResultItem) -> Option<&String> {
 }
 
 impl Minutes {
+    fn speaker_hint(&self, item: &StructuredResultItem, cx: &gpui::App) -> Option<String> {
+        let id = item.commitment_segment.as_ref()?;
+        let speech = self.speech.read(cx);
+        speech.face(speech.segment(id)?)
+    }
+
     fn edit(
         &mut self,
         at: usize,
@@ -68,7 +83,8 @@ impl Minutes {
                 .default_value(words)
         });
         let hint = cx.text("meet.minutes.chooseOwner");
-        let owner = owner_of(item).map(|id| {
+        let hint_owner = self.speaker_hint(item, cx);
+        let owner = owner_of(item).or(hint_owner.as_ref()).map(|id| {
             let name = self.names.read(cx).name(id, cx);
             Someone::person(id, name)
         });
@@ -171,7 +187,11 @@ impl Minutes {
         let edits = (may && self.draft.is_none()).then(|| {
             let known = item.clone();
             let label = if acts && owner_of(item).is_none() {
-                "meet.minutes.chooseOwner"
+                if self.speaker_hint(item, cx).is_some() {
+                    "meet.minutes.confirmOwner"
+                } else {
+                    "meet.minutes.chooseOwner"
+                }
             } else {
                 "meet.minutes.edit"
             };
@@ -187,13 +207,43 @@ impl Minutes {
                         .group_hover("point", |edits| edits.opacity(1.))
                 })
         });
+        let can_send = acts
+            && item.assignee_id.is_some()
+            && (item.todo.is_none() || item.todo_needs_update == Some(true))
+            && self.draft.is_none()
+            && summary
+                .you
+                .as_ref()
+                .is_some_and(|you| you.propose_todos == Some(true));
+        let send =
+            can_send.then(|| {
+                let label = if item.todo.is_some() {
+                    "meet.minutes.updateTask"
+                } else {
+                    "meet.minutes.sendTask"
+                };
+                small_button("send-action")
+                    .worded(cx.text(label))
+                    .loading(self.busy)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.propose(vec![at as i64], window, cx)
+                    }))
+                    .named(format!("send task {at}"))
+            });
+        let heading = headline(item);
         let body = match drafting {
             Some(draft) => self.draw_draft(draft, item, cx),
             None => column()
                 .gap(px(8.))
-                .says(item.text.clone())
+                .children(heading.map(|(title, _)| section(title.to_owned())))
+                .says(
+                    heading
+                        .map_or(item.text.as_str(), |(_, body)| body)
+                        .to_owned(),
+                )
                 .children(acts.then(|| self.draw_doing(item, cx)))
-                .children(self.draw_cited(item, cx)),
+                .children(send)
+                .children(self.draw_cited(&item.evidence, cx)),
         };
         card(cx)
             .id(("point", at))
@@ -235,7 +285,10 @@ impl Minutes {
                     .child(quiet(cx.text("meet.minutes.proposedOwner"), cx))
                     .says(owner.name.clone()),
             },
-            _ => quiet(cx.text("meet.minutes.noOwner"), cx),
+            _ => match self.speaker_hint(item, cx) {
+                Some(id) => named(&id, "meet.minutes.speakerHint", cx),
+                None => quiet(cx.text("meet.minutes.noOwner"), cx),
+            },
         };
         let due = match (&item.due_date, &item.suggested_due) {
             (Some(day), _) => {
@@ -250,7 +303,11 @@ impl Minutes {
         };
         let todo = item.todo.as_ref().map(|todo| {
             let route = Route::of(["tasks", "item", todo]);
-            row().child(
+            let status = item
+                .todo_state
+                .as_ref()
+                .map(|state| quiet(cx.text(&format!("meet.minutes.task.{state}")), cx));
+            row().gap(px(8.)).children(status).child(
                 link(
                     SharedString::from(todo.clone()),
                     cx.text("meet.minutes.openTask"),
@@ -264,8 +321,12 @@ impl Minutes {
     }
 
     /// The passages a point rests on. Each leads to its place in the transcript.
-    fn draw_cited(&self, item: &StructuredResultItem, cx: &mut Context<Self>) -> Option<Div> {
-        let cited = self.cited(item, cx);
+    pub(super) fn draw_cited(
+        &self,
+        sources: &[EvidenceItem],
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        let cited = self.cited(sources, cx);
         if cited.is_empty() {
             return None;
         }

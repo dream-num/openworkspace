@@ -1,0 +1,45 @@
+[
+  [
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |",
+    "ready",
+    "| Stage | Status |\n| --- | --- |\n| QA | All **ready** now |"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |",
+    "QA | All ready",
+    "| Stage | Status |\n| --- | --- |\n| **QA** | **All ready** now |"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |",
+    "| QA | All ready now |",
+    "| Stage | Status |\n| --- | --- |\n| **QA** | **All ready now** |"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |",
+    "Stage | Status |\n| --- | --- |\n| QA | All",
+    "| **Stage** | **Status** |\n| --- | --- |\n| **QA** | **All** ready now |"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |",
+    "| --- | --- |",
+    "| Stage | Status |\n| --- | --- |\n| QA | All ready now |"
+  ],
+  [
+    "Stage | Status\n:-- | --:\nQA | Open\nUI | Ready",
+    "QA | Open\nUI | Ready",
+    "Stage | Status\n:-- | --:\n**QA** | **Open**\n**UI** | **Ready**"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| A\\|B | Ready |",
+    "A\\|B | Ready",
+    "| Stage | Status |\n| --- | --- |\n| **A\\|B** | **Ready** |"
+  ],
+  [
+    "| Stage | Status |\n| --- | --- |\n| Chat | 已完成复核 |",
+    "Chat | 已完成",
+    "| Stage | Status |\n| --- | --- |\n| **Chat** | **已完成**复核 |"
+  ],
+  ["## Notes\nYes | no", "Yes | no", "## Notes\n**Yes | no**"],
+  ["Stage | Status\n:-- | --:\nQA | Open", "Stage | Status", "**Stage** | **Status**\n:-- | --:\nQA | Open"],
+  ["|A|B|\n|---|---|\n|QA|UI|\n", "|A|B|\n|---|---|\n|QA|UI|\n", "|**A**|**B**|\n|---|---|\n|**QA**|**UI**|\n"]
+]

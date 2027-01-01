@@ -55,6 +55,8 @@ export interface LiveOptions {
   onRefused?(code: ErrorCode, message: string): void;
   /** Confirms that the page still works in this workspace before readers reload after a new subscription or reset. */
   onReset?(): boolean | Promise<boolean>;
+  /** Service changes are outside the event log, so even a complete replay needs a fresh list. */
+  onServices?(): void;
 }
 
 /** How many ids of events received are remembered, to drop one received twice. */
@@ -206,6 +208,7 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
       // What a listener missed is sent when there is an event to resume after; otherwise it reads again.
       const affected = [...listeners].filter((listener) => !resuming || !listener.covered);
       if (affected.length) refresh(affected, "connected");
+      else options.onServices?.();
     };
     current.onmessage = ({ data }) => {
       if (!active() || !open || typeof data !== "string") return;
@@ -243,6 +246,8 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
               event,
               focus && focus.type === event.type && focus.subject === event.subject ? message.view : undefined,
             );
+      } else if (message.type === "services") {
+        options.onServices?.();
       } else if (message.type === "reset" && typeof message.reason === "string") {
         // Read again from here; there is nothing left to resume after.
         cursor = undefined;

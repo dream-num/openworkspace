@@ -105,7 +105,14 @@ impl Drive {
         let inside = match picture {
             Some(picture) => cover::kept(file.type_of(), picture, false),
             None => cover::drawn(
-                file.type_of(),
+                if ows_ui::kind::is_markdown(
+                    file.media_type.as_deref().unwrap_or_default(),
+                    &file.name,
+                ) {
+                    "doc"
+                } else {
+                    file.type_of()
+                },
                 &file.name,
                 file.preview.as_deref(),
                 file.icon(cx),

@@ -1884,7 +1884,7 @@ export function Conversation({
         // oxlint-disable-next-line react/set-state-in-effect -- Consume the external draft once and restore its files before the persistence effect runs.
         setDictated(pending.dictated);
         setSelected(pending.selected.filter((s) => s.kind !== "project"));
-        if (!privateThread && pending.attachments?.length) {
+        if (pending.attachments?.length) {
           setAttachments(
             pending.attachments.map((item) => {
               const localPreviewUrl = item.file && isImageAttachment(item) ? URL.createObjectURL(item.file) : undefined;
@@ -2121,7 +2121,8 @@ export function Conversation({
     [attachments],
   );
   useEffect(() => {
-    if (!scope || privateThread || previousGeneration.current !== store.generation) return;
+    // The private thread has its own in-memory store. Its host can change while the person is typing.
+    if (!scope || previousGeneration.current !== store.generation) return;
     // Never offer an in-flight question twice or silently drop a file it depends on.
     // Only the live conversation store keeps Files when the panel closes. Object URLs belong to the view.
     store.saveDraft(
@@ -2139,19 +2140,7 @@ export function Conversation({
           }
         : undefined,
     );
-  }, [
-    store,
-    scope,
-    privateThread,
-    submitting,
-    draft,
-    tokens,
-    dictated,
-    limited,
-    turnSources.selected,
-    attachments,
-    documents.length,
-  ]);
+  }, [store, scope, submitting, draft, tokens, dictated, limited, turnSources.selected, attachments, documents.length]);
   const hasUploadingAttachments = attachments.some((item) => item.uploading || item.error);
   const readyAttachments: RunAttachment[] = useMemo(
     () =>

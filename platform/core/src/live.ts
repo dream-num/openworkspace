@@ -90,7 +90,12 @@ export interface LiveError {
   code: ErrorCode;
   message: string;
 }
-export type LiveServerMessage = LiveEvent | LiveReset | LiveError | LivePong;
+/** The organization may have a different set of services. Recheck it without resetting the event cursor. */
+export interface LiveServices {
+  type: "services";
+}
+
+export type LiveServerMessage = LiveEvent | LiveReset | LiveError | LivePong | LiveServices;
 
 export const LIVE_IDLE_MS = 5_000;
 export const LIVE_REPLY_MS = 4_000;
@@ -163,6 +168,7 @@ export const liveClientMessageSchema: JsonSchema = {
 export const liveServerMessageSchema: JsonSchema = {
   oneOf: [
     { type: "object", required: ["type", "sequence"], properties: { type: { const: "pong" }, sequence } },
+    { type: "object", required: ["type"], properties: { type: { const: "services" } } },
     {
       type: "object",
       required: ["type", "event"],

@@ -185,6 +185,9 @@ impl Drive {
         self.choose(true, window, cx);
     }
     fn choose(&mut self, folders: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if !ows_ui::workspace::Online::Upload.allow(cx) {
+            return;
+        }
         let chosen = cx.prompt_for_paths(PathPromptOptions {
             files: !folders,
             directories: folders,
@@ -231,6 +234,9 @@ impl Drive {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !ows_ui::workspace::Online::Upload.allow(cx) {
+            return;
+        }
         let read = work::aside(move || local(&paths));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(local) = read.await {

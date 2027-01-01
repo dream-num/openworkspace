@@ -18,14 +18,37 @@ impl HtmlClipboard {
     }
 }
 
+// Another process can briefly own the clipboard between GPUI reading text and
+// our HTML read. Retry only opening it, never a missing or invalid fragment.
+#[cfg(any(windows, test))]
+fn read_html<T>(
+    mut sequence: impl FnMut() -> u32,
+    mut read: impl FnMut(u32) -> Result<Option<T>, ()>,
+    mut pause: impl FnMut(),
+) -> Option<T> {
+    let original = sequence();
+    for attempt in 0..=2 {
+        if attempt > 0 {
+            pause();
+            if original == 0 || sequence() != original {
+                return None;
+            }
+        }
+        if let Ok(result) = read(original) {
+            return result;
+        }
+    }
+    None
+}
+
 #[cfg(windows)]
 fn html() -> Option<String> {
     use windows::Win32::{
         Foundation::HGLOBAL,
         System::{
             DataExchange::{
-                CloseClipboard, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard,
-                RegisterClipboardFormatW,
+                CloseClipboard, GetClipboardData, GetClipboardSequenceNumber,
+                IsClipboardFormatAvailable, OpenClipboard, RegisterClipboardFormatW,
             },
             Memory::{GlobalLock, GlobalSize, GlobalUnlock},
         },
@@ -36,8 +59,8 @@ fn html() -> Option<String> {
     unsafe {
         let format = RegisterClipboardFormatW(windows::core::w!("HTML Format"));
         IsClipboardFormatAvailable(format).ok()?;
-        OpenClipboard(None).ok()?;
-        let bytes = GetClipboardData(format).ok().and_then(|handle| {
+        let copy = || {
+            let handle = GetClipboardData(format).ok()?;
             let memory = HGLOBAL(handle.0);
             let size = GlobalSize(memory);
             if size == 0 || size > MAX_HTML {
@@ -50,9 +73,20 @@ fn html() -> Option<String> {
             let bytes = std::slice::from_raw_parts(data, size).to_vec();
             let _ = GlobalUnlock(memory);
             Some(bytes)
-        });
-        let _ = CloseClipboard();
-        fragment(&bytes?).map(str::to_owned)
+        };
+        let bytes = read_html(
+            || GetClipboardSequenceNumber(),
+            |original| {
+                OpenClipboard(None).map_err(|_| ())?;
+                let bytes = (GetClipboardSequenceNumber() == original)
+                    .then(copy)
+                    .flatten();
+                let _ = CloseClipboard();
+                Ok(bytes)
+            },
+            || std::thread::sleep(std::time::Duration::from_millis(2)),
+        )?;
+        fragment(&bytes).map(str::to_owned)
     }
 }
 
@@ -120,6 +154,39 @@ fn html() -> Option<String> {
         return None;
     }
     String::from_utf8(data.data()).ok()
+}
+
+#[test]
+fn windows_retries_contention_only_for_the_same_copy() {
+    for (busy, changed, expected, delays) in [
+        (0, false, Some("html"), 0),
+        (1, false, Some("html"), 1),
+        (2, false, Some("html"), 2),
+        (3, false, None, 2),
+        (1, true, None, 1),
+    ] {
+        let mut sequence = 1;
+        let mut reads = 0;
+        let mut pauses = 0;
+        let result = read_html(
+            || {
+                sequence += u32::from(changed);
+                sequence
+            },
+            |_| {
+                reads += 1;
+                if reads <= busy {
+                    Err(())
+                } else {
+                    Ok(Some("html"))
+                }
+            },
+            || pauses += 1,
+        );
+        assert_eq!((result, pauses), (expected, delays));
+        assert_eq!(reads, if changed { 1 } else { (busy + 1).min(3) });
+    }
+    assert_eq!(read_html(|| 1, |_| Ok(None::<()>), || panic!()), None);
 }
 
 #[test]

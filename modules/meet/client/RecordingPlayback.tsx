@@ -1,11 +1,13 @@
 import { useT } from "@open-workspace/client-core/i18n";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { hasMeetingNotes, meetingReplay, passageTarget } from "./recording-timeline";
+import { hasMeetingNotes, meetingReplay, microphoneNumbers, passageTarget } from "./recording-timeline";
 import type { ReplayMedia } from "./recording-timeline";
 import { RecordingPlayer } from "./RecordingPlayer";
 import type { RecordingPosition } from "./RecordingPlayer";
+import { RecordingSpeaker } from "./RecordingSpeaker";
 import { TranscriptPassages } from "./TranscriptPassages";
 
 const RecordingTranscript = lazy(() =>
@@ -57,6 +59,11 @@ export function RecordingPlayback({
   }, [hasSpeech, originalObject, originalSeconds, fallbackObject, targetStartMs]);
 
   const [segments, setSegments] = useState<TranscriptSegment[]>();
+  const [active, setActive] = useState<string>();
+  const [context, setContext] = useState(0);
+  const [current, setCurrent] = useState<TranscriptSegment>();
+  const speakers = useMemo(() => microphoneNumbers(segments ?? []), [segments]);
+  const review = !compact && !target;
   const [position, setPosition] = useState<RecordingPosition | undefined>(() => initialAnchorPosition);
   const [media, setMedia] = useState<ReplayMedia | null>(null);
 
@@ -74,7 +81,7 @@ export function RecordingPlayback({
   if (!playable && !target) return null;
   const startMs = speech ? (speech.startMs ?? speech.passage.startMs) : undefined;
   return (
-    <div className="mr-replay" data-notes={notes || undefined}>
+    <div className="mr-replay" data-review={review || undefined} data-notes={notes || undefined}>
       <div className="mr-replay-player">
         <RecordingPlayer
           recording={recording}
@@ -84,6 +91,21 @@ export function RecordingPlayback({
           onMedia={setMedia}
           preload={compact ? "none" : "metadata"}
         />
+        {review && current && (
+          <div className="mr-caption">
+            <p lang={current.language}>
+              <RecordingSpeaker segment={current} tracks={recording.tracks} speakers={speakers} /> {current.text}
+            </p>
+            <Button
+              onClick={() => {
+                setActive("transcript");
+                setContext((value) => value + 1);
+              }}
+            >
+              {t("meet.transcript.context")}
+            </Button>
+          </div>
+        )}
       </div>
       {speech && passage && (
         <section
@@ -141,6 +163,10 @@ export function RecordingPlayback({
           !target && (
             <RecordingTranscript
               onPassages={setSegments}
+              onCurrent={review ? setCurrent : undefined}
+              active={active}
+              onSelect={setActive}
+              context={context}
               recording={recording}
               clocks={clocks}
               media={media}

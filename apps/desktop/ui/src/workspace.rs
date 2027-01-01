@@ -96,6 +96,14 @@ pub struct Hub {
 }
 impl EventEmitter<News> for Hub {}
 
+/// Settings notices are outside the replay log, so a resumed connection also needs a fresh list.
+pub struct ServicesChanged;
+impl EventEmitter<ServicesChanged> for Hub {}
+
+/// Sent after the shell installs a confirmed module list. Only changed services need a fresh read.
+pub struct ModulesChanged(pub HashSet<String>);
+impl EventEmitter<ModulesChanged> for Hub {}
+
 pub use ows_client::store::UNSENT;
 /// The first and the longest wait before the workspace is asked whether it answers again.
 const PAUSE: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(300));
@@ -159,6 +167,7 @@ pub struct Workspace {
     now: Entity<Now>,
     hub: Entity<Hub>,
     open: Open,
+    online: Option<mpsc::UnboundedSender<Online>>,
     /// Which views have read what: only the first time does a kept answer come before the new one.
     shown: HashSet<(EntityId, String)>,
     /// The pictures that could not be had, and after which return of the connection they were last asked for.
@@ -171,6 +180,44 @@ pub struct Workspace {
     signed_out: bool,
 }
 impl Global for Workspace {}
+
+/// Actions initiated by a person that cannot run without a connected workspace.
+/// Ask before opening a file picker, clearing a field or starting a call. Reads
+/// and background work never ask, even when the same service refuses a request.
+#[derive(Clone, Copy)]
+pub enum Online {
+    Call,
+    SendMail,
+    AskAssistant,
+    Upload,
+    Browser,
+}
+
+impl Online {
+    pub fn allow(self, cx: &App) -> bool {
+        let Some(here) = Workspace::try_of(cx) else {
+            return true;
+        };
+        if !here.api.is_offline() {
+            return true;
+        }
+        if let Some(tell) = &here.online {
+            let _ = tell.unbounded_send(self);
+        }
+        false
+    }
+
+    /// The shell can offer an explanation even for a service with no local implementation.
+    pub fn can_explain(cx: &App) -> bool {
+        Workspace::try_of(cx).is_some_and(|here| here.online.is_some())
+    }
+
+    pub fn requests(cx: &mut App) -> mpsc::UnboundedReceiver<Self> {
+        let (tell, requests) = mpsc::unbounded();
+        cx.global_mut::<Workspace>().online = Some(tell);
+        requests
+    }
+}
 
 impl Workspace {
     pub fn begin(here: Here, open: impl Fn(Route, &mut Window, &mut App) + 'static, cx: &mut App) {
@@ -217,6 +264,9 @@ impl Workspace {
                             kept.found();
                             hub.pause = PAUSE.0;
                         }
+                        if matches!(live, Live::Services | Live::Connected { .. }) {
+                            cx.emit(ServicesChanged);
+                        }
                         match live {
                             Live::Event(event) => cx.emit(News::Event(Rc::from(*event))),
                             Live::Reset | Live::Connected { resumed: false } => {
@@ -226,7 +276,7 @@ impl Workspace {
                             Live::Refused => cx.emit(News::SignedOut),
                             // The events that were missed follow, and what changed before them does not.
                             Live::Connected { resumed: true } => hub.is_back(cx),
-                            Live::Lost => {}
+                            Live::Lost | Live::Services => {}
                         }
                     });
                     if told.is_err() {
@@ -257,6 +307,7 @@ impl Workspace {
             now,
             hub,
             open: Rc::new(open),
+            online: None,
             shown: HashSet::new(),
             missing: HashMap::new(),
             files: HashMap::new(),
@@ -308,6 +359,7 @@ impl Workspace {
                 return;
             }
             workspace.over = true;
+            workspace.online = None;
             workspace.api = workspace.api.left();
             workspace.left = None;
             workspace.shown.clear();
@@ -443,12 +495,16 @@ pub fn open_in_browser(route: &Route, cx: &App) {
 
 /// Hands an address to the system. The tour, which has no browser, hears it.
 fn browse(address: &str, cx: &App) {
+    if !Online::Browser.allow(cx) {
+        return;
+    }
     #[cfg(feature = "testing")]
     crate::tour::heard(address);
     cx.open_url(address);
 }
 
 /// An app of the client. The shell makes its page once, when it is first opened, and keeps it.
+#[derive(Clone)]
 pub struct Entry {
     /// The app's name in the page's addresses, and in the client's own ids.
     pub id: &'static str,
@@ -740,6 +796,12 @@ pub trait Calls<V: 'static> {
         kinds: &'static [&'static str],
         again: impl Fn(&mut V, &mut Context<V>) + 'static,
     ) -> Subscription;
+    /// Keeps an optional part of an open page in step with the services it uses.
+    fn follow_modules(
+        &mut self,
+        modules: &'static [&'static str],
+        again: impl Fn(&mut V, &mut Context<V>) + 'static,
+    ) -> Subscription;
     /// Whether the person can use a capability at this moment. One that asks a model can be there and yet have none to
     /// ask, and is then not offered.
     fn usable(
@@ -937,6 +999,19 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         again: impl Fn(&mut V, &mut Context<V>) + 'static,
     ) -> Subscription {
         heeds(kinds, Rc::new(again), self)
+    }
+
+    fn follow_modules(
+        &mut self,
+        modules: &'static [&'static str],
+        again: impl Fn(&mut V, &mut Context<V>) + 'static,
+    ) -> Subscription {
+        let hub = Workspace::hub(self);
+        self.subscribe(&hub, move |view, _, changed: &ModulesChanged, cx| {
+            if modules.iter().any(|id| changed.0.contains(*id)) {
+                again(view, cx);
+            }
+        })
     }
 
     fn usable(

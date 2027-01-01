@@ -3,7 +3,7 @@ import { useState } from "react";
 import { signOut } from "./account";
 import { Avatar } from "./AccountMenu";
 import { useBrand } from "./brand";
-import { desktopAddress, DesktopRefused, rememberDesktop } from "./desktop";
+import { desktopAddress, DesktopRefused, desktopRequest, rememberDesktop } from "./desktop";
 import { useT } from "./i18n";
 import { WorkspaceMark } from "./shell";
 import { UserText } from "./text";
@@ -17,28 +17,11 @@ import { CircleAlert, Monitor, ShieldCheck } from "./ui/icons";
  * address says. Connect sends the browser back to the client on this computer, which returns here with how it ended.
  */
 
-const base64url = /^[A-Za-z0-9_-]+$/;
-function asked(query: URLSearchParams) {
-  const port = Number(query.get("port")),
-    state = query.get("state") ?? "",
-    challenge = query.get("challenge") ?? "";
-  if (!Number.isInteger(port) || port < 1024 || port > 65535) return undefined;
-  if (
-    !base64url.test(state) ||
-    state.length < 16 ||
-    state.length > 128 ||
-    !base64url.test(challenge) ||
-    challenge.length !== 43
-  )
-    return undefined;
-  return { port, state, challenge };
-}
-
 export default function ConnectDesktop({ route, who }: { route: string; who: Session }) {
   const t = useT();
   const product = useBrand()?.productName ?? t("workspace.brand.name");
   const query = new URLSearchParams(route.split("?")[1] ?? "");
-  const desktop = asked(query);
+  const desktop = desktopRequest(query);
   const ended = query.get("ended");
   const device = (query.get("device") ?? "").trim().slice(0, 64);
   const user = who.principal!.user;
