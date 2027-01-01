@@ -392,7 +392,7 @@ export default {
   "copilot.review.capacity":
     "للكمية {amount} بحد أقصى {limit} لكل مجموعة مع {reserve} مجموعات احتياطية، نحتاج إلى {minimum} مجموعات على الأقل. هل أعيد الحساب؟",
   "copilot.review.equation": "الحساب غير متطابق. {left} {op} {right} = {value}. هل أعيد الحساب؟",
-  "copilot.review.recalculate": "إعادة الحساب وتصحيح الإجابة",
+  "copilot.review.recalculate": "تصحيح الإجابة باستخدام {calculation}",
   "copilot.review.showInputs": "عرض الأرقام ومصادرها أولًا",
   "copilot.review.file": "تعذّر التحقق من ملف ذكرته. هل يمكنك مشاركة نسخة قابلة للقراءة أو تحديد الخطوة التالية؟",
   "copilot.review.missing": "كيف أتابع؟ يمكنك إضافة التفاصيل الناقصة هنا.",

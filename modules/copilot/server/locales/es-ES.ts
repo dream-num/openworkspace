@@ -428,7 +428,7 @@ export default {
   "copilot.review.capacity":
     "Para {amount}, con un máximo de {limit} por grupo y {reserve} grupos de reserva, se necesitan al menos {minimum} grupos. ¿Vuelvo a calcular?",
   "copilot.review.equation": "El cálculo no coincide. {left} {op} {right} = {value}. ¿Vuelvo a calcular?",
-  "copilot.review.recalculate": "Recalcular y corregir la respuesta",
+  "copilot.review.recalculate": "Corregir usando {calculation}",
   "copilot.review.showInputs": "Mostrar primero los datos y las fuentes",
   "copilot.review.file":
     "No pude verificar un archivo mencionado. ¿Puedes compartir una copia legible o indicar cómo proceder?",

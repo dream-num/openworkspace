@@ -410,7 +410,7 @@ export default {
   "copilot.review.capacity":
     "Với tổng số {amount}, mỗi nhóm tối đa {limit} và {reserve} nhóm dự phòng, cần ít nhất {minimum} nhóm. Tính lại nhé?",
   "copilot.review.equation": "Kết quả chưa khớp. {left} {op} {right} = {value}. Tính lại nhé?",
-  "copilot.review.recalculate": "Tính lại và sửa câu trả lời",
+  "copilot.review.recalculate": "Sửa theo {calculation}",
   "copilot.review.showInputs": "Xem số liệu và nguồn trước",
   "copilot.review.file":
     "Không xác minh được tệp bạn nêu. Bạn có thể chia sẻ bản đọc được hoặc cho biết cách tiếp tục không?",

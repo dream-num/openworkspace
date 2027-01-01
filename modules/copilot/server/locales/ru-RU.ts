@@ -419,7 +419,7 @@ export default {
   "copilot.review.capacity":
     "Всего {amount}, не более {limit} в группе, в резерве групп — {reserve}. Минимум групп — {minimum}. Пересчитать?",
   "copilot.review.equation": "Ошибка в расчёте. {left} {op} {right} = {value}. Пересчитать?",
-  "copilot.review.recalculate": "Пересчитать и исправить ответ",
+  "copilot.review.recalculate": "Исправить с учётом {calculation}",
   "copilot.review.showInputs": "Сначала показать данные и источники",
   "copilot.review.file":
     "Не удалось проверить указанный файл. Можете поделиться читаемой копией или подсказать, как продолжить?",

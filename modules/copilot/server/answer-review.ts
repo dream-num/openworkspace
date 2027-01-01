@@ -45,14 +45,15 @@ function equationMismatch(text: string) {
     if (/[+\-\xd7*/\xf7=]\s*$/u.test(text.slice(0, match.index))) continue;
     const [, left, op, right, stated] = match;
     const value = op === "+" ? +left + +right : op === "-" ? +left - +right : +left * +right;
-    if (Number.isSafeInteger(value) && value !== +stated) return { left, op, right, value };
+    if (Number.isSafeInteger(value) && value !== +stated)
+      return { left, op, right, value, start: match.index + match[0].length - stated.length, length: stated.length };
   }
 }
 
 /** Compare like units only. A per-unit limit is a lower bound, not a reason to reject extra capacity. */
 function shortfall(source: string, answer: string, prompt: string) {
   const per =
-    /\u6bcf(?<classifier>[\u8f86\u53f0\u4e2a\u53ea])?(?<group>\p{Script=Han}{1,4}?)\u7684?(?:\u6700\u591a|\u4e0a\u9650|\u9650|\u4ec5|\u53ef|\u80fd|\u81f3\u591a|\u88c5|\u8f7d|\u653e|\u5bb9\u7eb3|\u4e3a|\u6539\u4e3a|\u662f|[ :\uff1a]){0,6}(?<limit>\d{1,7})\s*(?<item>\p{Script=Han})|(?<per>\d{1,7})\s+(?<items>[a-z]+)\s+per\s+(?<unit>[a-z]+)\b/giu;
+    /\u6bcf(?<classifier>[\u8f86\u53f0\u4e2a\u53ea])?(?<group>\p{Script=Han}{1,4}?)\u7684?(?:\u6700\u591a|\u4e0a\u9650|\u9650|\u4ec5|\u53ef|\u80fd|\u81f3\u591a|\u88c5|\u8f7d|\u653e|\u5bb9\u7eb3|\u4e3a|\u6539\u4e3a|\u662f|[ :\uff1a]){0,6}(?<limit>\d{1,7})\s*(?<item>\p{Script=Han})|(?<![\d.,+-])(?<per>\d{1,7})\s+(?<items>[a-z]+)\s+per\s+(?<unit>[a-z]+)\b/giu;
   const explicit = [...prompt.matchAll(per)];
   const limits = explicit.length ? explicit : [...source.matchAll(per)];
   const last = limits.at(-1);
@@ -86,11 +87,17 @@ function shortfall(source: string, answer: string, prompt: string) {
   const count = totals.length === 1 ? totals[0] : undefined;
   if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
   if (!count) return;
-  const spare =
-    /(?:\u53e6\u52a0|\u53e6\u5907|\u53e6\u7559|\u989d\u5916|\u52a0|\u53e6)?[ \t]{0,4}(\d{1,4})\s*(?:\u8f86|\u53f0|\u4e2a|\u53ea)?(?:\u7a7a\p{Script=Han}{0,3})?\u5907\u7528|(?:\u5907\u7528|\u9884\u7559)\s*(\d{1,4})|\b(\d{1,4})\s+(?:empty\s+)?spare\b/iu.exec(
-      source,
-    );
-  const reserve = spare && totals.length ? Number(spare[1] ?? spare[2] ?? spare[3]) : 0;
+  const spare = units.group
+    ? new RegExp(
+        "(?<![\\d.,])(\\d{1,4})\\s*(?:" +
+          label +
+          "|[\\u8f86\\u53f0\\u4e2a\\u53ea]?\\u7a7a" +
+          group +
+          "|[\\u8f86\\u53f0\\u4e2a\\u53ea])\\u5907\\u7528",
+        "iu",
+      )
+    : new RegExp("(?<![\\d.,])(\\d{1,4})\\s+(?:empty\\s+)?spare\\s+" + label, "iu");
+  const reserve = Number(spare.exec(prompt)?.[1] ?? spare.exec(source)?.[1] ?? 0);
   const minimum = Math.ceil(amount / limit) + reserve;
   if (Number(count[1]) < minimum) return { amount, limit, reserve, minimum };
 }
@@ -103,7 +110,7 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
   const text = answer.trim();
   if (/^\x60\x60\x60workspace-(choices|form|view)\s*$/m.test(text) || /"needsInput"\s*:/.test(text)) return;
   const clean = text.replaceAll("**", "");
-  const equation = equationMismatch(clean);
+  const equation = equationMismatch(text);
   const material: Partial<OwnProgramMaterial> & { excerpts?: AttachmentExcerpt[] } = JSON.parse(work.material ?? "{}");
   const missing = material.excerpts?.some(
     (entry) =>
@@ -130,9 +137,27 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
     : [];
   const sources = [...previous, work.prompt].join("\n");
   const capacity = shortfall(sources, clean, work.prompt);
-  if (equation || capacity) {
-    const question = capacity ? t("copilot.review.capacity", capacity) : t("copilot.review.equation", equation!);
-    return choices(question, t("copilot.review.recalculate"), t("copilot.review.showInputs"));
+  const revise = (calculation: string) => t("copilot.review.recalculate", { calculation });
+  if (capacity) {
+    const { amount, limit, reserve, minimum } = capacity;
+    const calculation = "\u2308" + amount + " \u00f7 " + limit + "\u2309 + " + reserve + " = " + minimum;
+    return choices(t("copilot.review.capacity", capacity), revise(calculation), t("copilot.review.showInputs"));
+  }
+  if (equation) {
+    const { left, op, right, value, start, length } = equation;
+    const choice = revise([left, op, right, "=", value].join(" "));
+    const question = choices(
+      t("copilot.review.equation", { left, op, right, value }),
+      choice,
+      t("copilot.review.showInputs"),
+    );
+    // Some programs repeat the literal transcription even after the owner selected the correction.
+    // Change only the exact equality they accepted. A second discrepancy still requires review.
+    if (work.prompt === choice && work.history.at(-1)?.answer === question) {
+      const fixed = text.slice(0, start) + value + text.slice(start + length);
+      if (!equationMismatch(fixed) && !unresolved(fixed)) return fixed;
+    }
+    return question;
   }
   if (!text || unresolved(clean)) {
     const question = t("copilot.review.missing");

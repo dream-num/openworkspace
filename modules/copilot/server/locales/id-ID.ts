@@ -424,7 +424,7 @@ export default {
   "copilot.review.capacity":
     "Untuk {amount}, dengan maksimum {limit} per grup dan {reserve} grup cadangan, perlu minimal {minimum} grup. Hitung ulang?",
   "copilot.review.equation": "Hasilnya tidak cocok. {left} {op} {right} = {value}. Hitung ulang?",
-  "copilot.review.recalculate": "Hitung ulang dan perbaiki jawaban",
+  "copilot.review.recalculate": "Perbaiki dengan {calculation}",
   "copilot.review.showInputs": "Tampilkan angka dan sumbernya dahulu",
   "copilot.review.file":
     "File yang disebutkan tidak dapat diverifikasi. Bisakah Anda membagikan salinan yang terbaca atau memberi arahan?",

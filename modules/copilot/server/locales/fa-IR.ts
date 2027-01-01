@@ -409,7 +409,7 @@ export default {
   "copilot.review.capacity":
     "برای {amount} با حداکثر {limit} در هر گروه و {reserve} گروه ذخیره، حداقل {minimum} گروه لازم است. دوباره محاسبه کنم؟",
   "copilot.review.equation": "محاسبه درست نیست. {left} {op} {right} = {value}. دوباره محاسبه کنم؟",
-  "copilot.review.recalculate": "محاسبه دوباره و اصلاح پاسخ",
+  "copilot.review.recalculate": "اصلاح با {calculation}",
   "copilot.review.showInputs": "ابتدا اعداد و منابع را نشان بده",
   "copilot.review.file":
     "بررسی یکی از فایل‌های نام‌برده ممکن نبود. می‌توانید نسخه‌ای خوانا به اشتراک بگذارید یا راه ادامه را بگویید؟",

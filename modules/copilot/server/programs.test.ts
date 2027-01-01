@@ -96,6 +96,17 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   const correction = review("8 * 7 = 58")!;
   assert.match(correction, /56/);
   const previous = { prompt: work.prompt, answer: correction };
+  const selected = questionWithControl(correction)!.control!.split("\n")[1];
+  assert.ok(selected.includes("8 * 7 = 56"));
+  const accepted = { prompt: selected, history: [previous] };
+  assert.equal(reviewAnswer(accepted, "Subtotal\n8 * 7 = 58", t), "Subtotal\n8 * 7 = 56");
+  assert.notEqual(reviewAnswer(accepted, "7 * 7 = 58", t), "7 * 7 = 49");
+  for (const [prompt, result] of [
+    ["Store 25 litres at most 10.2 litres per container.", "We need 3 containers."],
+    ["2050 files, at most 1,024 files per folder.", "We need 3 folders."],
+    ["45 litres, at most 10 litres per container, leave 4 spare lids.", "We need 5 containers."],
+  ])
+    assert.equal(reviewAnswer({ prompt, history: [] }, result, t), undefined);
   const continued = JSON.parse(conversationMaterial("{}", undefined, previous)!);
   assert.equal(continued.followUp.question, correction);
   assert.equal(continued.followUp.request, work.prompt);

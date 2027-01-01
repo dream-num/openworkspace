@@ -377,7 +377,7 @@ export default {
   "copilot.review.capacity":
     "總數 {amount}，每組最多 {limit}，另留 {reserve} 組備用，至少需要 {minimum} 組。要重新計算還是先核對依據？",
   "copilot.review.equation": "計算有誤，{left} {op} {right} = {value}。要重新計算還是先核對依據？",
-  "copilot.review.recalculate": "重新計算並修正結果",
+  "copilot.review.recalculate": "按 {calculation} 修正結果",
   "copilot.review.showInputs": "先列出數值與來源",
   "copilot.review.file": "無法核實你指定的檔案。能分享可讀的副本或說明如何繼續嗎？",
   "copilot.review.missing": "接下來怎麼處理？也可直接補充缺少的資訊。",

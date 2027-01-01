@@ -400,7 +400,7 @@ export default {
   "copilot.review.capacity":
     "총 {amount}개, 그룹당 최대 {limit}개, 예비 {reserve}개 그룹이면 최소 {minimum}개 그룹이 필요합니다. 다시 계산할까요?",
   "copilot.review.equation": "계산이 맞지 않습니다. {left} {op} {right} = {value}입니다. 다시 계산할까요?",
-  "copilot.review.recalculate": "다시 계산하고 답변 수정",
+  "copilot.review.recalculate": "{calculation} 적용하여 수정",
   "copilot.review.showInputs": "먼저 수치와 출처 표시",
   "copilot.review.file": "지정한 파일을 확인할 수 없습니다. 읽을 수 있는 사본을 공유하거나 진행 방법을 알려 주세요.",
   "copilot.review.missing": "어떻게 진행할까요? 누락된 내용을 여기에 추가해도 됩니다.",

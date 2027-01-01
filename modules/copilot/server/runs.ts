@@ -1639,7 +1639,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
    */
   async function recordMidRunWorkspaceRead(
     live: Live,
-    entry: CatalogEntry,
+    entry: Pick<CatalogEntry, "module">,
     input: unknown,
     output: unknown,
   ): Promise<void> {
@@ -2312,7 +2312,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             .filter((res) => res.type === FILE_RESOURCE || res.type === FILE_RESOURCE_TYPE)
             .map((res) => res.id);
           const attachmentFileIds = (recordAttachments(live.record) ?? []).map((att) => att.id);
-          const allSourceFileIds = [...new Set([...contextFileIds, ...attachmentFileIds, ...(live.readFileIds ?? [])])];
+          const allSourceFileIds = [
+            ...new Set([
+              ...contextFileIds,
+              ...attachmentFileIds,
+              ...(live.record.context?.historyFiles ?? []),
+              ...(live.readFileIds ?? []),
+            ]),
+          ];
           const called: ExecutionContext = CALLS.has(entry.id)
             ? attachOutsideDlp(baseCalled, {
                 userPrompt: live.record.prompt,
@@ -5411,6 +5418,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                   signal,
                 })
               : undefined;
+          // Automatic evidence is subject to the same outside-connection rules as a file read through a tool.
+          // Register each file separately so a label on one does not change the treatment of its neighbours.
+          for (const file of sees ? (storedAttachments ?? []) : []) {
+            const excerpt = excerpts?.find((entry) => entry.file === file.id)?.excerpt;
+            await recordMidRunWorkspaceRead(live, { module: "drive" }, { id: file.id }, { name: file.name, excerpt });
+          }
           // Where it may have only what is typed, it gets only the turns that carried nothing else.
           const typed = (turn: StoredRun) =>
             turn.provider.startsWith(DEVICE_PROVIDER) &&

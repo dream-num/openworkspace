@@ -422,7 +422,7 @@ export default {
     "For {amount} at most {limit} per group, including {reserve} in reserve, the minimum is {minimum}. Should I recalculate or check the inputs with you?",
   "copilot.review.equation":
     "The calculation does not match. {left} {op} {right} = {value}. Should I recalculate or check the inputs with you?",
-  "copilot.review.recalculate": "Recalculate with these figures and revise the answer",
+  "copilot.review.recalculate": "Revise the answer using {calculation}",
   "copilot.review.showInputs": "Show me the inputs and their sources first",
   "copilot.review.file":
     "I could not verify a file you named. Can you share a readable copy or tell me how to proceed?",

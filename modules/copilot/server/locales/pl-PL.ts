@@ -427,7 +427,7 @@ export default {
   "copilot.review.capacity":
     "Łącznie {amount}, najwyżej {limit} na grupę, grup w rezerwie {reserve}. Minimalna liczba grup to {minimum}. Przeliczyć?",
   "copilot.review.equation": "Wynik się nie zgadza. {left} {op} {right} = {value}. Przeliczyć?",
-  "copilot.review.recalculate": "Przelicz i popraw odpowiedź",
+  "copilot.review.recalculate": "Popraw według {calculation}",
   "copilot.review.showInputs": "Najpierw pokaż dane i źródła",
   "copilot.review.file":
     "Nie udało się sprawdzić wskazanego pliku. Możesz udostępnić czytelną kopię lub wskazać dalsze kroki?",

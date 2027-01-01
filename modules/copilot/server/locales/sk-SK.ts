@@ -415,7 +415,7 @@ export default {
   "copilot.review.capacity":
     "Spolu {amount}, najviac {limit} na skupinu, počet skupín v zálohe {reserve}. Treba aspoň {minimum} skupín. Prepočítať?",
   "copilot.review.equation": "Výpočet nesedí. {left} {op} {right} = {value}. Prepočítať?",
-  "copilot.review.recalculate": "Prepočítať a opraviť odpoveď",
+  "copilot.review.recalculate": "Opraviť podľa {calculation}",
   "copilot.review.showInputs": "Najprv zobraziť údaje a zdroje",
   "copilot.review.file":
     "Uvedený súbor sa nepodarilo overiť. Môžete zdieľať čitateľnú kópiu alebo uviesť ďalší postup?",

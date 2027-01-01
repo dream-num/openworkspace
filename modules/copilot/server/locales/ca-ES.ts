@@ -426,7 +426,7 @@ export default {
   "copilot.review.capacity":
     "Per a {amount}, amb un màxim de {limit} per grup i {reserve} grups de reserva, calen almenys {minimum} grups. Ho torno a calcular?",
   "copilot.review.equation": "El càlcul no quadra. {left} {op} {right} = {value}. Ho torno a calcular?",
-  "copilot.review.recalculate": "Torna a calcular i corregeix la resposta",
+  "copilot.review.recalculate": "Corregeix amb {calculation}",
   "copilot.review.showInputs": "Mostra primer les dades i les fonts",
   "copilot.review.file":
     "No he pogut verificar un fitxer esmentat. Pots compartir una còpia llegible o indicar com continuar?",

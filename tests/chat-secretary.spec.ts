@@ -63,7 +63,7 @@ test("AGP-031: use the connected program beside Chat with no organization model 
     await expect(candidate).toBeVisible();
     await computer.allow({ handover: false });
     await expect(candidate).toHaveCount(0);
-    await message.fill("");
+    await message.press("Backspace");
     await page.locator('button[data-panel="copilot"]').click();
     const panel = page.locator('aside.side-panel[data-panel="copilot"]');
     const field = panel.locator(".cp-composer textarea");

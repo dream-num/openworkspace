@@ -439,7 +439,7 @@ export default {
   "copilot.review.capacity":
     "Pour {amount}, avec au plus {limit} par groupe et {reserve} groupes en réserve, il faut au moins {minimum} groupes. Recalculer ?",
   "copilot.review.equation": "Le calcul est incohérent. {left} {op} {right} = {value}. Recalculer ?",
-  "copilot.review.recalculate": "Recalculer et corriger la réponse",
+  "copilot.review.recalculate": "Corriger avec {calculation}",
   "copilot.review.showInputs": "Voir les données et leurs sources",
   "copilot.review.file":
     "Impossible de vérifier un fichier cité. Pouvez-vous partager une copie lisible ou indiquer la suite ?",

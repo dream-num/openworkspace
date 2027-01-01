@@ -413,7 +413,7 @@ export default {
   "copilot.review.capacity":
     "合計 {amount}、1 組あたり最大 {limit}、予備 {reserve} 組なら、少なくとも {minimum} 組が必要です。再計算しますか？",
   "copilot.review.equation": "計算が合いません。{left} {op} {right} = {value} です。再計算しますか？",
-  "copilot.review.recalculate": "再計算して回答を修正",
+  "copilot.review.recalculate": "{calculation} で修正",
   "copilot.review.showInputs": "先に数値と出典を表示",
   "copilot.review.file": "指定のファイルを確認できません。読めるコピーを共有するか、次の手順を教えてください。",
   "copilot.review.missing": "どう進めますか？不足している情報をここで補うこともできます。",
